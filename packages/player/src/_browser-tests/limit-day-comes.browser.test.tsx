@@ -3,31 +3,21 @@ import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { DroppedCallScreen } from "../../../learn/src/language/conversation/dropped-call-screen";
+import { LEARN_ADAPTERS } from "../_test-utils/learn-screen";
 import { render } from "../_test-utils/render";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
-const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
-  analytics: { track: vi.fn() },
-  linkComponent: ({ children, className, href }) => (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  ),
-  loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
-};
-
 const passed = () => new Date(Date.now() - 60 * 1000).toISOString();
 
 describe("a limit whose day has come", () => {
   it("offers Start for a refusal reopened after its day, as from the lesson's address", async () => {
     render(
-      <LearnProvider adapters={ADAPTERS}>
+      <LearnProvider adapters={LEARN_ADAPTERS}>
         <LessonNotWrittenNotice
-          linkComponent={ADAPTERS.linkComponent}
+          linkComponent={LEARN_ADAPTERS.linkComponent}
           onRetry={vi.fn()}
           reason={{
             limit: {
@@ -49,7 +39,7 @@ describe("a limit whose day has come", () => {
 
   it("says the dropped call can be made again, with no Subscribe, once its call time comes back", async () => {
     render(
-      <LearnProvider adapters={ADAPTERS}>
+      <LearnProvider adapters={LEARN_ADAPTERS}>
         <DroppedCallScreen
           kind="practice"
           dropped={{ reason: "limit", retry: null }}

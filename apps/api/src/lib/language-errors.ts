@@ -5,6 +5,7 @@ import { type redeemLiveCallSdp } from "@zoonk/core/language/conversations/redee
 import { type StartLanguageConversationResult } from "@zoonk/core/language/conversations/start-language-conversation";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import {
+  accessError,
   createErrorResponse,
   errors,
   httpStatus,
@@ -207,12 +208,8 @@ export function spokenAnswerRefusalError(
   result: SpokenAnswerRefusal,
   messages: { noSpeech: string; notFound: string },
 ) {
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound(messages.notFound);
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status, messages.notFound);
   }
 
   if (result.status === "invalidAudio") {

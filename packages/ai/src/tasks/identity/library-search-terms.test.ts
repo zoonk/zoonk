@@ -5,7 +5,6 @@ import { type LibraryIdentitySubject } from "./library-identity-subject";
 import { generateSearchTerms } from "./library-search-terms";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./library-search-terms.prompt.md", () => ({ default: "Write search terms." }));
 
 vi.mock("ai", async (importOriginal) => {

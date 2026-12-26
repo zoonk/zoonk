@@ -21,7 +21,6 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.decodeFixture
-import com.zoonk.api.ApiJson
 import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement

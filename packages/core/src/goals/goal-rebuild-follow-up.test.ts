@@ -1,9 +1,10 @@
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { owedRebuildFixture } from "@zoonk/testing/fixtures/follow-ups";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import {
@@ -48,17 +49,7 @@ describe("a goal rebuild's owed work", () => {
       .set({ planRevealedAt: new Date() })
       .where(eq(tables.goals.id, goal.id));
 
-    const row = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        })
-        .returning(),
-    );
+    const row = await owedRebuildFixture(goal);
 
     const request = { followUp: row, goalId: goal.id };
 
@@ -127,15 +118,7 @@ describe("a goal rebuild's owed work", () => {
       .set({ buildFailedAt: new Date() })
       .where(eq(tables.plans.goalId, goal.id));
 
-    await db
-      .insert(tables.followUps)
-      .values({
-        failedAt: new Date(),
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: user.id,
-      });
+    await owedRebuildFixture(goal, { failedAt: new Date() });
 
     const held = holdLearnerLock({ userId: user.id });
     const pid = await held.pid;
@@ -313,10 +296,6 @@ async function oweRebuildFor(goal: { id: string; userId: string }) {
 }
 
 describe("a guest's rebuild before and after the plan is revealed", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("builds an answer from onboarding once without the guest's day, and asks for an account for another", async () => {
     const { goal, user } = await guestGoal();
     const costMicros = getEstimatedCostMicros({ generated: true, kind: "goal" });

@@ -105,13 +105,7 @@ const producedSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ key, kind: z.literal("picture"), mediaAssetId: uuidSchema(), url: z.url() }),
   z.object({ iconId: uuidSchema(), key, kind: z.literal("ideaIcon"), url: z.url() }),
-  z.object({
-    key,
-    kind: z.literal("marks"),
-    screens: z.array(
-      z.object({ example: z.string().nullable(), underline: z.string().nullable() }),
-    ),
-  }),
+  z.object({ key, kind: z.literal("marks"), screens: z.array(quotes) }),
 ]);
 
 const contentFixMediaSchema = z.array(

@@ -1,6 +1,5 @@
 import "server-only";
-import { type Attempt, type Mistake } from "@zoonk/db";
-import { z } from "zod";
+import { type Mistake } from "@zoonk/db";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_CHECKED, toCheckResult } from "../../lesson-player/_utils/check-results";
@@ -10,11 +9,11 @@ import {
   asksModel,
   gradeLessonAnswer,
 } from "../../lesson-player/_utils/grade-lesson-answer";
+import { findSharedVerdict } from "../../lesson-player/_utils/grade-typed-step";
 import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measured-output";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
-import { lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { getActivityExpected } from "../../library/activities/activity-expected";
 import { NOTHING_REACHED } from "../../sessions/reached";
@@ -29,7 +28,6 @@ import { mistakeLearnerText } from "./mistake-script";
 import { addUncheckedBlockMistakes } from "./practice-block";
 import { recordPracticeAnswerFeedback } from "./practice-feedback";
 import { recordRoundStep } from "./practice-round";
-import { readSavedPracticeAnswer } from "./saved-practice-answer";
 
 function skippedAnswer(step: PlayableLibraryStep, snapshot: unknown): LessonAnswerVerdict {
   const saved = readMistakeSnapshot(snapshot);
@@ -125,22 +123,14 @@ async function answerUnchecked({
 async function resolvePracticeAnswer({
   input,
   language,
-  saved,
   step,
   userId,
 }: {
   input: Extract<MistakePracticeAnswerInput, { stepId: string }>;
   language: string | null;
-  saved: Attempt | null;
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonPracticeAnswer | null> {
-  if (saved) {
-    return z
-      .union([lessonStepAnswerSchema, z.object({ dontKnow: z.literal(true) }).strict()])
-      .parse(readSavedPracticeAnswer(saved.answer));
-  }
-
   if ("dontKnow" in input.answer) {
     return input.answer;
   }
@@ -155,7 +145,6 @@ type LessonMistakeAnswer = {
   replay: Extract<MistakeReplay, { kind: "lesson" }>;
   userId: string;
   attemptId: string;
-  saved: Attempt | null;
   kind: MistakeDrillKind;
   timeZone: string;
 };
@@ -182,7 +171,6 @@ async function answerStoredLessonMistake({
   replay,
   userId,
   attemptId,
-  saved,
   kind,
   timeZone,
 }: LessonMistakeAnswer): Promise<MistakePracticeAnswerResult> {
@@ -191,7 +179,6 @@ async function answerStoredLessonMistake({
   const answer = await resolvePracticeAnswer({
     input,
     language: lesson.targetLanguage,
-    saved,
     step: lesson.step,
     userId,
   });
@@ -200,25 +187,17 @@ async function answerStoredLessonMistake({
     return { status: "invalidItem" };
   }
 
-  const savedIsCorrect = saved?.isCorrect;
   const unknown = "dontKnow" in answer;
 
   const graded =
     !unknown && asksModel({ answer, lesson, step: lesson.step })
       ? await gradeAnswerOnce({
-          admission: saved ? "none" : "modelGrade",
           answer,
           attemptId,
           durationMs: input.durationMs,
+          findShared: () => findSharedVerdict({ answer, lesson, step: lesson.step }),
           grade: (useModel) =>
-            gradeLessonAnswer({
-              answer,
-              lesson,
-              savedIsCorrect,
-              step: lesson.step,
-              useModel,
-              userId,
-            }),
+            gradeLessonAnswer({ answer, lesson, step: lesson.step, useModel, userId }),
           stepId: lesson.step.id,
           subject: {},
           userId,
@@ -232,7 +211,6 @@ async function answerStoredLessonMistake({
               : await gradeLessonAnswer({
                   answer,
                   lesson,
-                  savedIsCorrect,
                   step: lesson.step,
                   useModel: false,
                   userId,
@@ -251,7 +229,7 @@ async function answerStoredLessonMistake({
     return { status: "invalidItem" };
   }
 
-  if (!verdict.checked && !unknown && !saved) {
+  if (!verdict.checked && !unknown) {
     return answerUnchecked({ input, mistake, userId, verdict });
   }
 
@@ -260,20 +238,13 @@ async function answerStoredLessonMistake({
   const drilled = applyDrillRules({
     dontKnow: unknown,
     drill: { kind },
-    isCorrect: savedIsCorrect ?? verdict.isCorrect,
+    isCorrect: verdict.isCorrect,
     misconception: null,
   });
 
-  const isCorrect = savedIsCorrect ?? drilled.isCorrect;
-
   const lessonResult = toCheckResult({
-    savedMistake: mistake.ruleId !== undefined && !isCorrect,
-    verdict: {
-      ...verdict,
-      checked: !unknown,
-      correctAnswer: isCorrect && !verdict.isCorrect ? null : verdict.correctAnswer,
-      isCorrect,
-    },
+    savedMistake: mistake.ruleId !== undefined && !drilled.isCorrect,
+    verdict: { ...verdict, checked: !unknown, isCorrect: drilled.isCorrect },
   });
 
   const feedback = {
@@ -321,6 +292,5 @@ async function answerStoredLessonMistake({
     input,
     mistakeId: mistake.id,
     run: input.run,
-    saved,
   });
 }

@@ -1,9 +1,8 @@
-import { type LanguageModelUsage, generateText } from "ai";
+import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { type CourseOutlineParams, generateCourseOutline } from "./course-outline";
 import type * as Ai from "ai";
-
-vi.mock("server-only", () => ({}));
 
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
@@ -50,27 +49,6 @@ const PRODUCT = {
   name: "Gizmo",
   release: { name: "Gizmo 2", releasedOn: "2026-03-01" },
 };
-
-const MODEL = "openai/gpt-6-sol";
-
-const usage: LanguageModelUsage = {
-  inputTokenDetails: { cacheReadTokens: 0, cacheWriteTokens: 0, noCacheTokens: 1000 },
-  inputTokens: 1000,
-  outputTokenDetails: { reasoningTokens: 100, textTokens: 400 },
-  outputTokens: 500,
-  totalTokens: 1500,
-};
-
-function answer(output: unknown) {
-  const step = {
-    model: { modelId: MODEL, provider: "gateway" },
-    providerMetadata: {},
-    response: { modelId: MODEL },
-    usage,
-  };
-
-  return { finalStep: step, finishReason: "stop", output, steps: [step], usage };
-}
 
 function outlineChapter({
   lessonSkills,
@@ -204,8 +182,8 @@ describe(generateCourseOutline, () => {
     ];
 
     vi.mocked(generateText)
-      .mockResolvedValueOnce(answer({ chapters: [mixed] }) as never)
-      .mockResolvedValueOnce(answer({ chapters: apart }) as never);
+      .mockResolvedValueOnce(createGenerateTextResult({ chapters: [mixed] }))
+      .mockResolvedValueOnce(createGenerateTextResult({ chapters: apart }));
 
     const outline = await generateCourseOutline(SUBJECT_BAND);
 
@@ -222,7 +200,7 @@ describe(generateCourseOutline, () => {
       title: "Visual panels",
     });
 
-    vi.mocked(generateText).mockResolvedValue(answer({ chapters: [mixed] }) as never);
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ chapters: [mixed] }));
 
     const outline = await generateCourseOutline(SUBJECT_BAND);
 

@@ -4,8 +4,8 @@ import { getSupportedLocaleFromLanguage } from "./locale";
 import { hashSeed } from "./seeded-random";
 import { MAIN_URL } from "./url";
 
-/** Bump when the certificate's design changes, so shared images aren't served from old caches. */
-const CERTIFICATE_DESIGN_VERSION = 3;
+/** Bump when the certificate's design or words change, so shared images aren't served from old caches. */
+const CERTIFICATE_DESIGN_VERSION = 4;
 
 const ISSUER = "Zoonk";
 
@@ -20,6 +20,8 @@ export const CERTIFICATE_IMAGE_VARIANTS = ["print", "screen", "link", "post"] as
 export type CertificateImageVariant = (typeof CERTIFICATE_IMAGE_VARIANTS)[number];
 
 type CertificateLinkInput = {
+  /** Whom the course is written for: a professional's first level is Essentials, not Beginner. */
+  audience: string | null;
   code: string;
   completedOn: string;
   courseLevel: keyof ReturnType<typeof getCourseLevelNames> | null;
@@ -60,11 +62,11 @@ export function getCertificateImageVersion(recipientName: string | null): string
 export function getCertificateName(
   input: Pick<
     CertificateLinkInput,
-    "courseLevel" | "language" | "level" | "targetLanguage" | "title"
+    "audience" | "courseLevel" | "language" | "level" | "targetLanguage" | "title"
   >,
 ): string {
   if (input.title && input.courseLevel) {
-    return `${input.title} · ${getCourseLevelNames(input.language)[input.courseLevel]}`;
+    return `${input.title} · ${getCourseLevelNames(input.language, input.audience)[input.courseLevel]}`;
   }
 
   if (input.title) {

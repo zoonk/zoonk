@@ -1,8 +1,7 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { drawExamSpeakingPhoto } from "@zoonk/ai/tasks/language/exam-speaking-photo";
-import { optimizeImage } from "../../../images/optimize-image";
-import { uploadImage } from "../../../images/upload-image";
+import { uploadOptimizedImage } from "../../../images/upload-optimized-image";
 import { type SpeakingCard } from "../speaking-contract";
 
 const PHOTO_FILE_NAME = "library/speaking/photo.webp";
@@ -17,17 +16,11 @@ export async function drawSpeakingPhoto({
   scene: string;
 }): Promise<SpeakingCard["photos"][number]> {
   const { data } = await drawExamSpeakingPhoto({ analytics, scene });
-  const optimized = await optimizeImage({ image: Buffer.from(data.image.uint8Array) });
 
-  if (optimized.error) {
-    throw optimized.error;
-  }
+  const url = await uploadOptimizedImage({
+    fileName: PHOTO_FILE_NAME,
+    image: data.image.uint8Array,
+  });
 
-  const upload = await uploadImage({ fileName: PHOTO_FILE_NAME, image: optimized.data });
-
-  if (upload.error) {
-    throw upload.error;
-  }
-
-  return { alt, url: upload.data };
+  return { alt, url };
 }

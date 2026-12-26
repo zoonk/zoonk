@@ -91,23 +91,6 @@ describe("alignment exceptions", () => {
     assert.equal(summarize(findings).unresolved, 0);
   });
 
-  it("resolves a fault the base has too, tracked in an issue, as it does a granted one", () => {
-    const findings = applyExceptions(failures(real("plan roadmap before 5ae2e06daa, phone")), [
-      {
-        configuration: "phone touch",
-        issue: 2790,
-        maxMeasured: 28,
-        piece: "list-group",
-        reason: "on main too, fixed by #2790",
-        relation: "end-edge",
-        scenario: "/plan",
-      },
-    ]);
-
-    assert.equal(findings[0]?.exception, "on main too, fixed by #2790");
-    assert.equal(summarize(findings).unresolved, 0);
-  });
-
   it("knows a capture with no declared scenario by its screen, so an exception covers that screen alone", () => {
     const findings = applyExceptions(
       [

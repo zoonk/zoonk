@@ -4,7 +4,7 @@ import { type listCatalogCourseChapters } from "@zoonk/core/catalog/course-chapt
 import { type searchCatalog } from "@zoonk/core/catalog/search-catalog";
 import { parseCourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";
 import { type getCourseDetail } from "@zoonk/core/courses/get-course-detail";
-import { type listCourses } from "@zoonk/core/courses/list-courses";
+import { type CourseWithOrg } from "@zoonk/core/courses/list-courses";
 import { supportsCourseEditions } from "@zoonk/core/goals/resolve-course-start-language";
 import { type getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
@@ -15,13 +15,12 @@ type CatalogChapter = NonNullable<Awaited<ReturnType<typeof getCatalogChapter>>>
 type CourseChapter = NonNullable<Awaited<ReturnType<typeof listCatalogCourseChapters>>>[number];
 type ChapterLessons = NonNullable<Awaited<ReturnType<typeof listCatalogChapterLessons>>>;
 type CourseResource = NonNullable<Awaited<ReturnType<typeof getCourseDetail>>>;
-type CourseSummary = Awaited<ReturnType<typeof listCourses>>[number];
 type PublicLesson = NonNullable<Awaited<ReturnType<typeof getPublicLibraryLesson>>>;
 
 type ChapterFields = CatalogChapter["chapter"] | CourseChapter["chapter"];
 
 /** Billing and auth-provider fields stay internal even when Core loaded the whole relation. */
-function toCourseOrganization(organization: CourseSummary["organization"] | null) {
+function toCourseOrganization(organization: CourseWithOrg["organization"] | null) {
   if (!organization) {
     return null;
   }
@@ -35,8 +34,8 @@ function toCourseOrganization(organization: CourseSummary["organization"] | null
 }
 
 function toCourseSummary(
-  course: Pick<CourseSummary, "description" | "id" | "imageUrl" | "language" | "slug" | "title"> & {
-    organization: CourseSummary["organization"] | null;
+  course: Pick<CourseWithOrg, "description" | "id" | "imageUrl" | "language" | "slug" | "title"> & {
+    organization: CourseWithOrg["organization"] | null;
   },
 ) {
   return {
@@ -54,7 +53,7 @@ function toLanguageFlag(targetLanguage: string | null) {
   return targetLanguage ? getLanguageFlagCode(targetLanguage) : null;
 }
 
-export function toCatalogCourse(course: CourseSummary) {
+export function toCatalogCourse(course: CourseWithOrg) {
   return {
     ...toCourseSummary(course),
     audience: course.audience,

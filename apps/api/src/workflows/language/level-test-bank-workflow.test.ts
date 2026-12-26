@@ -1,4 +1,3 @@
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
@@ -7,13 +6,12 @@ import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
+import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
-import { getStreamedEvents } from "../_test-utils/parse-stream-events";
+import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
 import { getStartMock } from "../_test-utils/start-mock";
 import { levelTestAudioWorkflow } from "./level-test-audio-workflow";
 import { levelTestBankWorkflow } from "./level-test-bank-workflow";
-
-const TEST_LEVELS = LEVEL_TEST_LEVELS;
 
 function mockWriter(passage: string) {
   vi.mocked(generateLevelTestBankPart).mockImplementation(async ({ level, part }) =>
@@ -21,40 +19,15 @@ function mockWriter(passage: string) {
   );
 }
 
-function voicedAudio(): Awaited<ReturnType<typeof voiceClipWithModel>> {
-  return {
-    clip: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 2400,
-      format: "mp3",
-      provenance: writtenLevel({ level: "A1", passage: "voice" }).provenance,
-    },
-    status: "voiced",
-  };
-}
-
 function freshPair() {
   return { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
-}
-
-function streamedSteps() {
-  return getStreamedEvents().map((event) => `${String(event.step)}:${String(event.status)}`);
 }
 
 describe(levelTestBankWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateLevelTestBankPart).mockReset();
 
-    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedAudio());
-
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${pathname}`,
-    }));
+    mockClipVoice();
   });
 
   it("writes the pair's questions once, saying so on its stream", async () => {
@@ -73,7 +46,7 @@ describe(levelTestBankWorkflow, () => {
 
     expect(
       writes.filter((input) => input.part === "confirmations").map((input) => input.level),
-    ).toStrictEqual([...TEST_LEVELS]);
+    ).toStrictEqual([...LEVEL_TEST_LEVELS]);
 
     expect(
       writes.every(
@@ -97,7 +70,7 @@ describe(levelTestBankWorkflow, () => {
       vi
         .mocked(checkLevelTestQuestions)
         .mock.calls.map(([input]) => new Set(input.questions.map((question) => question.passage))),
-    ).toStrictEqual(TEST_LEVELS.map((level) => new Set([`Bank ${level}`])));
+    ).toStrictEqual(LEVEL_TEST_LEVELS.map((level) => new Set([`Bank ${level}`])));
 
     expect(streamedSteps()).toStrictEqual([
       "writeLevelTestBank:started",
@@ -105,7 +78,7 @@ describe(levelTestBankWorkflow, () => {
     ]);
 
     await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "ready" });
-    expect(generateLevelTestBankPart).toHaveBeenCalledTimes(7 * TEST_LEVELS.length);
+    expect(generateLevelTestBankPart).toHaveBeenCalledTimes(7 * LEVEL_TEST_LEVELS.length);
   });
 
   it("announces the test is ready and leaves its listening clips to the bank's audio run", async () => {
@@ -147,7 +120,7 @@ describe(levelTestBankWorkflow, () => {
       });
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
-      const levels = TEST_LEVELS.map((level) => writtenLevel({ level, passage: "Other" }));
+      const levels = LEVEL_TEST_LEVELS.map((level) => writtenLevel({ level, passage: "Other" }));
 
       await db
         .update(tables.languageLevelTests)

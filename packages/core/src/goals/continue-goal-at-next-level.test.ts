@@ -1,11 +1,13 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../analytics/server";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { courseGoalFixture } from "../view-models/_test-utils/course-goal";
@@ -45,8 +47,7 @@ describe(continueGoalAtNextLevel, () => {
       status: "unauthorized",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
@@ -287,13 +288,12 @@ describe(continueGoalAtNextLevel, () => {
           .update(tables.plans)
           .set({
             graph: {
-              skills: fixture.skills.map((skill, index) => ({
-                courseIds: [index === 0 ? second.id : fixture.course.id],
-                lessons: 1,
-                name: skill.name,
-                round: 0,
-                skillId: skill.id,
-              })),
+              skills: plannedSkills(
+                fixture.skills.map((skill, index) => ({
+                  ...skill,
+                  courseIds: [index === 0 ? second.id : fixture.course.id],
+                })),
+              ),
             },
           })
           .where(eq(tables.plans.id, fixture.plan.id));

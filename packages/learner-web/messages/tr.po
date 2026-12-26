@@ -98,7 +98,6 @@ msgid "Brands to follow"
 msgstr "Takip edilecek markalar"
 
 #: src/brands/following-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
 msgstr "Markalar"
@@ -718,10 +717,9 @@ msgid "Get started"
 msgstr "Başlarken"
 
 #. [start-button] Starts a course from its page.
-#. [start-button] Button to start a lesson once it is ready.
 #. [start-button] Button that starts a learning activity.
 #: src/company/course-screen.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 #: src/lesson/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -752,7 +750,6 @@ msgid "What you’d do"
 msgstr "Yapacakların"
 
 #: src/company/job-plan.tsx
-#: src/company/request-client.tsx
 #: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
@@ -879,7 +876,7 @@ msgstr "Zoonk’ta öğren"
 #: src/company/request-actions.tsx
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
@@ -990,6 +987,12 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Ayarlar"
 
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "Uygulamayı indir"
+
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx
 #: src/settings/settings-links.tsx
@@ -1047,14 +1050,14 @@ msgid "Page not found"
 msgstr "Sayfa bulunamadı"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "shell.xUnZ3u"
-msgid "Check your connection and try again."
-msgstr "Bağlantını kontrol edip tekrar dene."
-
-#: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"
 msgid "This page didn’t load"
 msgstr "Bu sayfa yüklenemedi"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Bağlantını kontrol edip tekrar dene."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"
@@ -1065,17 +1068,6 @@ msgstr "Tekrar dene"
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Yüklüyoruz"
-
-#: src/components/learn/journey-page-bar.tsx
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
 
 #: src/components/learn/not-found-words.tsx
 msgctxt "EdX_cR"
@@ -1159,10 +1151,11 @@ msgctxt "CJ4yhP"
 msgid "Build a plan for the whole subject"
 msgstr "Konunun tamamı için bir plan oluştur"
 
+#. A goal written for the learner from a quick explanation. {title} is the explanation's title, quoted whole: “I want to understand “How volcanoes form” in depth”.
 #: src/explain/explain-client.tsx
-msgctxt "xuyfqZ"
-msgid "I want to understand {topic} in depth"
-msgstr "{topic} konusunu derinlemesine anlamak istiyorum"
+msgctxt "PoJqmL"
+msgid "I want to understand “{title}” in depth"
+msgstr "“{title}” konusunu derinlemesine anlamak istiyorum"
 
 #: src/frame/company-links.tsx
 msgctxt "9AcATF"
@@ -1346,41 +1339,6 @@ msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "Bu ders hakkında"
 
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "Dersini hazırlıyoruz"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "RV5w7O"
-msgid "This lesson isn’t ready yet"
-msgstr "Bu ders henüz hazır değil"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "Dersin hazır"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "x0ieQd"
-msgid "We couldn’t get this lesson ready"
-msgstr "Bu dersi hazırlayamadık"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "Hazırlamamız birkaç dakika sürüyor."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "clDFQB"
-msgid "It keeps going if you leave."
-msgstr "Çıksan da hazırlamaya devam ederiz."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "Hazırla"
-
 #: src/lesson/lesson-waiting.tsx
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
@@ -1549,6 +1507,16 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Dil planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
 
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
 #: src/plan/plan-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
@@ -1579,7 +1547,6 @@ msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."
 msgstr "Cevapların, sana sunulan örnekleri ve arkadaşını şekillendirir. Her şey isteğe bağlı."
 
-#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
 #. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/settings/appearance-page.tsx
 #: src/settings/settings-links.tsx

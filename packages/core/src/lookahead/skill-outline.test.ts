@@ -1,6 +1,11 @@
 import { db, eq, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
   courseChapterFixture,
@@ -38,15 +43,9 @@ async function farPlan({ beginner = 2, isAnonymous = false } = {}) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: all.map((skill) => ({
-        area: null,
-        courseIds: [course.id],
-        lessons: 12,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        all.map((skill) => ({ ...skill, courseIds: [course.id], lessons: 12 })),
+      ),
     },
   });
 
@@ -178,6 +177,17 @@ describe(requestSkillOutline, () => {
     });
 
     await expect(countOutlineUses(user.id)).resolves.toBe(1);
+
+    await db
+      .update(tables.lessons)
+      .set({ setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, lesson.id));
+
+    await db.delete(tables.skillOutlineAsks).where(eq(tables.skillOutlineAsks.goalId, goal.id));
+
+    await expect(
+      requestSkillOutline({ goalId: goal.id, skillId: first?.id ?? "" }),
+    ).resolves.toMatchObject({ status: "start" });
   });
 
   it("asks again for free after its run ended, and an earlier run's end leaves the new ask", async () => {

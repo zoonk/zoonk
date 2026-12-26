@@ -5,7 +5,6 @@ import {
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { EmptySkillGraphError } from "./_utils/empty-skill-graph-error";
 import { findRedraftProblems, redraftFlawedSections } from "./_utils/graph-drafts";
-import { normalizeRounds, sumSkillHours } from "./_utils/graph-rounds";
 import { addLibraryCourses, formatLibrarySkills } from "./_utils/library-skills";
 import { type SkillGraph, normalizeSkillGraph, toKey } from "./_utils/normalize-skill-graph";
 import {
@@ -169,16 +168,4 @@ export function normalizeNoticeSections({
         prerequisites: skill.prerequisites.map((key) => originalKeys.get(key) ?? `notice-${key}`),
       },
     }));
-}
-
-export function sizeNoticeRounds({
-  roundCount,
-  skills,
-}: {
-  roundCount: number;
-  skills: SkillGraph["skills"];
-}) {
-  const { phases } = normalizeRounds({ keepRoundSlots: true, roundCount, skills });
-
-  return { estimatedHours: sumSkillHours(skills), phases };
 }

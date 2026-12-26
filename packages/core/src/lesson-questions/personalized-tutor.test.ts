@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import { db, foundRow, tables } from "@zoonk/db";
@@ -6,10 +5,10 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { describe, expect, it, vi } from "vitest";
+import { askQuestion, claimAnswer } from "./_test-utils/ask-question";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
 import { startTutorAnswer } from "./tutor-answer";
 
 vi.mock("@zoonk/ai/tasks/lessons/lesson-question", async (original) => ({
@@ -58,16 +57,13 @@ async function questionWithNeeds(task: "goal" | "lesson") {
   const goal = await goalFixture({ userId: fixture.user.id });
   await planFixture({ goalId: goal.id, graph: { skills: [] } });
 
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question: "What comes next?", requestId: randomUUID() },
+  const created = await askQuestion({
+    context: { kind: "plan" },
+    question: "What comes next?",
     target: buddyTarget(goal.id),
   });
 
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, got ${created.status}`);
-  }
-
-  return { ...fixture, question: created.question };
+  return { ...fixture, question: created };
 }
 
 describe("personal tutor inputs", () => {
@@ -75,13 +71,9 @@ describe("personal tutor inputs", () => {
     "passes sayings, consented conditions and the address form to the %s task with memory off",
     async (task) => {
       const { question } = await questionWithNeeds(task);
-      const claimed = await claimLessonQuestionAnswer({ questionId: question.id });
+      const claimed = await claimAnswer(question.id);
 
-      if (claimed.status !== "ready") {
-        throw new Error(`Expected a ready claim, got ${claimed.status}`);
-      }
-
-      startTutorAnswer(claimed.claim);
+      startTutorAnswer(claimed);
       const generate = task === "goal" ? streamGoalTutorAnswer : streamLessonQuestionAnswer;
 
       expect(generate).toHaveBeenCalledWith(

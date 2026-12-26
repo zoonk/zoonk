@@ -23,14 +23,18 @@ private struct FillTableActivity: View {
   let fields: Fields
   @State private var selected: String?
   @ActivityState("amount") private var input = ""
-  @Environment(\.locale) private var locale
+  @Environment(\.contentLocale) private var contentLocale
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
   private var checked: Bool { context.result != nil }
   private var active: String? {
-    selected
-      ?? fields.grid.flatMap { $0 }.first { slot in
-        slot.unit == nil && slot.id.map { pairs[$0] == nil } == true
-      }?.id
+    if let selected { return selected }
+
+    let empty = fields.grid.joined().first { (slot: Slot) -> Bool in
+      guard slot.unit == nil, let id = slot.id else { return false }
+      return pairs[id] == nil
+    }
+
+    return empty?.id
   }
   private var receipt: Bool { fields.arrangement == .receipt }
   private var paired: Bool { fields.arrangement == .pairs }
@@ -135,17 +139,11 @@ private struct FillTableActivity: View {
       Text(verbatim: p.text).bold()
     }
   }
-  private func minor(_ raw: String) -> String? {
-    let number = raw.replacingOccurrences(of: ",", with: ".")
-    guard number.wholeMatch(of: /^-?[0-9]{1,7}(?:\.[0-9]{0,2})?$/) != nil,
-      let amount = Decimal(string: number, locale: Locale(identifier: "en_US_POSIX"))
-    else { return nil }
-    return NSDecimalNumber(decimal: amount * 100).stringValue
-  }
   private func value(_ id: String, unit: String?) -> String {
     guard let raw = pairs[id] else { return "" }
     if let unit, let cents = Int(raw) {
-      return unit + " " + (Decimal(cents) / 100).formatted(.number.grouping(.never).locale(locale))
+      return unit + " "
+        + (Decimal(cents) / 100).formatted(.number.grouping(.never).locale(contentLocale))
     }
     return (fields.facts + fields.extras).first { $0.id == raw }?.text ?? ""
   }
@@ -165,7 +163,7 @@ private struct FillTableActivity: View {
               get: { input.isEmpty ? String(shown.dropFirst(unit.count + 1)) : input },
               set: {
                 input = $0
-                set(id, minor($0))
+                set(id, readTableAmount($0, locale: contentLocale))
               })
           )
           .keyboardType(.decimalPad).accessibilityLabel(Text(verbatim: position))

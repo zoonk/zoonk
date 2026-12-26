@@ -1,6 +1,5 @@
 import Foundation
 
-/// A milestone's title and the line under it, on the story's milestone screen.
 struct MilestoneCopy {
   let milestone: Milestone
   /// The buddy's name, as the learner sees it.
@@ -9,8 +8,10 @@ struct MilestoneCopy {
   var title: String {
     switch milestone.kind {
     case "belt":
-      beltName(milestone.key).map {
-        String(localized: "\($0)!", table: "Session", comment: "A new belt's ceremony title")
+      ProgressBelt(rawValue: milestone.key).map {
+        String(
+          localized: "\(String(localized: $0.localizedTitle))!", table: "Session",
+          comment: "A new belt's ceremony title")
       } ?? String(localized: "A new belt!", table: "Session", comment: "A new belt's ceremony")
     case "buddyStage":
       String(

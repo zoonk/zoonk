@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
@@ -10,10 +10,10 @@ import { proposeTutorPlanChange } from "../lesson-questions/propose-tutor-plan-c
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
 import { parsePlanSettings } from "../plans/path/plan-state";
+import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import { PATH_ZONE, pathGoalFixture, settleItems } from "./_test-utils/path-goal";
-import { expectStudy } from "./_test-utils/play-stop";
+import { readNext } from "./_test-utils/play-stop";
 import { deferMock } from "./defer-mock";
-import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
 
@@ -25,27 +25,16 @@ const FRIDAY = new Date("2026-10-02T12:00:00Z");
 async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string }) {
   vi.setSystemTime(TUESDAY);
 
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "How it's scored", method: "raw" },
-        sections:
-          days === 2
-            ? (CGU.mock?.sections ?? []).map((section) => ({
-                ...section,
-                day: section.kind === "written" ? 1 : 2,
-              }))
-            : [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
-        timeLimitMinutes: 30,
-        totalQuestions: 18,
-      },
-      rules: [],
-      subjects: [],
-    },
+  const blueprint = await mockBlueprintFixture({
+    sections:
+      days === 2
+        ? (CGU.mock?.sections ?? []).map((section) => ({
+            ...section,
+            day: section.kind === "written" ? 1 : 2,
+          }))
+        : [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
+    timeLimitMinutes: 30,
+    totalQuestions: 18,
   });
 
   const fixture = await pathGoalFixture({
@@ -62,9 +51,7 @@ async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string 
       .update(tables.items)
       .set({ examBlueprintId: blueprint.id })
       .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } })),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" }),
+    subscriptionFixture({ referenceId: fixture.user.id }),
   ]);
 
   const firstBlock = fixture.items.find((item) => item.kind !== "lesson")?.position ?? 0;
@@ -103,11 +90,6 @@ async function buddyAnswer({ goalId, userId }: { goalId: string; userId: string 
   );
 
   return { questionId: question.id, revision: 1 };
-}
-
-async function readNext(goalId: string) {
-  const read = await getGoalNext({ goalId, timeZone: PATH_ZONE });
-  return expectStudy(read.status === "ready" ? read.next : undefined);
 }
 
 function blockKinds(next: Awaited<ReturnType<typeof readNext>>) {

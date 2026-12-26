@@ -184,7 +184,7 @@ private struct TakenColumn: View {
 
   var body: some View {
     let share = share
-    let percent = share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+    let percent = share.formatted(.share())
     let axis = labeled && dated ? AxisDate(mock.finishedAt) : nil
     let date =
       axis.map { [$0.day, $0.year].compactMap(\.self).joined(separator: " ") }

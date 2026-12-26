@@ -1,20 +1,13 @@
 import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../../analytics/server";
 import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { profileAnswerInputSchema } from "./profile-question-contract";
-
-async function learner() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
-}
 
 function events(name: string) {
   return vi
@@ -50,7 +43,7 @@ const CASES = [
 
 describe("profile write analytics", () => {
   it("reports counts without exposing personalized tool ids or entered names", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     await learningProfileFixture({ suggestedTools: ["PRIVATE suggestion"], userId: user.id });
     const flush = runDeferredWork();
 
@@ -71,7 +64,7 @@ describe("profile write analytics", () => {
   it.each(CASES)(
     "sends only counts and allowed option ids for $input.question in settings",
     async ({ input, properties }) => {
-      const user = await learner();
+      const user = await signInLearner();
       const flush = runDeferredWork();
 
       await expect(
@@ -113,7 +106,7 @@ describe("profile write analytics", () => {
       properties: { outcome: "answered", question: "learningSupport" },
     },
   ])("omits sensitive answer details from $input.question", async ({ input, properties }) => {
-    await learner();
+    await signInLearner();
     const flush = runDeferredWork();
     await answerProfileQuestion({ input: profileAnswerInputSchema.parse(input), locale: "en" });
     await flush();
@@ -126,7 +119,7 @@ describe("profile write analytics", () => {
   });
 
   it("tracks an onboarding decline and its question once across resends", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
     const flush = runDeferredWork();
 
@@ -164,7 +157,7 @@ describe("profile write analytics", () => {
   });
 
   it("counts only remaining questions for Skip all and does not count its replay", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: ["tools"] },
@@ -201,7 +194,7 @@ describe("profile write analytics", () => {
   });
 
   it("respects the usage-data choice for saves and bulk skips", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     const [goal] = await Promise.all([
       goalFixture({ planRevealedAt: null, userId: user.id }),

@@ -5,6 +5,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
+import { wait } from "@zoonk/utils/wait";
 import { ArrowUpIcon, FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
@@ -39,12 +40,6 @@ const READ_CHECK_MS = 3000;
 
 /** No `outcome` yet while the question waits for the material's reading or for its answer. */
 type Turn = { id: string; outcome: MaterialQuestionOutcome | null; question: string };
-
-function wait(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
 
 /**
  * Sending is the request: while the material is still being read the server says so before it
@@ -252,7 +247,7 @@ export function MaterialQuestions({
               </div>
             ) : (
               <p className="flex items-center gap-2 text-sm" ref={keepBoxInView} role="status">
-                <Spinner className="size-4" />
+                <Spinner aria-hidden="true" className="size-4" />
                 {t("Reading your material…")}
               </p>
             )}

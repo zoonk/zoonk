@@ -161,16 +161,15 @@ const FIXTURES: Fixture[] = [
   {
     bad: [
       "export const A = <QuestionActions><QuestionMainAction /><TutorAskButton /></QuestionActions>;",
-      "export const B = <BottomBarActions>{shown && <AskTutorEntry size='task' />}</BottomBarActions>;",
+      "export const B = <BottomBarActions>{shown && <AskTutorEntry />}</BottomBarActions>;",
       "export const C = <header><MainAskTutor target={target} /></header>;",
       "export const D = <TaskActions><>{open ? <AskBuddy /> : null}</></TaskActions>;",
     ],
     good: [
       "export const A = <QuestionActions ask={<TutorAskButton />}><QuestionMainAction /></QuestionActions>;",
-      "export const B = <BottomBarActions ask={shown && <AskTutorEntry size='task' />} />;",
+      "export const B = <BottomBarActions ask={shown && <AskTutorEntry />} />;",
       "export const C = { button: <TutorAskButton /> };",
       "export function D() { return <AskTutor target={target} tutor={tutor} />; }",
-      "export const E = <ul><AskTutorEntry appearance='row' /></ul>;",
     ],
     rule: "buddy-in-ask",
     skipped: { "fixture.test.tsx": "export const A = <div><AskTutorEntry /></div>;" },

@@ -1,4 +1,4 @@
-import { AppleSubscriptionError } from "@zoonk/core/subscriptions/sync-apple-subscription";
+import { AppleSubscriptionError } from "@zoonk/core/subscriptions/apple-subscription-error";
 import { describe, expect, it } from "vitest";
 import { getAppleSubscriptionErrorResponse } from "./apple-subscription-error";
 

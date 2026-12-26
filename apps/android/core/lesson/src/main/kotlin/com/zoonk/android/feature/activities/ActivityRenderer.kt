@@ -18,6 +18,7 @@ import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.ActivityRoundedAnswer
 import com.zoonk.api.models.PlayScore
+import java.util.Locale
 
 /** [Explore] draws the canvas on an explanation screen: nothing to answer, and [ActivityProps.expected] is the solved end state when the template checks only that. */
 enum class ActivityPhase { Answering, Checked, Explore }
@@ -70,6 +71,9 @@ data class ActivityProps(
 
 enum class CanvasQuestion { Waiting, Editing, Ready }
 
+/** How the lesson itself writes its numbers, whatever language the app is in. */
+val LocalContentLocale = staticCompositionLocalOf<Locale> { Locale.getDefault() }
+
 val LocalCanvasQuestion = staticCompositionLocalOf<MutableState<CanvasQuestion>?> { null }
 
 @Composable
@@ -113,6 +117,8 @@ class ActivityRenderer(
     val explain: ActivityExplain? = null,
     val practice: PracticeTool = PracticeTool(),
     val numericQuestionAsTitle: (ActivityStepContent) -> Boolean = { false },
+    /** The canvas asks something of its own first and holds the check question back, through [LocalCanvasQuestion]. */
+    val asksFirst: (ActivityStepContent) -> Boolean = { false },
 )
 
 class PracticeTool(

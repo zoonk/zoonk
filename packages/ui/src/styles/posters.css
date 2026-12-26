@@ -491,6 +491,45 @@
   background: #fff;
 }
 
+/* A phone around a whole screen: its edge, the room of its status bar and its camera. */
+.st-piece[data-device] {
+  --edge: calc(var(--w) * 0.026 * var(--u));
+  border: var(--edge) solid #10121e;
+  border-radius: calc(var(--w) * 0.15 * var(--u));
+  padding-top: calc(var(--w) * 0.125 * var(--u));
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--w) * 0.035 * var(--u));
+    left: 50%;
+    width: calc(var(--w) * 0.29 * var(--u));
+    height: calc(var(--w) * 0.082 * var(--u));
+    border-radius: calc(var(--w) * var(--u));
+    background: #10121e;
+    translate: -50% 0;
+  }
+
+  &[data-device="android"] {
+    border-radius: calc(var(--w) * 0.11 * var(--u));
+
+    &::before {
+      width: calc(var(--w) * 0.055 * var(--u));
+      height: calc(var(--w) * 0.055 * var(--u));
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    /* The captures' own dark paper. */
+    background: #161621;
+    border-color: #2a2d3d;
+
+    &::before {
+      background: #000;
+    }
+  }
+}
+
 .st-figure {
   height: auto;
   filter: drop-shadow(0 calc(10 * var(--u)) calc(10 * var(--u)) #09173822);

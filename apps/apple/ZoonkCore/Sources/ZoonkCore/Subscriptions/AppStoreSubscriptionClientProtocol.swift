@@ -3,11 +3,6 @@ import Foundation
 public struct AppStoreSubscriptionTransactionVersion: Hashable, Sendable {
   public let signedDate: Date
   public let transactionID: UInt64
-
-  public init(signedDate: Date, transactionID: UInt64) {
-    self.signedDate = signedDate
-    self.transactionID = transactionID
-  }
 }
 
 public struct AppStoreSubscriptionTransaction: Sendable {

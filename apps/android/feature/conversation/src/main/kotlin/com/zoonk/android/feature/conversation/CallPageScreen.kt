@@ -14,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,6 +43,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.HeldSlot
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
@@ -51,6 +51,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.bleed
@@ -105,14 +106,7 @@ internal fun CallPageScreen(
                 )
             CallPageModel(source, app.conversations)
         }
-    val exits =
-        remember(navigator) {
-            object : ConversationExits {
-                override fun close() = navigator.closeTask()
-
-                override fun open(route: AppRoute) = navigator.open(route)
-            }
-        }
+    val exits = rememberConversationExits(navigator)
     CallPageContent(model, exits) { id, opened, preview ->
         ConversationEntry(id, app, exits, ask, opened?.startWith, route.from, expected = opened?.expected, preview = preview)
     }
@@ -306,12 +300,11 @@ internal fun PreparingCall(
         bottomBar = {
             CallAccess(page, model.refusal, exits, type, choosingSituation = choose) {
                 if (model.refusal == CallStart.Failed) {
-                    Text(stringResource(R.string.conversation_start_failed), color = MaterialTheme.colorScheme.error)
+                    InlineFailure(stringResource(R.string.conversation_start_failed))
                 }
-                StartCallButton(
-                    starting = model.busy,
+                Button(
+                    busy = model.busy,
                     enabled = !choose || text.text.isNotBlank(),
-                    label = stringResource(R.string.conversation_get_ready),
                     modifier = Modifier.barAction(),
                     onClick = {
                         val source = model.source
@@ -322,7 +315,7 @@ internal fun PreparingCall(
                             model.prepare(source)
                         }
                     },
-                )
+                ) { Text(stringResource(R.string.conversation_get_ready)) }
             }
         },
     ) {
@@ -343,7 +336,7 @@ internal fun PreparingCall(
             }
             item("examples") {
                 Column(Modifier.callItem()) {
-                    SectionTitle(stringResource(R.string.speaking_examples))
+                    SectionHeader(stringResource(R.string.speaking_examples))
                     listOf(R.string.speaking_breakfast, R.string.speaking_ticket).forEach { id ->
                         val example = stringResource(id)
                         ListRow(
@@ -361,7 +354,7 @@ internal fun PreparingCall(
                 Column(Modifier.callItem()) {
                     val activity = page?.activity
                     val labels = if (activity == null) topics else listOf(taskActivity(activity, topics.first()))
-                    SectionTitle(stringResource(R.string.conversation_practice_topics))
+                    SectionHeader(stringResource(R.string.conversation_practice_topics))
                     labels.forEach { ChecklistRow(AnnotatedString(it), done = false) }
                 }
             }

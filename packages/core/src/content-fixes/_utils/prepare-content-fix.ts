@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getScreenReadingTexts, holdsQuote } from "../../library/steps/question-bases";
@@ -63,15 +64,17 @@ export function targetsOf(change: StoredChange): FixTarget[] {
   return findStoredHandler(change).targets(change);
 }
 
-function targetKey({ id, model, part }: FixTarget): string {
-  return `${model}:${id}:${part}`;
+export function writtenKeys(changes: readonly StoredChange[]): Set<string> {
+  return new Set(
+    changes.flatMap((change) =>
+      targetsOf(change).map(({ id, model, part }) => `${model} ${id} ${part}`),
+    ),
+  );
 }
 
 /** Two changes of one fix writing the same thing would leave only the last one's value. */
 function overlapProblem(changes: readonly StoredChange[]): string | null {
-  const keys = changes.flatMap((change) => [
-    ...new Set(targetsOf(change).map((target) => targetKey(target))),
-  ]);
+  const keys = changes.flatMap((change) => [...writtenKeys([change])]);
 
   return new Set(keys).size === keys.length
     ? null
@@ -138,17 +141,6 @@ function screenContents(changes: readonly StoredChange[]): Map<string, Json> {
   );
 }
 
-function uniqueEffects(effects: readonly ContentFixEffect[]): ContentFixEffect[] {
-  const seen = new Set<string>();
-
-  return effects.filter((effect) => {
-    const key = JSON.stringify(effect);
-    const isNew = !seen.has(key);
-    seen.add(key);
-    return isNew;
-  });
-}
-
 /** Applying a screen fix deletes what our models explained about it, so the same fix can't edit one. */
 async function deletedExplanationProblem(
   db: TransactionClient,
@@ -186,12 +178,25 @@ async function deletedExplanationProblem(
 /** Each decides whether its row exists at all, so nothing else changes that row in the same fix. */
 const STANDALONE_OPS: ReadonlySet<string> = new Set(["archive", "create", "restore"]);
 
+/** A wording is checked against the exam as stored, so the exam can't change under it. */
+function examWordsProblem(changes: readonly StoredChange[]): string | null {
+  const words = changes.filter((change) => change.model === "ExamBlueprintWords");
+
+  return words.length > 0 && words.length < changes.length
+    ? "This changes both an exam and its wording. Propose the exam first, and the wording once it's approved."
+    : null;
+}
+
 async function unitProblem(
   db: TransactionClient,
   { changes, scope, unit }: { changes: readonly StoredChange[]; scope: FixScope; unit: FixUnit },
 ): Promise<string | null> {
   if (unit.kind === "item") {
     return deletedExplanationProblem(db, changes);
+  }
+
+  if (unit.kind === "examBlueprint") {
+    return examWordsProblem(changes);
   }
 
   if (unit.kind !== "lesson" || changes.some((change) => STANDALONE_OPS.has(change.op))) {
@@ -306,5 +311,5 @@ export async function withEffects(
     ...(isVocabularyUnit(unit) ? await vocabularyEffects(db, { changes, unit }) : []),
   ];
 
-  return { changes, effects: uniqueEffects(effects), media, unit };
+  return { changes, effects: uniqueBy(effects, (effect) => JSON.stringify(effect)), media, unit };
 }

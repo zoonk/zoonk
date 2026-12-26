@@ -1,17 +1,12 @@
 package com.zoonk.android.feature.onboarding.start
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
-import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.feature.onboarding.SavingChoiceList
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.TitledSheet
 
 /** Main's `GoalPurpose`: what a learn goal is for, which shapes how its plan goes. */
@@ -44,10 +39,9 @@ internal fun PurposeSheet(
     pending: Boolean = false,
     failed: Boolean = false,
 ) {
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val title = stringResource(R.string.onboarding_purpose_title)
     TitledSheet(title = title, onDismiss = onDismiss) {
-        ChoiceList(
+        SavingChoiceList(
             choices =
                 GoalPurpose.entries.map {
                     Choice(
@@ -58,19 +52,12 @@ internal fun PurposeSheet(
                         },
                     )
                 },
-            value = (picked.takeIf { pending } ?: value).ifEmpty { null },
+            value = value.ifEmpty { null },
             label = title,
-            readOnly = pending,
-            busyValue = picked.takeIf { pending },
-            onChange = {
-                if (it == value) {
-                    onDismiss()
-                } else {
-                    picked = it
-                    onPick(it)
-                }
-            },
+            pending = pending,
+            onDismiss = onDismiss,
+            onPick = onPick,
         )
-        if (failed) Text(stringResource(R.string.onboarding_save_failed), color = MaterialTheme.colorScheme.error)
+        if (failed) InlineFailure(stringResource(R.string.onboarding_save_failed))
     }
 }

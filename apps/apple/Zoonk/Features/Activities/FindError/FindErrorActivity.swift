@@ -32,10 +32,6 @@ private struct FindErrorCanvas: View {
   let fields: FindErrorFields
   let context: ActivityCanvasContext
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var pickedId: String? {
     context.answer?.ids?.first
   }
@@ -98,7 +94,7 @@ private struct FindErrorCanvas: View {
       }
     }
     .buttonStyle(ActivityTileStyle(mark: mark))
-    .disabled(isChecked)
+    .disabled(context.phase.isChecked)
     .modifier(PickKey(index: index))
     .accessibilityLabel(
       Text(
@@ -109,7 +105,7 @@ private struct FindErrorCanvas: View {
   }
 
   private func mark(for step: FindErrorFields.Step) -> ActivityTileMark {
-    if isChecked {
+    if context.phase.isChecked {
       if step.id == fields.errorStepId {
         return .right
       }
@@ -136,7 +132,6 @@ private struct FindErrorCanvas: View {
   }
 }
 
-/// Main's `FindErrorExplain`: which step is wrong, what it should say, and why.
 private struct FindErrorExplain: View {
   let fields: FindErrorFields
   let isCorrect: Bool

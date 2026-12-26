@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EmailAddress } from "@zoonk/ui/components/email-address";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { ArrowRightIcon, UserRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -23,7 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Log in to the Zoonk CLI") };
 }
 
-/** The terminal that asked, an arrow, the account it asks for: the code in both is what to match. */
 function LoginDiagram({
   access,
   account,
@@ -92,7 +92,7 @@ function AccountAvatar({ image, name }: { image?: string | null; name: string })
   return (
     <Avatar className="size-full text-2xl">
       <AvatarImage src={image || undefined} />
-      <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
+      <AvatarFallback>{firstCharacter(name).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
 }

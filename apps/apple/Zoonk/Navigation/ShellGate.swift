@@ -48,21 +48,32 @@ struct ShellGate<Content: View>: View {
   let title: LocalizedStringResource
   var description: LocalizedStringResource?
   var startsGoalHere = false
+  /// The page opens over everything, so its gate brings the close button its content would.
+  var isTask = false
   @ViewBuilder let content: Content
 
   var body: some View {
     let access = LearnerAccess(
       session: session, summary: learner.summary.value, requirement: requirement)
 
+    if isTask, access != .allowed, access != .loadingGoal {
+      NavigationStack {
+        gate(access).closesTask()
+      }
+    } else {
+      gate(access)
+    }
+  }
+
+  @ViewBuilder
+  private func gate(_ access: LearnerAccess) -> some View {
     switch access {
     case .loadingGoal:
       GoalLoading()
     case .allowed:
       content
     case .unavailable where requirement == .resolvedSession:
-      NavigationStack {
-        AccountUnavailable().closesTask()
-      }
+      AccountUnavailable()
     case .unavailable:
       AccountUnavailable()
         .barTitleAfterHero(String(localized: title))

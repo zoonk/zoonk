@@ -22,7 +22,6 @@ export const TEST_CASES = [
   {
     expected: { existing: [1, 0], groups: [[0, 2], [1]] },
     id: "pt-paraphrases",
-    language: "pt",
     userInput: {
       existing: ["Mudar a senha", "Trocar meu e-mail"],
       language: "pt",
@@ -95,7 +94,6 @@ export const TEST_CASES = [
       ],
     },
     id: "de-nouns-and-politeness",
-    language: "de",
     userInput: {
       existing: ["Mein Passwort zurücksetzen"],
       language: "de",

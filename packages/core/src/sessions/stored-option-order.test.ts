@@ -1,5 +1,6 @@
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -47,13 +48,7 @@ describe("a checkpoint's saved option order", () => {
         id: blockId,
         kind: "checkpoint",
         payload: toBlockPayload({
-          checkpoint: {
-            kind: "boss",
-            mock: false,
-            passMark: 1,
-            rematch: false,
-            timeLimitMinutes: null,
-          },
+          checkpoint: bossCheckpoint(),
           itemIds: [item.id],
           shufflesOptions: order === "stored" ? undefined : true,
           sortsOptions: order === "shuffled" ? undefined : true,

@@ -61,5 +61,11 @@ export function useSettingsPaletteItems(isLoggedIn: boolean) {
       }),
       menu: getMenu("appearance"),
     }),
+    createNavigationPaletteItem({
+      id: "download",
+      keywords: "iPhone iPad iOS Android",
+      label: t("Get the app"),
+      menu: getMenu("download"),
+    }),
   ];
 }

@@ -569,11 +569,6 @@
           Text(verbatim: "3 min")
         }
 
-        ListRow(Text(verbatim: "Juros compostos"), number: 3) {
-        } trailing: {
-          DisclosureChevron()
-        }
-
         ListRow(Text(verbatim: "Unit 2 · Porcentagem")) {
         } trailing: {
           DisclosureChevron(foldIsOpen: true)
@@ -721,7 +716,10 @@
   }
 
   private struct RecordCues: View {
-    private let voice = (0..<60).map { abs(sin(Double($0) * 0.55)) * (0.35 + Double($0 % 7) / 10) }
+    private let voice: [Double] = (0..<60).map { index in
+      let wave: Double = abs(sin(Double(index) * 0.55))
+      return wave * (0.35 + Double(index % 7) / 10)
+    }
 
     var body: some View {
       VStack(alignment: .leading, spacing: 16) {
@@ -796,7 +794,7 @@
 
   private struct EmptyCatalogAPI: CourseCatalogAPIClient {
     func countCourses(language: String) async throws -> CourseCategoryCounts {
-      CourseCategoryCounts(counts: [.science: 12, .languages: 8, .math: 5], total: 25)
+      CourseCategoryCounts(counts: [.science: 12, .languages: 8, .math: 5])
     }
 
     func listCourses(query: CourseCatalogQuery) async throws -> CourseCatalogPage {
@@ -1016,7 +1014,7 @@
   /// The buddy's composer under an empty conversation, as the buddy's page draws it.
   private struct DebugComposer: View {
     @State private var conversation = TutorConversation(
-      scope: .plan(goalId: "debug", conversationId: "debug"), api: DebugTutorAPI(),
+      scope: .plan(goalId: "debug", conversationId: "debug"), api: UITestTutorAPI(),
       cache: AppCache(
         session: .preview(
           account: CurrentAccount(
@@ -1043,45 +1041,6 @@
       .task { await conversation.thread.load() }
       .navigationTitle(Text(verbatim: "Composer"))
       .navigationBarTitleDisplayMode(.inline)
-    }
-  }
-
-  private struct DebugTutorAPI: TutorAPIClient {
-    func thread(_ scope: TutorScope, cursor: String?, token: String) async throws
-      -> TutorThreadPage
-    {
-      TutorThreadPage(turns: [], hasMore: false, nextCursor: nil)
-    }
-
-    func ask(
-      _ scope: TutorScope, question: String, suggestion: String?, requestId: String, token: String
-    ) async throws -> TutorAskedQuestion {
-      throw TutorFailure.failed
-    }
-
-    func answer(questionId: String, token: String) -> AsyncThrowingStream<TutorAnswerEvent, Error> {
-      AsyncThrowingStream { $0.finish(throwing: TutorFailure.failed) }
-    }
-
-    func question(id: String, token: String) async throws -> TutorTurn {
-      throw APIError.notFound
-    }
-
-    func decideTeachingChange(id: String, status: TeachingDecision, token: String) async throws
-      -> Components.Schemas.TeachingChangeDecision
-    {
-      throw APIError.unavailable
-    }
-
-    func decidePlanChange(
-      goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
-      token: String
-    ) async throws -> Components.Schemas.PathPlanChange {
-      throw APIError.unavailable
-    }
-
-    func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool {
-      throw APIError.unavailable
     }
   }
 
@@ -1131,8 +1090,8 @@
         alternative: .ReadyAlternativeReview(.init(dueSkills: 1, kind: .review))
       ) {}
       .lonePage()
-      .navigationTitle(outline.title)
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(nil, name: Text(outline.title), reservesActions: true)
+      .toolbar(removing: .title)
       .taskClose {
         Button {
         } label: {

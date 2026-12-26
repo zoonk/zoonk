@@ -9,7 +9,7 @@ import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
-import { type PathItem } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
 import { readPracticeAmount } from "../../plans/path/study-choices";
 import { loadExamFacts } from "../../sessions/_utils/exam-structure";
 import { loadPracticeItems } from "../../sessions/_utils/load-practice";
@@ -23,7 +23,6 @@ import { type PathFacts, type ReadBlueprint } from "./path-facts";
 
 const BLOCK_PRACTICE_QUESTIONS = 6;
 
-/** A block's practice asks about six questions, and as many as a practice holds with more practice. */
 export function getBlockPracticeQuestions(facts: Pick<PathFacts, "settings" | "today">): number {
   return readPracticeAmount(facts) === "more" ? QUESTION_CAP : BLOCK_PRACTICE_QUESTIONS;
 }

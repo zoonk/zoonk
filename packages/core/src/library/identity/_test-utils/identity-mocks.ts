@@ -22,6 +22,24 @@ export function mockSearchTermsFor(write: (subject: LibraryIdentitySubject) => s
   );
 }
 
+export function holdUntilBothSearch() {
+  const bothSearching = Promise.withResolvers<null>();
+  const writeTerms = vi.mocked(generateSearchTerms).getMockImplementation();
+
+  if (!writeTerms) {
+    throw new Error("Mock the search terms before holding them.");
+  }
+
+  vi.mocked(generateSearchTerms).mockImplementation(async (input) => {
+    if (vi.mocked(generateSearchTerms).mock.calls.length === 2) {
+      bothSearching.resolve(null);
+    }
+
+    await bothSearching.promise;
+    return writeTerms(input);
+  });
+}
+
 export function mockDecision(matchId: string | null) {
   return vi
     .mocked(decideLibraryIdentity)

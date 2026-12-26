@@ -38,8 +38,8 @@ export function getResumedLoginHref({ locale, redirectTo }: AuthPageTarget) {
   return `/auth/login?${new URLSearchParams({ locale, ...(redirectTo && { redirectTo }) }).toString()}` as const;
 }
 
-export function getOtpHref({ email, locale, redirectTo }: AuthPageTarget & { email: string }) {
-  const params = new URLSearchParams({ email });
+export function getOtpHref({ codeId, locale, redirectTo }: AuthPageTarget & { codeId: string }) {
+  const params = new URLSearchParams({ code: codeId });
 
   if (redirectTo) {
     params.set("redirectTo", redirectTo);

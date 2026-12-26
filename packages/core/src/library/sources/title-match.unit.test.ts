@@ -11,6 +11,22 @@ describe(isSameDocumentTitle, () => {
     ).toBe(true);
   });
 
+  it("matches a Japanese title however it's spaced", () => {
+    expect(
+      isSameDocumentTitle({
+        found: "令和7年度 宅地建物取引士資格試験 実施要領",
+        uploaded: "宅地建物取引士資格試験実施要領",
+      }),
+    ).toBe(true);
+
+    expect(
+      isSameDocumentTitle({
+        found: "令和7年度 行政書士試験 受験案内",
+        uploaded: "宅地建物取引士資格試験実施要領",
+      }),
+    ).toBe(false);
+  });
+
   it("doesn't match another document of the same publisher", () => {
     expect(
       isSameDocumentTitle({

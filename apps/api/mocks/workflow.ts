@@ -11,17 +11,10 @@ let workflowMetadata = { ...defaultWorkflowMetadata };
 let hookConflict: HookConflict | null = null;
 let hookConflictTokens: RegExp | null = null;
 
-export const workflowReleaseLockMock = vi.fn();
 export const workflowWriteMock = vi.fn().mockResolvedValue(null);
 
 function createWritable() {
-  return {
-    getWriter: () => ({
-      close: vi.fn(),
-      releaseLock: workflowReleaseLockMock,
-      write: workflowWriteMock,
-    }),
-  };
+  return { getWriter: () => ({ close: vi.fn(), releaseLock: vi.fn(), write: workflowWriteMock }) };
 }
 
 export class FatalError extends Error {
@@ -49,7 +42,6 @@ export const createHook = vi.fn((options?: { token?: string }) => ({
 export function resetWorkflowMockState(): void {
   workflowMetadata = { ...defaultWorkflowMetadata };
 
-  workflowReleaseLockMock.mockReset();
   workflowWriteMock.mockReset().mockResolvedValue(null);
   getWorkflowMetadata.mockReset().mockImplementation(() => workflowMetadata);
   getWritable.mockReset().mockReturnValue(createWritable());

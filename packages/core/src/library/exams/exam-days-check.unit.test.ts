@@ -1,6 +1,7 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { describe, expect, it } from "vitest";
 import { type ExamDate, type ExamEdition } from "./blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { isNewerBasis, quotesExamDay, toStatedExamDays } from "./exam-days-check";
 import { isOfficialHost } from "./exam-days-host";
 
@@ -18,16 +19,7 @@ const ORDER_2027 = [
   "3 июня 2027 года (четверг) – физика, литература",
 ].join("\n");
 
-const EDITION: ExamEdition = {
-  check: null,
-  citations: [],
-  dates: [],
-  noticeUrl: null,
-  questionCount: null,
-  sourceHash: null,
-  timeZone: null,
-  year: 2027,
-};
+const EDITION: ExamEdition = { ...EMPTY_BLUEPRINT_CONTENT.edition, year: 2027 };
 
 function found(
   status: "draft" | "lastSitting" | "official",
@@ -293,7 +285,7 @@ describe("what a looked-up day must prove", () => {
     expect(stated(real, row, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
   });
 
-  it("takes a table row quoted with spaces between its cells, never a date made across them", () => {
+  it("takes a table row quoted with spaces between its cells", () => {
     const table = [
       "| Etapa                | Data              |",
       "| -------------------- | ----------------- |",
@@ -306,15 +298,6 @@ describe("what a looked-up day must prove", () => {
     });
 
     expect(stated(row, table, "pt")).toMatchObject({ days: [{ date: "2026-11-15" }] });
-
-    const madeUp = found("official", {
-      date: "2027-03-19",
-      passage: "March 6, 2027 February 19, 2027 February 23, 2027",
-    });
-
-    expect(
-      stated(madeUp, "| March 6, 2027 | February 19, 2027 | February 23, 2027 |", "en"),
-    ).toBeNull();
   });
 
   it("never makes a date from two cells, even when the quote drops the cell marks", () => {

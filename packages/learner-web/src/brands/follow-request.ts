@@ -1,8 +1,7 @@
 "use client";
 
+import { httpStatus } from "@zoonk/utils/http-status";
 import { sendFromBrowser } from "../lib/api/browser-api";
-
-const CONFLICT = 409;
 
 type FollowOutcome = "agreementNeeded" | "failed" | "saved";
 
@@ -20,7 +19,7 @@ export async function sendFollow({
     path: `/v1/me/brands/${brandId}/follow`,
   });
 
-  if (response?.status === CONFLICT) {
+  if (response?.status === httpStatus.conflict) {
     return "agreementNeeded";
   }
 

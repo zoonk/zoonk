@@ -211,18 +211,7 @@ struct LessonPaper: View {
   var body: some View {
     if contrast == .standard {
       Canvas { context, size in
-        let spacing: CGFloat = 20
-        let radius: CGFloat = 1.1
-        var dots = Path()
-
-        for x in stride(from: spacing / 2, through: size.width, by: spacing) {
-          for y in stride(from: spacing / 2, through: size.height, by: spacing) {
-            dots.addEllipse(
-              in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
-          }
-        }
-
-        context.fill(dots, with: .color(.primary.opacity(0.1)))
+        context.fillDots(size: size, spacing: 20, radius: 1.1, with: .color(.primary.opacity(0.1)))
       }
       .ignoresSafeArea()
       .accessibilityHidden(true)

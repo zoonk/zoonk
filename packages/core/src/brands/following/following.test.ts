@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -12,9 +12,10 @@ import {
   productFixture,
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { daysAgo } from "../../_test-utils/days-ago";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { whatsNewKey } from "../../library/products/whats-new-key";
 import { getLearnerSession } from "../../users/get-session";
@@ -22,10 +23,6 @@ import { followBrand, getBrandFollow, markBrandNewsSeen, unfollowBrand } from ".
 import { getTodayBrandNews, listFollowedBrands } from "./list-followed-brands";
 
 const language = "en";
-
-function daysAgo(days: number) {
-  return new Date(Date.now() - days * MS_PER_DAY);
-}
 
 async function signIn({ isGuest = false } = {}) {
   const user = await userFixture();
@@ -42,9 +39,7 @@ async function signIn({ isGuest = false } = {}) {
 async function subscribedCompany() {
   const { organization } = await brandSiteFixture({ name: `Harbor Kayaks ${randomUUID()}` });
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" });
+  await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
   return organization;
 }
@@ -191,17 +186,7 @@ describe(listFollowedBrands, () => {
       productNames: expect.arrayContaining([product.name]),
     });
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "brand",
-          provider: "stripe",
-          referenceId: organization.id,
-          status: "active",
-        })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
     await expect(readFollowed(organization.id)).resolves.toMatchObject({ id: organization.id });
 

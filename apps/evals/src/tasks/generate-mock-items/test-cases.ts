@@ -85,7 +85,6 @@ export const TEST_CASES: TestCase<GenerateMockItemsExpected, GenerateMockItemsIn
       ],
     },
     id: "pt-cebraspe-cgu-budget-law",
-    language: "pt",
     userInput: {
       count: COUNT,
       examFormat: {
@@ -144,7 +143,6 @@ export const TEST_CASES: TestCase<GenerateMockItemsExpected, GenerateMockItemsIn
       ],
     },
     id: "pt-cebraspe-cgu-judicial-review",
-    language: "pt",
     userInput: {
       count: COUNT,
       examFormat: {
@@ -208,7 +206,6 @@ export const TEST_CASES: TestCase<GenerateMockItemsExpected, GenerateMockItemsIn
       ],
     },
     id: "pt-cebraspe-cgu-procurement-law",
-    language: "pt",
     userInput: {
       count: COUNT,
       examFormat: {
@@ -267,7 +264,6 @@ export const TEST_CASES: TestCase<GenerateMockItemsExpected, GenerateMockItemsIn
       ],
     },
     id: "pt-cebraspe-cgu-audit-standards",
-    language: "pt",
     userInput: {
       count: COUNT,
       examFormat: {

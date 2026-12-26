@@ -10,10 +10,10 @@ import {
   productFixture,
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
+import { taskResult } from "@zoonk/testing/task-result";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { findGoalCourses } from "./goal-courses";
 
 const provenance = {

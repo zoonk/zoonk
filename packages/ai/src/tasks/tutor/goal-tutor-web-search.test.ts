@@ -6,7 +6,6 @@ import { type PlanScopeContext } from "../lessons/lesson-question-context";
 import { type GoalTutorSearchResult, createSearchWebTool } from "./goal-tutor-web-search";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
 vi.mock("@zoonk/utils/logger", () => ({ logWarning: vi.fn() }));
 

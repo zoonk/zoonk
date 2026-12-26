@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding.start
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -124,9 +123,8 @@ internal fun ColumnScope.UnderstoodScreen(
 ) {
     val locale = currentLocale()
     val resources = LocalResources.current
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val today = LocalDate.now(goalZone(timeZone))
-    val rows = remember(resources, locale, is24Hour, today) { UnderstoodRows(resources, locale, is24Hour, today) }
+    val rows = remember(resources, locale, today) { UnderstoodRows(resources, locale, today) }
     var clearedCountry by rememberSaveable { mutableStateOf(listOf<Int>()) }
     val firstGoalRows =
         listOfNotNull(
@@ -156,7 +154,7 @@ internal fun ColumnScope.UnderstoodScreen(
 
     OnboardingHeading(stringResource(R.string.onboarding_understood_title))
 
-    // One row's words edit at a time, and the bar saves or cancels them.
+    // One row's words edit at a time, filled as its editor opens, and the bar saves or cancels them.
     val editField = rememberTextFieldState()
     var saveEdit: (() -> Unit)? = null
 
@@ -209,7 +207,10 @@ internal fun ColumnScope.UnderstoodScreen(
                     editing = edits.editing == key,
                     saving = edits.saving != null,
                     failed = edits.failed == key,
-                    onEdit = { edits.onEdit(if (it) key else null) },
+                    onEdit = { opens ->
+                        if (opens) editField.setTextAndPlaceCursorAtEnd(editValue(understood, row))
+                        edits.onEdit(if (opens) key else null)
+                    },
                     editMaterial = onEditMaterial?.takeIf { row.materialWarning && !isCreating && edits.saving == null },
                     onSave = reviseTo,
                     editField = editField,
@@ -422,7 +423,7 @@ private fun FactRow(
             }
 
             if (editing && editor == EditorKind.Text) {
-                TextEditor(label, editValue, editLimit(row.editable), editField, onSubmitEdit)
+                TextEditor(label, editLimit(row.editable), editField, onSubmitEdit)
             } else if (editing && editor == EditorKind.Script) {
                 ReadingScriptList(
                     row.scriptChoices,
@@ -572,7 +573,6 @@ private fun RowNote(row: UnderstoodRow) {
 @Composable
 private fun TextEditor(
     label: String,
-    initial: String,
     maxLength: Int,
     state: TextFieldState,
     onSubmit: () -> Unit,
@@ -587,10 +587,7 @@ private fun TextEditor(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         onKeyboardAction = { onSubmit() },
     )
-    LaunchedEffect(Unit) {
-        state.setTextAndPlaceCursorAtEnd(initial)
-        focus.requestFocus()
-    }
+    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 private fun sourceName(source: RowSource): String {

@@ -14,21 +14,10 @@ import {
   patternPercent,
 } from "@zoonk/core/progress/score-performance";
 import { getContributionCalendarDateKey } from "@zoonk/utils/contribution-calendar";
-
-const WEEKDAY_KEYS = [
-  "sunday",
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-] as const;
-
-const DAYPART_KEYS = ["night", "morning", "afternoon", "evening"] as const;
+import { DAYPART_KEYS, WEEKDAY_KEYS } from "./openapi/schemas/current-user-progress";
 
 /** Never an instant, which a native client could shift into the day before or after. */
-function serializeLogicalDate(date: Date): string {
+export function serializeLogicalDate(date: Date): string {
   return getContributionCalendarDateKey(date);
 }
 

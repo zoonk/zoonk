@@ -4,7 +4,7 @@ import NaturalLanguage
 public enum AnswerDiff {
   public typealias Part = VerdictDiff.Part
 
-  private struct Token {
+  struct Token {
     let key: String
     let text: String
   }
@@ -76,7 +76,8 @@ public enum AnswerDiff {
     var rest = answer[...]
 
     for correction in corrections {
-      guard !correction.wrong.isEmpty, let range = rest.range(of: correction.wrong) else {
+      guard !correction.wrong.isEmpty, let range = place(of: correction.wrong, in: rest)
+      else {
         return nil
       }
 
@@ -99,6 +100,39 @@ public enum AnswerDiff {
     placed.append(Part(kind: .same, text: String(rest)))
 
     return joined(placed)
+  }
+
+  /// The first place `wrong` stands on its own, not as the start of a contraction ("you" in
+  /// "you're"), or the first at all when it's only ever part of a word.
+  private static func place(of wrong: String, in rest: Substring) -> Range<String.Index>? {
+    let first = rest.range(of: wrong)
+    var found = first
+
+    while let range = found {
+      if !isInsideWord(rest, range.lowerBound), !isInsideWord(rest, range.upperBound),
+        rest[range.upperBound...].prefixMatch(of: /['’]\p{L}/) == nil
+      {
+        return range
+      }
+
+      found = rest.range(of: wrong, range: rest.index(after: range.lowerBound)..<rest.endIndex)
+    }
+
+    return first
+  }
+
+  /// Whether the text runs on across `index`, inside a word of a script that puts spaces between
+  /// words. `rest` may start mid-sentence, so what's before it counts too.
+  private static func isInsideWord(_ rest: Substring, _ index: String.Index) -> Bool {
+    let text = rest.base
+
+    guard index > text.startIndex, index < text.endIndex else {
+      return false
+    }
+
+    return [text[text.index(before: index)], text[index]].allSatisfy {
+      ($0.isLetter || $0.isNumber) && !isUnspaced(String($0))
+    }
   }
 
   private static func joined(_ parts: [Part]) -> [Part] {
@@ -220,7 +254,7 @@ public enum AnswerDiff {
     }
   }
 
-  private static func walk(_ said: [Token], _ right: [Token]) -> [Part] {
+  static func walk(_ said: [Token], _ right: [Token]) -> [Part] {
     var lengths = Array(
       repeating: Array(repeating: 0, count: right.count + 1), count: said.count + 1)
 
@@ -276,10 +310,21 @@ public enum AnswerDiff {
         return .same(words(.same))
       }
 
-      let right = Edges(words(.right))
+      let right = split(words(.right))
       return .changed(
-        lead: right.lead, wrong: Edges(words(.wrong)).core, right: right.core, trail: right.trail)
+        lead: right.lead, wrong: split(words(.wrong)).core, right: right.core, trail: right.trail)
     }
+  }
+
+  /// The punctuation at a run's ends belongs to its first and last words, so a mark that stands
+  /// alone, as French writes " !", stays in the run.
+  private static func split(_ run: String) -> (lead: String, core: String, trail: String) {
+    let words = run.split(whereSeparator: \.isWhitespace).map(String.init)
+    let lead = words.first.map { Edges($0).lead } ?? ""
+    let trail = words.last.map { Edges($0).trail } ?? ""
+    let core = run.unicodeScalars.dropFirst(lead.unicodeScalars.count)
+      .dropLast(trail.unicodeScalars.count)
+    return (lead, String(String.UnicodeScalarView(core)), trail)
   }
 
   private static func spaceOut(_ stretches: [Stretch]) -> [Part] {

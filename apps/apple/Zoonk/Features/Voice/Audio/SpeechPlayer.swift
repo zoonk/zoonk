@@ -300,28 +300,10 @@ private final class PlayerDelegate: NSObject, AVAudioPlayerDelegate {
   init(continuation: CheckedContinuation<Void, any Error>) {
     self.continuation = continuation
     super.init()
-    interruption = NotificationCenter.default.addObserver(
-      forName: AVAudioSession.interruptionNotification,
-      object: AVAudioSession.sharedInstance(),
-      queue: .main
-    ) { [weak self] notification in
-      let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-
-      guard type == AVAudioSession.InterruptionType.began.rawValue else {
-        return
-      }
-
-      MainActor.assumeIsolated {
-        self?.finish()
-      }
-    }
+    interruption = SharedAudioSession.onInterruption { [weak self] in self?.finish() }
   }
 
-  func finish() {
-    finish(throwing: CancellationError())
-  }
-
-  func finish(throwing error: (any Error)? = nil) {
+  func finish(throwing error: (any Error)? = CancellationError()) {
     guard let continuation else {
       return
     }

@@ -1,9 +1,9 @@
-import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getAllowance } from "./get-allowance";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
@@ -13,10 +13,6 @@ describe(getAllowance, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("shows rolling lesson usage and next eligibility alongside daily resets", async () => {
@@ -90,13 +86,7 @@ describe(getAllowance, () => {
   });
 
   it("shows Plus as fair use with no remaining count", async () => {
-    const user = await userFixture();
-
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
-
-    mockSession(user.id);
+    await signInLearner({ plus: true });
     const allowance = await getAllowance();
 
     expect(allowance).toMatchObject({ examPrep: { includesMockExams: true }, tier: "plus" });

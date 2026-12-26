@@ -113,7 +113,6 @@ sealed interface CallCompletion {
     data object Failed : CallCompletion
 }
 
-/** The public API's conversation operations. */
 interface ConversationApi {
     suspend fun page(
         session: AuthenticatedSession?,

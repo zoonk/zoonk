@@ -54,7 +54,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
  * - `beside`: from `xl` for whoever has a session, where the page it goes back to stays on screen
  *   and this one opens in the aside.
  * - `computer`: from `lg`, where the sidebar holds the goal and every page it lists.
- * - `learner`, `visitor`: from `lg`, a page the sidebar lists in that state.
+ * - `learner`: from `lg`, a page the sidebar lists for whoever has a session.
  * - `tabs`: a tab root with its own selected tab on phones. A visitor keeps the link.
  * - `sectionTabs`: from `md`, where a section's own tabs lead to its first page.
  */
@@ -78,10 +78,6 @@ export const NO_WAY_BACK = {
   tabs: {
     back: "[[data-signed-in]_&]:hidden",
     bare: "[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:static [[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:pb-0 [[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:*:hidden",
-  },
-  visitor: {
-    back: "lg:[:root:not([data-signed-in])_&]:hidden",
-    bare: "lg:[:root:not([data-signed-in])_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:static lg:[:root:not([data-signed-in])_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:pb-0 lg:[:root:not([data-signed-in])_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:*:hidden",
   },
 } as const;
 

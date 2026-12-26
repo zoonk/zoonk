@@ -17,13 +17,9 @@ import {
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Certificates API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("keeps a locked certificate its owner's: no public page, no links, views still work", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,

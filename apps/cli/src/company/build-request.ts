@@ -3,7 +3,7 @@ import { isJsonObject } from "../../../../packages/utils/src/json.ts";
 import { usageError } from "../errors.ts";
 import { type ApiRequest, parseJson } from "../http.ts";
 import { COMPANY } from "../program.ts";
-import { type BrandCommand, toFlag } from "./commands.ts";
+import { type BrandCommand, type BrandOption, toFlag } from "./commands.ts";
 import { describeUsage } from "./help.ts";
 
 const STANDARD_INPUT = 0;
@@ -39,6 +39,19 @@ function fillPath(command: BrandCommand, args: readonly string[]): string {
   );
 }
 
+/** `Number("")` is 0, which takes a monthly limit away, so only digits are read as a number. */
+function readValue(command: BrandCommand, { name, type }: BrandOption, value: boolean | string) {
+  if (type !== "integer") {
+    return value;
+  }
+
+  if (!/^\d+$/u.test(String(value))) {
+    throw wrongUsage(command, `--${toFlag(name)} takes a whole number.`);
+  }
+
+  return Number(value);
+}
+
 /** What a command asks, at its address under the company's own. */
 export function buildRequest({
   args,
@@ -55,7 +68,7 @@ export function buildRequest({
     throw wrongUsage(command, `"${command.command}" takes ${expected} argument(s).`);
   }
 
-  const known = new Map(command.options.map(({ name }) => [toFlag(name), name]));
+  const known = new Map(command.options.map((option) => [toFlag(option.name), option]));
   const unknown = Object.keys(given).find((flag) => given[flag] !== undefined && !known.has(flag));
 
   if (unknown) {
@@ -63,9 +76,10 @@ export function buildRequest({
   }
 
   const values = Object.fromEntries(
-    [...known].flatMap(([flag, name]) =>
-      given[flag] === undefined ? [] : [[name, String(given[flag])]],
-    ),
+    [...known].flatMap(([flag, option]) => {
+      const value = given[flag];
+      return value === undefined ? [] : [[option.name, readValue(command, option, value)]];
+    }),
   );
 
   const path = fillPath(command, args);
@@ -75,6 +89,9 @@ export function buildRequest({
     return { body, method: "POST", path };
   }
 
-  const query = new URLSearchParams(values).toString();
+  const query = new URLSearchParams(
+    Object.entries(values).map(([name, value]) => [name, String(value)]),
+  ).toString();
+
   return { method: "GET", path: query ? `${path}?${query}` : path };
 }

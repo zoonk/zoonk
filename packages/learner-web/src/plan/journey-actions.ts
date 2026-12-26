@@ -18,8 +18,8 @@ import {
   type PathChangePreview,
   type PlanChangeReply,
   type PlanDecideReply,
-} from "@zoonk/learn/journey/journey-screen";
-import { type PlanMissions } from "@zoonk/learn/plan/plan-context";
+  type PlanMissions,
+} from "@zoonk/learn/plan/plan-context";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

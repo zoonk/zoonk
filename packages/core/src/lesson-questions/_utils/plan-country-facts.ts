@@ -34,9 +34,7 @@ export function toContentCountryName({
 export async function loadCountryFacts(goal: Goal) {
   const [profile, blueprint] = await Promise.all([
     db.query.userLearningProfiles.findFirst({ where: { userId: goal.userId } }),
-    goal.examBlueprintId
-      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
+    loadLearnerBlueprint(goal),
   ]);
 
   return {

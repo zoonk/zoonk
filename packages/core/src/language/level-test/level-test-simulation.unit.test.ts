@@ -1,3 +1,4 @@
+import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it } from "vitest";
 import { getCefrHours, getLanguageStartBand, getStartHours } from "../aims/language-aims";
@@ -40,19 +41,7 @@ const BANK: LevelTestBank = {
       })),
     ),
   ),
-  questions: SKILLS.flatMap((skill) =>
-    CEFR_LEVELS.flatMap((level) =>
-      Array.from({ length: 12 }, (_, index) => ({
-        answerIndex: 0,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: ["a", "b", "c", "d"],
-        passage: "",
-        question: "",
-        skill,
-      })),
-    ),
-  ),
+  questions: levelTestQuestions(CEFR_LEVELS, { count: 12 }),
   speaking: [],
 };
 
@@ -258,12 +247,10 @@ describe("matched-model level test", () => {
 
         return {
           high: startError > 0,
-          low: startError < 0,
           overListening: (result.floors.listening ?? 0) > listening,
           overReading: (result.floors.reading ?? 0) > theta,
           right: startError === 0,
           skipHigh: skipBand > trueBand,
-          skipLow: skipBand < trueBand,
           skipRight: skipBand === trueBand,
           skippable: Math.floor(listening),
           skipped,
@@ -276,38 +263,18 @@ describe("matched-model level test", () => {
     const share = (
       key:
         | "skipHigh"
-        | "skipLow"
         | "skipRight"
         | "within"
         | "overReading"
         | "overListening"
         | "wrongSkip"
         | "right"
-        | "high"
-        | "low",
+        | "high",
     ) => rows.filter((row) => row[key]).length / rows.length;
 
     const skipShare =
       rows.reduce((sum, row) => sum + row.skipped, 0) /
       rows.reduce((sum, row) => sum + row.skippable, 0);
-
-    process.stdout.write(
-      `${JSON.stringify({
-        high: share("high"),
-        low: share("low"),
-        overListening: share("overListening"),
-        overReading: share("overReading"),
-        right: share("right"),
-        skipHigh: share("skipHigh"),
-        skipLow: share("skipLow"),
-        skipRight: share("skipRight"),
-        skipShare,
-        stated,
-        unequal,
-        within: share("within"),
-        wrongSkip: share("wrongSkip"),
-      })}\n`,
-    );
 
     expect(share("within")).toBeGreaterThanOrEqual(stated ? 0.9 : 0.6);
     expect(share("overReading")).toBeLessThanOrEqual(0.01);

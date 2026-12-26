@@ -155,6 +155,9 @@ final class GoalChanges {
     _ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter
   ) async {
     isSaving = true
+    // Said of the last change only.
+    failure = nil
+    resumeFailure = nil
     let outcome = await store.setStatus(status, goalId: goalId)
 
     guard !Task.isCancelled else {
@@ -266,10 +269,7 @@ private struct ResumeGoalBar: ViewModifier {
     case .limitReached:
       BarNote(GoalError.resumeLimit, reports: nil)
     case .failed:
-      BarNote(
-        LocalizedStringResource(
-          "That didn’t save. Try again.", table: "Plan",
-          comment: "Resuming the paused goal didn't save"))
+      BarNote(.didntSave)
     case .saved, nil:
       nil
     }
@@ -333,7 +333,7 @@ private struct ExamOverBar: ViewModifier {
   func body(content: Content) -> some View {
     content
       .holdsMainActionInBar(isShown)
-      .bottomBar(note: isShown && saving.request.outcome == true ? BarNote(saveFailure) : nil) {
+      .bottomBar(note: isShown && saving.request.outcome == true ? BarNote(.didntSave) : nil) {
         if isShown {
           ExamOverButtons(
             pressed: saving.pressed, archive: { save(.archive) },
@@ -341,11 +341,6 @@ private struct ExamOverBar: ViewModifier {
         }
       }
       .onVisitEnd { saving.leave() }
-  }
-
-  private var saveFailure: LocalizedStringResource {
-    LocalizedStringResource(
-      "That didn’t save. Try again.", table: "Plan", comment: "A change couldn't be saved")
   }
 
   private func save(_ answer: ExamOverButtons.Answer) {

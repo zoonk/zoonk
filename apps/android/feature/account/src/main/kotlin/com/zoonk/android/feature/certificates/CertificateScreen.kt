@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.certificates
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
@@ -49,7 +47,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.catalog.courseLevelName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -58,7 +55,6 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DetailRow
-import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.OutlinedButton
@@ -101,6 +97,7 @@ fun CertificateScreen(
 ) {
     val resource = app.certificates.certificates
     val state by resource.collectShown()
+    val fresh by resource.freshState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val wanted = normalizeCertificateCode(code)
     val certificate = state.value?.find { it.code == wanted }
@@ -140,11 +137,12 @@ fun CertificateScreen(
                     Certificate(app, certificate, actions)
                 }
 
-                state is LoadState.Failed -> {
+                state is LoadState.Failed || fresh is LoadState.Failed -> {
                     LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
                 }
 
-                state is LoadState.Loaded || state == LoadState.Empty -> {
+                // A list read before the certificate was earned lacks it, so only a fresh one says it isn't there.
+                fresh is LoadState.Loaded -> {
                     CertificateNotFound(onGoHome = { navigator.showRoot(AppTab.Today) })
                 }
 
@@ -237,7 +235,6 @@ private fun DetailColumn(
     )
 }
 
-/** Main's `CertificateNotFound`. */
 @Composable
 private fun CertificateNotFound(onGoHome: () -> Unit) {
     BeforeFold { beforeFold ->
@@ -259,7 +256,6 @@ private fun CertificateNotFound(onGoHome: () -> Unit) {
 /** Word joiners after the slashes and non-breaking hyphens keep the example link on one line. */
 private const val EXAMPLE_LINK = "zoonk.com/\u2060c/\u2060K7QF\u20112M9X\u2011HD4P"
 
-/** Main's `CertificateIntro`. */
 @Composable
 private fun CertificateIntro(certificate: OwnedCertificate) {
     Column {
@@ -401,19 +397,18 @@ private fun CertificateActionLayout(
 
 /**
  * Main's `CertificateDetails`, the picture's text equivalent: the name with Change, what was done,
- * the ID and the link with Copy. A locked one shows what was done, without the ID or the link.
+ * the ID and the link with Copy.
  */
 @Composable
 private fun CertificateDetails(
     certificate: OwnedCertificate,
     name: CertificateNameModel,
     actions: CertificateActions,
-    modifier: Modifier = Modifier,
 ) {
     val recipient = certificate.recipientName
-    val url = certificate.url.takeUnless { certificate.locked }
+    val url = certificate.url
 
-    Column(modifier) {
+    Column {
         Text(
             stringResource(R.string.certificates_details),
             Modifier.padding(bottom = 6.dp).semantics { heading() },
@@ -462,7 +457,7 @@ private fun certificateFacts(certificate: OwnedCertificate): List<CertificateFac
     fun number(value: Long) = formatNumber(value.toDouble(), locale)
 
     return listOfNotNull(
-        certificate.courseLevel?.let { courseLevelName(it.value) }?.let {
+        certificate.naming.levelWord()?.let {
             CertificateFact(stringResource(R.string.certificates_detail_level), it, mono = false)
         },
         CertificateFact(
@@ -486,11 +481,7 @@ private fun certificateFacts(certificate: OwnedCertificate): List<CertificateFac
                 mono = true,
             )
         },
-        if (certificate.locked) {
-            null
-        } else {
-            CertificateFact(stringResource(R.string.certificates_detail_id), formatCertificateCode(certificate.code), mono = true)
-        },
+        CertificateFact(stringResource(R.string.certificates_detail_id), formatCertificateCode(certificate.code), mono = true),
     )
 }
 

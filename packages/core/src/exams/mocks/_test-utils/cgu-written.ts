@@ -1,3 +1,4 @@
+import { blueprintStructure } from "../../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 
 const CITATION = { passage: "Synthetic notice fixture", sourceId: "notice" };
@@ -11,12 +12,8 @@ export const CGU_WRITTEN_GRADING = {
   NonNullable<NonNullable<ExamStructure["mock"]>["sections"][number]["tasks"]>[number]["grading"]
 >;
 
-export const CGU: ExamStructure = {
-  formats: [],
+export const CGU: ExamStructure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: {
       description: "Two tests, each worth half of the final score.",
       finalShares: [
@@ -82,7 +79,6 @@ export const CGU: ExamStructure = {
     timeLimitMinutes: 510,
     totalQuestions: 170,
   },
-  rules: [],
   subjects: [
     {
       citation: CITATION,
@@ -101,4 +97,4 @@ export const CGU: ExamStructure = {
       weight: null,
     },
   ],
-};
+});

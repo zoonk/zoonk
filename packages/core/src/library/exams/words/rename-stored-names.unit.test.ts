@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EGE } from "./_test-utils/ege-exam";
-import {
-  examRenames,
-  renameGraphNames,
-  renameSettingNames,
-  renameWritingNames,
-} from "./rename-stored-names";
+import { renameSettingNames } from "./rename-named-values";
+import { examRenames, renameGraphNames, renameWritingNames } from "./rename-stored-names";
 
 const NAMES = new Map([
   ["Алгебра", "Algebra"],

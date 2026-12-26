@@ -187,18 +187,15 @@ describe(evaluateFormula, () => {
     expect(Number(valueOf(source)) / expected).toBeCloseTo(1, 3);
   });
 
-  it.each([[8, 32]])(
-    "keeps a small difference a later step makes large: %d m/s",
-    (speed, classical) => {
-      const energy = valueOf("(1 / sqrt(1 - (speed / light)^2) - 1) * mass * light^2", {
-        light: 3e8,
-        mass: 1,
-        speed,
-      });
+  it("keeps a small difference a later step makes large", () => {
+    const energy = valueOf("(1 / sqrt(1 - (speed / light)^2) - 1) * mass * light^2", {
+      light: 3e8,
+      mass: 1,
+      speed: 8,
+    });
 
-      expect(Number(energy) / classical).toBeCloseTo(1, 0);
-    },
-  );
+    expect(Number(energy) / 32).toBeCloseTo(1, 0);
+  });
 
   it("treats function names case-insensitively so spreadsheet formulas work", () => {
     expect(valueOf("ROUND(A1 * 0.15, 2)", { A1: 40 })).toBe(6);

@@ -23,9 +23,9 @@ const MAIN_SITE: LearnerSite = {
   places: {
     aboutYou: MENU_URLS.aboutYou,
     activity: MENU_URLS.activity,
-    brands: MENU_URLS.brands,
     certificates: MENU_URLS.certificates,
     courses: MENU_URLS.courses,
+    download: MENU_URLS.download,
     energy: MENU_URLS.energy,
     level: MENU_URLS.level,
     mindMaps: MENU_URLS.mindMaps,

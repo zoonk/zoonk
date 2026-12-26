@@ -1,5 +1,5 @@
 import "server-only";
-import { normalizeString } from "@zoonk/utils/string";
+import { toLettersAndDigits } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
@@ -63,6 +63,22 @@ function answerSchema(topic?: ResearchTopic) {
 
 export type FoundSourceDocument = z.infer<typeof documentSchema> & { edition?: string | null };
 
+const YEAR = /^(?:19|20)\d{2}$/u;
+
+/** A bare number that isn't a year can be about anything else: the 2 of "2nd edition" in "type 2 diabetes". */
+function namesEdition({ named, title }: { named: string; title: string }): boolean {
+  const titleWords = toLettersAndDigits(title);
+  const edition = toLettersAndDigits(named);
+  const numbers = edition.match(/\d+/gu) ?? [];
+  const titleNumbers: string[] = titleWords.match(/\d+/gu) ?? [];
+
+  return (
+    (!/^\d+$/u.test(edition) && ` ${titleWords} `.includes(` ${edition} `)) ||
+    (numbers.length > 0 &&
+      numbers.every((number) => YEAR.test(number) && titleNumbers.includes(number)))
+  );
+}
+
 /**
  * A guideline's title often stays the same across editions, so its edition is kept beside it unless
  * the title names it. It stays out of the title: a publisher can revise a guideline at its address.
@@ -74,14 +90,7 @@ function keepUnnamedEdition(document: FoundSourceDocument): FoundSourceDocument 
     return document;
   }
 
-  const title = normalizeString(document.title);
-  const numbers = named.match(/\d+/gu) ?? [];
-
-  const isNamed =
-    title.includes(normalizeString(named)) ||
-    (numbers.length > 0 && numbers.every((number) => title.includes(number)));
-
-  return { ...document, edition: isNamed ? null : named };
+  return { ...document, edition: namesEdition({ named, title: document.title }) ? null : named };
 }
 
 /** The reading needs all of a notice: a correction or annex left out loses its counts or dates. */

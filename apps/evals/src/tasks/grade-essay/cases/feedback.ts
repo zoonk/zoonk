@@ -223,7 +223,6 @@ Por isso, as secretarias municipais de educação devem oferecer às escolas uma
       zero: false,
     },
     id: "feedback-inflation-pt",
-    language: "pt",
     userInput: {
       basis: question({
         aspects: points([

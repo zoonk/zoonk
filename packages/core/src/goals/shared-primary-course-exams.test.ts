@@ -2,18 +2,21 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
 import { getStartedCourseScope } from "../library/curriculum/course-start-graph";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { toGoalPlanGraph } from "../library/curriculum/goal-plan-graph";
 import { findReusableCurriculum } from "../library/curriculum/reusable-curriculum";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
+import { examEdition } from "./_test-utils/exam-edition";
 import { loadCourseExam } from "./_utils/course-exam";
 import { prepareCourseGoalPlan } from "./prepare-course-goal-plan";
 import { startCoursePath } from "./start-course-goal";
@@ -36,30 +39,10 @@ async function sharedCourse({
   const exams = await Promise.all(
     EXAM_DAYS.map(async (date, index) => {
       const blueprint = await examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: [
-            {
-              citation: { passage: "Exam day", sourceId: "notice" },
-              date,
-              kind: "exam",
-              label: "Exam",
-              startTime: null,
-            },
-          ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: "UTC",
-          year: 2020,
-        },
+        edition: examEdition(date),
         examDate: new Date(date),
         name: `Public exam ${index}`,
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [
             {
               citation: { passage: "Exam subjects", sourceId: "notice" },
@@ -69,7 +52,7 @@ async function sharedCourse({
               weight: 1,
             },
           ],
-        },
+        }),
       });
 
       const graph = {
@@ -87,22 +70,13 @@ async function sharedCourse({
         ),
       };
 
-      const stored = foundRow(
-        await db
-          .insert(tables.examSkillGraphs)
-          .values({
-            examBlueprintId: blueprint.id,
-            generatedAt: NOW,
-            graph,
-            language: blueprint.language,
-            model: "fixture",
-            primaryCourseId: primary ? course.id : null,
-            promptVersion: "fixture",
-            runId: "fixture",
-            updatedAt: new Date(NOW.getTime() + index * 60_000),
-          })
-          .returning(),
-      );
+      const stored = await examSkillGraphFixture({
+        blueprint,
+        generatedAt: NOW,
+        graph,
+        primaryCourseId: primary ? course.id : null,
+        updatedAt: new Date(NOW.getTime() + index * 60_000),
+      });
 
       return { blueprint, graph, stored };
     }),
@@ -124,8 +98,6 @@ describe("exams sharing a primary course", () => {
     vi.setSystemTime(NOW);
   });
 
-  afterEach(() => vi.useRealTimers());
-
   it.each([true, false])(
     "keeps several public exam links ambiguous regardless of graph write order (primary: %s)",
     async (primary) => {
@@ -139,58 +111,40 @@ describe("exams sharing a primary course", () => {
     },
   );
 
-  it.each([false])(
-    "starts a shared exam course as an undated exam goal of no single exam (rewritten: %s)",
-    async (rewrite) => {
-      const { course, exams } = await sharedCourse({ attrs: { format: "exam" } });
+  it("starts a shared exam course as an undated exam goal of no single exam", async () => {
+    const { course } = await sharedCourse({ attrs: { format: "exam" } });
 
-      if (rewrite) {
-        await touchFirstGraph(exams);
-      }
+    const user = await signInLearner();
 
-      const user = await userFixture();
-      mockSession(user.id);
+    await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
+      goal: { examBlueprintId: null, examDate: null, kind: "exam" },
+      status: "created",
+    });
 
-      await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: { examBlueprintId: null, examDate: null, kind: "exam" },
-        status: "created",
-      });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { userId: user.id } }));
 
-      const saved = foundRow(await db.query.goals.findFirst({ where: { userId: user.id } }));
+    expect(saved).toMatchObject({ examBlueprintId: null, kind: "exam", targetDate: null });
+  });
 
-      expect(saved).toMatchObject({ examBlueprintId: null, kind: "exam", targetDate: null });
-    },
-  );
+  it("shows only the goal's own sitting days", async () => {
+    const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);
+    const own = exams[0]!.blueprint;
 
-  it.each([true])(
-    "shows only the goal's own sitting days (has sitting: %s)",
-    async (hasSitting) => {
-      const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);
-      const own = exams[0]!.blueprint;
+    const goal = await goalFixture({
+      details: { answered: [] },
+      examBlueprintId: own.id,
+      kind: "exam",
+      primaryCourseId: course.id,
+      userId: user.id,
+    });
 
-      if (!hasSitting) {
-        await db
-          .update(tables.examBlueprints)
-          .set({ edition: {}, examDate: null })
-          .where(eq(tables.examBlueprints.id, own.id));
-      }
+    mockSession(user.id);
 
-      const goal = await goalFixture({
-        details: { answered: [] },
-        examBlueprintId: own.id,
-        kind: "exam",
-        primaryCourseId: course.id,
-        userId: user.id,
-      });
-
-      mockSession(user.id);
-
-      await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-        onboarding: { examDays: hasSitting ? { days: [EXAM_DAYS[0]], estimated: false } : null },
-        status: "ready",
-      });
-    },
-  );
+    await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
+      onboarding: { examDays: { days: [EXAM_DAYS[0]], estimated: false } },
+      status: "ready",
+    });
+  });
 
   it("prepares a course-start plan with the goal's exam graph", async () => {
     const [{ course, exams }, user] = await Promise.all([sharedCourse(), userFixture()]);

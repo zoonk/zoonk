@@ -200,12 +200,6 @@ async function answerFromMaterial({
   const written = await writeChecked({ ...context, goal, ownerId });
 
   if (written.problems.length > 0) {
-    await trackGenerationFailedStep({
-      analytics: context.analytics,
-      contentKind: "explanation",
-      task: "explain-question",
-    });
-
     return { result: { goalId: goal.id, lessonId: null, status: "failed" } };
   }
 
@@ -266,12 +260,6 @@ async function writeAnswer({
   const written = await writing;
 
   if (written.problems.length > 0) {
-    await trackGenerationFailedStep({
-      analytics: context.analytics,
-      contentKind: "explanation",
-      task: "explain-question",
-    });
-
     return { result: { goalId, lessonId: null, status: "failed" } };
   }
 
@@ -310,6 +298,27 @@ async function answer({ goalId, ...run }: AnswerRun & { goalId: string }): Promi
   });
 }
 
+/**
+ * The goal is read again: a guest may have made an account while the run wrote, and an explanation
+ * can be saved before a later step fails.
+ */
+async function countFailure({
+  goalId,
+  platform,
+}: Omit<AnswerRun, "workflowRunId"> & { goalId: string }) {
+  const goal = await loadExplainGoalStep(goalId);
+
+  if (goal?.answered) {
+    return;
+  }
+
+  await trackGenerationFailedStep({
+    analytics: { distinctId: goal?.userId, goalId, platform },
+    contentKind: "explanation",
+    task: "explain-question",
+  });
+}
+
 export function getExplainQuestionToken(goalId: string): string {
   return `explain:${goalId}`;
 }
@@ -329,21 +338,28 @@ export async function explainQuestionWorkflow({
 
   const { goFurther, result } = await answer({ goalId, platform, workflowRunId }).catch(
     async (error: unknown) => {
-      await explainProgressStep(
-        {
-          entityId: goalId,
-          reason: "aiGenerationFailed",
-          status: "error",
-          step: WORKFLOW_ERROR_STEP,
-        },
-        { last: true },
-      );
+      await Promise.all([
+        explainProgressStep(
+          {
+            entityId: goalId,
+            reason: "aiGenerationFailed",
+            status: "error",
+            step: WORKFLOW_ERROR_STEP,
+          },
+          { last: true },
+        ),
+        countFailure({ goalId, platform }),
+      ]);
 
       throw error;
     },
   );
 
-  await finish(result);
+  await Promise.all([
+    finish(result),
+    result.status === "failed" ? countFailure({ goalId, platform }) : null,
+  ]);
+
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
   await goFurther?.();
 

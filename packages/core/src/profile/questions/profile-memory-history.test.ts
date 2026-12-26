@@ -1,7 +1,6 @@
 import { db, foundRow, jsonAt, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { replaceMemoryFact } from "../../memory/_utils/memory-writes";
 import { deleteMemoryFact } from "../../memory/delete-memory-fact";
 import { undoMemoryChanges } from "../../memory/undo-memory-changes";
@@ -17,8 +16,7 @@ function saveWatch(pick: "anime" | "comedy") {
 }
 
 async function tutorReplacement() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
   await saveWatch("anime");
 
   const original = foundRow(

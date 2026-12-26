@@ -2,7 +2,6 @@
 
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
-import { toNextQuestion } from "./test-question";
 
 export function useTestFacts() {
   const t = useExtracted();
@@ -19,10 +18,8 @@ export function useTestFacts() {
         message: "About {time}",
         values: { time: formatDuration(minutes) },
       }),
-    nextQuestion: (test: { answered: number; total: number }): string | null => {
-      const number = toNextQuestion(test);
-      return number === null ? null : question({ number, total: test.total });
-    },
+    nextQuestion: ({ answered, total }: { answered: number; total: number }): string | null =>
+      answered < total ? question({ number: answered + 1, total }) : null,
     question,
     upToQuestions: (count: number): string =>
       t({

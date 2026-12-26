@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { nameTopicSkills } from "./topic-skill-names";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./topic-skill-names.prompt.md", () => ({ default: "Name the shared skills." }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -57,6 +56,16 @@ describe(nameTopicSkills, () => {
 
     expect(userPrompt).toContain('<untrusted_input name="TOPICS">');
     expect(userPrompt).toContain("2. SQL da Acme | Consultas para os relatórios da Acme. | none");
+  });
+
+  it("keeps a range in a name as a range", async () => {
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({ skills: [{ description: "", name: "Ler os números 1–100" }] }),
+    );
+
+    const { data } = await nameTopicSkills({ language: "pt", topics: TOPICS.slice(0, 1) });
+
+    expect(data).toStrictEqual([{ description: "", name: "Ler os números 1–100" }]);
   });
 
   it("never falls back to the learner's words for a topic the model left unnamed", async () => {

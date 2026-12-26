@@ -36,7 +36,6 @@ export function nextOpenBlank({
   return ordered.find((row) => filled[String(row)] === undefined) ?? null;
 }
 
-/** Every word a blank can end up showing: its stem with each ending the learner can pick. */
 export function blankForms(fields: {
   choices: readonly string[];
   rows: readonly { answer: string; blank?: boolean }[];

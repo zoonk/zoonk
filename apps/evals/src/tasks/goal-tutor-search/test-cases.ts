@@ -106,7 +106,6 @@ function searchCase({
 }
 
 export const TEST_CASES: TestCase<GoalTutorSearchExpected, GoalTutorSearchInput>[] = [
-  // Searched about 4 in 10 times without the screen, sometimes for just "do" (issue #2236).
   searchCase({
     goal: CAMARA_GOAL,
     id: "pt-screen-grammar-points-at-step",

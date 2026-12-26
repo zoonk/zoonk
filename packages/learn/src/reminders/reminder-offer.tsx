@@ -1,7 +1,6 @@
 "use client";
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { ChevronDownIcon } from "lucide-react";
@@ -75,13 +74,7 @@ export function useReminderAsk({
 export type ShownReminderAsk = NonNullable<ReturnType<typeof useReminderAsk>["shown"]>;
 
 /** The time a daily reminder comes, large and editable in place, over how often and how it arrives. */
-export function ReminderTimeReadout({
-  className,
-  shown: { ask, setTime },
-}: {
-  className?: string;
-  shown: ShownReminderAsk;
-}) {
+export function ReminderTimeReadout({ shown: { ask, setTime } }: { shown: ShownReminderAsk }) {
   const t = useExtracted();
   const formatTime = useFormatTimeOfDay();
   const zone = useOtherZoneName(ask.timeZone);
@@ -101,10 +94,7 @@ export function ReminderTimeReadout({
         });
 
   return (
-    <div
-      className={cn("flex flex-col items-center gap-1.5", className)}
-      data-slot="reminder-time-readout"
-    >
+    <div className="flex flex-col items-center gap-1.5" data-slot="reminder-time-readout">
       <span className="has-[select:hover]:bg-muted has-[select:focus-visible]:ring-ring/50 relative flex h-14 items-center gap-2 rounded-lg ps-3 pe-2 transition-colors has-[select:focus-visible]:ring-[3px]">
         <span aria-hidden="true">
           <BigQuantity className="text-(length:--readout-size,2.75rem) leading-none">

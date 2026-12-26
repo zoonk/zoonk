@@ -21,11 +21,7 @@ import {
   viewScreens,
 } from "./draft-views";
 import { listLines } from "./layout";
-import {
-  LessonActionsProvider,
-  type LessonEditorActions,
-  useLessonActions,
-} from "./lesson-actions";
+import { LessonActionsContext, type LessonEditorActions, useLessonActions } from "./lesson-actions";
 import { LessonHistory } from "./lesson-history";
 import { LessonTopics } from "./lesson-topics";
 import { OtherWays } from "./other-ways";
@@ -144,7 +140,7 @@ function useLessonPublish({
 
         publish({
           message: t("The lesson is updated"),
-          onPublished: settle,
+          onPublished: (kept) => settle(pressed, kept),
           onRefused: refuse,
           save: () => actions.publish(toSentLesson({ draft: pressed, lesson, requestKey })),
         });
@@ -204,6 +200,7 @@ function Editor({
             lesson={lesson}
             missing={missing}
             names={names}
+            refusals={refusals}
             views={views}
             written={written}
           />
@@ -217,6 +214,7 @@ function Editor({
               onAdd={questions.add}
               onDelete={questions.remove}
               onEdit={questions.edit}
+              refusals={refusals}
               room={
                 MAX_CHANGED_QUESTIONS -
                 countChangedQuestions({ draft, questions: lesson.questions })
@@ -278,7 +276,7 @@ export function LessonEditor({
   );
 
   return (
-    <LessonActionsProvider actions={actions}>
+    <LessonActionsContext value={actions}>
       <Editor
         canEdit={canEdit}
         coursePath={coursePath}
@@ -286,6 +284,6 @@ export function LessonEditor({
         lesson={lesson}
         started={kept ?? NO_DRAFT}
       />
-    </LessonActionsProvider>
+    </LessonActionsContext>
   );
 }

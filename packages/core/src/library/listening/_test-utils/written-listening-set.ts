@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type ListeningSet } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { vi } from "vitest";
-import { generatedProvenance } from "../../items/_test-utils/generated-items";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 
 type WrittenSet = Awaited<ReturnType<typeof writeListeningSet>>;
 

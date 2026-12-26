@@ -13,12 +13,10 @@ import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate, toWords } from "@/lib/format";
 import { formatMinutes } from "@/lib/format-duration";
 import { languagePairName } from "@/lib/language-filter";
-import { libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
+import { isLessonInUse, lessonStateMark } from "@/lib/lesson-state";
 import { readQueryParam } from "@/lib/query-param";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { LessonLanguageResources } from "./lesson-language-resources";
 import { LessonScreens } from "./lesson-screens";
 import { LessonAbout, LessonDetails, LessonOutline } from "./lesson-summary";
@@ -36,10 +34,8 @@ const LESSON_TABS = [
 
 export default function LibraryLessonPage({ params, searchParams }: PageProps<"/lessons/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<LessonSkeleton />}>
-        <LessonContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<LessonSkeleton />}>
+      <LessonContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }
@@ -48,15 +44,7 @@ async function LessonContent({ params, searchParams }: PageProps<"/lessons/[id]"
   const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const detail = await getLibraryLesson(id);
-
-  if (!detail) {
-    notFound();
-  }
+  const detail = await readRecord({ id, load: getLibraryLesson });
 
   const { lesson } = detail;
   const tab = readAdminTab({ tabs: LESSON_TABS, value: query.tab });
@@ -64,14 +52,7 @@ async function LessonContent({ params, searchParams }: PageProps<"/lessons/[id]"
   return (
     <>
       <AdminDetailHeader
-        alert={
-          lesson.contentStatus === "completed"
-            ? null
-            : {
-                children: libraryLessonStatusLabels[lesson.contentStatus],
-                state: lesson.contentStatus,
-              }
-        }
+        alert={isLessonInUse(lesson) ? null : lessonStateMark(lesson)}
         facts={[
           languagePairName(lesson),
           toWords(lesson.level),

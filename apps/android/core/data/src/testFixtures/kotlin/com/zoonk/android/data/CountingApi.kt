@@ -23,8 +23,8 @@ class CountingApi(
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     val path = request.url.encodedPath.removePrefix("/v1")
                     counts.merge(path, 1, Int::plus)
-                    val body = bodies[path] ?: return response(404, """{"error":{"code":"NOT_FOUND","message":"No"}}""")
-                    return response(200, body)
+                    val body = bodies[path] ?: return errorResponse(404, "NOT_FOUND")
+                    return jsonResponse(body)
                 }
             }
         server.startOnLoopback()
@@ -34,16 +34,6 @@ class CountingApi(
     fun requests(path: String): Int = counts[path] ?: 0
 
     override fun close() = server.close()
-
-    private fun response(
-        code: Int,
-        body: String,
-    ) = MockResponse
-        .Builder()
-        .code(code)
-        .addHeader("Content-Type", "application/json")
-        .body(body)
-        .build()
 }
 
 /** Idles the UI until [condition] holds; unlike `waitUntil`, it gives a request the real time its answer takes. */

@@ -19,23 +19,26 @@ import {
   signApproval,
 } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { listRemovedPictures } from "../library/media/removed-pictures";
 import { getSession } from "../users/get-session";
 import {
   PROPOSE_SCOPES,
+  applyFix,
   approve,
   approveFix,
   fixedQuestion,
   intro,
   optionsFor,
   proposeFix,
+  proposedFix,
   publishedLesson,
   question,
   rejectFix,
   rename,
   revertFix,
   revertInAdmin,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { approveContentFixes } from "./decide-content-fix";
@@ -225,7 +228,7 @@ describe(proposeContentFix, () => {
       reason: "Set it where Polish is spoken.",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -331,7 +334,7 @@ describe(approveContentFixes, () => {
     await answerExplanationFixture({ stepId: check.id });
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const { key, user } = await signInApprover();
+    const { key, user } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toStrictEqual({
       cacheNotified: true,
@@ -398,11 +401,7 @@ describe(approveContentFixes, () => {
       reason: "Correct the title.",
     });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
@@ -426,7 +425,7 @@ describe(approveContentFixes, () => {
     const edited = { ...question, question: "How much is 2 + 2?" };
     await db.update(tables.steps).set({ content: edited }).where(eq(tables.steps.id, check.id));
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { staleReason: expect.any(String), status: "stale" },
@@ -442,7 +441,7 @@ describe(approveContentFixes, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     const options = await optionsFor(fix.id);
 
     if (options.status !== "ready") {
@@ -477,7 +476,7 @@ describe(approveContentFixes, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     const options = await optionsFor(fix.id);
 
     if (options.status !== "ready") {
@@ -502,7 +501,7 @@ describe(approveContentFixes, () => {
     const fix = await proposeFix(fixedQuestion(check));
     const other = await userFixture({ role: "admin" });
     const othersKey = await passkeyFixture(other.id);
-    await signInApprover();
+    await signInStaffWithPasskey();
     const options = await optionsFor(fix.id);
 
     if (options.status !== "ready") {
@@ -526,9 +525,7 @@ describe(approveContentFixes, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const learner = await userFixture();
-
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "forbidden" });
 
@@ -544,14 +541,12 @@ describe(approveContentFixes, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       cacheNotified: false,
       fix: { status: "applied" },
     });
-
-    vi.unstubAllEnvs();
   });
 
   it("takes a picture off one screen and keeps the drawing for its other screens", async () => {
@@ -581,7 +576,7 @@ describe(approveContentFixes, () => {
       reason: "The picture shows the wrong organ.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     const steps = await db.query.steps.findMany({
@@ -632,7 +627,7 @@ describe(approveContentFixes, () => {
       reason: "Its key is wrong.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(
@@ -646,7 +641,7 @@ describe(rejectContentFix, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const { key, user } = await signInApprover();
+    const { key, user } = await signInStaffWithPasskey();
 
     await expect(rejectFix(fix.id)).resolves.toMatchObject({
       fix: { status: "rejected" },
@@ -668,7 +663,7 @@ describe(proposeContentFixRevert, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await signInProposer();
@@ -707,7 +702,7 @@ describe(proposeContentFixRevert, () => {
       reason: "The picture shows the wrong organ.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: detach.id, key });
     await signInProposer();
 
@@ -721,7 +716,7 @@ describe(proposeContentFixRevert, () => {
       status: "proposed",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(
       approve({ fixId: revert.status === "proposed" ? revert.fix.id : "", key: approver.key }),
@@ -746,7 +741,7 @@ describe(proposeContentFixRevert, () => {
       reason: "Its key is wrong.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: retire.id, key });
     await signInProposer();
 
@@ -761,7 +756,7 @@ describe(proposeContentFixRevert, () => {
 
     expect(first.fix.changes).toStrictEqual([{ id: item.id, model: "Item", op: "unretire" }]);
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: first.fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -782,7 +777,7 @@ describe(proposeContentFixRevertInAdmin, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const { key, user } = await signInApprover();
+    const { key, user } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
     vi.mocked(headers).mockResolvedValue(new Headers());
 
@@ -802,8 +797,7 @@ describe(proposeContentFixRevertInAdmin, () => {
       db.query.steps.findFirst({ where: { id: check.id } }).then(foundRow),
     ).resolves.toMatchObject({ content: { question: "What is 2 plus 2?" } });
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(revertInAdmin({ fixId: fix.id, reason: "Undo it." })).resolves.toStrictEqual({
       status: "forbidden",
@@ -828,18 +822,18 @@ describe("content fix approval regressions", () => {
 
       await signInProposer();
       const removal = await proposeFix({ changes, reason: "First removal" });
-      const approver = await signInApprover();
+      const approver = await signInStaffWithPasskey();
       await approve({ fixId: removal.id, key: approver.key });
 
-      const oldRevert = await revertInAdmin({ fixId: removal.id, reason: "Undo first removal" });
+      const oldRevert = proposedFix(
+        await revertInAdmin({ fixId: removal.id, reason: "Undo first removal" }),
+      );
 
-      const immediate = await revertInAdmin({ fixId: removal.id, reason: "Restore now" });
+      const immediate = proposedFix(
+        await revertInAdmin({ fixId: removal.id, reason: "Restore now" }),
+      );
 
-      if (oldRevert.status !== "proposed" || immediate.status !== "proposed") {
-        throw new Error("Expected proposals");
-      }
-
-      await approve({ fixId: immediate.fix.id, key: approver.key });
+      await approve({ fixId: immediate.id, key: approver.key });
       await signInProposer();
       const newer = await proposeFix({ changes, reason: "Newly discovered error" });
       mockSession(approver.user.id);
@@ -850,7 +844,7 @@ describe("content fix approval regressions", () => {
           ? foundRow(await db.query.items.findFirst({ where: { id: item.id } }))
           : foundRow(await db.query.steps.findFirst({ where: { id: step.id } }));
 
-      await expect(approve({ fixId: oldRevert.fix.id, key: approver.key })).resolves.toMatchObject({
+      await expect(approve({ fixId: oldRevert.id, key: approver.key })).resolves.toMatchObject({
         fix: { status: "stale" },
       });
 
@@ -867,7 +861,7 @@ describe("content fix approval regressions", () => {
     const { lesson } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix({ changes: [rename(lesson.id, "Fixed title")], reason: "Typo" });
-    const { user, key } = await signInApprover();
+    const { user, key } = await signInStaffWithPasskey();
     const options = await optionsFor(fix.id);
 
     if (options.status !== "ready") {
@@ -926,44 +920,32 @@ describe("stale removal reverts", () => {
 
       await signInProposer();
       const firstRemoval = await proposeFix({ changes, reason: "First removal" });
-      const approver = await signInApprover();
+      const approver = await signInStaffWithPasskey();
       await approve({ fixId: firstRemoval.id, key: approver.key });
 
-      const firstRestore = await revertInAdmin({
-        fixId: firstRemoval.id,
-        reason: "Undo first removal",
-      });
+      const firstRestore = proposedFix(
+        await revertInAdmin({ fixId: firstRemoval.id, reason: "Undo first removal" }),
+      );
 
-      if (firstRestore.status !== "proposed") {
-        throw new Error("Expected restore");
-      }
+      await approve({ fixId: firstRestore.id, key: approver.key });
 
-      await approve({ fixId: firstRestore.fix.id, key: approver.key });
-
-      const oldUndoOfRestore = await revertInAdmin({
-        fixId: firstRestore.fix.id,
-        reason: "Undo the first restore",
-      });
-
-      if (oldUndoOfRestore.status !== "proposed") {
-        throw new Error(`Expected old undo, got ${JSON.stringify(oldUndoOfRestore)}`);
-      }
+      const oldUndoOfRestore = proposedFix(
+        await revertInAdmin({ fixId: firstRestore.id, reason: "Undo the first restore" }),
+      );
 
       await signInProposer();
       const newerRemoval = await proposeFix({ changes, reason: "Newer removal" });
       mockSession(approver.user.id);
       await approve({ fixId: newerRemoval.id, key: approver.key });
 
-      const newerRestore = await revertInAdmin({
-        fixId: newerRemoval.id,
-        reason: "Newer removal was a mistake; keep it",
-      });
+      const newerRestore = proposedFix(
+        await revertInAdmin({
+          fixId: newerRemoval.id,
+          reason: "Newer removal was a mistake; keep it",
+        }),
+      );
 
-      if (newerRestore.status !== "proposed") {
-        throw new Error("Expected newer restore");
-      }
-
-      await approve({ fixId: newerRestore.fix.id, key: approver.key });
+      await approve({ fixId: newerRestore.id, key: approver.key });
 
       const before = await read();
 
@@ -971,7 +953,7 @@ describe("stale removal reverts", () => {
         kind === "item" ? { retiredAt: null } : { mediaAssetId: asset.id },
       );
 
-      const result = await approve({ fixId: oldUndoOfRestore.fix.id, key: approver.key });
+      const result = await approve({ fixId: oldUndoOfRestore.id, key: approver.key });
       const after = await read();
 
       expect(result).toMatchObject({ fix: { status: "stale" } });
@@ -997,7 +979,7 @@ describe("stale removal reverts", () => {
       reason: "Wrong picture",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
     await approve({ fixId: title.id, key: approver.key });
     await approve({ fixId: detach.id, key: approver.key });
 
@@ -1014,18 +996,14 @@ describe("stale removal reverts", () => {
     mockSession(approver.user.id);
     await approve({ fixId: later.id, key: approver.key });
 
-    const undoTitle = await revertInAdmin({ fixId: title.id, reason: "Undo" });
-    const undoDetach = await revertInAdmin({ fixId: detach.id, reason: "Undo" });
+    const undoTitle = proposedFix(await revertInAdmin({ fixId: title.id, reason: "Undo" }));
+    const undoDetach = proposedFix(await revertInAdmin({ fixId: detach.id, reason: "Undo" }));
 
-    if (undoTitle.status !== "proposed" || undoDetach.status !== "proposed") {
-      throw new Error("Expected both reverts to be proposed");
-    }
-
-    await expect(approve({ fixId: undoTitle.fix.id, key: approver.key })).resolves.toMatchObject({
+    await expect(approve({ fixId: undoTitle.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
-    await expect(approve({ fixId: undoDetach.fix.id, key: approver.key })).resolves.toMatchObject({
+    await expect(approve({ fixId: undoDetach.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 

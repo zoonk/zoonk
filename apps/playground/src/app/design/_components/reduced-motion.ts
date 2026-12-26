@@ -1,29 +1,13 @@
 "use client";
 
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
-import { useSyncExternalStore } from "react";
+import { useMediaQuery } from "@zoonk/ui/hooks/use-media-query";
 import { readRules, walk } from "./mode-styles";
-
-const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
 
 export const REDUCED_CLASS = "ds-motion-reduce";
 
-function subscribeToDevice(onChange: () => void): () => void {
-  const media = globalThis.matchMedia(REDUCE_QUERY);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-function deviceReduces(): boolean {
-  return globalThis.matchMedia(REDUCE_QUERY).matches;
-}
-
-function serverReduces(): boolean {
-  return false;
-}
-
 export function useDeviceReducesMotion(): boolean {
-  return useSyncExternalStore(subscribeToDevice, deviceReduces, serverReduces);
+  return useMediaQuery("(prefers-reduced-motion: reduce)");
 }
 
 function buildReducedCss(): string {

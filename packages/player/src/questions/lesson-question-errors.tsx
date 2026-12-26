@@ -1,5 +1,6 @@
 "use client";
 
+import { toHelpLimit as toCapLimit } from "@zoonk/learn/_components/comes-back-words";
 import { useGateTitle } from "@zoonk/learn/_components/gate-title";
 import {
   type HelpLimit,
@@ -30,15 +31,7 @@ export function toHelpLimit(error: LessonQuestionApiError | null): HelpLimit | n
   }
 
   if (error?.kind === "usageLimit") {
-    return error.period === "rolling30Days"
-      ? {
-          availableAt: error.availableAt ?? null,
-          period: error.period,
-          receivedAt: error.receivedAt,
-          status: "limitReached",
-          tier: error.tier,
-        }
-      : { period: error.period, status: "limitReached", tier: error.tier };
+    return toCapLimit(error);
   }
 
   return null;
@@ -50,18 +43,11 @@ export function useQuestionLimit(
   return toHelpLimit(useLiveLimit(getQuestionRefusal(state)));
 }
 
-export function QuestionLimitNotice({
-  className,
-  limit,
-}: {
-  className?: string;
-  limit: HelpLimit;
-}) {
+export function QuestionLimitNotice({ limit }: { limit: HelpLimit }) {
   const { linkComponent, loginHref, subscriptionHref } = useLessonQuestionNavigation();
 
   return (
     <HelpLimitNotice
-      className={className}
       kind="messages"
       limit={limit}
       linkComponent={linkComponent}
@@ -83,7 +69,7 @@ export function RequestErrorMessage({ error }: { error: LessonQuestionApiError |
   }
 
   if (error?.kind === "unavailable") {
-    return <>{t("This lesson is no longer available.")}</>;
+    return <>{t("This conversation is no longer available.")}</>;
   }
 
   if (error?.kind === "invalid") {

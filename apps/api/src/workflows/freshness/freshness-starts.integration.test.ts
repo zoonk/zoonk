@@ -5,10 +5,10 @@ import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 
 vi.mock("undici", async (importOriginal) => ({
   ...(await importOriginal<object>()),

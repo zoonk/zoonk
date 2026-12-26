@@ -1,13 +1,15 @@
 import { type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockConditionsSchema, mockResultSchema } from "../exams/mocks/mock-contract";
 import { PLAN_SHOWN } from "../learner/_test-utils/exam-test-goal";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadPlanMockMisses } from "./_utils/mock-misses";
 import { createGoalPath } from "./create-goal-plan";
@@ -28,18 +30,11 @@ async function setup() {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
   vi.setSystemTime(START);
 
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
-
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
     examBlueprintFixture({
       name: "Concurso",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: AREAS.map((name) => ({
           citation: { passage: "passage", sourceId: "source" },
           name,
@@ -47,7 +42,7 @@ async function setup() {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     }),
     planLibraryFixture({
       rounds: ["Prova"],
@@ -98,19 +93,9 @@ async function finishedMock({
   points?: unknown;
 }) {
   const conditions = mockConditionsSchema.parse({
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
+    ...MOCK_CONDITIONS,
     sections: [],
-    shape: null,
-    startTime: null,
     timeZone: UTC,
-    timedOutSections: [],
-    wrongPenalty: 0,
   });
 
   const areaOf = (skill: Skill) =>
@@ -285,11 +270,7 @@ describe("path mock recovery", () => {
       .set({ inputsKey: "old-layout" })
       .where(eq(tables.plans.id, fixture.plan.id));
 
-    await catchUpMockReplan({
-      goalId: fixture.goal.id,
-      timeZone: UTC,
-      userId: fixture.goal.userId,
-    });
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
 
     const opened = await readPlan(fixture.plan.id);
 
@@ -300,11 +281,7 @@ describe("path mock recovery", () => {
       "relearn",
     ]);
 
-    await catchUpMockReplan({
-      goalId: fixture.goal.id,
-      timeZone: UTC,
-      userId: fixture.goal.userId,
-    });
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
 
     await expect(readPlan(fixture.plan.id)).resolves.toMatchObject({ version: opened.version });
   });
@@ -321,7 +298,6 @@ describe("path mock recovery", () => {
     await catchUpMockReplan({
       goalId: fixture.goal.id,
       now: new Date(Date.now() + 120_000),
-      timeZone: UTC,
       userId: fixture.goal.userId,
     });
 

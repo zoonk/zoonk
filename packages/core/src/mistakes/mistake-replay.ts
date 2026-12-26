@@ -42,13 +42,9 @@ const storedReplaySchema = z.custom<MistakeReplay>(
 
 /** Private payloads are written only by core; public snapshot parsing strips this field. */
 export function readMistakeReplay(snapshot: unknown): MistakeReplay | null {
-  if (!snapshot || typeof snapshot !== "object" || !("replay" in snapshot)) {
-    return null;
-  }
+  const replay = isJsonObject(snapshot) ? snapshot.replay : null;
 
-  const replay = snapshot.replay;
-
-  if (!replay || typeof replay !== "object" || !("kind" in replay)) {
+  if (!isJsonObject(replay)) {
     return null;
   }
 

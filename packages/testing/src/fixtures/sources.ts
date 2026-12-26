@@ -51,6 +51,35 @@ export const FE_STRUCTURE = {
   })),
 };
 
+export const TWO_AREAS = ["Mathematics", "Languages"] as const;
+
+export const TWO_AREA_MOCK_STRUCTURE = {
+  formats: [],
+  mock: {
+    adaptive: false,
+    citations: [],
+    order: null,
+    scoring: { description: "", method: "raw" },
+    sections: TWO_AREAS.map((name) => ({
+      day: null,
+      kind: "objective",
+      minutes: 12,
+      name,
+      questions: 8,
+    })),
+    timeLimitMinutes: 24,
+    totalQuestions: 16,
+  },
+  rules: [],
+  subjects: TWO_AREAS.map((name) => ({
+    citation: { passage: "From the notice.", sourceId: "notice" },
+    name,
+    questions: 8,
+    topics: [],
+    weight: null,
+  })),
+};
+
 export async function examBlueprintFixture(
   attrs?: FixtureAttrs<ExamBlueprint, "edition" | "structure" | "topicFrequency">,
 ) {
@@ -119,12 +148,10 @@ export async function sourceChangeNoticeFixture(
 
 export async function unnoticedSourceChangeFixture({
   changedAt = new Date(),
-  changes = "- Test source text before it changed.\n+ Test source text after it changed.",
   previousHash = `test-hash-${randomUUID()}`,
   sourceId,
 }: {
   changedAt?: Date;
-  changes?: string;
   previousHash?: string;
   sourceId: string;
 }) {
@@ -133,7 +160,8 @@ export async function unnoticedSourceChangeFixture({
       .update(tables.sources)
       .set({
         unnoticedChangedAt: changedAt,
-        unnoticedChanges: changes,
+        unnoticedChanges:
+          "- Test source text before it changed.\n+ Test source text after it changed.",
         unnoticedFromHash: previousHash,
         unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
       })

@@ -209,7 +209,7 @@ public enum PatternFormula {
   }
 
   fileprivate static func source(_ formula: String) -> String {
-    String(formula.trimmingCharacters(in: ActivityExpression.whitespace).trimmingPrefix("="))
+    String(formula.trimmingCharacters(in: ProgramOutput.javaScriptSpace).trimmingPrefix("="))
   }
 
   fileprivate static func notation(for names: [String]) -> ActivityExpression.Notation {
@@ -229,10 +229,10 @@ public enum PatternFormula {
       return .readable
     } catch {
       if error.offset < source.utf16.count {
-        let typed = formula.trimmingCharacters(in: ActivityExpression.whitespace)
+        let typed = formula.trimmingCharacters(in: ProgramOutput.javaScriptSpace)
         let signLength = typed.utf16.count - source.utf16.count
         let prefix = String(decoding: typed.utf16.prefix(signLength + error.offset), as: UTF16.self)
-        let last = prefix.unicodeScalars.lastIndex { !ActivityExpression.whitespace.contains($0) }
+        let last = prefix.unicodeScalars.lastIndex { !ProgramOutput.javaScriptSpace.contains($0) }
         let readUpTo = last.map { String(prefix.unicodeScalars[...$0]) } ?? ""
         return .unreadable(readUpTo: readUpTo)
       }

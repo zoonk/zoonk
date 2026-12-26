@@ -21,16 +21,13 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -62,11 +59,13 @@ import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.characters.customBuddyName
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SectionHeader
@@ -91,7 +90,6 @@ import com.zoonk.api.models.PathOnboardingDateProblem
 import com.zoonk.api.models.PathOnboardingDateProblemNoSitting
 import com.zoonk.api.models.PathOnboardingExamDays
 import com.zoonk.api.models.PathOnboardingExamSubjectsInner
-import kotlinx.coroutines.flow.drop
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.Instant
@@ -111,16 +109,12 @@ internal fun ColumnScope.StepForm(
     pending: Boolean,
     onContinue: () -> Unit,
     description: String? = null,
-    subject: String? = null,
     canContinue: Boolean = true,
-    continueLabel: String? = null,
     onSkip: (() -> Unit)? = null,
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
     /** Why the question matters, in the buddy's voice. */
     why: String? = null,
-    /** What comes before the question, such as the words it answers. */
-    lead: (@Composable ColumnScope.() -> Unit)? = null,
     /** Said beside the bar's buttons, such as why the answer couldn't be sent. */
     notice: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
@@ -137,12 +131,11 @@ internal fun ColumnScope.StepForm(
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
 
-        lead?.invoke(this)
         StepHeading(title, description, why = why)
         content(continueStep)
         PlanStartNotice()
         PageActions(note = notice) {
-            StepActions(skip, skipLabel, skipIcon, pending, sender, canContinue, continueLabel, send, continueStep)
+            StepActions(skip, skipLabel, skipIcon, pending, sender, canContinue, send, continueStep)
         }
     }
 }
@@ -155,7 +148,6 @@ private fun StepActions(
     pending: Boolean,
     sender: StepSender?,
     canContinue: Boolean,
-    continueLabel: String?,
     send: (StepSender, () -> Unit) -> Unit,
     continueStep: () -> Unit,
 ) {
@@ -180,7 +172,7 @@ private fun StepActions(
             enabled = canContinue && !pending,
             focusableWhenDisabled = pending,
         ) {
-            Text(continueLabel ?: stringResource(R.string.onboarding_continue))
+            Text(stringResource(R.string.onboarding_continue))
         }
     }
 }
@@ -219,7 +211,6 @@ private fun PlanStartNotice() {
 
 @Composable
 internal fun ColumnScope.LevelStep(
-    subject: String,
     initial: LevelChoice?,
     testMinutes: Int,
     pending: Boolean,
@@ -242,7 +233,6 @@ internal fun ColumnScope.LevelStep(
     StepForm(
         title = stringResource(instrument.levelTitle),
         why = stringResource(R.string.onboarding_why_level),
-        subject = subject,
         canContinue = level != null,
         pending = pending,
         onContinue = { level?.let(answer) },
@@ -319,7 +309,6 @@ private val PLAYED_LEVELS =
 
 @Composable
 internal fun ColumnScope.SubjectsLevelStep(
-    subject: String,
     subjects: List<PathOnboardingExamSubjectsInner>,
     initialKnown: List<String>,
     pending: Boolean,
@@ -331,7 +320,6 @@ internal fun ColumnScope.SubjectsLevelStep(
     StepForm(
         title = stringResource(R.string.onboarding_subjects_title),
         description = stringResource(R.string.onboarding_subjects_description),
-        subject = subject,
         canContinue = known.isNotEmpty(),
         pending = pending,
         onContinue = {
@@ -373,7 +361,6 @@ private data class TextQuestionCopy(
 @Composable
 internal fun ColumnScope.TextStep(
     question: TextQuestion,
-    subject: String,
     pending: Boolean,
     words: UnsentWords,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
@@ -415,7 +402,6 @@ internal fun ColumnScope.TextStep(
 
     StepForm(
         title = stringResource(title),
-        subject = subject,
         canContinue = value.isNotBlank(),
         pending = pending,
         onContinue = { answer(words.values[0].trim()) },
@@ -433,7 +419,6 @@ internal fun ColumnScope.TextStep(
 /** Main's `SittingChoiceStep`: an exam held on several dates a year, the learner picks theirs. */
 @Composable
 private fun ColumnScope.SittingChoice(
-    subject: String,
     choices: List<LocalDate>,
     initial: LocalDate,
     estimated: Boolean,
@@ -450,7 +435,6 @@ private fun ColumnScope.SittingChoice(
             stringResource(
                 if (estimated) R.string.onboarding_exam_date_pick_expected else R.string.onboarding_exam_date_pick_note,
             ),
-        subject = subject,
         skipLabel = stringResource(R.string.onboarding_another_date),
         skipIcon = R.drawable.ic_calendar_month,
         pending = pending,
@@ -467,16 +451,8 @@ private fun ColumnScope.SittingChoice(
     }
 }
 
-/**
- * Main's `DateStep`, asked only for an exam: the day its calendar gives is offered first, to confirm; "Another date" picks
- * the learner's own, and not knowing it yet is the other answer. A date that passed
- * or is today ([problem]) starts the screen empty and says so; a month with no sitting offers the
- * closest ones. Days count in the goal's [timeZone], UTC without one, as core counts them. A
- * [booked] exam's day is the learner's own booking, so not having booked it yet is the other answer.
- */
 @Composable
 internal fun ColumnScope.DateStep(
-    subject: String,
     booked: Boolean,
     exam: PathOnboardingExamDays?,
     initialDate: LocalDate?,
@@ -486,14 +462,11 @@ internal fun ColumnScope.DateStep(
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val examDay = exam?.days?.firstOrNull()?.toJavaLocalDate()
-    val gone =
-        problem is PathOnboardingDateProblem.PathOnboardingDateProblemPassedValue ||
-            problem is PathOnboardingDateProblem.PathOnboardingDateProblemTodayValue
-    val kept = initialDate.takeUnless { gone }
+    val today = LocalDate.now(goalZone(timeZone))
     val choices = exam?.choices.orEmpty().map { it.toJavaLocalDate() }
-    val keptChoice = kept?.takeIf { it in choices }
+    val keptChoice = initialDate?.takeIf { it in choices }
     var otherDate by rememberSaveable {
-        mutableStateOf(examDay == null || (kept != null && kept != examDay && keptChoice == null))
+        mutableStateOf(examDay == null || (initialDate != null && initialDate != examDay && keptChoice == null))
     }
     val answer = { date: LocalDate? ->
         onAnswer(
@@ -505,7 +478,6 @@ internal fun ColumnScope.DateStep(
 
     if (choices.size > 1 && !otherDate) {
         SittingChoice(
-            subject,
             choices,
             keptChoice ?: choices.first(),
             estimated = exam?.estimated == true,
@@ -517,14 +489,12 @@ internal fun ColumnScope.DateStep(
     }
 
     if (exam != null && examDay != null && !otherDate) {
-        val today = LocalDate.now(goalZone(timeZone))
         StepForm(
             title =
                 stringResource(
                     if (exam.days.size > 1) R.string.onboarding_exam_dates_confirm else R.string.onboarding_exam_date_confirm,
                 ),
             description = exam.estimated.takeIf { it }?.let { stringResource(R.string.onboarding_exam_expected) },
-            subject = subject,
             skipLabel = stringResource(R.string.onboarding_another_date),
             skipIcon = R.drawable.ic_calendar_month,
             pending = pending,
@@ -538,10 +508,10 @@ internal fun ColumnScope.DateStep(
         return
     }
 
-    var date by rememberSaveable { mutableStateOf(kept?.toString()) }
+    var date by rememberSaveable { mutableStateOf(initialDate?.toString()) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    val today = LocalDate.now(goalZone(timeZone))
     val picked = date?.let(LocalDate::parse)
+    val passed = picked != null && picked <= today
     val noSitting =
         (problem as? PathOnboardingDateProblem.PathOnboardingDateProblemNoSittingValue)
             ?.value
@@ -549,9 +519,9 @@ internal fun ColumnScope.DateStep(
 
     StepForm(
         title = stringResource(R.string.onboarding_date_title_booked),
-        subject = subject,
         pending = pending,
-        onContinue = { answer(picked?.takeIf { it > today }) },
+        onContinue = { answer(picked) },
+        canContinue = !passed,
         onSkip = { answer(null) },
         skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_date_dont_know),
     ) {
@@ -561,24 +531,27 @@ internal fun ColumnScope.DateStep(
         LaunchedEffect(presses) {
             presses.interactions.collect { if (it is PressInteraction.Release) picking = true }
         }
-        OutlinedTextField(
-            state = readOnlyFieldState(shown),
-            modifier =
-                Modifier.fillMaxWidth().clearAndSetSemantics {
-                    contentDescription = listOf(label, shown).filter(String::isNotEmpty).joinToString(", ")
-                    role = Role.Button
-                    onClick {
-                        picking = true
-                        true
-                    }
-                },
-            readOnly = true,
-            label = label,
-            trailingIcon = { Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null) },
-            interactionSource = presses,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                state = readOnlyFieldState(shown),
+                modifier =
+                    Modifier.fillMaxWidth().clearAndSetSemantics {
+                        contentDescription = listOf(label, shown).filter(String::isNotEmpty).joinToString(", ")
+                        role = Role.Button
+                        onClick {
+                            picking = true
+                            true
+                        }
+                    },
+                readOnly = true,
+                label = label,
+                trailingIcon = { Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null) },
+                interactionSource = presses,
+            )
+            if (passed) InlineFailure(stringResource(R.string.onboarding_date_passed))
+        }
         if (picked != null) {
-            TextButton(onClick = { date = null }, enabled = !pending) {
+            TextButton(onClick = { date = null }, enabled = !pending, edge = ButtonEdge.Start) {
                 Text(stringResource(R.string.onboarding_date_remove))
             }
         }
@@ -662,7 +635,6 @@ internal fun TargetDatePicker(
 
 @Composable
 internal fun ColumnScope.ExamChoiceStep(
-    subject: String,
     choices: List<ExamChoice>,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
@@ -697,7 +669,6 @@ internal fun ColumnScope.ExamChoiceStep(
     StepForm(
         title = asked?.let { examChoiceQuestion(it) } ?: stringResource(R.string.onboarding_row_subjects),
         why = asked?.let { stringResource(R.string.onboarding_why_exam_choice) },
-        subject = subject,
         canContinue = choices.all { !picks[it.group].isNullOrEmpty() },
         skipLabel = stringResource(R.string.onboarding_decide_later),
         pending = pending,
@@ -801,7 +772,6 @@ internal fun AnswerField(
     enabled: Boolean = true,
     hideLabel: Boolean = false,
     maxLength: Int = MAX_ANSWER_LENGTH,
-    multiline: Boolean = false,
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
@@ -812,7 +782,7 @@ internal fun AnswerField(
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { if (hideLabel) contentDescription = label },
         label = if (hideLabel) null else label,
         placeholder = placeholder?.let { { Text(it) } },
-        lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions =
             KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

@@ -44,7 +44,6 @@ import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.launch
 import java.util.UUID
 

@@ -9,22 +9,10 @@ import {
 import { type OwnMindMapActions } from "@zoonk/learn/mind-maps/own-mind-map-actions";
 import { getFromBrowser, sendFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { noteSettledAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
-import { toWebOwnFileUrl } from "@zoonk/utils/user-blobs";
+import { withWebFiles } from "@zoonk/learner-web/lib/mind-maps/with-web-files";
 
 function mapPath(id: string) {
   return `/v1/mind-maps/${encodeURIComponent(id)}` as const;
-}
-
-/** The API names a private picture by its own file route, which an image can only read through main's. */
-function withWebFiles(map: OwnMindMapView): OwnMindMapView {
-  return {
-    ...map,
-    image: map.image && {
-      ...map.image,
-      thumbnailUrl: toWebOwnFileUrl(map.image.thumbnailUrl),
-      url: toWebOwnFileUrl(map.image.url),
-    },
-  };
 }
 
 async function readOwnMindMap(id: string): Promise<OwnMindMapView | null> {

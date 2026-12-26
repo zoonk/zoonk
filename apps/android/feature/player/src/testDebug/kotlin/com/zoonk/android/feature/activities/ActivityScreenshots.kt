@@ -31,11 +31,13 @@ import com.zoonk.android.feature.activities.code.ScriptedCodeRuns
 import com.zoonk.android.feature.activities.code.ScriptedSandbox
 import com.zoonk.android.feature.activities.code.patternAnswer
 import com.zoonk.android.feature.activities.code.sandboxJson
+import com.zoonk.android.feature.maps.FixtureBaseMaps
+import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.player.EXITS
 import com.zoonk.android.feature.player.FakeLessonPlayerApi
 import com.zoonk.android.feature.player.LESSON_ID
 import com.zoonk.android.feature.player.LessonEnding
 import com.zoonk.android.feature.player.LessonPlayer
-import com.zoonk.android.feature.player.LessonPlayerExits
 import com.zoonk.android.feature.player.LessonPlayerStore
 import com.zoonk.android.feature.player.LessonPlayerViewModel
 import com.zoonk.android.feature.player.TodayChoices
@@ -53,7 +55,6 @@ import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.feature.player.testTutor
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -289,26 +290,19 @@ class ActivityScreenshots {
                 drafts,
                 saved = SavedStateHandle(),
             )
-        val exits =
-            object : LessonPlayerExits {
-                override fun close() = Unit
-
-                override fun open(route: AppRoute) = Unit
-
-                override fun replace(route: AppRoute) = Unit
-            }
         var index by mutableIntStateOf(0)
 
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(
                     LocalSnackbarHostState provides SnackbarHostState(),
+                    LocalBaseMaps provides FixtureBaseMaps,
                     LocalCodeSandbox provides sandbox,
                     LocalCodeRuns provides codeRuns,
                 ) {
                     key(index) {
                         val (_, lesson, state) = screens[index]
-                        LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator(), testTutor)
+                        LessonPlayer(lesson, state, LessonEnding(), viewModel, EXITS, rememberAppNavigator(), testTutor)
                     }
                 }
             }

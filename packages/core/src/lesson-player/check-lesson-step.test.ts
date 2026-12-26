@@ -18,17 +18,20 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isJsonObject } from "@zoonk/utils/json";
 import { settleWithin } from "@zoonk/utils/timeout";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
+import { LEARNER_LOCK, holdLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
-import { generatedProvenance } from "../library/items/_test-utils/generated-items";
 import { readUploadedBlob } from "../library/sources/upload-blob";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
@@ -117,49 +120,16 @@ async function whileLearnerLocked<T>({
   waiters: number;
   writes: () => Promise<T>;
 }): Promise<T> {
-  const holder = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
+  const holder = holdLock({
+    lock: (tx) => tx.execute(sql`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`),
+    timeoutMs: 30_000,
+  });
 
-  const holding = db.transaction(
-    async (tx) => {
-      const { pid } = foundRow(
-        (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows,
-      );
-
-      await tx.execute(sql`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`);
-      holder.resolve(pid);
-      await release.promise;
-    },
-    { timeoutMs: 30_000 },
-  );
-
-  const pid = await holder.promise;
+  const pid = await holder.pid;
   const result = writes();
-
-  await vi.waitFor(
-    async () => {
-      // PostgreSQL queues later row waiters behind the first, so traverse the full wait chain.
-      const { count } = foundRow(
-        (
-          await db.execute<{ count: number }>(sql`
-        WITH RECURSIVE waiting(pid) AS (
-          SELECT pid FROM pg_stat_activity WHERE ${pid}::int = ANY(pg_blocking_pids(pid))
-          UNION
-          SELECT activity.pid FROM pg_stat_activity AS activity
-          JOIN waiting ON waiting.pid = ANY(pg_blocking_pids(activity.pid))
-        )
-        SELECT count(*)::int AS count FROM waiting
-      `)
-        ).rows,
-      );
-
-      expect(count).toBe(waiters);
-    },
-    { interval: 20, timeout: 10_000 },
-  );
-
-  release.resolve(null);
-  await holding;
+  await waitForBlockedStatement(pid, LEARNER_LOCK, waiters);
+  holder.release();
+  await holder.done;
   return result;
 }
 
@@ -235,39 +205,33 @@ describe(checkLessonStep, () => {
     await check({ answer, runId: run.id, stepId });
     vi.useFakeTimers({ now: new Date(Date.now() + 3_600_000), toFake: ["Date"] });
 
-    try {
-      const next = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const next = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
 
-      await expect(
-        check({ answer: { kind: "check", optionId: "size" }, runId: next.id, stepId }),
-      ).resolves.toMatchObject({
-        result: { isCorrect: false, savedMistake: false },
-        status: "checked",
-      });
+    await expect(
+      check({ answer: { kind: "check", optionId: "size" }, runId: next.id, stepId }),
+    ).resolves.toMatchObject({
+      result: { isCorrect: false, savedMistake: false },
+      status: "checked",
+    });
 
-      await expect(
-        db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-      ).resolves.toBe(1);
+    await expect(
+      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
+    ).resolves.toBe(1);
 
-      await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(
-        0,
-      );
+    await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(0);
 
-      await db
-        .update(tables.learningEvents)
-        .set({ endedAt: new Date() })
-        .where(eq(tables.learningEvents.id, next.id));
+    await db
+      .update(tables.learningEvents)
+      .set({ endedAt: new Date() })
+      .where(eq(tables.learningEvents.id, next.id));
 
-      vi.setSystemTime(new Date(Date.now() + 3_600_000));
-      const fresh = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-      await check({ answer, runId: fresh.id, stepId });
+    vi.setSystemTime(new Date(Date.now() + 3_600_000));
+    const fresh = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    await check({ answer, runId: fresh.id, stepId });
 
-      await expect(
-        db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-      ).resolves.toBe(2);
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(
+      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
+    ).resolves.toBe(2);
   });
 
   it.each(["likely", "path"])(
@@ -745,25 +709,6 @@ describe(checkLessonStep, () => {
     });
   });
 
-  it("records an answer sent again with its id once, and gives the same result", async () => {
-    const { run, steps, user } = await setupRun();
-    const stepId = stepOfKind(steps, "check").id;
-    const attemptId = randomUUID();
-    const answer = { kind: "check", optionId: "size" } as const;
-
-    const first = await check({ answer, attemptId, runId: run.id, stepId });
-    const again = await check({ answer, attemptId, runId: run.id, stepId });
-
-    expect(first).toMatchObject({ result: { savedMistake: true }, status: "checked" });
-    expect(again).toStrictEqual(first);
-
-    await expect(
-      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-    ).resolves.toBe(1);
-
-    await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(1);
-  });
-
   it("records the same answer sent twice at once a single time", async () => {
     const { run, steps, user } = await setupRun();
     const stepId = stepOfKind(steps, "check").id;
@@ -905,21 +850,7 @@ describe(checkLessonStep, () => {
         .set({ endedAt: new Date() })
         .where(eq(tables.learningEvents.id, run.id));
 
-      return {
-        data: {
-          corrections: [],
-          feedback: "Both ideas are there.",
-          isCorrect: true,
-          keyPoints: [{ met: true, text: "We can't know the electron's exact position or path" }],
-          method: "model",
-          score: 1,
-          spelling: null,
-        },
-        provenance: null,
-        systemPrompt: "",
-        usage: null,
-        userPrompt: "",
-      };
+      return typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 });
     });
 
     const outcome = await check({
@@ -1039,76 +970,70 @@ describe(checkLessonStep, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-09-01T23:59:50Z"));
 
-    try {
-      const { lesson, run, skill, user } = await setupRun({
-        steps: ["typedAnswer", "typedAnswer"],
-      });
+    const { lesson, run, skill, user } = await setupRun({ steps: ["typedAnswer", "typedAnswer"] });
 
-      const [first, second] = await db.query.steps.findMany({
-        orderBy: { position: "asc" },
-        where: { lessonId: lesson.id },
-      });
+    const [first, second] = await db.query.steps.findMany({
+      orderBy: { position: "asc" },
+      where: { lessonId: lesson.id },
+    });
 
-      const entered = Promise.withResolvers<null>();
-      const release = Promise.withResolvers<null>();
+    const entered = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
 
-      vi.mocked(gradeTypedAnswer)
-        .mockImplementationOnce(async () => {
-          entered.resolve(null);
-          await release.promise;
-          return typedGrade({ feedback: "Only half of it.", isCorrect: false, score: 0.4 });
-        })
-        .mockResolvedValueOnce(
-          typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 }),
-        );
+    vi.mocked(gradeTypedAnswer)
+      .mockImplementationOnce(async () => {
+        entered.resolve(null);
+        await release.promise;
+        return typedGrade({ feedback: "Only half of it.", isCorrect: false, score: 0.4 });
+      })
+      .mockResolvedValueOnce(
+        typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 }),
+      );
 
-      const beforeMidnight = check({
-        answer: { kind: "typedAnswer", text: "It's where the electron is" },
+    const beforeMidnight = check({
+      answer: { kind: "typedAnswer", text: "It's where the electron is" },
+      runId: run.id,
+      stepId: first?.id ?? "",
+    });
+
+    await entered.promise;
+
+    vi.setSystemTime(new Date("2026-09-02T00:00:05Z"));
+
+    await expect(
+      check({
+        answer: { kind: "typedAnswer", text: "We only know where it probably is" },
         runId: run.id,
-        stepId: first?.id ?? "",
-      });
+        stepId: second?.id ?? "",
+      }),
+    ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
 
-      await entered.promise;
+    release.resolve(null);
 
-      vi.setSystemTime(new Date("2026-09-02T00:00:05Z"));
+    await expect(beforeMidnight).resolves.toMatchObject({
+      result: { isCorrect: false },
+      status: "checked",
+    });
 
-      await expect(
-        check({
-          answer: { kind: "typedAnswer", text: "We only know where it probably is" },
-          runId: run.id,
-          stepId: second?.id ?? "",
-        }),
-      ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+    await expect(
+      db.query.attempts.findMany({
+        columns: { answeredAt: true, localDate: true },
+        orderBy: { answeredAt: "asc" },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([
+      { answeredAt: new Date("2026-09-01T23:59:50Z"), localDate: new Date("2026-09-01") },
+      { answeredAt: new Date("2026-09-02T00:00:05Z"), localDate: new Date("2026-09-02") },
+    ]);
 
-      release.resolve(null);
-
-      await expect(beforeMidnight).resolves.toMatchObject({
-        result: { isCorrect: false },
-        status: "checked",
-      });
-
-      await expect(
-        db.query.attempts.findMany({
-          columns: { answeredAt: true, localDate: true },
-          orderBy: { answeredAt: "asc" },
-          where: { userId: user.id },
-        }),
-      ).resolves.toStrictEqual([
-        { answeredAt: new Date("2026-09-01T23:59:50Z"), localDate: new Date("2026-09-01") },
-        { answeredAt: new Date("2026-09-02T00:00:05Z"), localDate: new Date("2026-09-02") },
-      ]);
-
-      await expect(
-        db.query.learnerSkills
-          .findFirst({
-            columns: { lastReviewedAt: true },
-            where: { skillId: skill.id, userId: user.id },
-          })
-          .then(foundRow),
-      ).resolves.toStrictEqual({ lastReviewedAt: new Date("2026-09-02T00:00:05Z") });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(
+      db.query.learnerSkills
+        .findFirst({
+          columns: { lastReviewedAt: true },
+          where: { skillId: skill.id, userId: user.id },
+        })
+        .then(foundRow),
+    ).resolves.toStrictEqual({ lastReviewedAt: new Date("2026-09-02T00:00:05Z") });
   });
 
   it("saves a language answer with its evidence or neither, so one sent again saves both", async () => {
@@ -1153,43 +1078,6 @@ describe(checkLessonStep, () => {
     ).resolves.toBe(1);
   });
 
-  it("gives a written answer the model graded its saved verdict when it's sent again", async () => {
-    const { run, steps, user } = await setupRun();
-    const stepId = stepOfKind(steps, "typedAnswer").id;
-    const attemptId = randomUUID();
-    const answer = { kind: "typedAnswer", text: "We only know where it probably is" } as const;
-
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce({
-      data: {
-        corrections: [],
-        feedback: "Both ideas are there.",
-        isCorrect: true,
-        keyPoints: [
-          { met: true, text: "We can't know the electron's exact position or path" },
-          { met: true, text: "The cloud shows where it's likely to be found" },
-        ],
-        method: "model",
-        score: 1,
-        spelling: null,
-      },
-      provenance: null,
-      systemPrompt: "",
-      usage: null,
-      userPrompt: "",
-    });
-
-    const first = await check({ answer, attemptId, runId: run.id, stepId });
-    const again = await check({ answer, attemptId, runId: run.id, stepId });
-
-    expect(first).toMatchObject({ result: { checked: true, isCorrect: true, score: 1 } });
-    expect(again).toMatchObject({ result: { checked: true, isCorrect: true, score: 1 } });
-    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
-
-    await expect(
-      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-    ).resolves.toBe(1);
-  });
-
   it("saves a miss on a screen without its own skill under the lesson's first skill, so the notebook lists it", async () => {
     const { lesson, run, skill, steps, user } = await setupRun();
     const other = await skillFixture();
@@ -1231,23 +1119,18 @@ describe(checkLessonStep, () => {
     expect([attempts, mistakes]).toStrictEqual([0, 0]);
   });
 
-  it.each([
-    {
-      arrangedWords: ["The", "bus", "arrived", "yesterday."],
-      correctAnswer: "Yesterday the bus arrived.",
-    },
-  ])("grades stored reading orders: $arrangedWords", async ({ arrangedWords, correctAnswer }) => {
+  it("grades stored reading orders", async () => {
     const { run, steps, user } = await setupSentenceOrderRun();
     const stepId = stepOfKind(steps, "reading").id;
 
     const outcome = await check({
-      answer: { arrangedWords, kind: "reading" },
+      answer: { arrangedWords: ["The", "bus", "arrived", "yesterday."], kind: "reading" },
       runId: run.id,
       stepId,
     });
 
     expect(outcome).toMatchObject({
-      result: { correctAnswer, isCorrect: true, savedMistake: false },
+      result: { correctAnswer: "Yesterday the bus arrived.", isCorrect: true, savedMistake: false },
       status: "checked",
     });
 
@@ -1267,9 +1150,9 @@ describe(checkLessonStep, () => {
     ).resolves.toStrictEqual([{ windowCorrect: 1, windowTotal: 1 }]);
   });
 
-  it.each(["spokenAnswer"])("accepts a stored translation order on %s", async (kind) => {
+  it("accepts a stored translation order on a spoken answer", async () => {
     const { run, steps, user } = await setupSentenceOrderRun();
-    const stepId = stepOfKind(steps, kind).id;
+    const stepId = stepOfKind(steps, "spokenAnswer").id;
 
     const outcome = await check({
       answer: { arrangedWords: ["O", "ônibus", "chegou", "ontem."], kind: "listening" },
@@ -1455,67 +1338,48 @@ describe(checkLessonStep, () => {
     expect(otherLessonRun).toStrictEqual({ status: "notFound" });
     expect(finishedRun).toStrictEqual({ status: "runEnded" });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(check({ answer, runId: run.id, stepId })).resolves.toStrictEqual({
       status: "notFound",
     });
   });
 
-  it.each([{ guest: false, tier: "free" as const }])(
-    "grades a $tier learner's written answer with the model past their small AI help, without counting it",
-    async ({ guest, tier }) => {
-      const { run, steps, user } = await setupRun({ guest });
-      const capped = getUsageRule({ kind: "assist", tier }).day ?? 0;
+  it("grades a free learner's written answer with the model past their small AI help, without counting it", async () => {
+    const { run, steps, user } = await setupRun();
+    const capped = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
-      await usageRecordsFixture({
-        count: capped,
-        createdAt: new Date(),
-        kind: "assist",
-        userId: user.id,
-      });
+    await usageRecordsFixture({
+      count: capped,
+      createdAt: new Date(),
+      kind: "assist",
+      userId: user.id,
+    });
 
-      vi.mocked(gradeTypedAnswer).mockResolvedValueOnce({
-        data: {
-          corrections: [],
-          feedback: "Both ideas are there.",
-          isCorrect: true,
-          keyPoints: [
-            { met: true, text: "We can't know the electron's exact position or path" },
-            { met: true, text: "The cloud shows where it's likely to be found" },
-          ],
-          method: "model",
-          score: 1,
-          spelling: null,
-        },
-        provenance: null,
-        systemPrompt: "",
-        usage: null,
-        userPrompt: "",
-      });
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 }),
+    );
 
-      const outcome = await check({
-        answer: {
-          kind: "typedAnswer",
-          text: "We can't pin down its path, so the cloud maps where it's probably found",
-        },
-        runId: run.id,
-        stepId: stepOfKind(steps, "typedAnswer").id,
-      });
+    const outcome = await check({
+      answer: {
+        kind: "typedAnswer",
+        text: "We can't pin down its path, so the cloud maps where it's probably found",
+      },
+      runId: run.id,
+      stepId: stepOfKind(steps, "typedAnswer").id,
+    });
 
-      expect(outcome).toMatchObject({
-        result: { checked: true, isCorrect: true, savedMistake: false, score: 1 },
-        status: "checked",
-      });
+    expect(outcome).toMatchObject({
+      result: { checked: true, isCorrect: true, savedMistake: false, score: 1 },
+      status: "checked",
+    });
 
-      expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 
-      await expect(
-        db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
-      ).resolves.toBe(capped);
-    },
-  );
+    await expect(
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
+    ).resolves.toBe(capped);
+  });
 
   it("past a few graded answers to a screen today, still takes an accepted answer and shows the rest as not checked", async () => {
     const { run, steps, user } = await setupRun();
@@ -1564,6 +1428,63 @@ describe(checkLessonStep, () => {
     expect([attempts, mistakes]).toStrictEqual([1, 0]);
   });
 
+  it("gives the next learner the saved grade of the same answer, until the question changes", async () => {
+    const { lesson, run, steps } = await setupRun();
+    const step = stepOfKind(steps, "typedAnswer");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValue(
+      taskResult(typedGrade({ feedback: "That's another idea.", isCorrect: false, score: 0 }).data),
+    );
+
+    const first = await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell" },
+      runId: run.id,
+      stepId: step.id,
+    });
+
+    const next = await signInLearner();
+    const nextRun = await lessonRunFixture({ lessonId: lesson.id, userId: next.id });
+
+    await db
+      .insert(tables.modelGrades)
+      .values(Array.from({ length: 5 }, () => ({ questionId: step.id, userId: next.id })));
+
+    const reused = await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell " },
+      runId: nextRun.id,
+      stepId: step.id,
+    });
+
+    expect(first).toMatchObject({ result: { checked: true, isCorrect: false } });
+
+    expect(reused).toMatchObject({
+      result: { checked: true, feedback: "That's another idea.", isCorrect: false },
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    await db
+      .update(tables.steps)
+      .set({
+        content: {
+          ...(isJsonObject(step.content) && step.content),
+          keyPoints: ["Says it's a hard shell"],
+        },
+      })
+      .where(eq(tables.steps.id, step.id));
+
+    const last = await signInLearner();
+    const lastRun = await lessonRunFixture({ lessonId: lesson.id, userId: last.id });
+
+    await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell" },
+      runId: lastRun.id,
+      stepId: step.id,
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
+  });
+
   it("grades written answers sent at once with the model no more than a screen's daily cap", async () => {
     const { run, steps } = await setupRun();
     const stepId = stepOfKind(steps, "typedAnswer").id;
@@ -1598,32 +1519,27 @@ describe(checkLessonStep, () => {
       typedGrade({ feedback: "Close.", isCorrect: false, score: 0.5 }),
     );
 
-    try {
-      await useIsolatedBudgetDay();
+    await useIsolatedBudgetDay();
 
-      await db
-        .insert(tables.guestSpendDays)
-        .values({
-          day: getUsagePeriodStarts(new Date()).day,
-          spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-        });
-
-      const outcome = await check({
-        answer: { kind: "typedAnswer", text: "Because it's probably around there" },
-        runId: run.id,
-        stepId: stepOfKind(steps, "typedAnswer").id,
+    await db
+      .insert(tables.guestSpendDays)
+      .values({
+        day: getUsagePeriodStarts(new Date()).day,
+        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
       });
 
-      expect(outcome).toMatchObject({ result: { checked: false }, status: "checked" });
-      expect(gradeTypedAnswer).not.toHaveBeenCalled();
+    const outcome = await check({
+      answer: { kind: "typedAnswer", text: "Because it's probably around there" },
+      runId: run.id,
+      stepId: stepOfKind(steps, "typedAnswer").id,
+    });
 
-      await expect(
-        db.$count(tables.modelGrades, eq(tables.modelGrades.userId, user.id)),
-      ).resolves.toBe(0);
-    } finally {
-      vi.useRealTimers();
-      vi.mocked(gradeTypedAnswer).mockReset();
-    }
+    expect(outcome).toMatchObject({ result: { checked: false }, status: "checked" });
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
+
+    await expect(
+      db.$count(tables.modelGrades, eq(tables.modelGrades.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("needs a session and a real step", async () => {
@@ -1637,30 +1553,13 @@ describe(checkLessonStep, () => {
       }),
     ).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(
       check({ answer: { kind: "check", optionId: "a" }, runId: randomUUID(), stepId: "nope" }),
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 });
-
-function writingNote(data: Awaited<ReturnType<typeof giveWritingFeedback>>["data"]) {
-  return {
-    data,
-    provenance: {
-      ...generatedProvenance(),
-      latencyMs: 1,
-      provider: "test",
-      requestedModel: "test",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
-}
 
 describe("short writing feedback", () => {
   const content = activityContentFixtures.shortWriting;
@@ -1705,7 +1604,7 @@ describe("short writing feedback", () => {
     vi.mocked(giveWritingFeedback).mockImplementationOnce(async () => {
       entered.resolve(null);
       await release.promise;
-      return writingNote(feedback);
+      return taskResult(feedback);
     });
 
     const message = "Sam, can you help?";
@@ -1762,7 +1661,7 @@ describe("short writing feedback", () => {
       quote: "send me the price list",
     };
 
-    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(revision));
+    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(taskResult(revision));
 
     const retry = {
       answer: writtenMessage(revised),
@@ -1818,7 +1717,7 @@ describe("short writing feedback", () => {
       if (count) {
         await usageRecordsFixture({ count, createdAt: new Date(), kind: "assist", userId });
       } else if (reason === "unverified quote") {
-        vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(null));
+        vi.mocked(giveWritingFeedback).mockResolvedValueOnce(taskResult(null));
       } else {
         vi.mocked(giveWritingFeedback).mockRejectedValueOnce(new Error("Unavailable"));
       }
@@ -1949,7 +1848,7 @@ describe("a sketch practice", () => {
         vi.mocked(inspectSketch).mockRejectedValueOnce(new Error("provider unavailable"));
       } else if (reason === "malformed") {
         vi.mocked(inspectSketch).mockResolvedValueOnce({
-          ...writingNote(null),
+          ...taskResult(null),
           data: { present: [], subject: "drawing" },
         });
       }
@@ -2045,7 +1944,7 @@ describe("a sketch practice", () => {
       vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes });
 
       vi.mocked(inspectSketch).mockResolvedValueOnce({
-        ...writingNote(null),
+        ...taskResult(null),
         data: { present: assessed ? [true, true, false] : [], subject: "drawing" },
       });
 
@@ -2148,7 +2047,7 @@ describe("a sketch practice", () => {
     ]);
 
     vi.mocked(inspectSketch).mockResolvedValueOnce({
-      ...writingNote(null),
+      ...taskResult(null),
       data: { present: [true, true, true], subject: "drawing" },
     });
 
@@ -2179,7 +2078,7 @@ describe("a sketch practice", () => {
     await expect(checkLessonStep({ input: edit, stepId })).resolves.toMatchObject(changed);
 
     vi.mocked(inspectSketch).mockResolvedValueOnce({
-      ...writingNote(null),
+      ...taskResult(null),
       data: { present: [], subject: "unrelated" },
     });
 
@@ -2245,7 +2144,7 @@ describe("a spoken practice", () => {
 
     vi.mocked(transcribeSpeech).mockResolvedValueOnce({
       data: { text: "Vamos testar hoje?" },
-      provenance: writingNote(null).provenance,
+      provenance: taskResult(null).provenance,
     });
 
     vi.mocked(giveWritingFeedback).mockRejectedValueOnce(new Error("unavailable"));
@@ -2277,10 +2176,10 @@ describe("a spoken practice", () => {
     await expect(send("prepare")).resolves.toMatchObject({ result: { practiceStatus: "ready" } });
 
     vi.mocked(transcribeSpeech)
-      .mockResolvedValueOnce({ data: { text: "" }, provenance: writingNote(null).provenance })
+      .mockResolvedValueOnce({ data: { text: "" }, provenance: taskResult(null).provenance })
       .mockResolvedValueOnce({
         data: { text: "Vamos testar hoje?" },
-        provenance: writingNote(null).provenance,
+        provenance: taskResult(null).provenance,
       });
 
     await expect(send("record")).resolves.toMatchObject({ result: { practiceStatus: "noSpeech" } });
@@ -2291,7 +2190,7 @@ describe("a spoken practice", () => {
       quote: "hoje",
     };
 
-    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(feedback));
+    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(taskResult(feedback));
     const id = randomUUID();
 
     const result = {

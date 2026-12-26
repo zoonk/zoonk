@@ -5,7 +5,7 @@ import {
   privateCourseFixture,
 } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getCatalogChapter } from "./chapter";
 import { listCatalogChapterLessons } from "./chapter-lessons";
@@ -26,10 +26,6 @@ async function readCourse({ chapterId, courseId }: { chapterId: string; courseId
 const HIDDEN = { chapter: null, chapters: null, courseProgress: null, lessons: null };
 
 describe("private courses in the catalog", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("serves the owner their course, its chapters and lessons, and progress", async () => {
     const owner = await userFixture();
 

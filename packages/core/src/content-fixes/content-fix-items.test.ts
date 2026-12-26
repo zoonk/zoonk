@@ -17,16 +17,19 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { typedGrade } from "../lesson-player/_test-utils/typed-grade";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
 import {
+  applyChanges,
   approve,
   proposeFix,
   question,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -81,29 +84,18 @@ async function bankItem(attrs: Partial<Parameters<typeof itemFixture>[0]> = {}) 
   return itemFixture({ content: choice, skillId: skill.id, ...attrs });
 }
 
-async function proposeAndApprove(input: unknown) {
-  await signInProposer();
-  const fix = await proposeFix(input);
-  const approver = await signInApprover();
-  const decision = await approve({ fixId: fix.id, key: approver.key });
-
-  return { approver, decision, fix };
-}
-
 describe("fixing a practice question's words in place", () => {
   it("rewrites a choice question and deletes the explanations written from its old words", async () => {
     const item = await bankItem();
     await answerExplanationFixture({ itemId: item.id });
 
-    const { decision, fix } = await proposeAndApprove(setContent(item.id, reworded));
+    const { fix } = await applyChanges(setContent(item.id, reworded).changes);
 
     expect(fix).toMatchObject({
       changes: [{ fields: [{ after: reworded, before: choice, field: "content" }], op: "set" }],
       effects: [{ count: 1, itemId: item.id, kind: "itemExplanationsDeleted" }],
       unit: "item",
     });
-
-    expect(decision).toMatchObject({ fix: { status: "applied" } });
 
     await expect(
       db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
@@ -115,7 +107,7 @@ describe("fixing a practice question's words in place", () => {
 
     await signInProposer();
     const revert = await revertFix({ fixId: fix.id, reason: "The old words were clearer." });
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(
       approve({ fixId: revert.status === "proposed" ? revert.fix.id : "", key: approver.key }),
@@ -242,7 +234,7 @@ describe("replacing a practice question", () => {
     expect(fix.effects).toStrictEqual([{ itemId: item.id, kind: "itemReplaced", replacementId }]);
     await expect(db.$count(tables.items, eq(tables.items.id, replacementId))).resolves.toBe(0);
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -290,7 +282,7 @@ describe("replacing a practice question", () => {
       ],
     };
 
-    await proposeAndApprove(replaceContent(item.id, movedKey));
+    await applyChanges(replaceContent(item.id, movedKey).changes);
     mockSession(learner.id);
 
     await expect(
@@ -315,7 +307,7 @@ describe("replacing a practice question", () => {
   it("reverts by asking the original again, and refuses once another fix replaced the copy", async () => {
     const item = await bankItem({ content: typed, format: "typed" });
     const corrected = { ...typed, sampleAnswer: "Paris is the capital." };
-    const { fix } = await proposeAndApprove(replaceContent(item.id, corrected));
+    const { fix } = await applyChanges(replaceContent(item.id, corrected).changes);
     const [change] = fix.changes;
     const replacementId = change?.op === "replace" ? change.replacementId : "";
 
@@ -333,11 +325,11 @@ describe("replacing a practice question", () => {
       status: "proposed",
     });
 
-    await proposeAndApprove(
-      replaceContent(replacementId, { ...corrected, sampleAnswer: "It's Paris." }),
+    await applyChanges(
+      replaceContent(replacementId, { ...corrected, sampleAnswer: "It's Paris." }).changes,
     );
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(
       approve({ fixId: revert.status === "proposed" ? revert.fix.id : "", key: approver.key }),
@@ -353,6 +345,45 @@ describe("replacing a practice question", () => {
 
     await expect(revertFix({ fixId: fix.id, reason: "Undo again." })).resolves.toMatchObject({
       message: expect.stringContaining("left practice"),
+      status: "invalid",
+    });
+  });
+});
+
+describe("deleting a saved grade", () => {
+  it("removes one wrong grade, leaves the question's others and can't be undone", async () => {
+    const item = await bankItem({ content: typed, format: "typed", retiredAt: new Date() });
+
+    const [wrongGrade, kept] = await db
+      .insert(tables.sharedGrades)
+      .values(
+        ["paris, france", "lyon"].map((answer) => ({
+          answer,
+          grade: typedGrade({ feedback: "Not that city.", isCorrect: false, score: 0 }).data,
+          itemId: item.id,
+          questionHash: "test",
+          ...generatedProvenance({ generatedAt: new Date() }),
+        })),
+      )
+      .returning({ id: tables.sharedGrades.id });
+
+    const { fix } = await applyChanges([
+      { forget: true, id: wrongGrade?.id, model: "SharedGrade" },
+    ]);
+
+    await expect(
+      db.query.sharedGrades.findMany({ columns: { id: true }, where: { itemId: item.id } }),
+    ).resolves.toStrictEqual([kept]);
+
+    expect(fix).toMatchObject({
+      changes: [
+        { deleted: { answer: "paris, france", feedback: "Not that city.", isCorrect: false } },
+      ],
+    });
+
+    await signInProposer();
+
+    await expect(revertFix({ fixId: fix.id, reason: "Undo." })).resolves.toMatchObject({
       status: "invalid",
     });
   });

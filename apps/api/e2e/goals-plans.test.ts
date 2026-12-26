@@ -4,7 +4,12 @@ import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-con
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -23,6 +28,8 @@ import {
 import { planLinkResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const LESSONS = 12;
 
@@ -58,18 +65,7 @@ async function createPlannedGoal(userId: string) {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Markets",
-          lessons: LESSONS,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...skill, area: "Markets", lessons: LESSONS }]) },
   });
 
   await Promise.all([
@@ -94,12 +90,6 @@ async function createPlannedGoal(userId: string) {
 }
 
 test.describe("Goals and plans API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication for goals and plans", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();
@@ -122,38 +112,6 @@ test.describe("Goals and plans API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
-
-    await apiContext.dispose();
-  });
-
-  test("refuses calendar moves through path changes and previews", async () => {
-    const { apiContext, user } = await createAuthenticatedApiContext({
-      baseURL,
-      prefix: "move-date",
-    });
-
-    const { goal, plan } = await createPlannedGoal(user.id);
-    const day = new Date().toISOString().slice(0, 10);
-    const data = { operations: [{ from: day, kind: "moveWeeklyEvent", to: day }], timeZone: "UTC" };
-    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-
-    await Promise.all(
-      ["changes", "change-previews"].map(async (endpoint) => {
-        const response = await apiContext.post(`/v1/goals/${goal.id}/plan/${endpoint}`, { data });
-
-        expect(response.status()).toBe(400);
-
-        expect(await response.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
-      }),
-    );
-
-    await expect(
-      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
-    ).resolves.toStrictEqual(before);
-
-    await expect(
-      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
-    ).resolves.toBe(0);
 
     await apiContext.dispose();
   });

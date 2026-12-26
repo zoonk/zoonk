@@ -8,7 +8,6 @@ struct CheckpointScreen: View {
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(SettingsStore.self) private var settings
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none
@@ -277,7 +276,7 @@ struct CheckpointScreen: View {
       let answer = draft?.complete, state?.isPending == false, state?.feedback == nil
     else { return }
 
-    state?.confirm()
+    state?.sending()
     let durationMs = Int(Date.now.timeIntervalSince(shownAt) * 1000)
 
     switch await practice.write(
@@ -291,8 +290,7 @@ struct CheckpointScreen: View {
     case .done(.answered(let feedback)):
       state?.answered(
         answer, isCorrect: feedback.isCorrect, itemId: question.itemId,
-        reinforcementLessons: feedback.reinforcementLessons, transcript: feedback.transcript,
-        setId: question.set?.id)
+        transcript: feedback.transcript, setId: question.set?.id)
     case .done(.alreadyAnswered), .done(.blockNotActive):
       await read()
     case .refused, .failed:
@@ -320,7 +318,7 @@ struct CheckpointScreen: View {
   private func finish() async {
     guard case .loaded(let loaded) = load else { return }
 
-    state?.finishing()
+    state?.sending()
 
     switch await practice.write(
       .finished,
@@ -391,7 +389,7 @@ struct CheckpointResultView: View {
   }
 
   var body: some View {
-    let moment = state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
+    let moment = state.completion.flatMap { try? PracticeJSON.recode($0, as: BlockMoment.self) }
 
     Group {
       if checkpoint.endedWithoutQuestions == true {
@@ -420,7 +418,7 @@ struct CheckpointResultView: View {
     .sheet(isPresented: $showsReview) {
       if !answers.isEmpty {
         DetailsSheet(title: Text(CheckpointCopy.answers)) {
-          CheckpointReviewRows(load: load, answers: answers)
+          CheckpointReviewRows(load: load, answers: answers, state: state)
         }
       }
     }
@@ -467,14 +465,30 @@ struct CheckpointResultView: View {
 private struct CheckpointReviewRows: View {
   let load: CheckpointLoad
   let answers: [Components.Schemas.CheckpointReviewAnswer]
+  let state: CheckpointDuelState
 
   var body: some View {
+    ForEach(recordings, id: \.id) { set in
+      ItemSetStimulusView(
+        set: set, askedIn: load.checkpoint.blockId,
+        transcript: state.transcripts[set.id])
+    }
+
     ForEach(answers, id: \.itemId) { answer in
       if let question = load.questions.first(where: { $0.itemId == answer.itemId }) {
         CheckpointReviewRow(
           question: question, answer: answer,
           labels: load.trueFalseLabels)
       }
+    }
+  }
+
+  private var recordings: [PracticeItemSet] {
+    load.questions.reduce(into: []) { sets, question in
+      guard let set = question.set, set.listening != nil, state.verdicts[question.itemId] != nil,
+        !sets.contains(where: { $0.id == set.id })
+      else { return }
+      sets.append(set)
     }
   }
 }

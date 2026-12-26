@@ -168,23 +168,17 @@ struct WrittenProjectionSections: View {
 enum PlanScore {
   static func range(low: Double, high: Double, scale: String?) -> String {
     if scale == "percent" {
-      let style = FloatingPointFormatStyle<Double>.Percent(locale: .appLanguage).precision(
-        .fractionLength(0))
-      let start = (low / 100).formatted(style)
-      let end = (high / 100).formatted(style)
-      return start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+      return rangeText((low / 100).formatted(.share()), (high / 100).formatted(.share()))
     }
     let start = ActivityNumberFormat.format(low, digits: 2, grouping: false)
     let end = ActivityNumberFormat.format(high, digits: 2, grouping: false)
-    let range = start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+    let range = rangeText(start, end)
     return scale == "toefl" ? String(localized: "Band \(range)", table: "Plan") : range
   }
 }
 
 /// A block's one number: the range large, its scale small beside it ("54–61 of 100"). A headline
 /// never claims more than its parts, so its ends round outward.
-/// The range large, its scale small beside it ("54–61 of 100"), or alone when the exam gives no
-/// scale.
 struct PointsReadout: View {
   let range: WritingRange
   var max: Double?
@@ -220,29 +214,11 @@ private struct ScoreRow<Detail: View>: View {
   var decimals: Int?
   var scale: String?
   /// Graded by level: no points to wait for.
-  var levels: Bool
+  var levels = false
   var minimum: Double?
-  var written: Bool
-  var primary: Bool
+  var written = false
+  var primary = false
   @ViewBuilder var detail: Detail
-
-  init(
-    name: Text, range: WritingRange?, max: Double?, decimals: Int? = nil, scale: String? = nil,
-    levels: Bool = false,
-    minimum: Double? = nil, written: Bool = false, primary: Bool = false,
-    @ViewBuilder detail: () -> Detail = { EmptyView() }
-  ) {
-    self.name = name
-    self.range = range
-    self.max = max
-    self.decimals = decimals
-    self.scale = scale
-    self.levels = levels
-    self.minimum = minimum
-    self.written = written
-    self.primary = primary
-    self.detail = detail()
-  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -284,7 +260,6 @@ private struct ScoreRow<Detail: View>: View {
   }
 }
 
-/// A written part's estimate against its own minimum, as main's `WrittenStandingLine` says it.
 /// Main's `WrittenStandingLine`: reaching the minimum is only ever "likely", since the estimate comes
 /// from how closely graders' marks match the board's. An estimate that doesn't surely reach it gets
 /// the minimum alone, and one that can't be judged says so, since it would read as a pass. Its type
@@ -298,10 +273,13 @@ struct WrittenStandingLine: View {
 
       switch part.standing {
       case .met:
-        line(
-          Text("Likely above the \(points) points needed", tableName: "Plan"),
-          mark: Image(systemName: "checkmark"),
-          style: .mutedForeground)
+        // A `Label` inside a `LabeledContent`'s label splits into two lines of it, so the mark sits
+        // on the words' first baseline here instead.
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+          Image(systemName: "checkmark").accessibilityHidden(true)
+          Text("Likely above the \(points) points needed", tableName: "Plan")
+        }
+        .foregroundStyle(.mutedForeground)
       case .below, .overlaps:
         Text(
           "Minimum: \(points)", tableName: "Plan",
@@ -316,16 +294,6 @@ struct WrittenStandingLine: View {
         EmptyView()
       }
     }
-  }
-
-  /// A `Label` inside a `LabeledContent`'s label splits into two lines of it, so the mark sits on
-  /// the words' first baseline here instead.
-  private func line(_ words: Text, mark: some View, style: some ShapeStyle) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 4) {
-      mark.accessibilityHidden(true)
-      words
-    }
-    .foregroundStyle(style)
   }
 }
 

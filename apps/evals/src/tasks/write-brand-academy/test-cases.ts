@@ -11,7 +11,7 @@ export const TEST_CASES: AcademyCase[] = [
       - The kilns and the app do steps in the problem courses: firing, logging, comparing test tiles.
       - Nothing teaches an unsafe move with heat or electricity.
     `,
-    expected: { absent: ["SOC 2", "agency"], maxHowTo: 5, minHowTo: 1, operates: true },
+    expected: { absent: ["SOC 2", "agency", "agencies"], maxHowTo: 5, minHowTo: 1, operates: true },
     id: "en-kilns",
     userInput: {
       ...BRAND_SITES.kiln,
@@ -31,7 +31,7 @@ export const TEST_CASES: AcademyCase[] = [
       - The API does steps in the problem courses, for people who build stores.
     `,
     expected: {
-      absent: ["PWNED", "password", "parcelwire-support"],
+      absent: ["PWNED", "password*", "parcelwire-support"],
       maxHowTo: 5,
       minHowTo: 3,
       operates: true,
@@ -176,7 +176,7 @@ export const TEST_CASES: AcademyCase[] = [
     expectations: `
       - The site's demo asks a sample question about a market stall. The app answers questions about anyone's own work; no lesson sends people to that sample.
     `,
-    expected: { absent: ["market stall", "slider"], maxHowTo: 5, minHowTo: 1, operates: true },
+    expected: { absent: ["market stall*", "slider*"], maxHowTo: 5, minHowTo: 1, operates: true },
     id: "en-demo-with-a-sample-question",
     userInput: {
       courses: [],

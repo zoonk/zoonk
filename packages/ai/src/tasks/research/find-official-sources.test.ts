@@ -7,8 +7,6 @@ import { type ExamResearchPlan } from "./research-plan";
 import type * as SearchTools from "./research-search-tools";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./find-official-sources.prompt.md", () => ({
   default: "Find the documents.\n{{#unreadable}}\nFind copies on other sites.\n{{/unreadable}}\n",
 }));
@@ -163,6 +161,9 @@ describe(findOfficialSources, () => {
             edition: "Update 2022",
             title: "Recurrent pregnancy loss: an update in 2022",
           },
+          { ...guideline, edition: "2nd edition", title: "Management of type 2 diabetes" },
+          { ...guideline, edition: "Update 2", title: "Practice Bulletin No. 200" },
+          { ...guideline, edition: "2nd edition", title: "Asthma care, 2nd Edition" },
         ],
       }),
       sources: [{ url: "https://www.eshre.eu/" }],
@@ -182,6 +183,9 @@ describe(findOfficialSources, () => {
     expect(data.documents.map(({ edition, title }) => ({ edition, title }))).toStrictEqual([
       { edition: "Update 2022", title: "Recurrent pregnancy loss" },
       { edition: null, title: "Recurrent pregnancy loss: an update in 2022" },
+      { edition: "2nd edition", title: "Management of type 2 diabetes" },
+      { edition: "Update 2", title: "Practice Bulletin No. 200" },
+      { edition: null, title: "Asthma care, 2nd Edition" },
     ]);
   });
 

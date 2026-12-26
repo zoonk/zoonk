@@ -53,12 +53,10 @@ export function widthsOf(viewport: ViewportName): number[] {
 }
 
 /**
- * Loads the path in a window of its own, resizes it through each size's widths without loading
- * again and judges each as that size's capture: 2,050 reads of 41 public and 40 signed-in pages
- * this way gave the verdicts of a fresh load at each width, at a fourteenth of the time. Only the
- * findings are kept, each with its width, since a capture per width would weigh more than the
- * run's whole report. The window is its own context: in a measured load's, the page never goes
- * quiet and the wait for it runs out.
+ * Resizes one window through each size's widths instead of loading again, since the verdicts match
+ * a fresh load's, and keeps only the findings: a capture per width would outweigh the run's whole
+ * report. The window is its own context: in a measured load's, the page never goes quiet and the
+ * wait for it runs out.
  */
 export async function readWidths(
   browser: Browser,

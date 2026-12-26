@@ -11,12 +11,12 @@ export const PREVIEW_FRAME_CLASS = "bg-muted @container flex flex-col gap-3 roun
  * Where the name prints: a certificate's sheet, white in dark mode as the real one is, with the
  * name as it's typed. A screen reader hears the field's own label instead.
  */
-export function CertificateNamePreview({ className, name }: { className?: string; name: string }) {
+export function CertificateNamePreview({ name }: { name: string }) {
   const t = useExtracted();
   const shown = name.trim();
 
   return (
-    <figure className={cn(PREVIEW_FRAME_CLASS, className)} data-slot="certificate-name-preview">
+    <figure className={PREVIEW_FRAME_CLASS} data-slot="certificate-name-preview">
       <div
         aria-hidden="true"
         className="flex aspect-297/210 w-full flex-col items-center justify-center gap-3 rounded-md bg-white p-[8%] text-center text-black/85 shadow-[0_12px_32px_-16px_oklch(0_0_0/22%)] outline-1 -outline-offset-1 outline-black/7 dark:shadow-none"

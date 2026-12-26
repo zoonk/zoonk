@@ -1,10 +1,10 @@
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
-import { approve, rename, signInApprover, signInProposer } from "./_test-utils/content-fix-steps";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { approve, rename, signInProposer } from "./_test-utils/content-fix-steps";
 import { getContentFixApprovalOptions } from "./decide-content-fix";
 import { proposeContentFix } from "./propose-content-fix";
 import { rejectContentFix, rejectContentFixBatch } from "./reject-content-fix";
@@ -42,7 +42,7 @@ describe("withdrawing a proposal", () => {
     const proposer = await signInProposer();
     const { batchId, fixIds, lessons } = await proposeThree();
     const [applied, rejected, waiting] = fixIds;
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await approve({ fixId: applied, key });
     await rejectContentFix(rejected);
@@ -95,7 +95,7 @@ describe("withdrawing a proposal", () => {
   it("keeps a withdrawn fix out of an approval that was about to sign it", async () => {
     await signInProposer();
     const { batchId, fixIds } = await proposeThree();
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await expect(
       getContentFixApprovalOptions({ batchId, fixIds: [...fixIds] }),
@@ -118,7 +118,7 @@ describe("withdrawing a proposal", () => {
     await signInProposer();
     const { batchId, fixIds } = await proposeThree();
     const [applied, approved] = fixIds;
-    const { key, user } = await signInApprover();
+    const { key, user } = await signInStaffWithPasskey();
 
     await approve({ fixId: applied, key });
 
@@ -174,7 +174,7 @@ describe("rejecting a batch", () => {
     await signInProposer();
     const { batchId, fixIds } = await proposeThree();
     const [applied, first, second] = fixIds;
-    const { key, user } = await signInApprover();
+    const { key, user } = await signInStaffWithPasskey();
 
     await approve({ fixId: applied, key });
 
@@ -203,12 +203,11 @@ describe("rejecting a batch", () => {
     await signInProposer();
     const { batchId } = await proposeThree();
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(rejectContentFixBatch(batchId)).resolves.toStrictEqual({ status: "forbidden" });
 
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await expect(rejectContentFixBatch(crypto.randomUUID())).resolves.toStrictEqual({
       status: "notFound",

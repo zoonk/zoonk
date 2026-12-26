@@ -11,7 +11,6 @@ import {
 } from "./mock-day-sections";
 import { getFormatQuotas, getSectionMix } from "./mock-format-mix";
 import { planListeningSection, planSpeakingSection } from "./mock-oral-sections";
-import { countReused } from "./mock-reuse";
 import { type MockRouting, isNextModule, toRouting } from "./mock-routing";
 import { mapAreasToSections } from "./mock-section-areas";
 import {
@@ -63,7 +62,6 @@ export type MockPlan = {
   fullLength: boolean;
   itemParts?: Record<string, string>;
   minutes: number;
-  reused: number;
   sections: MockSectionPlan[];
   written: MockDayWrittenPart[];
 };
@@ -213,7 +211,6 @@ export function planMock({
     fullLength,
     ...(itemParts.size > 0 && { itemParts: Object.fromEntries(itemParts) }),
     minutes: plans.reduce((sum, plan) => sum + plan.minutes, 0),
-    reused: countReused({ candidates, sections: plans }),
     sections: plans,
     written: written.written,
   };
@@ -274,7 +271,6 @@ export function outlineMock({
     day,
     fullLength,
     minutes: sections.reduce((sum, section) => sum + section.minutes, 0),
-    reused: 0,
     sections,
     written: result.written,
   };

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { tap } from "../_test-utils/touch-screen";
@@ -9,12 +9,8 @@ import { teachingStep } from "../preview/preview-steps";
 
 const TABLET_LANDSCAPE = { height: 820, width: 1180 };
 
-const PHONE = { height: 812, width: 375 };
-
 describe("the buddy beside a lesson on a touch screen", () => {
   beforeEach(() => page.viewport(TABLET_LANDSCAPE.width, TABLET_LANDSCAPE.height));
-
-  afterEach(() => page.viewport(PHONE.width, PHONE.height));
 
   it("keeps the lesson and the message field in the visible viewport above a tablet keyboard", async () => {
     const lesson = buildLesson([teachingStep("explanation")]);

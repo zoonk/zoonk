@@ -79,15 +79,13 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 /**
- * The ready lessons a screen offers and what a row does: [play] opens one, [playing] is the one on its way for a screen
- * that saves something first. A goal's wait passes its [goalId], so its own course is left out.
+ * The ready lessons a screen offers and what a row does: [play] opens one. A goal's wait passes its [goalId], so its own course is left out.
  */
 @Stable
 class TryLessons(
     val store: ReadyLessonStore,
     val play: (ReadyLesson) -> Unit,
     val goalId: String? = null,
-    val playing: String? = null,
 )
 
 val LocalTryLessons = compositionLocalOf<TryLessons?> { null }
@@ -154,12 +152,14 @@ fun TryLessonEntry(
     if (open) ReadyLessonsSheet(lessons, onDismiss = { open = false })
 }
 
-/** A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. */
+/** A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. Gone once there are none. */
 @Composable
 fun PlayLessonNow(
     lessons: TryLessons,
     modifier: Modifier = Modifier,
 ) {
+    val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.goalId)].collectShown()
+    if (first.value?.lessons?.isEmpty() == true) return
     var open by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(
         onClick = { open = true },
@@ -278,7 +278,6 @@ fun ReadyLessonsSheet(
                                 ListRow(
                                     headline = { Text(item.course.title) },
                                     onClick = { lessons.play(item) },
-                                    busy = lessons.playing == item.lesson.id.toString(),
                                     leading = { MarkIcon(item.kind.icon) },
                                     supporting = listRowDescription(item.lesson.title),
                                     trailing = { ListRowPlay() },

@@ -1,6 +1,6 @@
 import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
-import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
+import { findAreaSubject } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { findNamingSections, namesMatch } from "../_utils/name-match";
 import { type SubjectShare } from "./mock-subject-shares";
@@ -111,7 +111,7 @@ export function findAreaSections({
   sections: readonly string[];
   structure: ExamStructure | null;
 }): string[] {
-  const subject = findSubject({ area, structure });
+  const subject = findAreaSubject({ area, structure });
 
   if (subject) {
     return findSubjectSections({ sections, structure, subject });
@@ -119,18 +119,6 @@ export function findAreaSections({
 
   const exact = findExactSections({ names: [area], sections });
   return exact.length > 0 ? exact : findNamingSections({ name: area, sections });
-}
-
-function findSubject({
-  area,
-  structure,
-}: {
-  area: string;
-  structure: ExamStructure | null;
-}): Subject | undefined {
-  const subjects = structure?.subjects ?? [];
-  const index = matchAreasToSubjects({ areas: [area], subjects }).get(area);
-  return index === undefined ? undefined : subjects[index];
 }
 
 export function getObjectiveSectionNames(structure: ExamStructure | null): string[] {
@@ -264,7 +252,7 @@ export function listAreaSections({
   area: string;
   structure: ExamStructure | null;
 }): string[] {
-  const subject = findSubject({ area, structure });
+  const subject = findAreaSubject({ area, structure });
 
   if (!subject) {
     return findAreaSections({ area, sections: getObjectiveSectionNames(structure), structure });
@@ -281,7 +269,7 @@ export function listAreaParts({
   area: string;
   structure: ExamStructure | null;
 }): string[] {
-  const subject = findSubject({ area, structure });
+  const subject = findAreaSubject({ area, structure });
   const sections = listAreaSections({ area, structure });
 
   return [

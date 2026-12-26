@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type EMAIL_MASKING } from "./mask-emails";
 
 const client = vi.hoisted(() => ({
@@ -46,12 +46,6 @@ describe("PostHog in the browser", () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "project-token");
     vi.stubGlobal("document", { readyState: "complete" });
     vi.stubGlobal("requestIdleCallback", (callback: () => void) => setTimeout(callback, 0));
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
   it("drops the events a decline held, and never loads", async () => {

@@ -26,7 +26,6 @@ export function useDeviceDelay() {
 
   const save = useCallback((delayMs: number) => keep(STORAGE_KEY, String(delayMs)), []);
   const skip = useCallback(() => keep(STORAGE_KEY, SKIPPED), []);
-  const clear = useCallback(() => keep(STORAGE_KEY, null), []);
 
-  return { clear, delay: toDeviceDelay(stored), save, skip };
+  return { delay: toDeviceDelay(stored), save, skip };
 }

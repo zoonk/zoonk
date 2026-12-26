@@ -1,6 +1,5 @@
 import "server-only";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
-import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
@@ -11,19 +10,13 @@ import { pickPlacementItemSkills } from "./placement-item-skills";
 
 const MAX_TOPICS_PER_RUN = 6;
 
-/** On start, the caller must write each skillId's missing low-guess tap questions. */
+/**
+ * On start, the caller must write each skillId's missing low-guess tap questions, with every call on
+ * `holdId` when a company pays, and end that hold.
+ */
 export type ClaimQuestionsRequest =
   | { status: "ready" }
-  | {
-      analytics: {
-        distinctId: string;
-        goalId: string;
-        holdId?: string;
-        platform: AnalyticsPlatform | null;
-      };
-      skillIds: string[];
-      status: "start";
-    }
+  | { holdId?: string; skillIds: string[]; status: "start" }
   | { decision: RefusedUsage; status: "refused" }
   | { status: "notFound" }
   | { status: "unauthorized" };
@@ -74,11 +67,10 @@ export async function requestClaimQuestionsFor({
     return { status: "ready" };
   }
 
-  const analytics = { distinctId: userId, goalId, platform: null };
   const courseMissing = missing.filter((id) => starts.has(id));
 
   if (courseMissing.length > 0) {
-    return { analytics, skillIds: courseMissing, status: "start" };
+    return { skillIds: courseMissing, status: "start" };
   }
 
   // Keyed by what it writes, so a retry or a second preparation of the same questions pays once.
@@ -97,9 +89,5 @@ export async function requestClaimQuestionsFor({
     return { decision, status: "refused" };
   }
 
-  return {
-    analytics: { ...analytics, ...(decision.holdId && { holdId: decision.holdId }) },
-    skillIds: missing,
-    status: "start",
-  };
+  return { holdId: decision.holdId, skillIds: missing, status: "start" };
 }

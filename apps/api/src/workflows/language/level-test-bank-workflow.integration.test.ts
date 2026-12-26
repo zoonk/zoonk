@@ -1,5 +1,5 @@
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
-import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
+import { writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
 import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
@@ -9,6 +9,7 @@ import { type FailureReport } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun, start } from "workflow/api";
+import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { registerFailedRunReports } from "../_shared/report-failed-runs";
 import { startOnce } from "../_shared/run-token";
 import { readStreamToEnd } from "../_test-utils/read-run-stream";
@@ -41,18 +42,6 @@ function mockWriter(passage: string) {
   vi.mocked(generateLevelTestBankPart).mockImplementation(async ({ level, part }) =>
     writtenPart({ level, part, passage }),
   );
-}
-
-function voiced(): Awaited<ReturnType<typeof voiceClipWithModel>> {
-  return {
-    clip: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 2400,
-      format: "mp3",
-      provenance: writtenLevel({ level: "A1", passage: "voice" }).provenance,
-    },
-    status: "voiced" as const,
-  };
 }
 
 function uniquePair() {
@@ -110,7 +99,7 @@ describe(levelTestBankWorkflow, () => {
       return writtenPart({ level, part, passage });
     });
 
-    vi.mocked(voiceClipWithModel).mockResolvedValue(voiced());
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip());
 
     const pair = uniquePair();
     const run = await start(levelTestBankWorkflow, [{ pair }]);
@@ -153,7 +142,7 @@ describe(levelTestBankWorkflow, () => {
       const attempt = (tries.get(text) ?? 0) + 1;
       tries.set(text, attempt);
 
-      return text === broken || (text === flaky && attempt === 1) ? failed : voiced();
+      return text === broken || (text === flaky && attempt === 1) ? failed : voicedClip();
     });
 
     const run = await start(levelTestBankWorkflow, [{ pair }]);

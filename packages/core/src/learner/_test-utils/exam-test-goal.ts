@@ -1,11 +1,17 @@
 import { type Item, type Skill, db, eq, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { onTestFinished, vi } from "vitest";
+import { vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { runPlanSetupTask } from "../../plans/plan-setup";
@@ -47,6 +53,35 @@ export const PLAN_SHOWN = {
   planRevealedAt: new Date("2030-01-01T00:00:00Z"),
 };
 
+function concursoBlueprintFixture(subjects: readonly Pick<TestSubject, "name" | "questions">[]) {
+  return examBlueprintFixture({
+    name: "Concurso",
+    structure: blueprintStructure({
+      formats: [
+        {
+          citation: CITATION,
+          description: "Múltipla escolha",
+          kind: "multipleChoice",
+          options: null,
+        },
+      ],
+      pastQuestions: {
+        checkedAt: new Date().toISOString(),
+        edition: null,
+        source: { title: null, url: "https://example.com/exam" },
+        subjects: subjects.map(({ name, questions }) => ({ name, questions })),
+      },
+      subjects: subjects.map(({ name }) => ({
+        citation: CITATION,
+        name,
+        questions: null,
+        topics: [],
+        weight: null,
+      })),
+    }),
+  });
+}
+
 /**
  * An exam goal at the Focus test's step of onboarding, whose notice lists `subjects`, each a plan
  * area with its topics and ready questions, signed in as its learner. The first option of every
@@ -56,41 +91,10 @@ export async function examTestGoalFixture({
   goal: goalAttrs = {},
   subjects,
 }: {
-  /** Below 1, the plan's time doesn't cover everything by the date. */
   goal?: Partial<Omit<GoalAttrs, "userId">>;
   subjects: TestSubject[];
 }) {
-  const [user, blueprint] = await Promise.all([
-    userFixture(),
-    examBlueprintFixture({
-      name: "Concurso",
-      structure: {
-        formats: [
-          {
-            citation: CITATION,
-            description: "Múltipla escolha",
-            kind: "multipleChoice",
-            options: null,
-          },
-        ],
-        mock: null,
-        pastQuestions: {
-          checkedAt: new Date().toISOString(),
-          edition: null,
-          source: { title: null, url: "https://example.com/exam" },
-          subjects: subjects.map(({ name, questions }) => ({ name, questions })),
-        },
-        rules: [],
-        subjects: subjects.map(({ name }) => ({
-          citation: CITATION,
-          name,
-          questions: null,
-          topics: [],
-          weight: null,
-        })),
-      },
-    }),
-  ]);
+  const [user, blueprint] = await Promise.all([userFixture(), concursoBlueprintFixture(subjects)]);
 
   const goal = await goalFixture({
     details: { answered: AT_THE_TEST },
@@ -120,16 +124,7 @@ export async function examTestGoalFixture({
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: skills.map((skill) => ({
-        area: skill.area,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
+    graph: { skills: plannedSkills(skills) },
     placementPreparedAt: new Date(),
   });
 
@@ -219,42 +214,11 @@ export async function shortPlanExamGoalFixture({
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
   vi.setSystemTime(SHORT_PLAN_START);
 
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
-
   const subjects = SHORT_PLAN_SUBJECTS.map((name) => ({ name, questions: 5 }));
 
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({
-      name: "Concurso",
-      structure: {
-        formats: [
-          {
-            citation: CITATION,
-            description: "Múltipla escolha",
-            kind: "multipleChoice",
-            options: null,
-          },
-        ],
-        mock: null,
-        pastQuestions: {
-          checkedAt: new Date().toISOString(),
-          edition: null,
-          source: { title: null, url: "https://example.com/exam" },
-          subjects,
-        },
-        rules: [],
-        subjects: subjects.map(({ name }) => ({
-          citation: CITATION,
-          name,
-          questions: null,
-          topics: [],
-          weight: null,
-        })),
-      },
-    }),
+    concursoBlueprintFixture(subjects),
     planLibraryFixture({
       rounds: ["Prova"],
       skills: SHORT_PLAN_SUBJECTS.toReversed().map((area) => ({ area, lessons })),

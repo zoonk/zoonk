@@ -31,7 +31,7 @@ msgstr "Inizia un obiettivo"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
+#: src/components/public/visitor-bar-links.tsx
 msgctxt "5Wwopw"
 msgid "Pricing"
 msgstr "Prezzi"
@@ -145,11 +145,6 @@ msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "Nuovo obiettivo"
 
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "Le tue lezioni"
-
 #. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "hdvDgN"
@@ -214,6 +209,11 @@ msgstr "Collezione"
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Quaderno degli errori"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Le tue lezioni"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
@@ -332,6 +332,13 @@ msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Lingua"
 
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(app)/(settings)/_components/get-the-app.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "Scarica l’app"
+
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "aSyGDk"
 msgid "Couldn’t open your next step. Try again."
@@ -388,17 +395,27 @@ msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
 msgstr "Occhiali per il tuo socio e una medaglia ogni volta che sconfiggi il Briccone."
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
 msgctxt "mindMapMaker.tWUh3C"
 msgid "learn about “{title}”"
 msgstr "approfondire “{title}”"
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "capire {title}"
+#: src/components/brands/company-box.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "Voglio"
+
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Crea il mio piano"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 msgctxt "RIuQL5"
@@ -656,6 +673,12 @@ msgctxt "RpdJZF"
 msgid "For your security, log in again, then delete your account."
 msgstr "Per la tua sicurezza, accedi di nuovo, poi elimina il tuo account."
 
+#. In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores.
+#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "oap2P3"
+msgid "Paying through the App Store or Google Play? Cancel there too."
+msgstr "Paghi tramite App Store o Google Play? Disdici l’abbonamento anche lì."
+
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
 msgctxt "B62Z1j"
@@ -912,17 +935,6 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "Compariranno dopo la tua prima lezione."
 
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "Ultimi 12 mesi"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "Ultimi 6 mesi"
-
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -934,12 +946,23 @@ msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "Le tue statistiche"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "Ultimi 12 mesi"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "Ultimi 6 mesi"
+
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
 msgid "No study"
 msgstr "Nessuna attività di studio"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
@@ -948,34 +971,34 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# lezione} other {# lezioni}}"
 
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "MnYAxL"
+msgid "Activity by day"
+msgstr "Attività per giorno"
+
 #. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.I5NMJ8"
 msgid "More"
 msgstr "Più"
 
 #. Legend of a heatmap, from the lightest to the darkest squares.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "Livello di attività dal più basso al più alto"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.mFYgAX"
 msgid "Less"
 msgstr "Meno"
 
 #. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
 msgstr "Tempo di studio"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "MnYAxL"
-msgid "Activity by day"
-msgstr "Attività per giorno"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
@@ -1146,26 +1169,6 @@ msgctxt "6zhrlX"
 msgid "By day"
 msgstr "Per giorno"
 
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "00_IyC"
-msgid "Night"
-msgstr "Notte"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "_kzk_m"
-msgid "Morning"
-msgstr "Mattina"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mF-J9o"
-msgid "Afternoon"
-msgstr "Pomeriggio"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mPEpnN"
-msgid "Evening"
-msgstr "Sera"
-
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "a8DVCO"
 msgid "Best days"
@@ -1180,6 +1183,26 @@ msgstr "Punteggi simili"
 msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "Rispondi ad altre domande per vedere quando vai meglio."
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "00_IyC"
+msgid "Night"
+msgstr "Notte"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "_kzk_m"
+msgid "Morning"
+msgstr "Mattina"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mF-J9o"
+msgid "Afternoon"
+msgstr "Pomeriggio"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mPEpnN"
+msgid "Evening"
+msgstr "Sera"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"
@@ -1334,7 +1357,7 @@ msgstr "Questo corso è disponibile anche in {language}."
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
 #: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
+#: src/components/public/visitor-bar-links.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Corsi"
@@ -1552,9 +1575,9 @@ msgid "We couldn’t send a code. Try again."
 msgstr "Non è stato possibile inviare il codice. Riprova."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Aspetta un minuto, poi richiedi un nuovo codice."
+msgctxt "approve.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Aspetta un minuto, poi riprova."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -2184,6 +2207,17 @@ msgctxt "1s-TYB"
 msgid "Join {company}?"
 msgstr "Vuoi unirti a {company}?"
 
+#: src/app/[lang]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Chiudi"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Notifiche"
+
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -2500,20 +2534,6 @@ msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
 msgstr "Aggiungi file o link"
 
-#: src/components/brands/company-box.tsx
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "Voglio"
-
-#: src/components/brands/company-box.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Crea il mio piano"
-
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
 #: src/lib/metadata/page-opengraph-image.tsx
@@ -2740,12 +2760,6 @@ msgstr "Posso esercitarmi a parlare prima?"
 msgctxt "marketing.xnCP6m"
 msgid "No. Say how much you already know, and your plan starts there."
 msgstr "No. Di’ quanto sai già e il tuo piano parte da lì."
-
-#: src/components/catalog-site/course-questions.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "iES0bT"
-msgid "See prices"
-msgstr "Vedi i prezzi"
 
 #. On an exam course's page, over what a mock exam is for. <em> marks the part on its own line.
 #. On the Exam prep page, over a mock exam's result. <em> marks the part on its own line.
@@ -3336,6 +3350,119 @@ msgstr "Algebra lineare - appunti delle lezioni.pdf"
 msgctxt "marketing.X5XXVF"
 msgid "Linear algebra"
 msgstr "Algebra lineare"
+
+#. The button of a phone's banner that opens Zoonk's page in the phone's store.
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.ubmFc8"
+msgid "Install"
+msgstr "Installa"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.YdeDw6"
+msgid "Get the app"
+msgstr "Scarica l’app"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.rbrahO"
+msgid "Close"
+msgstr "Chiudi"
+
+#: src/components/marketing/app-download/app-qr-code.tsx
+msgctxt "KS-1wF"
+msgid "Scan with your phone to get the app"
+msgstr "Scansiona con il telefono per scaricare l’app"
+
+#. The download page's description for search results.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.vRic3E"
+msgid "Get the Zoonk app on the App Store or Google Play. Your study plan, short lessons and personal tutor, on your phone or tablet."
+msgstr "Scarica l’app Zoonk dall’App Store o da Google Play. Il tuo piano di studio, lezioni brevi e un tutor personale, sul telefono o sul tablet."
+
+#: src/components/marketing/app-download/download-page.tsx
+#: src/components/marketing/marketing-questions.tsx
+msgctxt "marketing.YdeDw6"
+msgid "Get the app"
+msgstr "Scarica l’app"
+
+#. The download page's title in search results and the browser tab.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.MEg_aM"
+msgid "Download the Zoonk app for iPhone, iPad and Android"
+msgstr "Scarica l’app Zoonk per iPhone, iPad e Android"
+
+#. Under the download page's headline: what the Zoonk app does, for someone who has never heard of it.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.1hUbn_"
+msgid "Type a goal, get a study plan and learn with short lessons."
+msgstr "Scegli un obiettivo, ricevi un piano di studio e impara con lezioni brevi."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AlFQiL"
+msgid "A lesson about the layers of Earth in the iPhone app."
+msgstr "Una lezione sugli strati della Terra nell’app per iPhone."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.RRgO4I"
+msgid "A piano lesson in the Android app, just answered right."
+msgstr "Una lezione di pianoforte nell’app per Android, appena completata correttamente."
+
+#. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+#: src/lib/metadata/page-opengraph-image.tsx
+msgctxt "marketing.Cq9ijb"
+msgid "Zoonk on <em>your phone.</em>"
+msgstr "Zoonk sul <em>tuo telefono.</em>"
+
+#. On the download page: the same study plan is on the phone, the tablet and the computer. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.gmSRF5"
+msgid "One plan, <em>every screen.</em>"
+msgstr "Un piano, <em>su ogni schermo.</em>"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.SUe8Yw"
+msgid "Log in and your plan is there, on your phone, your tablet and your computer."
+msgstr "Accedi e ritrova il tuo piano sul telefono, sul tablet e sul computer."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.mxze1S"
+msgid "Today’s Spanish lessons in a study plan, the next one ready to open."
+msgstr "Le lezioni di spagnolo di oggi in un piano di studio, con la prossima pronta da aprire."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.PNfTCk"
+msgid "A practice call in Spanish on a phone."
+msgstr "Una conversazione di allenamento in spagnolo sul telefono."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AgVBGg"
+msgid "No. Zoonk works in your browser too, on a phone or a computer. The app can also send your study reminders as notifications."
+msgstr "No. Puoi usare Zoonk anche dal browser, sul telefono o sul computer. L’app può anche inviarti promemoria di studio sotto forma di notifiche."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.oTm7AS"
+msgid "Do I need the app?"
+msgstr "Mi serve l’app?"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.f1LOIh"
+msgid "iPhones and iPads with iOS 26 or iPadOS 26 or newer, and phones and tablets with Android 8 or newer."
+msgstr "iPhone e iPad con iOS 26 o iPadOS 26 o versioni successive, e telefoni e tablet con Android 8 o versioni successive."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.s0ETNU"
+msgid "Which phones and tablets does it work on?"
+msgstr "Su quali telefoni e tablet posso usare l’app?"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.1wokJ7"
+msgid "Download on the App Store"
+msgstr "Scarica sull’App Store"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.08jKoU"
+msgid "Get it on Google Play"
+msgstr "Scarica su Google Play"
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -4447,6 +4574,7 @@ msgstr "Quale angolo fa arrivare una palla più lontano? Sposta il cursore e sco
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "Un cursore modifica lo sconto e mostra il nuovo prezzo della bici."
@@ -5443,9 +5571,9 @@ msgid "When do reminders come?"
 msgstr "Quando ricevo i promemoria?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.3q1sQA"
-msgid "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email."
-msgstr "Sì, con l’app Zoonk per iPhone. L’app per Android arriverà presto. Senza l’app, i promemoria arrivano via email."
+msgctxt "marketing.R5047U"
+msgid "Yes, with the Zoonk app for iPhone or Android. Without the app, reminders come by email."
+msgstr "Sì, con l’app Zoonk per iPhone o Android. Senza l’app, ricevi i promemoria via email."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.D1zdso"
@@ -6169,11 +6297,6 @@ msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "Un esempio svolto che calcola una variazione percentuale in tre passaggi."
 
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "Una domanda di esercitazione sulla variazione percentuale, con tre risposte tra cui scegliere."
-
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.iUuqkG"
@@ -6603,6 +6726,11 @@ msgid "Cancel"
 msgstr "Annulla"
 
 #: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Aspetta un minuto, poi riprova."
+
+#: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"
 msgid "Set up a passkey"
 msgstr "Configura una passkey"
@@ -6674,50 +6802,42 @@ msgid "Manage Plus"
 msgstr "Gestisci Plus"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Lxn0Fm"
 msgid "Price shown at checkout"
 msgstr "Prezzo indicato al pagamento"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Rw82_V"
 msgid "per month"
 msgstr "al mese"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
-msgctxt "qxHg3H"
-msgid "per year"
-msgstr "all’anno"
-
-#: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "oLbqin"
 msgid "That’s {amount} a month."
 msgstr "Sono {amount} al mese."
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
+msgctxt "qxHg3H"
+msgid "per year"
+msgstr "all’anno"
+
+#: src/components/pricing/plus-plan.tsx
 msgctxt "u2XWYU"
 msgid "Billing period"
 msgstr "Periodo di fatturazione"
 
 #. [billing-period] Paying every month, beside “Yearly”.
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "wYsv4Z"
 msgid "Monthly"
 msgstr "Mensile"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "dqD39h"
 msgid "Yearly"
 msgstr "Annuale"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "EMZyX7"
 msgid "save {amount}"
 msgstr "risparmia {amount}"
@@ -6807,6 +6927,17 @@ msgctxt "iG2LNJ"
 msgid "<link>Write to us</link> and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
 msgstr "<link>Scrivici</link> e valuteremo la tua richiesta. Per gli acquisti su App Store o Google Play si applicano le regole sui rimborsi di Apple o Google."
 
+#: src/components/pricing/plus-questions.tsx
+msgctxt "uUjwhB"
+msgid "Common questions"
+msgstr "Domande frequenti"
+
+#: src/components/pricing/plus-questions.tsx
+#: src/components/public/public-questions.tsx
+msgctxt "vtHw2p"
+msgid "Still have questions? <link>Ask us</link>."
+msgstr "Hai ancora domande? <link>Chiedi a noi</link>."
+
 #. The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.
 #: src/components/pricing/pricing-headline.ts
 msgctxt "marketing.lyuKbe"
@@ -6851,16 +6982,6 @@ msgstr "Nessun limite mensile"
 msgctxt "3IoQd7"
 msgid "{feature}: {count, plural, one {# message} other {# messages}} a day, up to {month} a month"
 msgstr "{feature}: {count, plural, one {# messaggio} other {# messaggi}} al giorno, fino a {month} al mese"
-
-#: src/components/pricing/study-buddy-allowance.ts
-msgctxt "wFekJL"
-msgid "{feature}: {count, plural, one {# message} other {# messages}} a day"
-msgstr "{feature}: {count, plural, one {# messaggio} other {# messaggi}} al giorno"
-
-#: src/components/pricing/study-buddy-allowance.ts
-msgctxt "7VoWA3"
-msgid "{feature}: up to {month, plural, one {# message} other {# messages}} a month"
-msgstr "{feature}: fino a {month, plural, one {# messaggio} other {# messaggi}} al mese"
 
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "pricing.iB3ixY"
@@ -6968,27 +7089,21 @@ msgctxt "marketing.DGscY-"
 msgid "The Trickster <em>took this page.</em>"
 msgstr "Il Briccone <em>si è preso questa pagina.</em>"
 
-#: src/components/public/public-questions.tsx
-#: src/components/public/questions-heading.tsx
-msgctxt "vtHw2p"
-msgid "Still have questions? <link>Ask us</link>."
-msgstr "Hai ancora domande? <link>Chiedi a noi</link>."
-
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/public/public-questions.tsx
 msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Domande frequenti"
 
-#: src/components/public/questions-heading.tsx
-msgctxt "uUjwhB"
-msgid "Common questions"
-msgstr "Domande frequenti"
-
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "Inizia gratis, non serve un account."
+
+#: src/components/public/start-free-note.tsx
+msgctxt "iES0bT"
+msgid "See prices"
+msgstr "Vedi i prezzi"
 
 #: src/components/public/start-lesson-button.tsx
 msgctxt "z5JvPm"

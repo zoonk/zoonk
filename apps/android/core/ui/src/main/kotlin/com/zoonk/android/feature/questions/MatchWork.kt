@@ -3,7 +3,6 @@ package com.zoonk.android.feature.questions
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.saveable.Saver
 
-/** Which column of a match board a card sits in. */
 enum class MatchSide { Left, Right }
 
 val MatchSide.other: MatchSide get() = if (this == MatchSide.Left) MatchSide.Right else MatchSide.Left
@@ -48,7 +47,6 @@ data class MatchWork(
     /** The number both cards of [spot]'s pair show: its left card's place, counted from one. */
     fun pairNumber(spot: MatchSpot): Int? = partnerOf(spot)?.let { if (spot.side == MatchSide.Left) spot.index else it }?.plus(1)
 
-    /** Every left place in a pair. */
     fun isComplete(count: Int): Boolean = count > 0 && (0 until count).all { it in pairs }
 
     /**

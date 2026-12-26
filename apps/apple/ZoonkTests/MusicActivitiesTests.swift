@@ -93,6 +93,28 @@ final class MusicActivitiesTests: XCTestCase {
     }
   }
 
+  /// A finished set only looked at again isn't an answer to the screen the learner went back to.
+  @MainActor
+  func testAFinishedSetOpenedAgainReportsNothingAsItsLeft() throws {
+    let file = testSourceURL().deletingLastPathComponent()
+      .appending(path: "../../../packages/core/fixtures/play-sets.json")
+    let sets = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: file))
+    let score = try XCTUnwrap(sets["steps"]?["guitar"]?["score"]).decode(as: PlayScore.self)
+    let marks = score.parts.map { part in part.sequence.map { _ in JSONValue.string("heard") } }
+    let finished = JSONValue.object([
+      "isAlong": .bool(false), "listened": .bool(true), "marks": .array(marks.map(JSONValue.array)),
+      "part": .number(Double(marks.count - 1)), "transpose": .null,
+    ])
+
+    let set = PlaySet(score: score, work: try finished.decode(as: PlayWork.self))
+    var reports = 0
+    set.onDone = { _ in reports += 1 }
+    set.leave()
+
+    XCTAssertEqual(set.session.stage, .done)
+    XCTAssertEqual(reports, 0)
+  }
+
   func testChangingOneNoteTurnsCMajorIntoCMinor() throws {
     let content = try content(changeOneNote)
     let fields = try content.fields(as: KeyboardFretboardFields.self)
@@ -264,10 +286,80 @@ final class MusicActivitiesTests: XCTestCase {
 
     let change = ABCTune(notation: "K:C\nF | [K:G] F | F |")
     XCTAssertEqual(change.fifths, 0)
-    XCTAssertEqual(change.bars[1].fifths, 1)
+    XCTAssertEqual(change.bars[1].elements[0].fifths, 1)
     XCTAssertEqual(change.outline.map { $0.map(\.midi) }, [[65], [66], [66]])
     XCTAssertGreaterThan(
       NotationDrawing(tune: change, width: 700, space: 8, tabSpace: nil, textHeight: 16).height, 0)
+  }
+
+  private func drawing(_ notation: String, width: CGFloat = 326) -> NotationDrawing {
+    NotationDrawing(
+      tune: ABCTune(notation: notation), width: width, space: 8, tabSpace: nil, textHeight: 16)
+  }
+
+  /// Where each staff line ends, top line of every staff first.
+  private func staffEnds(_ drawing: NotationDrawing) -> [CGFloat] {
+    let ends = drawing.items.compactMap { item -> CGFloat? in
+      guard case .fill(let path) = item.mark, path.boundingRect.minX == 0,
+        path.boundingRect.width > 100
+      else { return nil }
+      return path.boundingRect.maxX
+    }
+    return stride(from: 0, to: ends.count, by: 5).map { ends[$0] }
+  }
+
+  func testEveryFullLineEndsAtTheSameEdgeWithRepeatsAndNewKeys() {
+    let notes = "C D E F | G A B c |"
+    let staves = staffEnds(
+      drawing("M:4/4\nL:1/4\nK:G\n\(notes) [K:D] \(notes) |: \(notes) C D [K:Eb] E F | G A B c |"))
+
+    // The last staff is short.
+    XCTAssertEqual(staves.count, 5)
+    for end in staves.dropLast() { XCTAssertEqual(end, 326, accuracy: 0.01) }
+  }
+
+  func testAKeyChangeCancelsTheSignsItDrops() {
+    func signs(_ notation: String) -> Int {
+      drawing(notation, width: 700).items.filter { $0.element == nil }.count
+    }
+
+    // G to C draws one natural where it happens; the same music with no change draws none.
+    XCTAssertEqual(signs("K:G\nC2 [K:C] D2 |"), signs("K:G\nC2 D2 |") + 1)
+    XCTAssertEqual(signs("K:D\nC2 [K:F] D2 |"), signs("K:D\nC2 D2 |") + 3)
+  }
+
+  func testATripletsNumberSitsClearOfTheBeamBelowIt() throws {
+    let items = drawing("L:1/8\nK:C\n(3cBA z2 |").items
+    let number = try XCTUnwrap(
+      items.compactMap { item -> CGFloat? in
+        if case .text(_, let point, .tupletNumber) = item.mark { point.y } else { nil }
+      }.first)
+    let stems = items.compactMap { item -> CGFloat? in
+      guard item.element != nil, case .fill(let path) = item.mark,
+        path.boundingRect.height > 16
+      else { return nil }
+      return path.boundingRect.maxY
+    }
+
+    XCTAssertGreaterThan(number - 8, try XCTUnwrap(stems.max()))
+  }
+
+  func testAHeldNoteKeepsItsSharpOverTheBarLine() {
+    let tune = ABCTune(notation: "M:4/4\nL:1/4\nK:C\n^F4-|F4|")
+    let sounds = NotationPlayback.schedule(tune, bpm: 60).sounds
+
+    XCTAssertEqual(sounds.map(\.midi), [66])
+    XCTAssertEqual(sounds.map(\.duration), [8])
+  }
+
+  func testReadsTheFirstVoiceHoweverItsNamed() {
+    func midis(_ notation: String) -> [Int] {
+      ABCTune(notation: notation).outline.flatMap { $0.map(\.midi) }
+    }
+
+    XCTAssertEqual(midis("V:1\nK:C\nV:1\nCDEF|"), [60, 62, 64, 65])
+    XCTAssertEqual(midis("V:1\nV:2\nK:C\nV:1\nCD|\nV:2\nEF|\nV:1\nGA|"), [60, 62, 67, 69])
+    XCTAssertEqual(midis("V:1\nV:2\nK:C\nCD|[V:2]EF|[V:1]GA|"), [60, 62, 67, 69])
   }
 
   @MainActor
@@ -288,6 +380,15 @@ final class MusicActivitiesTests: XCTestCase {
     XCTAssertEqual(try loudestPeriodFrequency(.piano, midi: 69), 440, accuracy: 4)
     XCTAssertEqual(try loudestPeriodFrequency(.guitar, midi: 57), 220, accuracy: 3)
     XCTAssertEqual(try loudestPeriodFrequency(.held, midi: 57), 220, accuracy: 3)
+  }
+
+  func testEveryKindOfClickIsHeard() throws {
+    for click in [MusicClick.accent, .beat, .hit] {
+      let renderer = MusicRenderer(sampleRate: 48_000)
+      renderer.schedule([.init(heardAt: 0, voice: .click, midi: 0, duration: 0, click: click)])
+      let loudest = try render(renderer, seconds: 0.1).map(abs).max() ?? 0
+      XCTAssertGreaterThan(loudest, 0.2, "\(click)")
+    }
   }
 
   func testAHeldNoteLastsAsLongAsItsWritten() throws {

@@ -3,20 +3,11 @@ public struct ChangedWords: Equatable, Sendable {
   public struct Segment: Equatable, Sendable {
     public let text: String
     public let changed: Bool
-
-    public init(text: String, changed: Bool) {
-      self.text = text
-      self.changed = changed
-    }
   }
 
   public let segments: [Segment]
 
   public var sentence: String { segments.map(\.text).joined() }
-
-  public init(_ segments: [Segment]) {
-    self.segments = segments
-  }
 
   public static func of(answer: String, correct: String) -> (
     answer: ChangedWords, correct: ChangedWords
@@ -31,8 +22,8 @@ public struct ChangedWords: Equatable, Sendable {
       correctUnits.filter { !$0.isSpace }.map(\.text))
 
     return (
-      ChangedWords(segments(answerUnits, kept: answerKept)),
-      ChangedWords(segments(correctUnits, kept: correctKept))
+      ChangedWords(segments: segments(answerUnits, kept: answerKept)),
+      ChangedWords(segments: segments(correctUnits, kept: correctKept))
     )
   }
 
@@ -59,37 +50,14 @@ public struct ChangedWords: Equatable, Sendable {
 
   /// Of two equally long common runs, it keeps the one that changes the earlier words of `correct`,
   /// so a word that moved is marked on both lines.
-  private static func common(_ one: [String], _ other: [String]) -> ([Bool], [Bool]) {
-    var lengths = Array(
-      repeating: Array(repeating: 0, count: other.count + 1), count: one.count + 1)
+  private static func common(_ answer: [String], _ correct: [String]) -> ([Bool], [Bool]) {
+    let tokens = { (words: [String]) in words.map { AnswerDiff.Token(key: $0, text: $0) } }
+    let kinds = AnswerDiff.walk(tokens(correct), tokens(answer)).map(\.kind)
 
-    for i in stride(from: one.count - 1, through: 0, by: -1) {
-      for j in stride(from: other.count - 1, through: 0, by: -1) {
-        lengths[i][j] =
-          one[i] == other[j]
-          ? lengths[i + 1][j + 1] + 1 : max(lengths[i + 1][j], lengths[i][j + 1])
-      }
-    }
-
-    var oneKept = Array(repeating: false, count: one.count)
-    var otherKept = Array(repeating: false, count: other.count)
-    var i = 0
-    var j = 0
-
-    while i < one.count, j < other.count {
-      if one[i] == other[j] {
-        oneKept[i] = true
-        otherKept[j] = true
-        i += 1
-        j += 1
-      } else if lengths[i][j + 1] >= lengths[i + 1][j] {
-        j += 1
-      } else {
-        i += 1
-      }
-    }
-
-    return (oneKept, otherKept)
+    return (
+      kinds.filter { $0 != .wrong }.map { $0 == .same },
+      kinds.filter { $0 != .right }.map { $0 == .same }
+    )
   }
 
   /// A space between two changed words joins their mark; any other space stays plain.

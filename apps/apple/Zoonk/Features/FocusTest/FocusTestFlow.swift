@@ -6,10 +6,31 @@ enum FocusTestHost {
   case plan
 }
 
-/// The button a save started from: it spins while the other waits.
 enum FocusTestPress {
   case main
   case other
+}
+
+extension ScreenTasks {
+  /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
+  func save(
+    _ button: FocusTestPress, pressed: Binding<FocusTestPress?>, failed: Binding<Bool>,
+    _ action: @escaping () async throws -> Void
+  ) {
+    pressed.wrappedValue = button
+    failed.wrappedValue = false
+
+    run {
+      defer { pressed.wrappedValue = nil }
+
+      do {
+        try await action()
+      } catch is CancellationError {
+      } catch {
+        failed.wrappedValue = true
+      }
+    }
+  }
 }
 
 /// An exam goal's Focus test: its invitation, its questions, its resume screen and its checkpoint,
@@ -192,7 +213,7 @@ struct FocusTestFlow: View {
     let held = submission?.belongs(to: asked) == true ? submission : nil
 
     return PlacementQuestionScreen(
-      subject: sitting.subject?.shown ?? subject, number: sitting.answered + 1,
+      subject: sitting.subject?.name ?? subject, number: sitting.answered + 1,
       total: sitting.questions, question: asked.question, labels: asked.labels,
       isSaving: isAnswering, failures: held == nil ? 0 : max(1, questionFailures),
       heldAnswer: held?.answer,
@@ -206,11 +227,11 @@ struct FocusTestFlow: View {
       context: analytics,
       onReport: { showsSaveReport = true },
       onAnswer: { answer in
-        let elapsed = shownAt.duration(to: .now).components
-        let durationMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
+        let durationMs = shownAt.duration(to: .now).milliseconds
         send(FocusSubmission(asked, answer: answer, durationMs: durationMs), to: asked)
       },
-      onStop: { send(FocusSubmission(asked), to: asked) }
+      onStop: { send(FocusSubmission(asked), to: asked) },
+      media: { EmptyView() }
     )
     .id("\(sitting.id):\(asked.question.itemId)")
     // A question held behind the wait is timed from when it shows.
@@ -259,25 +280,12 @@ struct FocusTestFlow: View {
     .taskThroughPush(id: failure == nil ? waitRound : nil) { await waitForQuestions() }
   }
 
-  /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
   private func save(_ button: FocusTestPress, _ action: @escaping () async throws -> Void) {
     guard pressed == nil, !isAnswering else {
       return
     }
 
-    pressed = button
-    failed = false
-
-    tasks.run {
-      defer { pressed = nil }
-
-      do {
-        try await action()
-      } catch is CancellationError {
-      } catch {
-        failed = true
-      }
-    }
+    tasks.save(button, pressed: $pressed, failed: $failed, action)
   }
 
   /// Opens the next sitting; asked again, it answers with the one already open.

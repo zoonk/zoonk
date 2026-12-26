@@ -24,7 +24,14 @@ const MINUTES_PER_HOUR = 60;
 
 export type ShareableCertificate = Pick<
   CertificateFacts,
-  "courseLevel" | "kind" | "lessonsStudied" | "level" | "minutes" | "targetLanguage" | "title"
+  | "audience"
+  | "courseLevel"
+  | "kind"
+  | "lessonsStudied"
+  | "level"
+  | "minutes"
+  | "targetLanguage"
+  | "title"
 >;
 
 function useShareText() {

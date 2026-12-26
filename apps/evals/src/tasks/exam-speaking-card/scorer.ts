@@ -1,4 +1,4 @@
-import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { type ExamSpeakingCardOutput } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { type ExamSpeakingCardInput } from "./test-cases";
 
@@ -67,13 +67,8 @@ function checkMaterial({
   return sharesAddUp(table) ? null : "The table's shares of one question don't add up to 100.";
 }
 
-function checkCard({
-  input,
-  output,
-}: {
-  input: ExamSpeakingCardInput;
-  output: string;
-}): CodeCheckResult {
+export const checkExamSpeakingCardOutput: TaskCodeChecks = ({ output, testCase }) => {
+  const { task } = testCase.userInput as ExamSpeakingCardInput;
   const card = JSON.parse(output) as ExamSpeakingCardOutput;
 
   const problems = {
@@ -81,7 +76,7 @@ function checkCard({
       card.instructions.length > 0 && card.instructions.length <= MAX_INSTRUCTIONS
         ? null
         : `Instructions have ${card.instructions.length} lines instead of 1 to ${MAX_INSTRUCTIONS}.`,
-    material: checkMaterial({ card, stimulus: input.task.stimulus }),
+    material: checkMaterial({ card, stimulus: task.stimulus }),
     prompts:
       card.prompts.length >= MIN_PROMPTS && card.prompts.length <= MAX_PROMPTS
         ? null
@@ -105,7 +100,4 @@ function checkCard({
     problems: failures,
     total,
   };
-}
-
-export const checkExamSpeakingCardOutput: TaskCodeChecks = ({ output, testCase }) =>
-  checkCard({ input: testCase.userInput as ExamSpeakingCardInput, output });
+};

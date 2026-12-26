@@ -6,6 +6,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.jsonResponse
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.data.value
 import kotlinx.coroutines.test.runTest
@@ -34,13 +35,7 @@ class SayingsStoreTest {
                 val store = SayingsStore(ApiClients(server.url("/v1/"), apiHttpClient()), AppCache(session, backgroundScope))
 
                 fun reply(body: String) {
-                    server.enqueue(
-                        MockResponse
-                            .Builder()
-                            .addHeader("Content-Type", "application/json")
-                            .body(body)
-                            .build(),
-                    )
+                    server.enqueue(jsonResponse(body))
                 }
                 reply("""{"sayings":[$buddy]}""")
                 store.sayings.load()

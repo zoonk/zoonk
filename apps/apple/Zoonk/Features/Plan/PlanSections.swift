@@ -1,9 +1,5 @@
 import SwiftUI
 
-func planDurationText(minutes: Double) -> String {
-  progressLearningTime(Int((minutes * 60).rounded()))
-}
-
 /// The plan's test of what the learner knows, and the places a phone lists nowhere else: the
 /// lessons done, the mind maps and the exam's page.
 struct PlanMoreSection: View {
@@ -39,10 +35,6 @@ struct PlanMoreSection: View {
             }
           }
         }
-
-        if listsPlaces {
-          PlanBrandsRow()
-        }
       } header: {
         if listsPlaces {
           SectionTitle(
@@ -50,17 +42,6 @@ struct PlanMoreSection: View {
               "More", tableName: "Plan",
               comment: "[other-options] Section of other places the Plan leads to"))
         }
-      }
-    }
-  }
-}
-
-/// The way to Brands, last in "More" as on main.
-private struct PlanBrandsRow: View {
-  var body: some View {
-    PageLink(route: .brands) {
-      ListRow(Text(AppTab.brands.title)) {
-        RowSymbol(AppTab.brands.systemImage)
       }
     }
   }
@@ -75,7 +56,6 @@ struct PlanNoGoalMoreSection: View {
     if tabBarPlacement?.listsStudyPlaces != true {
       PageSection {
         PlanStudyPlaceRows()
-        PlanBrandsRow()
       } header: {
         SectionTitle(
           Text(

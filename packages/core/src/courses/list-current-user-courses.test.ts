@@ -6,7 +6,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { listCurrentUserCourses } from "./list-current-user-courses";
 
@@ -47,10 +47,6 @@ function startedLessonFixture({
 }
 
 describe(listCurrentUserCourses, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("returns null without a session", async () => {
     await expect(listCurrentUserCourses()).resolves.toBeNull();
   });

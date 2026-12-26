@@ -3,8 +3,10 @@ import { del } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile } from "../_test-utils/blob-uploads";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { checkSpeechClipEnding, keepSpeechClip, replaceSpeechClip } from "./check-speech-clip";
 
 const ADDED_BY = "google/gemini-3.8-flash-tts";
@@ -12,13 +14,7 @@ const clipAudio = new Uint8Array([7, 8, 9]);
 const analytics = { distinctId: "learner", traceId: "check-run" };
 
 function heard(added: "none" | "sound" | "speech") {
-  vi.mocked(checkClipEnding).mockResolvedValue({
-    data: { added, heard: "vivo in casa" },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkClipEnding).mockResolvedValue(taskResult({ added, heard: "vivo in casa" }));
 }
 
 function storedClip() {
@@ -96,12 +92,7 @@ describe(checkSpeechClipEnding, () => {
 function candidate() {
   return {
     durationMs: 1200,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      model: "microsoft/mai-voice-2.1-flash",
-      promptVersion: "test-voice",
-      runId: randomUUID(),
-    },
+    provenance: generatedProvenance({ model: "microsoft/mai-voice-2.1-flash" }),
     url: `https://blob.test/${randomUUID()}.mp3`,
   };
 }

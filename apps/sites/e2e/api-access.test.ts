@@ -5,14 +5,9 @@ import { isLearnerOperation } from "../src/lib/learner-api";
 import { type Call, callAll, describeCalls } from "./call-api";
 import { forgetElsewhere } from "./forget-elsewhere";
 import { type Ids, type Operation, getPathNames, operations } from "./operations";
-import {
-  addStudyElsewhere,
-  listGoalIds,
-  listTaughtIds,
-  openCompany,
-  personaAccount,
-} from "./persona-account";
+import { addStudyElsewhere, listGoalIds, listTaughtIds, personaAccount } from "./persona-account";
 import { expect, test } from "./test";
+import { openCompany } from "./visited-company";
 
 const REFUSED = 400;
 const SERVER_FAILURE = 500;

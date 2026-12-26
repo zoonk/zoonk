@@ -5,50 +5,8 @@ import { withApiImageUrls } from "./file-urls";
 import { signUpRequiredError } from "./lesson-player-errors";
 import { studySessionErrorCodes } from "./study-session-errors";
 
-const examErrorCodes = {
-  invalidMockOption: "INVALID_MOCK_OPTION",
-  mockAnswerLocked: "MOCK_ANSWER_LOCKED",
-  mockAnswerStale: "MOCK_ANSWER_STALE",
-  mockExpired: "MOCK_EXPIRED",
-  mockFinished: "MOCK_FINISHED",
-  mockNotFinished: "MOCK_NOT_FINISHED",
-  mockNotOnBreak: "MOCK_NOT_ON_BREAK",
-  mockNotRunning: "MOCK_NOT_RUNNING",
-  mockNotSpeaking: "MOCK_NOT_SPEAKING",
-  mockPlaysUsed: "MOCK_PLAYS_USED",
-  notEnoughQuestions: "NOT_ENOUGH_QUESTIONS",
-  notExam: "NOT_AN_EXAM",
-  plusRequired: "PLUS_REQUIRED",
-  timeUp: "SECTION_TIME_UP",
-  tooEarly: "EXAM_NOT_TAKEN_YET",
-} as const;
-
 type ExamRefusal = {
-  status:
-    | "blockFinished"
-    | "blockNotActive"
-    | "expired"
-    | "finished"
-    | "goalNotActive"
-    | "invalidItem"
-    | "invalidOption"
-    | "invalidSet"
-    | "locked"
-    | "noGoal"
-    | "notEnoughQuestions"
-    | "notExam"
-    | "notFinished"
-    | "notFound"
-    | "notOnBreak"
-    | "notRunning"
-    | "notSpeaking"
-    | "plusRequired"
-    | "signUpRequired"
-    | "staleAnswer"
-    | "timeUp"
-    | "tooEarly"
-    | "unauthorized"
-    | "usedUp";
+  status: keyof typeof REFUSALS | "noGoal" | "notFound" | "signUpRequired" | "unauthorized";
 };
 
 const REFUSALS = {
@@ -63,12 +21,12 @@ const REFUSALS = {
     status: httpStatus.conflict,
   },
   expired: {
-    code: examErrorCodes.mockExpired,
+    code: "MOCK_EXPIRED",
     message: "Time ran out while the learner was away: this mock isn't scored, take a new one",
     status: httpStatus.conflict,
   },
   finished: {
-    code: examErrorCodes.mockFinished,
+    code: "MOCK_FINISHED",
     message: "This mock is already finished",
     status: httpStatus.conflict,
   },
@@ -83,7 +41,7 @@ const REFUSALS = {
     status: httpStatus.unprocessableEntity,
   },
   invalidOption: {
-    code: examErrorCodes.invalidMockOption,
+    code: "INVALID_MOCK_OPTION",
     message: "That isn't one of the goal's mocks; list them again",
     status: httpStatus.unprocessableEntity,
   },
@@ -93,62 +51,62 @@ const REFUSALS = {
     status: httpStatus.unprocessableEntity,
   },
   locked: {
-    code: examErrorCodes.mockAnswerLocked,
+    code: "MOCK_ANSWER_LOCKED",
     message: "This section never goes back to a question left behind",
     status: httpStatus.conflict,
   },
   notEnoughQuestions: {
-    code: examErrorCodes.notEnoughQuestions,
+    code: "NOT_ENOUGH_QUESTIONS",
     message: "There aren't enough questions for this mock yet",
     status: httpStatus.unprocessableEntity,
   },
   notExam: {
-    code: examErrorCodes.notExam,
+    code: "NOT_AN_EXAM",
     message: "This goal isn't an exam",
     status: httpStatus.unprocessableEntity,
   },
   notFinished: {
-    code: examErrorCodes.mockNotFinished,
+    code: "MOCK_NOT_FINISHED",
     message: "Hand the mock in first",
     status: httpStatus.conflict,
   },
   notOnBreak: {
-    code: examErrorCodes.mockNotOnBreak,
+    code: "MOCK_NOT_ON_BREAK",
     message: "The mock isn't on a break",
     status: httpStatus.conflict,
   },
   notRunning: {
-    code: examErrorCodes.mockNotRunning,
+    code: "MOCK_NOT_RUNNING",
     message: "Start the mock first, or it moved on already",
     status: httpStatus.conflict,
   },
   notSpeaking: {
-    code: examErrorCodes.mockNotSpeaking,
+    code: "MOCK_NOT_SPEAKING",
     message: "The mock isn't on its speaking section",
     status: httpStatus.conflict,
   },
   plusRequired: {
-    code: examErrorCodes.plusRequired,
+    code: "PLUS_REQUIRED",
     message: "Mock exams come with Plus",
     status: httpStatus.paymentRequired,
   },
   staleAnswer: {
-    code: examErrorCodes.mockAnswerStale,
+    code: "MOCK_ANSWER_STALE",
     message: "A newer edit to this answer is already saved",
     status: httpStatus.conflict,
   },
   timeUp: {
-    code: examErrorCodes.timeUp,
+    code: "SECTION_TIME_UP",
     message: "This section's time ran out",
     status: httpStatus.conflict,
   },
   tooEarly: {
-    code: examErrorCodes.tooEarly,
+    code: "EXAM_NOT_TAKEN_YET",
     message: "The exam hasn't happened yet",
     status: httpStatus.conflict,
   },
   usedUp: {
-    code: examErrorCodes.mockPlaysUsed,
+    code: "MOCK_PLAYS_USED",
     message: "This recording has no plays left",
     status: httpStatus.conflict,
   },

@@ -772,16 +772,7 @@ describe(lessonPlayerReducer, () => {
 
     const resumed = play(steps, [
       { opening: true, type: "skipWriting" },
-      {
-        answers: [runAnswer("quiz", true)],
-        held: [],
-        hyperdrive: { knownStepIds: [], streak: 0 },
-        replay: false,
-        runId: "run",
-        saved: false,
-        startedAt: STARTED_AT,
-        type: "runStarted",
-      },
+      runStarted({ answers: [runAnswer("quiz", true)], held: [] }),
     ]);
 
     expect(resumed.notice).toBe("writingSkipped");
@@ -888,16 +879,7 @@ describe(lessonPlayerReducer, () => {
 
     const resumed = play(steps, [
       { opening: true, stepIds: ["say"], type: "skipSpeaking" },
-      {
-        answers: [runAnswer("quiz", true)],
-        held: [],
-        hyperdrive: HYPERDRIVE,
-        replay: false,
-        runId: "run",
-        saved: false,
-        startedAt: STARTED_AT,
-        type: "runStarted",
-      },
+      runStarted({ answers: [runAnswer("quiz", true)], held: [] }),
     ]);
 
     expect(resumed.notice).toBe("speakingSkipped");
@@ -1170,36 +1152,31 @@ describe(lessonPlayerReducer, () => {
     expect([graded.phase, graded.checkFailed]).toStrictEqual(["feedback", false]);
   });
 
-  it.each([{ status: "limitReached", tier: "guest" } as const])(
-    "says why an answer wasn't graded (%o), until the next try",
-    (issue) => {
-      const refused = play(
-        [typedAnswerStep("spoken")],
-        [
-          {
-            answer: { kind: "typedAnswer", text: "A map" },
-            stepId: "spoken",
-            type: "selectAnswer",
-          },
-          { stepId: "spoken", type: "checkStarted" },
-          { issue, stepId: "spoken", type: "checkFailed" },
-        ],
-      );
+  it("says why an answer wasn't graded, until the next try", () => {
+    const issue = { status: "limitReached", tier: "guest" } as const;
 
-      expect([refused.phase, refused.checkFailed, refused.checkIssue]).toStrictEqual([
-        "playing",
-        true,
-        issue,
-      ]);
+    const refused = play(
+      [typedAnswerStep("spoken")],
+      [
+        { answer: { kind: "typedAnswer", text: "A map" }, stepId: "spoken", type: "selectAnswer" },
+        { stepId: "spoken", type: "checkStarted" },
+        { issue, stepId: "spoken", type: "checkFailed" },
+      ],
+    );
 
-      const retried = scenarios.act(refused, { stepId: "spoken", type: "checkStarted" });
-      const failed = scenarios.act(retried, { stepId: "spoken", type: "checkFailed" });
+    expect([refused.phase, refused.checkFailed, refused.checkIssue]).toStrictEqual([
+      "playing",
+      true,
+      issue,
+    ]);
 
-      expect([retried.checkIssue, failed.checkIssue]).toStrictEqual([null, null]);
-    },
-  );
+    const retried = scenarios.act(refused, { stepId: "spoken", type: "checkStarted" });
+    const failed = scenarios.act(retried, { stepId: "spoken", type: "checkFailed" });
 
-  it('brings the explanation in front of a question with "Explain first" and marks it helped', () => {
+    expect([retried.checkIssue, failed.checkIssue]).toStrictEqual([null, null]);
+  });
+
+  it('brings the explanation in front of a question with "Explain first" and marks it helped until it starts over', () => {
     const steps = [
       checkStep("quiz"),
       explanationStep("e1"),
@@ -1211,6 +1188,19 @@ describe(lessonPlayerReducer, () => {
 
     expect(state.queue).toStrictEqual(["e1", "w", "quiz", "quiz2"]);
     expect([getCurrentStep(state)?.id, state.helped]).toStrictEqual(["e1", ["quiz"]]);
+
+    const retried = playOn(state, [
+      { type: "continue" },
+      { type: "continue" },
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("quiz", false),
+      { type: "continue" },
+      ...answerCheck("quiz2", true),
+      { type: "continue" },
+    ]);
+
+    expect([getCurrentStep(retried)?.id, retried.helped]).toStrictEqual(["quiz", []]);
 
     const noExplanation = play([checkStep("quiz"), checkStep("quiz2")], [{ type: "explainFirst" }]);
 
@@ -1337,18 +1327,7 @@ describe(lessonPlayerReducer, () => {
       summaryStep("sum"),
     ];
 
-    const resumed = play(steps, [
-      {
-        answers: [runAnswer("q1", false)],
-        held: [],
-        hyperdrive: { knownStepIds: [], streak: 0 },
-        replay: false,
-        runId: "run",
-        saved: false,
-        startedAt: STARTED_AT,
-        type: "runStarted",
-      },
-    ]);
+    const resumed = play(steps, [runStarted({ answers: [runAnswer("q1", false)], held: [] })]);
 
     expect(resumed).toMatchObject({
       firstVerdicts: { q1: false },
@@ -1364,20 +1343,8 @@ describe(lessonPlayerReducer, () => {
   it("waits for a deliberate finish on a resumed run with every screen answered", () => {
     const steps = [explanationStep("e1"), checkStep("q1")];
     const answers = [runAnswer("q1", true)];
-    const hyperdrive = { knownStepIds: [], streak: 0 };
 
-    const done = play(steps, [
-      {
-        answers,
-        held: [],
-        hyperdrive,
-        replay: false,
-        runId: "run",
-        saved: false,
-        startedAt: STARTED_AT,
-        type: "runStarted",
-      },
-    ]);
+    const done = play(steps, [runStarted({ answers, held: [] })]);
 
     expect(done).toMatchObject({ completion: { status: "ready" }, phase: "completed" });
 
@@ -1389,16 +1356,7 @@ describe(lessonPlayerReducer, () => {
     const answeredHere = play(steps, [
       { type: "continue" },
       ...answerCheck("q1", false),
-      {
-        answers,
-        held: [],
-        hyperdrive,
-        replay: false,
-        runId: "run",
-        saved: false,
-        startedAt: STARTED_AT,
-        type: "runStarted",
-      },
+      runStarted({ answers, held: [] }),
     ]);
 
     expect([answeredHere.phase, answeredHere.results.q1?.isCorrect]).toStrictEqual([
@@ -2415,16 +2373,7 @@ describe(lessonPlayerReducer, () => {
       [explanationStep("e")],
       [
         { type: "runStarting" },
-        {
-          answers: [],
-          held: [],
-          hyperdrive,
-          replay: false,
-          runId: "run-1",
-          saved: false,
-          startedAt: STARTED_AT,
-          type: "runStarted",
-        },
+        { ...runStarted({ answers: [], held: [] }), hyperdrive, runId: "run-1" },
         { type: "continue" },
         { type: "completionFailed" },
         { type: "completionRetried" },

@@ -1,20 +1,33 @@
-import { randomUUID } from "node:crypto";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
+import { listFollowUps } from "@zoonk/core/follow-ups/follow-up-rows";
 import { uploadImage } from "@zoonk/core/images/upload-image";
+import { requestChapterMindMapFor } from "@zoonk/core/mind-maps/request-chapter-mind-map";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FatalError, sleep } from "workflow";
 import { getRun } from "workflow/api";
+import {
+  companyLearner,
+  getBillPeriod,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { getStartMock } from "../_test-utils/start-mock";
-import { TEST_IMAGE, imageProvenance } from "../images/_test-utils/image-results";
+import { imageProvenance } from "../images/_test-utils/image-results";
+import { mockImageUploads, serveStoredPictures } from "../images/_test-utils/mock-picture-models";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { answerChecks, drawnPicture } from "./_test-utils/map-checks";
+import { toChapterMindMapInput } from "./chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "./chapter-mind-map-workflow";
 import { startOwedMindMapRedraws } from "./start-owed-mind-map-redraws";
 
@@ -31,66 +44,32 @@ const structure = {
   title: "Cells",
 };
 
-const passedMapCheck = {
-  data: { missing: [], passed: true, problems: [], transcript: [], unknown: [] },
-  provenance: imageProvenance,
-};
+const passedMapCheck = taskResult({
+  missing: [],
+  passed: true,
+  problems: [],
+  transcript: [],
+  unknown: [],
+});
 
-const failedMapCheck = {
-  data: {
-    missing: [],
-    passed: false,
-    problems: ["words that aren't in the map's text: 'Celss', 'Nucelus', 'Membrnae'"],
-    transcript: ["Celss", "Nucelus", "Membrnae"],
-    unknown: ["celss", "nucelus", "membrnae"],
-  },
-  provenance: imageProvenance,
-};
+const failedMapCheck = taskResult({
+  missing: [],
+  passed: false,
+  problems: ["words that aren't in the map's text: 'Celss', 'Nucelus', 'Membrnae'"],
+  transcript: ["Celss", "Nucelus", "Membrnae"],
+  unknown: ["celss", "nucelus", "membrnae"],
+});
 
-const slipMapCheck = {
-  data: {
-    missing: ["nucleus"],
-    passed: true,
-    problems: ["words that aren't in the map's text: 'Nucelus'"],
-    transcript: ["Cells", "Nucelus", "Membrane"],
-    unknown: ["nucelus"],
-  },
-  provenance: imageProvenance,
-};
+const slipMapCheck = taskResult({
+  missing: ["nucleus"],
+  passed: true,
+  problems: ["words that aren't in the map's text: 'Nucelus'"],
+  transcript: ["Cells", "Nucelus", "Membrane"],
+  unknown: ["nucelus"],
+});
 
-const drawnPicture = {
-  data: { image: TEST_IMAGE, mediaType: "image/webp" },
-  prompt: "",
-  provenance: imageProvenance,
-};
-
-type MapCheck = Awaited<ReturnType<typeof checkMindMapImage>>;
-
-/** Answers each check in turn and records the picture the map showed while it ran. */
-function answerChecks(chapterId: string, answers: (Error | MapCheck)[]): (string | null)[] {
-  const shown: (string | null)[] = [];
-
-  vi.mocked(checkMindMapImage).mockImplementation(async () => {
-    const row = foundRow(await db.query.chapterMindMaps.findFirst({ where: { chapterId } }));
-    const answer = answers[shown.length];
-
-    shown.push(row.imageUrl);
-
-    if (!answer || answer instanceof Error) {
-      throw answer ?? new Error("Unexpected check");
-    }
-
-    return answer;
-  });
-
-  return shown;
-}
-
-function serveStoredPictures() {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
-  );
+function readMap(chapterId: string) {
+  return db.query.chapterMindMaps.findFirst({ where: { chapterId } }).then(foundRow);
 }
 
 async function claimedChapter() {
@@ -108,27 +87,108 @@ async function claimedChapter() {
   return chapter;
 }
 
+/** Asks for the map as the learner's tap does, then runs what that owes them. */
+async function askAndDraw(ask: { chapterId: string; goalId: string; userId: string }) {
+  await expect(requestChapterMindMapFor(ask)).resolves.toMatchObject({ status: "drawing" });
+
+  const [owed] = await listFollowUps(ask.userId);
+  const launch = owed?.kind === "makeChapterMindMap" ? owed.input.launch : undefined;
+
+  if (!launch) {
+    throw new Error("Expected the request to owe the map's run");
+  }
+
+  return chapterMindMapWorkflow(toChapterMindMapInput({ chapterId: ask.chapterId, launch }));
+}
+
+/** Each map call's hold since the last time, in the order outline, pictures, checks. */
+function takeCallHolds() {
+  const tasks = [generateMindMapStructure, generateMindMapImage, checkMindMapImage];
+
+  return tasks.flatMap((task) => {
+    const holds = vi.mocked(task).mock.calls.map(([{ analytics }]) => analytics?.holdId ?? null);
+    vi.mocked(task).mockClear();
+    return holds;
+  });
+}
+
+function failNextDrawing() {
+  vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("down"));
+}
+
 describe(chapterMindMapWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: structure,
-      provenance: imageProvenance,
-      systemPrompt: "",
-      userPrompt: "",
-    });
+    vi.mocked(generateMindMapStructure).mockResolvedValue(taskResult(structure));
 
     vi.mocked(generateMindMapImage).mockResolvedValue(drawnPicture);
     vi.mocked(checkMindMapImage).mockResolvedValue(passedMapCheck);
 
     serveStoredPictures();
 
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-    );
+    mockImageUploads();
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("puts each call of a company's map on its hold, and never another learner's or a staff redraw's", async () => {
+    setAiPrice();
+
+    const { organizationId } = await payingCompany();
+
+    const [chapter, lesson, { goal, user }, outsider] = await Promise.all([
+      libraryChapterFixture({ title: "Cells" }),
+      libraryLessonFixture({ contentStatus: "completed", title: "What a cell is" }),
+      companyLearner({ lessonIds: [], organizationId }),
+      userFixture(),
+    ]);
+
+    const [plan, ownGoal] = await Promise.all([
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
+      goalFixture({ userId: outsider.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+    ]);
+
+    await Promise.all([
+      planItemFixture({ chapterId: chapter.id, kind: "chapter", planId: plan.id, position: 0 }),
+      planFixture({ goalId: ownGoal.id, items: [{ chapterId: chapter.id, kind: "chapter" }] }),
+    ]);
+
+    const forCompany = { chapterId: chapter.id, goalId: goal.id, userId: user.id };
+
+    failNextDrawing();
+
+    await expect(askAndDraw(forCompany)).rejects.toThrow("down");
+
+    const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
+
+    expect(takeCallHolds()).toStrictEqual([hold.id, hold.id]);
+    expect(hold.settledAt).not.toBeNull();
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+
+    failNextDrawing();
+
+    await expect(
+      askAndDraw({ chapterId: chapter.id, goalId: ownGoal.id, userId: outsider.id }),
+    ).rejects.toThrow("down");
+
+    expect(takeCallHolds()).toStrictEqual([null]);
+
+    vi.mocked(checkMindMapImage).mockResolvedValueOnce(failedMapCheck);
+
+    await expect(askAndDraw(forCompany)).resolves.toStrictEqual({ hasImage: true });
+    expect(takeCallHolds()).toStrictEqual([hold.id, hold.id, hold.id, hold.id]);
+
+    await db
+      .update(tables.chapterMindMaps)
+      .set({ redrawOwedAt: new Date() })
+      .where(eq(tables.chapterMindMaps.chapterId, chapter.id));
+
+    await chapterMindMapWorkflow({ chapterId: chapter.id, redraw: true });
+
+    expect(new Set(takeCallHolds())).toStrictEqual(new Set([null]));
   });
 
   it("sweeps owed shared redraws through the learner map's same run token", async () => {
@@ -173,9 +233,7 @@ describe(chapterMindMapWorkflow, () => {
         fails ? { error: "draw failed" } : { result: { hasImage: true } },
       );
 
-      await expect(
-        db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-      ).resolves.toMatchObject({
+      await expect(readMap(chapter.id)).resolves.toMatchObject({
         redrawAttempts: 1,
         redrawOwedAt: null,
         status: "completed",
@@ -211,12 +269,7 @@ describe(chapterMindMapWorkflow, () => {
     const drawsWhileLive = vi.mocked(generateMindMapImage).mock.calls.length;
     const afterEnd = await chapterMindMapWorkflow({ chapterId: chapter.id, redraw: true });
 
-    expect({
-      afterEnd,
-      drawsWhileLive,
-      row: foundRow(await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } })),
-      whileLive,
-    }).toMatchObject({
+    expect({ afterEnd, drawsWhileLive, row: await readMap(chapter.id), whileLive }).toMatchObject({
       afterEnd: { hasImage: true },
       drawsWhileLive: 0,
       row: { imageUrl: expect.any(String), redrawOwedAt: null, status: "completed" },
@@ -248,9 +301,7 @@ describe(chapterMindMapWorkflow, () => {
     );
 
     vi.mocked(sleep).mockImplementation(async () => {
-      const held = foundRow(
-        await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }),
-      );
+      const held = await readMap(chapter.id);
 
       expect(held).toMatchObject({ runId: "test-run-id", status: "running" });
       expect(Date.now() - held.updatedAt.getTime()).toBeLessThan(60 * 1000);
@@ -312,9 +363,7 @@ describe(chapterMindMapWorkflow, () => {
 
     expect(generateMindMapStructure).not.toHaveBeenCalled();
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({ status: "failed" });
+    await expect(readMap(chapter.id)).resolves.toMatchObject({ status: "failed" });
   });
 
   it("waits for a lesson its owner still writes after the lesson run it started ended", async () => {
@@ -373,9 +422,10 @@ describe(chapterMindMapWorkflow, () => {
     const chapter = await claimedChapter();
 
     vi.mocked(checkMindMapImage).mockImplementation(async ({ image }) => {
-      await expect(
-        db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-      ).resolves.toMatchObject({ imageUrl: expect.any(String), status: "completed" });
+      await expect(readMap(chapter.id)).resolves.toMatchObject({
+        imageUrl: expect.any(String),
+        status: "completed",
+      });
 
       expect(image.data.byteLength).toBeGreaterThan(0);
 
@@ -389,9 +439,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(checkMindMapImage).toHaveBeenCalledOnce();
     expect(generateMindMapImage).toHaveBeenCalledOnce();
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({
+    await expect(readMap(chapter.id)).resolves.toMatchObject({
       imageModel: imageProvenance.model,
       runId: "test-run-id",
       status: "completed",
@@ -401,7 +449,7 @@ describe(chapterMindMapWorkflow, () => {
 
   it("draws the picture again when its check finds mistakes, and shows the redraw only once it passed", async () => {
     const chapter = await claimedChapter();
-    const shown = answerChecks(chapter.id, [failedMapCheck, passedMapCheck]);
+    const shown = answerChecks(() => readMap(chapter.id), [failedMapCheck, passedMapCheck]);
 
     await expect(chapterMindMapWorkflow({ chapterId: chapter.id })).resolves.toStrictEqual({
       hasImage: true,
@@ -413,9 +461,7 @@ describe(chapterMindMapWorkflow, () => {
 
     const [first, duringSecondCheck] = shown;
 
-    const map = foundRow(
-      await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }),
-    );
+    const map = await readMap(chapter.id);
 
     expect(duringSecondCheck).toBe(first);
     expect(map.imageUrl).not.toBe(first);
@@ -424,7 +470,7 @@ describe(chapterMindMapWorkflow, () => {
 
   it("replaces a picture that has one wrong word with a redraw that has none", async () => {
     const chapter = await claimedChapter();
-    const shown = answerChecks(chapter.id, [slipMapCheck, passedMapCheck]);
+    const shown = answerChecks(() => readMap(chapter.id), [slipMapCheck, passedMapCheck]);
 
     await chapterMindMapWorkflow({ chapterId: chapter.id });
 
@@ -432,9 +478,7 @@ describe(chapterMindMapWorkflow, () => {
       corrections: slipMapCheck.data.problems,
     });
 
-    const map = foundRow(
-      await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }),
-    );
+    const map = await readMap(chapter.id);
 
     expect(map.imageUrl).not.toBe(shown[0]);
     expect(map).toMatchObject({ imageCheckedAt: expect.any(Date), status: "completed" });
@@ -446,7 +490,7 @@ describe(chapterMindMapWorkflow, () => {
     { name: "can't be checked", second: new Error("check failed") },
   ])("keeps a picture that passed when its redraw $name", async ({ second }) => {
     const chapter = await claimedChapter();
-    const shown = answerChecks(chapter.id, [slipMapCheck, second]);
+    const shown = answerChecks(() => readMap(chapter.id), [slipMapCheck, second]);
 
     await expect(chapterMindMapWorkflow({ chapterId: chapter.id })).resolves.toStrictEqual({
       hasImage: true,
@@ -454,9 +498,7 @@ describe(chapterMindMapWorkflow, () => {
 
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({
+    await expect(readMap(chapter.id)).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: shown[0],
       status: "completed",
@@ -465,7 +507,7 @@ describe(chapterMindMapWorkflow, () => {
 
   it("keeps a picture that passed when its redraw can't be drawn", async () => {
     const chapter = await claimedChapter();
-    const shown = answerChecks(chapter.id, [slipMapCheck]);
+    const shown = answerChecks(() => readMap(chapter.id), [slipMapCheck]);
 
     vi.mocked(generateMindMapImage)
       .mockResolvedValueOnce(drawnPicture)
@@ -475,9 +517,7 @@ describe(chapterMindMapWorkflow, () => {
       hasImage: true,
     });
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({
+    await expect(readMap(chapter.id)).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: shown[0],
       status: "completed",
@@ -494,9 +534,7 @@ describe(chapterMindMapWorkflow, () => {
 
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({
+    await expect(readMap(chapter.id)).resolves.toMatchObject({
       imageUrl: null,
       status: "completed",
       structure,
@@ -512,9 +550,7 @@ describe(chapterMindMapWorkflow, () => {
       "The image model is down.",
     );
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({ status: "failed", structure });
+    await expect(readMap(chapter.id)).resolves.toMatchObject({ status: "failed", structure });
   });
 
   it("never retries a drawn picture its storage refused, which would pay to draw it again", async () => {
@@ -530,9 +566,7 @@ describe(chapterMindMapWorkflow, () => {
     await expect(run).rejects.toBeInstanceOf(FatalError);
     expect(generateMindMapImage).toHaveBeenCalledOnce();
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({ imageUrl: null, status: "failed" });
+    await expect(readMap(chapter.id)).resolves.toMatchObject({ imageUrl: null, status: "failed" });
   });
 
   it("keeps the shown map when its check can't run", async () => {
@@ -543,8 +577,9 @@ describe(chapterMindMapWorkflow, () => {
       "The reader is down.",
     );
 
-    await expect(
-      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
-    ).resolves.toMatchObject({ imageUrl: expect.any(String), status: "completed" });
+    await expect(readMap(chapter.id)).resolves.toMatchObject({
+      imageUrl: expect.any(String),
+      status: "completed",
+    });
   });
 });

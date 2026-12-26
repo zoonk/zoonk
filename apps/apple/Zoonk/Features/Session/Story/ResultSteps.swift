@@ -18,8 +18,6 @@ struct ResultStep: Identifiable {
   /// Drawn beside the steps where the screen has room for two panes (main's `beside`), so it isn't a
   /// step there.
   var beside = false
-  /// The step's own action in the bar, before its way on (main's `action`).
-  var action: AnyView?
   let skipLabel: LocalizedStringResource?
   /// The last step's own actions in place of the steps' final one while it asks something.
   var finalAction: AnyView?
@@ -36,14 +34,13 @@ struct ResultStep: Identifiable {
 
   init(
     id: String, title: LocalizedStringResource? = nil, beside: Bool = false,
-    layout: Layout = .list, action: AnyView? = nil, skipLabel: LocalizedStringResource? = nil,
+    layout: Layout = .list, skipLabel: LocalizedStringResource? = nil,
     finalAction: AnyView? = nil, inner: Inner? = nil,
     @ViewBuilder content: () -> some View
   ) {
     self.id = id
     self.title = title
     self.beside = beside
-    self.action = action
     self.skipLabel = skipLabel
     self.finalAction = finalAction
     self.inner = inner
@@ -100,7 +97,6 @@ struct ResultStepMoves: Equatable {
 /// the step after one whose own steps were walked goes back into the last of them, so it retraces
 /// the way the learner came (main's `useStepsPlace`).
 struct ResultStepsPlace: Equatable {
-  /// What a place needs of each step.
   struct Step: Equatable {
     let id: String
     var beside = false
@@ -136,7 +132,6 @@ struct ResultStepsPlace: Equatable {
     moves(steps, wide: wide).isLast && isInnerLast(steps, wide: wide)
   }
 
-  /// The step or own step shown, which a move leaves.
   func shownKey(_ steps: [Step], wide: Bool) -> String? {
     let current = moves(steps, wide: wide).current
     guard steps.indices.contains(current) else { return nil }
@@ -149,7 +144,6 @@ struct ResultStepsPlace: Equatable {
     return steps[current].id
   }
 
-  /// The dots: the steps', or the own steps' while they're open.
   func dots(_ steps: [Step], wide: Bool) -> (position: Int, total: Int, isOwn: Bool) {
     if let inner = inner(steps, wide: wide) {
       return (inner, ownSteps(steps, wide: wide).count, true)
@@ -205,7 +199,6 @@ struct ResultStepsPlace: Equatable {
     }
   }
 
-  /// Can Back move from here.
   func hasBack(_ steps: [Step], wide: Bool) -> Bool {
     inner(steps, wide: wide) != nil || moves(steps, wide: wide).back != nil
   }
@@ -388,10 +381,6 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
         }
       } else {
         if isLast { finalOptions() }
-
-        if let action = shown.action {
-          action
-        }
 
         if !isLast {
           if let skip = shown.skipLabel {

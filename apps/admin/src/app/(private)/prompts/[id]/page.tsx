@@ -16,7 +16,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
   getPromptLearnerEmail,
   getPromptLearnerLabel,
@@ -31,10 +30,8 @@ const PROMPT_PARENTS = [{ href: "/prompts", label: "Goal requests" }];
 
 export default function PromptDetailPage({ params }: PageProps<"/prompts/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<PromptDetailSkeleton />}>
-        <PromptDetailContent params={params} />
-      </Suspense>
+    <AdminDetailPage fallback={<PromptDetailSkeleton />}>
+      <PromptDetailContent params={params} />
     </AdminDetailPage>
   );
 }

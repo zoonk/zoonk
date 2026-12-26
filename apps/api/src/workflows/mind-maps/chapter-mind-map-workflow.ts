@@ -1,13 +1,12 @@
-import { type MindMapImageCheck } from "@zoonk/core/mind-maps/chapter-mind-map-generation";
-import { safeAsync } from "@zoonk/utils/error";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
-import { findHoldStep } from "../brands/steps/hold-steps";
+import { settleHoldStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { type ChapterMindMapInput } from "./chapter-mind-map-input";
+import { checkDrawnMap } from "./check-drawn-map";
 import {
   checkMindMapStep,
   claimChapterMapStep,
@@ -66,113 +65,70 @@ async function writeLessons({
   }
 }
 
-/** The map keeps its picture unless the redraw passes its check with fewer mistakes. */
-async function redrawMindMap({
-  first,
+async function makeMap({
+  input: { analytics, chapterId, lessons, redraw },
   run,
 }: {
-  first: MindMapImageCheck;
+  input: ChapterMindMapInput;
   run: MindMapRun;
-}): Promise<boolean> {
-  const candidate = await redrawMindMapStep({ ...run, corrections: first.problems });
+}): Promise<ChapterMindMapResult> {
+  const { runId } = run.analytics;
 
-  if (!candidate) {
-    return false;
+  if (!redraw && !(await claimChapterMapStep({ chapterId, runId }))) {
+    return { hasImage: false };
   }
 
-  const second = await checkMindMapStep({ ...run, candidate });
-
-  if (!second.passed || (first.passed && second.mistakes >= first.mistakes)) {
-    return false;
+  if (lessons && lessons.ids.length > 0) {
+    await writeLessons({ analytics, chapterId, lessons });
   }
 
-  await showMindMapCandidateStep({
-    candidate,
-    chapterId: run.chapterId,
-    runId: run.analytics.runId,
+  const claimed = redraw
+    ? await claimMindMapRedrawStep({ chapterId, runId })
+    : await writeMindMapStructureStep(run);
+
+  if (!claimed) {
+    return { hasImage: false };
+  }
+
+  await drawMindMapStep(run);
+
+  const hasImage = await checkDrawnMap({
+    check: (candidate) => checkMindMapStep({ ...run, candidate }),
+    redraw: (corrections) => redrawMindMapStep({ ...run, corrections }),
+    remove: (imageUrl) => removeMindMapImageStep({ chapterId, imageUrl, runId }),
+    show: (candidate) => showMindMapCandidateStep({ candidate, chapterId, runId }),
   });
 
-  return true;
+  if (redraw) {
+    await finishMindMapRedrawStep({ chapterId, runId });
+  }
+
+  return { hasImage };
 }
 
-/**
- * Any wrong or missing word earns one corrective redraw, since a learner learns a word as the
- * picture letters it. A picture that passed is never lost to it: a redraw that fails, or can't be
- * drawn or checked, leaves it in place. Only a picture with a serious problem is dropped for the
- * outline alone.
- */
-async function checkShownMindMap(run: MindMapRun): Promise<ChapterMindMapResult> {
-  const first = await checkMindMapStep(run);
-
-  if (first.problems.length === 0 || !first.imageUrl) {
-    return { hasImage: first.imageUrl !== null };
-  }
-
-  if (first.passed) {
-    await safeAsync(() => redrawMindMap({ first, run }));
-    return { hasImage: true };
-  }
-
-  if (await redrawMindMap({ first, run })) {
-    return { hasImage: true };
-  }
-
-  await removeMindMapImageStep({
-    chapterId: run.chapterId,
-    imageUrl: first.imageUrl,
-    runId: run.analytics.runId,
-  });
-
-  return { hasImage: false };
-}
-
-export async function chapterMindMapWorkflow({
-  analytics,
-  chapterId,
-  lessons,
-  redraw,
-}: ChapterMindMapInput): Promise<ChapterMindMapResult> {
+/** A failed map can be asked for again at once, so its hold ends before it reads as failed. */
+export async function chapterMindMapWorkflow(
+  input: ChapterMindMapInput,
+): Promise<ChapterMindMapResult> {
   "use workflow";
 
-  const { workflowRunId } = getWorkflowMetadata();
-
-  const run = {
-    analytics: {
-      distinctId: analytics?.distinctId,
-      goalId: analytics?.goalId,
-      holdId: (await findHoldStep(chapterId, "map")) ?? undefined,
-      runId: workflowRunId,
-    },
-    chapterId,
-  };
+  const { workflowRunId: runId } = getWorkflowMetadata();
+  const { analytics, chapterId } = input;
+  const { distinctId, goalId, holdId } = analytics ?? {};
 
   try {
-    if (!redraw && !(await claimChapterMapStep({ chapterId, runId: workflowRunId }))) {
-      return { hasImage: false };
+    try {
+      return await makeMap({
+        input,
+        run: { analytics: { distinctId, goalId, holdId, runId }, chapterId },
+      });
+    } finally {
+      if (holdId) {
+        await settleHoldStep(holdId);
+      }
     }
-
-    if (lessons && lessons.ids.length > 0) {
-      await writeLessons({ analytics, chapterId, lessons });
-    }
-
-    const claimed = redraw
-      ? await claimMindMapRedrawStep({ chapterId, runId: workflowRunId })
-      : await writeMindMapStructureStep(run);
-
-    if (!claimed) {
-      return { hasImage: false };
-    }
-
-    await drawMindMapStep(run);
-    const result = await checkShownMindMap(run);
-
-    if (redraw) {
-      await finishMindMapRedrawStep({ chapterId, runId: workflowRunId });
-    }
-
-    return result;
   } catch (error) {
-    await failMindMapStep({ chapterId, runId: workflowRunId });
+    await failMindMapStep({ chapterId, runId });
     throw error;
   }
 }

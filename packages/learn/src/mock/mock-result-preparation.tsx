@@ -46,7 +46,6 @@ export function PreparationMeter({ change }: { change: Preparation }) {
       before={Math.min(change.before, change.after)}
       className="w-full"
       gained={Math.max(0, change.after - change.before)}
-      size="line"
     />
   );
 }

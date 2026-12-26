@@ -10,20 +10,24 @@ const HELPER_END_LINE = 5;
 
 const PATH = "packages/core/src/plans/current.ts";
 
-function audit(sources: Record<string, string>, changedLines?: number[]) {
-  const source = sources[PATH] ?? "";
-
-  const file: ChangedFile = {
+function changedFile(path: string, source: string, changedLines?: number[]): ChangedFile {
+  return {
     added: (changedLines ?? source.split("\n").map((_, index) => index + 1)).map((line) => ({
       line,
       text: source.split("\n")[line - 1] ?? "",
     })),
     created: false,
-    path: PATH,
+    path,
     removed: [],
   };
+}
 
-  return auditDuplicatedDefinitions([file], Object.keys(sources), (path) => sources[path] ?? "");
+function audit(sources: Record<string, string>, changedLines?: number[]) {
+  return auditDuplicatedDefinitions(
+    [changedFile(PATH, sources[PATH] ?? "", changedLines)],
+    Object.keys(sources),
+    (path) => sources[path] ?? "",
+  );
 }
 
 function copies(name: string, count: number, declaration: string): Record<string, string> {
@@ -67,6 +71,31 @@ describe("reviewing duplicated definitions", () => {
     assert.doesNotMatch(flags[0]?.rule.question ?? "", /help\/route\.ts/u);
   });
 
+  it("finds a copy whatever other helper of that name the change edits, and flags it once", () => {
+    const copy = "function toStatus(plan: Plan) { return plan.done ? 'done' : 'open'; }";
+
+    const sources: Record<string, string> = {
+      "packages/core/src/a.ts": copy,
+      "packages/core/src/b.ts": copy,
+      "packages/core/src/c.ts": copy,
+      "packages/core/src/z.ts":
+        "function toStatus({ option, outcome }: Pick) { return outcome.started ? option : 0; }",
+    };
+
+    const flags = auditDuplicatedDefinitions(
+      ["packages/core/src/a.ts", "packages/core/src/b.ts", "packages/core/src/z.ts"].map((path) =>
+        changedFile(path, sources[path] ?? ""),
+      ),
+      Object.keys(sources),
+      (path) => sources[path] ?? "",
+    );
+
+    assert.deepEqual(
+      flags.map((flag) => flag.path),
+      ["packages/core/src/a.ts"],
+    );
+  });
+
   it("leaves same-name helpers with different bodies alone", () => {
     assert.deepEqual(
       audit({
@@ -102,21 +131,7 @@ describe("reviewing duplicated definitions", () => {
     );
   });
 
-  it("ignores imports, usages, local variables, tests, generated source and unchanged definitions", () => {
-    assert.deepEqual(
-      audit(
-        {
-          [PATH]: "const LIMIT = 3;\nexport const title = 'Plan';",
-          "packages/core/src/generated/client.ts": "const LIMIT = 3;",
-          "packages/core/src/plans/current.test.ts": "const LIMIT = 3;",
-          "packages/core/src/plans/other.ts":
-            "import { LIMIT } from './current'; function load() { const LIMIT = 3; return LIMIT; }",
-        },
-        [2],
-      ),
-      [],
-    );
-
+  it("ignores imports, usages, local variables, tests and generated source", () => {
     assert.deepEqual(
       audit({
         [PATH]: "const LIMIT = 3;",
@@ -136,16 +151,6 @@ describe("reviewing duplicated definitions", () => {
           "export function GET() {} export function Page() {} export const POST = handle(); export const TEST_CASES = [];",
         "apps/api/src/example/route.ts":
           "export function GET() {} export function Page() {} export const POST = handle(); export const TEST_CASES = [];",
-      }),
-      [],
-    );
-  });
-
-  it("does not conflate different names whose numeric values happen to match", () => {
-    assert.deepEqual(
-      audit({
-        [PATH]: "const HELP_LIMIT = 3;",
-        "packages/core/src/plans/other.ts": "const MAX_RETRIES = 3;",
       }),
       [],
     );

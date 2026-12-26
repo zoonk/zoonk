@@ -6,9 +6,10 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { getStreamedEvents } from "../../_test-utils/parse-stream-events";
-import { recordedOutput, taskResult } from "../../_test-utils/recorded-outputs";
+import { recordedOutput } from "../../_test-utils/recorded-outputs";
 import { buildGoalSkillGraph } from "../goal-skill-graph";
 import { decideGoalScopeStep } from "./goal-curriculum-steps";
 
@@ -217,11 +218,7 @@ describe(decideGoalScopeStep, () => {
       userId: user.id,
     });
 
-    const inputs = await loadGoalCurriculumInputs(startedGoal.id);
-
-    if (!inputs) {
-      throw new Error("The goal's curriculum inputs should load");
-    }
+    const inputs = await loadInputs(startedGoal.id);
 
     await expect(decideGoalScopeStep({ inputs, workflowRunId: "run" })).resolves.toMatchObject({
       exams: [expect.objectContaining({ name: "OAB" })],

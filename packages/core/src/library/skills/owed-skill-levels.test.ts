@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, tables } from "@zoonk/db";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { languageSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { listOwedSkillLevels } from "./tag-skill-levels";
 
@@ -9,27 +8,19 @@ function languageSkill(attrs: Parameters<typeof skillFixture>[0] = {}) {
 }
 
 function sharedGraphFixture(skillIds: readonly string[]) {
-  return db
-    .insert(tables.languageSkillGraphs)
-    .values({
-      generatedAt: new Date(),
-      graph: {
-        skills: skillIds.map((skillId) => ({
-          area: "Italiano",
-          lessons: 2,
-          name: skillId,
-          round: 0,
-          skillId,
-          weight: null,
-        })),
-      },
-      model: "test",
-      promptKey: randomUUID(),
-      promptVersion: "test",
-      runId: "test",
-    })
-    .returning()
-    .then(foundRow);
+  return languageSkillGraphFixture({
+    graph: {
+      skills: skillIds.map((skillId) => ({
+        area: "Italiano",
+        lessons: 2,
+        name: skillId,
+        round: 0,
+        skillId,
+        weight: null,
+      })),
+    },
+    promptKey: randomUUID(),
+  });
 }
 
 describe(listOwedSkillLevels, () => {

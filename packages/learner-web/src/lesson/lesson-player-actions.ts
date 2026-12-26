@@ -12,15 +12,9 @@ import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { getActionLocale } from "../i18n/locale";
-import { redirect } from "../i18n/navigation";
-import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
 import { logRefusedInput } from "../lib/refused-input";
 
-const completionSchema = libraryLessonCompletionInputSchema.extend({
-  lessonId: uuidSchema(),
-  supportsTimelineDates: z.literal(true).optional(),
-});
+const completionSchema = libraryLessonCompletionInputSchema.extend({ lessonId: uuidSchema() });
 
 const stepIdsSchema = z.array(uuidSchema()).optional();
 
@@ -30,7 +24,6 @@ export async function completeLibraryLessonAction(
     lessonId: string;
     runId: string;
     skippedWritingStepIds?: string[];
-    supportsTimelineDates?: true;
     timeZone: string;
   }>,
 ): Promise<LessonCompletionOutcome> {
@@ -41,7 +34,7 @@ export async function completeLibraryLessonAction(
     return { status: "failed" };
   }
 
-  const { lessonId, supportsTimelineDates, ...completion } = parsed.data;
+  const { lessonId, ...completion } = parsed.data;
 
   const { data: outcome, error } = await safeAsync(() =>
     completeLibraryLesson({ input: completion, lessonId }),
@@ -54,19 +47,6 @@ export async function completeLibraryLessonAction(
 
   if (outcome.status === "completed") {
     return { completion: outcome.completion, status: "completed" };
-  }
-
-  // An open tab from before dated answers would send the same refused order on every retry.
-  if (outcome.status === "invalid" && outcome.missingTimeline && !supportsTimelineDates) {
-    const { sessionId } = outcome.missingTimeline;
-
-    redirect({
-      href: {
-        pathname: `/learn/${lessonId}`,
-        query: sessionId ? { [STUDY_SESSION_PARAM]: sessionId } : {},
-      },
-      locale: await getActionLocale(),
-    });
   }
 
   return outcome.status === "invalid" ? { status: "incomplete" } : { status: "failed" };

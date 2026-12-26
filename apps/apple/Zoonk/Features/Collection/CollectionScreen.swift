@@ -50,7 +50,7 @@ private struct CollectionContent: View {
   /// Says a pair didn't go on, while the learner is on the page.
   @State private var wearing = VisitRequest<Bool>()
   /// Says a pair's start didn't open, while the learner is on the page.
-  @State private var opening = VisitRequest<CollectionOpening>()
+  @State private var opening = VisitRequest<StopOpening>()
 
   private var worn: GlassesPair {
     BuddyGlasses(rawValue: collection.worn.rawValue).map(GlassesPair.init) ?? .round
@@ -183,24 +183,8 @@ private struct CollectionContent: View {
   private func open(_ opens: CollectionOpens) {
     switch opens {
     case .CollectionOpensStop(let stop):
-      let request = StopPlace(goalID: stop.goalId, stopKey: stop.stopKey)
-
-      opening.run { [today] in
-        switch await today.start(request) {
-        case .done(let destination): .opened(destination)
-        case .failed: .failed
-        case .obsolete: nil
-        }
-      } then: { [router] outcome in
-        guard case .opened(let destination) = outcome else { return }
-
-        // What changed since the page was read shows on Today, as a tap there would.
-        if case .changed = destination {
-          router.showRoot(of: .today)
-        } else {
-          router.openStudy(destination)
-        }
-      }
+      opening.open(
+        StopPlace(goalID: stop.goalId, stopKey: stop.stopKey), today: today, router: router)
     case .CollectionOpensCall(let call):
       router.open(.languageUnit(chapterId: call.chapterId))
     case .CollectionOpensBuddy:
@@ -221,12 +205,6 @@ private struct CollectionContent: View {
       break
     }
   }
-}
-
-/// How a pair's start, a stop of the goal's set, ended for the visit that asked.
-private enum CollectionOpening: Equatable {
-  case opened(StudyDestination)
-  case failed
 }
 
 private struct PreviewedPair: Identifiable {

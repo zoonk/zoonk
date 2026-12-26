@@ -1,14 +1,12 @@
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { moveLanguageGoalToExam } from "./move-language-goal";
 
 describe("moved exam onboarding", () => {
   it("removes language-only Back history from an exam moved before this fix", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: ["reason"], reason: "IELTS" },
@@ -26,8 +24,7 @@ describe("moved exam onboarding", () => {
   });
 
   it("does not offer a language-only reason as Back history on the moved exam", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: ["reason"], reason: "IELTS" },

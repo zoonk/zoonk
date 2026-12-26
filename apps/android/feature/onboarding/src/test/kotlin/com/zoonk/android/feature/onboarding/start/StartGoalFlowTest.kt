@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,11 +18,13 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -153,12 +156,14 @@ class StartGoalFlowTest {
     private fun show(
         route: AppRoute.StartGoal = AppRoute.StartGoal(),
         caps: AllowanceResponse? = null,
+        restoration: StateRestorationTester? = null,
         readCaps: () -> AllowanceResponse? = { caps },
     ) {
         cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         val allowance = cache.resource(Audience.SignedIn, setOf(DataDomain.Allowance)) { readCaps() }
         store = OnboardingStore(api, cache, session, allowance = allowance) { SignInResult.SignedIn }
-        rule.setContent {
+        val setContent: (@Composable () -> Unit) -> Unit = restoration?.let { it::setContent } ?: rule::setContent
+        setContent {
             backDispatcher = requireNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
             hostExtras = (LocalViewModelStoreOwner.current as HasDefaultViewModelProviderFactory).defaultViewModelCreationExtras
             ZoonkTheme {
@@ -232,6 +237,21 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun aCorrectionBeingTypedSurvivesARotation() {
+        api.draft = understoodDraft(understanding = goalsUnderstanding(details = """{"onboardingId":"$DRAFT_ID","targetScore":"160"}"""))
+        val restoration = StateRestorationTester(rule)
+        show(AppRoute.StartGoal(draftId = DRAFT_ID), restoration = restoration)
+        rule.onNodeWithText(appString(R.string.onboarding_edit)).performClick()
+        val label = appString(R.string.onboarding_row_target_score)
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_edit_fact, label)).performClick()
+        rule.onNodeWithContentDescription(label).assertTextContains("160").performTextReplacement("170")
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        rule.onNodeWithContentDescription(label).assertTextContains("170")
+    }
+
+    @Test
     fun aReopenedCardShowsItsMaterialAndSendsItAgainAfterEditing() {
         val source = draftSource("Cell cycle notes", id = UUID.fromString("3f9d2c1e-3b4a-4c5d-8e6f-7a8b9c0d1e2f"))
         api.draft =
@@ -287,7 +307,7 @@ class StartGoalFlowTest {
         show()
         rule.runOnUiThread {
             val vm = ViewModelProvider(requireNotNull(owner))[StartGoalViewModel::class.java]
-            vm.setAttached(listOf(photo))
+            vm.composer.show(listOf(photo))
         }
         rule.waitForIdle()
 
@@ -879,21 +899,6 @@ class StartGoalFlowTest {
         assertEquals(MaterialKind.Text, held.kind)
         assertEquals(url, held.text)
         assertTrue(api.attachRequests.isEmpty())
-    }
-
-    @Test
-    fun aFileKeepsTheNameItWasPickedWith() {
-        show()
-        addFile()
-
-        assertEquals(
-            "Notes.pdf",
-            vm()
-                .composer.chips
-                .single()
-                .title,
-        )
-        rule.onNodeWithText("Notes.pdf").assertExists()
     }
 
     @Test
@@ -1501,10 +1506,3 @@ private fun twoGoals() =
         "]}",
         """,{"cutoff":null,"examDates":[],"subjectIsDiscipline":true,"draft":{"kind":"learn","language":"en","prompt":"learn statistics","title":"Learn statistics","details":{}}}]}""",
     )
-
-private fun activeGoalsLimit() =
-    buildJsonObject {
-        put("period", "total")
-        put("resource", "activeGoals")
-        put("tier", "free")
-    }

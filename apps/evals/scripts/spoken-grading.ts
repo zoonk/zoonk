@@ -9,6 +9,7 @@ import {
 } from "@/tasks/assess-pronunciation/real-voice-cases";
 import { hearSpokenSentence } from "@zoonk/core/library/language/_utils/hear-spoken-sentence";
 import { loadDisputedCases } from "./_utils/disputed-cases";
+import { wholeNumber } from "./_utils/staff";
 
 type GradedRun = {
   error?: string;
@@ -31,18 +32,11 @@ const { values } = parseArgs({
   },
 });
 
-function positiveInteger(flag: string, value: string): number {
-  const parsed = Number(value);
+const MAX_RUNS = 100;
+const MAX_CONCURRENCY = 100;
 
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new Error(`--${flag} must be a whole number of at least 1, not "${value}".`);
-  }
-
-  return parsed;
-}
-
-const runs = positiveInteger("runs", values.runs);
-const concurrency = positiveInteger("concurrency", values.concurrency);
+const runs = wholeNumber(values.runs, MAX_RUNS, "runs");
+const concurrency = wholeNumber(values.concurrency, MAX_CONCURRENCY, "concurrency");
 
 function print(line: string) {
   process.stdout.write(`${line}\n`);

@@ -14,6 +14,7 @@ import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciatio
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -50,23 +51,7 @@ function hearing(heard: string) {
     } as Awaited<ReturnType<typeof assessPronunciation>>;
   });
 
-  vi.mocked(explainSpokenAnswer).mockResolvedValue({
-    data: { explanation: 'Ouvimos "hent".' },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: crypto.randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Grading never reads the explanation's usage.
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(explainSpokenAnswer).mockResolvedValue(taskResult({ explanation: 'Ouvimos "hent".' }));
 
   vi.mocked(generateLanguageAudio).mockResolvedValue({
     data: null,

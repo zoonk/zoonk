@@ -4,6 +4,7 @@ import { type LanguageUnitView } from "@zoonk/core/view-models/language/language
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
+import { isEveryLessonDone } from "../../_components/lessons-meter";
 import {
   LIST_ROW_CLASS,
   ListGroup,
@@ -20,7 +21,7 @@ const SHOWN_OBJECTIVES = 3;
 export function UnitObjectives({ view }: { view: LanguageUnitView }) {
   const t = useExtracted();
   const { lessons, unit } = view;
-  const finished = lessons.length > 0 && lessons.every((lesson) => lesson.done);
+  const finished = isEveryLessonDone(lessons);
 
   if (unit.objectives.length === 0) {
     return null;

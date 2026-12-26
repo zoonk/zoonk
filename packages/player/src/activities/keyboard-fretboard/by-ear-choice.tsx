@@ -40,7 +40,7 @@ export function ByEarChoice({
     <ActivityCanvas labelId={labelId}>
       <div className="flex flex-wrap items-center gap-2">
         {listening.earControls?.onPlay && (
-          <ActivitySoundButton className="justify-start" onPlay={listening.earControls.onPlay}>
+          <ActivitySoundButton onPlay={listening.earControls.onPlay}>
             {t("Play the sound")}
           </ActivitySoundButton>
         )}

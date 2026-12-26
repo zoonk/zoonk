@@ -1,4 +1,5 @@
 import { studiedDaySchema } from "@zoonk/core/progress/studied-day-contract";
+import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 
@@ -33,18 +34,7 @@ const learningActivityTotalsSchema = z.object({
 
 const energyLevelSchema = z.object({ currentEnergy: z.number().min(0).max(100) });
 
-const beltSchema = z.enum([
-  "white",
-  "yellow",
-  "orange",
-  "green",
-  "blue",
-  "purple",
-  "brown",
-  "red",
-  "gray",
-  "black",
-]);
+const beltSchema = z.enum(BELT_COLORS_ORDER);
 
 const beltLevelSchema = z.object({
   belt: beltSchema,
@@ -63,7 +53,7 @@ const beltLevelSchema = z.object({
   totalBrainPower: z.int().min(0),
 });
 
-const weekdaySchema = z.enum([
+export const WEEKDAY_KEYS = [
   "sunday",
   "monday",
   "tuesday",
@@ -71,9 +61,13 @@ const weekdaySchema = z.enum([
   "thursday",
   "friday",
   "saturday",
-]);
+] as const;
 
-const daypartSchema = z.enum(["night", "morning", "afternoon", "evening"]);
+const weekdaySchema = z.enum(WEEKDAY_KEYS);
+
+export const DAYPART_KEYS = ["night", "morning", "afternoon", "evening"] as const;
+
+const daypartSchema = z.enum(DAYPART_KEYS);
 
 const weekdayScorePatternSchema = scorePerformanceSchema.extend({ dayOfWeek: weekdaySchema });
 

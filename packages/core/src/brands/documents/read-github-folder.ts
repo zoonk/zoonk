@@ -19,9 +19,15 @@ const MAX_FILE_BYTES = 1_000_000;
 /** What a thousand long pages take. */
 const MAX_KEPT_BYTES = 50_000_000;
 const TEXT_FILE = /\.(?:md|mdx|markdown|rst|adoc|txt)$/iu;
-/** The project's own housekeeping, and other people's code kept beside it. */
+/** Other people's code and the project's own, kept beside its docs. */
 const NOT_DOCS =
-  /(?:^|\/)(?:node_modules|vendor|third_party|\.[^/]+|test|tests|__tests__|fixtures)\/|(?:^|\/)(?:changelog|code_of_conduct|contributing|contributors|license|security)\b[^/]*$/iu;
+  /(?:^|\/)(?:node_modules|vendor|third_party|\.[^/]+|test|tests|__tests__|fixtures)\//iu;
+/**
+ * The project's own housekeeping, which each package of a repository can have. Below the root,
+ * `security.md` is a page about the product, and so is `license-keys.md` anywhere.
+ */
+const HOUSEKEEPING =
+  /(?:^|\/)(?:changelog|code_of_conduct|contributing|contributors)\b[^/]*$|(?:^|\/)license(?:-(?:apache|mit)[^/]*)?\.[^/.]+$|^security\.[^/.]+$/iu;
 
 export type FolderReading =
   | { found: number; pages: DocumentPage[]; status: "read" }
@@ -45,7 +51,7 @@ function isDoc({ file, folder }: { file: string; folder: GithubFolder }): boolea
   const isInside = folder.path === "" || file.startsWith(`${folder.path}/`) || file === folder.path;
   const inside = folder.path === "" ? file : file.slice(folder.path.length);
 
-  return isInside && TEXT_FILE.test(file) && !NOT_DOCS.test(inside);
+  return isInside && TEXT_FILE.test(file) && !NOT_DOCS.test(inside) && !HOUSEKEEPING.test(inside);
 }
 
 async function readArchive({

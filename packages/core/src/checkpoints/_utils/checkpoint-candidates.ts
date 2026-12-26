@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { isSinglePick } from "../../learner/_utils/choice-items";
-import { getItemAudienceFilter, getPublicItemFilter } from "../../library/items/item-field";
+import { getItemAudienceFilter } from "../../library/items/item-field";
 import { type QuestionBank } from "../../library/items/question-bank";
 import {
   QUESTION_ITEM_FORMATS,
@@ -14,24 +14,18 @@ import { type CheckpointItemCandidate } from "../checkpoint-rules";
 async function listCheckpointQuestions({
   bank,
   examBlueprintId,
-  publicOnly = false,
   skillIds,
   tx = db,
 }: {
   bank: QuestionBank;
   examBlueprintId: string | null;
-  /** For a read with no learner: only public material (see `getPublicItemFilter`). */
-  publicOnly?: boolean;
   skillIds: readonly string[];
   tx?: TransactionClient;
 }): Promise<SessionItem[]> {
   const items = await tx.query.items.findMany({
     orderBy: { id: "asc" },
     where: {
-      AND: [
-        getItemAudienceFilter({ bank, examBlueprintId }),
-        ...(publicOnly ? [getPublicItemFilter()] : []),
-      ],
+      ...getItemAudienceFilter({ bank, examBlueprintId }),
       format: { in: [...QUESTION_ITEM_FORMATS] },
       skillId: { in: [...skillIds] },
     },

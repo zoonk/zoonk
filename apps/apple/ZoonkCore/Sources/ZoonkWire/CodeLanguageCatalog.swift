@@ -23,11 +23,6 @@ public struct CodeLanguageCatalog: Codable, Hashable, Sendable {
     public struct BlockComment: Codable, Hashable, Sendable {
       public let open: String
       public let close: String
-
-      public init(open: String, close: String) {
-        self.open = open
-        self.close = close
-      }
     }
 
     public struct StringForm: Codable, Hashable, Sendable {
@@ -37,17 +32,6 @@ public struct CodeLanguageCatalog: Codable, Hashable, Sendable {
       public let escape: String?
       public let multiline: Bool?
       public let prefixes: [String]?
-
-      public init(
-        open: String, close: String, escape: String? = nil, multiline: Bool? = nil,
-        prefixes: [String]? = nil
-      ) {
-        self.open = open
-        self.close = close
-        self.escape = escape
-        self.multiline = multiline
-        self.prefixes = prefixes
-      }
     }
 
     public let blockComments: [BlockComment]
@@ -79,10 +63,6 @@ public struct CodeLanguageCatalog: Codable, Hashable, Sendable {
 
   public init(languages: [Language]) {
     self.languages = languages
-  }
-
-  private enum CodingKeys: String, CodingKey {
-    case languages
   }
 
   public init(from decoder: any Decoder) throws {

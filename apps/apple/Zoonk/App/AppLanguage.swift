@@ -14,23 +14,23 @@ extension ActivityNumberFormat {
     unit: String? = nil,
     signed: Bool = false,
     digits: Int? = nil,
-    minimumFractionDigits: Int? = nil,
     grouping: Bool = true,
-    compact: Bool = false,
-    rounding: FloatingPointRoundingRule = .toNearestOrEven
+    compact: Bool = false
   ) -> String {
     format(
-      value, unit: unit, signed: signed, digits: digits,
-      minimumFractionDigits: minimumFractionDigits, grouping: grouping, compact: compact,
-      rounding: rounding, locale: .appLanguage)
+      value, unit: unit, signed: signed, digits: digits, grouping: grouping, compact: compact,
+      locale: .appLanguage)
   }
 
   static func unitLeads(_ unit: String) -> Bool {
     unitLeads(unit, locale: .appLanguage)
   }
+}
 
-  static func moneySignGap(_ sign: String) -> String? {
-    moneySignGap(sign, locale: .appLanguage)
+extension FormatStyle where Self == FloatingPointFormatStyle<Double>.Percent {
+  /// A 0 to 1 share as a percentage, whole unless `digits` allows decimals.
+  static func share(digits: Int = 0) -> Self {
+    ActivityNumberFormat.share(digits: digits, locale: .appLanguage)
   }
 }
 

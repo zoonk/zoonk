@@ -1,9 +1,7 @@
 package com.zoonk.android.feature.player
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -16,9 +14,7 @@ import com.zoonk.android.data.LessonReadinessFollower
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
-import com.zoonk.android.data.perform
-import com.zoonk.android.feature.player.engine.LessonRefusal
-import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.data.generationSource
 import com.zoonk.api.models.LessonGeneration
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.ReadyAlternative
@@ -52,12 +48,7 @@ class LessonWritingViewModel(
         GenerationFollower(
             kind = GenerationKind.Lesson,
             scope = viewModelScope,
-            source =
-                object : GenerationSource {
-                    override fun events(id: String) = generations(owner).events(id)
-
-                    override suspend fun status(id: String) = generations(owner).status(id)
-                },
+            source = generationSource { generations(owner) },
             restart = ::writeAgain,
         )
 
@@ -89,17 +80,19 @@ class LessonWritingViewModel(
     }
 
     /**
-     * While the screen shows: reads the lesson's readiness, and keeps reading it while the lesson is
-     * written or failed, so the lesson, a stopped run and another device's retry show as the server
-     * says. Reading never starts a run.
+     * While the screen shows: reads the lesson's readiness, and keeps reading it while a run writes
+     * the lesson, as main does. One that failed is read again only as the learner comes back to it,
+     * when another device may have tried again. Reading never starts a run.
      */
     suspend fun followReadiness() {
         if (owner == null) return
         var asked = asks
+        var cameBack = mutableWriting.value == LessonWriting.Failed
 
         readiness.follow(
             read = {
-                mutableWriting.first { it == null || it == LessonWriting.Writing || it == LessonWriting.Failed }
+                if (!cameBack) mutableWriting.first { it == null || it == LessonWriting.Writing }
+                cameBack = false
                 asked = asks
                 cache.request(shows = null) { store.api.readiness(it, lessonId) }.also {
                     // A first read that fails offers the start, which asks again.
@@ -114,30 +107,29 @@ class LessonWritingViewModel(
     }
 
     private fun show(readiness: LessonReadiness) {
+        // Readiness names a run from its start, so an awaited lesson that has none couldn't be written.
+        val awaited = mutableWriting.value.let { it == LessonWriting.Writing || it == LessonWriting.Failed }
         mutableAlternative.value = readiness.alternative
         mutableWriting.value =
             when {
                 readiness.status == LessonReadiness.Status.READY -> LessonWriting.Ready
                 readiness.status == LessonReadiness.Status.GENERATING && readiness.generationId != null -> LessonWriting.Writing
                 readiness.setAside -> LessonWriting.SetAside
-                readiness.status == LessonReadiness.Status.FAILED -> LessonWriting.Failed
+                readiness.status == LessonReadiness.Status.FAILED || awaited -> LessonWriting.Failed
                 else -> LessonWriting.NotStarted
             }
     }
 
-    /** Only from the learner's tap: "Start this lesson", or "Try again" after it couldn't start or a slow-down. */
+    /** Only from the learner's tap: Start, or asking again after it couldn't start or a limit that's over. */
     fun start() {
         val writing = mutableWriting.value
-        val canStart =
-            writing == LessonWriting.NotStarted ||
-                writing == LessonWriting.Failed ||
-                ((writing as? LessonWriting.Refused)?.refusal as? LessonRefusal.Limited)?.limit is Limit.SlowDown
+        val canStart = writing == LessonWriting.NotStarted || writing == LessonWriting.Failed || writing is LessonWriting.Refused
 
         if (!canStart) return
 
         mutableWriting.value = LessonWriting.Starting
         asks++
-        launchWork {
+        work.launch {
             when (val outcome = write()) {
                 is WriteOutcome.Started -> writingStarted(outcome.generation)
                 is WriteOutcome.Refused -> mutableWriting.value = outcome.writing
@@ -207,8 +199,6 @@ class LessonWritingViewModel(
 
     /** The work for one session, cancelled when another opens the lesson. */
     private fun openScope() = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext.job))
-
-    private fun launchWork(block: suspend () -> Unit) = work.launch { block() }
 
     private sealed interface WriteOutcome {
         data class Started(

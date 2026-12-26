@@ -18,6 +18,7 @@ import {
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type Page, expect, test } from "./fixtures";
+import { confirmLessonWriter, writeLessonElsewhere } from "./lesson-writer";
 
 async function createLibraryCourse() {
   const id = uniqueTag();
@@ -124,6 +125,7 @@ async function createLibraryCourse() {
 async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; page: Page }) {
   const runId = `e2e-public-start-${randomUUID()}`;
   const asked: string[] = [];
+  await confirmLessonWriter({ lessonId, page, runId });
 
   page.on("request", (sent) => {
     if (sent.method() === "POST" && sent.url().includes("/generations")) {
@@ -140,25 +142,7 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
   );
 
   await page.route(`**/v1/generations/${runId}/events**`, async (route) => {
-    await Promise.all([
-      libraryStepFixture({
-        content: playableStepContent.explanation,
-        kind: "explanation",
-        lessonId,
-        position: 0,
-      }),
-      libraryStepFixture({
-        content: playableStepContent.check,
-        kind: "check",
-        lessonId,
-        position: 1,
-      }),
-    ]);
-
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "completed" })
-      .where(eq(tables.lessons.id, lessonId));
+    await writeLessonElsewhere(lessonId);
 
     const events = [
       { entityId: lessonId, status: "started", step: "writeLesson" },
@@ -291,10 +275,7 @@ test.describe("public Library lesson page", () => {
     await start.click();
 
     await expect(page).toHaveURL(
-      new RegExp(
-        `/learn/${unwritten.id}\\?generation=${runId}&from=${encodeURIComponent(unwrittenPath)}$`,
-        "u",
-      ),
+      new RegExp(`/learn/${unwritten.id}\\?from=${encodeURIComponent(unwrittenPath)}$`, "u"),
     );
 
     await followed;
@@ -348,7 +329,7 @@ test.describe("public Library lesson page", () => {
     page,
   }) => {
     const { unwritten, unwrittenPath } = await createLibraryCourse();
-    const { asked, runId } = await writeLessonWhenFollowed({ lessonId: unwritten.id, page });
+    const { asked } = await writeLessonWhenFollowed({ lessonId: unwritten.id, page });
 
     const release = await holdScripts(page);
     await page.goto(unwrittenPath, { waitUntil: "domcontentloaded" });
@@ -356,10 +337,7 @@ test.describe("public Library lesson page", () => {
     await release();
 
     await expect(page).toHaveURL(
-      new RegExp(
-        `/learn/${unwritten.id}\\?generation=${runId}&from=${encodeURIComponent(unwrittenPath)}$`,
-        "u",
-      ),
+      new RegExp(`/learn/${unwritten.id}\\?from=${encodeURIComponent(unwrittenPath)}$`, "u"),
     );
 
     await expect(page.getByText(playableStepContent.explanation.title)).toBeVisible();

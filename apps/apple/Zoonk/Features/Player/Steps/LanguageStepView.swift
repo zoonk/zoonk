@@ -544,17 +544,26 @@ private struct FillBlankView: View {
   }
 
   var body: some View {
-    FlowLayout(spacing: 8, alignment: .firstTextBaseline) {
-      ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-        if !segment.isEmpty {
-          Text(segment.trimmingCharacters(in: .whitespaces))
-            .typeStyle(.section.weight(.regular))
-            .dimsOnceChecked()
-        }
+    VStack(alignment: .leading, spacing: 8) {
+      FlowLayout(spacing: 8, alignment: .firstTextBaseline) {
+        ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
+          if !segment.isEmpty {
+            Text(segment.trimmingCharacters(in: .whitespaces))
+              .typeStyle(.section.weight(.regular))
+              .dimsOnceChecked()
+          }
 
-        if index < blanks.count {
-          blank(index)
+          if index < blanks.count {
+            blank(index)
+          }
         }
+      }
+
+      if let reading = exercise.templateReading {
+        Text(reading)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
       }
     }
     .revealsAnswer(context)
@@ -1093,7 +1102,6 @@ private struct ReadingPromptText: View {
   }
 }
 
-/// Main's dotted underline: the word has more to show, without reading as a link.
 /// A word or phrase whose meaning opens on a tap. With `presents` off, a view around it shows the
 /// meaning with `meaningPopover`, as a conversation's line does above its bubble.
 struct HintedWord: View {

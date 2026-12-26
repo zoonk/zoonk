@@ -16,16 +16,13 @@ import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-stat
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
 import { getBrowserApiUrl } from "../browser-api-url";
 import { readSentOnboardingMissions } from "../onboarding-missions/read-sent-missions";
 import { getWorkflowAuthHeaders, readBrowserSession } from "../workflow/auth-headers";
-
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_UNPROCESSABLE = 422;
-const HTTP_SERVER_ERROR = 500;
 
 const UPLOAD_ACCESS = "private";
 const UPLOAD_TOKENS_PATH = "/v1/uploads/tokens";
@@ -93,9 +90,9 @@ async function toOutcome({
   }
 
   switch (response.status) {
-    case HTTP_UNAUTHORIZED:
+    case httpStatus.unauthorized:
       return { status: "signInRequired" };
-    case HTTP_UNPROCESSABLE:
+    case httpStatus.unprocessableEntity:
       return { status: "unsupported" };
     default:
       return { status: "failed" };
@@ -191,7 +188,7 @@ async function putFile({
     }),
   );
 
-  if (uploaded && uploaded.status < HTTP_SERVER_ERROR) {
+  if (uploaded && uploaded.status < httpStatus.internalError) {
     return uploaded.ok;
   }
 

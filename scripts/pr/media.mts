@@ -28,14 +28,10 @@ export function fileName(text: string): string {
     .replaceAll(/^-|-$/gu, "");
 }
 
-function pathWithin(from: string, path: string): string {
-  const inside = relative(from, path);
+export function displayPath(path: string): string {
+  const inside = relative(process.cwd(), path);
   const shown = inside.startsWith("..") || isAbsolute(inside) ? path : inside || ".";
   return shown.replaceAll("\\", "/");
-}
-
-export function displayPath(path: string): string {
-  return pathWithin(process.cwd(), path);
 }
 
 export function pathShotName(path: string): string {

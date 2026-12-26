@@ -12,16 +12,13 @@ export async function readCallAvailability() {
   "use cache: private";
   const viewer = await readEntitlementViewer();
 
-  if (!viewer || viewer.tier === "guest") {
+  if (!viewer || viewer.isGuest) {
     return { call: { ...toPracticeCallLengths({ left: null, tier: "guest" }), paused: false } };
   }
 
-  const { tier } = viewer;
+  const tier = viewer.ownTier;
 
-  const [now, totals] = await Promise.all([
-    getRequestInstant(),
-    readUsageTotals(viewer.userId, viewer.sponsorId),
-  ]);
+  const [now, totals] = await Promise.all([getRequestInstant(), readUsageTotals(viewer.userId)]);
 
   const kind = "conversation";
   const counts = getUsageCounts(totals, kind);
@@ -41,7 +38,6 @@ export async function readCallAvailability() {
     limit && limit.period !== "total"
       ? { period: limit.period, seconds: 0 }
       : getCallTimeLeft({
-          kind,
           tier,
           usedLast30Days: counts.secondsLast30Days,
           usedToday: counts.secondsToday,

@@ -4,14 +4,12 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getCatalogCourseProgress } from "../progress";
 import { listFinishedLessonIds, loadViewerFinishedLessons } from "./finished-lessons";
 
 describe("bounded catalog completion ledger", () => {
-  beforeEach(() => mockSession(null));
-
   it("returns only the requested course's completions despite unrelated lifetime history", async () => {
     const [learner, other, catalog, unrelated] = await Promise.all([
       userFixture(),
@@ -30,22 +28,19 @@ describe("bounded catalog completion ledger", () => {
 
     const { id: _id, place: _place, ...event } = seed;
 
-    await db
-      .insert(tables.learningEvents)
-      .values([
-        ...unrelated.lessons
-          .flat()
-          .map((lesson) => ({ ...event, contentIds: { lessonId: lesson.id } })),
-        ...Array.from({ length: 1000 }, () => ({
-          ...event,
-          contentIds: { lessonId: randomUUID() },
-        })),
-        { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
-        { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
-        { ...event, contentIds: { lessonId: unfinished!.id }, endedAt: null },
-        { ...event, contentIds: { lessonId: unfinished!.id }, kind: "questions" },
-        { ...event, contentIds: { lessonId: unfinished!.id }, userId: other.id },
-      ]);
+    await db.insert(tables.learningEvents).values([
+      ...unrelated.lessons
+        .flat()
+        .map((lesson) => ({ ...event, contentIds: { lessonId: lesson.id } })),
+      ...Array.from({ length: 1000 }, () => ({ ...event, contentIds: { lessonId: randomUUID() } })),
+      { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
+      { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
+      { ...event, contentIds: { lessonId: unfinished!.id }, endedAt: null },
+      { ...event, contentIds: { lessonId: unfinished!.id }, kind: "questions" },
+      // One review question on what the lesson teaches.
+      { ...event, contentIds: { lessonId: unfinished!.id }, kind: "review", lessonKind: "capsule" },
+      { ...event, contentIds: { lessonId: unfinished!.id }, userId: other.id },
+    ]);
 
     mockSession(learner.id);
 

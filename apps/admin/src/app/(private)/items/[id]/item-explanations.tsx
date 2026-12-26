@@ -1,7 +1,7 @@
 import { AdminSection } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
-import { getItem } from "@/data/items/get-item";
+import { type AdminItem } from "@/data/items/get-item";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
@@ -14,10 +14,9 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Written" },
 ];
 
-export async function ItemExplanations({ itemId }: { itemId: string }) {
+export async function ItemExplanations({ item }: { item: AdminItem }) {
   const timeZone = await getAdminTimeZone();
-  const item = await getItem(itemId);
-  const explanations = item?.answerExplanations ?? [];
+  const explanations = item.answerExplanations;
 
   return (
     <AdminSection title="Wrong answers explained">

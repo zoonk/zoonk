@@ -1,10 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
-
-function keyAttribute(opening) {
-  return opening.attributes.find(
-    (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "key",
-  );
-}
+import { attribute } from "../utils/jsx.js";
 
 /**
  * The keyed elements one child slot can render. A conditional renders one branch, so both
@@ -13,7 +8,7 @@ function keyAttribute(opening) {
 function slotKeys(node) {
   switch (node?.type) {
     case "JSXElement": {
-      const key = keyAttribute(node.openingElement);
+      const key = attribute(node.openingElement, "key");
       return key?.value ? [key] : [];
     }
     case "JSXExpressionContainer":

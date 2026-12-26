@@ -89,7 +89,6 @@ function RejectButton({ children, size }: { children: React.ReactNode; size: "sm
   );
 }
 
-/** One fix: in the bar on its own page (`xl`), or on its row of a batch (`sm`). */
 export function RejectForm({ fixId, size = "xl" }: { fixId: string; size?: "sm" | "xl" }) {
   const [, formAction] = useAdminActionState({
     action: rejectContentFixAction,

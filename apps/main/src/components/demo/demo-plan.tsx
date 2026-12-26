@@ -4,7 +4,7 @@ import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import {
   NO_TODAY_HOST_NOTICES,
   type TodayActions,
-  TodayScreenProvider,
+  TodayScreenContext,
 } from "@zoonk/learn/today/today-context";
 import { TodayHeading } from "@zoonk/learn/today/today-heading";
 import { TodayPathStage } from "@zoonk/learn/today/today-path-stage";
@@ -38,7 +38,6 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   mistakesHref: "#",
   open: () => ({ href: "#" }),
   prepare: nothing,
-  profileQuestionHref: () => "#",
   readLesson: () => Promise.resolve(null),
   readWeeklyRecap: () => Promise.resolve(null),
   refresh: () => null,
@@ -49,19 +48,10 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   undoExamChoice: nothing,
 };
 
-/**
- * A plan's next lessons as the learner's Today draws them: its stage, then its block. `pictured` draws
- * it inside another page, which keeps its own heading.
- */
-export function DemoPlan({
-  pictured = false,
-  today,
-}: {
-  pictured?: boolean;
-  today: GoalTodayView;
-}) {
+/** A plan's next lessons as the learner's Today draws them: its stage, then its block. */
+export function DemoPlan({ today }: { today: GoalTodayView }) {
   return (
-    <TodayScreenProvider
+    <TodayScreenContext
       value={{
         actions: DEMO_TODAY_ACTIONS,
         buddy: null,
@@ -71,7 +61,7 @@ export function DemoPlan({
       }}
     >
       <div className="pb-6">
-        <TodayHeading pictured={pictured} />
+        <TodayHeading />
         {today.next.status === "study" && today.next.stage && today.next.stage.lessonsTotal > 0 && (
           <TodayPathStage className="mt-7" next={today.next} stage={today.next.stage} />
         )}
@@ -81,6 +71,6 @@ export function DemoPlan({
           </div>
         )}
       </div>
-    </TodayScreenProvider>
+    </TodayScreenContext>
   );
 }

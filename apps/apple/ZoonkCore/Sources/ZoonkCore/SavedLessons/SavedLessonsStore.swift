@@ -71,23 +71,15 @@ public final class SavedLessonsStore {
   /// Newest save first. Never `empty`: the page keeps a row taken away while it shows, and says
   /// it's empty itself.
   public func lessons(goalId: String) -> Resource<[SavedLesson]> {
-    if let list = lists[goalId] {
-      return list
-    }
+    lists.kept(goalId) {
+      cache.resource(audience: .signedIn, domains: [.goals, .savedLessons]) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let list: Resource<[SavedLesson]> = cache.resource(
-      audience: .signedIn, domains: [.goals, .savedLessons]
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.list(token: session.bearerToken, goalId: goalId)
       }
-
-      return try await api.list(token: session.bearerToken, goalId: goalId)
     }
-
-    lists[goalId] = list
-    return list
   }
 
   /// Call it as the lesson's start is sent; the call it returns takes what the run says.

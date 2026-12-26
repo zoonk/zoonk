@@ -252,10 +252,9 @@ export function findQuotedEntries({
   );
 }
 
-/** Positions are in the stretch's `page`; `lead` starts at `leadStart`. */
+/** Positions are in the stretch's `page`. */
 export type QuotedEntry = PageName & {
   entry: string;
-  lead: string;
   leadStart: number;
   /**
    * Where the entry's own row ends on the page, whatever the quote holds: its next name, or the end
@@ -300,9 +299,9 @@ export type QuotedStretch = { before: PageName[]; entries: QuotedEntry[] };
 
 /**
  * Each stretch of the page that holds the passage, with its entries as `findQuotedEntries` reads
- * them, each with its `lead`, and the names the page holds before it, nearest last, so a table row
- * is read under the heading or title it sits under. `page` is the normalized text the positions
- * point into, and `names` every name it holds, in order.
+ * them, and the names the page holds before it, nearest last, so a table row is read under the
+ * heading or title it sits under. `page` is the normalized text the positions point into, and
+ * `names` every name it holds, in order.
  */
 export function findQuotedStretches({
   names,
@@ -332,7 +331,6 @@ export function findQuotedStretches({
           ...entry,
           end,
           entry: page.slice(entry.start, end),
-          lead: isFirstOnLine ? page.slice(leadStart, entry.start) : "",
           leadStart: isFirstOnLine ? leadStart : entry.start,
           rowEnd: findRowEnd({ entry, page }),
         };
@@ -348,7 +346,6 @@ function toNumberPattern(value: number): RegExp {
   return new RegExp(`(?<![\\d.,])${written}(?:[.,]00?)?(?![\\d]|[.,]\\d)`, "gu");
 }
 
-/** Where the text writes the number on its own, as `statesNumber` reads it. */
 export function findStatedNumbers({ text, value }: { text: string; value: number }): Span[] {
   return [...text.matchAll(toNumberPattern(value))].map((match) => ({
     end: match.index + match[0].length,

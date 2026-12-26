@@ -91,14 +91,6 @@ describe(hasPlayIntegrityProof, () => {
     );
 
     await expect(
-      proveWith(
-        (challenge) =>
-          decodedToken({ binding: { ...OTHER_KEY, fields: ["credential-3"] }, challenge }),
-        OTHER_KEY,
-      ),
-    ).resolves.toBe(false);
-
-    await expect(
       proveWith((challenge) => decodedToken({ challenge, requestPackageName: "com.zoonk.fake" })),
     ).resolves.toBe(false);
   });

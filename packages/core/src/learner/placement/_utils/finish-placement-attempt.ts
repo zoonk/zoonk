@@ -10,13 +10,9 @@ import { placementPartReceipt } from "../../../plans/_utils/test-out-receipt";
 import { recordTestOutChange } from "../../../plans/record-test-out-change";
 import { unchanged, writeLearnerChange } from "../../_utils/write-learner-change";
 import { type PlacementCompletion } from "./complete-placement";
-import {
-  type PlacementReceipt,
-  makeReceipt,
-  storeFinishedResult,
-} from "./course-placement-receipt";
 import { applyCourseStart } from "./course-start-items";
 import { loadPlacementWithSummary } from "./load-placement-state";
+import { savePlacementAttempt } from "./placement-attempt";
 import { readAttemptQuestions } from "./placement-attempt-questions";
 import { type PlacementRecord, readPlacementAttempt } from "./placement-attempt-record";
 import { loadCourseAnswers } from "./placement-evidence";
@@ -47,15 +43,11 @@ async function readCompletedCourseReceipt({
   const change = await readPlacementChange({ attemptId, db: tx, finish, goalId });
   const active = parsePlanChangePayload(change?.payload);
 
-  const receipt: PlacementReceipt = {
+  return {
     finish,
-    knownSkillIds: [],
     lessonsSkipped: active.lessonsSkipped ?? 0,
-    part: 1,
     testedOutPlanItemIds: active.planItemIds,
   };
-
-  return receipt;
 }
 
 type FinishInput = {
@@ -110,27 +102,33 @@ async function finishActivePart(
     attemptQuestions.complete ? undefined : attemptQuestions.answered,
   );
 
-  const { heldUntilTomorrow, partLessonsSkipped, testedOutPlanItemIds, sharedItemIds } =
-    await applyCourseStart({
-      goalId,
-      lineSkillIds: attempt.search.topics?.map((topic) => topic.id),
-      now,
-      startedPastSkillIds: attemptQuestions.startedPastSkillIds,
-      tx,
-    });
-
-  const { finish, receipt } = makeReceipt({
-    attemptQuestions,
-    heldUntilTomorrow,
-    partLessonsSkipped,
-    testedOutPlanItemIds,
+  const { partLessonsSkipped, testedOutPlanItemIds } = await applyCourseStart({
+    goalId,
+    lineSkillIds: attempt.search.topics?.map((topic) => topic.id),
+    now,
+    startedPastSkillIds: attemptQuestions.startedPastSkillIds,
+    tx,
   });
 
-  await storeFinishedResult({ attempt, current, finish, now, tx });
+  const finish = {
+    answered: attemptQuestions.answered,
+    end: attemptQuestions.end,
+    lessonsSkipped: partLessonsSkipped,
+    unknowns: attemptQuestions.unknowns,
+  };
+
+  await savePlacementAttempt({
+    goal: current,
+    record: {
+      attempt: null,
+      result: { attemptId: attempt.id, finish, finishedAt: now.toISOString() },
+    },
+    tx,
+  });
 
   await recordTestOutChange({
     goalId,
-    itemIds: [...testedOutPlanItemIds, ...sharedItemIds],
+    itemIds: testedOutPlanItemIds,
     lineSkillIds: attempt.search.topics?.map((topic) => topic.id),
     now,
     receipt: receiptKey,
@@ -162,7 +160,7 @@ async function finishActivePart(
         unknowns: finish.unknowns,
       },
     },
-    receipt,
+    receipt: { finish, lessonsSkipped: partLessonsSkipped, testedOutPlanItemIds },
   };
 }
 
@@ -209,8 +207,7 @@ export async function finishPlacementAttempt({
     complete: !state.attempt,
     finish: saved.finish,
     focusTest: null,
-    ...(saved.heldUntilTomorrow && { heldUntilTomorrow: saved.heldUntilTomorrow }),
-    knownSkillIds: saved.knownSkillIds,
+    knownSkillIds: [],
     lessonsSkipped: state.result?.lessonsSkipped ?? saved.lessonsSkipped,
     result: state.result,
     testedOutPlanItemIds: saved.testedOutPlanItemIds,

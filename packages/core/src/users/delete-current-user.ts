@@ -65,11 +65,7 @@ async function getAccountDeletionAuthorization({
     where: { providerId: "apple", userId },
   });
 
-  if (!appleAccount) {
-    return { headers: requestHeaders };
-  }
-
-  if (!appleCredentials) {
+  if (!appleAccount || !appleCredentials) {
     return { headers: requestHeaders };
   }
 

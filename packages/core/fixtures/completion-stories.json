@@ -219,6 +219,7 @@
           "kind": "certificate",
           "code": "STORYCERT",
           "certificate": {
+            "audience": null,
             "canDo": [],
             "category": "science",
             "code": "STORYCERT",

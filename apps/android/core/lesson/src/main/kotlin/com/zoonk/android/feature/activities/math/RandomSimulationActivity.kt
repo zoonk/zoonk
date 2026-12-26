@@ -26,7 +26,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -215,7 +214,7 @@ private fun ChanceSimulation(
                     if (fields.model is SharedBirthdayModel) {
                         RunningShareChart(hits, runs, guess, guessLabel.orEmpty(), isGuessRight = props.isCorrect == true)
                     } else {
-                        OutcomeHistogram(outcomes, shown) { isHit(fields.model, it) }
+                        OutcomeHistogram(outcomes, shown, isYesNo = isSingleTry(fields.model)) { isHit(fields.model, it) }
                     }
                 }
                 RunRow(enabled = done, onRunAgain = { runIndex += 1 }, modifier = if (done) Modifier else Modifier.reservesRoom()) {
@@ -268,16 +267,16 @@ private fun RunRow(
 private fun OutcomeHistogram(
     all: List<Int>,
     shown: List<Int>,
+    isYesNo: Boolean,
     isHit: (Int) -> Boolean,
 ) {
     val locale = currentLocale()
     val counts = outcomeCounts(all)
     val first = counts.firstOrNull()?.first ?: 0
     val last = counts.lastOrNull()?.first ?: 1
-    val binary = last - first == 1
     val bars = outcomeCounts(shown).filter { it.second > 0 }
     val hitTicks = counts.filter { isHit(it.first) }.map { it.first }
-    val ticks = if (binary) listOf(first, last) else (listOf(first, last) + hitTicks.takeIf { it.size == 1 }.orEmpty()).distinct()
+    val ticks = (listOf(first, last) + hitTicks.takeIf { it.size == 1 }.orEmpty()).distinct()
     val yes = stringResource(R.string.activities_math_chance_yes)
     val no = stringResource(R.string.activities_math_chance_no)
     val highlight = MaterialTheme.zoonk.vizHighlight
@@ -291,7 +290,7 @@ private fun OutcomeHistogram(
         formatY = { "" },
         formatX = { value ->
             when {
-                !binary -> formatAmount(value, locale)
+                !isYesNo -> formatAmount(value, locale)
                 isHit(value.toInt()) -> yes
                 else -> no
             }
@@ -442,12 +441,39 @@ private fun SamplingSimulation(
 private fun RandomSimulationExplain(checked: ActivityChecked) {
     val fields = ((checked.content as RandomSimulationContent).value.fields as? SamplingMode)?.value ?: return
     val locale = currentLocale()
-    ExpectedSpread(
-        fields,
-        fields.sampleSizes.map { it.toInt() },
-        isShare = fields.population is ProportionPopulation,
-        formatSize = { formatAmount(it.toDouble(), locale) },
-    )
+    val sizes = fields.sampleSizes.map { it.toInt() }
+    val isShare = fields.population is ProportionPopulation
+    val formatSize = { size: Int -> formatAmount(size.toDouble(), locale) }
+    val smallest = sizes.firstOrNull() ?: 1
+    val largest = sizes.lastOrNull() ?: smallest
+    val error = { size: Int -> standardError(fields.population, size) }
+    val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
+
+    Surface(
+        shape = RoundedCornerShape(ZoonkRadius.xl),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.activities_math_sampling_math), style = style.copy(fontWeight = FontWeight.Medium))
+            sizes.forEach { size ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(formatSize(size), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
+                    Text(marginText(error(size) * MIDDLE_95, isShare, fields.unit), style = style.copy(fontWeight = FontWeight.Medium))
+                }
+            }
+            Text(
+                stringResource(
+                    R.string.activities_math_sampling_shrinks,
+                    formatSize(smallest),
+                    formatSize(largest),
+                    formatAmount(error(largest) / error(smallest) * PERCENT, locale, "%", maximumFractionDigits = 1),
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = style,
+            )
+        }
+    }
 }
 
 @Composable
@@ -636,46 +662,6 @@ private fun SizeStops(
                     }
                 placeable.placeRelative(x, 0)
             }
-        }
-    }
-}
-
-@Composable
-private fun ExpectedSpread(
-    fields: PlayableLibraryStepActivityContentRandomSimulationFieldsSampling,
-    sizes: List<Int>,
-    isShare: Boolean,
-    formatSize: (Int) -> String,
-) {
-    val locale = currentLocale()
-    val smallest = sizes.firstOrNull() ?: 1
-    val largest = sizes.lastOrNull() ?: smallest
-    val error = { size: Int -> standardError(fields.population, size) }
-    val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
-
-    Surface(
-        shape = RoundedCornerShape(ZoonkRadius.xl),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.activities_math_sampling_math), style = style.copy(fontWeight = FontWeight.Medium))
-            sizes.forEach { size ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(formatSize(size), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
-                    Text(marginText(error(size) * MIDDLE_95, isShare, fields.unit), style = style.copy(fontWeight = FontWeight.Medium))
-                }
-            }
-            Text(
-                stringResource(
-                    R.string.activities_math_sampling_shrinks,
-                    formatSize(smallest),
-                    formatSize(largest),
-                    formatAmount(error(largest) / error(smallest) * PERCENT, locale, "%", maximumFractionDigits = 1),
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = style,
-            )
         }
     }
 }

@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { isTest } from "../utils/is-test.js";
 
 const DIALOG = /^@zoonk\/ui\/components\/dialog$/u;
 
@@ -6,10 +7,7 @@ export default defineRule({
   createOnce(context) {
     return {
       ImportDeclaration(node) {
-        if (
-          DIALOG.test(node.source.value) &&
-          !/\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(context.filename)
-        ) {
+        if (DIALOG.test(node.source.value) && !isTest(context)) {
           context.report({ messageId: "dialog", node: node.source });
         }
       },

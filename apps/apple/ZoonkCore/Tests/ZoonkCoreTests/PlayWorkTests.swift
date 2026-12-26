@@ -15,18 +15,6 @@ final class PlayWorkTests: XCTestCase {
     let steps: [String: Step]
   }
 
-  private final class Ear: PlayEar {
-    func pause() {}
-    func resume() {}
-    func setTarget(_ target: ListenTarget?) {}
-  }
-
-  private final class Speaker: PlaySpeaker {
-    func click(at times: [Double]) {}
-    func play(_ notes: [PlayNote]) {}
-    func stop() {}
-  }
-
   private func fixture<T: Decodable>(_ name: String) throws -> T {
     let url = URL(filePath: #filePath)
       .appending(path: "../../../../../../packages/core/fixtures/\(name).json").standardizedFileURL

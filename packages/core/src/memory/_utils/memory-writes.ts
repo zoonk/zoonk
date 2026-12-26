@@ -140,12 +140,6 @@ export async function replaceMemoryFact({
       userId,
     } satisfies Filter<"memoryFacts">;
 
-    const existing = await transaction.query.memoryFacts.findFirst({ where });
-
-    if (!existing) {
-      return unchanged(null);
-    }
-
     const created = foundRow(
       await transaction.insert(tables.memoryFacts).values(toFactData({ fact, userId })).returning(),
     );

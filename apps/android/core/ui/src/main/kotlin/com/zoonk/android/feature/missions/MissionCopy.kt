@@ -141,8 +141,6 @@ fun missionOpenLabel(
 }
 
 /** The kind a mission's row wears when no block of the day stands for it; the buddy's face and the Trickster come with the characters. */
-val DayMission.learnKind: LearnKind get() = kind.learnKind
-
 val Kind.learnKind: LearnKind
     get() =
         when (this) {
