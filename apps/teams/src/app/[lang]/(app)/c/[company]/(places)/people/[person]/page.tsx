@@ -3,12 +3,13 @@ import { Give } from "@/components/give/give";
 import { FirstMonthRow } from "@/components/path/first-month-row";
 import { LedPersonMenu } from "@/components/people/led-person-menu";
 import { PersonActions } from "@/components/people/person-actions";
+import { SamePeople } from "@/components/people/same-people";
 import { OpenedPerson } from "@/components/results/opened-person";
 import { Person, PersonFacts } from "@/components/results/person";
 import { getPerson, getPlace } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
-import { getGroups } from "@/lib/reads";
+import { getGroups, getSamePeople } from "@/lib/reads";
 import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -41,9 +42,13 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
   const { address } = mine;
   const { hasMonth, id, isAway, name, today } = seen.data;
 
-  const [place, teams] = runsCompany(mine)
-    ? await Promise.all([getPlace({ company: address, personId: id }), getGroups(address)])
-    : [null, []];
+  const [place, teams, same] = runsCompany(mine)
+    ? await Promise.all([
+        getPlace({ company: address, personId: id }),
+        getGroups(address),
+        getSamePeople({ company: address, personId: id }),
+      ])
+    : [null, [], []];
 
   return (
     <PlaceChildPage
@@ -76,6 +81,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
         </span>
       }
     >
+      <SamePeople company={address} openId={id} pairs={same} />
       {hasMonth && <FirstMonthRow company={address} personId={id} />}
       <Person company={address} runs={runsCompany(mine)} {...seen.data} />
       <OpenedPerson company={address} personId={id} />

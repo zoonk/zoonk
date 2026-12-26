@@ -11,12 +11,13 @@ import { PersonRows } from "@/components/people/person-rows";
 import { PickedBar } from "@/components/people/picked-bar";
 import { PickButton, PickingProvider } from "@/components/people/picking";
 import { PlanWaitsRow } from "@/components/people/plan-waits-row";
+import { SamePeople } from "@/components/people/same-people";
 import { WaitingRow } from "@/components/people/waiting-row";
 import { WhoLeft } from "@/components/people/who-left";
 import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
-import { getGroups, getPeople, getWaitingPeople, getWhoLeft } from "@/lib/reads";
+import { getGroups, getPeople, getSamePeople, getWaitingPeople, getWhoLeft } from "@/lib/reads";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { LINK_PARAM } from "@/lib/send-paths";
 import { getPeopleLists } from "@zoonk/core/teams/joining/import-people";
@@ -42,6 +43,15 @@ function toText(value: string[] | string | undefined): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
+function Tools({ company, search, total }: { company: string; search?: string; total: number }) {
+  return total > 1 || search ? (
+    <div className="flex items-center gap-3">
+      {(total > FEW || search) && <PeopleSearch company={company} search={search ?? ""} />}
+      {total > 1 && <PickButton />}
+    </div>
+  ) : null;
+}
+
 async function People({ params, searchParams }: Props) {
   const [t, { address }, query] = await Promise.all([
     getExtracted(),
@@ -52,13 +62,14 @@ async function People({ params, searchParams }: Props) {
   const search = toText(query.search);
   const after = toText(query.after);
 
-  const [{ next, people, total }, groups, waiting, lists, offer, left] = await Promise.all([
+  const [{ next, people, total }, groups, waiting, lists, offer, left, same] = await Promise.all([
     getPeople({ after, company: address, search }),
     getGroups(address),
     getWaitingPeople(address),
     getPeopleLists({ company: address }),
     getOffer(params),
     getWhoLeft({ company: address, search }),
+    search || after ? [] : getSamePeople({ company: address }),
   ]);
 
   const more = new URLSearchParams({ ...(search && { search }), ...(next && { after: next }) });
@@ -78,14 +89,8 @@ async function People({ params, searchParams }: Props) {
             {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
             {query[LINK_PARAM] && <LinkOpen isQuiet={waiting.length > 0} />}
             <PlanWaitsRow company={address} offer={offer} />
-            {(total > 1 || search) && (
-              <div className="flex items-center gap-3">
-                {(total > FEW || search) && (
-                  <PeopleSearch company={address} search={search ?? ""} />
-                )}
-                {total > 1 && <PickButton />}
-              </div>
-            )}
+            <SamePeople company={address} pairs={same} />
+            <Tools company={address} search={search} total={total} />
             {people.length > 0 && <PersonRows company={address} people={people} />}
             {people.length === 0 && !(search && left.people.length > 0) && (
               <EmptyPlace

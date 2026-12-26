@@ -13,7 +13,8 @@ import {
 import { readListToAdd } from "./_utils/known-people";
 import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
 import { matchColumns } from "./list/match-columns";
-import { firstRowOf, planList } from "./list/plan-list";
+import { normalizeName } from "./list/person-name";
+import { type ListPlan, firstRowOf, planList } from "./list/plan-list";
 import { readPeople } from "./list/read-people";
 
 export const startPeopleList = defineTeamsChange({
@@ -41,6 +42,15 @@ export const startPeopleList = defineTeamsChange({
   tool: false,
 });
 
+/** Somebody already there with the very name, and no two emails to tell them apart. */
+function isOneName({ first, knownId, second }: ListPlan["doubts"][number]): boolean {
+  return (
+    knownId !== null &&
+    normalizeName(first.name) === normalizeName(second.name) &&
+    (!first.email || !second.email)
+  );
+}
+
 export const readPeopleList = defineTeamsRead({
   input: z.strictObject({ listId: uuidSchema() }),
   name: "readPeopleList",
@@ -50,7 +60,7 @@ export const readPeopleList = defineTeamsRead({
   run: async ({ actor, db }, { listId }) => {
     const { list, listed, there } = await readListToAdd(db, { actor, listId });
 
-    const { added, changed, ...plan } = planList({
+    const { added, changed, doubts, ...plan } = planList({
       ...there,
       isFile: list.fileName !== null,
       listed,
@@ -72,6 +82,7 @@ export const readPeopleList = defineTeamsRead({
         place: after.place ?? null,
         team,
       })),
+      doubts: doubts.map((doubt) => ({ ...doubt, isExact: isOneName(doubt) })),
       fileName: list.fileName,
       id: listId,
     };

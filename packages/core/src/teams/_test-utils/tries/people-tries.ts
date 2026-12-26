@@ -9,6 +9,7 @@ import { innerTeams } from "../capabilities";
 import { startList } from "../full/fill-people";
 import { YORK, takeUpLaw } from "../full/law-reads";
 import { payForPeople } from "../full/money-reads";
+import { invitePerson } from "../invite-person";
 import { moveOurVersion } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type Try } from "./try";
@@ -36,6 +37,12 @@ async function readPast(world: TeamsWorld) {
 
   const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
   return { listId, places: Object.fromEntries(kinds.map(({ key }) => [key, null])) };
+}
+
+/** Noah came by a link, and the list has him with nobody behind the name. */
+async function listNoah(world: TeamsWorld) {
+  const { person } = await invitePerson(world);
+  return { listedId: person.id, personId: world.people.noah.id };
 }
 
 export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
@@ -72,6 +79,7 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
       return { personId: people.noah.id };
     },
   },
+  joinPeople: { input: listNoah },
   markClosed: { input: () => ({}), isPaid: false },
   readPeopleList: { input: startList },
   seePeopleBill: { input: payForPeople, isPaid: false },
@@ -123,6 +131,7 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
       return law;
     },
   },
+  tellPeopleApart: { input: listNoah },
   undoPastTraining: {
     input: async (world) => {
       const { listId, places } = await readPast(world);

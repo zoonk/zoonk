@@ -11,6 +11,7 @@ const unsure = (
 ) => ({
   first: { email: `${name.toLowerCase().replace(" ", ".")}@finch.example`, name, team: "Support" },
   id: `${id}-${row}`,
+  isExact: false,
   knownId: id,
   row,
   second: { email, name: listed, team: "Support" },
@@ -60,6 +61,7 @@ describe("a list nobody added yet", () => {
         {
           first: { email: "elena.petrova@finch.example", name: "Elena Petrova", team: "Warehouse" },
           id: `${elena.id}-1`,
+          isExact: false,
           knownId: elena.id,
           row: 1,
           second: { email: null, name: "Elena Petrov", team: "Warehouses" },

@@ -128,6 +128,7 @@ export const planSchema = z.object({
     z.object({
       first: sideSchema,
       id: z.string(),
+      isExact: z.boolean(),
       knownId: uuidSchema().nullable(),
       row: z.int(),
       second: sideSchema,

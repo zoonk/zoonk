@@ -52,6 +52,7 @@ export const PEOPLE_COLUMNS = {
     words: "sent",
   },
   teamsPeople: {
+    apartFrom: "internal",
     approvedAt: "internal",
     awayFrom: "internal",
     awayUntil: "internal",

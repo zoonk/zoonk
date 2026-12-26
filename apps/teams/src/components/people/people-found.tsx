@@ -155,7 +155,12 @@ export function PeopleFound({
   const router = useRouter();
   const { change, pending } = useChange();
   const toNames = useNames();
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
+
+  // The very same name is one person until somebody says it's two.
+  const [answers, setAnswers] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(list.doubts.flatMap(({ id, isExact }) => (isExact ? [[id, true]] : []))),
+  );
+
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const { address } = company;
 

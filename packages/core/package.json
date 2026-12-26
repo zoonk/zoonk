@@ -1298,6 +1298,7 @@
     "./teams/people/list-people": "./src/teams/people/list-people.ts",
     "./teams/people/list-who-left": "./src/teams/people/list-who-left.ts",
     "./teams/people/pick-language": "./src/teams/people/pick-language.ts",
+    "./teams/people/same-people": "./src/teams/people/same-people.ts",
     "./teams/people/say-away": "./src/teams/people/say-away.ts",
     "./teams/people/take-out": "./src/teams/people/take-out.ts",
     "./teams/proof/certificate-reading": "./src/teams/proof/certificate-reading.ts",

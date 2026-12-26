@@ -65,6 +65,26 @@ async function fillPlaces({ db: client, groupId, people }: TeamsWorld): Promise<
   ]);
 }
 
+/** On the list with nobody behind the name yet: somebody who waits and somebody who came may be them. */
+async function fillList({ db: client, groupId }: TeamsWorld): Promise<void> {
+  const listed = await client
+    .insert(tables.teamsPeople)
+    .values(
+      ["Grace Osei", "Noah Fischer"].map((name) => ({
+        approvedAt: DONE,
+        email: `${name.toLowerCase().replaceAll(" ", "-")}@home.example`,
+        name,
+      })),
+    )
+    .returning();
+
+  await client
+    .insert(tables.teamsGroupPeople)
+    .values(
+      listed.map(({ id }) => ({ groupId: groupId("Support"), joinedOn: DONE, personId: id })),
+    );
+}
+
 async function fillProofs(world: TeamsWorld): Promise<void> {
   const { db: client, forklifts, organizationId, pastListId, people, refunds } = world;
 
@@ -259,6 +279,7 @@ async function connectAi({ organizationId, people }: TeamsWorld): Promise<void> 
 export async function fillPeople(world: TeamsWorld): Promise<void> {
   await fillCompany(world);
   await fillPlaces(world);
+  await fillList(world);
   await fillProofs(world);
   await fillLinks(world);
   await fillHistory(world);

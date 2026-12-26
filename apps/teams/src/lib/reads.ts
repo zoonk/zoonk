@@ -8,6 +8,7 @@ import { listJoinLinks } from "@zoonk/core/teams/joining/join-links";
 import { listGroups } from "@zoonk/core/teams/people/groups";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { listWhoLeft } from "@zoonk/core/teams/people/list-who-left";
+import { listSamePeople } from "@zoonk/core/teams/people/same-people";
 import { readHistory } from "@zoonk/core/teams/settings/history";
 import { readNotice } from "@zoonk/core/teams/settings/notice";
 import { seeNotice } from "@zoonk/core/teams/settings/own-notice";
@@ -30,6 +31,12 @@ export async function getGroups(company: string) {
 export async function getWaitingPeople(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(listWaitingPeople, { company, input: {} }));
+}
+
+export async function getSamePeople(input: { company: string; personId?: string }) {
+  "use cache: private";
+  const { company, personId } = input;
+  return readyOrMissing(await askTeams(listSamePeople, { company, input: { personId } }));
 }
 
 export async function getWhoLeft(input: { company: string; search?: string }) {
