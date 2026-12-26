@@ -22,6 +22,8 @@ export const WA_FOOD: OfficialText = {
   articles: {
     "69.06.010":
       "Initial permits, including limited duty permits, shall be valid for two years from the date of issuance. Subsequent renewal permits shall be valid for three years from the date of issuance, except an employee may be granted a renewal permit that is valid for five years from the date of issuance if the employee demonstrates that he or she has obtained additional food safety training prior to renewal of the permit.",
+    "69.06.010, kept":
+      "Such permit shall be kept on file by the employer or kept by the employee on his or her person and open for inspection at all reasonable hours by authorized public health officials.",
     "69.06.010, unpackaged":
       "It shall be unlawful for any person to be employed in the handling of unwrapped or unpackaged food unless he or she shall furnish and place on file with the person in charge of such establishment, a food and beverage service worker's permit",
     "69.06.045":
@@ -100,6 +102,8 @@ export const WA_HEAT_SCOPE: OfficialText = {
   articles: {
     "(1) and (3)":
       "Applies to all employers with employees performing work in an outdoor environment. … Does not apply to incidental exposure. Incidental exposure means an employee is not required to perform a work activity outdoors for more than 15 minutes in any 60-minute period.",
+    "(4)":
+      "Does not apply to work within the scope of chapter 296-305 WAC, Safety standards for firefighters or chapter 296-307 WAC, Safety standards for agriculture.",
   },
   id: "wa-wac-296-62-09510",
   name: "WAC 296-62-09510",

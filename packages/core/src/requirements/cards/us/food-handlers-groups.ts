@@ -1,7 +1,7 @@
-import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
+import { type LawGroup } from "../../requirement-contract";
 import { NOT_READ, silent } from "../unsaid";
 import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "./places";
-import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
+import { CA_FOOD, CA_FOOD_MANAGER, CA_FOOD_WHO } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
 import { WA_FOOD } from "./texts/washington";
 import { IL_FOOD, IL_FOOD_ANSWERS, OR_FOOD } from "./texts/west-and-midwest";
@@ -26,20 +26,38 @@ export const foodHandlerGroups: LawGroup[] = [
       },
       {
         countedFrom: "firstDay",
+        for: { places: [OREGON] },
+        from: [{ article: "Food handler card", text: OR_FOOD.id }],
+        kind: "says",
+        limits: [{ days: 30 }],
+      },
+      {
+        countedFrom: "firstDay",
         from: [
           { article: "(a)(1)", text: CA_FOOD.id },
+          { article: "(a)", text: CA_FOOD_WHO.id },
           { article: "Training for food handlers", text: IL_FOOD.id },
-          { article: "Food handler card", text: OR_FOOD.id },
+          {
+            article: "Who is NOT required to have food handler training?",
+            text: IL_FOOD_ANSWERS.id,
+          },
           { article: "(d)", text: TX_FOOD.id },
         ],
         kind: "says",
         limits: [{ days: 30 }],
+        words: {
+          en: "The certified manager doesn’t need it.",
+          es: "El gerente certificado no la necesita.",
+        },
       },
     ],
     from: [
       { article: "(a)(1)", text: CA_FOOD.id },
       { article: "(1)", text: FL_FOOD.id },
+      { article: "Training for food handlers", text: IL_FOOD.id },
+      { article: "Food handler card", text: OR_FOOD.id },
       { article: "(d)", text: TX_FOOD.id },
+      { article: "69.06.010, unpackaged", text: WA_FOOD.id },
     ],
     holds: [
       {
@@ -82,10 +100,7 @@ export const foodHandlerGroups: LawGroup[] = [
       NOT_READ,
     ],
     starts: [NOT_READ],
-    who: {
-      en: "Whoever makes, serves or stores food, but the certified manager",
-      es: "Quien prepara, sirve o guarda comida, menos el gerente certificado",
-    },
+    who: { en: "Whoever makes, serves or stores food", es: "Quien prepara, sirve o guarda comida" },
   },
   {
     again: [NOT_READ],
@@ -146,36 +161,3 @@ export const foodHandlerGroups: LawGroup[] = [
     who: { en: "Whoever is in charge of the food", es: "Quien está a cargo de la comida" },
   },
 ];
-
-export const FOOD_LEAVES_OUT = [
-  {
-    for: { places: [CALIFORNIA] },
-    from: [{ article: "(e)", text: CA_FOOD.id }],
-    words: {
-      en: "California’s grocery and convenience stores",
-      es: "Los supermercados y tiendas de conveniencia de California",
-    },
-  },
-  {
-    for: { places: [TEXAS, WASHINGTON_STATE] },
-    from: [
-      { article: "exempt from food handler training", text: TX_FOOD_ANSWERS.id },
-      { article: "69.06.010, unpackaged", text: WA_FOOD.id },
-    ],
-    words: {
-      en: "Places in Texas and Washington State with only packaged food",
-      es: "Lugares de Texas y del estado de Washington con comida solo empacada",
-    },
-  },
-  {
-    for: { places: [CALIFORNIA, TEXAS] },
-    from: [
-      { article: "(a)", text: CA_FOOD_MANAGER.id },
-      { article: "(c)", text: TX_FOOD.id },
-    ],
-    words: {
-      en: "Places in California and Texas with only packaged food. In Texas the inspector decides it",
-      es: "Lugares de California y Texas con comida solo empacada. En Texas lo decide el inspector",
-    },
-  },
-] satisfies LawWithoutCourse["who"]["leavesOut"];

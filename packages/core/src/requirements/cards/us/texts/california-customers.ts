@@ -101,6 +101,19 @@ export const CA_FOOD_MANAGER: OfficialText = {
   url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113947.1",
 };
 
+export const CA_FOOD_WHO: OfficialText = {
+  articles: {
+    "(a)":
+      "other than an individual holding a valid food safety certificate issued pursuant to Section 113947.3 or an individual involved in the preparation, storage, or service of food in a temporary food facility",
+  },
+  id: "ca-hsc-113790",
+  name: "Health and Safety Code 113790",
+  place: { country: "US", region: "CA" },
+  readOn: "2026-12-26",
+  title: "California Health and Safety Code § 113790, Food handler",
+  url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113790",
+};
+
 export const CA_HOTELS: OfficialText = {
   articles: {
     "(a)": '"Employer" does not mean a bed and breakfast inn',
