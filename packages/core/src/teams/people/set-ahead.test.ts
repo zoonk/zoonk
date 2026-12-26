@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { get } from "../_test-utils/ask-teams";
 import { deleteAccount } from "../_test-utils/delete-account";
+import { readPeopleText } from "../_test-utils/read-people-text";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { addPeopleFromList, readPeopleFrom, undoPeopleFromList } from "../joining/import-people";
+import { addPeopleFromList, undoPeopleFromList } from "../joining/import-people";
 import { changeLastDay, seePlace } from "../leaving/change-last-day";
 import { closeLastDays } from "../today/company-day";
 import { seeToday } from "../today/see-today";
@@ -42,16 +43,7 @@ async function bring(
   const company = world.address;
 
   return world.as("maya", async () => {
-    const read = await readPeopleFrom({
-      company,
-      list: {
-        bytes: new TextEncoder().encode(text),
-        contentType: "text/csv",
-        fileName: "people.csv",
-      },
-    });
-
-    const listId = read.status === "ready" ? read.data.id : "";
+    const listId = await readPeopleText({ company, text });
 
     await expect(addPeopleFromList({ answers: {}, company, left, listId })).resolves.toMatchObject({
       status: "ready",

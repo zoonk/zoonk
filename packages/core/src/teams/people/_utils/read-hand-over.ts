@@ -3,7 +3,7 @@ import { type TransactionClient, desc } from "@zoonk/db";
 import { z } from "zod";
 import { systemDb } from "../../access/system-db";
 
-export const handedOver = z.object({ day: z.iso.date().nullable() });
+const handedOver = z.object({ day: z.iso.date().nullable() });
 
 /** The last day somebody had when the company became theirs, which is off since. Null when they had none. */
 export async function readLastDayBefore(

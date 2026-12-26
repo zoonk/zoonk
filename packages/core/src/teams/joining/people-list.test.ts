@@ -6,6 +6,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { readPeopleText } from "../_test-utils/read-people-text";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { letWaitingIn } from "../people/let-waiting-in";
@@ -62,16 +63,7 @@ const givePlan = ({ organizationId }: TeamsWorld) => contractFixture({ organizat
 async function readAs(world: TeamsWorld, text: string) {
   const company = world.address;
 
-  const read = await readPeopleFrom({
-    company,
-    list: {
-      bytes: new TextEncoder().encode(text),
-      contentType: "text/csv",
-      fileName: "people.csv",
-    },
-  });
-
-  const listId = read.status === "ready" ? read.data.id : "";
+  const listId = await readPeopleText({ company, text });
   const plan = await getPeopleList({ company, listId });
   return { listId, plan: plan.status === "ready" ? plan.data : null };
 }
