@@ -151,7 +151,6 @@ async function loadReturned({
     .then(({ rows }) => rows);
 }
 
-/** Whether the learner already finished or skipped what came back, in any of their goals. */
 export async function hasReturned({
   returning,
   ...input
