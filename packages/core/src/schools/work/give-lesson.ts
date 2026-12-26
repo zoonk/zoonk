@@ -2,26 +2,31 @@ import "server-only";
 import { type Assignment, foundRow, sql, tables } from "@zoonk/db";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
+import { getEndOfFinishing } from "../access/school-day";
 import { toLessonContent } from "./given-lesson";
 import { toJson } from "./to-json";
 
 type GiveDb = ReadsOf<"assignments">;
 
-/** Keeps a version's screens from the nightly sweep. It says which lesson and until when, never for whom. */
+/**
+ * Keeps a version's screens from the nightly sweep for as long as a student may still finish them. It says
+ * which lesson and until when, never for whom.
+ */
 export async function pinLesson({
   db,
   lessonId,
-  until,
   version,
+  yearEnds,
 }: {
   db: Pick<SchoolsDb, "execute">;
   lessonId: string;
-  until: Date;
   version: number;
+  /** The last day of the class's year. */
+  yearEnds: Date;
 }): Promise<void> {
   await db.execute(sql`
     INSERT INTO lesson_pins (lesson_id, version, until)
-    VALUES (${lessonId}::uuid, ${version}, ${until})
+    VALUES (${lessonId}::uuid, ${version}, ${getEndOfFinishing(yearEnds)})
     ON CONFLICT (lesson_id, version) DO UPDATE
     SET until = GREATEST(lesson_pins.until, EXCLUDED.until), updated_at = now()`);
 }
@@ -35,16 +40,15 @@ export async function openClassLesson({
   classSubjectId,
   db,
   lesson,
-  until,
   version,
+  yearEnds,
 }: {
   classId: string;
   classSubjectId: string;
   db: GiveDb;
   lesson: PlayableLibraryLesson;
-  /** When the class's year ends. */
-  until: Date;
   version: number;
+  yearEnds: Date;
 }): Promise<Assignment> {
   await db
     .insert(tables.assignments)
@@ -66,6 +70,12 @@ export async function openClassLesson({
     }),
   );
 
-  await pinLesson({ db, lessonId: lesson.id, until, version: assignment.lessonVersion ?? version });
+  await pinLesson({
+    db,
+    lessonId: lesson.id,
+    version: assignment.lessonVersion ?? version,
+    yearEnds,
+  });
+
   return assignment;
 }

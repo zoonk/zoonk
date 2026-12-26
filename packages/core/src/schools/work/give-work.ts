@@ -268,7 +268,7 @@ export const giveWork = defineSchoolChange({
 
     if (loaded.kind === "lesson") {
       const { lesson, version } = loaded;
-      await pinLesson({ db, lessonId: lesson.id, until: given.yearEnds, version });
+      await pinLesson({ db, lessonId: lesson.id, version, yearEnds: given.yearEnds });
       await oweNextUnit(db, { classSubjectId, now });
     }
 

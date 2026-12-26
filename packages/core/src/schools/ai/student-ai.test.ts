@@ -115,8 +115,8 @@ async function answerRight(lessonId: string) {
       classSubjectId,
       db: client,
       lesson,
-      until: new Date(Date.now() + MS_PER_HOUR),
       version: 1,
+      yearEnds: new Date(Date.now() + MS_PER_HOUR),
     }),
   );
 

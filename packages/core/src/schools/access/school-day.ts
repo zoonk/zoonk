@@ -1,5 +1,6 @@
 import { type Enrollment, type Filter } from "@zoonk/db";
 import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 
 /** How long a year that's over and not closed keeps its students: its last marks, and the holidays. */
 const DAYS_TO_FINISH = 90;
@@ -41,6 +42,11 @@ export function notLeftOn(day: Date) {
 /** The last day of the oldest year there's still time to finish. */
 export function getOldestToFinish(day: string): Date {
   return parseIsoDay(addIsoDays({ day, days: -DAYS_TO_FINISH }));
+}
+
+/** When there's nothing left to finish of a year, wherever its school is: a day's end comes a day later in the west. */
+export function getEndOfFinishing(yearEnds: Date): Date {
+  return new Date(yearEnds.getTime() + (DAYS_TO_FINISH + 2) * MS_PER_DAY);
 }
 
 /**

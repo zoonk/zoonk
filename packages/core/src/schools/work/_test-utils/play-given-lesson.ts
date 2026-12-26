@@ -68,7 +68,7 @@ export function openNext(schoolClass: SchoolClass, asked: Asked): Promise<Given>
   const { classId, classSubjectId } = schoolClass;
 
   return assign(schoolClass, asked, (db, { lesson, version }) =>
-    openClassLesson({ classId, classSubjectId, db, lesson, until: YEAR_END, version }),
+    openClassLesson({ classId, classSubjectId, db, lesson, version, yearEnds: YEAR_END }),
   );
 }
 

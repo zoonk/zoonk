@@ -62,7 +62,7 @@ export async function seedClassLesson({
       })
       .onConflictDoNothing();
 
-    await pinLesson({ db: client, lessonId, until: year.endsOn, version });
+    await pinLesson({ db: client, lessonId, version, yearEnds: year.endsOn });
   });
 
   return { ...practice, courseId, lessonId };

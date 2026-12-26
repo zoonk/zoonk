@@ -116,8 +116,8 @@ export const openNextLesson = defineSchoolChange({
       classSubjectId,
       db,
       lesson: loaded.lesson,
-      until: found.yearEnds,
       version,
+      yearEnds: found.yearEnds,
     });
 
     return { after: {}, before: null, output: { assignmentId } };

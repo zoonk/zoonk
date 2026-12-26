@@ -126,9 +126,9 @@ describe("a lesson given to a student", () => {
     const second = await giveLesson(schoolClass, { lessonId: lesson.id, version: 2 });
 
     await asSchool(schoolClass.schoolId, async (client) => {
-      const until = new Date(Date.now() + 200 * MS_PER_DAY);
-      await pinLesson({ db: client, lessonId: lesson.id, until, version: 1 });
-      await pinLesson({ db: client, lessonId: lesson.id, until, version: 2 });
+      const yearEnds = new Date(Date.now() + 200 * MS_PER_DAY);
+      await pinLesson({ db: client, lessonId: lesson.id, version: 1, yearEnds });
+      await pinLesson({ db: client, lessonId: lesson.id, version: 2, yearEnds });
     });
 
     const one = await startAs(schoolClass, first);
@@ -177,20 +177,23 @@ describe("a lesson given to a student", () => {
     await expect(startAs(schoolClass, first)).resolves.toMatchObject({ run: { replay: true } });
   });
 
-  it("lets a version nobody plays anymore go, and its pin with it", async () => {
+  it("keeps a version for the 90 days a year that's over may stay open, then lets it go with its pin", async () => {
     const { lesson, schoolClass } = await setUpLesson();
-    const until = new Date(Date.now() + MS_PER_DAY);
+    const yearEnds = new Date(Date.now() + MS_PER_DAY);
 
     await asSchool(schoolClass.schoolId, (client) =>
-      pinLesson({ db: client, lessonId: lesson.id, until, version: 1 }),
+      pinLesson({ db: client, lessonId: lesson.id, version: 1, yearEnds }),
     );
 
     await replaceVersion(lesson.id);
-    await deleteRetiredSteps({ now: new Date(Date.now() + 9 * MS_PER_DAY) });
 
-    await expect(
-      db.$count(tables.steps, matching.steps({ lessonId: lesson.id, version: 1 })),
-    ).resolves.toBe(0);
+    const sweepAfter = async (days: number) => {
+      await deleteRetiredSteps({ now: new Date(yearEnds.getTime() + days * MS_PER_DAY) });
+      return db.$count(tables.steps, matching.steps({ lessonId: lesson.id, version: 1 }));
+    };
+
+    await expect(sweepAfter(91)).resolves.toBeGreaterThan(0);
+    await expect(sweepAfter(93)).resolves.toBe(0);
 
     await expect(
       db.$count(tables.lessonPins, eq(tables.lessonPins.lessonId, lesson.id)),
