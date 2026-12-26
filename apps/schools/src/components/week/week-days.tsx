@@ -39,7 +39,7 @@ export function WeekDays(cards: WeekCards) {
                     className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-start [&_.min-h-24]:min-h-16"
                     key={toPlaceKey(shown)}
                   >
-                    <span className="text-muted-foreground pt-3 font-mono text-xs tabular-nums">
+                    <span className="text-muted-foreground pt-3 pr-2 font-mono text-xs tabular-nums">
                       {shown.time.starts && formatClockTime({ locale, time: shown.time.starts })}
                     </span>
                     <WeekCard cards={cards} shown={shown} />

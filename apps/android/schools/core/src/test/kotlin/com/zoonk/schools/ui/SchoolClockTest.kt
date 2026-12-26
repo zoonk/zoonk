@@ -23,8 +23,7 @@ class SchoolClockTest {
 
     @Test
     fun aMorningAndAnEveningClassNeverShowTheSameHour() {
-        fun shown(time: String) =
-            formatClockTime(LocalTime.parse(time), Locale.US, is24Hour = false).replace(Regex("\\p{Z}"), " ")
+        fun shown(time: String) = formatClockTime(LocalTime.parse(time), Locale.US, is24Hour = false).replace(Regex("\\p{Z}"), " ")
 
         assertEquals("7:30", shown("07:30"))
         assertEquals("12:00", shown("12:00"))
