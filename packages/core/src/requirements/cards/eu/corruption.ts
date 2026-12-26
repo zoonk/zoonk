@@ -238,7 +238,7 @@ export const euCorruption: Requirement = {
       },
     },
     {
-      covers: ["speak-up", "reporting"],
+      covers: ["speak-up"],
       title: {
         de: "So meldest du einen Verdacht hier",
         en: "How to report it here",
