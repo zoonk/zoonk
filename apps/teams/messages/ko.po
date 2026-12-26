@@ -2412,6 +2412,7 @@ msgstr "바탕이 된 문서"
 
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/courses/not-written.tsx
 msgctxt "s8j7nD"
 msgid "This couldn’t be written."
 msgstr "만들지 못했어요."
@@ -2838,6 +2839,20 @@ msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "파일 추가"
 
+#: src/components/courses/not-written.tsx
+msgctxt "NIafbP"
+msgid "It didn’t pass our checks, so nobody gets it."
+msgstr ""
+
+#. Writes again what couldn't be written.
+#: src/components/courses/not-written.tsx
+#: src/components/courses/try-again.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/practice/practice-chat.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
 #. What a law asks that a company's own copy of our course may not teach anymore, since somebody changed a lesson.
 #: src/components/courses/open-points-words.tsx
 msgctxt "RfxEjS"
@@ -2998,14 +3013,6 @@ msgstr "이미 시작한 사람은 끝까지 학습할 수 있어요. 다른 사
 msgctxt "FB2h-I"
 msgid "{count, plural, one {# thing to fill in} other {# things to fill in}}"
 msgstr "{count, plural, other {채울 항목 #개}}"
-
-#. Writes again what couldn't be written.
-#: src/components/courses/try-again.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/practice/practice-chat.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "다시 시도"
 
 #. A button. Compares a course with the documents and rules a company gave for it, since nobody could before.
 #: src/components/courses/try-again.tsx

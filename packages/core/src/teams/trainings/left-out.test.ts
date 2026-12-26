@@ -9,6 +9,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { endContracts } from "../../_test-utils/contract-fixture";
+import { getLessonGenerationState } from "../../library/generation/lesson-generation-state";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { loadLessonLawsInput } from "../../library/lessons/lesson-laws";
 import { askLoosely } from "../_test-utils/ask-loosely";
@@ -35,7 +36,7 @@ import { readTeamLessonBrief } from "./team-lesson-brief";
 import { listCourseRules } from "./training-need";
 import { findGivingProblem } from "./whats-left";
 import { writeWhatFailed } from "./write-again";
-import { addPoints, countLessonsToAdd } from "./write-points";
+import { addPoints, changeInWords, countLessonsToAdd } from "./write-points";
 
 const RULES = Array.from(
   { length: 20 },
@@ -409,6 +410,35 @@ describe("what a course leaves out of its documents", () => {
       .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(readWriting()).resolves.toStrictEqual(["written", "failed"]);
+  });
+
+  it("is opened to a writer again after our checks set it aside, and read again before a yes", async () => {
+    const { lessonIds, trainingId, world } = await writtenCourse();
+    const [, second = ""] = lessonIds;
+
+    await ask(world, markLessonRead, { lessonId: second, trainingId });
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "failed", setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, second));
+
+    // Asked of that lesson, a change never goes to another one.
+    await expect(
+      ask(world, changeInWords, { lessonId: second, trainingId, words: "Say how long" }),
+    ).resolves.toMatchObject({ reason: "unwritten", status: "refused" });
+
+    await expect(ask(world, writeWhatFailed, { trainingId })).resolves.toMatchObject({
+      data: { lessons: 1 },
+    });
+
+    await expect(getLessonGenerationState(second)).resolves.toStrictEqual({ status: "notStarted" });
+
+    const edition = foundRow(
+      await world.db.query.teamsEditions.findFirst({ where: { trainingId } }),
+    );
+
+    expect(edition.readLessonIds).not.toContain(second);
   });
 
   it("stays closed until a changed document was read, however often it changes", async () => {

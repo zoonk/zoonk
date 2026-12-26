@@ -5,6 +5,7 @@ import { placeHolds, settleHoldInWrite } from "../../brands/billing/holds";
 import { type HeldLesson, type WritingPayer } from "../jobs";
 import { USE_HOLDS } from "../money/_utils/teams-plan";
 import { type CompanyHold, holdForCompany } from "../money/hold-for-company";
+import { openSetAside } from "./write-anew";
 
 /** Naming a course's lessons and reading what its documents ask for, at what it costs us. */
 const COURSE_COST_MICROS = 120_000;
@@ -73,11 +74,13 @@ export async function holdLessons(
   tx: TransactionClient,
   { lessonIds, now, payer, requestId, started }: Asked & { lessonIds: readonly string[] },
 ): Promise<NotHeld | { lessons: HeldLesson[]; status: "held" }> {
+  const { organizationId } = payer;
+
   if (payer.kind !== "company") {
+    await openSetAside(tx, { lessonIds, organizationId });
     return { lessons: lessonIds.map((lessonId) => ({ holdId: null, lessonId })), status: "held" };
   }
 
-  const { organizationId } = payer;
   const asked = await holdInOrder(tx, { lessonIds, now, organizationId, requestId, started });
 
   const lessons = asked.flatMap(({ hold, lessonId }) =>
@@ -85,6 +88,7 @@ export async function holdLessons(
   );
 
   if (lessons.length === lessonIds.length) {
+    await openSetAside(tx, { lessonIds, organizationId });
     return { lessons, status: "held" };
   }
 

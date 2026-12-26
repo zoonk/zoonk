@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type Filter, db, matching, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
@@ -53,6 +53,36 @@ export async function approveSetAsideRedraft({
   return lesson ? { status: "approved" } : { status: "notFound" };
 }
 
+const TO_WRITE = {
+  contentRunId: null,
+  contentStatus: "pending",
+  heldBackDrafts: [],
+  setAsideAt: null,
+} as const;
+
+/** A company's own, which it asks to have written again and pays for. Answers which of them were set aside. */
+export async function openSetAsideOf(
+  tx: TransactionClient,
+  { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
+): Promise<string[]> {
+  const setAside = {
+    contentStatus: "failed",
+    id: { in: [...lessonIds] },
+    organizationId,
+    setAsideAt: { isNotNull: true },
+  } satisfies Filter<"lessons">;
+
+  const found = await tx.query.lessons.findMany({ columns: { id: true }, where: setAside });
+  const ids = found.map(({ id }) => id);
+
+  if (ids.length > 0) {
+    await markReadingPlansChanged(tx, { lessonIds: ids });
+    await tx.update(tables.lessons).set(TO_WRITE).where(matching.lessons(setAside));
+  }
+
+  return ids;
+}
+
 /**
  * Internal workflow bridge for a run a staff approval started: the lesson leaves the set-aside state
  * with no held-back drafts, and plans that moved on without it may plan it again. A lesson no longer
@@ -73,7 +103,7 @@ export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
 
     const { rowCount } = await tx
       .update(tables.lessons)
-      .set({ contentRunId: null, contentStatus: "pending", heldBackDrafts: [], setAsideAt: null })
+      .set(TO_WRITE)
       .where(matching.lessons(setAsideShared(lessonId)));
 
     return Boolean(rowCount);

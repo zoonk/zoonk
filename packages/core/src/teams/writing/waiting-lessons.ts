@@ -139,9 +139,11 @@ export async function publishWaitingLesson(
       .set({
         contentStatus: "completed",
         generatedAt: waiting.generatedAt,
+        heldBackDrafts: [],
         model: waiting.model,
         promptVersion: waiting.promptVersion,
         runId: waiting.runId,
+        setAsideAt: null,
         spec: waiting.spec ?? undefined,
         specStatus: waiting.specStatus,
         summary: waiting.summary ?? undefined,

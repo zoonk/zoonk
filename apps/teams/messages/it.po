@@ -2412,6 +2412,7 @@ msgstr "Basato su"
 
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/courses/not-written.tsx
 msgctxt "s8j7nD"
 msgid "This couldn’t be written."
 msgstr "Non siamo riusciti a prepararlo."
@@ -2838,6 +2839,20 @@ msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "Aggiungi un file"
 
+#: src/components/courses/not-written.tsx
+msgctxt "NIafbP"
+msgid "It didn’t pass our checks, so nobody gets it."
+msgstr ""
+
+#. Writes again what couldn't be written.
+#: src/components/courses/not-written.tsx
+#: src/components/courses/try-again.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/practice/practice-chat.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Riprova"
+
 #. What a law asks that a company's own copy of our course may not teach anymore, since somebody changed a lesson.
 #: src/components/courses/open-points-words.tsx
 msgctxt "RfxEjS"
@@ -2998,14 +3013,6 @@ msgstr "Chi ha già iniziato può finire. Per gli altri non sarà più disponibi
 msgctxt "FB2h-I"
 msgid "{count, plural, one {# thing to fill in} other {# things to fill in}}"
 msgstr "{count, plural, one {# cosa da compilare} other {# cose da compilare}}"
-
-#. Writes again what couldn't be written.
-#: src/components/courses/try-again.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/practice/practice-chat.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Riprova"
 
 #. A button. Compares a course with the documents and rules a company gave for it, since nobody could before.
 #: src/components/courses/try-again.tsx

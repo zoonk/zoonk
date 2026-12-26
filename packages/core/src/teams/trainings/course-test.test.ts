@@ -198,6 +198,27 @@ describe("the test at the end of a company's own course", () => {
     expect(ofNoah.waitsFor).toStrictEqual(["lessons"]);
   });
 
+  it("is written again after our checks set the old one aside", async () => {
+    const { draft, organizationId } = world;
+    const { courseId, trainingId } = draft;
+    const write = () => get(world, { capability: writeCourseTest, sent: { trainingId } });
+
+    await write();
+    const first = foundRow(await findCourseTest(db, { courseId, organizationId }));
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "failed", setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, first.id));
+
+    await expect(write()).resolves.toMatchObject({ lessons: 2 });
+
+    const second = await findCourseTest(db, { courseId, organizationId });
+
+    expect(second).toMatchObject({ isPlaced: true, isWritten: false });
+    expect(second?.id).not.toBe(first.id);
+  });
+
   it("is nobody's to pass once it's taken out, and whoever waited only for it is done", async () => {
     const { db: client, organizationId, people, refunds } = world;
     const { trainingId } = refunds;

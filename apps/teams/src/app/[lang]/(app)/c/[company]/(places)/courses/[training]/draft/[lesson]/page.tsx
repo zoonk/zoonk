@@ -1,5 +1,8 @@
+import { countToWrite } from "@/components/courses/count-to-write";
+import { isOnItsWay } from "@/components/courses/is-on-its-way";
 import { LessonMenu } from "@/components/courses/lesson-menu";
 import { MarkRead } from "@/components/courses/mark-read";
+import { NotWritten } from "@/components/courses/not-written";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLessonEditorActions } from "@/lib/lesson-editor-actions";
 import { getEditedLesson } from "@/lib/my-lessons";
@@ -50,32 +53,51 @@ async function Lesson({ params }: Pick<Props, "params">) {
     await readLesson({ params });
 
   const draftPath = getDraftPath({ company, trainingId });
-  const isWritten = lesson.screens.length > 0;
+  const hasScreens = lesson.screens.length > 0;
+
+  const edition = training.editions.find(({ lessons }) =>
+    lessons.some(({ id }) => id === lesson.id),
+  );
+
+  const writing = edition?.lessons.find(({ id }) => id === lesson.id)?.writing;
+  const hasFailed = writing === "failed";
+  const isWritten = hasScreens && !hasFailed;
   const canEdit = subscribed || cost.kind !== "noPlan";
 
   return (
     <PlaceChildPage
       actions={
-        isWritten && (
+        hasScreens && (
           <>
             <TryLesson
               canEdit={canEdit}
               href={getCompanyPath(company, `/courses/${trainingId}/try/${lesson.id}`)}
               lesson={lesson}
             />
-            <LessonMenu
-              company={company}
-              cost={cost}
-              lessonId={lesson.id}
-              trainingId={trainingId}
-            />
+            {!hasFailed && (
+              <LessonMenu
+                company={company}
+                cost={cost}
+                lessonId={lesson.id}
+                trainingId={trainingId}
+              />
+            )}
           </>
         )
       }
       back={{ href: draftPath, label: training.title }}
       title={lesson.title}
     >
-      {!isWritten && lesson.writing === "running" ? (
+      {edition && hasFailed && (
+        <NotWritten
+          company={company}
+          cost={cost}
+          hasScreens={hasScreens}
+          lessons={countToWrite(edition)}
+          trainingId={trainingId}
+        />
+      )}
+      {lesson.writing === "running" || (writing && isOnItsWay({ writing })) ? (
         <BeingWritten />
       ) : (
         <LessonEditor

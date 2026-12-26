@@ -10,12 +10,13 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { AskForChange } from "./ask-for-change";
 import { canChange } from "./can-change";
+import { countToWrite } from "./count-to-write";
 import { type SeenTraining } from "./course-draft";
 import { FinishDraft } from "./finish-draft";
 import { waitsForCheck } from "./not-checked";
 import { CheckCourse, TryAgain } from "./try-again";
 import { useCourseRefusals } from "./use-refusals";
-import { type WritingCost } from "./writing-price";
+import { type WritingCost, useWritingPrice } from "./writing-price";
 
 /** Eight right answers in ten, until somebody sets another mark in the test's sheet. */
 const USUAL_MARK = 80;
@@ -89,6 +90,8 @@ export function DraftBar({
   const mine = useCompany()?.current;
   const mayGive = mine !== undefined && leadsPeople(mine);
   const step = findStep(training);
+  const toPrice = useWritingPrice(cost);
+  const [first] = training.editions;
 
   const change = canChange(training) && (
     <AskForChange company={company} cost={cost} trainingId={trainingId} />
@@ -104,7 +107,7 @@ export function DraftBar({
   }
 
   return (
-    <BottomBar>
+    <BottomBar note={step === "failed" && first && toPrice(countToWrite(first))}>
       <BottomBarActions secondary={change}>
         {step === "failed" && <TryAgain ask={() => writeAgainAction(company, { trainingId })} />}
         {step === "check" && <CheckCourse company={company} trainingId={trainingId} />}

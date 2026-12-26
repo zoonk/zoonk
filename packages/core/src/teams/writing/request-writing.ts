@@ -2,7 +2,10 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import {
+  type LessonGenerationState,
+  getLessonGenerationStates,
+} from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
 import { changeBrief } from "../trainings/brief";
@@ -58,6 +61,26 @@ async function areTheirs(
   );
 
   return found === lessonIds.length;
+}
+
+/** One of Zoonk's that our checks set aside, which a run would leave as it is. Only our staff opens it again. */
+async function listClosed(
+  tx: TransactionClient,
+  states: ReadonlyMap<string, LessonGenerationState>,
+): Promise<ReadonlySet<string>> {
+  const setAside = [...states].flatMap(([id, state]) =>
+    state.status === "failed" && state.setAside ? [id] : [],
+  );
+
+  const ours =
+    setAside.length === 0
+      ? []
+      : await tx.query.lessons.findMany({
+          columns: { id: true },
+          where: { id: { in: setAside }, organizationId: { isNull: true } },
+        });
+
+  return new Set(ours.map(({ id }) => id));
 }
 
 /**
@@ -128,7 +151,11 @@ export async function requestWriting(
     again ? ["ready"] : ["failed", "notStarted", ...(isAbandoned || started ? ["generating"] : [])],
   );
 
-  const lessonIds = [...states].flatMap(([id, { status }]) => (wanted.has(status) ? [id] : []));
+  const closed = await listClosed(tx, states);
+
+  const lessonIds = [...states].flatMap(([id, { status }]) =>
+    wanted.has(status) && !closed.has(id) ? [id] : [],
+  );
 
   if (lessonIds.length === 0) {
     return { lessonIds, status: "owed" };
