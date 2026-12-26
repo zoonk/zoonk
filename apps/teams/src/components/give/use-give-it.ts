@@ -146,9 +146,12 @@ export function useGiveIt({
           return;
         }
 
-        // Whoever gets it once it's there hears of it then.
-        if (preview?.isReady && !given.isGoing) {
-          tellSent(toWords(given), preview.hears);
+        const hears = preview?.hears;
+        const isWritten = hears && hears.people + hears.without.length > 0;
+
+        // Whoever gets it once it's there hears of it then, and nobody hears of a class before it's taught.
+        if (isWritten && preview.isReady && !given.isGoing) {
+          tellSent(toWords(given), hears);
         } else {
           showSuccessToast(toWords(given));
         }

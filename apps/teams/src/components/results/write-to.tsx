@@ -1,14 +1,12 @@
 "use client";
 
-import { Faces } from "@/components/app/faces";
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { ByDay, useDayWords } from "@/components/given/day";
+import { useDayWords } from "@/components/given/day";
 import { NowCard } from "@/components/given/now-card";
 import { useLeavesAt } from "@/components/hears/use-leaves-at";
 import { useTellSent } from "@/components/hears/use-tell-sent";
 import { useChange } from "@/components/use-change";
 import { type Hears } from "@zoonk/core/teams/messages/who-hears";
-import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { daysBetween } from "@zoonk/utils/calendar-day";
@@ -16,9 +14,7 @@ import { CheckIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { writeToPeopleAction } from "./lead-actions";
-import { useStillHas } from "./use-still-has";
-
-const FACES = 5;
+import { StillHas } from "./still-has";
 
 type Wrote = { isSent: boolean; leavesAt: Date | null; on: Date; personId: string; words: string };
 
@@ -128,8 +124,7 @@ function Message({
   const t = useExtracted();
   const dayWords = useDayWords(today);
   const written = useWritten(thing, today);
-  const stillHas = useStillHas()({ ...thing, isOnItsPage });
-  const { dueOn, id, kind, people } = thing;
+  const { id, kind, people } = thing;
   const theirs = wrote.filter(({ personId }) => people.some((person) => person.id === personId));
   const sent = new Set(theirs.filter(({ isSent: is }) => is).map(({ personId }) => personId));
   const toWrite = people.filter((person) => !sent.has(person.id));
@@ -186,13 +181,7 @@ function Message({
         )
       }
     >
-      <Faces more={people.length - FACES} people={people.slice(0, FACES)} size="lg" />
-      {dueOn && (
-        <Eyebrow>
-          <ByDay day={dueOn} today={today} />
-        </Eyebrow>
-      )}
-      <h2 className="text-xl font-semibold tracking-[-0.02em] text-balance">{stillHas}</h2>
+      <StillHas {...thing} isOnItsPage={isOnItsPage} today={today} />
       {!isSent && last && (
         <p className="text-muted-foreground text-sm">
           {t({

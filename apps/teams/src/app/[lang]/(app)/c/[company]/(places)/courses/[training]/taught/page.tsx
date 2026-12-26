@@ -7,6 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Page({
   params,
+  searchParams,
 }: PageProps<"/[lang]/c/[company]/courses/[training]/taught">) {
-  return <TaughtPage params={params} place="courses" />;
+  return <TaughtPage params={params} place="courses" searchParams={searchParams} />;
 }

@@ -12,6 +12,7 @@ import {
   ProgressNames,
   Said,
 } from "@/components/results/progress";
+import { ToTeach } from "@/components/results/to-teach";
 import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
@@ -157,7 +158,12 @@ function Going({
     <>
       <Progress company={company} {...seen} />
       <News company={company} news={seen.news} trainingId={trainingId} />
-      {whoHasIt && <WriteTo company={company} isOnItsPage today={today} {...whoHasIt} />}
+      {whoHasIt &&
+        (seen.isInPerson ? (
+          <ToTeach company={company} isOnItsPage thing={whoHasIt.thing} today={today} />
+        ) : (
+          <WriteTo company={company} isOnItsPage today={today} {...whoHasIt} />
+        ))}
       {team && <ProgressNames company={company} people={team} today={today} />}
       {canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects

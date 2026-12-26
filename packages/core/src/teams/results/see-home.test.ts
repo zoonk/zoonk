@@ -3,9 +3,20 @@ import { addDays } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
 import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
+import { leaveUnsigned } from "../_test-utils/unsigned-work";
 import { seeHome } from "./see-home";
 
 describe("what waits for whoever runs a company", () => {
+  it("counts the signatures that are missing, however long ago somebody was taught", async () => {
+    const world = await makeTeamsWorld();
+    const { trainingId } = await leaveUnsigned(world, ["nina", "marcus"]);
+    const { decisions } = await get(world, { capability: seeHome });
+
+    expect(decisions.filter(({ kind }) => kind === "signatures")).toStrictEqual([
+      { count: 2, kind: "signatures", trainings: [{ id: trainingId, title: "How we lift" }] },
+    ]);
+  });
+
   it("counts who still has a law's course, and leaves out one that only whoever asks still has", async () => {
     const world = await makeTeamsWorld();
     const { trainingId } = world.forklifts;

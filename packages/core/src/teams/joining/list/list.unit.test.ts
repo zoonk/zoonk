@@ -48,9 +48,14 @@ function tab(name: string, people: readonly string[]) {
   return { name, rows: [["Nome"], ...people.map((person) => [person])] };
 }
 
+const ledBy = (lead: string, people: string[]) => [
+  ["Nome", "Gestor"],
+  ...people.map((person) => [person, lead]),
+];
+
 async function teamsOf(tabs: Parameters<typeof makeWorkbook>[0]) {
   const { listed } = readDropped(await openTabs(tabs), { country: "BR", known: [], today: TODAY });
-  return listed.map(({ name, team }) => [name, team]);
+  return listed.map(({ name, teams: [team = null] }) => [name, team]);
 }
 
 function wordLine(text: string): string {
@@ -150,6 +155,7 @@ describe("reading a list of people", () => {
       firstDay: "2026-03-02",
       language: null,
       lead: "Leo Martins",
+      leads: [{ lead: "Leo Martins", team: "Support" }],
       mistyped: null,
       name: "Nina Park",
       notDay: null,
@@ -157,7 +163,7 @@ describe("reading a list of people", () => {
       place: null,
       row: 0,
       sheet: null,
-      team: "Support",
+      teams: ["Support"],
       unread: null,
     });
 
@@ -188,7 +194,7 @@ describe("reading a list of people", () => {
         firstDay: "2026-03-04",
         name: "Ana Souza",
         number: "0012",
-        team: "Recepção",
+        teams: ["Recepção"],
       },
     ]);
   });
@@ -207,10 +213,10 @@ describe("reading a list of people", () => {
         "Park, Nina;nina@finch.example;Support\nCho, Dan;dan@finch.example;Support\nLee, Bo;bo@finch.example;Shops\nBell, Al;al@finch.example;Shops",
       ),
     ).resolves.toMatchObject([
-      { email: "nina@finch.example", name: "Nina Park", team: "Support" },
+      { email: "nina@finch.example", name: "Nina Park", teams: ["Support"] },
       { name: "Dan Cho" },
       { name: "Bo Lee" },
-      { name: "Al Bell", team: "Shops" },
+      { name: "Al Bell", teams: ["Shops"] },
     ]);
   });
 
@@ -251,7 +257,7 @@ describe("reading a list of people", () => {
     const line = "Bea Morgan, bea2@finch.example, Shops";
 
     await expect(readList(line, "US", ["Shops"])).resolves.toMatchObject([
-      { email: "bea2@finch.example", name: "Bea Morgan", team: "Shops", unread: null },
+      { email: "bea2@finch.example", name: "Bea Morgan", teams: ["Shops"], unread: null },
     ]);
 
     expect(planList({ known: [], listed: await readList(line) })).toMatchObject({
@@ -271,14 +277,16 @@ describe("reading a list of people", () => {
       ].join("\n"),
     );
 
-    expect(mixed.map(({ email, name, team }) => [name, email, team])).toStrictEqual([
-      ["Júlia Ferreira", null, null],
-      ["Wesley Santos", null, null],
-      ["Roberto Nascimento", "roberto@ipe.example", "Empilhadeira"],
-      ["Cida Alves", null, "Recepção"],
-      ["Caio", "caio@ipe.example", "Vendas"],
-      ["José Lima", "jose@ipe.example", "Empilhadeira"],
-    ]);
+    expect(mixed.map(({ email, name, teams: [team = null] }) => [name, email, team])).toStrictEqual(
+      [
+        ["Júlia Ferreira", null, null],
+        ["Wesley Santos", null, null],
+        ["Roberto Nascimento", "roberto@ipe.example", "Empilhadeira"],
+        ["Cida Alves", null, "Recepção"],
+        ["Caio", "caio@ipe.example", "Vendas"],
+        ["José Lima", "jose@ipe.example", "Empilhadeira"],
+      ],
+    );
   });
 
   // As the empty field shows it in each language (`apps/teams/messages`).
@@ -322,7 +330,7 @@ describe("reading a list of people", () => {
       ].join("\n"),
     );
 
-    expect(listed.map(({ name, team }) => [name, team])).toStrictEqual([
+    expect(listed.map(({ name, teams: [team = null] }) => [name, team])).toStrictEqual([
       ["Alan DPT Weiss", null],
       ["Priya Raman", null],
       ["Ortega Tomas", null],
@@ -364,7 +372,7 @@ describe("reading a list of people", () => {
       "2026-12-14",
     ]);
 
-    expect(listed.filter(({ team, unread }) => team || unread)).toStrictEqual([]);
+    expect(listed.filter(({ teams, unread }) => teams.length > 0 || unread)).toStrictEqual([]);
   });
 
   it.each([
@@ -375,7 +383,7 @@ describe("reading a list of people", () => {
   ])("reads %s", async (line, day) => {
     const [person] = await readList(line, "BR");
 
-    expect(person).toMatchObject({ firstDay: day, team: null });
+    expect(person).toMatchObject({ firstDay: day, teams: [] });
   });
 
   it("joins one person of two sheets, and says which sheet each came from", () => {
@@ -405,7 +413,9 @@ describe("reading a list of people", () => {
       { country: "US", today: TODAY },
     );
 
-    expect(listed.map(({ email, name, sheet, team }) => [name, email, team, sheet])).toStrictEqual([
+    expect(
+      listed.map(({ email, name, sheet, teams: [team = null] }) => [name, email, team, sheet]),
+    ).toStrictEqual([
       ["Nina Park", "nina@a.example", "Cooks", "Shop"],
       ["Leo Martins", null, null, "Shop"],
       ["Bo Li", null, null, "Shop"],
@@ -569,6 +579,60 @@ describe("reading a list of people", () => {
     ).resolves.toStrictEqual([
       ["Bruna Reis", null],
       ["Caio Melo", null],
+    ]);
+  });
+
+  it("lets whoever leads one of somebody's teams lead that one alone", async () => {
+    const tabs = [
+      { name: "Boa Vista", rows: ledBy("Ana Reis", ["Sérgio Melo", "Caio Dias", "Davi Nunes"]) },
+      { name: "Olinda", rows: ledBy("Bia Lima", ["Sérgio Melo", "Eva Prado", "Gil Rocha"]) },
+    ];
+
+    const { listed } = readDropped(await openTabs(tabs), {
+      country: "BR",
+      known: [],
+      today: TODAY,
+    });
+
+    expect(planList({ known: [], listed }).added.slice(0, 1)).toMatchObject([
+      {
+        leads: [
+          { lead: "Ana Reis", team: "Boa Vista" },
+          { lead: "Bia Lima", team: "Olinda" },
+        ],
+        name: "Sérgio Melo",
+        teams: ["Boa Vista", "Olinda"],
+      },
+    ]);
+  });
+
+  it("puts somebody on two tabs, or on two lines, in both teams", async () => {
+    const onTabs = readDropped(
+      await openTabs([
+        tab("Boa Vista", ["Sérgio Melo", "Ana Dias", "Bia Lima", "Caio Reis"]),
+        tab("Olinda", ["Sérgio Melo", "Davi Nunes", "Eva Prado", "Gil Rocha"]),
+      ]),
+      { country: "BR", known: [], today: TODAY },
+    );
+
+    expect(onTabs.listed.filter(({ name }) => name === "Sérgio Melo")).toMatchObject([
+      { teams: ["Boa Vista", "Olinda"] },
+    ]);
+
+    const listed = await readList(
+      "Name,Team\nSam Okafor,Kitchen\nAna Dias,Kitchen\nSam Okafor,Counter",
+    );
+
+    const { doubts } = planList({ known: [], listed });
+
+    // Nothing tells the two lines apart, so the page starts with a yes.
+    expect(doubts).toMatchObject([{ into: 0, isLikely: true, row: 2 }]);
+
+    const answers = Object.fromEntries(doubts.map(({ id }) => [id, true]));
+
+    expect(planList({ answers, known: [], listed }).added).toMatchObject([
+      { name: "Sam Okafor", teams: ["Kitchen", "Counter"] },
+      { name: "Ana Dias" },
     ]);
   });
 
@@ -926,6 +990,7 @@ describe("what a list would do", () => {
         firstDay: null,
         language: null,
         lead: null,
+        leads: [],
         mistyped: null,
         name,
         notDay: null,
@@ -933,7 +998,7 @@ describe("what a list would do", () => {
         place: null,
         row,
         sheet: null,
-        team: null,
+        teams: [],
         unread: null,
       })),
     });

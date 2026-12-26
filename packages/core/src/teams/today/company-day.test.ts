@@ -1,6 +1,8 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { get } from "../_test-utils/ask-teams";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { oweMessage } from "../messages/owe-message";
 import { takeMessage } from "../messages/send-messages";
 import { finishWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
@@ -14,6 +16,7 @@ import {
   oweReminders,
   renew,
 } from "./company-day";
+import { seeToday } from "./see-today";
 
 const WEDNESDAY = new Date("2026-06-03T08:12:00Z");
 const MONDAY = new Date("2026-06-08T08:12:00Z");
@@ -50,6 +53,28 @@ async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?:
   return training.id;
 }
 
+/** Something of it is theirs to do, on their own screen. */
+async function askToSign(world: TeamsWorld, trainingId: string) {
+  const policyHash = "how-we-talk";
+
+  await world.db
+    .insert(tables.teamsTexts)
+    .values({ hash: policyHash, kind: "policy", language: "en", words: "Nobody is touched." });
+
+  await world.db
+    .update(tables.teamsTrainings)
+    .set({ policyHash })
+    .where(eq(tables.teamsTrainings.id, trainingId));
+}
+
+/** Given to Nina alone on June 1, with nothing else due. */
+async function giveForTheTenth() {
+  const world = await makeTeamsWorld();
+  await world.db.update(tables.teamsWorks).set({ dueOn: null });
+  vi.setSystemTime(new Date("2026-06-01T08:12:00Z"));
+  return { trainingId: await giveByDay(world, { dueOn: new Date("2026-06-10") }), world };
+}
+
 const worksOfNina = (world: TeamsWorld, trainingId: string) =>
   world.db.query.teamsWorks.findMany({
     orderBy: { round: "asc" },
@@ -60,11 +85,9 @@ describe("a company's morning", () => {
   beforeEach(() => vi.useFakeTimers({ now: WEDNESDAY, toFake: ["Date"] }));
 
   it("writes a week and two days before a day, once each, and never to somebody away", async () => {
-    const world = await makeTeamsWorld();
+    const { trainingId, world } = await giveForTheTenth();
     const { organizationId, people } = world;
-    await world.db.update(tables.teamsWorks).set({ dueOn: null });
-    vi.setSystemTime(new Date("2026-06-01T08:12:00Z"));
-    await giveByDay(world, { dueOn: new Date("2026-06-10") });
+    await askToSign(world, trainingId);
 
     const morning = async (day: string) => {
       const now = new Date(`${day}T08:12:00Z`);
@@ -90,6 +113,53 @@ describe("a company's morning", () => {
         personId: people.nina.id,
       })),
     );
+  });
+
+  it("reminds whoever teaches it of what only a person can teach, and never the one who'd be taught", async () => {
+    const { trainingId, world } = await giveForTheTenth();
+    const { organizationId, people } = world;
+    vi.setSystemTime(WEDNESDAY);
+    await oweReminders({ now: WEDNESDAY, organizationId });
+
+    const messages = await world.db.query.teamsMessages.findMany();
+
+    // Leo leads Nina.
+    expect(messages).toMatchObject([
+      { about: `${trainingId}/2026-06-10`, kind: "toTeach", personId: people.leo.id },
+    ]);
+
+    const now = new Date("2026-06-03T14:00:00Z");
+
+    await expect(takeMessage({ id: messages[0]?.id ?? "", now })).resolves.toMatchObject({
+      facts: {
+        names: ["Nina Park"],
+        path: `/required/${trainingId}/taught?by=2026-06-10`,
+        title: "Harassment at work",
+      },
+    });
+
+    const { assignmentId } = foundRow(
+      await world.db.query.teamsWorks.findFirst({ where: { trainingId } }),
+    );
+
+    // Whatever was owed to Nina goes, as nothing of it is theirs to start.
+    await db.transaction(async (tx) => {
+      const owed = { notBefore: now, personId: people.nina.id };
+      await oweMessage(tx, { ...owed, about: "2026-06-10", kind: "dueSoon" });
+      await oweMessage(tx, { ...owed, about: assignmentId, kind: "given" });
+    });
+
+    const toNina = await world.db.query.teamsMessages.findMany({
+      where: { personId: people.nina.id },
+    });
+
+    await expect(
+      Promise.all(toNina.map(({ id }) => takeMessage({ id, now }))),
+    ).resolves.toStrictEqual([null, null]);
+
+    const { open } = await get(world, { as: "nina", capability: seeToday });
+
+    expect(open.filter((item) => item.trainingId === trainingId)).toStrictEqual([]);
   });
 
   it("brings back who was away, with their days added, and starts next year's round clean", async () => {

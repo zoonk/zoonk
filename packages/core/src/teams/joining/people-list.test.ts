@@ -171,7 +171,11 @@ describe("bringing people from a list", () => {
       expect(plan?.added).toHaveLength(148);
       expect(plan?.added.filter(({ email }) => email === null)).toHaveLength(52);
 
-      expect(plan?.added[0]).toMatchObject({ email: "p0@finch.example", team: TEAMS[0] });
+      // Their two lines are one person, in both teams.
+      expect(plan?.added[0]).toMatchObject({
+        email: "p0@finch.example",
+        teams: [TEAMS[0], "Finance"],
+      });
 
       const pressed = await Promise.all(
         [1, 2].map(() => addPeopleFromList({ answers: {}, company, left: [], listId })),
@@ -275,8 +279,8 @@ describe("bringing people from a list", () => {
       );
 
       expect(second.plan).toMatchObject({
-        added: [{ email: "dee@finch.example", name: "Dee Fox", team: "Shops" }],
-        changed: [{ email: null, name: "Ada Bell", team: "Sales" }],
+        added: [{ email: "dee@finch.example", name: "Dee Fox", teams: ["Shops"] }],
+        changed: [{ email: null, name: "Ada Bell", teams: ["Sales"] }],
         missing: [{ name: "Bo Lin" }],
         same: 1,
       });

@@ -16,6 +16,7 @@ import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { readCoverage } from "../required/_utils/coverage";
 import { takesClass } from "../required/_utils/takes-class";
+import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { findNews, findTraining } from "./_utils/find-training";
 import { readTopics } from "./_utils/read-topics";
 import { countStates } from "./_utils/work-state";
@@ -113,6 +114,9 @@ export const seeProgress = defineTeamsRead({
     /** Whether it helped, for five people or more. */
     helped: z.enum(["nearly", "notYet", "yes"]).nullable(),
     isGoing: z.boolean(),
+    isInPerson: z
+      .boolean()
+      .describe("Only a person can teach it: there is nothing of it on a screen"),
     keeper: z.object({ canSay: z.boolean(), id: uuidSchema(), name: z.string() }).nullable(),
     languages: z.array(z.string()),
     lawGiving: lawGivingSchema,
@@ -132,12 +136,13 @@ export const seeProgress = defineTeamsRead({
   run: async ({ actor, db: client, now }, { trainingId }) => {
     const { timeZone, today } = await readToday(client, now);
 
-    const [training, coverage, topics, isGoing, news] = await Promise.all([
+    const [training, coverage, topics, isGoing, news, inPerson] = await Promise.all([
       findTraining(client, trainingId),
       readCoverage(client, { today, trainingIds: [trainingId] }),
       readTopics(client, { actor, trainingId }),
       isStillGoing(client, { now, trainingId }),
       readNews(client, { timeZone, trainingId }),
+      findTaughtInPerson(client, { trainingIds: [trainingId] }),
     ]);
 
     const { all, done, missing } = coverage(trainingId);
@@ -155,6 +160,7 @@ export const seeProgress = defineTeamsRead({
       hard: topics.hard,
       helped: topics.helped,
       isGoing,
+      isInPerson: inPerson.has(trainingId),
       keeper: actor.seesNames
         ? training.keeper && {
             ...training.keeper,

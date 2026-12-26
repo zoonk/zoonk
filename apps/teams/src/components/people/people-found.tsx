@@ -45,7 +45,7 @@ export function PeopleFound({
   const choices = useListChoices(list);
   const { address } = company;
   const { doubts, isFirst, same, teamDoubts } = list;
-  const { changing, coming, input, isNobody, missing, out, takeOut, toTeam } = choices;
+  const { changing, coming, input, isNobody, missing, out, takeOut, toTeams } = choices;
   const isNewAlone = changing.length + missing.length === 0;
   const isCounted = coming.length > 0 && (isFirst ? out.size > 0 : isNewAlone);
 
@@ -114,14 +114,17 @@ export function PeopleFound({
         isFirst={isFirst}
         onChange={takeOut}
         out={out}
-        people={choices.listed.map(({ team, ...person }) => ({ ...person, team: toTeam(team) }))}
+        people={choices.listed.map(({ teams, ...person }) => ({
+          ...person,
+          teams: toTeams(teams),
+        }))}
       />
       <NewTeams onChange={(id, isOut) => takeOut([id], isOut)} out={out} teams={choices.newTeams} />
       <ListedPeople
         onChange={takeOut}
         out={out}
-        people={list.changed.map(({ email, firstDay, id, name, number, place, team }) => ({
-          facts: [toTeam(team), email, place, number, toStart(firstDay)],
+        people={list.changed.map(({ email, firstDay, id, name, number, place, teams }) => ({
+          facts: [...toTeams(teams), email, place, number, toStart(firstDay)],
           key: id,
           name,
         }))}
@@ -134,6 +137,7 @@ export function PeopleFound({
       />
       <ListNotes
         mistyped={list.mistyped.filter((slip) => coming.some(({ name }) => name === slip.name))}
+        inTeams={coming.flatMap(({ name, teams }) => (toTeams(teams).length > 1 ? [name] : []))}
         same={same}
         unread={list.unread}
       />

@@ -17,7 +17,7 @@ const factsShape = {
   email: z.string().nullable(),
   firstDay: z.string().nullable(),
   language: z.enum(SUPPORTED_LOCALES).nullable(),
-  lead: z.string().nullable(),
+  leads: z.array(z.object({ lead: z.string(), team: z.string() })),
   name: z.string(),
   number: z.string().nullable(),
   place: z.string().nullable(),
@@ -25,12 +25,13 @@ const factsShape = {
 
 const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
+  lead: z.string().nullable(),
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),
   notDay: z.string().nullable().default(null),
   row: z.int(),
   sheet: z.string().nullable().default(null),
-  team: z.string().nullable(),
+  teams: z.array(z.string()),
   unread: z.string().nullable().default(null),
 });
 
@@ -140,7 +141,8 @@ const sideSchema = z.object({
 const readPersonSchema = z.object({
   email: z.string().nullable(),
   name: z.string(),
-  team: z.string().nullable(),
+  /** More than one for whoever is on two tabs, or twice in a column of teams. */
+  teams: z.array(z.string()),
 });
 
 export const planSchema = z.object({
@@ -163,6 +165,8 @@ export const planSchema = z.object({
     z.object({
       first: sideSchema,
       id: z.string(),
+      /** The line it's asked about, when both are on the list. */
+      into: z.int().nullable(),
       isLikely: z.boolean(),
       knownId: uuidSchema().nullable(),
       row: z.int(),

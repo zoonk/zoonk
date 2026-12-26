@@ -10,7 +10,7 @@ import { findLaw, toPersonReader, toPlace } from "../../required/law-reader";
 import { findOurTrainings } from "../../required/our-trainings";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 import { isFirstClass } from "./first-class";
-import { type FinishedWork, listNeeds } from "./list-needs";
+import { type FinishedWork, isTaughtInPerson, listNeeds } from "./list-needs";
 
 export const WITH_ITS_RULES = {
   with: {
@@ -190,5 +190,24 @@ export function listWorkNeeds(
     reader,
     training: work.training,
     work: { ...work, ...saved },
+  });
+}
+
+export function isClassOnly({
+  card,
+  channels,
+  company,
+  isWritten,
+  reader,
+  work,
+}: OpenWork): boolean {
+  return isTaughtInPerson({
+    card,
+    channels,
+    company,
+    hasEditions: Boolean(work.training?.editions.length),
+    isWritten,
+    reader,
+    training: work.training,
   });
 }

@@ -9,6 +9,8 @@ export type ListedPerson = {
   firstDay: string | null;
   language: SupportedLocale | null;
   lead: string | null;
+  /** Each beside the team it was written with: whoever leads one of somebody's teams doesn't lead the other. */
+  leads: { lead: string; team: string }[];
   /** What stood for an email and isn't one. */
   mistyped: string | null;
   name: string;
@@ -19,7 +21,7 @@ export type ListedPerson = {
   row: number;
   /** Of a workbook with people on more than one. */
   sheet: string | null;
-  team: string | null;
+  teams: string[];
   /**
    * What stood beside them that we couldn't place, from a line or two somebody typed. Empty for a longer list: a column
    * nobody asked for, such as pay, is never kept.
@@ -167,6 +169,7 @@ export function readPeople(
       whole: turnName(written.name, familyFirst) || null,
     });
 
+    const [lead, team] = [cell(row, "lead"), cell(row, "team")];
     const day = cell(row, "firstDay");
     const firstDay = readFirstDay(day, { order, today });
 
@@ -181,7 +184,8 @@ export function readPeople(
         email,
         firstDay,
         language: readLanguage(cell(row, "language")),
-        lead: cell(row, "lead"),
+        lead,
+        leads: lead && team ? [{ lead, team }] : [],
         mistyped: email ? null : (readMistyped(cell(row, "email")) ?? written.mistyped),
         name: toNameCase(name),
         notDay: firstDay ? null : day,
@@ -189,7 +193,7 @@ export function readPeople(
         place: cell(row, "place"),
         row: index,
         sheet: null,
-        team: cell(row, "team"),
+        teams: team ? [team] : [],
         unread: readUnread(row),
       },
     ];

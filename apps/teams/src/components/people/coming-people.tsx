@@ -38,8 +38,8 @@ export function ComingPeople({
         key={sheet}
         onChange={onChange}
         out={out}
-        people={listed.map(({ email, firstDay, name, row, team }) => ({
-          facts: [team, email, toStart(firstDay)],
+        people={listed.map(({ email, firstDay, name, row, teams }) => ({
+          facts: [...teams, email, toStart(firstDay)],
           key: String(row),
           name,
         }))}

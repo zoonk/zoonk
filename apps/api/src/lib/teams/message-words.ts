@@ -10,6 +10,7 @@ import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
 import { writeNowOwns } from "./now-owns-words";
 import { writeAnswer, writeQuestion } from "./question-words";
 import { writeShown } from "./shown-words";
+import { writeToTeach } from "./to-teach-words";
 import { writeAnswered, writeWrong } from "./wrong-words";
 
 type Writers = {
@@ -261,6 +262,8 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  toTeach: writeToTeach,
 
   wrong: writeWrong,
 

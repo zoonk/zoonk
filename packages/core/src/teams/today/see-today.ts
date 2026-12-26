@@ -23,6 +23,7 @@ import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
+import { byDayThenLength, getTheirDay } from "./_utils/their-day";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
 
@@ -69,7 +70,11 @@ function toLength(
   { course, needs }: { course?: OutlinedCourse; needs: readonly WorkNeed[] },
 ) {
   if (!course) {
-    return { ...NO_COURSE, minutes: kind === "situation" ? PRACTICE_MINUTES : null };
+    return {
+      ...NO_COURSE,
+      minutes: kind === "situation" ? PRACTICE_MINUTES : null,
+      waitsFor: needs[0] ?? null,
+    };
   }
 
   const [next] = listLeft(course);
@@ -101,21 +106,6 @@ async function readCourses(
 
   return new Map(
     courses.flatMap((course) => (course?.work ? [[course.work.id, course] as const] : [])),
-  );
-}
-
-type Placed = Pick<TodayItem, "atTime" | "dueOn" | "id" | "minutes">;
-
-/** Something whose day passed stays first until it's done. */
-export function byDayThenLength(a: Placed, b: Placed): number {
-  const day = ({ dueOn }: Placed) => (dueOn ? Number(dueOn) : Infinity);
-  const length = ({ minutes }: Placed) => minutes ?? 0;
-
-  return (
-    (day(a) === day(b) ? 0 : day(a) - day(b)) ||
-    (a.atTime ?? "").localeCompare(b.atTime ?? "") ||
-    length(a) - length(b) ||
-    a.id.localeCompare(b.id)
   );
 }
 
@@ -157,7 +147,7 @@ async function readOpenWork(
   const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
 
   const toItem = (work: (typeof works)[number]): TodayItem => {
-    const { assignmentId, dueOn, id, kind, situationId, startedOn, trainingId } = work;
+    const { assignmentId, id, kind, situationId, startedOn, trainingId } = work;
     const assignment = assignments.find((item) => item.id === assignmentId);
     const training = trainings.find((item) => item.id === trainingId);
     const situation = situations.find((item) => item.id === situationId);
@@ -166,7 +156,7 @@ async function readOpenWork(
     return {
       ...toLength(kind, { course: courses.get(id), needs: needs.get(id) ?? [] }),
       atTime: assignment?.atTime ?? null,
-      dueOn: isExcused ? null : dueOn,
+      dueOn: getTheirDay(work, { needs: needs.get(id), today }),
       givenBy: nameOf(assignment?.givenById),
       id,
       isExcused,
@@ -182,7 +172,10 @@ async function readOpenWork(
   };
 
   return works
-    .filter(({ id, kind }) => kind !== "training" || courses.has(id))
+    .filter(
+      ({ id, kind }) =>
+        kind !== "training" || courses.has(id) || needs.get(id)?.[0] === "signature",
+    )
     .map((work) => toItem(work))
     .toSorted(byDayThenLength);
 }

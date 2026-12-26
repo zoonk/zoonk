@@ -14,7 +14,9 @@ import { readWaitingProposals } from "../proposals/see-proposals";
 import { listLate, listMissingNeeds } from "../required/company-part";
 import { listBlankCourses } from "../trainings/list-blank-courses";
 import { notExcusedOn } from "../work/_utils/not-excused";
+import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { countLearners } from "./_utils/count-learners";
+import { readSignatures } from "./_utils/read-signatures";
 import { findWhoseDay } from "./_utils/whose-day";
 import { countStates } from "./_utils/work-state";
 
@@ -51,9 +53,17 @@ const decisionSchema = z.discriminatedUnion("kind", [
   z.object({
     dueOn: z.date(),
     id: uuidSchema(),
+    /** Somebody has to teach it, so it opens the class to record. */
+    isInPerson: z.boolean(),
     kind: z.literal("due"),
     title: z.string(),
     toGo: z.int(),
+  }),
+  /** Whoever took it and has only a name to sign, on a screen or on the sheet somebody prints. */
+  z.object({
+    count: z.int(),
+    kind: z.literal("signatures"),
+    trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
   }),
   z.object({
     id: uuidSchema(),
@@ -91,6 +101,10 @@ async function readDue(
     with: { training: { columns: { id: true, title: true } } },
   });
 
+  const inPerson = await findTaughtInPerson(db, {
+    trainingIds: works.flatMap(({ training }) => training?.id ?? []),
+  });
+
   return [...Map.groupBy(works, ({ training }) => training?.id ?? "").values()].flatMap((them) => {
     const [first] = them;
     const hasOthers = them.some(({ personId }) => personId !== mine);
@@ -101,6 +115,7 @@ async function readDue(
           {
             dueOn: dueOn ?? first.dueOn,
             id: first.training.id,
+            isInPerson: inPerson.has(first.training.id),
             kind: "due" as const,
             title: first.training.title,
             toGo: countStates(people).people,
@@ -191,36 +206,39 @@ async function readDecisions(
   }: { db: PeopleDb; now: Date; organizationId: string; personId: string },
   today: Date,
 ): Promise<Decision[]> {
-  const [waiting, proposals, trainings, notes, due, otherLanguages] = await Promise.all([
-    db.query.teamsPeople.findMany({
-      columns: { name: true },
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
-    }),
-    readWaitingProposals(db, { organizationId, take: MOST_PROPOSALS }),
-    db.query.teamsTrainings.findMany({
-      orderBy: (row) => [desc(row.updatedAt), asc(row.id)],
-      where: {
-        OR: [
-          { state: "draft" },
-          {
-            OR: [{ askKeeperOn: { lte: today } }, { cardId: { isNotNull: true } }],
-            state: "ready",
-          },
-        ],
-      },
-      with: {
-        editions: { columns: { courseId: true, id: true } },
-        keeper: { columns: { id: true, name: true } },
-      },
-    }),
-    db.query.teamsNotes.findMany({
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: { answeredAt: { isNull: true }, toId: personId },
-    }),
-    readDue({ db, personId }, today),
-    readOtherLanguages(db, now),
-  ]);
+  const [waiting, proposals, trainings, notes, due, signatures, otherLanguages] = await Promise.all(
+    [
+      db.query.teamsPeople.findMany({
+        columns: { name: true },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
+      }),
+      readWaitingProposals(db, { organizationId, take: MOST_PROPOSALS }),
+      db.query.teamsTrainings.findMany({
+        orderBy: (row) => [desc(row.updatedAt), asc(row.id)],
+        where: {
+          OR: [
+            { state: "draft" },
+            {
+              OR: [{ askKeeperOn: { lte: today } }, { cardId: { isNotNull: true } }],
+              state: "ready",
+            },
+          ],
+        },
+        with: {
+          editions: { columns: { courseId: true, id: true } },
+          keeper: { columns: { id: true, name: true } },
+        },
+      }),
+      db.query.teamsNotes.findMany({
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        where: { answeredAt: { isNull: true }, toId: personId },
+      }),
+      readDue({ db, personId }, today),
+      readSignatures(db, { now, organizationId }),
+      readOtherLanguages(db, now),
+    ],
+  );
 
   const titles = await db.query.teamsTrainings.findMany({
     columns: { id: true, title: true },
@@ -246,6 +264,7 @@ async function readDecisions(
       })),
     ...toProposalRow(proposals),
     ...due,
+    ...(signatures.count > 0 ? [{ ...signatures, kind: "signatures" as const }] : []),
     ...otherLanguages,
     ...trainings.flatMap((training) => toCourseRow(training, { blank, today })),
   ];

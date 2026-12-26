@@ -69,22 +69,22 @@ export const readPeopleList = defineTeamsRead({
 
     return {
       ...plan,
-      added: added.map(({ email, firstDay, name, rows, teams: [team = null] }) => ({
+      added: added.map(({ email, firstDay, name, rows, teams }) => ({
         email,
         firstDay,
         name,
         row: firstRowOf({ rows }),
         sheet: sheetOf.get(firstRowOf({ rows })) ?? null,
-        team,
+        teams,
       })),
-      changed: changed.map(({ after, id, name, teams: [team = null] }) => ({
+      changed: changed.map(({ after, id, name, teams }) => ({
         email: after.email ?? null,
         firstDay: after.firstDay ?? null,
         id,
         name,
         number: after.number ?? null,
         place: after.place ?? null,
-        team,
+        teams,
       })),
       fileName: list.fileName,
       id: listId,

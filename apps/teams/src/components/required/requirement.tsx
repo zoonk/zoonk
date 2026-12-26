@@ -65,7 +65,7 @@ function RecordAction({ company, required }: Shown) {
 
   return (
     <EnterLink href={getRequirementPath(company, required.id, "/taught")}>
-      {required.taught === "inPerson"
+      {required.taught === "inPerson" || required.isInPerson
         ? t({
             description:
               "[navigation-action] Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
@@ -88,7 +88,7 @@ function NextStep({ company, required }: Shown) {
     return null;
   }
 
-  if (!isTaughtHere(required)) {
+  if (!isTaughtHere(required) || required.isInPerson) {
     return <RecordAction company={company} required={required} />;
   }
 
@@ -119,7 +119,10 @@ function NextStep({ company, required }: Shown) {
 function hasNextStep(required: Requirement): boolean {
   return (
     required.isReady &&
-    (!isTaughtHere(required) || !required.isGiven || listOpen(required).length > 0)
+    (!isTaughtHere(required) ||
+      required.isInPerson ||
+      !required.isGiven ||
+      listOpen(required).length > 0)
   );
 }
 

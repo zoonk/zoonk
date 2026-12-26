@@ -9,6 +9,7 @@ import { type TeamsActor } from "../access/teams-actor";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { getEdition } from "../trainings/get-edition";
+import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { readTopics } from "./_utils/read-topics";
 import { toState, workStateSchema } from "./_utils/work-state";
 
@@ -55,7 +56,11 @@ export const seeMyTeam = defineTeamsRead({
     hard: z.string().nullable(),
     more: z.int(),
     now: thingSchema
-      .extend({ minutes: z.int().nullable(), people: z.array(waitingSchema) })
+      .extend({
+        isInPerson: z.boolean(),
+        minutes: z.int().nullable(),
+        people: z.array(waitingSchema),
+      })
       .nullable(),
     people: z.array(rowSchema),
     shown: z.array(shownSchema),
@@ -122,6 +127,7 @@ export const seeMyTeam = defineTeamsRead({
 
     const things = ordered.slice(0, MOST_THINGS);
     const nearest = ordered.find(({ open }) => open.length > 0);
+    const inPerson = await findTaughtInPerson(db, { trainingIds: nearest ? [nearest.id] : [] });
 
     return {
       hard: topics.hard[0] ?? null,
@@ -129,6 +135,7 @@ export const seeMyTeam = defineTeamsRead({
       now: nearest
         ? {
             ...toThing(nearest),
+            isInPerson: inPerson.has(nearest.id),
             minutes: await readMinutes(nearest, actor),
             people: nearest.open
               .map(({ dueOn, person }) => ({ ...person, dueOn }))
