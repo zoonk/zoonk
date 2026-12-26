@@ -47,7 +47,7 @@ struct CourseArtwork: View {
       Color.muted
 
       Image(systemName: "book.closed.fill")
-        .typeStyle(.heroTitle.weight(.medium))
+        .typeStyle(.heroTitle.weight(.medium).symbol())
         .symbolRenderingMode(.hierarchical)
         .foregroundStyle(Color.mutedForeground)
     }

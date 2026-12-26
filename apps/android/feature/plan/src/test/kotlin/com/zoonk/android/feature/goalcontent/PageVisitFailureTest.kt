@@ -101,7 +101,7 @@ class PageVisitFailureTest {
                     opens()
                 }
             }
-        val model = ChapterViewModel(GoalContentStore(api, cache), key)
+        val model = ChapterViewModel(GoalContentStore(api, cache, timeZone = { "UTC" }), key)
         check(model.visit, leaveFirst, model::practice) { model.state.outcome }
     }
 

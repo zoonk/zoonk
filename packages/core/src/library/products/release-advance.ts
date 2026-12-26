@@ -14,22 +14,13 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCacheTag } from "../../cache/tags";
 import { toProvenanceData } from "../_utils/library-rows";
 import { readLessonMap } from "../lessons/lesson-map";
+import { findVersionToken } from "./release-claims";
 import { type ReleaseComparisonResult } from "./release-comparison";
 
 /** Enough of a long changelog to hold one release's notes. */
 const NOTES_WINDOW = 60_000;
 /** Text before the release's name, where a changelog puts its date and heading. */
 const NOTES_LEAD = 500;
-
-/** Where `token` first stands alone: "Product 1" and "2" never match inside "Product 12". */
-function findToken({ text, token }: { text: string; token: string | null }): number {
-  if (!token) {
-    return -1;
-  }
-
-  const escaped = token.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
-  return text.search(new RegExp(`(?<![\\p{L}\\p{N}.])${escaped}(?![\\p{L}\\p{N}]|\\.\\p{N})`, "u"));
-}
 
 /**
  * A changelog lists every release, so a course catching up on an older one reads from where the
@@ -44,8 +35,8 @@ function toReleaseNotes({
   text: string;
   version: string | null;
 }): string {
-  const byName = findToken({ text, token: name });
-  const found = byName === -1 ? findToken({ text, token: version }) : byName;
+  const byName = findVersionToken({ text, version: name });
+  const found = byName === -1 && version ? findVersionToken({ text, version }) : byName;
   const start = Math.max(0, found - NOTES_LEAD);
 
   return text.slice(start, start + NOTES_WINDOW);

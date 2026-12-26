@@ -82,6 +82,8 @@ function toOwnUnitSql(organizationId: string): SQL {
 
 type Listing = { after?: string; show: "history" | "waiting" };
 
+type FoundBatch = { batchId: string; fixIds: string[]; id: string };
+
 /** One row per batch, by its newest fix, so a page never splits or repeats one. */
 function findNewest({ after, organizationId, show }: Listing & { organizationId: string }) {
   const own = sql`fix.organization_id = ${organizationId}::uuid`;
@@ -94,19 +96,17 @@ function findNewest({ after, organizationId, show }: Listing & { organizationId:
   const before = after && isUuid(after) ? sql`WHERE newest.id < ${after}::uuid` : sql``;
 
   return db
-    .execute<{ batchId: string; id: string }>(sql`
-    SELECT newest.batch_id::text AS "batchId", newest.id::text AS id FROM (
-      SELECT DISTINCT ON (fix.batch_id) fix.batch_id, fix.id FROM content_fixes fix
-      WHERE ${shown} ORDER BY fix.batch_id, fix.id DESC
+    .execute<FoundBatch>(sql`
+    SELECT newest.batch_id::text AS "batchId", newest.id::text AS id, newest.fix_ids AS "fixIds" FROM (
+      SELECT fix.batch_id, (array_agg(fix.id ORDER BY fix.id DESC))[1] AS id,
+        array_agg(fix.id::text) AS fix_ids
+      FROM content_fixes fix WHERE ${shown} GROUP BY fix.batch_id
     ) newest ${before} ORDER BY newest.id DESC LIMIT ${PAGE_SIZE + 1}`)
     .then(({ rows }) => rows);
 }
 
 /** A full page of what this person or tool may see: one left out makes room for the next. */
-async function findShown(
-  actor: BrandActor,
-  { after, show }: Listing,
-): Promise<{ batchId: string; id: string }[]> {
+async function findShown(actor: BrandActor, { after, show }: Listing): Promise<FoundBatch[]> {
   const found = await findNewest({ after, organizationId: actor.organizationId, show });
   const shown = await withoutTeamOnly(found, actor);
   const last = found.at(-1);
@@ -160,8 +160,8 @@ export async function listBrandChanges({
     ...include,
     orderBy: { id: "asc" },
     where: {
-      OR: [{ organizationId: company }, { id: { in: firsts.map((fix) => fix.id) } }],
-      batchId: { in: firsts.map((fix) => fix.batchId) },
+      OR: [{ organizationId: company }, { id: { in: firsts.flatMap((batch) => batch.fixIds) } }],
+      batchId: { in: firsts.map((batch) => batch.batchId) },
     },
   });
 

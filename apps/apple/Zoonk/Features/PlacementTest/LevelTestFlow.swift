@@ -489,7 +489,7 @@ struct LevelTestFlow: View {
     isAnswering = true
     let sent = SentAnswer(
       answer: answer, sender: answer.isDontKnow ? .notSure : .check,
-      measuredMs: Int(shownAt.duration(to: .now).components.seconds * 1000), failed: failedAnswer)
+      measuredMs: shownAt.duration(to: .now).milliseconds, failed: failedAnswer)
 
     tasks.run {
       defer { isAnswering = false }

@@ -301,7 +301,7 @@ export function compareLayout(
     const style = getComputedStyle(element);
     const fill = style.backgroundColor !== "rgba(0, 0, 0, 0)";
     const border = Number(style.borderTopWidth.replace("px", "")) > 0;
-    const ring = /(?:^|,\s*)\S+ 0px 0px 0px [1-9]/u.test(style.boxShadow);
+    const ring = globalThis.zoonkPage.rings(element).length > 0;
 
     const control = element.matches(
       "button, input, select, textarea, img, video, canvas, [role=button], [role=tab], [role=radio], [role=checkbox], [role=option]",

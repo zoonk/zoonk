@@ -2,8 +2,6 @@ import "server-only";
 import { findTwinCandidates, mergeSkillTwins } from "@zoonk/ai/tasks/curriculum/_utils/skill-twins";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { type LibraryIdentityItem } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { safeAsync } from "@zoonk/utils/error";
-import { logWarning } from "@zoonk/utils/logger";
 import {
   type CurriculumAnalytics,
   type CurriculumScope,
@@ -12,6 +10,11 @@ import {
 import { type GoalSkillGraph } from "./save-goal-skills";
 
 type GraphSkill = GoalSkillGraph["skills"][number];
+
+export type TwinQuestion = { siblings: GraphSkill[]; skill: GraphSkill };
+
+/** A skill's key and the key of the earlier skill it repeats. */
+export type SkillTwin = readonly [string, string];
 
 function toIdentityItem({
   scope,
@@ -28,46 +31,13 @@ function toIdentityItem({
   };
 }
 
-async function findTwinOf({
-  analytics,
-  scope,
-  siblings,
-  skill,
+function listCandidates({
+  graph,
+  newKeys,
 }: {
-  analytics?: CurriculumAnalytics;
-  scope: CurriculumScope;
-  siblings: readonly GraphSkill[];
-  skill: GraphSkill;
-}): Promise<[string, string] | null> {
-  if (siblings.length === 0) {
-    return null;
-  }
-
-  const { data, error } = await safeAsync(() =>
-    decideLibraryIdentity({
-      analytics,
-      candidates: siblings.map((sibling) => ({
-        id: sibling.key,
-        item: toIdentityItem({ scope, skill: sibling }),
-      })),
-      subject: {
-        goal: scope.generalGoal,
-        item: toIdentityItem({ scope, skill }),
-        kind: "skill",
-        language: scope.language,
-      },
-    }),
-  );
-
-  if (error) {
-    logWarning("Checking a skill for a twin failed; it's kept apart", error.name);
-  }
-
-  const twin = siblings.find((sibling) => sibling.key === data?.match?.id);
-  return twin ? [skill.key, twin.key] : null;
-}
-
-function listQuestions({ graph, newKeys }: { graph: GoalSkillGraph; newKeys?: readonly string[] }) {
+  graph: GoalSkillGraph;
+  newKeys?: readonly string[];
+}): TwinQuestion[] {
   const candidates = findTwinCandidates(graph.skills);
 
   if (!newKeys) {
@@ -76,25 +46,23 @@ function listQuestions({ graph, newKeys }: { graph: GoalSkillGraph; newKeys?: re
 
   const isNew = (skill: GraphSkill) => newKeys.includes(skill.key);
 
-  return candidates.flatMap(({ siblings, skill }) => {
-    const newSiblings = siblings.filter((sibling) => isNew(sibling));
-    return isNew(skill) && newSiblings.length > 0 ? [{ siblings: newSiblings, skill }] : [];
-  });
+  return candidates.flatMap(({ siblings, skill }) =>
+    isNew(skill) ? [{ siblings: siblings.filter((sibling) => isNew(sibling)), skill }] : [],
+  );
 }
 
-export async function mergeGraphSkillTwins({
-  analytics,
+/** A private graph has none: its skills never reach the shared decision. */
+export function listTwinQuestions({
   graph,
   newKeys,
   scope,
 }: {
-  analytics?: CurriculumAnalytics;
   graph: GoalSkillGraph;
   newKeys?: readonly string[];
   scope: CurriculumScope;
-}): Promise<GoalSkillGraph> {
+}): TwinQuestion[] {
   if (scope.ownerId) {
-    return graph;
+    return [];
   }
 
   const scopeOf = (skill: GraphSkill) => {
@@ -102,20 +70,52 @@ export async function mergeGraphSkillTwins({
     return getGraphCourseScope({ course, scope });
   };
 
-  const decided = await Promise.all(
-    listQuestions({ graph, newKeys }).map(({ siblings, skill }) =>
-      findTwinOf({
-        analytics,
-        scope,
-        siblings: siblings.filter((sibling) => {
-          const candidate = scopeOf(sibling);
-          const current = scopeOf(skill);
-          return candidate.audience === current.audience && candidate.country === current.country;
-        }),
-        skill,
-      }),
-    ),
-  );
+  return listCandidates({ graph, newKeys }).flatMap(({ siblings, skill }) => {
+    const { audience, country } = scopeOf(skill);
 
-  return mergeSkillTwins({ graph, twins: new Map(decided.filter((twin) => twin !== null)) });
+    const comparable = siblings.filter((sibling) => {
+      const candidate = scopeOf(sibling);
+      return candidate.audience === audience && candidate.country === country;
+    });
+
+    return comparable.length > 0 ? [{ siblings: comparable, skill }] : [];
+  });
+}
+
+/** One model call. A failed one throws, so its workflow step tries again. */
+export async function findSkillTwin({
+  analytics,
+  question: { siblings, skill },
+  scope,
+}: {
+  analytics?: CurriculumAnalytics;
+  question: TwinQuestion;
+  scope: CurriculumScope;
+}): Promise<SkillTwin | null> {
+  const { match } = await decideLibraryIdentity({
+    analytics,
+    candidates: siblings.map((sibling) => ({
+      id: sibling.key,
+      item: toIdentityItem({ scope, skill: sibling }),
+    })),
+    subject: {
+      goal: scope.generalGoal,
+      item: toIdentityItem({ scope, skill }),
+      kind: "skill",
+      language: scope.language,
+    },
+  });
+
+  const twin = siblings.find((sibling) => sibling.key === match?.id);
+  return twin ? [skill.key, twin.key] : null;
+}
+
+export function mergeGraphSkillTwins({
+  graph,
+  twins,
+}: {
+  graph: GoalSkillGraph;
+  twins: readonly SkillTwin[];
+}): GoalSkillGraph {
+  return mergeSkillTwins({ graph, twins: new Map(twins) });
 }

@@ -271,6 +271,8 @@ fun TodayGoalPage(
                         skip = viewModel::skipMissions,
                         restore = viewModel::restoreMission,
                         busy = switching || viewModel.changingMissions,
+                        failed = viewModel.missionsFailed,
+                        visit = viewModel.missionsVisit,
                     ),
                 weeklyRecap = weeklyRecap,
             )

@@ -1,5 +1,5 @@
 import { type BrowserContext, type Page, request as apiRequest } from "@playwright/test";
-import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "@zoonk/core/auth/ott-state";
+import { getLoginStateCookieName } from "@zoonk/core/auth/ott-state";
 import { db, foundRow } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { type E2EUser, createE2EUser, generateOneTimeToken } from "@zoonk/e2e/fixtures/users";
@@ -92,7 +92,7 @@ async function signInInAnotherTab({ context, user }: { context: BrowserContext; 
   const state = crypto.randomUUID();
 
   await context.addCookies([
-    { name: ONE_TIME_TOKEN_LOGIN_STATE_COOKIE, sameSite: "Lax", url: getBaseURL(), value: state },
+    { name: getLoginStateCookieName(state), sameSite: "Lax", url: getBaseURL(), value: state },
   ]);
 
   const other = await context.newPage();

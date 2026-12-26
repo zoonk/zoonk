@@ -310,6 +310,7 @@
     <string name="onboarding_date_not_booked">Not booked yet</string>
     <string name="onboarding_date_remove">Remove date</string>
     <string name="onboarding_date_label">Date</string>
+    <string name="onboarding_date_passed">Pick a date after today.</string>
     <string name="onboarding_decide_later">Decide later</string>
     <string name="onboarding_buddy_title">Choose your buddy</string>
     <string name="onboarding_buddy_description">Your AI study buddy will guide you through your first lesson and plan.</string>

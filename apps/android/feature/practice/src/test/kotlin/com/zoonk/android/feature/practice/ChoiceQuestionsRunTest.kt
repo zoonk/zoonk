@@ -60,7 +60,6 @@ class ChoiceQuestionsRunTest {
                     words = TrueFalseWords.TrueFalse,
                     app = AppContainer.preview(rule.activity),
                     screen = "test-out",
-                    askedIn = "sitting",
                     pending = pending,
                     failures = 0,
                     onAnswer = { _, answer ->

@@ -31,6 +31,7 @@ struct DuelIntroStage: View {
         shield
         prize
       }
+      .stageReadoutRoom()
     }
     .task {
       guard celebrates, challenge.status == .ready else { return }

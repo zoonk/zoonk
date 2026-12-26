@@ -116,19 +116,23 @@ export async function claimRunToken(token: string): Promise<RunTokenClaim> {
   return toClaim({ conflict: await retry.getConflict(), hook: retry });
 }
 
-export function acquireRunToken(token: string): Promise<RunTokenClaim> {
-  return repeatUntil({
+/**
+ * Takes the token once its holder ends, for the caller to dispose when its own work does. `waited`
+ * says another run held it first, so what this one came to do may be done. After `joinRun`'s longest
+ * wait `conflict` is still set, and the caller decides whether to go on without the token.
+ */
+export function acquireRunToken(token: string): Promise<RunTokenClaim & { waited: boolean }> {
+  return repeatUntil<RunTokenClaim & { waited: boolean }>({
     done: (current) => current.conflict === null,
-    run: () => claimRunToken(token),
+    run: async (previous) => ({ ...(await claimRunToken(token)), waited: previous !== undefined }),
     times: MAX_JOIN_POLLS,
     wait: () => sleep(JOIN_POLL),
   });
 }
 
 /**
- * Takes the token once its holder ends, and says whether it did. Runs waiting on one holder then take
- * turns instead of all resuming together. After `joinRun`'s longest wait it returns false, and the
- * caller decides whether to go on without the token, as a joined run does.
+ * `acquireRunToken` for a token this run keeps until it ends: taking it again in the same run would
+ * wait on itself. Says whether it took it.
  */
 export async function waitForRunToken(token: string): Promise<boolean> {
   const claim = await acquireRunToken(token);

@@ -2450,6 +2450,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -14850,6 +14851,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -42061,6 +42063,14 @@
       "OwnedCertificate": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "Course: whom it was written for when the certificate was earned. Null for a general audience, and for language levels",
+            "type": "string",
+            "enum": [
+              "practitioner"
+            ]
+          },
           "canDo": {
             "type": "array",
             "items": {
@@ -42219,6 +42229,7 @@
           }
         },
         "required": [
+          "audience",
           "canDo",
           "category",
           "code",
@@ -54431,6 +54442,14 @@
       "OwnedCertificateFacts": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "Course: whom it was written for when the certificate was earned. Null for a general audience, and for language levels",
+            "type": "string",
+            "enum": [
+              "practitioner"
+            ]
+          },
           "canDo": {
             "type": "array",
             "items": {
@@ -54569,6 +54588,7 @@
           }
         },
         "required": [
+          "audience",
           "canDo",
           "category",
           "code",
@@ -89886,7 +89906,7 @@
           },
           "hint": {
             "nullable": true,
-            "description": "`manyUnknown`: the last five answers in a row were \"I don't know yet\"",
+            "description": "`manyUnknown`: the last 3 answers in a row were \"I don't know yet\"",
             "type": "string",
             "enum": [
               "manyUnknown"
@@ -91867,6 +91887,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "audience": {
+                  "nullable": true,
+                  "description": "Whom the course is written for; null for a general audience",
+                  "type": "string",
+                  "enum": [
+                    "practitioner"
+                  ]
+                },
                 "courseLevel": {
                   "nullable": true,
                   "type": "string",
@@ -91879,6 +91907,7 @@
                 }
               },
               "required": [
+                "audience",
                 "courseLevel"
               ],
               "additionalProperties": false
@@ -103009,7 +103038,7 @@
           },
           "dateProblem": {
             "nullable": true,
-            "description": "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: always for `passed` and `today`, which no plan can be made for, and for `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned",
+            "description": "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned, and also when it passed or is today: `steps` asks for `targetDate` again then",
             "oneOf": [
               {
                 "type": "object",

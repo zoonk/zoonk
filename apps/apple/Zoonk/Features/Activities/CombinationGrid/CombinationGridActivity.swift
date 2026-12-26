@@ -6,7 +6,7 @@ extension ActivityRenderer {
     expected: {
       .grid(CombinationGrid.cells($0))
     },
-    question: { fields, work in
+    question: { fields, _, work in
       guard CombinationGrid.isFillable(fields) else { return .ready }
       guard let fill: [String?] = work.value("fill"), !fill.contains(nil) else { return .filling }
       let active: Int? = work.value("activeCell")

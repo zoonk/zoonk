@@ -3,6 +3,7 @@ import { type LessonStepAnswer } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { type OnceGrade, gradeAnswerOnce } from "./grade-answer-once";
 import { asksModel, gradeLessonAnswer } from "./grade-lesson-answer";
+import { findSharedVerdict } from "./grade-typed-step";
 import { type findPlayableStepRow } from "./lesson-rows";
 import { type PracticeAnswer } from "./practice-answers";
 import { loadSentReplies } from "./sent-replies";
@@ -107,6 +108,7 @@ export async function gradeRunAnswer({
     answer,
     attemptId,
     durationMs,
+    findShared: () => findSharedVerdict({ answer, lesson: row.lesson, step }),
     grade: async (useModel) =>
       gradeLessonAnswer({
         answer,

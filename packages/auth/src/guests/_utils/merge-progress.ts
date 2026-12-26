@@ -1,61 +1,44 @@
-import { sql } from "@zoonk/db";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { sql, tables } from "@zoonk/db";
+import { type GuestLinkContext, moveRows } from "./move-rows";
 
-export async function mergeDailyProgress({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_days AS (
-      DELETE FROM daily_progress
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO daily_progress (
-      id, user_id, date, day_of_week, correct_answers, incorrect_answers,
-      lessons_completed, brain_power_earned, time_spent_seconds, energy_at_end
-    )
-    SELECT id, ${userId}::uuid, date, day_of_week, correct_answers, incorrect_answers,
-      lessons_completed, brain_power_earned, time_spent_seconds, energy_at_end
-    FROM guest_days
-    ORDER BY date
-    ON CONFLICT (user_id, date) DO UPDATE SET
+export function mergeDailyProgress(context: GuestLinkContext) {
+  return moveRows(context, {
+    key: [tables.dailyProgress.date],
+    table: tables.dailyProgress,
+    update: sql`
       correct_answers = daily_progress.correct_answers + EXCLUDED.correct_answers,
       incorrect_answers = daily_progress.incorrect_answers + EXCLUDED.incorrect_answers,
       lessons_completed = daily_progress.lessons_completed + EXCLUDED.lessons_completed,
       brain_power_earned = daily_progress.brain_power_earned + EXCLUDED.brain_power_earned,
       time_spent_seconds = daily_progress.time_spent_seconds + EXCLUDED.time_spent_seconds,
-      energy_at_end = GREATEST(daily_progress.energy_at_end, EXCLUDED.energy_at_end)
-  `);
+      energy_at_end = GREATEST(daily_progress.energy_at_end, EXCLUDED.energy_at_end)`,
+  });
 }
 
-export async function mergeUserProgress({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.execute(sql`
-    WITH guest_progress AS (
-      DELETE FROM user_progress
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO user_progress (id, user_id, current_energy, total_brain_power, last_active_at)
-    SELECT id, ${userId}::uuid, current_energy, total_brain_power, last_active_at
-    FROM guest_progress
-    ON CONFLICT (user_id) DO UPDATE SET
+export function mergeUserProgress(context: GuestLinkContext) {
+  return moveRows(context, {
+    key: [],
+    table: tables.userProgress,
+    update: sql`
       current_energy = GREATEST(user_progress.current_energy, EXCLUDED.current_energy),
       total_brain_power = user_progress.total_brain_power + EXCLUDED.total_brain_power,
-      last_active_at = GREATEST(user_progress.last_active_at, EXCLUDED.last_active_at)
-  `);
+      last_active_at = GREATEST(user_progress.last_active_at, EXCLUDED.last_active_at)`,
+  });
 }
 
 /** Removing the guest profile first frees its unique active goal before the account takes it. */
 export async function mergeLearningProfile({
-  guestUserId,
-  transaction,
-  userId,
   sessionId,
   takeGuestAddressForm = false,
   takeGuestTools = true,
+  ...context
 }: GuestLinkContext & {
   sessionId?: string;
   takeGuestAddressForm?: boolean;
   takeGuestTools?: boolean;
 }) {
+  const { guestUserId, transaction, userId } = context;
+
   // The session hook saves the sign-in's country before Better Auth links the guest, in a row
   // stamped with the session's start on both timestamps. A row still carrying that stamp holds
   // only that guess, so the guest's row replaces it and keeps the guess only when it has no
@@ -74,28 +57,13 @@ export async function mergeLearningProfile({
   `)
   ).rows;
 
-  await transaction.execute(sql`
-    WITH guest_profile AS (
-      DELETE FROM user_learning_profiles
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO user_learning_profiles (
-      id, user_id, address_form, buddy_kind, buddy_name, buddy_glasses,
-      active_goal_id, memory_enabled, sounds_enabled, share_usage_data, home_country,
-      suggested_tools, created_at, updated_at
-    )
-    SELECT id, ${userId}::uuid,
-      CASE WHEN ${takeGuestAddressForm} THEN address_form END,
-      buddy_kind, buddy_name, buddy_glasses,
-      active_goal_id, memory_enabled, sounds_enabled, share_usage_data,
-      COALESCE(home_country, ${sessionRow?.home_country ?? null}),
-      CASE WHEN ${takeGuestTools} THEN suggested_tools ELSE ARRAY[]::text[] END,
-      created_at, updated_at
-    FROM guest_profile
-    ON CONFLICT (user_id) DO UPDATE SET
+  await moveRows(context, {
+    key: [],
+    table: tables.userLearningProfiles,
+    update: sql`
       active_goal_id = COALESCE(EXCLUDED.active_goal_id, user_learning_profiles.active_goal_id),
       address_form = CASE WHEN ${takeGuestAddressForm} THEN EXCLUDED.address_form ELSE user_learning_profiles.address_form END,
+      left_handed = user_learning_profiles.left_handed OR EXCLUDED.left_handed,
       share_usage_data = COALESCE(user_learning_profiles.share_usage_data, EXCLUDED.share_usage_data),
       home_country = COALESCE(user_learning_profiles.home_country, EXCLUDED.home_country),
       suggested_tools = COALESCE(NULLIF(user_learning_profiles.suggested_tools, ARRAY[]::text[]), EXCLUDED.suggested_tools),
@@ -104,6 +72,11 @@ export async function mergeLearningProfile({
         THEN user_learning_profiles.buddy_name ELSE EXCLUDED.buddy_name END,
       buddy_glasses = CASE WHEN user_learning_profiles.buddy_kind IS NOT NULL
         THEN user_learning_profiles.buddy_glasses ELSE EXCLUDED.buddy_glasses END,
-      updated_at = clock_timestamp()
-  `);
+      updated_at = clock_timestamp()`,
+    values: {
+      address_form: sql`CASE WHEN ${takeGuestAddressForm} THEN address_form END`,
+      home_country: sql`COALESCE(home_country, ${sessionRow?.home_country ?? null})`,
+      suggested_tools: sql`CASE WHEN ${takeGuestTools} THEN suggested_tools ELSE ARRAY[]::text[] END`,
+    },
+  });
 }

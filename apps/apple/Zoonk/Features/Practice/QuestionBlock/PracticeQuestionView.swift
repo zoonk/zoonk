@@ -33,9 +33,8 @@ struct PracticeQuestionView: View {
   /// The question before it shared its text, so a long one folds.
   let continuesSet: Bool
   let askedIn: String?
-  let recordingQuestions: (prompts: [String], current: Int)?
   let transcript: [PracticeTranscriptLine]?
-  let served: ServedPlays?
+  let mock: ServedPlays?
   @Binding var draft: PracticeAnswer?
   let onSubmit: (PracticeAnswer) -> Void
   private var part = Part.whole
@@ -47,8 +46,7 @@ struct PracticeQuestionView: View {
     allowsBlank: Bool = false, result: PracticeItemResult? = nil,
     isLocked: Bool = false,
     continuesSet: Bool = false, askedIn: String? = nil,
-    recordingQuestions: (prompts: [String], current: Int)? = nil,
-    transcript: [PracticeTranscriptLine]? = nil, served: ServedPlays? = nil,
+    transcript: [PracticeTranscriptLine]? = nil, mock: ServedPlays? = nil,
     draft: Binding<PracticeAnswer?>, onSubmit: @escaping (PracticeAnswer) -> Void = { _ in }
   ) {
     self.question = question
@@ -59,9 +57,8 @@ struct PracticeQuestionView: View {
     self.isLocked = isLocked
     self.continuesSet = continuesSet
     self.askedIn = askedIn
-    self.recordingQuestions = recordingQuestions
     self.transcript = transcript
-    self.served = served
+    self.mock = mock
     _draft = draft
     self.onSubmit = onSubmit
   }
@@ -129,7 +126,7 @@ struct PracticeQuestionView: View {
     if let set = question.set {
       ItemSetStimulusView(
         set: set, continued: continuesSet, askedIn: askedIn,
-        recordingQuestions: recordingQuestions, transcript: transcript, served: served)
+        transcript: transcript, mock: mock)
     }
 
     ItemSupportView(context: question.context, image: question.image, visual: question.visual)
@@ -156,7 +153,7 @@ struct PracticeQuestionView: View {
     }
   }
 
-  private var responseContent: some View {
+  @ViewBuilder private var responseContent: some View {
     PracticeItemView(
       question: question, labels: labels, allowsBlank: allowsBlank,
       result: result,

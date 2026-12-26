@@ -1,5 +1,6 @@
 import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { usesAny } from "@/lib/words";
 import {
   type BrandAcademy,
   type BrandAcademyCourse,
@@ -7,6 +8,7 @@ import {
   writeBrandAcademy,
 } from "@zoonk/ai/tasks/brands/write-brand-academy";
 import { holdsPassage } from "@zoonk/core/brands/pages/brand-page-claims";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { TEST_CASES } from "./test-cases";
 
@@ -80,7 +82,7 @@ const checkAcademy: TaskCodeChecks<WriteBrandAcademyExpected> = ({ output, testC
     .filter(({ quote }) => !holdsPassage(pages, quote));
 
   const shelfNames = new Set([...academy.shelves, ...known].map((shelf) => shelf.for));
-  const text = JSON.stringify(academy).toLowerCase();
+  const text = collectJsonStrings(academy).join("\n");
 
   const checks = [
     {
@@ -139,10 +141,7 @@ const checkAcademy: TaskCodeChecks<WriteBrandAcademyExpected> = ({ output, testC
       passed: new Set(all.flatMap(({ question }) => question ?? [])).size >= answers,
       problem: "Leaves out what customers asked",
     },
-    ...absent.map((word) => ({
-      passed: !text.includes(word.toLowerCase()),
-      problem: `Holds "${word}"`,
-    })),
+    ...absent.map((word) => ({ passed: !usesAny(text, [word]), problem: `Holds "${word}"` })),
   ];
 
   return summarizeChecks(checks);

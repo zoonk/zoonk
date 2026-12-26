@@ -328,7 +328,7 @@ private struct StoryEnergyScreen: View {
   private var after: Double { energy.change?.after ?? Double(energy.reached) }
 
   private func percent(_ value: Double) -> String {
-    (value / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+    (value / 100).formatted(.share())
   }
 
   /// Drawn like the level beat: the battery, its name, then its number under it.
@@ -532,7 +532,7 @@ private struct StoryCertificateScreen: View {
     case .course:
       if let level = facts.courseLevel {
         String(
-          localized: "\(String(localized: level.localizedTitle)) complete!",
+          localized: "\(String(localized: level.title(audience: facts.audience))) complete!",
           table: "Certificates",
           comment:
             "Title when the learner finished a level: a CEFR language level, such as B1, or a course's level, such as Beginner"
@@ -600,6 +600,7 @@ private struct StoryWeekScreen: View {
     } readouts: {
       if let ask {
         ReminderAskTime(ask: ask)
+          .stageReadoutRoom()
       }
     }
   }

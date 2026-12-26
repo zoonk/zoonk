@@ -2,7 +2,7 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
-import { findHoldStep } from "../brands/steps/hold-steps";
+import { settleHoldStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { type ChapterMindMapInput } from "./chapter-mind-map-input";
@@ -22,6 +22,8 @@ import {
 } from "./steps/chapter-mind-map-steps";
 
 export type ChapterMindMapResult = { hasImage: boolean };
+
+type MindMapRun = Parameters<typeof checkMindMapStep>[0];
 
 const LESSON_POLL = "10s";
 const MAX_LESSON_POLLS = 240;
@@ -63,59 +65,70 @@ async function writeLessons({
   }
 }
 
-export async function chapterMindMapWorkflow({
-  analytics,
-  chapterId,
-  lessons,
-  redraw,
-}: ChapterMindMapInput): Promise<ChapterMindMapResult> {
+async function makeMap({
+  input: { analytics, chapterId, lessons, redraw },
+  run,
+}: {
+  input: ChapterMindMapInput;
+  run: MindMapRun;
+}): Promise<ChapterMindMapResult> {
+  const { runId } = run.analytics;
+
+  if (!redraw && !(await claimChapterMapStep({ chapterId, runId }))) {
+    return { hasImage: false };
+  }
+
+  if (lessons && lessons.ids.length > 0) {
+    await writeLessons({ analytics, chapterId, lessons });
+  }
+
+  const claimed = redraw
+    ? await claimMindMapRedrawStep({ chapterId, runId })
+    : await writeMindMapStructureStep(run);
+
+  if (!claimed) {
+    return { hasImage: false };
+  }
+
+  await drawMindMapStep(run);
+
+  const hasImage = await checkDrawnMap({
+    check: (candidate) => checkMindMapStep({ ...run, candidate }),
+    redraw: (corrections) => redrawMindMapStep({ ...run, corrections }),
+    remove: (imageUrl) => removeMindMapImageStep({ chapterId, imageUrl, runId }),
+    show: (candidate) => showMindMapCandidateStep({ candidate, chapterId, runId }),
+  });
+
+  if (redraw) {
+    await finishMindMapRedrawStep({ chapterId, runId });
+  }
+
+  return { hasImage };
+}
+
+/** A failed map can be asked for again at once, so its hold ends before it reads as failed. */
+export async function chapterMindMapWorkflow(
+  input: ChapterMindMapInput,
+): Promise<ChapterMindMapResult> {
   "use workflow";
 
-  const { workflowRunId } = getWorkflowMetadata();
-
-  const run = {
-    analytics: {
-      distinctId: analytics?.distinctId,
-      goalId: analytics?.goalId,
-      holdId: (await findHoldStep(chapterId, "map")) ?? undefined,
-      runId: workflowRunId,
-    },
-    chapterId,
-  };
+  const { workflowRunId: runId } = getWorkflowMetadata();
+  const { analytics, chapterId } = input;
+  const { distinctId, goalId, holdId } = analytics ?? {};
 
   try {
-    if (!redraw && !(await claimChapterMapStep({ chapterId, runId: workflowRunId }))) {
-      return { hasImage: false };
+    try {
+      return await makeMap({
+        input,
+        run: { analytics: { distinctId, goalId, holdId, runId }, chapterId },
+      });
+    } finally {
+      if (holdId) {
+        await settleHoldStep(holdId);
+      }
     }
-
-    if (lessons && lessons.ids.length > 0) {
-      await writeLessons({ analytics, chapterId, lessons });
-    }
-
-    const claimed = redraw
-      ? await claimMindMapRedrawStep({ chapterId, runId: workflowRunId })
-      : await writeMindMapStructureStep(run);
-
-    if (!claimed) {
-      return { hasImage: false };
-    }
-
-    await drawMindMapStep(run);
-
-    const hasImage = await checkDrawnMap({
-      check: (candidate) => checkMindMapStep({ ...run, candidate }),
-      redraw: (corrections) => redrawMindMapStep({ ...run, corrections }),
-      remove: (imageUrl) => removeMindMapImageStep({ chapterId, imageUrl, runId: workflowRunId }),
-      show: (candidate) => showMindMapCandidateStep({ candidate, chapterId, runId: workflowRunId }),
-    });
-
-    if (redraw) {
-      await finishMindMapRedrawStep({ chapterId, runId: workflowRunId });
-    }
-
-    return { hasImage };
   } catch (error) {
-    await failMindMapStep({ chapterId, runId: workflowRunId });
+    await failMindMapStep({ chapterId, runId });
     throw error;
   }
 }

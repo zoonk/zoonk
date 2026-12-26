@@ -53,6 +53,10 @@ data class MathWords(
     val because: String,
     val arrow: String,
     val modulo: String,
+    val composed: String,
+    val fromTo: (lower: String, upper: String) -> String,
+    val over: (lower: String) -> String,
+    val upTo: (upper: String) -> String,
 ) {
     companion object {
         fun from(resources: Resources): MathWords =
@@ -89,6 +93,10 @@ data class MathWords(
                 because = resources.getString(R.string.richtext_math_because),
                 arrow = resources.getString(R.string.richtext_math_arrow),
                 modulo = resources.getString(R.string.richtext_math_modulo),
+                composed = resources.getString(R.string.richtext_math_composed),
+                fromTo = { lower, upper -> resources.getString(R.string.richtext_math_from_to, lower, upper) },
+                over = { resources.getString(R.string.richtext_math_over, it) },
+                upTo = { resources.getString(R.string.richtext_math_up_to, it) },
             )
     }
 }
@@ -100,9 +108,14 @@ data class TypesetMath(
 
 /**
  * Some structured AI responses include JSON-escaped LaTeX commands as literal learner text, such
- * as `\\rightarrow`; main accepts that over-escaped shape, so this does too.
+ * as `\\rightarrow`; main accepts that over-escaped shape, so this does too. Over-escaping doubles
+ * `\begin` as well, so beside a plain `\begin` it's a row break.
  */
-private val OVER_ESCAPED_COMMAND = Regex("\\\\\\\\[A-Za-z]+")
+private val OVER_ESCAPED = Regex("""(?:\\\\){2}|\\\\[A-Za-z]+""")
+private val ENVIRONMENT = Regex("""(?<!\\)\\begin\s*\{""")
+
+/** A raised ring is a degree sign (`90^\circ`); on the line it composes functions (`f \circ g`). */
+private val RAISED_RING = Regex("""(\^\s*\{?\s*)\\circ(?![A-Za-z])""")
 private val SPACES = Regex("\\s+")
 
 /**
@@ -113,7 +126,13 @@ fun typesetMath(
     latex: String,
     words: MathWords,
 ): TypesetMath {
-    val source = latex.replace(OVER_ESCAPED_COMMAND) { it.value.substring(1) }
+    val repaired =
+        if (ENVIRONMENT.containsMatchIn(latex)) {
+            latex
+        } else {
+            latex.replace(OVER_ESCAPED) { it.value.drop(if (it.value.endsWith('\\')) 2 else 1) }
+        }
+    val source = repaired.replace(RAISED_RING) { "${it.groupValues[1]}\\degree" }
     val piece = MathParser(source, words).parse(until = null, style = Script.Normal)
     return TypesetMath(piece.forDisplay(), piece.spoken.trim().replace(SPACES, " "))
 }
@@ -151,11 +170,13 @@ private data class Piece(
     val plain: String get() = text.text
 
     fun forDisplay(): AnnotatedString {
-        if (BREAKABLE_GAP !in plain || plain.split(' ').any { it.length > SHORT_FORMULA }) return text
+        val keepsTogether = plain.split(' ').none { it.length > SHORT_FORMULA }
+        val shown = if (keepsTogether) plain.replace(BREAKABLE_GAP, OPERATOR_GAP.single()) else plain
 
         return buildAnnotatedString {
-            append(AnnotatedString(plain.replace(BREAKABLE_GAP, OPERATOR_GAP.single()), text.spanStyles))
+            append(AnnotatedString(shown.replace(RING, '°'), text.spanStyles))
             text.getStringAnnotations(0, text.length).forEach { addStringAnnotation(it.tag, it.item, it.start, it.end) }
+            plain.indices.filter { plain[it] == RING }.forEach { addStyle(SpanStyle(baselineShift = ON_THE_LINE), it, it + 1) }
         }
     }
 
@@ -174,6 +195,13 @@ private const val SHORT_FORMULA = 20
 
 private const val BREAKABLE_GAP = '\u2005'
 
+/**
+ * Function composition. The font has no such ring, and the system's is as faint as a dot. Its degree sign is the same ring in
+ * the letters' weight, so that stands on the line instead.
+ */
+private const val RING = '∘'
+private val ON_THE_LINE = BaselineShift(-0.33f)
+
 private const val FUNCTION_GAP = "\u2006"
 
 /** The longest part a fraction sets small around its slash. */
@@ -190,6 +218,9 @@ private class MathParser(
     private val words: MathWords,
 ) {
     private var index = 0
+
+    /** The matrices and systems being read, innermost last. */
+    private val environments = ArrayDeque<String>()
 
     fun parse(
         until: Char?,
@@ -221,11 +252,21 @@ private class MathParser(
                     }
 
                     '^', '_' -> {
-                        index++
-                        script(character == '^', style)
+                        if (result.plain.lastOrNull() in LIMIT_OPERATORS) {
+                            limits(style)
+                        } else {
+                            index++
+                            script(character == '^', style)
+                        }
                     }
 
-                    ' ', '&', '\n', '\t' -> {
+                    '&' -> {
+                        index++
+                        val isAligned = environments.lastOrNull()?.contains("align") ?: true
+                        run(if (isAligned) "" else "$OPERATOR_GAP$OPERATOR_GAP", style, italic = false).copy(spoken = " ")
+                    }
+
+                    ' ', '\n', '\t' -> {
                         index++
                         Piece.Empty
                     }
@@ -261,7 +302,7 @@ private class MathParser(
         if (style != Script.Normal || !(isBinary || text in RELATIONS)) return piece
 
         val last = result.plain.lastOrNull()
-        if (isBinary && (last == null || last in "$OPERATOR_GAP([{,")) return piece
+        if (isBinary && (last == null || last in "$OPERATOR_GAP\n([{,")) return piece
 
         val gap = Piece(AnnotatedString(OPERATOR_GAP), " ")
         val space = if (text == "±" || text == "∓") " " else BREAKABLE_GAP.toString()
@@ -286,6 +327,48 @@ private class MathParser(
             }
         return Piece(piece.text, spoken)
     }
+
+    /** Where a sum or an integral starts and ends, said as limits and never as an index and a power. */
+    private fun limits(line: Script): Piece {
+        var result = Piece.Empty
+        var lower = ""
+        var upper = ""
+        skipWhitespace()
+
+        while (index < source.length && source[index] in SCRIPT_MARKS) {
+            val raise = source[index++] == '^'
+            val piece = argument(line.child(raise))
+            result += piece
+            if (raise) upper = piece.spoken.trim() else lower = piece.spoken.trim()
+            skipWhitespace()
+        }
+
+        val spoken =
+            when {
+                lower.isNotEmpty() && upper.isNotEmpty() -> " ${words.fromTo(lower, upper)} "
+                lower.isNotEmpty() -> " ${words.over(lower)} "
+                upper.isNotEmpty() -> " ${words.upTo(upper)} "
+                else -> ""
+            }
+        return result.copy(spoken = spoken)
+    }
+
+    /** The end of a row, with its optional gap: `\\[4pt]`. */
+    private fun rowBreak(style: Script): Piece {
+        // A bracket after a space starts the next row instead.
+        if (source.getOrNull(index) == '[') optional(style)
+        skipWhitespace()
+        if (source.startsWith("\\end{", index)) return Piece.Empty
+        // Each row wears the brackets, since text can't draw one as tall as the rows.
+        val brackets = BRACKETS[environments.lastOrNull()]
+        val rows = bracket(brackets?.second, style) + run("\n", style, italic = false) + bracket(brackets?.first, style)
+        return rows.copy(spoken = ", ")
+    }
+
+    private fun bracket(
+        text: String?,
+        style: Script,
+    ): Piece = if (text == null) Piece.Empty else run(text, style, italic = false).copy(spoken = "")
 
     private fun scriptArgument(style: Script): Piece {
         if (index >= source.length) return Piece.Empty
@@ -373,6 +456,7 @@ private class MathParser(
         if (name.isEmpty()) {
             if (index >= source.length) return Piece.Empty
             val character = source[index++]
+            if (character == '\\' && environments.isNotEmpty()) return rowBreak(style)
 
             return when (character) {
                 '!' -> Piece.Empty
@@ -383,6 +467,7 @@ private class MathParser(
 
         return when (name) {
             "text", "mathrm", "textrm", "operatorname", "mbox", "textnormal" -> {
+                if (name == "operatorname" && source.getOrNull(index) == '*') index++
                 val words = textArgument(style)
                 if (words.plain.any(Char::isWhitespace)) {
                     words
@@ -531,12 +616,33 @@ private class MathParser(
                 Piece(accented(base, ACCENTS.getValue(name)).text, " $spoken ")
             }
 
-            "color", "textcolor", "begin", "end" -> {
+            "begin" -> {
+                val environment = textArgument(style).plain
+                if (environment == "array") textArgument(style)
+                environments.addLast(environment)
+                bracket(BRACKETS[environment]?.first, style)
+            }
+
+            "end" -> {
+                val environment = textArgument(style).plain
+                environments.removeLastOrNull()
+                bracket(BRACKETS[environment]?.second, style)
+            }
+
+            "color", "textcolor" -> {
                 textArgument(style)
                 Piece.Empty
             }
 
-            "left", "right", "big", "Big", "bigl", "bigr", "Bigl", "Bigr", "displaystyle", "textstyle", "limits" -> {
+            in DELIMITERS -> {
+                // A dot is a side with no bracket: `\left.`.
+                val start = index
+                skipWhitespace()
+                if (source.getOrNull(index) == '.') index++ else index = start
+                Piece.Empty
+            }
+
+            "displaystyle", "textstyle", "limits", "nolimits", "hline" -> {
                 Piece.Empty
             }
 
@@ -602,6 +708,7 @@ private class MathParser(
                 "∧" -> " ${words.both} "
                 "∴" -> " ${words.therefore} "
                 "∵" -> " ${words.because} "
+                "∘" -> " ${words.composed} "
                 "mod" -> " ${words.modulo} "
                 else -> SPOKEN_SYMBOLS[text] ?: text
             },
@@ -732,7 +839,24 @@ private class MathParser(
                 "⩾",
             )
 
-        val BINARY_OPERATORS = setOf("∖", "⊕", "⊗", "∨", "∧", "⊻", "mod", "+", "\u2212", "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆")
+        val BINARY_OPERATORS = setOf("∖", "⊕", "⊗", "∨", "∧", "⊻", "mod", "+", "\u2212", "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆", "∘")
+
+        /** Their scripts are where they start and end, never an index and a power. */
+        val LIMIT_OPERATORS = setOf('∑', '∏', '∫', '∮')
+
+        val DELIMITERS =
+            setOf("left", "right", "middle") +
+                listOf("big", "Big", "bigg", "Bigg").flatMap { listOf(it, "${it}l", "${it}r") }
+
+        val BRACKETS =
+            mapOf<String, Pair<String, String?>>(
+                "pmatrix" to ("(" to ")"),
+                "bmatrix" to ("[" to "]"),
+                "Bmatrix" to ("{" to "}"),
+                "vmatrix" to ("|$OPERATOR_GAP" to "$OPERATOR_GAP|"),
+                "Vmatrix" to ("‖$OPERATOR_GAP" to "$OPERATOR_GAP‖"),
+                "cases" to ("{" to null),
+            )
 
         /** Marks an exponent attaches to its base, said as themselves ("90°", "f′"). */
         val ATTACHED_MARKS = setOf("°", "′", "″", "∗", "*", "+", "−")
@@ -863,7 +987,7 @@ private class MathParser(
                 "oint" to "∮",
                 "partial" to "∂",
                 "nabla" to "∇",
-                "circ" to "°",
+                "circ" to "∘",
                 "degree" to "°",
                 "angle" to "∠",
                 "triangle" to "△",

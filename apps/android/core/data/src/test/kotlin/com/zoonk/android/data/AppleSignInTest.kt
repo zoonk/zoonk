@@ -17,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppleSignInTest {
@@ -89,6 +90,26 @@ class AppleSignInTest {
             assertEquals(SignInResult.SignedIn, sessions.completeAppleSignIn(callback(active)))
             assertEquals(SignInResult.Obsolete, sessions.completeAppleSignIn(callback(active)))
             assertEquals(1, exchanged.size)
+        }
+
+    @Test fun aDeviceThatCantReadOrClearTheSavedSignInFailsItInsteadOfCrashing() =
+        runTest {
+            val sessions = store().apply { restore() }
+            val state = sessions.start()
+            val saved = credentials
+            for (broken in listOf(
+                object : SessionCredentials by saved {
+                    override suspend fun pendingApple() = throw IOException("Keystore")
+                },
+                object : SessionCredentials by saved {
+                    override suspend fun writePendingApple(pending: PendingAppleSignIn?) = throw IOException("No space left on device")
+                },
+            )) {
+                credentials = broken
+                val reopened = store().apply { restore() }
+                assertEquals(SignInResult.Failed(ApiError.Unavailable), reopened.completeAppleSignIn(callback(state)))
+            }
+            assertTrue(exchanged.isEmpty())
         }
 
     @Test fun anErrorOnlyConsumesTheMatchingSlot() =

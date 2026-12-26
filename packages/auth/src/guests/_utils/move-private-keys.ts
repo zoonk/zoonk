@@ -1,6 +1,6 @@
 import { sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { type GuestLinkContext } from "./move-rows";
 
 /** Each table whose private rows carry their owner in a unique key, and the columns that key is unique with. */
 const OWNER_KEYS = [

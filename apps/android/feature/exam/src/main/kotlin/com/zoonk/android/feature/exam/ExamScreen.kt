@@ -323,7 +323,7 @@ private fun MocksRow(
 }
 
 /** The day before, on the day and after it, a mock exam isn't the page's main action. */
-private val ExamView.isLastDays: Boolean
+internal val ExamView.isLastDays: Boolean
     get() = stage == ExamView.Stage.DAY_BEFORE || stage == ExamView.Stage.EXAM_DAY || stage == ExamView.Stage.AFTER_EXAM
 
 private const val FROM_EXAM = "exam"

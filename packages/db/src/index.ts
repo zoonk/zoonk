@@ -64,6 +64,7 @@ export type {
   ProductRelease,
   PronunciationReview,
   Session,
+  SharedGrade,
   Skill,
   SkillPrerequisite,
   Source,
@@ -153,7 +154,7 @@ export { type Filter, matching } from "./matching";
 export { jsonAt } from "./json-at";
 export { foundRow, sameAs } from "./query-helpers";
 
-export { type AnyPgColumn } from "drizzle-orm/pg-core";
+export { type AnyPgColumn, type PgTable } from "drizzle-orm/pg-core";
 
 /** Drizzle's operators, so code that queries needs one import. */
 export {
@@ -164,6 +165,7 @@ export {
   count,
   desc,
   eq,
+  getColumns,
   gt,
   gte,
   inArray,

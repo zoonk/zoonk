@@ -117,13 +117,14 @@ struct ActivityRenderer: Sendable {
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canDraw: @escaping @Sendable (Fields) -> Bool = { _ in true },
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
-    question: (@MainActor @Sendable (Fields, ActivityWork) -> CanvasQuestion)? = nil,
+    question: (@MainActor @Sendable (Fields, ActivityCheck, ActivityWork) -> CanvasQuestion)? =
+      nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
     self.template = template
     self.question = { content, work in
       guard let question, let fields = try? content.fields(as: Fields.self) else { return .ready }
-      return question(fields, work)
+      return question(fields, content.check, work)
     }
     self.advanceTitle = advanceTitle
     self.personalHints = personalHints

@@ -17,7 +17,7 @@ struct LevelRange: Decodable, Hashable, Sendable {
   let low: String
 
   /// "B1–B2": never one level the answers can't promise.
-  var shown: String { low == high ? low : "\(low)–\(high)" }
+  var shown: String { rangeText(low, high) }
 }
 
 /// What a course's test asks before it starts: its ceiling and about how long it takes.

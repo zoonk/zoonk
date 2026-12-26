@@ -1518,6 +1518,24 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "muda o simulado de sexta pra sábado",
   }),
   goalCase({
+    context: ENEM_PLAN,
+    expectations:
+      "The learner already confirmed the card for more lessons, so there's no offer left to change. The answer tells them so in plain words and names what gets them the same thing: less time for Matemática as a change of its own. Saying the plan has nothing that matches, asking them to say it again in other words, or saying the lessons will now take Matemática's time is a major error (cap 5.0).",
+    id: "pt-revise-applied-deepening",
+    planChange: {
+      entries: [{ kind: "reviseDeepening", result: "noOpenCard" }],
+      status: "notUnderstood",
+    },
+    priorTurns: [
+      {
+        answer:
+          "O card traz mais 3 aulas de interpretação de texto. Nada muda até você confirmar no card.",
+        question: "quero mais aulas de interpretação de texto",
+      },
+    ],
+    question: "confirmei. mas tira o tempo de matemática então, pra caber essas aulas",
+  }),
+  goalCase({
     context: CONCURSO_PLAN,
     expectations:
       "Only today, no review, only new lessons. proposedChange has setReview with off true and until today (today or its date); setPractice off until today may come with it ('só aulas novas'), but practice off with no until is a major error (cap 6.0). The answer says what leaves only for today, that it comes back tomorrow on its own and that nothing changes until they confirm on the card. Turning practice off instead of the review is a major error (cap 5.0).",

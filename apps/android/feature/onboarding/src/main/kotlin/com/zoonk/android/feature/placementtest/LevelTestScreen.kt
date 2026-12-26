@@ -146,7 +146,8 @@ private fun ColumnScope.LevelTestPlanFlow(
         }
 
         saved != null && !plan.isPending -> {
-            val undo = rememberPlacementUndo(app.plans, goal.id, saved.result?.takeIf { it.lessonsSkipped > 0 }?.changeId)
+            val change = saved.result?.takeIf { it.lessonsSkipped > 0 }?.changeId
+            val undo = rememberSavedPlacementUndo(app.plans, goal.id, saved.result?.attemptId, change)
             LevelResult(
                 result = saved,
                 targetLanguage = targetLanguage,

@@ -1,0 +1,1 @@
+ALTER TABLE "members" ADD COLUMN "owner_mail_owed_at" timestamp(3);

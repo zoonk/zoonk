@@ -20,7 +20,7 @@ func subjectScore(share: Double?, qualifyingParts: [QualifyingPart]?, group: Str
   }
 
   guard let share, share > 0 else { return [] }
-  let percent = share.formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))
+  let percent = share.formatted(.share(digits: 2))
   return [
     String(
       localized: "\(percent) of your final score", table: "Exam", comment: "A subject's weight")
@@ -30,7 +30,7 @@ func subjectScore(share: Double?, qualifyingParts: [QualifyingPart]?, group: Str
 func minimumText(_ minimum: PointsMinimum, max: Double?) -> String {
   if minimum.unit == .percent {
     let percent = (minimum.value / 100).formatted(
-      .percent.precision(.fractionLength(0...3)).locale(.appLanguage))
+      .share(digits: 3))
     return String(localized: "Minimum to pass: \(percent) of the points", table: "Plan")
   }
   guard let max else {

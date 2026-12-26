@@ -127,10 +127,10 @@ class HintsModelTest {
             answer(hint("The value is written into the code."))
             assertEquals("The value is written into the code.", model.hint?.text)
 
-            model.change(null, edited = false)
+            model.change(edited = false)
             assertEquals("The value is written into the code.", model.hint?.text)
 
-            model.change(HintTarget.Line, 1)
+            model.change()
             assertNull(model.hint)
 
             model.ask(work)
@@ -153,7 +153,7 @@ class HintsModelTest {
         runTest(dispatcher) {
             model.ask(work)
             runCurrent()
-            model.change(HintTarget.Line, 2)
+            model.change()
             answer(hint("Look at line 2.", line = 2))
             assertNull(model.previous)
             assertNull(model.focus)
@@ -164,9 +164,9 @@ class HintsModelTest {
             assertTrue(model.solution)
             assertEquals(HintFocus(HintTarget.Line, 1), model.focus)
 
-            model.change(HintTarget.Line, 2)
+            model.change(edited = false)
             assertEquals(HintFocus(HintTarget.Line, 1), model.focus)
-            model.change(HintTarget.Line, 1)
+            model.change()
             assertNull(model.focus)
         }
 

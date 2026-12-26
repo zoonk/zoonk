@@ -10,6 +10,7 @@ import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { boundaries } from "../_test-utils/test-boundaries";
 import { claimGuestSpend, readGuestSpentMicros } from "./_utils/guest-spend-budget";
 import { getUsagePeriodStarts } from "./_utils/usage-periods";
+import { claimBundleInWrite, openUsageLedgerInWrite } from "./bundle-claims";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "./limits";
 import { reserveLessonDrawings } from "./reserve-lesson-drawings";
 
@@ -107,7 +108,7 @@ describe("what guests spend on company pages", () => {
     ]);
   });
 
-  it("charges the pictures of a company's lesson to its page, not to zoonk.com", async () => {
+  it("charges the pictures and maps of a company's lessons to its page, not to zoonk.com", async () => {
     const [organizationId, guest] = await Promise.all([page({ claimed: true }), userFixture()]);
     const lessonId = randomUUID();
     await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
@@ -136,6 +137,15 @@ describe("what guests spend on company pages", () => {
         }),
       ),
     ).resolves.toBe(true);
+
+    const viewer = { isGuest: true, tier: "guest" as const, userId: guest.id };
+    const claims = [{ generated: true, kind: "lessonStart" as const, targetId: randomUUID() }];
+
+    await db.transaction(async (transaction) => {
+      const now = new Date();
+      const ledger = await openUsageLedgerInWrite({ claims, now, transaction, viewer });
+      return claimBundleInWrite({ claims, ledger, transaction });
+    });
 
     await expect(readGuestSpentMicros(new Date())).resolves.toBe(0);
 

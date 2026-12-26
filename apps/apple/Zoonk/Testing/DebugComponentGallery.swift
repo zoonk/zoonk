@@ -1090,8 +1090,8 @@
         alternative: .ReadyAlternativeReview(.init(dueSkills: 1, kind: .review))
       ) {}
       .lonePage()
-      .navigationTitle(outline.title)
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(nil, name: Text(outline.title), reservesActions: true)
+      .toolbar(removing: .title)
       .taskClose {
         Button {
         } label: {

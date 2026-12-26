@@ -53,17 +53,18 @@ function Bars({
 export function OutcomeHistogram({
   allOutcomes,
   isHit,
+  isYesNo,
   shownOutcomes,
 }: {
   allOutcomes: readonly number[];
   isHit: (outcome: number) => boolean;
+  isYesNo: boolean;
   shownOutcomes: readonly number[];
 }) {
   const t = useExtracted();
   const format = useFormatNumber();
   const all = outcomeCounts(allOutcomes);
   const [first, last] = [all[0]?.outcome ?? 0, all.at(-1)?.outcome ?? 1];
-  const binary = last - first === 1;
   const shown = outcomeCounts(shownOutcomes).filter((bar) => bar.count > 0);
   const hitTicks = all.filter((bar) => isHit(bar.outcome)).map((bar) => bar.outcome);
   // In order, since the axis fits its labels left to right.
@@ -81,7 +82,7 @@ export function OutcomeHistogram({
       <Bars bars={shown} isHit={isHit} />
       <ActivityPlotAxisX
         format={(value) => {
-          if (!binary) {
+          if (!isYesNo) {
             return format(value);
           }
 
@@ -98,7 +99,7 @@ export function OutcomeHistogram({
                 message: "No",
               });
         }}
-        ticks={binary ? [first, last] : ticks}
+        ticks={ticks}
       />
     </ActivityPlot>
   );

@@ -30,6 +30,7 @@
     "./lib/command-palette-event": "./src/lib/command-palette-event.ts",
     "./lib/company-ink": "./src/lib/company-ink.ts",
     "./lib/css-variables": "./src/lib/css-variables.ts",
+    "./lib/first-character": "./src/lib/first-character.ts",
     "./lib/held-microphone": "./src/lib/held-microphone.ts",
     "./lib/held-press-controls": "./src/lib/held-press-controls.ts",
     "./lib/held-press-script": "./src/lib/held-press-script.ts",

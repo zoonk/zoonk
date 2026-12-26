@@ -1,7 +1,7 @@
 import "./browser.css";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeAll, vi } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, page } from "vitest/browser";
 
 declare module "vitest/browser" {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- Only an interface merges.
@@ -14,6 +14,9 @@ declare module "vitest/browser" {
 const RESOURCE_ENTRIES = 10_000;
 
 performance.setResourceTimingBufferSize(RESOURCE_ENTRIES);
+
+/** Vitest sizes the screen once per file, so the size a test sets would stay on for the ones after it. */
+const projectViewport = { height: window.innerHeight, width: window.innerWidth };
 
 beforeAll(async () => {
   await commands.serveLocalRuntimes();
@@ -28,8 +31,14 @@ beforeAll(async () => {
   }
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   localStorage.clear();
   vi.useRealTimers();
+
+  const { height, width } = projectViewport;
+
+  if (window.innerHeight !== height || window.innerWidth !== width) {
+    await page.viewport(width, height);
+  }
 });

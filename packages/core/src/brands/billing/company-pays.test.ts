@@ -7,7 +7,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   TEST_AI_PRICE,
   companyLearner,
@@ -17,6 +17,7 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../_test-utils/company-learner";
+import { useIsolatedBudgetDay } from "../../_test-utils/isolated-budget-day";
 import { mockSession } from "../../_test-utils/mock-session";
 import { logAiCall } from "../../ai-calls/ai-call-log";
 import { countActiveGoals } from "../../entitlements/_utils/active-goals-left";
@@ -556,13 +557,15 @@ describe("what a company pays for", () => {
   });
 
   it("spends a company's guests from that company's day, a small one until it's claimed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await useIsolatedBudgetDay();
+
     const sites = await Promise.all([
       brandSiteFixture(),
       brandSiteFixture({ site: { claimedAt: null } }),
     ]);
 
     const organizationIds = sites.map(({ organization }) => organization.id);
-    const shared = await readGuestSpentMicros(new Date());
 
     const admitted = await Promise.all(
       organizationIds.map(async (organizationId) => {
@@ -597,7 +600,7 @@ describe("what a company pays for", () => {
 
     // Twelve lessons fit a claimed page's day; a page nobody claimed stops at ten.
     expect(admitted).toStrictEqual([12, 10]);
-    await expect(readGuestSpentMicros(new Date())).resolves.toBe(shared);
+    await expect(readGuestSpentMicros(new Date())).resolves.toBe(0);
 
     await expect(
       db.$count(

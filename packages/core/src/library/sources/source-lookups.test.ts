@@ -201,6 +201,20 @@ describe(isOfficialSite, () => {
   });
 });
 
+describe("an official site named with a path", () => {
+  it("takes only that agency's pages on the host it shares", () => {
+    expect(
+      [
+        "https://www.gov.br/anpd/pt-br/lgpd.pdf",
+        "https://www.gov.br/ANPD",
+        "https://www.gov.br/anpd-copia/lgpd.pdf",
+        "https://www.gov.br/inep/lgpd.pdf",
+        "https://example.com/anpd/lgpd.pdf",
+      ].map((url) => isOfficialSite({ domains: ["gov.br/anpd"], url })),
+    ).toStrictEqual([true, true, false, false, false]);
+  });
+});
+
 describe(canLookUpSource, () => {
   it("looks up only a law with a country code or a guideline with a publisher, the text's language and its official sites", () => {
     const law = lawRequest(uniqueWord());

@@ -1,4 +1,4 @@
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type TransactionClient, asc, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { getContentOwner } from "../../library/_utils/content-organization";
@@ -17,11 +17,12 @@ import { isAskedAs } from "../_utils/origin-id";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
 import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { createHandler } from "./company-create";
-import { buddyAnswerRemoval, explanationRemoval, screenPartProblem } from "./company-removals";
+import { buddyAnswerRemoval, explanationRemoval } from "./company-removals";
 import { idSchema } from "./fix-handler";
 import { fillAddedContent } from "./lesson-screens/added";
 import { nameOwnIds } from "./lesson-screens/own-ids";
 import { resolveItemRetire } from "./practice";
+import { screenPartProblem } from "./screen-part";
 
 const text = z.string().trim().min(1);
 
@@ -124,7 +125,7 @@ export const explanationCreate = createHandler({
     }
 
     const language = screen?.step.lesson.language ?? item?.language ?? "";
-    const normalizedAnswer = normalizeTypedAnswer(answer);
+    const normalizedAnswer = toTypedAnswerKey(answer);
 
     // Ours for the same answer isn't told: what the company writes takes its place.
     const taken = await db.$count(
@@ -152,7 +153,7 @@ export const explanationCreate = createHandler({
     lessonId ? { id: lessonId, kind: "lesson" } : { id: itemId ?? "", kind: "item" },
   write: async (tx, { id, row }, { fixId, now, writer }) => {
     const { answer, explanation, itemId, language, stepId } = row;
-    const normalizedAnswer = normalizeTypedAnswer(answer);
+    const normalizedAnswer = toTypedAnswerKey(answer);
 
     await tx
       .delete(tables.answerExplanations)

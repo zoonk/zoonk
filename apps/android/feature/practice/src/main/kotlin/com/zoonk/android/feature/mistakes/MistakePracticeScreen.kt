@@ -236,26 +236,26 @@ internal fun PracticeRun(
             ),
     ) { part, inlineSet, _ ->
         question?.let {
-            key(run.index) {
-                RunQuestion(
-                    questions = questions,
-                    run =
-                        run.copy(
-                            index =
-                                state.read.tasks
-                                    .take(run.index)
-                                    .count { task -> task is MistakePracticeTask.Bank },
-                        ),
-                    question = it,
-                    controls = viewModel,
-                    words = state.read.words,
-                    navigator = navigator,
-                    part = part,
-                    inlineSet = inlineSet,
-                    draft = draft,
-                    onDraft = { answer -> saved = Draft(state.place, it.itemId, answer) },
-                )
-            }
+            RunQuestion(
+                questions = questions,
+                run =
+                    run.copy(
+                        index =
+                            state.read.tasks
+                                .take(run.index)
+                                .count { task -> task is MistakePracticeTask.Bank },
+                    ),
+                question = it,
+                controls = viewModel,
+                words = state.read.words,
+                app = app,
+                navigator = navigator,
+                part = part,
+                inlineSet = inlineSet,
+                draft = draft,
+                onDraft = { answer -> saved = Draft(state.place, it.itemId, answer) },
+                startsOver = true,
+            )
         }
     }
 }

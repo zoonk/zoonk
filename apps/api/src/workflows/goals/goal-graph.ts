@@ -13,12 +13,12 @@ import { reportFromWorkflow } from "../_shared/workflow-report";
 import { loadGoalReferences } from "./goal-content-inputs";
 import { type GoalRunContext } from "./goal-run-context";
 import { buildGoalSkillGraph } from "./goal-skill-graph";
+import { mergeSkillTwins } from "./skill-twins";
 import {
   checkGraphCoverageStep,
   checkGraphMembersStep,
   pruneNoticeGraphStep,
 } from "./steps/goal-curriculum-steps";
-import { mergeSkillTwinsStep } from "./steps/skill-twins-step";
 import { nameTopicSkills } from "./topic-skill-names";
 
 export async function buildGraph({
@@ -67,7 +67,7 @@ export async function buildGraph({
     ? await pruneNoticeGraphStep({ graph: listed, outline })
     : { graph: listed };
 
-  const merged = await mergeSkillTwinsStep({ ...context, graph, scope });
+  const merged = await mergeSkillTwins({ context, graph, scope });
   const opened = keepOpeningFirst({ graph: merged, opening: first });
 
   const kept = keepPlanCourses({

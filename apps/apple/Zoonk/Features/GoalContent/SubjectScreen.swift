@@ -669,7 +669,7 @@ private struct SubjectReadouts: View {
 
   private var share: String {
     subject.preparation.map {
-      $0.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+      $0.formatted(.share())
     } ?? goalProgressPercent(coverage.studied)
   }
 

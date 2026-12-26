@@ -19,8 +19,8 @@ object AppLink {
 
     private val uuid = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
-    /** Main's languages, which the app's translations match. */
-    val languages = setOf("de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "tr")
+    /** Main's languages in the order it lists them, which the app's translations match. */
+    val languages = setOf("en", "es", "pt", "fr", "de", "it", "ja", "ko", "tr", "pl")
 
     /**
      * The route for one of main's pages: a `zoonk.com` URL or a path on it (`/pt/plan`), or null

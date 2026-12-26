@@ -3,7 +3,7 @@
 import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { type Material, isReadableFile } from "./send-document";
+import { type FileMaterial, isReadableFile } from "./send-document";
 
 export const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
 
@@ -11,7 +11,7 @@ export const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
 export function useReadableFiles() {
   const t = useExtracted();
 
-  return function toMaterials(files: readonly File[]): Material[] {
+  return function toMaterials(files: readonly File[]): FileMaterial[] {
     const readable = files.filter((file) => isReadableFile(file));
 
     if (readable.length < files.length) {

@@ -3,6 +3,13 @@
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import {
+  Slider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+} from "@zoonk/ui/components/slider";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { HeadphonesIcon, PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
@@ -20,60 +27,71 @@ function formatClock(ms: number): string {
   return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(rest).padStart(2, "0")}`;
 }
 
-function usePlaysNote({
-  played,
-  plays,
-  restarted,
+/** A mock counts plays on the server. `record` resolves false when it had none left. */
+export type ServedPlays = { limit: number; played: number; record: () => Promise<boolean> };
+
+/** Dragged back to hear a line again; a mock's line only shows how far its play got. */
+function RecordingTimeline({
+  elapsedMs,
+  onSeek,
+  title,
+  totalMs,
 }: {
-  played: number;
-  plays: number | null;
-  restarted: boolean;
-}): string {
+  elapsedMs: number;
+  onSeek: ((ms: number) => void) | null;
+  title: string;
+  totalMs: number;
+}) {
   const t = useExtracted();
 
-  if (plays === null) {
-    return t("Listen again as often as you like.");
-  }
+  const time = t("{elapsed} of {total}", {
+    elapsed: formatClock(elapsedMs),
+    total: formatClock(totalMs),
+  });
 
-  if (restarted && played < plays) {
-    return t("The recording stopped before the end, so you can play it once more from the start.");
-  }
+  return (
+    <>
+      {onSeek ? (
+        <Slider
+          max={Math.max(totalMs, MS_PER_SECOND)}
+          onValueChange={(next) => onSeek(typeof next === "number" ? next : (next[0] ?? 0))}
+          step={MS_PER_SECOND}
+          value={elapsedMs}
+        >
+          <SliderControl className="-my-4.5">
+            <SliderTrack className="bg-surface-3 h-1.5">
+              <SliderIndicator className="bg-foreground" />
+              <SliderThumb
+                aria-label={title}
+                aria-valuetext={time}
+                className="bg-foreground size-3.5 border-0"
+              />
+            </SliderTrack>
+          </SliderControl>
+        </Slider>
+      ) : (
+        <Meter>
+          <MeterFill share={totalMs > 0 ? elapsedMs / totalMs : 0} />
+        </Meter>
+      )}
 
-  if (played >= plays) {
-    return t("You’ve used every play. Answer from what you heard.");
-  }
-
-  if (played > 0) {
-    return t("You can listen one more time.");
-  }
-
-  return plays === 1
-    ? t("You hear it once, like in the exam. Read the questions first.")
-    : t("You hear it twice, like in the exam. Read the questions first.");
+      <p className="text-muted-foreground text-2xs font-mono tabular-nums">{time}</p>
+    </>
+  );
 }
 
 /**
- * `plays` null is review: play, pause and replay freely. A play counts once its sound starts, so a
- * recording that fails to load loses none.
+ * Plays, pauses and goes on from there. With `mock`, a play runs to its end and asking past the limit
+ * says why it can't. A play counts once its sound starts, so a recording that fails to load loses none.
  */
 export function ListeningPlayer({
   durationMs,
-  onEnded,
-  onInterrupted,
-  onPlayed,
-  played,
-  plays,
-  restarted = false,
+  mock,
   title,
   url,
 }: {
   durationMs: number | null;
-  onEnded?: () => void;
-  onInterrupted?: () => void;
-  onPlayed: () => void;
-  played: number;
-  plays: number | null;
-  restarted?: boolean;
+  mock: ServedPlays | null;
   title: string | null;
   url: string;
 }) {
@@ -81,11 +99,10 @@ export function ListeningPlayer({
   const audioRef = useRef<HTMLAudioElement>(null);
   const countedRef = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [refused, setRefused] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [totalMs, setTotalMs] = useState(durationMs ?? 0);
-  const note = usePlaysNote({ played, plays, restarted });
-  const isReview = plays === null;
-  const isUsedUp = !isReview && played >= plays;
+  const replays = mock !== null && mock.played > 0;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -99,9 +116,19 @@ export function ListeningPlayer({
       return;
     }
 
-    if (!isReview || audio.ended) {
-      audio.currentTime = 0;
+    if (mock && mock.played >= mock.limit) {
+      setRefused(true);
+      return;
     }
+
+    const startAt = mock || audio.ended ? 0 : audio.currentTime;
+
+    // A failed recording stays failed until it's loaded again: `play` alone never asks for the file.
+    if (audio.error) {
+      audio.load();
+    }
+
+    audio.currentTime = startAt;
 
     countedRef.current = false;
     setStatus("loading");
@@ -113,54 +140,38 @@ export function ListeningPlayer({
     }
   };
 
-  const handlePlaying = () => {
-    setStatus("playing");
-
-    if (!isReview && !countedRef.current) {
-      countedRef.current = true;
-      onPlayed();
+  const seek = (ms: number) => {
+    if (audioRef.current) {
+      audioRef.current.currentTime = ms / MS_PER_SECOND;
+      setElapsedMs(ms);
     }
   };
 
-  const pause = () => {
-    audioRef.current?.pause();
-    setStatus("idle");
-  };
+  const handlePlaying = async () => {
+    setStatus("playing");
 
-  // A counted play that stops short of its end was cut off: the learner has no pause outside review.
-  const handlePause = (event: React.SyntheticEvent<HTMLAudioElement>) => {
-    if (isReview || event.currentTarget.ended || !countedRef.current) {
+    if (!mock || countedRef.current) {
       return;
     }
 
-    countedRef.current = false;
-    setStatus("idle");
-    onInterrupted?.();
-  };
+    countedRef.current = true;
 
-  const handleError = () => {
-    setStatus("failed");
-
-    if (!isReview && countedRef.current) {
-      onInterrupted?.();
+    if (!(await mock.record())) {
+      audioRef.current?.pause();
+      setRefused(true);
     }
   };
 
-  const nextPlayLabel = played > 0 ? t("Play it again") : t("Play the recording");
-  const playLabel = status === "playing" ? t("Playing") : nextPlayLabel;
+  const playLabel = replays ? t("Play it again") : t("Play the recording");
 
   return (
     <section aria-label={t("Recording")} className={cn(SURFACE_CLASS, "flex flex-col gap-3 p-4")}>
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The transcript shows after answering; a caption would give the answers away. */}
       <audio
-        onEnded={() => {
-          setStatus("idle");
-          onEnded?.();
-        }}
-        onError={handleError}
+        onError={() => setStatus("failed")}
         onLoadedMetadata={(event) => setTotalMs(event.currentTarget.duration * MS_PER_SECOND)}
-        onPause={handlePause}
-        onPlaying={handlePlaying}
+        onPause={() => setStatus((current) => (current === "failed" ? current : "idle"))}
+        onPlaying={() => void handlePlaying()}
         onTimeUpdate={(event) => setElapsedMs(event.currentTarget.currentTime * MS_PER_SECOND)}
         preload="auto"
         ref={audioRef}
@@ -168,28 +179,27 @@ export function ListeningPlayer({
       />
 
       <div className="flex items-center gap-3">
-        {status === "playing" && isReview ? (
-          <Button onClick={pause} size="icon-lg" type="button" variant="outline">
+        {status === "playing" && !mock ? (
+          <Button
+            onClick={() => audioRef.current?.pause()}
+            size="icon-lg"
+            type="button"
+            variant="outline"
+          >
             <PauseIcon aria-hidden="true" />
             <span className="sr-only">{t("Pause")}</span>
           </Button>
         ) : (
           <Button
             busy={status === "loading"}
-            disabled={isUsedUp || status === "playing"}
+            disabled={status === "playing"}
             focusableWhenDisabled
-            icon={
-              played > 0 && !isReview ? (
-                <RotateCcwIcon aria-hidden="true" />
-              ) : (
-                <PlayIcon aria-hidden="true" />
-              )
-            }
+            icon={replays ? <RotateCcwIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
             onClick={() => void play()}
             size="icon-lg"
             type="button"
           >
-            <span className="sr-only">{playLabel}</span>
+            <span className="sr-only">{status === "playing" ? t("Playing") : playLabel}</span>
           </Button>
         )}
 
@@ -201,25 +211,26 @@ export function ListeningPlayer({
             <span className="truncate">{title ?? t("Recording")}</span>
           </p>
 
-          <Meter>
-            <MeterFill share={totalMs > 0 ? elapsedMs / totalMs : 0} />
-          </Meter>
-
-          <p className="text-muted-foreground text-2xs font-mono tabular-nums">
-            {t("{elapsed} of {total}", {
-              elapsed: formatClock(elapsedMs),
-              total: formatClock(totalMs),
-            })}
-          </p>
+          <RecordingTimeline
+            elapsedMs={elapsedMs}
+            onSeek={mock ? null : seek}
+            title={title ?? t("Recording")}
+            totalMs={totalMs}
+          />
         </div>
       </div>
 
-      <p aria-live="polite" className="text-muted-foreground text-sm">
-        {status === "failed" &&
-          t("The recording didn’t load. Check your connection and try again.")}
-        {status === "playing" && !isReview && t("Playing. It doesn’t pause, like in the exam.")}
-        {status !== "failed" && (status !== "playing" || isReview) && note}
-      </p>
+      {status === "failed" && (
+        <p className="text-muted-foreground text-sm" role="alert">
+          {t("The recording didn’t load. Check your connection and try again.")}
+        </p>
+      )}
+
+      {refused && (
+        <p className="text-muted-foreground text-sm" role="alert">
+          {t("You can’t play it again. A mock exam follows the real exam’s rules.")}
+        </p>
+      )}
     </section>
   );
 }
