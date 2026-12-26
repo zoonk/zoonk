@@ -3871,6 +3871,16 @@ msgctxt "marketing.2UV3ZI"
 msgid "A study plan from your own material."
 msgstr "自分の資料から学習計画を作成"
 
+#: src/components/marketing/marketing-menu-data.ts
+msgctxt "marketing.R85gsW"
+msgid "Courses"
+msgstr "コース"
+
+#: src/components/marketing/marketing-menu-data.ts
+msgctxt "marketing.jWfWEA"
+msgid "Brands"
+msgstr "ブランド"
+
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.tKMlOc"
@@ -3887,21 +3897,16 @@ msgstr "活用方法"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
-msgctxt "marketing.R85gsW"
-msgid "Courses"
-msgstr "コース"
-
-#: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-sheet.tsx
-msgctxt "marketing.jWfWEA"
-msgid "Brands"
-msgstr "ブランド"
-
-#: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.5Wwopw"
 msgid "Pricing"
 msgstr "料金"
+
+#. In the site's menu: opens the page to download the iPhone and Android apps.
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.5q3qC0"
+msgid "Download"
+msgstr "ダウンロード"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
