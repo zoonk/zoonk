@@ -76,16 +76,19 @@ export function readWhoLine({ groups, who }: LawCard, place: Place): LawCard["na
   return said?.words ?? group?.who ?? who.words;
 }
 
-/**
- * What it's called there: the company's place alone, whichever others the card is for. `city` is the one whose part
- * of the law a list shows.
- */
-export function readLawName({ name, nameIn, who }: LawCard, place: Place, city?: string) {
-  return (
-    who.cities?.find((own) => own.place.city === city)?.name ??
-    nameIn?.find((own) => holdsIn([own.place], place) === "yes")?.words ??
-    name
-  );
+function findInPlace({ inPlace = [] }: LawCard, place: Place) {
+  return inPlace.find((own) => holdsIn([own.place], place) === "yes");
+}
+
+/** What it's called there. `city` is the one whose part of the law a list shows. */
+export function readLawName(card: LawCard, place: Place, city?: string): LawCard["name"] {
+  const inCity = card.who.cities?.find((own) => own.place.city === city);
+  return inCity?.name ?? findInPlace(card, place)?.name ?? card.name;
+}
+
+/** Whom it's for there, whole. */
+export function readWhom(card: LawCard, place: Place): LawCard["name"] {
+  return findInPlace(card, place)?.who ?? card.who.words;
 }
 
 /** Whether a law orders it here. The rest is good advice, or a law only orders it of a few, as its line says. */

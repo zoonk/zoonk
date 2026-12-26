@@ -30,6 +30,10 @@ function useTold(card: LawCard) {
     { areTogether = false }: { areTogether?: boolean } = {},
   ): Told[] => {
     const isByPlace = clauses.some((clause) => clause.for?.places);
+    const named = new Set(clauses.flatMap((clause) => clause.for?.schedules ?? []));
+
+    // The last one is for whichever schedule the ones above it don't name.
+    const schedules = named.size > 0 ? card.schedules?.filter(({ id }) => !named.has(id)) : [];
 
     const isSaid = (clause: One): clause is Extract<One, { kind: "says" }> =>
       clause.kind === "says";
@@ -57,6 +61,10 @@ function useTold(card: LawCard) {
     const toCondition = (clause: One) => {
       if (clause.for ?? clause.when) {
         return conditionOf(clause, card);
+      }
+
+      if (schedules?.length && !isForAll(clause)) {
+        return conditionOf({ for: { schedules: schedules.map(({ id }) => id) } }, card);
       }
 
       return isByPlace && !isForAll(clause)

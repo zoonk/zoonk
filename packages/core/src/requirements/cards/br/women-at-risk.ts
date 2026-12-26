@@ -177,9 +177,18 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
   texts: [SP_LEI_17635, SP_DECRETO_67856, LEI_14786, SP_WOMEN_COURSE],
   who: {
     from: [law("art. 1º"), decree("art. 3º, II"), national("art. 2º")],
+    leavesOut: [
+      {
+        from: [{ article: "art. 2º", text: LEI_14786.id }],
+        words: {
+          en: "Worship and events at religious places",
+          pt: "Cultos e eventos em locais religiosos",
+        },
+      },
+    ],
     words: {
-      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. A bakery with tables may be one: the law says “similar activity” and doesn’t explain it. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol, except worship and events at religious places. Other states can have laws of their own, and we haven’t read them.",
-      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. Padaria com mesas pode entrar: a lei fala em “atividade similar” e não explica. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica, menos cultos e eventos em locais religiosos. Outros estados podem ter leis próprias, e não lemos essas leis.",
+      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. A bakery with tables may be one: the law says “similar activity” and doesn’t explain it. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol. Other states can have laws of their own, and we haven’t read them.",
+      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. Padaria com mesas pode entrar: a lei fala em “atividade similar” e não explica. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica. Outros estados podem ter leis próprias, e não lemos essas leis.",
     },
   },
   work: ["nightlife", "restaurantOrBar"],

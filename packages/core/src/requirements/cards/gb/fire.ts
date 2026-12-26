@@ -230,8 +230,14 @@ export const gbFire: Requirement = {
       ...TRAINING,
       government("Fire drills and training"),
     ],
+    leavesOut: [
+      {
+        from: [{ article: "article 6(1)(c)", text: FIRE_ORDER.id }],
+        words: { en: "A ship, for its crew’s normal work on board" },
+      },
+    ],
     words: {
-      en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training. A ship’s crew has others.",
+      en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training.",
     },
   },
 };

@@ -141,6 +141,19 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
       { article: "(6)", text: NY_WAREHOUSE_SIZES.id },
       { article: "(7)", text: NY_WAREHOUSE_SIZES.id },
     ],
+    leavesOut: [
+      {
+        from: [{ article: "(2)", text: NY_WAREHOUSE_SIZES.id }],
+        words: {
+          en: "Drivers who come and go, and whoever has no quota",
+          es: "Choferes que van y vienen, y quien no tiene una cuota",
+        },
+      },
+      {
+        from: [{ article: "(7)", text: NY_WAREHOUSE_SIZES.id }],
+        words: { en: "Farm warehouses", es: "Almacenes agrícolas" },
+      },
+    ],
     line: [
       {
         words: {
@@ -150,8 +163,8 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state, counting other companies of the same owner. It’s about people whose pace is measured, and not drivers who come and go. Wholesalers, online shops and couriers’ hubs are in. Farm warehouses are left out.",
-      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1,000 en todos sus almacenes del estado, contando otras empresas del mismo dueño. Se trata de gente a quien le miden el ritmo, y no de choferes que van y vienen. Entran mayoristas, tiendas en línea y centros de mensajería. Los almacenes agrícolas quedan fuera.",
+      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state, counting other companies of the same owner. It’s about people whose pace is measured. Wholesalers, online shops and couriers’ hubs are in.",
+      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1,000 en todos sus almacenes del estado, contando otras empresas del mismo dueño. Se trata de gente a quien le miden el ritmo. Entran mayoristas, tiendas en línea y centros de mensajería.",
     },
   },
   work: ["warehouse"],

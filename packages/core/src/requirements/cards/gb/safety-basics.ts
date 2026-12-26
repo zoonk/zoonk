@@ -194,8 +194,14 @@ export const gbSafetyBasics: Requirement = {
       ...regulation("13"),
       act("section 2(2)(c)"),
     ],
+    leavesOut: [
+      {
+        from: [{ article: "regulation 2(1)", text: SAFETY_REGULATIONS.id }],
+        words: { en: "A ship’s crew, for their normal work on board" },
+      },
+    ],
     words: {
-      en: "Every employer in the United Kingdom. Northern Ireland has its own regulations, which ask for the same training. A ship’s crew has other rules.",
+      en: "Every employer in the United Kingdom. Northern Ireland has its own regulations, which ask for the same training.",
     },
   },
 };

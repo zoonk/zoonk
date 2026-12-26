@@ -248,6 +248,15 @@ export const usShopViolenceNewYork: Requirement = {
       answers("I have five retail employees at one store location and five at another"),
       answers("My cleaning business has employees who clean retail stores"),
     ],
+    leavesOut: [
+      {
+        from: [{ article: "1(a), 1(b) and 1(d)", text: NY_LABOR_27_E.id }],
+        words: {
+          en: "Places that mostly sell food to eat there",
+          es: "Lugares que venden sobre todo comida para consumir ahí",
+        },
+      },
+    ],
     line: [
       {
         words: {
@@ -257,8 +266,8 @@ export const usShopViolenceNewYork: Requirement = {
       },
     ],
     words: {
-      en: "Companies with 10 or more shop employees in New York State, counting every shop, and companies whose people work on site in shops, such as cleaners. Places that mostly sell food to eat there are out.",
-      es: "Empresas con 10 personas o más en tiendas del estado de Nueva York, sumando todas las tiendas, y las empresas cuya gente trabaja dentro de tiendas, como las de limpieza. Los lugares que venden sobre todo comida para consumir ahí quedan fuera.",
+      en: "Companies with 10 or more shop employees in New York State, counting every shop, and companies whose people work on site in shops, such as cleaners.",
+      es: "Empresas con 10 personas o más en tiendas del estado de Nueva York, sumando todas las tiendas, y las empresas cuya gente trabaja dentro de tiendas, como las de limpieza.",
     },
   },
   work: ["retail"],

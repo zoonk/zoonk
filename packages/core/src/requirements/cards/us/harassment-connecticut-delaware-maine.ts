@@ -130,6 +130,38 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   cost: [{ kind: "notRead" }],
   groups: harassmentGroups,
   id: "us-harassment-connecticut-delaware-maine",
+  inPlace: [
+    {
+      name: {
+        en: "Sexual harassment at work, Connecticut",
+        es: "Acoso sexual en el trabajo, Connecticut",
+      },
+      place: CONNECTICUT,
+      who: {
+        en: "Everybody from 3 employees, and only the managers in smaller companies.",
+        es: "Todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas.",
+      },
+    },
+    {
+      name: {
+        en: "Sexual harassment at work, Delaware",
+        es: "Acoso sexual en el trabajo, Delaware",
+      },
+      place: DELAWARE,
+      who: {
+        en: "Companies with 50 or more people in the state.",
+        es: "Empresas con 50 personas o más en el estado.",
+      },
+    },
+    {
+      name: { en: "Sexual harassment at work, Maine", es: "Acoso sexual en el trabajo, Maine" },
+      place: MAINE,
+      who: {
+        en: "New hires in a workplace of 15 or more.",
+        es: "Quien entra a un lugar de trabajo de 15 personas o más.",
+      },
+    },
+  ],
   languages: ["es"],
   lessons: [
     {
@@ -158,26 +190,6 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     en: "Sexual harassment at work, Connecticut, Delaware and Maine",
     es: "Acoso sexual en el trabajo, Connecticut, Delaware y Maine",
   },
-  nameIn: [
-    {
-      place: CONNECTICUT,
-      words: {
-        en: "Sexual harassment at work, Connecticut",
-        es: "Acoso sexual en el trabajo, Connecticut",
-      },
-    },
-    {
-      place: DELAWARE,
-      words: {
-        en: "Sexual harassment at work, Delaware",
-        es: "Acoso sexual en el trabajo, Delaware",
-      },
-    },
-    {
-      place: MAINE,
-      words: { en: "Sexual harassment at work, Maine", es: "Acoso sexual en el trabajo, Maine" },
-    },
-  ],
   needs: [
     COMPLAINTS_POLICY,
     HOW_TO_COMPLAIN,
@@ -240,6 +252,15 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   ],
   who: {
     from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("(3)")],
+    leavesOut: [
+      {
+        from: [{ article: "(g) and (g)(6)", text: DE_711A.id }],
+        words: {
+          en: "In Delaware, contractors, applicants and whoever has been there under 6 months",
+          es: "En Delaware, contratistas, postulantes y quien lleva menos de 6 meses",
+        },
+      },
+    ],
     line: [
       {
         for: { places: [CONNECTICUT] },
@@ -260,8 +281,8 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
       },
     ],
     words: {
-      en: "In Connecticut, everybody from 3 employees, and only the managers in smaller companies. In Delaware, companies with 50 or more people in the state, except for whoever has been there under 6 months. In Maine, new hires in a workplace of 15 or more.",
-      es: "En Connecticut, todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas. En Delaware, empresas con 50 personas o más en el estado, salvo quien lleva menos de 6 meses. En Maine, quien entra a un lugar de trabajo de 15 personas o más.",
+      en: "In Connecticut, everybody from 3 employees, and only the managers in smaller companies. In Delaware, companies with 50 or more people in the state. In Maine, new hires in a workplace of 15 or more.",
+      es: "En Connecticut, todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas. En Delaware, empresas con 50 personas o más en el estado. En Maine, quien entra a un lugar de trabajo de 15 personas o más.",
     },
   },
 };

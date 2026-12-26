@@ -114,6 +114,50 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
   cost: [NOT_READ],
   groups: foodHandlerGroups,
   id: "us-food-handlers",
+  inPlace: [
+    {
+      place: CALIFORNIA,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food. Some have rules of their own, such as clinics, school kitchens and stands at fairs. Some counties have a card of their own.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida. Algunos tienen sus propias normas, como clínicas, cocinas de escuelas y puestos de feria. Algunos condados tienen su propia tarjeta.",
+      },
+    },
+    {
+      place: FLORIDA,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: ILLINOIS,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: OREGON,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: TEXAS,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: WASHINGTON_STATE,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+  ],
   languages: ["es"],
   name: { en: "Food safety", es: "Seguridad de los alimentos" },
   online: [

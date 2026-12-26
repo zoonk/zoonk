@@ -67,7 +67,7 @@ async function Title(props: Props) {
 
 async function ReadyLaw(props: Props) {
   const { address, card, law, lessons, locale, place, query } = await readLaw(props);
-  const { askIds, asksRegionOf, notForHere, rules, taught, trainingId } = law;
+  const { askIds, asksRegionOf, notForHere, rules, taught, trainingId, whom } = law;
 
   if (notForHere?.right && isPickedLaw(query)) {
     redirect({ href: getReadyLawPath(address, notForHere.right.cardId), locale });
@@ -84,7 +84,7 @@ async function ReadyLaw(props: Props) {
           <AskState company={address} country={asksRegionOf} isElsewhere={place !== null} />
         )}
         {notForHere && <NotForHere company={address} notForHere={notForHere} />}
-        <LawWhom card={card} textIds={rules.texts} />
+        <LawWhom card={card} textIds={rules.texts} whom={whom} />
         <LawLines
           askIds={askIds}
           card={card}

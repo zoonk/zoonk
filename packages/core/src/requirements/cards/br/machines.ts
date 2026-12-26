@@ -172,9 +172,18 @@ export const brMachines: LawWithoutCourse = {
   texts: [NR_12, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11"), source("Anexo II, 1.1")],
+    leavesOut: [
+      {
+        from: [{ article: "12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11", text: NR_12.id }],
+        words: {
+          en: "Machines moved by hand, home appliances and portable electric tools",
+          pt: "Máquinas movidas à mão, eletrodomésticos e ferramentas elétricas portáteis",
+        },
+      },
+    ],
     words: {
-      en: "Every company whose people run, clean, repair or inspect machines. Machines moved by hand and home appliances are out. Forklifts and injection molding machines ask for training of their own.",
-      pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Máquinas movidas à mão e eletrodomésticos ficam de fora. Empilhadeiras e injetoras pedem treinamento próprio.",
+      en: "Every company whose people run, clean, repair or inspect machines. Forklifts and injection molding machines ask for training of their own.",
+      pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Empilhadeiras e injetoras pedem treinamento próprio.",
     },
   },
   work: ["machines"],

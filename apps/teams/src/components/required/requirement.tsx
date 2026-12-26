@@ -1,5 +1,6 @@
 import { Give } from "@/components/give/give";
 import { type GiveFrom, type NamedThing } from "@/components/give/giving";
+import { LawLeavesOut } from "@/components/laws/law-leaves-out";
 import { readWords } from "@/lib/read-words";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -284,7 +285,9 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
             answerers={[part.answerer, part.otherAnswerer].flatMap((person) => person?.name ?? [])}
             card={card}
             rules={rules}
-          />
+          >
+            <LawLeavesOut card={card} textIds={rules?.texts} />
+          </LawFacts>
         }
       >
         {/* One it added for people of its own in another state is right beside the one for here. */}

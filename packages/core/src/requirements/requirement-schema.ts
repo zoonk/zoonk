@@ -315,14 +315,23 @@ export const requirementSchema = z.strictObject({
   /** The first is the one most companies mean. */
   groups: z.array(groupSchema).min(1),
   id: idSchema,
+  /**
+   * What it says in one of its states alone: whom it's for there and, where its name says several, its name. A company
+   * is never told about the others.
+   */
+  inPlace: z
+    .array(
+      z.strictObject({
+        name: wordsSchema.optional(),
+        place: placeSchema.omit({ city: true }),
+        who: wordsSchema,
+      }),
+    )
+    .min(1)
+    .optional(),
   languages: z.array(localeSchema).min(1),
   lessons: z.array(lessonSchema).min(MIN_LESSONS).max(MAX_LESSONS),
   name: wordsSchema,
-  /** What it's called in one of its states, when its name says several. */
-  nameIn: z
-    .array(z.strictObject({ place: placeSchema.omit({ city: true }), words: wordsSchema }))
-    .min(1)
-    .optional(),
   needs: z.array(
     z.strictObject({
       id: z.enum(NEEDS),

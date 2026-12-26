@@ -93,8 +93,14 @@ export const gbBlood: LawWithoutCourse = describeLaw({
       ...sharps("2", "3(1)"),
       { article: "Residential care homes", text: HSE_SHARPS.id },
     ],
+    leavesOut: [
+      {
+        from: [{ article: "Residential care homes", text: HSE_SHARPS.id }],
+        words: { en: "A home that only gives residential care, from the rules on needles" },
+      },
+    ],
     words: {
-      en: "Every company where somebody could catch something from blood or body fluids at work. Health care, whoever works there under contract, and nursing homes have rules of their own on needles too. A home that only gives residential care doesn’t.",
+      en: "Every company where somebody could catch something from blood or body fluids at work. Health care, whoever works there under contract, and nursing homes have rules of their own on needles too.",
     },
   },
   work: ["bloodOrGerms", "healthCare"],

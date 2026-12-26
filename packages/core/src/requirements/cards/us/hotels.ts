@@ -2,6 +2,7 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
 import { hotelGroups } from "./hotels-groups";
+import { HOTELS_IN_PLACE } from "./hotels-in-place";
 import { CALIFORNIA, FLORIDA, MARYLAND, MINNESOTA, NEW_YORK, TEXAS, VIRGINIA } from "./places";
 import { CA_HOTELS } from "./texts/california-customers";
 import { MD_HOTELS, VA_HOTELS } from "./texts/east";
@@ -98,6 +99,7 @@ export const usHotels: LawWithoutCourse = describeLaw({
   ],
   groups: hotelGroups,
   id: "us-hotels",
+  inPlace: HOTELS_IN_PLACE,
   languages: ["es"],
   name: { en: "Human trafficking, for hotels", es: "Trata de personas, para hoteles" },
   online: [
@@ -208,6 +210,29 @@ export const usHotels: LawWithoutCourse = describeLaw({
       { article: "114.0051(a)", text: TX_HOTELS.id },
       { article: "(A)", text: VA_HOTELS.id },
     ],
+    leavesOut: [
+      {
+        from: [{ article: "subdivision 3", text: MN_HOTELS.id }],
+        words: {
+          en: "In Minnesota, whoever only works in the restaurant or catering, or never meets guests or goes into their rooms",
+          es: "En Minnesota, quien solo trabaja en el restaurante o los banquetes, o nunca trata con huéspedes ni entra en sus habitaciones",
+        },
+      },
+      {
+        from: [{ article: "(1)(a)", text: NY_HOTELS.id }],
+        words: {
+          en: "In New York, a place with 5 rooms or fewer where the owner lives, or one the law treats as a home",
+          es: "En Nueva York, un lugar de 5 habitaciones o menos donde vive el dueño, o uno que la ley trata como vivienda",
+        },
+      },
+      {
+        from: [{ article: "(A)", text: VA_HOTELS.id }],
+        words: {
+          en: "In Virginia, homes rented by the night",
+          es: "En Virginia, casas rentadas por noche",
+        },
+      },
+    ],
     line: [
       {
         for: { places: [MARYLAND] },
@@ -222,8 +247,8 @@ export const usHotels: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms, in Texas from 11. In Virginia, every manager is in too. Minnesota leaves out whoever only works in the restaurant, or has no contact with guests or their rooms. Small inns where the owner lives, and homes rented by the night, have rules of their own.",
-      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones, en Texas desde 11. En Virginia entra también todo gerente. Minnesota deja fuera a quien solo trabaja en el restaurante, o no tiene contacto con huéspedes ni con sus habitaciones. Las posadas pequeñas donde vive el dueño, y las casas rentadas por noche, tienen sus propias normas.",
+      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms, in Texas from 11. In Virginia, every manager is in too.",
+      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones, en Texas desde 11. En Virginia entra también todo gerente.",
     },
   },
   work: ["hotel"],

@@ -143,31 +143,43 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     },
   ],
   id: "us-food-managers",
+  inPlace: [
+    {
+      name: { en: "Food safety, Massachusetts", es: "Seguridad de los alimentos, Massachusetts" },
+      place: MASSACHUSETTS,
+      who: {
+        en: "Places that make or serve food. One manager or supervisor, 18 or older, takes it.",
+        es: "Lugares que preparan o sirven comida. La toma quien dirige o supervisa el lugar, de 18 años o más.",
+      },
+    },
+    {
+      name: {
+        en: "Food safety, New York City",
+        es: "Seguridad de los alimentos, ciudad de Nueva York",
+      },
+      place: NEW_YORK,
+      who: {
+        en: "Places in New York City that make or serve food. Whoever took it is there all the hours you’re open.",
+        es: "Lugares de la ciudad de Nueva York que preparan o sirven comida. Quien la tomó está todas las horas en que abres.",
+      },
+    },
+    {
+      name: {
+        en: "Food safety, Washington, D.C.",
+        es: "Seguridad de los alimentos, Washington, D. C.",
+      },
+      place: WASHINGTON_DC,
+      who: {
+        en: "Places that make or serve food. Whoever took it is there all the hours you’re open.",
+        es: "Lugares que preparan o sirven comida. Quien la tomó está todas las horas en que abres.",
+      },
+    },
+  ],
   languages: ["es"],
   name: {
     en: "Food safety: Massachusetts, New York City and Washington, D.C.",
     es: "Seguridad de los alimentos: Massachusetts, ciudad de Nueva York y Washington, D. C.",
   },
-  nameIn: [
-    {
-      place: MASSACHUSETTS,
-      words: { en: "Food safety, Massachusetts", es: "Seguridad de los alimentos, Massachusetts" },
-    },
-    {
-      place: NEW_YORK,
-      words: {
-        en: "Food safety, New York City",
-        es: "Seguridad de los alimentos, ciudad de Nueva York",
-      },
-    },
-    {
-      place: WASHINGTON_DC,
-      words: {
-        en: "Food safety, Washington, D.C.",
-        es: "Seguridad de los alimentos, Washington, D. C.",
-      },
-    },
-  ],
   online: [NOT_READ],
   places: [MASSACHUSETTS, NEW_YORK_CITY, WASHINGTON_DC],
   proof: {

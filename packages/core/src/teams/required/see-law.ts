@@ -1,7 +1,7 @@
 import { type Filter, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { findLawHere, isLawIn, readLawName } from "../../requirements/laws-here";
+import { findLawHere, isLawIn, readLawName, readWhom } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { wordsSchema } from "../../requirements/requirement-schema";
 import { findLawCard } from "../../requirements/requirements";
@@ -73,6 +73,7 @@ export const seeLaw = defineTeamsRead({
     name: wordsSchema,
     notForHere: notForHereSchema,
     trainingId: uuidSchema().nullable(),
+    whom: wordsSchema,
   }),
   reach: "company",
   run: async ({ db }, { cardId, place: code }) => {
@@ -100,6 +101,7 @@ export const seeLaw = defineTeamsRead({
       name: readLawName(card, place),
       notForHere: await readNotForHere(db, { card, place }),
       trainingId: training?.id ?? null,
+      whom: readWhom(card, place),
     };
   },
   tool: false,

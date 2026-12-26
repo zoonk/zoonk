@@ -89,6 +89,15 @@ export const usHealthPrivacyTexas: LawWithoutCourse = describeLaw({
       { article: "181.101(a)", text: TX_HEALTH_PRIVACY.id },
       { article: "181.051", text: TX_HEALTH_PRIVACY.id },
     ],
+    leavesOut: [
+      {
+        from: [{ article: "181.051", text: TX_HEALTH_PRIVACY.id }],
+        words: {
+          en: "Insurers, and “an employer”, which we read as the files on its own staff",
+          es: "Aseguradoras, y “un empleador”, que leemos como los expedientes de su propio personal",
+        },
+      },
+    ],
     line: [
       {
         words: {
@@ -98,8 +107,8 @@ export const usHealthPrivacyTexas: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "Whoever keeps or uses people’s health information for their work in Texas, a site or an app too. It comes on top of the federal rule. Insurers are left out, and so is “an employer”, which we read as the files on its own staff.",
-      es: "Quien guarda o usa información de salud en su trabajo en Texas, también un sitio o una app. Se suma a la norma federal. Quedan fuera las aseguradoras, y también “un empleador”, que leemos como los expedientes de su propio personal.",
+      en: "Whoever keeps or uses people’s health information for their work in Texas, a site or an app too. It comes on top of the federal rule.",
+      es: "Quien guarda o usa información de salud en su trabajo en Texas, también un sitio o una app. Se suma a la norma federal.",
     },
   },
   work: ["healthCare"],

@@ -44,8 +44,14 @@ export const gbDangerousGoods: LawWithoutCourse = describeLaw({
   texts: [DANGEROUS_GOODS, DANGEROUS_GOODS_LEFT_OUT],
   who: {
     from: [...RULE, { article: "ADR exemptions", text: DANGEROUS_GOODS_LEFT_OUT.id }],
+    leavesOut: [
+      {
+        from: [{ article: "ADR exemptions", text: DANGEROUS_GOODS_LEFT_OUT.id }],
+        words: { en: "A driver taking some along to use on a job" },
+      },
+    ],
     words: {
-      en: "Companies that send or carry dangerous goods, such as loose batteries, paint or gas. Taking some along to use on a job usually doesn’t count. The rules differ by road, by sea and by air, and we haven’t read them. Your carrier can say which hold.",
+      en: "Companies that send or carry dangerous goods, such as loose batteries, paint or gas. The rules differ by road, by sea and by air, and we haven’t read them. Your carrier can say which hold.",
     },
   },
   work: ["dangerousGoods"],

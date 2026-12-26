@@ -175,24 +175,32 @@ export const usHeat: LawWithoutCourse = describeLaw({
     },
   ],
   id: "us-heat",
+  inPlace: [
+    {
+      name: { en: "Working in the heat, California", es: "Trabajar con calor, California" },
+      place: CALIFORNIA,
+      who: {
+        en: "Companies whose people work in the heat, outdoors or indoors, such as a kitchen or a warehouse that gets to 82 °F.",
+        es: "Empresas cuyo personal trabaja con calor, al aire libre o bajo techo, como una cocina o un almacén que llega a 82 °F.",
+      },
+    },
+    {
+      name: {
+        en: "Working in the heat, Washington State",
+        es: "Trabajar con calor, estado de Washington",
+      },
+      place: WASHINGTON_STATE,
+      who: {
+        en: "Companies whose people work outdoors in the heat.",
+        es: "Empresas cuyo personal trabaja al aire libre con calor.",
+      },
+    },
+  ],
   languages: ["es"],
   name: {
     en: "Working in the heat, California and Washington State",
     es: "Trabajar con calor, California y estado de Washington",
   },
-  nameIn: [
-    {
-      place: CALIFORNIA,
-      words: { en: "Working in the heat, California", es: "Trabajar con calor, California" },
-    },
-    {
-      place: WASHINGTON_STATE,
-      words: {
-        en: "Working in the heat, Washington State",
-        es: "Trabajar con calor, estado de Washington",
-      },
-    },
-  ],
   online: [silent(CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT)],
   places: [CALIFORNIA, WASHINGTON_STATE],
   proof: {
@@ -209,9 +217,25 @@ export const usHeat: LawWithoutCourse = describeLaw({
       { article: "(1)", text: WA_HEAT.id },
       { article: "(1) and (3)", text: WA_HEAT_SCOPE.id },
     ],
+    leavesOut: [
+      {
+        from: [{ article: "(a)(1)(C)", text: CA_HEAT_INDOORS.id }],
+        words: {
+          en: "In California, indoors, under 15 minutes an hour in the heat, while it stays below 95 °F",
+          es: "En California, bajo techo, menos de 15 minutos por hora con calor, mientras no llegue a 95 °F",
+        },
+      },
+      {
+        from: [{ article: "(1) and (3)", text: WA_HEAT_SCOPE.id }],
+        words: {
+          en: "In Washington State, up to 15 minutes an hour outdoors",
+          es: "En el estado de Washington, hasta 15 minutos por hora al aire libre",
+        },
+      },
+    ],
     words: {
-      en: "Companies whose people work outdoors in the heat. In California also indoors, such as a kitchen or a warehouse that gets to 82 °F. Both states leave out short times in the heat, each with its own limits.",
-      es: "Empresas cuyo personal trabaja al aire libre con calor. En California también bajo techo, como una cocina o un almacén que llega a 82 °F. Los dos estados dejan fuera los ratos cortos con calor, cada uno con sus límites.",
+      en: "Companies whose people work outdoors in the heat. In California also indoors, such as a kitchen or a warehouse that gets to 82 °F.",
+      es: "Empresas cuyo personal trabaja al aire libre con calor. En California también bajo techo, como una cocina o un almacén que llega a 82 °F.",
     },
   },
   work: ["heat"],

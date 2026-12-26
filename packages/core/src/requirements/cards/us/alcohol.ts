@@ -162,6 +162,43 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
     },
   ],
   id: "us-alcohol",
+  inPlace: [
+    {
+      place: CALIFORNIA,
+      who: {
+        en: "Bars, restaurants and other places where people drink it.",
+        es: "Bares, restaurantes y otros lugares donde la gente lo bebe.",
+      },
+    },
+    {
+      place: DELAWARE,
+      who: {
+        en: "Bars, restaurants and other places where people drink it, and shops that sell it.",
+        es: "Bares, restaurantes y otros lugares donde la gente lo bebe, y las tiendas que lo venden.",
+      },
+    },
+    {
+      place: ILLINOIS,
+      who: {
+        en: "Bars, restaurants and shops that sell it. We read what the state’s liquor commission says, and not the law itself.",
+        es: "Bares, restaurantes y tiendas que lo venden. Leímos lo que dice la comisión de licores del estado, y no la ley misma.",
+      },
+    },
+    {
+      place: OREGON,
+      who: {
+        en: "Bars, restaurants and other places where people drink it.",
+        es: "Bares, restaurantes y otros lugares donde la gente lo bebe.",
+      },
+    },
+    {
+      place: WASHINGTON_STATE,
+      who: {
+        en: "Bars, restaurants and other places where people drink it.",
+        es: "Bares, restaurantes y otros lugares donde la gente lo bebe.",
+      },
+    },
+  ],
   languages: ["es"],
   name: { en: "Serving alcohol", es: "Servir alcohol" },
   online: [
@@ -213,6 +250,15 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       { article: "How to get a permit", text: OR_ALCOHOL.id },
       { article: "(1)", text: WA_ALCOHOL.id },
       { article: "(2)(d)", text: WA_ALCOHOL.id },
+    ],
+    leavesOut: [
+      {
+        from: [{ article: "§ 1202(d)", text: DE_ALCOHOL.id }],
+        words: {
+          en: "In Delaware, whoever has been there under 30 days or works under 10 hours a week",
+          es: "En Delaware, quien lleva menos de 30 días o trabaja menos de 10 horas por semana",
+        },
+      },
     ],
     words: {
       en: "Bars, restaurants and other places where people drink it in California, Delaware, Illinois, Oregon and Washington State. Shops that sell it have rules of their own, and in Delaware and Illinois they’re in too. For Illinois we read what its liquor commission says, and not the law itself.",

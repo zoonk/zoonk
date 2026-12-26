@@ -1,4 +1,5 @@
 import { type SeenTraining } from "@/components/courses/course-draft";
+import { LawLeavesOut } from "@/components/laws/law-leaves-out";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -27,7 +28,13 @@ export async function OurCourse({
 
   return (
     card && (
-      <LawColumns aside={<LawFacts card={card} rules={rules} />}>
+      <LawColumns
+        aside={
+          <LawFacts card={card} rules={rules}>
+            <LawLeavesOut card={card} textIds={rules?.texts} />
+          </LawFacts>
+        }
+      >
         <LawLines
           askIds={askIds}
           card={card}

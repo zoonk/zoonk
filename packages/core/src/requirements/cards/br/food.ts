@@ -263,9 +263,18 @@ export const brFood: Requirement = {
       { article: "art. 2º", text: RDC_52.id },
       city("15.37 e 15.38"),
     ],
+    leavesOut: [
+      {
+        from: [{ article: "art. 2º", text: RDC_52.id }],
+        words: {
+          en: "Food factories, milk banks, and a hospital’s milk and tube-feeding rooms",
+          pt: "Indústria de alimentos, banco de leite, lactário e terapia enteral",
+        },
+      },
+    ],
     words: {
-      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. Food factories, milk banks and a hospital’s milk and tube-feeding rooms follow other rules. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
-      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. Indústria de alimentos, banco de leite, lactário e terapia enteral seguem outras regras. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
+      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
+      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
     },
   },
   work: ["food", "restaurantOrBar"],
