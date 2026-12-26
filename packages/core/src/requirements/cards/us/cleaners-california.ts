@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { CA_CLEANERS } from "./new-texts";
 import { CALIFORNIA } from "./places";
+import { CA_CLEANERS } from "./texts/california-work";
 
 const source = (article: string) => ({ article, text: CA_CLEANERS.id });
 
@@ -31,24 +31,41 @@ export const usCleanersCalifornia: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("(a)")], kind: "says", months: 24 }],
+      first: [{ kind: "notRead" }],
+      from: [source("(a)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["cleansBuildings"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Cleaners and their supervisors", es: "Quien limpia y quien supervisa" },
+    },
+  ],
   id: "us-cleaners-california",
   languages: ["es"],
   name: {
     en: "Harassment: cleaning companies, California",
     es: "Acoso: empresas de limpieza, California",
   },
-  online: { from: [source("(a)")], words: { en: "No. It’s in person.", es: "No. Es presencial." } },
+  online: [
+    {
+      from: [source("(a)")],
+      kind: "says",
+      words: { en: "No. It’s in person.", es: "No. Es presencial." },
+    },
+  ],
   places: [CALIFORNIA],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "cleanersHarassment",
   texts: [CA_CLEANERS],
-  when: {
-    again: [{ from: [source("(a)")], months: 24 }],
-    words: { en: "Every 2 years.", es: "Cada 2 años." },
-  },
   who: {
-    conditions: [{ work: ["cleaning"] }],
     from: [source("(a)")],
-    people: { en: "Cleaners and their supervisors", es: "Quien limpia y quien supervisa" },
     words: {
       en: "Companies whose people clean other companies’ buildings.",
       es: "Empresas cuyo personal limpia los edificios de otras.",

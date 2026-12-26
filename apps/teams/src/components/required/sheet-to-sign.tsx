@@ -1,4 +1,4 @@
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type readSheets } from "@zoonk/core/teams/required/read-sheets";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

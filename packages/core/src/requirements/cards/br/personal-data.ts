@@ -88,8 +88,28 @@ export const brPersonalData: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [LGPD.id] }],
+      first: [{ kind: "silent", read: [LGPD.id] }],
+      from: [source("art. 3º, art. 5º, X, e art. 41, § 2º, III")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [LGPD.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: {
+        en: "Employees and contractors",
+        pt: "Quem trabalha na empresa, terceirizados também",
+      },
+    },
+  ],
   id: "br-personal-data",
   languages: ["pt"],
   lessons: [
@@ -133,38 +153,16 @@ export const brPersonalData: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: { en: "Yes. The law asks for no format.", pt: "Sim. A lei não pede um formato." },
-  },
+  online: [{ kind: "silent", read: [LGPD.id] }],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The law doesn’t say. Keep the date, what was taught and who took it.",
-      pt: "A lei não diz. Guarde a data, o que foi ensinado e quem participou.",
-    },
+    keepFor: [{ kind: "silent", read: [LGPD.id] }],
+    keeps: [{ kind: "silent", read: [LGPD.id] }],
   },
   subject: "customerData",
   texts: [LGPD, ANPD_SMALL_AGENTS, ANPD_INCIDENTS],
-  time: { minimum: [], words: { en: "The law sets no hours.", pt: "A lei não define horas." } },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The law sets no date and doesn’t say how often.",
-      pt: "A lei não define um prazo nem de quanto em quanto tempo.",
-    },
-  },
   who: {
-    conditions: [],
     from: [source("art. 3º, art. 5º, X, e art. 41, § 2º, III")],
-    people: {
-      en: "Employees and contractors",
-      pt: "Quem trabalha na empresa, terceirizados também",
-    },
     words: {
       en: "Every company that keeps data about people, customers or its own team. Whoever is in charge of the data has to guide everybody who works there.",
       pt: "Toda empresa que guarda dados de pessoas, sejam clientes ou a própria equipe. Quem é encarregado dos dados precisa orientar todo mundo que trabalha nela.",

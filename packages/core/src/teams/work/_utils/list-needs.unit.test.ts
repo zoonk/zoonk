@@ -5,7 +5,7 @@ import { findLawCard, requirements } from "../../../requirements/requirements";
 import { type NeedsInput, leastSeconds, listNeeds } from "./list-needs";
 
 const [CARD] = requirements;
-const BRAZIL: RequirementFacts = { place: { country: "BR" }, roles: [] };
+const BRAZIL: RequirementFacts = { place: { country: "BR" } };
 const from = [{ article: "1", text: "law" }];
 const SIGNED = { cameOn: "2026-04-08", fileUrl: "https://files.example/sheet.jpg" };
 
@@ -54,8 +54,17 @@ function needs({
 
 describe("what a course waits for", () => {
   it("is nothing for whoever proved they know it, unless a law asks for the course", () => {
-    const hour = law({ time: { minimum: [{ from, minutes: 60 }], words: { en: "An hour" } } });
-    const twoHours = law({ time: { minimum: [{ from, minutes: 120 }], words: { en: "Two" } } });
+    const lasting = (minutes: number) =>
+      law({
+        groups: (CARD?.groups ?? []).map((group) => ({
+          ...group,
+          lasts: [{ from, kind: "says", minutes }],
+          reaches: [],
+        })),
+      });
+
+    const hour = lasting(60);
+    const twoHours = lasting(120);
     const passed = { work: { result: "passed" } } as const;
 
     expect(needs(passed)).toStrictEqual([]);
@@ -114,9 +123,9 @@ describe("what a course waits for", () => {
 
     const leastIn = (facts: RequirementFacts) => leastSeconds({ card, facts, isFirstTime: true });
 
-    expect(leastIn({ place: chicago, roles: [] })).toBe(7200);
-    expect(leastIn({ place: chicago, roles: ["manager"] })).toBe(10_800);
-    expect(leastIn({ place: { country: "US", region: "IL" }, roles: [] })).toBeNull();
+    expect(leastIn({ groups: ["everybody"], place: chicago })).toBe(7200);
+    expect(leastIn({ groups: ["everybody", "managers"], place: chicago })).toBe(10_800);
+    expect(leastIn({ groups: ["everybody"], place: { country: "US", region: "IL" } })).toBeNull();
   });
 
   it("asks for a call center’s four hours the first time only", () => {
@@ -130,13 +139,13 @@ describe("what a course waits for", () => {
     const office = { card: findLawCard("eu-office-safety"), read: 3 };
     const passed = { result: "passed" as const };
 
-    expect(
-      needs({ ...office, facts: { place: { country: "DE" }, roles: [] }, work: passed }),
-    ).toStrictEqual(["inPerson"]);
+    expect(needs({ ...office, facts: { place: { country: "DE" } }, work: passed })).toStrictEqual([
+      "inPerson",
+    ]);
 
-    expect(
-      needs({ ...office, facts: { place: { country: "FR" }, roles: [] }, work: passed }),
-    ).toStrictEqual([]);
+    expect(needs({ ...office, facts: { place: { country: "FR" } }, work: passed })).toStrictEqual(
+      [],
+    );
   });
 
   it("asks no test of whoever began a course before it had one", () => {

@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { OSHA_LOCKOUT } from "./new-texts";
+import { OSHA_LOCKOUT } from "./texts/osha";
 
 const source = (article: string) => ({ article, text: OSHA_LOCKOUT.id });
 
@@ -37,41 +37,57 @@ export const usMachines: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [{ kind: "notRead" }],
+      from: [source("(c)(7)(i)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["machines"] }],
+      starts: [
+        {
+          from: [source("(c)(7)(iii)")],
+          kind: "says",
+          words: {
+            en: "The job, the machine or the steps change",
+            es: "Cambia el puesto, la máquina o los pasos",
+          },
+        },
+      ],
+      who: {
+        en: "Whoever repairs or cleans machines, and whoever runs them",
+        es: "Quien repara o limpia máquinas, y quien las opera",
+      },
+    },
+  ],
   id: "us-machines",
   languages: ["es"],
   name: { en: "Repairing machines safely", es: "Reparar máquinas sin riesgo" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "US" }],
   proof: {
-    shows: [{ fields: ["date", "personName"], from: [source("(c)(7)(iv)")] }],
-    words: {
-      en: "Each person’s name and the days of their training.",
-      es: "El nombre de cada persona y los días de su capacitación.",
-    },
-  },
-  subject: "machines",
-  texts: [OSHA_LOCKOUT],
-  when: {
-    onChange: [
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
       {
-        from: [source("(c)(7)(iii)")],
+        fields: ["date", "personName"],
+        from: [source("(c)(7)(iv)")],
+        kind: "says",
         words: {
-          en: "The job, the machine or the steps change",
-          es: "Cambia el puesto, la máquina o los pasos",
+          en: "Each person’s name and the days of their training.",
+          es: "El nombre de cada persona y los días de su capacitación.",
         },
       },
     ],
-    words: {
-      en: "Before the first job, and when the job, the machine or the steps change.",
-      es: "Antes del primer trabajo, y cuando cambia el puesto, la máquina o los pasos.",
-    },
   },
+  subject: "machines",
+  texts: [OSHA_LOCKOUT],
   who: {
-    conditions: [{ work: ["machines"] }],
     from: [source("(c)(7)(i)")],
-    people: {
-      en: "Whoever repairs or cleans machines, and whoever runs them",
-      es: "Quien repara o limpia máquinas, y quien las opera",
-    },
     words: {
       en: "Every company where somebody repairs or cleans a machine that could start by itself. Pulling a plug that stays in your hand is enough for a small one.",
       es: "Toda empresa donde alguien repara o limpia una máquina que podría encenderse sola. Para una pequeña basta desenchufarla y tener el enchufe en la mano.",

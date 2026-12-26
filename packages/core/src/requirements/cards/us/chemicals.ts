@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { OSHA_CHEMICALS } from "./new-texts";
+import { OSHA_CHEMICALS } from "./texts/osha";
 
 const source = (article: string) => ({ article, text: OSHA_CHEMICALS.id });
 
@@ -38,32 +38,43 @@ export const usChemicals: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [
+        { countedFrom: "newRole", from: [source("(h)(1)")], kind: "says", limits: [{ days: 0 }] },
+      ],
+      from: [source("(b)(1), (b)(2) and (h)(1)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["chemicals", "cleansBuildings"] }],
+      starts: [
+        {
+          from: [source("(h)(1)")],
+          kind: "says",
+          words: {
+            en: "A chemical with a new danger arrives",
+            es: "Llega un químico con un peligro nuevo",
+          },
+        },
+      ],
+      who: { en: "Whoever works with chemicals", es: "Quien trabaja con químicos" },
+    },
+  ],
   id: "us-chemicals",
   languages: ["es"],
   name: { en: "Chemicals at work", es: "Químicos en el trabajo" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "US" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "chemicals",
   texts: [OSHA_CHEMICALS],
-  when: {
-    first: [{ countedFrom: "newRole", days: 0, from: [source("(h)(1)")] }],
-    onChange: [
-      {
-        from: [source("(h)(1)")],
-        words: {
-          en: "A chemical with a new danger arrives",
-          es: "Llega un químico con un peligro nuevo",
-        },
-      },
-    ],
-    words: {
-      en: "Before somebody starts working with them, and when a new danger arrives.",
-      es: "Antes de que alguien empiece a trabajar con ellos, y cuando llega un peligro nuevo.",
-    },
-  },
   who: {
-    conditions: [{ work: ["chemicals", "cleaning"] }],
     from: [source("(b)(1), (b)(2) and (h)(1)")],
-    people: { en: "Whoever works with chemicals", es: "Quien trabaja con químicos" },
     words: {
       en: "Every company whose people work with dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them: the label says so.",
       es: "Toda empresa cuyo personal trabaja con químicos peligrosos. Limpiadores fuertes, pintura, pegamento y productos para el cabello pueden serlo: lo dice la etiqueta.",

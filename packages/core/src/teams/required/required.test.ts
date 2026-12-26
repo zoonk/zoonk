@@ -2,9 +2,11 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { inTurn } from "../../_utils/in-turn";
+import { type z } from "zod";
 import { createRandomCode } from "../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
+import { getLawQuestionKey } from "../../requirements/law-question-key";
+import { type Activity } from "../../requirements/requirement-contract";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
@@ -54,6 +56,22 @@ async function setUp(world: TeamsWorld, cardId: string): Promise<string> {
   return trainings[0]?.id ?? "";
 }
 
+type Question = z.output<typeof readLawList.output>["question"];
+
+/** Says "I don't know" to each yes or no, and returns what's asked after them. */
+async function skipFacts(world: TeamsWorld, question: Question): Promise<Question> {
+  if (question?.kind !== "is") {
+    return question;
+  }
+
+  const next = await get(world, {
+    capability: answerLawQuestion,
+    sent: { answer: { key: getLawQuestionKey(question), kind: "skipped" } },
+  });
+
+  return skipFacts(world, next.question);
+}
+
 describe("what the law asks of a company", () => {
   it("stays on the list while a law asks for it, and can go once the company says it isn’t about them", async () => {
     await writeOurTrainings(YORK);
@@ -83,30 +101,39 @@ describe("what the law asks of a company", () => {
 
     const start = await get(world, { capability: readLawList });
 
-    expect(start.question).toMatchObject({ kind: "work" });
+    expect(start.question).toMatchObject({ about: "workplaces", kind: "does" });
 
-    const next = await get(world, {
-      capability: answerLawQuestion,
-      sent: { answer: { kind: "work", work: ["retail"] } },
-    });
-
-    expect(next.question).toStrictEqual({ fact: "handlesHealthRecords", kind: "company" });
-
-    const facts = ["handlesHealthRecords", "hasExtinguishers", "farFromHospital"];
-
-    await inTurn(facts, (fact) =>
+    const pick = (question: typeof start.question, picked: Activity[]) =>
       get(world, {
         capability: answerLawQuestion,
-        sent: { answer: { key: `company:${fact}`, kind: "skipped" } },
-      }),
-    );
+        sent: {
+          answer: {
+            about: question?.kind === "does" ? question.about : "tasks",
+            kind: "does",
+            options: question?.kind === "does" ? question.options : [],
+            picked,
+          },
+        },
+      });
 
-    const last = await get(world, {
+    const tasks = await pick(start.question, ["retail"]);
+
+    expect(tasks.question).toMatchObject({ about: "tasks", kind: "does" });
+
+    const next = await pick(tasks.question, []);
+
+    expect(next.question).toMatchObject({ kind: "is" });
+
+    const last = await skipFacts(world, next.question);
+
+    expect(last).toStrictEqual({ kind: "count", of: "shopStaffInState" });
+
+    const done = await get(world, {
       capability: answerLawQuestion,
-      sent: { answer: { at: "region", count: 41, kind: "people" } },
+      sent: { answer: { count: 41, kind: "count", of: "shopStaffInState" } },
     });
 
-    expect(last.question).toBeNull();
+    expect(done.question).toBeNull();
 
     const { laws } = await get(world, { capability: readLawList });
     const lawOf = (id: string) => laws.find(({ cardId }) => cardId === id);
@@ -161,11 +188,7 @@ describe("what the law asks of a company", () => {
 
     const before = await get(world, { capability: readRequired, sent: { trainingId } });
 
-    expect(before).toMatchObject({
-      dates: { dueInDays: null, everyMonths: 12, isCompanysChoice: false },
-      isReady: false,
-      missingNeeds: ["policy", "contacts"],
-    });
+    expect(before).toMatchObject({ isReady: false, missingNeeds: ["policy", "contacts"] });
 
     await expect(save({ words: PART })).resolves.toMatchObject({
       data: { isReady: false, missing: ["policy", "contacts"] },

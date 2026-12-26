@@ -1,4 +1,4 @@
-import { type Requirement } from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { GREAT_BRITAIN } from "./places";
 import {
   ACAS_SEXUAL_HARASSMENT,
@@ -15,6 +15,25 @@ const guidance = (article: string) => ({ article, text: HARASSMENT_GUIDANCE.id }
 const time = { article: "after 1 October 2026", text: ACAS_TIME_LIMITS.id };
 
 const TRAINING = acas("Inform and train workers");
+
+const shared = {
+  again: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      months: "companySets",
+      words: {
+        en: "The law sets no date. Acas suggests starting when somebody joins, and reviewing the training regularly.",
+      },
+    },
+  ],
+  first: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  from: [act("sections 40A, 109 and 124A"), TRAINING, guidance("Where these changes apply")],
+  holds: [{ kind: "notRead" }],
+  lasts: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  reaches: [],
+  starts: [{ kind: "notRead" }],
+} satisfies Partial<LawGroup>;
 
 export const gbHarassment: Requirement = {
   asks: [
@@ -42,7 +61,7 @@ export const gbHarassment: Requirement = {
     },
     {
       by: "lesson",
-      for: { roles: ["manager"] },
+      for: { groups: ["managers"] },
       from: [TRAINING],
       id: "managers",
       words: { en: "For managers: seeing where the risk is, and lowering it" },
@@ -62,8 +81,20 @@ export const gbHarassment: Requirement = {
       words: { en: "Your policy, and a fair way to handle a complaint" },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      ...shared,
+      id: "everybody",
+      isEveryone: true,
+      who: { en: "Everybody, with an extra part for managers" },
+    },
+    { ...shared, id: "managers", leads: true, who: { en: "Whoever leads people" } },
+  ],
   id: "gb-harassment",
   languages: ["en"],
   lessons: [
@@ -86,30 +117,16 @@ export const gbHarassment: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: { from: [], words: { en: "Yes. We found no rule on the format." } },
+  online: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
   places: GREAT_BRITAIN,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. If there’s a claim, the company has to show the steps it took: keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+    keeps: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
   },
   subject: "harassment",
   texts: [EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT, HARASSMENT_GUIDANCE, EASS, ACAS_TIME_LIMITS],
-  time: { minimum: [], words: { en: "The law sets no hours." } },
-  when: {
-    again: [{ from: [TRAINING], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The law sets no date. Acas suggests starting when somebody joins, and reviewing the training regularly.",
-    },
-  },
   who: {
-    conditions: [],
     from: [act("sections 40A, 109 and 124A"), TRAINING, guidance("Where these changes apply")],
-    people: { en: "Everybody, with an extra part for managers" },
     words: {
       en: "Every employer in England, Wales and Scotland. Since October 30, 2026, they have to take all reasonable steps to prevent sexual harassment, and not let customers or others from outside harass anybody, about sex, race, religion, disability or the rest. Training is one of the steps Acas lists. A tribunal can add up to 25% to what a company pays when it didn’t. Northern Ireland has its own law.",
     },

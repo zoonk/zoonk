@@ -16,23 +16,38 @@ export const gbMachines: LawWithoutCourse = describeLaw({
       words: { en: "Using them safely, and what can go wrong" },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [{ kind: "notRead" }],
+      from: [
+        { article: "9(1) and (2)", text: WORK_EQUIPMENT.id },
+        { article: "Training", text: WORK_EQUIPMENT_NORTHERN_IRELAND.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["machines"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever uses them, and whoever supervises" },
+    },
+  ],
   id: "gb-machines",
   languages: ["en"],
   name: { en: "Machines and tools" },
-
+  online: [{ kind: "notRead" }],
   places: UNITED_KINGDOM,
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "machines",
   texts: [WORK_EQUIPMENT, WORK_EQUIPMENT_NORTHERN_IRELAND],
-
-  when: { words: { en: "The regulations give no interval." } },
   who: {
-    conditions: [{ work: ["machines"] }],
     from: [
       { article: "9(1) and (2)", text: WORK_EQUIPMENT.id },
       { article: "Training", text: WORK_EQUIPMENT_NORTHERN_IRELAND.id },
     ],
-    people: { en: "Whoever uses them, and whoever supervises" },
     words: { en: "Every company where somebody uses a machine or a tool for work." },
   },
 });

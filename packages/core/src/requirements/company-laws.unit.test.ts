@@ -2,14 +2,28 @@ import { describe, expect, it } from "vitest";
 import { type RequirementFacts, decideConditions } from "./applies-to";
 import { findLawHere, getNextLawQuestion, isAskedOf, listCompanyLaws } from "./company-laws";
 import { getLawQuestionKey } from "./law-question-key";
-import { COMPANY_FACTS, KINDS_OF_WORK, type RequirementPlace } from "./requirement-contract";
+import {
+  ACTIVITIES,
+  type Activity,
+  COMPANY_FACTS,
+  COUNTS,
+  type RequirementPlace,
+  WORKPLACES,
+} from "./requirement-contract";
 import { findLawCard, lawCards } from "./requirements";
 
+const NOTHING = Object.fromEntries(ACTIVITIES.map((activity) => [activity, false]));
+
+/** Said yes to these, and no to the rest. */
+function only(...done: Activity[]): RequirementFacts["does"] {
+  return { ...NOTHING, ...Object.fromEntries(done.map((activity) => [activity, true])) };
+}
+
 const NEW_YORK_SHOP: RequirementFacts = {
-  company: { farFromHospital: false, handlesHealthRecords: false, hasExtinguishers: true },
-  people: { company: 148, region: 148 },
+  counts: { company: 148, shopStaffInState: 148 },
+  does: { ...NOTHING, forklifts: true, retail: true },
+  is: { handlesHealthRecords: false, hasExtinguishers: true, helpNearby: true },
   place: { city: "New York", country: "US", region: "NY" },
-  work: ["retail", "forklifts"],
 };
 
 function listIds(facts: RequirementFacts, pick: { isOrdered: boolean }) {
@@ -29,7 +43,7 @@ function listQuestions(
     return [];
   }
 
-  const key = getLawQuestionKey(question);
+  const key = question.kind === "does" ? question.about : getLawQuestionKey(question);
   const learned = answer(key);
 
   return [
@@ -39,8 +53,9 @@ function listQuestions(
           {
             ...facts,
             ...learned,
-            company: { ...facts.company, ...learned.company },
-            people: { ...facts.people, ...learned.people },
+            counts: { ...facts.counts, ...learned.counts },
+            does: { ...facts.does, ...learned.does },
+            is: { ...facts.is, ...learned.is },
           },
           answer,
           skipped,
@@ -76,8 +91,8 @@ describe(listCompanyLaws, () => {
   });
 
   it("puts what a law orders first, then what it may, and what's only wise last", () => {
-    const facts = { place: { country: "US", region: "TX" }, work: ["restaurantOrBar" as const] };
-    const laws = listCompanyLaws({ ...facts, company: { hasExtinguishers: true } });
+    const facts = { does: only("restaurantOrBar"), place: { country: "US", region: "TX" } };
+    const laws = listCompanyLaws({ ...facts, is: { hasExtinguishers: true } });
 
     const told = laws.map(({ isOrdered, isUnsure }) => {
       const ordered = isUnsure ? "maybe" : "yes";
@@ -88,20 +103,20 @@ describe(listCompanyLaws, () => {
   });
 
   it("counts as ordered what a law orders only for some companies", () => {
-    const portugal = { people: { company: 60 }, place: { country: "PT" }, work: [] };
+    const portugal = { counts: { company: 60 }, does: only(), place: { country: "PT" } };
 
     expect(listIds(portugal, { isOrdered: true })).toContain("eu-corruption");
 
-    expect(listIds({ ...portugal, people: { company: 40 } }, { isOrdered: false })).toContain(
+    expect(listIds({ ...portugal, counts: { company: 40 } }, { isOrdered: false })).toContain(
       "eu-corruption",
     );
   });
 
   it("keeps a law on the list as unsure while the company doesn’t know", () => {
     const laws = listCompanyLaws({
-      people: { company: 212 },
+      counts: { company: 212 },
+      does: only("machines"),
       place: { country: "BR" },
-      work: ["machines"],
     });
 
     expect(laws.find(({ card }) => card.id === "br-harassment")?.isUnsure).toBe(true);
@@ -110,12 +125,12 @@ describe(listCompanyLaws, () => {
   });
 });
 
-function askInSpain(people: RequirementFacts["people"]) {
-  const facts = { people, place: { country: "ES" }, work: [] };
+function askInSpain(counts: RequirementFacts["counts"]) {
+  const facts = { counts, does: only(), is: { endedContracts: false }, place: { country: "ES" } };
   const law = listCompanyLaws(facts).find(({ card }) => card.id === "es-lgbti-equality");
 
   return {
-    isAsked: listQuestions(facts, () => null).includes("people:company"),
+    isAsked: listQuestions(facts, () => null).includes("count:company"),
     law: law && (law.isUnsure ? "unsure" : "sure"),
   };
 }
@@ -128,39 +143,43 @@ describe("a size nobody typed", () => {
   });
 
   it("goes past where something stops, and is never known to be under it", () => {
-    const small = [{ people: { at: "company" as const, max: 14 } }];
+    const small = [{ count: { max: 14, of: "company" as const } }];
 
     const reach = (atLeast: number) =>
-      decideConditions(small, { people: { atLeast }, place: { country: "US" } }).reaches;
+      decideConditions(small, { counts: { atLeast }, place: { country: "US" } }).reaches;
 
     expect([5, 14, 15].map((atLeast) => reach(atLeast))).toStrictEqual(["maybe", "maybe", "no"]);
   });
 });
 
-function listWorkAsked(region: string) {
-  const question = getNextLawQuestion({ place: { country: "US", region } });
-  return question?.kind === "work" ? question.options : [];
+function listAsked(region: string, does?: RequirementFacts["does"]) {
+  const question = getNextLawQuestion({ does, place: { country: "US", region } });
+  return question?.kind === "does" ? question.options : [];
 }
 
 describe(getNextLawQuestion, () => {
   it("asks a small Brazilian company nothing about sizes it can’t reach", () => {
-    const facts = { people: { company: 8 }, place: { country: "BR" } };
+    const facts = { counts: { company: 8 }, place: { country: "BR" } };
 
     expect(
       listQuestions(facts, (key) => {
-        if (key === "work") {
-          return { work: ["healthCare"] };
+        if (key === "workplaces" || key === "tasks") {
+          return { does: only("healthCare") };
         }
 
-        return key === "company:hasCipa" ? { company: { hasCipa: false } } : null;
+        return key === "is:hasCipa" ? { is: { hasCipa: false } } : null;
       }),
-    ).toStrictEqual(["work", "company:hasCipa", "company:hasNr5Representative", "riskGrade"]);
+    ).toStrictEqual(["workplaces", "is:hasCipa", "is:hasNr5Representative", "riskGrade"]);
   });
 
   it("offers only the kinds of work a law of that place names", () => {
-    expect(listWorkAsked("TX")).toContain("forklifts");
-    expect(listWorkAsked("TX")).not.toContain("office");
-    expect(listWorkAsked("ME")).toContain("office");
+    expect(listAsked("TX")).toContain("healthCare");
+    expect(listAsked("TX")).not.toContain("office");
+    expect(listAsked("ME")).toContain("office");
+
+    const elsewhere = Object.fromEntries(WORKPLACES.map((place) => [place, false]));
+
+    expect(listAsked("TX", elsewhere)).toContain("forklifts");
   });
 
   it("has nothing left to ask once every answer is in", () => {
@@ -188,12 +207,12 @@ const PLACES = EVERY_PLACE.filter(
 /** From one person to a big one, that said yes to everything, no to everything, or nothing. */
 const COMPANIES: readonly Omit<RequirementFacts, "place">[] = [1, 8, 49, 60, 300].flatMap(
   (company) => [
-    { people: { company } },
+    { counts: { company } },
     ...[true, false].map((is) => ({
-      company: Object.fromEntries(COMPANY_FACTS.map((fact) => [fact, is])),
-      people: { company, region: company, workplace: company },
+      counts: Object.fromEntries(COUNTS.map((count) => [count, company])),
+      does: Object.fromEntries(ACTIVITIES.map((activity) => [activity, is])),
+      is: Object.fromEntries(COMPANY_FACTS.map((fact) => [fact, is])),
       riskGrade: 3,
-      work: is ? [...KINDS_OF_WORK] : [],
     })),
   ],
 );
@@ -281,30 +300,36 @@ describe("a law we have no course for", () => {
   const texas = { place: { country: "US", region: "TX" } };
 
   it.each<[string, string, RequirementFacts, string]>([
-    ["a tapas bar: food", "eu-food", { ...spain, work: ["restaurantOrBar"] }, "yes"],
-    ["a tapas bar: safety", "eu-job-safety", { ...spain, work: ["restaurantOrBar"] }, "yes"],
-    ["an office, with a course of ours", "eu-job-safety", { ...spain, work: ["office"] }, "no"],
-    ["a school that does nothing we name", "eu-job-safety", { ...spain, work: [] }, "yes"],
+    ["a tapas bar: food", "eu-food", { ...spain, does: only("restaurantOrBar") }, "yes"],
+    ["a tapas bar: safety", "eu-job-safety", { ...spain, does: only("restaurantOrBar") }, "yes"],
+    ["an office, with a course of ours", "eu-job-safety", { ...spain, does: only("office") }, "no"],
+    ["a school that does nothing we name", "eu-job-safety", { ...spain, does: only() }, "yes"],
     [
       "22 people in California",
       "us-harassment-california",
-      { ...california, people: { company: 22 } },
+      { ...california, counts: { company: 22 } },
       "yes",
     ],
     [
-      "4 people in California",
+      "4 people in California, who may use contractors",
       "us-harassment-california",
-      { ...california, people: { company: 4 } },
+      { ...california, counts: { company: 4 } },
+      "maybe",
+    ],
+    [
+      "4 people in California, contractors too",
+      "us-harassment-california",
+      { ...california, counts: { company: 4, peopleWithContractors: 4 } },
       "no",
     ],
-    ["a cafe in California", "us-food-handlers", { ...california, work: ["foodService"] }, "yes"],
+    ["a cafe in California", "us-food-handlers", { ...california, does: only("food") }, "yes"],
     // We haven't read Texas's own rules, so nobody there is told that one asks, nor that none does.
-    ["a cafe in Texas", "us-food-other-states", { ...texas, work: ["foodService"] }, "maybe"],
-    ["an office in Texas", "us-food-other-states", { ...texas, work: ["office"] }, "no"],
+    ["a cafe in Texas", "us-food-other-states", { ...texas, does: only("food") }, "maybe"],
+    ["an office in Texas", "us-food-other-states", { ...texas, does: only("office") }, "no"],
     [
       "a bar in São Paulo",
       "br-women-at-risk",
-      { place: { country: "BR", region: "SP" }, work: ["restaurantOrBar"] },
+      { does: only("restaurantOrBar"), place: { country: "BR", region: "SP" } },
       "yes",
     ],
   ])("is said as it is to %s", (_, cardId, facts, told) => {
@@ -314,18 +339,18 @@ describe("a law we have no course for", () => {
   it("is never counted as asked while its text is an open question", () => {
     const card = findLawCard("us-food-other-states");
 
-    expect(card && isAskedOf(card, { ...texas, work: ["foodService"] })).toBe(false);
+    expect(card && isAskedOf(card, { ...texas, does: only("food") })).toBe(false);
   });
 });
 
 describe("a company that never said its state", () => {
   it("is asked for it first, and hears of each law it may have until then", () => {
-    const facts = { people: { company: 40 }, place: { country: "US" } };
+    const facts = { counts: { company: 40 }, place: { country: "US" } };
     const harassment = listCompanyLaws(facts).filter(({ card }) => card.subject === "harassment");
 
     expect(getNextLawQuestion(facts)).toStrictEqual({ country: "US", kind: "region" });
     expect(harassment).toHaveLength(5);
     expect(harassment.every(({ isUnsure }) => isUnsure)).toBe(true);
-    expect(getNextLawQuestion({ place: { country: "BR" } })?.kind).toBe("work");
+    expect(getNextLawQuestion({ place: { country: "BR" } })?.kind).toBe("does");
   });
 });

@@ -97,11 +97,18 @@ export async function addTheirs(
     return doneOn || plannedMinutes === null ? plannedMinutes : Math.max(0, plannedMinutes - gone);
   };
 
+  const cardOf = ({ training }: (typeof works)[number]) =>
+    training?.cardId ? findLawCard(training.cardId) : null;
+
   return works.map((work) => ({
-    card: work.training?.cardId ? findLawCard(work.training.cardId) : null,
+    card: cardOf(work),
     channels: work.training?.situation?.channels ?? null,
     company,
-    facts: toPersonFacts(company, { leads: work.person.groups.some(({ leads }) => leads) }),
+    facts: toPersonFacts(company, {
+      card: cardOf(work),
+      lawGroup: work.assignment.lawGroup,
+      leads: work.person.groups.some(({ leads }) => leads),
+    }),
     isFirstTime: !proofs.some(
       ({ personId, trainingId, workId }) =>
         (nowOf.get(personId) ?? personId) === work.personId &&

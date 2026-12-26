@@ -44,13 +44,3 @@ export const NO_RULE_ON_HOURS: Words = {
   pl: "Żadne prawo UE nie określa liczby godzin.",
   pt: "Nenhuma lei europeia define horas.",
 };
-
-export const NO_RULE_ON_PROOF: Words = {
-  de: "Kein EU-Gesetz verlangt ein Dokument. Haltet fest, wann es war, was dran war und wer dabei war.",
-  en: "No European law asks for a document. Keep the date, what was taught and who took it.",
-  es: "Ninguna ley europea pide un documento. Conviene guardar la fecha, lo que se enseñó y quién participó.",
-  fr: "Aucune loi européenne ne demande de document. Gardez la date, le contenu et le nom des participants.",
-  it: "Nessuna legge europea chiede un documento. Conservate la data, gli argomenti e chi ha partecipato.",
-  pl: "Żadne prawo UE nie wymaga dokumentu. Warto zapisać datę, temat i listę osób.",
-  pt: "Nenhuma lei europeia pede um documento. Guarde a data, o que foi ensinado e quem participou.",
-};

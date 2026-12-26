@@ -1,4 +1,5 @@
 import { type RequirementFacts, holdsFor } from "./applies-to";
+import { listSaid } from "./claims";
 import { type LawCard, type ProofField } from "./requirement-contract";
 import { requirements } from "./requirements";
 
@@ -21,12 +22,14 @@ const ALWAYS: ReadonlySet<ProofField> = new Set(["date", "primaryLanguage"]);
 const PAPER_SIGNATURE: ProofField = "technicalLeadSignature";
 
 export const PAPER_CARD_IDS: readonly string[] = requirements
-  .filter(({ proof }) => proof.shows.some(({ fields }) => fields.includes(PAPER_SIGNATURE)))
+  .filter(({ proof }) =>
+    proof.keeps.some((clause) => clause.kind === "says" && clause.fields.includes(PAPER_SIGNATURE)),
+  )
   .map(({ id }) => id);
 
 function listProofFields({ proof }: LawCard, facts: RequirementFacts): ReadonlySet<ProofField> {
   return new Set(
-    proof.shows
+    listSaid(proof.keeps, facts)
       .filter((clause) => !clause.for || holdsFor(clause.for, facts))
       .flatMap(({ fields }) => fields),
   );

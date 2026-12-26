@@ -47,6 +47,7 @@ async function Taught({ params, place }: Props) {
           groups={groups
             .filter(({ people }) => people > 0)
             .map(({ id, name, people }) => ({ id, name, people }))}
+          lawGroups={required.lawGiving?.groups ?? []}
           people={required.missing
             .filter(({ excused, id }) => !excused && id !== required.selfId)
             .map(({ id, name }) => ({ id, name }))}

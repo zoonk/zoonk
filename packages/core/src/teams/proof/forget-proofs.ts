@@ -7,7 +7,7 @@ import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { KEPT_DAYS, findWhoIsGone } from "../people/forget-who-left";
 import { listPossibleFacts, readPlacedCompany } from "../required/law-facts";
-import { getKeepUntil } from "../work/_utils/write-proof";
+import { getKeepUntil, isKeptAfterLeaving } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";
 import { forgetFiles } from "./forgotten-files";
@@ -38,6 +38,8 @@ async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promis
 
 type Asking = {
   company: Awaited<ReturnType<typeof readPlacedCompany>>;
+  /** Null while they work there. */
+  leftOn: Date | null;
   today: Date;
   workplace: string | null;
 };
@@ -48,16 +50,16 @@ type Asking = {
  */
 function mayBeAsked(
   { cardId, doneOn, keepUntil, validUntil: until }: TeamsProof,
-  { company, today, workplace }: Asking,
+  { company, leftOn, today, workplace }: Asking,
 ): boolean {
   const card = cardId ? findLawCard(cardId) : null;
 
-  const days = listPossibleFacts(company, workplace).map((facts) =>
-    getKeepUntil({ card, doneOn, facts, until }),
-  );
+  const possible = listPossibleFacts(company, workplace);
+  const days = possible.map((facts) => getKeepUntil({ card, doneOn, facts, leftOn, until }));
 
   return (
     (cardId !== null && card === null) ||
+    (leftOn === null && possible.some((facts) => isKeptAfterLeaving({ card, facts }))) ||
     [keepUntil, ...days].some((day) => day !== null && day >= today)
   );
 }
@@ -126,11 +128,11 @@ export async function forgetProofs(
   });
 
   const people = await db.query.teamsPeople.findMany({
-    columns: { id: true, place: true },
+    columns: { id: true, leftOn: true, place: true },
     where: { id: { in: old.map(({ personId }) => personId) } },
   });
 
-  const placeOf = new Map(people.map(({ id, place }) => [id, place]));
+  const byId = new Map(people.map((person) => [person.id, person]));
 
   const chains = await readChains(
     db,
@@ -142,7 +144,12 @@ export async function forgetProofs(
     .filter((chain) =>
       chain.every(
         (proof) =>
-          !mayBeAsked(proof, { company, today, workplace: placeOf.get(proof.personId) ?? null }),
+          !mayBeAsked(proof, {
+            company,
+            leftOn: byId.get(proof.personId)?.leftOn ?? null,
+            today,
+            workplace: byId.get(proof.personId)?.place ?? null,
+          }),
       ),
     )
     .flat();

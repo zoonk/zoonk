@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { NY_WAREHOUSES, NY_WAREHOUSE_SIZES } from "./new-texts";
 import { NEW_YORK } from "./places";
+import { NY_WAREHOUSES, NY_WAREHOUSE_SIZES } from "./texts/new-york-work";
 
 const source = (article: string) => ({ article, text: NY_WAREHOUSES.id });
 
@@ -28,27 +28,39 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("(4)")], kind: "says", months: 12 }],
+      first: [{ kind: "notRead" }],
+      from: [source("(1) and (4)"), { article: "(4) and (7)", text: NY_WAREHOUSE_SIZES.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [
+        { count: { min: 100, of: "inWorkplace" }, does: ["warehouse"] },
+        { count: { min: 1000, of: "inState" }, does: ["warehouse"] },
+      ],
+      starts: [{ kind: "notRead" }],
+      who: {
+        en: "Whoever moves goods by hand, and their supervisors",
+        es: "Quien mueve mercancía a mano, y quien supervisa",
+      },
+    },
+  ],
   id: "us-warehouses-new-york",
   languages: ["es"],
   name: { en: "Lifting in a warehouse, New York", es: "Levantar cargas en un almacén, Nueva York" },
   offeredIn: [{ from: [source("(4)")], languages: ["personsOwn"] }],
+  online: [{ kind: "notRead" }],
   places: [NEW_YORK],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "lifting",
   texts: [NY_WAREHOUSES, NY_WAREHOUSE_SIZES],
-  when: {
-    again: [{ from: [source("(4)")], months: 12 }],
-    words: { en: "Every year, in paid time.", es: "Cada año, en horas pagadas." },
-  },
   who: {
-    conditions: [
-      { people: { at: "workplace", min: 100 }, work: ["warehouse"] },
-      { people: { at: "region", min: 1000 }, work: ["warehouse"] },
-    ],
     from: [source("(1) and (4)"), { article: "(4) and (7)", text: NY_WAREHOUSE_SIZES.id }],
-    people: {
-      en: "Whoever moves goods by hand, and their supervisors",
-      es: "Quien mueve mercancía a mano, y quien supervisa",
-    },
     words: {
       en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state.",
       es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1000 en todos sus almacenes del estado.",

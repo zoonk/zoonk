@@ -1,7 +1,7 @@
 import { isCountryCode } from "@zoonk/utils/countries";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
-import { COMPANY_FACTS, KINDS_OF_WORK, NEEDS } from "./requirement-contract";
+import { ACTIVITIES, COMPANY_FACTS, COUNTS, NEEDS } from "./requirement-contract";
 
 const SUBJECTS = [
   "aiAtWork",
@@ -57,30 +57,6 @@ const SUBJECTS = [
   "yearlyTraining",
 ] as const;
 
-const ROLES = [
-  "aiOverseer",
-  "callCenterManager",
-  "callCenterOperator",
-  "checkoutOperator",
-  "cipaMember",
-  "constructionWorker",
-  "director",
-  "equipmentWearer",
-  "firstAider",
-  "foodHandler",
-  "foodLead",
-  "forkliftDriver",
-  "heightWorker",
-  "kitchenCleaner",
-  "machineMaintainer",
-  "machineOperator",
-  "manager",
-  "nr5Representative",
-  "privacyRequestHandler",
-  "recruiter",
-  "screenUser",
-] as const;
-
 const PROOF_FIELDS = [
   "accessLog",
   "attendanceList",
@@ -129,29 +105,49 @@ const rangeSchema = z.strictObject({
 
 /** Every key has to hold; within a list, one is enough. */
 const conditionSchema = z.strictObject({
-  company: z.enum(COMPANY_FACTS).optional(),
-  /** Does any work besides these. A company that says it does none of what we ask about does. */
-  otherWorkThan: z.array(z.enum(KINDS_OF_WORK)).min(1).optional(),
-  people: rangeSchema.extend({ at: z.enum(["company", "region", "workplace"]) }).optional(),
+  count: rangeSchema.extend({ of: z.enum(COUNTS) }).optional(),
+  does: z.array(z.enum(ACTIVITIES)).min(1).optional(),
+  /** Does anything besides these. A company that says it does none of what we ask about does. */
+  doesMoreThan: z.array(z.enum(ACTIVITIES)).min(1).optional(),
+  /** Of this card's own `groups`. */
+  groups: z.array(idSchema).min(1).optional(),
+  is: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).optional(),
   places: z.array(placeSchema).min(1).optional(),
   /** Brazil's NR-4 grade of the workplace's main activity, from 1 to 4. */
   riskGrade: rangeSchema.optional(),
-  roles: z.array(z.enum(ROLES)).min(1).optional(),
-  work: z.array(z.enum(KINDS_OF_WORK)).min(1).optional(),
 });
 
+/** The article's own words are in its text's `articles`, so a claim always has them. */
 const sourceSchema = z.strictObject({ article: textSchema, text: idSchema });
 
 const clauseSchema = z.strictObject({
-  /**
-   * Only for these companies and people; left out, for everybody the card is for. In a list of
-   * dates or minutes, a clause for some people replaces the one for everybody.
-   */
+  /** Only for these companies and people; left out, for everybody the card is for. */
   for: conditionSchema.optional(),
   from: z.array(sourceSchema).min(1),
   /** The day it starts to apply, while that's ahead of the day the text was read. */
   since: z.iso.date().optional(),
 });
+
+/**
+ * One thing a screen says of a law. `says`: its text does. `silent`: we read the whole text and it doesn't.
+ * `notRead`: we don't know, which is never shown as the law asking for nothing. The first clause that's about
+ * a company is its answer, and the last one is about everybody else.
+ */
+function claimSchema<Shape extends z.ZodRawShape>(body: Shape) {
+  return z
+    .array(
+      z.discriminatedUnion("kind", [
+        clauseSchema.extend({ kind: z.literal("says"), ...body }),
+        z.strictObject({
+          for: conditionSchema.optional(),
+          kind: z.literal("silent"),
+          read: z.array(idSchema).min(1),
+        }),
+        z.strictObject({ for: conditionSchema.optional(), kind: z.literal("notRead") }),
+      ]),
+    )
+    .min(1);
+}
 
 const lineSchema = clauseSchema.extend({
   id: idSchema,
@@ -181,6 +177,8 @@ const askSchema = z.discriminatedUnion("by", [
 ]);
 
 const officialTextSchema = z.strictObject({
+  /** What each article we cite says, copied from the text. " … " stands for what we left out. */
+  articles: z.record(textSchema, textSchema).optional(),
   id: idSchema,
   name: textSchema,
   readOn: z.iso.date(),
@@ -204,42 +202,67 @@ const lessonSchema = z.strictObject({
 });
 
 const languagesSchema = z.array(z.enum(["personsOwn", ...SUPPORTED_LOCALES])).min(1);
-const proofFieldsSchema = z.array(z.enum(PROOF_FIELDS)).min(1);
 
 /** `companySets`: the text asks for it and leaves the number to the company. */
 const amountSchema = z.union([z.int().positive(), z.literal("companySets")]);
 
-const timeSchema = z.strictObject({
-  minimum: z.array(
-    clauseSchema.extend({
-      minutes: amountSchema,
-      mostPerDay: z.int().positive().optional(),
-      round: z.enum(["again", "first"]).optional(),
-    }),
-  ),
-  words: wordsSchema,
-});
+/** Whichever comes first. */
+const limitSchema = z.union([
+  z.strictObject({ days: z.int().nonnegative() }),
+  z.strictObject({ hoursWorked: z.int().positive() }),
+  z.strictObject({ months: z.int().positive() }),
+]);
 
-const againSchema = clauseSchema.extend({
-  months: amountSchema,
-  /** Month and day a fixed twelve-month window opens for everybody. */
-  windowOpens: z
-    .string()
-    .regex(/^\d{2}-\d{2}$/u)
-    .optional(),
-});
+/** What the numbers beside it can't say. */
+const noteSchema = wordsSchema.optional();
 
-const firstSchema = clauseSchema.extend({
-  /** `newRole` is the day somebody takes on what the card is for: a job, a machine, a seat. */
-  countedFrom: z.enum(["firstDay", "newRole"]),
-  days: z.int().nonnegative(),
-});
-
-const whenSchema = z.strictObject({
-  again: z.array(againSchema),
-  first: z.array(firstSchema),
-  onChange: z.array(clauseSchema.extend({ words: wordsSchema })),
-  words: wordsSchema,
+/** The people a text means, and their own clocks: two groups never share a date the text doesn't give both. */
+const groupSchema = z.strictObject({
+  /** How often again, however long a certificate is good. */
+  again: claimSchema({
+    months: amountSchema,
+    /** Only for the first time it comes around, where the text says so. */
+    monthsAtFirst: z.int().positive().optional(),
+    /** Month and day a fixed twelve-month window opens for everybody. */
+    windowOpens: z
+      .string()
+      .regex(/^\d{2}-\d{2}$/u)
+      .optional(),
+    words: noteSchema,
+  }),
+  /** By when somebody new has it. `newRole` is the day they take on what the group is for: a job, a machine, a seat. */
+  first: claimSchema({
+    countedFrom: z.enum(["firstDay", "newRole"]),
+    /** None when the text says "soon", which its `words` then do. */
+    limits: z.array(limitSchema),
+    words: noteSchema,
+  }),
+  from: z.array(sourceSchema).min(1),
+  /** Until when a certificate is good. The day printed on one wins. */
+  holds: claimSchema({
+    months: z.int().positive(),
+    monthsAtFirst: z.int().positive().optional(),
+    words: noteSchema,
+  }),
+  id: idSchema,
+  /** Everybody who works there, so nobody has to be picked. */
+  isEveryone: z.literal(true).optional(),
+  /** The least time a text sets. */
+  lasts: claimSchema({
+    minutes: amountSchema,
+    mostPerDay: z.int().positive().optional(),
+    round: z.enum(["again", "first"]).optional(),
+    words: noteSchema,
+  }),
+  /** Whoever leads people, whom we know without asking. */
+  leads: z.literal(true).optional(),
+  /** One is enough. A company of any kind when there's none. */
+  reaches: z.array(conditionSchema),
+  /** The day the whole duty starts, while that's ahead. */
+  since: z.iso.date().optional(),
+  /** What brings it back before its time: a new danger, a mistake somebody saw. */
+  starts: claimSchema({ words: wordsSchema }),
+  who: wordsSchema,
 });
 
 const changeSchema = clauseSchema.extend({
@@ -258,39 +281,50 @@ const changeSchema = clauseSchema.extend({
 /** Decided, or ordered by a law, with no day yet. Once it has one it's a change. */
 const comingSchema = clauseSchema.omit({ since: true }).extend({ words: wordsSchema });
 
-const keepSchema = clauseSchema.extend({
-  after: z.enum(["expiry", "training"]),
-  fields: proofFieldsSchema.optional(),
-  years: z.int().positive(),
-});
-
 const proofSchema = z.strictObject({
-  keep: z.array(keepSchema),
-  shows: z.array(clauseSchema.extend({ fields: proofFieldsSchema })),
-  words: wordsSchema,
+  /** Every clause that's about a company, together. */
+  keepFor: claimSchema({
+    /** `leaving`: after the person's last day, so it's kept all the time they're there. */
+    after: z.enum(["expiry", "leaving", "training"]),
+    days: z.int().positive().optional(),
+    words: noteSchema,
+    years: z.int().nonnegative(),
+  }),
+  /** Every clause that's about a company, together. */
+  keeps: claimSchema({ fields: z.array(z.enum(PROOF_FIELDS)), words: noteSchema }),
 });
 
 const whoSchema = z.strictObject({
-  /** One is enough. Everybody in the place when there's none. */
-  conditions: z.array(conditionSchema),
+  /** The companies its text leaves out. Nothing else takes a law off a company's list. */
+  except: z.array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema })).optional(),
   from: z.array(sourceSchema).min(1),
-  people: wordsSchema,
   words: wordsSchema,
 });
 
 export const requirementSchema = z.strictObject({
   asks: z.array(askSchema).min(1),
+  /** Whether `asks` is all the text asks, or there may be more we haven't read. */
+  asksMore: z.discriminatedUnion("kind", [
+    z.strictObject({ kind: z.literal("notRead") }),
+    z.strictObject({ kind: z.literal("silent"), read: z.array(idSchema).min(1) }),
+  ]),
   /**
    * `law`: a law tells the company to train or inform its people. `defense`: no law orders it, and
    * having done it counts for the company when a court or an authority judges. `goodPractice`: neither.
    * `maybe`: we couldn't open or settle the text that would say, so `who` says what's open.
    */
   basis: z.enum(["defense", "goodPractice", "law", "maybe"]),
+  /** What has to be there before anybody is trained, or be handed out with it. Any other `needs` can come later. */
+  before: claimSchema({ need: z.enum(NEEDS).optional(), words: wordsSchema }),
   /** The oldest first. Companies see it by its day. */
   changes: z.array(changeSchema).min(1).optional(),
   /** `mark` is the least share of right answers the text sets, from 0 to 1. */
   check: z.array(checkSchema),
   coming: z.array(comingSchema).min(1).optional(),
+  /** What a company that doesn't do it risks. */
+  cost: claimSchema({ words: wordsSchema }),
+  /** The first is the one most companies mean. */
+  groups: z.array(groupSchema).min(1),
   id: idSchema,
   languages: z.array(localeSchema).min(1),
   lessons: z.array(lessonSchema).min(MIN_LESSONS).max(MAX_LESSONS),
@@ -303,8 +337,6 @@ export const requirementSchema = z.strictObject({
       mayStayOnPaper: z.array(sourceSchema).min(1).optional(),
       /** An official one to start from. */
       template: sourceSchema.optional(),
-      /** The text wants it there before the training, or handed out with it. Any other can come later. */
-      wantedFirst: z.array(sourceSchema).min(1).optional(),
       /** What its text says of a company that has none, or of who has to get it. */
       without: z
         .strictObject({ from: z.array(sourceSchema).min(1), words: wordsSchema })
@@ -315,8 +347,7 @@ export const requirementSchema = z.strictObject({
   /** Days people must hear about a change to the course or the policy before it applies. */
   notice: z.array(clauseSchema.extend({ days: z.int().positive() })),
   offeredIn: z.array(clauseSchema.extend({ languages: languagesSchema })),
-  /** Nothing in `from` when no text says. */
-  online: z.strictObject({ from: z.array(sourceSchema), words: wordsSchema }),
+  online: claimSchema({ words: wordsSchema }),
   /** The companies a law does order to train, on a card whose `basis` is weaker for the rest. */
   orderedFor: z
     .array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema }))
@@ -326,8 +357,6 @@ export const requirementSchema = z.strictObject({
   proof: proofSchema,
   subject: z.enum(SUBJECTS),
   texts: z.array(officialTextSchema).min(1),
-  time: timeSchema,
-  when: whenSchema,
   who: whoSchema,
 });
 

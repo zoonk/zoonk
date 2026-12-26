@@ -1,16 +1,16 @@
 import { z } from "zod";
 import { findLawCard } from "../../../requirements/requirements";
-import { getLawDates } from "../law-dates";
+import { listRules } from "../../../requirements/rules";
 import { toRequirementFacts } from "../law-facts";
 import { type OurTraining } from "../our-trainings";
 import { listAsks } from "./list-asks";
+import { rulesSchema } from "./rules-schema";
 import { getWayHere, wayHereSchema } from "./way-taught";
 
 export const lawSchema = z.object({
   askIds: z.array(z.string()),
   cardId: z.string(),
-  everyMonths: z.int().nullable(),
-  isCompanysChoice: z.boolean(),
+  rules: rulesSchema,
   taught: wayHereSchema,
 });
 
@@ -28,13 +28,11 @@ export function readLaw(
   }
 
   const facts = toRequirementFacts(company);
-  const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
 
   return {
     askIds: listAsks(card, facts).map(({ id }) => id),
     cardId,
-    everyMonths,
-    isCompanysChoice,
+    rules: listRules(card, facts),
     taught: getWayHere(card, { facts, ours }),
   };
 }

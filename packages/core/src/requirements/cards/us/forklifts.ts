@@ -1,5 +1,5 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
-import { OSHA_TRUCKS } from "./texts";
+import { OSHA_TRUCKS } from "./texts/osha";
 
 const source = (article: string) => ({ article, text: OSHA_TRUCKS.id });
 
@@ -52,61 +52,83 @@ export const usForklifts: LawWithoutCourse = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("(l)(4)(iii)")], kind: "says", months: 36 }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [source("(l)(1)(ii)")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [source("(a)(1) and (l)(1)")],
+      holds: [{ kind: "notRead" }],
+      id: "forklift-driver",
+      lasts: [{ kind: "silent", read: [OSHA_TRUCKS.id] }],
+      reaches: [{ does: ["forklifts"] }],
+      starts: [
+        {
+          from: [source("(l)(4)(ii)(A) to (C)")],
+          kind: "says",
+          words: {
+            en: "When somebody drives unsafely, or has an accident or a near miss",
+            es: "Cuando alguien maneja de forma insegura, o tiene un accidente o casi lo tiene",
+          },
+        },
+        {
+          from: [source("(l)(4)(ii)(D) and (E)")],
+          kind: "says",
+          words: {
+            en: "When the truck or the workplace changes",
+            es: "Cuando cambia el montacargas o el lugar de trabajo",
+          },
+        },
+      ],
+      who: { en: "Whoever drives one", es: "Quien maneja uno" },
+    },
+  ],
   id: "us-forklifts",
   languages: ["es"],
   name: { en: "Forklifts", es: "Montacargas" },
   needs: [],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [source("(l)(2)(ii)")],
-    words: {
-      en: "Only the theory. The practice and the evaluation happen on the truck, at work.",
-      es: "Solo la teoría. La práctica y la evaluación se hacen en el montacargas, en el trabajo.",
+  online: [
+    {
+      from: [source("(l)(2)(ii)")],
+      kind: "says",
+      words: {
+        en: "Only the theory. The practice and the evaluation happen on the truck, at work.",
+        es: "Solo la teoría. La práctica y la evaluación se hacen en el montacargas, en el trabajo.",
+      },
     },
-  },
+  ],
   places: [{ country: "US" }],
   proof: {
-    keep: [],
-    shows: [{ fields: ["date", "instructors", "personName"], from: [source("(l)(6)")] }],
-    words: {
-      en: "The driver’s name, the day of the training, the day of the evaluation and who did each. The rule doesn’t say for how long.",
-      es: "El nombre del operador, el día de la capacitación, el día de la evaluación y quién hizo cada una. La norma no dice por cuánto tiempo.",
-    },
-  },
-  subject: "forklifts",
-  texts: [OSHA_TRUCKS],
-  time: { minimum: [], words: { en: "The rule sets no hours.", es: "La norma no fija horas." } },
-  when: {
-    again: [{ from: [source("(l)(4)(iii)")], months: 36 }],
-    first: [{ countedFrom: "newRole", days: 0, from: [source("(l)(1)(ii)")] }],
-    onChange: [
+    keepFor: [{ kind: "silent", read: [OSHA_TRUCKS.id] }],
+    keeps: [
       {
-        from: [source("(l)(4)(ii)(A) to (C)")],
+        fields: ["date", "instructors", "personName"],
+        from: [source("(l)(6)")],
+        kind: "says",
         words: {
-          en: "When somebody drives unsafely, or has an accident or a near miss",
-          es: "Cuando alguien maneja de forma insegura, o tiene un accidente o casi lo tiene",
-        },
-      },
-      {
-        from: [source("(l)(4)(ii)(D) and (E)")],
-        words: {
-          en: "When the truck or the workplace changes",
-          es: "Cuando cambia el montacargas o el lugar de trabajo",
+          en: "The driver’s name, the day of the training, the day of the evaluation and who did each. The rule doesn’t say for how long.",
+          es: "El nombre del operador, el día de la capacitación, el día de la evaluación y quién hizo cada una. La norma no dice por cuánto tiempo.",
         },
       },
     ],
-    words: {
-      en: "Before driving one, and an evaluation at least every 3 years.",
-      es: "Antes de manejar uno, y una evaluación al menos cada 3 años.",
-    },
   },
+  subject: "forklifts",
+  texts: [OSHA_TRUCKS],
   who: {
-    conditions: [{ roles: ["forkliftDriver"], work: ["forklifts"] }],
     from: [source("(a)(1) and (l)(1)")],
-    people: { en: "Whoever drives one", es: "Quien maneja uno" },
     words: {
       en: "Every company where somebody drives a forklift or another powered truck that moves goods. States with their own safety program can ask for more.",
       es: "Toda empresa donde alguien maneja un montacargas u otro vehículo con motor que mueve mercancía. Los estados con su propio programa de seguridad pueden pedir más.",

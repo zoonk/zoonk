@@ -2,7 +2,7 @@ import { isCountryCode } from "@zoonk/utils/countries";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
-import { KINDS_OF_WORK } from "../../requirements/requirement-contract";
+import { ACTIVITIES } from "../../requirements/requirement-contract";
 
 const MAX_NAME = 80;
 const MAX_CITY = 80;
@@ -23,7 +23,7 @@ export const companyFactsSchema = z.strictObject({
     .nullable(),
   size: z.int().min(1).max(MAX_SIZE).nullable(),
   timeZone: z.string().refine((zone) => isValidTimeZone(zone)),
-  work: z.array(z.enum(KINDS_OF_WORK)).max(KINDS_OF_WORK.length),
+  work: z.array(z.enum(ACTIVITIES)).max(ACTIVITIES.length),
 });
 
 export type CompanyFacts = z.infer<typeof companyFactsSchema>;

@@ -5,12 +5,13 @@ import { chunk } from "@zoonk/utils/chunk";
 import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
-import { pickClause } from "../../../requirements/applies-to";
+import { getClock, getSoonestClock } from "../../../requirements/clocks";
+import { type LawCard } from "../../../requirements/requirement-contract";
 import { findLawCard } from "../../../requirements/requirements";
 import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
-import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
+import { readPlacedCompany, toPersonFacts, toRequirementFacts } from "../../required/law-facts";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
@@ -51,13 +52,20 @@ export async function addOutsideProofs(
 ): Promise<number> {
   const db = systemDb(tx, organizationId);
 
-  const [company, people, trainings] = await Promise.all([
+  const personIds = proofs.map(({ personId }) => personId);
+  const trainingIds = proofs.flatMap(({ trainingId }) => trainingId ?? []);
+
+  const [company, people, trainings, works] = await Promise.all([
     readPlacedCompany(db),
     db.query.teamsPeople.findMany({
-      where: { id: { in: proofs.map(({ personId }) => personId) } },
+      where: { id: { in: [...personIds] } },
+      with: { groups: { columns: { leads: true } } },
     }),
-    db.query.teamsTrainings.findMany({
-      where: { id: { in: proofs.flatMap(({ trainingId }) => trainingId ?? []) } },
+    db.query.teamsTrainings.findMany({ where: { id: { in: [...trainingIds] } } }),
+    db.query.teamsWorks.findMany({
+      columns: { personId: true, trainingId: true },
+      where: { personId: { in: [...personIds] }, trainingId: { in: [...trainingIds] } },
+      with: { assignment: { columns: { lawGroup: true } } },
     }),
   ]);
 
@@ -83,14 +91,27 @@ export async function addOutsideProofs(
     ),
   );
 
+  /** By the group somebody said they're in. With none said, by the soonest of them all. */
+  const goodFor = (card: LawCard, person: (typeof people)[number], trainingId: string) => {
+    const lawGroup =
+      works.find((work) => work.personId === person.id && work.trainingId === trainingId)
+        ?.assignment.lawGroup ?? null;
+
+    const leads = person.groups.some((group) => group.leads);
+
+    const clock = lawGroup
+      ? getClock(card, toPersonFacts(company, { card, lawGroup, leads }))
+      : getSoonestClock(card, facts);
+
+    return clock.monthsAtFirst ?? clock.everyMonths;
+  };
+
   const rows = proofs.flatMap(({ personId, trainingId, ...proof }) => {
     const person = personOf.get(personId);
     const law = trainingId ? laws.get(trainingId) : undefined;
     const card = law?.card ?? null;
-    const months = card ? pickClause(card.when.again, facts)?.months : null;
-
-    const validUntil =
-      proof.validUntil ?? (typeof months === "number" ? addMonths(proof.doneOn, months) : null);
+    const months = card && person && trainingId ? goodFor(card, person, trainingId) : null;
+    const validUntil = proof.validUntil ?? (months ? addMonths(proof.doneOn, months) : null);
 
     return person
       ? [
@@ -116,8 +137,8 @@ export async function addOutsideProofs(
 
   await inTurn(chunk(rows, ROWS_A_WRITE), (some) => db.insert(tables.teamsProofs).values(some));
 
-  const personIds = rows.map(({ personId }) => personId);
-  await lockPeople(tx, { organizationId, personIds });
+  const kept = rows.map(({ personId }) => personId);
+  await lockPeople(tx, { organizationId, personIds: kept });
 
   // What nobody opened yet leaves the list of whoever has it for longer than a month.
   const soon = addDays(today, ROUND_AHEAD_DAYS);
@@ -134,6 +155,6 @@ export async function addOutsideProofs(
     }),
   );
 
-  await giveMissing(tx, { now, organizationId, personIds });
+  await giveMissing(tx, { now, organizationId, personIds: kept });
   return rows.length;
 }

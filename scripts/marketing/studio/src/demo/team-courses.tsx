@@ -10,7 +10,7 @@ import {
 } from "@/components/library/shelf-tile";
 import { CertificatesRow } from "@/components/required/certificates-row";
 import { CourseArt, useShelves } from "@/components/shelves";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
 import { AllowanceProvider } from "@zoonk/learn/_components/allowance-context";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";

@@ -1,7 +1,8 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { NYC_SITES, OSHA_LADDERS, OSHA_SCAFFOLDS, OSHA_SITE } from "./new-texts";
 import { NEW_YORK_CITY } from "./places";
+import { NYC_SITES } from "./texts/new-york";
+import { OSHA_LADDERS, OSHA_SCAFFOLDS, OSHA_SITE } from "./texts/osha";
 
 const source = (article: string) => ({ article, text: OSHA_SITE.id });
 const TEACHER = { en: "Somebody qualified to teach it", es: "Alguien calificado para enseñarlo" };
@@ -45,28 +46,32 @@ export const usConstruction: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [OSHA_SITE.id] }],
+      first: [{ kind: "notRead" }],
+      from: [source("(b)(2)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "silent", read: [OSHA_SITE.id] }],
+      reaches: [{ does: ["buildingWork"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody on the site", es: "Toda la gente de la obra" },
+    },
+  ],
   id: "us-construction",
   languages: ["es"],
   name: { en: "Safety on a building site", es: "Seguridad en la obra" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "US" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "construction",
   texts: [OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS, NYC_SITES],
-  time: {
-    words: {
-      en: "The national rule sets no hours. New York City’s bigger sites do: 40 for workers, 62 for supervisors.",
-      es: "La norma nacional no fija horas. Las obras más grandes de la ciudad de Nueva York sí: 40 para trabajadores, 62 para supervisores.",
-    },
-  },
-  when: {
-    words: {
-      en: "The national rule gives no interval.",
-      es: "La norma nacional no dice cada cuánto.",
-    },
-  },
   who: {
-    conditions: [{ work: ["construction"] }],
     from: [source("(b)(2)")],
-    people: { en: "Everybody on the site", es: "Toda la gente de la obra" },
     words: {
       en: "Every company that builds, repairs or paints buildings.",
       es: "Toda empresa que construye, repara o pinta edificios.",

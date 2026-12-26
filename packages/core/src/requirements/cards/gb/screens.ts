@@ -59,8 +59,37 @@ export const gbScreens: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [regulation("6(1) and (1A)")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [regulation("1(2)(d) and 6"), OVERVIEW],
+      holds: [{ kind: "notRead" }],
+      id: "screen-user",
+      lasts: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
+      reaches: [{}],
+      starts: [
+        {
+          from: [regulation("6(2)")],
+          kind: "says",
+          words: { en: "The person’s desk or setup changes a lot" },
+        },
+      ],
+      who: { en: "Whoever works on a screen every day for an hour or more at a time" },
+    },
+  ],
   id: "gb-screens",
   languages: ["en"],
   lessons: [
@@ -79,37 +108,24 @@ export const gbScreens: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [regulation("6")],
-    words: {
-      en: "Yes. The rule doesn’t choose a format. It wants training on the desk the person really uses.",
+  online: [
+    {
+      from: [regulation("6")],
+      kind: "says",
+      words: {
+        en: "Yes. The rule doesn’t choose a format. It wants training on the desk the person really uses.",
+      },
     },
-  },
+  ],
   places: GREAT_BRITAIN,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The rule doesn’t ask for a record of the training. Keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
+    keeps: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
   },
   subject: "deskWork",
   texts: [SCREEN_REGULATIONS, HSE_SCREENS, HSE_SCREENS_OVERVIEW],
-  time: { minimum: [], words: { en: "The rule sets no hours." } },
-  when: {
-    again: [],
-    first: [{ countedFrom: "newRole", days: 0, from: [regulation("6(1) and (1A)")] }],
-    onChange: [
-      { from: [regulation("6(2)")], words: { en: "The person’s desk or setup changes a lot" } },
-    ],
-    words: {
-      en: "Before somebody starts working on screens, and again when their desk changes a lot. The rule sets no yearly date.",
-    },
-  },
   who: {
-    conditions: [{ roles: ["screenUser"] }],
     from: [regulation("1(2)(d) and 6"), OVERVIEW],
-    people: { en: "Whoever works on a screen every day for an hour or more at a time" },
     words: {
       en: "Every employer in England, Wales and Scotland whose people use screens as a big part of their job, at a desk, on the move or at home. Northern Ireland has its own rules.",
     },

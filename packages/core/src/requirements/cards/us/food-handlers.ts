@@ -1,7 +1,10 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { CA_FOOD, CA_FOOD_MANAGER, FL_FOOD, IL_FOOD, OR_FOOD, WA_FOOD } from "./new-texts";
 import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, WASHINGTON_STATE } from "./places";
+import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
+import { FL_FOOD } from "./texts/south";
+import { WA_FOOD } from "./texts/washington";
+import { IL_FOOD, OR_FOOD } from "./texts/west-and-midwest";
 
 const california = (article: string) => ({ article, text: CA_FOOD.id });
 const florida = (article: string) => ({ article, text: FL_FOOD.id });
@@ -43,49 +46,87 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: { places: [WASHINGTON_STATE] },
+          from: [washington("69.06.010")],
+          kind: "says",
+          months: 24,
+        },
+        {
+          from: [california("(a)(2)"), florida("(5)"), illinois, oregon],
+          kind: "says",
+          months: 36,
+        },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: { places: [FLORIDA] },
+          from: [florida("(5)")],
+          kind: "says",
+          limits: [{ days: 60 }],
+        },
+        {
+          countedFrom: "newRole",
+          for: { places: [WASHINGTON_STATE] },
+          from: [washington("69.06.050")],
+          kind: "says",
+          limits: [{ days: 14 }],
+        },
+        {
+          countedFrom: "newRole",
+          from: [california("(a)(1)"), illinois, oregon],
+          kind: "says",
+          limits: [{ days: 30 }],
+        },
+      ],
+      from: [california("(a)(1)"), florida("(5)"), illinois, oregon, washington("69.06.010")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["food", "restaurantOrBar"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody who prepares or serves food", es: "Quien prepara o sirve comida" },
+    },
+  ],
   id: "us-food-handlers",
   languages: ["es"],
   name: { en: "Food safety", es: "Seguridad de los alimentos" },
-  online: {
-    from: [california("(b)(2)"), florida("(1)"), illinois, oregon],
-    words: {
-      en: "Often, from a provider the state accepts, since it’s their card that counts.",
-      es: "A menudo, con un proveedor que el estado acepta, porque lo que cuenta es su tarjeta.",
+  online: [
+    {
+      from: [california("(b)(2)"), florida("(1)"), illinois, oregon],
+      kind: "says",
+      words: {
+        en: "Often, from a provider the state accepts, since it’s their card that counts.",
+        es: "A menudo, con un proveedor que el estado acepta, porque lo que cuenta es su tarjeta.",
+      },
     },
-  },
+  ],
   places: [CALIFORNIA, FLORIDA, ILLINOIS, OREGON, WASHINGTON_STATE],
   proof: {
-    words: {
-      en: "Everybody’s card or certificate, where an inspector can see it.",
-      es: "La tarjeta o el certificado de cada persona, donde un inspector pueda verlo.",
-    },
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
+      {
+        fields: [],
+        from: [california("(a)(1)"), florida("(5)"), illinois, oregon, washington("69.06.010")],
+        kind: "says",
+        words: {
+          en: "Everybody’s card or certificate, where an inspector can see it.",
+          es: "La tarjeta o el certificado de cada persona, donde un inspector pueda verlo.",
+        },
+      },
+    ],
   },
   subject: "food",
   texts: [CA_FOOD, CA_FOOD_MANAGER, FL_FOOD, IL_FOOD, OR_FOOD, WA_FOOD],
-  when: {
-    again: [
-      { for: { places: [WASHINGTON_STATE] }, from: [washington("69.06.010")], months: 24 },
-      { from: [california("(a)(2)"), florida("(5)"), illinois, oregon], months: 36 },
-    ],
-    first: [
-      { countedFrom: "newRole", days: 60, for: { places: [FLORIDA] }, from: [florida("(5)")] },
-      {
-        countedFrom: "newRole",
-        days: 14,
-        for: { places: [WASHINGTON_STATE] },
-        from: [washington("69.06.050")],
-      },
-      { countedFrom: "newRole", days: 30, from: [california("(a)(1)"), illinois, oregon] },
-    ],
-    words: {
-      en: "Within 30 days, and every 3 years. In Florida within 60 days. In Washington State within 14, and the first card lasts 2 years.",
-      es: "En 30 días, y cada 3 años. En Florida en 60 días. En el estado de Washington en 14, y la primera tarjeta dura 2 años.",
-    },
-  },
   who: {
-    conditions: [{ work: ["foodService", "restaurantOrBar"] }],
     from: [california("(a)(1)"), florida("(5)"), illinois, oregon, washington("69.06.010")],
-    people: { en: "Everybody who prepares or serves food", es: "Quien prepara o sirve comida" },
     words: {
       en: "Restaurants, cafes and other places that make or serve food in California, Florida, Illinois, Oregon and Washington State. Some counties have a card of their own.",
       es: "Restaurantes, cafés y otros lugares que preparan o sirven comida en California, Florida, Illinois, Oregon y el estado de Washington. Algunos condados tienen su propia tarjeta.",

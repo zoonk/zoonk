@@ -1,4 +1,4 @@
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { type LawCard, type LawNeed } from "@zoonk/core/requirements/requirement-contract";
 import { type readRequired } from "@zoonk/core/teams/required/read-required";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -85,23 +85,26 @@ export function usePartRows(
         ]
       : [];
 
+  const first = new Set(
+    card.before.flatMap((clause) => (clause.kind === "says" ? (clause.need ?? []) : [])),
+  );
+
   return [
     ...answerers.filter((other) => other !== null),
-    ...card.needs.flatMap(
-      ({ id, isOptional = false, mayStayOnPaper, template, wantedFirst, without, words }) =>
-        id === "contacts" || id === "questionsContact"
-          ? []
-          : [
-              row({
-                canWait: !wantedFirst,
-                id,
-                isOptional,
-                label: readWords(words, locale),
-                mayStayOnPaper: mayStayOnPaper !== undefined,
-                template: card.texts.find((text) => text.id === template?.text),
-                without: without && readWords(without.words, locale),
-              }),
-            ],
+    ...card.needs.flatMap(({ id, isOptional = false, mayStayOnPaper, template, without, words }) =>
+      id === "contacts" || id === "questionsContact"
+        ? []
+        : [
+            row({
+              canWait: !first.has(id),
+              id,
+              isOptional,
+              label: readWords(words, locale),
+              mayStayOnPaper: mayStayOnPaper !== undefined,
+              template: card.texts.find((text) => text.id === template?.text),
+              without: without && readWords(without.words, locale),
+            }),
+          ],
     ),
   ];
 }

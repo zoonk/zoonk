@@ -18,33 +18,51 @@ export const brFuel: LawWithoutCourse = describeLaw({
       },
     },
   ],
-
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: [{ article: "anexo I, tabela 2", text: NR_20.id }],
+          kind: "says",
+          months: 36,
+          words: {
+            en: "Before starting, and every 1 to 3 years, by the course.",
+            pt: "Antes de começar, e a cada 1 a 3 anos, dependendo do curso.",
+          },
+        },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "20.3 e 20.4.1, tabela 1", text: NR_20.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "20.3 e 20.4.1, tabela 1", text: NR_20.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [
+        { from: [{ article: "anexo I, tabela 1", text: NR_20.id }], kind: "says", minutes: 180 },
+      ],
+      reaches: [{ does: ["fuel"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever works where they’re kept", pt: "Quem trabalha onde eles ficam" },
+    },
+  ],
   id: "br-fuel",
   languages: ["pt"],
   name: { en: "Fuel and gas", pt: "Combustíveis e gás" },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "BR" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "fuel",
   texts: [NR_20],
-  time: {
-    minimum: [{ from: [{ article: "anexo I, tabela 1", text: NR_20.id }], minutes: 180 }],
-    words: {
-      en: "3 to 32 hours, by the job and by how much is kept there.",
-      pt: "De 3 a 32 horas, dependendo da função e da quantidade guardada.",
-    },
-  },
-  when: {
-    again: [{ from: [{ article: "anexo I, tabela 2", text: NR_20.id }], months: 36 }],
-    words: {
-      en: "Before starting, and every 1 to 3 years, by the course.",
-      pt: "Antes de começar, e a cada 1 a 3 anos, dependendo do curso.",
-    },
-  },
   who: {
-    conditions: [{ work: ["fuel"] }],
     from: [{ article: "20.3 e 20.4.1, tabela 1", text: NR_20.id }],
-    people: { en: "Whoever works where they’re kept", pt: "Quem trabalha onde eles ficam" },
     words: {
       en: "Petrol stations, and places that keep more than 2 tons of flammable gas or 10,000 liters of fuel.",
       pt: "Postos de combustível, e lugares que guardam mais de 2 toneladas de gás inflamável ou 10 mil litros de combustível.",

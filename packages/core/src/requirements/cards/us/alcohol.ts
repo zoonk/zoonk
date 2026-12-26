@@ -1,7 +1,10 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { CA_ALCOHOL, DE_ALCOHOL, OR_ALCOHOL, WA_ALCOHOL } from "./new-texts";
 import { CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE } from "./places";
+import { CA_ALCOHOL } from "./texts/california-customers";
+import { DE_ALCOHOL } from "./texts/east";
+import { WA_ALCOHOL } from "./texts/washington";
+import { OR_ALCOHOL } from "./texts/west-and-midwest";
 
 const california = (article: string) => ({ article, text: CA_ALCOHOL.id });
 const delaware = (article: string) => ({ article, text: DE_ALCOHOL.id });
@@ -31,39 +34,65 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: { places: [WASHINGTON_STATE] },
+          from: [washington("(3)")],
+          kind: "says",
+          months: 60,
+        },
+        { kind: "notRead" },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: { places: [OREGON] },
+          from: [oregon],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        {
+          countedFrom: "newRole",
+          for: { places: [CALIFORNIA, WASHINGTON_STATE] },
+          from: [california("(a)(2)"), washington("(2)(d)")],
+          kind: "says",
+          limits: [{ days: 60 }],
+        },
+        { kind: "notRead" },
+      ],
+      from: [california("(a)"), delaware("§ 1203"), oregon, washington("(1) and (2)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["alcohol"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever serves alcohol", es: "Quien sirve alcohol" },
+    },
+  ],
   id: "us-alcohol",
   languages: ["es"],
   name: { en: "Serving alcohol", es: "Servir alcohol" },
-  online: {
-    from: [california("(a)"), oregon],
-    words: {
-      en: "Often, from a school the state approved, since it’s their certificate that counts.",
-      es: "A menudo, con una escuela aprobada por el estado, porque lo que cuenta es su certificado.",
+  online: [
+    {
+      from: [california("(a)"), oregon],
+      kind: "says",
+      words: {
+        en: "Often, from a school the state approved, since it’s their certificate that counts.",
+        es: "A menudo, con una escuela aprobada por el estado, porque lo que cuenta es su certificado.",
+      },
     },
-  },
+  ],
   places: [CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "alcohol",
   texts: [CA_ALCOHOL, DE_ALCOHOL, OR_ALCOHOL, WA_ALCOHOL],
-  when: {
-    again: [{ for: { places: [WASHINGTON_STATE] }, from: [washington("(3)")], months: 60 }],
-    first: [
-      { countedFrom: "newRole", days: 0, for: { places: [OREGON] }, from: [oregon] },
-      {
-        countedFrom: "newRole",
-        days: 60,
-        for: { places: [CALIFORNIA, WASHINGTON_STATE] },
-        from: [california("(a)(2)"), washington("(2)(d)")],
-      },
-    ],
-    words: {
-      en: "Within 60 days in California and Washington State. In Oregon, before serving the first drink. Washington’s permit lasts 5 years. Ask when the others run out.",
-      es: "En 60 días en California y el estado de Washington. En Oregon, antes de servir la primera bebida. El permiso de Washington dura 5 años. Pregunta cuándo vencen los otros.",
-    },
-  },
   who: {
-    conditions: [{ work: ["alcohol"] }],
     from: [california("(a)"), delaware("§ 1203"), oregon, washington("(1) and (2)")],
-    people: { en: "Whoever serves alcohol", es: "Quien sirve alcohol" },
     words: {
       en: "Bars, restaurants and other places that serve alcohol in California, Delaware, Oregon and Washington State. Delaware’s law reaches shops that sell it too.",
       es: "Bares, restaurantes y otros lugares que sirven alcohol en California, Delaware, Oregon y el estado de Washington. La ley de Delaware también alcanza a las tiendas que lo venden.",

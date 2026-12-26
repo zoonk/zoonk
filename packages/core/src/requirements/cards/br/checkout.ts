@@ -1,10 +1,10 @@
 import { type Requirement } from "../../requirement-contract";
 import {
+  NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_ASKS,
   NR_TRAINING_NEEDS,
-  NR_TRAINING_ON_CHANGE,
   NR_TRAINING_PROOF,
-  NR_TRAINING_PROOF_WORDS,
+  NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
 import { NR_1, NR_17_CHECKOUT } from "./texts";
@@ -89,8 +89,26 @@ export const brCheckout: Requirement = {
     },
     ...NR_TRAINING_ASKS,
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [NR_TECHNICAL_LEAD_FIRST],
   check: [NR_TRAINING_TEST],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("7.2.1")], kind: "says", months: 12 }],
+      first: [
+        { countedFrom: "firstDay", from: [source("7.2.1")], kind: "says", limits: [{ days: 30 }] },
+      ],
+      from: [source("2.1 e 7.1")],
+      holds: [{ kind: "notRead" }],
+      id: "checkout-operator",
+      lasts: [{ from: [source("7.2.1")], kind: "says", minutes: TRAINING_MINUTES }],
+      reaches: [{ does: ["selfServiceStore"] }],
+      starts: NR_TRAINING_STARTS,
+      who: { en: "Whoever works at the checkout", pt: "Quem trabalha no caixa" },
+    },
+  ],
   id: "br-checkout",
   languages: ["pt"],
   lessons: [
@@ -129,37 +147,22 @@ export const brCheckout: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [source("7.5"), { article: "1.7.9", text: NR_1.id }],
-    words: {
-      en: "Yes. The company picks the format, in person or at a distance.",
-      pt: "Sim. A empresa escolhe o formato, presencial ou a distância.",
+  online: [
+    {
+      from: [source("7.5"), { article: "1.7.9", text: NR_1.id }],
+      kind: "says",
+      words: {
+        en: "Yes. The company picks the format, in person or at a distance.",
+        pt: "Sim. A empresa escolhe o formato, presencial ou a distância.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
-  proof: { ...NR_TRAINING_PROOF, words: NR_TRAINING_PROOF_WORDS },
+  proof: NR_TRAINING_PROOF,
   subject: "checkout",
   texts: [NR_17_CHECKOUT, NR_1],
-  time: {
-    minimum: [{ from: [source("7.2.1")], minutes: TRAINING_MINUTES }],
-    words: {
-      en: "At least 2 hours each time, inside working hours.",
-      pt: "Pelo menos 2 horas de cada vez, durante a jornada.",
-    },
-  },
-  when: {
-    again: [{ from: [source("7.2.1")], months: 12 }],
-    first: [{ countedFrom: "firstDay", days: 30, from: [source("7.2.1")] }],
-    onChange: NR_TRAINING_ON_CHANGE,
-    words: {
-      en: "By the 30th day after being hired, and every year.",
-      pt: "Até o 30º dia depois da contratação, e todo ano.",
-    },
-  },
   who: {
-    conditions: [{ roles: ["checkoutOperator"], work: ["selfServiceStore"] }],
     from: [source("2.1 e 7.1")],
-    people: { en: "Whoever works at the checkout", pt: "Quem trabalha no caixa" },
     words: {
       en: "Supermarkets, wholesalers and other stores with self-service and checkouts.",
       pt: "Supermercados, atacados e outras lojas com autosserviço e caixas.",

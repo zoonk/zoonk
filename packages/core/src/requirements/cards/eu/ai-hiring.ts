@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
 import { AI_ACT, AI_PROHIBITED, GDPR } from "./texts";
-import { LAW_SETS_NO_HOURS, UNION_LANGUAGES } from "./words";
+import { UNION_LANGUAGES } from "./words";
 
 const source = (article: string) => ({ article, text: AI_ACT.id });
 
@@ -218,8 +218,39 @@ export const euAiHiring: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [AI_ACT.id] }],
+      first: [
+        { countedFrom: "newRole", from: [TRAINING], kind: "says", limits: [{ days: 0 }], since },
+      ],
+      from: [
+        TRAINING,
+        source("art. 6(3)"),
+        source("Annex III, point 4(a)"),
+        source("art. 111(2) and 113(c)"),
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "ai-overseer",
+      lasts: [{ kind: "silent", read: [AI_ACT.id] }],
+      reaches: [{ is: { usesHiringAi: true } }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Wer die KI bei der Personalauswahl überwacht",
+        en: "Whoever oversees the AI used in hiring",
+        es: "Quien supervisa la IA que se usa para contratar",
+        fr: "Toute personne qui surveille l’IA utilisée pour recruter",
+        it: "Chi sorveglia l’IA usata per assumere",
+        pl: "Każdy, kto nadzoruje AI używaną w rekrutacji",
+        pt: "Quem supervisiona a IA usada para recrutar",
+      },
+    },
+  ],
   id: "eu-ai-hiring",
   languages: UNION_LANGUAGES,
   lessons: [
@@ -321,66 +352,21 @@ export const euAiHiring: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: {
-      de: "Ja. Das Gesetz schreibt keine Form vor. Die Schulung muss zu der KI passen, die ihr nutzt.",
-      en: "Yes. The law asks for no format. The training has to fit the AI you use.",
-      es: "Sí. La ley no pide un formato. La formación debe corresponder a la IA que se usa.",
-      fr: "Oui. La loi n’impose pas de format. La formation doit correspondre à l’IA utilisée.",
-      it: "Sì. La legge non chiede un formato. La formazione deve riguardare l’IA che si usa.",
-      pl: "Tak. Prawo nie narzuca formy. Szkolenie ma dotyczyć AI, której używacie.",
-      pt: "Sim. A lei não pede um formato. A formação tem de tratar da IA que se usa.",
-    },
-  },
+  online: [{ kind: "silent", read: [AI_ACT.id] }],
   places: [{ country: "EU" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      de: "Das Gesetz nennt kein Dokument für die Schulung. Haltet fest, wann es war, was dran war und wer dabei war.",
-      en: "The law names no document for the training. Keep the date, what was taught and who took it.",
-      es: "La ley no nombra un documento para la formación. Conviene guardar la fecha, lo que se enseñó y quién participó.",
-      fr: "La loi ne cite aucun document pour la formation. Gardez la date, le contenu et le nom des participants.",
-      it: "La legge non indica un documento per la formazione. Conservate la data, gli argomenti e chi ha partecipato.",
-      pl: "Prawo nie wymienia dokumentu dla szkolenia. Warto zapisać datę, temat i listę osób.",
-      pt: "A lei não refere um documento para a formação. Guarde a data, o que foi ensinado e quem participou.",
-    },
+    keepFor: [{ kind: "silent", read: [AI_ACT.id] }],
+    keeps: [{ kind: "silent", read: [AI_ACT.id] }],
   },
   subject: "aiOversight",
   texts: [AI_ACT, GDPR, AI_PROHIBITED],
-  time: { minimum: [], words: LAW_SETS_NO_HOURS },
-  when: {
-    again: [],
-    first: [{ countedFrom: "newRole", days: 0, from: [TRAINING], since }],
-    onChange: [],
-    words: {
-      de: "Ab dem 2. Dezember 2027, bevor jemand die Aufsicht übernimmt. Das Gesetz sagt nicht, wie oft danach.",
-      en: "From December 2, 2027, before somebody starts overseeing the AI. The law doesn’t say how often after that.",
-      es: "Desde el 2 de diciembre de 2027, antes de que alguien empiece a supervisar la IA. La ley no dice cada cuánto después.",
-      fr: "À partir du 2 décembre 2027, avant qu’une personne commence à surveiller l’IA. La loi ne dit pas à quelle fréquence ensuite.",
-      it: "Dal 2 dicembre 2027, prima che qualcuno inizi a sorvegliare l’IA. La legge non dice ogni quanto dopo.",
-      pl: "Od 2 grudnia 2027 r., zanim ktoś zacznie nadzorować AI. Prawo nie mówi, jak często później.",
-      pt: "A partir de 2 de dezembro de 2027, antes de alguém começar a supervisionar a IA. A lei não diz de quanto em quanto tempo se repete.",
-    },
-  },
   who: {
-    conditions: [{ company: "usesHiringAi", roles: ["aiOverseer"] }],
     from: [
       TRAINING,
       source("art. 6(3)"),
       source("Annex III, point 4(a)"),
       source("art. 111(2) and 113(c)"),
     ],
-    people: {
-      de: "Wer die KI bei der Personalauswahl überwacht",
-      en: "Whoever oversees the AI used in hiring",
-      es: "Quien supervisa la IA que se usa para contratar",
-      fr: "Toute personne qui surveille l’IA utilisée pour recruter",
-      it: "Chi sorveglia l’IA usata per assumere",
-      pl: "Każdy, kto nadzoruje AI używaną w rekrutacji",
-      pt: "Quem supervisiona a IA usada para recrutar",
-    },
     words: {
       de: "Firmen, deren KI Stellenanzeigen gezielt ausspielt, Bewerbungen filtert oder Menschen bewertet. Kleine Hilfen, die das Ergebnis nicht beeinflussen, zählen nicht, außer sie erstellen Profile von Menschen. Diese Regeln gelten ab dem 2. Dezember 2027. Ein Tool, das schon vorher auf dem Markt war, fällt erst darunter, wenn es stark verändert wird.",
       en: "Companies whose AI targets job ads, filters applications or rates candidates. Small helpers that don’t sway the result don’t count, unless they build a profile of a person. These rules start on December 2, 2027. A tool already on the market by then is only included once its design changes in a big way.",

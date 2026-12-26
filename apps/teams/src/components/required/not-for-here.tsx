@@ -1,7 +1,7 @@
 "use client";
 
 import { useLawPlaceName } from "@/components/laws/law-words";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { getReadyLawPath, getRequirementPath } from "@/lib/required-paths";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type seeLaw } from "@zoonk/core/teams/required/see-law";

@@ -1,9 +1,13 @@
 import { type MissingFact } from "./applies-to";
 
 export function getLawQuestionKey(asked: MissingFact): string {
-  if (asked.kind === "company") {
-    return `company:${asked.fact}`;
+  if (asked.kind === "count") {
+    return `count:${asked.of}`;
   }
 
-  return asked.kind === "people" ? `people:${asked.at}` : asked.kind;
+  if (asked.kind === "does") {
+    return `does:${asked.activity}`;
+  }
+
+  return asked.kind === "is" ? `is:${asked.fact}` : asked.kind;
 }

@@ -1,5 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
-import { DOL_AI, NIST_AI } from "./texts";
+import { DOL_AI, NIST_AI } from "./texts/federal";
 
 const labor = (article: string) => ({ article, text: DOL_AI.id });
 
@@ -68,8 +68,24 @@ export const usAiAtWork: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "goodPractice",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [DOL_AI.id] }],
+      first: [{ kind: "silent", read: [DOL_AI.id] }],
+      from: [labor("Attachment I, introduction"), { article: "Govern 2.2", text: NIST_AI.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "silent", read: [DOL_AI.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever uses AI at work", es: "Quien usa IA en el trabajo" },
+    },
+  ],
   id: "us-ai-at-work",
   languages: ["es"],
   lessons: [
@@ -110,41 +126,25 @@ export const usAiAtWork: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [labor("Section 2, 1. Enable Experiential Learning")],
-    words: {
-      en: "Yes. The Department of Labor suggests practicing with real tasks.",
-      es: "Sí. El Departamento de Trabajo sugiere practicar con tareas reales.",
+  online: [
+    {
+      from: [labor("Section 2, 1. Enable Experiential Learning")],
+      kind: "says",
+      words: {
+        en: "Yes. The Department of Labor suggests practicing with real tasks.",
+        es: "Sí. El Departamento de Trabajo sugiere practicar con tareas reales.",
+      },
     },
-  },
+  ],
   places: [{ country: "US" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. Keep the date, what was taught and who took it.",
-      es: "No encontramos una regla. Guarda la fecha, lo que se enseñó y quién participó.",
-    },
+    keepFor: [{ kind: "silent", read: [DOL_AI.id] }],
+    keeps: [{ kind: "silent", read: [DOL_AI.id] }],
   },
   subject: "aiAtWork",
   texts: [DOL_AI, NIST_AI],
-  time: {
-    minimum: [],
-    words: { en: "We found no rule on hours.", es: "No encontramos una regla sobre horas." },
-  },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The company decides. We found no rule with a date.",
-      es: "La empresa decide. No encontramos una regla con plazo.",
-    },
-  },
   who: {
-    conditions: [],
     from: [labor("Attachment I, introduction"), { article: "Govern 2.2", text: NIST_AI.id }],
-    people: { en: "Whoever uses AI at work", es: "Quien usa IA en el trabajo" },
     words: {
       en: "We found no federal or state law that orders private companies to give it. The Department of Labor published a voluntary guide in 2026 on what to teach.",
       es: "No encontramos una ley federal o estatal que obligue a las empresas privadas a darla. El Departamento de Trabajo publicó en 2026 una guía voluntaria sobre qué enseñar.",

@@ -1,5 +1,6 @@
 "use client";
 
+import { type LawGroup, PickLawGroup } from "@/components/give/pick-law-group";
 import { useChange } from "@/components/use-change";
 import { recordTaughtAction } from "@/lib/actions/proof-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -83,6 +84,7 @@ export function RecordTaught({
   back,
   company,
   groups,
+  lawGroups,
   people,
   selfId,
   title,
@@ -92,6 +94,8 @@ export function RecordTaught({
   back: string;
   company: string;
   groups: readonly Room[];
+  /** The kinds of people its law names. None for a course of the company's own. */
+  lawGroups: readonly LawGroup[];
   people: readonly Person[];
   /** Whoever is recording, when somebody else has to record theirs. */
   selfId: string | null;
@@ -103,6 +107,7 @@ export function RecordTaught({
   const router = useRouter();
   const { change, pending } = useChange();
   const [taught, setTaught] = useState({ at: "", by: "", day: today });
+  const [lawGroup, setLawGroup] = useState(lawGroups[0]?.id);
   const [added, setAdded] = useState<readonly Person[]>([]);
   const [here, setHere] = useState<ReadonlySet<string>>(new Set());
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -127,6 +132,7 @@ export function RecordTaught({
           at: at.trim(),
           by: by.trim(),
           day,
+          lawGroup,
           personIds: [...ids],
           sheet: photo?.url,
           trainingId,
@@ -187,6 +193,7 @@ export function RecordTaught({
         today={today}
         value={taught}
       />
+      <PickLawGroup groups={lawGroups} onPick={({ id }) => setLawGroup(id)} picked={lawGroup} />
       <WhoWasThere
         company={company}
         groups={groups}

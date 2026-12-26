@@ -7,10 +7,10 @@ import { LawLines } from "@/components/required/law-lines";
 import { useNoCourseLabel } from "@/components/required/no-course";
 import { useLawOften } from "@/components/required/use-rule-words";
 import { StateMark } from "@/components/results/state-mark";
-import { readWords } from "@/lib/laws";
+import { readPeople, readWords } from "@/lib/read-words";
+import { getClock } from "@zoonk/core/requirements/clocks";
 import { LAW_LESSON_MINUTES, getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
-import { getLawDates } from "@zoonk/core/teams/required/law-dates";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ListGroup, ListRowIcon, ListRowLeading } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -70,7 +70,7 @@ function LawRow({ cardId }: { cardId: string }) {
         </ListRowIcon>
       }
       opens
-      sub={[readWords(card.who.people, locale), lawOften(getLawDates(card, { place }))]
+      sub={[readPeople(card, locale), lawOften(getClock(card, { place }))]
         .filter(Boolean)
         .join(", ")}
     >

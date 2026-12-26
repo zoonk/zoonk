@@ -30,14 +30,55 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       },
     },
   ],
-
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: [
+            { article: "32.2.4.9 a 32.2.4.9.2", text: NR_32.id },
+            { article: "art. 32 e 33", text: RDC_63.id },
+          ],
+          kind: "says",
+          months: "companySets",
+        },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [
+            { article: "32.2.4.9 a 32.2.4.9.2", text: NR_32.id },
+            { article: "art. 32 e 33", text: RDC_63.id },
+          ],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [
+        { article: "32.2.4.9 a 32.2.4.9.2", text: NR_32.id },
+        { article: "art. 32 e 33", text: RDC_63.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["healthCare"] }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        en: "Whoever works in contact with patients or their material",
+        pt: "Quem trabalha em contato com pacientes ou com o material deles",
+      },
+    },
+  ],
   id: "br-health-services",
   languages: ["pt"],
   name: { en: "Infections in health services", pt: "Infecções em serviços de saúde" },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "BR" }],
   proof: {
-    shows: [
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
       {
         fields: [
           "content",
@@ -48,42 +89,21 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
           "personName",
         ],
         from: [{ article: "32.2.4.9.2", text: NR_32.id }],
+        kind: "says",
+        words: {
+          en: "The day, the time, how long it took, what was taught, who taught it and why they could, and who took it.",
+          pt: "A data, o horário, a carga horária, o conteúdo, quem deu e a formação dessa pessoa, e quem participou.",
+        },
       },
     ],
-    words: {
-      en: "The day, the time, how long it took, what was taught, who taught it and why they could, and who took it.",
-      pt: "A data, o horário, a carga horária, o conteúdo, quem deu e a formação dessa pessoa, e quem participou.",
-    },
   },
   subject: "bloodAndNeedles",
   texts: [NR_32, RDC_63],
-
-  when: {
-    first: [
-      {
-        countedFrom: "newRole",
-        days: 0,
-        from: [
-          { article: "32.2.4.9 a 32.2.4.9.2", text: NR_32.id },
-          { article: "art. 32 e 33", text: RDC_63.id },
-        ],
-      },
-    ],
-    words: {
-      en: "Before starting, and continuously after that. The rule gives no interval.",
-      pt: "Antes de começar, e de forma contínua depois. A norma não diz de quanto em quanto tempo.",
-    },
-  },
   who: {
-    conditions: [{ work: ["healthCare"] }],
     from: [
       { article: "32.2.4.9 a 32.2.4.9.2", text: NR_32.id },
       { article: "art. 32 e 33", text: RDC_63.id },
     ],
-    people: {
-      en: "Whoever works in contact with patients or their material",
-      pt: "Quem trabalha em contato com pacientes ou com o material deles",
-    },
     words: {
       en: "Clinics, dentists, labs and other health services. Waste from health care has a rule of its own, RDC 222, that we couldn’t open.",
       pt: "Clínicas, consultórios, laboratórios e outros serviços de saúde. O lixo de saúde tem uma norma própria, a RDC 222, que não conseguimos abrir.",

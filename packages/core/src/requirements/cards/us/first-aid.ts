@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { OSHA_FIRST_AID } from "./new-texts";
+import { OSHA_FIRST_AID } from "./texts/osha";
 
 const source = [{ article: "(b)", text: OSHA_FIRST_AID.id }];
 
@@ -24,17 +24,32 @@ export const usFirstAid: LawWithoutCourse = describeLaw({
       words: { en: "First aid supplies within reach", es: "Un botiquín al alcance" },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [OSHA_FIRST_AID.id] }],
+      first: [{ kind: "notRead" }],
+      from: source,
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ is: { helpNearby: false } }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "At least one person", es: "Al menos una persona" },
+    },
+  ],
   id: "us-first-aid",
   languages: ["es"],
   name: { en: "First aid", es: "Primeros auxilios" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "US" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "firstAid",
   texts: [OSHA_FIRST_AID],
-  when: { words: { en: "The rule gives no interval.", es: "La norma no dice cada cuánto." } },
   who: {
-    conditions: [{ company: "farFromHospital" }],
     from: source,
-    people: { en: "At least one person", es: "Al menos una persona" },
     words: {
       en: "Every workplace with no clinic or hospital near it. The rule doesn’t say how near.",
       es: "Todo lugar de trabajo sin una clínica u hospital cerca. La norma no dice qué tan cerca.",

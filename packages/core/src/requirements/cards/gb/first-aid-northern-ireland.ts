@@ -12,20 +12,32 @@ export const gbFirstAidNorthernIreland: LawWithoutCourse = describeLaw({
       words: { en: "First aid at the level your look at the workplace calls for" },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "First-aiders", text: FIRST_AID_NORTHERN_IRELAND.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ is: { needsFirstAiders: true } }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "The people you choose as first-aiders" },
+    },
+  ],
   id: "gb-first-aid-northern-ireland",
   languages: ["en"],
   name: { en: "First aid in Northern Ireland" },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "GB", region: "NIR" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "firstAid",
   texts: [FIRST_AID_NORTHERN_IRELAND],
-
-  when: { words: { en: "Ask the school when the certificate runs out." } },
   who: {
-    conditions: [{ company: "needsFirstAiders" }],
     from: [{ article: "First-aiders", text: FIRST_AID_NORTHERN_IRELAND.id }],
-    people: { en: "The people you choose as first-aiders" },
     words: {
       en: "Every employer has to look at what first aid its workplace needs. A small, low-risk one may only need somebody in charge of the kit and of calling for help, who needs no training.",
     },

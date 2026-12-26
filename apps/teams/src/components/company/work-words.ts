@@ -1,15 +1,12 @@
-import { type KindOfWork } from "@zoonk/core/requirements/requirement-contract";
+import { type Activity } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted } from "next-intl";
 
-const COUNTRIES_IN_FEET = new Set(["US"]);
-
-/** Each starts a line of its own, or is read inside one, after others. `country` says how heights are told. */
-export function useWorkWords({
-  country,
-  place = "alone",
-}: { country?: string; place?: "alone" | "inside" } = {}): Record<KindOfWork, string> {
+/** Each starts a line of its own, or is read inside one, after others. */
+export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" } = {}): Record<
+  Activity,
+  string
+> {
   const t = useExtracted();
-  const isInFeet = country !== undefined && COUNTRIES_IN_FEET.has(country);
 
   return {
     accountsOrHomes: t(
@@ -17,24 +14,31 @@ export function useWorkWords({
       { place },
     ),
     alcohol: t(
-      "{place, select, inside {alcohol, served or sold} other {Alcohol, served or sold}}",
+      "{place, select, inside {serving or selling alcohol} other {Serving or selling alcohol}}",
+      { place },
+    ),
+    buildingWork: t(
+      "{place, select, inside {building, repairing or painting buildings} other {Building, repairing or painting buildings}}",
       { place },
     ),
     callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
     chemicals: t(
-      "{place, select, inside {strong cleaners, paint or other chemicals} other {Strong cleaners, paint or other chemicals}}",
+      "{place, select, inside {using strong cleaners, paint or other chemicals} other {Using strong cleaners, paint or other chemicals}}",
       { place },
     ),
     children: t("{place, select, inside {a school or daycare} other {A school or daycare}}", {
       place,
     }),
-    cleaning: t(
-      "{place, select, inside {cleaning or guarding for other companies} other {Cleaning or guarding for other companies}}",
+    cleansBuildings: t(
+      "{place, select, inside {cleaning other companies’ buildings} other {Cleaning other companies’ buildings}}",
       { place },
     ),
-    construction: t("{place, select, inside {construction} other {Construction}}", { place }),
     consumerFinance: t(
       "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}",
+      { place },
+    ),
+    couldFall: t(
+      "{place, select, inside {climbing or working where they could fall: ladders, roofs, platforms} other {Climbing or working where they could fall: ladders, roofs, platforms}}",
       { place },
     ),
     dangerousGoods: t(
@@ -42,46 +46,59 @@ export function useWorkWords({
       { place },
     ),
     electricity: t("{place, select, inside {electrical work} other {Electrical work}}", { place }),
-    foodService: t(
-      "{place, select, inside {making or serving food} other {Making or serving food}}",
+    food: t(
+      "{place, select, inside {making, serving or storing food} other {Making, serving or storing food}}",
       { place },
     ),
-    forklifts: t("{place, select, inside {forklifts} other {Forklifts}}", { place }),
-    fuel: t("{place, select, inside {fuel or gas kept there} other {Fuel or gas kept there}}", {
+    forklifts: t("{place, select, inside {driving forklifts} other {Driving forklifts}}", {
       place,
     }),
-    healthCare: t("{place, select, inside {health care} other {Health care}}", { place }),
-    heat: t("{place, select, inside {work in the heat} other {Work in the heat}}", { place }),
-    heights: isInFeet
-      ? t("{place, select, inside {work more than 6 feet up} other {Work more than 6 feet up}}", {
-          place,
-        })
-      : t(
-          "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}",
-          { place },
-        ),
-    hotel: t("{place, select, inside {a hotel or motel} other {A hotel or motel}}", { place }),
-    lifting: t(
-      "{place, select, inside {heavy things moved by hand} other {Heavy things moved by hand}}",
+    fuel: t(
+      "{place, select, inside {working where fuel or gas is kept} other {Working where fuel or gas is kept}}",
       { place },
     ),
-    machines: t("{place, select, inside {machines} other {Machines}}", { place }),
+    guards: t("{place, select, inside {guarding a place} other {Guarding a place}}", { place }),
+    healthCare: t(
+      "{place, select, inside {a clinic, dentist, lab or care home} other {A clinic, dentist, lab or care home}}",
+      { place },
+    ),
+    heat: t("{place, select, inside {working in the heat} other {Working in the heat}}", { place }),
+    heightsOver2Meters: t(
+      "{place, select, inside {working more than 2 meters up} other {Working more than 2 meters up}}",
+      { place },
+    ),
+    hotel: t("{place, select, inside {a hotel or motel} other {A hotel or motel}}", { place }),
+    lifting: t(
+      "{place, select, inside {moving heavy things by hand} other {Moving heavy things by hand}}",
+      { place },
+    ),
+    machines: t(
+      "{place, select, inside {running, cleaning or repairing machines} other {Running, cleaning or repairing machines}}",
+      { place },
+    ),
     nightlife: t(
-      "{place, select, inside {a nightclub or shows with drinks} other {A nightclub or shows with drinks}}",
+      "{place, select, inside {a nightclub, or shows with drinks} other {A nightclub, or shows with drinks}}",
       { place },
     ),
     office: t("{place, select, inside {an office} other {An office}}", { place }),
     protectiveEquipment: t(
-      "{place, select, inside {protective equipment} other {Protective equipment}}",
+      "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}",
       { place },
     ),
     restaurantOrBar: t(
       "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}",
       { place },
     ),
-    retail: t("{place, select, inside {shops} other {Shops}}", { place }),
+    retail: t(
+      "{place, select, inside {a shop, cleaning or guarding it too} other {A shop, cleaning or guarding it too}}",
+      { place },
+    ),
     selfServiceStore: t(
       "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}",
+      { place },
+    ),
+    touchesBlood: t(
+      "{place, select, inside {work where they could touch blood: cleaning it up, first aid, needles} other {Work where they could touch blood: cleaning it up, first aid, needles}}",
       { place },
     ),
     warehouse: t("{place, select, inside {a warehouse} other {A warehouse}}", { place }),
@@ -93,7 +110,8 @@ export function useWorkQuestion(): string {
   const t = useExtracted();
 
   return t({
-    description: "A question to a company, over a list such as shops, machines and forklifts.",
-    message: "Which of these do you have?",
+    description:
+      "A question to a company, over a list such as a shop, a warehouse, driving forklifts and making food.",
+    message: "Where do your people work, and what do they do?",
   });
 }

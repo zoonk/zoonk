@@ -1,7 +1,8 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { DC_FOOD, MA_FOOD, NYC_FOOD } from "./new-texts";
 import { MASSACHUSETTS, NEW_YORK_CITY, WASHINGTON_DC } from "./places";
+import { DC_FOOD, MA_FOOD } from "./texts/east";
+import { NYC_FOOD } from "./texts/new-york";
 
 const massachusetts = (article: string) => ({ article, text: MA_FOOD.id });
 const city = (article: string) => ({ article, text: NYC_FOOD.id });
@@ -45,32 +46,56 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: inMassachusetts,
+          from: [massachusetts("590.011(C)(3)(a)")],
+          kind: "says",
+          months: 60,
+        },
+        { kind: "notRead" },
+      ],
+      first: [{ kind: "notRead" }],
+      from: [massachusetts("590.002"), city("81.15(a)"), capital],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["food", "restaurantOrBar"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "At least one person in charge", es: "Al menos una persona a cargo" },
+    },
+  ],
   id: "us-food-managers",
   languages: ["es"],
   name: {
     en: "Food safety: Massachusetts, New York City and Washington, D.C.",
     es: "Seguridad de los alimentos: Massachusetts, ciudad de Nueva York y Washington, D. C.",
   },
+  online: [{ kind: "notRead" }],
   places: [MASSACHUSETTS, NEW_YORK_CITY, WASHINGTON_DC],
   proof: {
-    words: {
-      en: "That person’s certificate, where an inspector can see it.",
-      es: "El certificado de esa persona, donde un inspector pueda verlo.",
-    },
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
+      {
+        fields: [],
+        from: [massachusetts("590.002"), city("81.15(a)"), capital],
+        kind: "says",
+        words: {
+          en: "That person’s certificate, where an inspector can see it.",
+          es: "El certificado de esa persona, donde un inspector pueda verlo.",
+        },
+      },
+    ],
   },
   subject: "food",
   texts: [MA_FOOD, NYC_FOOD, DC_FOOD],
-  when: {
-    again: [{ for: inMassachusetts, from: [massachusetts("590.011(C)(3)(a)")], months: 60 }],
-    words: {
-      en: "Before being in charge. In Massachusetts, the allergy certificate lasts 5 years.",
-      es: "Antes de estar a cargo. En Massachusetts, el certificado de alergias dura 5 años.",
-    },
-  },
   who: {
-    conditions: [{ work: ["foodService", "restaurantOrBar"] }],
     from: [massachusetts("590.002"), city("81.15(a)"), capital],
-    people: { en: "At least one person in charge", es: "Al menos una persona a cargo" },
     words: {
       en: "Places that make or serve food in Massachusetts, New York City and Washington, D.C. In New York City that person is there whenever food is being prepared.",
       es: "Lugares que preparan o sirven comida en Massachusetts, la ciudad de Nueva York y Washington, D. C. En la ciudad de Nueva York esa persona está siempre que se prepara comida.",

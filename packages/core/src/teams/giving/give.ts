@@ -15,7 +15,7 @@ import {
   givenThingSchema,
   givenToSchema,
 } from "./_utils/give-contract";
-import { readOften } from "./_utils/law-giving";
+import { readRule } from "./_utils/law-giving";
 import { checkTargets } from "./_utils/reach-people";
 import { findNamed, nameSome } from "./_utils/read-giving";
 import { checkDay } from "./change-day";
@@ -106,6 +106,8 @@ export const give = defineTeamsChange({
     by: givenBySchema,
     /** Left out, a law's course comes back as its law asks, and anything else is given once. */
     everyMonths: everyMonthsSchema.optional(),
+    /** Which of the people a law names they are. Left out, the ones most people are. */
+    lawGroup: z.string().optional(),
     /** Of the press, so one that's sent again gives it once. */
     requestId: uuidSchema().optional(),
     showOne: z.boolean().default(false),
@@ -119,18 +121,18 @@ export const give = defineTeamsChange({
   reach: "people",
   run: async (
     { actor, db, now, tx },
-    { by, everyMonths: said, requestId, showOne, to, what, whoeverJoins },
+    { by, everyMonths: said, lawGroup: saidGroup, requestId, showOne, to, what, whoeverJoins },
   ) => {
     const { organizationId, personId, userId } = actor;
     const checking = { db, organizationId, tx };
     await checkTargets({ actor, db }, to);
     await checkPlan(checking);
 
-    const [{ row, title }, dueOn, named, everyMonths] = await Promise.all([
+    const [{ row, title }, dueOn, named, { everyMonths, lawGroup }] = await Promise.all([
       readThing(checking, what),
       checkDay(db, { day: by?.kind === "day" ? by.day : null, now }),
       to.kind === "some" ? findNamed(db, to) : [],
-      readOften(db, { everyMonths: said, what }),
+      readRule(db, { everyMonths: said, lawGroup: saidGroup, what }),
     ]);
 
     const [made] = await db
@@ -145,6 +147,7 @@ export const give = defineTeamsChange({
           givenById: personId,
           id: requestId,
           kind: what.kind,
+          lawGroup,
           showOne,
           whoeverJoins,
         },

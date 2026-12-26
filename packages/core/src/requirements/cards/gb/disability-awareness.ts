@@ -13,27 +13,41 @@ export const gbDisabilityAwareness: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [HEALTH_AND_CARE_ACT.id] }],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "181", text: HEALTH_AND_CARE_ACT.id }],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ is: { registeredWithCqc: true } }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody who works there, reception too" },
+    },
+  ],
   id: "gb-disability-awareness",
   languages: ["en"],
   name: { en: "Learning disability and autism" },
-  online: {
-    from: [{ article: "181", text: HEALTH_AND_CARE_ACT.id }],
-    words: {
-      en: "In part. The Act leaves it to a code of practice to say what has to be in person.",
+  online: [
+    {
+      from: [{ article: "181", text: HEALTH_AND_CARE_ACT.id }],
+      kind: "says",
+      words: {
+        en: "In part. The Act leaves it to a code of practice to say what has to be in person.",
+      },
     },
-  },
+  ],
   places: [{ country: "GB", region: "ENG" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "disabilityAwareness",
   texts: [HEALTH_AND_CARE_ACT],
-
-  when: {
-    words: { en: "The Act gives no interval, and the government’s code of practice says more." },
-  },
   who: {
-    conditions: [{ company: "registeredWithCqc" }],
     from: [{ article: "181", text: HEALTH_AND_CARE_ACT.id }],
-    people: { en: "Everybody who works there, reception too" },
     words: {
       en: "Clinics, dentists, care homes and other providers in England registered with the Care Quality Commission.",
     },

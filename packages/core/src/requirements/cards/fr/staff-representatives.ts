@@ -27,27 +27,45 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: source,
+          kind: "says",
+          months: "companySets",
+          words: {
+            en: "Every company in France with a CSE, the elected staff committee.",
+            fr: "Toute entreprise qui a un CSE.",
+          },
+        },
+      ],
+      first: [{ kind: "notRead" }],
+      from: source,
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ from: source, kind: "says", minutes: MINUTES }],
+      reaches: [{ is: { hasCse: true } }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        en: "The people elected to the CSE, and its contact on harassment",
+        fr: "Les élus du CSE et son référent harcèlement",
+      },
+    },
+  ],
   id: "fr-staff-representatives",
   languages: ["fr"],
   name: { en: "Members of the CSE", fr: "Membres du CSE" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "FR" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "staffRepresentatives",
   texts: [LAW],
-  time: {
-    minimum: [{ from: source, minutes: MINUTES }],
-    words: {
-      en: "5 days in a first term. Less when somebody is elected again.",
-      fr: "5 jours lors du premier mandat. Moins en cas de réélection.",
-    },
-  },
-  when: { words: { en: "In each term.", fr: "À chaque mandat." } },
   who: {
-    conditions: [{ company: "hasCse" }],
     from: source,
-    people: {
-      en: "The people elected to the CSE, and its contact on harassment",
-      fr: "Les élus du CSE et son référent harcèlement",
-    },
     words: {
       en: "Every company in France with a CSE, the elected staff committee.",
       fr: "Toute entreprise qui a un CSE.",

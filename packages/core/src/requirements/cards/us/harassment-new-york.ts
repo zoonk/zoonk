@@ -1,7 +1,8 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { WHERE_THEY_WORK, WHO_TO_TURN_TO } from "./harassment-needs";
 import { EEOC_TIME_LIMITS, NYC_COMPLAINTS, NY_MODEL_POLICY, NY_REPORT } from "./lesson-texts";
 import { NEW_YORK, NEW_YORK_CITY } from "./places";
-import { NYC_HARASSMENT_FAQ, NY_HARASSMENT_FAQ, NY_LABOR_201_G } from "./texts";
+import { NYC_HARASSMENT_FAQ, NY_HARASSMENT_FAQ, NY_LABOR_201_G } from "./texts/new-york-work";
 
 const RECEIPTS_START = "2027-02-18";
 
@@ -10,7 +11,7 @@ const state = (article: string) => ({ article, text: NY_HARASSMENT_FAQ.id });
 const city = (article: string) => ({ article, text: NYC_HARASSMENT_FAQ.id });
 
 const inTheCity: RequirementCondition = {
-  people: { at: "company", min: 15 },
+  count: { min: 15, of: "peopleWithContractors" },
   places: [NEW_YORK_CITY],
 };
 
@@ -136,7 +137,16 @@ export const usHarassmentNewYork: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [
+    {
+      from: [law("2-a(a) and 2-a(c)")],
+      kind: "says",
+      need: "policy",
+      words: { en: "Your policy on sexual harassment", es: "Tu política sobre acoso sexual" },
+    },
+  ],
   changes: [
     {
       from: [law("3(a) and 3(b), from February 18, 2027")],
@@ -157,6 +167,27 @@ export const usHarassmentNewYork: Requirement = {
     },
   ],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: [law("2(c)"), state("Training, question 2"), city("question 14")],
+          kind: "says",
+          months: 12,
+        },
+      ],
+      first: [{ kind: "silent", read: [NY_LABOR_201_G.id] }],
+      from: [law("2(c)"), state("Training, questions 1 and 6"), city("questions 1, 3 and 4")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [NY_LABOR_201_G.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Every employee, managers too", es: "Todo el personal, también quien supervisa" },
+    },
+  ],
   id: "us-harassment-new-york",
   languages: ["es"],
   lessons: [
@@ -199,7 +230,6 @@ export const usHarassmentNewYork: Requirement = {
     {
       id: "policy",
       template: { article: "Model policy", text: NY_MODEL_POLICY.id },
-      wantedFirst: [law("2-a(a) and 2-a(c)")],
       without: {
         from: [law("2-a(a)")],
         words: {
@@ -213,47 +243,45 @@ export const usHarassmentNewYork: Requirement = {
       id: "reportingChannel",
       words: { en: "How people complain, and the form", es: "Cómo se denuncia, y el formulario" },
     },
-    {
-      id: "contacts",
-      words: {
-        en: "Two people anybody can turn to",
-        es: "Dos personas a las que cualquiera puede acudir",
-      },
-    },
-    { id: "workplaces", words: { en: "Where your people work", es: "Dónde trabaja tu gente" } },
+    WHO_TO_TURN_TO,
+    WHERE_THEY_WORK,
   ],
   notice: [{ days: 7, from: [law("3(b), from February 18, 2027")], since: RECEIPTS_START }],
   offeredIn: [{ from: [state("Languages, question 2")], languages: ["en", "personsOwn"] }],
-  online: {
-    from: [law("2(a)"), state("Training, questions 8 and 9")],
-    words: {
-      en: "Yes, as long as people take part: questions to answer, or a way to ask one. Watching a video isn’t enough.",
-      es: "Sí, siempre que la gente participe: preguntas que responder o una forma de hacerlas. Ver un video no basta.",
+  online: [
+    {
+      from: [law("2(a)"), state("Training, questions 8 and 9")],
+      kind: "says",
+      words: {
+        en: "Yes, as long as people take part: questions to answer, or a way to ask one. Watching a video isn’t enough.",
+        es: "Sí, siempre que la gente participe: preguntas que responder o una forma de hacerlas. Ver un video no basta.",
+      },
     },
-  },
+  ],
   places: [NEW_YORK],
   proof: {
-    keep: [
+    keepFor: [
+      { after: "training", for: inTheCity, from: [city("question 12")], kind: "says", years: 3 },
       {
         after: "training",
-        fields: ["date", "personSignature", "primaryLanguage"],
         from: [law("3(a), from February 18, 2027")],
+        kind: "says",
         since: RECEIPTS_START,
         years: 6,
       },
-      { after: "training", for: inTheCity, from: [city("question 12")], years: 3 },
     ],
-    shows: [
+    keeps: [
       {
         fields: ["date", "personSignature", "primaryLanguage"],
         from: [law("3(a), from February 18, 2027")],
+        kind: "says",
         since: RECEIPTS_START,
+        words: {
+          en: "From February 18, 2027, a signed and dated receipt of the written notice, kept for 6 years. New York City asks for a record of every training, a certificate or a signed receipt, kept for 3 years.",
+          es: "Desde el 18 de febrero de 2027, un recibo del aviso escrito, firmado y con fecha, guardado 6 años. La ciudad de Nueva York pide un registro de cada capacitación, un certificado o un recibo firmado, guardado 3 años.",
+        },
       },
     ],
-    words: {
-      en: "From February 18, 2027, a signed and dated receipt of the written notice, kept for 6 years. New York City asks for a record of every training, a certificate or a signed receipt, kept for 3 years.",
-      es: "Desde el 18 de febrero de 2027, un recibo del aviso escrito, firmado y con fecha, guardado 6 años. La ciudad de Nueva York pide un registro de cada capacitación, un certificado o un recibo firmado, guardado 3 años.",
-    },
   },
   subject: "harassment",
   texts: [
@@ -265,28 +293,8 @@ export const usHarassmentNewYork: Requirement = {
     NYC_COMPLAINTS,
     EEOC_TIME_LIMITS,
   ],
-  time: {
-    minimum: [],
-    words: {
-      en: "The state sets no minimum. The time counts as work.",
-      es: "El estado no define un mínimo. El tiempo cuenta como trabajo.",
-    },
-  },
-  when: {
-    again: [
-      { from: [law("2(c)"), state("Training, question 2"), city("question 14")], months: 12 },
-    ],
-    first: [],
-    onChange: [],
-    words: {
-      en: "Every year. For somebody new, the written notice goes at hiring, and the state says to train as soon as possible.",
-      es: "Cada año. Para alguien nuevo, el aviso escrito se entrega al contratar, y el estado pide capacitar lo antes posible.",
-    },
-  },
   who: {
-    conditions: [],
     from: [law("2(c)"), state("Training, questions 1 and 6"), city("questions 1, 3 and 4")],
-    people: { en: "Every employee, managers too", es: "Todo el personal, también quien supervisa" },
     words: {
       en: "Every employer in New York State, of any size. In New York City, with 15 or more people, contractors count too, and whoever works more than 80 hours in the year and at least 90 days takes it.",
       es: "Todas las empresas del estado de Nueva York, de cualquier tamaño. En la ciudad de Nueva York, con 15 personas o más, también cuentan los contratistas, y la toma quien trabaja más de 80 horas en el año y al menos 90 días.",

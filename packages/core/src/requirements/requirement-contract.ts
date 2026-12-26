@@ -1,11 +1,13 @@
 import { type z } from "zod";
 import { type lawWithoutCourseSchema, type requirementSchema } from "./requirement-schema";
 
+/** What a company answers with yes or no, each because a law's own words turn on it. */
 export const COMPANY_FACTS = [
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
-  /** The nearest clinic or hospital is far from where people work. */
-  "farFromHospital",
+  /** Within the last six months. Spain counts them. */
+  "endedContracts",
+  "followsSafetyProgram",
   /** Works with health records on behalf of a health care company. */
   "handlesHealthRecords",
   "hasCipa",
@@ -16,6 +18,8 @@ export const COMPANY_FACTS = [
   "hasExtinguishers",
   "hasLoneWorkers",
   "hasNr5Representative",
+  /** A clinic or hospital near work treats whoever gets hurt there. */
+  "helpNearby",
   /** Essential or important under the European Union's NIS2 directive. */
   "inNis2Scope",
   /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
@@ -34,33 +38,63 @@ export const COMPANY_FACTS = [
   "usesHiringAi",
 ] as const;
 
-export const KINDS_OF_WORK = [
-  "accountsOrHomes",
-  "alcohol",
+/** Where a company's people spend their day, whoever owns the place: whoever cleans a shop works in one. */
+export const WORKPLACES = [
   "callCenter",
-  "chemicals",
   "children",
-  "cleaning",
-  "construction",
-  "consumerFinance",
-  "dangerousGoods",
-  "electricity",
-  "foodService",
-  "forklifts",
-  "fuel",
   "healthCare",
-  "heat",
-  "heights",
   "hotel",
-  "lifting",
-  "machines",
   "nightlife",
   "office",
-  "protectiveEquipment",
   "restaurantOrBar",
   "retail",
   "selfServiceStore",
   "warehouse",
+] as const;
+
+const TASKS = [
+  "accountsOrHomes",
+  "alcohol",
+  "buildingWork",
+  "chemicals",
+  "cleansBuildings",
+  "consumerFinance",
+  "couldFall",
+  "dangerousGoods",
+  "electricity",
+  "food",
+  "forklifts",
+  "fuel",
+  "guards",
+  "heat",
+  /** Brazil's own line, where falling from lower than that isn't in its rule. */
+  "heightsOver2Meters",
+  "lifting",
+  "machines",
+  "protectiveEquipment",
+  "touchesBlood",
+] as const;
+
+/** What somebody there does. */
+export const ACTIVITIES = [...WORKPLACES, ...TASKS] as const;
+
+/** The people a law counts, which are never simply "how many are you". */
+export const COUNTS = [
+  /** Everybody who works for the company. */
+  "company",
+  /** Spain's: contracts of the last six months and people from agencies count too. */
+  "countedInSpain",
+  "inState",
+  "inWorkplace",
+  /** At any given time in the fullest place, which two shifts of six never make twelve. */
+  "inWorkplaceAtOnce",
+  /** California's: contractors it uses regularly count too. */
+  "peopleWithContractors",
+  /** Whoever works in a shop, and not in the office behind it. */
+  "shopStaffInState",
+  /** Every company of the same owner together. */
+  "warehouseStaffInPlace",
+  "warehouseStaffInState",
 ] as const;
 
 export const NEEDS = [
@@ -83,10 +117,24 @@ export type Requirement = z.infer<typeof requirementSchema>;
 export type LawWithoutCourse = z.infer<typeof lawWithoutCourseSchema>;
 export type LawCard = LawWithoutCourse | Requirement;
 export type CompanyFact = (typeof COMPANY_FACTS)[number];
-export type KindOfWork = (typeof KINDS_OF_WORK)[number];
+export type Activity = (typeof ACTIVITIES)[number];
+export type Count = (typeof COUNTS)[number];
+export type OfficialText = LawCard["texts"][number];
 export type LawNeed = (typeof NEEDS)[number];
 export type LawCardChange = NonNullable<LawCard["changes"]>[number];
-export type RequirementCondition = LawCard["who"]["conditions"][number];
+export type LawGroup = LawCard["groups"][number];
+export type RequirementCondition = LawGroup["reaches"][number];
 export type RequirementPlace = LawCard["places"][number];
-export type ProofField = LawCard["proof"]["shows"][number]["fields"][number];
-export type RequirementRole = NonNullable<RequirementCondition["roles"]>[number];
+export type Said<Claim extends readonly { kind: string }[]> = Extract<
+  Claim[number],
+  { kind: "says" }
+>;
+export type ProofField = Said<LawCard["proof"]["keeps"]>["fields"][number];
+
+export function isActivity(value: string): value is Activity {
+  return ACTIVITIES.some((known) => known === value);
+}
+
+export function isWorkplace(activity: Activity): boolean {
+  return WORKPLACES.some((known) => known === activity);
+}

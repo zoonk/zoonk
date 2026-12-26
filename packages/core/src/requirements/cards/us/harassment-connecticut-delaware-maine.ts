@@ -1,4 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
+import { harassmentGroups } from "./harassment-connecticut-delaware-maine-groups";
+import { COMPLAINTS_POLICY, HOW_TO_COMPLAIN, WHERE_THEY_WORK } from "./harassment-needs";
 import {
   CT_COMPLAINTS,
   DE_CHAPTER_7,
@@ -7,12 +9,7 @@ import {
   SEXUAL_ASSAULT_HOTLINE,
 } from "./lesson-texts";
 import { CONNECTICUT, DELAWARE, MAINE } from "./places";
-import { CT_HARASSMENT_FAQ, CT_REGULATIONS, DE_711A, ME_807 } from "./texts";
-
-const HOUR = 60;
-/** The shortest six months in a calendar, so the day we show is never after the law's. */
-const SIX_MONTHS_IN_DAYS = 181;
-const YEAR_IN_DAYS = 365;
+import { CT_HARASSMENT_FAQ, CT_REGULATIONS, DE_711A, ME_807 } from "./texts/east";
 
 const connecticut = (article: string) => ({ article, text: CT_HARASSMENT_FAQ.id });
 const connecticutRules = (article: string) => ({ article, text: CT_REGULATIONS.id });
@@ -66,7 +63,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     },
     {
       by: "lesson",
-      for: { people: { at: "company", min: 50 }, places: [CONNECTICUT], roles: ["manager"] },
+      for: { count: { min: 50, of: "company" }, groups: ["managers"], places: [CONNECTICUT] },
       from: [CONNECTICUT_CONTENT],
       id: "prevention",
       words: {
@@ -76,7 +73,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     },
     {
       by: "lesson",
-      for: { places: [DELAWARE, MAINE], roles: ["manager"] },
+      for: { groups: ["managers"], places: [DELAWARE, MAINE] },
       from: [delaware("(g)(4)"), maine("3")],
       id: "managers",
       words: {
@@ -125,8 +122,12 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: harassmentGroups,
   id: "us-harassment-connecticut-delaware-maine",
   languages: ["es"],
   lessons: [
@@ -157,11 +158,8 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     es: "Acoso sexual en el trabajo, Connecticut, Delaware y Maine",
   },
   needs: [
-    {
-      id: "policy",
-      words: { en: "Your policy on sexual harassment", es: "Tu política sobre acoso sexual" },
-    },
-    { id: "reportingChannel", words: { en: "How people complain", es: "Cómo se denuncia" } },
+    COMPLAINTS_POLICY,
+    HOW_TO_COMPLAIN,
     {
       id: "questionsContact",
       words: {
@@ -169,29 +167,43 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
         es: "Quién responde las preguntas sobre la capacitación",
       },
     },
-    { id: "workplaces", words: { en: "Where your people work", es: "Dónde trabaja tu gente" } },
+    WHERE_THEY_WORK,
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [
-      connecticut("Does the training have to be live?"),
-      connecticut("What constitutes an “interactive” training?"),
-      delaware("(g)(1)"),
-    ],
-    words: {
-      en: "Yes. Connecticut and Delaware want people to take part, and Connecticut wants their questions answered.",
-      es: "Sí. Connecticut y Delaware piden que la gente participe, y Connecticut pide que se respondan sus preguntas.",
+  online: [
+    {
+      from: [
+        connecticut("Does the training have to be live?"),
+        connecticut("What constitutes an “interactive” training?"),
+        delaware("(g)(1)"),
+      ],
+      kind: "says",
+      words: {
+        en: "Yes. Connecticut and Delaware want people to take part, and Connecticut wants their questions answered.",
+        es: "Sí. Connecticut y Delaware piden que la gente participe, y Connecticut pide que se respondan sus preguntas.",
+      },
     },
-  },
+  ],
   places: [CONNECTICUT, DELAWARE, MAINE],
   proof: {
-    keep: [{ after: "training", for: { places: [MAINE] }, from: [maine("4")], years: 3 }],
-    shows: [{ fields: ["personName"], for: { places: [MAINE] }, from: [maine("4")] }],
-    words: {
-      en: "Maine asks for a record of the training and of who took it, for at least 3 years. Connecticut suggests keeping what was taught, who taught it, who took it and when, for at least a year.",
-      es: "Maine pide un registro de la capacitación y de quién participó, por al menos 3 años. Connecticut sugiere guardar lo que se enseñó, quién enseñó, quién participó y cuándo, por al menos un año.",
-    },
+    keepFor: [
+      { after: "training", for: { places: [MAINE] }, from: [maine("4")], kind: "says", years: 3 },
+      { kind: "notRead" },
+    ],
+    keeps: [
+      {
+        fields: ["personName"],
+        for: { places: [MAINE] },
+        from: [maine("4")],
+        kind: "says",
+        words: {
+          en: "Maine asks for a record of the training and of who took it, for at least 3 years. Connecticut suggests keeping what was taught, who taught it, who took it and when, for at least a year.",
+          es: "Maine pide un registro de la capacitación y de quién participó, por al menos 3 años. Connecticut sugiere guardar lo que se enseñó, quién enseñó, quién participó y cuándo, por al menos un año.",
+        },
+      },
+      { kind: "notRead" },
+    ],
   },
   subject: "harassment",
   texts: [
@@ -205,60 +217,8 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     ME_4611,
     SEXUAL_ASSAULT_HOTLINE,
   ],
-  time: {
-    minimum: [{ for: { places: [CONNECTICUT] }, from: [WHO_IN_CONNECTICUT], minutes: 2 * HOUR }],
-    words: {
-      en: "2 hours in Connecticut. Delaware and Maine set no hours.",
-      es: "2 horas en Connecticut. Delaware y Maine no definen horas.",
-    },
-  },
-  when: {
-    again: [
-      {
-        for: { places: [CONNECTICUT] },
-        from: [connecticut("How often do employers need to provide supplemental training?")],
-        months: 120,
-      },
-      { for: { places: [DELAWARE] }, from: [delaware("(g)(2) and (g)(4)(a)")], months: 24 },
-    ],
-    first: [
-      {
-        countedFrom: "firstDay",
-        days: SIX_MONTHS_IN_DAYS,
-        for: { places: [CONNECTICUT] },
-        from: [WHO_IN_CONNECTICUT],
-      },
-      {
-        countedFrom: "newRole",
-        days: YEAR_IN_DAYS,
-        for: { places: [DELAWARE], roles: ["manager"] },
-        from: [delaware("(g)(4)(a)")],
-      },
-      {
-        countedFrom: "firstDay",
-        days: YEAR_IN_DAYS,
-        for: { places: [DELAWARE, MAINE] },
-        from: [delaware("(g)(2)(a)"), maine("3")],
-      },
-    ],
-    onChange: [],
-    words: {
-      en: "In Connecticut, in the first 6 months, and more training at least every 10 years. In Delaware, in the first year and then every 2 years. In Maine, once, in the first year.",
-      es: "En Connecticut, en los primeros 6 meses, y más capacitación al menos cada 10 años. En Delaware, en el primer año y luego cada 2 años. En Maine, una vez, en el primer año.",
-    },
-  },
   who: {
-    conditions: [
-      { people: { at: "company", min: 3 }, places: [CONNECTICUT] },
-      { places: [CONNECTICUT], roles: ["manager"] },
-      { people: { at: "region", min: 50 }, places: [DELAWARE] },
-      { people: { at: "workplace", min: 15 }, places: [MAINE] },
-    ],
     from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("3")],
-    people: {
-      en: "Every employee, with an extra part for managers",
-      es: "Todo el personal, con una parte extra para quien supervisa",
-    },
     words: {
       en: "In Connecticut, everybody from 3 employees, and only the managers in smaller companies. In Delaware, companies with 50 or more people in the state, except for whoever has been there under 6 months. In Maine, new hires in a workplace of 15 or more.",
       es: "En Connecticut, todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas. En Delaware, empresas con 50 personas o más en el estado, salvo quien lleva menos de 6 meses. En Maine, quien entra a un lugar de trabajo de 15 personas o más.",

@@ -1,4 +1,4 @@
-import { type Requirement } from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { UNITED_KINGDOM } from "./places";
 import { FRAUD_ACT, FRAUD_GUIDANCE } from "./texts";
 
@@ -6,6 +6,25 @@ const act = (article: string) => ({ article, text: FRAUD_ACT.id });
 const guidance = (article: string) => ({ article, text: FRAUD_GUIDANCE.id });
 
 const TRAINING = guidance("3.5.1 Training");
+
+const shared = {
+  again: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      months: "companySets",
+      words: {
+        en: "The law sets no date. The government suggests keeping it up to date, especially as people change jobs.",
+      },
+    },
+  ],
+  first: [{ kind: "silent", read: [FRAUD_ACT.id] }],
+  from: [act("sections 199, 201 and 202"), guidance("2.1.2 and 2.6"), TRAINING],
+  holds: [{ kind: "notRead" }],
+  lasts: [{ kind: "silent", read: [FRAUD_ACT.id] }],
+  reaches: [{ is: { largeUkOrganization: true } }],
+  starts: [{ kind: "notRead" }],
+} satisfies Partial<LawGroup>;
 
 export const gbFraud: Requirement = {
   asks: [
@@ -43,7 +62,7 @@ export const gbFraud: Requirement = {
     },
     {
       by: "lesson",
-      for: { roles: ["manager"] },
+      for: { groups: ["managers"] },
       from: [guidance("3.5.2 Whistleblowing")],
       id: "managers",
       words: { en: "For managers: what to do when somebody raises a concern" },
@@ -58,8 +77,20 @@ export const gbFraud: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      ...shared,
+      id: "everybody",
+      isEveryone: true,
+      who: { en: "Everybody who works for the company, with more for the riskiest jobs" },
+    },
+    { ...shared, id: "managers", leads: true, who: { en: "Whoever leads people" } },
+  ],
   id: "gb-fraud",
   languages: ["en"],
   lessons: [
@@ -80,35 +111,24 @@ export const gbFraud: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [TRAINING],
-    words: {
-      en: "Yes. The government doesn’t choose a format. It wants training to match the risk, with more for whoever has the riskiest jobs.",
+  online: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      words: {
+        en: "Yes. The government doesn’t choose a format. It wants training to match the risk, with more for whoever has the riskiest jobs.",
+      },
     },
-  },
+  ],
   places: UNITED_KINGDOM,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. In court, the company has to prove what it did: keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [FRAUD_ACT.id] }],
+    keeps: [{ kind: "silent", read: [FRAUD_ACT.id] }],
   },
   subject: "fraud",
   texts: [FRAUD_ACT, FRAUD_GUIDANCE],
-  time: { minimum: [], words: { en: "The law sets no hours." } },
-  when: {
-    again: [{ from: [TRAINING], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The law sets no date. The government suggests keeping it up to date, especially as people change jobs.",
-    },
-  },
   who: {
-    conditions: [{ company: "largeUkOrganization" }],
     from: [act("sections 199, 201 and 202"), guidance("2.1.2 and 2.6"), TRAINING],
-    people: { en: "Everybody who works for the company, with more for the riskiest jobs" },
     words: {
       en: "Large companies: two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. Parent companies count their whole group. Since September 1, 2025, they answer for fraud by their people unless they had reasonable ways to prevent it.",
     },

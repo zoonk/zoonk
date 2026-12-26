@@ -1,7 +1,7 @@
 import { type Requirement } from "../../requirement-contract";
 import { CA_VIOLENCE_DRAFTS, CA_VIOLENCE_GUIDE } from "./lesson-texts";
 import { CALIFORNIA } from "./places";
-import { CA_LABOR_6401_9 } from "./texts";
+import { CA_LABOR_6401_9 } from "./texts/california-work";
 
 const law = (article: string) => ({ article, text: CA_LABOR_6401_9.id });
 
@@ -87,7 +87,19 @@ export const usWorkViolenceCalifornia: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [
+    {
+      from: [law("(e)(1)"), law("(e)(2)(A)")],
+      kind: "says",
+      need: "emergencyPlan",
+      words: {
+        en: "Your plan against violence at work",
+        es: "Tu plan contra la violencia en el trabajo",
+      },
+    },
+  ],
   check: [],
   coming: [
     {
@@ -99,6 +111,32 @@ export const usWorkViolenceCalifornia: Requirement = {
         en: "California is writing a fuller rule on violence at work. The law wants it adopted by December 31, 2026, and there’s no day yet for when it starts.",
         es: "California prepara una norma más completa sobre la violencia en el trabajo. La ley pide aprobarla a más tardar el 31 de diciembre de 2026, y todavía no hay fecha de inicio.",
       },
+    },
+  ],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [law("(e)(2)")], kind: "says", months: 12 }],
+      first: [{ kind: "silent", read: [CA_LABOR_6401_9.id] }],
+      from: [law("(b)")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [CA_LABOR_6401_9.id] }],
+      reaches: [],
+      starts: [
+        {
+          from: [law("(e)(3)")],
+          kind: "says",
+          words: { en: "A new danger is found", es: "Se descubre un peligro nuevo" },
+        },
+        {
+          from: [law("(e)(3)")],
+          kind: "says",
+          words: { en: "The plan changes", es: "El plan cambia" },
+        },
+      ],
+      who: { en: "Every employee", es: "Todo el personal" },
     },
   ],
   id: "us-work-violence-california",
@@ -132,7 +170,6 @@ export const usWorkViolenceCalifornia: Requirement = {
       id: "emergencyPlan",
       mayStayOnPaper: [law("(c)(1)(B)")],
       template: { article: "Model written plan", text: CA_VIOLENCE_GUIDE.id },
-      wantedFirst: [law("(e)(1)"), law("(e)(2)(A)")],
       without: {
         from: [law("(g)")],
         words: {
@@ -163,17 +200,20 @@ export const usWorkViolenceCalifornia: Requirement = {
   ],
   notice: [],
   offeredIn: [{ from: [law("(e)(1)")], languages: ["personsOwn"] }],
-  online: {
-    from: [law("(e)(2)(F)")],
-    words: {
-      en: "The lessons, yes. The law also wants time to ask questions to somebody who knows your plan.",
-      es: "Las lecciones, sí. La ley también pide un momento para hacer preguntas a alguien que conozca tu plan.",
+  online: [
+    {
+      from: [law("(e)(2)(F)")],
+      kind: "says",
+      words: {
+        en: "The lessons, yes. The law also wants time to ask questions to somebody who knows your plan.",
+        es: "Las lecciones, sí. La ley también pide un momento para hacer preguntas a alguien que conozca tu plan.",
+      },
     },
-  },
+  ],
   places: [CALIFORNIA],
   proof: {
-    keep: [{ after: "training", from: [law("(f)(2)")], years: 1 }],
-    shows: [
+    keepFor: [{ after: "training", from: [law("(f)(2)")], kind: "says", years: 1 }],
+    keeps: [
       {
         fields: [
           "date",
@@ -184,35 +224,31 @@ export const usWorkViolenceCalifornia: Requirement = {
           "jobTitle",
         ],
         from: [law("(f)(2)")],
+        kind: "says",
+        words: {
+          en: "The dates, what was taught, who taught it and why they can, and the name and job of each person, kept for at least a year.",
+          es: "Las fechas, lo que se enseñó, quién enseñó y con qué preparación, y el nombre y puesto de cada persona, por al menos un año.",
+        },
       },
     ],
-    words: {
-      en: "The dates, what was taught, who taught it and why they can, and the name and job of each person, kept for at least a year.",
-      es: "Las fechas, lo que se enseñó, quién enseñó y con qué preparación, y el nombre y puesto de cada persona, por al menos un año.",
-    },
   },
   subject: "workViolence",
   texts: [CA_LABOR_6401_9, CA_VIOLENCE_GUIDE, CA_VIOLENCE_DRAFTS],
-  time: { minimum: [], words: { en: "The law sets no hours.", es: "La ley no define horas." } },
-  when: {
-    again: [{ from: [law("(e)(2)")], months: 12 }],
-    first: [],
-    onChange: [
-      {
-        from: [law("(e)(3)")],
-        words: { en: "A new danger is found", es: "Se descubre un peligro nuevo" },
-      },
-      { from: [law("(e)(3)")], words: { en: "The plan changes", es: "El plan cambia" } },
-    ],
-    words: {
-      en: "When the plan starts, and then every year. Again, only on what’s new, when a danger appears or the plan changes. The law sets no date for somebody new.",
-      es: "Cuando empieza el plan, y luego cada año. De nuevo, solo sobre lo que cambia, cuando aparece un peligro o cambia el plan. La ley no define un plazo para alguien nuevo.",
-    },
-  },
   who: {
-    conditions: [{ people: { at: "workplace", min: 10 } }, { company: "openToPublic" }],
+    except: [
+      {
+        for: {
+          count: { max: 9, of: "inWorkplaceAtOnce" },
+          is: { followsSafetyProgram: true, openToPublic: false },
+        },
+        from: [law("(b)(2)(F)")],
+        words: {
+          en: "Places where fewer than 10 people work at the same time, the public can’t enter, and the state’s basic safety program is followed",
+          es: "Lugares donde trabajan menos de 10 personas al mismo tiempo, no entra el público y se sigue el programa básico de seguridad del estado",
+        },
+      },
+    ],
     from: [law("(b)")],
-    people: { en: "Every employee", es: "Todo el personal" },
     words: {
       en: "Almost every workplace in California. Out are places with fewer than 10 people that the public can’t enter, as long as they follow the state’s basic safety program, people working from a place they chose, and health care, which has its own rule.",
       es: "Casi todos los lugares de trabajo de California. Quedan fuera los lugares con menos de 10 personas donde no entra el público, si siguen el programa básico de seguridad del estado, quien trabaja desde un lugar que eligió, y la atención médica, que tiene su propia regla.",

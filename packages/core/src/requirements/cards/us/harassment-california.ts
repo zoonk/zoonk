@@ -1,76 +1,158 @@
-import { type LawWithoutCourse } from "../../requirement-contract";
+import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { CA_HARASSMENT, CA_HARASSMENT_COURSES } from "./new-texts";
 import { CALIFORNIA } from "./places";
+import { CA_HARASSMENT, CA_HARASSMENT_ANSWERS } from "./texts/california-work";
+
+const HOUR = 60;
 
 const source = (article: string) => ({ article, text: CA_HARASSMENT.id });
-const leads = { roles: ["manager" as const] };
+
+const shared = {
+  again: [{ from: [source("(a)(1)")], kind: "says", months: 24 }],
+  first: [
+    { countedFrom: "firstDay", from: [source("(a)(1)")], kind: "says", limits: [{ months: 6 }] },
+  ],
+  from: [source("(a)(1)")],
+  holds: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
+  lasts: [{ from: [source("(a)(1)")], kind: "says", minutes: HOUR }],
+  reaches: [{ count: { min: 5, of: "peopleWithContractors" } }],
+  starts: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
+} satisfies Partial<LawGroup>;
 
 export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("(a)(1)")],
-      id: "everybody",
-      minutes: 60,
+      from: [source("(a)(1), what it covers")],
+      id: "the-law",
       words: {
-        en: "1 hour on sexual harassment, where people answer and take part",
-        es: "1 hora sobre acoso sexual, en la que la gente responde y participa",
+        en: "What sexual harassment is, how to stop it, and what somebody it happened to can do",
+        es: "Qué es el acoso sexual, cómo frenarlo y qué puede hacer quien lo sufrió",
       },
     },
     {
       by: "lesson",
-      for: leads,
-      from: [source("(a)(1)")],
+      from: [source("(a)(3)")],
+      id: "identity",
+      words: {
+        en: "Harassment over gender identity, how somebody shows it, or who they love, with examples",
+        es: "Acoso por la identidad de género, cómo la expresa alguien o a quién ama, con ejemplos",
+      },
+    },
+    {
+      by: "lesson",
+      from: [source("(a)(2)")],
+      id: "abuse",
+      words: {
+        en: "Abuse at work that isn’t about sex, such as insults, threats or ruining somebody’s work",
+        es: "Maltrato en el trabajo que no es sexual, como insultos, amenazas o arruinar el trabajo de alguien",
+      },
+    },
+    {
+      by: "lesson",
+      for: { groups: ["managers"] },
+      from: [source("(a)(1), what it covers")],
       id: "managers",
-      minutes: 120,
-      words: { en: "2 hours in place of 1", es: "2 horas en vez de 1" },
+      words: {
+        en: "Examples of how whoever leads people prevents harassment and retaliation",
+        es: "Ejemplos de cómo quien supervisa evita el acoso y las represalias",
+      },
+    },
+  ],
+  asksMore: { kind: "silent", read: [CA_HARASSMENT.id] },
+  before: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
+  cost: [
+    {
+      from: [source("(d)")],
+      kind: "says",
+      words: {
+        en: "The state can get an order that makes the company do it.",
+        es: "El estado puede pedir una orden que obligue a la empresa a hacerlo.",
+      },
+    },
+  ],
+  groups: [
+    {
+      ...shared,
+      id: "everybody",
+      isEveryone: true,
+      who: { en: "Everybody", es: "Todo el personal" },
+    },
+    {
+      ...shared,
+      first: [
+        { countedFrom: "newRole", from: [source("(a)(1)")], kind: "says", limits: [{ months: 6 }] },
+      ],
+      id: "managers",
+      lasts: [{ from: [source("(a)(1)")], kind: "says", minutes: 2 * HOUR }],
+      leads: true,
+      who: { en: "Whoever leads people", es: "Quien tiene gente a cargo" },
+    },
+    {
+      ...shared,
+      first: [
+        {
+          countedFrom: "firstDay",
+          from: [source("(f)")],
+          kind: "says",
+          limits: [{ days: 30 }, { hoursWorked: 100 }],
+          words: {
+            en: "Whoever comes from a staffing agency takes it there, not with you.",
+            es: "Quien viene de una agencia de empleo la toma allí, no contigo.",
+          },
+        },
+      ],
+      from: [source("(f)")],
+      id: "short-jobs",
+      who: {
+        en: "Whoever is hired for less than 6 months",
+        es: "Quien entra por menos de 6 meses",
+      },
     },
   ],
   id: "us-harassment-california",
   languages: ["es"],
   name: { en: "Harassment at work, California", es: "Acoso en el trabajo, California" },
-  online: {
-    from: [
-      source("(i) and (k)"),
-      { article: "The state’s own courses", text: CA_HARASSMENT_COURSES.id },
-    ],
-    words: {
-      en: "Yes, when it asks questions along the way. The state has free courses of its own, in English, Spanish and other languages.",
-      es: "Sí, si hace preguntas en el camino. El estado tiene cursos gratuitos, en español, inglés y otros idiomas.",
+  online: [
+    {
+      from: [source("(i)"), source("(k)")],
+      kind: "says",
+      words: {
+        en: "Yes, when it asks questions along the way. The state has free courses of its own, in English, Spanish and other languages.",
+        es: "Sí, si hace preguntas en el camino. El estado tiene cursos gratuitos, en español, inglés y otros idiomas.",
+      },
     },
-  },
+  ],
   places: [CALIFORNIA],
   proof: {
-    words: {
-      en: "The law we read names no document, and the state’s own rules may. Keep the certificate, or the date, what was taught and who took it.",
-      es: "La ley que leímos no nombra un documento, y las reglas del estado pueden pedirlo. Guarda el certificado, o la fecha, lo que se enseñó y quién participó.",
-    },
+    keepFor: [
+      {
+        after: "training",
+        from: [
+          { article: "How long should employers keep a record?", text: CA_HARASSMENT_ANSWERS.id },
+        ],
+        kind: "says",
+        years: 2,
+      },
+    ],
+    keeps: [
+      {
+        fields: ["personName", "date", "content", "courseMaterial", "instructors"],
+        from: [
+          { article: "How long should employers keep a record?", text: CA_HARASSMENT_ANSWERS.id },
+        ],
+        kind: "says",
+        words: {
+          en: "Who took it, when, what kind of training it was, a copy of everything used to teach it, and who gave it. The sign-in sheet and the certificates too, if there were any.",
+          es: "Quién la tomó, cuándo, qué tipo de capacitación fue, una copia de todo lo que se usó para darla y quién la dio. También la hoja de asistencia y los certificados, si los hubo.",
+        },
+      },
+    ],
   },
   subject: "harassment",
-  texts: [CA_HARASSMENT, CA_HARASSMENT_COURSES],
-  time: {
-    minimum: [
-      { for: leads, from: [source("(a)(1)")], minutes: 120 },
-      { from: [source("(a)(1)")], minutes: 60 },
-    ],
-    words: {
-      en: "1 hour, and 2 for whoever leads people.",
-      es: "1 hora, y 2 para quien tiene gente a cargo.",
-    },
-  },
-  when: {
-    again: [{ from: [source("(a)(1)")], months: 24 }],
-    first: [{ countedFrom: "firstDay", days: 181, from: [source("(a)(1)")] }],
-    words: {
-      en: "Within 6 months of the first day, or of starting to lead people, and every 2 years. Whoever is hired for less than 6 months takes it within 30 days or 100 hours of work.",
-      es: "En los 6 meses después del primer día, o de empezar a tener gente a cargo, y cada 2 años. Quien entra por menos de 6 meses la toma en 30 días o 100 horas de trabajo.",
-    },
-  },
+  texts: [CA_HARASSMENT, CA_HARASSMENT_ANSWERS],
   who: {
-    conditions: [{ people: { at: "company", min: 5 } }],
-    from: [source("(a)(1), (f) and (h)")],
-    people: { en: "Everybody, managers too", es: "Todo el personal, también quien supervisa" },
+    from: [source("(h)(1)")],
     words: {
       en: "Every company with 5 people or more, counting the contractors it regularly works with.",
       es: "Toda empresa con 5 personas o más, contando a los contratistas con los que trabaja de forma regular.",

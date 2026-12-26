@@ -1,4 +1,4 @@
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import {
   getReadyLawPath,
   getRequiredPath,
@@ -112,12 +112,12 @@ function useOrigin(): (training: Seen["trainings"][number]) => string {
   const every = useEvery();
   const lawOften = useLawOften();
 
-  return ({ all, cardId, everyMonths, isCompanysChoice, isOrdered, taught }) => {
+  return ({ all, cardId, everyMonths, isOrdered, often: kind, taught }) => {
     const card = cardId ? findLawCard(cardId) : null;
 
     const often =
       card && (isOrdered || all === 0)
-        ? lawOften({ everyMonths, isCompanysChoice })
+        ? lawOften({ everyMonths, often: kind })
         : every(everyMonths);
 
     return [originOf({ card, isOrdered, taught }), often].filter(Boolean).join(", ");

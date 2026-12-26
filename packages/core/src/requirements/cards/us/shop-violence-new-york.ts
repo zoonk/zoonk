@@ -1,6 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { NEW_YORK } from "./places";
-import { NY_LABOR_27_E, NY_RETAIL_FAQ, NY_RETAIL_TRAINING } from "./texts";
+import { NY_LABOR_27_E, NY_RETAIL_FAQ, NY_RETAIL_TRAINING } from "./texts/new-york-work";
 
 const law = (article: string) => ({ article, text: NY_LABOR_27_E.id });
 const answers = (article: string) => ({ article, text: NY_RETAIL_FAQ.id });
@@ -94,7 +94,7 @@ export const usShopViolenceNewYork: Requirement = {
     },
     {
       by: "company",
-      for: { people: { at: "region", min: 500 } },
+      for: { count: { min: 500, of: "inState" } },
       from: [law("5(a), from January 1, 2027")],
       id: "silent-button",
       since: "2027-01-01",
@@ -108,10 +108,12 @@ export const usShopViolenceNewYork: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   changes: [
     {
-      for: { people: { at: "region", min: 500 } },
+      for: { count: { min: 500, of: "inState" } },
       from: [law("5(a), from January 1, 2027")],
       inLessons: false,
       means: {
@@ -126,6 +128,34 @@ export const usShopViolenceNewYork: Requirement = {
     },
   ],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: { count: { max: 49, of: "shopStaffInState" } },
+          from: [law("3(c)")],
+          kind: "says",
+          months: 24,
+        },
+        { from: [law("3(c)")], kind: "says", months: 12 },
+      ],
+      first: [
+        { countedFrom: "firstDay", from: [law("3(c)")], kind: "says", limits: [{ days: 0 }] },
+      ],
+      from: [
+        law("1(a), 1(b) and 1(d)"),
+        answers("I have five retail employees at one store location and five at another"),
+        answers("My cleaning business has employees who clean retail stores"),
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "shop-staff",
+      lasts: [{ kind: "silent", read: [NY_LABOR_27_E.id] }],
+      reaches: [{ count: { min: 10, of: "shopStaffInState" }, does: ["retail"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody who works in a shop", es: "Toda persona que trabaja en una tienda" },
+    },
+  ],
   id: "us-shop-violence-new-york",
   languages: ["es"],
   lessons: [
@@ -185,54 +215,32 @@ export const usShopViolenceNewYork: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [
-      law("3(a)"),
-      answers("Does this training need to be in-person to be considered interactive?"),
-    ],
-    words: {
-      en: "Yes, as long as people answer and get a reply. The course has to show each shop’s own exits, meeting places and alarms.",
-      es: "Sí, siempre que la gente responda y reciba una respuesta. El curso tiene que mostrar las salidas, los puntos de encuentro y las alarmas de cada tienda.",
+  online: [
+    {
+      from: [
+        law("3(a)"),
+        answers("Does this training need to be in-person to be considered interactive?"),
+      ],
+      kind: "says",
+      words: {
+        en: "Yes, as long as people answer and get a reply. The course has to show each shop’s own exits, meeting places and alarms.",
+        es: "Sí, siempre que la gente responda y reciba una respuesta. El curso tiene que mostrar las salidas, los puntos de encuentro y las alarmas de cada tienda.",
+      },
     },
-  },
+  ],
   places: [NEW_YORK],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The law doesn’t ask for a record of the training. Keep the date, what was taught and who took it.",
-      es: "La ley no pide un registro de la capacitación. Guarda la fecha, lo que se enseñó y quién participó.",
-    },
+    keepFor: [{ kind: "silent", read: [NY_LABOR_27_E.id] }],
+    keeps: [{ kind: "silent", read: [NY_LABOR_27_E.id] }],
   },
   subject: "shopViolence",
   texts: [NY_LABOR_27_E, NY_RETAIL_FAQ, NY_RETAIL_TRAINING],
-  time: {
-    minimum: [],
-    words: {
-      en: "The law sets no hours. The training is paid work time.",
-      es: "La ley no define horas. La capacitación es tiempo de trabajo pagado.",
-    },
-  },
-  when: {
-    again: [
-      { for: { people: { at: "region", max: 49 } }, from: [law("3(c)")], months: 24 },
-      { from: [law("3(c)")], months: 12 },
-    ],
-    first: [{ countedFrom: "firstDay", days: 0, from: [law("3(c)")] }],
-    onChange: [],
-    words: {
-      en: "At hiring, and then every year. Every 2 years with fewer than 50 shop employees.",
-      es: "Al contratar, y luego cada año. Cada 2 años con menos de 50 personas en tiendas.",
-    },
-  },
   who: {
-    conditions: [{ people: { at: "region", min: 10 }, work: ["retail"] }],
     from: [
       law("1(a), 1(b) and 1(d)"),
       answers("I have five retail employees at one store location and five at another"),
       answers("My cleaning business has employees who clean retail stores"),
     ],
-    people: { en: "Everybody who works in a shop", es: "Toda persona que trabaja en una tienda" },
     words: {
       en: "Companies with 10 or more shop employees in New York State, counting every shop, and companies whose people work on site in shops, such as cleaners. Places that mostly sell food to eat there are out.",
       es: "Empresas con 10 personas o más en tiendas del estado de Nueva York, sumando todas las tiendas, y las empresas cuya gente trabaja dentro de tiendas, como las de limpieza. Los lugares que venden sobre todo comida para consumir ahí quedan fuera.",

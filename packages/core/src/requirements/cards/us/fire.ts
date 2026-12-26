@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { OSHA_EMERGENCY, OSHA_EXTINGUISHERS } from "./new-texts";
+import { OSHA_EMERGENCY, OSHA_EXTINGUISHERS } from "./texts/osha";
 
 const source = (article: string) => ({ article, text: OSHA_EXTINGUISHERS.id });
 const plan = (article: string) => ({ article, text: OSHA_EMERGENCY.id });
@@ -40,21 +40,35 @@ export const usFire: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("(g)(2) and (g)(4)")], kind: "says", months: 12 }],
+      first: [
+        { countedFrom: "firstDay", from: [source("(g)(2)")], kind: "says", limits: [{ days: 0 }] },
+      ],
+      from: [source("(g)(1)")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ is: { hasExtinguishers: true } }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody", es: "Todo el personal" },
+    },
+  ],
   id: "us-fire",
   languages: ["es"],
   name: { en: "Fire extinguishers", es: "Extintores" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "US" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "fire",
   texts: [OSHA_EXTINGUISHERS, OSHA_EMERGENCY],
-  when: {
-    again: [{ from: [source("(g)(2) and (g)(4)")], months: 12 }],
-    first: [{ countedFrom: "firstDay", days: 0, from: [source("(g)(2)")] }],
-    words: { en: "When somebody starts, and every year.", es: "Cuando alguien entra, y cada año." },
-  },
   who: {
-    conditions: [{ company: "hasExtinguishers" }],
     from: [source("(g)(1)")],
-    people: { en: "Everybody", es: "Todo el personal" },
     words: {
       en: "Every company with extinguishers for its people to use. Where the plan is that everybody leaves and nobody fights a fire, other rules apply.",
       es: "Toda empresa con extintores para que los use su personal. Donde el plan es que todos salgan y nadie apague el fuego, se aplican otras reglas.",

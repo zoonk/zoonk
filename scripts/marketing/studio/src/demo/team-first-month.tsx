@@ -6,7 +6,7 @@ import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
 import { Hour } from "@/components/path/hour";
 import { MonthBars } from "@/components/path/month-bars";
 import { StateMark } from "@/components/results/state-mark";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import {
   CURRENT_ROW_CLASS,
   ListGroup,

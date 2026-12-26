@@ -1,12 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { ENISA_HYGIENE, ENISA_SMALL_COMPANIES, GDPR, NIS_2 } from "./texts";
-import {
-  EVERYBODY,
-  NO_RULE_ON_FORMAT,
-  NO_RULE_ON_HOURS,
-  NO_RULE_ON_PROOF,
-  UNION_LANGUAGES,
-} from "./words";
+import { EVERYBODY, UNION_LANGUAGES } from "./words";
 
 const hygiene = (article: string) => ({ article, text: ENISA_HYGIENE.id });
 const steps = (article: string) => ({ article, text: ENISA_SMALL_COMPANIES.id });
@@ -146,8 +140,25 @@ export const euPhishing: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "goodPractice",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
+      first: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
+      from: [TRAINING, { article: "art. 32(1)", text: GDPR.id }],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: EVERYBODY,
+    },
+  ],
   id: "eu-phishing",
   languages: UNION_LANGUAGES,
   lessons: [
@@ -225,10 +236,10 @@ export const euPhishing: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: { from: [], words: NO_RULE_ON_FORMAT },
+  online: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
   orderedFor: [
     {
-      for: { company: "inNis2Scope" },
+      for: { is: { inNis2Scope: true } },
       from: [{ article: "art. 21(2)(g)", text: NIS_2.id }],
       words: {
         de: "Für Firmen unter der NIS2-Richtlinie gehört eine Schulung zur Cybersicherheit zu den Pflichten, durch das Gesetz ihres Landes.",
@@ -242,28 +253,11 @@ export const euPhishing: Requirement = {
     },
   ],
   places: [{ country: "EU" }],
-  proof: { keep: [], shows: [], words: NO_RULE_ON_PROOF },
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "silent", read: [ENISA_HYGIENE.id] }] },
   subject: "phishing",
   texts: [ENISA_HYGIENE, ENISA_SMALL_COMPANIES, GDPR, NIS_2],
-  time: { minimum: [], words: NO_RULE_ON_HOURS },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      de: "Die Firma entscheidet. Die EU-Agentur für Cybersicherheit rät zu regelmäßigen Schulungen und nennt keine Frist.",
-      en: "The company decides. The European Union’s cybersecurity agency suggests regular training and sets no date.",
-      es: "Lo decide la empresa. La agencia europea de ciberseguridad aconseja una formación regular y no fija plazos.",
-      fr: "L’entreprise décide. L’agence européenne de cybersécurité conseille une formation régulière, sans fixer de délai.",
-      it: "Decide l’azienda. L’agenzia europea per la cibersicurezza consiglia una formazione regolare e non fissa termini.",
-      pl: "Decyduje firma. Unijna agencja do spraw cyberbezpieczeństwa radzi szkolić regularnie i nie podaje terminu.",
-      pt: "A empresa decide. A agência europeia de cibersegurança sugere formação regular e não define um prazo.",
-    },
-  },
   who: {
-    conditions: [],
     from: [TRAINING, { article: "art. 32(1)", text: GDPR.id }],
-    people: EVERYBODY,
     words: {
       de: "Für die meisten Firmen schreibt kein EU-Gesetz diese Schulung vor. Jede muss aber die personenbezogenen Daten schützen, die sie hat, und die EU-Agentur für Cybersicherheit rät, alle zu schulen.",
       en: "No European law orders this training for most companies. Every company does have to protect the personal data it keeps, and the European Union’s cybersecurity agency suggests training everybody.",

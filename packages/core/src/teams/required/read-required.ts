@@ -1,9 +1,10 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type RequirementFacts, holdsFor } from "../../requirements/applies-to";
+import { type RequirementFacts } from "../../requirements/applies-to";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
+import { listRules } from "../../requirements/rules";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
@@ -15,13 +16,13 @@ import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
 import { readWhatsLeft } from "./_utils/read-whats-left";
+import { rulesSchema } from "./_utils/rules-schema";
 import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
 import { getWayHere, isCityMissing, wayHereSchema } from "./_utils/way-taught";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
-import { getLawDates } from "./law-dates";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 import { notForHereSchema, readNotForHere } from "./see-law";
@@ -39,14 +40,6 @@ const missingSchema = namedSchema.extend({
   workId: uuidSchema().nullable(),
 });
 
-function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | null {
-  const years = proof.keep
-    .filter((clause) => !clause.for || holdsFor(clause.for, facts))
-    .map((clause) => clause.years);
-
-  return years.length > 0 ? Math.max(...years) : null;
-}
-
 function readOfLaw(
   card: LawCard | null,
   {
@@ -59,11 +52,10 @@ function readOfLaw(
     ? {
         askIds: listAsks(card, facts).map(({ id }) => id),
         changesOn: listCardChanges(card, { facts, today })[0]?.since ?? null,
-        dates: getLawDates(card, facts),
-        keepYears: getKeepYears(card, facts),
+        rules: listRules(card, facts),
         taught: getWayHere(card, { facts, ours }),
       }
-    : { askIds: [], changesOn: null, dates: null, keepYears: null, taught: "here" as const };
+    : { askIds: [], changesOn: null, rules: null, taught: "here" as const };
 }
 
 export const readRequired = defineTeamsRead({
@@ -77,13 +69,6 @@ export const readRequired = defineTeamsRead({
     canPickOther: z.boolean(),
     cardId: z.string().nullable(),
     changesOn: daySchema.nullable(),
-    dates: z
-      .object({
-        dueInDays: z.int().nullable(),
-        everyMonths: z.int().nullable(),
-        isCompanysChoice: z.boolean(),
-      })
-      .nullable(),
     done: z.int().nonnegative(),
     /** For whoever runs training. A team's lead has none of it. */
     duties: z.array(dutySchema),
@@ -94,7 +79,6 @@ export const readRequired = defineTeamsRead({
     isGiven: z.boolean(),
     isOwnCourse: z.boolean(),
     isReady: z.boolean(),
-    keepYears: z.int().nullable(),
     languages: z.array(z.string()),
     lawGiving: lawGivingSchema,
     loose: z.array(looseSchema),
@@ -110,6 +94,7 @@ export const readRequired = defineTeamsRead({
           .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
           .nullable(),
       }),
+    rules: rulesSchema.nullable(),
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
     taught: wayHereSchema,

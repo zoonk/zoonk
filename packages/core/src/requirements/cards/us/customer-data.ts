@@ -1,22 +1,39 @@
-import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import {
+  type LawGroup,
+  type Requirement,
+  type RequirementCondition,
+} from "../../requirement-contract";
 import { CA_CCPA_ANSWERS, CFR_16_682 } from "./lesson-texts";
 import { CALIFORNIA, MASSACHUSETTS } from "./places";
-import {
-  CA_PRIVACY_7100,
-  FTC_PERSONAL_INFORMATION,
-  FTC_SAFEGUARDS,
-  MA_201_CMR_17,
-  NY_BUSINESS_899_BB,
-} from "./texts";
+import { CA_PRIVACY_7100 } from "./texts/california-customers";
+import { MA_201_CMR_17 } from "./texts/east";
+import { FTC_PERSONAL_INFORMATION, FTC_SAFEGUARDS } from "./texts/federal";
+import { NY_BUSINESS_899_BB } from "./texts/new-york";
 
 const ftc = (article: string) => ({ article, text: FTC_PERSONAL_INFORMATION.id });
 const CALIFORNIA_RULE = { article: "7100(a)", text: CA_PRIVACY_7100.id };
 
 const answersInCalifornia: RequirementCondition = {
-  company: "coveredByCcpa",
+  groups: ["request-handlers"],
+  is: { coveredByCcpa: true },
   places: [CALIFORNIA],
-  roles: ["privacyRequestHandler"],
 };
+
+const shared = {
+  again: [{ from: [ftc("Employee Training")], kind: "says", months: "companySets" }],
+  first: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
+  from: [ftc("Employee Training"), { article: "2(b)(ii)(A)(4)", text: NY_BUSINESS_899_BB.id }],
+  holds: [{ kind: "notRead" }],
+  lasts: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
+  reaches: [],
+  starts: [
+    {
+      from: [ftc("Employee Training")],
+      kind: "says",
+      words: { en: "A new risk shows up", es: "Aparece un riesgo nuevo" },
+    },
+  ],
+} satisfies Partial<LawGroup>;
 
 export const usCustomerData: Requirement = {
   asks: [
@@ -90,8 +107,29 @@ export const usCustomerData: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "goodPractice",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      ...shared,
+      id: "them",
+      who: {
+        en: "Whoever sees customers’ data, seasonal and temporary staff too",
+        es: "Quien ve datos de clientes, también el personal temporal y de temporada",
+      },
+    },
+    {
+      ...shared,
+      id: "request-handlers",
+      who: {
+        en: "Whoever answers people about their data",
+        es: "Quien responde a la gente sobre sus datos",
+      },
+    },
+  ],
   id: "us-customer-data",
   languages: ["es"],
   lessons: [
@@ -134,13 +172,7 @@ export const usCustomerData: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: {
-      en: "Yes. We found no rule on the format.",
-      es: "Sí. No encontramos una regla sobre el formato.",
-    },
-  },
+  online: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
   orderedFor: [
     {
       for: { places: [MASSACHUSETTS] },
@@ -151,7 +183,7 @@ export const usCustomerData: Requirement = {
       },
     },
     {
-      for: { work: ["consumerFinance"] },
+      for: { does: ["consumerFinance"] },
       from: [{ article: "314.4(e)(1)", text: FTC_SAFEGUARDS.id }],
       words: {
         en: "Companies that lend, prepare taxes, lease cars or do other financial work for people: security training that’s kept up to date",
@@ -169,12 +201,8 @@ export const usCustomerData: Requirement = {
   ],
   places: [{ country: "US" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. Keep the date, what was taught and who took it.",
-      es: "No encontramos una regla. Guarda la fecha, lo que se enseñó y quién participó.",
-    },
+    keepFor: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
+    keeps: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
   },
   subject: "customerData",
   texts: [
@@ -186,31 +214,8 @@ export const usCustomerData: Requirement = {
     CFR_16_682,
     CA_CCPA_ANSWERS,
   ],
-  time: {
-    minimum: [],
-    words: { en: "We found no rule on hours.", es: "No encontramos una regla sobre horas." },
-  },
-  when: {
-    again: [{ from: [ftc("Employee Training")], months: "companySets" }],
-    first: [],
-    onChange: [
-      {
-        from: [ftc("Employee Training")],
-        words: { en: "A new risk shows up", es: "Aparece un riesgo nuevo" },
-      },
-    ],
-    words: {
-      en: "The company decides. The federal agency suggests a regular schedule.",
-      es: "La empresa decide. La agencia federal sugiere un calendario regular.",
-    },
-  },
   who: {
-    conditions: [],
     from: [ftc("Employee Training"), { article: "2(b)(ii)(A)(4)", text: NY_BUSINESS_899_BB.id }],
-    people: {
-      en: "Whoever sees customers’ data, seasonal and temporary staff too",
-      es: "Quien ve datos de clientes, también el personal temporal y de temporada",
-    },
     words: {
       en: "No federal law orders it for every company, and some have to give it. New York counts training as part of a reasonable security program for companies that keep its residents’ private data.",
       es: "Ninguna ley federal la exige a todas las empresas, y algunas sí tienen que darla. Nueva York cuenta la capacitación como parte de un programa de seguridad razonable para las empresas que guardan datos privados de sus residentes.",

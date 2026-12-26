@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { DOT_HAZMAT } from "./new-texts";
+import { DOT_HAZMAT } from "./texts/federal";
 
 const source = (article: string) => ({ article, text: DOT_HAZMAT.id });
 
@@ -26,34 +26,47 @@ export const usDangerousGoods: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("(c)(2)")], kind: "says", months: 36 }],
+      first: [
+        { countedFrom: "newRole", from: [source("(c)(1)")], kind: "says", limits: [{ days: 90 }] },
+      ],
+      from: [source("(a)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["dangerousGoods"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever packs, labels or ships them", es: "Quien los empaca, etiqueta o envía" },
+    },
+  ],
   id: "us-dangerous-goods",
   languages: ["es"],
   name: { en: "Shipping dangerous goods", es: "Envío de materiales peligrosos" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "US" }],
   proof: {
-    keep: [{ after: "training", from: [source("(d)")], years: 3 }],
-    shows: [
-      { fields: ["courseMaterial", "date", "instructors", "personName"], from: [source("(d)")] },
+    keepFor: [{ after: "training", from: [source("(d)")], kind: "says", years: 3 }],
+    keeps: [
+      {
+        fields: ["courseMaterial", "date", "instructors", "personName"],
+        from: [source("(d)")],
+        kind: "says",
+        words: {
+          en: "Each person’s name, the day of the last training, what was used to teach it, who taught it and that they were tested. For 3 years, and 90 days after somebody leaves.",
+          es: "El nombre, el día de la última capacitación, el material, quién la dio y que hubo una prueba. Durante 3 años, y 90 días después de que alguien se va.",
+        },
+      },
     ],
-    words: {
-      en: "Each person’s name, the day of the last training, what was used to teach it, who taught it and that they were tested. For 3 years, and 90 days after somebody leaves.",
-      es: "El nombre, el día de la última capacitación, el material, quién la dio y que hubo una prueba. Durante 3 años, y 90 días después de que alguien se va.",
-    },
   },
   subject: "dangerousGoods",
   texts: [DOT_HAZMAT],
-  when: {
-    again: [{ from: [source("(c)(2)")], months: 36 }],
-    first: [{ countedFrom: "newRole", days: 90, from: [source("(c)(1)")] }],
-    words: {
-      en: "Within 90 days, working beside somebody trained until then, and every 3 years.",
-      es: "En 90 días, trabajando hasta entonces junto a alguien capacitado, y cada 3 años.",
-    },
-  },
   who: {
-    conditions: [{ work: ["dangerousGoods"] }],
     from: [source("(a)")],
-    people: { en: "Whoever packs, labels or ships them", es: "Quien los empaca, etiqueta o envía" },
     words: {
       en: "Every company that ships dangerous goods. Lithium batteries, paint, perfume and strong cleaners can be among them.",
       es: "Toda empresa que envía materiales peligrosos. Baterías de litio, pintura, perfume y limpiadores fuertes pueden serlo.",

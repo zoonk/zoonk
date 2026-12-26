@@ -44,6 +44,61 @@ export const euChemicals: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: { places: [{ country: "DE" }] },
+          from: [{ article: "§ 14(2)", text: GERMANY_CHEMICALS.id }],
+          kind: "says",
+          months: 12,
+        },
+        { kind: "notRead" },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: { places: [{ country: "DE" }] },
+          from: [{ article: "§ 14(2)", text: GERMANY_CHEMICALS.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        { kind: "notRead" },
+      ],
+      from: [{ article: "article 8(1)", text: CHEMICALS_DIRECTIVE.id }],
+      holds: [{ kind: "notRead" }],
+      id: "exposed",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["chemicals", "cleansBuildings"] }],
+      starts: [
+        {
+          from: [{ article: "article 8(1)", text: CHEMICALS_DIRECTIVE.id }],
+          kind: "says",
+          words: {
+            de: "Ein neuer Stoff kommt dazu",
+            en: "A new chemical arrives",
+            es: "Llega un producto nuevo",
+            fr: "Un nouveau produit arrive",
+            it: "Arriva un prodotto nuovo",
+            pl: "Pojawia się nowa substancja",
+            pt: "Chega um produto novo",
+          },
+        },
+      ],
+      who: {
+        de: "Alle, die mit Gefahrstoffen arbeiten",
+        en: "Whoever works with chemicals",
+        es: "Quien trabaja con productos químicos",
+        fr: "Quiconque travaille avec des produits chimiques",
+        it: "Chi lavora con prodotti chimici",
+        pl: "Osoby pracujące z substancjami chemicznymi",
+        pt: "Quem trabalha com produtos químicos",
+      },
+    },
+  ],
   id: "eu-chemicals",
   languages: UNION_LANGUAGES,
   name: {
@@ -55,34 +110,33 @@ export const euChemicals: LawWithoutCourse = describeLaw({
     pl: "Substancje chemiczne w pracy",
     pt: "Produtos químicos no trabalho",
   },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "EU" }],
-
+  proof: {
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
+      {
+        fields: ["content", "date", "personSignature"],
+        for: { places: [{ country: "DE" }] },
+        from: [{ article: "§ 14(2)", text: GERMANY_CHEMICALS.id }],
+        kind: "says",
+        words: {
+          de: "Was dran war und wann, schriftlich und von allen unterschrieben, die dabei waren.",
+          en: "What was taught and when, in writing, signed by everybody who was there.",
+          es: "Lo que se enseñó y cuándo, por escrito y con la firma de cada participante.",
+          fr: "Ce qui a été enseigné et quand, par écrit, avec la signature de chaque participant.",
+          it: "Che cosa è stato insegnato e quando, per iscritto, con la firma di chi ha partecipato.",
+          pl: "Temat i data na piśmie, z podpisem każdej przeszkolonej osoby.",
+          pt: "O que foi ensinado e quando, por escrito e com a assinatura de quem participou.",
+        },
+      },
+      { kind: "notRead" },
+    ],
+  },
   subject: "chemicals",
   texts: [CHEMICALS_DIRECTIVE, GERMANY_CHEMICALS],
-  when: {
-    words: {
-      de: "Die Richtlinie nennt keinen Abstand. Neue Stoffe brauchen neue Hinweise.",
-      en: "The directive gives no interval. A new chemical needs new training.",
-      es: "La directiva no dice cada cuánto. Un producto nuevo pide una formación nueva.",
-      fr: "La directive ne fixe pas de rythme. Un nouveau produit demande une nouvelle formation.",
-      it: "La direttiva non dice ogni quanto. Un prodotto nuovo richiede una nuova formazione.",
-      pl: "Dyrektywa nie podaje częstotliwości. Nowa substancja wymaga nowego szkolenia.",
-      pt: "A diretiva não diz de quanto em quanto tempo. Um produto novo pede uma nova formação.",
-    },
-  },
   who: {
-    conditions: [{ work: ["chemicals", "cleaning"] }],
     from: [{ article: "article 8(1)", text: CHEMICALS_DIRECTIVE.id }],
-    people: {
-      de: "Alle, die mit Gefahrstoffen arbeiten",
-      en: "Whoever works with chemicals",
-      es: "Quien trabaja con productos químicos",
-      fr: "Quiconque travaille avec des produits chimiques",
-      it: "Chi lavora con prodotti chimici",
-      pl: "Osoby pracujące z substancjami chemicznymi",
-      pt: "Quem trabalha com produtos químicos",
-    },
     words: {
       de: "Jeder Betrieb, in dem jemand mit gefährlichen Stoffen arbeitet. Starke Reiniger, Farbe, Kleber und Haarprodukte können dazugehören: Das Etikett sagt es.",
       en: "Every company where somebody works with dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them: the label says so.",

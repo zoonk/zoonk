@@ -12,7 +12,7 @@ import { latest } from "@zoonk/utils/calendar-day";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
-import { readOften } from "../../giving/_utils/law-giving";
+import { readRule } from "../../giving/_utils/law-giving";
 import { CLOCK, readClock } from "../../messages/owe-message";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { GIVE_LOT } from "../../work/give-lot";
@@ -108,11 +108,11 @@ function toColumns(thing: PathThing) {
 async function giveRow(
   db: SystemDb,
   {
-    everyMonths,
     giving,
     pathId,
     row,
-  }: { everyMonths: number | null; giving: Giving; pathId: string; row: SavedRow },
+    rule,
+  }: { giving: Giving; pathId: string; row: SavedRow; rule: Awaited<ReturnType<typeof readRule>> },
 ): Promise<SavedRow["given"][number]> {
   const { createdAt, forEveryone, from, givenById, groupIds, personIds, whoeverJoins } = giving;
 
@@ -121,8 +121,8 @@ async function giveRow(
       .insert(tables.teamsAssignments)
       .values({
         ...toColumns(row.thing),
+        ...rule,
         createdAt,
-        everyMonths,
         forEveryone,
         givenById,
         pathId,
@@ -155,13 +155,13 @@ export async function giveRows(
         return row;
       }
 
-      const everyMonths =
+      const rule =
         thing.kind === "learn"
-          ? await readOften(db, { what: { kind: "training", trainingId: thing.trainingId } })
-          : null;
+          ? await readRule(db, { what: { kind: "training", trainingId: thing.trainingId } })
+          : { everyMonths: null, lawGroup: null };
 
       const made = await Promise.all(
-        givings.map((giving) => giveRow(db, { everyMonths, giving, pathId, row })),
+        givings.map((giving) => giveRow(db, { giving, pathId, row, rule })),
       );
 
       return { ...row, given: [...given, ...made] };

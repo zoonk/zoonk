@@ -4,7 +4,7 @@ import { useConditionWords } from "@/components/laws/law-words";
 import { TickCircle } from "@/components/tick-circle";
 import { useChange } from "@/components/use-change";
 import { tickDutyAction } from "@/lib/actions/required-actions";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
@@ -273,7 +273,7 @@ export function Duties({
                   <ListRowTitle>{readWords(ask.todo, locale)}</ListRowTitle>
                   {/* Asked only there, and a company may not have said its city. */}
                   {ask.for?.places && (
-                    <ListRowDescription>{conditionOf(ask.for)}</ListRowDescription>
+                    <ListRowDescription>{conditionOf(ask.for, card.groups)}</ListRowDescription>
                   )}
                 </ListRowContent>
                 {today && ask.since && ask.since > today && (

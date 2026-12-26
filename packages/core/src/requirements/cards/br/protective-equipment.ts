@@ -1,9 +1,10 @@
 import { type Requirement } from "../../requirement-contract";
 import {
+  NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_ASKS,
   NR_TRAINING_NEEDS,
-  NR_TRAINING_ON_CHANGE,
   NR_TRAINING_PROOF,
+  NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
 import { NR_1, NR_6 } from "./texts";
@@ -77,8 +78,31 @@ export const brProtectiveEquipment: Requirement = {
     },
     ...NR_TRAINING_ASKS,
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [NR_TECHNICAL_LEAD_FIRST],
   check: [NR_TRAINING_TEST],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], kind: "says", months: "companySets" }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [source("6.7.2"), general("1.7.1.2.1")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [source("6.2.1 e 6.7.2")],
+      holds: [{ kind: "notRead" }],
+      id: "equipment-wearer",
+      lasts: [{ kind: "silent", read: [NR_6.id] }],
+      reaches: [{ does: ["protectiveEquipment"] }],
+      starts: NR_TRAINING_STARTS,
+      who: { en: "Whoever wears it", pt: "Quem usa o equipamento" },
+    },
+  ],
   id: "br-protective-equipment",
   languages: ["pt"],
   lessons: [
@@ -109,37 +133,22 @@ export const brProtectiveEquipment: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [source("6.7.1"), general("1.7.9 e 1.7.9.1")],
-    words: {
-      en: "The information and the theory, yes. Practice has to be in person, because this rule doesn’t allow it at a distance.",
-      pt: "A informação e a teoria, sim. A prática precisa ser presencial, porque esta norma não autoriza que ela seja a distância.",
+  online: [
+    {
+      from: [source("6.7.1"), general("1.7.9 e 1.7.9.1")],
+      kind: "says",
+      words: {
+        en: "The information and the theory, yes. Practice has to be in person, because this rule doesn’t allow it at a distance.",
+        pt: "A informação e a teoria, sim. A prática precisa ser presencial, porque esta norma não autoriza que ela seja a distância.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
-  proof: {
-    ...NR_TRAINING_PROOF,
-    words: {
-      en: "Record each delivery of equipment. When there’s training, give a certificate with name and signature, content, hours, date, place, instructors, and the signature of who answers for it.",
-      pt: "Registre cada entrega de equipamento. Quando houver treinamento, emita um certificado com nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde por ele.",
-    },
-  },
+  proof: NR_TRAINING_PROOF,
   subject: "protectiveEquipment",
   texts: [NR_6, NR_1],
-  time: { minimum: [], words: { en: "The rule sets no hours.", pt: "A norma não define horas." } },
-  when: {
-    again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], months: "companySets" }],
-    first: [{ countedFrom: "newRole", days: 0, from: [source("6.7.2"), general("1.7.1.2.1")] }],
-    onChange: NR_TRAINING_ON_CHANGE,
-    words: {
-      en: "When the equipment is handed over. The company sets how often the training repeats.",
-      pt: "Na entrega do equipamento. A empresa define de quanto em quanto tempo o treinamento se repete.",
-    },
-  },
   who: {
-    conditions: [{ roles: ["equipmentWearer"], work: ["protectiveEquipment"] }],
     from: [source("6.2.1 e 6.7.2")],
-    people: { en: "Whoever wears it", pt: "Quem usa o equipamento" },
     words: {
       en: "Every company that gives people protective equipment. Everybody who wears one gets the information. Training comes on top when the equipment calls for it.",
       pt: "Toda empresa que fornece equipamento de proteção. Todo mundo que usa recebe as informações. O treinamento vem junto quando o equipamento exige.",

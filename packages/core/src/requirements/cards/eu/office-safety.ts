@@ -306,8 +306,77 @@ export const euOfficeSafety: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: GERMANY,
+          from: [
+            { article: "§ 6 Abs. 4", text: GERMANY_WORKPLACES.id },
+            { article: "§ 4 Abs. 1", text: GERMANY_PREVENTION.id },
+          ],
+          kind: "says",
+          months: 12,
+        },
+        { kind: "silent", read: [SAFETY_DIRECTIVE.id] },
+      ],
+      first: [
+        {
+          countedFrom: "firstDay",
+          from: [TRAINING, screens("art. 6(2)")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [TRAINING, safety("art. 2(1) and 3(a)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "silent", read: [SAFETY_DIRECTIVE.id] }],
+      reaches: [{ does: ["office"] }],
+      starts: [
+        {
+          from: [TRAINING],
+          kind: "says",
+          words: {
+            de: "Bei einer neuen Aufgabe oder Stelle",
+            en: "When somebody changes jobs or tasks",
+            es: "Cuando alguien cambia de puesto o de tareas",
+            fr: "Quand une personne change de poste ou de tâches",
+            it: "Quando qualcuno cambia mansione o ruolo",
+            pl: "Gdy ktoś zmienia stanowisko lub zadania",
+            pt: "Quando alguém muda de função ou de tarefas",
+          },
+        },
+        {
+          from: [TRAINING, screens("art. 6(2)")],
+          kind: "says",
+          words: {
+            de: "Bei neuer Ausstattung, neuer Technik oder einem deutlich veränderten Arbeitsplatz",
+            en: "When there’s new equipment, new technology or a very different workstation",
+            es: "Cuando hay equipos o tecnología nuevos, o el puesto cambia mucho",
+            fr: "Quand il y a de nouveaux équipements, une nouvelle technologie ou un poste très modifié",
+            it: "Quando ci sono nuove attrezzature, nuove tecnologie o una postazione molto diversa",
+            pl: "Gdy pojawia się nowy sprzęt, nowa technologia lub stanowisko mocno się zmienia",
+            pt: "Quando há equipamento novo, tecnologia nova ou o posto muda muito",
+          },
+        },
+      ],
+      who: {
+        de: "Alle, die im Büro arbeiten",
+        en: "Everybody who works in an office",
+        es: "Todas las personas que trabajan en una oficina",
+        fr: "Toutes les personnes qui travaillent dans un bureau",
+        it: "Tutte le persone che lavorano in ufficio",
+        pl: "Wszyscy, którzy pracują w biurze",
+        pt: "Todas as pessoas que trabalham num escritório",
+      },
+    },
+  ],
   id: "eu-office-safety",
   languages: UNION_LANGUAGES,
   lessons: [
@@ -428,35 +497,29 @@ export const euOfficeSafety: Requirement = {
       languages: ["personsOwn"],
     },
   ],
-  online: {
-    from: [
-      TRAINING,
-      { article: "2.3.1", text: GERMANY_PREVENTION_GUIDE.id },
-      { article: "art. 19.1", text: SPAIN_SAFETY.id },
-    ],
-    words: {
-      de: "Zum Teil. Die EU-Richtlinie legt keine Form fest, verlangt aber Anweisungen zum eigenen Arbeitsplatz. Manche Länder wollen, dass ein Mensch einen Teil übernimmt.",
-      en: "In part. The European directive sets no format, but wants instructions about the person’s own workplace. Some countries want a person to do part of it.",
-      es: "En parte. La directiva europea no fija un formato, pero pide instrucciones sobre el puesto de cada persona. Algunos países piden que una persona haga una parte.",
-      fr: "En partie. La directive européenne n’impose pas de format, mais demande des instructions sur le poste de chacun. Certains pays veulent qu’une personne assure une partie.",
-      it: "In parte. La direttiva europea non fissa un formato, ma chiede istruzioni sul posto di lavoro di ognuno. Alcuni Paesi vogliono che una parte la faccia una persona.",
-      pl: "Częściowo. Dyrektywa UE nie narzuca formy, ale wymaga wskazówek o stanowisku danej osoby. W niektórych krajach część musi przeprowadzić człowiek.",
-      pt: "Em parte. A diretiva europeia não define um formato, mas pede instruções sobre o posto de cada pessoa. Alguns países querem que uma parte seja dada por uma pessoa.",
+  online: [
+    {
+      from: [
+        TRAINING,
+        { article: "2.3.1", text: GERMANY_PREVENTION_GUIDE.id },
+        { article: "art. 19.1", text: SPAIN_SAFETY.id },
+      ],
+      kind: "says",
+      words: {
+        de: "Zum Teil. Die EU-Richtlinie legt keine Form fest, verlangt aber Anweisungen zum eigenen Arbeitsplatz. Manche Länder wollen, dass ein Mensch einen Teil übernimmt.",
+        en: "In part. The European directive sets no format, but wants instructions about the person’s own workplace. Some countries want a person to do part of it.",
+        es: "En parte. La directiva europea no fija un formato, pero pide instrucciones sobre el puesto de cada persona. Algunos países piden que una persona haga una parte.",
+        fr: "En partie. La directive européenne n’impose pas de format, mais demande des instructions sur le poste de chacun. Certains pays veulent qu’une personne assure une partie.",
+        it: "In parte. La direttiva europea non fissa un formato, ma chiede istruzioni sul posto di lavoro di ognuno. Alcuni Paesi vogliono che una parte la faccia una persona.",
+        pl: "Częściowo. Dyrektywa UE nie narzuca formy, ale wymaga wskazówek o stanowisku danej osoby. W niektórych krajach część musi przeprowadzić człowiek.",
+        pt: "Em parte. A diretiva europeia não define um formato, mas pede instruções sobre o posto de cada pessoa. Alguns países querem que uma parte seja dada por uma pessoa.",
+      },
     },
-  },
+  ],
   places: [{ country: "EU" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      de: "Die EU-Richtlinie nennt kein Dokument. Manche Länder schon: In Deutschland muss jede Unterweisung festgehalten werden.",
-      en: "The European directive names no document. Some countries do: Germany wants a record of every instruction.",
-      es: "La directiva europea no nombra un documento. Algunos países sí: Alemania pide un registro de cada instrucción.",
-      fr: "La directive européenne ne cite aucun document. Certains pays, si : l’Allemagne veut une trace de chaque instruction.",
-      it: "La direttiva europea non indica un documento. Alcuni Paesi sì: la Germania vuole una registrazione di ogni istruzione.",
-      pl: "Dyrektywa UE nie wymienia dokumentu. Niektóre kraje tak: Niemcy wymagają dokumentacji każdego instruktażu.",
-      pt: "A diretiva europeia não refere um documento. Alguns países referem: a Alemanha quer um registo de cada instrução.",
-    },
+    keepFor: [{ kind: "silent", read: [SAFETY_DIRECTIVE.id] }],
+    keeps: [{ kind: "silent", read: [SAFETY_DIRECTIVE.id] }],
   },
   subject: "safetyBasics",
   texts: [
@@ -471,78 +534,8 @@ export const euOfficeSafety: Requirement = {
     POLAND_SCREENS,
     EU_112,
   ],
-  time: {
-    minimum: [],
-    words: {
-      de: "Die EU-Richtlinie legt keine Stundenzahl fest. Manche Länder tun es, etwa Italien.",
-      en: "The European directive sets no hours. Some countries do, such as Italy.",
-      es: "La directiva europea no fija horas. Algunos países sí, como Italia.",
-      fr: "La directive européenne ne fixe pas de durée. Certains pays le font, comme l’Italie.",
-      it: "La direttiva europea non fissa un numero di ore. Alcuni Paesi sì, come l’Italia.",
-      pl: "Dyrektywa UE nie określa liczby godzin. Robią to niektóre kraje, na przykład Włochy.",
-      pt: "A diretiva europeia não define horas. Alguns países definem, como a Itália.",
-    },
-  },
-  when: {
-    again: [
-      {
-        for: GERMANY,
-        from: [
-          { article: "§ 6 Abs. 4", text: GERMANY_WORKPLACES.id },
-          { article: "§ 4 Abs. 1", text: GERMANY_PREVENTION.id },
-        ],
-        months: 12,
-      },
-    ],
-    first: [{ countedFrom: "firstDay", days: 0, from: [TRAINING, screens("art. 6(2)")] }],
-    onChange: [
-      {
-        from: [TRAINING],
-        words: {
-          de: "Bei einer neuen Aufgabe oder Stelle",
-          en: "When somebody changes jobs or tasks",
-          es: "Cuando alguien cambia de puesto o de tareas",
-          fr: "Quand une personne change de poste ou de tâches",
-          it: "Quando qualcuno cambia mansione o ruolo",
-          pl: "Gdy ktoś zmienia stanowisko lub zadania",
-          pt: "Quando alguém muda de função ou de tarefas",
-        },
-      },
-      {
-        from: [TRAINING, screens("art. 6(2)")],
-        words: {
-          de: "Bei neuer Ausstattung, neuer Technik oder einem deutlich veränderten Arbeitsplatz",
-          en: "When there’s new equipment, new technology or a very different workstation",
-          es: "Cuando hay equipos o tecnología nuevos, o el puesto cambia mucho",
-          fr: "Quand il y a de nouveaux équipements, une nouvelle technologie ou un poste très modifié",
-          it: "Quando ci sono nuove attrezzature, nuove tecnologie o una postazione molto diversa",
-          pl: "Gdy pojawia się nowy sprzęt, nowa technologia lub stanowisko mocno się zmienia",
-          pt: "Quando há equipamento novo, tecnologia nova ou o posto muda muito",
-        },
-      },
-    ],
-    words: {
-      de: "Zum Start und wenn sich die Arbeit ändert. Danach bei Bedarf, in Deutschland mindestens einmal im Jahr.",
-      en: "On being hired, and when the work changes. After that, when it’s needed, and in Germany at least once a year.",
-      es: "Al empezar, y cuando cambia el trabajo. Después, cuando haga falta, y en Alemania al menos una vez al año.",
-      fr: "À l’embauche, et quand le travail change. Ensuite, quand c’est nécessaire, et en Allemagne au moins une fois par an.",
-      it: "All’assunzione, e quando cambia il lavoro. Poi quando serve, e in Germania almeno una volta all’anno.",
-      pl: "Przy zatrudnieniu i gdy zmienia się praca. Potem w razie potrzeby, a w Niemczech co najmniej raz w roku.",
-      pt: "Na contratação, e quando o trabalho muda. Depois, quando for preciso, e na Alemanha pelo menos uma vez por ano.",
-    },
-  },
   who: {
-    conditions: [{ work: ["office"] }],
     from: [TRAINING, safety("art. 2(1) and 3(a)")],
-    people: {
-      de: "Alle, die im Büro arbeiten",
-      en: "Everybody who works in an office",
-      es: "Todas las personas que trabajan en una oficina",
-      fr: "Toutes les personnes qui travaillent dans un bureau",
-      it: "Tutte le persone che lavorano in ufficio",
-      pl: "Wszyscy, którzy pracują w biurze",
-      pt: "Todas as pessoas que trabalham num escritório",
-    },
     words: {
       de: "Jede Firma, egal wie groß. Das Gesetz jedes Landes setzt die EU-Richtlinie um und kann mehr verlangen: Stunden, wer schult oder einen Nachweis.",
       en: "Every company, of any size. Each country’s law puts the European directive into force and can ask for more: hours, who teaches or a certificate.",

@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { OSHA_EQUIPMENT, OSHA_NOISE, OSHA_RESPIRATORS } from "./new-texts";
+import { OSHA_EQUIPMENT, OSHA_NOISE, OSHA_RESPIRATORS } from "./texts/osha";
 
 const source = (article: string) => ({ article, text: OSHA_EQUIPMENT.id });
 const masks = (article: string) => ({ article, text: OSHA_RESPIRATORS.id });
@@ -38,39 +38,52 @@ export const usProtectiveEquipment: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [
+        { countedFrom: "newRole", from: [source("(f)(2)")], kind: "says", limits: [{ days: 0 }] },
+      ],
+      from: [source("(f)(1)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["protectiveEquipment"] }],
+      starts: [
+        {
+          from: [source("(f)(3)")],
+          kind: "says",
+          words: {
+            en: "The work or the equipment changes, or somebody wears it wrong",
+            es: "Cambia el trabajo o el equipo, o alguien lo usa mal",
+          },
+        },
+      ],
+      who: { en: "Whoever has to wear it", es: "Quien tiene que usarlo" },
+    },
+  ],
   id: "us-protective-equipment",
   languages: ["es"],
   name: { en: "Protective equipment", es: "Equipo de protección" },
-  online: {
-    from: [source("(f)(2)")],
-    words: {
-      en: "In part. Each person has to show they can use it.",
-      es: "En parte. Cada persona tiene que mostrar que sabe usarlo.",
+  online: [
+    {
+      from: [source("(f)(2)")],
+      kind: "says",
+      words: {
+        en: "In part. Each person has to show they can use it.",
+        es: "En parte. Cada persona tiene que mostrar que sabe usarlo.",
+      },
     },
-  },
+  ],
   places: [{ country: "US" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "protectiveEquipment",
   texts: [OSHA_EQUIPMENT, OSHA_RESPIRATORS, OSHA_NOISE],
-  when: {
-    first: [{ countedFrom: "newRole", days: 0, from: [source("(f)(2)")] }],
-    onChange: [
-      {
-        from: [source("(f)(3)")],
-        words: {
-          en: "The work or the equipment changes, or somebody wears it wrong",
-          es: "Cambia el trabajo o el equipo, o alguien lo usa mal",
-        },
-      },
-    ],
-    words: {
-      en: "Before the first job with it. Respirators, and work in loud noise, every year.",
-      es: "Antes del primer trabajo con él. Respiradores, y trabajo con mucho ruido, cada año.",
-    },
-  },
   who: {
-    conditions: [{ work: ["protectiveEquipment"] }],
     from: [source("(f)(1)")],
-    people: { en: "Whoever has to wear it", es: "Quien tiene que usarlo" },
     words: {
       en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection.",
       es: "Toda empresa donde el trabajo pide guantes, lentes, casco, mascarilla u otra protección.",

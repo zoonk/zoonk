@@ -1,21 +1,21 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
 import { CISA_PASSWORDS, CISA_SOCIAL } from "./lesson-texts";
 import { MASSACHUSETTS } from "./places";
+import { MA_201_CMR_17 } from "./texts/east";
 import {
   CISA_PHISHING,
   FTC_CYBERSECURITY,
   FTC_PERSONAL_INFORMATION,
   FTC_SAFEGUARDS,
-  MA_201_CMR_17,
   PCI_AWARENESS,
-} from "./texts";
+} from "./texts/federal";
 
 const cisa = (article: string) => ({ article, text: CISA_PHISHING.id });
 const ftc = (article: string) => ({ article, text: FTC_PERSONAL_INFORMATION.id });
 const basics = (article: string) => ({ article, text: FTC_CYBERSECURITY.id });
 const pci = (article: string) => ({ article, text: PCI_AWARENESS.id });
 
-const takesCards: RequirementCondition = { company: "takesCards" };
+const takesCards: RequirementCondition = { is: { takesCards: true } };
 
 export const usPhishingCards: Requirement = {
   asks: [
@@ -95,8 +95,36 @@ export const usPhishingCards: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "goodPractice",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        { from: [cisa("Build a culture of cybersecurity")], kind: "says", months: "companySets" },
+      ],
+      first: [{ kind: "silent", read: [CISA_PHISHING.id] }],
+      from: [ftc("Employee Training"), pci("sections 1 and 3.1")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [CISA_PHISHING.id] }],
+      reaches: [],
+      starts: [
+        {
+          from: [ftc("Employee Training")],
+          kind: "says",
+          words: { en: "A new kind of scam shows up", es: "Aparece un nuevo tipo de estafa" },
+        },
+      ],
+      who: {
+        en: "Everybody, seasonal and temporary staff too",
+        es: "Todo el personal, también el temporal y de temporada",
+      },
+    },
+  ],
   id: "us-phishing-cards",
   languages: ["es"],
   lessons: [
@@ -144,16 +172,10 @@ export const usPhishingCards: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: {
-      en: "Yes. We found no rule on the format.",
-      es: "Sí. No encontramos una regla sobre el formato.",
-    },
-  },
+  online: [{ kind: "silent", read: [CISA_PHISHING.id] }],
   orderedFor: [
     {
-      for: { work: ["consumerFinance"] },
+      for: { does: ["consumerFinance"] },
       from: [{ article: "314.4(e)(1)", text: FTC_SAFEGUARDS.id }],
       words: {
         en: "Companies that lend, prepare taxes, lease cars or do other financial work for people: security training that’s kept up to date",
@@ -171,12 +193,8 @@ export const usPhishingCards: Requirement = {
   ],
   places: [{ country: "US" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. Keep the date, what was taught and who took it. If you take cards, your bank can ask for it.",
-      es: "No encontramos una regla. Guarda la fecha, lo que se enseñó y quién participó. Si aceptas tarjetas, tu banco puede pedirlo.",
-    },
+    keepFor: [{ kind: "silent", read: [CISA_PHISHING.id] }],
+    keeps: [{ kind: "silent", read: [CISA_PHISHING.id] }],
   },
   subject: "phishing",
   texts: [
@@ -189,31 +207,8 @@ export const usPhishingCards: Requirement = {
     CISA_SOCIAL,
     CISA_PASSWORDS,
   ],
-  time: {
-    minimum: [],
-    words: { en: "We found no rule on hours.", es: "No encontramos una regla sobre horas." },
-  },
-  when: {
-    again: [{ from: [cisa("Build a culture of cybersecurity")], months: "companySets" }],
-    first: [],
-    onChange: [
-      {
-        from: [ftc("Employee Training")],
-        words: { en: "A new kind of scam shows up", es: "Aparece un nuevo tipo de estafa" },
-      },
-    ],
-    words: {
-      en: "The company decides. The federal agency says once a year isn’t enough.",
-      es: "La empresa decide. La agencia federal dice que una vez al año no basta.",
-    },
-  },
   who: {
-    conditions: [],
     from: [ftc("Employee Training"), pci("sections 1 and 3.1")],
-    people: {
-      en: "Everybody, seasonal and temporary staff too",
-      es: "Todo el personal, también el temporal y de temporada",
-    },
     words: {
       en: "No federal law orders it for every company, and some have to give it. If you take cards, the PCI card standard asks for security training too: get its current text from your bank or card processor.",
       es: "Ninguna ley federal la exige a todas las empresas, y algunas sí tienen que darla. Si aceptas tarjetas, el estándar PCI también pide capacitación en seguridad: pide el texto vigente a tu banco o procesador de pagos.",

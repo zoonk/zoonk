@@ -246,7 +246,7 @@ function Learned({
         recordFor={takesClass && isHere ? id : undefined}
         untaughtIds={isOwnCourse ? untaughtIds : undefined}
       />
-      {!isHere && <NoCourseNote card={card} taught={taught} />}
+      {!isHere && <NoCourseNote taught={taught} />}
       {isCityMissing && !isHere && <AddCity company={company} />}
     </>
   );
@@ -254,7 +254,7 @@ function Learned({
 
 function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesson[] | null }) {
   const { card, company, required, runs } = given;
-  const { dates, duties, id, isGiven, isReady, keepYears, notForHere, part, today } = required;
+  const { duties, id, isGiven, isReady, notForHere, part, rules, today } = required;
 
   return (
     <>
@@ -263,9 +263,7 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
           <LawFacts
             answerers={[part.answerer, part.otherAnswerer].flatMap((person) => person?.name ?? [])}
             card={card}
-            everyMonths={dates?.everyMonths ?? null}
-            isCompanysChoice={dates?.isCompanysChoice}
-            keepYears={keepYears}
+            rules={rules}
           />
         }
       >

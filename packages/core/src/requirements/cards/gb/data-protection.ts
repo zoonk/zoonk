@@ -67,8 +67,24 @@ export const gbDataProtection: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [UK_GDPR.id] }],
+      first: [{ kind: "silent", read: [UK_GDPR.id] }],
+      from: [gdpr("articles 5(2), 24 and 32"), government("Overview")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "silent", read: [UK_GDPR.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever works with personal data" },
+    },
+  ],
   id: "gb-data-protection",
   languages: ["en"],
   lessons: [
@@ -96,10 +112,10 @@ export const gbDataProtection: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: { from: [], words: { en: "Yes. We found no rule on the format." } },
+  online: [{ kind: "silent", read: [UK_GDPR.id] }],
   orderedFor: [
     {
-      for: { company: "hasDataOfficer" },
+      for: { is: { hasDataOfficer: true } },
       from: [gdpr("article 39(1)(a) and (b)")],
       words: {
         en: "Companies with a data protection officer: that person informs staff who work with data, and watches over their training",
@@ -108,25 +124,13 @@ export const gbDataProtection: Requirement = {
   ],
   places: UNITED_KINGDOM,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The law doesn’t say what to keep about training. The company has to be able to show how it protects data: keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [UK_GDPR.id] }],
+    keeps: [{ kind: "silent", read: [UK_GDPR.id] }],
   },
   subject: "customerData",
   texts: [UK_GDPR, GOV_DATA_PROTECTION, GOV_OWN_DATA, DATA_ACT_2025],
-  time: { minimum: [], words: { en: "The law sets no hours." } },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: { en: "The company decides. The law sets no date." },
-  },
   who: {
-    conditions: [],
     from: [gdpr("articles 5(2), 24 and 32"), government("Overview")],
-    people: { en: "Whoever works with personal data" },
     words: {
       en: "Every business in the United Kingdom that keeps information about people, customers or staff. The law asks for measures that keep data safe and for proof of them, and training is one of the ways to do it.",
     },

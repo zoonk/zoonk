@@ -1,5 +1,5 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
-import { NR_TECHNICAL_LEAD, NR_TRAINING_ON_CHANGE } from "./nr-training";
+import { NR_TECHNICAL_LEAD, NR_TECHNICAL_LEAD_FIRST, NR_TRAINING_STARTS } from "./nr-training";
 import { NR_1, NR_11, NR_12 } from "./texts";
 
 const source = (article: string) => ({ article, text: NR_11.id });
@@ -56,25 +56,51 @@ export const brForklifts: LawWithoutCourse = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [NR_TECHNICAL_LEAD_FIRST],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], kind: "says", months: "companySets" }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [machines("12.16.3, a")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [source("11.1.5 e 11.1.6"), machines("12.16.1 e 12.16.2")],
+      holds: [{ kind: "notRead" }],
+      id: "forklift-driver",
+      lasts: [{ from: [machines("12.16.3, c")], kind: "says", minutes: "companySets" }],
+      reaches: [{ does: ["forklifts"] }],
+      starts: NR_TRAINING_STARTS,
+      who: { en: "Whoever drives one", pt: "Quem opera uma" },
+    },
+  ],
   id: "br-forklifts",
   languages: ["pt"],
   name: { en: "Forklifts", pt: "Empilhadeiras" },
   needs: [NR_TECHNICAL_LEAD],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [machines("Anexo II, 1.1 e 1.1.1")],
-    words: {
-      en: "Not all of it. The rule wants supervised practice, which can be on the machine the person will drive.",
-      pt: "Não inteiro. A norma exige prática supervisionada, que pode ser na própria máquina que a pessoa vai operar.",
+  online: [
+    {
+      from: [machines("Anexo II, 1.1 e 1.1.1")],
+      kind: "says",
+      words: {
+        en: "Not all of it. The rule wants supervised practice, which can be on the machine the person will drive.",
+        pt: "Não inteiro. A norma exige prática supervisionada, que pode ser na própria máquina que a pessoa vai operar.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
       {
         fields: [
           "personName",
@@ -87,39 +113,23 @@ export const brForklifts: LawWithoutCourse = {
           "technicalLeadSignature",
         ],
         from: [general("1.7.1.1")],
+        kind: "says",
+        words: {
+          en: "The certificate or the attendance list, the course material, the instructors’ resumes and each person’s test. The labor inspector can ask for all of it.",
+          pt: "O certificado ou a lista de presença, o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização pode pedir tudo isso.",
+        },
       },
       {
         fields: ["attendanceList", "courseMaterial", "instructorResume", "testResult"],
         from: [machines("12.16.5")],
+        kind: "says",
       },
     ],
-    words: {
-      en: "The certificate or the attendance list, the course material, the instructors’ resumes and each person’s test. The labor inspector can ask for all of it.",
-      pt: "O certificado ou a lista de presença, o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização pode pedir tudo isso.",
-    },
   },
   subject: "forklifts",
   texts: [NR_11, NR_12, NR_1],
-  time: {
-    minimum: [{ from: [machines("12.16.3, c")], minutes: "companySets" }],
-    words: {
-      en: "The company sets the hours, enough to do the job safely, inside working time.",
-      pt: "A empresa define as horas, o bastante para trabalhar com segurança, dentro da jornada.",
-    },
-  },
-  when: {
-    again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], months: "companySets" }],
-    first: [{ countedFrom: "newRole", days: 0, from: [machines("12.16.3, a")] }],
-    onChange: NR_TRAINING_ON_CHANGE,
-    words: {
-      en: "Before driving one. The company sets how often the training repeats. The badge is renewed every year.",
-      pt: "Antes de operar. A empresa define de quanto em quanto tempo o treinamento se repete. O cartão é renovado todo ano.",
-    },
-  },
   who: {
-    conditions: [{ roles: ["forkliftDriver"], work: ["forklifts"] }],
     from: [source("11.1.5 e 11.1.6"), machines("12.16.1 e 12.16.2")],
-    people: { en: "Whoever drives one", pt: "Quem opera uma" },
     words: {
       en: "Every company where somebody drives a forklift or another machine that moves goods by itself.",
       pt: "Toda empresa em que alguém opera empilhadeira ou outro equipamento de transporte com motor próprio.",

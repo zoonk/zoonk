@@ -63,8 +63,36 @@ export const brSafetyBasics: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [NR_1.id] }],
+      first: [
+        { countedFrom: "firstDay", from: [source("1.4.4")], kind: "says", limits: [{ days: 0 }] },
+      ],
+      from: [source("1.4.4")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [NR_1.id] }],
+      reaches: [],
+      starts: [
+        {
+          from: [source("1.4.4")],
+          kind: "says",
+          words: {
+            en: "When somebody moves to a job with other risks",
+            pt: "Quando alguém muda para uma função com outros riscos",
+          },
+        },
+      ],
+      who: { en: "Everybody new", pt: "Quem acabou de chegar" },
+    },
+  ],
   id: "br-safety-basics",
   languages: ["pt"],
   lessons: [
@@ -109,46 +137,25 @@ export const brSafetyBasics: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [source("1.4.4.1")],
-    words: {
-      en: "Yes. The rule accepts training, a talk or a document, on paper or on a screen. It has to be about your own workplaces.",
-      pt: "Sim. A norma aceita treinamento, conversa ou documento, no papel ou na tela. O conteúdo precisa ser sobre os seus locais de trabalho.",
+  online: [
+    {
+      from: [source("1.4.4.1")],
+      kind: "says",
+      words: {
+        en: "Yes. The rule accepts training, a talk or a document, on paper or on a screen. It has to be about your own workplaces.",
+        pt: "Sim. A norma aceita treinamento, conversa ou documento, no papel ou na tela. O conteúdo precisa ser sobre os seus locais de trabalho.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The rule names no document for this one. Keep the date, what was said and who got it.",
-      pt: "A norma não cita um documento para este caso. Guarde a data, o que foi informado e quem recebeu.",
-    },
+    keepFor: [{ kind: "silent", read: [NR_1.id] }],
+    keeps: [{ kind: "silent", read: [NR_1.id] }],
   },
   subject: "safetyBasics",
   texts: [NR_1, NR_23, SAMU],
-  time: { minimum: [], words: { en: "The rule sets no hours.", pt: "A norma não define horas." } },
-  when: {
-    again: [],
-    first: [{ countedFrom: "firstDay", days: 0, from: [source("1.4.4")] }],
-    onChange: [
-      {
-        from: [source("1.4.4")],
-        words: {
-          en: "When somebody moves to a job with other risks",
-          pt: "Quando alguém muda para uma função com outros riscos",
-        },
-      },
-    ],
-    words: {
-      en: "On being hired, and on moving to a job with other risks.",
-      pt: "Na contratação e na mudança para uma função com outros riscos.",
-    },
-  },
   who: {
-    conditions: [],
     from: [source("1.4.4")],
-    people: { en: "Everybody new", pt: "Quem acabou de chegar" },
     words: {
       en: "Every worker, in a company of any size.",
       pt: "Todo trabalhador, em empresa de qualquer tamanho.",

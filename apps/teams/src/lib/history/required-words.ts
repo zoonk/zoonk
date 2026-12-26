@@ -3,7 +3,7 @@ import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { readWords } from "../laws";
+import { readWords } from "../read-words";
 import { type Said, toNames, toText } from "./history-entry";
 
 type Kind =

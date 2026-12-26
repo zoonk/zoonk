@@ -69,8 +69,49 @@ export const gbFire: Requirement = {
       words: { en: "A plan for a fire, and enough trained people to get everybody out" },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: [...TRAINING, { article: "Staff training", text: GOV_SMALL_FIRE.id }],
+          kind: "says",
+          months: "companySets",
+          words: {
+            en: "When somebody starts, when their risks change, and again from time to time: typically every year, says England’s guide for small places. The government says to hold at least one drill a year, and that guide doesn’t find a full one essential in many small, simple places.",
+          },
+        },
+      ],
+      first: [{ countedFrom: "firstDay", from: TRAINING, kind: "says", limits: [{ days: 0 }] }],
+      from: [
+        ...TRAINING,
+        { article: "article 3", text: FIRE_ORDER.id },
+        government("Fire drills and training"),
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [FIRE_ORDER.id] }],
+      reaches: [],
+      starts: [
+        {
+          from: TRAINING,
+          kind: "says",
+          words: { en: "Somebody moves to another place or gets a new role" },
+        },
+        {
+          from: TRAINING,
+          kind: "says",
+          words: { en: "New equipment, technology or ways of working bring new risks" },
+        },
+      ],
+      who: { en: "Every employee" },
+    },
+  ],
   id: "gb-fire",
   languages: ["en"],
   lessons: [
@@ -90,53 +131,28 @@ export const gbFire: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [...TRAINING, ...PROCEDURES],
-    words: {
-      en: "The lessons, yes, with your own building in them. The drill happens in the building.",
+  online: [
+    {
+      from: [...TRAINING, ...PROCEDURES],
+      kind: "says",
+      words: {
+        en: "The lessons, yes, with your own building in them. The drill happens in the building.",
+      },
     },
-  },
+  ],
   places: UNITED_KINGDOM,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The training rules don’t ask for a record of who took it: keep the date, what was taught and who took it. In England and Wales, the government says to record the result of each drill.",
-    },
+    keepFor: [{ kind: "silent", read: [FIRE_ORDER.id] }],
+    keeps: [{ kind: "silent", read: [FIRE_ORDER.id] }],
   },
   subject: "fire",
   texts: [FIRE_ORDER, FIRE_SCOTLAND, FIRE_NORTHERN_IRELAND, GOV_FIRE, GOV_SMALL_FIRE],
-  time: {
-    minimum: [],
-    words: { en: "The law sets no hours. The training happens during working hours." },
-  },
-  when: {
-    again: [
-      {
-        from: [...TRAINING, { article: "Staff training", text: GOV_SMALL_FIRE.id }],
-        months: "companySets",
-      },
-    ],
-    first: [{ countedFrom: "firstDay", days: 0, from: TRAINING }],
-    onChange: [
-      { from: TRAINING, words: { en: "Somebody moves to another place or gets a new role" } },
-      {
-        from: TRAINING,
-        words: { en: "New equipment, technology or ways of working bring new risks" },
-      },
-    ],
-    words: {
-      en: "When somebody starts, when their risks change, and again from time to time: typically every year, says England’s guide for small places. The government says to hold at least one drill a year, and that guide doesn’t find a full one essential in many small, simple places.",
-    },
-  },
   who: {
-    conditions: [],
     from: [
       ...TRAINING,
       { article: "article 3", text: FIRE_ORDER.id },
       government("Fire drills and training"),
     ],
-    people: { en: "Every employee" },
     words: {
       en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training.",
     },

@@ -1,10 +1,10 @@
 "use client";
 
 import { RequiredList } from "@/components/required/required-list";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
+import { getClock } from "@zoonk/core/requirements/clocks";
 import { getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { getLawDates } from "@zoonk/core/teams/required/law-dates";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
@@ -18,7 +18,7 @@ const DAY = "2027-01-15";
 const YEAR = 12;
 
 type ListProps = ComponentProps<typeof RequiredList>;
-type Place = Parameters<typeof getLawDates>[1]["place"];
+type Place = Parameters<typeof getClock>[1]["place"];
 type Trained = { all: number; card: string; done: number };
 
 function toTraining({ all, card: cardId, done }: Trained, place: Place) {
@@ -28,7 +28,7 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
     throw new Error(`No law card ${cardId}`);
   }
 
-  const { everyMonths, isCompanysChoice } = getLawDates(card, { place });
+  const { everyMonths, often } = getClock(card, { place });
 
   return {
     row: {
@@ -37,11 +37,11 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       changesOn: card.changes?.find(({ since }) => since > TODAY)?.since ?? null,
       done,
       // Where the law leaves it to the company, this one asks for it every year.
-      everyMonths: isCompanysChoice ? YEAR : everyMonths,
+      everyMonths: often === "companysChoice" ? YEAR : everyMonths,
       id: cardId,
-      isCompanysChoice: false,
       isOrdered: card.basis === "law",
       isWaiting: false,
+      often: "says" as const,
       taught: getWayTaught(card, { place }),
     },
     title: card.name,
@@ -52,9 +52,11 @@ function toReady(card: string): ListProps["laws"][number] {
   return {
     cardId: card,
     everyMonths: null,
-    isCompanysChoice: true,
     isOrdered: false,
     isUnsure: false,
+    missing: [],
+    often: "companysChoice",
+    startsOn: null,
     taught: "here",
     trainingId: null,
   };

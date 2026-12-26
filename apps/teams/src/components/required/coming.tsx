@@ -1,4 +1,4 @@
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import {
   ListGroup,

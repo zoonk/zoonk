@@ -1,4 +1,4 @@
-import { type Requirement } from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { GREAT_BRITAIN } from "./places";
 import {
   ACAS_DISCRIMINATION,
@@ -13,6 +13,23 @@ const acas = (article: string) => ({ article, text: ACAS_DISCRIMINATION.id });
 const prevention = (article: string) => ({ article, text: ACAS_PREVENTING_DISCRIMINATION.id });
 
 const TRAINING = prevention("Inform and train staff");
+
+const shared = {
+  again: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      months: "companySets",
+      words: { en: "The law sets no date. Acas suggests giving it regularly." },
+    },
+  ],
+  first: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  from: [act("sections 109 and 217"), TRAINING],
+  holds: [{ kind: "notRead" }],
+  lasts: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  reaches: [],
+  starts: [{ kind: "notRead" }],
+} satisfies Partial<LawGroup>;
 
 export const gbEquality: Requirement = {
   asks: [
@@ -56,7 +73,7 @@ export const gbEquality: Requirement = {
     },
     {
       by: "lesson",
-      for: { roles: ["manager"] },
+      for: { groups: ["managers"] },
       from: [TRAINING],
       id: "managers",
       words: { en: "For managers: noticing discrimination and dealing with a complaint" },
@@ -69,8 +86,20 @@ export const gbEquality: Requirement = {
       words: { en: "Your policies kept up to date, and a fair way to handle a complaint" },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      ...shared,
+      id: "everybody",
+      isEveryone: true,
+      who: { en: "Everybody, with an extra part for managers" },
+    },
+    { ...shared, id: "managers", leads: true, who: { en: "Whoever leads people" } },
+  ],
   id: "gb-equality",
   languages: ["en"],
   lessons: [
@@ -93,14 +122,11 @@ export const gbEquality: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: { from: [], words: { en: "Yes. We found no rule on the format." } },
+  online: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
   places: GREAT_BRITAIN,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. If there’s a claim, the company has to show the steps it took: keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+    keeps: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
   },
   subject: "equalTreatment",
   texts: [
@@ -110,17 +136,8 @@ export const gbEquality: Requirement = {
     EASS,
     ACAS_TIME_LIMITS,
   ],
-  time: { minimum: [], words: { en: "The law sets no hours." } },
-  when: {
-    again: [{ from: [TRAINING], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: { en: "The law sets no date. Acas suggests giving it regularly." },
-  },
   who: {
-    conditions: [],
     from: [act("sections 109 and 217"), TRAINING],
-    people: { en: "Everybody, with an extra part for managers" },
     words: {
       en: "Every employer in England, Wales and Scotland. A company answers for what its people do at work, unless it took all reasonable steps to prevent it. Training is one that Acas lists. Northern Ireland has its own law.",
     },
