@@ -61,6 +61,16 @@ function listNamed({
   return inKingdom ? KINGDOM.filter((place) => holdsIn(places, place) === "yes") : named;
 }
 
+/** Whether a card says something to one of a country's states alone. */
+export function namesStateOf(card: LawCard, country: string): boolean {
+  return listNamed(card).some((place) => place.country === country && place.region !== undefined);
+}
+
+/** Whether what a card says there turns on a state nobody said yet. */
+export function asksStateFor(card: LawCard, { country, region }: Place): boolean {
+  return !region && holdsIn(card.places, { country }) !== "no" && namesStateOf(card, country);
+}
+
 /** Somewhere the law holds and the card says nothing of its own about. None where it names every place it's for. */
 function findUnnamed({ places }: LawCard, named: readonly Place[]): Place | null {
   const [first] = places;

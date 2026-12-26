@@ -4933,11 +4933,6 @@ msgid "Scotland"
 msgstr "Scozia"
 
 #: src/components/laws/law-words.ts
-msgctxt "LBzisJ"
-msgid "State of São Paulo"
-msgstr "Stato di San Paolo"
-
-#: src/components/laws/law-words.ts
 msgctxt "FiULjc"
 msgid "City of São Paulo"
 msgstr "Città di San Paolo"
@@ -9377,7 +9372,7 @@ msgctxt "wC7nrp"
 msgid "Which nation do your people work in?"
 msgstr "In quale nazione lavora il tuo personale?"
 
-#. A question to a company in the United States, over the list of its states.
+#. A question to a company in a country whose states have laws of their own, such as the United States or Brazil, over the list of its states.
 #: src/components/required/law-picks.tsx
 msgctxt "lFN_uY"
 msgid "Which state do your people work in?"

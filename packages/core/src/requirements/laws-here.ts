@@ -1,4 +1,5 @@
 import { readCardIn } from "./card-in";
+import { namesStateOf } from "./law-views";
 import {
   ACTIVITIES,
   type Activity,
@@ -25,14 +26,9 @@ export function listNearSubjects(subject: Subject): Subject[] {
   return [subject, ...(NEAR_SUBJECTS[subject] ?? [])];
 }
 
-/** A state's own laws, so a list of a country's can't be shown before somebody says which state. */
+/** A state has laws of its own, or lines of one, so no list is shown before somebody says which state. */
 export function asksRegion({ country, region }: Place): boolean {
-  return (
-    !region &&
-    lawCards.some(({ places }) =>
-      places.some((place) => place.country === country && place.region !== undefined),
-    )
-  );
+  return !region && lawCards.some((card) => namesStateOf(card, country));
 }
 
 export function isLawIn(card: LawCard, place: Place): boolean {

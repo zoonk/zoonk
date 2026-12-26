@@ -1,6 +1,7 @@
 import { type Filter, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { asksStateFor } from "../../requirements/law-views";
 import { findLawHere, isLawIn, readLawName, readWhom } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { wordsSchema } from "../../requirements/requirement-schema";
@@ -97,7 +98,7 @@ export const seeLaw = defineTeamsRead({
 
     return {
       ...readLaw(card, { ours, reader: readAs(card, { place }) }),
-      asksRegionOf: law.kind === "askRegion" ? law.country : null,
+      asksRegionOf: law.kind === "askRegion" || asksStateFor(card, place) ? place.country : null,
       name: readLawName(card, place),
       notForHere: await readNotForHere(db, { card, place }),
       trainingId: training?.id ?? null,

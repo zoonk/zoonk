@@ -58,3 +58,18 @@ export const SAO_PAULO_FOOD_CHANGES = [
     },
   },
 ] satisfies Requirement["changes"];
+
+export const SAO_PAULO_FOOD_CITIES = [
+  {
+    from: [city("16.1.4")],
+    name: {
+      en: "Handling food, city of São Paulo",
+      pt: "Manipulação de alimentos, cidade de São Paulo",
+    },
+    place: { ...SAO_PAULO, city: "São Paulo" },
+    words: {
+      en: "The owner or whoever they pick, where the law doesn’t ask for a licensed professional",
+      pt: "O dono ou quem ele escolher, onde a lei não exige um responsável técnico",
+    },
+  },
+] satisfies Requirement["who"]["cities"];

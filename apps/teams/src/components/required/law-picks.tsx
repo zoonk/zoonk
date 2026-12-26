@@ -165,7 +165,8 @@ export function AskState({
           message: "Which nation do your people work in?",
         })
       : t({
-          description: "A question to a company in the United States, over the list of its states.",
+          description:
+            "A question to a company in a country whose states have laws of their own, such as the United States or Brazil, over the list of its states.",
           message: "Which state do your people work in?",
         });
 

@@ -1,6 +1,10 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { silent } from "../unsaid";
-import { SAO_PAULO_FOOD_ASKS, SAO_PAULO_FOOD_CHANGES } from "./food-sao-paulo";
+import {
+  SAO_PAULO_FOOD_ASKS,
+  SAO_PAULO_FOOD_CHANGES,
+  SAO_PAULO_FOOD_CITIES,
+} from "./food-sao-paulo";
 import { SAO_PAULO } from "./places";
 import {
   CVS_3_NEXT,
@@ -170,6 +174,15 @@ export const brFood: Requirement = {
     },
   ],
   id: "br-food",
+  inPlace: [
+    {
+      place: SAO_PAULO,
+      who: {
+        en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. The state asks for more than the country, and its capital for more still.",
+        pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. O estado pede mais que o país, e a capital, mais ainda.",
+      },
+    },
+  ],
   languages: ["pt"],
   lessons: [
     {
@@ -234,8 +247,8 @@ export const brFood: Requirement = {
         kind: "says",
         when: { en: "In the city of São Paulo", pt: "Na cidade de São Paulo" },
         words: {
-          en: "In the city of São Paulo, the latest proof of the team’s training and, in a small company, the certificate of whoever is in charge, forever.",
-          pt: "Na capital paulista, o último comprovante da equipe e, em empresa pequena, o certificado do responsável, para sempre.",
+          en: "The latest proof of the team’s training and, in a small company, the certificate of whoever is in charge, forever.",
+          pt: "O último comprovante da equipe e, em empresa pequena, o certificado do responsável, para sempre.",
         },
       },
       {
@@ -258,6 +271,7 @@ export const brFood: Requirement = {
   subject: "food",
   texts: [RDC_216, RDC_52, LEI_6437, CVS_5, SP_CITY_FOOD, CVS_3_NEXT, CVS_9],
   who: {
+    cities: SAO_PAULO_FOOD_CITIES,
     from: [
       source("2.10, 4.2.1, 4.6.7 e 4.12.2"),
       { article: "art. 2º", text: RDC_52.id },
@@ -275,8 +289,8 @@ export const brFood: Requirement = {
       },
     ],
     words: {
-      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
-      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
+      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. Your state or city can ask for more, and we haven’t read their rules.",
+      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. Seu estado ou sua cidade podem pedir mais, e não lemos essas regras.",
     },
   },
   work: ["food", "restaurantOrBar"],
