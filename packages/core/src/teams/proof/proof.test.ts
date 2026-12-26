@@ -2,11 +2,16 @@ import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { findLawCard } from "../../requirements/requirements";
+import { findLawText } from "../../requirements/rules";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { readInspected } from "../_test-utils/read-records";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { listEveryProof } from "../data/take-out";
 import { endStay } from "../people/stays";
+import { addLaw } from "../required/add-law";
+import { readRequired } from "../required/read-required";
 import { addSignedSheet, recordTaught } from "../required/record-taught";
 import { listEverythingGiven } from "../results/files";
 import { listRenewalLots, renew } from "../today/company-day";
@@ -384,6 +389,55 @@ function recordAgain(
     },
   });
 }
+
+describe("every paper of a training", () => {
+  it("names the law of where the company is and what it asks there, and nobody else's", async () => {
+    const world = await makeTeamsWorld();
+    await world.db.update(tables.teamsCompanies).set({ country: "DE", region: null });
+
+    const { id: trainingId } = await get(world, {
+      capability: addLaw,
+      sent: { cardId: "eu-job-safety" },
+    });
+
+    await get(world, {
+      capability: recordTaught,
+      sent: {
+        at: "Werkstatt",
+        by: "Jürgen Albrecht",
+        day: "2026-04-07",
+        personIds: [world.people.carla.id],
+        trainingId,
+      },
+    });
+
+    const { code } = foundRow(
+      await world.db.query.teamsProofs.findFirst({ where: { trainingId } }),
+    );
+
+    const [page, certificate, file, { proofs }] = await Promise.all([
+      get(world, { capability: readRequired, sent: { trainingId } }),
+      readCertificate(code),
+      get(world, { capability: readInspectorFile, sent: { shown: { trainingIds: [trainingId] } } }),
+      get(world, { capability: listEveryProof, sent: { personId: world.people.carla.id } }),
+    ]);
+
+    const card = foundRow(findLawCard("eu-job-safety"));
+    const asked = card.asks.filter(({ by, id }) => by !== "company" && page.askIds.includes(id));
+    const law = page.rules && findLawText(card, page.rules);
+
+    expect(law?.name).toBe("ArbSchG");
+    expect(certificate?.law).toBe("ArbSchG");
+    expect(file.trainings.map((training) => training.law?.name)).toStrictEqual(["ArbSchG"]);
+    expect(proofs.flatMap((proof) => proof.law ?? [])).toStrictEqual(["ArbSchG"]);
+
+    const taught = (certificate?.topics ?? []).map(({ en }) => en);
+    const mayBe = new Set(asked.map(({ words }) => words.en));
+
+    expect(taught.length).toBeGreaterThan(0);
+    expect(taught.filter((words) => !words || !mayBe.has(words))).toStrictEqual([]);
+  });
+});
 
 describe("a class recorded again", () => {
   beforeEach(() => {

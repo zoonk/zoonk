@@ -1,6 +1,3 @@
-import { findCommonText } from "@/lib/laws";
-import { readWords } from "@/lib/read-words";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type readSheets } from "@zoonk/core/teams/required/read-sheets";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
@@ -30,13 +27,10 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
   const day = useRecordDay();
   const language = useLanguageName();
   const time = useStudyTime();
-  const { cardId, company, technicalLead, title, topicIds } = training;
-  const card = cardId ? findLawCard(cardId) : null;
+  const { company, law, technicalLead, title } = training;
   const lead = technicalLead && `${technicalLead.name}, ${technicalLead.qualification}`;
 
-  const topics = (card?.asks ?? [])
-    .filter(({ id }) => topicIds.includes(id))
-    .map(({ words }) => readWords(words, locale));
+  const topics = sheet.taught.map((words) => words[locale] ?? words.en);
 
   const facts = [
     { name: t("Day"), value: day(sheet.day) },
@@ -81,7 +75,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
     <article className="border-border flex min-h-[70vh] break-after-page flex-col gap-8 rounded-3xl border p-7 sm:p-12 print:min-h-dvh print:border-0 print:p-0">
       <header className="flex items-baseline justify-between gap-6">
         <span className="font-semibold">{company}</span>
-        <span className="text-muted-foreground text-xs">{card && findCommonText(card)?.name}</span>
+        <span className="text-muted-foreground text-xs">{law}</span>
       </header>
       <div className="flex flex-col gap-2">
         <h2 className="text-3xl font-semibold tracking-[-0.03em]">{sheet.name}</h2>

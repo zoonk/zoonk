@@ -13,9 +13,9 @@ import { findLaw, findLawEnd, toPersonReader, toPlace } from "../../required/law
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
 import { isFirstClass } from "../../work/_utils/first-class";
 import { getKeptFor } from "../../work/_utils/kept-for";
+import { keepLaw } from "../../work/_utils/kept-law";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
-import { keepCard } from "../../work/_utils/write-proof";
 import { giveMissing } from "../../work/give-missing";
 
 type OutsideProof = {
@@ -102,7 +102,11 @@ export async function addOutsideProofs(
     await Promise.all(
       trainings.map(async (training) => {
         const law = findLaw(company, training);
-        return [training.id, law && { ...law, hash: await keepCard(db, law.card) }] as const;
+
+        return [
+          training.id,
+          law && { ...law, hash: await keepLaw(db, { ...law, taught: [] }) },
+        ] as const;
       }),
     ),
   );

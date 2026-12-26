@@ -3,7 +3,7 @@ import { LawRuleList } from "@/components/laws/law-rules";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { listLawTexts } from "@zoonk/core/requirements/requirements";
-import { type LawRules } from "@zoonk/core/requirements/rules";
+import { type LawRules, findLawText } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { ScaleIcon } from "lucide-react";
@@ -51,8 +51,10 @@ export function LawFacts({
   const format = useFormatter();
   const languages = useLanguages(card);
 
-  const [text, ...others] = listLawTexts(card).filter(
-    ({ id }) => !rules || rules.texts.includes(id),
+  const text = rules && findLawText(card, rules);
+
+  const others = listLawTexts(card).filter(
+    ({ id }) => rules?.texts.includes(id) && id !== text?.id,
   );
 
   const isoDate = text?.readOn ?? "";

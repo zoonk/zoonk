@@ -62,6 +62,21 @@ export function listTextsHere(card: LawCard, reader: LawReader): string[] {
   return (here.length > 0 ? here : texts).map(({ id }) => id);
 }
 
+/**
+ * The law every page and every paper names, as it's read in a place. None while its state could make it another one,
+ * so no proof names the law of somewhere else.
+ */
+export function findLawText(
+  card: LawCard,
+  { place }: { place: Place },
+): LawCard["texts"][number] | null {
+  return (
+    listLawTexts(card).find(
+      (text) => !text.place || holdsIn([text.place].flat(), place) === "yes",
+    ) ?? null
+  );
+}
+
 /** A clause about one group says nothing of another, so each group's own are picked for it. */
 export function listRules(card: LawCard, reader: LawReader): LawRules {
   const pick = pickFor(reader);

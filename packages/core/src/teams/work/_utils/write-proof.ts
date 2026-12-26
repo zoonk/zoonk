@@ -11,12 +11,14 @@ import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { findRoundEnd, getClock } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
+import { listTaught } from "../../../requirements/taught";
 import { type LawReader } from "../../../requirements/where";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { keepText } from "../texts";
+import { toLawPointKey } from "../../required/_utils/law-lessons";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
 import { getKeptFor } from "./kept-for";
+import { keepLaw } from "./kept-law";
 import { countSeconds, leastSeconds } from "./list-needs";
 import { WITH_ITS_RULES } from "./open-works";
 
@@ -51,14 +53,34 @@ function findEnd({
   return ends.length > 0 ? earliest(...ends) : null;
 }
 
-/** What a law's card said that day, since a card has no version. Returns its hash. */
-export function keepCard(db: SystemDb, card: LawCard): Promise<string> {
-  return keepText(db, {
-    kind: "card",
-    language: "en",
-    title: card.name.en,
-    words: JSON.stringify(card),
+/** What the company's own copy of a law's course no longer teaches, or left out on purpose. */
+async function listUntaught(db: SystemDb, trainingId: string): Promise<ReadonlySet<string>> {
+  const points = await db.query.teamsPoints.findMany({
+    columns: { key: true },
+    where: { state: { in: ["leftOut", "open"] }, trainingId },
   });
+
+  return new Set(points.map(({ key }) => key));
+}
+
+/** The law as the company read it that day, with what this person was taught of it. */
+async function keepWhatWasTaught(
+  db: SystemDb,
+  {
+    card,
+    parts,
+    reader,
+    work,
+  }: { card: LawCard; parts: readonly unknown[]; reader: LawReader; work: Finished },
+): Promise<string> {
+  const untaught = await listUntaught(db, work.trainingId ?? "");
+  const how = { class: work.taughtOn !== null, lessons: parts.length > 0 };
+
+  const taught = listTaught(card, { how, reader })
+    .filter(({ id }) => !untaught.has(toLawPointKey(id)))
+    .map(({ words }) => words);
+
+  return keepLaw(db, { card, reader, taught });
 }
 
 /** The only place a proof of something done here is made, from a work that was just finished. */
@@ -91,7 +113,7 @@ export async function writeProof(
   const validUntil = findEnd({ assignment, card, doneOn, isFirstTime, reader });
   const least = leastSeconds({ card, isFirstTime, reader });
   const signature = signatureSchema.safeParse(work.signature).data;
-  const cardHash = card && (await keepCard(db, card));
+  const cardHash = card && (await keepWhatWasTaught(db, { card, parts, reader, work }));
   const isInPerson = parts.length === 0 && work.taughtOn !== null;
 
   return db
