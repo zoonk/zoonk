@@ -338,16 +338,38 @@ describe(withTileWords, () => {
       translation: "책을 읽어요.",
       vocabulary: "read",
     },
+    {
+      language: "en",
+      otherOrders: ["the fitting room? Where is"],
+      sentence: "Where is the fitting room?",
+      tiles: ["where", "is", "the", "fitting", "room"],
+      translation: "Onde fica o provador?",
+    },
+    {
+      language: "en",
+      otherOrders: ["Today, London is busy."],
+      sentence: "London is busy today.",
+      tiles: ["London", "is", "busy", "today"],
+      translation: "Londres está movimentada hoje.",
+    },
   ])(
     "removes sentence cues without changing the answer to $sentence",
-    ({ language, learnerLanguage = "pt", sentence, translation, tiles, vocabulary }) => {
+    ({
+      language,
+      learnerLanguage = "pt",
+      otherOrders = [],
+      sentence,
+      translation,
+      tiles,
+      vocabulary,
+    }) => {
       const [exercise] = serialize({
         lessonWords: vocabulary ? [makeLessonWord({ word: vocabulary })] : [],
         steps: [
           makeStep({
             content: {},
             kind: "reading",
-            sentence: makeSentence({ sentence, translation }),
+            sentence: makeSentence({ otherSentenceOrders: otherOrders, sentence, translation }),
           }),
         ],
       });
