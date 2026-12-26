@@ -137,11 +137,20 @@ async function readTables(file: ListFile): Promise<Sheet[]> {
 
 /** The text of a PDF has no columns: what's left to tell them apart is an address, or a line that only names them. */
 function cutColumns(line: string): string {
-  const words = line.split(" ");
+  const words = line.split(" ").filter(Boolean);
 
-  return words.length > 1 && words.every((word) => readHeader(word))
-    ? words.join("\t")
-    : line.replace(/ +(?<email>\S+@\S+)(?: +|$)/u, "\t$<email>\t").trimEnd();
+  if (words.length > 1 && words.every((word) => readHeader(word))) {
+    return words.join("\t");
+  }
+
+  const at = words.findIndex((word) => word.includes("@"));
+
+  return at === -1
+    ? line
+    : [words.slice(0, at), [words[at]], words.slice(at + 1)]
+        .map((cell) => cell.join(" "))
+        .join("\t")
+        .trimEnd();
 }
 
 /** A list in Word is often lines with no table around them. */
