@@ -64,7 +64,11 @@ function toRules(
 /** Without those of other places, so nobody in Delaware is sent to the law of Connecticut. */
 export function listTextsHere(card: LawCard, facts: RequirementFacts): string[] {
   const texts = listLawTexts(card);
-  const here = texts.filter(({ place }) => !place || decidePlace([place], facts.place) !== false);
+
+  const here = texts.filter(
+    ({ place }) => !place || decidePlace([place].flat(), facts.place) !== false,
+  );
+
   return (here.length > 0 ? here : texts).map(({ id }) => id);
 }
 

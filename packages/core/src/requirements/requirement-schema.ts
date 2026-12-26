@@ -188,8 +188,8 @@ const officialTextSchema = z.strictObject({
   articles: z.record(textSchema, textSchema).optional(),
   id: idSchema,
   name: textSchema,
-  /** Whose law it is, on a card of several places. Without one it's for them all. */
-  place: placeSchema.optional(),
+  /** Whose law it is, on a card of several places: one, or a few such as the nations of Great Britain. Without it, it's for them all. */
+  place: z.union([placeSchema, z.array(placeSchema).min(1)]).optional(),
   readOn: z.iso.date(),
   title: textSchema,
   url: z.url({ protocol: /^https$/u }),
