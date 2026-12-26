@@ -13,6 +13,17 @@ const SILENT: Words = {
   pt: "A lei não diz.",
 };
 
+/** Said of a law we couldn't settle, so it says nothing of what the law names. */
+const KEEP: Words = {
+  de: "Haltet fest, wann es war, was dran war und wer dabei war.",
+  en: "Keep the date, what was taught and who took it.",
+  es: "Guarda la fecha, lo que se enseñó y quién participó.",
+  fr: "Gardez la date, le contenu et le nom des participants.",
+  it: "Conservate la data, gli argomenti e chi ha partecipato.",
+  pl: "Warto zapisać datę, temat i listę osób.",
+  pt: "Guarde a data, o que foi ensinado e quem participou.",
+};
+
 const NO_DOCUMENT: Words = {
   de: "Das Gesetz nennt kein Dokument. Haltet fest, wann es war, was dran war und wer dabei war.",
   en: "The law names no document. Keep the date, what was taught and who took it.",
@@ -43,7 +54,8 @@ type Known = Pick<
 
 /** A law we have no course for. What isn't given here is what its text says nothing about. */
 export function describeLaw({ proof, time, when, ...law }: Known): LawWithoutCourse {
-  const silent = inTheirs(SILENT, law.languages);
+  const isOpen = law.basis === "maybe";
+  const silent = isOpen ? when.words : inTheirs(SILENT, law.languages);
 
   return {
     basis: "law",
@@ -53,7 +65,12 @@ export function describeLaw({ proof, time, when, ...law }: Known): LawWithoutCou
     offeredIn: [],
     online: { from: [], words: silent },
     ...law,
-    proof: { keep: [], shows: [], words: inTheirs(NO_DOCUMENT, law.languages), ...proof },
+    proof: {
+      keep: [],
+      shows: [],
+      words: inTheirs(isOpen ? KEEP : NO_DOCUMENT, law.languages),
+      ...proof,
+    },
     time: { minimum: [], words: silent, ...time },
     when: { again: [], first: [], onChange: [], ...when },
   };

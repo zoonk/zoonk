@@ -11,16 +11,12 @@ const inMassachusetts = { places: [MASSACHUSETTS] };
 export const usFoodManagers: LawWithoutCourse = describeLaw({
   asks: [
     {
-      by: "person",
+      by: "lesson",
       from: [massachusetts("590.002"), city("81.15(a)"), capital],
       id: "exam",
-      who: {
-        en: "A school or certifier the place accepts",
-        es: "Una escuela o entidad que el lugar acepta",
-      },
       words: {
-        en: "A course and an exam on food safety, for whoever is in charge",
-        es: "Un curso y un examen de seguridad alimentaria, para quien está a cargo",
+        en: "An exam on food safety that the place accepts, for whoever is in charge",
+        es: "Un examen de seguridad alimentaria que el lugar acepta, para quien está a cargo",
       },
     },
     {
@@ -30,8 +26,8 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       id: "allergies",
       who: { en: "A program the state recognizes", es: "Un programa que el estado reconoce" },
       words: {
-        en: "In Massachusetts, food allergies: a certificate for that person, and training for everybody by their job",
-        es: "En Massachusetts, alergias alimentarias: un certificado para esa persona, y capacitación para todos según su puesto",
+        en: "Food allergies: a certificate for that person, and training for everybody by their job",
+        es: "Alergias alimentarias: un certificado para esa persona, y capacitación para todos según su puesto",
       },
     },
     {

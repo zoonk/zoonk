@@ -14,8 +14,8 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
       id: "everybody",
       minutes: 60,
       words: {
-        en: "Training on sexual harassment where people answer and take part",
-        es: "Capacitación sobre acoso sexual en la que la gente responde y participa",
+        en: "1 hour on sexual harassment, where people answer and take part",
+        es: "1 hora sobre acoso sexual, en la que la gente responde y participa",
       },
     },
     {
@@ -24,10 +24,7 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
       from: [source("(a)(1)")],
       id: "managers",
       minutes: 120,
-      words: {
-        en: "A longer one for whoever leads people",
-        es: "Una más larga para quien tiene gente a cargo",
-      },
+      words: { en: "2 hours in place of 1", es: "2 horas en vez de 1" },
     },
   ],
   id: "us-harassment-california",

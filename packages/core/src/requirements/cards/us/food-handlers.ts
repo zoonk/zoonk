@@ -38,8 +38,8 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       id: "manager",
       who: { en: "A certifier the state accepts", es: "Una entidad que el estado acepta" },
       words: {
-        en: "In California, one person who also passed the food safety exam",
-        es: "En California, una persona que además aprobó el examen de seguridad alimentaria",
+        en: "One person who also passed the food safety exam",
+        es: "Una persona que además aprobó el examen de seguridad alimentaria",
       },
     },
   ],

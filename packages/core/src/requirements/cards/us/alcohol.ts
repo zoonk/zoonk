@@ -11,10 +11,9 @@ const oregon = { article: "How to get a permit", text: OR_ALCOHOL.id };
 export const usAlcohol: LawWithoutCourse = describeLaw({
   asks: [
     {
-      by: "person",
+      by: "lesson",
       from: [california("(a)"), delaware("§ 1203 and § 1204"), oregon, washington("(2)")],
       id: "course",
-      who: { en: "A school the state approved", es: "Una escuela aprobada por el estado" },
       words: {
         en: "Checking age, noticing who has had too much, and saying no",
         es: "Comprobar la edad, notar quién bebió de más, y decir que no",
@@ -35,6 +34,13 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
   id: "us-alcohol",
   languages: ["es"],
   name: { en: "Serving alcohol", es: "Servir alcohol" },
+  online: {
+    from: [california("(a)"), oregon],
+    words: {
+      en: "Often, from a school the state approved, since it’s their certificate that counts.",
+      es: "A menudo, con una escuela aprobada por el estado, porque lo que cuenta es su certificado.",
+    },
+  },
   places: [CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE],
   subject: "alcohol",
   texts: [CA_ALCOHOL, DE_ALCOHOL, OR_ALCOHOL, WA_ALCOHOL],

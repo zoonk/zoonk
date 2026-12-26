@@ -187,7 +187,7 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
       <SplitHero
         clip
         lead={t({
-          description: "Under “What the law asks, already written.”, over a list of laws.",
+          description: "Under “What the law asks, in plain words.”, over a list of laws.",
           message:
             "Zoonk says who takes each training, how often and what to keep. Every page links to the law, so you can check.",
         })}
@@ -207,8 +207,8 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
         }
         title={t.rich({
           description:
-            "On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.",
-          message: "What the law asks, <em>already written.</em>",
+            "On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.",
+          message: "What the law asks, <em>in plain words.</em>",
           values: { em },
         })}
         tone="mint"

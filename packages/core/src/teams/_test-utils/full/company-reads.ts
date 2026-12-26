@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
+import { inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { payloadSchema } from "../../proposals/proposal-contract";
@@ -128,10 +129,14 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     inOwnWorld(async (world) => {
       await world.db.update(tables.teamsCompanies).set({ size: null, work: ["retail"] });
 
-      await get(world, {
-        capability: answerLawQuestion,
-        sent: { answer: { key: "company:handlesHealthRecords", kind: "skipped" } },
-      });
+      const facts = ["farFromHospital", "handlesHealthRecords", "hasExtinguishers"];
+
+      await inTurn(facts, (fact) =>
+        get(world, {
+          capability: answerLawQuestion,
+          sent: { answer: { key: `company:${fact}`, kind: "skipped" } },
+        }),
+      );
 
       return {};
     }),

@@ -2,6 +2,7 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { inTurn } from "../../_utils/in-turn";
 import { createRandomCode } from "../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -93,14 +94,12 @@ describe("what the law asks of a company", () => {
 
     const facts = ["handlesHealthRecords", "hasExtinguishers", "farFromHospital"];
 
-    await facts.reduce<Promise<unknown>>(async (before, fact) => {
-      await before;
-
-      return get(world, {
+    await inTurn(facts, (fact) =>
+      get(world, {
         capability: answerLawQuestion,
         sent: { answer: { key: `company:${fact}`, kind: "skipped" } },
-      });
-    }, Promise.resolve());
+      }),
+    );
 
     const last = await get(world, {
       capability: answerLawQuestion,

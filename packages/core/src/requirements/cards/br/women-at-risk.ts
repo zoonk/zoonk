@@ -13,8 +13,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       ],
       id: "sao-paulo",
       words: {
-        en: "In São Paulo: noticing harassment of a woman, helping her, and what the place has to do",
-        pt: "Em São Paulo: perceber o assédio a uma mulher, ajudar, e o que o lugar tem que fazer",
+        en: "Noticing harassment of a woman, helping her, and what the place has to do",
+        pt: "Perceber o assédio a uma mulher, ajudar, e o que o lugar tem que fazer",
       },
     },
     {

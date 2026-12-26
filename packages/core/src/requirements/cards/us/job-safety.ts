@@ -25,8 +25,8 @@ export const usJobSafety: LawWithoutCourse = describeLaw({
       id: "program",
       todo: { en: "Write your safety program", es: "Escribir tu programa de seguridad" },
       words: {
-        en: "In California, a written safety program and somebody in charge of it",
-        es: "En California, un programa de seguridad por escrito y alguien a cargo",
+        en: "A written safety program and somebody in charge of it",
+        es: "Un programa de seguridad por escrito y alguien a cargo",
       },
     },
   ],
