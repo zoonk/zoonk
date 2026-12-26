@@ -10,7 +10,8 @@ import { authorizePayer } from "../money/change-plan";
 import { bringBack, endStay, openStay } from "../people/stays";
 import { deleteAccount } from "./delete-account";
 import { type EndingCase, endsAtOnce } from "./ending-cases";
-import { CARD_CENTS, type PlanWorld, makePlanWorld } from "./plan-world";
+import { CARD_CENTS } from "./model-plans";
+import { type PlanWorld, makePlanWorld } from "./plan-world";
 import { CONTRACT_CENTS } from "./sent-contract";
 import { provenUser, signedInAs } from "./sign-in";
 

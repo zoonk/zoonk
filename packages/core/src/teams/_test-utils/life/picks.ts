@@ -3,6 +3,21 @@ export const CARD_CENTS = 500;
 export const FIXED_CENTS = 90_000;
 export const AI_INSIDE = [null, null, 100] as const;
 export const CENTS_OF_AI = { from: 1, to: 90 };
+/** A lesson costs the most and has the most rules. */
+export const KINDS_OF_WORK = [
+  "lesson",
+  "lesson",
+  "lesson",
+  "map",
+  "outline",
+  "outline",
+  "script",
+  "test",
+  "call",
+  "chat",
+] as const;
+/** The same one is asked for again now and then. */
+export const ABOUT = ["one", "one", "other"] as const;
 export const FIRST_NAMES = ["Bo", "Cy", "Di", "Ed", "Fay", "Gil", "Hal", "Ida"] as const;
 export const LETTERS = 26;
 export const OF_PAYMENTS = { from: 0, to: 5 };
@@ -73,6 +88,7 @@ export const DAYS_TO_WAIT = [
 ] as const;
 
 export const SHORT_WAITS = [0, DAY.tomorrow, DAY.tomorrow, DAY.fortnight] as const;
+export const SLOW_WAITS = [0, DAY.tomorrow, DAY.fortnight, DAY.month, DAY.month] as const;
 export const LONG_WAITS = Array.from({ length: DAYS_TO_WAIT.length }, () => DAY.month);
 
 export const JOBS = ["on time", "on time", "on time", "late", "twice"] as const;

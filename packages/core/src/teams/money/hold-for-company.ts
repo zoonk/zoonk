@@ -4,8 +4,8 @@ import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { type HoldWork, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { placeHolds } from "../../brands/billing/holds";
-import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { hasLivePlan } from "../has-live-plan";
+import { readDayStart } from "./_utils/read-day-start";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { type CompanyUse, DATED_TIMES, PERSON_DAY, USE_HOLDS } from "./_utils/teams-plan";
 
@@ -59,7 +59,7 @@ async function hadTheirDay(
   const had = await tx.$count(
     tables.brandHolds,
     matching.brandHolds({
-      createdAt: { gte: getUsagePeriodStarts(now).day },
+      createdAt: { gte: await readDayStart(tx, { now, organizationId }) },
       organizationId,
       userId,
       workKey: { like: `${toWorkKey(WORK[use], toWorkId(use, ""))}%` },

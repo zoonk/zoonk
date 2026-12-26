@@ -18,6 +18,7 @@ import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
 import { makeOwner } from "./act-as-owner";
 import { chargeAi } from "./charge-ai";
 import { forgetFirstDay } from "./forget-first-day";
+import { CARD_CENTS } from "./model-plans";
 import { setMoney } from "./paying-team";
 import { readAsked, readLedger } from "./read-money";
 import { type Agreed, toSent } from "./sent-contract";
@@ -27,9 +28,8 @@ import { unlessDown } from "./unless-down";
 
 const MORNING = 10;
 const NIGHT = 21;
-export const CARD_CENTS = 500;
 
-const CURRENCIES: Partial<Record<string, string>> = { BR: "brl", DE: "eur" };
+const CURRENCIES: Partial<Record<string, string>> = { BR: "brl", DE: "eur", GB: "gbp", MX: "mxn" };
 
 const toDay = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -106,16 +106,26 @@ async function runJob(organizationId: string) {
 
 const runTwice = (organizationId: string) => Promise.all([1, 2].map(() => runJob(organizationId)));
 
+type PlanPlace = {
+  country?: string;
+  people?: readonly string[];
+  /** What its page to pay says for each of them. */
+  personCents?: number;
+  since?: string;
+  timeZone?: string;
+};
+
 /**
  * One company, its card and its contracts, moved through days that a test names. Everything is ours but Stripe and
  * the staff's passkey, which the test file mocks. Each of its days starts at ten in the morning where it is.
  */
 export async function makePlanWorld({
   country = "US",
+  personCents = CARD_CENTS,
   people = ["Ada", "Jo"],
   since = "2027-01-01",
   timeZone = "America/New_York",
-}: { country?: string; people?: readonly string[]; since?: string; timeZone?: string } = {}) {
+}: PlanPlace = {}) {
   const at = (day: string, hour = MORNING) =>
     vi.setSystemTime(
       getStartOfLocalDay({ localDate: toDay(day), timeZone }).getTime() + hour * MS_PER_HOUR,
@@ -192,7 +202,7 @@ export async function makePlanWorld({
     fake.set("subscriptions", id, {
       created: Math.floor(startsAt.getTime() / MS_PER_SECOND),
       currency,
-      metadata: { kind: "company", organizationId, personCents: String(CARD_CENTS) },
+      metadata: { kind: "company", organizationId, personCents: String(personCents) },
     });
 
     fake.addPaidCheckout({ customer, openedAt, subscription: id });

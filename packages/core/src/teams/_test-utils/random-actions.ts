@@ -3,9 +3,9 @@ import { expect } from "vitest";
 import { PAY_EVERY_MONTHS } from "../../contracts/contract-terms";
 import { after } from "./model-calendar";
 import { listExpected, mayEndOn } from "./model-money";
-import { type ModelContract } from "./model-plans";
+import { CARD_CENTS, type ModelContract } from "./model-plans";
 import { type PlanModel } from "./plan-model";
-import { CARD_CENTS, type PlanWorld } from "./plan-world";
+import { type PlanWorld } from "./plan-world";
 import { type Random } from "./random-numbers";
 import { CONTRACT_CENTS } from "./sent-contract";
 

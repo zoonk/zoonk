@@ -46,7 +46,7 @@ export async function checkInvoices({ model, world }: Life): Promise<void> {
   const isOver = (one: ModelCard, from: string) =>
     one.isEnded ||
     one.isClosed ||
-    findMonth(one.from, one.pausedOn ? (one.knownFrom ?? one.from) : plan.today, one.shift).from >
+    findMonth(one.from, one.pausedOn ? (one.knownFrom ?? one.from) : plan.today, one.bought).from >
       from;
 
   expect(

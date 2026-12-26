@@ -451,7 +451,8 @@ describe("bringing people from a list", () => {
       return list.listId;
     });
 
-    const now = new Date();
+    // It goes over every company there is, and no other test has a list from before then.
+    const now = new Date("2001-06-01");
 
     const forgetAfter = async (days: number) => {
       const appliedAt = new Date(now.getTime() - days * MS_PER_DAY);

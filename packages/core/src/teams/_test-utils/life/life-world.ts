@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
-import { ownInvoiceEvent } from "../../../_test-utils/fake-stripe";
-import { handleCompanyEvent } from "../../../brands/billing/handle-company-event";
+import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { vi } from "vitest";
 import { type TeamsCapability } from "../../access/define-teams-capability";
 import { runTeamsCapability } from "../../access/run-teams-capability";
 import { closeCompany } from "../../data/close-company";
@@ -16,19 +16,34 @@ import { letWaitingIn } from "../../people/let-waiting-in";
 import { closeLastDays } from "../../today/company-day";
 import { makeOwner } from "../act-as-owner";
 import { deleteAccount } from "../delete-account";
+import { after } from "../model-calendar";
 import { type OwnerCase } from "../owner-cases";
 import { makePlanWorld } from "../plan-world";
 import { provenUser, signedInAs } from "../sign-in";
-import { makeLessons } from "./lesson-world";
+import { makeLastBills } from "./last-bills";
+import { type Beginning, COUNTRIES } from "./places";
+import { makeWorks } from "./work-world";
 
 const INVITED_DAYS = 14;
+const MINUTES_IN_DAY = 1440;
+const EVENING = 1200;
+
+function toMoments(day: string, timeZone: string): { ends: number; starts: number } {
+  const [starts = 0, ends = 0] = [day, after(day, 1)].map((date) =>
+    getStartOfLocalDay({ localDate: new Date(date), timeZone }).getTime(),
+  );
+
+  return { ends, starts };
+}
 
 const setBan = (userId: string, isBanned: boolean) =>
   db.update(tables.users).set({ banned: isBanned }).where(eq(tables.users.id, userId));
 
 /** A company moved only through what a person, our team, Stripe or our jobs really call. */
-export async function makeLifeWorld(attrs: { since: string; timeZone: string }) {
-  const plan = await makePlanWorld({ people: ["Ada"], ...attrs });
+export async function makeLifeWorld(attrs: Beginning) {
+  const { country, timeZone } = attrs;
+  const personCents = COUNTRIES[country].person;
+  const plan = await makePlanWorld({ people: ["Ada"], personCents, ...attrs });
   const { address, db: client, organizationId } = plan;
   const emailDomain = `${organizationId}.example`;
   const users = new Map([["Ada", plan.ownerId]]);
@@ -77,19 +92,29 @@ export async function makeLifeWorld(attrs: { since: string; timeZone: string }) 
 
   return {
     ...plan,
-    ...makeLessons(organizationId),
+    ...makeLastBills(plan),
+    ...makeWorks(organizationId),
     as,
     closeAs: (name: string) => as(name, () => closeCompany(address)),
     deleteAccount: async (name: string, how: OwnerCase["deletion"]) =>
       deleteAccount(await getUser(name), how),
     emailOf: toEmail,
     findId: async (name: string): Promise<string> =>
-      (await client.query.teamsPeople.findFirst({ columns: { id: true }, where: { name } }))?.id ??
-      randomUUID(),
+      (
+        await client.query.teamsPeople.findFirst({
+          columns: { id: true },
+          orderBy: { id: "desc" },
+          where: { name },
+        })
+      )?.id ?? randomUUID(),
     forget: () =>
       db
         .delete(tables.teamsCompanies)
         .where(eq(tables.teamsCompanies.organizationId, organizationId)),
+    hasNight: (day: string) => {
+      const { ends, starts } = toMoments(day, timeZone);
+      return ends - starts !== MS_PER_DAY;
+    },
     joinByDomain: (name: string, typed: string) =>
       as(name, () => joinByDomain({ address, locale: "en", name: typed })),
     joinWithLink: (name: string, { token, typed }: { token: string; typed: string }) =>
@@ -99,30 +124,6 @@ export async function makeLifeWorld(attrs: { since: string; timeZone: string }) 
       const url = await plan.openPage();
       const page = plan.fake.rows.checkouts.find((one) => one.url === url);
       return page ? new Date(Number(page.created) * MS_PER_SECOND) : null;
-    },
-    /** What each card that's over was asked for since: the bill, and which of its months are on it. */
-    listLastBills: () => {
-      const { items, subscriptions } = plan.fake.rows;
-
-      const over = new Set(
-        subscriptions
-          .filter((one) => one.ended_at !== null)
-          .map((one) => String(one.default_payment_method)),
-      );
-
-      const lines = items.flatMap(({ amount, invoice, period }) => {
-        const bill = plan.fake.rows.invoices.find(({ id }) => id === invoice);
-        const method = String(bill?.default_payment_method);
-
-        return bill && over.has(method) && Number(amount) > 0
-          ? [{ id: bill.id, month: `${method} ${JSON.stringify(period)}` }]
-          : [];
-      });
-
-      return [...Map.groupBy(lines, ({ id }) => id)].map(([id, own]) => ({
-        id,
-        months: [...new Set(own.map(({ month }) => month))],
-      }));
     },
     /** What the email with their invitation would have brought them. */
     openInvitation: async (name: string, typed: string) => {
@@ -135,12 +136,12 @@ export async function makeLifeWorld(attrs: { since: string; timeZone: string }) 
           inviteEndsAt: addDays(new Date(), INVITED_DAYS),
           inviteUsedAt: null,
         })
-        .where(eq(tables.teamsPeople.name, typed));
+        .where(
+          matching.teamsPeople({ leftOn: { isNull: true }, name: typed, userId: { isNull: true } }),
+        );
 
       return as(name, () => acceptInvitation(token, "en"));
     },
-    /** Bills that were refused and paid later, whoever heard. */
-    paid: new Set<string>(),
     press,
     readAs: async (name: string) => {
       const { readAi, readBill } = makeOwner({
@@ -181,20 +182,17 @@ export async function makeLifeWorld(attrs: { since: string; timeZone: string }) 
       }
     },
     setBan: async (name: string, isBanned: boolean) => setBan(await getUser(name), isBanned),
-    setBill: async (
-      id: string,
-      { isHeard, state }: { isHeard: boolean; state: Record<string, unknown> },
-    ) => {
-      plan.fake.set("invoices", id, {
-        status_transitions: { finalized_at: Math.floor(Date.now() / MS_PER_SECOND) },
-        ...state,
-      });
+    /** On a day the clocks change, its evening is an hour longer or shorter, so its last minute is still its own. */
+    setClock: (day: string, minute: number) => {
+      const { ends, starts } = toMoments(day, timeZone);
+      const evening = starts + EVENING * MS_PER_MINUTE;
+      const part = Math.max(0, minute - EVENING) / (MINUTES_IN_DAY - EVENING);
 
-      if (isHeard) {
-        await handleCompanyEvent(ownInvoiceEvent(id));
-      }
+      vi.setSystemTime(
+        starts + Math.min(minute, EVENING) * MS_PER_MINUTE + (ends - evening) * part,
+      );
     },
-    setClock: (day: string, minute: number) => plan.at(day, (minute * MS_PER_MINUTE) / MS_PER_HOUR),
+    timeZone,
     useList: async (listId: string) =>
       foundRow(await client.query.teamsImports.findFirst({ where: { id: listId } })),
   };

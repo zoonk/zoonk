@@ -214,7 +214,7 @@ function findLastDay({ isSilent, it, model }: Turn): string {
   const month =
     model.card &&
     after(
-      findMonth(model.card.from, today, model.card.shift).to,
+      findMonth(model.card.from, today, model.card.bought).to,
       isFailing ? DAYS_AFTER_FAILING : 1,
     );
 

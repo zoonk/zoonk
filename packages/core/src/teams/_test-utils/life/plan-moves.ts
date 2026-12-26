@@ -1,5 +1,5 @@
 import { foundRow } from "@zoonk/db";
-import { daysBetween } from "@zoonk/utils/calendar-day";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { expect } from "vitest";
 import { openAgain } from "../../data/close-company";
 import { after } from "../model-calendar";
@@ -53,16 +53,13 @@ export function hear({ model }: Life): void {
   model.letWaitingIn();
 }
 
-const SECONDS_PER_MINUTE = 60;
-
-/** Its months turn at this minute of the day, and Stripe counts them in UTC. */
-export function startMonths({ model }: Life): void {
-  const { card, today } = model.plan;
+/** Stripe counts its months from this second. Each card is bought a second after the one before. */
+export function startMonths({ model, world }: Life, seconds = model.plan.bought - 1): void {
+  const { card } = model.plan;
 
   if (card) {
-    // Each is bought a second after the one before.
-    card.minute ??= model.minute + (model.plan.bought - 1) / SECONDS_PER_MINUTE;
-    card.shift ??= daysBetween(new Date(new Date().toISOString().slice(0, 10)), new Date(today));
+    const at = Math.floor(Date.now() / MS_PER_SECOND + seconds) * MS_PER_SECOND;
+    card.bought ??= { at, timeZone: world.timeZone };
   }
 }
 

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { safeAsync } from "@zoonk/utils/error";
-import { type Script, type Stripe, type Unwritten, live } from "./live";
+import { type Outside } from "./life";
+import { type Script, type Unwritten, live } from "./live";
 import { type Step, nameStep } from "./make-life";
 
 /** How many shorter lives it tries before it says what it has. */
@@ -8,13 +9,13 @@ const MOST_TRIES = 120;
 
 const failure = async (
   script: Script | Unwritten,
-  given: { stripe: Stripe; written?: Step[] },
+  given: { outside: Outside; written?: Step[] },
 ): Promise<string | null> => (await safeAsync(() => live(script, given))).error?.message ?? null;
 
 /** Leaves out a half, then a quarter, then one step at a time, for as long as something still fails. */
 async function shorten(
   script: Script,
-  { said, stripe }: { said: string; stripe: Stripe },
+  { said, outside }: { said: string; outside: Outside },
 ): Promise<{ said: string; steps: Step[] }> {
   let tries = 0;
   let found = { said, steps: script.steps };
@@ -27,7 +28,7 @@ async function shorten(
       const steps = found.steps.toSpliced(from, size);
       tries += 1;
       // oxlint-disable-next-line no-await-in-loop -- Each starts from the shortest so far.
-      const still = steps.length > 0 ? await failure({ ...script, steps }, { stripe }) : null;
+      const still = steps.length > 0 ? await failure({ ...script, steps }, { outside }) : null;
 
       if (still) {
         found = { said: still, steps };
@@ -49,7 +50,7 @@ async function shorten(
 
 export async function expectLife(
   { name, script: given }: { name: string; script: Script | Unwritten },
-  stripe: Stripe,
+  outside: Outside,
 ): Promise<void> {
   // A life written by hand, to try what a failure's shortest one does without a step or with another day.
   const script = process.env.LIFE_FILE
@@ -58,18 +59,18 @@ export async function expectLife(
     : given;
 
   const written: Step[] = [];
-  const said = await failure(script, { stripe, written });
+  const said = await failure(script, { outside, written });
 
   if (said) {
-    const { since, timeZone } = script;
+    const { country, since, timeZone } = script;
 
     const { said: last, steps } = process.env.LIFE_WHOLE
       ? { said, steps: written }
-      : await shorten({ since, steps: written, timeZone }, { said, stripe });
+      : await shorten({ country, since, steps: written, timeZone }, { outside, said });
 
     throw new Error(
       [
-        `${name}, since ${since} in ${timeZone}, at its shortest:`,
+        `${name}, since ${since} in ${timeZone}, ${country ?? "US"}, at its shortest:`,
         ...steps.map((step, index) => `  ${index + 1}. ${nameStep(step)}`),
         last,
       ].join("\n"),
