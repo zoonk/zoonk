@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
+import { leaveCompanies } from "./leave-companies";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
 import { reviewIdentifier } from "./store-review";
 import { stripeClient } from "./stripe/client";
@@ -104,7 +105,10 @@ async function deleteLocalUserDependencies({
       .delete(tables.verifications)
       .where(matching.verifications({ identifier: { in: getEmailOTPIdentifiers(email) } })),
     db.transaction(
-      (transaction) => anonymizeLearnerRecords({ emails: [email], transaction, userIds: [userId] }),
+      async (transaction) => {
+        await leaveCompanies(transaction, userId);
+        await anonymizeLearnerRecords({ emails: [email], transaction, userIds: [userId] });
+      },
       { timeoutMs: ANONYMIZE_TIMEOUT_MS },
     ),
   ]);

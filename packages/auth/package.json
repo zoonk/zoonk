@@ -21,6 +21,7 @@
     "./client/guest": "./src/client/guest.ts",
     "./client/subscription": "./src/client/subscription.ts",
     "./client/username": "./src/client/username.ts",
+    "./company-leaver": "./src/company-leaver.ts",
     "./connect-company": "./src/connect-company.ts",
     "./connect-query": "./src/connect-query.ts",
     "./cookies": "./src/cookies.ts",

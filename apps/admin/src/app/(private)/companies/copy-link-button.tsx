@@ -10,7 +10,7 @@ export function CopyLinkButton({ link, website }: { link: string; website: strin
 
   return (
     <Button
-      aria-label={isCopied ? undefined : `Copy the link to ${website}'s page`}
+      aria-label={isCopied ? undefined : `Copy link to ${website}'s page`}
       className={ROW_BUTTON_CLASS}
       icon={isCopied ? <CheckIcon aria-hidden="true" /> : <LinkIcon aria-hidden="true" />}
       onClick={() => void copy(link)}
