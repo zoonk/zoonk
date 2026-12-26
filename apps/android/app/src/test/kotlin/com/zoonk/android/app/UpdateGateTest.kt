@@ -21,6 +21,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.BuildConfig
@@ -124,11 +127,31 @@ class UpdateGateTest {
         assertTrue(compose.activity.isFinishing)
     }
 
+    /** As the app's navigation listens for back: once, where it was first composed. */
+    @Composable
+    private fun Navigation(onBack: () -> Unit) =
+        NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onBack)
+
+    @Test
+    fun backLeavesAnAppThatWasOpenBeforeIt() {
+        tooOld()
+        alreadyOpen()
+        var handled = 0
+        compose.setContent { Window { Navigation { handled++ } } }
+        comeBack()
+        button.assertIsDisplayed()
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+        assertEquals(0, handled)
+        assertTrue(compose.activity.isFinishing)
+    }
+
     @Test
     fun backAnswersTheAppAgainOnceItGoes() {
         tooOld()
         var handled = 0
-        compose.setContent { Window { BackHandler { handled++ } } }
+        compose.setContent { Window { Navigation { handled++ } } }
         button.assertIsDisplayed()
 
         compose.runOnUiThread { app.updates.answered(isRequired = false) }

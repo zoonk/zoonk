@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.HostDefaultKey
+import androidx.compose.runtime.HostDefaultProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LocalHostDefaultProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -16,7 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationEventDispatcherOwnerHostDefaultKey
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import com.zoonk.android.feature.buddy.BuddyTraits
 import com.zoonk.android.navigation.AppNavigator
@@ -56,11 +59,8 @@ internal fun UpdateGate(
 
     val isCovered by updates.isShown.collectAsStateWithLifecycle()
 
-    // Covered, the app's back handlers sit where no press arrives, so back leaves the app. Uncovered, nothing is provided:
-    // a sheet's window has a back of its own, and an owner provided here would take its place.
-    val unreachable = rememberNavigationEventDispatcherOwner(parent = null)
-    val back = if (isCovered) arrayOf(LocalNavigationEventDispatcherOwner provides unreachable) else emptyArray()
-    CompositionLocalProvider(*back) {
+    // Covered, the app answers no back press, so back leaves it.
+    CompositionLocalProvider(LocalHostDefaultProvider provides rememberWindowBack(enabled = !isCovered)) {
         Box(Modifier.keepsRoom(isShown = !isCovered)) { content() }
     }
 
@@ -68,6 +68,25 @@ internal fun UpdateGate(
         val context = LocalContext.current
         val buddy by app.savedBuddy.traits.collectAsStateWithLifecycle()
         UpdateScreen(buddy.look(), onUpdate = { openStoreListing(context) })
+    }
+}
+
+/**
+ * This window's back, for all it holds to stop answering at once. A default of the window, not a provided owner, because a
+ * sheet's window has a back of its own that a provided one would hide. It stays the same owner, because Navigation keeps
+ * the one it first found.
+ */
+@Composable
+private fun rememberWindowBack(enabled: Boolean): HostDefaultProvider {
+    val window = LocalHostDefaultProvider.current
+    val back = rememberNavigationEventDispatcherOwner(enabled = enabled)
+
+    return remember(window, back) {
+        object : HostDefaultProvider {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T> getHostDefault(key: HostDefaultKey<T>): T =
+                if (key == NavigationEventDispatcherOwnerHostDefaultKey) back as T else window.getHostDefault(key)
+        }
     }
 }
 
