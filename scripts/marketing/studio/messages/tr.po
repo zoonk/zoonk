@@ -2886,6 +2886,7 @@ msgid "Only {name} sees the wrong answers and the other practices"
 msgstr "Yanlış cevapları ve diğer alıştırmaları yalnızca {name} görür"
 
 #: src/demo/team-required-places.tsx
+#: src/demo/team-required.tsx
 msgctxt "teamDemo.2_2yg-"
 msgid "Add"
 msgstr "Ekle"
@@ -2897,31 +2898,20 @@ msgctxt "teamDemo.Seanpx"
 msgid "Required"
 msgstr "Zorunlu eğitimler"
 
-#. Beside a course's name: how many lessons it has.
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {# ders}}"
+msgctxt "teamDemo.iMmWM-"
+msgid "Any kind of work"
+msgstr ""
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.AitrJM"
-msgid "What the law asks in {place}"
-msgstr "Yasanın istedikleri: {place}"
+msgctxt "teamDemo.OrtkMb"
+msgid "No law asks every company for these"
+msgstr ""
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.84xnPG"
-msgid "Most companies add these"
-msgstr "Çoğu şirket bunları da ekliyor"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.R8hWeF"
-msgid "Add training"
-msgstr "Eğitim ekle"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.ErLNcS"
-msgid "All places"
-msgstr "Tüm yerler"
+msgctxt "teamDemo.HKR1dy"
+msgid "Training laws in {place}"
+msgstr ""
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"

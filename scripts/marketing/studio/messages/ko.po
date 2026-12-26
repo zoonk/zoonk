@@ -2886,6 +2886,7 @@ msgid "Only {name} sees the wrong answers and the other practices"
 msgstr "틀린 답과 다른 연습은 {name}님만 볼 수 있어요"
 
 #: src/demo/team-required-places.tsx
+#: src/demo/team-required.tsx
 msgctxt "teamDemo.2_2yg-"
 msgid "Add"
 msgstr "추가"
@@ -2897,31 +2898,20 @@ msgctxt "teamDemo.Seanpx"
 msgid "Required"
 msgstr "필수 교육"
 
-#. Beside a course's name: how many lessons it has.
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {레슨 #개}}"
+msgctxt "teamDemo.iMmWM-"
+msgid "Any kind of work"
+msgstr ""
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.AitrJM"
-msgid "What the law asks in {place}"
-msgstr "{place}에서 법으로 요구하는 교육"
+msgctxt "teamDemo.OrtkMb"
+msgid "No law asks every company for these"
+msgstr ""
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.84xnPG"
-msgid "Most companies add these"
-msgstr "대부분의 기업이 추가하는 교육"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.R8hWeF"
-msgid "Add training"
-msgstr "교육 추가"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.ErLNcS"
-msgid "All places"
-msgstr "모든 지역"
+msgctxt "teamDemo.HKR1dy"
+msgid "Training laws in {place}"
+msgstr ""
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"
