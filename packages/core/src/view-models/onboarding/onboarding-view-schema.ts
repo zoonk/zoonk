@@ -178,7 +178,7 @@ export const onboardingViewSchema = z
       .optional()
       .meta({
         description:
-          "Only on an answer's response: the learner's onboarding missions after it, `finished` naming those the answer finished. Absent on GET",
+          "Only on an answer's response. Null unless the answer finished a mission. Absent on GET",
       }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({

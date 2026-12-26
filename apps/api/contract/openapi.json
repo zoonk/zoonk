@@ -40207,7 +40207,7 @@
           "next"
         ],
         "additionalProperties": false,
-        "description": "The learner's onboarding missions while they last: null without them (learners who had daily missions before them) and from the moment every mission is done or skipped. While they're set, `missions` on Today is empty; daily missions start the learner's next local day after they end"
+        "description": "On Today and GET /v1/onboarding-missions, null without onboarding missions or once all are done or skipped. While they last, `missions` on Today is empty. Daily missions start the next local day after they end. On POST /v1/goals and answers to setup and profile questions, null unless this request finished a mission"
       },
       "OnboardingMission": {
         "type": "object",
@@ -103331,7 +103331,7 @@
             "additionalProperties": false
           },
           "onboardingMissions": {
-            "description": "Only on an answer's response: the learner's onboarding missions after it, `finished` naming those the answer finished. Absent on GET",
+            "description": "Only on an answer's response. Null unless the answer finished a mission. Absent on GET",
             "nullable": true,
             "allOf": [
               {
