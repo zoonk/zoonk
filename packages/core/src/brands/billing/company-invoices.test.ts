@@ -4,6 +4,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { companyCustomerFixture } from "../../_test-utils/company-customer";
 import { actorOf, getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
 import { stripe } from "../../_test-utils/stripe-client-here";
@@ -479,15 +480,7 @@ describe("a company's invoices", () => {
   });
 
   it("finds a subscription whose events never came", async () => {
-    const { organization } = await brandSiteFixture();
-    const organizationId = organization.id;
-    const customer = `cus_${organizationId}`;
-
-    await db
-      .update(tables.organizations)
-      .set({ stripeCustomerId: customer })
-      .where(eq(tables.organizations.id, organizationId));
-
+    const { customer, organizationId } = await companyCustomerFixture();
     fake.addSubscription({ customer, organizationId, startsAt: new Date() });
 
     await expect(listBilledCompanies()).resolves.toContain(organizationId);
