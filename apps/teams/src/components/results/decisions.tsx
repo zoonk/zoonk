@@ -221,12 +221,12 @@ export function Decisions({
               <ListRowLinkWithAction
                 action={<ItemAction company={onHome.company} item={mine} size="sm" />}
                 href={href}
-                key={key}
+                key={href}
               >
                 {row}
               </ListRowLinkWithAction>
             ) : (
-              <ListRowLink href={href} key={key}>
+              <ListRowLink href={href} key={href}>
                 {row}
               </ListRowLink>
             );
