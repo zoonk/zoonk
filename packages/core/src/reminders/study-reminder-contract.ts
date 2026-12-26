@@ -17,7 +17,10 @@ const reminderTimeSchema = z
 
 const reminderLocaleSchema = z
   .enum(SUPPORTED_LOCALES)
-  .meta({ description: "The app language reminders are written in: send the app's current one" });
+  .meta({
+    description:
+      "The app's current language. Reminders take it when a channel turns on or push moves to this phone; `PUT /me/message-language` saves a later switch",
+  });
 
 const reminderTimeZoneSchema = z
   .string()
