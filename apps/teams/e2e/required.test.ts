@@ -217,8 +217,11 @@ test("one press gives a law's course, and asks what it needs from the company on
   await expect(sheet.getByRole("button", { name: "Carla Mendes" })).toBeHidden();
 
   await sheet.getByRole("button", { name: "Maya Torres" }).click();
-  await sheet.getByRole("textbox", { name: "The AI tools" }).fill("Claude, for drafts");
-  await sheet.getByRole("button", { name: "Save" }).click();
+
+  // Nothing it has to write stands in the way: this can come when it has it.
+  await expect(sheet.getByRole("textbox", { name: "The AI tools" })).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Later" }).click();
   await sheet.getByRole("button", { name: "Give it to 2 people" }).click();
 
   await expect(page.getByText("0 of 2 people")).toBeVisible();

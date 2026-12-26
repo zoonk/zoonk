@@ -272,10 +272,15 @@ export function LawQuestion({ company, question }: { company: string; question: 
             size="lg"
             variant="ghost"
           >
-            {t({
-              description: "A button. Answers a question about the company with not knowing.",
-              message: "I don’t know",
-            })}
+            {question.kind === "region"
+              ? t({
+                  description: "A button. Answers which state or nation a company works in.",
+                  message: "More than one",
+                })
+              : t({
+                  description: "A button. Answers a question about the company with not knowing.",
+                  message: "I don’t know",
+                })}
           </Button>
         )}
       </div>

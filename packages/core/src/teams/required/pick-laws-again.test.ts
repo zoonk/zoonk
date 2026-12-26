@@ -111,6 +111,19 @@ describe("a law's course picked before the company's place was known", () => {
   });
 });
 
+describe("what a city alone asks", () => {
+  it.each<[Place, boolean]>([
+    [{ city: "Albany", country: "US", region: "NY" }, false],
+    [{ city: "Brooklyn", country: "US", region: "NY" }, true],
+    [{ country: "US", region: "NY" }, true],
+  ])("is on the law's page for %o: %s", async (place, isAsked) => {
+    const world = await makeCompanyIn(place);
+    const { askIds } = await get(world, { capability: seeLaw, sent: { cardId: YORK } });
+
+    expect(askIds.includes("city-poster")).toBe(isAsked);
+  });
+});
+
 describe("a company that moves", () => {
   beforeAll(() => writeOurTrainings(YORK, NORTHEAST, OTHERS));
 

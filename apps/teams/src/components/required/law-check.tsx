@@ -42,8 +42,8 @@ function useWayTaught(): (law: Law) => string {
 
     return taught === "here"
       ? t({
-          description: "Title over mandatory courses that are written and nobody was given yet.",
-          message: "Ready to give",
+          description: "Beside one mandatory course that's written and nobody was given yet.",
+          message: "Course ready",
         })
       : noCourse(taught);
   };

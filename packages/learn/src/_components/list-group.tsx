@@ -280,7 +280,11 @@ export function ListRowDescription({ className, ...props }: React.ComponentProps
 export function ListRowNumber({ children }: { children: number | null }) {
   return (
     <ListRowLeading className="text-muted-foreground font-mono text-xs tabular-nums">
-      {children}
+      {children ?? (
+        <span aria-hidden="true" className="invisible">
+          {0}
+        </span>
+      )}
     </ListRowLeading>
   );
 }

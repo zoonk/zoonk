@@ -11,6 +11,7 @@ import {
   ListGroup,
   ListRowButton,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -236,6 +237,7 @@ export function Duties({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const conditionOf = useConditionWords();
   const [openId, setOpenId] = useState<string | null>(null);
 
   const rows = card.asks.flatMap((ask) => {
@@ -269,6 +271,10 @@ export function Duties({
               >
                 <ListRowContent>
                   <ListRowTitle>{readWords(ask.todo, locale)}</ListRowTitle>
+                  {/* Asked only there, and a company may not have said its city. */}
+                  {ask.for?.places && (
+                    <ListRowDescription>{conditionOf(ask.for)}</ListRowDescription>
+                  )}
                 </ListRowContent>
                 {today && ask.since && ask.since > today && (
                   <ListRowTrailing>
