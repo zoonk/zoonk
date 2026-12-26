@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
   getAllowanceCacheTag,
@@ -12,7 +12,7 @@ import { toIdKey } from "../../library/_utils/shared-rows";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readPathItems } from "../../plans/path/path-items";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
-import { loadGoalMissionPicks } from "../../sessions/missions/goal-missions";
+import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadPathAgenda } from "../../stops/_utils/goal-agenda";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
 import { getLearnerSession } from "../../users/get-session";
@@ -57,7 +57,7 @@ async function readGoalPathContext(userId: string, goalId: string, timeZone: str
     readSavedPlan(userId, goalId),
   ]);
 
-  if (saved?.status !== "active" || !plan?.items.length) {
+  if (!saved || !plan?.items.length) {
     return null;
   }
 
@@ -148,4 +148,17 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
     readSubscription: () => readActiveSubscription(userId),
     readUsage: () => readUsageTotals(userId, null),
   });
+}
+
+export async function readGoalDay({ goal, timeZone }: { goal: Goal | null; timeZone: string }) {
+  if (goal?.status !== "active") {
+    return { missions: [], next: null };
+  }
+
+  const [picks, next] = await Promise.all([
+    readGoalMissionPicks(goal.userId, goal.id, timeZone),
+    readGoalStops(goal.userId, goal.id, timeZone),
+  ]);
+
+  return { missions: next ? toGoalMissions({ goalId: goal.id, next, picks }) : [], next };
 }
