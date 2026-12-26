@@ -2,7 +2,7 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
-import { settleHold } from "../../brands/billing/holds";
+import { settleHold } from "../../brands/billing/charges";
 import { endWork } from "../_test-utils/end-work";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCourse, readHolds } from "../_test-utils/teams-courses";

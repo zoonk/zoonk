@@ -30,10 +30,14 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
+import { safeAsync } from "@zoonk/utils/error";
 import * as logger from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
+import { claimUsageFor } from "../../../../../packages/core/src/entitlements/claim-usage";
+import { coveredLearner } from "../../../../../packages/core/src/teams/_test-utils/covered-learner";
+import { readPaid, spendOn } from "../../../../../packages/core/src/teams/_test-utils/spend-on";
 import { mockHookConflict, workflowWriteMock } from "../../../mocks/workflow";
 import { mockLastRunEvent } from "../../../mocks/workflow-runtime";
 import { courseContentNotificationWorkflow } from "../_shared/course-content-notification-workflow";
@@ -1410,6 +1414,51 @@ describe(courseOutlineWorkflow, () => {
     ).rejects.toThrow("Provider unavailable");
 
     await expect(askRows()).resolves.toBe(0);
+  });
+
+  it("costs a company of Teams an outline somebody asked for once it's written, and none that failed", async () => {
+    const [{ bandSkills, goal }, course, { organizationId, user }] = await Promise.all([
+      waitingGoal(),
+      courseFixture({ outlineStatus: "pending", title: "Serology" }),
+      coveredLearner(),
+    ]);
+
+    const skillId = bandSkills[0]?.id ?? "";
+    const outline = foundRow(vi.mocked(generateCourseOutline).getMockImplementation());
+
+    const write = async () => {
+      const decision = await claimUsageFor({ kind: "outline", targetId: skillId, userId: user.id });
+      const holdId = decision.status === "allowed" ? decision.holdId : undefined;
+
+      return courseOutlineWorkflow({
+        analytics: { distinctId: user.id, goalId: goal.id, holdId },
+        ask: { askedAt: Date.now(), goalId: goal.id, skillId },
+        bands: [{ level: "overview", skills: bandSkills }],
+        courseId: course.id,
+        scope,
+      });
+    };
+
+    vi.mocked(generateCourseOutline).mockImplementation(async (input) => {
+      await spendOn(input.analytics?.holdId ?? "", 80_000);
+      throw new Error("Provider unavailable");
+    });
+
+    const { error } = await safeAsync(write);
+
+    expect({ ...(await readPaid(organizationId)), why: error?.message }).toStrictEqual({
+      lines: [],
+      reserved: 0,
+      why: "Provider unavailable",
+    });
+
+    vi.mocked(generateCourseOutline).mockImplementation(async (input) => {
+      await spendOn(input.analytics?.holdId ?? "", 90_000);
+      return outline(input);
+    });
+
+    await expect(write()).resolves.toMatchObject({ status: "written" });
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [90_000], reserved: 0 });
   });
 
   it("frees the course for the next goal when a band fails, and counts the failure for the learner", async () => {

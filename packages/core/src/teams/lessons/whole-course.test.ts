@@ -1,6 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { settleHold } from "../../brands/billing/holds";
+import { settleHold } from "../../brands/billing/charges";
 import { MAX_LESSON_DRAFTS } from "../../library/generation/held-back-drafts";
 import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
 import { ask, get } from "../_test-utils/ask-teams";

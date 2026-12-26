@@ -1194,6 +1194,14 @@ msgid "AI is paused until your first bill is paid."
 msgstr "Die KI ist pausiert, bis deine erste Rechnung bezahlt ist."
 
 #: src/components/approve/decision-bar.tsx
+#: src/components/courses/use-refusals.ts
+#: src/components/lesson/lesson-to-come.tsx
+#: src/components/practice/use-practice-action.ts
+msgctxt "8KeV76"
+msgid "That’s a lot for one day. Try again tomorrow."
+msgstr "Das ist ganz schön viel für einen Tag. Versuch es morgen noch einmal."
+
+#: src/components/approve/decision-bar.tsx
 msgctxt "aR9Hl_"
 msgid "Open everything first."
 msgstr "Öffne zuerst alles."
@@ -3084,11 +3092,6 @@ msgstr "Eine Frage ist noch offen."
 msgctxt "ei4_X5"
 msgid "That’s too long for people to sign. Pick a shorter document."
 msgstr "Das ist zu lang zum Unterschreiben. Wähle ein kürzeres Dokument."
-
-#: src/components/courses/use-refusals.ts
-msgctxt "8KeV76"
-msgid "That’s a lot for one day. Try again tomorrow."
-msgstr "Das ist ganz schön viel für einen Tag. Versuch es morgen noch einmal."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "Xh_aQh"

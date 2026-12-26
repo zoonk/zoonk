@@ -11,9 +11,8 @@ import {
   setAiPrice,
 } from "../../_test-utils/company-learner";
 import { LESSON_HOLD_MICROS } from "../../brands/billing/_utils/bill-amounts";
-import { chargeHold } from "../../brands/billing/charges";
+import { chargeHold, settleHold } from "../../brands/billing/charges";
 import { holdLessonWriting } from "../../brands/billing/hold-lesson-writing";
-import { settleHold } from "../../brands/billing/holds";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
@@ -405,6 +404,8 @@ describe("who pays for what somebody learns alone", () => {
         sourceKey: randomUUID(),
       }),
     );
+
+    await settleHold(written, { isMade: true });
 
     await expect(listCharges(first.organizationId)).resolves.toStrictEqual([]);
 

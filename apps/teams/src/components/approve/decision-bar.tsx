@@ -55,6 +55,7 @@ function useNotices(): (reason: string) => string {
     openPoints: t("Something you gave us isn’t in that course. Decide on that first."),
     paused: t("AI is paused until your first bill is paid."),
     subscriptionNeeded: t("Your company needs a plan for this."),
+    tooMany: t("That’s a lot for one day. Try again tomorrow."),
     unread: t("Open everything first."),
     unwritten: t("Some of its lessons aren’t written."),
   };

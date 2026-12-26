@@ -8,6 +8,7 @@ import {
 } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
+import { dropTired } from "../money/tried-enough";
 import { changeBrief } from "../trainings/brief";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { findLook, isAtWork, openWork } from "./course-work";
@@ -153,12 +154,19 @@ export async function requestWriting(
 
   const closed = await listClosed(tx, states);
 
-  const lessonIds = [...states].flatMap(([id, { status }]) =>
+  const open = [...states].flatMap(([id, { status }]) =>
     wanted.has(status) && !closed.has(id) ? [id] : [],
   );
 
+  if (open.length === 0) {
+    return { lessonIds: open, status: "owed" };
+  }
+
+  const { organizationId } = payer;
+  const lessonIds = await dropTired(tx, { lessonIds: open, now, organizationId });
+
   if (lessonIds.length === 0) {
-    return { lessonIds, status: "owed" };
+    return { status: "tooMany" };
   }
 
   if (
@@ -176,7 +184,6 @@ export async function requestWriting(
   }
 
   if (courseId) {
-    const { organizationId } = payer;
     const kind = isTest ? "test" : "lessons";
     await openWork(tx, { by: requestId, courseId, kind, organizationId, pointIds });
   }
@@ -231,7 +238,15 @@ async function askForCourse(
   }
 
   const requestId = randomUUID();
-  const held = await holdCourse(tx, { lessons, now, payer, requestId });
+
+  const held = await holdCourse(tx, {
+    courseId,
+    isLook: job === "checkCourse",
+    lessons,
+    now,
+    payer,
+    requestId,
+  });
 
   if (held.status !== "held") {
     return held;

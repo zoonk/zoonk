@@ -34,6 +34,9 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
+import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { readPaid, spendOn } from "../../../../../packages/core/src/teams/_test-utils/spend-on";
+import { holdForCompany } from "../../../../../packages/core/src/teams/money/hold-for-company";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
@@ -45,6 +48,7 @@ import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 import * as pictures from "./mark-and-draw";
+import * as progress from "./steps/lesson-progress-step";
 import * as finishing from "./steps/lesson-ready-steps";
 import { writeLessonContentStep } from "./steps/write-lesson-content-step";
 import { saveLessonSpecStep } from "./steps/write-lesson-spec-step";
@@ -181,6 +185,59 @@ describe(lessonContentWorkflow, () => {
     expect(
       vi.mocked(writeLessonDraft).mock.calls.flatMap(([input]) => input.analytics?.holdId ?? []),
     ).toStrictEqual([]);
+  });
+
+  it("costs a company of Teams one good lesson, whatever failed before it or after it opened", async () => {
+    const [{ organizationId }, lesson] = await Promise.all([payingTeam(), outlinedLesson()]);
+
+    const write = async () => {
+      const held = await db.transaction((tx) =>
+        holdForCompany(tx, { id: randomUUID(), organizationId, what: "newLesson" }),
+      );
+
+      const holdId = held.status === "held" ? held.holdId : null;
+      return lessonContentWorkflow({ lessonId: lesson.id, payer: { holdId } });
+    };
+
+    vi.mocked(generateLessonSpec).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 100_000);
+      return { ...taskResult(recordedSpec), trace: [] };
+    });
+
+    vi.mocked(writeLessonDraft).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 200_000);
+      return taskResult(recordedDraft);
+    });
+
+    vi.mocked(writeLessonDraft).mockImplementationOnce(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 150_000);
+      throw new Error("Provider unavailable");
+    });
+
+    await expect(write()).rejects.toThrow("Provider unavailable");
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 0 });
+
+    const told = vi.spyOn(progress, "lessonProgressStep").mockImplementation(async ({ step }) => {
+      if (step === "lessonReady") {
+        throw new Error("Stream closed");
+      }
+    });
+
+    try {
+      await expect(write()).rejects.toThrow("Stream closed");
+    } finally {
+      told.mockRestore();
+    }
+
+    await expect(
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
+    ).resolves.toMatchObject({ contentStatus: "completed" });
+
+    // What the first run planned is kept, so only what the good one wrote is paid.
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({
+      lines: [200_000],
+      reserved: 0,
+    });
   });
 
   it("carries the hold of whoever asked, and never looks for another payer", async () => {

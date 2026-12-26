@@ -19,6 +19,7 @@ function useStartRefusals(): Readonly<Record<string, string>> {
     paused,
     talkedToday: t("That’s all the talking for today. You can still practice by chat."),
     tooMany: t("No more chats today. More tomorrow."),
+    triedToday: t("That’s a lot for one day. Try again tomorrow."),
   };
 }
 

@@ -6,7 +6,7 @@ import { settleHoldStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { restoreEarlierLessonStep } from "../lessons/steps/approved-rewrite-steps";
-import { lookAtCourse } from "./course-points";
+import { lookWithHold } from "./check-course";
 import { findPointCourseStep } from "./steps/point-steps";
 import {
   closeWorkStep,
@@ -59,7 +59,7 @@ export async function writeLessons(
   );
 }
 
-/** The course is then read against its rules again, on the first of their holds. */
+/** The course is then read against its rules again. */
 export async function writeAskedLessons({
   again,
   courseId,
@@ -68,14 +68,14 @@ export async function writeAskedLessons({
   requestId,
 }: Extract<TeamsJob, { job: "writeLessons" }>): Promise<void> {
   const course = courseId && (await findPointCourseStep(courseId));
+  const isPaid = lessons.some(({ holdId }) => holdId !== null);
 
   try {
     await writeLessons(lessons, { again: again ? `teams:${requestId}` : null });
     await settleLibraryEditionsStep(lessons.map(({ lessonId }) => lessonId));
 
     if (course && !isTest) {
-      const holdId = lessons.find((lesson) => lesson.holdId)?.holdId;
-      await lookAtCourse({ analytics: holdId ? { holdId } : undefined, by: requestId, course });
+      await lookWithHold({ course, isPaid, requestId });
     }
   } finally {
     if (course) {

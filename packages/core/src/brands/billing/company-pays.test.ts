@@ -30,10 +30,10 @@ import { completeLibraryLesson } from "../../lesson-player/complete-library-less
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { FINISHED_LESSON_MICROS, LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
-import { settleFinishedLesson } from "./charges";
+import { settleFinishedLesson, settleHold } from "./charges";
 import { holdCompanyWork } from "./hold-company-work";
 import { holdLessonWriting } from "./hold-lesson-writing";
-import { placeHolds, settleHold } from "./holds";
+import { placeHolds } from "./holds";
 
 function call({
   costUsd = 0.01,

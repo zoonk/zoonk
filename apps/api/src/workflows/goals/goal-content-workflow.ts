@@ -2,13 +2,11 @@ import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties"
 import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { GOAL_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
-import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { getWorkflowMetadata } from "workflow";
-import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { closeStepStream } from "../_shared/stream-status";
 import { waitForGoalAnswer } from "../brands/problems/start-answer";
-import { findHoldStep } from "../brands/steps/hold-steps";
+import { openGoalHoldStep, settleHoldStep } from "../brands/steps/hold-steps";
 import { updateCoursesBehind } from "../products/product-releases";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
@@ -22,7 +20,8 @@ import { buildPlan } from "./goal-plan-build";
 import { reconcileResearch, reconcileStoredPlan } from "./goal-research-reconcile";
 import { type GoalRunContext } from "./goal-run-context";
 import { setUpPlan } from "./plan-setup";
-import { isPlanPreparedStep, recordGoalBuildFailureStep } from "./steps/goal-build-outcome-steps";
+import { reportBuildFailure, reportMissingGoal } from "./report-goal-failure";
+import { isPlanPreparedStep } from "./steps/goal-build-outcome-steps";
 import { decideGoalScopeStep, loadGoalCurriculumStep } from "./steps/goal-curriculum-steps";
 import { listPlanSetupTasksStep, prepareCourseGoalPlanStep } from "./steps/goal-plan-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
@@ -50,34 +49,6 @@ export function getGoalContentToken({
   rebuild,
 }: Pick<GoalContentInput, "goalId" | "rebuild">): string {
   return `goal-${rebuild ? "rebuild" : "content"}:${goalId}`;
-}
-
-async function reportBuildFailure({
-  context,
-  goalId,
-  last = true,
-}: {
-  context: GoalRunContext;
-  goalId: string;
-  last?: boolean;
-}) {
-  await Promise.all([
-    goalProgressStep(
-      {
-        entityId: goalId,
-        reason: "aiGenerationFailed",
-        status: "error",
-        step: WORKFLOW_ERROR_STEP,
-      },
-      { last },
-    ),
-    recordGoalBuildFailureStep({ generationId: context.workflowRunId, goalId }),
-    trackGenerationFailedStep({
-      analytics: context.analytics,
-      contentKind: "curriculum",
-      task: "goal-content",
-    }),
-  ]);
 }
 
 async function reconcileRestartedResearch({
@@ -190,10 +161,13 @@ async function buildGoal({
   context,
   initial,
   input,
+  onMade,
 }: {
   context: GoalRunContext;
   initial: GoalCurriculumInputs;
   input: GoalContentInput;
+  /** Paid as soon as it's there, so a rebuild asked for while the rest goes on has nothing of it. */
+  onMade?: () => Promise<void>;
 }): Promise<GoalContentResult> {
   const { goalId } = input;
   const rebuild = Boolean(input.rebuild);
@@ -218,6 +192,7 @@ async function buildGoal({
     return { goalId, speculativeLessonIds: [], status: "ready" };
   }
 
+  await onMade?.();
   const { curriculum, firstLesson, firstLessonId, inputs, researchId, scope } = built;
 
   const prepared = prepareAheadOfLearner({
@@ -266,12 +241,19 @@ async function loadInitialCurriculum({
   }
 
   const goalId = input.goalId;
-  const holdId = await findHoldStep(goalId, "goal");
+
+  const hold = await openGoalHoldStep({
+    goalId,
+    isBeingBuilt: Boolean(input.rebuild) && !initial.hasPlanGraph,
+    runId: workflowRunId,
+  });
+
+  const waitingHoldId = hold?.isOnceMade ? hold.holdId : null;
 
   const analytics = {
     distinctId: initial.goal.userId,
     goalId,
-    ...(holdId && { holdId }),
+    ...(hold?.holdId && { holdId: hold.holdId }),
     platform: input.platform,
   };
 
@@ -280,7 +262,7 @@ async function loadInitialCurriculum({
   const firstStop = openWithFirstStop({ context, inputs: initial });
 
   if (input.rebuild || !initial.startedCourse || initial.hasPlanGraph) {
-    return { context, firstStop, initial };
+    return { context, firstStop, initial, waitingHoldId };
   }
 
   try {
@@ -291,20 +273,24 @@ async function loadInitialCurriculum({
     await prepareCourseGoalPlanStep({ goalId: input.goalId, platform: input.platform ?? null });
     await updateCoursesBehind([initial.startedCourse.id]);
     const prepared = await loadGoalCurriculumStep(goalId);
-    return prepared ? { context, firstStop, initial: prepared } : null;
+
+    if (prepared) {
+      return { context, firstStop, initial: prepared, waitingHoldId };
+    }
   } catch (error) {
+    if (waitingHoldId) {
+      await settleHoldStep(waitingHoldId);
+    }
+
     await reportBuildFailure({ context, goalId });
     throw error;
   }
-}
 
-export async function reportMissingGoal(goalId: string): Promise<GoalContentResult> {
-  await goalProgressStep(
-    { entityId: goalId, reason: "notFound", status: "error", step: WORKFLOW_ERROR_STEP },
-    { last: true },
-  );
+  if (waitingHoldId) {
+    await settleHoldStep(waitingHoldId);
+  }
 
-  return { goalId, speculativeLessonIds: [], status: "missing" };
+  return null;
 }
 
 export async function goalContentWorkflow(input: GoalContentInput): Promise<GoalContentResult> {
@@ -322,13 +308,43 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
     return reportMissingGoal(goalId);
   }
 
-  const { context, firstStop, initial } = loaded;
+  const { waitingHoldId } = loaded;
+
+  if (!waitingHoldId) {
+    return runGoal({ input, loaded });
+  }
+
+  try {
+    return await runGoal({
+      input,
+      loaded,
+      onMade: () => settleHoldStep(waitingHoldId, { isMade: true }),
+    });
+  } finally {
+    // Only what never got there still waits.
+    await settleHoldStep(waitingHoldId);
+  }
+}
+
+/** `onMade` once there's a plan, which a company of Teams pays for whatever happens to what comes after it. */
+async function runGoal({
+  input,
+  loaded: { context, firstStop, initial },
+  onMade,
+}: {
+  input: GoalContentInput;
+  loaded: NonNullable<Awaited<ReturnType<typeof loadInitialCurriculum>>>;
+  onMade?: () => Promise<void>;
+}): Promise<GoalContentResult> {
+  const { goalId } = input;
 
   if (initial.isInstrumentPlan) {
     return finishInstrumentPlan(goalId);
   }
 
   if (initial.hasPlanGraph && !input.rebuild) {
+    await onMade?.();
+
     return prepareExistingPlan({
       context,
       firstStop,
@@ -347,5 +363,5 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
     return { goalId, speculativeLessonIds: [], status: "ready" };
   }
 
-  return buildGoal({ context, initial, input });
+  return buildGoal({ context, initial, input, onMade });
 }

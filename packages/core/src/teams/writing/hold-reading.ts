@@ -4,11 +4,15 @@ import { type PointCourse } from "../trainings/points/read-points";
 import { findLook, openWork } from "./course-work";
 import { type NotHeld, holdCourse } from "./hold-writing";
 
-/** Internal workflow bridge: a hold to look at a course again. `notOwed` once somebody else did, or is about to. */
+/**
+ * Internal workflow bridge: a hold to look at a course again. `notOwed` once somebody else did, or is about to. The ask
+ * that just wrote its lessons is `going`: it looks at them past a full limit, since they're there already.
+ */
 export async function holdReading({
+  going = false,
   requestId,
   ...course
-}: PointCourse & { requestId: string }): Promise<
+}: PointCourse & { going?: boolean; requestId: string }): Promise<
   NotHeld | { holdId: string | null; status: "held" } | { status: "notOwed" }
 > {
   const { courseId, organizationId } = course;
@@ -18,10 +22,16 @@ export async function holdReading({
       return { status: "notOwed" };
     }
 
-    const payer = { kind: "company", organizationId } as const;
-    const held = await holdCourse(tx, { now: new Date(), payer, requestId });
+    const held = await holdCourse(tx, {
+      courseId,
+      isLook: true,
+      now: new Date(),
+      payer: { kind: "company", organizationId },
+      requestId,
+      started: going,
+    });
 
-    if (held.status === "held") {
+    if (held.status === "held" && !going) {
       await openWork(tx, { by: requestId, courseId, kind: "look", organizationId });
     }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { type HeldLesson, type WritingPayer } from "../jobs";
+import { dropTired } from "../money/tried-enough";
 import { isPutAway, startLessons } from "./course-work";
 import { type NotHeld, holdLessons } from "./hold-writing";
 
@@ -48,8 +49,10 @@ export async function holdNamedLessons({
   payer,
   requestId,
 }: Named): Promise<{ held: HeldLesson[]; waiting: string[] }> {
-  const lessonIds = await listUnwritten({ beside, courseId, isFirst, payer });
   const now = new Date();
+  const { organizationId } = payer;
+  const unwritten = await listUnwritten({ beside, courseId, isFirst, payer });
+  const lessonIds = await dropTired(db, { lessonIds: unwritten, now, organizationId });
 
   const asked = await lessonIds.reduce<
     Promise<{ answer: NotHeld | { lessons: HeldLesson[]; status: "held" }; lessonId: string }[]>
@@ -66,7 +69,6 @@ export async function holdNamedLessons({
   const held = asked.flatMap(({ answer }) => (answer.status === "held" ? answer.lessons : []));
 
   if (held.length > 0) {
-    const { organizationId } = payer;
     const starting = held.map(({ lessonId }) => lessonId);
 
     await db.transaction((tx) =>

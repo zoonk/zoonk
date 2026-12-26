@@ -4,8 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { listCharges } from "../../_test-utils/company-learner";
 import { contractFixture, endContracts } from "../../_test-utils/contract-fixture";
-import { chargeHold } from "../../brands/billing/charges";
-import { settleHold } from "../../brands/billing/holds";
+import { chargeHold, settleHold } from "../../brands/billing/charges";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCompany } from "../_test-utils/teams-world";
 import { hasLivePlan } from "../has-live-plan";
@@ -55,7 +54,9 @@ describe("a company's money for AI", () => {
     await settleHold(id);
     await charge(await holdId({ organizationId, what: "call" }), 90_000);
     await charge(await holdId({ organizationId, what: "help" }), 2000);
-    await charge(await holdId({ organizationId, what: "newLesson" }), 500_000);
+    const lesson = await holdId({ organizationId, what: "newLesson" });
+    await charge(lesson, 500_000);
+    await settleHold(lesson, { isMade: true });
 
     const charges = await listCharges(organizationId);
 

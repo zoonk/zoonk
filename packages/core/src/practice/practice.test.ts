@@ -8,7 +8,7 @@ import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../_test-utils/company-learner";
-import { settleHoldInWrite } from "../brands/billing/holds";
+import { settleHoldInWrite } from "../brands/billing/charges";
 import { ask, get } from "../teams/_test-utils/ask-teams";
 import { innerOwn } from "../teams/_test-utils/capabilities";
 import { startPaying } from "../teams/_test-utils/paying-team";

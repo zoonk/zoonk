@@ -1194,6 +1194,14 @@ msgid "AI is paused until your first bill is paid."
 msgstr "첫 청구 금액이 결제될 때까지 AI가 일시 중지돼요."
 
 #: src/components/approve/decision-bar.tsx
+#: src/components/courses/use-refusals.ts
+#: src/components/lesson/lesson-to-come.tsx
+#: src/components/practice/use-practice-action.ts
+msgctxt "8KeV76"
+msgid "That’s a lot for one day. Try again tomorrow."
+msgstr "하루에 하기에는 너무 많아요. 내일 다시 시도해 보세요."
+
+#: src/components/approve/decision-bar.tsx
 msgctxt "aR9Hl_"
 msgid "Open everything first."
 msgstr "먼저 모든 항목을 열어 보세요."
@@ -3084,11 +3092,6 @@ msgstr "아직 답변이 필요한 질문이 있어요."
 msgctxt "ei4_X5"
 msgid "That’s too long for people to sign. Pick a shorter document."
 msgstr "서명을 받기에는 문서가 너무 길어요. 더 짧은 문서를 선택해 주세요."
-
-#: src/components/courses/use-refusals.ts
-msgctxt "8KeV76"
-msgid "That’s a lot for one day. Try again tomorrow."
-msgstr "하루에 하기에는 너무 많아요. 내일 다시 시도해 보세요."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "Xh_aQh"

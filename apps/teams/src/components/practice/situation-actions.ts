@@ -73,5 +73,10 @@ export async function testSituationAction(sent: Unchecked<z.infer<typeof testSch
 
   const { company, situationId } = parsed.data;
   const asked = await changeTeams(askSituationTest, { company, input: { situationId } });
-  return asked.status === "ready" ? null : FAILED;
+
+  if (asked.status === "ready") {
+    return null;
+  }
+
+  return asked.status === "refused" ? { ...FAILED, reason: asked.reason } : FAILED;
 }
