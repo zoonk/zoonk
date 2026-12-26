@@ -15,6 +15,7 @@ export const MINNESOTA: RequirementPlace = { country: "US", region: "MN" };
 export const NEW_YORK: RequirementPlace = { country: "US", region: "NY" };
 export const NEW_YORK_CITY: RequirementPlace = { city: "New York", country: "US", region: "NY" };
 export const OREGON: RequirementPlace = { country: "US", region: "OR" };
+export const TEXAS: RequirementPlace = { country: "US", region: "TX" };
 export const VIRGINIA: RequirementPlace = { country: "US", region: "VA" };
 
 const STATES = [

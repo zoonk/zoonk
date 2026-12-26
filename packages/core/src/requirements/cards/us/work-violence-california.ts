@@ -87,7 +87,7 @@ export const usWorkViolenceCalifornia: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: { kind: "silent", read: [CA_LABOR_6401_9.id] },
   basis: "law",
   before: [
     {
@@ -113,13 +113,33 @@ export const usWorkViolenceCalifornia: Requirement = {
       },
     },
   ],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [law("(g)")],
+      kind: "says",
+      words: {
+        en: "California can fine the company.",
+        es: "California puede multar a la empresa.",
+      },
+    },
+  ],
   groups: [
     {
       again: [{ from: [law("(e)(2)")], kind: "says", months: 12 }],
-      first: [{ kind: "silent", read: [CA_LABOR_6401_9.id] }],
+      first: [
+        {
+          countedFrom: "firstDay",
+          from: [law("(e)(2)")],
+          kind: "says",
+          limits: [],
+          words: {
+            en: "When the plan starts. The law sets no day for somebody new.",
+            es: "Cuando empieza el plan. La ley no define un día para alguien nuevo.",
+          },
+        },
+      ],
       from: [law("(b)")],
-      holds: [{ kind: "notRead" }],
+      holds: [{ kind: "silent", read: [CA_LABOR_6401_9.id] }],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [CA_LABOR_6401_9.id] }],
@@ -170,13 +190,6 @@ export const usWorkViolenceCalifornia: Requirement = {
       id: "emergencyPlan",
       mayStayOnPaper: [law("(c)(1)(B)")],
       template: { article: "Model written plan", text: CA_VIOLENCE_GUIDE.id },
-      without: {
-        from: [law("(g)")],
-        words: {
-          en: "Without one, California can fine the company.",
-          es: "Sin uno, California puede multar a la empresa.",
-        },
-      },
       words: {
         en: "Your plan against violence at work",
         es: "Tu plan contra la violencia en el trabajo",
@@ -237,6 +250,14 @@ export const usWorkViolenceCalifornia: Requirement = {
   who: {
     except: [
       {
+        for: { does: ["healthCare"], is: { hospitalOrHomeCare: true } },
+        from: [law("(b)(2)(A)")],
+        words: {
+          en: "Hospitals, care homes, home care, ambulances and drug treatment, which have a rule of their own",
+          es: "Hospitales, hogares de cuidado, cuidado a domicilio, ambulancias y tratamiento de adicciones, que tienen su propia regla",
+        },
+      },
+      {
         for: {
           count: { max: 9, of: "inWorkplaceAtOnce" },
           is: { followsSafetyProgram: true, openToPublic: false },
@@ -248,10 +269,10 @@ export const usWorkViolenceCalifornia: Requirement = {
         },
       },
     ],
-    from: [law("(b)")],
+    from: [law("(b)"), law("(b)(2)(E)")],
     words: {
-      en: "Almost every workplace in California. Out are places with fewer than 10 people that the public can’t enter, as long as they follow the state’s basic safety program, people working from a place they chose, and health care, which has its own rule.",
-      es: "Casi todos los lugares de trabajo de California. Quedan fuera los lugares con menos de 10 personas donde no entra el público, si siguen el programa básico de seguridad del estado, quien trabaja desde un lugar que eligió, y la atención médica, que tiene su propia regla.",
+      en: "Almost every workplace in California, an ordinary clinic too. A place is out only when fewer than 10 people work there at the same time, the public can’t enter and you follow the state’s basic safety program. Out too is whoever works from a place they chose.",
+      es: "Casi todos los lugares de trabajo de California, también una clínica común. Un lugar queda fuera solo cuando trabajan allí menos de 10 personas al mismo tiempo, no entra el público y sigues el programa básico de seguridad del estado. También queda fuera quien trabaja desde un lugar que eligió.",
     },
   },
 };

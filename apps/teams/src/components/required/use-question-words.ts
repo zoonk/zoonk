@@ -7,6 +7,9 @@ import { useFactQuestions } from "./question-words";
 export type Question = NonNullable<z.output<typeof answerLawQuestion.output>["question"]>;
 export type Activities = Extract<Question, { kind: "does" }>;
 
+/** Where a city has its state's name, so nobody takes one for the other. */
+const CITY_NAMES: Partial<Record<string, string>> = { "New York": "New York City" };
+
 function useActivityQuestion(): (about: Activities["about"]) => string {
   const t = useExtracted();
 
@@ -46,6 +49,17 @@ export function useQuestionWords(): (question: Question) => { detail?: string; q
 
     if (question.kind === "count") {
       return counts[question.of];
+    }
+
+    if (question.kind === "city") {
+      return {
+        question: t({
+          description:
+            "A question to a company in a state whose biggest city has a law of its own. {city} is such as New York City.",
+          message: "Do any of your people work in {city}?",
+          values: { city: CITY_NAMES[question.city] ?? question.city },
+        }),
+      };
     }
 
     if (question.kind === "does") {

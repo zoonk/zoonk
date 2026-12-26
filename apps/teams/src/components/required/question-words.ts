@@ -7,11 +7,17 @@ function useAmericanQuestions() {
   const t = useExtracted();
 
   return {
+    billsElectronically: {
+      question: t({
+        description: "A question to a clinic or another health care company in the United States.",
+        message: "Do you, or somebody for you, send bills to health insurers by computer?",
+      }),
+    },
     coveredByCcpa: {
       detail: t({
         description: "Under a question on whether California's privacy law covers a company.",
         message:
-          "It covers you when you do business there and make over 28 million dollars a year, or buy, sell or share the data of 100,000 people there.",
+          "It covers you when you do business there and make over 28 million dollars a year, buy, sell or share the data of 100,000 people or homes there, or get half of your money or more from selling or sharing it.",
       }),
       question: t({
         description:
@@ -47,8 +53,15 @@ function useAmericanQuestions() {
     hasLoneWorkers: {
       question: t({
         description:
-          "A question to a hotel, a shop or a cleaning company in Washington State, about people whom no colleague sees while they work.",
-        message: "Does anybody work alone, where no colleague sees them?",
+          "A question to a hotel, a shop or a cleaning or security company in Washington State.",
+        message:
+          "Does a cleaner, a guard, a housekeeper or room service work with nobody close by, half the time or more?",
+      }),
+    },
+    hasSafetyCommittee: {
+      question: t({
+        description: "A question to a company in New York, where people may set one up themselves.",
+        message: "Did your people set up a safety committee?",
       }),
     },
     helpNearby: {
@@ -57,6 +70,25 @@ function useAmericanQuestions() {
           "A question to a company in the United States. No means somebody there has to know first aid.",
         message:
           "Is there a clinic or hospital close by that would treat anybody who gets hurt at work?",
+      }),
+    },
+    hospitalOrHomeCare: {
+      detail: t({
+        description: "Under a question to a health care company in California.",
+        message: "An ordinary clinic or a dentist isn’t one of these.",
+      }),
+      question: t({
+        description: "A question to a health care company in California.",
+        message:
+          "Do patients stay overnight, or do you care for people at home, run ambulances or treat addiction?",
+      }),
+    },
+    keepsMassachusettsData: {
+      question: t({
+        description:
+          "A question to a company in the United States, whichever its state, about a law of Massachusetts.",
+        message:
+          "Do you keep the card, bank account, driver’s license or Social Security number of anybody who lives in Massachusetts?",
       }),
     },
     openToPublic: {

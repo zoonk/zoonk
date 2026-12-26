@@ -1,22 +1,25 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, WASHINGTON_STATE } from "./places";
+import { NOT_READ } from "../unsaid";
+import { foodHandlerGroups } from "./food-handlers-groups";
+import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "./places";
 import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
-import { FL_FOOD } from "./texts/south";
+import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
 import { WA_FOOD } from "./texts/washington";
 import { IL_FOOD, OR_FOOD } from "./texts/west-and-midwest";
-
-const california = (article: string) => ({ article, text: CA_FOOD.id });
-const florida = (article: string) => ({ article, text: FL_FOOD.id });
-const washington = (article: string) => ({ article, text: WA_FOOD.id });
-const illinois = { article: "Training for food handlers", text: IL_FOOD.id };
-const oregon = { article: "Food handler card", text: OR_FOOD.id };
 
 export const usFoodHandlers: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [california("(b)(3)"), florida("(1)"), illinois, oregon, washington("69.06.010")],
+      from: [
+        { article: "(b)(3)", text: CA_FOOD.id },
+        { article: "(1)", text: FL_FOOD.id },
+        { article: "Training for food handlers", text: IL_FOOD.id },
+        { article: "Food handler card", text: OR_FOOD.id },
+        { article: "(d)", text: TX_FOOD.id },
+        { article: "69.06.010", text: WA_FOOD.id },
+      ],
       id: "course",
       words: {
         en: "Handling food safely: clean hands, right temperatures, no mixing of raw and cooked, and allergies",
@@ -24,112 +27,143 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       },
     },
     {
+      by: "person",
+      for: { places: [WASHINGTON_STATE] },
+      from: [{ article: "69.06.050", text: WA_FOOD.id }],
+      id: "before-the-card",
+      who: { en: "Somebody at the company", es: "Alguien de la empresa" },
+      words: {
+        en: "Until they have the card, how to handle food safely, said before the first day",
+        es: "Hasta que tenga la tarjeta, cómo manejar alimentos sin riesgo, explicado antes del primer día",
+      },
+    },
+    {
+      by: "person",
+      for: { groups: ["food-managers"] },
+      from: [
+        { article: "(a)", text: CA_FOOD_MANAGER.id },
+        { article: "509.039", text: FL_FOOD_MANAGER.id },
+        { article: "(b)", text: TX_FOOD.id },
+      ],
+      id: "manager",
+      who: { en: "A certifier the state accepts", es: "Una entidad que el estado acepta" },
+      words: {
+        en: "The food safety exam for managers",
+        es: "El examen de seguridad alimentaria para gerentes",
+      },
+    },
+    {
       by: "company",
-      from: [california("(g)"), florida("(6)(a)"), washington("69.06.010")],
+      from: [
+        { article: "(g)", text: CA_FOOD_MANAGER.id },
+        { article: "(6)(a)", text: FL_FOOD.id },
+        { article: "509.039", text: FL_FOOD_MANAGER.id },
+        { article: "(e)", text: TX_FOOD.id },
+        { article: "(a)", text: TX_FOOD.id },
+      ],
       id: "cards",
-      keptAs: "record",
       todo: { en: "Keep everybody’s card", es: "Guardar la tarjeta de cada persona" },
       words: {
         en: "Everybody’s card or certificate, ready for an inspection",
         es: "La tarjeta o el certificado de cada persona, a mano para una inspección",
       },
     },
-    {
-      by: "person",
-      for: { places: [CALIFORNIA] },
-      from: [{ article: "(a)", text: CA_FOOD_MANAGER.id }],
-      id: "manager",
-      who: { en: "A certifier the state accepts", es: "Una entidad que el estado acepta" },
-      words: {
-        en: "One person who also passed the food safety exam",
-        es: "Una persona que además aprobó el examen de seguridad alimentaria",
-      },
-    },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
-  groups: [
-    {
-      again: [
-        {
-          for: { places: [WASHINGTON_STATE] },
-          from: [washington("69.06.010")],
-          kind: "says",
-          months: 24,
-        },
-        {
-          from: [california("(a)(2)"), florida("(5)"), illinois, oregon],
-          kind: "says",
-          months: 36,
-        },
-      ],
-      first: [
-        {
-          countedFrom: "newRole",
-          for: { places: [FLORIDA] },
-          from: [florida("(5)")],
-          kind: "says",
-          limits: [{ days: 60 }],
-        },
-        {
-          countedFrom: "newRole",
-          for: { places: [WASHINGTON_STATE] },
-          from: [washington("69.06.050")],
-          kind: "says",
-          limits: [{ days: 14 }],
-        },
-        {
-          countedFrom: "newRole",
-          from: [california("(a)(1)"), illinois, oregon],
-          kind: "says",
-          limits: [{ days: 30 }],
-        },
-      ],
-      from: [california("(a)(1)"), florida("(5)"), illinois, oregon, washington("69.06.010")],
-      holds: [{ kind: "notRead" }],
-      id: "them",
-      lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["food", "restaurantOrBar"] }],
-      starts: [{ kind: "notRead" }],
-      who: { en: "Everybody who prepares or serves food", es: "Quien prepara o sirve comida" },
-    },
-  ],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: [NOT_READ],
+  groups: foodHandlerGroups,
   id: "us-food-handlers",
   languages: ["es"],
   name: { en: "Food safety", es: "Seguridad de los alimentos" },
   online: [
     {
-      from: [california("(b)(2)"), florida("(1)"), illinois, oregon],
+      for: { places: [CALIFORNIA] },
+      from: [
+        { article: "(b)(2)", text: CA_FOOD.id },
+        { article: "(c)", text: CA_FOOD.id },
+      ],
       kind: "says",
       words: {
-        en: "Often, from a provider the state accepts, since it’s their card that counts.",
-        es: "A menudo, con un proveedor que el estado acepta, porque lo que cuenta es su tarjeta.",
+        en: "Yes, from a provider the state accepts, since it’s their card that counts.",
+        es: "Sí, con un proveedor que el estado acepta, porque lo que cuenta es su tarjeta.",
       },
     },
+    NOT_READ,
   ],
-  places: [CALIFORNIA, FLORIDA, ILLINOIS, OREGON, WASHINGTON_STATE],
+  places: [CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE],
   proof: {
-    keepFor: [{ kind: "notRead" }],
+    keepFor: [NOT_READ],
     keeps: [
       {
+        fields: ["personName", "date"],
+        for: { places: [FLORIDA] },
+        from: [
+          { article: "(5), proof", text: FL_FOOD.id },
+          { article: "(6)(a)", text: FL_FOOD.id },
+          { article: "509.039", text: FL_FOOD_MANAGER.id },
+        ],
+        kind: "says",
+        words: {
+          en: "Each person’s name, date of birth, the day of the training and which program it was, and the managers’ certificates.",
+          es: "El nombre y la fecha de nacimiento de cada persona, el día y el programa de la capacitación, y los certificados de los gerentes.",
+        },
+      },
+      {
         fields: [],
-        from: [california("(a)(1)"), florida("(5)"), illinois, oregon, washington("69.06.010")],
+        for: { places: [TEXAS] },
+        from: [
+          { article: "(a)", text: TX_FOOD.id },
+          { article: "(e)", text: TX_FOOD.id },
+        ],
+        kind: "says",
+        words: {
+          en: "Everybody’s certificate at the place, and the manager’s on the wall where customers see it.",
+          es: "El certificado de cada persona en el lugar, y el del gerente en la pared, a la vista de los clientes.",
+        },
+      },
+      {
+        fields: [],
+        for: { places: [CALIFORNIA, ILLINOIS] },
+        from: [
+          { article: "(g)", text: CA_FOOD_MANAGER.id },
+          { article: "Training for food handlers", text: IL_FOOD.id },
+        ],
         kind: "says",
         words: {
           en: "Everybody’s card or certificate, where an inspector can see it.",
           es: "La tarjeta o el certificado de cada persona, donde un inspector pueda verlo.",
         },
       },
+      NOT_READ,
     ],
   },
   subject: "food",
-  texts: [CA_FOOD, CA_FOOD_MANAGER, FL_FOOD, IL_FOOD, OR_FOOD, WA_FOOD],
+  texts: [
+    CA_FOOD,
+    CA_FOOD_MANAGER,
+    FL_FOOD,
+    FL_FOOD_MANAGER,
+    IL_FOOD,
+    OR_FOOD,
+    TX_FOOD,
+    TX_FOOD_ANSWERS,
+    WA_FOOD,
+  ],
   who: {
-    from: [california("(a)(1)"), florida("(5)"), illinois, oregon, washington("69.06.010")],
+    from: [
+      { article: "(a)(1)", text: CA_FOOD.id },
+      { article: "(e)", text: CA_FOOD.id },
+      { article: "(1)", text: FL_FOOD.id },
+      { article: "Training for food handlers", text: IL_FOOD.id },
+      { article: "Food handler card", text: OR_FOOD.id },
+      { article: "(d)", text: TX_FOOD.id },
+      { article: "(c)", text: TX_FOOD.id },
+      { article: "69.06.050", text: WA_FOOD.id },
+    ],
     words: {
-      en: "Restaurants, cafes and other places that make or serve food in California, Florida, Illinois, Oregon and Washington State. Some counties have a card of their own.",
-      es: "Restaurantes, cafés y otros lugares que preparan o sirven comida en California, Florida, Illinois, Oregon y el estado de Washington. Algunos condados tienen su propia tarjeta.",
+      en: "Places that make, serve or store food in California, Florida, Illinois, Oregon, Texas and Washington State. Each state leaves some out: grocery stores and school kitchens in California, and places with only packaged food in Texas. Some counties have a card of their own.",
+      es: "Lugares que preparan, sirven o guardan comida en California, Florida, Illinois, Oregon, Texas y el estado de Washington. Cada estado deja fuera a algunos: supermercados y cocinas de escuelas en California, y lugares con comida solo empacada en Texas. Algunos condados tienen su propia tarjeta.",
     },
   },
 });

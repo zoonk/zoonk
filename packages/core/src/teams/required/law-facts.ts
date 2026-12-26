@@ -21,6 +21,8 @@ const lawFactsSchema = z.object({
   is: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).default({}),
   /** What it said nobody there does. What's in neither this nor its `work` was never answered. */
   not: z.array(z.enum(ACTIVITIES)).default([]),
+  /** Cities it said nobody works in, whose laws ask for more than their state's. */
+  notIn: z.array(z.string()).default([]),
   riskGrade: z.int().min(1).max(MAX_RISK_GRADE).optional(),
   skipped: z.array(z.string()).default([]),
 });
@@ -87,7 +89,7 @@ function toCity(typed: string): string {
 /** A size nobody typed is only what we counted, or more. */
 export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
   const { city, country, region, size, team } = company;
-  const { counts, is, not, riskGrade } = readLawFacts(company);
+  const { counts, is, not, notIn, riskGrade } = readLawFacts(company);
   const does = company.work.filter((activity) => isActivity(activity));
 
   return {
@@ -100,7 +102,7 @@ export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
       ...does.map((activity) => [activity, true] as const),
     ]),
     is,
-    place: { country, ...(city && { city: toCity(city) }), ...(region && { region }) },
+    place: { country, notIn, ...(city && { city: toCity(city) }), ...(region && { region }) },
     riskGrade,
   };
 }

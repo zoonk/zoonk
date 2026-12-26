@@ -1,5 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
+import { CA_BLOOD } from "./texts/california-work";
 import { OSHA_BLOOD } from "./texts/osha";
 
 const source = (article: string) => ({ article, text: OSHA_BLOOD.id });
@@ -61,7 +62,7 @@ export const usBlood: LawWithoutCourse = describeLaw({
       reaches: [{ does: ["touchesBlood"] }],
       starts: [
         {
-          from: [source("(g)(2)(v)")],
+          from: [source("(g)(2)(v)"), { article: "(g)(2)(E)", text: CA_BLOOD.id }],
           kind: "says",
           words: { en: "The tasks change", es: "Cambian las tareas" },
         },
@@ -105,7 +106,7 @@ export const usBlood: LawWithoutCourse = describeLaw({
     ],
   },
   subject: "bloodAndNeedles",
-  texts: [OSHA_BLOOD],
+  texts: [OSHA_BLOOD, CA_BLOOD],
   who: {
     from: [source("(b)"), source("(g)(2)(i)")],
     words: {

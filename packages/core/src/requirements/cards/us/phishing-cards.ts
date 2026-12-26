@@ -1,6 +1,5 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
 import { CISA_PASSWORDS, CISA_SOCIAL } from "./lesson-texts";
-import { MASSACHUSETTS } from "./places";
 import { MA_201_CMR_17 } from "./texts/east";
 import {
   CISA_PHISHING,
@@ -183,11 +182,11 @@ export const usPhishingCards: Requirement = {
       },
     },
     {
-      for: { places: [MASSACHUSETTS] },
+      for: { is: { keepsMassachusettsData: true } },
       from: [{ article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id }],
       words: {
-        en: "In Massachusetts, companies that keep people’s names with their card, account or ID numbers: ongoing training on security",
-        es: "En Massachusetts, empresas que guardan nombres junto con números de tarjeta, cuenta o identificación: capacitación continua en seguridad",
+        en: "Companies anywhere that keep the names of people in Massachusetts with their card, account or ID numbers: ongoing training on security",
+        es: "Empresas de cualquier lugar que guardan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación: capacitación continua en seguridad",
       },
     },
   ],

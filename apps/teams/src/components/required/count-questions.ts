@@ -19,6 +19,12 @@ export function useCountQuestions(): Record<Count, { detail?: string; question: 
         message: "How many people does the law count?",
       }),
     },
+    hotelRooms: {
+      question: t({
+        description: "A question to a hotel or motel in the United States.",
+        message: "How many rooms do you have for guests?",
+      }),
+    },
     inState: {
       question: t({
         description: "A question to a company, about its people in its own state alone.",
@@ -43,6 +49,13 @@ export function useCountQuestions(): Record<Count, { detail?: string; question: 
         description:
           "A question to a small company in the United States, whose law counts contractors too.",
         message: "How many people is it, with the contractors you use regularly?",
+      }),
+    },
+    screensInPlace: {
+      question: t({
+        description:
+          "A question to a company in Maine about computer screens. Cash registers don't count.",
+        message: "How many screens do you have in one place? Leave out cash registers.",
       }),
     },
     shopStaffInState: {

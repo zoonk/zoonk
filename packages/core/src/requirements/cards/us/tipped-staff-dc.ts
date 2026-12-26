@@ -1,65 +1,90 @@
-import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
+import { NOT_READ, silent } from "../unsaid";
 import { WASHINGTON_DC } from "./places";
 import { DC_TIPPED } from "./texts/east";
-
-const source = (article: string) => ({ article, text: DC_TIPPED.id });
-
-const shared = {
-  again: [
-    { for: { groups: ["managers"] }, from: [source("(b)(3) and (c)")], kind: "says", months: 24 },
-    { kind: "notRead" },
-  ],
-  first: [
-    { countedFrom: "firstDay", from: [source("(b)(1)")], kind: "says", limits: [{ days: 90 }] },
-  ],
-  from: [source("(b) and (c)")],
-  holds: [{ kind: "notRead" }],
-  lasts: [{ kind: "notRead" }],
-  reaches: [{ is: { paysTippedWage: true } }],
-  starts: [{ kind: "notRead" }],
-} satisfies Partial<LawGroup>;
 
 export const usTippedStaffDc: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("(a)(3)")],
+      from: [{ article: "(a)(3)", text: DC_TIPPED.id }],
       id: "course",
       words: {
-        en: "Answering, stepping in and preventing harassment by colleagues, managers and customers",
-        es: "Responder, intervenir y prevenir el acoso de colegas, jefes y clientes",
+        en: "Sexual harassment by coworkers, managers and customers: how to answer it, step in and prevent it",
+        es: "El acoso sexual de colegas, supervisores y clientes: cómo responder, intervenir y prevenirlo",
       },
     },
     {
       by: "company",
-      from: [source("(d)")],
+      from: [{ article: "(d)", text: DC_TIPPED.id }],
       id: "report",
       todo: {
-        en: "Tell the Office of Human Rights who took it",
-        es: "Avisar a la Oficina de Derechos Humanos quién la tomó",
+        en: "Tell D.C.’s office who finished it",
+        es: "Avisar a la oficina de D.C. quién la terminó",
       },
       words: {
-        en: "Telling D.C.’s Office of Human Rights within 30 business days of each training",
-        es: "Avisar a la Oficina de Derechos Humanos de D. C. en 30 días hábiles después de cada capacitación",
+        en: "Telling D.C.’s office who finished it, within 30 working days",
+        es: "Avisar a la oficina de D.C. quién la terminó, en 30 días hábiles",
       },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: [NOT_READ],
   groups: [
     {
-      ...shared,
+      again: [silent(DC_TIPPED)],
+      first: [
+        {
+          countedFrom: "firstDay",
+          from: [{ article: "(b)(1)", text: DC_TIPPED.id }],
+          kind: "says",
+          limits: [{ days: 90 }],
+          words: {
+            en: "Not whoever took it in the last 2 years.",
+            es: "No quien la tomó en los últimos 2 años.",
+          },
+        },
+      ],
+      from: [{ article: "(a) and (b)", text: DC_TIPPED.id }],
+      holds: [NOT_READ],
       id: "everybody",
       isEveryone: true,
-      who: { en: "Everybody, owners too", es: "Todo el personal, también los dueños" },
+      lasts: [silent(DC_TIPPED)],
+      reaches: [{ is: { paysTippedWage: true } }],
+      starts: [silent(DC_TIPPED)],
+      who: { en: "Everybody who works there", es: "Toda persona que trabaja allí" },
     },
     {
-      ...shared,
+      again: [{ from: [{ article: "(b)(3)", text: DC_TIPPED.id }], kind: "says", months: 24 }],
+      first: [
+        {
+          countedFrom: "firstDay",
+          from: [{ article: "(b)(1)", text: DC_TIPPED.id }],
+          kind: "says",
+          limits: [{ days: 90 }],
+        },
+      ],
+      from: [{ article: "(b)(3)", text: DC_TIPPED.id }],
+      holds: [NOT_READ],
       id: "managers",
+      lasts: [silent(DC_TIPPED)],
       leads: true,
+      reaches: [{ is: { paysTippedWage: true } }],
+      starts: [silent(DC_TIPPED)],
       who: { en: "Whoever leads people", es: "Quien tiene gente a cargo" },
+    },
+    {
+      again: [{ from: [{ article: "(c)", text: DC_TIPPED.id }], kind: "says", months: 24 }],
+      first: [silent(DC_TIPPED)],
+      from: [{ article: "(c)", text: DC_TIPPED.id }],
+      holds: [NOT_READ],
+      id: "owners",
+      lasts: [silent(DC_TIPPED)],
+      reaches: [{ is: { paysTippedWage: true } }],
+      starts: [silent(DC_TIPPED)],
+      who: { en: "Owners and operators", es: "Dueños y operadores" },
     },
   ],
   id: "us-tipped-staff-dc",
@@ -70,23 +95,39 @@ export const usTippedStaffDc: LawWithoutCourse = describeLaw({
   },
   online: [
     {
-      from: [source("(a)(1) and (b)")],
+      from: [
+        { article: "(b)(1)", text: DC_TIPPED.id },
+        { article: "(a)(1) and (b)", text: DC_TIPPED.id },
+      ],
       kind: "says",
       words: {
         en: "Yes, from D.C.’s own office or a provider on its list. A course of ours wouldn’t count.",
-        es: "Sí, de la oficina de D. C. o de alguien de su lista. Un curso nuestro no contaría.",
+        es: "Sí, de la propia oficina de D.C. o de un proveedor de su lista. Un curso nuestro no contaría.",
       },
     },
   ],
   places: [WASHINGTON_DC],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: {
+    keepFor: [silent(DC_TIPPED)],
+    keeps: [
+      {
+        fields: ["personName", "date"],
+        from: [{ article: "(d)", text: DC_TIPPED.id }],
+        kind: "says",
+        words: {
+          en: "What you sent D.C.’s office for each person.",
+          es: "Lo que enviaste a la oficina de D.C. por cada persona.",
+        },
+      },
+    ],
+  },
   subject: "tippedStaff",
   texts: [DC_TIPPED],
   who: {
-    from: [source("(b) and (c)")],
+    from: [{ article: "(a) and (b)", text: DC_TIPPED.id }],
     words: {
       en: "Businesses in Washington, D.C., that pay anybody the lower wage for people who get tips.",
-      es: "Negocios de Washington, D. C., que pagan a alguien el salario reducido por propinas.",
+      es: "Negocios de Washington, D.C., que pagan a alguien el salario más bajo para quien recibe propinas.",
     },
   },
 });

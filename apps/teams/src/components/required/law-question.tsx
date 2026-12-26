@@ -169,22 +169,33 @@ function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }
     ));
   }
 
-  return (
-    question.kind === "is" &&
-    [true, false].map((is) => (
-      <Button
-        disabled={busy}
-        key={String(is)}
-        onClick={() => onAnswer({ fact: question.fact, is, kind: "is" })}
-        size="lg"
-        variant="outline"
-      >
-        {is
-          ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
-          : t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
-      </Button>
-    ))
-  );
+  const toAnswer = (is: boolean): Answer | null => {
+    if (question.kind === "city") {
+      return { city: question.city, is, kind: "city" };
+    }
+
+    return question.kind === "is" ? { fact: question.fact, is, kind: "is" } : null;
+  };
+
+  return [true, false].map((is) => {
+    const answer = toAnswer(is);
+
+    return (
+      answer && (
+        <Button
+          disabled={busy}
+          key={String(is)}
+          onClick={() => onAnswer(answer)}
+          size="lg"
+          variant="outline"
+        >
+          {is
+            ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
+            : t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
+        </Button>
+      )
+    );
+  });
 }
 
 export function LawQuestion({ company, question }: { company: string; question: Question }) {

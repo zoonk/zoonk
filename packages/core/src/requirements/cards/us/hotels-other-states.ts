@@ -38,15 +38,15 @@ export const usHotelsOtherStates: LawWithoutCourse = describeLaw({
   languages: ["es"],
   name: { en: "Human trafficking, for hotels", es: "Trata de personas, para hoteles" },
   online: [{ kind: "notRead" }],
-  places: listOtherStates("CA", "FL", "MD", "MN", "NY", "VA"),
+  places: listOtherStates("CA", "FL", "MD", "MN", "NY", "TX", "VA"),
   proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "hotelTrafficking",
   texts: [DHS_HOTELS],
   who: {
     from: source,
     words: {
-      en: "More states order it than the ones we read. We couldn’t open the laws of Connecticut, Rhode Island and Texas. Ask whoever gave you your license.",
-      es: "Más estados la piden que los que leímos. No pudimos abrir las leyes de Connecticut, Rhode Island y Texas. Pregunta a quien te dio la licencia.",
+      en: "More states order it than the ones we read. Connecticut and Rhode Island do, and we couldn’t open their laws. Ask whoever gave you your license.",
+      es: "Más estados la piden que los que leímos. Connecticut y Rhode Island la piden, y no pudimos abrir sus leyes. Pregunta a quien te dio la licencia.",
     },
   },
 });

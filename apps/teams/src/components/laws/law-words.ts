@@ -78,6 +78,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
   const t = useExtracted();
 
   return {
+    billsElectronically: t("Health care that bills insurers by computer"),
     coveredByCcpa: t("Companies under California’s privacy law"),
     endedContracts: t("Companies with contracts that ended"),
     followsSafetyProgram: t("Companies that follow a safety program"),
@@ -97,7 +98,9 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "NR-5 is a Brazilian safety rule, and one person can represent it in a company.",
       message: "Companies with an NR-5 representative",
     }),
+    hasSafetyCommittee: t("Companies with a safety committee"),
     helpNearby: t("Places near a clinic or hospital"),
+    hospitalOrHomeCare: t("Hospitals, care homes, home care and ambulances"),
     inNis2Scope: t({
       description: "NIS2 is a European law on cybersecurity, and keeps its name.",
       message: "Companies under NIS2",
@@ -110,6 +113,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
       message: "A workplace’s first CIPA",
     }),
+    keepsMassachusettsData: t("Companies that keep card or ID numbers of people in Massachusetts"),
     largeUkOrganization: t("Large companies"),
     needsFirstAiders: t("Companies that need first-aiders"),
     openToPublic: t("Places open to the public"),

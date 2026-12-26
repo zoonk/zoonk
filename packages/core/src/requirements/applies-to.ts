@@ -3,6 +3,7 @@ import {
   ACTIVITIES,
   type Activity,
   COMPANY_FACTS,
+  COUNTS,
   type CompanyFact,
   type Count,
   type LawCard,
@@ -10,6 +11,9 @@ import {
   type RequirementCondition,
   type RequirementPlace,
 } from "./requirement-contract";
+
+/** `notIn`: cities it said it isn't in, for one that never typed its own. */
+export type KnownPlace = RequirementPlace & { notIn?: readonly string[] };
 
 /** A fact left out isn't known, and neither is an activity: only `false` says nobody does it. */
 export type RequirementFacts = {
@@ -19,7 +23,7 @@ export type RequirementFacts = {
   /** Of one card's groups. Left out, the question is whether it reaches anybody in the company. */
   groups?: readonly string[];
   is?: Partial<Record<CompanyFact, boolean>>;
-  place: RequirementPlace;
+  place: KnownPlace;
   riskGrade?: number;
 };
 
@@ -27,6 +31,8 @@ export type MissingFact =
   | { activity: Activity; kind: "does" }
   | { fact: CompanyFact; kind: "is" }
   | { kind: "count"; of: Count }
+  /** Whether it works in this city, whose law asks for more than its state's. */
+  | { city: string; kind: "city" }
   /** Its state, or its nation of the United Kingdom. */
   | { country: string; kind: "region" }
   | { kind: "riskGrade" };
@@ -35,10 +41,12 @@ export type MissingFact =
 const COUNT_BOUNDS: Record<Count, "apart" | "beyond" | "within"> = {
   company: "within",
   countedInSpain: "beyond",
+  hotelRooms: "apart",
   inState: "within",
   inWorkplace: "within",
   inWorkplaceAtOnce: "within",
   peopleWithContractors: "beyond",
+  screensInPlace: "apart",
   shopStaffInState: "within",
   warehouseStaffInPlace: "apart",
   warehouseStaffInState: "apart",
@@ -95,17 +103,30 @@ function covers(place: RequirementPlace, { city, country, region }: RequirementP
 /** Holds, doesn't, or turns on these. */
 type Part = boolean | readonly MissingFact[];
 
+/** Where it may be, while it never said its city, and didn't say it isn't in this one. */
+function isCityOpen(city: string | undefined, known: KnownPlace): boolean {
+  return city !== undefined && known.city === undefined && !known.notIn?.includes(city);
+}
+
 /** A company that never said its state could be in any of them, so it's asked before a law is left out. */
-export function decidePlace(places: readonly RequirementPlace[], known: RequirementPlace): Part {
+export function decidePlace(places: readonly RequirementPlace[], known: KnownPlace): Part {
   if (places.some((place) => covers(place, known))) {
     return true;
   }
 
-  const isInSome =
-    known.region === undefined &&
-    places.some(({ region, ...place }) => region !== undefined && covers(place, known));
+  if (known.region === undefined) {
+    const isInSome = places.some(
+      ({ region, ...place }) => region !== undefined && covers(place, known),
+    );
 
-  return isInSome && [{ country: known.country, kind: "region" }];
+    return isInSome && [{ country: known.country, kind: "region" }];
+  }
+
+  const cities = places
+    .filter(({ city, ...place }) => isCityOpen(city, known) && covers(place, known))
+    .flatMap(({ city }) => (city ? [{ city, kind: "city" as const }] : []));
+
+  return cities.length > 0 && cities;
 }
 
 type Range = { max?: number; min?: number };
@@ -114,13 +135,29 @@ function isWithin({ max = Infinity, min = 0 }: Range, value: number) {
   return value >= min && value <= max;
 }
 
+/** Nobody's asked how many work in their state who said how many work in its shops, when that's enough. */
+const PART_OF: Partial<Record<Count, Count>> = {
+  inWorkplaceAtOnce: "inWorkplace",
+  shopStaffInState: "inState",
+};
+
+function countParts(of: Count, counts: NonNullable<RequirementFacts["counts"]>): number {
+  const parts = COUNTS.filter((count) => PART_OF[count] === of);
+  return Math.max(0, ...parts.map((count) => counts[count] ?? 0));
+}
+
 /** The fewest and the most there can be, from what the company said of itself. */
-function boundCount(of: Count, { atLeast = 0, company }: NonNullable<RequirementFacts["counts"]>) {
+function boundCount(of: Count, counts: NonNullable<RequirementFacts["counts"]>) {
+  const { atLeast = 0, company } = counts;
+  const whole = PART_OF[of];
   const bound = of === "company" ? "same" : COUNT_BOUNDS[of];
 
   return {
-    least: bound === "same" || bound === "beyond" ? (company ?? atLeast) : 0,
-    most: bound === "same" || bound === "within" ? (company ?? Infinity) : Infinity,
+    least: bound === "same" || bound === "beyond" ? (company ?? atLeast) : countParts(of, counts),
+    most: Math.min(
+      bound === "same" || bound === "within" ? (company ?? Infinity) : Infinity,
+      (whole && counts[whole]) ?? Infinity,
+    ),
   };
 }
 
@@ -261,17 +298,18 @@ function decideExceptions({ who: { except = [] } }: LawCard, facts: RequirementF
 
 export function decideReach(card: LawCard, facts: RequirementFacts): Reach {
   const here = decidePlace(card.places, facts.place);
+  const groups = decideGroups(card.groups, facts);
 
-  if (here === false) {
+  if (here === false || groups.reaches === "no") {
     return { reaches: "no" };
   }
 
+  // A city's own law matters only to a company that does what it's about, so that may be asked first.
   if (here !== true) {
-    return { missing: here, reaches: "maybe" };
+    return toMaybe([groups, { missing: here, reaches: "maybe" }]) ?? groups;
   }
 
-  const reach = decideGroups(card.groups, facts);
-  return reach.reaches === "yes" ? decideExceptions(card, facts) : reach;
+  return groups.reaches === "yes" ? decideExceptions(card, facts) : groups;
 }
 
 /** What isn't known doesn't hold. */
@@ -280,11 +318,11 @@ export function holdsFor(condition: RequirementCondition, facts: RequirementFact
 }
 
 /** One a company didn't say its state or its city for could be any of them. */
-function mayCover({ city, region, ...place }: RequirementPlace, known: RequirementPlace): boolean {
+function mayCover({ city, region, ...place }: RequirementPlace, known: KnownPlace): boolean {
   return covers(
     {
       ...place,
-      ...(known.city !== undefined && { city }),
+      ...(!isCityOpen(city, known) && { city }),
       ...(known.region !== undefined && { region }),
     },
     known,

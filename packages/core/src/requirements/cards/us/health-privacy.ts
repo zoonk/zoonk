@@ -11,7 +11,10 @@ const privacy = (article: string) => ({ article, text: HIPAA_PRIVACY.id });
 const security = (article: string) => ({ article, text: HIPAA_SECURITY.id });
 const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
 
-const healthCare: RequirementCondition = { does: ["healthCare"] };
+const healthCare: RequirementCondition = {
+  does: ["healthCare"],
+  is: { billsElectronically: true },
+};
 
 export const usHealthPrivacy: Requirement = {
   asks: [
@@ -139,7 +142,20 @@ export const usHealthPrivacy: Requirement = {
   groups: [
     {
       again: [{ kind: "silent", read: [HIPAA_PRIVACY.id] }],
-      first: [{ kind: "silent", read: [HIPAA_PRIVACY.id] }],
+      first: [
+        {
+          countedFrom: "firstDay",
+          for: healthCare,
+          from: [privacy("164.530(b)(2)(i)(B)")],
+          kind: "says",
+          limits: [],
+          words: {
+            en: "Soon after they join. The rule sets no number of days.",
+            es: "Poco después de entrar. La norma no define un número de días.",
+          },
+        },
+        { kind: "silent", read: [HIPAA_SECURITY.id] },
+      ],
       from: [
         privacy("164.530(b)(1)"),
         security("164.308(a)(5)(i)"),

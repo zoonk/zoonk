@@ -4,8 +4,8 @@ import {
   type RequirementCondition,
 } from "../../requirement-contract";
 import { CA_CCPA_ANSWERS, CFR_16_682 } from "./lesson-texts";
-import { CALIFORNIA, MASSACHUSETTS } from "./places";
-import { CA_PRIVACY_7100 } from "./texts/california-customers";
+import { CALIFORNIA } from "./places";
+import { CA_CONSUMER_PRIVACY, CA_PRIVACY_7100 } from "./texts/california-customers";
 import { MA_201_CMR_17 } from "./texts/east";
 import { FTC_PERSONAL_INFORMATION, FTC_SAFEGUARDS } from "./texts/federal";
 import { NY_BUSINESS_899_BB } from "./texts/new-york";
@@ -94,6 +94,20 @@ export const usCustomerData: Requirement = {
     },
     {
       by: "company",
+      for: { is: { coveredByCcpa: true }, places: [CALIFORNIA] },
+      from: [{ article: "7100(b)", text: CA_PRIVACY_7100.id }],
+      id: "training-policy",
+      todo: {
+        en: "With 10 million people’s data, write how you train",
+        es: "Con datos de 10 millones de personas, escribir cómo capacitas",
+      },
+      words: {
+        en: "A written policy on this training, once you buy, sell or share the data of 10 million people or more in a year",
+        es: "Una política por escrito sobre esta capacitación, si compras, vendes o compartes datos de 10 millones de personas o más en un año",
+      },
+    },
+    {
+      by: "company",
       from: [ftc("Employee Training"), ftc("5. Plan ahead")],
       id: "data-rules",
       keptAs: "part",
@@ -175,11 +189,11 @@ export const usCustomerData: Requirement = {
   online: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
   orderedFor: [
     {
-      for: { places: [MASSACHUSETTS] },
+      for: { is: { keepsMassachusettsData: true } },
       from: [{ article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id }],
       words: {
-        en: "In Massachusetts, companies that keep people’s names with their card, account or ID numbers: ongoing training, temporary staff too",
-        es: "En Massachusetts, empresas que guardan nombres junto con números de tarjeta, cuenta o identificación: capacitación continua, también para el personal temporal",
+        en: "Companies anywhere that keep the names of people in Massachusetts with their card, account or ID numbers: ongoing training, temporary staff too",
+        es: "Empresas de cualquier lugar que guardan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación: capacitación continua, también para el personal temporal",
       },
     },
     {
@@ -192,7 +206,7 @@ export const usCustomerData: Requirement = {
     },
     {
       for: answersInCalifornia,
-      from: [CALIFORNIA_RULE],
+      from: [CALIFORNIA_RULE, { article: "(d)(1)", text: CA_CONSUMER_PRIVACY.id }],
       words: {
         en: "In companies under California’s privacy law, whoever answers questions about people’s data: all of that law’s rules",
         es: "En empresas sujetas a la ley de privacidad de California, quien responde preguntas sobre datos personales: todas las reglas de esa ley",
@@ -206,6 +220,7 @@ export const usCustomerData: Requirement = {
   },
   subject: "customerData",
   texts: [
+    CA_CONSUMER_PRIVACY,
     FTC_PERSONAL_INFORMATION,
     MA_201_CMR_17,
     FTC_SAFEGUARDS,

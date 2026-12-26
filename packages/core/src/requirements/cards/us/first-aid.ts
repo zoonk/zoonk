@@ -1,14 +1,15 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
+import { NOT_READ, silent } from "../unsaid";
+import { CALIFORNIA } from "./places";
+import { CA_FIRST_AID } from "./texts/california-work";
 import { OSHA_FIRST_AID } from "./texts/osha";
-
-const source = [{ article: "(b)", text: OSHA_FIRST_AID.id }];
 
 export const usFirstAid: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "person",
-      from: source,
+      from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
       id: "course",
       who: { en: "A first aid instructor", es: "Un instructor de primeros auxilios" },
       words: {
@@ -17,42 +18,63 @@ export const usFirstAid: LawWithoutCourse = describeLaw({
       },
     },
     {
+      by: "person",
+      for: { places: [CALIFORNIA] },
+      from: [{ article: "(b)", text: CA_FIRST_AID.id }],
+      id: "california",
+      who: { en: "A first aid instructor", es: "Un instructor de primeros auxilios" },
+      words: {
+        en: "A course as good as the Red Cross’s",
+        es: "Un curso tan bueno como el de la Cruz Roja",
+      },
+    },
+    {
       by: "company",
-      from: source,
+      from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
       id: "supplies",
       todo: { en: "Keep first aid supplies at hand", es: "Tener a mano un botiquín" },
       words: { en: "First aid supplies within reach", es: "Un botiquín al alcance" },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: silent(OSHA_FIRST_AID),
+  before: [NOT_READ],
+  cost: [NOT_READ],
   groups: [
     {
-      again: [{ kind: "silent", read: [OSHA_FIRST_AID.id] }],
-      first: [{ kind: "notRead" }],
-      from: source,
-      holds: [{ kind: "notRead" }],
-      id: "them",
-      lasts: [{ kind: "notRead" }],
-      reaches: [{ is: { helpNearby: false } }],
-      starts: [{ kind: "notRead" }],
+      again: [silent(OSHA_FIRST_AID)],
+      first: [silent(OSHA_FIRST_AID)],
+      from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
+      holds: [NOT_READ],
+      id: "first-aiders",
+      lasts: [silent(OSHA_FIRST_AID)],
+      reaches: [],
+      starts: [silent(OSHA_FIRST_AID)],
       who: { en: "At least one person", es: "Al menos una persona" },
     },
   ],
   id: "us-first-aid",
   languages: ["es"],
   name: { en: "First aid", es: "Primeros auxilios" },
-  online: [{ kind: "notRead" }],
+  online: [silent(OSHA_FIRST_AID)],
   places: [{ country: "US" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: { keepFor: [silent(OSHA_FIRST_AID)], keeps: [silent(OSHA_FIRST_AID)] },
   subject: "firstAid",
-  texts: [OSHA_FIRST_AID],
+  texts: [OSHA_FIRST_AID, CA_FIRST_AID],
   who: {
-    from: source,
+    except: [
+      {
+        for: { is: { helpNearby: true } },
+        from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
+        words: {
+          en: "Places with a clinic or hospital close by that treats everybody who gets hurt there",
+          es: "Lugares con una clínica u hospital cerca que atiende a toda persona que se lastima allí",
+        },
+      },
+    ],
+    from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
     words: {
-      en: "Every workplace with no clinic or hospital near it. The rule doesn’t say how near.",
-      es: "Todo lugar de trabajo sin una clínica u hospital cerca. La norma no dice qué tan cerca.",
+      en: "Every workplace, unless a clinic or a hospital close by treats everybody who gets hurt there. The rule doesn’t say how close.",
+      es: "Todo lugar de trabajo, salvo si una clínica u hospital cercano atiende a toda persona que se lastima allí. La norma no dice qué tan cerca.",
     },
   },
 });

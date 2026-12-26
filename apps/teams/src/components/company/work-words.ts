@@ -62,7 +62,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {a clinic, dentist, lab or care home} other {A clinic, dentist, lab or care home}}",
       { place },
     ),
-    heat: t("{place, select, inside {working in the heat} other {Working in the heat}}", { place }),
+    heat: t(
+      "{place, select, inside {working in the heat, a hot kitchen too} other {Working in the heat, a hot kitchen too}}",
+      { place },
+    ),
     heightsOver2Meters: t(
       "{place, select, inside {working more than 2 meters up} other {Working more than 2 meters up}}",
       { place },
@@ -72,8 +75,16 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {moving heavy things by hand} other {Moving heavy things by hand}}",
       { place },
     ),
+    longScreenDays: t(
+      "{place, select, inside {working on a screen for more than 4 hours in a row, every day} other {Working on a screen for more than 4 hours in a row, every day}}",
+      { place },
+    ),
+    loudNoise: t(
+      "{place, select, inside {working in noise so loud they raise their voice to each other} other {Working in noise so loud they raise their voice to each other}}",
+      { place },
+    ),
     machines: t(
-      "{place, select, inside {running, cleaning or repairing machines} other {Running, cleaning or repairing machines}}",
+      "{place, select, inside {cleaning or repairing machines, or running them} other {Cleaning or repairing machines, or running them}}",
       { place },
     ),
     nightlife: t(
@@ -85,6 +96,9 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}",
       { place },
     ),
+    respirators: t("{place, select, inside {wearing a respirator} other {Wearing a respirator}}", {
+      place,
+    }),
     restaurantOrBar: t(
       "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}",
       { place },

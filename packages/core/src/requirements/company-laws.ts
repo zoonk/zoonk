@@ -38,10 +38,14 @@ type ActivityQuestion = {
 /** Whoever picks the first may take the others for said. */
 const GOES_WITH: Partial<Record<Activity, readonly Activity[]>> = {
   buildingWork: ["couldFall", "heightsOver2Meters"],
+  callCenter: ["longScreenDays"],
   cleansBuildings: ["chemicals"],
   healthCare: ["touchesBlood"],
   hotel: ["food", "alcohol"],
+  machines: ["loudNoise"],
   nightlife: ["alcohol"],
+  office: ["longScreenDays"],
+  protectiveEquipment: ["respirators"],
   restaurantOrBar: ["food", "alcohol"],
   warehouse: ["lifting", "forklifts"],
 };
@@ -53,6 +57,7 @@ const GOES_WITH: Partial<Record<Activity, readonly Activity[]>> = {
 const QUESTION_ORDER: readonly MissingFact["kind"][] = [
   "region",
   "does",
+  "city",
   "is",
   "count",
   "riskGrade",

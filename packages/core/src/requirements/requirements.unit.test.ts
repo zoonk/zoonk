@@ -93,7 +93,7 @@ function listClaims(card: LawCard): [string, Claim][] {
 }
 
 /** Places whose texts still wait for their own words. Each lane takes its own out, and the last one this list. */
-const WITHOUT_WORDS_YET = new Set(["BR", "DE", "ES", "EU", "FR", "GB", "PT", "US"]);
+const WITHOUT_WORDS_YET = new Set(["BR", "DE", "ES", "EU", "FR", "GB", "PT"]);
 
 function getDuplicates(ids: readonly string[]): string[] {
   return ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -239,6 +239,7 @@ describe(decideReach, () => {
       "us-work-violence-california",
       {
         counts: { inWorkplaceAtOnce: 4 },
+        does: { healthCare: false },
         is: { followsSafetyProgram: true, openToPublic: true },
         place: { country: "US", region: "CA" },
       },

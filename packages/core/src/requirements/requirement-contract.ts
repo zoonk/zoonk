@@ -3,6 +3,8 @@ import { type lawWithoutCourseSchema, type requirementSchema } from "./requireme
 
 /** What a company answers with yes or no, each because a law's own words turn on it. */
 export const COMPANY_FACTS = [
+  /** It, or somebody for it, sends claims to health plans by computer. */
+  "billsElectronically",
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
   /** Within the last six months. Spain counts them. */
@@ -18,13 +20,19 @@ export const COMPANY_FACTS = [
   "hasExtinguishers",
   "hasLoneWorkers",
   "hasNr5Representative",
+  /** New York's, which people there set up themselves. */
+  "hasSafetyCommittee",
   /** A clinic or hospital near work treats whoever gets hurt there. */
   "helpNearby",
+  /** A hospital, a care home with nurses, care at home, an ambulance or a drug treatment program. */
+  "hospitalOrHomeCare",
   /** Essential or important under the European Union's NIS2 directive. */
   "inNis2Scope",
   /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
   "inSapin2Scope",
   "isFirstCipa",
+  /** Card, account or ID numbers of anybody who lives in Massachusetts, wherever the company is. */
+  "keepsMassachusettsData",
   /** Two of three: over £36 million in sales, £18 million in assets or 250 employees. */
   "largeUkOrganization",
   /** Its own look at first aid says it needs trained people, not only somebody in charge. */
@@ -70,8 +78,13 @@ const TASKS = [
   /** Brazil's own line, where falling from lower than that isn't in its rule. */
   "heightsOver2Meters",
   "lifting",
+  /** More than 4 hours in a row, every day. */
+  "longScreenDays",
+  /** 85 decibels, where people beside each other have to shout. */
+  "loudNoise",
   "machines",
   "protectiveEquipment",
+  "respirators",
   "touchesBlood",
 ] as const;
 
@@ -84,12 +97,14 @@ export const COUNTS = [
   "company",
   /** Spain's: contracts of the last six months and people from agencies count too. */
   "countedInSpain",
+  "hotelRooms",
   "inState",
   "inWorkplace",
   /** At any given time in the fullest place, which two shifts of six never make twelve. */
   "inWorkplaceAtOnce",
   /** California's: contractors it uses regularly count too. */
   "peopleWithContractors",
+  "screensInPlace",
   /** Whoever works in a shop, and not in the office behind it. */
   "shopStaffInState",
   /** Every company of the same owner together. */

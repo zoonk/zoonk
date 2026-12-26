@@ -121,18 +121,42 @@ describe("the hardest laws", () => {
 
   it("leaves a small place in California out only when all three things are so", () => {
     const card = findCard("us-work-violence-california");
-    const small = { ...california, counts: { inWorkplaceAtOnce: 9 } };
+    const small = { ...california, counts: { inWorkplaceAtOnce: 9 }, does: only() };
     const is = { followsSafetyProgram: true, openToPublic: false };
 
     const told = [
       { ...small, is },
       { ...small, is: { ...is, followsSafetyProgram: false } },
       { ...small, is: { ...is, openToPublic: true } },
-      { ...california, counts: { inWorkplaceAtOnce: 10 }, is },
+      { ...small, counts: { inWorkplaceAtOnce: 10 }, is },
       { ...small, is: { openToPublic: false } },
     ].map((facts) => decideReach(card, facts).reaches);
 
     expect(told).toStrictEqual(["no", "yes", "yes", "yes", "maybe"]);
+  });
+});
+
+describe("New York City’s own rules", () => {
+  const place = { country: "US", region: "NY" };
+  const cafe = { does: only("food"), place };
+  const card = findCard("us-food-managers");
+
+  it("asks a company in the state whether it works there, and never settles it before", () => {
+    expect(decideReach(card, cafe)).toStrictEqual({
+      missing: [{ city: "New York", kind: "city" }],
+      reaches: "maybe",
+    });
+
+    expect(decideReach(card, { ...cafe, place: { ...place, notIn: ["New York"] } }).reaches).toBe(
+      "no",
+    );
+  });
+
+  it("takes the place of what we couldn’t say of the state", () => {
+    const there = { ...cafe, place: { ...place, city: "New York" } };
+
+    expect(decideReach(card, there).reaches).toBe("yes");
+    expect(decideReach(findCard("us-food-other-states"), there).reaches).toBe("no");
   });
 });
 

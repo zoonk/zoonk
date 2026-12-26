@@ -1,69 +1,141 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
+import { NOT_READ, silent } from "../unsaid";
 import { NEW_YORK } from "./places";
 import { NY_WAREHOUSES, NY_WAREHOUSE_SIZES } from "./texts/new-york-work";
 
-const source = (article: string) => ({ article, text: NY_WAREHOUSES.id });
+const BIG: LawWithoutCourse["groups"][number]["reaches"] = [
+  { count: { min: 100, of: "warehouseStaffInPlace" }, does: ["warehouse"] },
+  { count: { min: 1000, of: "warehouseStaffInState" }, does: ["warehouse"] },
+];
 
 export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("(4)")],
+      from: [{ article: "(4)(a) to (c)", text: NY_WAREHOUSES.id }],
       id: "course",
       words: {
-        en: "The first signs of a back or joint injury, what causes it, and how to lift, carry and pause",
-        es: "Las primeras señales de una lesión de espalda o articulaciones, qué la causa, y cómo cargar y hacer pausas",
+        en: "The first signs of injury from lifting, what causes it, and how to lower the risk, a slower pace included",
+        es: "Las primeras señales de una lesión por cargar, qué la causa y cómo bajar el riesgo, también con un ritmo más lento",
+      },
+    },
+    {
+      by: "person",
+      from: [{ article: "(4)(d)", text: NY_WAREHOUSES.id }],
+      id: "your-program",
+      who: { en: "Somebody who knows your program", es: "Alguien que conoce tu programa" },
+      words: {
+        en: "Your own program against injuries, and what your medical adviser says to do about one",
+        es: "Tu propio programa contra lesiones, y qué hacer con una según tu asesor médico",
+      },
+    },
+    {
+      by: "lesson",
+      from: [{ article: "(4)(e)", text: NY_WAREHOUSES.id }],
+      id: "rights",
+      words: {
+        en: "Safety committees, and the right to report a danger or an injury",
+        es: "Los comités de seguridad, y el derecho a avisar de un peligro o una lesión",
+      },
+    },
+    {
+      by: "person",
+      from: [{ article: "(4)(f)", text: NY_WAREHOUSES.id }],
+      id: "retaliation",
+      who: { en: "Somebody who knows your program", es: "Alguien que conoce tu programa" },
+      words: {
+        en: "That nobody may be punished for it, and what you do to a manager who does",
+        es: "Que nadie puede sufrir un castigo por eso, y qué haces con quien supervisa y lo hace",
       },
     },
     {
       by: "company",
-      everyMonths: 12,
-      from: [source("(2)")],
+      from: [
+        { article: "(1)", text: NY_WAREHOUSES.id },
+        { article: "(2)", text: NY_WAREHOUSES.id },
+      ],
       id: "evaluation",
-      todo: { en: "Review how people work", es: "Revisar cómo trabaja la gente" },
+      todo: {
+        en: "Write your program against injuries",
+        es: "Escribir tu programa contra lesiones",
+      },
       words: {
-        en: "A written look at each kind of job, reviewed every year",
-        es: "Una evaluación por escrito de cada tipo de trabajo, revisada cada año",
+        en: "A program against injuries, and somebody competent who looks at each kind of job in writing",
+        es: "Un programa contra lesiones, y alguien competente que revise por escrito cada tipo de trabajo",
       },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  before: [
+    {
+      from: [{ article: "(1)", text: NY_WAREHOUSES.id }],
+      kind: "says",
+      words: { en: "Your program against injuries", es: "Tu programa contra lesiones" },
+    },
+  ],
+  cost: [NOT_READ],
   groups: [
     {
-      again: [{ from: [source("(4)")], kind: "says", months: 12 }],
-      first: [{ kind: "notRead" }],
-      from: [source("(1) and (4)"), { article: "(4) and (7)", text: NY_WAREHOUSE_SIZES.id }],
-      holds: [{ kind: "notRead" }],
-      id: "them",
-      lasts: [{ kind: "notRead" }],
-      reaches: [
-        { count: { min: 100, of: "inWorkplace" }, does: ["warehouse"] },
-        { count: { min: 1000, of: "inState" }, does: ["warehouse"] },
+      again: [
+        {
+          from: [{ article: "(4)", text: NY_WAREHOUSES.id }],
+          kind: "says",
+          months: 12,
+          words: {
+            en: "In paid time, during normal hours.",
+            es: "En tiempo pagado, en el horario normal.",
+          },
+        },
       ],
-      starts: [{ kind: "notRead" }],
-      who: {
-        en: "Whoever moves goods by hand, and their supervisors",
-        es: "Quien mueve mercancía a mano, y quien supervisa",
-      },
+      first: [silent(NY_WAREHOUSES)],
+      from: [{ article: "(4)", text: NY_WAREHOUSES.id }],
+      holds: [NOT_READ],
+      id: "handlers",
+      lasts: [silent(NY_WAREHOUSES)],
+      reaches: BIG,
+      starts: [silent(NY_WAREHOUSES)],
+      who: { en: "Whoever moves goods by hand", es: "Quien mueve mercancía a mano" },
+    },
+    {
+      again: [
+        {
+          from: [{ article: "(4)", text: NY_WAREHOUSES.id }],
+          kind: "says",
+          months: 12,
+          words: {
+            en: "In paid time, during normal hours.",
+            es: "En tiempo pagado, en el horario normal.",
+          },
+        },
+      ],
+      first: [silent(NY_WAREHOUSES)],
+      from: [{ article: "(4)", text: NY_WAREHOUSES.id }],
+      holds: [NOT_READ],
+      id: "managers",
+      lasts: [silent(NY_WAREHOUSES)],
+      leads: true,
+      reaches: BIG,
+      starts: [silent(NY_WAREHOUSES)],
+      who: { en: "Whoever leads them", es: "Quien supervisa a esa gente" },
     },
   ],
   id: "us-warehouses-new-york",
   languages: ["es"],
   name: { en: "Lifting in a warehouse, New York", es: "Levantar cargas en un almacén, Nueva York" },
-  offeredIn: [{ from: [source("(4)")], languages: ["personsOwn"] }],
-  online: [{ kind: "notRead" }],
+  online: [silent(NY_WAREHOUSES)],
   places: [NEW_YORK],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "lifting",
   texts: [NY_WAREHOUSES, NY_WAREHOUSE_SIZES],
   who: {
-    from: [source("(1) and (4)"), { article: "(4) and (7)", text: NY_WAREHOUSE_SIZES.id }],
+    from: [
+      { article: "(4)", text: NY_WAREHOUSE_SIZES.id },
+      { article: "(7)", text: NY_WAREHOUSE_SIZES.id },
+    ],
     words: {
-      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state.",
-      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1000 en todos sus almacenes del estado.",
+      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state, counting other companies of the same owner. Wholesalers, online shops and couriers count as warehouses too.",
+      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1,000 en todos sus almacenes del estado, contando otras empresas del mismo dueño. Mayoristas, tiendas en línea y mensajerías también cuentan como almacenes.",
     },
   },
 });

@@ -239,6 +239,7 @@ export const euAiHiring: Requirement = {
       id: "ai-overseer",
       lasts: [{ kind: "silent", read: [AI_ACT.id] }],
       reaches: [{ is: { usesHiringAi: true } }],
+      since,
       starts: [{ kind: "notRead" }],
       who: {
         de: "Wer die KI bei der Personalauswahl überwacht",

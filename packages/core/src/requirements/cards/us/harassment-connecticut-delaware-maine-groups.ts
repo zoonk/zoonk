@@ -41,12 +41,12 @@ const shared = {
     },
     {
       countedFrom: "firstDay",
-      from: [delaware("(g)(2)(a)"), maine("3")],
+      from: [delaware("(g)(2)(a)"), maine("(3)")],
       kind: "says",
       limits: [{ months: 12 }],
     },
   ],
-  from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("3")],
+  from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("(3)")],
   holds: [{ kind: "notRead" }],
   lasts: [
     { for: { places: [CONNECTICUT] }, from: [WHO_IN_CONNECTICUT], kind: "says", minutes: 2 * HOUR },
@@ -75,7 +75,7 @@ export const harassmentGroups: LawGroup[] = [
       },
       {
         countedFrom: "newRole",
-        from: [delaware("(g)(4)(a)"), maine("3")],
+        from: [delaware("(g)(4)(a)"), maine("(3)")],
         kind: "says",
         limits: [{ months: 12 }],
       },

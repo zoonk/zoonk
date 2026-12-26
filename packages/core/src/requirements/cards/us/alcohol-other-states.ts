@@ -45,8 +45,8 @@ export const usAlcoholOtherStates: LawWithoutCourse = describeLaw({
   who: {
     from: source,
     words: {
-      en: "We haven’t read the alcohol rules of every state. Some order this training by law, and we couldn’t open the law of Illinois. Ask whoever gave you your license.",
-      es: "No leímos las reglas de alcohol de cada estado. Algunos piden esta capacitación por ley, y no pudimos abrir la de Illinois. Pregunta a quien te dio la licencia.",
+      en: "We haven’t read the alcohol rules of every state. Some order this training by law. Illinois does, and we couldn’t open its law. Ask whoever gave you your license.",
+      es: "No leímos las reglas de alcohol de cada estado. Algunos piden esta capacitación por ley. Illinois la pide, y no pudimos abrir su ley. Pregunta a quien te dio la licencia.",
     },
   },
 });

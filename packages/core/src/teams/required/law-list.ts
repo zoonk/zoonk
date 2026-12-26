@@ -43,6 +43,7 @@ const factSchema = z.enum(COMPANY_FACTS);
 const activitySchema = z.enum(ACTIVITIES);
 
 const factQuestions = [
+  z.object({ city: z.string(), kind: z.literal("city") }),
   z.object({ fact: factSchema, kind: z.literal("is") }),
   z.object({ kind: z.literal("count"), of: countSchema }),
   z.object({ country: z.string(), kind: z.literal("region") }),
@@ -54,6 +55,7 @@ const missingSchema = z.discriminatedUnion("kind", [
   ...factQuestions,
 ]) satisfies z.ZodType<MissingFact>;
 
+const citySchema = companyFactsSchema.shape.city.unwrap();
 const aboutSchema = z.enum(["more", "tasks", "workplaces"]);
 
 const questionSchema = z.discriminatedUnion("kind", [
@@ -140,6 +142,7 @@ export const readLawList = defineTeamsRead({
 const answerSchema = z.discriminatedUnion("kind", [
   /** What it skipped is asked again. */
   z.strictObject({ kind: z.literal("askAgain") }),
+  z.strictObject({ city: citySchema, is: z.boolean(), kind: z.literal("city") }),
   z.strictObject({
     count: z.int().min(0).max(MAX_PEOPLE),
     kind: z.literal("count"),
@@ -193,6 +196,8 @@ function withAnswer(
   switch (answer.kind) {
     case "askAgain":
       return { ...known, skipped: [] };
+    case "city":
+      return answer.is ? known : { ...known, notIn: [...new Set([...known.notIn, answer.city])] };
     case "count":
       return answer.of === "company"
         ? known
@@ -226,6 +231,7 @@ export const answerLawQuestion = defineTeamsChange({
 
     const changed = {
       lawFacts,
+      ...(answer.kind === "city" && answer.is && { city: answer.city }),
       ...(answer.kind === "region" && { region: answer.region }),
       ...(answer.kind === "does" && { work: [...new Set([...company.work, ...answer.picked])] }),
       ...(answer.kind === "count" && answer.of === "company" && { size: answer.count }),

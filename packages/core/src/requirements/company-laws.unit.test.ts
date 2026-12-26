@@ -22,7 +22,13 @@ function only(...done: Activity[]): RequirementFacts["does"] {
 const NEW_YORK_SHOP: RequirementFacts = {
   counts: { company: 148, shopStaffInState: 148 },
   does: { ...NOTHING, forklifts: true, retail: true },
-  is: { handlesHealthRecords: false, hasExtinguishers: true, helpNearby: true },
+  is: {
+    handlesHealthRecords: false,
+    hasExtinguishers: true,
+    hasSafetyCommittee: false,
+    helpNearby: true,
+    keepsMassachusettsData: false,
+  },
   place: { city: "New York", country: "US", region: "NY" },
 };
 
@@ -175,13 +181,15 @@ describe(getNextLawQuestion, () => {
   it("offers only the kinds of work a law of that place names", () => {
     expect(listAsked("TX")).toContain("healthCare");
     expect(listAsked("TX")).not.toContain("office");
-    expect(listAsked("ME")).toContain("office");
+    expect(listAsked("ME")).not.toContain("alcohol");
 
     const elsewhere = Object.fromEntries(
       ACTIVITIES.filter((activity) => isWorkplace(activity)).map((place) => [place, false]),
     );
 
     expect(listAsked("TX", elsewhere)).toContain("forklifts");
+    expect(listAsked("TX", elsewhere)).not.toContain("longScreenDays");
+    expect(listAsked("ME", elsewhere)).toContain("longScreenDays");
   });
 
   it("has nothing left to ask once every answer is in", () => {
@@ -300,6 +308,7 @@ describe("a law we have no course for", () => {
   const spain = { place: { country: "ES" } };
   const california = { place: { country: "US", region: "CA" } };
   const texas = { place: { country: "US", region: "TX" } };
+  const ohio = { place: { country: "US", region: "OH" } };
 
   it.each<[string, string, RequirementFacts, string]>([
     ["a tapas bar: food", "eu-food", { ...spain, does: only("restaurantOrBar") }, "yes"],
@@ -325,9 +334,10 @@ describe("a law we have no course for", () => {
       "no",
     ],
     ["a cafe in California", "us-food-handlers", { ...california, does: only("food") }, "yes"],
-    // We haven't read Texas's own rules, so nobody there is told that one asks, nor that none does.
-    ["a cafe in Texas", "us-food-other-states", { ...texas, does: only("food") }, "maybe"],
-    ["an office in Texas", "us-food-other-states", { ...texas, does: only("office") }, "no"],
+    ["a cafe in Texas", "us-food-handlers", { ...texas, does: only("food") }, "yes"],
+    // We haven't read Ohio's own rules, so nobody there is told that one asks, nor that none does.
+    ["a cafe in Ohio", "us-food-other-states", { ...ohio, does: only("food") }, "maybe"],
+    ["an office in Ohio", "us-food-other-states", { ...ohio, does: only("office") }, "no"],
     [
       "a bar in São Paulo",
       "br-women-at-risk",
@@ -341,7 +351,7 @@ describe("a law we have no course for", () => {
   it("is never counted as asked while its text is an open question", () => {
     const card = findLawCard("us-food-other-states");
 
-    expect(card && isAskedOf(card, { ...texas, does: only("food") })).toBe(false);
+    expect(card && isAskedOf(card, { ...ohio, does: only("food") })).toBe(false);
   });
 });
 

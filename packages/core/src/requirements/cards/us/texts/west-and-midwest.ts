@@ -1,6 +1,17 @@
 import { type OfficialText } from "../../../requirement-contract";
 
 export const CHICAGO_HARASSMENT: OfficialText = {
+  articles: {
+    "Frequently Asked Questions": "Within the first calendar week of an employee's employment.",
+    "Frequently Asked Questions, July 1 to June 30":
+      "The training must be conducted on an annual basis between July 1 - June 30.",
+    "Frequently Asked Questions, training records":
+      "Employers are required to maintain training records for a period of at least five years.",
+    "Links to templates: Policy & Notice Requirements":
+      "all employers in the city of Chicago must have a written policy on sexual harassment.",
+    "Training Requirements & Materials":
+      "all employers must provide the following training annually: One hour of sexual harassment prevention for all employees (2 hours for supervisors/managers) One hour of bystander training for all employees",
+  },
   id: "chicago-harassment",
   name: "Chicago’s page on sexual harassment",
   readOn: "2026-12-23",
@@ -9,6 +20,10 @@ export const CHICAGO_HARASSMENT: OfficialText = {
 };
 
 export const IL_FOOD: OfficialText = {
+  articles: {
+    "Training for food handlers":
+      "employees should receive training within 30 days of hire and may be required to renew their training every three years. Food establishments should maintain copies of their food employees' training records",
+  },
   id: "il-food-handlers",
   name: "Illinois health department on food handlers",
   readOn: "2026-12-26",
@@ -17,6 +32,19 @@ export const IL_FOOD: OfficialText = {
 };
 
 export const IL_HARASSMENT: OfficialText = {
+  articles: {
+    "2-109(B)":
+      "What sexual harassment is under Illinois law … Real examples of conduct that counts as unlawful sexual harassment … Legal protections and remedies available under federal and state law … Your responsibilities as an employer to prevent, investigate, and address sexual harassment",
+    "Option 2: Create your own training":
+      "You can develop your own program as long as it covers these four areas",
+    "Required Workplace Policies":
+      "Maintain a written sexual harassment policy and include it in your employee handbook.",
+    "Required Workplace Postings": "Post these notices where employees can see them",
+    "Sexual Harassment Prevention Requirements":
+      "Most employers are required to provide sexual harassment prevention training to their employees.",
+    "Sexual Harassment Prevention Trainings":
+      "Provide sexual harassment prevention training to all employees once a year.",
+  },
   id: "il-harassment",
   name: "Illinois’ page on harassment training",
   readOn: "2026-12-23",
@@ -25,6 +53,14 @@ export const IL_HARASSMENT: OfficialText = {
 };
 
 export const IL_RESTAURANTS: OfficialText = {
+  articles: {
+    "2-110(B)":
+      "required to establish a written sexual harassment prevention policy, in English and Spanish, and provide a copy to their employees within the employee's first calendar week of employment.",
+    "2-110(C)":
+      "specific conduct, activities, or videos related to the restaurant or bar industry; … an explanation of manager liability and responsibility under the law; and … English and Spanish language options.",
+    "Minimum Standards; Definitions":
+      "is defined as any business that is primarily engaged in the sale of ready-to-eat food for immediate consumption, including, but not limited to, restaurants, coffee shops, cafeterias, and sandwich stands",
+  },
   id: "il-restaurants",
   name: "Illinois’ standards for restaurants and bars",
   readOn: "2026-12-23",
@@ -33,6 +69,16 @@ export const IL_RESTAURANTS: OfficialText = {
 };
 
 export const MN_HOTELS: OfficialText = {
+  articles: {
+    "subdivision 2(a)":
+      "each employee who works on site, including but not limited to any owner, operator, or manager, receives the training described in paragraph (c) within the later of 90 days of the time of hire",
+    "subdivision 2(a), every year":
+      "and annually thereafter. The operator of each hotel or motel shall annually certify, in an employee roster or in each employee's personnel file, that each employee has received the training approved by the commissioner.",
+    "subdivision 2(b)":
+      "the operator of each hotel and motel shall conduct an ongoing awareness campaign for employees",
+    "subdivision 2(c)":
+      "what sex trafficking is in order to raise awareness of it; … how to recognize potential victims of sex trafficking",
+  },
   id: "mn-157-177",
   name: "Minnesota Statutes 157.177",
   readOn: "2026-12-26",
@@ -41,6 +87,10 @@ export const MN_HOTELS: OfficialText = {
 };
 
 export const OR_ALCOHOL: OfficialText = {
+  articles: {
+    "How to get a permit":
+      "Temporary Service Permits will only be issued once a person has completed the application, paid the fee AND completed the server education",
+  },
   id: "or-alcohol",
   name: "Oregon’s alcohol service permits",
   readOn: "2026-12-26",
@@ -49,6 +99,10 @@ export const OR_ALCOHOL: OfficialText = {
 };
 
 export const OR_FOOD: OfficialText = {
+  articles: {
+    "Food handler card":
+      "Food service workers are required to get a food handler card within 30 days of beginning work. The cost of the card is $10.00 and the card is valid for three years.",
+  },
   id: "or-food-handlers",
   name: "Oregon health authority on food handlers",
   readOn: "2026-12-26",

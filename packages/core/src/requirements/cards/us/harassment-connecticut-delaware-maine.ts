@@ -23,7 +23,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   asks: [
     {
       by: "lesson",
-      from: [CONNECTICUT_CONTENT, delaware("(g)(3)(a) and (b)"), maine("3")],
+      from: [CONNECTICUT_CONTENT, delaware("(g)(3)(a) and (b)"), maine("(3)")],
       id: "what-it-is",
       words: {
         en: "What sexual harassment is, with examples, and that it’s against the law",
@@ -36,7 +36,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
         connecticut("Public Acts 19-16 and 19-93"),
         CONNECTICUT_CONTENT,
         delaware("(g)(3)(c)"),
-        maine("3"),
+        maine("(3)"),
       ],
       id: "laws",
       words: {
@@ -47,7 +47,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     {
       by: "lesson",
       for: { places: [DELAWARE, MAINE] },
-      from: [delaware("(g)(3)(c) and (d)"), maine("3")],
+      from: [delaware("(g)(3)(c) and (d)"), maine("(3)")],
       id: "where-to-complain",
       words: {
         en: "How to complain in the company and to the state, and how to reach the state",
@@ -57,7 +57,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     {
       by: "lesson",
       for: { places: [DELAWARE, MAINE] },
-      from: [delaware("(g)(3)(e)"), maine("3")],
+      from: [delaware("(g)(3)(e)"), maine("(3)")],
       id: "retaliation",
       words: { en: "No punishing somebody who complains", es: "No castigar a quien denuncia" },
     },
@@ -74,7 +74,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     {
       by: "lesson",
       for: { groups: ["managers"], places: [DELAWARE, MAINE] },
-      from: [delaware("(g)(4)"), maine("3")],
+      from: [delaware("(g)(4)"), maine("(3)")],
       id: "managers",
       words: {
         en: "What managers must do to prevent it and to act right away",
@@ -188,14 +188,14 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   places: [CONNECTICUT, DELAWARE, MAINE],
   proof: {
     keepFor: [
-      { after: "training", for: { places: [MAINE] }, from: [maine("4")], kind: "says", years: 3 },
+      { after: "training", for: { places: [MAINE] }, from: [maine("(4)")], kind: "says", years: 3 },
       { kind: "notRead" },
     ],
     keeps: [
       {
         fields: ["personName"],
         for: { places: [MAINE] },
-        from: [maine("4")],
+        from: [maine("(4)")],
         kind: "says",
         words: {
           en: "Maine asks for a record of the training and of who took it, for at least 3 years. Connecticut suggests keeping what was taught, who taught it, who took it and when, for at least a year.",
@@ -218,7 +218,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     SEXUAL_ASSAULT_HOTLINE,
   ],
   who: {
-    from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("3")],
+    from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("(3)")],
     words: {
       en: "In Connecticut, everybody from 3 employees, and only the managers in smaller companies. In Delaware, companies with 50 or more people in the state, except for whoever has been there under 6 months. In Maine, new hires in a workplace of 15 or more.",
       es: "En Connecticut, todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas. En Delaware, empresas con 50 personas o más en el estado, salvo quien lleva menos de 6 meses. En Maine, quien entra a un lugar de trabajo de 15 personas o más.",

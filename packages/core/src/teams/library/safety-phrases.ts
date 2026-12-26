@@ -224,11 +224,53 @@ export const SAFETY_PHRASES: SubjectPhrases = [
     ],
   ],
   [
+    "healthViolence",
+    [
+      saysBoth(
+        ["violence", "violencia"],
+        ["hospitals?", "hospital(?:es)?", "home care", "domicilio"],
+      ),
+    ],
+  ],
+  [
+    "healthPrivacyTexas",
+    [saysBoth(["texas"], ["health information", "medical privacy", "informacion de salud"])],
+  ],
+  [
+    "committeeTimeOff",
+    [
+      saysBoth(
+        ["safety committee", "comite de seguridad"],
+        ["time", "tiempo", "training", "capacitacion"],
+      ),
+    ],
+  ],
+  [
+    "noise",
+    [
+      says(
+        String.raw`(?:loud )?noise(?: at work)?|hearing (?:conservation|protection|loss)`,
+        String.raw`ruidos?(?: fuerte)?|proteccion auditiva|conservacion auditiva`,
+        String.raw`ruido ocupacional|protecao auditiva`,
+      ),
+    ],
+  ],
+  [
+    "airborneInfections",
+    [
+      says(
+        String.raw`airborne|aerosol transmissible|infections that travel by air|tuberculosis`,
+        String.raw`infecciones que viajan por el aire|por el aire|aerosoles`,
+      ),
+    ],
+  ],
+  [
     "fire",
     [
       says(
         "fire (?:safety|drills?|evacuation|wardens?|training|extinguishers?)",
         "fire: what everybody has to know",
+        "fire and emergencies",
         "extintores?",
         "incendios?",
         String.raw`brandschutz\w*`,

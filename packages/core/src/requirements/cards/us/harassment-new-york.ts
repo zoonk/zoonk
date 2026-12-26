@@ -1,5 +1,6 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
 import { WHERE_THEY_WORK, WHO_TO_TURN_TO } from "./harassment-needs";
+import { newYorkHarassmentGroups } from "./harassment-new-york-groups";
 import { EEOC_TIME_LIMITS, NYC_COMPLAINTS, NY_MODEL_POLICY, NY_REPORT } from "./lesson-texts";
 import { NEW_YORK, NEW_YORK_CITY } from "./places";
 import { NYC_HARASSMENT_FAQ, NY_HARASSMENT_FAQ, NY_LABOR_201_G } from "./texts/new-york-work";
@@ -168,26 +169,7 @@ export const usHarassmentNewYork: Requirement = {
   ],
   check: [],
   cost: [{ kind: "notRead" }],
-  groups: [
-    {
-      again: [
-        {
-          from: [law("2(c)"), state("Training, question 2"), city("question 14")],
-          kind: "says",
-          months: 12,
-        },
-      ],
-      first: [{ kind: "silent", read: [NY_LABOR_201_G.id] }],
-      from: [law("2(c)"), state("Training, questions 1 and 6"), city("questions 1, 3 and 4")],
-      holds: [{ kind: "notRead" }],
-      id: "everybody",
-      isEveryone: true,
-      lasts: [{ kind: "silent", read: [NY_LABOR_201_G.id] }],
-      reaches: [],
-      starts: [{ kind: "notRead" }],
-      who: { en: "Every employee, managers too", es: "Todo el personal, también quien supervisa" },
-    },
-  ],
+  groups: newYorkHarassmentGroups,
   id: "us-harassment-new-york",
   languages: ["es"],
   lessons: [
@@ -215,11 +197,7 @@ export const usHarassmentNewYork: Requirement = {
       ],
       title: { en: "Where to go for help", es: "Dónde pedir ayuda" },
     },
-    {
-      covers: ["bystanders"],
-      from: [{ article: "Model policy, Bystander Intervention", text: NY_MODEL_POLICY.id }],
-      title: { en: "When you see it happen", es: "Cuando ves que pasa" },
-    },
+    { covers: ["bystanders"], title: { en: "When you see it happen", es: "Cuando ves que pasa" } },
     { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
   ],
   name: {
