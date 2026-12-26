@@ -4,11 +4,10 @@ import { readWords } from "@/lib/read-words";
 import { getStartHref } from "@/lib/start-path";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
-import { CHOICE_CHIP_CLASS, PICKED_CHIP_CLASS } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";
+import { LawChip } from "./law-chip";
 
 function useWhere(): (card: LawCard) => string {
   const t = useExtracted();
@@ -45,7 +44,9 @@ export function WhoseLaw({ cardId }: { cardId: string }) {
     return null;
   }
 
-  const laws = listLawsBeside(card);
+  const laws = listLawsBeside(card).toSorted(
+    (one, other) => Number(isForOtherStates(one)) - Number(isForOtherStates(other)),
+  );
 
   if (laws.length === 1) {
     return <p className="text-muted-foreground text-reading">{toWhere(card)}</p>;
@@ -61,18 +62,17 @@ export function WhoseLaw({ cardId }: { cardId: string }) {
       className="flex flex-wrap gap-2"
     >
       {laws.map((law) => (
-        <a
-          aria-current={law.id === card.id ? "page" : undefined}
-          className={cn(CHOICE_CHIP_CLASS, "press", law.id === card.id && PICKED_CHIP_CLASS)}
+        <LawChip
           href={
             hasLessons(law)
               ? getStartHref({ locale, need: readWords(law.name, locale) })
               : getPathname({ href: getLawPath(law), locale })
           }
+          isHere={law.id === card.id}
           key={law.id}
         >
           {toWhere(law)}
-        </a>
+        </LawChip>
       ))}
     </nav>
   );
