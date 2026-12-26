@@ -27,8 +27,13 @@ import { z } from "zod";
 
 const FAILED = { isFailed: true } as const;
 
-const answerSchema = z.object({ locale: z.enum(SUPPORTED_LOCALES), readyId: z.string() });
-const lineSchema = z.object({ position: z.int(), runId: z.string() });
+const answerSchema = z.object({
+  locale: z.enum(SUPPORTED_LOCALES),
+  need: z.string(),
+  readyId: z.string(),
+});
+
+const lineSchema = z.object({ need: z.string(), position: z.int(), runId: z.string() });
 
 const givingSchema = z.object({
   company: z.string().min(1),
@@ -36,9 +41,12 @@ const givingSchema = z.object({
   need: z.string().nullable(),
 });
 
-function toRun(started: Awaited<ReturnType<typeof startVisitorPractice>>): PracticeAnswer {
+function toRun(
+  started: Awaited<ReturnType<typeof startVisitorPractice>>,
+  need: string,
+): PracticeAnswer {
   return started.status === "started"
-    ? { href: getTryRunPath(started.runId) }
+    ? { href: getTryRunPath(started.runId, need) }
     : { ...FAILED, ...(started.status === "usedUp" && { reason: "tooMany" }) };
 }
 
@@ -51,7 +59,7 @@ export async function answerThemAction(
     return FAILED;
   }
 
-  return toRun(await startVisitorPractice(data));
+  return toRun(await startVisitorPractice(data), data.need);
 }
 
 export async function endTryAction(runId: Unchecked<string>) {
@@ -74,7 +82,7 @@ export async function goBackTryAction(sent: Unchecked<z.input<typeof lineSchema>
     return FAILED;
   }
 
-  return toRun(await goBackAsVisitor(data));
+  return toRun(await goBackAsVisitor(data), data.need);
 }
 
 export async function checkTriedAnswerAction(input: Unchecked<PreviewAnswer>) {

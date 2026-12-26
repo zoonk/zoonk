@@ -28,12 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function Tried(seen: SeenTry) {
+function Tried({ need, ...seen }: SeenTry & { need: string }) {
   switch (seen.kind) {
     case "practice":
-      return <TriedPractice page={seen.page} readyId={seen.readyId} />;
+      return <TriedPractice need={need} page={seen.page} readyId={seen.readyId} />;
     case "course":
-      return <TriedCourse {...seen} />;
+      return <TriedCourse {...seen} need={need} />;
     case "language":
       return <TriedLanguage language={seen.language} />;
     default:
@@ -66,7 +66,7 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
       title={seen.kind === "course" ? seen.title : toTitle(need)}
       wide={seen.kind === "practice"}
     >
-      <Tried {...seen} />
+      <Tried {...seen} need={need} />
       {!company && <GivePrice />}
     </StepPage>
   );

@@ -1,4 +1,4 @@
-import { getNextPath, getPracticePath } from "@/lib/learn-paths";
+import { getCompanyWordsPath, getNextPath, getPracticePath } from "@/lib/learn-paths";
 import { getFinishPath } from "@/lib/required-paths";
 import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
@@ -32,7 +32,10 @@ function AskedRows({
 }: InCompany & Pick<SeenCourse, "givenId" | "waitsFor">) {
   const asked = useAsked();
 
-  return ASKED.filter((need) => waitsFor.includes(need)).map((need) => {
+  // What the company wrote has a row of its own, which stays once it's read.
+  const needs = ASKED.filter((need) => need !== "companyWords" && waitsFor.includes(need));
+
+  return needs.map((need) => {
     const { icon: Icon, title } = asked[need];
 
     return (
@@ -46,6 +49,26 @@ function AskedRows({
       </ListRowLink>
     );
   });
+}
+
+function CompanyWordsRow({
+  company,
+  givenId,
+  isNext,
+  isRead,
+}: InCompany & Pick<SeenCourse, "givenId"> & { isNext: boolean; isRead: boolean }) {
+  const { companyWords } = useAsked();
+
+  return (
+    <ListRowLink href={getCompanyWordsPath(company, givenId)}>
+      <ListRowLeading>
+        <LessonMark isDone={isRead} isNext={isNext} />
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>{companyWords.title}</ListRowTitle>
+      </ListRowContent>
+    </ListRowLink>
+  );
 }
 
 function PracticeRow({
@@ -69,14 +92,40 @@ function PracticeRow({
 }
 
 export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
-  const { canCountAlone, chapters, excuse, givenId, lessons, practice, title, waitsFor } = course;
+  const { canCountAlone, chapters, companyWords, excuse, givenId, lessons, title } = course;
+  const { practice, waitsFor } = course;
   const next = findNext(lessons);
   // It opens the course, until somebody goes on with the lessons first.
   const isPracticeNext = practice !== null && !practice.isDone && (!next || !isBegun(lessons));
-  const nextId = isPracticeNext ? undefined : next?.id;
+  const isWordsNext = waitsFor[0] === "companyWords";
+  const nextId = isPracticeNext || isWordsNext ? undefined : next?.id;
   const isLong = chapters.length > 1;
   // One that left the course since is still theirs to finish.
   const listed = isLong ? lessons.filter(({ chapterId }) => chapterId === null) : lessons;
+
+  const [check, taught] = [
+    listed.filter((one) => one.isCheck),
+    listed.filter((one) => !one.isCheck),
+  ];
+
+  const toRow = (lesson: SeenCourse["lessons"][number]) => (
+    <LessonRow
+      company={company}
+      givenId={givenId}
+      isNext={lesson.id === nextId}
+      key={lesson.id}
+      lesson={lesson}
+    />
+  );
+
+  const words = companyWords && (
+    <CompanyWordsRow
+      company={company}
+      givenId={givenId}
+      isNext={isWordsNext}
+      isRead={companyWords.isRead}
+    />
+  );
 
   const asked = <AskedRows company={company} givenId={givenId} waitsFor={waitsFor} />;
 
@@ -86,15 +135,9 @@ export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
       {canCountAlone && <CountIt company={company} givenId={givenId} title={title} />}
       <ListGroup className="empty:hidden">
         {practice && <PracticeRow company={company} isNext={isPracticeNext} practice={practice} />}
-        {listed.map((lesson) => (
-          <LessonRow
-            company={company}
-            givenId={givenId}
-            isNext={lesson.id === nextId}
-            key={lesson.id}
-            lesson={lesson}
-          />
-        ))}
+        {taught.map((lesson) => toRow(lesson))}
+        {!isLong && words}
+        {!isLong && check.map((lesson) => toRow(lesson))}
         {!isLong && asked}
       </ListGroup>
       {isLong && (
@@ -106,7 +149,11 @@ export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
             lessons={lessons}
             nextId={nextId}
           />
-          <ListGroup className="empty:hidden">{asked}</ListGroup>
+          <ListGroup className="empty:hidden">
+            {words}
+            {check.map((lesson) => toRow(lesson))}
+            {asked}
+          </ListGroup>
         </>
       )}
     </>
@@ -128,6 +175,7 @@ export function CourseBar({
     company,
     givenId,
     isStarted,
+    isWordsNext: waitsFor[0] === "companyWords",
     lessonId: next?.id ?? null,
     practice: waitsFor.includes("practice") ? (practice?.situationId ?? null) : null,
   });

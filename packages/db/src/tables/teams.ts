@@ -685,6 +685,8 @@ export type TeamsPath = typeof teamsPaths.$inferSelect;
 export const teamsAssignments = pgTable(
   "teams_assignments",
   {
+    /** A class for this group alone, beside whatever else of the same law somebody in it has. */
+    apart: boolean().default(false).notNull(),
     atTime: varchar("at_time", { length: 5 }),
     checkerId: uuid("checker_id"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
@@ -870,6 +872,8 @@ export const teamsWorks = pgTable(
     /** The assignment's kind, here so that only one course or practice is open for each person whoever gave it. */
     kind: teamsGivenKind().notNull(),
     language: varchar({ length: 10 }),
+    /** Its assignment's group when that's apart, so somebody in two groups has one open for each. */
+    lawGroup: text("law_group"),
     organizationId: uuid("organization_id").notNull(),
     personId: uuid("person_id").notNull(),
     /** The same for everybody. Never how long this person took. */
@@ -943,7 +947,7 @@ export const teamsWorks = pgTable(
       .on(t.personId, t.situationId)
       .where(sql`((done_on IS NULL) AND (kind = 'situation'::"TeamsGivenKind"))`),
     uniqueIndex("teams_works_open_training_key")
-      .on(t.personId, t.trainingId)
+      .on(t.personId, t.trainingId, sql`coalesce(law_group, '')`)
       .where(sql`((done_on IS NULL) AND (kind = 'training'::"TeamsGivenKind"))`),
     index("teams_works_organization_id_assignment_id_idx").on(t.organizationId, t.assignmentId),
     index("teams_works_organization_id_confirmed_by_id_idx").on(t.organizationId, t.confirmedById),
@@ -1007,6 +1011,8 @@ export const teamsProofs = pgTable(
     keepUntil: date("keep_until", { mode: "date" }),
     language: varchar({ length: 10 }),
     lawFields: jsonb("law_fields"),
+    /** Of the people its law names, the ones this class was for. Null: for all it asks of them. */
+    lawGroup: text("law_group"),
     /** Whether the time a law fixes was reached. Null when none does. */
     minimumMet: boolean("minimum_met"),
     organizationId: uuid("organization_id").notNull(),

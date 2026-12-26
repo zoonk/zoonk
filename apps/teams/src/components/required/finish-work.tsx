@@ -30,6 +30,7 @@ const PERCENT = 100;
 /** What goes on inside the course itself. */
 const THEIRS: ReadonlySet<Left["waitsFor"][number]> = new Set([
   "check",
+  "companyWords",
   "lessons",
   "practice",
   "time",

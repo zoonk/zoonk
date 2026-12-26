@@ -128,12 +128,19 @@ describe("what the law asks of a company", () => {
 
     expect(last).toStrictEqual({ kind: "count", of: "shopStaffInState" });
 
-    const done = await get(world, {
+    const counted = await get(world, {
       capability: answerLawQuestion,
       sent: { answer: { count: 41, kind: "count", of: "shopStaffInState" } },
     });
 
-    expect(done.question).toBeNull();
+    expect(counted.question).toStrictEqual({ city: "New York", kind: "city" });
+
+    const done = await get(world, {
+      capability: answerLawQuestion,
+      sent: { answer: { city: "New York", kind: "city", who: "none" } },
+    });
+
+    await expect(skipFacts(world, done.question)).resolves.toBeNull();
 
     const { laws } = await get(world, { capability: readLawList });
     const lawOf = (id: string) => laws.find(({ cardId }) => cardId === id);
@@ -141,7 +148,8 @@ describe("what the law asks of a company", () => {
     expect(lawOf(YORK)).toMatchObject({ isOrdered: true, isUnsure: false, taught: "here" });
     expect(lawOf("us-shop-violence-new-york")).toMatchObject({ isOrdered: true, taught: "soon" });
     expect(lawOf("us-health-privacy")).toMatchObject({ isUnsure: true });
-    expect(lawOf("us-customer-data")).toMatchObject({ isOrdered: false });
+    // Skipped, so it may be an order, and never only good advice.
+    expect(lawOf("us-customer-data")).toMatchObject({ isOrdered: true, isUnsure: true });
   });
 
   it("counts whoever is on the team as the company’s size, unless it typed a bigger one", async () => {

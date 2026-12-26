@@ -1062,6 +1062,13 @@ msgctxt "hJfIjT"
 msgid "{company} is close to the AI it can use for now"
 msgstr "{company}에서 지금 쓸 수 있는 AI 한도가 거의 찼어요"
 
+#. Small print of an email that signs somebody in. {name} is who it's for.
+#: src/lib/teams/message-email.ts
+#: src/lib/teams/message-words.ts
+msgctxt "N9yuB8"
+msgid "For {name}. The link works once, in the next 14 days."
+msgstr "{name}님을 위한 링크예요. 앞으로 14일 안에 한 번만 사용할 수 있어요."
+
 #. Button in an email: opens the company's page.
 #: src/lib/teams/message-parts.ts
 #: src/lib/teams/message-words.ts
@@ -1135,11 +1142,17 @@ msgctxt "8Oq6oF"
 msgid "It’s for {day}."
 msgstr "{day}까지예요."
 
-#. Email to somebody new at a company. {title} is their first course.
+#. Email to somebody new at a company. {day} is their first day of work, such as Monday, January 4.
 #: src/lib/teams/message-words.ts
-msgctxt "l9mcCz"
-msgid "Your first course is {title}."
-msgstr "첫 코스: {title}."
+msgctxt "cjB6cW"
+msgid "You start on {day}."
+msgstr ""
+
+#. Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.
+#: src/lib/teams/message-words.ts
+msgctxt "NwJdkA"
+msgid "Waiting for you: {titles}."
+msgstr ""
 
 #. Email to somebody new at a company. {names} is one or two people they can turn to.
 #: src/lib/teams/message-words.ts
@@ -1152,12 +1165,6 @@ msgstr "궁금한 점이 있으면 {names}님에게 물어보세요."
 msgctxt "lmWu06"
 msgid "From {from}, for {name}. The link works once, in the next 14 days."
 msgstr "{from}님이 {name}님에게 보냈어요. 링크는 앞으로 14일 안에 한 번만 사용할 수 있어요."
-
-#. Small print of an email that signs somebody in. {name} is who it's for.
-#: src/lib/teams/message-words.ts
-msgctxt "N9yuB8"
-msgid "For {name}. The link works once, in the next 14 days."
-msgstr "{name}님을 위한 링크예요. 앞으로 14일 안에 한 번만 사용할 수 있어요."
 
 #. Email subject. {company} is the company somebody starts at.
 #: src/lib/teams/message-words.ts

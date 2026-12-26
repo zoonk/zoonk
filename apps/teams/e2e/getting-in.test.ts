@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { centerOf, expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, eq, matching, tables } from "../../../packages/db/src/index";
 import { signInNewPerson } from "./account";
@@ -33,6 +34,14 @@ async function openCompany(page: Page): Promise<{ address: string; name: string 
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
   return { address: new URL(page.url()).pathname.split("/").at(-1) ?? "", name };
+}
+
+async function tapTwice(page: Page, button: Locator): Promise<void> {
+  // A sheet is still sliding in when its button is found.
+  await button.click({ trial: true });
+  const { x, y } = await centerOf(button);
+  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(x, y);
 }
 
 async function openPayingCompany({
@@ -270,4 +279,72 @@ test("whoever has no plan reads the price before sending a link, and a yes opens
   await noah.reload();
 
   await expect(noah.getByRole("heading", { name: `${name} opens soon` })).toBeVisible();
+});
+
+test("two quick taps save the company's name and skip nothing after it", async ({
+  baseURL,
+  browser,
+}) => {
+  const phone = await browser.newContext({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { height: 844, width: 390 },
+  });
+
+  await signInNewPerson({ baseURL, context: phone, name: "Sofia Prado" });
+  const page = await phone.newPage();
+  await page.goto("/new");
+  const none = page.getByRole("button", { name: "We don’t have one" });
+  await expectHydrated(none);
+  await tapTwice(page, none);
+
+  const asked = page.getByRole("dialog", { name: "Company name" });
+  // As fast as somebody types, since a press sooner than they could see the sheet isn't theirs.
+  await asked.getByRole("textbox").pressSequentially(`Salon ${uniqueTag()}`, { delay: 40 });
+  await tapTwice(page, asked.getByRole("button", { name: "Save" }));
+
+  await expect(asked).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Your company" })).toBeVisible();
+
+  // Long enough for a second tap that got through to open the company.
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  await expect(page).toHaveURL(/\/new$/u);
+
+  // The next tap counts once they've had time to see the page.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Continue" }).tap({ timeout: 1000 });
+
+    await expect(page).toHaveURL(/people\/add/u, { timeout: 3000 });
+  }).toPass();
+});
+
+test("a link to a company's page opens it for whoever the company listed, once they press", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { address, name } = await openPayingCompany({ baseURL, context, page });
+
+  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const email = await signInNewPerson({ baseURL, context: phone, name: "Donna Reeve" });
+  await db.update(tables.users).set({ emailVerified: true }).where(eq(tables.users.email, email));
+
+  const donna = await phone.newPage();
+  await donna.goto(`/c/${address}/courses`);
+
+  await expect(donna.getByRole("heading", { name: "Page not found" })).toBeVisible();
+
+  await pasteList(page, { address, list: `Donna Reeve, ${email}\nDan Cho` });
+  await addEveryone(page);
+
+  await donna.goto(`/c/${address}/courses`);
+
+  await expect(donna.getByRole("heading", { name: `${name} added you` })).toBeVisible();
+
+  await donna.getByRole("button", { name: "Continue" }).click();
+
+  await expect(donna).toHaveURL(new RegExp(`/c/${address}/courses$`, "u"));
+  await expect(donna.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
 });

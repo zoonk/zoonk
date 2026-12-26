@@ -52,7 +52,7 @@ export async function addTheirs(
       where: { workId: { in: works.map(({ id }) => id) } },
     }),
     client.query.teamsProofs.findMany({
-      columns: { personId: true, trainingId: true, workId: true },
+      columns: { lawGroup: true, personId: true, trainingId: true, workId: true },
       where: {
         personId: { in: [...works.map(({ personId }) => personId), ...nowOf.keys()] },
         trainingId: { in: works.flatMap(({ trainingId }) => trainingId ?? []) },
@@ -106,11 +106,12 @@ export async function addTheirs(
     company,
     facts: toPersonFacts(company, {
       card: cardOf(work),
-      lawGroup: work.assignment.lawGroup,
-      leads: work.person.groups.some(({ leads }) => leads),
+      lawGroup: work.lawGroup ?? work.assignment.lawGroup,
+      leads: work.lawGroup === null && work.person.groups.some(({ leads }) => leads),
     }),
     isFirstTime: !proofs.some(
-      ({ personId, trainingId, workId }) =>
+      ({ lawGroup, personId, trainingId, workId }) =>
+        (lawGroup ?? work.lawGroup) === work.lawGroup &&
         (nowOf.get(personId) ?? personId) === work.personId &&
         trainingId === work.trainingId &&
         workId !== work.id,
@@ -134,7 +135,7 @@ export async function addTheirs(
 export type OpenWork = Awaited<ReturnType<typeof readOpenWorks>>[number];
 
 /**
- * A lesson, a practice, a policy they signed, the day somebody taught it. A sheet signed by hand only says it
+ * A lesson, a practice, what the company wrote for them, a policy they signed, the day somebody taught it. A sheet signed by hand only says it
  * happened, so the day its photo came in is never one. Null while nothing of it happened.
  */
 export function findLastDay({
@@ -143,11 +144,11 @@ export function findLastDay({
   work,
 }: Pick<OpenWork, "company" | "parts" | "work">): Date | null {
   const toDay = (moment: Date) => getCompanyDay(company, moment);
-  const signed = signatureSchema.safeParse(work.signature).data?.policy;
+  const { policy, words } = signatureSchema.safeParse(work.signature).data ?? {};
 
   const days = [
     ...parts.flatMap(({ doneAt }) => (doneAt ? [toDay(doneAt)] : [])),
-    ...(signed ? [new Date(signed.on)] : []),
+    ...[policy, words].flatMap((read) => (read ? [new Date(read.on)] : [])),
     ...[work.practicedOn, work.taughtOn].flatMap((day) => day ?? []),
   ];
 

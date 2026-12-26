@@ -6,6 +6,14 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/(app)/c/[company]/(places)/[...missing]/page.tsx
+#: src/app/[lang]/(app)/not-found.tsx
+#: src/app/global-not-found.tsx
+#: src/components/not-found-screen.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Page not found"
+
 #: src/app/[lang]/(app)/c/[company]/(places)/approve/[proposal]/page.tsx
 msgctxt "qQ2x_R"
 msgid "From your AI"
@@ -307,6 +315,12 @@ msgstr "New hires"
 msgctxt "gUISau"
 msgid "Your first month"
 msgstr "Your first month"
+
+#. Title of a page that is over, such as one an old email leads to, about a course that was taken back.
+#: src/app/[lang]/(app)/c/[company]/(places)/not-found.tsx
+msgctxt "lSepRJ"
+msgid "This isn’t here anymore"
+msgstr "This isn’t here anymore"
 
 #. Title of a new person's page, on their first day at a company.
 #. {name} is the first name of somebody new at a company.
@@ -783,7 +797,7 @@ msgstr "Try it"
 
 #. A button. Opens a course's page, which says what's left of it.
 #: src/app/[lang]/(app)/c/[company]/(task)/finish/[work]/page.tsx
-#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
 msgctxt "C8YQYg"
 msgid "What’s left"
 msgstr "What’s left"
@@ -792,6 +806,13 @@ msgstr "What’s left"
 msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Lesson"
+
+#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
+#: src/app/[lang]/(app)/c/[company]/(task)/learn/[given]/from-company/page.tsx
+#: src/components/given/asked-words.ts
+msgctxt "Wz31w2"
+msgid "From your company"
+msgstr "From your company"
 
 #: src/app/[lang]/(app)/c/[company]/(task)/practice/[situation]/colleague/page.tsx
 #: src/components/practice/situation-screen.tsx
@@ -857,17 +878,18 @@ msgctxt "FMhPQ6"
 msgid "Certificate"
 msgstr "Certificate"
 
-#. Leads to somebody's own company.
-#: src/app/[lang]/(app)/error.tsx
-#: src/app/[lang]/(app)/not-found.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "Go to Today"
-
+#: src/app/[lang]/(app)/enter/[company]/page.tsx
 #: src/app/[lang]/(app)/i/[token]/page.tsx
 msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "Welcome"
+
+#. Leads to somebody's own company.
+#: src/app/[lang]/(app)/error.tsx
+#: src/components/app/nothing-here.tsx
+msgctxt "4IVFWL"
+msgid "Go to Today"
+msgstr "Go to Today"
 
 #. Title of the page a link in a group chat opens.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
@@ -907,13 +929,6 @@ msgstr "Notifications"
 msgctxt "lvutaP"
 msgid "Your company"
 msgstr "Your company"
-
-#: src/app/[lang]/(app)/not-found.tsx
-#: src/app/global-not-found.tsx
-#: src/components/not-found-screen.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
-msgstr "Page not found"
 
 #: src/app/[lang]/(app)/signed-out/page.tsx
 #: src/components/app/sign-in-gate.tsx
@@ -1254,6 +1269,8 @@ msgstr "Make its pictures"
 #. Goes on with something approved that stopped.
 #. A button. Goes back to a course's lessons.
 #: src/components/approve/decision-bar.tsx
+#: src/components/lesson/use-next.ts
+#: src/components/required/company-words.tsx
 #: src/components/required/finish-work.tsx
 msgctxt "RTVXrA"
 msgid "Go on"
@@ -5130,17 +5147,6 @@ msgctxt "2T_YHJ"
 msgid "{count, plural, one {# to see again} other {# to see again}}"
 msgstr "{count, plural, one {# to see again} other {# to see again}}"
 
-#: src/components/lesson/lesson-end.tsx
-msgctxt "UI79fv"
-msgid "Next lesson"
-msgstr "Next lesson"
-
-#. A button. Opens a conversation to practice, the last part of a course.
-#: src/components/lesson/lesson-end.tsx
-msgctxt "vM7I9_"
-msgid "Practice it"
-msgstr "Practice it"
-
 #. [button] Leaves a finished lesson for the Today page.
 #. [button] Leaves a finished screen.
 #: src/components/lesson/lesson-end.tsx
@@ -5177,6 +5183,12 @@ msgstr "Keep going by yourself"
 msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "What you did here doesn’t show there"
+
+#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
+msgctxt "UI79fv"
+msgid "Next lesson"
+msgstr "Next lesson"
 
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "57Hm5c"
@@ -5220,6 +5232,12 @@ msgstr "Explain in more detail"
 msgctxt "KPsIMl"
 msgid "Give me another example"
 msgstr "Give me another example"
+
+#. A button. Opens a conversation to practice, the last part of a course.
+#: src/components/lesson/use-next.ts
+msgctxt "vM7I9_"
+msgid "Practice it"
+msgstr "Practice it"
 
 #: src/components/library/course-choice.tsx
 msgctxt "Do1Pfd"
@@ -6721,6 +6739,12 @@ msgstr "Send a link to your group chat"
 msgctxt "4QAMWH"
 msgid "We couldn’t find any names there. Try a list with a name on each line."
 msgstr "We couldn’t find any names there. Try a list with a name on each line."
+
+#: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
+msgctxt "Qcu4rz"
+msgid "We couldn’t open that file. Save it again as an Excel file, or paste your list."
+msgstr "We couldn’t open that file. Save it again as an Excel file, or paste your list."
 
 #: src/components/people/bring-people.tsx
 msgctxt "UHlcN-"
@@ -8878,6 +8902,13 @@ msgctxt "Un1QQR"
 msgid "It’s good"
 msgstr "It’s good"
 
+#. A company changed its policy while somebody was reading it.
+#: src/components/required/company-words.tsx
+#: src/components/required/finish-work.tsx
+msgctxt "PxAcPm"
+msgid "Your company just changed these words. Read them again."
+msgstr "Your company just changed these words. Read them again."
+
 #. [profile-or-buddy-name] A field: somebody's name on their training record.
 #. [profile-or-buddy-name] A field: somebody's name.
 #. [profile-or-buddy-name] Over people's names.
@@ -9129,12 +9160,6 @@ msgctxt "BJKVSX"
 msgid "See your certificate"
 msgstr "See your certificate"
 
-#. A company changed its policy while somebody was reading it.
-#: src/components/required/finish-work.tsx
-msgctxt "PxAcPm"
-msgid "Your company just changed these words. Read them again."
-msgstr "Your company just changed these words. Read them again."
-
 #. A button. Signs a company's policy after reading it.
 #: src/components/required/finish-work.tsx
 msgctxt "XBrELa"
@@ -9200,12 +9225,6 @@ msgstr "What to watch out for"
 msgctxt "JFdOKH"
 msgid "Where we work"
 msgstr "Where we work"
-
-#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
-#: src/components/required/from-company.tsx
-msgctxt "Wz31w2"
-msgid "From your company"
-msgstr "From your company"
 
 #. A button. Makes a link to records of training that ends after some days.
 #: src/components/required/inspector-links.tsx

@@ -9,7 +9,7 @@ export async function writeFirstMonth({
   const t = await getExtracted({ locale });
 
   return {
-    action: await openAt({ company, locale }),
+    action: await openAt({ company, locale, path: "/first-month" }),
     lines: present([
       by &&
         t({

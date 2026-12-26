@@ -2,6 +2,7 @@ import { type ColumnsOf } from "./columns";
 
 export const COMPANY_COLUMNS = {
   teamsAssignments: {
+    apart: "internal",
     atTime: "internal",
     checkerId: "internal",
     createdAt: "internal",

@@ -177,7 +177,7 @@ export const ME_807: OfficialText = {
     "(3)":
       "In workplaces with 15 or more employees, employers shall conduct an education and training program for all new employees within one year of commencement of employment. … Employers shall conduct additional training for supervisory and managerial employees within one year of commencement of employment",
     "(4)":
-      "Employers shall use the checklist to develop a sexual harassment training program and shall keep a record of the training, including a record of employees who have",
+      "Employers shall use the checklist to develop a sexual harassment training program and shall keep a record of the training, including a record of employees who have received the required training. Training records must be maintained for at least 3 years and must be made available for department inspection upon request.",
     "1, 2 and 4":
       "An employer shall post in a prominent and accessible location in the workplace a poster … shall provide annually all employees with individual written notice",
   },

@@ -9,7 +9,14 @@ export const ROUND_AHEAD_DAYS = 30;
 
 type NewWork = Pick<
   TeamsWork,
-  "assignmentId" | "dueOn" | "kind" | "personId" | "round" | "situationId" | "trainingId"
+  | "assignmentId"
+  | "dueOn"
+  | "kind"
+  | "lawGroup"
+  | "personId"
+  | "round"
+  | "situationId"
+  | "trainingId"
 >;
 
 export type MovedWork = Pick<TeamsWork, "assignmentId" | "dueOn" | "id" | "round">;
@@ -155,21 +162,28 @@ function toOffer(
   return { assignment, dueOn: firstDue(assignment, from), isRedated };
 }
 
+/** The group a class is only for, which is a thing of its own beside the others somebody is in. */
+function groupOf({ apart, lawGroup }: Pick<PlannedAssignment, "apart" | "lawGroup">) {
+  return apart ? lawGroup : null;
+}
+
 /** What two assignments can both give: one of each is open for a person, whoever gave it. */
 function thingOf({
   assignmentId,
   kind,
   language,
+  lawGroup,
   row,
   situationId,
   trainingId,
-}: Pick<PlannedWork, "assignmentId" | "kind" | "language" | "situationId" | "trainingId"> & {
-  row: Pick<HeldRow, "rowId"> | null;
-}): string {
+}: Pick<
+  PlannedWork,
+  "assignmentId" | "kind" | "language" | "lawGroup" | "situationId" | "trainingId"
+> & { row: Pick<HeldRow, "rowId"> | null }): string {
   const shared = new Map<typeof kind, string | null>([
     ["language", language],
     ["situation", situationId],
-    ["training", trainingId],
+    ["training", lawGroup ? `${trainingId}:${lawGroup}` : trainingId],
   ]);
 
   if (shared.has(kind)) {
@@ -259,6 +273,7 @@ function planNew(person: PlannedPerson, offers: readonly Offer[]): Partial<WorkP
         assignmentId,
         dueOn: best.dueOn,
         kind,
+        lawGroup: groupOf(best.assignment),
         personId: person.id,
         round: nextRound(person, best),
         situationId: kind === "situation" ? situationId : null,
@@ -299,7 +314,7 @@ export function planWorks({
     .toSorted((a, b) => byDue(a, b));
 
   const offersOf = Map.groupBy(offers, ({ assignment: { id, month, ...assignment } }) =>
-    thingOf({ ...assignment, assignmentId: id, row: month }),
+    thingOf({ ...assignment, assignmentId: id, lawGroup: groupOf(assignment), row: month }),
   );
 
   const open = person.works.filter(({ doneOn }) => !doneOn);

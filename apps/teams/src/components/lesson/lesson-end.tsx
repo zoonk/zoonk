@@ -5,9 +5,7 @@ import { TeamsLink } from "@/components/app/teams-link";
 import { useWhatsLeft } from "@/components/given/use-whats-left";
 import { QuietLine } from "@/components/practice/practice-parts";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getLessonPath, getPracticePath } from "@/lib/learn-paths";
 import { getOwnCoursePath, toOwnZoonk } from "@/lib/own-zoonk";
-import { getFinishPath } from "@/lib/required-paths";
 import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -35,14 +33,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, EyeOffIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DidItHelp } from "./did-it-help";
-
-type EndPlace = {
-  company: string;
-  courseTitle: string;
-  givenId: string;
-  lessonTitle: string;
-  situationId: string | null;
-};
+import { type EndPlace, useNext } from "./use-next";
 
 function AnswerMarks({ right, wrong }: Pick<FinishedLesson, "right" | "wrong">) {
   const t = useExtracted();
@@ -112,44 +103,6 @@ function Missed({ missed }: Pick<FinishedLesson, "missed">) {
       </QuietLine>
     </section>
   ) : null;
-}
-
-type Next = { href: string; label: string; title: string | null };
-
-function useNext({ finished, place }: { finished: FinishedLesson; place: EndPlace }): Next | null {
-  const t = useExtracted();
-  const { company, givenId, situationId } = place;
-  const { next, waitsFor } = finished;
-
-  if (next) {
-    return {
-      href: getLessonPath({ company, givenId, lessonId: next.id }),
-      label: t("Next lesson"),
-      title: next.title,
-    };
-  }
-
-  if (waitsFor[0] === "practice" && situationId) {
-    return {
-      href: getPracticePath({ company, situationId, workId: givenId }),
-      label: t({
-        description: "A button. Opens a conversation to practice, the last part of a course.",
-        message: "Practice it",
-      }),
-      title: null,
-    };
-  }
-
-  return waitsFor.length > 0
-    ? {
-        href: getFinishPath(company, givenId),
-        label: t({
-          description: "A button. Opens a course's page, which says what's left of it.",
-          message: "What’s left",
-        }),
-        title: null,
-      }
-    : null;
 }
 
 function EndActions({
@@ -280,6 +233,9 @@ function LessonEnd({
   const isCourseDone =
     finished.passed !== false && !finished.next && finished.waitsFor.length === 0;
 
+  // What the company wrote comes before the test that's the next lesson.
+  const nextLesson = finished.waitsFor[0] === "companyWords" ? null : finished.next;
+
   if (completion.status === "failed") {
     return <FailedMoment failures={completion.failures} onRetry={onRetry} />;
   }
@@ -290,13 +246,13 @@ function LessonEnd({
         <MomentHeader title={title} />
         <AnswerMarks right={finished.right} wrong={finished.wrong} />
         {finished.passed !== null && <Missed missed={finished.missed} />}
-        {finished.passed !== false && finished.next && (
+        {finished.passed !== false && nextLesson && (
           <p className="flex flex-col gap-1">
             <span className="text-muted-foreground text-sm">{t("Next lesson")}</span>
-            <span className="text-base font-medium text-pretty">{finished.next.title}</span>
+            <span className="text-base font-medium text-pretty">{nextLesson.title}</span>
           </p>
         )}
-        {finished.passed !== false && !finished.next && <WhatsLeft waitsFor={finished.waitsFor} />}
+        {finished.passed !== false && !nextLesson && <WhatsLeft waitsFor={finished.waitsFor} />}
         {isCourseDone && <DidItHelp company={place.company} givenId={place.givenId} />}
         {isCourseDone && finished.keepGoing && <KeepGoing keepGoing={finished.keepGoing} />}
       </TaskBody>

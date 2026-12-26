@@ -22,9 +22,10 @@ const BUTTON_CLASS =
 
 /** Nothing starts before the press. With somebody beside them it costs nothing, so there's always that to try. */
 export function TriedPractice({
+  need,
   page: { goals, opening, person, story },
   readyId,
-}: Pick<Practice, "page" | "readyId">) {
+}: Pick<Practice, "page" | "readyId"> & { need: string }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const answer = usePracticeAction();
@@ -33,7 +34,7 @@ export function TriedPractice({
 
   const start = () => {
     answer.run(async () => {
-      const started = await answerThemAction({ locale, readyId });
+      const started = await answerThemAction({ locale, need, readyId });
 
       if (started && "isFailed" in started && started.reason === "tooMany") {
         setIsUsedUp(true);
@@ -69,7 +70,7 @@ export function TriedPractice({
             <p className="text-sm text-balance">{t("No more chats today. More tomorrow.")}</p>
             <LearnLink
               className={cn(buttonVariants({ size: "xl" }), BUTTON_CLASS)}
-              href={getTogetherPath(readyId)}
+              href={getTogetherPath(readyId, need)}
             >
               {t("With a colleague")}
             </LearnLink>

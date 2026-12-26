@@ -1,7 +1,13 @@
 import { InvitationScreen } from "@/components/join/invitation-screen";
 import { LinkEnded } from "@/components/join/link-ended";
 import { StepPage } from "@/components/steps/step-page";
-import { MY_COMPANY_PATH, getCompanyPath, getWaitingPath } from "@/lib/company-paths";
+import {
+  MY_COMPANY_PATH,
+  NEXT_PARAM,
+  getCompanyPath,
+  getPathNext,
+  getWaitingPath,
+} from "@/lib/company-paths";
 import { readInvitation } from "@zoonk/core/teams/joining/invitation";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname, redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -19,13 +25,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Opening it signs nobody in, since mail scanners open links too. The press does. */
-async function Invitation({ params }: Pick<Props, "params">) {
-  const { token } = await params;
+async function Invitation({ params, searchParams }: Props) {
+  const [{ token }, query] = await Promise.all([params, searchParams]);
+  const asked = query[NEXT_PARAM];
+  const next = typeof asked === "string" ? asked : undefined;
+  const here = `/i/${token}${next ? `?${NEXT_PARAM}=${encodeURIComponent(next)}` : ""}`;
 
   const [invitation, locale] = await Promise.all([readInvitation(token), getAppLocale()]);
 
   if (invitation.status === "in") {
-    return redirect({ href: getCompanyPath(invitation.address), locale });
+    return redirect({
+      href: getPathNext(invitation.address, next ?? getCompanyPath(invitation.address)),
+      locale,
+    });
   }
 
   if (invitation.status === "waits") {
@@ -39,9 +51,10 @@ async function Invitation({ params }: Pick<Props, "params">) {
   return (
     <InvitationScreen
       company={invitation.company}
-      loginHref={getLoginPath({ locale, next: `/i/${token}` })}
+      loginHref={getLoginPath({ locale, next: here })}
       name={invitation.name}
-      pageHref={getPathname({ href: `/i/${token}`, locale })}
+      next={next}
+      pageHref={getPathname({ href: here, locale })}
       signedInAs={invitation.signedInAs}
       token={token}
       waits={invitation.waits}
@@ -50,10 +63,10 @@ async function Invitation({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function InvitationPage({ params }: Props) {
+export default function InvitationPage(props: Props) {
   return (
     <Suspense fallback={<StepPage title="" />}>
-      <Invitation params={params} />
+      <Invitation {...props} />
     </Suspense>
   );
 }

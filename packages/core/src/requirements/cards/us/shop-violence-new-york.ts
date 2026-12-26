@@ -94,7 +94,7 @@ export const usShopViolenceNewYork: Requirement = {
     },
     {
       by: "company",
-      for: { count: { min: 500, of: "inState" } },
+      for: { count: { min: 500, of: "shopStaffInState" } },
       from: [law("5(a), from January 1, 2027")],
       id: "silent-button",
       since: "2027-01-01",
@@ -113,7 +113,7 @@ export const usShopViolenceNewYork: Requirement = {
   before: [{ kind: "notRead" }],
   changes: [
     {
-      for: { count: { min: 500, of: "inState" } },
+      for: { count: { min: 500, of: "shopStaffInState" } },
       from: [law("5(a), from January 1, 2027")],
       inLessons: false,
       means: {

@@ -57,6 +57,18 @@ export const COMPANY_FACTS = [
   "usesXrays",
 ] as const;
 
+/**
+ * What may be true of one of a company's workplaces and not of another, so it says everywhere, in some or nowhere.
+ * Every fact that leaves somebody out of a law is one of these.
+ */
+const WORKPLACE_FACTS: ReadonlySet<(typeof COMPANY_FACTS)[number]> = new Set([
+  "followsSafetyProgram",
+  "hasExtinguishers",
+  "helpNearby",
+  "hospitalOrHomeCare",
+  "openToPublic",
+]);
+
 /** Where a company's people spend their day, whoever owns the place: whoever cleans a shop works in one. */
 const WORKPLACES = [
   "callCenter",
@@ -162,6 +174,10 @@ export type ProofField = Said<LawCard["proof"]["keeps"]>["fields"][number];
 
 export function isActivity(value: string): value is Activity {
   return ACTIVITIES.some((known) => known === value);
+}
+
+export function isWorkplaceFact(fact: CompanyFact): boolean {
+  return WORKPLACE_FACTS.has(fact);
 }
 
 export function isWorkplace(activity: Activity): boolean {

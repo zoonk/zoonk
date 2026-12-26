@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
@@ -24,6 +25,12 @@ const pickedLanguageRedirect = {
   source: "/c/:path+",
 };
 
+/**
+ * Where a list or a certificate is dropped, whose file the page's own action opens. The build matches a page's folders,
+ * `(steps)` and the like included, so each is named by its end.
+ */
+const OPENS_FILES = ["add-certificate", "people/add", "required/past"];
+
 const learner = createLearnerNextConfig({ app: "teams" });
 
 const nextConfig: NextConfig = {
@@ -46,6 +53,9 @@ const nextConfig: NextConfig = {
       source: "/marketing/stills/:path*",
     },
   ],
+  outputFileTracingIncludes: Object.fromEntries(
+    OPENS_FILES.map((page) => [`/**/${page}`, DOCUMENT_READER_FILES]),
+  ),
   pageExtensions: ["ts", "tsx"],
   redirects: async () => [...getLawRedirects(), pickedLanguageRedirect],
   rewrites: async () => ({
@@ -56,6 +66,7 @@ const nextConfig: NextConfig = {
     ],
     fallback: [],
   }),
+  serverExternalPackages: [...learner.nextConfig.serverExternalPackages, ...DOCUMENT_READERS],
 };
 
 const withMDX = createMDX();

@@ -38,6 +38,10 @@ export async function readSentRows({
       ? await readFileRows(list)
       : [{ name: null, rows: await readPastedRows(list.text) }];
 
+  if (!sheets) {
+    return { reason: "notOpened", status: "refused" };
+  }
+
   return {
     data: sheets.map(({ name, rows }) => ({ name, rows: rows.map((row) => [...row]) })),
     status: "ready",

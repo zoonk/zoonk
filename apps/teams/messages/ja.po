@@ -6,6 +6,14 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/(app)/c/[company]/(places)/[...missing]/page.tsx
+#: src/app/[lang]/(app)/not-found.tsx
+#: src/app/global-not-found.tsx
+#: src/components/not-found-screen.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "ページが見つかりません"
+
 #: src/app/[lang]/(app)/c/[company]/(places)/approve/[proposal]/page.tsx
 msgctxt "qQ2x_R"
 msgid "From your AI"
@@ -307,6 +315,12 @@ msgstr "新入社員"
 msgctxt "gUISau"
 msgid "Your first month"
 msgstr "最初の1か月"
+
+#. Title of a page that is over, such as one an old email leads to, about a course that was taken back.
+#: src/app/[lang]/(app)/c/[company]/(places)/not-found.tsx
+msgctxt "lSepRJ"
+msgid "This isn’t here anymore"
+msgstr ""
 
 #. Title of a new person's page, on their first day at a company.
 #. {name} is the first name of somebody new at a company.
@@ -783,7 +797,7 @@ msgstr "試してみる"
 
 #. A button. Opens a course's page, which says what's left of it.
 #: src/app/[lang]/(app)/c/[company]/(task)/finish/[work]/page.tsx
-#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
 msgctxt "C8YQYg"
 msgid "What’s left"
 msgstr "残りの内容"
@@ -792,6 +806,13 @@ msgstr "残りの内容"
 msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "レッスン"
+
+#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
+#: src/app/[lang]/(app)/c/[company]/(task)/learn/[given]/from-company/page.tsx
+#: src/components/given/asked-words.ts
+msgctxt "Wz31w2"
+msgid "From your company"
+msgstr "勤務先からのお知らせ"
 
 #: src/app/[lang]/(app)/c/[company]/(task)/practice/[situation]/colleague/page.tsx
 #: src/components/practice/situation-screen.tsx
@@ -857,17 +878,18 @@ msgctxt "FMhPQ6"
 msgid "Certificate"
 msgstr "証明書"
 
-#. Leads to somebody's own company.
-#: src/app/[lang]/(app)/error.tsx
-#: src/app/[lang]/(app)/not-found.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "「今日」に移動"
-
+#: src/app/[lang]/(app)/enter/[company]/page.tsx
 #: src/app/[lang]/(app)/i/[token]/page.tsx
 msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "ようこそ"
+
+#. Leads to somebody's own company.
+#: src/app/[lang]/(app)/error.tsx
+#: src/components/app/nothing-here.tsx
+msgctxt "4IVFWL"
+msgid "Go to Today"
+msgstr "「今日」に移動"
 
 #. Title of the page a link in a group chat opens.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
@@ -907,13 +929,6 @@ msgstr "通知"
 msgctxt "lvutaP"
 msgid "Your company"
 msgstr "企業情報"
-
-#: src/app/[lang]/(app)/not-found.tsx
-#: src/app/global-not-found.tsx
-#: src/components/not-found-screen.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
-msgstr "ページが見つかりません"
 
 #: src/app/[lang]/(app)/signed-out/page.tsx
 #: src/components/app/sign-in-gate.tsx
@@ -1254,6 +1269,8 @@ msgstr "画像を作成する"
 #. Goes on with something approved that stopped.
 #. A button. Goes back to a course's lessons.
 #: src/components/approve/decision-bar.tsx
+#: src/components/lesson/use-next.ts
+#: src/components/required/company-words.tsx
 #: src/components/required/finish-work.tsx
 msgctxt "RTVXrA"
 msgid "Go on"
@@ -5130,17 +5147,6 @@ msgctxt "2T_YHJ"
 msgid "{count, plural, one {# to see again} other {# to see again}}"
 msgstr "{count, plural, other {#問を見直し}}"
 
-#: src/components/lesson/lesson-end.tsx
-msgctxt "UI79fv"
-msgid "Next lesson"
-msgstr "次のレッスン"
-
-#. A button. Opens a conversation to practice, the last part of a course.
-#: src/components/lesson/lesson-end.tsx
-msgctxt "vM7I9_"
-msgid "Practice it"
-msgstr "練習する"
-
 #. [button] Leaves a finished lesson for the Today page.
 #. [button] Leaves a finished screen.
 #: src/components/lesson/lesson-end.tsx
@@ -5177,6 +5183,12 @@ msgstr "個人で学習を続ける"
 msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "ここでの学習内容は、個人のZoonkには表示されません"
+
+#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
+msgctxt "UI79fv"
+msgid "Next lesson"
+msgstr "次のレッスン"
 
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "57Hm5c"
@@ -5220,6 +5232,12 @@ msgstr "もっと詳しく説明してください"
 msgctxt "KPsIMl"
 msgid "Give me another example"
 msgstr "ほかの例も教えてほしいです"
+
+#. A button. Opens a conversation to practice, the last part of a course.
+#: src/components/lesson/use-next.ts
+msgctxt "vM7I9_"
+msgid "Practice it"
+msgstr "練習する"
 
 #: src/components/library/course-choice.tsx
 msgctxt "Do1Pfd"
@@ -6721,6 +6739,12 @@ msgstr "グループチャットにリンクを送る"
 msgctxt "4QAMWH"
 msgid "We couldn’t find any names there. Try a list with a name on each line."
 msgstr "名前が見つかりませんでした。1行に1人ずつ名前を書いたリストでお試しください。"
+
+#: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
+msgctxt "Qcu4rz"
+msgid "We couldn’t open that file. Save it again as an Excel file, or paste your list."
+msgstr ""
 
 #: src/components/people/bring-people.tsx
 msgctxt "UHlcN-"
@@ -8878,6 +8902,13 @@ msgctxt "Un1QQR"
 msgid "It’s good"
 msgstr "認める"
 
+#. A company changed its policy while somebody was reading it.
+#: src/components/required/company-words.tsx
+#: src/components/required/finish-work.tsx
+msgctxt "PxAcPm"
+msgid "Your company just changed these words. Read them again."
+msgstr "たった今、会社がこの文面を変更しました。もう一度お読みください。"
+
 #. [profile-or-buddy-name] A field: somebody's name on their training record.
 #. [profile-or-buddy-name] A field: somebody's name.
 #. [profile-or-buddy-name] Over people's names.
@@ -9129,12 +9160,6 @@ msgctxt "BJKVSX"
 msgid "See your certificate"
 msgstr "証明書を見る"
 
-#. A company changed its policy while somebody was reading it.
-#: src/components/required/finish-work.tsx
-msgctxt "PxAcPm"
-msgid "Your company just changed these words. Read them again."
-msgstr "たった今、会社がこの文面を変更しました。もう一度お読みください。"
-
 #. A button. Signs a company's policy after reading it.
 #: src/components/required/finish-work.tsx
 msgctxt "XBrELa"
@@ -9200,12 +9225,6 @@ msgstr "注意が必要な危険"
 msgctxt "JFdOKH"
 msgid "Where we work"
 msgstr "働く場所"
-
-#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
-#: src/components/required/from-company.tsx
-msgctxt "Wz31w2"
-msgid "From your company"
-msgstr "勤務先からのお知らせ"
 
 #. A button. Makes a link to records of training that ends after some days.
 #: src/components/required/inspector-links.tsx

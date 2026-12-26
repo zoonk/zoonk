@@ -14,7 +14,7 @@ import { useExtracted } from "next-intl";
 
 type Course = Extract<SeenTry, { kind: "course" }>;
 
-function LessonRow({ id, minutes, title }: TriedLesson) {
+function LessonRow({ id, minutes, need, title }: TriedLesson & { need: string }) {
   const t = useExtracted();
 
   const inside = (
@@ -36,7 +36,7 @@ function LessonRow({ id, minutes, title }: TriedLesson) {
   );
 
   return id ? (
-    <ListRowLink href={getTryLessonPath(id)}>{inside}</ListRowLink>
+    <ListRowLink href={getTryLessonPath(id, need)}>{inside}</ListRowLink>
   ) : (
     <ListRow>{inside}</ListRow>
   );
@@ -72,7 +72,7 @@ function useUnwritten({ lessons, source }: Course): string | null {
   });
 }
 
-export function TriedCourse(course: Course) {
+export function TriedCourse({ need, ...course }: Course & { need: string }) {
   const unwritten = useUnwritten(course);
 
   return (
@@ -83,7 +83,7 @@ export function TriedCourse(course: Course) {
           {course.lessons.map((lesson, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- Two lessons can have one name, and the list never moves.
             <li key={index}>
-              <LessonRow {...lesson} />
+              <LessonRow {...lesson} need={need} />
             </li>
           ))}
         </ListGroup>

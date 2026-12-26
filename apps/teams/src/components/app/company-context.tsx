@@ -13,10 +13,13 @@ export type CurrentCompany = MyCompanies & {
   ownZoonkUrl: string;
 };
 
-/** `notFound` is one answer for a company that doesn't exist and one they aren't in. */
+/**
+ * `notFound` is one answer for a company that doesn't exist and one that has nothing to do with them. `outside`: it
+ * listed them, or they wait for it.
+ */
 export type OpenedCompany =
   | { company: CurrentCompany; isServerNew: boolean; status: "open" }
-  | { status: "notFound" | "signedOut" };
+  | { status: "notFound" | "outside" | "signedOut" };
 
 const CompanyContext = createContext<Promise<OpenedCompany> | null>(null);
 

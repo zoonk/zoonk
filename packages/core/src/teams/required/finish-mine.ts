@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
@@ -13,8 +13,9 @@ import { getEdition } from "../trainings/get-edition";
 import { countSeconds, leastSeconds } from "../work/_utils/list-needs";
 import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { finishWork } from "../work/finish-work";
-import { type WorkNeed, drawingSchema } from "../work/work-facts";
-import { companyPartSchema, readCompanyPart } from "./company-part";
+import { keepText } from "../work/texts";
+import { type WorkNeed, drawingSchema, signatureSchema } from "../work/work-facts";
+import { companyPartSchema, readCompanyPart, readCompanyWords } from "./company-part";
 
 const MAX_NAME = 120;
 const SECONDS_PER_MINUTE = 60;
@@ -22,6 +23,7 @@ const SECONDS_PER_MINUTE = 60;
 const NEEDS = [
   "practice",
   "lessons",
+  "companyWords",
   "check",
   "time",
   "inPerson",
@@ -125,6 +127,80 @@ export const seeWhatsLeft = defineOwnRead({
       trainingId: work.trainingId,
       waitsFor: work.doneOn ? [] : listWorkNeeds(open),
     };
+  },
+});
+
+/** What the company wrote for its people about this course, theirs to open at any time. */
+export const seeCompanyWords = defineOwnRead({
+  input: z.strictObject({ workId: uuidSchema() }),
+  name: "seeCompanyWords",
+  output: z.object({
+    /** Null once nothing's written. */
+    hash: z.string().nullable(),
+    isRead: z.boolean(),
+    part: ownPartSchema,
+    title: z.string(),
+  }),
+  run: async ({ actor, db: client, now }, { workId }) => {
+    const { work } = await readMine({ actor, db: client, now, workId });
+    const { training } = work;
+    const written = training && readCompanyWords(training);
+
+    if (!training) {
+      return notThere();
+    }
+
+    const edition = await getEdition({
+      language: work.language ?? work.person.language,
+      organizationId: actor.organizationId,
+      trainingId: training.id,
+    });
+
+    const read = signatureSchema.safeParse(work.signature).data?.words;
+
+    return {
+      hash: written?.hash ?? null,
+      isRead: work.doneOn !== null || !written || read?.textHash === written.hash,
+      part: { words: written?.words ?? {} },
+      title: edition?.title ?? training.title,
+    };
+  },
+});
+
+/** Words that changed while they were reading are shown again, and ones that are gone aren't asked for. */
+export const sayWordsRead = defineOwnChange({
+  input: z.strictObject({ textHash: z.string().min(1), workId: uuidSchema() }),
+  name: "sayWordsRead",
+  output: z.object({ isDone: z.boolean() }),
+  run: async ({ actor, db: client, now, tx }, { textHash, workId }) => {
+    const { company, today, work } = await readMine({ actor, db: client, now, tx, workId });
+    const written = work.training && readCompanyWords(work.training);
+
+    if (!work.training || work.doneOn) {
+      return notThere();
+    }
+
+    if (written?.hash !== textHash) {
+      return refuse("wordsChanged");
+    }
+
+    const { organizationId } = actor;
+
+    await keepText(systemDb(tx, organizationId), {
+      kind: "policy",
+      language: company.languages[0] ?? DEFAULT_LOCALE,
+      title: work.training?.title ?? null,
+      words: written.text,
+    });
+
+    const answer = await finishWork(tx, {
+      facts: { signature: { words: { on: toIsoDay(today), textHash } } },
+      now,
+      organizationId,
+      workId,
+    });
+
+    return { isDone: answer.status === "done" };
   },
 });
 

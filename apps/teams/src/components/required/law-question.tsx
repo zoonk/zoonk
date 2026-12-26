@@ -5,6 +5,7 @@ import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
 import { listRegions } from "@/lib/regions";
 import { getLawQuestionKey } from "@zoonk/core/requirements/law-question-key";
+import { isWorkplaceFact } from "@zoonk/core/requirements/requirement-contract";
 import { type answerLawQuestion } from "@zoonk/core/teams/required/law-list";
 import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { Surface } from "@zoonk/learn/_components/surface";
@@ -152,8 +153,72 @@ function ActivityAnswer({ busy, onAnswer, question }: Asked & { question: Activi
   );
 }
 
-function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }) {
+type Option = { answer: Answer; name: string };
+
+/** One that's true of a workplace and not of another counts both ways, so "some" is an answer of its own. */
+function useOptions(question: Question): Option[] {
   const t = useExtracted();
+  const no = t({ description: "[pass-option] Answers a question with yes or no.", message: "No" });
+
+  if (question.kind === "city") {
+    const { city } = question;
+
+    return [
+      {
+        answer: { city, kind: "city", who: "all" },
+        name: t({
+          description:
+            "A button. Answers whether a company's people work in a city: every one of them.",
+          message: "All of them",
+        }),
+      },
+      {
+        answer: { city, kind: "city", who: "some" },
+        name: t({
+          description: "A button. Answers whether a company's people work in a city: some of them.",
+          message: "Some of them",
+        }),
+      },
+      { answer: { city, kind: "city", who: "none" }, name: no },
+    ];
+  }
+
+  if (question.kind !== "is") {
+    return [];
+  }
+
+  const { fact } = question;
+  const isPartly = isWorkplaceFact(fact);
+
+  return [
+    {
+      answer: { fact, is: true, kind: "is" },
+      name: isPartly
+        ? t({
+            description:
+              "A button. Answers a question about a company's workplaces with yes, at every one of them.",
+            message: "Yes, everywhere",
+          })
+        : t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" }),
+    },
+    ...(isPartly
+      ? [
+          {
+            answer: { fact, is: "some", kind: "is" } as const,
+            name: t({
+              description:
+                "A button. Answers a question about a company's workplaces: yes at some of them, and no at others.",
+              message: "In some places",
+            }),
+          },
+        ]
+      : []),
+    { answer: { fact, is: false, kind: "is" }, name: no },
+  ];
+}
+
+function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }) {
+  const options = useOptions(question);
 
   if (question.kind === "riskGrade") {
     return GRADES.map((grade) => (
@@ -169,33 +234,11 @@ function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }
     ));
   }
 
-  const toAnswer = (is: boolean): Answer | null => {
-    if (question.kind === "city") {
-      return { city: question.city, is, kind: "city" };
-    }
-
-    return question.kind === "is" ? { fact: question.fact, is, kind: "is" } : null;
-  };
-
-  return [true, false].map((is) => {
-    const answer = toAnswer(is);
-
-    return (
-      answer && (
-        <Button
-          disabled={busy}
-          key={String(is)}
-          onClick={() => onAnswer(answer)}
-          size="lg"
-          variant="outline"
-        >
-          {is
-            ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
-            : t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
-        </Button>
-      )
-    );
-  });
+  return options.map(({ answer, name }) => (
+    <Button disabled={busy} key={name} onClick={() => onAnswer(answer)} size="lg" variant="outline">
+      {name}
+    </Button>
+  ));
 }
 
 export function LawQuestion({ company, question }: { company: string; question: Question }) {

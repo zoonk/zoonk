@@ -78,7 +78,7 @@ function NativeSelect({
           aria-hidden="true"
           className={cn(
             FIELD_CONTENT_CLASS,
-            "min-h-control pointer-events-none relative flex items-center border border-transparent wrap-anywhere",
+            "min-h-control pointer-events-none relative flex items-center border border-transparent wrap-break-word hyphens-auto",
           )}
         >
           {wrappingValue}

@@ -123,7 +123,19 @@ export const OWN_READS: Partial<Record<string, readonly FullRead[]>> = {
     { as: "nina", input: () => ({ search: "e" }) },
     { as: "nina", input: () => ({ search: "torn" }) },
   ],
-  seeCourse: [inOwnWorld(excuseNina, { as: "nina" })],
+  seeCourse: [
+    inOwnWorld(
+      async (world) => {
+        await world.db
+          .update(tables.teamsTrainings)
+          .set({ companyFacts: { words: { risks: "The back stairs, when it rains" } } })
+          .where(eq(tables.teamsTrainings.id, world.refunds.trainingId));
+
+        return excuseNina(world);
+      },
+      { as: "nina" },
+    ),
+  ],
   seeMyCourses: [asNina],
   seeNote: [inOwnWorld(tellMistake, { as: "nina" })],
   seeReturns: [asNina],

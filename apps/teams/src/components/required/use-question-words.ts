@@ -2,7 +2,7 @@ import { type answerLawQuestion } from "@zoonk/core/teams/required/law-list";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { useCountQuestions } from "./count-questions";
-import { useFactQuestions } from "./question-words";
+import { useAmountDetail, useFactQuestions } from "./question-words";
 
 export type Question = NonNullable<z.output<typeof answerLawQuestion.output>["question"]>;
 export type Activities = Extract<Question, { kind: "does" }>;
@@ -42,12 +42,14 @@ function useActivityQuestion(): (about: Activities["about"]) => string {
 export function useQuestionWords(): (question: Question) => { detail?: string; question: string } {
   const t = useExtracted();
   const facts = useFactQuestions();
+  const amountOf = useAmountDetail();
   const counts = useCountQuestions();
   const activities = useActivityQuestion();
 
   return (question) => {
     if (question.kind === "is") {
-      return facts[question.fact];
+      const detail = amountOf(question);
+      return { ...facts[question.fact], ...(detail && { detail }) };
     }
 
     if (question.kind === "count") {
@@ -59,7 +61,7 @@ export function useQuestionWords(): (question: Question) => { detail?: string; q
         question: t({
           description:
             "A question to a company in a state whose biggest city has a law of its own. {city} is such as New York City.",
-          message: "Do any of your people work in {city}?",
+          message: "Do your people work in {city}?",
           values: { city: CITY_NAMES[question.city] ?? question.city },
         }),
       };

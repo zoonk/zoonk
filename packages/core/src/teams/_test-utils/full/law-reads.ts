@@ -164,6 +164,20 @@ async function keepByName({ db, people }: TeamsWorld): Promise<void> {
     });
 }
 
+/** What a law's course has left for somebody it was given to. */
+const ninasLaw = inOwnWorld({
+  as: "nina",
+  input: async (world) => {
+    const trainingId = await fillLaw(world);
+
+    const work = await world.db.query.teamsWorks.findFirst({
+      where: { personId: world.people.nina.id, trainingId },
+    });
+
+    return { workId: foundRow(work).id };
+  },
+});
+
 export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
   listGiveable: [
     inOwnWorld({ input: (world) => fillLaw(world).then(() => ({})) }),
@@ -226,6 +240,7 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
   ],
   readSheets: [inRoom],
   searchMade: [{ input: () => ({ search: "e" }) }, { input: () => ({ search: "sofa" }) }],
+  seeCompanyWords: [ninasLaw],
   seeHome: [
     inOwnWorld({ input: (world) => takeUpLaw(world).then(() => ({})) }),
     inOwnWorld({
@@ -275,17 +290,6 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
       as: "nina",
       input: (world) => beginHours(world).then(({ workId }) => ({ workId })),
     }),
-    inOwnWorld({
-      as: "nina",
-      input: async (world) => {
-        const trainingId = await fillLaw(world);
-
-        const work = await world.db.query.teamsWorks.findFirst({
-          where: { personId: world.people.nina.id, trainingId },
-        });
-
-        return { workId: foundRow(work).id };
-      },
-    }),
+    ninasLaw,
   ],
 };
