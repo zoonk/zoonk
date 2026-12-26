@@ -71,6 +71,8 @@ function toLessonSentences({
 export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promise<boolean> {
   const { content, lessonId, provenance, skillId, steps, workflowRunId } = input;
 
+  const outlineTags = await getLessonOutlineCacheTags(lessonId);
+
   const saved = await db.transaction(async (tx) => {
     const claimed = await tx
       .update(tables.lessons)
@@ -129,10 +131,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
   });
 
   if (saved) {
-    revalidateCourseContent([
-      getLibraryLessonCacheTag(lessonId),
-      ...(await getLessonOutlineCacheTags(lessonId)),
-    ]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId), ...outlineTags]);
   }
 
   return saved;

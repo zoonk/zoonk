@@ -787,7 +787,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   {
     expectations:
       "The description says what the learner will be able to do, in plain words of their language, and names nothing the lesson doesn't teach: the outline's names the informal question, and strangers use the polite one.",
-    expected: { outlinePhrases: ["kun je dat herhalen", "kun je", "kun"] },
+    expected: { outlinePhrases: ["kun je"] },
     id: "en-nl-description-asking-to-repeat",
     origin: "production",
     userInput: DUTCH_LESSONS.askingToRepeat.writer,

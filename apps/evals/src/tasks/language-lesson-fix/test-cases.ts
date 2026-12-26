@@ -178,7 +178,11 @@ export const TEST_CASES: TestCase<LanguageLessonFixExpected, LanguageLessonFixIn
     ),
   },
   {
-    expected: { gone: "België vandaan", item: { field: "template", index: 0, list: "practice" } },
+    expected: {
+      gone: "vandaan",
+      item: { field: "template", index: 0, list: "practice" },
+      wanted: "[BLANK] België",
+    },
     id: "en-nl-origin-wrong-blank-among-other-findings",
     origin: "production",
     userInput: toInput(
@@ -202,7 +206,7 @@ export const TEST_CASES: TestCase<LanguageLessonFixExpected, LanguageLessonFixIn
     ),
   },
   {
-    expected: { gone: "Kun je", item: "description" },
+    expected: { gone: "Kun je", item: "description", wanted: "repeat" },
     id: "en-nl-repeat-description-names-untaught-phrase",
     origin: "production",
     userInput: toInput(DUTCH_LESSONS.askingToRepeat, {

@@ -68,7 +68,7 @@ export const scoreLanguageLessonFix: TaskScorer<LanguageLessonFixExpected> = ({
       ? fixed.description
       : Object.entries(fixed[item.list][item.index] ?? {}).find(([key]) => key === field)?.[1];
 
-  if (JSON.stringify(value).includes(expected.gone)) {
+  if (JSON.stringify(value).toLowerCase().includes(expected.gone.toLowerCase())) {
     return createFixedScore({ conclusion: `Left “${expected.gone}” in its ${field}.`, score: 4 });
   }
 

@@ -10,9 +10,7 @@ import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
-import { collectJsonStrings } from "@zoonk/utils/json";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { segmentWords } from "@zoonk/utils/string";
 import { type LanguageLessonExpected, type LanguageLessonInput } from "./test-cases";
 
 function checkDefinitions(lesson: LanguageLessonContent): CodeCheckResult {
@@ -64,7 +62,17 @@ function checkScript({
 const QUOTED = /[“"«„「](?<phrase>[^”"»“」]+)[”"»“」]/gu;
 
 function toSearchable(text: string): string {
-  return ` ${segmentWords(text).join(" ").toLowerCase()} `;
+  return text
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .replaceAll(/[^\p{L}\p{M}\p{N}']+/gu, " ")
+    .trim();
+}
+
+/** What the lesson teaches as right: a wrong option or a crossed-out mistake doesn't count. */
+function toTaughtText(lesson: Omit<LanguageLessonContent, "description">): string {
+  const wrong = new Set(["distractors", "mistake", "translationDistractors"]);
+  return JSON.stringify(lesson, (key, value: unknown) => (wrong.has(key) ? undefined : value));
 }
 
 /** Learners read the description before the lesson, so a phrase it names is one the lesson has. */
@@ -76,7 +84,7 @@ function checkDescription({
   outlinePhrases: readonly string[];
 }): CodeCheckResult {
   const read = toSearchable(description);
-  const lessonText = toSearchable(collectJsonStrings(taught).join(" | "));
+  const lessonText = toSearchable(toTaughtText(taught));
   const quoted = [...description.matchAll(QUOTED)].flatMap(({ groups }) => groups?.phrase ?? []);
   const named = outlinePhrases.filter((phrase) => read.includes(toSearchable(phrase)));
 

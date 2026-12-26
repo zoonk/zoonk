@@ -177,7 +177,7 @@ Choose two to four useful lines the learner practiced. For each, quote exactly o
 
 # Description
 
-`description` replaces `LESSON_DESCRIPTION` under the lesson's title, where a learner who hasn't opened the lesson decides whether to. In one short plain sentence in {{LEARNER_LANGUAGE}}, say what they'll be able to do in the situation, with nothing the lesson doesn't teach ("Ask someone to repeat or slow down when you miss something", written in {{LEARNER_LANGUAGE}}). They can't read {{TARGET_LANGUAGE}} yet, so name a word of it only when the lesson is about that word, in quotation marks and exactly as the lesson teaches it.
+`description` replaces `LESSON_DESCRIPTION` under the lesson's title, where a learner who hasn't opened the lesson decides whether to. In one short plain sentence in {{LEARNER_LANGUAGE}}, say what they'll be able to do in the situation, with nothing the lesson doesn't teach ("Ask someone to repeat or slow down when you miss something", written in {{LEARNER_LANGUAGE}}). {{#bilingual}}They can't read {{TARGET_LANGUAGE}} yet, so name a word of it only when the lesson is about that word, in quotation marks and exactly as the lesson teaches it.{{/bilingual}}{{#sameLanguage}}Quote a word only when the lesson is about that word, exactly as the lesson teaches it.{{/sameLanguage}}
 
 # Respelling
 
