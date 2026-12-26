@@ -52,12 +52,14 @@ function toReady(card: string): ListProps["laws"][number] {
   return {
     cardId: card,
     everyMonths: null,
+    groupId: "",
     isOrdered: false,
     isUnsure: false,
     missing: [],
     often: "companysChoice",
     startsOn: null,
     taught: "here",
+    textId: null,
     trainingId: null,
   };
 }

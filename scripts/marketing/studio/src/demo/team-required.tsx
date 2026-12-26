@@ -50,6 +50,7 @@ function LawRow({ cardId }: { cardId: string }) {
   }
 
   const taught = getWayTaught(card, { place });
+  const clock = getClock(card, { place });
 
   const size =
     taught === "here"
@@ -70,7 +71,7 @@ function LawRow({ cardId }: { cardId: string }) {
         </ListRowIcon>
       }
       opens
-      sub={[readPeople(card, locale), lawOften(getClock(card, { place }))]
+      sub={[readPeople(card, { groupId: clock.groupId, locale }), lawOften(clock)]
         .filter(Boolean)
         .join(", ")}
     >
