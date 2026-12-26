@@ -1728,7 +1728,6 @@ msgid "{price} each"
 msgstr "{price} cada"
 
 #: src/components/billing/start-paying.tsx
-#: src/components/people/send-link.tsx
 msgctxt "dfi7aH"
 msgid "{price} a month"
 msgstr "{price} por mês"
@@ -6508,6 +6507,7 @@ msgstr "Alguém acabou de adicionar essa lista."
 
 #. Over the button that adds people to a company. {price} is what they add to its bill.
 #: src/components/people/people-found.tsx
+#: src/components/people/send-link.tsx
 msgctxt "_ELOui"
 msgid "{price} more a month"
 msgstr "Mais {price} por mês"
@@ -6851,6 +6851,12 @@ msgstr "Um link para o grupo da sua equipe"
 msgctxt "G2BS-D"
 msgid "How many people will join?"
 msgstr "Quantas pessoas vão entrar?"
+
+#. Beside how many people will join by a link, when the company has that many on its list with no email and pays for them.
+#: src/components/people/send-link.tsx
+msgctxt "WGgaWy"
+msgid "On your list already, so nothing is added"
+msgstr ""
 
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
