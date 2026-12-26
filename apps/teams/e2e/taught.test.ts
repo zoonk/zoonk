@@ -17,8 +17,10 @@ async function openClass({
   return { ...(await openShop({ baseURL, lead, worker: phone })), phone };
 }
 
+/** Their team came ticked, without whoever leads it, who can't record their own. */
 async function recordOne(page: Page, worker: string) {
-  await page.getByRole("checkbox", { name: worker }).click();
+  await expect(page.getByRole("checkbox", { name: worker })).toBeChecked();
+
   await page.getByRole("button", { name: "Record 1 person" }).click();
 }
 
@@ -51,9 +53,6 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   await expect(page.getByRole("dialog").getByRole("checkbox", { name: worker })).toBeVisible();
 
   await listTeam(page, group);
-
-  // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
-  await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
 
   await recordOne(page, worker);
 

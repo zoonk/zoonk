@@ -65,8 +65,8 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await addTeam(page, group);
-  await tick(ana);
-  await tick(bo);
+  // Cy wasn’t there.
+  await tick(cy);
   await page.getByRole("button", { name: "Record 2 people" }).click();
 
   await expect(page.getByRole("heading", { name: "2 of 2" })).toBeVisible();
@@ -75,7 +75,7 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
 
   await expect(page.getByLabel("Taught at")).toHaveValue("");
   await expect(page.getByLabel("Taught by")).toHaveValue("");
-  await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Say where it was" })).toBeDisabled();
 
   await page.getByLabel("Taught at").fill("The shop");
 

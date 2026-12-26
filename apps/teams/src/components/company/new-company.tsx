@@ -9,11 +9,10 @@ import { type CompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { redirect, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
-import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StepsGuard } from "../steps/steps-guard";
 import { AlreadyOpen, ListedAt } from "./already-open";
 import { CheckCompany } from "./check-company";
@@ -81,8 +80,11 @@ type Props = {
 export function NewCompany(props: Props) {
   const { owner } = props.start;
   const locale = useAppLocale();
-  // As the page was opened: the one being made right now is led to by its last step.
-  const company = useFirstValue(props.company);
+  const [company, setCompany] = useState(props.company);
+  const made = useRef(props.company);
+
+  // Next.js keeps this page as it was left, so once it's behind them it leads to the company they made here.
+  useEffect(() => () => setCompany(made.current), []);
 
   const isKept = useBrowserValue(
     () => readKeptCompany(owner) !== null,
@@ -93,7 +95,16 @@ export function NewCompany(props: Props) {
     return redirect({ href: getCompanyPath(company), locale });
   }
 
-  return <Steps key={isKept ? "kept" : "new"} {...props} isKept={isKept} />;
+  return (
+    <Steps
+      key={isKept ? "kept" : "new"}
+      {...props}
+      isKept={isKept}
+      onMade={(address) => {
+        made.current = address;
+      }}
+    />
+  );
 }
 
 function Steps({
@@ -101,9 +112,10 @@ function Steps({
   isKept,
   language,
   need,
+  onMade,
   place,
   start,
-}: Omit<Props, "company"> & { isKept: boolean }) {
+}: Omit<Props, "company"> & { isKept: boolean; onMade: (address: string) => void }) {
   const router = useRouter();
   const [kept, setKept] = useState(() => (isKept ? readKeptCompany(start.owner) : null));
   const [step, setStep] = useState<Step>(() => getFirstStep(start, kept));
@@ -134,10 +146,10 @@ function Steps({
       giveToCompanyAction({ company, locale: language, need }),
     );
 
+    onMade(company);
     forgetCompany();
     carryNeed(given?.need ?? "");
-    // Nothing here is asked again, so Back doesn't lead to it.
-    router.replace(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
+    router.push(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
   };
 
   const toEmail = () => {
