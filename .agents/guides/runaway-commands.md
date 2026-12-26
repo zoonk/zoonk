@@ -1,0 +1,10 @@
+# Runaway commands
+
+One command that never ends can fill the disk or the memory for everyone on the machine. `cat a?.log > all.log` is harmless; `cat a?.log > ab.log` reads the file it writes and never stops. On macOS, `pnpm dev:guard install` stops such a command early. It sets up two things, and `pnpm dev:guard uninstall` removes both:
+
+- **A limit macOS holds:** a program started from zsh can't write a single file over 50 GB. It ends with exit code 153 or "File too large". A job that needs more starts with `ulimit -S -f unlimited`.
+- **A watcher that starts with the Mac:** once a second it looks at every command an agent started, with everything that came out of it, background jobs included. It stops one that uses over two thirds of the memory, runs over 1,000 programs, or fills the disk with 50 GB within ten minutes (a quarter of the free space when that's less).
+
+When a command ends by itself, the reason is at the end of its output and in `~/.cache/zoonk/machine-guard.log`. Fix the command instead of running it again, and delete what it wrote.
+
+The watcher leaves alone what no agent's command started: apps a person opened, simulators and PostgreSQL. After changing `scripts/dev/machine-guard.swift`, install again, and never try a runaway on the real disk: run the watcher on a small disk image with `--volume`, and with `--test-parent <pid>`, which limits it to the commands that process starts.
