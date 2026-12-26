@@ -135,6 +135,26 @@ describe("a company pays for what it got, once", () => {
     });
   });
 
+  it("no more than twice the price it was told, however many drafts a lesson took", async () => {
+    const { organizationId } = await payingTeam();
+    const [usual, long] = [await holdLesson(organizationId), await holdLesson(organizationId)];
+    await spendOn(usual, 1_190_000);
+    await spendOn(long, 1_000_000);
+    await spendOn(long, 840_000);
+    await settleHold(usual, { isMade: true });
+    await settleHold(long, { isMade: true });
+
+    await expect(readLines(organizationId)).resolves.toStrictEqual([
+      ["newLesson", 1_190_000n],
+      ["newLesson", 1_200_000n],
+    ]);
+
+    await expect(readMoney(organizationId)).resolves.toStrictEqual({
+      reservedMicros: 0n,
+      settledMicros: 2_390_000n,
+    });
+  });
+
   it("counts what a run used past what was set aside for it, until it's paid or given back", async () => {
     const { organizationId } = await payingTeam();
     const [failed, written] = [await holdLesson(organizationId), await holdLesson(organizationId)];

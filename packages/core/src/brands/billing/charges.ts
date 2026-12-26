@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import {
   type BrandChargeKind,
   type BrandChargeWork,
@@ -12,7 +13,12 @@ import {
   tables,
 } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
-import { FINISHED_LESSON_MICROS, toFinishKey, toWorkKey } from "./_utils/bill-amounts";
+import {
+  FINISHED_LESSON_MICROS,
+  MICROS_PER_CENT,
+  toFinishKey,
+  toWorkKey,
+} from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { noteBill } from "./_utils/note-bill";
 import { findNextPeriod } from "./_utils/period";
@@ -44,6 +50,9 @@ function capToLimit({
   const left = limitMicros - fixedMicros - settled;
   return left <= 0n ? 0 : Math.min(micros, Number(left));
 }
+
+/** We say "about" a price before a lesson is written. One that takes more drafts than most never costs more than twice that. */
+const MOST_FOR_A_LESSON_MICROS = 2 * TEAM_PRICES.usd.lesson * MICROS_PER_CENT;
 
 const PRACTICES = ["call", "chat"] as const;
 
@@ -155,7 +164,9 @@ export async function payOnceMade(tx: TransactionClient, holdId: string): Promis
     return;
   }
 
-  const micros = waiting.settledMicros ?? 0;
+  const used = waiting.settledMicros ?? 0;
+  const isLesson = waiting.workKey.startsWith(toWorkKey("lesson", ""));
+  const micros = isLesson ? Math.min(used, MOST_FOR_A_LESSON_MICROS) : used;
 
   const hold = await changeHold(tx, {
     hold: waiting,
