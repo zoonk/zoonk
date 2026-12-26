@@ -56,8 +56,11 @@ internal fun UpdateGate(
 
     val isCovered by updates.isShown.collectAsStateWithLifecycle()
 
-    // Covered, the app answers no back press, so back leaves it.
-    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(enabled = !isCovered)) {
+    // Covered, the app's back handlers sit where no press arrives, so back leaves the app. Uncovered, nothing is provided:
+    // a sheet's window has a back of its own, and an owner provided here would take its place.
+    val unreachable = rememberNavigationEventDispatcherOwner(parent = null)
+    val back = if (isCovered) arrayOf(LocalNavigationEventDispatcherOwner provides unreachable) else emptyArray()
+    CompositionLocalProvider(*back) {
         Box(Modifier.keepsRoom(isShown = !isCovered)) { content() }
     }
 
