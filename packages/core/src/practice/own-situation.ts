@@ -5,6 +5,7 @@ import {
   writePracticeSituation,
 } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { settleHoldInWrite } from "../brands/billing/holds";
@@ -110,10 +111,6 @@ const fillOwnSituation = defineOwnChange({
   },
 });
 
-function toFirstName(name: string): string {
-  return name.split(/\s/u)[0] ?? name;
-}
-
 /**
  * Nobody at the company can tell it exists. `stop` says why there's none, such as a layoff, which is never
  * made up from a sentence.
@@ -148,7 +145,7 @@ export async function startOwnSituation({
 
   const page = data.page && {
     ...data.page,
-    person: { ...data.page.person, name: toFirstName(data.page.person.name) },
+    person: { ...data.page.person, name: getFirstName(data.page.person.name) },
   };
 
   const filled = await fill(page);

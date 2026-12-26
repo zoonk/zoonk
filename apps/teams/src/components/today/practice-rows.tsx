@@ -1,5 +1,4 @@
 import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import { getPracticePath } from "@/lib/learn-paths";
 import { type seeToday } from "@zoonk/core/teams/today/see-today";
 import {
@@ -10,6 +9,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";

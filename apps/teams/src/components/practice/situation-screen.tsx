@@ -1,7 +1,6 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import { type seeSituation } from "@zoonk/core/practice/list-practices";
 import {
   ListRowContent,
@@ -15,6 +14,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeOffIcon, FlameIcon, MessageCircleOffIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

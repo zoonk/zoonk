@@ -1,7 +1,6 @@
 "use client";
 
 import { openPhotoAction, sayItsWrongAction, seeWhoKeepsAction } from "@/lib/actions/note-actions";
-import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -20,6 +19,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { sendToStorage } from "@zoonk/utils/send-to-storage";
 import { CameraIcon, FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

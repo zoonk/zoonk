@@ -1,21 +1,21 @@
 import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
 import { tables } from "@zoonk/db";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { matching } from "../teams/access/matching";
 import { type PracticeReads, findUnspoken } from "./_utils/find-unspoken";
 import { pickOtherName } from "./_utils/other-names";
 import { pickScene } from "./scene";
-
-function toFirst(name: string): string {
-  return name.split(" ")[0] ?? name;
-}
 
 function escape(text: string): string {
   return text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
 }
 
 function rename({ from, text, to }: { from: string; text: string; to: string }): string {
-  const alone = new RegExp(String.raw`(?<!\p{L})${escape(toFirst(from))}(?!\p{L})`, "gu");
-  return text.replaceAll(from, () => to).replaceAll(alone, () => toFirst(to));
+  const called = getFirstName(from);
+  // "Dona Célia" is also just "Célia".
+  const names = [called, called.split(" ").at(-1) ?? called].map((name) => escape(name)).join("|");
+  const alone = new RegExp(String.raw`(?<!\p{L})(?:${names})(?!\p{L})`, "gu");
+  return text.replaceAll(from, () => to).replaceAll(alone, () => getFirstName(to));
 }
 
 /**
@@ -39,7 +39,7 @@ export function pickNextScene({
     return scene;
   }
 
-  const to = name.includes(" ") || other.split(" ").length === 1 ? other : toFirst(other);
+  const to = name.includes(" ") || other.split(" ").length === 1 ? other : getFirstName(other);
   const say = (text: string) => rename({ from: name, text, to });
 
   return {

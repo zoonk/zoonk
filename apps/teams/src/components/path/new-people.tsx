@@ -1,5 +1,4 @@
 import { Day } from "@/components/given/day";
-import { getFirstName } from "@/lib/first-name";
 import { getFirstMonthPath } from "@/lib/month-paths";
 import { getNewPeople, getNewPeopleToMe } from "@/lib/today-reads";
 import {
@@ -18,6 +17,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { MonthIcon } from "./month-icon";

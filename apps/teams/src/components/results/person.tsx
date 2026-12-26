@@ -4,7 +4,6 @@ import { GivenMenuSpace } from "@/components/given/given-menu";
 import { useGivenTitle } from "@/components/given/given-title";
 import { TheirGivenMenu } from "@/components/given/their-given-menu";
 import { QuietLine } from "@/components/practice/practice-parts";
-import { getFirstName } from "@/lib/first-name";
 import { getGroupPath, getShownPath } from "@/lib/lead-paths";
 import { getCertificatePath, getProofPhotoPath } from "@/lib/required-paths";
 import { type seePerson } from "@zoonk/core/teams/results/see-person";
@@ -22,6 +21,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { AwardIcon, EyeOffIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";

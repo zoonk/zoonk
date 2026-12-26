@@ -1,6 +1,5 @@
 "use client";
 
-import { getFirstName } from "@/lib/first-name";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
@@ -9,6 +8,7 @@ import { LearnerBubble } from "@zoonk/ui/components/message";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";

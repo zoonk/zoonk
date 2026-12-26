@@ -1,11 +1,11 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import { getColleaguePath } from "@/lib/practice-paths";
 import { type ColleagueInvite } from "@zoonk/core/practice/join-colleague";
 import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { joinColleagueAction } from "./colleague-actions";
 import { PartFacts } from "./colleague-parts";

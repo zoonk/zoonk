@@ -1,7 +1,6 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import { type seeWhatToShow } from "@zoonk/core/practice/asked-to-show";
 import {
   ListGroup,
@@ -15,6 +14,7 @@ import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 

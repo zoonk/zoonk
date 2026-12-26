@@ -1,6 +1,5 @@
 "use client";
 
-import { getFirstName } from "@/lib/first-name";
 import { type seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { Checklist } from "@zoonk/learn/_components/checklist";
@@ -13,6 +12,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 

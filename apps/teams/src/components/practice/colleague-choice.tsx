@@ -1,7 +1,6 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import {
   ListGroup,
   ListRowButton,
@@ -10,6 +9,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { DramaIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startColleagueAction } from "./practice-actions";

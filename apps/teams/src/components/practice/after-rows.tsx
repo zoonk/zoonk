@@ -1,6 +1,5 @@
 import { Day } from "@/components/given/day";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import { getLessonPath } from "@/lib/learn-paths";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import {
@@ -13,6 +12,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { BookOpenIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
