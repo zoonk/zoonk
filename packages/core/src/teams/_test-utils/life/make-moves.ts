@@ -2,31 +2,39 @@ import { expect } from "vitest";
 import { after } from "../model-calendar";
 import { keyOf } from "../model-plans";
 import { MICROS_PER_CENT } from "../plan-steps";
+import { type Making } from "./lesson-world";
 import { type Life } from "./life";
 
 export type MakeStep =
-  | { cents: number[]; name: string; what: "a lesson is being written" }
-  | { isMade: boolean; isTwice: boolean; name: string; what: "that lesson ends" };
+  | { cents: number[]; kind: Making; name: string; what: "something is being made" }
+  | { isMade: boolean; isTwice: boolean; name: string; what: "it's there or it fails" };
 
 type Of<What extends MakeStep["what"]> = Extract<MakeStep, { what: What }>;
 
-/** We say "about 60 cents", and one never costs more than twice that. */
+/** We say "about 60 cents" for a lesson, and one never costs more than twice that. */
 const MOST_CENTS = 120;
 
-/** Nothing is asked for while it's written, however many calls it takes. */
-export async function beginLesson(
+/** Nothing is asked for while it's made, however many calls it takes. */
+export async function beginMaking(
   { making, model: { minute, plan, today }, world }: Life,
-  { cents, name }: Of<"a lesson is being written">,
+  { cents, kind, name }: Of<"something is being made">,
 ): Promise<void> {
   const payer = plan.findPayer();
-  const { holdId, status } = await world.beginLesson(cents.map((some) => some * MICROS_PER_CENT));
+
+  const { holdId, status } = await world.beginMaking(
+    kind,
+    cents.map((some) => some * MICROS_PER_CENT),
+  );
 
   expect({ status }).toStrictEqual({ status: payer ? "held" : "unpaid" });
 
   if (payer && holdId) {
     making.set(name, {
       began: { day: today, minute },
-      cents: cents.reduce((sum, some) => sum + some, 0),
+      cents: Math.min(
+        cents.reduce((sum, some) => sum + some, 0),
+        kind === "lesson" ? MOST_CENTS : Number.POSITIVE_INFINITY,
+      ),
       holdId,
       plan: keyOf(payer),
     });
@@ -45,20 +53,20 @@ export function forgetDead({ making, model: { minute, today } }: Life): void {
 }
 
 /** Once it's there it's paid, once, in the month it's ready in. What failed is ours, and so is what outlived its plan. */
-export async function endLesson(
+export async function endMaking(
   { making, model: { plan }, world }: Life,
-  { isMade, isTwice, name }: Of<"that lesson ends">,
+  { isMade, isTwice, name }: Of<"it's there or it fails">,
 ): Promise<void> {
-  const lesson = making.get(name);
+  const made = making.get(name);
 
-  if (!lesson) {
+  if (!made) {
     return;
   }
 
-  await world.endLesson(lesson.holdId, { isMade, isTwice });
+  await world.endMaking(made.holdId, { isMade, isTwice });
   making.delete(name);
 
   if (isMade) {
-    plan.spend(Math.min(lesson.cents, MOST_CENTS), plan.findStill(lesson.plan));
+    plan.spend(made.cents, plan.findStill(made.plan));
   }
 }

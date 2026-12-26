@@ -140,13 +140,6 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     isHeard: random.pick([true, false]),
     what: "a last bill is paid",
   }),
-  "a lesson is being written": ({ random, steps }) => ({
-    cents: Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () =>
-      random.between(CENTS_OF_AI),
-    ),
-    name: `m${steps}`,
-    what: "a lesson is being written",
-  }),
   "accept an invitation": (made) => ({
     name: oneOf(
       made,
@@ -251,6 +244,12 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     lastDay: random.pick(DAYS_TO_END),
     what: "end a contract",
   }),
+  "it's there or it fails": ({ life, random }) => ({
+    isMade: random.pick([true, true, false]),
+    isTwice: random.pick([true, false]),
+    name: random.pick(["none", ...life.making.keys(), ...life.making.keys()]),
+    what: "it's there or it fails",
+  }),
   "join by a link": (made) => ({
     by: whoMay(made),
     name: whoJoins(made),
@@ -284,17 +283,19 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     what: "say their last day",
     who: whoIsHere(made),
   }),
+  "something is being made": ({ random, steps }) => ({
+    cents: Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () =>
+      random.between(CENTS_OF_AI),
+    ),
+    kind: random.pick(["lesson", "lesson", "map"] as const),
+    name: `m${steps}`,
+    what: "something is being made",
+  }),
   "take out": (made) => ({
     by: whoMay(made),
     day: made.random.pick([null, null, DAY.daysAgo, 0] as const),
     what: "take out",
     who: whoIsHere(made),
-  }),
-  "that lesson ends": ({ life, random }) => ({
-    isMade: random.pick([true, true, false]),
-    isTwice: random.pick([true, false]),
-    name: random.pick(["none", ...life.making.keys(), ...life.making.keys()]),
-    what: "that lesson ends",
   }),
   "the card fails from its next month": () => ({ what: "the card fails from its next month" }),
   "undo a list": (made) => {

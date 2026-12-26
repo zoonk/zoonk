@@ -21,8 +21,6 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
     world.listLastBills().some(({ id }) => !owed.has(id)),
   "Stripe stops trying": hasFailed,
   "a last bill is paid": ({ owed }) => [...owed.values()].some(({ months }) => months.length > 0),
-  "a lesson is being written": ({ making, model }) =>
-    model.plan.findPayer() !== null && making.size < MOST_MAKING,
   "accept an invitation": ({ model }) =>
     model.places.some(
       (place) => model.isHere(place) && place.isYes && !place.account && place.email,
@@ -39,6 +37,7 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
   close: ({ model: { plan } }) => !plan.isClosed && !plan.getRunning() && !plan.getNext(),
   "delete an account": always,
   "end a contract": ({ model: { plan } }) => Boolean(plan.getRunning() ?? plan.getNext()),
+  "it's there or it fails": ({ making }) => making.size > 0,
   "join by a link": isOpen,
   "join by their email": always,
   "keep the card": (life) => hasCard(life) && Boolean(life.model.plan.card?.isCanceled),
@@ -52,8 +51,9 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
   "resume the card in Stripe": ({ model, unheardPause }) =>
     Boolean(model.plan.card?.pausedOn ?? unheardPause),
   "say their last day": always,
+  "something is being made": ({ making, model }) =>
+    model.plan.findPayer() !== null && making.size < MOST_MAKING,
   "take out": always,
-  "that lesson ends": ({ making }) => making.size > 0,
   "the card fails from its next month": (life) => hasCard(life) && !life.model.plan.card?.failsNext,
   "undo a list": ({ model }) => model.lists.some(({ isUndone }) => !isUndone),
   "use AI": ({ model }) => model.plan.isOpen(),

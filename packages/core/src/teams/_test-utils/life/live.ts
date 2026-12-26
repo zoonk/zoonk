@@ -8,7 +8,7 @@ import { LifeModel } from "./life-model";
 import { type LifeWorld, makeLifeWorld } from "./life-world";
 import { bringList, moveList, undoList } from "./list-moves";
 import { type Step, nameStep } from "./make-life";
-import { beginLesson, endLesson, forgetDead } from "./make-moves";
+import { beginMaking, endMaking, forgetDead } from "./make-moves";
 import { nameFailure } from "./name-failure";
 import { hearPauses, pauseCard, resumeCard } from "./pause-moves";
 import { beginMade, makeStep } from "./pick-step";
@@ -71,7 +71,6 @@ const ACTS: Acts = {
   "Stripe can't charge a last bill": refuseBill,
   "Stripe stops trying": changeCard,
   "a last bill is paid": payBill,
-  "a lesson is being written": beginLesson,
   "accept an invitation": accept,
   "add a card": addCard,
   "agree on a contract": agree,
@@ -84,6 +83,7 @@ const ACTS: Acts = {
   close,
   "delete an account": deleteIt,
   "end a contract": endContract,
+  "it's there or it fails": endMaking,
   "join by a link": joinByLink,
   "join by their email": joinByEmail,
   "keep the card": changeCard,
@@ -96,8 +96,8 @@ const ACTS: Acts = {
   "pay the month that failed": changeCard,
   "resume the card in Stripe": resumeCard,
   "say their last day": sayLastDay,
+  "something is being made": beginMaking,
   "take out": takeOut,
-  "that lesson ends": endLesson,
   "the card fails from its next month": changeCard,
   "undo a list": undoList,
   "use AI": spendAi,
