@@ -2,10 +2,13 @@ import { type Filter, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "../_test-utils/ask-teams";
+import { innerTeams } from "../_test-utils/capabilities";
 import { makeGermanWorld } from "../_test-utils/german-world";
 import { type TeamsWorld } from "../_test-utils/teams-world";
 import { give } from "../giving/give";
 import { previewGiving } from "../giving/preview-giving";
+import { startedListOutput } from "../joining/_utils/dropped-list";
+import { addPastTraining, readPastTraining } from "../proof/past-training";
 import { readCertificate } from "../proof/read-certificate";
 import { renew } from "../today/company-day";
 import { readRequired } from "./read-required";
@@ -128,5 +131,46 @@ describe("somebody under 18 in a law that asks more often of them", () => {
     await expect(
       get(world, { capability: readRequired, sent: { trainingId } }),
     ).resolves.toMatchObject({ lawGiving: { asked: [{ id: UNDER_18 }] }, saidGroups: said });
+  });
+
+  it("is asked of whoever is on a list of old training for it, before their records are written", async () => {
+    const { carla, elena } = world.people;
+
+    const { id: listId } = startedListOutput.parse(
+      await get(world, {
+        capability: innerTeams("startPastTraining"),
+        sent: {
+          fileName: "2026.xlsx",
+          sheets: [
+            {
+              name: null,
+              rows: [
+                ["Name", "Unterweisung 2026"],
+                ["Carla Mendes", "12.01.2026"],
+                ["Elena Petrova", "12.01.2026"],
+              ],
+            },
+          ],
+        },
+      }),
+    );
+
+    const { asked, kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+    const [kind] = kinds;
+
+    expect(kind?.suggestedId).toBe(trainingId);
+    expect(asked).toMatchObject([{ groups: [{ id: UNDER_18 }], placeId: trainingId }]);
+
+    await get(world, {
+      capability: addPastTraining,
+      sent: {
+        listId,
+        places: { [kind?.key ?? ""]: trainingId },
+        ticked: [{ id: UNDER_18, personIds: [carla.id] }],
+      },
+    });
+
+    await expect(readEnd(carla.id)).resolves.toBe("2026-07-12");
+    await expect(readEnd(elena.id)).resolves.toBe("2027-01-12");
   });
 });

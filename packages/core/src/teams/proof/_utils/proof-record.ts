@@ -16,6 +16,7 @@ export const proofRecordSchema = z.object({
   fileName: z.string().nullable(),
   hasFile: z.boolean(),
   id: uuidSchema(),
+  jobTitle: z.string().nullable(),
   language: z.string().nullable(),
   minimumMet: z.boolean().nullable(),
   minutes: z.int().nullable(),
@@ -36,7 +37,12 @@ export const proofRecordSchema = z.object({
   source: z.enum(["here", "inPerson", "elsewhere", "beforeZoonk"]),
   startedOn: daySchema.nullable(),
   taught: z
-    .object({ at: z.string().nullable(), by: z.string().nullable(), on: daySchema.nullable() })
+    .object({
+      at: z.string().nullable(),
+      by: z.string().nullable(),
+      on: daySchema.nullable(),
+      qualification: z.string().nullable(),
+    })
     .nullable(),
   /** Of the words they were taught or signed, as the file has them. */
   textHashes: z.array(z.string()),
@@ -70,7 +76,7 @@ function readTrainedAs({ cardId, lawGroup }: TeamsProof): ProofRecord["trainedAs
 }
 
 export function toProofRecord(proof: TeamsProof): ProofRecord {
-  const { plannedMinutes, result, taughtAt, taughtBy, taughtOn } = proof;
+  const { plannedMinutes, result, taughtAt, taughtBy, taughtOn, taughtQualification } = proof;
 
   return {
     ...proof,
@@ -85,7 +91,12 @@ export function toProofRecord(proof: TeamsProof): ProofRecord {
     startedOn: proof.startedOn && toIsoDay(proof.startedOn),
     taught:
       taughtBy || taughtOn
-        ? { at: taughtAt, by: taughtBy, on: taughtOn && toIsoDay(taughtOn) }
+        ? {
+            at: taughtAt,
+            by: taughtBy,
+            on: taughtOn && toIsoDay(taughtOn),
+            qualification: taughtQualification,
+          }
         : null,
     trainedAs: readTrainedAs(proof),
     validUntil: proof.validUntil && toIsoDay(proof.validUntil),

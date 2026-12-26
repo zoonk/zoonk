@@ -138,7 +138,7 @@ function RequiredRow({
   const t = useExtracted();
   const locale = useAppLocale();
   const originOf = useOrigin();
-  const { all, cardId, changesOn, done, id, isWaiting, title } = training;
+  const { all, cardId, changesOn, done, id, isGiven, isWaiting, recorded, title } = training;
 
   return (
     <ListRowLink href={getRequirementPath(company, id)}>
@@ -174,7 +174,16 @@ function RequiredRow({
         </ListRowTrailing>
       ) : (
         <ListRowTrailing>
-          <Covered all={all} done={done} />
+          {isGiven || recorded === 0 ? (
+            <Covered all={all} done={done} />
+          ) : (
+            t({
+              description:
+                "Beside a training nobody was asked to take, at the end of its row: how many people have a record of it.",
+              message: "{count, plural, one {# has a record} other {# have a record}}",
+              values: { count: recorded },
+            })
+          )}
         </ListRowTrailing>
       )}
     </ListRowLink>

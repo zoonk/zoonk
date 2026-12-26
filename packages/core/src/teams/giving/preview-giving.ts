@@ -299,7 +299,7 @@ export const previewGiving = defineTeamsRead({
         personIds: people.map(({ id }) => id),
       }),
       findGivenLaw(client, "trainingId" in what ? what : {}).then((law) =>
-        readSaidGroups(client, { law, where: reachedWhere(to) }),
+        readSaidGroups(client, { laws: [law], where: reachedWhere(to) }),
       ),
     ]);
 

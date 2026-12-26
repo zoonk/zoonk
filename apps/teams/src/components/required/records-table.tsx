@@ -10,7 +10,8 @@ import {
   TableRow,
 } from "@zoonk/ui/components/table";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
+import { nameTeacher } from "./certificate-words";
 import {
   useLanguageName,
   useRecordDay,
@@ -19,6 +20,9 @@ import {
   useSignedWords,
 } from "./record-words";
 
+/** `teams`: by name, where the table is of more than one. */
+type TableRecord = ProofRecord & { teams?: readonly string[] };
+
 type RenderAction = (record: ProofRecord) => React.ReactNode;
 
 /** `isExtra`: what somebody who only asked who took it, when and by whom doesn't read. */
@@ -26,7 +30,7 @@ type Column = {
   head: string;
   isDay?: boolean;
   isExtra?: boolean;
-  read: (record: ProofRecord) => string;
+  read: (record: TableRecord) => string;
 };
 
 /** By whom, in a few words: the teacher in a room, or us. */
@@ -34,7 +38,7 @@ function useTeacher(): (record: ProofRecord) => string {
   const shows = useRecordShows();
 
   return (record) =>
-    record.taught?.by ||
+    (record.taught && nameTeacher(record.taught)) ||
     (record.source === "here" && !isOnlySigned(record) ? "Zoonk" : shows(record));
 }
 
@@ -46,8 +50,13 @@ function useColumns({ isShort }: { isShort: boolean }): Column[] {
   const signed = useSignedWords();
   const teacher = useTeacher();
   const locale = useAppLocale();
+  const format = useFormatter();
 
   const columns: Column[] = [
+    {
+      head: t({ description: "Over the teams people are in, by name.", message: "Team" }),
+      read: ({ teams = [] }) => format.list(teams, { type: "unit" }),
+    },
     {
       head: t({
         description:
@@ -158,7 +167,7 @@ export function RecordsTable({
   /** Who, when, until when and by whom, and nothing else that was kept. */
   isShort?: boolean;
   name: string;
-  records: readonly ProofRecord[];
+  records: readonly TableRecord[];
   /** Only whoever runs training can do something with a record. */
   renderAction?: RenderAction;
 }) {

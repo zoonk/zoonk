@@ -24,6 +24,15 @@ const MAX_ROOM = 200;
 const MAX_PLACE = 120;
 const MAX_TEACHER = 200;
 const MAX_GROUPS = 10;
+/** 400 hours, longer than any training a law here asks for. */
+const MAX_MINUTES = 24_000;
+
+/** What some laws want on a certificate, and the page asks only for those. */
+const classFactsSchema = z.object({
+  jobTitle: z.string().trim().min(1).max(MAX_TEACHER).optional(),
+  minutes: z.int().min(1).max(MAX_MINUTES).optional(),
+  qualification: z.string().trim().min(1).max(MAX_TEACHER).optional(),
+});
 
 const placeSchema = z.string().trim().min(1).max(MAX_PLACE);
 
@@ -50,6 +59,7 @@ export const recordTaught = defineTeamsChange({
     day: z.iso.date(),
     /** Of the people its law names, everyone this class was for. Each has a record and dates of its own. */
     lawGroups: z.array(z.string()).max(MAX_GROUPS).default([]),
+    ...classFactsSchema.shape,
     personIds: z.array(uuidSchema()).min(1).max(MAX_ROOM),
     sheet: z.string().optional(),
     ticked: tickedSchema.optional(),
@@ -66,7 +76,19 @@ export const recordTaught = defineTeamsChange({
   reach: "people",
   run: async (
     { actor, db, now, tx },
-    { at, by, day, lawGroups, personIds, sheet, ticked = [], trainingId },
+    {
+      at,
+      by,
+      day,
+      jobTitle,
+      lawGroups,
+      minutes,
+      personIds,
+      qualification,
+      sheet,
+      ticked = [],
+      trainingId,
+    },
   ) => {
     refuseThemselves(actor, personIds);
 
@@ -125,7 +147,10 @@ export const recordTaught = defineTeamsChange({
     const signature = file && { sheet: { cameOn: toIsoDay(today), fileUrl: file } };
 
     const answers = await finishWorks(tx, {
-      facts: { taught: { at, by, on: taughtOn }, ...(signature && { signature }) },
+      facts: {
+        taught: { at, by, jobTitle, minutes, on: taughtOn, qualification },
+        ...(signature && { signature }),
+      },
       now,
       organizationId,
       workIds: works.map(({ id }) => id),

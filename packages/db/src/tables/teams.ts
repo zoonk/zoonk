@@ -883,13 +883,15 @@ export const teamsWorks = pgTable(
     /** The company chose this day or took it away, so no change of a law's dates moves it. */
     isDayPicked: boolean("is_day_picked").default(false).notNull(),
     /** The assignment's kind, here so that only one course or practice is open for each person whoever gave it. */
+    /** What they do there, where a law wants it on their record. As whoever recorded the class said it. */
+    jobTitle: text("job_title"),
     kind: teamsGivenKind().notNull(),
     language: varchar({ length: 10 }),
     /** Its assignment's group when that's apart, so somebody in two groups has one open for each. */
     lawGroup: text("law_group"),
     organizationId: uuid("organization_id").notNull(),
     personId: uuid("person_id").notNull(),
-    /** The same for everybody. Never how long this person took. */
+    /** The same for everybody: of the course, or of the class where that's all there is. Never how long this person took. */
     plannedMinutes: integer("planned_minutes"),
     /** The day they practiced. How it went isn't here. */
     practicedOn: date("practiced_on", { mode: "date" }),
@@ -907,6 +909,8 @@ export const teamsWorks = pgTable(
     taughtBy: text("taught_by"),
     /** The part taught in person. `taughtBy` is a name, never an id. */
     taughtOn: date("taught_on", { mode: "date" }),
+    /** What lets `taughtBy` teach it, where a law wants it on the certificate. */
+    taughtQualification: text("taught_qualification"),
     trainingId: uuid("training_id"),
     /** Fixed at the start, with the language: they finish the one they started. */
     trainingVersion: integer("training_version"),
@@ -1022,6 +1026,7 @@ export const teamsProofs = pgTable(
      * and the company are that day.
      */
     keepUntil: date("keep_until", { mode: "date" }),
+    jobTitle: text("job_title"),
     language: varchar({ length: 10 }),
     lawFields: jsonb("law_fields"),
     /** Of the people its law names, the ones this class was for. Null: for all it asks of them. */
@@ -1042,6 +1047,7 @@ export const teamsProofs = pgTable(
     taughtAt: text("taught_at"),
     taughtBy: text("taught_by"),
     taughtOn: date("taught_on", { mode: "date" }),
+    taughtQualification: text("taught_qualification"),
     textHashes: text("text_hashes").array().notNull().default([]),
     title: text().notNull(),
     trainingId: uuid("training_id"),

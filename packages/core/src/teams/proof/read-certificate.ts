@@ -1,5 +1,5 @@
 import "server-only";
-import { db, foundRow } from "@zoonk/db";
+import { type TeamsProof, db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { io } from "next/cache";
 import { normalizeCertificateCode } from "../../certificates/certificate-contract";
@@ -7,6 +7,7 @@ import {
   type PrintedField,
   getCertificateFields,
   isSignedOnPaper,
+  listMissingFields,
 } from "../../requirements/certificate-fields";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
@@ -25,15 +26,18 @@ export type Certificate = {
   fields: PrintedField[];
   isCurrent: boolean;
   isOnPaper: boolean;
+  jobTitle: string | null;
   language: string | null;
   /** The law it was for, by the name its own page has there. */
   law: string | null;
   minutes: number | null;
+  /** What its law wants on it and nobody said. */
+  missing: PrintedField[];
   name: string;
   passed: boolean;
   replacedBy: string | null;
   source: "here" | "inPerson";
-  taught: { at: string | null; by: string | null };
+  taught: { at: string | null; by: string | null; qualification: string | null };
   technicalLead: { name: string; qualification: string } | null;
   title: string;
   topics: Record<string, string>[];
@@ -53,6 +57,21 @@ function readTitle(
   { language, name }: { language: string | null; name: Record<string, string> },
 ): string {
   return (language && Object.values(name).includes(title) && name[language]) || title;
+}
+
+function readTaught({
+  taughtAt: at,
+  taughtBy: by,
+  taughtQualification: qualification,
+}: TeamsProof) {
+  return { at, by, qualification };
+}
+
+/** Of lessons on a screen, whoever answers for them is who taught them. */
+function readTeacher(taught: Certificate["taught"], lead: Certificate["technicalLead"]) {
+  return taught.by || !lead
+    ? taught
+    : { ...taught, by: lead.name, qualification: lead.qualification };
 }
 
 /**
@@ -95,22 +114,29 @@ export async function readCertificate(
   const reader = { place: place ?? toPlace(company) };
   const isGood = !proof.validUntil || proof.validUntil >= getCompanyDay(company, new Date());
 
+  const fields = getCertificateFields(card, reader);
+  const lead = companyPartSchema.safeParse(proof.lawFields).data?.technicalLead ?? null;
+  const { jobTitle, plannedMinutes: minutes } = proof;
+  const said = readTaught(proof);
+
   return {
     code: proof.code,
     company: { color: company.color, ...organization },
     doneOn: toIsoDay(proof.doneOn),
-    fields: getCertificateFields(card, reader),
+    fields,
     isCurrent: isGood && !correction,
     isOnPaper: isSignedOnPaper(card, reader),
+    jobTitle,
     language: proof.language,
     law: law?.name ?? null,
-    minutes: proof.plannedMinutes,
+    minutes,
+    missing: listMissingFields(fields, { jobTitle, minutes, taught: readTeacher(said, lead) }),
     name: proof.personName,
     passed: proof.result === "passed",
     replacedBy: correction?.code ?? null,
     source,
-    taught: { at: proof.taughtAt, by: proof.taughtBy },
-    technicalLead: companyPartSchema.safeParse(proof.lawFields).data?.technicalLead ?? null,
+    taught: said,
+    technicalLead: lead,
     title: readTitle(proof.title, { language, name }),
     topics: taught,
     validUntil: proof.validUntil && toIsoDay(proof.validUntil),

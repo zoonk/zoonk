@@ -496,7 +496,9 @@ describe("a law on the company’s list", () => {
 
     await expect(tick("victor", false)).resolves.toMatchObject({ status: "ready" });
     await expect(dutyOf("written-notice")).resolves.toBeNull();
-    await expect(readFile()).resolves.toStrictEqual([]);
+
+    // With nobody given it and nothing done, it says nothing of the company, so its paper doesn't have it.
+    await expect(readFile()).resolves.toBeUndefined();
   });
 
   it("asked twice at once is on the list once", async () => {

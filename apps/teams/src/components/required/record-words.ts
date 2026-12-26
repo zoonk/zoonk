@@ -4,6 +4,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
+import { nameTeacher } from "./certificate-words";
 
 /** A day in a record always has its year: it's read long after. */
 export function useRecordDay(): (isoDate: string | null) => string {
@@ -48,7 +49,7 @@ export function useRecordShows(): (record: ProofRecord) => string {
           description:
             "What a record of training shows, about one a person taught in a room. {name} taught it, at {place}.",
           message: "Taught in person by {name}, {place}",
-          values: { name: taught?.by ?? "", place: taught?.at ?? "" },
+          values: { name: taught ? (nameTeacher(taught) ?? "") : "", place: taught?.at ?? "" },
         });
       }
 
@@ -56,7 +57,7 @@ export function useRecordShows(): (record: ProofRecord) => string {
         description:
           "What a record of training shows, about one a person taught in a room. {name} taught it, at {place}, on {day}.",
         message: "Taught in person by {name}, {place}, {day}",
-        values: { day: day(taught.on), name: taught.by ?? "", place: taught.at ?? "" },
+        values: { day: day(taught.on), name: nameTeacher(taught) ?? "", place: taught.at ?? "" },
       });
     }
 

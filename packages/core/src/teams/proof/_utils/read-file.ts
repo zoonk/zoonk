@@ -1,11 +1,10 @@
 import "server-only";
-import { type Filter, type TeamsTraining, asc, desc, foundRow, tables } from "@zoonk/db";
+import { type TeamsTraining, asc, desc, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
-import { matching } from "../../access/matching";
 import { worksBy } from "../../people/_utils/works-by";
 import { readCoverage } from "../../required/_utils/coverage";
 import { listTickers } from "../../required/_utils/duties";
@@ -14,10 +13,11 @@ import { getCompanyDay } from "../../required/_utils/today";
 import { WHATS_LEFT } from "../../required/_utils/whats-left";
 import { readCompanyPart } from "../../required/company-part";
 import { type ReadLaw, findLaw } from "../../required/law-reader";
-import { REQUIRED_TRAININGS } from "../../required/list-required";
 import { dropMarks } from "../../trainings/points/plain-words";
 import { nameLaw } from "../../work/_utils/kept-law";
 import { LOOSE_RECORDS } from "../loose-records";
+import { readTeams } from "./file-teams";
+import { pickTrainings } from "./pick-trainings";
 import { proofRecordSchema, toProofRecord } from "./proof-record";
 
 const daySchema = z.iso.date();
@@ -25,6 +25,8 @@ const daySchema = z.iso.date();
 /** All that `TeamsLink.shows` holds. Everything left out is everything there is. */
 export const shownSchema = z.strictObject({
   from: daySchema.nullable().default(null),
+  /** The people of one team, as it is on the day it's read. */
+  groupId: uuidSchema().nullable().default(null),
   /** One training kept by its own name, which no training of the company's is. */
   looseTitle: z.string().trim().min(1).nullable().default(null),
   to: daySchema.nullable().default(null),
@@ -51,7 +53,8 @@ const trainingSchema = z.object({
   isLoose: z.boolean(),
   law: z.object({ name: z.string(), url: z.string() }).nullable(),
   missing: z.array(missingSchema),
-  records: z.array(proofRecordSchema),
+  /** `teams`: by name, only where the file is of more than one. */
+  records: z.array(proofRecordSchema.extend({ teams: z.array(z.string()) })),
   title: z.string(),
 });
 
@@ -66,6 +69,8 @@ export const inspectorFileSchema = z.object({
   company: z.string(),
   from: daySchema.nullable(),
   madeOn: daySchema,
+  /** The one team it's of. Null: of everybody. */
+  team: z.string().nullable(),
   to: daySchema.nullable(),
   trainings: z.array(trainingSchema),
   words: z.array(wordsSchema),
@@ -83,7 +88,13 @@ async function readKept(
     now,
     picked,
     shown,
-  }: { now: Date; picked: Awaited<ReturnType<typeof pickTrainings>>; shown: Shown },
+    teams,
+  }: {
+    now: Date;
+    picked: Awaited<ReturnType<typeof pickTrainings>>;
+    shown: Shown;
+    teams: Awaited<ReturnType<typeof readTeams>>;
+  },
 ) {
   const { from, to } = shown;
   const { hasLoose, where } = picked;
@@ -107,6 +118,7 @@ async function readKept(
       orderBy: (row) => [asc(row.personName), asc(row.personId), desc(row.doneOn), desc(row.id)],
       where: {
         correctedBy: false,
+        ...(teams.only && { personId: { in: teams.only.rows } }),
         doneOn: { ...(from && { gte: new Date(from) }), ...(to && { lte: new Date(to) }) },
         ...(hasLoose
           ? { OR: [{ trainingId: { in: ids } }, LOOSE_RECORDS] }
@@ -170,56 +182,15 @@ async function readTicked(
   );
 }
 
-/**
- * With none picked, whatever the company asks everybody it's about to take, by law or not, and a law's course it
- * took off its list, whose records stay. With no record of any of those, whatever has one: a file is never empty
- * while there are records.
- */
-async function pickTrainings(
-  db: PeopleDb,
-  { looseTitle, trainingIds }: Shown,
-): Promise<{ hasLoose: boolean; where: Filter<"teamsTrainings"> }> {
-  if (looseTitle) {
-    return { hasLoose: true, where: { id: { in: [] } } };
-  }
-
-  if (trainingIds.length > 0) {
-    return { hasLoose: false, where: { id: { in: [...trainingIds] } } };
-  }
-
-  const [required, laws, recorded, loose] = await Promise.all([
-    db.query.teamsTrainings.findMany({ columns: { id: true }, where: REQUIRED_TRAININGS }),
-    db.query.teamsTrainings.findMany({
-      columns: { id: true },
-      where: { cardId: { isNotNull: true }, state: "retired" },
-    }),
-    db.$groups(
-      tables.teamsProofs,
-      { by: ["trainingId"] },
-      matching.teamsProofs({ correctedBy: false, trainingId: { isNotNull: true } }),
-    ),
-    db.$count(tables.teamsProofs, matching.teamsProofs(LOOSE_RECORDS)),
-  ]);
-
-  const withRecords = new Set(recorded.flatMap(({ trainingId }) => trainingId ?? []));
-
-  const usual = [
-    ...required.map(({ id }) => id),
-    ...laws.flatMap(({ id }) => (withRecords.has(id) ? [id] : [])),
-  ];
-
-  const isEmpty = loose === 0 && !usual.some((id) => withRecords.has(id));
-
-  return {
-    hasLoose: loose > 0,
-    where: { id: { in: isEmpty ? [...new Set([...usual, ...withRecords])] : usual } },
-  };
-}
-
 type Kept = Awaited<ReturnType<typeof readKept>>;
+type FileRecord = InspectorFile["trainings"][number]["records"][number];
+type ToRecord = (proof: Kept["proofs"][number]) => FileRecord;
 
 /** Each by the name somebody typed, under its own, after the trainings. */
-function toLoose(proofs: Kept["proofs"], looseTitle: string | null): InspectorFile["trainings"] {
+function toLoose(
+  proofs: Kept["proofs"],
+  { looseTitle, toRecord }: { looseTitle: string | null; toRecord: ToRecord },
+): InspectorFile["trainings"] {
   const only = looseTitle && normalizeString(looseTitle);
 
   const byName = Map.groupBy(
@@ -241,7 +212,7 @@ function toLoose(proofs: Kept["proofs"], looseTitle: string | null): InspectorFi
             isLoose: true,
             law: null,
             missing: [],
-            records: records.map((proof) => toProofRecord(proof)),
+            records: records.map((proof) => toRecord(proof)),
             title: first.title,
           },
         ]
@@ -252,7 +223,16 @@ function toLoose(proofs: Kept["proofs"], looseTitle: string | null): InspectorFi
 /** Asked for one training alone: whoever is there with no record of it by that name. */
 async function listWithoutLoose(
   db: PeopleDb,
-  { proofs, title, today }: Pick<Kept, "proofs" | "today"> & { title: string | null },
+  {
+    members,
+    proofs,
+    title,
+    today,
+  }: Pick<Kept, "proofs" | "today"> & {
+    /** Null: everybody. */
+    members: ReadonlySet<string> | null;
+    title: string | null;
+  },
 ): Promise<z.output<typeof missingSchema>[]> {
   if (!title) {
     return [];
@@ -273,7 +253,7 @@ async function listWithoutLoose(
   );
 
   return people
-    .filter(({ id }) => !having.has(id))
+    .filter(({ id }) => !having.has(id) && (!members || members.has(id)))
     .map(({ name }) => ({ excused: null, left: null, name }));
 }
 
@@ -281,21 +261,36 @@ export async function readFile(
   db: PeopleDb,
   { now, organizationId, shown }: { now: Date; organizationId: string; shown: Shown },
 ): Promise<InspectorFile> {
-  const picked = await pickTrainings(db, shown);
+  const [picked, teams] = await Promise.all([
+    pickTrainings(db, shown),
+    readTeams(db, shown.groupId),
+  ]);
 
   const [{ company, coverage, name, proofs, texts, ticked, today, trainings }, left] =
     await Promise.all([
-      readKept(db, { now, picked, shown }),
+      readKept(db, { now, picked, shown, teams }),
       readWhatsLeft(db, { now, organizationId, trainings: picked.where }),
     ]);
 
   const { from, to } = shown;
-  const without = await listWithoutLoose(db, { proofs, title: shown.looseTitle, today });
+
+  const without = await listWithoutLoose(db, {
+    members: teams.only?.members ?? null,
+    proofs,
+    title: shown.looseTitle,
+    today,
+  });
+
+  const toRecord: ToRecord = (proof) => ({
+    ...toProofRecord(proof),
+    teams: teams.namesOf(proof.personId),
+  });
 
   return {
     company: name,
     from,
     madeOn: toIsoDay(today),
+    team: teams.name,
     to,
     trainings: [
       ...trainings.map(({ cardId, id, title, ...training }) => ({
@@ -304,17 +299,22 @@ export async function readFile(
         id,
         isLoose: false,
         law: toLaw(findLaw(company, { cardId, ...training })),
-        missing: coverage(id).missing.map(({ excused, name: missing, workId }) => ({
-          excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
-          left: (workId && left.get(workId)) || null,
-          name: missing,
-        })),
+        missing: coverage(id)
+          .missing.filter((person) => !teams.only || teams.only.members.has(person.id))
+          .map(({ excused, name: missing, workId }) => ({
+            excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
+            left: (workId && left.get(workId)) || null,
+            name: missing,
+          })),
         records: proofs
           .filter(({ trainingId }) => trainingId === id)
-          .map((proof) => toProofRecord(proof)),
+          .map((proof) => toRecord(proof)),
         title,
       })),
-      ...toLoose(proofs, shown.looseTitle).map((training) => ({ ...training, missing: without })),
+      ...toLoose(proofs, { looseTitle: shown.looseTitle, toRecord }).map((training) => ({
+        ...training,
+        missing: without,
+      })),
     ],
     words: texts.map((text) => ({
       ...text,

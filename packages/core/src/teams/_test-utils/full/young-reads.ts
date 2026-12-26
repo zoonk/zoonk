@@ -43,6 +43,19 @@ export const YOUNG_READS: Partial<Record<string, readonly FullRead[]>> = {
   readPastTraining: [
     {
       input: async (world) => {
+        await hireYoung(world);
+
+        const rows = [
+          ["Name", "Sicherheit im Büro"],
+          ["Carla Mendes", "14.03.2026"],
+        ];
+
+        return { listId: await startPast(world, rows) };
+      },
+      isOwnWorld: true,
+    },
+    {
+      input: async (world) => {
         await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
 
         return {

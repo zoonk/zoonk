@@ -21,8 +21,10 @@ const rowSchema = roundSchema.extend({
   changesOn: daySchema.nullable(),
   done: z.int().nonnegative().describe("People it still counts for today"),
   id: uuidSchema(),
+  isGiven: z.boolean().describe("False: nobody was asked, and it only has the records there are"),
   isLaw: z.boolean().describe("A law orders it of somebody, whether or not of this company"),
   isWaiting: z.boolean(),
+  recorded: z.int().nonnegative().describe("People with a record of it, good or not anymore"),
   taught: wayHereSchema,
   title: z.string(),
 });
@@ -123,7 +125,7 @@ export const listRequired = defineTeamsRead({
       const { assignments, cardId, id, state, title } = training;
       const law = findLaw(company, training);
       const isLaw = law?.card.basis === "law";
-      const { all, done } = coverage(id);
+      const { all, done, isAsked, recorded } = coverage(id);
 
       return {
         all,
@@ -132,8 +134,10 @@ export const listRequired = defineTeamsRead({
         done,
         ...getOften({ given: assignments, isLaw, law: law && getClock(law.card, law.reader) }),
         id,
+        isGiven: isAsked,
         isLaw,
         isWaiting: law !== null && state === "draft",
+        recorded,
         taught: law ? getWayHere(law.card, { ours, reader: law.reader }) : ("here" as const),
         title,
       };

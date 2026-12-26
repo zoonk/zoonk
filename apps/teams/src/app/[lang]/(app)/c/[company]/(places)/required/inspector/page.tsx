@@ -2,6 +2,7 @@ import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { InspectorView } from "@/components/required/inspector-view";
 import { getMyPlace } from "@/lib/my-company";
+import { getGroups } from "@/lib/reads";
 import { getInspectorFile, getInspectorLinks, getRequired } from "@/lib/required-reads";
 import { getInspectorTitle, getRequiredTitle } from "@/lib/required-words";
 import { readShown } from "@/lib/shown-proof";
@@ -22,10 +23,11 @@ async function Inspector({ params, searchParams }: Props) {
 
   const shown = readShown(query);
 
-  const [file, links, { today, trainings }] = await Promise.all([
+  const [file, links, { today, trainings }, groups] = await Promise.all([
     getInspectorFile(address, shown),
     getInspectorLinks(address),
     getRequired(address),
+    getGroups(address),
   ]);
 
   return (
@@ -33,6 +35,7 @@ async function Inspector({ params, searchParams }: Props) {
       <InspectorView
         company={address}
         file={file}
+        groups={groups.map(({ id, name }) => ({ id, name }))}
         links={links}
         shown={shown}
         today={today}

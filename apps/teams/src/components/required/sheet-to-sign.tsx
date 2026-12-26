@@ -2,6 +2,7 @@ import { type readSheets } from "@zoonk/core/teams/required/read-sheets";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { nameTeacher, useCertificateLabels } from "./certificate-words";
 import { useLanguageName, useRecordDay } from "./record-words";
 import { useStudyTime } from "./use-study-time";
 
@@ -27,6 +28,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
   const day = useRecordDay();
   const language = useLanguageName();
   const time = useStudyTime();
+  const labels = useCertificateLabels();
   const { company, law, technicalLead, title } = training;
   const lead = technicalLead && `${technicalLead.name}, ${technicalLead.qualification}`;
 
@@ -34,24 +36,10 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
 
   const facts = [
     { name: t("Day"), value: day(sheet.day) },
-    {
-      name: t({ description: "Label: how long a training takes.", message: "Hours of study" }),
-      value: sheet.minutes === null ? null : time(sheet.minutes),
-    },
-    {
-      name: t({
-        description: "Label of a field: the room or address where a training happened.",
-        message: "Taught at",
-      }),
-      value: sheet.at,
-    },
-    {
-      name: t({
-        description: "Label of a field: the person who taught a training in a room.",
-        message: "Taught by",
-      }),
-      value: sheet.by ?? lead,
-    },
+    { name: labels.hours, value: sheet.minutes === null ? null : time(sheet.minutes) },
+    { name: labels.place, value: sheet.at },
+    { name: labels.instructors, value: nameTeacher(sheet) },
+    { name: labels.jobTitle, value: sheet.jobTitle },
     {
       name: t({
         description: "[language-label] Over the language somebody took a training in.",
@@ -72,7 +60,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
   ];
 
   return (
-    <article className="border-border flex min-h-[70vh] break-after-page flex-col gap-8 rounded-3xl border p-7 sm:p-12 print:min-h-dvh print:border-0 print:p-0">
+    <article className="border-border flex min-h-[70vh] break-after-page flex-col gap-8 rounded-3xl border p-7 last:break-after-auto sm:p-12 print:min-h-dvh print:border-0 print:p-0">
       <header className="flex items-baseline justify-between gap-6">
         <span className="font-semibold">{company}</span>
         <span className="text-muted-foreground text-xs">{law}</span>
@@ -128,7 +116,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
 
 export function SheetsToSign({ sheets, ...training }: Sheets) {
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-10 print:block">
       {sheets.map((sheet) => (
         <SheetToSign key={sheet.workId} sheet={sheet} {...training} />
       ))}

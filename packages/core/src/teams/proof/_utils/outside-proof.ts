@@ -2,11 +2,12 @@ import "server-only";
 import { type TeamsProof, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { addDays, earliest } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
+import { normalizeString } from "@zoonk/utils/string";
 import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { getClock } from "../../../requirements/clocks";
-import { systemDb } from "../../access/system-db";
+import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
 import { findLaw, findLawEnd, toPersonReader, toPlace } from "../../required/law-reader";
@@ -43,15 +44,46 @@ type Asked = {
   source: Extract<TeamsProof["source"], "beforeZoonk" | "elsewhere">;
 };
 
+function toKey({
+  doneOn,
+  personId,
+  title,
+  trainingId,
+}: Pick<OutsideProof, "doneOn" | "personId" | "title" | "trainingId">): string {
+  return [personId, trainingId ?? normalizeString(title), Number(doneOn)].join(" ");
+}
+
+/** Somebody on two sheets of a list, or on one that comes twice, took a training once that day. */
+async function dropKnown(
+  db: SystemDb,
+  proofs: readonly OutsideProof[],
+): Promise<readonly OutsideProof[]> {
+  const known = await db.query.teamsProofs.findMany({
+    columns: { doneOn: true, personId: true, title: true, trainingId: true },
+    where: {
+      correctedBy: false,
+      personId: { in: [...new Set(proofs.map(({ personId }) => personId))] },
+      source: "beforeZoonk",
+    },
+  });
+
+  const has = new Set(known.map((proof) => toKey(proof)));
+
+  return [...new Map(proofs.map((proof) => [toKey(proof), proof])).entries()].flatMap(
+    ([key, proof]) => (has.has(key) ? [] : [proof]),
+  );
+}
+
 /**
  * Marked as from somewhere else for good. A law's own dates say until when it's good when nobody did, and
  * whoever has it isn't asked again before a month from that day.
  */
 export async function addOutsideProofs(
   tx: TransactionClient,
-  { confirmedBy, importId, now, organizationId, proofs, source }: Asked,
+  { confirmedBy, importId, now, organizationId, proofs: said, source }: Asked,
 ): Promise<number> {
   const db = systemDb(tx, organizationId);
+  const proofs = source === "beforeZoonk" ? await dropKnown(db, said) : said;
 
   const personIds = proofs.map(({ personId }) => personId);
   const trainingIds = proofs.flatMap(({ trainingId }) => trainingId ?? []);

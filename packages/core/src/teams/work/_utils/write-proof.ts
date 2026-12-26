@@ -135,6 +135,7 @@ async function toProof(
       code: createRandomCode(CERTIFICATE_CODE_LENGTH),
       doneOn,
       fileUrl: signature?.sheet?.fileUrl,
+      jobTitle: work.jobTitle,
       keepUntil: getKeptFor({ card, doneOn, place: reader.place, validUntil }).until,
       language: work.language,
       lawFields: card && training.companyFacts ? readLawFields(training) : undefined,
@@ -152,6 +153,7 @@ async function toProof(
       taughtAt: work.taughtAt,
       taughtBy: work.taughtBy,
       taughtOn: work.taughtOn,
+      taughtQualification: work.taughtQualification,
       textHashes: [
         ...new Set([
           ...parts.flatMap(({ textHash }) => textHash ?? []),

@@ -10,33 +10,55 @@ import { Input } from "@zoonk/ui/components/input";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useCertificateLabels } from "./certificate-words";
+import { toMinutes } from "./class-facts";
 
 const MAX_TEXT = 200;
 
-const KEYS = ["doneOn", "personName", "taughtAt", "taughtBy", "taughtOn"] as const;
+const MINUTES_PER_HOUR = 60;
+
+const KEYS = [
+  "doneOn",
+  "hours",
+  "jobTitle",
+  "personName",
+  "taughtAt",
+  "taughtBy",
+  "taughtOn",
+  "taughtQualification",
+] as const;
 
 type Said = Record<(typeof KEYS)[number], string>;
 
 /** All of a record that somebody can correct, or that says what they can. */
-type Correctable = Pick<ProofRecord, "doneOn" | "id" | "name" | "source" | "taught">;
+type Correctable = Pick<
+  ProofRecord,
+  "doneOn" | "id" | "jobTitle" | "minutes" | "name" | "source" | "taught"
+>;
 
-function toSaid({ doneOn, name, taught }: Correctable): Said {
+function toSaid({ doneOn, jobTitle, minutes, name, taught }: Correctable): Said {
   return {
     doneOn,
+    hours: minutes === null ? "" : String(minutes / MINUTES_PER_HOUR),
+    jobTitle: jobTitle ?? "",
     personName: name,
     taughtAt: taught?.at ?? "",
     taughtBy: taught?.by ?? "",
     taughtOn: taught?.on ?? "",
+    taughtQualification: taught?.qualification ?? "",
   };
 }
 
 /** A field left empty says nothing, and what was there stays. */
-function listChanges(before: Said, after: Said): Partial<Said> {
-  return Object.fromEntries(
+function listChanges(before: Said, after: Said) {
+  const { hours, ...changed }: Partial<Said> = Object.fromEntries(
     KEYS.map((key) => [key, after[key].trim()] as const).filter(
       ([key, value]) => value !== "" && value !== before[key],
     ),
   );
+
+  const plannedMinutes = hours && toMinutes(hours);
+  return { ...changed, ...(plannedMinutes && { plannedMinutes }) };
 }
 
 /** What Zoonk measured itself has no field here. */
@@ -53,6 +75,7 @@ function CorrectSheet({
 }) {
   const t = useExtracted();
   const id = useId();
+  const labels = useCertificateLabels();
   const { change, pending } = useChange();
   const before = toSaid(record);
   const [said, setSaid] = useState(before);
@@ -102,6 +125,24 @@ function CorrectSheet({
         description: "Label of a field: the person who taught a training in a room.",
         message: "Taught by",
       }),
+      type: "text",
+    },
+    {
+      isShown: isTaught && before.taughtQualification !== "",
+      key: "taughtQualification",
+      label: labels.instructorQualifications,
+      type: "text",
+    },
+    {
+      isShown: record.source === "inPerson" && before.hours !== "",
+      key: "hours",
+      label: labels.hours,
+      type: "text",
+    },
+    {
+      isShown: isTaught && before.jobTitle !== "",
+      key: "jobTitle",
+      label: labels.jobTitle,
       type: "text",
     },
   ] as const;

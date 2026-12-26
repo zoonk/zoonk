@@ -44,6 +44,7 @@ async function Taught({ params, place }: Props) {
         <RecordTaught
           asked={required.lawGiving?.asked ?? []}
           back={back}
+          classFields={required.classFields}
           company={company}
           groups={groups
             .filter(({ people }) => people > 0)

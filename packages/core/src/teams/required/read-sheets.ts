@@ -2,6 +2,11 @@ import { db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import {
+  PRINTED,
+  getCertificateFields,
+  listMissingFields,
+} from "../../requirements/certificate-fields";
 import { listTaught } from "../../requirements/taught";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
@@ -21,11 +26,15 @@ const sheetSchema = z.object({
   at: z.string().nullable(),
   by: z.string().nullable(),
   day: z.iso.date(),
+  jobTitle: z.string().nullable(),
   language: z.string().nullable(),
   minutes: z.int().nullable(),
+  /** What its law wants on it and nobody said, so it isn't one to sign yet. */
+  missing: z.array(z.enum(PRINTED)),
   name: z.string(),
   number: z.string().nullable(),
   passed: z.boolean(),
+  qualification: z.string().nullable(),
   /** What it says they were taught: only what the law asks of them there. */
   taught: z.array(z.record(z.string(), z.string())),
   workId: uuidSchema(),
@@ -37,12 +46,28 @@ function toSheet(open: OpenWork) {
 
   const how = { class: work.taughtOn !== null, lessons: open.parts.length > 0 };
 
-  return {
+  const inClass = open.parts.length === 0 ? work.plannedMinutes : null;
+
+  const minutes =
+    inClass ?? (least === null ? work.plannedMinutes : Math.round(least / SECONDS_PER_MINUTE));
+
+  const lead = readCompanyPart(work.training ?? { companyFacts: null }).technicalLead;
+
+  const taught = {
     at: work.taughtAt ?? company.city,
-    by: work.taughtBy,
+    by: work.taughtBy ?? lead?.name ?? null,
+    qualification: work.taughtBy ? work.taughtQualification : (lead?.qualification ?? null),
+  };
+
+  const { jobTitle } = work;
+
+  return {
+    ...taught,
     day: toIsoDay(findLastDay(open) ?? today),
+    jobTitle,
     language: work.language,
-    minutes: least === null ? work.plannedMinutes : Math.round(least / SECONDS_PER_MINUTE),
+    minutes,
+    missing: listMissingFields(getCertificateFields(card, reader), { jobTitle, minutes, taught }),
     name: work.person.name,
     number: work.person.number,
     passed: work.result === "passed",

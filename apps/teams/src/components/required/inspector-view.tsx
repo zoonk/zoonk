@@ -88,6 +88,7 @@ function MissingRows({
 export function InspectorView({
   company,
   file,
+  groups,
   links,
   shown,
   today,
@@ -95,6 +96,7 @@ export function InspectorView({
 }: {
   company: string;
   file: InspectorFile;
+  groups: React.ComponentProps<typeof ProofFilters>["groups"];
   links: Links;
   shown: ShownProof;
   today: string;
@@ -108,7 +110,13 @@ export function InspectorView({
 
   return (
     <>
-      <ProofFilters company={company} shown={shown} today={today} trainings={trainings} />
+      <ProofFilters
+        company={company}
+        groups={groups}
+        shown={shown}
+        today={today}
+        trainings={trainings}
+      />
       <MissingRows company={company} trainings={file.trainings} />
       <PageSection className="gap-6">
         <PageSectionTitle>
