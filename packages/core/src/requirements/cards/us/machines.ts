@@ -124,8 +124,8 @@ export const usMachines: LawWithoutCourse = describeLaw({
       { article: "(a)(2)(iii)(A)", text: OSHA_LOCKOUT.id },
     ],
     words: {
-      en: "Every company where somebody repairs or cleans a machine that could start by itself. Not for one with a plug, when whoever repairs it unplugs it and keeps the plug. Farms and building sites are left out.",
-      es: "Toda empresa donde alguien repara o limpia una máquina que podría encenderse sola. No cuenta una con enchufe, si quien la repara la desenchufa y se queda con el enchufe. Las granjas y las obras quedan fuera.",
+      en: "Every company where somebody repairs or cleans a machine that could start by itself, unless they just unplug it and keep the plug with them. Farms and building sites are left out.",
+      es: "Toda empresa donde alguien repara o limpia una máquina que podría encenderse sola, salvo si basta con desenchufarla y tener el enchufe consigo. Las granjas y las obras quedan fuera.",
     },
   },
 });
