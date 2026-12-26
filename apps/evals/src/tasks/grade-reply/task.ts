@@ -17,7 +17,7 @@ const scoreGradeReply = createBooleanScorer({
 
 export const gradeReplyTask: Task<GradeReplyInput, GradeReplyExpected, GradeReplyExpected> = {
   description:
-    "Decide whether a conversation reply built from tiles, one no listed answer matches, is natural there and does everything the cue asks",
+    "Decide whether a conversation reply built from tiles, one that isn't the lesson's own, is natural there and does everything the cue asks",
   evaluate: route,
   generate: route,
   id: "grade-reply",
@@ -28,7 +28,7 @@ export const gradeReplyTask: Task<GradeReplyInput, GradeReplyExpected, GradeRepl
     first: "quality",
     reads: "A learner sees right or wrong on the reply they sent",
     reason:
-      "A wrong reply accepted teaches the mistake, so no wrong accepts; called only when no listed answer matches",
+      "A wrong reply accepted teaches the mistake, so no wrong accepts; called for every reply but the lesson's own",
     waits: "A learner waits after Send",
   },
   score: scoreGradeReply,

@@ -120,22 +120,30 @@ export function readsItself(sentence: { sentence: string; translation: string })
   return normalizeDistractorKey(sentence.translation) === normalizeDistractorKey(sentence.sentence);
 }
 
-/** A sentence's saved answers as the tiles each screen compares: reading the sentence's, listening the translation's. */
-export function serializeSentenceOrders(orders: {
-  otherSentenceOrders: readonly string[];
-  otherTranslationOrders: readonly string[];
+/**
+ * A sentence's saved answers as the tiles each screen compares: reading the sentence's, listening the
+ * translation's. A reply lists none: they were reviewed without its cue, which may ask for one of
+ * them ("Dank je", not "Dank u"), so the judge that reads the cue decides.
+ */
+export function serializeSentenceOrders({
+  kind,
+  orders,
+}: {
+  kind: string;
+  orders: { otherSentenceOrders: readonly string[]; otherTranslationOrders: readonly string[] };
 }): Pick<SerializedSentence, "otherSentenceOrders" | "otherTranslationOrders"> {
   return {
-    otherSentenceOrders: orders.otherSentenceOrders.map((order) => segmentWords(order)),
+    otherSentenceOrders:
+      kind === "reply" ? [] : orders.otherSentenceOrders.map((order) => segmentWords(order)),
     otherTranslationOrders: orders.otherTranslationOrders.map((order) =>
       segmentLearnerWords(order),
     ),
   };
 }
 
-function serializeSentence(sentence: SentenceDataInput): SerializedSentence {
+function serializeSentence(sentence: SentenceDataInput, kind: ExerciseKind): SerializedSentence {
   return {
-    ...serializeSentenceOrders(sentence),
+    ...serializeSentenceOrders({ kind, orders: sentence }),
     audioUrl: sentence.audioUrl,
     distractors: [...sentence.distractors],
     explanation: sentence.explanation,
@@ -230,7 +238,7 @@ export function serializeStep(step: StepDataInput): SerializedStep | null {
       matchColumnsRightItems: [],
       position: step.position,
       readingPromptWords: [],
-      sentence: step.sentence ? serializeSentence(step.sentence) : null,
+      sentence: step.sentence ? serializeSentence(step.sentence, step.kind) : null,
       sentenceWordOptions: [],
       translationOptions: [],
       vocabularyOptions: [],
