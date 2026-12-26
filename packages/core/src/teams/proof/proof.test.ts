@@ -6,11 +6,11 @@ import { findLawCard } from "../../requirements/requirements";
 import { findLawText } from "../../requirements/rules";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
+import { makeGermanWorld } from "../_test-utils/german-world";
 import { readInspected } from "../_test-utils/read-records";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { listEveryProof } from "../data/take-out";
 import { endStay } from "../people/stays";
-import { addLaw } from "../required/add-law";
 import { readRequired } from "../required/read-required";
 import { addSignedSheet, recordTaught } from "../required/record-taught";
 import { listEverythingGiven } from "../results/files";
@@ -392,13 +392,7 @@ function recordAgain(
 
 describe("every paper of a training", () => {
   it("names the law of where the company is and what it asks there, and nobody else's", async () => {
-    const world = await makeTeamsWorld();
-    await world.db.update(tables.teamsCompanies).set({ country: "DE", region: null });
-
-    const { id: trainingId } = await get(world, {
-      capability: addLaw,
-      sent: { cardId: "eu-job-safety" },
-    });
+    const { trainingId, world } = await makeGermanWorld();
 
     await get(world, {
       capability: recordTaught,

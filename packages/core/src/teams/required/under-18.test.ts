@@ -2,12 +2,12 @@ import { type Filter, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "../_test-utils/ask-teams";
-import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { makeGermanWorld } from "../_test-utils/german-world";
+import { type TeamsWorld } from "../_test-utils/teams-world";
 import { give } from "../giving/give";
 import { previewGiving } from "../giving/preview-giving";
 import { readCertificate } from "../proof/read-certificate";
 import { renew } from "../today/company-day";
-import { addLaw } from "./add-law";
 import { readRequired } from "./read-required";
 import { recordTaught } from "./record-taught";
 
@@ -21,13 +21,7 @@ describe("somebody under 18 in a law that asks more often of them", () => {
 
   beforeEach(async () => {
     vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
-    world = await makeTeamsWorld();
-    await world.db.update(tables.teamsCompanies).set({ country: "DE", region: null });
-
-    ({ id: trainingId } = await get(world, {
-      capability: addLaw,
-      sent: { cardId: "eu-job-safety" },
-    }));
+    ({ trainingId, world } = await makeGermanWorld());
   });
 
   const teach = (day: string, young?: string[]) =>

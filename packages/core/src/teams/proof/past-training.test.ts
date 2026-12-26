@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ask, get } from "../_test-utils/ask-teams";
 import { innerTeams } from "../_test-utils/capabilities";
+import { makeGermanWorld } from "../_test-utils/german-world";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readPeopleList } from "../joining/people-list";
 import { addLaw } from "../required/add-law";
@@ -445,13 +446,7 @@ describe("last year's training", () => {
 
 describe("a law with other dates for some of its people", () => {
   it("gives a record from a list the dates of most of them, when nobody said who somebody is", async () => {
-    const world = await makeTeamsWorld();
-    await world.db.update(tables.teamsCompanies).set({ country: "DE", region: null });
-
-    const { id: trainingId } = await get(world, {
-      capability: addLaw,
-      sent: { cardId: "eu-job-safety" },
-    });
+    const { trainingId, world } = await makeGermanWorld();
 
     const listId = await start(world, [
       ["Name", "Unterweisung"],
