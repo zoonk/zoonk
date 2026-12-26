@@ -149,7 +149,7 @@ function TrainingProof({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
+        <h2 className="text-lg font-semibold tracking-[-0.01em] wrap-anywhere">{title}</h2>
         {law && (
           <a
             className="soft-link hit-area text-muted-foreground relative w-fit text-sm"
@@ -215,14 +215,14 @@ function TaughtWords({ trainings, words }: Pick<InspectorFile, "trainings" | "wo
         return (
           <article className="flex flex-col gap-3" key={hash}>
             <div className="flex flex-col gap-1">
-              <h3 className="text-sm font-medium">
+              <h3 className="text-sm font-medium wrap-anywhere">
                 {[title, language(written)].filter(Boolean).join(", ")}
               </h3>
               {readers.length > 0 && (
                 <p className="text-muted-foreground text-xs">{format.list(readers)}</p>
               )}
             </div>
-            <p className="max-w-prose text-sm whitespace-pre-line" lang={written}>
+            <p className="max-w-prose text-sm wrap-anywhere whitespace-pre-line" lang={written}>
               {text}
             </p>
           </article>

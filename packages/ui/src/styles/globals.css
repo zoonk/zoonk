@@ -609,6 +609,8 @@
     @apply bg-background text-foreground;
     letter-spacing: -0.006em;
     text-wrap-style: pretty;
+    /* An address or a long name somebody typed breaks at the edge, never past it. */
+    overflow-wrap: break-word;
   }
 
   /* Preflight sets bold text to `bolder`, which is 700; the heaviest weight here is 600. */

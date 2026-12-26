@@ -84,6 +84,9 @@ function useDueWords(today: Date) {
   };
 }
 
+/** For the body of a row: a day goes under a course's name that would have less than half a phone beside it. */
+export const DAY_UNDER_CLASS = "*:first:basis-48";
+
 export function ByDay({ day, today }: { day: Date | null; today: Date }) {
   const words = useDueWords(today);
   return day && words(day);

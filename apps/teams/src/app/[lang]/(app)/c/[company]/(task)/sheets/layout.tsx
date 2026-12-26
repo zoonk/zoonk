@@ -7,7 +7,9 @@ export default function SheetsLayout({
 }: LayoutProps<"/[lang]/c/[company]/sheets">) {
   return (
     <Suspense fallback={null}>
-      <CompanyGate params={params}>{children}</CompanyGate>
+      <CompanyGate isTask={false} params={params}>
+        {children}
+      </CompanyGate>
     </Suspense>
   );
 }

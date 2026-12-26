@@ -1,15 +1,16 @@
 import { useToFillWords } from "@/components/courses/to-fill-words";
-import { ByDay } from "@/components/given/day";
+import { ByDay, DAY_UNDER_CLASS } from "@/components/given/day";
 import { useOtherLanguageWords } from "@/components/required/use-other-language-words";
 import { ItemAction } from "@/components/today/today-list";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
-import { getRequirementPath } from "@/lib/required-paths";
+import { OTHER_LANGUAGES_ID, getRequirementPath } from "@/lib/required-paths";
 import { getDraftPath, getProposalPath, getStillRightPath } from "@/lib/training-paths";
 import { type Decision } from "@zoonk/core/teams/results/see-home";
 import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import {
   ListGroup,
+  ListRowBody,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
@@ -107,7 +108,7 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
 
       return {
         description: whatIn(gap),
-        href: getRequirementPath(company, id),
+        href: `${getRequirementPath(company, id)}#${OTHER_LANGUAGES_ID}`,
         icon: LanguagesIcon,
         key: `language:${id}`,
         title: gap.readers.map((reader) => who(reader)).join(" · "),
@@ -152,6 +153,31 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
   };
 }
 
+function DecisionRow({
+  description,
+  end,
+  hasAction,
+  icon: Icon,
+  title,
+}: Pick<Row, "description" | "end" | "icon" | "title"> & { hasAction: boolean }) {
+  return (
+    <>
+      <ListRowIcon>
+        <Icon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowBody className={DAY_UNDER_CLASS}>
+        <ListRowContent>
+          <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
+          {description && (
+            <ListRowDescription className="line-clamp-1">{description}</ListRowDescription>
+          )}
+        </ListRowContent>
+        {end && <ListRowTrailing className={hasAction ? "me-2" : undefined}>{end}</ListRowTrailing>}
+      </ListRowBody>
+    </>
+  );
+}
+
 export function Decisions({
   decisions,
   more,
@@ -176,18 +202,13 @@ export function Decisions({
             const mine = own.get(key);
 
             const row = (
-              <>
-                <ListRowIcon>
-                  <Icon aria-hidden="true" />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
-                  {description && (
-                    <ListRowDescription className="line-clamp-1">{description}</ListRowDescription>
-                  )}
-                </ListRowContent>
-                {end && <ListRowTrailing className={mine && "me-2"}>{end}</ListRowTrailing>}
-              </>
+              <DecisionRow
+                description={description}
+                end={end}
+                hasAction={mine !== undefined}
+                icon={Icon}
+                title={title}
+              />
             );
 
             return mine ? (

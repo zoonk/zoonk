@@ -1,4 +1,4 @@
-import { ByDay, useDayWords } from "@/components/given/day";
+import { ByDay, DAY_UNDER_CLASS, useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { GivenMenuSpace } from "@/components/given/given-menu";
 import { useGivenTitle } from "@/components/given/given-title";
@@ -9,6 +9,7 @@ import { type seePerson } from "@zoonk/core/teams/results/see-person";
 import {
   ListGroup,
   ListRow,
+  ListRowBody,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
@@ -65,13 +66,15 @@ function WorkRow({
       <ListRowIcon>
         <GivenIcon isRequired={work.isRequired} kind={work.kind} />
       </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing>
-        <WorkDay today={today} work={work} />
-        <StateMark state={work.state} />
-      </ListRowTrailing>
+      <ListRowBody className={DAY_UNDER_CLASS}>
+        <ListRowContent>
+          <ListRowTitle>{title}</ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>
+          <WorkDay today={today} work={work} />
+          <StateMark state={work.state} />
+        </ListRowTrailing>
+      </ListRowBody>
       {end === "space" && <GivenMenuSpace />}
       {end === "menu" && (
         <TheirGivenMenu

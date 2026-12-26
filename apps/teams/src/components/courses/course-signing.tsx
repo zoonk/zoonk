@@ -62,7 +62,7 @@ function SigningSheet({
           <article className="flex flex-col gap-2">
             <h3 className="font-medium">{policy.title}</h3>
             <p
-              className="text-muted-foreground max-h-60 overflow-y-auto text-sm whitespace-pre-line"
+              className="text-muted-foreground max-h-60 overflow-y-auto text-sm wrap-anywhere whitespace-pre-line"
               lang={policy.language}
               // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A keyboard scrolls it too.
               tabIndex={0}
@@ -200,7 +200,7 @@ export function DocumentToSign({
           </Button>
         </div>
       )}
-      <article className="leading-7 whitespace-pre-line" lang={language}>
+      <article className="leading-7 wrap-anywhere whitespace-pre-line" lang={language}>
         {words}
       </article>
     </>

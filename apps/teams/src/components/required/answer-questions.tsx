@@ -34,10 +34,12 @@ function OneQuestion({ question }: { question: Question }) {
   return (
     <article className="flex flex-col gap-3">
       <p className="text-muted-foreground text-sm">{facts.filter(Boolean).join(", ")}</p>
-      <h2 className="text-lg leading-7 font-medium whitespace-pre-line">
+      <h2 className="text-lg leading-7 font-medium wrap-anywhere whitespace-pre-line">
         <TheirWords>{words}</TheirWords>
       </h2>
-      {answer && <p className="border-border border-s-2 ps-4 whitespace-pre-line">{answer}</p>}
+      {answer && (
+        <p className="border-border border-s-2 ps-4 wrap-anywhere whitespace-pre-line">{answer}</p>
+      )}
     </article>
   );
 }

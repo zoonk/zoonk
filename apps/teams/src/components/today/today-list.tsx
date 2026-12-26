@@ -1,4 +1,4 @@
-import { ByDay, ExcusedMark } from "@/components/given/day";
+import { ByDay, DAY_UNDER_CLASS, ExcusedMark } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { NowCard, NowTitle } from "@/components/given/now-card";
@@ -9,6 +9,7 @@ import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
   ListGroup,
   ListRow,
+  ListRowBody,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
@@ -128,24 +129,26 @@ function TodayRow({ company, item, today }: OnToday) {
       <ListRowIcon>
         <GivenIcon isRequired={item.isRequired} kind={item.kind} />
       </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{titleOf(item)}</ListRowTitle>
-        {item.waitsForPerson && (
-          <ListRowDescription>
-            <WhoChecks name={item.waitsForPerson} />
-          </ListRowDescription>
+      <ListRowBody className={DAY_UNDER_CLASS}>
+        <ListRowContent>
+          <ListRowTitle>{titleOf(item)}</ListRowTitle>
+          {item.waitsForPerson && (
+            <ListRowDescription>
+              <WhoChecks name={item.waitsForPerson} />
+            </ListRowDescription>
+          )}
+        </ListRowContent>
+        {item.dueOn && !item.isExcused && (
+          <ListRowTrailing>
+            <ByDay day={item.dueOn} today={today} />
+          </ListRowTrailing>
         )}
-      </ListRowContent>
-      {item.dueOn && !item.isExcused && (
-        <ListRowTrailing>
-          <ByDay day={item.dueOn} today={today} />
-        </ListRowTrailing>
-      )}
-      {item.isExcused && (
-        <ListRowTrailing>
-          <ExcusedMark />
-        </ListRowTrailing>
-      )}
+        {item.isExcused && (
+          <ListRowTrailing>
+            <ExcusedMark />
+          </ListRowTrailing>
+        )}
+      </ListRowBody>
     </>
   );
 

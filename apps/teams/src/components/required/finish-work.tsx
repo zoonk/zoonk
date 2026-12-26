@@ -57,7 +57,7 @@ function Policy(written: ReturnType<typeof useWrittenIn<Signed>>) {
         {policy.title}
       </h1>
       <WrittenIn {...written} />
-      <p className="whitespace-pre-line" lang={policy.language}>
+      <p className="wrap-anywhere whitespace-pre-line" lang={policy.language}>
         {policy.words}
       </p>
     </article>

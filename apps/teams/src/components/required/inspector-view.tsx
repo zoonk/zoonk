@@ -128,7 +128,7 @@ export function InspectorView({
         {kept.map(({ cardId, duties, id, records, title }) => (
           <PageSection key={id}>
             <PageSectionHeader>
-              <PageSectionTitle>{title}</PageSectionTitle>
+              <PageSectionTitle className="wrap-anywhere">{title}</PageSectionTitle>
               <PageSectionDetail>
                 {t("{count, plural, one {# record} other {# records}}", { count: records.length })}
               </PageSectionDetail>

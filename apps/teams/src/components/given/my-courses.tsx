@@ -4,6 +4,7 @@ import { getGivenPath, getLessonPath } from "@/lib/learn-paths";
 import { type MyCourse, type seeMyCourses } from "@zoonk/core/teams/today/see-my-courses";
 import {
   ListGroup,
+  ListRowBody,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
@@ -18,7 +19,7 @@ import { BookmarkIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { ByDay, ExcusedMark } from "./day";
+import { ByDay, DAY_UNDER_CLASS, ExcusedMark } from "./day";
 import { GivenIcon } from "./given-icon";
 import { useWhatsLeft } from "./use-whats-left";
 
@@ -47,27 +48,29 @@ function CourseRow({
       <ListRowIcon>
         {isDone ? <DoneMark /> : <GivenIcon isRequired={isRequired} kind="training" />}
       </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>
-          {title}
-          {isDone && (
-            <span className="sr-only">
-              {" "}
-              {t({
-                description:
-                  "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
-                id: "studyItemDone",
-                message: "Done",
-              })}
-            </span>
-          )}
-        </ListRowTitle>
-        {whatsLeft && <ListRowDescription>{whatsLeft}</ListRowDescription>}
-      </ListRowContent>
-      <ListRowTrailing>
-        {isExcused && <ExcusedMark />}
-        {isGiven ? <ByDay day={dueOn} today={today} /> : count}
-      </ListRowTrailing>
+      <ListRowBody className={DAY_UNDER_CLASS}>
+        <ListRowContent>
+          <ListRowTitle>
+            {title}
+            {isDone && (
+              <span className="sr-only">
+                {" "}
+                {t({
+                  description:
+                    "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+                  id: "studyItemDone",
+                  message: "Done",
+                })}
+              </span>
+            )}
+          </ListRowTitle>
+          {whatsLeft && <ListRowDescription>{whatsLeft}</ListRowDescription>}
+        </ListRowContent>
+        <ListRowTrailing>
+          {isExcused && <ExcusedMark />}
+          {isGiven ? <ByDay day={dueOn} today={today} /> : count}
+        </ListRowTrailing>
+      </ListRowBody>
     </ListRowLink>
   );
 }

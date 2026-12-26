@@ -35,8 +35,8 @@ async function NoticeFirst({ company }: { company: MyCompany }) {
 
 /**
  * Around a company's full screens: whoever works there gets it, and anybody else the answer of a company that
- * doesn't exist. Each page's own read checks again. In front of a task (a lesson, a practice), it shows once what
- * the company sees, and again when that changes.
+ * doesn't exist. Each page's own read checks again. In front of what somebody learns (a lesson, a practice), it shows
+ * once what the company sees, and again when that changes. A paper to print is nobody's to learn.
  */
 export async function CompanyGate({
   children,
