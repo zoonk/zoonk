@@ -107,7 +107,7 @@ export const euFood: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { groups: ["france-one"], ...FRANCE },
-      from: [FRENCH_COURSE],
+      from: [FRENCH_COURSE, cite(FRANCE_FOOD, "Activités non concernées")],
       id: "france",
       minutes: 840,
       who: {

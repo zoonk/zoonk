@@ -80,6 +80,8 @@ export const GERMANY_PREVENTION_GUIDE: OfficialText = {
 
 export const GERMANY_YOUNG_PEOPLE: OfficialText = {
   articles: {
+    "§ 2 Abs. 2":
+      "Jugendlicher im Sinne dieses Gesetzes ist, wer 15, aber noch nicht 18 Jahre alt ist.",
     "§ 29 Abs. 1":
       "Der Arbeitgeber hat die Jugendlichen vor Beginn der Beschäftigung und bei wesentlicher Änderung der Arbeitsbedingungen über die Unfall- und Gesundheitsgefahren, denen sie bei der Beschäftigung ausgesetzt sind, sowie über die Einrichtungen und Maßnahmen zur Abwendung dieser Gefahren zu unterweisen.",
     "§ 29 Abs. 2":

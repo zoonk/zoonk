@@ -230,7 +230,7 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
     {
       by: "company",
       for: FRANCE,
-      from: [cite(FRANCE_FIRE_NOTICE, "R4227-37")],
+      from: [cite(FRANCE_FIRE_NOTICE, "R4227-37"), cite(FRANCE_FIRE_ALARM, "R4227-34")],
       id: "france-notice",
       todo: {
         de: "Festlegen, wie alle hinauskommen",

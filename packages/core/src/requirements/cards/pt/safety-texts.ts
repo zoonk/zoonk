@@ -34,7 +34,7 @@ export const PORTUGAL_SCREENS: OfficialText = {
   place: PLACE,
   readOn: READ_ON,
   title: "Decreto-Lei n.º 349/93, de 1 de outubro, trabalho com equipamentos dotados de visor",
-  url: "https://diariodarepublica.pt/dr/detalhe/decreto-lei/349-1993-646299",
+  url: "https://files.diariodarepublica.pt/1s/1993/10/231a00/55545556.pdf",
 };
 
 export const PORTUGAL_PROTECTION: OfficialText = {
@@ -48,7 +48,7 @@ export const PORTUGAL_PROTECTION: OfficialText = {
   readOn: READ_ON,
   title:
     "Decreto-Lei n.º 348/93, de 1 de outubro, utilização de equipamento de proteção individual",
-  url: "https://diariodarepublica.pt/dr/detalhe/decreto-lei/348-1993-646298",
+  url: "https://files.diariodarepublica.pt/1s/1993/10/231a00/55535554.pdf",
 };
 
 export const PORTUGAL_EQUIPMENT: OfficialText = {

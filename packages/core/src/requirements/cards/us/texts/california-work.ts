@@ -129,10 +129,16 @@ export const CA_HEALTH_VIOLENCE: OfficialText = {
       "An explanation of the employer's workplace violence prevention plan … How to recognize the potential for violence, factors contributing to the escalation of violence and how to counteract them, and when and how to seek assistance to prevent or respond to violence; … Strategies to avoid physical harm",
     "(f)(1)(A)8":
       "An opportunity for interactive questions and answers with a person knowledgeable about the employer's workplace violence prevention plan.",
+    "(f)(1)(B)":
+      "Additional training shall be provided when new equipment or work practices are introduced or when a new or previously unrecognized workplace violence hazard has been identified.",
+    "(f)(1)(C)":
+      "Training not given in person shall fulfill all the subject matter requirements of subsection (f)(1) and shall provide for interactive questions to be answered within one business day by a person knowledgeable about the employer's workplace violence prevention plan.",
     "(f)(2)":
-      "Employees performing patient contact activities and those employees' supervisors shall be provided refresher training at least annually",
+      "Employees performing patient contact activities and those employees' supervisors shall be provided refresher training at least annually, applicable to those employees, to review the topics included in the initial training and the results of the review(s) required in subsection (e).",
     "(f)(3)":
-      "Employees assigned to respond to alarms or other notifications of violent incidents or whose assignments involve confronting or controlling persons exhibiting aggressive",
+      "Employees assigned to respond to alarms or other notifications of violent incidents or whose assignments involve confronting or controlling persons exhibiting aggressive or violent behavior shall be provided training on the following topics prior to initial assignment and at least annually thereafter. This is in addition to the training required in subsection (f)(1).",
+    "(f)(3)(I)":
+      "An opportunity to practice the maneuvers and techniques included in the training with other employees they will work with, including a meeting to debrief the practice session.",
     "(h)(2)":
       "Training records shall be created and maintained for a minimum of one year and include training dates, contents or a summary of the training sessions, names and qualifications of persons conducting the training, and names and job titles of all persons attending the training sessions.",
   },
@@ -268,7 +274,7 @@ export const CA_SAFETY: OfficialText = {
     "(a)(7)(F)":
       "For supervisors to familiarize themselves with the safety and health hazards to which employees under their immediate direction and control may be exposed.",
     "(b)(2)":
-      "Documentation of safety and health training required by subsection (a)(7) for each employee, including employee name or other identifier, training dates, type(s) of training, and training providers. This documentation shall be maintained for at least one (1) year.",
+      "Documentation of safety and health training required by subsection (a)(7) for each employee, including employee name or other identifier, training dates, type(s) of training, and training providers. This documentation shall be maintained for at least one (1) year. … Employers with fewer than 10 employees can substantially comply with the documentation provision by maintaining a log of instructions provided to the employee",
   },
   id: "ca-8-ccr-3203",
   name: "8 CCR 3203",

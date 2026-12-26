@@ -4,6 +4,7 @@ import { chunk } from "@zoonk/utils/chunk";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { type TeamsMessageKind } from "./message-facts";
 import { getWorkingMoment, pickWorkingHours } from "./working-hours";
@@ -151,5 +152,52 @@ export function sendSoon(
     db: tx,
     followUps: [{ input: { job: "sendMessages", organizationId }, kind: "teams" }],
     userId,
+  });
+}
+
+function findHeld(tx: TransactionClient, { now, organizationId }: HoursChange) {
+  return systemDb(tx, organizationId).query.teamsMessages.findMany({
+    orderBy: { id: "asc" },
+    where: { notBefore: { gt: now }, sentAt: { isNull: true } },
+    with: { person: CLOCK },
+  });
+}
+
+type HoursChange = { now: Date; organizationId: string };
+
+/**
+ * What waits only for the hours leaves by the new ones, so opening up a weekend lets go of what was held until Monday.
+ * One that waits for a day, such as an invitation before somebody starts, keeps it. New hours that close again are
+ * asked when a message leaves.
+ */
+export async function changeHours(
+  tx: TransactionClient,
+  { save, ...change }: HoursChange & { save: () => Promise<unknown> },
+): Promise<void> {
+  const { now, organizationId } = change;
+  const before = await findHeld(tx, change);
+
+  const isHeldByHours = ({ about, createdAt, kind, notBefore, person }: (typeof before)[number]) =>
+    getMessageMoment(person, { about, after: createdAt, kind })?.getTime() === notBefore.getTime();
+
+  const heldIds = new Set(before.filter((one) => isHeldByHours(one)).map(({ id }) => id));
+  await save();
+
+  if (heldIds.size === 0) {
+    return;
+  }
+
+  const sooner = (await findHeld(tx, change)).flatMap(({ about, id, kind, notBefore, person }) => {
+    const moment = heldIds.has(id) && getMessageMoment(person, { about, after: now, kind });
+    return moment && moment < notBefore ? [{ id, moment }] : [];
+  });
+
+  await inTurn(Map.groupBy(sooner, ({ moment }) => moment.getTime()).values(), async (together) => {
+    const [first] = together;
+
+    await systemDb(tx, organizationId)
+      .update(tables.teamsMessages)
+      .set({ notBefore: first?.moment })
+      .where(matching.teamsMessages({ id: { in: together.map(({ id }) => id) } }));
   });
 }

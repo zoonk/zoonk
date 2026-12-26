@@ -1,4 +1,5 @@
 import { type ProofRecord } from "@zoonk/core/teams/proof/inspector";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatRange } from "@zoonk/learn/_utils/range";
 import {
   Table,
@@ -79,8 +80,17 @@ function useColumns(numberOf: TextNumbers): Column[] {
   const signIn = useSignInName();
   const signed = useSignedText(numberOf);
   const texts = useTaughtTexts(numberOf);
+  const locale = useAppLocale();
 
   return [
+    {
+      head: t({
+        description:
+          "Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.",
+        message: "Trained as",
+      }),
+      read: ({ trainedAs }) => trainedAs?.[locale] ?? trainedAs?.en ?? "",
+    },
     {
       head: t({
         description: "[completion-status] Over the days people finished a training.",
@@ -222,8 +232,9 @@ export function RecordsTable({
                 {read(record)}
               </TableCell>
             ))}
+            {/* The button is pressed from a little past its edge, which the table would scroll for. */}
             {renderAction && (
-              <TableCell className="py-1 text-end max-sm:absolute max-sm:inset-e-0 max-sm:top-1.5 max-sm:p-0">
+              <TableCell className="py-1 text-end max-sm:absolute max-sm:inset-e-0 max-sm:top-1.5 max-sm:p-0 sm:last:pr-2">
                 {renderAction(record)}
               </TableCell>
             )}

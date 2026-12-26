@@ -2,6 +2,7 @@ import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { VisitorPractice } from "@/components/try/visitor-practice";
 import { findGivingCompany } from "@/lib/giving-company";
 import { getRequestPlace } from "@/lib/request-place";
+import { readNeed } from "@/lib/try-paths";
 import { getVisit } from "@/lib/visit";
 import { seeVisitorPractice } from "@zoonk/core/teams/try/practice-with-visitor";
 import { VISITOR_PLACE } from "@zoonk/core/teams/try/visitor";
@@ -23,9 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Run({ params }: Pick<Props, "params">) {
-  const [{ run: runId }, company, { country }, visit] = await Promise.all([
+async function Run({ params, searchParams }: Props) {
+  const [{ run: runId }, query, company, { country }, visit] = await Promise.all([
     params,
+    searchParams,
     findGivingCompany(),
     getRequestPlace(),
     getVisit(),
@@ -41,7 +43,7 @@ async function Run({ params }: Pick<Props, "params">) {
     <VisitorPractice
       company={company}
       key={runId}
-      need={visit?.need ?? ""}
+      need={readNeed(query) || (visit?.need ?? "")}
       place={VISITOR_PLACE}
       practice={practice}
       runId={runId}
@@ -49,10 +51,10 @@ async function Run({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function VisitorPracticePage({ params }: Props) {
+export default function VisitorPracticePage(props: Props) {
   return (
     <Suspense fallback={<PracticeSkeleton />}>
-      <Run params={params} />
+      <Run {...props} />
     </Suspense>
   );
 }

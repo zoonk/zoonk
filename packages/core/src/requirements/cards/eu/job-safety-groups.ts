@@ -73,7 +73,7 @@ const EVERYBODY_AT_WORK: LawGroup = {
   ],
   first: [
     {
-      countedFrom: "newRole",
+      countedFrom: "firstDay",
       for: FRANCE,
       from: [cite(FRANCE_SAFETY_WHEN, "R4141-2"), cite(FRANCE_SAFETY_ACCIDENTS, "R4141-20")],
       kind: "says",
@@ -89,7 +89,7 @@ const EVERYBODY_AT_WORK: LawGroup = {
       },
     },
     {
-      countedFrom: "newRole",
+      countedFrom: "firstDay",
       for: PORTUGAL,
       from: [cite(PORTUGAL_SAFETY, "artigo 19.º, n.º 2")],
       kind: "says",
@@ -105,7 +105,7 @@ const EVERYBODY_AT_WORK: LawGroup = {
       },
     },
     {
-      countedFrom: "newRole",
+      countedFrom: "firstDay",
       from: [
         cite(SAFETY_DIRECTIVE, "art. 12(1)"),
         cite(SPAIN_SAFETY, "art. 19.1"),
@@ -169,7 +169,7 @@ const GERMANY_UNDER_18: LawGroup = {
   again: [{ from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 2")], kind: "says", months: 6 }],
   first: [
     {
-      countedFrom: "newRole",
+      countedFrom: "firstDay",
       from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1")],
       kind: "says",
       limits: [{ days: 0 }],

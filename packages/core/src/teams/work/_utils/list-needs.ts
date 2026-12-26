@@ -10,6 +10,7 @@ import { isSignedOnPaper } from "../../../requirements/certificate-fields";
 import { listGroups } from "../../../requirements/clocks";
 import { isTaughtHere } from "../../../requirements/course-hours";
 import { type LawCard } from "../../../requirements/requirement-contract";
+import { readCompanyWords } from "../../required/company-part";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 
 const SECONDS_PER_MINUTE = 60;
@@ -31,7 +32,7 @@ export type NeedsInput = {
   /** False for a law's course we're still writing, which somebody teaches in a room until then. */
   isWritten: boolean;
   parts: readonly Pick<TeamsOwnPart, "doneAt" | "isCheck" | "isOptional" | "seconds">[];
-  training: Pick<TeamsTraining, "mark" | "policyHash"> | null;
+  training: Pick<TeamsTraining, "companyFacts" | "mark" | "policyHash"> | null;
   work: FinishedWork;
 };
 
@@ -67,6 +68,13 @@ export function countSeconds(parts: readonly Pick<TeamsOwnPart, "seconds">[]): n
   return parts.reduce((sum, { seconds }) => sum + seconds, 0);
 }
 
+/** Ours is for every company, and theirs is about this one, so the last questions come after both. */
+function mustReadWords({ training, work }: Pick<NeedsInput, "training" | "work">): boolean {
+  const written = training && readCompanyWords(training);
+  const read = signatureSchema.safeParse(work.signature).data?.words;
+  return Boolean(written) && read?.textHash !== written?.hash;
+}
+
 function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const { card, parts, training, work } = input;
   const least = leastSeconds(input);
@@ -84,6 +92,7 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
 
   return [
     !isRead && !knewIt && "lessons",
+    mustReadWords(input) && "companyWords",
     hasCheck && !hasPassed && "check",
     least !== null && countSeconds(parts) < least && "time",
   ];

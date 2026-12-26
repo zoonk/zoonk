@@ -6,6 +6,7 @@ import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
+import { readCompanyWords } from "../required/company-part";
 import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { readTimeZone } from "./_utils/read-returns";
@@ -64,6 +65,8 @@ export const seeCourse = defineOwnRead({
     /** They took it alone before anybody gave it, so they're asked whether it counts. */
     canCountAlone: z.boolean(),
     chapters: z.array(z.object({ id: uuidSchema(), title: z.string() })),
+    /** What the company wrote about it for its people. Null with nothing written. */
+    companyWords: z.object({ isRead: z.boolean() }).nullable(),
     doneOn: z.date().nullable(),
     dueOn: z.date().nullable(),
     excuse: excuseSchema.nullable(),
@@ -118,6 +121,10 @@ export const seeCourse = defineOwnRead({
     return {
       canCountAlone: doneAlone !== null,
       chapters,
+      companyWords:
+        work && readCompanyWords(training)
+          ? { isRead: !needs.get(work.id)?.includes("companyWords") }
+          : null,
       doneOn: work?.doneOn ?? null,
       dueOn: work?.dueOn ?? null,
       excuse:

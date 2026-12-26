@@ -6,6 +6,14 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/(app)/c/[company]/(places)/[...missing]/page.tsx
+#: src/app/[lang]/(app)/not-found.tsx
+#: src/app/global-not-found.tsx
+#: src/components/not-found-screen.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Page not found"
+
 #: src/app/[lang]/(app)/c/[company]/(places)/approve/[proposal]/page.tsx
 msgctxt "qQ2x_R"
 msgid "From your AI"
@@ -307,6 +315,12 @@ msgstr "New hires"
 msgctxt "gUISau"
 msgid "Your first month"
 msgstr "Your first month"
+
+#. Title of a page that is over, such as one an old email leads to, about a course that was taken back.
+#: src/app/[lang]/(app)/c/[company]/(places)/not-found.tsx
+msgctxt "lSepRJ"
+msgid "This isn’t here anymore"
+msgstr "This isn’t here anymore"
 
 #. Title of a new person's page, on their first day at a company.
 #. {name} is the first name of somebody new at a company.
@@ -783,7 +797,7 @@ msgstr "Try it"
 
 #. A button. Opens a course's page, which says what's left of it.
 #: src/app/[lang]/(app)/c/[company]/(task)/finish/[work]/page.tsx
-#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
 msgctxt "C8YQYg"
 msgid "What’s left"
 msgstr "What’s left"
@@ -792,6 +806,13 @@ msgstr "What’s left"
 msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Lesson"
+
+#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
+#: src/app/[lang]/(app)/c/[company]/(task)/learn/[given]/from-company/page.tsx
+#: src/components/given/asked-words.ts
+msgctxt "Wz31w2"
+msgid "From your company"
+msgstr "From your company"
 
 #: src/app/[lang]/(app)/c/[company]/(task)/practice/[situation]/colleague/page.tsx
 #: src/components/practice/situation-screen.tsx
@@ -857,17 +878,18 @@ msgctxt "FMhPQ6"
 msgid "Certificate"
 msgstr "Certificate"
 
-#. Leads to somebody's own company.
-#: src/app/[lang]/(app)/error.tsx
-#: src/app/[lang]/(app)/not-found.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "Go to Today"
-
+#: src/app/[lang]/(app)/enter/[company]/page.tsx
 #: src/app/[lang]/(app)/i/[token]/page.tsx
 msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "Welcome"
+
+#. Leads to somebody's own company.
+#: src/app/[lang]/(app)/error.tsx
+#: src/components/app/nothing-here.tsx
+msgctxt "4IVFWL"
+msgid "Go to Today"
+msgstr "Go to Today"
 
 #. Title of the page a link in a group chat opens.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
@@ -907,13 +929,6 @@ msgstr "Notifications"
 msgctxt "lvutaP"
 msgid "Your company"
 msgstr "Your company"
-
-#: src/app/[lang]/(app)/not-found.tsx
-#: src/app/global-not-found.tsx
-#: src/components/not-found-screen.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
-msgstr "Page not found"
 
 #: src/app/[lang]/(app)/signed-out/page.tsx
 #: src/components/app/sign-in-gate.tsx
@@ -1254,6 +1269,8 @@ msgstr "Make its pictures"
 #. Goes on with something approved that stopped.
 #. A button. Goes back to a course's lessons.
 #: src/components/approve/decision-bar.tsx
+#: src/components/lesson/use-next.ts
+#: src/components/required/company-words.tsx
 #: src/components/required/finish-work.tsx
 msgctxt "RTVXrA"
 msgid "Go on"
@@ -4507,6 +4524,12 @@ msgctxt "PEBLJ1"
 msgid "As often as you decide"
 msgstr "As often as you decide"
 
+#. How often a training comes around, when a law's own twelve months start on one day for everybody: “every year, between July 1 and June 30”.
+#: src/components/laws/claim-words.ts
+msgctxt "ApIIpF"
+msgid "{often}, between {first} and {last}"
+msgstr "{often}, between {first} and {last}"
+
 #. How often a training comes around, when the first time is sooner: “every 3 years, but the first time every 2 years”.
 #: src/components/laws/claim-words.ts
 msgctxt "hx3eD-"
@@ -4564,11 +4587,11 @@ msgctxt "COoH3f"
 msgid "Read in {month}. This is what the European Union asks. {place} may ask for more."
 msgstr "Read in {month}. This is what the European Union asks. {place} may ask for more."
 
-#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
+#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026, and {place} the company's state, such as Texas.
 #: src/components/laws/law-coverage.tsx
-msgctxt "a_IGXq"
-msgid "Read in {month}. Your state, city or trade may ask for more."
-msgstr "Read in {month}. Your state, city or trade may ask for more."
+msgctxt "Nbshq1"
+msgid "Read in {month}, for {place}. Other states where your people work, your city or your trade may ask for more."
+msgstr "Read in {month}, for {place}. Other states where your people work, your city or your trade may ask for more."
 
 #. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
 #: src/components/laws/law-coverage.tsx
@@ -5135,17 +5158,6 @@ msgctxt "2T_YHJ"
 msgid "{count, plural, one {# to see again} other {# to see again}}"
 msgstr "{count, plural, one {# to see again} other {# to see again}}"
 
-#: src/components/lesson/lesson-end.tsx
-msgctxt "UI79fv"
-msgid "Next lesson"
-msgstr "Next lesson"
-
-#. A button. Opens a conversation to practice, the last part of a course.
-#: src/components/lesson/lesson-end.tsx
-msgctxt "vM7I9_"
-msgid "Practice it"
-msgstr "Practice it"
-
 #. [button] Leaves a finished lesson for the Today page.
 #. [button] Leaves a finished screen.
 #: src/components/lesson/lesson-end.tsx
@@ -5182,6 +5194,12 @@ msgstr "Keep going by yourself"
 msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "What you did here doesn’t show there"
+
+#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
+msgctxt "UI79fv"
+msgid "Next lesson"
+msgstr "Next lesson"
 
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "57Hm5c"
@@ -5225,6 +5243,12 @@ msgstr "Explain in more detail"
 msgctxt "KPsIMl"
 msgid "Give me another example"
 msgstr "Give me another example"
+
+#. A button. Opens a conversation to practice, the last part of a course.
+#: src/components/lesson/use-next.ts
+msgctxt "vM7I9_"
+msgid "Practice it"
+msgstr "Practice it"
 
 #: src/components/library/course-choice.tsx
 msgctxt "Do1Pfd"
@@ -6726,6 +6750,12 @@ msgstr "Send a link to your group chat"
 msgctxt "4QAMWH"
 msgid "We couldn’t find any names there. Try a list with a name on each line."
 msgstr "We couldn’t find any names there. Try a list with a name on each line."
+
+#: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
+msgctxt "Qcu4rz"
+msgid "We couldn’t open that file. Save it again as an Excel file, or paste your list."
+msgstr "We couldn’t open that file. Save it again as an Excel file, or paste your list."
 
 #: src/components/people/bring-people.tsx
 msgctxt "UHlcN-"
@@ -8883,6 +8913,13 @@ msgctxt "Un1QQR"
 msgid "It’s good"
 msgstr "It’s good"
 
+#. A company changed its policy while somebody was reading it.
+#: src/components/required/company-words.tsx
+#: src/components/required/finish-work.tsx
+msgctxt "PxAcPm"
+msgid "Your company just changed these words. Read them again."
+msgstr "Your company just changed these words. Read them again."
+
 #. [profile-or-buddy-name] A field: somebody's name on their training record.
 #. [profile-or-buddy-name] A field: somebody's name.
 #. [profile-or-buddy-name] Over people's names.
@@ -9140,12 +9177,6 @@ msgctxt "BJKVSX"
 msgid "See your certificate"
 msgstr "See your certificate"
 
-#. A company changed its policy while somebody was reading it.
-#: src/components/required/finish-work.tsx
-msgctxt "PxAcPm"
-msgid "Your company just changed these words. Read them again."
-msgstr "Your company just changed these words. Read them again."
-
 #. A button. Signs a company's policy after reading it.
 #: src/components/required/finish-work.tsx
 msgctxt "XBrELa"
@@ -9211,12 +9242,6 @@ msgstr "What to watch out for"
 msgctxt "JFdOKH"
 msgid "Where we work"
 msgstr "Where we work"
-
-#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
-#: src/components/required/from-company.tsx
-msgctxt "Wz31w2"
-msgid "From your company"
-msgstr "From your company"
 
 #. A button. Makes a link to records of training that ends after some days.
 #: src/components/required/inspector-links.tsx
@@ -9496,6 +9521,30 @@ msgstr "Nobody does any of these"
 msgctxt "kQupJk"
 msgid "Not sure about the rest"
 msgstr "Not sure about the rest"
+
+#. A button. Answers whether a company's people work in a city: every one of them.
+#: src/components/required/law-question.tsx
+msgctxt "55ozgi"
+msgid "All of them"
+msgstr "All of them"
+
+#. A button. Answers whether a company's people work in a city: some of them.
+#: src/components/required/law-question.tsx
+msgctxt "9G1iDv"
+msgid "Some of them"
+msgstr "Some of them"
+
+#. A button. Answers a question about a company's workplaces with yes, at every one of them.
+#: src/components/required/law-question.tsx
+msgctxt "zEAisw"
+msgid "Yes, everywhere"
+msgstr "Yes, everywhere"
+
+#. A button. Answers a question about a company's workplaces: yes at some of them, and no at others.
+#: src/components/required/law-question.tsx
+msgctxt "C6O4Cq"
+msgid "In some places"
+msgstr "In some places"
 
 #. A button. Answers which state or nation a company works in.
 #: src/components/required/law-question.tsx
@@ -9984,17 +10033,11 @@ msgctxt "S4zHN1"
 msgid "Do you, or somebody for you, send bills to health insurers by computer?"
 msgstr "Do you, or somebody for you, send bills to health insurers by computer?"
 
-#. Under a question on whether California's privacy law covers a company.
+#. A question to a company in the United States, whichever its state, about California's privacy law.
 #: src/components/required/question-words.ts
-msgctxt "fAyCjC"
-msgid "It covers you when you do business there and make over 28 million dollars a year, buy, sell or share the data of 100,000 people or homes there, or get half of your money or more from selling or sharing it."
-msgstr "It covers you when you do business there and make over 28 million dollars a year, buy, sell or share the data of 100,000 people or homes there, or get half of your money or more from selling or sharing it."
-
-#. A question to a company in the United States, about California's privacy law.
-#: src/components/required/question-words.ts
-msgctxt "WiPqVy"
-msgid "Are you under California’s privacy law, the CCPA?"
-msgstr "Are you under California’s privacy law, the CCPA?"
+msgctxt "vWkqfy"
+msgid "Do you do business in California, and does its privacy law, the CCPA, cover you?"
+msgstr "Do you do business in California, and does its privacy law, the CCPA, cover you?"
 
 #. Under a question to a company in California about its written safety program.
 #: src/components/required/question-words.ts
@@ -10170,6 +10213,12 @@ msgctxt "V9zFMJ"
 msgid "Do you use AI to pick or rank people when you hire?"
 msgstr "Do you use AI to pick or rank people when you hire?"
 
+#. Under a question on whether California's privacy law covers a company. Each of the three is enough. {amount} is in dollars, such as $26,625,000, and changes every two years.
+#: src/components/required/question-words.ts
+msgctxt "A5RMXK"
+msgid "Any one is enough: over {amount} in sales last year, the data of 100,000 people or homes there bought, sold or shared in a year, or half of your money or more from selling or sharing data."
+msgstr "Any one is enough: over {amount} in sales last year, the data of 100,000 people or homes there bought, sold or shared in a year, or half of your money or more from selling or sharing data."
+
 #. Row that opens the page where somebody records who took a training outside Zoonk.
 #: src/components/required/record-row.tsx
 #: src/components/required/requirement.tsx
@@ -10288,6 +10337,12 @@ msgstr "{day}, typed name"
 msgctxt "BcuWGY"
 msgid "{signed}, text {number, number}"
 msgstr "{signed}, text {number, number}"
+
+#. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
+#: src/components/required/records-table.tsx
+msgctxt "PteTGh"
+msgid "Trained as"
+msgstr "Trained as"
 
 #. Over the days a training is good until.
 #: src/components/required/records-table.tsx
@@ -10463,9 +10518,9 @@ msgstr "Where do your people work?"
 
 #. A question to a company in a state whose biggest city has a law of its own. {city} is such as New York City.
 #: src/components/required/use-question-words.ts
-msgctxt "bDuxvM"
-msgid "Do any of your people work in {city}?"
-msgstr "Do any of your people work in {city}?"
+msgctxt "5IBXcU"
+msgid "Do your people work in {city}?"
+msgstr "Do your people work in {city}?"
 
 #. Under a question to a company in Brazil about its grade of risk under the rule NR-4. The CNAE is the code of what a company does, on its CNPJ card.
 #: src/components/required/use-question-words.ts
@@ -10516,6 +10571,12 @@ msgstr "{count, plural, one {every month} other {every # months}}"
 msgctxt "ATFaQt"
 msgid "as often as you decide"
 msgstr "as often as you decide"
+
+#. At the end of a line about a training, when the second time comes sooner than the ones after it. {often} is such as “every 3 years”.
+#: src/components/required/use-rule-words.ts
+msgctxt "hw9Tpl"
+msgid "again after {count, plural, one {# month} other {# months}}, then {often}"
+msgstr "again after {count, plural, one {# month} other {# months}}, then {often}"
 
 #. At the end of a line about a training a law asks for, when we haven't read how often it wants it again.
 #: src/components/required/use-rule-words.ts

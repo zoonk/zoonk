@@ -22,6 +22,7 @@ export function getHref(company: string, item: TodayItem): string | null {
     company,
     givenId: id,
     isStarted,
+    isWordsNext: waitsFor === "companyWords",
     lessonId: nextLessonId,
     practice: waitsFor === "practice" ? situationId : null,
   });

@@ -213,7 +213,11 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { groups: ["germany-under-18"], ...GERMANY },
-      from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1"), cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 2")],
+      from: [
+        cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1"),
+        cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 2"),
+        cite(GERMANY_YOUNG_PEOPLE, "§ 2 Abs. 2"),
+      ],
       id: "germany-under-18",
       who: {
         de: "Der Arbeitgeber",

@@ -1,6 +1,6 @@
-import { decidePlace } from "./applies-to";
 import { type LawCard, type RequirementPlace } from "./requirement-contract";
 import { lawCards } from "./requirements";
+import { decidePlace } from "./where";
 
 /** Members of the European Union whose own laws on training we read, beside what the Union asks everywhere. */
 const OWN_LAWS_READ: ReadonlySet<string> = new Set(["DE", "ES", "FR", "IT", "PL", "PT"]);

@@ -1,4 +1,4 @@
-import { type MissingFact } from "./applies-to";
+import { type MissingFact } from "./where";
 
 export function getLawQuestionKey(asked: MissingFact): string {
   if (asked.kind === "city") {

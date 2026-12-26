@@ -3,6 +3,7 @@
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { notFound, unauthorized } from "next/navigation";
 import { AfterPage, useOpenedCompany } from "./company-context";
+import { LeadIn } from "./lead-in";
 import { OpenInTheirs } from "./my-language";
 import { RememberCompany } from "./remember-company";
 
@@ -12,6 +13,10 @@ function Door() {
 
   if (opened?.status === "signedOut") {
     unauthorized();
+  }
+
+  if (opened?.status === "outside") {
+    return <LeadIn />;
   }
 
   if (opened?.status !== "open") {

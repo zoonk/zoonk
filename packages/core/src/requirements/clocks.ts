@@ -1,14 +1,10 @@
 import { MONTHS_PER_YEAR, addMonths, daysBetween } from "@zoonk/utils/calendar-day";
-import { type RequirementFacts, decideGroup } from "./applies-to";
+import { type RequirementFacts, decideClause, decideGroup } from "./applies-to";
 import { type ClaimKind, getClaimKind, listSaidAnswers } from "./claims";
 import { type LawCard, type LawGroup, type Said } from "./requirement-contract";
 
 type Limit = Said<LawGroup["first"]>["limits"][number];
 
-/** A full week, so a limit in hours of work never comes later than somebody's own. */
-const HOURS_A_WEEK = 40;
-
-const DAYS_A_WEEK = 7;
 /** A year whose February has 28 days, and the next one's too. */
 const NO_LEAP_DAY = 2025;
 
@@ -22,18 +18,34 @@ function countShortestDays(months: number): number {
   return Math.min(...spans);
 }
 
-function toDays(limit: Limit): number {
+/** Null for hours of work, which only the company can count. */
+function toDays(limit: Limit): number | null {
   if ("days" in limit) {
     return limit.days;
   }
 
-  return "months" in limit
-    ? countShortestDays(limit.months)
-    : Math.floor((limit.hoursWorked / HOURS_A_WEEK) * DAYS_A_WEEK);
+  return "months" in limit ? countShortestDays(limit.months) : null;
+}
+
+function least(numbers: readonly number[]): number | null {
+  return numbers.length > 0 ? Math.min(...numbers) : null;
+}
+
+/**
+ * How many days somebody new has. Only what counts from the day they started is a date here: from any other day, or
+ * when hours of work may come first, the law's words stand alone.
+ */
+function countDays(first: readonly Said<LawGroup["first"]>[]): number | null {
+  const days = first.flatMap(({ countedFrom, limits }) =>
+    countedFrom === "firstDay" ? limits.map((limit) => toDays(limit)) : [null],
+  );
+
+  const known = days.filter((some) => some !== null);
+  return known.length === days.length ? least(known) : null;
 }
 
 export type Clock = {
-  /** Whichever limit comes first, in days from the start. Null where the text gives no number. */
+  /** Whichever limit comes first, in days from the day they started. Null where only the text's words can say. */
   dueInDays: number | null;
   /** Null for a single time, and where we can't say: `often` tells them apart. */
   everyMonths: number | null;
@@ -43,12 +55,9 @@ export type Clock = {
   often: ClaimKind | "companysChoice";
 };
 
-function least(numbers: readonly number[]): number | null {
-  return numbers.length > 0 ? Math.min(...numbers) : null;
-}
-
 /** With an answer still open, the soonest day and the shortest time are the ones that can't be missed. */
-function getGroupClock(group: LawGroup, facts: RequirementFacts): Clock {
+function getGroupClock(group: LawGroup, company: RequirementFacts): Clock {
+  const facts = { ...company, groups: [group.id] };
   const again = listSaidAnswers(group.again, facts);
   const holds = listSaidAnswers(group.holds, facts);
   const often = getClaimKind(group.again, facts);
@@ -60,12 +69,8 @@ function getGroupClock(group: LawGroup, facts: RequirementFacts): Clock {
   const everyMonths = least(months.map(({ later }) => later));
   const atFirst = least(months.map((one) => one.atFirst));
 
-  const days = listSaidAnswers(group.first, facts).flatMap(({ limits }) =>
-    limits.map((limit) => toDays(limit)),
-  );
-
   return {
-    dueInDays: least(days),
+    dueInDays: countDays(listSaidAnswers(group.first, facts)),
     everyMonths,
     groupId: group.id,
     monthsAtFirst: atFirst === everyMonths ? null : atFirst,
@@ -85,9 +90,20 @@ export function listGroups({ groups }: LawCard, facts: RequirementFacts): LawGro
   );
 }
 
+/** Of a company, the ones a law orders it for come first, where it's only good advice for the rest. */
+function withOrderedFirst(
+  { orderedFor = [] }: LawCard,
+  { facts, groups }: { facts: RequirementFacts; groups: readonly LawGroup[] },
+): LawGroup[] {
+  const orders = orderedFor.filter((clause) => decideClause(clause.for, facts) !== "no");
+  const isForAll = facts.groups !== undefined || orders.some((clause) => !clause.for.groups);
+  const named = new Set(isForAll ? [] : orders.flatMap((clause) => clause.for.groups ?? []));
+  return groups.toSorted((one, other) => Number(named.has(other.id)) - Number(named.has(one.id)));
+}
+
 /** For each group its own. A company the law doesn't reach is told the first one's. */
 export function listClocks(card: LawCard, facts: RequirementFacts): Clock[] {
-  const groups = listGroups(card, facts);
+  const groups = withOrderedFirst(card, { facts, groups: listGroups(card, facts) });
 
   return (groups.length > 0 ? groups : card.groups.slice(0, 1)).map((group) =>
     getGroupClock(group, facts),

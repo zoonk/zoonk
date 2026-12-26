@@ -12,6 +12,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState } from "react";
+import { StepsGuard } from "../steps/steps-guard";
 import { AlreadyOpen, ListedAt } from "./already-open";
 import { CheckCompany } from "./check-company";
 import { type KeptCompany, forgetCompany, keepCompany, readKeptCompany } from "./kept-company";
@@ -127,46 +128,50 @@ function Steps({ backHref, isKept, language, need, place, start }: Props & { isK
     setStep({ name: "email" });
   };
 
-  if (step.name === "listed") {
-    return <ListedAt companies={start.listed} onOpenAnother={() => setStep({ name: "email" })} />;
-  }
+  const drawStep = () => {
+    if (step.name === "listed") {
+      return <ListedAt companies={start.listed} onOpenAnother={() => setStep({ name: "email" })} />;
+    }
 
-  if (step.name === "opened") {
+    if (step.name === "opened") {
+      return (
+        <AlreadyOpen
+          companies={start.opened}
+          onOpenAnother={() => setStep({ name: "email" })}
+          personName={start.personName}
+        />
+      );
+    }
+
+    if (step.name === "email") {
+      return (
+        <WorkEmail
+          backHref={backHref}
+          domain={start.workDomain}
+          onFound={(site) => setStep({ found: toFound({ site }), name: "check" })}
+          onPage={({ id, ...look }) =>
+            setStep({
+              found: toFound({ pageId: id, site: { ...look, description: null, domain: null } }),
+              name: "check",
+            })
+          }
+          pages={start.pages}
+        />
+      );
+    }
+
     return (
-      <AlreadyOpen
-        companies={start.opened}
-        onOpenAnother={() => setStep({ name: "email" })}
+      <CheckCompany
+        found={step.found}
+        kept={kept}
+        need={need}
+        onBack={toEmail}
+        onKeep={(company) => keepCompany(start.owner, company)}
+        onOpened={openFirst}
         personName={start.personName}
       />
     );
-  }
+  };
 
-  if (step.name === "email") {
-    return (
-      <WorkEmail
-        backHref={backHref}
-        domain={start.workDomain}
-        onFound={(site) => setStep({ found: toFound({ site }), name: "check" })}
-        onPage={({ id, ...look }) =>
-          setStep({
-            found: toFound({ pageId: id, site: { ...look, description: null, domain: null } }),
-            name: "check",
-          })
-        }
-        pages={start.pages}
-      />
-    );
-  }
-
-  return (
-    <CheckCompany
-      found={step.found}
-      kept={kept}
-      need={need}
-      onBack={toEmail}
-      onKeep={(company) => keepCompany(start.owner, company)}
-      onOpened={openFirst}
-      personName={start.personName}
-    />
-  );
+  return <StepsGuard shown={step.name}>{drawStep()}</StepsGuard>;
 }

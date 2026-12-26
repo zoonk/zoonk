@@ -2,7 +2,8 @@ import { tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type MissingFact, type RequirementFacts } from "../../requirements/applies-to";
+import { getAmount } from "../../requirements/amounts";
+import { type RequirementFacts } from "../../requirements/applies-to";
 import { type Clock, getClock } from "../../requirements/clocks";
 import {
   type LawQuestion,
@@ -20,6 +21,7 @@ import {
   isActivity,
 } from "../../requirements/requirement-contract";
 import { listTextsHere } from "../../requirements/rules";
+import { type MissingFact } from "../../requirements/where";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { companyFactsSchema } from "../company/company-facts";
 import { getCompanyDay } from "./_utils/today";
@@ -27,6 +29,7 @@ import { getWayHere, wayHereSchema } from "./_utils/way-taught";
 import {
   type LawFacts,
   type PlacedCompany,
+  extentSchema,
   readLawFacts,
   readPlacedCompany,
   toRequirementFacts,
@@ -45,7 +48,12 @@ const activitySchema = z.enum(ACTIVITIES);
 
 const factQuestions = [
   z.object({ city: z.string(), kind: z.literal("city") }),
-  z.object({ fact: factSchema, kind: z.literal("is") }),
+  z.object({
+    /** What the question says a law counts from today, where it moves every so often. */
+    amount: z.int().nullable().optional(),
+    fact: factSchema,
+    kind: z.literal("is"),
+  }),
   z.object({ kind: z.literal("count"), of: countSchema }),
   z.object({ country: z.string(), kind: z.literal("region") }),
   z.object({ kind: z.literal("riskGrade") }),
@@ -67,13 +75,21 @@ const questionSchema = z.discriminatedUnion("kind", [
 function pickClock(
   card: LawCard,
   facts: RequirementFacts,
-): Pick<Clock, "everyMonths" | "groupId" | "often"> {
-  const { everyMonths, groupId, often } = getClock(card, facts);
-  return { everyMonths, groupId, often };
+): Pick<Clock, "everyMonths" | "groupId" | "monthsAtFirst" | "often"> {
+  const { everyMonths, groupId, monthsAtFirst, often } = getClock(card, facts);
+  return { everyMonths, groupId, monthsAtFirst, often };
 }
 
-function getQuestion(company: PlacedCompany) {
-  return getNextLawQuestion(toRequirementFacts(company), new Set(readLawFacts(company).skipped));
+function getQuestion(
+  company: PlacedCompany & Parameters<typeof getCompanyDay>[0],
+  now: Date,
+): z.output<typeof questionSchema> | null {
+  const { skipped } = readLawFacts(company);
+  const question = getNextLawQuestion(toRequirementFacts(company), new Set(skipped));
+
+  return question?.kind === "is"
+    ? { ...question, amount: getAmount(question.fact, toIsoDay(getCompanyDay(company, now))) }
+    : question;
 }
 
 export const readLawList = defineTeamsRead({
@@ -91,6 +107,8 @@ export const readLawList = defineTeamsRead({
         isUnsure: z.boolean(),
         /** What the company would have to know to be sure. */
         missing: z.array(missingSchema),
+        /** Until the second time, where the law sets another number for it. */
+        monthsAtFirst: z.int().nullable(),
         often: oftenSchema,
         /** The day it starts, while that's ahead. */
         startsOn: z.iso.date().nullable(),
@@ -139,7 +157,7 @@ export const readLawList = defineTeamsRead({
         trainingId: byCard.get(card.id) ?? null,
       })),
       place: company,
-      question: getQuestion(company),
+      question: getQuestion(company, now),
       size: company.headcount,
       skipped: readLawFacts(company).skipped.length,
       work: company.work,
@@ -151,7 +169,7 @@ export const readLawList = defineTeamsRead({
 const answerSchema = z.discriminatedUnion("kind", [
   /** What it skipped is asked again. */
   z.strictObject({ kind: z.literal("askAgain") }),
-  z.strictObject({ city: citySchema, is: z.boolean(), kind: z.literal("city") }),
+  z.strictObject({ city: citySchema, kind: z.literal("city"), who: extentSchema }),
   z.strictObject({
     count: z.int().min(0).max(MAX_PEOPLE),
     kind: z.literal("count"),
@@ -165,7 +183,12 @@ const answerSchema = z.discriminatedUnion("kind", [
     options: z.array(activitySchema),
     picked: z.array(activitySchema),
   }),
-  z.strictObject({ fact: factSchema, is: z.boolean(), kind: z.literal("is") }),
+  z.strictObject({
+    fact: factSchema,
+    /** `some`: of one of its workplaces and not of another. */
+    is: z.union([z.boolean(), z.literal("some")]),
+    kind: z.literal("is"),
+  }),
   z.strictObject({ kind: z.literal("region"), region: companyFactsSchema.shape.region.unwrap() }),
   z.strictObject({ grade: z.int().min(1).max(MAX_RISK_GRADE), kind: z.literal("riskGrade") }),
   /** "I don't know": it isn't asked again, and what it decides stays on the list as unsure. */
@@ -206,7 +229,7 @@ function withAnswer(
     case "askAgain":
       return { ...known, skipped: [] };
     case "city":
-      return answer.is ? known : { ...known, notIn: [...new Set([...known.notIn, answer.city])] };
+      return { ...known, cities: { ...known.cities, [answer.city]: answer.who } };
     case "count":
       return answer.of === "company"
         ? known
@@ -232,7 +255,7 @@ export const answerLawQuestion = defineTeamsChange({
   needs: "runs",
   output: z.object({ question: questionSchema.nullable() }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, tx }, { answer }) => {
+  run: async ({ actor: { organizationId }, db, now, tx }, { answer }) => {
     const company = await readPlacedCompany(db);
     const before = readLawFacts(company);
     const does = company.work.filter((activity) => isActivity(activity));
@@ -240,7 +263,6 @@ export const answerLawQuestion = defineTeamsChange({
 
     const changed = {
       lawFacts,
-      ...(answer.kind === "city" && answer.is && { city: answer.city }),
       ...(answer.kind === "region" && { region: answer.region }),
       ...(answer.kind === "does" && { work: [...new Set([...company.work, ...answer.picked])] }),
       ...(answer.kind === "count" && answer.of === "company" && { size: answer.count }),
@@ -252,7 +274,7 @@ export const answerLawQuestion = defineTeamsChange({
     return {
       after: { answer: z.json().parse(answer) },
       before: null,
-      output: { question: getQuestion({ ...company, ...changed }) },
+      output: { question: getQuestion({ ...company, ...changed }, now) },
     };
   },
   tool: false,

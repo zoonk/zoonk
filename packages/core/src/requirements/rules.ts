@@ -1,8 +1,9 @@
-import { type RequirementFacts, decidePlace } from "./applies-to";
+import { type RequirementFacts } from "./applies-to";
 import { listAnswers, listSaid } from "./claims";
 import { listGroups } from "./clocks";
 import { type LawCard, type LawGroup, type RequirementCondition } from "./requirement-contract";
 import { listLawTexts } from "./requirements";
+import { decidePlace } from "./where";
 
 type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
 
@@ -48,12 +49,23 @@ function toGroupRules(group: LawGroup, pick: Pick): GroupRules {
 
 function toRules(
   card: LawCard,
-  { groups, pick, texts }: { groups: LawGroup[]; pick: Pick; texts: string[] },
+  {
+    groups,
+    pickOf,
+    texts,
+  }: {
+    groups: LawGroup[];
+    /** Of one group, or of the whole company: a clause about one group says nothing of another. */
+    pickOf: (groups?: readonly string[]) => Pick;
+    texts: string[];
+  },
 ): LawRules {
+  const pick = pickOf();
+
   return {
     before: pick(card.before, "all"),
     cost: pick(card.cost, "all"),
-    groups: groups.map((group) => toGroupRules(group, pick)),
+    groups: groups.map((group) => toGroupRules(group, pickOf([group.id]))),
     keepFor: pick(card.proof.keepFor, "all"),
     keeps: pick(card.proof.keeps, "all"),
     online: pick(card.online, "first"),
@@ -73,7 +85,7 @@ export function listRules(card: LawCard, facts: RequirementFacts): LawRules {
 
   return toRules(card, {
     groups: groups.length > 0 ? groups : card.groups.slice(0, 1),
-    pick: pickFor(facts),
+    pickOf: (only) => pickFor(only ? { ...facts, groups: only } : facts),
     texts: listTextsHere(card, facts),
   });
 }
@@ -82,7 +94,7 @@ export function listRules(card: LawCard, facts: RequirementFacts): LawRules {
 export function listEveryRule(card: LawCard): LawRules {
   return toRules(card, {
     groups: card.groups,
-    pick: (claim) => [...claim.keys()],
+    pickOf: () => (claim) => [...claim.keys()],
     texts: listLawTexts(card).map(({ id }) => id),
   });
 }

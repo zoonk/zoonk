@@ -3,6 +3,7 @@ import { type TeamsEmail } from "@zoonk/core/teams/messages/send-messages";
 import { getTeamsUrl } from "@zoonk/core/teams/teams-url";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
+import { getExtracted } from "next-intl/server";
 import { type MessageWords, type Written } from "./message-parts";
 import { MESSAGE_WRITERS } from "./message-words";
 
@@ -74,11 +75,45 @@ function writeMessage<Kind extends TeamsMessageKind>(
   return MESSAGE_WRITERS[kind](message);
 }
 
+/**
+ * Whoever isn't in yet has one key at a time, so each email's button is it, and the page it names comes after the
+ * press.
+ */
+async function openWith({
+  locale,
+  personName,
+  wayIn,
+  words,
+}: Pick<TeamsEmail, "locale" | "personName" | "wayIn"> & { words: MessageWords }): Promise<{
+  note?: string;
+  url: string;
+}> {
+  const page = words.action.path;
+
+  if (!wayIn) {
+    return { note: words.note, url: getTeamsUrl(page) };
+  }
+
+  const t = await getExtracted({ locale });
+
+  return {
+    note:
+      words.note ??
+      t({
+        description: "Small print of an email that signs somebody in. {name} is who it's for.",
+        message: "For {name}. The link works once, in the next 14 days.",
+        values: { name: personName },
+      }),
+    url: getTeamsUrl(page ? `${wayIn}?next=${encodeURIComponent(page)}` : wayIn),
+  };
+}
+
 /** `refused`: nobody got it. An unknown answer may already be in an inbox, so it counts as sent. */
 export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "sent"> {
   const written = await writeMessage(message.kind, message);
-  const words = message.words ? { ...written, lines: [message.words] } : written;
-  const url = getTeamsUrl(words.action.path);
+  const said = message.words ? { ...written, lines: [message.words] } : written;
+  const { note, url } = await openWith({ ...message, words: said });
+  const words = { ...said, note };
 
   const { error } = await sendEmail({
     htmlBody: render({ company: message.company, url, words }),

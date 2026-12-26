@@ -1,15 +1,22 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
-import { PORTUGAL_LABOR_CODE, PORTUGAL_RGPC } from "./texts";
+import {
+  PORTUGAL_LABOR_CODE,
+  PORTUGAL_LABOR_CODE_HOURS,
+  PORTUGAL_RGPC,
+  PORTUGAL_TRAINING_NOTE,
+} from "./texts";
 
 const source = (article: string) => ({ article, text: PORTUGAL_LABOR_CODE.id });
+const HOURS = { article: "artigo 131.º, n.º 2", text: PORTUGAL_LABOR_CODE_HOURS.id };
+const note = (article: string) => ({ article, text: PORTUGAL_TRAINING_NOTE.id });
 
 export const ptYearlyTraining: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("artigo 131.º, n.º 2"), source("artigo 133.º")],
+      from: [HOURS, source("artigo 133.º")],
       id: "hours",
       words: {
         en: "40 hours a year for each person, on something close to their work or that you agree on",
@@ -29,7 +36,10 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
     {
       by: "company",
       for: { count: { min: 50, of: "company" } },
-      from: [{ article: "art. 9.º, n.º 3", text: PORTUGAL_RGPC.id }],
+      from: [
+        { article: "art. 9.º, n.º 3", text: PORTUGAL_RGPC.id },
+        { article: "art. 2.º, n.º 1, e art. 9.º, n.os 1 e 2", text: PORTUGAL_RGPC.id },
+      ],
       id: "corruption-counts",
       todo: {
         en: "Count the hours on corruption too",
@@ -55,8 +65,8 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
       },
     },
   ],
-  asksMore: silent(PORTUGAL_LABOR_CODE),
-  before: [silent(PORTUGAL_LABOR_CODE)],
+  asksMore: NOT_READ,
+  before: [silent(PORTUGAL_LABOR_CODE, PORTUGAL_LABOR_CODE_HOURS)],
   cost: [
     {
       from: [source("artigo 131.º, n.º 10")],
@@ -79,7 +89,7 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
     {
       again: [
         {
-          from: [source("artigo 131.º, n.º 2"), source("artigo 131.º, n.º 6")],
+          from: [HOURS, source("artigo 131.º, n.º 6")],
           kind: "says",
           months: 12,
           words: {
@@ -91,19 +101,19 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
       first: [
         {
           countedFrom: "firstDay",
-          from: [source("artigo 131.º, n.º 2")],
+          from: [HOURS],
           kind: "says",
           limits: [],
           words: { en: "Within each year.", pt: "Em cada ano." },
         },
       ],
-      from: [source("artigo 131.º, n.º 2")],
-      holds: [silent(PORTUGAL_LABOR_CODE)],
+      from: [HOURS],
+      holds: [silent(PORTUGAL_LABOR_CODE, PORTUGAL_LABOR_CODE_HOURS)],
       id: "everybody",
       isEveryone: true,
       lasts: [
         {
-          from: [source("artigo 131.º, n.º 2")],
+          from: [HOURS],
           kind: "says",
           minutes: 2400,
           words: {
@@ -113,7 +123,7 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
         },
       ],
       reaches: [],
-      starts: [silent(PORTUGAL_LABOR_CODE)],
+      starts: [silent(PORTUGAL_LABOR_CODE, PORTUGAL_LABOR_CODE_HOURS)],
       who: {
         en: "Everybody. On a fixed-term contract, from three months",
         pt: "Todas as pessoas. Com contrato a termo, a partir de três meses",
@@ -123,7 +133,7 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
   id: "pt-yearly-training",
   languages: ["pt"],
   name: { en: "40 hours of training a year", pt: "40 horas de formação por ano" },
-  online: [silent(PORTUGAL_LABOR_CODE)],
+  online: [silent(PORTUGAL_LABOR_CODE, PORTUGAL_LABOR_CODE_HOURS)],
   places: [{ country: "PT" }],
   proof: {
     keepFor: [NOT_READ],
@@ -133,16 +143,25 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
         from: [source("artigo 131.º, n.º 3")],
         kind: "says",
         words: {
-          en: "Training counts when it ends in a certificate and goes in the person’s skills record, and only some may give it: the company itself, a certified school or a recognized one.",
-          pt: "A formação conta quando dá um certificado e fica na caderneta de competências da pessoa, e só alguns a podem dar: a própria empresa, uma entidade certificada ou uma escola reconhecida.",
+          en: "A certificate, and a line in the person’s skills record",
+          pt: "Um certificado, e o registo na caderneta de competências da pessoa",
+        },
+      },
+      {
+        fields: ["content", "hours", "instructors", "place"],
+        from: [note("conclusões, certificação"), note("conclusões, registo")],
+        kind: "says",
+        words: {
+          en: "Your company can give the training itself, without being certified. It then enters it on the state’s site, SIGO",
+          pt: "A própria empresa pode dar a formação, sem ser entidade certificada. Nesse caso, também a regista no SIGO",
         },
       },
     ],
   },
   subject: "yearlyTraining",
-  texts: [PORTUGAL_LABOR_CODE, PORTUGAL_RGPC],
+  texts: [PORTUGAL_LABOR_CODE, PORTUGAL_LABOR_CODE_HOURS, PORTUGAL_TRAINING_NOTE, PORTUGAL_RGPC],
   who: {
-    from: [source("artigo 131.º, n.º 1"), source("artigo 131.º, n.º 2")],
+    from: [source("artigo 131.º, n.º 1"), HOURS],
     words: {
       en: "Every company in Portugal, of any size.",
       pt: "Todas as empresas em Portugal, de qualquer tamanho.",

@@ -448,11 +448,9 @@ describe("a workbook", () => {
     const sheets = await readFileRows({ bytes, contentType: SHEET_TYPE });
 
     expect(
-      readPast(sheets, { country: "US", today: TODAY })?.lines.map(({ doneOn, name, training }) => [
-        name,
-        training,
-        doneOn,
-      ]),
+      readPast(sheets ?? [], { country: "US", today: TODAY })?.lines.map(
+        ({ doneOn, name, training }) => [name, training, doneOn],
+      ),
     ).toStrictEqual([
       ["Nina Park", "First aid", "2025-03-14"],
       ["Nina Park", "Forklifts", "2025-02-10"],

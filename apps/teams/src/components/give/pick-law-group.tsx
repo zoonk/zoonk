@@ -8,7 +8,7 @@ import { type NamedThing } from "./giving";
 
 export type LawGroup = NonNullable<NamedThing["law"]>["groups"][number];
 
-/** A law gives some people other dates than the rest, so whoever gives it says who these are. */
+/** A law gives some people other dates than the rest, so whoever gives it says who these are: one of them, or more. */
 export function PickLawGroup({
   groups,
   onPick,
@@ -16,7 +16,7 @@ export function PickLawGroup({
 }: {
   groups?: readonly LawGroup[];
   onPick: (group: LawGroup) => void;
-  picked: string | undefined;
+  picked: readonly string[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -38,7 +38,7 @@ export function PickLawGroup({
             <ChoiceChip
               key={group.id}
               onPressedChange={() => onPick(group)}
-              pressed={group.id === picked}
+              pressed={picked.includes(group.id)}
             >
               {group.who[locale] ?? group.who.en}
             </ChoiceChip>
@@ -46,5 +46,26 @@ export function PickLawGroup({
         </ChoiceChips>
       </div>
     )
+  );
+}
+
+/** A class may be for more than one of them, and each gets a record of its own. */
+export function PickLawGroups({
+  groups,
+  onPick,
+  picked,
+}: {
+  groups: readonly LawGroup[];
+  onPick: (picked: string[]) => void;
+  picked: readonly string[];
+}) {
+  return (
+    <PickLawGroup
+      groups={groups}
+      onPick={({ id }) =>
+        onPick(picked.includes(id) ? picked.filter((one) => one !== id) : [...picked, id])
+      }
+      picked={picked}
+    />
   );
 }
