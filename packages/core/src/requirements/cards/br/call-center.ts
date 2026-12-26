@@ -48,8 +48,8 @@ export const brCallCenter: Requirement = {
       from: [source("7.1.2, d")],
       id: "workstation",
       words: {
-        en: "Adjusting the chair, the desk and the screen, and caring for the headset",
-        pt: "Como ajustar cadeira, mesa e tela, e cuidar do fone",
+        en: "Adjusting the chair and the desk, switching ears with the headset, and keeping it clean",
+        pt: "Como ajustar cadeira e mesa, alternar a orelha do fone e manter ele limpo",
       },
     },
     {
@@ -66,10 +66,13 @@ export const brCallCenter: Requirement = {
       by: "company",
       from: [source("7.3")],
       id: "contributors",
-      todo: { en: "Bring in your occupational doctor", pt: "Envolver a medicina do trabalho" },
+      todo: {
+        en: "Bring in your occupational doctor and whoever runs the PGR",
+        pt: "Envolver a medicina do trabalho e quem cuida do PGR",
+      },
       words: {
-        en: "Your occupational doctor, and the safety team and CIPA if you have them, take part in the content and in judging the results",
-        pt: "A medicina do trabalho, e a equipe de segurança e a CIPA quando existem, participam do conteúdo e da avaliação dos resultados",
+        en: "Your occupational doctor and whoever runs your plan against risks (PGR), with the safety team, the CIPA and the others the rule lists where you have them, take part in the content, in the teaching and in judging the results",
+        pt: "A medicina do trabalho e quem cuida do PGR, com a equipe de segurança, a CIPA e os outros que a norma lista, quando existem, participam do conteúdo, das aulas e da avaliação dos resultados",
       },
     },
     ...NR_TRAINING_ASKS,
@@ -172,10 +175,10 @@ export const brCallCenter: Requirement = {
   subject: "callCenter",
   texts: [NR_17_CALL_CENTER, NR_1, ...NR_COST_TEXTS],
   who: {
-    from: [source("2.1, 2.1.1.1, 7.1 e 7.1.1")],
+    from: [source("2.1, 2.1.1.1, 7.1 e 7.1.1"), source("2.1.2")],
     words: {
-      en: "Every company with a call center, even when it’s only one of its departments.",
-      pt: "Toda empresa com central de atendimento, mesmo que seja só um dos setores.",
+      en: "Every company where people serve customers from a distance, by phone or message, with a headset and a computer at the same time, even when it’s only one of its departments.",
+      pt: "Toda empresa em que alguém atende clientes a distância, por telefone ou mensagem, com fone e computador ao mesmo tempo, mesmo que seja só um dos setores.",
     },
   },
 };

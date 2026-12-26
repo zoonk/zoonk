@@ -105,6 +105,7 @@ export const brHarassment: Requirement = {
       first: [{ kind: "silent", read: [LEI_14457.id] }],
       from: [
         { article: "art. 23", text: LEI_14457.id },
+        ...TRAINING,
         { article: "5.4.1, Quadro I", text: NR_5.id },
       ],
       holds: [silent(LEI_14457)],
@@ -113,7 +114,7 @@ export const brHarassment: Requirement = {
       lasts: [{ kind: "silent", read: [LEI_14457.id] }],
       reaches: HAS_CIPA,
       starts: [silent(LEI_14457)],
-      who: { en: "Everybody, at every level", pt: "Todas as pessoas, de todos os níveis" },
+      who: { en: "Every employee, at every level", pt: "Quem é empregado, de todos os níveis" },
     },
   ],
   id: "br-harassment",
@@ -217,13 +218,14 @@ export const brHarassment: Requirement = {
     from: [
       { article: "art. 23", text: LEI_14457.id },
       { article: "5.4.1, Quadro I", text: NR_5.id },
-      { article: "5.8.1", text: NR_5.id },
+      { article: "1.4.1.1, c", text: NR_1.id },
+      { article: "5.4.2, 5.8.1, 5.8.2 e Anexo I, 1.1", text: NR_5.id },
       { article: "5.7.4.2", text: NR_5.id },
       { article: "5.7.4.3 e 5.7.4.4", text: NR_5.id },
     ],
     words: {
-      en: "Every company with a CIPA, the safety committee. A workplace needs one from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. A company that works at its clients’, such as a cleaning company, counts everybody in the state.",
-      pt: "Toda empresa com CIPA. Um local de trabalho precisa de uma a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Uma empresa que trabalha nos clientes, como uma de limpeza, conta todo mundo do estado.",
+      en: "Every company that has a CIPA, the safety committee, or has to have one. A workplace needs one from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. Companies that work at their clients’, building sites and seasonal businesses count in their own way.",
+      pt: "Toda empresa que tem CIPA, ou que é obrigada a ter. Um local de trabalho precisa de uma a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Empresa que trabalha nos clientes, canteiro de obras e negócio de temporada fazem outra conta.",
     },
   },
 };

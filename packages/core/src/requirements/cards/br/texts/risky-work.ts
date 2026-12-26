@@ -4,6 +4,10 @@ export const NR_10: OfficialText = {
   articles: {
     "10.1.2 e 10.8.8":
       "10.1.2 Esta NR se aplica às fases de geração, transmissão, distribuição e consumo, incluindo as etapas de projeto, construção, montagem, operação, manutenção das instalações elétricas e quaisquer trabalhos realizados nas suas proximidades … 10.8.8 Os trabalhadores autorizados a intervir em instalações elétricas devem possuir treinamento específico sobre os riscos decorrentes do emprego da energia elétrica e as principais medidas de prevenção de acidentes em instalações elétricas, de acordo com o estabelecido no Anexo III desta NR",
+    "10.14.6":
+      "10.14.6 Esta NR não é aplicável a instalações elétricas alimentadas por extra-baixa tensão … Extra-Baixa Tensão (EBT): tensão não superior a 50 volts em corrente alternada ou 120 volts em corrente contínua",
+    "10.7.1 e 10.7.2":
+      "10.7.1 Os trabalhadores que intervenham em instalações elétricas energizadas com alta tensão, que exerçam suas atividades dentro dos limites estabelecidos como zonas controladas e de risco, conforme Anexo II, devem atender ao disposto no item 10.8 desta NR … 10.7.2 Os trabalhadores de que trata o item 10.7.1 devem receber treinamento de segurança, específico em segurança no Sistema Elétrico de Potência (SEP) e em suas proximidades",
     "10.8.4 e 10.8.8.1":
       "10.8.4 São considerados autorizados os trabalhadores qualificados ou capacitados e os profissionais habilitados, com anuência formal da empresa … 10.8.8.1 A empresa concederá autorização na forma desta NR aos trabalhadores capacitados ou qualificados e aos profissionais habilitados que tenham participado com avaliação e aproveitamento satisfatórios dos cursos constantes do Anexo III desta NR",
     "10.8.6": "condição consignada no sistema de registro de empregado da empresa",
@@ -19,10 +23,12 @@ export const NR_10: OfficialText = {
       "10.8.8.2 Deve ser realizado um treinamento de reciclagem bienal e sempre que ocorrer alguma das situações a seguir: … b) retorno de afastamento ao trabalho ou inatividade, por período superior a três meses",
     "10.8.8.2, c":
       "10.8.8.2 Deve ser realizado um treinamento de reciclagem bienal e sempre que ocorrer alguma das situações a seguir: … c) modificações significativas nas instalações elétricas ou troca de métodos, processos e organização do trabalho",
+    "10.8.8.4":
+      "10.8.8.4 Os trabalhos em áreas classificadas devem ser precedidos de treinamento especifico de acordo com risco envolvido",
     "10.8.9":
       "10.8.9 Os trabalhadores com atividades não relacionadas às instalações elétricas desenvolvidas em zona livre e na vizinhança da zona controlada, conforme define esta NR, devem ser instruídos formalmente com conhecimentos que permitam identificar e avaliar seus possíveis riscos e adotar as precauções cabíveis",
     "Anexo III, 1":
-      "CURSO BÁSICO - SEGURANÇA EM INSTALAÇÕES E SERVIÇOS COM ELETRICIDADE I - Para os trabalhadores autorizados: carga horária mínima - 40h",
+      "CURSO BÁSICO - SEGURANÇA EM INSTALAÇÕES E SERVIÇOS COM ELETRICIDADE I - Para os trabalhadores autorizados: carga horária mínima - 40h … 12. Proteção e combate a incêndios … 14. Primeiros socorros",
     "Anexo III, 2":
       "CURSO COMPLEMENTAR - SEGURANÇA NO SISTEMA ELÉTRICO DE POTÊNCIA (SEP) E EM SUAS PROXIMIDADES. É pré-requisito para freqüentar este curso complementar, ter participado, com aproveitamento satisfatório, do curso básico definido anteriormente … Carga horária mínima - 40h",
   },
@@ -72,7 +78,7 @@ export const NR_12: OfficialText = {
     "12.16.1 e 12.16.2":
       "12.16.1 A operação, manutenção, inspeção e demais intervenções em máquinas e equipamentos devem ser realizadas por trabalhadores habilitados ou qualificados ou capacitados, e autorizados para este fim … 12.16.2 Os trabalhadores envolvidos na operação, manutenção, inspeção e demais intervenções em máquinas e equipamentos devem receber capacitação providenciada pelo empregador e compatível com suas funções, que aborde os riscos a que estão expostos e as medidas de proteção existentes e necessárias, nos termos desta NR, para a prevenção de acidentes e doenças",
     "12.16.1 e 12.16.9":
-      "12.16.1 A operação, manutenção, inspeção e demais intervenções em máquinas e equipamentos devem ser realizadas por trabalhadores habilitados ou qualificados ou capacitados, e autorizados para este fim … 12.16.9 A função do trabalhador que opera e realiza intervenções em máquinas deve ser anotada no registro de empregado, consignado em livro, ficha ou sistema eletrônico",
+      "12.16.1 A operação, manutenção, inspeção e demais intervenções em máquinas e equipamentos devem ser realizadas por trabalhadores habilitados ou qualificados ou capacitados, e autorizados para este fim … 12.16.9 A função do trabalhador que opera e realiza intervenções em máquinas deve ser anotada no registro de empregado, consignado em livro, ficha ou sistema eletrônico e em sua CTPS",
     "12.16.10":
       "12.16.10 Os operadores de máquinas autopropelidas devem portar cartão de identificação, com nome, função e fotografia em local visível, renovado com periodicidade máxima de um ano mediante exame médico",
     "12.16.3, a":
@@ -148,7 +154,9 @@ export const NR_18: OfficialText = {
 export const NR_33: OfficialText = {
   articles: {
     "33.2.1 e 33.2.2":
-      "33.2.1 Esta Norma Regulamentadora se aplica às organizações que possuem ou realizam trabalhos em espaços confinados … 33.2.2 Considera-se espaço confinado qualquer área ou ambiente que atenda simultaneamente aos seguintes requisitos: a) não ser projetado para ocupação humana contínua; b) possuir meios limitados de entrada e saída; e c) em que exista ou possa existir atmosfera perigosa",
+      "33.2.1 Esta Norma Regulamentadora se aplica às organizações que possuem ou realizam trabalhos em espaços confinados … 33.2.2 Considera-se espaço confinado qualquer área ou ambiente que atenda simultaneamente aos seguintes requisitos: a) não ser projetado para ocupação humana contínua; b) possuir meios limitados de entrada e saída; e c) em que exista ou possa existir atmosfera perigosa … Os espaços não destinados à ocupação humana, com meios limitados de entrada e saída, utilizados para armazenagem de material com potencial para engolfar ou afogar o trabalhador são caracterizados como espaços confinados",
+    "33.5.19.1 e 33.5.19.2":
+      "33.5.19.1 Os trabalhadores designados para atividades em espaços confinados devem ser avaliados quanto à aptidão física e mental … 33.5.19.2 A aptidão para trabalhos em espaços confinados deve estar consignada no Atestado de Saúde Ocupacional - ASO",
     "33.6.1 e 33.6.2":
       "33.6.1 A capacitação dos trabalhadores designados para trabalhos em espaços confinados deve ser feita de acordo com o estabelecido na NR-01 … 33.6.2 Os supervisores de entrada, vigias, trabalhadores autorizados e equipe de emergência e salvamento devem receber capacitação inicial, periódica e eventual, com conteúdo, carga horária e periodicidade definidos no Anexo III desta NR",
     "33.6.3":
@@ -157,6 +165,8 @@ export const NR_33: OfficialText = {
       "33.6.5 A capacitação deve considerar o tipo de espaço confinado e as atividades desenvolvidas, devendo estas informações e a anuência do responsável técnico previsto no item 33.3.2 desta NR constarem no certificado do trabalhador, além do disposto na NR-01",
     "anexo III, 1.2":
       "1.2 A carga horária da parte prática do treinamento inicial e periódico dos supervisores de entrada, vigias, trabalhadores autorizados e equipe de emergência e salvamento deve ser de, no mínimo, 50% (cinquenta por cento)",
+    "anexo III, 2.1, a":
+      "a) para o supervisor de entrada: I. definições; II. identificação dos espaços confinados; III. reconhecimento, avaliação e controle de riscos; IV. funcionamento de equipamentos utilizados; V. procedimentos e utilização da PET; VI. critérios de indicação e uso de equipamentos para controle de riscos; VII. conhecimento sobre práticas seguras em espaços confinados; VIII. legislação de segurança e saúde no trabalho; XI. Programa de Proteção Respiratória; X. área classificada; XI. noções de resgate e primeiros socorros; e XII. operações de salvamento",
     "anexo III, 2.1, b":
       "b) para o vigia e trabalhador autorizado: I. definições II. reconhecimento, avaliação e controle de riscos; III. funcionamento de equipamentos utilizados; IV. procedimentos e utilização da PET; e V. noções de resgate e primeiros socorros",
     "anexo III, quadro 1":
@@ -175,6 +185,8 @@ export const NR_35: OfficialText = {
   articles: {
     "35.2.1 e 35.4.1":
       "35.2.1 Aplica-se o disposto nessa Norma a toda atividade com diferença de nível acima de 2,0m (dois metros) do nível inferior, onde haja risco de queda … 35.4.1 Todo trabalho em altura deve ser realizado por trabalhador formalmente autorizado pela organização",
+    "35.3.1, j":
+      "35.3.1 Cabe à organização: … j) assegurar a organização e o arquivamento da documentação prevista nesta NR, por período mínimo de 5 (cinco) anos, exceto se houver disposição específica em outra Norma Regulamentadora",
     "35.4.1 a 35.4.1.3.1":
       "35.4.1 Todo trabalho em altura deve ser realizado por trabalhador formalmente autorizado pela organização … 35.4.1.3 A autorização deve ser consignada nos documentos funcionais do empregado",
     "35.4.2":

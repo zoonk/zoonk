@@ -1,6 +1,5 @@
-import { type LawGroup, type Requirement } from "../../requirement-contract";
-import { silent } from "../unsaid";
-import { HAS_CIPA, TOO_SMALL_FOR_CIPA } from "./committee-size";
+import { type Requirement } from "../../requirement-contract";
+import { CIPA_GROUPS } from "./cipa-groups";
 import {
   NR_COST,
   NR_COST_TEXTS,
@@ -8,50 +7,12 @@ import {
   NR_TRAINING_ASKS,
   NR_TRAINING_NEEDS,
   NR_TRAINING_PROOF,
-  NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
 import { NR_1, NR_4, NR_5 } from "./texts/work-rules";
 
-const HOUR = 60;
-const MOST_HOURS_A_DAY = 8;
-const REUSED_FOR_MONTHS = 24;
-
 const source = (article: string) => ({ article, text: NR_5.id });
 const general = (article: string) => ({ article, text: NR_1.id });
-
-const HOURS_BY_RISK_GRADE = [
-  { article: "5.7.4, a", grade: 1, hours: 8 },
-  { article: "5.7.4, b", grade: 2, hours: 12 },
-  { article: "5.7.4, c", grade: 3, hours: 16 },
-  { article: "5.7.4, d", grade: 4, hours: 20 },
-];
-
-const shared = {
-  from: [
-    source("5.4.1, 5.4.13, 5.7.1 e Quadro I"),
-    source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I"),
-  ],
-  holds: [silent(NR_5, NR_1)],
-  lasts: [
-    ...HOURS_BY_RISK_GRADE.map(({ article, grade, hours }) => ({
-      for: { riskGrade: { max: grade, min: grade } },
-      from: [source(article), source("5.7.4.1")],
-      kind: "says" as const,
-      minutes: hours * HOUR,
-      mostPerDay: MOST_HOURS_A_DAY * HOUR,
-    })),
-    { kind: "notRead" },
-  ],
-  starts: NR_TRAINING_STARTS,
-} satisfies Partial<LawGroup>;
-
-const BEFORE_THE_SEAT = {
-  countedFrom: "newRole",
-  from: [source("5.7.1")],
-  kind: "says",
-  limits: [{ days: 0 }],
-} satisfies LawGroup["first"][number];
 
 export const brCipa: Requirement = {
   asks: [
@@ -144,72 +105,8 @@ export const brCipa: Requirement = {
   before: [NR_TECHNICAL_LEAD_FIRST],
   check: [NR_TRAINING_TEST],
   cost: NR_COST,
-  groups: [
-    {
-      ...shared,
-      again: [
-        {
-          from: [source("5.4.6, 5.7.1 e 5.7.3")],
-          kind: "says",
-          months: REUSED_FOR_MONTHS,
-          words: {
-            en: "Before each new term, which lasts a year. A training less than 2 years old, from the same company, can be reused.",
-            pt: "Antes de cada novo mandato, que dura um ano. Um treinamento feito há menos de 2 anos, na mesma empresa, pode ser aproveitado.",
-          },
-        },
-      ],
-      first: [
-        {
-          countedFrom: "newRole",
-          for: { is: { isFirstCipa: true } },
-          from: [source("5.7.1.1")],
-          kind: "says",
-          limits: [{ days: 30 }],
-          words: {
-            en: "Counted from the day its members take their seats.",
-            pt: "Contados a partir da posse.",
-          },
-        },
-        BEFORE_THE_SEAT,
-      ],
-      id: "members",
-      reaches: HAS_CIPA,
-      who: { en: "CIPA members", pt: "Quem é da CIPA" },
-    },
-    {
-      ...shared,
-      again: [
-        {
-          from: [source("5.4.14, 5.7.1 e 5.7.3")],
-          kind: "says",
-          months: REUSED_FOR_MONTHS,
-          words: {
-            en: "Somebody is named each year, and trained before starting. A training less than 2 years old, from the same company, can be reused.",
-            pt: "A nomeação é feita todo ano, e o treinamento vem antes de começar. Um feito há menos de 2 anos, na mesma empresa, pode ser aproveitado.",
-          },
-        },
-      ],
-      except: [
-        {
-          // A SESMT starts at 50 people, so nobody with fewer is asked about one.
-          for: { count: { min: 50, of: "company" }, is: { servedBySesmt: true } },
-          from: [source("5.4.13 e 5.4.13.1"), { article: "Quadro II", text: NR_4.id }],
-          words: {
-            en: "Where a safety team (SESMT) looks after the workplace, it does this job.",
-            pt: "Onde um SESMT atende o local, é ele que faz esse papel.",
-          },
-        },
-      ],
-      first: [BEFORE_THE_SEAT],
-      from: [source("5.4.13 e 5.4.13.1"), ...shared.from],
-      id: "representative",
-      reaches: [{ is: { hasNr5Representative: true } }, ...TOO_SMALL_FOR_CIPA],
-      who: {
-        en: "The NR-5 representative, where there’s no CIPA",
-        pt: "O representante da NR-5, onde não há CIPA",
-      },
-    },
-  ],
+  groups: CIPA_GROUPS,
+
   id: "br-cipa",
   languages: ["pt"],
   lessons: [
@@ -291,14 +188,14 @@ export const brCipa: Requirement = {
       source("5.4.1, 5.4.13, 5.7.1 e Quadro I"),
       source("5.4.1, Quadro I"),
       source("5.4.13 e 5.4.13.1"),
-      source("5.8.1"),
       source("5.7.4.2"),
       source("5.7.4.3 e 5.7.4.4"),
       source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I"),
+      source("5.4.2, 5.8.1, 5.8.2 e Anexo I, 1.1"),
     ],
     words: {
-      en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. One with fewer names a representative instead, unless a safety team (SESMT) already looks after it. An owner registered as MEI doesn’t have to name one, and people on the SESMT don’t take this training. A company that works at its clients’, such as a cleaning company, counts everybody in the state. Whoever sends 5 or more people to a client’s workplace names one there too, and trains by the client’s grade. Construction sites have rules of their own.",
-      pt: "Um local tem CIPA a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Com menos gente, a empresa nomeia um representante, a não ser que um SESMT já atenda o local. MEI não precisa nomear, e quem é do SESMT não faz esse treinamento. Uma empresa que trabalha nos clientes, como uma de limpeza, conta todo mundo do estado. Quem presta serviço com 5 ou mais pessoas no local de um cliente também nomeia, e treina pelo grau de risco do cliente. Canteiros de obras têm regras próprias.",
+      en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. One with fewer names a representative instead, unless a safety team (SESMT) already looks after it. An owner registered as MEI doesn’t have to name one, and people on the SESMT don’t take this training. Companies that work at their clients’, building sites and seasonal businesses have rules of their own.",
+      pt: "Um local tem CIPA a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Com menos gente, a empresa nomeia um representante, a não ser que um SESMT já atenda o local. MEI não precisa nomear, e quem é do SESMT não faz esse treinamento. Empresa que trabalha nos clientes, canteiro de obras e negócio de temporada têm regras próprias.",
     },
   },
 };

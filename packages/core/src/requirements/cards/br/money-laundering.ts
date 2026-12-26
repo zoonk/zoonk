@@ -55,7 +55,7 @@ export const brMoneyLaundering: LawWithoutCourse = describeLaw({
       lasts: [silent(COFECI_1336)],
       reaches: [{ does: ["accountsOrHomes"], is: { sellsManyHomes: true } }],
       starts: [silent(COFECI_1336)],
-      who: { en: "The agency’s employees", pt: "Quem trabalha na imobiliária" },
+      who: { en: "The company’s employees", pt: "Quem é empregado da empresa" },
     },
   ],
   id: "br-money-laundering",
@@ -74,8 +74,8 @@ export const brMoneyLaundering: LawWithoutCourse = describeLaw({
       { article: "art. 5º", text: CFC_1721.id },
     ],
     words: {
-      en: "Whoever sells or brokers property, with more than 10 employees, R$ 1 million a year in sales or 5 deals a month. Accountants have rules of their own on this, which don’t speak of training.",
-      pt: "Quem vende ou intermedeia imóveis, com mais de 10 funcionários, faturamento de R$ 1 milhão por ano ou 5 transações por mês. Contadores têm regras próprias sobre isso, que não falam em treinamento.",
+      en: "Companies that sell, buy, broker or launch property, even once in a while, with more than 10 employees. With fewer than 10, when they make R$ 1 million a year or more, or 5 deals a month or more. The rule doesn’t say what happens at exactly 10: ask the real estate council (CRECI). Accountants have rules of their own on this, which don’t speak of training.",
+      pt: "Empresas que vendem, compram, intermedeiam ou lançam imóveis, mesmo de vez em quando, com mais de 10 funcionários. Com menos de 10, quando faturam R$ 1 milhão ou mais por ano ou fazem 5 ou mais transações por mês. A norma não diz o que vale com exatamente 10: pergunte ao CRECI. Contadores têm regras próprias sobre isso, que não falam em treinamento.",
     },
   },
 });

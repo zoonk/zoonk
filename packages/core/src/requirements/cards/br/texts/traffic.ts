@@ -6,8 +6,12 @@ export const CONTRAN_1020: OfficialText = {
       "Art. 67. Os cursos especializados são destinados a condutores habilitados que pretendam conduzir veículos de: … III - transporte de produto perigoso",
     "art. 67, VII":
       "Art. 67. Os cursos especializados são destinados a condutores habilitados que pretendam conduzir veículos de: … VII - transporte remunerado de mercadorias e em serviço comunitário de rua com uso de motocicletas",
+    "art. 68":
+      "Art. 68. O processo de formação especializada constitui-se das seguintes etapas: I - realização dos exames de aptidão física e mental; II - realização dos cursos teóricos; e III - realização dos exames teóricos",
     "art. 69 e 70":
       "Art. 69. Os cursos de que trata o art. 68, inciso II, serão realizados junto aos seguintes órgãos ou entidades: I - autoescolas, realizado na modalidade presencial ou de EaD, dos tipos síncrono ou assíncrono … Art. 70. Os conteúdos didático-programáticos e a carga horária dos cursos especializados serão estabelecidos em normativo específico do órgão máximo executivo de trânsito da União",
+    "art. 72":
+      "Art. 72. O curso especializado será considerado concluído mediante registro de sua realização no Renach",
   },
   id: "contran-1020",
   name: "Resolução Contran 1.020",
@@ -48,6 +52,8 @@ export const LEI_12009: OfficialText = {
 
 export const SENATRAN_923: OfficialText = {
   articles: {
+    "anexo I, aproveitamento de estudos":
+      "produtos perigosos. Carga horária: 50 horas. Do aproveitamento dos estudos: Poderá haver aproveitamento de estudos de conteúdos cursados em outro curso especializado, devendo, para tanto, a instituição ofertar módulo de, no mínimo, 15 (quinze) horas",
     "anexo I, motocicleta":
       "conduzir veículos destinados ao transporte remunerado de mercadorias e em serviço comunitário de rua com uso de motocicleta. Carga horária: 30 horas",
     "anexo I, produtos perigosos":

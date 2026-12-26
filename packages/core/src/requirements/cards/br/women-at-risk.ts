@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { NOT_READ, silent } from "../unsaid";
 import { SAO_PAULO } from "./places";
 import { LEI_14786 } from "./texts/people-protection";
 import { SP_DECRETO_67856, SP_LEI_17635, SP_WOMEN_COURSE } from "./texts/sao-paulo";
@@ -19,7 +19,7 @@ const STATE_COURSE = {
   again: [{ from: [law("art. 1º"), decree("art. 5º, I")], kind: "says", months: 12 }],
   first: [SILENT_THERE],
   holds: [SILENT_THERE],
-  lasts: [{ from: [COURSE], kind: "says", minutes: COURSE_MINUTES }],
+  lasts: [NOT_READ],
   reaches: [{ does: ["restaurantOrBar", "nightlife"], places: [SAO_PAULO] }],
   starts: [SILENT_THERE],
 } satisfies Partial<LawWithoutCourse["groups"][number]>;
@@ -32,8 +32,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       from: [decree("art. 5º, parágrafo único"), COURSE],
       id: "sao-paulo",
       words: {
-        en: "The state’s own course, “Não se Cale”: noticing harassment of a woman, what consent is, and how to help her",
-        pt: "O curso do próprio estado, “Não se Cale”: perceber o assédio a uma mulher, o que é consentimento, e como ajudar",
+        en: "Noticing harassment of a woman, what consent is, and how to help her. The state has a course of its own on it, “Não se Cale”",
+        pt: "Perceber o assédio a uma mulher, o que é consentimento e como ajudar. O estado tem um curso próprio sobre isso, o “Não se Cale”",
       },
     },
     {
@@ -42,8 +42,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       from: [national("art. 6º, I")],
       id: "protocol",
       words: {
-        en: "The “Não é Não” protocol, for nightclubs and shows",
-        pt: "O protocolo “Não é Não”, em casas noturnas e shows",
+        en: "The “Não é Não” protocol, for nightclubs and shows that sell alcohol",
+        pt: "O protocolo “Não é Não”, em casas noturnas e shows com venda de bebida alcoólica",
       },
     },
     {
@@ -74,15 +74,15 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
     {
       by: "company",
       for: { groups: ["protocol"] },
-      from: [national("art. 6º, II")],
+      from: [national("art. 6º, II"), national("art. 2º")],
       id: "national-sign",
       todo: {
         en: "Show how to ask for help, and the phones",
         pt: "Mostrar como pedir ajuda, com os telefones",
       },
       words: {
-        en: "In nightclubs and shows: how to ask for help, and the phones of the police and of Ligue 180, where people see them",
-        pt: "Em casas noturnas e shows: como pedir ajuda, e os telefones da Polícia Militar e do Ligue 180, em lugar visível",
+        en: "In nightclubs and shows that sell alcohol: how to ask for help, and the phones of the police and of Ligue 180, where people see them",
+        pt: "Em casas noturnas e shows com venda de bebida alcoólica: como pedir ajuda, e os telefones da Polícia Militar e do Ligue 180, em lugar visível",
       },
     },
   ],
@@ -123,6 +123,14 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       again: [{ from: [decree("art. 5º, II")], kind: "says", months: 12 }],
       from: [decree("art. 5º, II"), decree("art. 6º, § 1º")],
       id: "helper",
+      lasts: [
+        {
+          from: [COURSE],
+          kind: "says",
+          minutes: COURSE_MINUTES,
+          words: { en: "In the state’s own course.", pt: "No curso do próprio estado." },
+        },
+      ],
       who: {
         en: "In São Paulo, who helps the woman: at least one person at every hour",
         pt: "Em São Paulo, quem ajuda a mulher: pelo menos uma pessoa em cada horário",
@@ -138,8 +146,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       reaches: [{ does: ["nightlife"] }],
       starts: [silent(LEI_14786)],
       who: {
-        en: "In nightclubs and indoor shows with alcohol, at least one person",
-        pt: "Em casas noturnas e shows com bebida alcoólica, pelo menos uma pessoa",
+        en: "In nightclubs, indoor music shows and other shows that sell alcohol, at least one person",
+        pt: "Em casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica, pelo menos uma pessoa",
       },
     },
   ],
@@ -171,8 +179,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
   who: {
     from: [law("art. 1º"), decree("art. 3º, II"), national("art. 2º")],
     words: {
-      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol, except religious events. Other states can have laws of their own, and we haven’t read them.",
-      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica, menos eventos religiosos. Outros estados podem ter leis próprias, e não lemos essas leis.",
+      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. A bakery with tables may be one: the law says “similar activity” and doesn’t explain it. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol, except worship and events at religious places. Other states can have laws of their own, and we haven’t read them.",
+      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. Padaria com mesas pode entrar: a lei fala em “atividade similar” e não explica. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica, menos cultos e eventos em locais religiosos. Outros estados podem ter leis próprias, e não lemos essas leis.",
     },
   },
 });

@@ -17,11 +17,13 @@ export const brMotorcycleCouriers: LawWithoutCourse = describeLaw({
         law("art. 1º e 2º"),
         traffic("art. 67, VII"),
         { article: "anexo I, motocicleta", text: SENATRAN_923.id },
+        traffic("art. 68"),
+        traffic("art. 72"),
       ],
       id: "course",
       words: {
-        en: "The course for motorcycle couriers, from a driving school, SENAT or a public traffic school, with the traffic department’s test",
-        pt: "O curso de motofretista, em autoescola, no SENAT ou em escola pública de trânsito, com a prova do Detran",
+        en: "The course for motorcycle couriers, from a driving school, SENAT or a public traffic school, with the traffic department’s test, both on record in Renach",
+        pt: "O curso de motofretista, em autoescola, no SENAT ou em escola pública de trânsito, com a prova do Detran, os dois registrados no Renach",
       },
     },
     {
@@ -36,7 +38,16 @@ export const brMotorcycleCouriers: LawWithoutCourse = describeLaw({
     },
   ],
   asksMore: NOT_READ,
-  before: [silent(LEI_12009)],
+  before: [
+    {
+      from: [traffic("art. 68")],
+      kind: "says",
+      words: {
+        en: "A fitness exam. One that’s still good, with no limits on it, counts",
+        pt: "O exame de aptidão física e mental. Vale um que ainda esteja na validade e sem restrições",
+      },
+    },
+  ],
   cost: [
     {
       from: [law("art. 7º"), { article: "art. 201", text: CLT.id }],
@@ -71,8 +82,8 @@ export const brMotorcycleCouriers: LawWithoutCourse = describeLaw({
       reaches: [{ does: ["motorcycleDeliveries"] }],
       starts: [silent(LEI_12009, CONTRAN_1020)],
       who: {
-        en: "Whoever delivers by motorcycle, employed or hired again and again",
-        pt: "Quem faz entrega de moto, com carteira assinada ou contrato contínuo",
+        en: "Whoever delivers goods for pay by motorcycle or scooter",
+        pt: "Quem faz entrega remunerada de moto ou motoneta",
       },
     },
   ],
@@ -96,8 +107,8 @@ export const brMotorcycleCouriers: LawWithoutCourse = describeLaw({
   who: {
     from: [law("art. 1º e 2º"), law("art. 2º, III"), law("art. 7º")],
     words: {
-      en: "Every company whose people deliver by motorcycle, a bakery or a pharmacy too. A government order that dropped this course in 2026 has lapsed, so the law asks for it again.",
-      pt: "Toda empresa que entrega de moto, padaria e farmácia também. A medida provisória que tinha tirado esse curso em 2026 perdeu a validade, e a lei voltou a pedir.",
+      en: "Every company that employs people, or has them on a lasting contract, to deliver by motorcycle or scooter, a bakery or a pharmacy too. A government order that dropped this course in 2026 has lapsed, so the law asks for it again.",
+      pt: "Toda empresa que emprega alguém, ou contrata de forma contínua, para entregar de moto ou motoneta, padaria e farmácia também. A medida provisória que tinha tirado esse curso em 2026 perdeu a validade, e a lei voltou a pedir.",
     },
   },
 });

@@ -33,7 +33,9 @@ export const LEI_13722: OfficialText = {
     "art. 3º":
       "Art. 3º São os estabelecimentos de ensino obrigados a afixar em local visível a certificação que comprove a realização da capacitação de que trata esta Lei e o nome dos profissionais capacitados",
     "art. 4º":
-      "Art. 4º O não cumprimento das disposições desta Lei implicará a imposição das seguintes penalidades pela autoridade administrativa, no âmbito de sua competência: I - notificação de descumprimento da Lei; II - multa, aplicada em dobro em caso de reincidência … a cassação do alvará de funcionamento ou da autorização concedida pelo órgão de educação",
+      "Art. 4º O não cumprimento das disposições desta Lei implicará a imposição das seguintes penalidades pela autoridade administrativa, no âmbito de sua competência: I - notificação de descumprimento da Lei; II - multa, aplicada em dobro em caso de reincidência … a cassação do alvará de funcionamento ou da autorização concedida pelo órgão de educação, quando se tratar de creche ou estabelecimento particular de ensino ou de recreação",
+    "art. 5º":
+      "Art. 5º Os estabelecimentos de ensino de que trata esta Lei deverão estar integrados à rede de atenção de urgência e emergência de sua região e estabelecer fluxo de encaminhamento para uma unidade de saúde de referência",
   },
   id: "lei-13722",
   name: "Lei 13.722",

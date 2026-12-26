@@ -4,6 +4,7 @@ import {
   NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
+  NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_STARTS,
@@ -14,8 +15,8 @@ import { NR_1 } from "./texts/work-rules";
 const source = (article: string) => ({ article, text: NR_35.id });
 
 const TEACHER = {
-  en: "An instructor who can show they know the subject, with a safety professional answering for the training",
-  pt: "Instrutor com proficiência comprovada no assunto, com um profissional de segurança do trabalho respondendo pelo treinamento",
+  en: "An instructor who can show they know the subject, with somebody qualified or licensed in work safety answering for the training",
+  pt: "Instrutor com proficiência comprovada no assunto, com alguém qualificado ou habilitado em segurança do trabalho respondendo pelo treinamento",
 };
 
 export const brHeights: LawWithoutCourse = {
@@ -26,8 +27,8 @@ export const brHeights: LawWithoutCourse = {
       id: "risks",
       who: TEACHER,
       words: {
-        en: "The rules, the risks of working up high and the accidents that happen most",
-        pt: "As normas, os riscos do trabalho em altura e os acidentes mais comuns",
+        en: "The rules, the risks of working up high, when the work can’t go ahead and the accidents that happen most",
+        pt: "As normas, os riscos do trabalho em altura, o que impede o trabalho e os acidentes mais comuns",
       },
     },
     {
@@ -69,10 +70,11 @@ export const brHeights: LawWithoutCourse = {
         pt: "Fazer a avaliação de saúde de cada pessoa",
       },
       words: {
-        en: "A health check that says the person may work up high",
-        pt: "Avaliação de saúde que diga que a pessoa está apta para trabalhar em altura",
+        en: "A health check whose certificate (ASO) says the person may work up high",
+        pt: "Avaliação de saúde, com a aptidão para trabalhar em altura escrita no ASO",
       },
     },
+    NR_PAID_TIME,
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
@@ -101,8 +103,8 @@ export const brHeights: LawWithoutCourse = {
       from: [source("35.4.2")],
       mark: null,
       words: {
-        en: "The person has to pass before working up high.",
-        pt: "A pessoa precisa ser aprovada antes de trabalhar em altura.",
+        en: "The person has to pass, in theory and practice, before working up high.",
+        pt: "A pessoa precisa ser aprovada, na teoria e na prática, antes de trabalhar em altura.",
       },
     },
   ],
@@ -120,8 +122,8 @@ export const brHeights: LawWithoutCourse = {
       reaches: [{ does: ["heightsOver2Meters"] }],
       starts: NR_TRAINING_STARTS,
       who: {
-        en: "Whoever works more than 2 meters up",
-        pt: "Quem trabalha a mais de 2 metros do chão",
+        en: "Whoever works more than 2 meters above the level below and could fall",
+        pt: "Quem trabalha a mais de 2 metros do nível inferior, com risco de queda",
       },
     },
   ],
@@ -142,7 +144,21 @@ export const brHeights: LawWithoutCourse = {
     },
   ],
   places: [{ country: "BR" }],
-  proof: { keepFor: [silent(NR_35, NR_1)], keeps: [NR_CERTIFICATE] },
+  proof: {
+    keepFor: [
+      {
+        after: "training",
+        from: [source("35.3.1, j")],
+        kind: "says",
+        words: {
+          en: "The papers this rule asks for: training, authorization and risk analysis",
+          pt: "Os documentos desta norma: treinamento, autorização e análise de risco",
+        },
+        years: 5,
+      },
+    ],
+    keeps: [NR_CERTIFICATE],
+  },
   subject: "heights",
   texts: [NR_35, NR_1, ORDINANCE_1259, ...NR_COST_TEXTS],
   who: {

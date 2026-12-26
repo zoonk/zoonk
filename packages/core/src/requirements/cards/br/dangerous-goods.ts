@@ -13,16 +13,30 @@ export const brDangerousGoods: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [...DRIVERS, { article: "anexo I, produtos perigosos", text: SENATRAN_923.id }],
+      from: [
+        ...DRIVERS,
+        { article: "anexo I, produtos perigosos", text: SENATRAN_923.id },
+        traffic("art. 68"),
+        traffic("art. 72"),
+      ],
       id: "course",
       words: {
-        en: "The course for driving with dangerous goods (MOPP), from a driving school, SENAT or a public traffic school, with the traffic department’s test",
-        pt: "O curso MOPP, em autoescola, no SENAT ou em escola pública de trânsito, com a prova do Detran",
+        en: "The course for driving with dangerous goods (MOPP), from a driving school, SENAT or a public traffic school, with the traffic department’s test, both on record in Renach",
+        pt: "O curso MOPP, em autoescola, no SENAT ou em escola pública de trânsito, com a prova do Detran, os dois registrados no Renach",
       },
     },
   ],
   asksMore: NOT_READ,
-  before: [NOT_READ],
+  before: [
+    {
+      from: [traffic("art. 68")],
+      kind: "says",
+      words: {
+        en: "A fitness exam. One that’s still good, with no limits on it, counts",
+        pt: "O exame de aptidão física e mental. Vale um que ainda esteja na validade e sem restrições",
+      },
+    },
+  ],
   cost: [NOT_READ],
   groups: [
     {
@@ -33,9 +47,16 @@ export const brDangerousGoods: LawWithoutCourse = describeLaw({
       id: "drivers",
       lasts: [
         {
-          from: [{ article: "anexo I, produtos perigosos", text: SENATRAN_923.id }],
+          from: [
+            { article: "anexo I, produtos perigosos", text: SENATRAN_923.id },
+            { article: "anexo I, aproveitamento de estudos", text: SENATRAN_923.id },
+          ],
           kind: "says",
           minutes: COURSE_MINUTES,
+          words: {
+            en: "Whoever took another special driver’s course may have part of it counted. The school decides, and still teaches at least 15 hours.",
+            pt: "Quem já fez outro curso especializado pode aproveitar parte dele. A escola decide, e ainda dá pelo menos 15 horas.",
+          },
         },
       ],
       reaches: [{ does: ["dangerousGoods"] }],

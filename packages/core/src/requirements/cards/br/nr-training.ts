@@ -11,10 +11,13 @@ export const NR_TRAINING_ASKS = [
     everyMonths: 24,
     from: [source("Anexo II, 3.1, 3.3 e 4.1")],
     id: "teaching-plan",
-    todo: { en: "Write a plan of the course", pt: "Escrever o plano do curso" },
+    todo: {
+      en: "If it’s on a screen, write a plan of the course",
+      pt: "Se for a distância, escrever o plano do curso",
+    },
     words: {
-      en: "A written plan of the course, reviewed every 2 years, for the inspector, the union and the CIPA to see",
-      pt: "Um plano escrito do curso, revisto a cada 2 anos, à disposição da fiscalização, do sindicato e da CIPA",
+      en: "When it’s taught on a screen: a written plan of the course, reviewed every 2 years, for the inspector, the union and the CIPA to see",
+      pt: "Quando é a distância: um plano escrito do curso, revisto a cada 2 anos, à disposição da fiscalização, do sindicato e da CIPA",
     },
   },
   {
@@ -22,10 +25,13 @@ export const NR_TRAINING_ASKS = [
     from: [source("Anexo II, 4.5")],
     id: "questions",
     keptAs: "part",
-    todo: { en: "Pick who answers questions", pt: "Escolher quem responde às dúvidas" },
+    todo: {
+      en: "If it’s on a screen, pick who answers questions",
+      pt: "Se for a distância, escolher quem responde às dúvidas",
+    },
     words: {
-      en: "Somebody who answers questions while the course is open",
-      pt: "Alguém que responda às dúvidas enquanto o curso estiver aberto",
+      en: "When it’s taught on a screen: somebody who answers questions while the course is open",
+      pt: "Quando é a distância: alguém que responda às dúvidas enquanto o curso estiver aberto",
     },
   },
   {
@@ -34,8 +40,8 @@ export const NR_TRAINING_ASKS = [
     id: "work-time",
     todo: { en: "Give paid time and a calm place", pt: "Dar tempo pago e um lugar tranquilo" },
     words: {
-      en: "Paid time and a calm place just for the course",
-      pt: "Tempo pago e um lugar tranquilo só para o curso",
+      en: "The training counts as working time. On a screen, it also needs a calm place just for it",
+      pt: "O treinamento conta como hora de trabalho. A distância, precisa também de um lugar tranquilo só para ele",
     },
   },
   {
@@ -43,22 +49,37 @@ export const NR_TRAINING_ASKS = [
     from: [source("Anexo II, 2.2")],
     id: "contract",
     todo: {
-      en: "Sign a contract with whoever supplies it",
-      pt: "Assinar um contrato com quem fornece o curso",
+      en: "If you buy it on a screen, put these rules in the contract",
+      pt: "Se contratar a distância, pôr estas regras no contrato",
     },
     words: {
-      en: "A contract that binds whoever supplies the course to these rules",
-      pt: "Um contrato que obrigue quem fornece o curso a seguir estas regras",
+      en: "When another company teaches it on a screen: a contract that binds it to these rules",
+      pt: "Quando outra empresa dá o curso a distância: um contrato que obrigue essa empresa a seguir estas regras",
     },
   },
 ] satisfies Requirement["asks"];
+
+/** NR-1, 1.7.2: a course on somebody's day off is work too. */
+export const NR_PAID_TIME = {
+  by: "company",
+  from: [source("1.7.2")],
+  id: "paid-time",
+  todo: {
+    en: "Count the training as working time",
+    pt: "Contar o treinamento como hora de trabalho",
+  },
+  words: {
+    en: "The training counts as working time",
+    pt: "O treinamento conta como hora de trabalho",
+  },
+} satisfies Requirement["asks"][number];
 
 export const NR_TRAINING_TEST = {
   from: [source("Anexo II, 4.6 a 4.6.3")],
   mark: null,
   words: {
-    en: "A test on real situations of the job, taken with the person’s own password. The result is satisfactory or not.",
-    pt: "Um teste com situações reais do trabalho, feito com a senha da própria pessoa. O resultado é satisfatório ou insatisfatório.",
+    en: "On a screen, a test on real situations of the job, with the person’s own password or signed on paper. The result is satisfactory or not.",
+    pt: "A distância, uma prova com situações reais do trabalho, com a senha da própria pessoa ou assinada no papel. O resultado é satisfatório ou insatisfatório.",
   },
 } satisfies Requirement["check"][number];
 
@@ -99,8 +120,8 @@ export const NR_TRAINING_STARTS = [
     from: [source("1.7.1.2.3, b")],
     kind: "says",
     words: {
-      en: "After a serious accident that shows it’s needed",
-      pt: "Depois de um acidente grave que mostre essa necessidade",
+      en: "After a serious or fatal accident that shows it’s needed",
+      pt: "Depois de um acidente grave ou fatal que mostre essa necessidade",
     },
   },
   {
@@ -175,8 +196,8 @@ export const NR_TRAINING_PROOF = {
       from: [source("Anexo II, 4.7")],
       kind: "says",
       words: {
-        en: "The test result, and who opened the course and when.",
-        pt: "O resultado do teste, e quem abriu o curso e quando.",
+        en: "For what’s taught on a screen: the test result, and who opened the course and when.",
+        pt: "Do que é a distância: o resultado da prova, e quem abriu o curso e quando.",
       },
     },
   ],

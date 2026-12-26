@@ -47,10 +47,13 @@ export const brSafetyBasics: Requirement = {
       for: { does: ["buildingWork", "forklifts", "machines"] },
       from: [{ article: "Anexo I, 6.1, b", text: NR_9.id }],
       id: "vibration",
-      who: { en: "Somebody who knows the tool", pt: "Alguém que conheça a ferramenta" },
+      who: {
+        en: "Somebody who knows the tool or the vehicle",
+        pt: "Alguém que conheça a ferramenta ou o veículo",
+      },
       words: {
-        en: "For whoever uses tools or drives machines that shake a lot: what that does to the body, how to use them, and the right to say it’s worse than usual",
-        pt: "Para quem usa ferramenta ou dirige máquina que vibra muito: o que isso faz com o corpo, como usar, e o direito de avisar quando vibra mais que o normal",
+        en: "For whoever uses tools or drives vehicles or machines that shake: what that does to the body, how to use them, and the right to tell the boss when it’s worse than usual",
+        pt: "Para quem usa ferramenta ou dirige veículo ou máquina que vibra: o que isso faz com o corpo, como usar, e o direito de avisar a chefia quando vibra mais que o normal",
       },
     },
     {
@@ -169,10 +172,10 @@ export const brSafetyBasics: Requirement = {
   subject: "safetyBasics",
   texts: [NR_1, NR_23, NR_9, SAMU, ...NR_COST_TEXTS],
   who: {
-    from: [source("1.4.4")],
+    from: [source("1.4.4"), source("1.2.1.1")],
     words: {
-      en: "Every worker, in a company of any size.",
-      pt: "Todo trabalhador, em empresa de qualquer tamanho.",
+      en: "Every company with employees under Brazil’s labor law (CLT), of any size.",
+      pt: "Toda empresa com empregados pela CLT, de qualquer tamanho.",
     },
   },
 };
