@@ -204,6 +204,13 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
         return {};
       },
     }),
+    inOwnWorld({
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ region: "WA", work: ["food"] });
+        await takeUpLaw(world, "us-food-handlers");
+        return {};
+      },
+    }),
   ],
   readInspectorFile: [
     {
@@ -222,6 +229,26 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
     inOwnWorld({
       input: async (world) => ({ shown: { trainingIds: [await teachInRoom(world)] } }),
     }),
+    inOwnWorld({
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ region: "CA" });
+        const trainingId = await takeUpLaw(world, "us-harassment-california");
+
+        await get(world, {
+          capability: recordTaught,
+          sent: {
+            at: "Fresno",
+            by: "Dana Reyes",
+            day: "2026-04-07",
+            lawGroups: ["managers"],
+            personIds: [world.people.carla.id],
+            trainingId,
+          },
+        });
+
+        return { shown: { trainingIds: [trainingId] } };
+      },
+    }),
   ],
   readRequired: [
     aboutLaw,
@@ -234,6 +261,25 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
 
         await keepByName(world);
         await world.db.update(tables.teamsCompanies).set({ region: "IL" });
+        return { trainingId };
+      },
+    }),
+    // Delaware counts the days from somebody's first one.
+    inOwnWorld({
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ region: "DE" });
+        return { trainingId: await takeUpLaw(world, "us-harassment-connecticut-delaware-maine") };
+      },
+    }),
+    // Another state's course, where the company's own comes around sooner the first time.
+    inOwnWorld({
+      input: async (world) => {
+        await world.db
+          .update(tables.teamsCompanies)
+          .set({ city: "New York", region: "NY", work: ["food"] });
+
+        const trainingId = await takeUpLaw(world, "us-food-managers");
+        await world.db.update(tables.teamsCompanies).set({ city: null, region: "WA" });
         return { trainingId };
       },
     }),
@@ -258,6 +304,12 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
     }),
   ],
   seeLaw: [
+    inOwnWorld({
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ region: "WA", work: ["food"] });
+        return { cardId: "us-food-managers" };
+      },
+    }),
     inOwnWorld({
       input: async (world) => {
         await takeUpLaw(world);

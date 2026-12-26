@@ -170,8 +170,10 @@ async function fillProofs(world: TeamsWorld): Promise<void> {
       },
       {
         ...person,
+        cardId: "us-harassment-california",
         code: createRandomCode(CERTIFICATE_CODE_LENGTH),
         doneOn: DONE,
+        lawGroup: "managers",
         signature: { sheet: { cameOn: "2026-04-09", fileUrl: sheetOf(organizationId) } },
         source: "inPerson" as const,
         title: "Refunds after 30 days",
