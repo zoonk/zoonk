@@ -2,7 +2,8 @@ import { getPeopleBack } from "@/components/app/people-back";
 import { Give } from "@/components/give/give";
 import { FirstMonthRow } from "@/components/path/first-month-row";
 import { LedPersonMenu } from "@/components/people/led-person-menu";
-import { LeftPersonRecords, LetBackIn } from "@/components/people/left-person";
+import { LeftPersonRecords } from "@/components/people/left-person";
+import { LetBackIn } from "@/components/people/let-back-in";
 import { NotInYet } from "@/components/people/not-in-yet";
 import { PersonActions } from "@/components/people/person-actions";
 import { PersonRole } from "@/components/people/person-role";
@@ -72,7 +73,7 @@ async function LeftPersonPage({
 
   return (
     <PlaceChildPage
-      actions={canComeBack && <LetBackIn company={address} person={{ id, name }} />}
+      actions={canComeBack && <LetBackIn company={address} person={{ id, name }} size="bar" />}
       back={back}
       subtitle={t({
         description: "Under the name of somebody who left the company. {day} is a date.",

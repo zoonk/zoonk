@@ -20,36 +20,14 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { DownloadIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { useBringBack } from "./use-bring-back";
 
 type LeftPerson = z.output<typeof seeWhoLeft.output>;
 type KeptRecord = LeftPerson["records"][number];
-
-export function LetBackIn({
-  company,
-  person,
-}: {
-  company: string;
-  person: Pick<LeftPerson, "id" | "name">;
-}) {
-  const t = useExtracted();
-  const { bringBack, pending } = useBringBack(company);
-
-  return (
-    <Button busy={pending} onClick={() => bringBack(person)} size="bar" variant="outline">
-      {t({
-        description: "A button. Puts somebody who left a company back in it.",
-        message: "Let back in",
-      })}
-    </Button>
-  );
-}
 
 function RecordRow({
   company,
