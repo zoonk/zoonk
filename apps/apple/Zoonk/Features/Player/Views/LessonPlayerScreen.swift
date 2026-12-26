@@ -150,6 +150,8 @@ private struct LessonPlayerContent: View {
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
   @State private var soundSave = VisitRequest<Bool>()
+  /// A tap that writes, reads or opens a lesson that isn't written yet, which can wait for minutes.
+  @State private var waits = ScreenTasks()
   @State private var soundOwner = UUID().uuidString
 
   init(store: LessonPlayerStore, ending: LessonEndSlot?, isHosted: Bool) {
@@ -319,6 +321,7 @@ private struct LessonPlayerContent: View {
       case .active:
         store.sendUnsaved()
         Task { await store.retryFailedFinish() }
+        waits.run { await store.readFailedWritingAgain() }
       case .background: store.reportAbandonment()
       default: break
       }
@@ -326,6 +329,7 @@ private struct LessonPlayerContent: View {
     .onDisappear {
       store.setVisible(false)
       soundSave.leave()
+      waits.cancel()
       store.leave()
       store.reportAbandonment()
     }
@@ -380,14 +384,14 @@ private struct LessonPlayerContent: View {
             progress: store.writingProgress, goalID: store.goalID,
             holding: holding
           ) {
-            Task { await store.writeLesson() }
+            waits.run { await store.writeLesson() }
           }
           .lonePage()
         case .ready:
           PageLoading()
         }
       } onMoveOn: {
-        Task { await store.open() }
+        waits.run { await store.open() }
       }
     } else {
       screen
@@ -401,7 +405,7 @@ private struct LessonPlayerContent: View {
       PageLoading()
     case .failed:
       LessonUnavailableView(refusal: .failed) {
-        Task { await store.load() }
+        waits.run { await store.load() }
       }
       .lonePage()
     case .notFound:
@@ -428,7 +432,7 @@ private struct LessonPlayerContent: View {
         outline: outline, writing: writing,
         progress: store.writingProgress, alternative: store.alternative, goalID: store.goalID
       ) {
-        Task { await store.writeLesson() }
+        waits.run { await store.writeLesson() }
       }
       .lonePage()
     case .playing:

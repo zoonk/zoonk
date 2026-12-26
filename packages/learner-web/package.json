@@ -136,7 +136,7 @@
     "./lib/learner/use-learner-summary": "./src/lib/learner/use-learner-summary.ts",
     "./lib/leave-from-action": "./src/lib/leave-from-action.ts",
     "./lib/lessons/lesson-origin": "./src/lib/lessons/lesson-origin.ts",
-    "./lib/lessons/lesson-writing-href": "./src/lib/lessons/lesson-writing-href.ts",
+    "./lib/lessons/lesson-writing-handoff": "./src/lib/lessons/lesson-writing-handoff.ts",
     "./lib/lessons/lesson-writing-request": "./src/lib/lessons/lesson-writing-request.ts",
     "./lib/lessons/wait-for-user-activation": "./src/lib/lessons/wait-for-user-activation.ts",
     "./lib/logout": "./src/lib/logout.ts",

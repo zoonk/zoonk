@@ -28,10 +28,11 @@ import {
 } from "@zoonk/learn/wait/wait-strip";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { type ComponentProps, useLayoutEffect, useReducer, useState } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { Link, useRouter } from "../i18n/navigation";
+import { takeLessonWritingHandoff } from "../lib/lessons/lesson-writing-handoff";
 import { type LessonRequest, useLessonWriting } from "../lib/lessons/use-lesson-writing";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { useWorkflowRun } from "../lib/workflow/use-workflow-run";
@@ -125,11 +126,11 @@ function WritingWait({
     generationId: readiness.generationId,
     kind: "lesson",
     onInterrupted: readiness.check,
-    onReady: readiness.runEnded,
+    onReady: readiness.check,
     restart: writing.restart,
   });
 
-  useReportStopped({ onStopped: readiness.runEnded, run: followed });
+  useReportStopped({ onStopped: readiness.check, run: followed });
 
   const run: GenerationRun =
     readiness.lesson === "failed"
@@ -201,7 +202,16 @@ function getWaitedLesson({
     return "failed";
   }
 
-  return request.status === "idle" && saved === "generating" ? "writing" : null;
+  if (request.status !== "idle") {
+    return null;
+  }
+
+  // The row trails a tap by a moment, such as one made here before a reload or on another device.
+  if (saved === "notStarted") {
+    return "unwritten";
+  }
+
+  return saved === "generating" ? "writing" : null;
 }
 
 /** The page's two reads can disagree for a moment: the wait's says written while the player's lags. */
@@ -209,7 +219,7 @@ function isWritten({ request, saved }: { request: LessonRequest; saved: SavedLes
   return request.status === "ready" || (request.status === "idle" && saved === "ready");
 }
 
-export function LessonWaiting({
+function LessonWait({
   goalId,
   alternative,
   exitHref,
@@ -235,6 +245,7 @@ export function LessonWaiting({
 
   const readiness = useLessonReadiness({
     actions: { readLesson: readLessonReadiness, refresh: () => router.refresh() },
+    attempt: writing.attempt,
     // A failed ask is the request's own answer: there's no run for readiness to confirm.
     enabled: waited !== null && request.status !== "failed",
     generationId: writing.generationId,
@@ -245,20 +256,21 @@ export function LessonWaiting({
   const written = isWritten({ request, saved });
   const opening = useOpenWhenReady(written);
 
-  const start = () => {
+  // Over once answered, so a later Try again goes straight to the wait.
+  const start = async () => {
     setStarting(true);
-    void writing.start();
+    await writing.start();
+    setStarting(false);
   };
 
-  const unclaimed = waited === "writing" && readiness.lesson === "ready" && !readiness.written;
-  const awaited = waited !== null && !unclaimed;
+  const awaited = waited !== null && readiness.lesson !== "unwritten";
 
   const showsStart =
     (request.status === "idle" && !awaited && !written) ||
     (starting && request.status === "requesting");
 
   const footer = showsStart && (
-    <StartLessonBar busy={request.status === "requesting"} onStart={start} />
+    <StartLessonBar busy={request.status === "requesting"} onStart={() => void start()} />
   );
 
   if (request.status === "requesting" || awaited) {
@@ -296,5 +308,41 @@ export function LessonWaiting({
         </>
       )}
     </LessonRouteFrame>
+  );
+}
+
+/**
+ * Each tap's answer starts the wait over, also on a page Next.js kept, whose state and unanswered
+ * requests are an earlier visit's. A set-aside lesson is never written again, whatever a tap was told.
+ */
+export function LessonWaiting({
+  setAside,
+  ...props
+}: Omit<ComponentProps<typeof LessonWait>, "initialRequest"> & { setAside: boolean }) {
+  const [tap, startOver] = useReducer(
+    (last: { count: number; request: LessonRequest }, request: LessonRequest) => ({
+      count: last.count + 1,
+      request,
+    }),
+    { count: 0, request: { status: "idle" } },
+  );
+
+  const lessonId = props.lesson.id;
+
+  // Before the first paint, so the wait is the first thing a tap opens on.
+  useLayoutEffect(() => {
+    const answer = takeLessonWritingHandoff(lessonId);
+
+    if (answer) {
+      startOver(answer);
+    }
+  }, [lessonId]);
+
+  return (
+    <LessonWait
+      {...props}
+      initialRequest={setAside ? { status: "setAside" } : tap.request}
+      key={setAside ? "setAside" : tap.count}
+    />
   );
 }

@@ -249,7 +249,7 @@ internal fun UpNextScreen(
         }
         val followed = stop.lessonId?.takeIf { (lesson != StopLesson.Ready) }
         if (followed != null) {
-            WhileShown(active = true, key = followed) { viewModel.followLesson(followed, shown.asked, shown.generationId) }
+            WhileShown(active = true, key = followed) { viewModel.followLesson(followed, shown.generationId) }
         }
         LaunchedEffect(wait, viewModel.stopAttempt) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
