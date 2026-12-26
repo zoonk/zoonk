@@ -2,11 +2,13 @@
 
 import { useCompany } from "@/components/app/company-context";
 import { TeamsLink } from "@/components/app/teams-link";
+import { useWhatsLeft } from "@/components/given/use-whats-left";
 import { QuietLine } from "@/components/practice/practice-parts";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLessonPath, getPracticePath } from "@/lib/learn-paths";
 import { getOwnCoursePath, toOwnZoonk } from "@/lib/own-zoonk";
 import { getFinishPath } from "@/lib/required-paths";
+import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -253,6 +255,13 @@ function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepG
   ) : null;
 }
 
+/** The lessons are done and the course isn't. */
+function WhatsLeft({ waitsFor: [first] }: Pick<FinishedLesson, "waitsFor">) {
+  const toWords = useWhatsLeft();
+  const words = toWords({ lessons: 0, minutes: PRACTICE_MINUTES, waitsFor: first ?? null });
+  return words && <p className="text-base font-medium text-pretty">{words}</p>;
+}
+
 /** No score, no prize and nothing to come back for. */
 function LessonEnd({
   completion,
@@ -287,6 +296,7 @@ function LessonEnd({
             <span className="text-base font-medium text-pretty">{finished.next.title}</span>
           </p>
         )}
+        {finished.passed !== false && !finished.next && <WhatsLeft waitsFor={finished.waitsFor} />}
         {isCourseDone && <DidItHelp company={place.company} givenId={place.givenId} />}
         {isCourseDone && finished.keepGoing && <KeepGoing keepGoing={finished.keepGoing} />}
       </TaskBody>

@@ -2,6 +2,7 @@ import { ByDay, Day, ExcusedMark } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { NowCard, NowTitle } from "@/components/given/now-card";
+import { useWhatsLeft } from "@/components/given/use-whats-left";
 import { getReturnsPath } from "@/lib/learn-paths";
 import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
@@ -16,7 +17,6 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -27,27 +27,19 @@ import { LanguageButton, TickButton } from "./work-button";
 
 type OnToday = { company: string; item: TodayItem; today: Date };
 
-function ItemLeft({ item: { chapter, lessons, minutes } }: Pick<OnToday, "item">) {
-  const t = useExtracted();
-  const toLength = useFormatDuration();
+function ItemLeft({ item: { chapter, lessons, minutes, waitsFor } }: Pick<OnToday, "item">) {
+  const toWords = useWhatsLeft();
   const left = lessons ? lessons.total - lessons.done : 0;
+  const words = lessons && toWords({ lessons: left, minutes: minutes ?? 0, waitsFor });
 
-  if (left > 0 && minutes) {
-    return (
+  return (
+    words && (
       <>
-        {chapter && <span>{chapter}</span>}
-        <span>
-          {t({
-            description: "What a course takes.",
-            message: "{count, plural, one {# lesson} other {# lessons}}, {length}",
-            values: { count: left, length: toLength(minutes) },
-          })}
-        </span>
+        {chapter && left > 0 && <span>{chapter}</span>}
+        <span>{words}</span>
       </>
-    );
-  }
-
-  return null;
+    )
+  );
 }
 
 function ItemAction({ company, item }: Pick<OnToday, "company" | "item">) {

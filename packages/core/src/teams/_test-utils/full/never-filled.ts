@@ -3,7 +3,10 @@ export const NEVER_FILLED: Partial<Record<string, Readonly<Record<string, string
   seeLawChange: {
     "changes[].hearBy": "No change on our list is in the lessons of a law that asks for notice",
   },
-  seeMyCourses: { "open[].dueOn": "Nobody was given it, so it has no day" },
+  seeMyCourses: {
+    "open[].dueOn": "Nobody was given it, so it has no day",
+    "open[].waitsFor": "Nobody was given it, so nobody waits for any of it",
+  },
   seeProposal: {
     "path.rows[].thing.who.personId": "An AI can't name anybody in a month",
     "path.rows[].whoName": "An AI can't name anybody in a month",

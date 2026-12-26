@@ -81,6 +81,7 @@ export function GivenCourses() {
             lessons: 4,
             minutes: 17,
             title: t("Refunds after 30 days"),
+            waitsFor: "lessons",
           },
           {
             dueOn: new Date("2027-01-15"),
@@ -91,6 +92,7 @@ export function GivenCourses() {
             lessons: law.lessons.length,
             minutes: law.lessons.length * LAW_LESSON_MINUTES,
             title: readWords(law.name, locale),
+            waitsFor: "lessons",
           },
         ]}
         open={open.map((course, index) => ({
@@ -100,6 +102,7 @@ export function GivenCourses() {
           isExcused: false,
           isRequired: false,
           minutes: 0,
+          waitsFor: null,
         }))}
         saved={[]}
         today={new Date(TODAY)}

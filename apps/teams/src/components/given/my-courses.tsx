@@ -13,7 +13,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { BookmarkIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -21,6 +20,7 @@ import { useState } from "react";
 import { type z } from "zod";
 import { Day, ExcusedMark } from "./day";
 import { GivenIcon } from "./given-icon";
+import { useWhatsLeft } from "./use-whats-left";
 
 type Props = z.output<typeof seeMyCourses.output> & { company: string; today: Date };
 
@@ -28,7 +28,7 @@ const WORTH_SEARCHING = 9;
 
 function CourseRow({
   company,
-  course: { dueOn, givenId, isDone, isExcused, isRequired, lessons, minutes, title },
+  course: { dueOn, givenId, isDone, isExcused, isRequired, lessons, minutes, title, waitsFor },
   isGiven = false,
   today,
 }: {
@@ -38,7 +38,8 @@ function CourseRow({
   today: Date;
 }) {
   const t = useExtracted();
-  const toLength = useFormatDuration();
+  const toWhatsLeft = useWhatsLeft();
+  const whatsLeft = isGiven ? toWhatsLeft({ lessons, minutes, waitsFor }) : null;
   const count = t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons });
 
   return (
@@ -61,15 +62,7 @@ function CourseRow({
             </span>
           )}
         </ListRowTitle>
-        {isGiven && lessons > 0 && (
-          <ListRowDescription>
-            {t({
-              description: "What a course takes.",
-              message: "{count, plural, one {# lesson} other {# lessons}}, {length}",
-              values: { count: lessons, length: toLength(minutes) },
-            })}
-          </ListRowDescription>
-        )}
+        {whatsLeft && <ListRowDescription>{whatsLeft}</ListRowDescription>}
       </ListRowContent>
       <ListRowTrailing>
         {isExcused && <ExcusedMark />}

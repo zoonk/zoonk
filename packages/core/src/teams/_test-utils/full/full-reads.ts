@@ -118,6 +118,13 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
         workId: practice.askedWorkOf("nina"),
       }),
     },
+    {
+      as: "nina",
+      input: ({ practice, refunds }) => ({
+        situationId: practice.situationId,
+        workId: refunds.workOf("nina"),
+      }),
+    },
   ],
   seeTraining: [{ input: ({ refunds }) => ({ trainingId: refunds.trainingId }) }],
 };

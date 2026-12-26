@@ -1,7 +1,6 @@
 import { getNextPath, getPracticePath } from "@/lib/learn-paths";
 import { getFinishPath } from "@/lib/required-paths";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
-import { type WorkNeed } from "@zoonk/core/teams/work/work-facts";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -12,9 +11,9 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { ClockIcon, FileSignatureIcon, type LucideIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { ASKED, useAsked } from "./asked-words";
 import { CountIt } from "./count-it";
 import { ExcuseRow } from "./course-facts";
 import { findNext, isBegun } from "./find-next";
@@ -22,49 +21,6 @@ import { LessonMark, LessonRow, LessonsByChapter } from "./given-lessons";
 
 type SeenCourse = z.output<typeof seeCourse.output>;
 type InCompany = { company: string };
-
-const ASKED = [
-  "time",
-  "signature",
-  "inPerson",
-  "signedSheet",
-] as const satisfies readonly WorkNeed[];
-
-function useAsked(): Record<(typeof ASKED)[number], { icon: LucideIcon; title: string }> {
-  const t = useExtracted();
-
-  return {
-    inPerson: {
-      icon: UsersIcon,
-      title: t({
-        description: "Part of a course at work: somebody has to teach it in person.",
-        message: "A part taught in person",
-      }),
-    },
-    signature: {
-      icon: FileSignatureIcon,
-      title: t({
-        description: "Part of a course at work: reading a policy and signing it.",
-        message: "Read and sign the policy",
-      }),
-    },
-    signedSheet: {
-      icon: FileSignatureIcon,
-      title: t({
-        description: "Part of a course at work: a paper signed by hand.",
-        message: "Sign the sheet on paper",
-      }),
-    },
-    time: {
-      icon: ClockIcon,
-      title: t({
-        description:
-          "Part of a course at work: the law asks for more minutes than somebody spent in its lessons.",
-        message: "A few more minutes in the lessons",
-      }),
-    },
-  };
-}
 
 function AskedRows({
   company,

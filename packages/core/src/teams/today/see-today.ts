@@ -39,6 +39,7 @@ const itemSchema = z.object({
   kind: z.enum(GIVEN_KINDS),
   language: z.string().nullable(),
   lessons: z.object({ done: z.int(), total: z.int() }).nullable(),
+  /** Of what `lessons` has left, with the conversation it opens or ends with while that's left too. */
   minutes: z.int().nullable(),
   nextLessonId: uuidSchema().nullable(),
   situationId: uuidSchema().nullable(),
@@ -84,7 +85,7 @@ function toLength(
     chapter: chapter?.title ?? null,
     isRequired: course.training.cardId !== null,
     lessons: { done: lessons.length - left.length, total: lessons.length },
-    minutes: countMinutes(left),
+    minutes: countMinutes(left) + (needs.includes("practice") ? PRACTICE_MINUTES : 0),
     nextLessonId: next?.id ?? null,
     waitsFor: needs[0] ?? null,
   };
