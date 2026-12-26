@@ -72,7 +72,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law?: 
       <ListRowContent>
         <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
         <ListRowDescription>
-          {[readPeople(card, locale), often].filter(Boolean).join(", ")}
+          {[readPeople(card, { groupId: law?.groupId, locale }), often].filter(Boolean).join(", ")}
         </ListRowDescription>
       </ListRowContent>
       <ListRowTrailing className="shrink-0">

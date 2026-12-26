@@ -63,9 +63,12 @@ const questionSchema = z.discriminatedUnion("kind", [
   ...factQuestions,
 ]) satisfies z.ZodType<LawQuestion>;
 
-function pickOften(card: LawCard, facts: RequirementFacts): Pick<Clock, "everyMonths" | "often"> {
-  const { everyMonths, often } = getClock(card, facts);
-  return { everyMonths, often };
+function pickClock(
+  card: LawCard,
+  facts: RequirementFacts,
+): Pick<Clock, "everyMonths" | "groupId" | "often"> {
+  const { everyMonths, groupId, often } = getClock(card, facts);
+  return { everyMonths, groupId, often };
 }
 
 function getQuestion(company: PlacedCompany) {
@@ -81,6 +84,8 @@ export const readLawList = defineTeamsRead({
       z.object({
         cardId: z.string(),
         everyMonths: z.int().nullable(),
+        /** Whose `everyMonths` it is: the first of the law's groups this company may have. */
+        groupId: z.string(),
         isOrdered: z.boolean(),
         isUnsure: z.boolean(),
         /** What the company would have to know to be sure. */
@@ -121,7 +126,7 @@ export const readLawList = defineTeamsRead({
     return {
       laws: listCompanyLaws(facts).map(({ card, isOrdered, isUnsure, missing, since }) => ({
         cardId: card.id,
-        ...pickOften(card, facts),
+        ...pickClock(card, facts),
         isOrdered,
         isUnsure,
         missing: [...missing],

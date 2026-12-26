@@ -103,7 +103,7 @@ function LawRow({
       <ListRowContent>
         <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
         <ListRowDescription>
-          {[readPeople(card, locale), lawOften(law)].filter(Boolean).join(", ")}
+          {[readPeople(card, { groupId: law.groupId, locale }), lawOften(law)].filter(Boolean).join(", ")}
         </ListRowDescription>
         {turnsOn && !isAsking && (
           <ListRowDescription>

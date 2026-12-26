@@ -5,6 +5,11 @@ import { useExtracted } from "next-intl";
 export function useCountQuestions(): Record<Count, { detail?: string; question: string }> {
   const t = useExtracted();
 
+  const withSameOwner = t({
+    description: "Under a question about how many people work in a company's warehouses.",
+    message: "With other companies of the same owner.",
+  });
+
   return {
     company: { question: t("How many people work there?") },
     countedInSpain: {
@@ -66,16 +71,14 @@ export function useCountQuestions(): Record<Count, { detail?: string; question: 
       }),
     },
     warehouseStaffInPlace: {
+      detail: withSameOwner,
       question: t({
         description: "A question to a company in New York with warehouses.",
         message: "How many people work in your biggest warehouse?",
       }),
     },
     warehouseStaffInState: {
-      detail: t({
-        description: "Under a question about how many people work in a company's warehouses.",
-        message: "With other companies of the same owner.",
-      }),
+      detail: withSameOwner,
       question: t({
         description: "A question to a company in New York with warehouses.",
         message: "How many people work in all your warehouses in the state?",

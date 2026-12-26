@@ -119,6 +119,15 @@ describe("the hardest laws", () => {
     expect(decideReach(card, { ...warehouse, does: only("warehouse") }).reaches).toBe("no");
   });
 
+  it("gives people who only leave in a fire no yearly training on extinguishers", () => {
+    const facts = { ...york, is: { hasExtinguishers: false } };
+
+    expect(getClock(findCard("us-fire"), facts)).toMatchObject({
+      everyMonths: null,
+      groupId: "everybody-leaves",
+    });
+  });
+
   it("leaves a small place in California out only when all three things are so", () => {
     const card = findCard("us-work-violence-california");
     const small = { ...california, counts: { inWorkplaceAtOnce: 9 }, does: only() };
