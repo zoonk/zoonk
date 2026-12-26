@@ -150,6 +150,8 @@ private struct LessonPlayerContent: View {
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
   @State private var soundSave = VisitRequest<Bool>()
+  /// A tap that writes, reads or opens a lesson that isn't written yet, which can wait for minutes.
+  @State private var waits = ScreenTasks()
   @State private var soundOwner = UUID().uuidString
 
   init(store: LessonPlayerStore, ending: LessonEndSlot?, isHosted: Bool) {
@@ -184,9 +186,10 @@ private struct LessonPlayerContent: View {
         )
         // A story's dots take the bar's middle, as main's story frame has them.
         .taskTitle(
-          !endShowsTitle && !isInStory ? title : nil, name: title,
+          !endShowsTitle && !isInStory && !isUnwritten ? title : nil, name: title,
           reservesActions: true
         )
+        .toolbar(removing: isUnwritten ? .title : nil)
         .taskClose { closeButton }
         .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
         .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
@@ -319,6 +322,7 @@ private struct LessonPlayerContent: View {
       case .active:
         store.sendUnsaved()
         Task { await store.retryFailedFinish() }
+        waits.run { await store.readFailedWritingAgain() }
       case .background: store.reportAbandonment()
       default: break
       }
@@ -326,6 +330,7 @@ private struct LessonPlayerContent: View {
     .onDisappear {
       store.setVisible(false)
       soundSave.leave()
+      waits.cancel()
       store.leave()
       store.reportAbandonment()
     }
@@ -369,9 +374,7 @@ private struct LessonPlayerContent: View {
 
   @ViewBuilder
   private var content: some View {
-    if store.holdsWritten, case .waiting(let outline, let writing) = store.screen,
-      writing != .notStarted
-    {
+    if holdsLessonOne, case .waiting(let outline, let writing) = store.screen {
       WaitHold(isReady: writing == .written, announcement: .lessonOneReady) { stage in
         switch stage {
         case .waiting(let holding):
@@ -380,14 +383,14 @@ private struct LessonPlayerContent: View {
             progress: store.writingProgress, goalID: store.goalID,
             holding: holding
           ) {
-            Task { await store.writeLesson() }
+            waits.run { await store.writeLesson() }
           }
           .lonePage()
         case .ready:
           PageLoading()
         }
       } onMoveOn: {
-        Task { await store.open() }
+        waits.run { await store.open() }
       }
     } else {
       screen
@@ -401,7 +404,7 @@ private struct LessonPlayerContent: View {
       PageLoading()
     case .failed:
       LessonUnavailableView(refusal: .failed) {
-        Task { await store.load() }
+        waits.run { await store.load() }
       }
       .lonePage()
     case .notFound:
@@ -428,7 +431,7 @@ private struct LessonPlayerContent: View {
         outline: outline, writing: writing,
         progress: store.writingProgress, alternative: store.alternative, goalID: store.goalID
       ) {
-        Task { await store.writeLesson() }
+        waits.run { await store.writeLesson() }
       }
       .lonePage()
     case .playing:
@@ -696,6 +699,19 @@ private struct LessonPlayerContent: View {
   /// Main's story bar holds only the way out and the story's dots.
   private var isInStory: Bool {
     store.state?.phase == .completed && store.state?.completion?.status == .saved
+  }
+
+  /// A goal's lesson 1 being written over the lessons to try. A limit and a set-aside lesson say
+  /// so on the lesson's own page.
+  private var holdsLessonOne: Bool {
+    guard store.holdsWritten, case .waiting(_, let writing) = store.screen else { return false }
+    return [.writing, .written, .failed].contains(writing)
+  }
+
+  /// The lesson's own page while nobody has written it, whose stage has the title.
+  private var isUnwritten: Bool {
+    guard case .waiting = store.screen else { return false }
+    return !holdsLessonOne
   }
 
   private var endShowsTitle: Bool {

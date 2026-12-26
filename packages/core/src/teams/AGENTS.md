@@ -8,6 +8,7 @@ The company's ([teams.ts](../../../db/src/tables/teams.ts)) and the person's own
 
 - **A new column** goes in the table with what it means, and in [columns.ts](_test-utils/columns.ts) with the line of the promise it shows. It doesn't compile before that.
 - **`TeamsWork` holds days, never instants,** and nothing that says how it went beyond "passed" or "not yet". Which lesson, how many tries and how long are on `TeamsOwnPart`.
+- **What somebody types at work is kept in their own tables alone,** never in one that core shares between people, such as `shared_grades`. Pass `staysPrivate` to what grades it. Before using a core function that saves for whoever asks next, check it saves nothing of theirs.
 - The database refuses a public row in a company of this kind, a change to a proof or to the history, and a proof deleted before its day.
 
 ## Doors

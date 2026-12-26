@@ -72,7 +72,6 @@ struct MissionMomentStage: View {
     } readouts: {
       if let next = moment.next {
         NextMissionRow(mission: next, steps: moment.nextSteps)
-          .padding(.top, 8)
       }
     }
     .task {
@@ -117,7 +116,7 @@ private struct MissionDonePage: View {
   @State private var played = false
 
   var body: some View {
-    PracticeTaskLayout(isResult: true, centersContent: true) {
+    PracticeTaskLayout {
       MissionMomentStage(moment: moment, arrives: !played)
     } actions: {
       PracticeActionRow {

@@ -1,4 +1,4 @@
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { db } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
@@ -15,7 +15,7 @@ function toRowKey(
 ) {
   return asked.kind === "buddy"
     ? [placeId, asked.kind, asked.suggestion].join("|")
-    : [placeId, asked.kind, normalizeTypedAnswer(asked.words)].join("|");
+    : [placeId, asked.kind, toTypedAnswerKey(asked.words)].join("|");
 }
 
 /** An answer people get back now, whichever table keeps it. */

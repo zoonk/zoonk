@@ -138,6 +138,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   startMark: aboutLesson(({ refunds }) => ({
     attemptId: randomUUID(),
+    isKnown: false,
     round: 1,
     stepId: refunds.lessons[0]?.steps[1]?.id,
     version: 1,

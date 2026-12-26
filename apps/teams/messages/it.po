@@ -1813,9 +1813,7 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "Il corso {course} è pronto"
 
-#. A button. Has a lesson written that nobody has written yet.
 #: src/components/company/day-one.tsx
-#: src/components/lesson/lesson-to-come.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
 msgstr "Preparalo"
@@ -2848,6 +2846,7 @@ msgstr "Non ha superato i nostri controlli, quindi non sarà disponibile per nes
 #: src/components/courses/not-written.tsx
 #: src/components/courses/try-again.tsx
 #: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/practice/practice-chat.tsx
 msgctxt "FazwRl"
 msgid "Try again"
@@ -2891,9 +2890,11 @@ msgstr "Nessun testo ufficiale. Controlla che ogni lezione sia corretta."
 
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #. [start-button] A button. On an invitation: opens the company's page and signs them in.
+#. [start-button] Button that starts a learning activity.
 #: src/components/courses/start-from.tsx
 #: src/components/given/given-course.tsx
 #: src/components/join/invitation-screen.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/path/month-today.tsx
 #: src/components/practice/join-screens.tsx
 #: src/components/practice/other-phone.tsx
@@ -4707,23 +4708,21 @@ msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "Quello che hai fatto qui non si vede lì"
 
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "57Hm5c"
+msgid "Writing your lesson"
+msgstr "Stiamo preparando la tua lezione"
+
 #. Somebody asked for a lesson their company gave them, and it can't be written for now.
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "08NTwl"
 msgid "This lesson can’t be written for now. Tell whoever gave you the course."
 msgstr "Per ora non possiamo preparare questa lezione. Avvisa chi ti ha assegnato il corso."
 
-#. Under a lesson's name while it's being written.
 #: src/components/lesson/lesson-to-come.tsx
-msgctxt "so_Ba8"
-msgid "Being written now. It opens by itself."
-msgstr "La stiamo preparando. Si aprirà da sola."
-
-#. Under a lesson's name: nobody has written it yet.
-#: src/components/lesson/lesson-to-come.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "Non ancora preparata"
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "Questa lezione non è ancora pronta"
 
 #. Title after answering the questions somebody missed on an earlier day.
 #: src/components/lesson/returns-player.tsx

@@ -8,8 +8,9 @@ import {
   type DatabaseMode,
   worktreeDatabaseName,
 } from "../../packages/db/src/local-database-names.ts";
-import { prepareDatabases } from "./databases.mts";
-import { query } from "./postgres.mts";
+import { databaseName, query } from "./postgres.mts";
+import { findDatabases } from "./set-up-databases.mts";
+import { cloneDatabase, fillFromTemplate } from "./templates.mts";
 
 const SERVER = new URL("postgres://postgres:postgres@localhost:5432/postgres");
 
@@ -47,26 +48,15 @@ function databaseUrls(worktree: string): Record<DatabaseMode, URL> {
   return { dev: url("dev"), e2e: url("e2e"), test: url("test") };
 }
 
-function readMark(url: URL): Promise<string> {
-  return query({
-    source: SERVER,
-    sql: `SELECT shobj_description(oid, 'pg_database')::jsonb->>'worktree' FROM pg_database WHERE datname = '${databaseName(url)}'`,
-  });
-}
-
-function databaseName(url: URL): string {
-  return url.pathname.slice(1);
-}
-
 /** A table only the hand-made copy has, so a rebuilt copy would read as empty. */
 async function createUnmarkedCopy(url: URL): Promise<void> {
-  await query({ source: SERVER, sql: `CREATE DATABASE "${databaseName(url)}"` });
-  psql({ database: databaseName(url), sql: "CREATE TABLE made_before_setup (id int)" });
+  await query({ source: SERVER, sql: `CREATE DATABASE "${databaseName({ url })}"` });
+  psql({ database: databaseName({ url }), sql: "CREATE TABLE made_before_setup (id int)" });
 }
 
 function hasHandMadeTable(url: URL): boolean {
   const sql = "SELECT to_regclass('made_before_setup') IS NOT NULL";
-  return psql({ database: databaseName(url), sql }).stdout.trim() === "t";
+  return psql({ database: databaseName({ url }), sql }).stdout.trim() === "t";
 }
 
 afterEach(async () => {
@@ -83,31 +73,22 @@ afterEach(async () => {
   }
 });
 
-describe(prepareDatabases, () => {
+describe(findDatabases, () => {
   it("adopts a worktree's copies that a command created before setup, keeping their rows", async () => {
     const worktree = linkedWorktree();
     const urls = databaseUrls(worktree);
     await Promise.all([createUnmarkedCopy(urls.dev), createUnmarkedCopy(urls.test)]);
 
-    const prepared = await prepareDatabases({
-      isolated: true,
-      // Never created, so the dev copy isn't restored from a source.
-      source: new URL(`/zoonk_missing_source_${process.pid}`, SERVER),
-      urls,
-      worktree,
-    });
+    const found = await findDatabases({ isolated: true, urls, worktree });
 
-    expect(
-      prepared.map(({ fresh, markReady, mode, seed }) => ({ fresh, markReady, mode, seed })),
-    ).toStrictEqual([
-      { fresh: false, markReady: true, mode: "dev", seed: false },
-      { fresh: false, markReady: true, mode: "test", seed: true },
-      { fresh: true, markReady: true, mode: "e2e", seed: true },
+    expect(found.map(({ mode, state }) => ({ mode, state }))).toStrictEqual([
+      { mode: "dev", state: "adopted" },
+      { mode: "test", state: "adopted" },
+      { mode: "e2e", state: "fresh" },
     ]);
 
     expect(hasHandMadeTable(urls.dev)).toBe(true);
     expect(hasHandMadeTable(urls.test)).toBe(true);
-    await expect(readMark(urls.e2e)).resolves.toBe(worktree);
   });
 
   it("keeps a database the primary checkout's setup didn't create", async () => {
@@ -117,19 +98,44 @@ describe(prepareDatabases, () => {
     const urls = databaseUrls(primary);
     await createUnmarkedCopy(urls.test);
 
-    const prepared = await prepareDatabases({
-      isolated: false,
-      source: urls.dev,
-      urls,
-      worktree: primary,
-    });
+    const found = await findDatabases({ isolated: false, urls, worktree: primary });
 
-    expect(prepared.find(({ mode }) => mode === "test")).toMatchObject({
-      fresh: false,
-      markReady: false,
-    });
-
+    expect(found.find(({ mode }) => mode === "test")).toMatchObject({ state: "kept" });
     expect(hasHandMadeTable(urls.test)).toBe(true);
+  });
+});
+
+describe(fillFromTemplate, () => {
+  it("builds once for worktrees that start together, and gives each its own rows", async () => {
+    const template = databaseName({ url: databaseUrl(`zoonk_template_test_${process.pid}`) });
+    const [first, second] = [databaseUrls(linkedWorktree()), databaseUrls(linkedWorktree())];
+    const built: string[] = [];
+
+    const fill = (urls: Record<DatabaseMode, URL>) =>
+      fillFromTemplate({
+        build: async ({ url }) => {
+          built.push(databaseName({ url }));
+          await createUnmarkedCopy(url);
+        },
+        clone: async ({ url }) => {
+          await cloneDatabase({ from: template, source: SERVER, to: databaseName({ url }) });
+        },
+        databases: [{ url: urls.test }, { url: urls.e2e }],
+        source: SERVER,
+        template,
+      });
+
+    await Promise.all([fill(first), fill(second)]);
+
+    expect(built).toHaveLength(1);
+
+    const copies = [first.test, first.e2e, second.test, second.e2e];
+
+    expect(copies.map((url) => hasHandMadeTable(url))).toStrictEqual([true, true, true, true]);
+
+    psql({ database: databaseName({ url: first.test }), sql: "DROP TABLE made_before_setup" });
+
+    expect(copies.map((url) => hasHandMadeTable(url))).toStrictEqual([false, true, true, true]);
   });
 });
 
@@ -140,7 +146,7 @@ describe(requireDatabase, () => {
 
     await expect(requireDatabase(url.href, worktree)).rejects.toThrow("pnpm worktree:setup");
 
-    await query({ source: SERVER, sql: `CREATE DATABASE "${databaseName(url)}"` });
+    await query({ source: SERVER, sql: `CREATE DATABASE "${databaseName({ url })}"` });
 
     await expect(requireDatabase(url.href, worktree)).resolves.toBeUndefined();
   });

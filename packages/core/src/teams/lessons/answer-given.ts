@@ -1,21 +1,23 @@
 import { randomUUID } from "node:crypto";
 import "server-only";
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
-import { tables } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
+import { findSharedVerdict } from "../../lesson-player/_utils/grade-typed-step";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { defineOwnChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
 import { runOwnCapability } from "../access/run-own-capability";
+import { type TeamsActor } from "../access/teams-actor";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
 import { holdForCompany } from "../money/hold-for-company";
-import { loadScreen } from "./_utils/given-content";
+import { type LoadedScreen, loadScreen } from "./_utils/given-content";
 import { readSavedAnswer, toSavedAnswer } from "./_utils/own-answers";
 import { holdPart } from "./_utils/own-part";
 import { isStrict } from "./given";
@@ -39,17 +41,49 @@ async function findUnmarked(
   return saved?.verdict === "unmarked" && saved.answer ? { answer: saved.answer, saved } : null;
 }
 
+/** What a model said when somebody on zoonk.com typed the same. A company's own lesson never has one. */
+function findKnownVerdict(answer: LessonStepAnswer, screen: LoadedScreen | null) {
+  return !screen || "outcome" in screen.loaded
+    ? null
+    : findSharedVerdict({ answer, lesson: screen.row.lesson, step: screen.loaded.step });
+}
+
+async function holdMark({
+  actor: { organizationId, userId },
+  now,
+  tx,
+}: {
+  actor: TeamsActor;
+  now: Date;
+  tx: TransactionClient;
+}): Promise<string> {
+  const held = await holdForCompany(tx, {
+    id: randomUUID(),
+    now,
+    organizationId,
+    userId,
+    what: "help",
+  });
+
+  return held.status === "held" ? held.holdId : refuse(held.status);
+}
+
 const startMark = defineOwnChange({
-  input: markSchema,
+  input: markSchema.extend({ isKnown: z.boolean() }),
   name: "startMark",
   output: z.object({
     asked: z
-      .object({ answer: lessonStepAnswerSchema, holdId: uuidSchema(), userId: uuidSchema() })
+      .object({
+        answer: lessonStepAnswerSchema,
+        /** Null when nobody has to be asked: the same answer was marked before. */
+        holdId: uuidSchema().nullable(),
+        userId: uuidSchema(),
+      })
       .nullable(),
   }),
-  run: async (asking, { attemptId, givenId, lessonId, stepId, version }) => {
-    const { actor, db, now, tx } = asking;
-    const { organizationId, userId } = actor;
+  run: async (asking, { attemptId, givenId, isKnown, lessonId, stepId, version }) => {
+    const { actor, db, tx } = asking;
+    const { userId } = actor;
     const opened = await openForChange(asking, { givenId, lessonId, version });
     const partId = opened.lesson.part?.id;
     const found = partId && (await findUnmarked({ db, partId, tx }, { attemptId, stepId }));
@@ -61,24 +95,14 @@ const startMark = defineOwnChange({
 
     const { answer } = found;
 
-    const held = await holdForCompany(tx, {
-      id: randomUUID(),
-      now,
-      organizationId,
-      userId,
-      what: "help",
-    });
-
-    if (held.status !== "held") {
-      return refuse(held.status);
-    }
+    const holdId = isKnown ? null : await holdMark(asking);
 
     await db
       .update(tables.teamsOwnAnswers)
       .set(toSavedAnswer({ answer, isAsked: true, score: null, verdict: "unmarked" }))
       .where(matching.teamsOwnAnswers({ id: attemptId, partId }));
 
-    return { asked: { answer, holdId: held.holdId, userId } };
+    return { asked: { answer, holdId, userId } };
   },
 });
 
@@ -113,32 +137,52 @@ const saveMark = defineOwnChange({
   },
 });
 
-async function gradeWithModel({
+/** What somebody types at work stays there, so a model reads it and what it says is kept for nobody else. */
+async function markWords({
   answer,
   holdId,
-  stepId,
+  screen,
   userId,
 }: {
   answer: LessonStepAnswer;
-  holdId: string;
-  stepId: string;
+  holdId: string | null;
+  screen: LoadedScreen | null;
   userId: string;
 }) {
-  const screen = await loadScreen(stepId);
-
   if (!screen || "outcome" in screen.loaded) {
     return null;
   }
 
+  if (!holdId) {
+    return findKnownVerdict(answer, screen);
+  }
+
   const { step } = screen.loaded;
+  const { lesson } = screen.row;
 
   return runUnderHold(holdId, () =>
-    gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true, userId }),
+    gradeLessonAnswer({ answer, lesson, staysPrivate: true, step, useModel: true, userId }),
   );
 }
 
-async function markAnswer({ company, marking }: { company: string; marking: Marking }) {
-  const started = await runOwnCapability({ capability: startMark, company, sent: marking });
+async function markAnswer({
+  answer,
+  company,
+  marking,
+}: {
+  answer: LessonStepAnswer;
+  company: string;
+  marking: Marking;
+}) {
+  // Read before the write opens.
+  const screen = await loadScreen(marking.stepId);
+  const isKnown = (await findKnownVerdict(answer, screen)) !== null;
+
+  const started = await runOwnCapability({
+    capability: startMark,
+    company,
+    sent: { ...marking, isKnown },
+  });
 
   if (started.status !== "ready") {
     return null;
@@ -150,8 +194,7 @@ async function markAnswer({ company, marking }: { company: string; marking: Mark
     return null;
   }
 
-  const { stepId } = marking;
-  const { data: verdict, error } = await safeAsync(() => gradeWithModel({ ...asked, stepId }));
+  const { data: verdict, error } = await safeAsync(() => markWords({ ...asked, screen }));
 
   if (error) {
     reportFailure("Failed to mark an answer in a given lesson", {
@@ -198,7 +241,7 @@ export async function answerGiven({
     data.outcome.status === "checked" &&
     !data.outcome.result.checked;
 
-  const result = isUnmarked ? await markAnswer({ company, marking }) : null;
+  const result = isUnmarked ? await markAnswer({ answer, company, marking }) : null;
 
   return result
     ? { data: { outcome: { result, status: "checked" } }, status: "ready" }

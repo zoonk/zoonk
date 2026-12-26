@@ -117,6 +117,7 @@ const PLAN_CHANGE_REASONS = [
   "notLanguage",
   "plusRequired",
   "tooCloseToExam",
+  "noOpenCard",
   "unresolved",
   "invalid",
 ] as const;

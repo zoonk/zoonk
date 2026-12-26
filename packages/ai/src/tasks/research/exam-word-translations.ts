@@ -1,3 +1,4 @@
+import { groupingMark, joinDigitGroups } from "@zoonk/utils/localized-number";
 import { ITEM_NUMBER, replaceEmDashes } from "@zoonk/utils/string";
 
 /** `asks` is what a written section asks, so a name that only numbers the section can say it. */
@@ -31,8 +32,15 @@ function listNumbers(text: string): string[] {
  */
 const COUNTED_WORD = /(?<![\d.,])(?:10|[1-9])(?![\d]|[.,]\d)/gu;
 
-/** What a translation lost of a line's numbers, and what it added: each must be empty. */
-function compareNumbers({ line, translation }: { line: string; translation: string }) {
+type NumberChanges = { added: string[]; lost: string[] };
+
+function compareWrittenNumbers({
+  line,
+  translation,
+}: {
+  line: string;
+  translation: string;
+}): NumberChanges {
   const added = listNumbers(translation);
 
   const lost = listNumbers(line).filter((number) => {
@@ -55,6 +63,46 @@ function compareNumbers({ line, translation }: { line: string; translation: stri
   }
 
   return { added, lost };
+}
+
+/**
+ * What a translation lost of a line's numbers, and what it added: each must be empty. A thousands
+ * mark can come, go or change ("1600", "1.600", "1,600"), so each side is also read without its
+ * own. Without the notice's language, its mark can be either.
+ */
+function compareNumbers({
+  language,
+  line,
+  noticeLanguage,
+  translation,
+}: {
+  language: string;
+  line: string;
+  noticeLanguage: string | null;
+  translation: string;
+}): NumberChanges {
+  const asWritten = compareWrittenNumbers({ line, translation });
+
+  const marks = noticeLanguage ? [groupingMark(noticeLanguage)] : [",", "."];
+  const lines = [line, ...marks.map((mark) => joinDigitGroups({ mark, text: line }))];
+
+  const translations = [
+    translation,
+    joinDigitGroups({ mark: groupingMark(language), text: translation }),
+  ];
+
+  const isSame = lines.some((lineText) =>
+    translations.some((translationText) => {
+      const { added, lost } = compareWrittenNumbers({
+        line: lineText,
+        translation: translationText,
+      });
+
+      return added.length === 0 && lost.length === 0;
+    }),
+  );
+
+  return isSame ? { added: [], lost: [] } : asWritten;
 }
 
 /** Writing systems as `Intl.Locale` names them, spelled as the Unicode scripts in them. */
@@ -104,10 +152,12 @@ type WordedLine = ExamWordLine & { number: number; translation: string };
 function findWordedLineProblems({
   language,
   lines,
+  noticeLanguage,
   testedLanguage,
 }: {
   language: string;
   lines: readonly WordedLine[];
+  noticeLanguage: string | null;
   testedLanguage: string | null;
 }): string[] {
   const scripts = [...listScripts(language), ...listScripts(testedLanguage)];
@@ -120,7 +170,7 @@ function findWordedLineProblems({
   return [
     ...lines.flatMap(({ kind, number, text, translation }) => {
       const { added, lost } = NUMBER_KINDS.has(kind)
-        ? compareNumbers({ line: text, translation })
+        ? compareNumbers({ language, line: text, noticeLanguage, translation })
         : { added: [], lost: [] };
 
       return [
@@ -145,10 +195,13 @@ function findWordedLineProblems({
 export function findExamWordingProblems({
   language,
   lines,
+  noticeLanguage = null,
   testedLanguage = null,
 }: {
   /** The app language the wording is for. */
   language: string;
+  /** The language and country the notice is written for, which say how it groups thousands. */
+  noticeLanguage?: string | null;
   lines: readonly (ExamWordLine & { translation: string })[];
   /** The language a language certificate tests; null for any other exam. */
   testedLanguage?: string | null;
@@ -156,6 +209,7 @@ export function findExamWordingProblems({
   return findWordedLineProblems({
     language,
     lines: lines.map((line, index) => ({ ...line, number: index + 1 })),
+    noticeLanguage,
     testedLanguage,
   });
 }
@@ -217,11 +271,13 @@ function findSharedNames(read: readonly ReadLine[]): string[] {
 export function readExamWordTranslations({
   language,
   lines,
+  noticeLanguage = null,
   output,
   testedLanguage = null,
 }: {
   language: string;
   lines: readonly ExamWordLine[];
+  noticeLanguage?: string | null;
   output: ExamWordOutput;
   testedLanguage?: string | null;
 }): { problems: string[]; words: Record<string, string> } {
@@ -245,7 +301,7 @@ export function readExamWordTranslations({
   return {
     problems: [
       ...read.flatMap(({ problem }) => problem ?? []),
-      ...findWordedLineProblems({ language, lines: worded, testedLanguage }),
+      ...findWordedLineProblems({ language, lines: worded, noticeLanguage, testedLanguage }),
       ...unknown.map((id) => `Translation ${id} matches no line`),
       ...findSharedNames(read),
     ],
