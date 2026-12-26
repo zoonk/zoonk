@@ -21,7 +21,7 @@ Nothing else opens these tables, and lint says so.
 | `ownDb`     | A capability of the person's, as `db`  | The company, the account and their person. It reads columns alone, so nothing leads to a colleague              |
 | `systemDb`  | The files `.oxlintrc.json` names       | The company. It joins both kinds: what finishes a work, what gives one, sweeps                                  |
 
-A door has `query`, `$count`, `insert`, `update`, `delete` and a `$groups` of its own, for a count, a latest day or a sum by some columns. It puts its filter on each before yours, and refuses what it can't put one on: raw SQL and `extras` in a read, an upsert, a table that isn't its own. In a file named in `.oxlintrc.json`, raw SQL and a plain `tx` get no filter, so the company goes in every condition by hand.
+A door has `query`, `$count`, `insert`, `update`, `delete` and a `$groups` of its own, for a count, a latest day or a sum by some columns. It puts its filter on each before yours, and refuses what it can't put one on: raw SQL and `extras` in a read, an upsert, a table that isn't its own. In a file named in `.oxlintrc.json`, raw SQL and a plain `tx` get no filter, so the company goes in every condition by hand. It also ends every list on the table's key, one you don't sort and one a relation brings included, so sort only by what its reader looks for. Beside the doors (lessons, documents, bills) you end it yourself, and lint says so.
 
 ## Declaring a capability
 
