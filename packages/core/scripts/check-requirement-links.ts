@@ -4,6 +4,8 @@ import { lawCards } from "../src/requirements/requirements";
 
 const REQUEST_TIMEOUT_MS = 60_000;
 
+const USER_AGENT = "Mozilla/5.0 (compatible; ZoonkBot/1.0; +https://www.zoonk.com)";
+
 const OK = 200;
 const ACCEPTED = 202;
 const FORBIDDEN = 403;
@@ -18,7 +20,10 @@ function getSite(url: string) {
 /** A site that sends scripts elsewhere, such as to a captcha, hasn't shown the page. */
 async function requestPage(url: string) {
   const { data: response, error } = await safeAsync(() =>
-    fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }),
+    fetch(url, {
+      headers: { "user-agent": USER_AGENT },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    }),
   );
 
   await response?.body?.cancel();
@@ -28,17 +33,20 @@ async function requestPage(url: string) {
   return { error, status: isAnotherSite ? FORBIDDEN : response?.status };
 }
 
-/** It asks as what it is. A site that wants a person gets one. */
 async function openPage(url: string) {
-  const { error, status } = await requestPage(getActAddress(url) ?? url);
+  const checked = getActAddress(url) ?? url;
+
+  const { error, status } = await requestPage(checked);
 
   if (status === OK) {
     return { answered: true, status: String(OK), url };
   }
 
-  return WANTS_A_PERSON.has(status)
-    ? { answered: true, status: "open it in a browser", url }
-    : { answered: false, status: error?.message ?? status, url };
+  if (WANTS_A_PERSON.has(status)) {
+    return { answered: true, status: "open it in a browser", url };
+  }
+
+  return { answered: false, status: error?.message ?? status, url };
 }
 
 /** All at once, governments drop most of the connections. */
