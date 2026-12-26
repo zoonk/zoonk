@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
 
     // A device language Zoonk lacks stays first in Android's configuration while the strings fall back
     // to English, so dates, language names and plurals would follow that language inside English copy.
-    @SuppressLint("AppBundleLocaleChanges") // It picks the device's language whose split Play installed, or the base's English.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         applyOverrideConfiguration(Configuration().apply { setLocale(newBase.resources.configuration.shownLocale()) })
