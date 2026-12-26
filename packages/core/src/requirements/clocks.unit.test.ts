@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listSaid } from "./claims";
-import { findRoundEnd, getClock } from "./clocks";
+import { findRoundEnd, getClock, listClocks } from "./clocks";
 import { findLawCard } from "./requirements";
 import { listTextsHere } from "./rules";
 import { type LawReader } from "./where";
@@ -54,6 +54,15 @@ describe(getClock, () => {
 
     expect(getClock(findCard("br-cipa"), members)).toMatchObject({ dueIn: null, everyMonths: 24 });
   });
+
+  it.each(["eu-job-safety", "eu-office-safety"])(
+    "never makes the day somebody starts of $0 in Portugal, whose law names no day for the training",
+    (id) => {
+      const clocks = listClocks(findCard(id), { place: { country: "PT" } });
+
+      expect(clocks.map(({ dueIn }) => dueIn)).toStrictEqual(clocks.map(() => null));
+    },
+  );
 
   it("repeats Germany’s lesson on chemicals every year and wants it signed, and says so of no other country", () => {
     const card = findCard("eu-chemicals");

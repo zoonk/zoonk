@@ -13,6 +13,16 @@ const whistleblowers = (article: string) => ({ article, text: WHISTLEBLOWER_DIRE
 
 const PROGRAM = directive("art. 16(c)");
 
+const FROM_50_OR_FINANCE = {
+  de: "50 oder mehr Beschäftigte, oder im Finanzbereich",
+  en: "50 or more workers, or in finance",
+  es: "50 personas o más, o en las finanzas",
+  fr: "50 salariés ou plus, ou dans la finance",
+  it: "50 lavoratori o più, o nella finanza",
+  pl: "50 lub więcej pracowników albo finanse",
+  pt: "50 pessoas ou mais, ou nas finanças",
+};
+
 const FROM_50 = {
   de: "Ab 50 Beschäftigten",
   en: "From 50 workers",
@@ -145,15 +155,15 @@ export const euCorruption: Requirement = {
         pl: "Uruchomić sposób zgłaszania",
         pt: "Abrir um canal de denúncia",
       },
-      when: FROM_50,
+      when: FROM_50_OR_FINANCE,
       words: {
-        de: "Ein Weg, Verstöße zu melden, ab 50 Beschäftigten. Im Finanzbereich und in einigen anderen Bereichen in jeder Größe",
-        en: "A way to report wrongdoing, from 50 workers. In finance and a few other fields, at any size",
-        es: "Un canal para denunciar infracciones, a partir de 50 personas. En las finanzas y algunos otros sectores, con cualquier tamaño",
-        fr: "Un moyen de signaler les infractions, à partir de 50 salariés. Dans la finance et quelques autres domaines, quelle que soit la taille",
-        it: "Un canale per segnalare le violazioni, da 50 lavoratori in su. Nella finanza e in pochi altri settori, con qualsiasi dimensione",
-        pl: "Sposób zgłaszania naruszeń, od 50 pracowników. W finansach i kilku innych branżach bez względu na wielkość",
-        pt: "Um canal para denunciar irregularidades, a partir de 50 pessoas. Nas finanças e em alguns outros setores, com qualquer dimensão",
+        de: "Ein Weg, Verstöße zu melden. Auch einige andere Bereiche brauchen ihn in jeder Größe",
+        en: "A way to report wrongdoing. A few other fields need one at any size too",
+        es: "Un canal para denunciar infracciones. Algunos otros sectores también lo necesitan con cualquier tamaño",
+        fr: "Un moyen de signaler les infractions. Quelques autres domaines en ont aussi besoin, quelle que soit la taille",
+        it: "Un canale per segnalare le violazioni. Serve anche in pochi altri settori, con qualsiasi dimensione",
+        pl: "Sposób zgłaszania naruszeń. W kilku innych branżach też jest potrzebny, bez względu na wielkość",
+        pt: "Um canal para denunciar irregularidades. Alguns outros setores também precisam dele, com qualquer dimensão",
       },
     },
   ],
@@ -375,13 +385,13 @@ export const euCorruption: Requirement = {
       {
         for: { places: [{ country: "FR" }] },
         words: {
-          de: "Ab 500 Beschäftigten und über 100 Millionen Euro Umsatz",
-          en: "From 500 employees and over €100 million in sales",
-          es: "Desde 500 empleados y más de 100 millones de euros en ventas",
-          fr: "À partir de 500 salariés et de plus de 100 millions d’euros de chiffre d’affaires",
-          it: "Da 500 dipendenti e oltre 100 milioni di euro di fatturato",
-          pl: "Od 500 pracowników i ponad 100 mln euro obrotu",
-          pt: "A partir de 500 empregados e mais de 100 milhões de euros em vendas",
+          de: "Ab 500 Beschäftigten und über 100 Millionen Euro Umsatz, allein oder in einem französischen Konzern",
+          en: "From 500 employees and over €100 million in sales, alone or in a French group",
+          es: "Desde 500 empleados y más de 100 millones de euros en ventas, sola o en un grupo francés",
+          fr: "À partir de 500 salariés et de plus de 100 millions d’euros de chiffre d’affaires, seule ou dans un groupe français",
+          it: "Da 500 dipendenti e oltre 100 milioni di euro di fatturato, da sola o in un gruppo francese",
+          pl: "Od 500 pracowników i ponad 100 mln euro obrotu, samodzielnie lub w grupie francuskiej",
+          pt: "A partir de 500 empregados e mais de 100 milhões de euros em vendas, sozinha ou num grupo francês",
         },
       },
     ],

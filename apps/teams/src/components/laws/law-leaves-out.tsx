@@ -1,26 +1,24 @@
 import { readWords } from "@/lib/read-words";
+import { listLeftOut, listOrdered } from "@zoonk/core/requirements/law-views";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules } from "@zoonk/core/requirements/rules";
-import { holdsFor } from "@zoonk/core/requirements/where";
+import { type Place } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 
 /** Whom a law doesn't ask, with its own words beside ours, so a company can hold them against itself. */
 export function LawLeavesOut({
-  card: { texts, who },
-  textIds,
+  card,
+  place,
 }: {
   card: LawCard;
-  /** Of the card's texts, those of the law's own place. */
-  textIds: readonly string[];
+  /** Where it's read for. None while nobody said, and then nothing is left out yet. */
+  place: Place | undefined;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  const shown = (who.leavesOut ?? []).flatMap(({ from, quote, words }) => {
-    const sources = from.filter(({ text }) => textIds.includes(text));
-    return sources.length > 0 ? [{ from: sources, quote, words }] : [];
-  });
+  const shown = place ? listLeftOut(card, place) : [];
 
   return (
     shown.length > 0 && (
@@ -39,7 +37,7 @@ export function LawLeavesOut({
                 className="border-border text-muted-foreground border-s-2 ps-3"
                 key={`${text}:${article}`}
               >
-                {quote ?? texts.find(({ id }) => id === text)?.articles?.[article]}
+                {quote ?? card.texts.find(({ id }) => id === text)?.articles?.[article]}
               </blockquote>
             ))}
           </div>
@@ -54,14 +52,12 @@ export function LawWhomMore({ card, rules }: { card: LawCard; rules: LawRules })
   const t = useExtracted();
   const locale = useAppLocale();
 
-  const ordered = (card.orderedFor ?? []).filter(
-    (clause) => holdsFor(clause, { place: rules.place }) !== "no",
-  );
+  const ordered = listOrdered(card, rules.place);
 
   return (
     <>
       <div className="teams-law-out">
-        <LawLeavesOut card={card} textIds={rules.texts} />
+        <LawLeavesOut card={card} place={rules.place} />
       </div>
       {ordered.length > 0 && (
         <>

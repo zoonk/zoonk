@@ -276,7 +276,7 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
             card={card}
             rules={rules}
           >
-            <LawLeavesOut card={card} textIds={rules?.texts ?? []} />
+            <LawLeavesOut card={card} place={rules?.place} />
           </LawFacts>
         }
       >

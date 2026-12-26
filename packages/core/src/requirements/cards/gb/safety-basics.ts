@@ -210,7 +210,10 @@ export const gbSafetyBasics: Requirement = {
     ],
     leavesOut: [
       {
-        from: [{ article: "regulation 2(1)", text: SAFETY_REGULATIONS.id }],
+        from: [
+          { article: "regulation 2(1)", text: SAFETY_REGULATIONS.id },
+          { article: "regulation 2(1)", text: SAFETY_NORTHERN_IRELAND.id },
+        ],
         words: { en: "A ship’s crew, for their normal work on board" },
       },
     ],

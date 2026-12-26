@@ -38,30 +38,47 @@ export const ITALY_FIRST: LawGroup["first"][number] = {
   kind: "says",
   limits: [{ days: 0 }],
   words: {
-    de: "Restaurants, Hotels und einfache Saisonarbeit auf dem Land haben 30 Tage, um sie abzuschließen.",
-    en: "Restaurants, hotels and simple seasonal farm work have 30 days to finish it.",
-    es: "Los restaurantes, los hoteles y el trabajo agrícola sencillo de temporada tienen 30 días para terminarla.",
-    fr: "Les restaurants, les hôtels et le travail agricole saisonnier simple ont 30 jours pour la terminer.",
-    it: "Ristoranti, bar, alberghi e lavori agricoli stagionali semplici hanno 30 giorni per concluderla.",
-    pl: "Restauracje, hotele i proste sezonowe prace rolne mają 30 dni na jej ukończenie.",
-    pt: "Os restaurantes, os hotéis e o trabalho agrícola sazonal simples têm 30 dias para a terminar.",
+    de: "Restaurants, Hotels und einfache Saisonarbeit auf dem Land haben 30 Tage, um sie abzuschließen. Kurze Saisonverträge haben weniger Zeit.",
+    en: "Restaurants, hotels and simple seasonal farm work have 30 days to finish it. Short seasonal contracts have less time.",
+    es: "Los restaurantes, los hoteles y el trabajo agrícola sencillo de temporada tienen 30 días para terminarla. Los contratos cortos de temporada, menos.",
+    fr: "Les restaurants, les hôtels et le travail agricole saisonnier simple ont 30 jours pour la terminer. Les contrats saisonniers courts ont moins de temps.",
+    it: "Ristoranti, bar, alberghi e lavori agricoli stagionali semplici hanno 30 giorni per concluderla. I contratti stagionali brevi hanno meno tempo.",
+    pl: "Restauracje, hotele i proste sezonowe prace rolne mają 30 dni na jej ukończenie. Krótkie umowy sezonowe mają mniej czasu.",
+    pt: "Os restaurantes, os hotéis e o trabalho agrícola sazonal simples têm 30 dias para a terminar. Os contratos sazonais curtos têm menos tempo.",
   },
 };
 
+/** Its law ties the day to telling people about the dangers, so none is made of it for the training. */
 export const PORTUGAL_FIRST: LawGroup["first"][number] = {
-  countedFrom: "firstDay",
+  countedFrom: "event",
   for: PORTUGAL,
   from: [cite(PORTUGAL_SAFETY, "artigo 19.º, n.º 2")],
   kind: "says",
-  limits: [{ days: 0 }],
+  limits: [],
   words: {
-    de: "Der Tag gilt für die Information über die Gefahren. Für die Schulung nennt das Gesetz keinen.",
-    en: "That’s when people are told about the dangers. For the training, the law names no day.",
-    es: "Es el día de informar sobre los riesgos. Para la formación, la ley no da un plazo.",
-    fr: "C’est le jour où l’on informe des risques. Pour la formation, la loi ne donne pas de date.",
-    it: "È il giorno in cui si informa sui rischi. Per la formazione la legge non indica una data.",
-    pl: "To dzień na informację o zagrożeniach. Dla szkolenia ustawa nie podaje terminu.",
-    pt: "É o dia de informar sobre os riscos. Para a formação, a lei não indica um dia.",
+    de: "Für die Schulung nennt das Gesetz keinen Tag. Über die Gefahren informiert ihr bei der Einstellung.",
+    en: "The law names no day for the training. People are told about the dangers when they’re hired.",
+    es: "La ley no da un plazo para la formación. De los riesgos se informa al contratar.",
+    fr: "La loi ne donne pas de date pour la formation. On informe des risques à l’embauche.",
+    it: "La legge non indica una data per la formazione. Dei rischi si informa all’assunzione.",
+    pl: "Ustawa nie podaje terminu szkolenia. O zagrożeniach informuje się przy zatrudnieniu.",
+    pt: "A lei não indica um dia para a formação. Sobre os riscos, informa-se na admissão.",
+  },
+};
+
+export const PORTUGAL_AGAIN: LawGroup["again"][number] = {
+  for: PORTUGAL,
+  from: [cite(PORTUGAL_SAFETY, "artigo 20.º, n.º 2")],
+  kind: "says",
+  months: "inWords",
+  words: {
+    de: "Das Gesetz nennt keine Zahl. Wer Aufgaben in der Sicherheit hat, wird laufend geschult.",
+    en: "The law gives no number. Whoever is given safety duties keeps being trained.",
+    es: "La ley no da un número. Quien tiene tareas de seguridad se forma de manera permanente.",
+    fr: "La loi ne donne pas de chiffre. Qui est chargé de la sécurité est formé en continu.",
+    it: "La legge non dà un numero. Chi ha compiti di sicurezza si forma in modo permanente.",
+    pl: "Ustawa nie podaje liczby. Osoby z zadaniami bhp szkolą się stale.",
+    pt: "A lei não dá um número. Quem tem funções de segurança recebe formação permanente.",
   },
 };
 
@@ -123,7 +140,7 @@ const EVERYBODY_AT_WORK: LawGroup = {
       months: "inWords",
       words: WHEN_NEEDED,
     },
-    { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+    PORTUGAL_AGAIN,
     {
       from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")],
       kind: "says",
@@ -197,7 +214,7 @@ const EVERYBODY_AT_WORK: LawGroup = {
 };
 
 /** Twice as often as everybody else, in an office too. */
-const GERMANY_UNDER_18: LawGroup = {
+export const GERMANY_UNDER_18: LawGroup = {
   again: [{ from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 2")], kind: "says", months: 6 }],
   first: [
     {
@@ -399,7 +416,7 @@ const POLAND_TRAINED = {
   starts: [NOT_READ],
 } satisfies Partial<LawGroup>;
 
-const POLAND_LEADERS: LawGroup = {
+export const POLAND_LEADERS: LawGroup = {
   ...POLAND_TRAINED,
   again: [{ from: [cite(POLAND_SAFETY, "§ 15 ust. 2")], kind: "says", months: 60 }],
   first: [

@@ -95,7 +95,7 @@ async function ReadyLaw(props: Props) {
     <>
       <LawColumns aside={<LawFacts card={card} rules={rules} />}>
         {notForHere && <NotForHere company={address} notForHere={notForHere} />}
-        <LawWhom card={card} textIds={rules.texts} whom={whom} />
+        <LawWhom card={card} place={rules.place} whom={whom} />
         <LawLines
           askIds={askIds}
           card={card}

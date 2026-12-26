@@ -241,6 +241,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("(3)")],
     leavesOut: [
       {
+        for: { places: [DELAWARE] },
         from: [{ article: "(g) and (g)(6)", text: DE_711A.id }],
         words: {
           en: "In Delaware, contractors, applicants and whoever has been there under 6 months",

@@ -212,6 +212,7 @@ export const usHotels: LawWithoutCourse = describeLaw({
     ],
     leavesOut: [
       {
+        for: { places: [MINNESOTA] },
         from: [{ article: "subdivision 3", text: MN_HOTELS.id }],
         words: {
           en: "In Minnesota, whoever only works in the restaurant or catering, or never meets guests or goes into their rooms",
@@ -219,6 +220,7 @@ export const usHotels: LawWithoutCourse = describeLaw({
         },
       },
       {
+        for: { places: [NEW_YORK] },
         from: [{ article: "(1)(a)", text: NY_HOTELS.id }],
         words: {
           en: "In New York, a place with 5 rooms or fewer where the owner lives, or one the law treats as a home",
@@ -226,6 +228,7 @@ export const usHotels: LawWithoutCourse = describeLaw({
         },
       },
       {
+        for: { places: [VIRGINIA] },
         from: [{ article: "(A)", text: VA_HOTELS.id }],
         quote: '"Hotel" does not include a short-term rental property',
         words: {

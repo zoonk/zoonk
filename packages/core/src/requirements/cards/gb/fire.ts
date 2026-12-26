@@ -232,7 +232,7 @@ export const gbFire: Requirement = {
           { country: "GB", region: "NIR" },
         ],
         words: {
-          en: "Scotland and Northern Ireland have their own rules, and ask for the same training.",
+          en: "Scotland and Northern Ireland have their own rules, and ask for the same training. We haven’t read whom they leave out.",
         },
       },
     ],
@@ -243,6 +243,7 @@ export const gbFire: Requirement = {
     ],
     leavesOut: [
       {
+        for: { places: ENGLAND_AND_WALES },
         from: [{ article: "article 6(1)(c)", text: FIRE_ORDER.id }],
         words: { en: "A ship, for its crew’s normal work on board" },
       },

@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
-import { UNITED_KINGDOM } from "./places";
+import { GREAT_BRITAIN, NORTHERN_IRELAND, UNITED_KINGDOM } from "./places";
 import { DANGEROUS_GOODS, DANGEROUS_GOODS_LEFT_OUT } from "./texts/dangerous-work";
 
 const RULE = [{ article: "Moving dangerous goods", text: DANGEROUS_GOODS.id }];
@@ -43,9 +43,16 @@ export const gbDangerousGoods: LawWithoutCourse = describeLaw({
   subject: "dangerousGoods",
   texts: [DANGEROUS_GOODS, DANGEROUS_GOODS_LEFT_OUT],
   who: {
+    alsoIn: [
+      {
+        places: [NORTHERN_IRELAND],
+        words: { en: "We haven’t read whom Northern Ireland’s rules leave out." },
+      },
+    ],
     from: [...RULE, { article: "ADR exemptions", text: DANGEROUS_GOODS_LEFT_OUT.id }],
     leavesOut: [
       {
+        for: { places: GREAT_BRITAIN },
         from: [{ article: "ADR exemptions", text: DANGEROUS_GOODS_LEFT_OUT.id }],
         words: { en: "A driver taking some along to use on a job" },
       },
