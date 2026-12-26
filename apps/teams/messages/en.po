@@ -145,6 +145,7 @@ msgstr "Read it"
 #: src/app/[lang]/(app)/c/[company]/(places)/people/teams/[group]/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/teams/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/waiting/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/[day]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/app/people-back.ts
 #: src/components/people/group-people.tsx
@@ -595,6 +596,7 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Settings"
 
+#: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/[day]/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/page.tsx
 #: src/components/settings/settings-places.ts
 msgctxt "bNyQ8N"
@@ -951,6 +953,11 @@ msgstr "{company} opens soon"
 msgctxt "58RHxM"
 msgid "We told them. We’ll write to you when they say yes."
 msgstr "We told them. We’ll write to you when they say yes."
+
+#: src/app/[lang]/(app)/waiting/page.tsx
+msgctxt "0VqeeE"
+msgid "We’re letting them know. We’ll write to you when they say yes."
+msgstr "We’re letting them know. We’ll write to you when they say yes."
 
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "ZoS5lr"
@@ -1332,6 +1339,7 @@ msgstr "{count, plural, one {# person, and whoever joins later} other {# people,
 
 #: src/components/approve/proposal.tsx
 #: src/components/billing/bill-lines.tsx
+#: src/components/billing/people-bill.tsx
 #: src/components/company/fact-rows.tsx
 #: src/components/people/people-found.tsx
 #: src/components/required/inspector-view.tsx
@@ -1449,6 +1457,7 @@ msgstr "{from} – {to}"
 
 #. On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.
 #: src/components/billing/bill-lines.tsx
+#: src/components/billing/people-bill.tsx
 msgctxt "91Xwni"
 msgid "Except {days}"
 msgstr "Except {days}"
@@ -1552,6 +1561,30 @@ msgctxt "gVzoS7"
 msgid "since {date}"
 msgstr "since {date}"
 
+#: src/components/billing/people-bill.tsx
+#: src/components/give/give-when.tsx
+msgctxt "UA5qaX"
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# day} other {# days}}"
+
+#. Under what a company pays for its people. {dates} are the days of the bill, such as Dec 1 – Dec 31, and {price} is for one person who's there on all of them.
+#: src/components/billing/people-bill.tsx
+msgctxt "1mnZWW"
+msgid "{dates}, {price} each for {count, plural, one {# day} other {# days}}"
+msgstr "{dates}, {price} each for {count, plural, one {# day} other {# days}}"
+
+#. On what a company pays for its people: nobody pays for a day only one person was there.
+#: src/components/billing/people-bill.tsx
+msgctxt "kktASH"
+msgid "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
+msgstr "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
+
+#. The last row of what each person came to on a past bill: people the company doesn't keep anymore, or days that changed later. The bill itself never changes.
+#: src/components/billing/people-bill.tsx
+msgctxt "z-xFTu"
+msgid "Changed since this bill"
+msgstr "Changed since this bill"
+
 #: src/components/billing/plan-actions.tsx
 msgctxt "xcdnrF"
 msgid "Cancel the plan"
@@ -1619,6 +1652,7 @@ msgid "From {day}, {price} for everybody"
 msgstr "From {day}, {price} for everybody"
 
 #: src/components/billing/plan-notice.tsx
+#: src/components/give/give-link.tsx
 msgctxt "pJEzFF"
 msgid "{price} for each person, each month"
 msgstr "{price} for each person, each month"
@@ -1758,6 +1792,18 @@ msgstr "Bring your team in"
 msgctxt "6YJFeU"
 msgid "{name} has to add a card"
 msgstr "{name} has to add a card"
+
+#. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
+#: src/components/billing/use-price.ts
+msgctxt "XMarxk"
+msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
+msgstr "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
+
+#. On a company's Plan and bills page, for somebody who runs its training. The names of whoever sees them are under it.
+#: src/components/billing/who-sees-bills.tsx
+msgctxt "89bDTb"
+msgid "{count, plural, one {Only the owner sees what your company pays.} other {Only the owners see what your company pays.}}"
+msgstr "{count, plural, one {Only the owner sees what your company pays.} other {Only the owners see what your company pays.}}"
 
 #: src/components/company/already-open.tsx
 msgctxt "aWnToj"
@@ -1989,6 +2035,12 @@ msgstr "Cancel"
 msgctxt "TO_upI"
 msgid "We get your company’s name, logo and color from it."
 msgstr "We get your company’s name, logo and color from it."
+
+#. The empty field's example of somebody's email at work.
+#: src/components/company/work-email.tsx
+msgctxt "VvR2rk"
+msgid "you@company.com"
+msgstr "you@company.com"
 
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
@@ -2816,6 +2868,12 @@ msgctxt "goDbKV"
 msgid "Only the warehouse does this"
 msgstr "Only the warehouse does this"
 
+#. Puts everything a document says that a course doesn't in it.
+#: src/components/courses/left-out.tsx
+msgctxt "hq6gPF"
+msgid "{count, plural, one {Add} =2 {Add both} other {Add all #}}"
+msgstr "{count, plural, one {Add} =2 {Add both} other {Add all #}}"
+
 #. Title over rules of a document that are about something else than the course.
 #: src/components/courses/left-out.tsx
 msgctxt "N8Zr4w"
@@ -2826,12 +2884,6 @@ msgstr "About something else"
 msgctxt "lJtdhA"
 msgid "Leave them all out"
 msgstr "Leave them all out"
-
-#. Puts everything a document says that a course doesn't in it.
-#: src/components/courses/left-out.tsx
-msgctxt "hq6gPF"
-msgid "{count, plural, one {Add} =2 {Add both} other {Add all #}}"
-msgstr "{count, plural, one {Add} =2 {Add both} other {Add all #}}"
 
 #: src/components/courses/new-course.tsx
 msgctxt "f0Sf6g"
@@ -3278,6 +3330,7 @@ msgstr "Give it to whoever joins"
 #. Gives a course to people or teams at work. The next step asks who.
 #: src/components/give/give-footer.tsx
 #: src/components/give/give.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/path/open-give-month.tsx
 #: src/components/required/give-law.tsx
 #: src/components/required/requirement-menu.tsx
@@ -3490,11 +3543,6 @@ msgstr "No date"
 msgctxt "BKKjuW"
 msgid "The day they start"
 msgstr "The day they start"
-
-#: src/components/give/give-when.tsx
-msgctxt "UA5qaX"
-msgid "{days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, one {# day} other {# days}}"
 
 #: src/components/give/give-who.tsx
 msgctxt "hvH0rZ"
@@ -4762,6 +4810,12 @@ msgstr "Chapters"
 msgctxt "U3WOFC"
 msgid "Another chapter"
 msgstr "Another chapter"
+
+#. Over the button that gives a course, whose press shows what a plan costs.
+#: src/components/library/course-choice.tsx
+msgctxt "6YSmcg"
+msgid "Your company needs a plan to give this to somebody."
+msgstr "Your company needs a plan to give this to somebody."
 
 #: src/components/library/course-choice.tsx
 #: src/components/library/found-courses.tsx
@@ -6216,6 +6270,12 @@ msgctxt "1lirAT"
 msgid "Or paste their names"
 msgstr "Or paste their names"
 
+#. The empty field's example of a list of people, one on each line: a name, an email and a team. Use names and an address people write in this language, and keep the two lines.
+#: src/components/people/bring-people.tsx
+msgctxt "XoVOJz"
+msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
+msgstr "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
+
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
 #: src/components/people/group-menu.tsx
@@ -6277,6 +6337,24 @@ msgstr "{count, number} more"
 msgctxt "Buoxje"
 msgid "{count, plural, one {New team: {names}} other {New teams: {names}}}"
 msgstr "{count, plural, one {New team: {names}} other {New teams: {names}}}"
+
+#. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
+#: src/components/people/list-notes.tsx
+msgctxt "yfUUxj"
+msgid "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}"
+msgstr "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}"
+
+#. A list of people had columns with no name over them that we couldn't read, such as a role.
+#: src/components/people/list-notes.tsx
+msgctxt "ghnicP"
+msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
+msgstr "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
+
+#. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
+#: src/components/people/list-notes.tsx
+msgctxt "eihCD_"
+msgid "Not used: {words}"
+msgstr "Not used: {words}"
 
 #. People of a list who can't be invited by email. {names} is their names.
 #: src/components/people/list-notes.tsx
@@ -6603,6 +6681,11 @@ msgid "Your link is ready"
 msgstr "Your link is ready"
 
 #: src/components/people/send-link.tsx
+msgctxt "1WbJyD"
+msgid "It works until {day}. People get in once you say yes and your plan starts."
+msgstr "It works until {day}. People get in once you say yes and your plan starts."
+
+#: src/components/people/send-link.tsx
 #: src/components/send/link-sent.tsx
 msgctxt "RSjjaa"
 msgid "It works until {day}. Nobody gets in before you say yes."
@@ -6620,9 +6703,9 @@ msgid "A link for your group chat"
 msgstr "A link for your group chat"
 
 #: src/components/people/send-link.tsx
-msgctxt "AQD9V6"
-msgid "How many people are in it?"
-msgstr "How many people are in it?"
+msgctxt "G2BS-D"
+msgid "How many people will join?"
+msgstr "How many people will join?"
 
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
@@ -7994,6 +8077,12 @@ msgstr "That file is over 4 MB. Leave only the list in it."
 msgctxt "pO27k9"
 msgid "Paste your list"
 msgstr "Paste your list"
+
+#. The empty field's example of a list of past training, one on each line: a name, a course and a day. Use names and a date people write in this language, and keep the two lines.
+#: src/components/required/bring-past.tsx
+msgctxt "tePsCx"
+msgid "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"
+msgstr "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"
 
 #. Label of a field: what a certificate is for, such as First aid.
 #: src/components/required/certificate-fields.tsx
@@ -9948,12 +10037,6 @@ msgstr "Try it yourself first"
 msgctxt "gKz7K-"
 msgid "The lessons"
 msgstr "The lessons"
-
-#. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
-#: src/components/send/send-to-chat.tsx
-msgctxt "XMarxk"
-msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
 
 #. The name a small company's one team gets when its owner sends the first link to a group chat.
 #: src/components/send/send-to-chat.tsx
