@@ -15,6 +15,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
   changes: [
     {
       from: [{ article: "Portaria MTE 737/2026, art. 5º", text: NR_10_NEXT.id }],
@@ -27,30 +29,49 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       words: { en: "June 1, 2027: NR-10 changes", pt: "1º de junho de 2027: a NR-10 muda" },
     },
   ],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [{ article: "10.8.8.2", text: NR_10.id }], kind: "says", months: 24 }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "10.8.8", text: NR_10.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "10.1.2 e 10.8.8", text: NR_10.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["electricity"] }],
+      starts: [
+        {
+          from: [{ article: "10.1.2 e 10.8.8", text: NR_10.id }],
+          kind: "says",
+          words: {
+            en: "Somebody changes jobs, or comes back after more than 3 months away",
+            pt: "Alguém muda de função ou volta depois de mais de 3 meses fora",
+          },
+        },
+      ],
+      who: {
+        en: "Whoever works on electrical installations",
+        pt: "Quem trabalha em instalações elétricas",
+      },
+    },
+  ],
   id: "br-electricity",
   languages: ["pt"],
   name: { en: "Work with electricity", pt: "Trabalho com eletricidade" },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "BR" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "electricity",
   texts: [NR_10, NR_10_NEXT],
-
-  when: {
-    again: [{ from: [{ article: "10.8.8.2", text: NR_10.id }], months: 24 }],
-    first: [{ countedFrom: "newRole", days: 0, from: [{ article: "10.8.8", text: NR_10.id }] }],
-    words: {
-      en: "Before starting, and every 2 years. Also when somebody changes jobs or is away for more than 3 months.",
-      pt: "Antes de começar, e a cada 2 anos. Também quando alguém muda de função ou fica mais de 3 meses fora.",
-    },
-  },
   who: {
-    conditions: [{ work: ["electricity"] }],
     from: [{ article: "10.1.2 e 10.8.8", text: NR_10.id }],
-    people: {
-      en: "Whoever works on electrical installations",
-      pt: "Quem trabalha em instalações elétricas",
-    },
     words: {
       en: "Every company where somebody installs, repairs or works close to electrical installations. Turning on a lamp or a machine doesn’t count.",
       pt: "Toda empresa onde alguém instala, conserta ou trabalha perto de instalações elétricas. Ligar uma lâmpada ou uma máquina não conta.",

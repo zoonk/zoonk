@@ -89,7 +89,9 @@ export const deEqualTreatment: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
   coming: [
     {
@@ -98,6 +100,21 @@ export const deEqualTreatment: Requirement = {
         de: "Das AGG wird geändert: vier statt zwei Monate, um Ansprüche geltend zu machen. Der Bundestag hat die Reform im Dezember 2026 beschlossen. Der Bundesrat fehlt noch, und einen Starttermin gibt es noch nicht.",
         en: "Germany is changing this law: 4 months to claim instead of 2. The Bundestag passed the reform in December 2026. The Bundesrat still has to vote, and there’s no day yet for when it starts.",
       },
+    },
+  ],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [AGG.id] }],
+      first: [{ kind: "silent", read: [AGG.id] }],
+      from: [TRAINING, source("§ 6 Abs. 1 und 2")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [AGG.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { de: "Alle, auch Auszubildende", en: "Everybody, trainees included" },
     },
   ],
   id: "de-equal-treatment",
@@ -157,41 +174,25 @@ export const deEqualTreatment: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [TRAINING],
-    words: {
-      de: "Ja. Das Gesetz will eine geeignete Schulung und schreibt keine Form vor.",
-      en: "Yes. The law wants suitable training and sets no format.",
+  online: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      words: {
+        de: "Ja. Das Gesetz will eine geeignete Schulung und schreibt keine Form vor.",
+        en: "Yes. The law wants suitable training and sets no format.",
+      },
     },
-  },
+  ],
   places: [{ country: "DE" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      de: "Das Gesetz nennt kein Dokument. Haltet fest, wann es war, was dran war und wer dabei war.",
-      en: "The law names no document. Keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [AGG.id] }],
+    keeps: [{ kind: "silent", read: [AGG.id] }],
   },
   subject: "equalTreatment",
   texts: [AGG, STGB_184I, HILFETELEFON, ARBGG_61B, AGG_REFORM],
-  time: {
-    minimum: [],
-    words: { de: "Das Gesetz legt keine Stundenzahl fest.", en: "The law sets no hours." },
-  },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      de: "Das Gesetz nennt keine Frist und sagt nicht, wie oft.",
-      en: "The law sets no date and doesn’t say how often.",
-    },
-  },
   who: {
-    conditions: [],
     from: [TRAINING, source("§ 6 Abs. 1 und 2")],
-    people: { de: "Alle, auch Auszubildende", en: "Everybody, trainees included" },
     words: {
       de: "Jeder Betrieb, egal wie groß. Er soll allen klarmachen, dass Benachteiligung verboten ist, am besten in einer Schulung. Das Gesetz rechnet ihm eine geeignete Schulung an.",
       en: "Every company, of any size. It should make clear to everybody that discrimination is forbidden, above all through training. The law counts suitable training in its favor.",

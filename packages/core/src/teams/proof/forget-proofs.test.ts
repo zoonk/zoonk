@@ -127,7 +127,7 @@ describe("how long a proof is kept", () => {
 
     await expect(readKept()).resolves.toStrictEqual(new Set([chicago, clinic, unknown]));
 
-    await say({ work: ["forklifts"] });
+    await say({ lawFacts: { is: { handlesHealthRecords: false }, not: ["healthCare"] }, work: [] });
     await client.update(tables.teamsPeople).set({ place: null });
 
     await expect(readKept()).resolves.toStrictEqual(new Set([unknown]));

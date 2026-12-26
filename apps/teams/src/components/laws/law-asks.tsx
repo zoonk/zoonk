@@ -1,4 +1,4 @@
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
@@ -36,7 +36,11 @@ function Where({ ask, course }: Pick<OfLaw, "course"> & { ask: Ask }) {
   );
 }
 
-function AskList({ asks, course }: Pick<OfLaw, "course"> & { asks: readonly Ask[] }) {
+function AskList({
+  asks,
+  course,
+  groups,
+}: Pick<OfLaw, "course"> & { asks: readonly Ask[]; groups: LawCard["groups"] }) {
   const locale = useAppLocale();
   const words = useConditionWords();
 
@@ -46,7 +50,7 @@ function AskList({ asks, course }: Pick<OfLaw, "course"> & { asks: readonly Ask[
         <li key={ask.id}>
           <span>
             {readWords(ask.words, locale)}
-            {ask.for && <small>{words(ask.for)}</small>}
+            {ask.for && <small>{words(ask.for, groups)}</small>}
           </span>
           <Where ask={ask} course={course} />
         </li>
@@ -61,11 +65,15 @@ export function LawAsks({ card, course }: OfLaw) {
 
   return (
     <>
-      <AskList asks={card.asks.filter(({ by }) => by !== "company")} course={course} />
+      <AskList
+        asks={card.asks.filter(({ by }) => by !== "company")}
+        course={course}
+        groups={card.groups}
+      />
       {company.length > 0 && (
         <>
           <p className="teams-law-yours">{t("Your company does these itself")}</p>
-          <AskList asks={company} course={course} />
+          <AskList asks={company} course={course} groups={card.groups} />
         </>
       )}
     </>

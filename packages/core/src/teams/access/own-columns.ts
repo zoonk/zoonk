@@ -11,6 +11,7 @@ export const SHOWN = {
     "id",
     "kind",
     "language",
+    "lawGroup",
     "newsVersion",
     "pathId",
     "showOne",

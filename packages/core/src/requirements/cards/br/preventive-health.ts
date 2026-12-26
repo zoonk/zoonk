@@ -72,8 +72,25 @@ export const brPreventiveHealth: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [LEI_15377.id] }],
+      first: [{ kind: "silent", read: [LEI_15377.id] }],
+      from: [INFORM, { article: "art. 1º e 3º", text: LEI_15377.id }],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [LEI_15377.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Every employee", pt: "Quem tem carteira assinada" },
+    },
+  ],
   id: "br-preventive-health",
   languages: ["pt"],
   lessons: [
@@ -109,21 +126,20 @@ export const brPreventiveHealth: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [INFORM],
-    words: {
-      en: "The information can be on a screen, since the law names no format. It also asks for awareness campaigns, and those are up to the company.",
-      pt: "A informação pode estar numa tela, porque a lei não cita um formato. Ela também pede ações de conscientização, e essas são da empresa.",
+  online: [
+    {
+      from: [INFORM],
+      kind: "says",
+      words: {
+        en: "The information can be on a screen, since the law names no format. It also asks for awareness campaigns, and those are up to the company.",
+        pt: "A informação pode estar numa tela, porque a lei não cita um formato. Ela também pede ações de conscientização, e essas são da empresa.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The law doesn’t say. Keep the date, what was sent and to whom.",
-      pt: "A lei não diz. Guarde a data, o que foi enviado e para quem.",
-    },
+    keepFor: [{ kind: "silent", read: [LEI_15377.id] }],
+    keeps: [{ kind: "silent", read: [LEI_15377.id] }],
   },
   subject: "preventiveHealth",
   texts: [
@@ -135,20 +151,8 @@ export const brPreventiveHealth: Requirement = {
     HEALTH_PROSTATE,
     SECOM_SCREENING,
   ],
-  time: { minimum: [], words: { en: "The law sets no hours.", pt: "A lei não define horas." } },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The law sets no date and doesn’t say how often. It has applied since April 6, 2026.",
-      pt: "A lei não define um prazo nem de quanto em quanto tempo. Ela vale desde 6 de abril de 2026.",
-    },
-  },
   who: {
-    conditions: [],
     from: [INFORM, { article: "art. 1º e 3º", text: LEI_15377.id }],
-    people: { en: "Every employee", pt: "Quem tem carteira assinada" },
     words: {
       en: "Every company with employees, of any size. The law asks the company to inform people, not to give a course.",
       pt: "Toda empresa com pessoas empregadas, de qualquer tamanho. A lei pede que a empresa informe, não que dê um curso.",

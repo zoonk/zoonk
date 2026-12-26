@@ -65,8 +65,27 @@ export const brAiAtWork: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "goodPractice",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [CERT_AI.id] }],
+      first: [{ kind: "silent", read: [CERT_AI.id] }],
+      from: [
+        leaflet("Respeite as regras da empresa para uso de IA"),
+        { article: "art. 1º e 6º", text: LGPD.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "silent", read: [CERT_AI.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever uses AI at work", pt: "Quem usa IA no trabalho" },
+    },
+  ],
   id: "br-ai-at-work",
   languages: ["pt"],
   lessons: [
@@ -100,44 +119,19 @@ export const brAiAtWork: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: {
-      en: "Yes. We found no rule on the format.",
-      pt: "Sim. Não encontramos uma regra sobre o formato.",
-    },
-  },
+  online: [{ kind: "silent", read: [CERT_AI.id] }],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. Keep the date, what was taught and who took it.",
-      pt: "Não encontramos uma regra. Guarde a data, o que foi ensinado e quem participou.",
-    },
+    keepFor: [{ kind: "silent", read: [CERT_AI.id] }],
+    keeps: [{ kind: "silent", read: [CERT_AI.id] }],
   },
   subject: "aiAtWork",
   texts: [CERT_AI, LGPD],
-  time: {
-    minimum: [],
-    words: { en: "We found no rule on hours.", pt: "Não encontramos uma regra sobre horas." },
-  },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The company decides. We found no rule with a date.",
-      pt: "A empresa decide. Não encontramos uma regra com prazo.",
-    },
-  },
   who: {
-    conditions: [],
     from: [
       leaflet("Respeite as regras da empresa para uso de IA"),
       { article: "art. 1º e 6º", text: LGPD.id },
     ],
-    people: { en: "Whoever uses AI at work", pt: "Quem usa IA no trabalho" },
     words: {
       en: "We found no law in Brazil that orders training on AI. Data protection law still applies to the personal data people type into it.",
       pt: "Não encontramos uma lei no Brasil que obrigue um treinamento sobre IA. A LGPD continua valendo para os dados pessoais que as pessoas digitam nela.",

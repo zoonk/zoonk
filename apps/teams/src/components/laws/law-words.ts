@@ -1,11 +1,13 @@
 import { useWorkWords } from "@/components/company/work-words";
 import { type LawPlace } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { getRegionName } from "@/lib/regions";
 import {
+  COMPANY_FACTS,
   type CompanyFact,
+  type LawGroup,
   type RequirementCondition,
   type RequirementPlace,
-  type RequirementRole,
 } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
@@ -72,47 +74,14 @@ export function useLawPlaceName(): (place: RequirementPlace) => string {
   };
 }
 
-function useRoleNames(): Record<RequirementRole, string> {
-  const t = useExtracted();
-
-  return {
-    aiOverseer: t("Whoever oversees the AI"),
-    callCenterManager: t("Whoever manages the calls"),
-    callCenterOperator: t("Whoever answers calls"),
-    checkoutOperator: t("Whoever works at the checkout"),
-    cipaMember: t({
-      description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
-      message: "CIPA members",
-    }),
-    constructionWorker: t("Whoever works on a building site"),
-    director: t("Directors"),
-    equipmentWearer: t("Whoever wears protective equipment"),
-    firstAider: t("First-aiders"),
-    foodHandler: t("Whoever handles food"),
-    foodLead: t("Whoever is in charge of the food"),
-    forkliftDriver: t("Whoever drives a forklift"),
-    heightWorker: t("Whoever works up high"),
-    kitchenCleaner: t("Whoever cleans the kitchen"),
-    machineMaintainer: t("Whoever repairs or cleans machines"),
-    machineOperator: t("Whoever runs a machine"),
-    manager: t("Whoever leads people"),
-    nr5Representative: t({
-      description:
-        "NR-5 is a Brazilian safety rule. In a small company one person, its representative, does the safety committee's job.",
-      message: "The NR-5 representative",
-    }),
-    privacyRequestHandler: t("Whoever answers people about their data"),
-    recruiter: t("Whoever takes part in hiring"),
-    screenUser: t("Whoever works on a screen"),
-  };
-}
-
 function useCompanyNames(): Record<CompanyFact, string> {
   const t = useExtracted();
 
   return {
+    billsElectronically: t("Health care that bills insurers by computer"),
     coveredByCcpa: t("Companies under California’s privacy law"),
-    farFromHospital: t("Places far from a clinic or hospital"),
+    endedContracts: t("Companies with contracts that ended"),
+    followsSafetyProgram: t("Companies that follow a safety program"),
     handlesHealthRecords: t("Companies that handle health records for others"),
     hasCipa: t({
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
@@ -129,6 +98,9 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "NR-5 is a Brazilian safety rule, and one person can represent it in a company.",
       message: "Companies with an NR-5 representative",
     }),
+    hasSafetyCommittee: t("Companies with a safety committee"),
+    helpNearby: t("Places near a clinic or hospital"),
+    hospitalOrHomeCare: t("Hospitals, care homes, home care and ambulances"),
     inNis2Scope: t({
       description: "NIS2 is a European law on cybersecurity, and keeps its name.",
       message: "Companies under NIS2",
@@ -141,6 +113,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
       message: "A workplace’s first CIPA",
     }),
+    keepsMassachusettsData: t("Companies that keep card or ID numbers of people in Massachusetts"),
     largeUkOrganization: t("Large companies"),
     needsFirstAiders: t("Companies that need first-aiders"),
     openToPublic: t("Places open to the public"),
@@ -154,22 +127,31 @@ function useCompanyNames(): Record<CompanyFact, string> {
   };
 }
 
-export function useConditionWords(): (condition: RequirementCondition) => string {
+/** A group of a card has its own name there, so whoever shows a line for one says it. */
+export function useConditionWords(): (
+  condition: RequirementCondition,
+  groups?: readonly LawGroup[],
+) => string {
   const t = useExtracted();
+  const locale = useAppLocale();
   const nameOf = useLawPlaceName();
   const companies = useCompanyNames();
-  const roles = useRoleNames();
   const work = useWorkWords();
   const later = useWorkWords({ place: "inside" });
 
-  return ({ company, people, places, roles: only, work: kinds }) =>
+  return ({ count, does, groups: only, is = {}, places }, groups = []) =>
     [
       places?.map((place) => nameOf(place)).join(", "),
-      company && companies[company],
-      kinds?.map((kind, index) => (index === 0 ? work : later)[kind]).join(", "),
-      only?.map((role) => roles[role]).join(", "),
-      people?.min && t("From {count, number} people", { count: people.min }),
-      people?.max && t("Up to {count, number} people", { count: people.max }),
+      COMPANY_FACTS.filter((fact) => is[fact])
+        .map((fact) => companies[fact])
+        .join(", "),
+      does?.map((activity, index) => (index === 0 ? work : later)[activity]).join(", "),
+      groups
+        .filter(({ id }) => only?.includes(id))
+        .map(({ who }) => readWords(who, locale))
+        .join(", "),
+      count?.min && t("From {count, number} people", { count: count.min }),
+      count?.max && t("Up to {count, number} people", { count: count.max }),
     ]
       .filter(Boolean)
       .join(" · ");

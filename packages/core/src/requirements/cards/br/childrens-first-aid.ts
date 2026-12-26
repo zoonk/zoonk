@@ -15,24 +15,34 @@ export const brChildrensFirstAid: LawWithoutCourse = describeLaw({
       },
     },
   ],
-
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        { from: [{ article: "art. 1º, § 1º", text: LEI_13722.id }], kind: "says", months: 12 },
+      ],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "art. 1º", text: LEI_13722.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["children"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Part of the teachers and staff", pt: "Parte dos professores e funcionários" },
+    },
+  ],
   id: "br-childrens-first-aid",
   languages: ["pt"],
   name: { en: "First aid in schools", pt: "Primeiros socorros em escolas" },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "BR" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "childrensFirstAid",
   texts: [LEI_13722],
-
-  when: {
-    again: [{ from: [{ article: "art. 1º, § 1º", text: LEI_13722.id }], months: 12 }],
-    words: { en: "Every year.", pt: "Todo ano." },
-  },
   who: {
-    conditions: [{ work: ["children"] }],
     from: [{ article: "art. 1º", text: LEI_13722.id }],
-    people: { en: "Part of the teachers and staff", pt: "Parte dos professores e funcionários" },
     words: {
       en: "Schools and places where children play. The law says the number of people depends on how many children and staff there are.",
       pt: "Escolas e espaços de recreação infantil. A lei diz que a quantidade de pessoas depende de quantas crianças e funcionários há.",

@@ -1,6 +1,7 @@
 "use client";
 
 import { getRegionName, listRegions } from "@/lib/regions";
+import { ACTIVITIES } from "@zoonk/core/requirements/requirement-contract";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CountryPicker } from "@zoonk/learn/country/country-picker";
@@ -189,8 +190,10 @@ function SizeSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
 function WorkSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
   const question = useWorkQuestion();
-  const words = useWorkWords({ country: facts.country });
+  const words = useWorkWords();
   const [work, setWork] = useState(facts.work);
+  // Each country hears of falling as its own law tells it.
+  const otherHeights = facts.country === "BR" ? "couldFall" : "heightsOver2Meters";
 
   return (
     <FactSheet
@@ -207,8 +210,7 @@ function WorkSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
           onTyping?.({ work: picked });
         }}
         picked={work}
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of a record typed by them.
-        values={Object.keys(words) as (keyof typeof words)[]}
+        values={ACTIVITIES.filter((activity) => activity !== otherHeights)}
       />
     </FactSheet>
   );

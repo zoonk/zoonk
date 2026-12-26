@@ -1,16 +1,10 @@
 import { LawQuestions } from "@/components/laws/law-questions";
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
-import {
-  type LawPlace,
-  getLawCurrency,
-  getLawLocales,
-  getLawPath,
-  getLawPlace,
-  readWords,
-} from "@/lib/laws";
+import { type LawPlace, getLawCurrency, getLawLocales, getLawPath, getLawPlace } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type PieceName } from "@/lib/pieces";
+import { readWords } from "@/lib/read-words";
 import { getStartHref } from "@/lib/start-path";
 import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -138,7 +132,10 @@ function LawTitle({ card }: { card: LawCard }) {
   const locale = useAppLocale();
   const law = card.texts[0]?.name ?? "";
   const values = { em, law, name: readWords(card.name, locale) };
-  const { again } = card.when;
+
+  const months = card.groups.flatMap(({ again, isEveryone }) =>
+    isEveryone ? again.map((clause) => (clause.kind === "says" ? clause.months : null)) : [null],
+  );
 
   if (card.basis === "maybe") {
     return t.rich({
@@ -167,7 +164,7 @@ function LawTitle({ card }: { card: LawCard }) {
     });
   }
 
-  return again.length > 0 && again.every(({ months }) => months === YEAR)
+  return months.every((every) => every === YEAR)
     ? t.rich({
         description:
           "A law's name over the training it asks for: “Lei 14.457 Harassment at work, every year”. <em> marks the part on its own line.",

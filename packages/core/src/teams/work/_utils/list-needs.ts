@@ -7,6 +7,7 @@ import {
 } from "@zoonk/db";
 import { type RequirementFacts, holdsFor, pickClause } from "../../../requirements/applies-to";
 import { isSignedOnPaper } from "../../../requirements/certificate-fields";
+import { listGroups } from "../../../requirements/clocks";
 import { isTaughtHere } from "../../../requirements/course-hours";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type WorkNeed, signatureSchema } from "../work-facts";
@@ -48,9 +49,18 @@ export function leastSeconds({
   isFirstTime,
 }: Pick<NeedsInput, "card" | "facts" | "isFirstTime">): number | null {
   const other = isFirstTime ? "again" : "first";
-  const clauses = card?.time.minimum.filter(({ round }) => round !== other) ?? [];
-  const minutes = pickClause(clauses, facts)?.minutes ?? "companySets";
-  return minutes === "companySets" ? null : minutes * SECONDS_PER_MINUTE;
+
+  // Whoever is in two groups, as whoever leads people is, takes the longer of the two.
+  const minutes = (card ? listGroups(card, facts) : []).flatMap(({ lasts }) => {
+    const clause = pickClause(
+      lasts.filter((one) => one.kind !== "says" || one.round !== other),
+      facts,
+    );
+
+    return clause?.kind === "says" && clause.minutes !== "companySets" ? [clause.minutes] : [];
+  });
+
+  return minutes.length > 0 ? Math.max(...minutes) * SECONDS_PER_MINUTE : null;
 }
 
 export function countSeconds(parts: readonly Pick<TeamsOwnPart, "seconds">[]): number {

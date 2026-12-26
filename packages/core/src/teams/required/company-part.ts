@@ -64,16 +64,18 @@ function hasNeed(training: Given, need: LawNeed): boolean {
   return others[need];
 }
 
-type Need = LawCard["needs"][number];
-
 /** Somebody at the company can always answer. What it has to write waits, unless the law wants it first. */
-function isNeededFirst({ id, wantedFirst }: Need): boolean {
-  return id === "contacts" || id === "questionsContact" || wantedFirst !== undefined;
+function isNeededFirst({ before }: LawCard, need: LawNeed): boolean {
+  return (
+    need === "contacts" ||
+    need === "questionsContact" ||
+    before.some((clause) => clause.kind === "says" && clause.need === need)
+  );
 }
 
 /** What stops a course from being given. The rest can be added while people take it. */
 export function listMissingNeeds(card: LawCard, training: Given): LawNeed[] {
   return card.needs
-    .filter((need) => isNeededFirst(need) && !hasNeed(training, need.id))
-    .map(({ id }) => id);
+    .map(({ id }) => id)
+    .filter((need) => isNeededFirst(card, need) && !hasNeed(training, need));
 }

@@ -20,20 +20,32 @@ export const gbFood: LawWithoutCourse = describeLaw({
       words: { en: "The hygiene plan (HACCP), for whoever runs it" },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [UK_FOOD.id] }],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "chapter XII", text: UK_FOOD.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["food", "restaurantOrBar"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever handles food" },
+    },
+  ],
   id: "gb-food",
   languages: ["en"],
   name: { en: "Food hygiene" },
-
+  online: [{ kind: "notRead" }],
   places: UNITED_KINGDOM,
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "food",
   texts: [UK_FOOD],
-
-  when: { words: { en: "The law gives no interval." } },
   who: {
-    conditions: [{ work: ["foodService", "restaurantOrBar"] }],
     from: [{ article: "chapter XII", text: UK_FOOD.id }],
-    people: { en: "Whoever handles food" },
     words: { en: "Every company that makes, serves or sells food, of any size." },
   },
 });

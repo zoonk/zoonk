@@ -5,13 +5,16 @@ import {
   HIPAA_DEFINITIONS,
   HIPAA_PRIVACY,
   HIPAA_SECURITY,
-} from "./texts";
+} from "./texts/health";
 
 const privacy = (article: string) => ({ article, text: HIPAA_PRIVACY.id });
 const security = (article: string) => ({ article, text: HIPAA_SECURITY.id });
 const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
 
-const healthCare: RequirementCondition = { work: ["healthCare"] };
+const healthCare: RequirementCondition = {
+  does: ["healthCare"],
+  is: { billsElectronically: true },
+};
 
 export const usHealthPrivacy: Requirement = {
   asks: [
@@ -115,7 +118,9 @@ export const usHealthPrivacy: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   changes: [
     {
       for: healthCare,
@@ -133,6 +138,52 @@ export const usHealthPrivacy: Requirement = {
     },
   ],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [HIPAA_PRIVACY.id] }],
+      first: [
+        {
+          countedFrom: "firstDay",
+          for: healthCare,
+          from: [privacy("164.530(b)(2)(i)(B)")],
+          kind: "says",
+          limits: [],
+          words: {
+            en: "Soon after they join. The rule sets no number of days.",
+            es: "Poco después de entrar. La norma no define un número de días.",
+          },
+        },
+        { kind: "silent", read: [HIPAA_SECURITY.id] },
+      ],
+      from: [
+        privacy("164.530(b)(1)"),
+        security("164.308(a)(5)(i)"),
+        { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [HIPAA_PRIVACY.id] }],
+      reaches: [healthCare, { is: { handlesHealthRecords: true } }],
+      starts: [
+        {
+          for: healthCare,
+          from: [privacy("164.530(b)(2)(i)(C)")],
+          kind: "says",
+          words: {
+            en: "Your privacy rules change in a way that affects the person’s job",
+            es: "Tus reglas de privacidad cambian y eso afecta el trabajo de la persona",
+          },
+        },
+        { kind: "notRead" },
+      ],
+      who: {
+        en: "Everybody on the team, volunteers and trainees too",
+        es: "Todo el equipo, también voluntarios y personas en formación",
+      },
+    },
+  ],
   id: "us-health-privacy",
   languages: ["es"],
   lessons: [
@@ -181,61 +232,48 @@ export const usHealthPrivacy: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [privacy("164.530(b)")],
-    words: {
-      en: "Yes. The rule doesn’t choose a format. It wants your own privacy rules taught, as far as each job needs them.",
-      es: "Sí. La norma no elige un formato. Pide que se enseñen tus propias reglas de privacidad, según lo que necesita cada puesto.",
+  online: [
+    {
+      from: [privacy("164.530(b)")],
+      kind: "says",
+      words: {
+        en: "Yes. The rule doesn’t choose a format. It wants your own privacy rules taught, as far as each job needs them.",
+        es: "Sí. La norma no elige un formato. Pide que se enseñen tus propias reglas de privacidad, según lo que necesita cada puesto.",
+      },
     },
-  },
+  ],
   places: [{ country: "US" }],
   proof: {
-    keep: [
+    keepFor: [
       {
         after: "training",
         for: healthCare,
         from: [privacy("164.530(b)(2)(ii) and (j)(2)")],
+        kind: "says",
         years: 6,
       },
+      { kind: "silent", read: [HIPAA_PRIVACY.id] },
     ],
-    shows: [],
-    words: {
-      en: "A record that the training was given, kept for 6 years. The rule doesn’t say what goes in it: keep the date, what was taught and who took it.",
-      es: "Un registro de que se dio la capacitación, guardado 6 años. La norma no dice qué lleva: guarda la fecha, lo que se enseñó y quién participó.",
-    },
-  },
-  subject: "healthPrivacy",
-  texts: [HIPAA_PRIVACY, HIPAA_SECURITY, HIPAA_BREACH, HIPAA_DEFINITIONS, HIPAA_ACCESS_2026],
-  time: { minimum: [], words: { en: "The rule sets no hours.", es: "La norma no define horas." } },
-  when: {
-    again: [],
-    first: [],
-    onChange: [
+    keeps: [
       {
-        for: healthCare,
-        from: [privacy("164.530(b)(2)(i)(C)")],
+        fields: [],
+        from: [privacy("164.530(b)(2)(ii) and (j)(2)")],
+        kind: "says",
         words: {
-          en: "Your privacy rules change in a way that affects the person’s job",
-          es: "Tus reglas de privacidad cambian y eso afecta el trabajo de la persona",
+          en: "A record that the training was given. The rule doesn’t say what goes in it: keep the date, what was taught and who took it.",
+          es: "Un registro de que se dio la capacitación. La norma no dice qué lleva: guarda la fecha, lo que se enseñó y quién participó.",
         },
       },
     ],
-    words: {
-      en: "Soon after somebody joins, and again when the rules change. The law sets no yearly date. It also mentions regular reminders about security.",
-      es: "Poco después de que alguien entra, y de nuevo cuando cambian las reglas. La ley no define una fecha anual. También menciona recordatorios regulares sobre seguridad.",
-    },
   },
+  subject: "healthPrivacy",
+  texts: [HIPAA_PRIVACY, HIPAA_SECURITY, HIPAA_BREACH, HIPAA_DEFINITIONS, HIPAA_ACCESS_2026],
   who: {
-    conditions: [healthCare, { company: "handlesHealthRecords" }],
     from: [
       privacy("164.530(b)(1)"),
       security("164.308(a)(5)(i)"),
       { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
     ],
-    people: {
-      en: "Everybody on the team, volunteers and trainees too",
-      es: "Todo el equipo, también voluntarios y personas en formación",
-    },
     words: {
       en: "Clinics, dentists, pharmacies and others that bill health plans electronically, and the health plans. Companies that handle health records for them have to give the security part.",
       es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud por medios electrónicos, y los seguros de salud. Las empresas que manejan expedientes por encargo de ellos tienen que dar la parte de seguridad.",

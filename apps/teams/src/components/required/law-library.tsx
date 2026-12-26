@@ -1,6 +1,7 @@
 import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawPlaceName, usePlaceNames } from "@/components/laws/law-words";
-import { listLawsByPlace, readWords } from "@/lib/laws";
+import { listLawsByPlace } from "@/lib/laws";
+import { readPeople, readWords } from "@/lib/read-words";
 import {
   getReadyLawPath,
   getRequiredPath,
@@ -71,7 +72,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law?: 
       <ListRowContent>
         <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
         <ListRowDescription>
-          {[readWords(card.who.people, locale), often].filter(Boolean).join(", ")}
+          {[readPeople(card, { groupId: law?.groupId, locale }), often].filter(Boolean).join(", ")}
         </ListRowDescription>
       </ListRowContent>
       <ListRowTrailing className="shrink-0">

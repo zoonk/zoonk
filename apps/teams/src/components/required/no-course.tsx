@@ -1,4 +1,4 @@
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { getRequiredPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type readLawList } from "@zoonk/core/teams/required/law-list";
@@ -58,9 +58,8 @@ export function AddCity({ company }: { company: string }) {
   );
 }
 
-export function NoCourseNote({ card, taught }: { card: LawCard; taught: WayTaught }) {
+export function NoCourseNote({ taught }: { taught: WayTaught }) {
   const t = useExtracted();
-  const locale = useAppLocale();
 
   if (taught === "noCourse") {
     return (
@@ -86,21 +85,15 @@ export function NoCourseNote({ card, taught }: { card: LawCard; taught: WayTaugh
     );
   }
 
-  if (taught !== "elsewhere") {
-    return null;
-  }
-
-  return (
+  return taught === "elsewhere" ? (
     <p className="text-muted-foreground max-w-prose text-sm">
       {t({
-        description:
-          "On the page of a training whose law sets more hours than our course has. {hours} is one or more whole sentences, such as “At least 2 hours each time, inside working hours.”",
+        description: "On the page of a training whose law sets more hours than our course has.",
         message:
-          "{hours} We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates.",
-        values: { hours: readWords(card.time.words, locale) },
+          "We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates.",
       })}
     </p>
-  );
+  ) : null;
 }
 
 /** What we couldn't open or settle, in the card's own words. */

@@ -1,16 +1,15 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { NYC_SITES, OSHA_LADDERS, OSHA_SCAFFOLDS, OSHA_SITE } from "./new-texts";
+import { NOT_READ, silent } from "../unsaid";
 import { NEW_YORK_CITY } from "./places";
-
-const source = (article: string) => ({ article, text: OSHA_SITE.id });
-const TEACHER = { en: "Somebody qualified to teach it", es: "Alguien calificado para enseñarlo" };
+import { NYC_SITES } from "./texts/new-york";
+import { OSHA_LADDERS, OSHA_SCAFFOLDS, OSHA_SITE } from "./texts/osha";
 
 export const usConstruction: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("(b)(2)")],
+      from: [{ article: "(b)(2)", text: OSHA_SITE.id }],
       id: "dangers",
       words: {
         en: "Seeing and avoiding what’s dangerous on your site, and the rules about it",
@@ -20,11 +19,12 @@ export const usConstruction: LawWithoutCourse = describeLaw({
     {
       by: "person",
       from: [
-        { article: "(a)(1)", text: OSHA_LADDERS.id },
-        { article: "(a) and (b)", text: OSHA_SCAFFOLDS.id },
+        { article: "(a)", text: OSHA_LADDERS.id },
+        { article: "(a)", text: OSHA_SCAFFOLDS.id },
+        { article: "(b)", text: OSHA_SCAFFOLDS.id },
       ],
       id: "ladders",
-      who: TEACHER,
+      who: { en: "Somebody qualified to teach it", es: "Alguien calificado para enseñarlo" },
       words: {
         en: "Ladders, stairs and scaffolds, for whoever uses them",
         es: "Escaleras y andamios, para quien los usa",
@@ -33,40 +33,125 @@ export const usConstruction: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { places: [NEW_YORK_CITY] },
-      from: [{ article: "Workers and supervisors", text: NYC_SITES.id }],
+      from: [
+        { article: "Local Law 196 of 2017", text: NYC_SITES.id },
+        { article: "Supervisors", text: NYC_SITES.id },
+      ],
       id: "new-york-city",
       who: {
         en: "A school New York City approved",
         es: "Una escuela aprobada por la ciudad de Nueva York",
       },
       words: {
-        en: "On New York City’s bigger sites, the city’s safety card: 40 hours for workers, 62 for supervisors",
-        es: "En las obras más grandes de la ciudad de Nueva York, la tarjeta de seguridad: 40 horas para trabajadores, 62 para supervisores",
+        en: "On sites with a safety plan and somebody in charge of safety, the city’s safety card",
+        es: "En obras con un plan y alguien a cargo de la seguridad, la tarjeta de seguridad de la ciudad",
+      },
+    },
+  ],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: [NOT_READ],
+  groups: [
+    {
+      again: [silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS)],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: { places: [NEW_YORK_CITY] },
+          from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS),
+      ],
+      from: [{ article: "(b)(2)", text: OSHA_SITE.id }],
+      holds: [
+        {
+          for: { places: [NEW_YORK_CITY] },
+          from: [{ article: "How long a card is good", text: NYC_SITES.id }],
+          kind: "says",
+          months: 60,
+        },
+        NOT_READ,
+      ],
+      id: "workers",
+      lasts: [
+        {
+          for: { places: [NEW_YORK_CITY] },
+          from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+          kind: "says",
+          minutes: 2400,
+        },
+        silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS),
+      ],
+      reaches: [{ does: ["buildingWork"] }],
+      starts: [
+        {
+          from: [{ article: "(b)", text: OSHA_LADDERS.id }],
+          kind: "says",
+          words: {
+            en: "Somebody doesn’t know how to use a ladder safely anymore",
+            es: "Alguien ya no sabe usar una escalera sin riesgo",
+          },
+        },
+      ],
+      who: { en: "Everybody on the site", es: "Toda la gente de la obra" },
+    },
+    {
+      again: [NOT_READ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "Supervisors", text: NYC_SITES.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "Supervisors", text: NYC_SITES.id }],
+      holds: [
+        {
+          from: [{ article: "How long a card is good", text: NYC_SITES.id }],
+          kind: "says",
+          months: 60,
+        },
+      ],
+      id: "supervisors",
+      lasts: [
+        { from: [{ article: "Supervisors", text: NYC_SITES.id }], kind: "says", minutes: 3720 },
+      ],
+      reaches: [{ does: ["buildingWork"], places: [NEW_YORK_CITY] }],
+      starts: [NOT_READ],
+      who: {
+        en: "Supervisors on New York City’s bigger sites",
+        es: "Supervisores en las obras más grandes de la ciudad de Nueva York",
       },
     },
   ],
   id: "us-construction",
   languages: ["es"],
   name: { en: "Safety on a building site", es: "Seguridad en la obra" },
+  online: [silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS)],
   places: [{ country: "US" }],
+  proof: {
+    keepFor: [silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS)],
+    keeps: [
+      {
+        fields: [],
+        for: { places: [NEW_YORK_CITY] },
+        from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+        kind: "says",
+        words: {
+          en: "Each person’s safety card from the city.",
+          es: "La tarjeta de seguridad de la ciudad de cada persona.",
+        },
+      },
+      silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS),
+    ],
+  },
   subject: "construction",
   texts: [OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS, NYC_SITES],
-  time: {
-    words: {
-      en: "The national rule sets no hours. New York City’s bigger sites do: 40 for workers, 62 for supervisors.",
-      es: "La norma nacional no fija horas. Las obras más grandes de la ciudad de Nueva York sí: 40 para trabajadores, 62 para supervisores.",
-    },
-  },
-  when: {
-    words: {
-      en: "The national rule gives no interval.",
-      es: "La norma nacional no dice cada cuánto.",
-    },
-  },
   who: {
-    conditions: [{ work: ["construction"] }],
-    from: [source("(b)(2)")],
-    people: { en: "Everybody on the site", es: "Toda la gente de la obra" },
+    from: [{ article: "(b)(2)", text: OSHA_SITE.id }],
     words: {
       en: "Every company that builds, repairs or paints buildings.",
       es: "Toda empresa que construye, repara o pinta edificios.",

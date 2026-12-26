@@ -1,29 +1,86 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { CA_ALCOHOL, DE_ALCOHOL, OR_ALCOHOL, WA_ALCOHOL } from "./new-texts";
+import { NOT_READ } from "../unsaid";
 import { CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE } from "./places";
+import { CA_ALCOHOL, CA_ALCOHOL_ANSWERS, CA_ALCOHOL_PROGRAM } from "./texts/california-customers";
+import { DE_ALCOHOL } from "./texts/east";
+import { WA_ALCOHOL } from "./texts/washington";
+import { OR_ALCOHOL } from "./texts/west-and-midwest";
 
-const california = (article: string) => ({ article, text: CA_ALCOHOL.id });
-const delaware = (article: string) => ({ article, text: DE_ALCOHOL.id });
-const washington = (article: string) => ({ article, text: WA_ALCOHOL.id });
-const oregon = { article: "How to get a permit", text: OR_ALCOHOL.id };
+type Group = LawWithoutCourse["groups"][number];
+
+const FIRST: Group["first"] = [
+  {
+    countedFrom: "newRole",
+    for: { places: [OREGON] },
+    from: [{ article: "How to get a permit", text: OR_ALCOHOL.id }],
+    kind: "says",
+    limits: [{ days: 0 }],
+  },
+  {
+    countedFrom: "newRole",
+    for: { places: [CALIFORNIA, WASHINGTON_STATE] },
+    from: [
+      { article: "(a)(2)", text: CA_ALCOHOL.id },
+      { article: "Who and how long", text: CA_ALCOHOL_PROGRAM.id },
+      { article: "(2)(d)", text: WA_ALCOHOL.id },
+    ],
+    kind: "says",
+    limits: [{ days: 60 }],
+  },
+  NOT_READ,
+];
+
+const HOLDS: Group["holds"] = [
+  {
+    for: { places: [CALIFORNIA] },
+    from: [{ article: "Who and how long", text: CA_ALCOHOL_PROGRAM.id }],
+    kind: "says",
+    months: 36,
+  },
+  {
+    for: { places: [WASHINGTON_STATE] },
+    from: [{ article: "(3)", text: WA_ALCOHOL.id }],
+    kind: "says",
+    months: 60,
+  },
+  NOT_READ,
+];
 
 export const usAlcohol: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [california("(a)"), delaware("§ 1203 and § 1204"), oregon, washington("(2)")],
+      from: [
+        { article: "(a)", text: CA_ALCOHOL.id },
+        { article: "§ 1204", text: DE_ALCOHOL.id },
+        { article: "How to get a permit", text: OR_ALCOHOL.id },
+        { article: "(2)(d)", text: WA_ALCOHOL.id },
+      ],
       id: "course",
       words: {
-        en: "Checking age, noticing who has had too much, and saying no",
-        es: "Comprobar la edad, notar quién bebió de más, y decir que no",
+        en: "What alcohol does to people, checking age, noticing who has had too much, and saying no",
+        es: "Qué hace el alcohol, comprobar la edad, notar quién bebió de más, y decir que no",
+      },
+    },
+    {
+      by: "person",
+      for: { places: [CALIFORNIA] },
+      from: [{ article: "The exam", text: CA_ALCOHOL_ANSWERS.id }],
+      id: "exam",
+      who: {
+        en: "California’s alcohol department, online",
+        es: "El departamento de alcohol de California, en línea",
+      },
+      words: {
+        en: "The state’s exam, within 30 days of the course",
+        es: "El examen del estado, en los 30 días después del curso",
       },
     },
     {
       by: "company",
-      from: [california("(b)(1)"), washington("(2)")],
+      from: [{ article: "(b)(1)", text: CA_ALCOHOL.id }],
       id: "permits",
-      keptAs: "record",
       todo: { en: "Keep everybody’s permit", es: "Guardar el permiso de cada persona" },
       words: {
         en: "Everybody’s permit or certificate, ready for an inspection",
@@ -31,42 +88,110 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: [NOT_READ],
+  groups: [
+    {
+      again: [NOT_READ],
+      first: FIRST,
+      from: [
+        { article: "(a)", text: CA_ALCOHOL.id },
+        { article: "§ 1203(a)", text: DE_ALCOHOL.id },
+        { article: "(2)(d)", text: WA_ALCOHOL.id },
+      ],
+      holds: HOLDS,
+      id: "servers",
+      lasts: [NOT_READ],
+      reaches: [{ does: ["alcohol"] }],
+      starts: [NOT_READ],
+      who: {
+        en: "Whoever serves, mixes or sells it, or checks age",
+        es: "Quien lo sirve, mezcla o vende, o comprueba la edad",
+      },
+    },
+    {
+      again: [NOT_READ],
+      first: FIRST,
+      from: [
+        { article: "Who and how long", text: CA_ALCOHOL_PROGRAM.id },
+        { article: "§ 1203(a)", text: DE_ALCOHOL.id },
+        { article: "§ 1203(a), the owner", text: DE_ALCOHOL.id },
+        { article: "(1)", text: WA_ALCOHOL.id },
+      ],
+      holds: HOLDS,
+      id: "managers",
+      lasts: [NOT_READ],
+      leads: true,
+      reaches: [{ does: ["alcohol"], places: [CALIFORNIA, DELAWARE, WASHINGTON_STATE] }],
+      starts: [NOT_READ],
+      who: { en: "Whoever leads them", es: "Quien supervisa a esa gente" },
+    },
+    {
+      again: [NOT_READ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "(2)(f)", text: WA_ALCOHOL.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "(2)(f)", text: WA_ALCOHOL.id }],
+      holds: HOLDS,
+      id: "deliverers",
+      lasts: [NOT_READ],
+      reaches: [{ does: ["alcohol"], places: [WASHINGTON_STATE] }],
+      starts: [NOT_READ],
+      who: { en: "Whoever delivers it to customers", es: "Quien lo entrega a clientes" },
+    },
+  ],
   id: "us-alcohol",
   languages: ["es"],
   name: { en: "Serving alcohol", es: "Servir alcohol" },
-  online: {
-    from: [california("(a)"), oregon],
-    words: {
-      en: "Often, from a school the state approved, since it’s their certificate that counts.",
-      es: "A menudo, con una escuela aprobada por el estado, porque lo que cuenta es su certificado.",
-    },
-  },
-  places: [CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE],
-  subject: "alcohol",
-  texts: [CA_ALCOHOL, DE_ALCOHOL, OR_ALCOHOL, WA_ALCOHOL],
-  when: {
-    again: [{ for: { places: [WASHINGTON_STATE] }, from: [washington("(3)")], months: 60 }],
-    first: [
-      { countedFrom: "newRole", days: 0, for: { places: [OREGON] }, from: [oregon] },
-      {
-        countedFrom: "newRole",
-        days: 60,
-        for: { places: [CALIFORNIA, WASHINGTON_STATE] },
-        from: [california("(a)(2)"), washington("(2)(d)")],
+  online: [
+    {
+      for: { places: [CALIFORNIA] },
+      from: [{ article: "The exam", text: CA_ALCOHOL_ANSWERS.id }],
+      kind: "says",
+      words: {
+        en: "Yes, from a school the state approved, and then its exam. A course of ours wouldn’t count.",
+        es: "Sí, con una escuela aprobada por el estado, y luego su examen. Un curso nuestro no contaría.",
       },
+    },
+    NOT_READ,
+  ],
+  places: [CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE],
+  proof: {
+    keepFor: [NOT_READ],
+    keeps: [
+      {
+        fields: [],
+        for: { places: [CALIFORNIA] },
+        from: [{ article: "(b)(1)", text: CA_ALCOHOL.id }],
+        kind: "says",
+        words: {
+          en: "Everybody’s certificate, where an inspector can see it.",
+          es: "El certificado de cada persona, donde un inspector pueda verlo.",
+        },
+      },
+      NOT_READ,
+    ],
+  },
+  subject: "alcohol",
+  texts: [CA_ALCOHOL, CA_ALCOHOL_PROGRAM, CA_ALCOHOL_ANSWERS, DE_ALCOHOL, OR_ALCOHOL, WA_ALCOHOL],
+  who: {
+    from: [
+      { article: "(a)", text: CA_ALCOHOL.id },
+      { article: "§ 1202(d)", text: DE_ALCOHOL.id },
+      { article: "§ 1203(a)", text: DE_ALCOHOL.id },
+      { article: "How to get a permit", text: OR_ALCOHOL.id },
+      { article: "(1)", text: WA_ALCOHOL.id },
+      { article: "(2)(d)", text: WA_ALCOHOL.id },
     ],
     words: {
-      en: "Within 60 days in California and Washington State. In Oregon, before serving the first drink. Washington’s permit lasts 5 years. Ask when the others run out.",
-      es: "En 60 días en California y el estado de Washington. En Oregon, antes de servir la primera bebida. El permiso de Washington dura 5 años. Pregunta cuándo vencen los otros.",
-    },
-  },
-  who: {
-    conditions: [{ work: ["alcohol"] }],
-    from: [california("(a)"), delaware("§ 1203"), oregon, washington("(1) and (2)")],
-    people: { en: "Whoever serves alcohol", es: "Quien sirve alcohol" },
-    words: {
-      en: "Bars, restaurants and other places that serve alcohol in California, Delaware, Oregon and Washington State. Delaware’s law reaches shops that sell it too.",
-      es: "Bares, restaurantes y otros lugares que sirven alcohol en California, Delaware, Oregon y el estado de Washington. La ley de Delaware también alcanza a las tiendas que lo venden.",
+      en: "Bars, restaurants and other places that serve alcohol in California, Delaware, Oregon and Washington State, and in Washington State whoever delivers it. In Delaware, whoever has been there 30 days and works 10 hours a week or more. Delaware’s law reaches shops that sell it too.",
+      es: "Bares, restaurantes y otros lugares que sirven alcohol en California, Delaware, Oregon y el estado de Washington, y en el estado de Washington también quien lo entrega. En Delaware, quien lleva 30 días y trabaja 10 horas por semana o más. La ley de Delaware también alcanza a las tiendas que lo venden.",
     },
   },
 });

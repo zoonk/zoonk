@@ -213,9 +213,11 @@ test("a law's course asks who gets it first, and then what it needs from the com
   await page.goto(`/c/${address}/required/law/us-ai-at-work`);
   await page.getByRole("button", { name: "Give it to…" }).click();
 
-  await page.getByRole("button", { name: "Next, 3 questions" }).click();
-
   const sheet = page.getByRole("dialog");
+
+  // Only whoever uses AI at work takes it, so nobody is picked for them.
+  await sheet.getByText("Everyone").click();
+  await page.getByRole("button", { name: "Next, 3 questions" }).click();
 
   await expect(sheet.getByRole("heading", { name: "Who answers questions" })).toBeVisible();
 

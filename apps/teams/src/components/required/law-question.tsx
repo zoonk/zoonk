@@ -1,6 +1,6 @@
 "use client";
 
-import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
+import { useWorkWords } from "@/components/company/work-words";
 import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
 import { listRegions } from "@/lib/regions";
@@ -15,9 +15,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
-import { useFactQuestions } from "./question-words";
+import { type Activities, type Question, useQuestionWords } from "./use-question-words";
 
-type Question = NonNullable<z.output<typeof answerLawQuestion.output>["question"]>;
 type Answer = z.input<typeof answerLawQuestion.input>["answer"];
 
 type Asked = { busy: boolean; onAnswer: (answer: Answer) => void };
@@ -26,71 +25,12 @@ const GRADES = [1, 2, 3, 4] as const;
 const DIGITS = /\D/gu;
 const MAX_DIGITS = 7;
 
-function useQuestionWords(question: Question): { detail?: string; question: string } {
-  const t = useExtracted();
-  const facts = useFactQuestions();
-  const work = useWorkQuestion();
-
-  if (question.kind === "company") {
-    return facts[question.fact];
-  }
-
-  if (question.kind === "work") {
-    return { question: work };
-  }
-
-  if (question.kind === "riskGrade") {
-    return {
-      detail: t({
-        description:
-          "Under a question to a company in Brazil about its grade of risk under the rule NR-4. The CNAE is the code of what a company does, on its CNPJ card.",
-        message: "It’s from 1 to 4 and comes from your CNAE. Your accountant knows it.",
-      }),
-      question: t({
-        description: "A question to a company in Brazil about its grade of risk under NR-4.",
-        message: "What’s your grade of risk?",
-      }),
-    };
-  }
-
-  if (question.kind === "region") {
-    return {
-      question:
-        question.country === "GB"
-          ? t({
-              description:
-                "A question to a company in the United Kingdom, whose nations have laws of their own.",
-              message: "Which nation do you work in?",
-            })
-          : t({
-              description:
-                "A question to a company in the United States or Brazil, whose states have laws of their own.",
-              message: "Which state do you work in?",
-            }),
-    };
-  }
-
-  const people: Record<typeof question.at, string> = {
-    company: t("How many people work there?"),
-    region: t({
-      description: "A question to a company, about its people in its own state alone.",
-      message: "How many of your people work in your state?",
-    }),
-    workplace: t({
-      description: "A question to a company with one or more places of work.",
-      message: "How many people work in your biggest workplace?",
-    }),
-  };
-
-  return { question: people[question.at] };
-}
-
-function PeopleAnswer({
-  at,
+function CountAnswer({
   busy,
   label,
+  of,
   onAnswer,
-}: Asked & { at: Extract<Question, { kind: "people" }>["at"]; label: string }) {
+}: Asked & Pick<Extract<Question, { kind: "count" }>, "of"> & { label: string }) {
   const t = useExtracted();
   const id = useId();
   const [count, setCount] = useState("");
@@ -100,7 +40,7 @@ function PeopleAnswer({
       className="flex gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        onAnswer({ at, count: Number(count), kind: "people" });
+        onAnswer({ count: Number(count), kind: "count", of });
       }}
     >
       <label className="sr-only" htmlFor={id}>
@@ -158,47 +98,54 @@ function RegionAnswer({
   );
 }
 
-function WorkAnswer({
-  busy,
-  onAnswer,
-  options,
-}: Asked & Pick<Extract<Question, { kind: "work" }>, "options">) {
+function ActivityAnswer({ busy, onAnswer, question }: Asked & { question: Activities }) {
   const t = useExtracted();
   const words = useWorkWords();
-  const [work, setWork] = useState<typeof options>([]);
+  const { about, options } = question;
+  const [picked, setPicked] = useState<typeof options>([]);
+
+  const answer = (isUnsure: boolean) =>
+    onAnswer({ about, isUnsure, kind: "does", options, picked });
 
   return (
     <div
       className="flex w-full flex-col items-start gap-4"
-      data-unsaved={work.length > 0 ? "" : undefined}
+      data-unsaved={picked.length > 0 ? "" : undefined}
     >
       <ChoiceChips>
-        {options.map((kind) => (
+        {options.map((activity) => (
           <ChoiceChip
-            key={kind}
+            key={activity}
             onPressedChange={(isOn) =>
-              setWork(isOn ? [...work, kind] : work.filter((other) => other !== kind))
+              setPicked(isOn ? [...picked, activity] : picked.filter((one) => one !== activity))
             }
-            pressed={work.includes(kind)}
+            pressed={picked.includes(activity)}
           >
-            {words[kind]}
+            {words[activity]}
           </ChoiceChip>
         ))}
       </ChoiceChips>
       {/* The list can be longer than a phone, so what somebody picked never hides that it isn't saved. */}
       <div
         className={cn(
-          "w-full",
-          work.length > 0 && "bg-background sticky bottom-(--page-dock) z-10 -mb-3 py-3",
+          "flex w-full flex-wrap gap-2",
+          picked.length > 0 && "bg-background sticky bottom-(--page-dock) z-10 -mb-3 py-3",
         )}
       >
-        <Button busy={busy} onClick={() => onAnswer({ kind: "work", work })} size="lg">
-          {work.length > 0
+        <Button busy={busy} onClick={() => answer(false)} size="lg">
+          {picked.length > 0
             ? t("Save")
             : t({
-                description: "A button. Answers that a company has nothing on a list.",
-                message: "We have none of these",
+                description: "A button. Answers that nobody at a company does anything on a list.",
+                message: "Nobody does any of these",
               })}
+        </Button>
+        <Button disabled={busy} onClick={() => answer(true)} size="lg" variant="ghost">
+          {t({
+            description:
+              "A button under a list of what people at a company may do. Saves what was picked, and says they don't know about the rest.",
+            message: "Not sure about the rest",
+          })}
         </Button>
       </div>
     </div>
@@ -222,28 +169,39 @@ function PickAnswer({ busy, onAnswer, question }: Asked & { question: Question }
     ));
   }
 
-  return (
-    question.kind === "company" &&
-    [true, false].map((is) => (
-      <Button
-        disabled={busy}
-        key={String(is)}
-        onClick={() => onAnswer({ fact: question.fact, is, kind: "company" })}
-        size="lg"
-        variant="outline"
-      >
-        {is
-          ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
-          : t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
-      </Button>
-    ))
-  );
+  const toAnswer = (is: boolean): Answer | null => {
+    if (question.kind === "city") {
+      return { city: question.city, is, kind: "city" };
+    }
+
+    return question.kind === "is" ? { fact: question.fact, is, kind: "is" } : null;
+  };
+
+  return [true, false].map((is) => {
+    const answer = toAnswer(is);
+
+    return (
+      answer && (
+        <Button
+          disabled={busy}
+          key={String(is)}
+          onClick={() => onAnswer(answer)}
+          size="lg"
+          variant="outline"
+        >
+          {is
+            ? t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })
+            : t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
+        </Button>
+      )
+    );
+  });
 }
 
 export function LawQuestion({ company, question }: { company: string; question: Question }) {
   const t = useExtracted();
   const { change, pending } = useChange();
-  const words = useQuestionWords(question);
+  const words = useQuestionWords()(question);
 
   const answer = (said: Answer) =>
     change(() => answerLawQuestionAction({ company, input: { answer: said } }));
@@ -257,15 +215,15 @@ export function LawQuestion({ company, question }: { company: string; question: 
         {words.detail && <p className="text-muted-foreground text-sm">{words.detail}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {question.kind === "work" && <WorkAnswer {...asked} options={question.options} />}
-        {question.kind === "people" && (
-          <PeopleAnswer {...asked} at={question.at} label={words.question} />
+        {question.kind === "does" && <ActivityAnswer {...asked} question={question} />}
+        {question.kind === "count" && (
+          <CountAnswer {...asked} label={words.question} of={question.of} />
         )}
         {question.kind === "region" && (
           <RegionAnswer {...asked} country={question.country} label={words.question} />
         )}
         <PickAnswer {...asked} question={question} />
-        {question.kind !== "work" && (
+        {question.kind !== "does" && (
           <Button
             disabled={pending}
             onClick={() => answer({ key: getLawQuestionKey(question), kind: "skipped" })}

@@ -1,6 +1,6 @@
 import { useConditionWords } from "@/components/laws/law-words";
 import { listLessons } from "@/components/laws/list-lessons";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { getLawLessonPath, getRequirementPath } from "@/lib/required-paths";
 import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -117,7 +117,7 @@ function useCourseLines({
     return covered.length === 0
       ? [{ href, key: `lesson-${number}`, number, title }]
       : covered.map(({ for: condition, id, words }, line) => ({
-          detail: condition && conditionOf(condition),
+          detail: condition && conditionOf(condition, card.groups),
           href,
           key: id,
           number: line === 0 ? number : null,
@@ -154,12 +154,12 @@ function CourseLines({
   );
 }
 
-function usePlainLine(): (ask: Ask) => Line {
+function usePlainLine(groups: LawCard["groups"]): (ask: Ask) => Line {
   const locale = useAppLocale();
   const conditionOf = useConditionWords();
 
   return ({ for: condition, id, words }) => ({
-    detail: condition && conditionOf(condition),
+    detail: condition && conditionOf(condition, groups),
     href: null,
     key: id,
     title: readWords(words, locale),
@@ -179,7 +179,7 @@ function PlainLines({
 }) {
   const t = useExtracted();
   const title = useLawTitle();
-  const toLine = usePlainLine();
+  const toLine = usePlainLine(card.groups);
 
   return (
     asks.length > 0 && (
@@ -210,9 +210,17 @@ function PlainLines({
   );
 }
 
-function PersonLines({ asks, recordHref }: { asks: readonly Ask[]; recordHref?: string }) {
+function PersonLines({
+  asks,
+  groups,
+  recordHref,
+}: {
+  asks: readonly Ask[];
+  groups: LawCard["groups"];
+  recordHref?: string;
+}) {
   const t = useExtracted();
-  const toLine = usePlainLine();
+  const toLine = usePlainLine(groups);
 
   return (
     asks.length > 0 && (
@@ -287,6 +295,7 @@ export function LawLines({
       )}
       <PersonLines
         asks={asks.filter(({ by }) => by === "person")}
+        groups={card.groups}
         recordHref={recordFor && getRequirementPath(company, recordFor, "/taught")}
       />
     </>

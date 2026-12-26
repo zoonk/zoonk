@@ -33,23 +33,32 @@ export const brChemicals: LawWithoutCourse = describeLaw({
       },
     },
   ],
-
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [NR_26.id] }],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "26.5.2", text: NR_26.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["chemicals", "cleansBuildings"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever uses chemicals", pt: "Quem usa produtos químicos" },
+    },
+  ],
   id: "br-chemicals",
   languages: ["pt"],
   name: { en: "Chemicals at work", pt: "Produtos químicos no trabalho" },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "BR" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "chemicals",
   texts: [NR_26],
-
-  when: {
-    words: { en: "The rule gives no interval.", pt: "A norma não diz de quanto em quanto tempo." },
-  },
   who: {
-    conditions: [{ work: ["chemicals", "cleaning"] }],
     from: [{ article: "26.5.2", text: NR_26.id }],
-    people: { en: "Whoever uses chemicals", pt: "Quem usa produtos químicos" },
     words: {
       en: "Every company where somebody uses dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them: the label says so.",
       pt: "Toda empresa onde alguém usa produtos perigosos. Produtos de limpeza fortes, tinta, cola e produtos de cabelo podem ser: o rótulo diz.",

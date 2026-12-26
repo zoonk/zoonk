@@ -5,7 +5,6 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/
 import { REQUIRED_PATH } from "./site-paths";
 
 export type LawPath = `${typeof REQUIRED_PATH}/${string}`;
-type Words = LawCard["name"];
 
 const LAW_PLACES = ["US", "BR", "EU", "ES", "DE", "FR", "PT", "GB"] as const;
 export type LawPlace = (typeof LAW_PLACES)[number];
@@ -44,10 +43,6 @@ export function getLawLocales({ languages }: LawCard): SupportedLocale[] {
   return SUPPORTED_LOCALES.filter(
     (locale) => locale === DEFAULT_LOCALE || languages.includes(locale),
   );
-}
-
-export function readWords(words: Words, locale: SupportedLocale): string {
-  return words[locale] ?? words.en;
 }
 
 /** Where most readers of a language are, so their own laws open the list. */

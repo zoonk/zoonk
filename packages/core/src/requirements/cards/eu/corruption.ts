@@ -2,13 +2,7 @@
 import { type Requirement } from "../../requirement-contract";
 import { SPAIN_PENAL_CODE } from "../es/texts";
 import { CORRUPTION_DIRECTIVE, FRANCE_AFA, PORTUGAL_RGPC, WHISTLEBLOWER_DIRECTIVE } from "./texts";
-import {
-  EVERYBODY,
-  NO_RULE_ON_FORMAT,
-  NO_RULE_ON_HOURS,
-  NO_RULE_ON_PROOF,
-  UNION_LANGUAGES,
-} from "./words";
+import { EVERYBODY, UNION_LANGUAGES } from "./words";
 
 const directive = (article: string) => ({ article, text: CORRUPTION_DIRECTIVE.id });
 const whistleblowers = (article: string) => ({ article, text: WHISTLEBLOWER_DIRECTIVE.id });
@@ -126,7 +120,7 @@ export const euCorruption: Requirement = {
     },
     {
       by: "company",
-      for: { people: { at: "company", min: 50 } },
+      for: { count: { min: 50, of: "company" } },
       from: [whistleblowers("art. 8(1) to (3)")],
       id: "reporting",
       todo: {
@@ -149,8 +143,29 @@ export const euCorruption: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
+      first: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
+      from: [
+        PROGRAM,
+        directive("art. 37(1)"),
+        { article: "art. 31 bis.2 y 4", text: SPAIN_PENAL_CODE.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: EVERYBODY,
+    },
+  ],
   id: "eu-corruption",
   languages: UNION_LANGUAGES,
   lessons: [
@@ -252,10 +267,10 @@ export const euCorruption: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: { from: [], words: NO_RULE_ON_FORMAT },
+  online: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
   orderedFor: [
     {
-      for: { people: { at: "company", min: 50 }, places: [{ country: "PT" }] },
+      for: { count: { min: 50, of: "company" }, places: [{ country: "PT" }] },
       from: [{ article: "art. 2.º, n.º 1, e art. 9.º, n.os 1 e 2", text: PORTUGAL_RGPC.id }],
       words: {
         de: "Portugal: Firmen ab 50 Beschäftigten müssen alle schulen, auch die Leitung.",
@@ -268,7 +283,7 @@ export const euCorruption: Requirement = {
       },
     },
     {
-      for: { company: "inSapin2Scope", places: [{ country: "FR" }] },
+      for: { is: { inSapin2Scope: true }, places: [{ country: "FR" }] },
       from: [{ article: "§ 93, 179 et 180", text: FRANCE_AFA.id }],
       words: {
         de: "Frankreich: Firmen und Konzerne ab 500 Beschäftigten und mit über 100 Millionen Euro Umsatz müssen Führungskräfte und besonders gefährdete Personen schulen.",
@@ -281,9 +296,11 @@ export const euCorruption: Requirement = {
       },
     },
   ],
-  // Recital 50: Denmark isn't bound by the directive this card stands on.
   places: [{ country: "EU", except: ["DK"] }],
-  proof: { keep: [], shows: [], words: NO_RULE_ON_PROOF },
+  proof: {
+    keepFor: [{ kind: "notRead" }],
+    keeps: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
+  },
   subject: "corruption",
   texts: [
     CORRUPTION_DIRECTIVE,
@@ -292,29 +309,12 @@ export const euCorruption: Requirement = {
     PORTUGAL_RGPC,
     FRANCE_AFA,
   ],
-  time: { minimum: [], words: NO_RULE_ON_HOURS },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      de: "Die Firma entscheidet. Kein EU-Gesetz nennt eine Frist.",
-      en: "The company decides. No European law sets a date.",
-      es: "Lo decide la empresa. Ninguna ley europea fija un plazo.",
-      fr: "L’entreprise décide. Aucune loi européenne ne fixe de délai.",
-      it: "Decide l’azienda. Nessuna legge europea fissa un termine.",
-      pl: "Decyduje firma. Żadne prawo UE nie podaje terminu.",
-      pt: "A empresa decide. Nenhuma lei europeia define um prazo.",
-    },
-  },
   who: {
-    conditions: [],
     from: [
       PROGRAM,
       directive("art. 37(1)"),
       { article: "art. 31 bis.2 y 4", text: SPAIN_PENAL_CODE.id },
     ],
-    people: EVERYBODY,
     words: {
       de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. In Spanien kann es sie ganz davon befreien. Die Länder haben bis zum 1. Juni 2028 Zeit, die neue EU-Richtlinie umzusetzen. Für Dänemark gilt sie nicht.",
       en: "No European law orders this training. If a crime happens, a program against corruption that really works can lower the company’s penalty, and in Spain it can clear the company. Countries have until June 1, 2028 to bring in the new European directive. It doesn’t bind Denmark.",

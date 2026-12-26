@@ -20,6 +20,36 @@ export const euMoneyLaundering: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: [{ article: "articles 2(1) and 46(1)", text: MONEY_DIRECTIVE.id }],
+          kind: "says",
+          months: "companySets",
+        },
+      ],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "articles 2(1) and 46(1)", text: MONEY_DIRECTIVE.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["accountsOrHomes"] }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Alle, die mit Kundengeschäften zu tun haben",
+        en: "Whoever deals with clients’ business",
+        es: "Quien trabaja con los asuntos de los clientes",
+        fr: "Quiconque s’occupe des affaires des clients",
+        it: "Chi segue gli affari dei clienti",
+        pl: "Osoby obsługujące sprawy klientów",
+        pt: "Quem trata dos assuntos dos clientes",
+      },
+    },
+  ],
   id: "eu-money-laundering",
   languages: UNION_LANGUAGES,
   name: {
@@ -31,34 +61,13 @@ export const euMoneyLaundering: LawWithoutCourse = describeLaw({
     pl: "Pranie pieniędzy",
     pt: "Branqueamento de capitais",
   },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "EU" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "moneyLaundering",
   texts: [MONEY_DIRECTIVE],
-  when: {
-    words: {
-      de: "Laufend, ohne festen Abstand.",
-      en: "Ongoing, with no fixed interval.",
-      es: "De forma continua, sin un plazo fijo.",
-      fr: "En continu, sans rythme fixe.",
-      it: "In modo continuo, senza un intervallo fisso.",
-      pl: "Na bieżąco, bez stałego odstępu.",
-      pt: "De forma contínua, sem um intervalo fixo.",
-    },
-  },
   who: {
-    conditions: [{ work: ["accountsOrHomes"] }],
     from: [{ article: "articles 2(1) and 46(1)", text: MONEY_DIRECTIVE.id }],
-    people: {
-      de: "Alle, die mit Kundengeschäften zu tun haben",
-      en: "Whoever deals with clients’ business",
-      es: "Quien trabaja con los asuntos de los clientes",
-      fr: "Quiconque s’occupe des affaires des clients",
-      it: "Chi segue gli affari dei clienti",
-      pl: "Osoby obsługujące sprawy klientów",
-      pt: "Quem trata dos assuntos dos clientes",
-    },
     words: {
       de: "Buchhaltung, Steuerberatung, Immobilienbüros, Notariate und andere, die das Gesetz nennt. Jedes Land hat sein eigenes Gesetz dazu.",
       en: "Accountants, tax advisers, estate agents, notaries and others the law names. Each country has its own law on it.",

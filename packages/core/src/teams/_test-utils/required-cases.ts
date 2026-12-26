@@ -26,7 +26,7 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   answerLawQuestion: {
     can: RUN,
-    input: () => ({ answer: { fact: "takesCards", is: true, kind: "company" } }),
+    input: () => ({ answer: { fact: "takesCards", is: true, kind: "is" } }),
   },
   // One of a law only a person teaches, which has no course of ours to change.
   changeLawCourse: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },

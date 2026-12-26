@@ -17,7 +17,7 @@ export async function OurCourse({
   company: string;
   law: NonNullable<SeenTraining["law"]>;
 }) {
-  const { askIds, cardId, taught, ...often } = law;
+  const { askIds, cardId, rules, taught } = law;
   const card = findLawCard(cardId);
   const isTaughtHere = taught === "here";
 
@@ -27,7 +27,7 @@ export async function OurCourse({
 
   return (
     card && (
-      <LawColumns aside={<LawFacts card={card} {...often} />}>
+      <LawColumns aside={<LawFacts card={card} rules={rules} />}>
         <OpenQuestionNote card={card} />
         <LawLines
           askIds={askIds}
@@ -36,7 +36,7 @@ export async function OurCourse({
           isTaughtHere={isTaughtHere}
           lessons={lessons}
         />
-        <NoCourseNote card={card} taught={taught} />
+        <NoCourseNote taught={taught} />
       </LawColumns>
     )
   );

@@ -86,8 +86,29 @@ export const brPhishing: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "goodPractice",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
+      first: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
+      from: [
+        guide("3.1.2, itens 26 e 27"),
+        { article: "art. 46", text: LGPD.id },
+        { article: "art. 1º e art. 3º, VI, a", text: CMN_4893.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody", pt: "Todo mundo" },
+    },
+  ],
   id: "br-phishing",
   languages: ["pt"],
   lessons: [
@@ -117,42 +138,20 @@ export const brPhishing: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: { en: "Yes. The guides ask for no format.", pt: "Sim. Os guias não pedem um formato." },
-  },
+  online: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The guides ask for none. Keep the date, what was taught and who took it.",
-      pt: "Os guias não pedem. Guarde a data, o que foi ensinado e quem participou.",
-    },
+    keepFor: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
+    keeps: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
   },
   subject: "phishing",
   texts: [ANPD_SECURITY_GUIDE, LGPD, CMN_4893, CERT_SCAMS, CERT_SIGN_IN],
-  time: {
-    minimum: [],
-    words: { en: "The guides set no hours.", pt: "Os guias não definem horas." },
-  },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The company decides. The guides set no date.",
-      pt: "A empresa decide. Os guias não definem um prazo.",
-    },
-  },
   who: {
-    conditions: [],
     from: [
       guide("3.1.2, itens 26 e 27"),
       { article: "art. 46", text: LGPD.id },
       { article: "art. 1º e art. 3º, VI, a", text: CMN_4893.id },
     ],
-    people: { en: "Everybody", pt: "Todo mundo" },
     words: {
       en: "Data protection law asks every company to protect the personal data it keeps, without ordering this training. The data protection agency suggests it, to small companies too. Banks have a rule of their own that orders it.",
       pt: "A LGPD pede que toda empresa proteja os dados pessoais que guarda, sem obrigar este treinamento. A ANPD sugere que ele aconteça, também nas empresas pequenas. Bancos têm uma norma própria, que obriga.",

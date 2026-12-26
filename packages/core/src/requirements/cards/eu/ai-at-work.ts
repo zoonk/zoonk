@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
 import { AI_ACT, AI_LITERACY_ANSWERS, GDPR } from "./texts";
-import { LAW_SETS_NO_HOURS, UNION_LANGUAGES } from "./words";
+import { UNION_LANGUAGES } from "./words";
 
 const act = (article: string) => ({ article, text: AI_ACT.id });
 const answers = (article: string) => ({ article, text: AI_LITERACY_ANSWERS.id });
@@ -140,8 +140,32 @@ export const euAiAtWork: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [AI_ACT.id] }],
+      first: [{ kind: "silent", read: [AI_ACT.id] }],
+      from: [LITERACY, answers("Which target group is in scope of article 4")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "silent", read: [AI_ACT.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Wer bei der Arbeit KI nutzt, auch Externe",
+        en: "Whoever uses AI at work, contractors included",
+        es: "Quien usa IA en el trabajo, también personal externo",
+        fr: "Toute personne qui utilise l’IA au travail, prestataires compris",
+        it: "Chi usa l’IA al lavoro, collaboratori esterni compresi",
+        pl: "Każdy, kto używa AI w pracy, także współpracownicy z zewnątrz",
+        pt: "Quem usa IA no trabalho, incluindo prestadores de serviços",
+      },
+    },
+  ],
   id: "eu-ai-at-work",
   languages: UNION_LANGUAGES,
   lessons: [
@@ -255,64 +279,48 @@ export const euAiAtWork: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [
-      answers("What should be the format of a mandatory AI training"),
-      answers("Is an AI training mandatory for article 4"),
-    ],
-    words: {
-      de: "Ja. Das Gesetz legt keine Form fest. Nur die Anleitung des Tools zu lesen reicht laut EU-Kommission oft nicht.",
-      en: "Yes. The law sets no format. The European Commission says that only reading a tool’s instructions often isn’t enough.",
-      es: "Sí. La ley no fija un formato. La Comisión Europea dice que leer solo las instrucciones de la herramienta muchas veces no basta.",
-      fr: "Oui. La loi n’impose pas de format. Selon la Commission européenne, lire seulement le mode d’emploi de l’outil ne suffit souvent pas.",
-      it: "Sì. La legge non fissa un formato. Per la Commissione europea, leggere solo le istruzioni dello strumento spesso non basta.",
-      pl: "Tak. Prawo nie określa formy. Według Komisji Europejskiej samo przeczytanie instrukcji narzędzia często nie wystarcza.",
-      pt: "Sim. A lei não define um formato. A Comissão Europeia diz que ler apenas as instruções da ferramenta muitas vezes não chega.",
+  online: [
+    {
+      from: [
+        answers("What should be the format of a mandatory AI training"),
+        answers("Is an AI training mandatory for article 4"),
+      ],
+      kind: "says",
+      words: {
+        de: "Ja. Das Gesetz legt keine Form fest. Nur die Anleitung des Tools zu lesen reicht laut EU-Kommission oft nicht.",
+        en: "Yes. The law sets no format. The European Commission says that only reading a tool’s instructions often isn’t enough.",
+        es: "Sí. La ley no fija un formato. La Comisión Europea dice que leer solo las instrucciones de la herramienta muchas veces no basta.",
+        fr: "Oui. La loi n’impose pas de format. Selon la Commission européenne, lire seulement le mode d’emploi de l’outil ne suffit souvent pas.",
+        it: "Sì. La legge non fissa un formato. Per la Commissione europea, leggere solo le istruzioni dello strumento spesso non basta.",
+        pl: "Tak. Prawo nie określa formy. Według Komisji Europejskiej samo przeczytanie instrukcji narzędzia często nie wystarcza.",
+        pt: "Sim. A lei não define um formato. A Comissão Europeia diz que ler apenas as instruções da ferramenta muitas vezes não chega.",
+      },
     },
-  },
+  ],
   places: [{ country: "EU" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      de: "Kein Zertifikat nötig. Laut EU-Kommission kann die Firma selbst festhalten, was geschult wurde.",
-      en: "No certificate is needed. The European Commission says a company can keep its own record of the training.",
-      es: "No hace falta un certificado. La Comisión Europea dice que la empresa puede llevar su propio registro.",
-      fr: "Aucun certificat n’est nécessaire. Selon la Commission européenne, l’entreprise peut tenir son propre registre.",
-      it: "Non serve un certificato. Per la Commissione europea l’azienda può tenere un proprio registro.",
-      pl: "Certyfikat nie jest potrzebny. Według Komisji Europejskiej firma może prowadzić własny rejestr szkoleń.",
-      pt: "Não é preciso um certificado. A Comissão Europeia diz que a empresa pode manter o seu próprio registo.",
-    },
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
+      {
+        fields: [],
+        from: [answers("Is there a certificate?")],
+        kind: "says",
+        words: {
+          de: "Kein Zertifikat nötig. Laut EU-Kommission kann die Firma selbst festhalten, was geschult wurde.",
+          en: "No certificate is needed. The European Commission says a company can keep its own record of the training.",
+          es: "No hace falta un certificado. La Comisión Europea dice que la empresa puede llevar su propio registro.",
+          fr: "Aucun certificat n’est nécessaire. Selon la Commission européenne, l’entreprise peut tenir son propre registre.",
+          it: "Non serve un certificato. Per la Commissione europea l’azienda può tenere un proprio registro.",
+          pl: "Certyfikat nie jest potrzebny. Według Komisji Europejskiej firma może prowadzić własny rejestr szkoleń.",
+          pt: "Não é preciso um certificado. A Comissão Europeia diz que a empresa pode manter o seu próprio registo.",
+        },
+      },
+    ],
   },
   subject: "aiAtWork",
   texts: [AI_ACT, AI_LITERACY_ANSWERS, GDPR],
-  time: { minimum: [], words: LAW_SETS_NO_HOURS },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      de: "Die Pflicht gilt schon. Das Gesetz nennt keine Frist für Neue und sagt nicht, wie oft.",
-      en: "The duty already applies. The law sets no date for somebody new and doesn’t say how often.",
-      es: "La obligación ya se aplica. La ley no fija un plazo para quien acaba de llegar ni dice cada cuánto.",
-      fr: "L’obligation s’applique déjà. La loi ne fixe pas de délai pour les nouveaux et ne dit pas à quelle fréquence.",
-      it: "L’obbligo vale già. La legge non fissa un termine per chi è appena arrivato e non dice ogni quanto.",
-      pl: "Obowiązek już obowiązuje. Prawo nie podaje terminu dla nowych osób ani tego, jak często szkolić.",
-      pt: "A obrigação já se aplica. A lei não define um prazo para quem acabou de chegar nem de quanto em quanto tempo se repete.",
-    },
-  },
   who: {
-    conditions: [],
     from: [LITERACY, answers("Which target group is in scope of article 4")],
-    people: {
-      de: "Wer bei der Arbeit KI nutzt, auch Externe",
-      en: "Whoever uses AI at work, contractors included",
-      es: "Quien usa IA en el trabajo, también personal externo",
-      fr: "Toute personne qui utilise l’IA au travail, prestataires compris",
-      it: "Chi usa l’IA al lavoro, collaboratori esterni compresi",
-      pl: "Każdy, kto używa AI w pracy, także współpracownicy z zewnątrz",
-      pt: "Quem usa IA no trabalho, incluindo prestadores de serviços",
-    },
     words: {
       de: "Jede Firma, die KI einsetzt oder anbietet, egal wie groß. Sie muss etwas dafür tun, dass die Leute sich auskennen. Ein bestimmtes Niveau muss sie nicht garantieren.",
       en: "Every company that uses or offers AI, of any size. It has to do something to help people understand AI, and doesn’t have to guarantee a level.",

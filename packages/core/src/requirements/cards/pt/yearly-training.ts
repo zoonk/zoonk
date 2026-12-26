@@ -37,36 +37,56 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: [source("artigo 131.º, n.º 2")],
+          kind: "says",
+          months: 12,
+          words: {
+            en: "Every year. The hours can be brought forward or put off by up to 2 years.",
+            pt: "Todos os anos. As horas podem ser antecipadas ou adiadas até 2 anos.",
+          },
+        },
+      ],
+      first: [{ kind: "notRead" }],
+      from: [source("artigo 131.º")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ from: [source("artigo 131.º, n.º 2")], kind: "says", minutes: 2400 }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody", pt: "Todas as pessoas" },
+    },
+  ],
   id: "pt-yearly-training",
   languages: ["pt"],
   name: { en: "40 hours of training a year", pt: "40 horas de formação por ano" },
+  online: [{ kind: "notRead" }],
   places: [{ country: "PT" }],
   proof: {
-    words: {
-      en: "Training counts when it ends in a certificate and goes in the person’s skills record, and only some may give it: the company itself, a certified school or a recognized one.",
-      pt: "A formação conta quando dá um certificado e fica na caderneta de competências da pessoa, e só alguns a podem dar: a própria empresa, uma entidade certificada ou uma escola reconhecida.",
-    },
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
+      {
+        fields: [],
+        from: [source("artigos 131.º e 133.º")],
+        kind: "says",
+        words: {
+          en: "Training counts when it ends in a certificate and goes in the person’s skills record, and only some may give it: the company itself, a certified school or a recognized one.",
+          pt: "A formação conta quando dá um certificado e fica na caderneta de competências da pessoa, e só alguns a podem dar: a própria empresa, uma entidade certificada ou uma escola reconhecida.",
+        },
+      },
+    ],
   },
   subject: "yearlyTraining",
   texts: [LAW],
-  time: {
-    minimum: [{ from: [source("artigo 131.º, n.º 2")], minutes: 2400 }],
-    words: {
-      en: "40 hours a year. Less, in proportion, for a contract of 3 months or more that doesn’t last the year.",
-      pt: "40 horas por ano. Menos, em proporção, num contrato a termo de 3 meses ou mais.",
-    },
-  },
-  when: {
-    again: [{ from: [source("artigo 131.º, n.º 2")], months: 12 }],
-    words: {
-      en: "Every year. The hours can be brought forward or put off by up to 2 years.",
-      pt: "Todos os anos. As horas podem ser antecipadas ou adiadas até 2 anos.",
-    },
-  },
   who: {
-    conditions: [],
     from: [source("artigo 131.º")],
-    people: { en: "Everybody", pt: "Todas as pessoas" },
     words: {
       en: "Every company in Portugal, of any size.",
       pt: "Todas as empresas em Portugal, de qualquer tamanho.",

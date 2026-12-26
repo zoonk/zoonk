@@ -1,13 +1,14 @@
+import { LawQuotes } from "@/components/laws/law-quotes";
+import { LawRuleList } from "@/components/laws/law-rules";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
-import { readWords } from "@/lib/laws";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { listLawTexts } from "@zoonk/core/requirements/requirements";
+import { type LawRules } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { ScaleIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useLanguageName } from "./record-words";
-import { useLawOften } from "./use-rule-words";
 
 type Fact = { name: string; value: string | null };
 
@@ -36,39 +37,24 @@ function useLanguages({ offeredIn }: LawCard): string | null {
 export function LawFacts({
   answerers,
   card,
-  everyMonths,
-  isCompanysChoice = false,
-  keepYears = null,
+  rules,
 }: {
   answerers?: readonly string[];
   card: LawCard;
-  everyMonths: number | null;
-  isCompanysChoice?: boolean;
-  keepYears?: number | null;
+  rules: LawRules | null;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const format = useFormatter();
-  const often = useLawOften();
   const languages = useLanguages(card);
-  const [text, ...others] = listLawTexts(card);
+
+  const [text, ...others] = listLawTexts(card).filter(
+    ({ id }) => !rules || rules.texts.includes(id),
+  );
+
   const isoDate = text?.readOn ?? "";
 
   const facts: Fact[] = [
-    {
-      name: t({
-        description: "[for-whom] Who has to take a training a law asks for.",
-        message: "Who",
-      }),
-      value: readWords(card.who.people, locale),
-    },
-    {
-      name: t({
-        description: "How often people take a training a law asks for.",
-        message: "How often",
-      }),
-      value: often({ everyMonths, isCompanysChoice }),
-    },
     {
       name: t({
         description: "[language-list] Beside the languages a law asks a training to be in.",
@@ -76,16 +62,6 @@ export function LawFacts({
         message: "Languages",
       }),
       value: languages,
-    },
-    {
-      name: t({
-        description: "For how long a law wants the record of a training kept.",
-        message: "Kept",
-      }),
-      value:
-        keepYears === null
-          ? null
-          : t("{count, plural, one {# year} other {# years}}", { count: keepYears }),
     },
     {
       name: t({
@@ -109,6 +85,7 @@ export function LawFacts({
         <ScaleIcon aria-hidden="true" className="size-5 shrink-0" />
         {text?.name}
       </h2>
+      {rules && <LawRuleList card={card} rules={rules} />}
       <dl className="flex flex-col gap-3.5 text-sm">
         {facts.map(
           ({ name, value }) =>
@@ -144,6 +121,7 @@ export function LawFacts({
           </a>
         ))}
       </div>
+      <LawQuotes card={card} texts={rules?.texts} />
     </aside>
   );
 }

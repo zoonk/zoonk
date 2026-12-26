@@ -9,9 +9,9 @@ import {
   isForOtherStates,
   listLawsByPlace,
   listUnnamedStates,
-  readWords,
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
+import { readWords } from "@/lib/read-words";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";

@@ -1,7 +1,17 @@
-import { type Requirement } from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { RDC_216, RDC_52 } from "./texts";
 
 const source = (article: string) => ({ article, text: RDC_216.id });
+
+const shared = {
+  again: [{ from: [source("4.6.7 e 4.11.8")], kind: "says", months: "companySets" }],
+  first: [{ kind: "silent", read: [RDC_216.id] }],
+  from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
+  holds: [{ kind: "notRead" }],
+  lasts: [{ from: [source("4.11.8")], kind: "says", minutes: "companySets" }],
+  reaches: [{ does: ["food"] }],
+  starts: [{ kind: "notRead" }],
+} satisfies Partial<LawGroup>;
 
 export const brFood: Requirement = {
   asks: [
@@ -25,14 +35,14 @@ export const brFood: Requirement = {
     },
     {
       by: "lesson",
-      for: { roles: ["foodLead"] },
+      for: { groups: ["in-charge"] },
       from: [source("4.12.2, a")],
       id: "contaminants",
       words: { en: "What contaminates food", pt: "O que contamina os alimentos" },
     },
     {
       by: "lesson",
-      for: { roles: ["foodLead"] },
+      for: { groups: ["in-charge"] },
       from: [source("4.12.2, d, e 4.11")],
       id: "good-practices",
       words: {
@@ -42,7 +52,7 @@ export const brFood: Requirement = {
     },
     {
       by: "lesson",
-      for: { roles: ["kitchenCleaner"] },
+      for: { groups: ["cleaners"] },
       from: [source("4.2.1 a 4.2.7")],
       id: "cleaning",
       words: {
@@ -86,8 +96,34 @@ export const brFood: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      ...shared,
+      id: "handlers",
+      who: {
+        en: "Whoever handles food, cleans the kitchen or is in charge",
+        pt: "Quem manipula alimentos, limpa a cozinha ou é responsável por ela",
+      },
+    },
+    {
+      ...shared,
+      id: "in-charge",
+      who: {
+        en: "Whoever is in charge of the food",
+        pt: "Quem responde pela manipulação dos alimentos",
+      },
+    },
+    {
+      ...shared,
+      id: "cleaners",
+      who: { en: "Whoever cleans the kitchen", pt: "Quem limpa a cozinha" },
+    },
+  ],
   id: "br-food",
   languages: ["pt"],
   lessons: [
@@ -132,49 +168,35 @@ export const brFood: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [source("art. 2º")],
-    words: {
-      en: "The rule doesn’t say. States and cities can ask for more, so check with your local health inspector.",
-      pt: "A norma não diz. Estados e municípios podem pedir mais, então confira com a vigilância sanitária da sua cidade.",
+  online: [
+    {
+      from: [source("art. 2º")],
+      kind: "says",
+      words: {
+        en: "The rule doesn’t say. States and cities can ask for more, so check with your local health inspector.",
+        pt: "A norma não diz. Estados e municípios podem pedir mais, então confira com a vigilância sanitária da sua cidade.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [
-      { fields: ["personName", "content", "hours"], from: [source("4.6.7, 4.11.8 e 4.12.2")] },
+    keepFor: [{ kind: "silent", read: [RDC_216.id] }],
+    keeps: [
+      {
+        fields: ["personName", "content", "hours"],
+        from: [source("4.6.7, 4.11.8 e 4.12.2")],
+        kind: "says",
+        words: {
+          en: "Documents that show the training, and a file with the name of everybody who took part. The rule doesn’t say for how long.",
+          pt: "Documentos que comprovem o treinamento e um arquivo com o nome de quem participou. A norma não diz por quanto tempo.",
+        },
+      },
     ],
-    words: {
-      en: "Documents that show the training, and a file with the name of everybody who took part. The rule doesn’t say for how long.",
-      pt: "Documentos que comprovem o treinamento e um arquivo com o nome de quem participou. A norma não diz por quanto tempo.",
-    },
   },
   subject: "food",
   texts: [RDC_216, RDC_52],
-  time: {
-    minimum: [{ from: [source("4.11.8")], minutes: "companySets" }],
-    words: {
-      en: "The company sets the hours and writes them in its procedures.",
-      pt: "A empresa define as horas e escreve nos seus procedimentos.",
-    },
-  },
-  when: {
-    again: [{ from: [source("4.6.7 e 4.11.8")], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: {
-      en: "From time to time. The company sets how often and writes it in its procedures.",
-      pt: "De tempos em tempos. A empresa define a frequência e escreve nos seus procedimentos.",
-    },
-  },
   who: {
-    conditions: [{ roles: ["foodHandler", "foodLead", "kitchenCleaner"], work: ["foodService"] }],
     from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
-    people: {
-      en: "Whoever handles food, cleans the kitchen or is in charge",
-      pt: "Quem manipula alimentos, limpa a cozinha ou é responsável por ela",
-    },
     words: {
       en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. Food factories follow other rules.",
       pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Indústrias de alimentos seguem outras regras.",

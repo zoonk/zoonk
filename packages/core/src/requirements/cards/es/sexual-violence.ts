@@ -89,8 +89,25 @@ export const esSexualViolence: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [LO_10_2022.id] }],
+      first: [{ kind: "silent", read: [LO_10_2022.id] }],
+      from: [TRAINING, law("art. 12.2, párrafo segundo")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [LO_10_2022.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody who works for the company", es: "Todo el personal de la empresa" },
+    },
+  ],
   id: "es-sexual-violence",
   languages: ["es"],
   lessons: [
@@ -160,18 +177,11 @@ export const esSexualViolence: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: { en: "Yes. The law asks for no format.", es: "Sí. La ley no pide un formato." },
-  },
+  online: [{ kind: "silent", read: [LO_10_2022.id] }],
   places: [{ country: "ES" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The law names no document. Keep the date, what was taught and who took it.",
-      es: "La ley no nombra un documento. Conviene guardar la fecha, lo que se enseñó y quién participó.",
-    },
+    keepFor: [{ kind: "silent", read: [LO_10_2022.id] }],
+    keeps: [{ kind: "silent", read: [LO_10_2022.id] }],
   },
   subject: "sexualViolence",
   texts: [
@@ -183,20 +193,8 @@ export const esSexualViolence: Requirement = {
     LEY_23_2015,
     TELEFONO_016,
   ],
-  time: { minimum: [], words: { en: "The law sets no hours.", es: "La ley no fija horas." } },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The law sets no date and doesn’t say how often.",
-      es: "La ley no fija un plazo ni dice cada cuánto.",
-    },
-  },
   who: {
-    conditions: [],
     from: [TRAINING, law("art. 12.2, párrafo segundo")],
-    people: { en: "Everybody who works for the company", es: "Todo el personal de la empresa" },
     words: {
       en: "Every company, of any size. It has to offer the training to everybody who works for it, whatever their contract.",
       es: "Toda empresa, de cualquier tamaño. Tiene que ofrecer la formación a todo su personal, sea cual sea su contrato.",

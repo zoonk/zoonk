@@ -1,3 +1,4 @@
+import { type Clock } from "@zoonk/core/requirements/clocks";
 import { useExtracted } from "next-intl";
 
 const YEAR = 12;
@@ -27,15 +28,15 @@ export function useEvery(): (everyMonths: number | null) => string {
   };
 }
 
-type Often = { everyMonths: number | null; isCompanysChoice: boolean };
+type Often = Pick<Clock, "everyMonths" | "often">;
 
-/** Nothing when a law's text doesn't say how often. Never "once", which would be ours. */
+/** Nothing where a law's text doesn't say how often. Never "once", which would be ours, nor that where we didn't read it. */
 export function useLawOften(): (often: Often) => string | null {
   const t = useExtracted();
   const every = useEvery();
 
-  const toWords = ({ everyMonths, isCompanysChoice }: Often): string | null => {
-    if (isCompanysChoice) {
+  const toWords = ({ everyMonths, often }: Often): string | null => {
+    if (often === "companysChoice") {
       return t({
         description:
           "How often a training comes around, at the end of a line, where a law leaves it to the company.",
@@ -43,7 +44,17 @@ export function useLawOften(): (often: Often) => string | null {
       });
     }
 
-    return everyMonths === null ? null : every(everyMonths);
+    if (everyMonths !== null) {
+      return every(everyMonths);
+    }
+
+    return often === "notRead"
+      ? t({
+          description:
+            "At the end of a line about a training a law asks for, when we haven't read how often it wants it again.",
+          message: "we haven’t read how often",
+        })
+      : null;
   };
 
   return toWords;

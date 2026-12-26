@@ -1,10 +1,10 @@
 import { type Requirement } from "../../requirement-contract";
 import {
+  NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_ASKS,
   NR_TRAINING_NEEDS,
-  NR_TRAINING_ON_CHANGE,
   NR_TRAINING_PROOF,
-  NR_TRAINING_PROOF_WORDS,
+  NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
 import { NR_1, NR_17_CALL_CENTER } from "./texts";
@@ -70,8 +70,46 @@ export const brCallCenter: Requirement = {
     },
     ...NR_TRAINING_ASKS,
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [NR_TECHNICAL_LEAD_FIRST],
   check: [NR_TRAINING_TEST],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("7.1.2.1")], kind: "says", months: 6 }],
+      first: [
+        { countedFrom: "firstDay", from: [source("7.1.2.1")], kind: "says", limits: [{ days: 0 }] },
+      ],
+      from: [source("2.1, 2.1.1.1, 7.1 e 7.1.1")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [
+        {
+          from: [source("7.1.2.1")],
+          kind: "says",
+          minutes: FIRST_TRAINING_MINUTES,
+          round: "first",
+        },
+      ],
+      reaches: [{ does: ["callCenter"] }],
+      starts: [
+        {
+          from: [source("7.2")],
+          kind: "says",
+          words: {
+            en: "When a new method, tool, kind of call or manager’s rule brings new risks",
+            pt: "Quando um método, um equipamento, um tipo de atendimento ou uma mudança de gestão traz novos riscos",
+          },
+        },
+        ...NR_TRAINING_STARTS.slice(1),
+      ],
+      who: {
+        en: "Whoever answers customers, managers and temporary workers too",
+        pt: "Quem atende, quem lidera e quem é temporário",
+      },
+    },
+  ],
   id: "br-call-center",
   languages: ["pt"],
   lessons: [
@@ -114,46 +152,22 @@ export const brCallCenter: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [{ article: "1.7.9", text: NR_1.id }],
-    words: {
-      en: "Yes, following NR-1’s rules for distance training.",
-      pt: "Sim, seguindo as regras da NR-1 para o ensino a distância.",
+  online: [
+    {
+      from: [{ article: "1.7.9", text: NR_1.id }],
+      kind: "says",
+      words: {
+        en: "Yes, following NR-1’s rules for distance training.",
+        pt: "Sim, seguindo as regras da NR-1 para o ensino a distância.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
-  proof: { ...NR_TRAINING_PROOF, words: NR_TRAINING_PROOF_WORDS },
+  proof: NR_TRAINING_PROOF,
   subject: "callCenter",
   texts: [NR_17_CALL_CENTER, NR_1],
-  time: {
-    minimum: [{ from: [source("7.1.2.1")], minutes: FIRST_TRAINING_MINUTES, round: "first" }],
-    words: {
-      en: "4 hours the first time, inside working hours. The rule sets no hours for the next ones.",
-      pt: "4 horas na primeira vez, durante a jornada. A norma não define horas para as seguintes.",
-    },
-  },
-  when: {
-    again: [{ from: [source("7.1.2.1")], months: 6 }],
-    first: [{ countedFrom: "firstDay", days: 0, from: [source("7.1.2.1")] }],
-    onChange: [
-      {
-        from: [source("7.2")],
-        words: {
-          en: "When a new method, tool, kind of call or manager’s rule brings new risks",
-          pt: "Quando um método, um equipamento, um tipo de atendimento ou uma mudança de gestão traz novos riscos",
-        },
-      },
-      ...NR_TRAINING_ON_CHANGE.slice(1),
-    ],
-    words: { en: "On being hired, and every 6 months.", pt: "Na contratação, e a cada 6 meses." },
-  },
   who: {
-    conditions: [{ roles: ["callCenterManager", "callCenterOperator"], work: ["callCenter"] }],
     from: [source("2.1, 2.1.1.1, 7.1 e 7.1.1")],
-    people: {
-      en: "Whoever answers customers, managers and temporary workers too",
-      pt: "Quem atende, quem lidera e quem é temporário",
-    },
     words: {
       en: "Every company with a call center, even when it’s only one of its departments.",
       pt: "Toda empresa com central de atendimento, mesmo que seja só um dos setores.",

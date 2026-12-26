@@ -1,0 +1,91 @@
+import { type OfficialText } from "../../../requirement-contract";
+
+export const WA_ALCOHOL: OfficialText = {
+  articles: {
+    "(1)":
+      "There is an alcohol server permit, known as a class 12 permit, for: … A manager; … A bartender selling or mixing alcohol, spirits, wines, or beer for consumption at an on-premises licensed facility; … There is an alcohol server permit, known as a class 13 permit, for a person who only serves alcohol",
+    "(2)(d)":
+      "Within sixty days of initial employment, every person whose duties include the compounding, sale, service, or handling of liquor must have a class 12 or class 13 permit.",
+    "(2)(f)":
+      "Every person whose duties include the delivery of alcohol authorized under RCW 66.24.710 must have a class 12 permit before engaging in alcohol delivery.",
+    "(3)": "for a period of five years unless suspended by the board.",
+  },
+  id: "wa-rcw-66-20-310",
+  name: "RCW 66.20.310",
+  place: { country: "US", region: "WA" },
+  readOn: "2026-12-26",
+  title: "RCW 66.20.310, Alcohol server permits",
+  url: "https://app.leg.wa.gov/rcw/default.aspx?cite=66.20.310",
+};
+
+export const WA_FOOD: OfficialText = {
+  articles: {
+    "69.06.010":
+      "Initial permits, including limited duty permits, shall be valid for two years from the date of issuance. Subsequent renewal permits shall be valid for three years from the date of issuance, except an employee may be granted a renewal permit that is valid for five years from the date of issuance if the employee demonstrates that he or she has obtained additional food safety training prior to renewal of the permit.",
+    "69.06.050":
+      "Individuals under this chapter must obtain a food and beverage service workers' permit within fourteen days from commencement of employment. Individuals under this chapter may work for up to fourteen calendar days without a food and beverage service workers' permit, provided that they receive information or training regarding safe food handling practices from the employer prior to commencement of employment.",
+  },
+  id: "wa-rcw-69-06",
+  name: "RCW 69.06",
+  place: { country: "US", region: "WA" },
+  readOn: "2026-12-26",
+  title: "RCW 69.06, Food and beverage establishment workers’ permits",
+  url: "https://app.leg.wa.gov/rcw/default.aspx?cite=69.06&full=true",
+};
+
+export const WA_HEAT: OfficialText = {
+  articles: {
+    "(1)":
+      "All employees and supervisors must be trained as required by this section prior to outdoor work where occupational exposure to heat might occur and at least annually after the initial training. Training must be provided in a language and manner the employee or supervisor understands.",
+    "(2)":
+      "Effective training on the following topics must be provided to all employees who may be exposed to outdoor heat",
+    "(3)": "Prior to supervising employees working in outdoor environments with heat exposure",
+  },
+  id: "wa-296-62-09560",
+  name: "WAC 296-62-09560",
+  place: { country: "US", region: "WA" },
+  readOn: "2026-12-26",
+  title: "WAC 296-62-09560, Information and training on outdoor heat",
+  url: "https://app.leg.wa.gov/wac/default.aspx?cite=296-62-09560",
+};
+
+export const WA_ISOLATED: OfficialText = {
+  articles: {
+    "(1) and (4)":
+      "Every hotel, motel, retail, or security guard entity, or property services contractor, who employs an isolated employee, must … Is employed by an employer as a janitor, security guard, hotel or motel housekeeper, or room service attendant.",
+    "(1)(a) and (d)":
+      "Adopt a sexual harassment policy; … Provide a panic button to each isolated employee.",
+    "(1)(b)":
+      "Provide mandatory training to the employer's managers, supervisors, and isolated employees to: … Prevent sexual assault and sexual harassment in the workplace; … Inform isolated employees on how to use panic buttons, and inform managers and supervisors on the responsibility to respond to the use of panic buttons",
+    "(1)(b) and (4)(b)":
+      "Provide mandatory training to the employer's managers, supervisors, and isolated employees",
+    "(1)(c)": "Provide a list of resources for the employer's isolated employees to utilize.",
+    "(1)(d)":
+      "An employer must maintain a record of the purchase and utilization of panic buttons provided to its isolated employees",
+    "(1)(e)":
+      "Document completion of the mandatory training required by this subsection and provide the documentation to the department upon request.",
+    "(4), an isolated employee":
+      "spends at least 50 percent of her or his working hours without a supervisor or another coworker present",
+  },
+  id: "wa-isolated",
+  name: "RCW 49.60.515",
+  place: { country: "US", region: "WA" },
+  readOn: "2026-12-23",
+  title: "RCW 49.60.515, Sexual harassment and assault policy for isolated employees",
+  url: "https://app.leg.wa.gov/rcw/default.aspx?cite=49.60.515",
+};
+
+export const WA_SAFETY: OfficialText = {
+  articles: {
+    "(1)":
+      "You must develop, supervise, implement, and enforce training programs to improve the skill, awareness, and competency of all your employees in the field of occupational safety and health.",
+    "(2)":
+      "You must make sure training includes on-the-job instruction to employees prior to their job assignment about hazards",
+  },
+  id: "wa-296-800-14020",
+  name: "WAC 296-800-14020",
+  place: { country: "US", region: "WA" },
+  readOn: "2026-12-26",
+  title: "WAC 296-800-14020, Safety and health training programs",
+  url: "https://app.leg.wa.gov/wac/default.aspx?cite=296-800-14020",
+};

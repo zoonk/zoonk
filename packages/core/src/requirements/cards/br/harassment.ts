@@ -89,8 +89,33 @@ export const brHarassment: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: TRAINING, kind: "says", months: 12 }],
+      first: [{ kind: "silent", read: [LEI_14457.id] }],
+      from: [
+        { article: "art. 23", text: LEI_14457.id },
+        { article: "5.4.1, Quadro I", text: NR_5.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [LEI_14457.id] }],
+      reaches: [
+        { is: { hasCipa: true } },
+        { count: { min: 20, of: "inWorkplace" }, riskGrade: { min: 3 } },
+        { count: { min: 51, of: "inWorkplace" }, riskGrade: { max: 2, min: 2 } },
+        { count: { min: 81, of: "inWorkplace" }, riskGrade: { max: 1 } },
+      ],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody, at every level", pt: "Todas as pessoas, de todos os níveis" },
+    },
+  ],
   id: "br-harassment",
   languages: ["pt"],
   lessons: [
@@ -158,21 +183,20 @@ export const brHarassment: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: TRAINING,
-    words: {
-      en: "The law doesn’t choose a format. It wants one that people can access, that suits them and that works.",
-      pt: "A lei não escolhe o formato. Ela quer um que as pessoas consigam acessar, que sirva para elas e que funcione.",
+  online: [
+    {
+      from: TRAINING,
+      kind: "says",
+      words: {
+        en: "The law doesn’t choose a format. It wants one that people can access, that suits them and that works.",
+        pt: "A lei não escolhe o formato. Ela quer um que as pessoas possam acessar, que sirva para elas e que funcione.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The law doesn’t say. Keep the date, what was taught and who took it.",
-      pt: "A lei não diz. Guarde a data, o que foi ensinado e quem participou.",
-    },
+    keepFor: [{ kind: "silent", read: [LEI_14457.id] }],
+    keeps: [{ kind: "silent", read: [LEI_14457.id] }],
   },
   subject: "harassment",
   texts: [
@@ -188,28 +212,11 @@ export const brHarassment: Requirement = {
     LEI_13146,
     CONSTITUTION,
   ],
-  time: { minimum: [], words: { en: "The law sets no hours.", pt: "A lei não define horas." } },
-  when: {
-    again: [{ from: TRAINING, months: 12 }],
-    first: [],
-    onChange: [],
-    words: {
-      en: "At least every 12 months. The law sets no date for somebody new.",
-      pt: "Pelo menos a cada 12 meses. A lei não define um prazo para quem acabou de chegar.",
-    },
-  },
   who: {
-    conditions: [
-      { company: "hasCipa" },
-      { people: { at: "workplace", min: 20 }, riskGrade: { min: 3 } },
-      { people: { at: "workplace", min: 51 }, riskGrade: { max: 2, min: 2 } },
-      { people: { at: "workplace", min: 81 }, riskGrade: { max: 1 } },
-    ],
     from: [
       { article: "art. 23", text: LEI_14457.id },
       { article: "5.4.1, Quadro I", text: NR_5.id },
     ],
-    people: { en: "Everybody, at every level", pt: "Todas as pessoas, de todos os níveis" },
     words: {
       en: "Every company with a CIPA, the safety committee. A workplace needs one from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1.",
       pt: "Toda empresa com CIPA. Um local de trabalho precisa de uma a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1.",

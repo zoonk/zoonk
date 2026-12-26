@@ -2,6 +2,7 @@ import { type Filter, asc } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type Clock, getClock } from "../../requirements/clocks";
 import { isOrderedFor } from "../../requirements/company-laws";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -10,8 +11,8 @@ import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
 import { getWayHere, wayHereSchema } from "./_utils/way-taught";
 import { listCardChanges } from "./law-changes";
-import { type LawDates, getLawDates } from "./law-dates";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { oftenSchema } from "./often";
 import { findOurTrainings } from "./our-trainings";
 
 const daySchema = z.iso.date();
@@ -23,9 +24,9 @@ const rowSchema = z.object({
   done: z.int().nonnegative().describe("People it still counts for today"),
   everyMonths: z.int().nullable(),
   id: uuidSchema(),
-  isCompanysChoice: z.boolean(),
   isOrdered: z.boolean(),
   isWaiting: z.boolean(),
+  often: oftenSchema,
   taught: wayHereSchema,
   title: z.string(),
 });
@@ -56,13 +57,13 @@ function getOften({
 }: {
   given: readonly { everyMonths: number | null }[];
   isOrdered: boolean;
-  law: LawDates | null;
-}): Pick<LawDates, "everyMonths" | "isCompanysChoice"> {
+  law: Clock | null;
+}): Pick<Clock, "everyMonths" | "often"> {
   const everyMonths = given.find((giving) => giving.everyMonths)?.everyMonths ?? null;
 
   return law && !everyMonths && (isOrdered || given.length === 0)
-    ? { everyMonths: law.everyMonths, isCompanysChoice: law.isCompanysChoice }
-    : { everyMonths, isCompanysChoice: false };
+    ? { everyMonths: law.everyMonths, often: law.often }
+    : { everyMonths, often: "says" };
 }
 
 export const REQUIRED_TRAININGS = {
@@ -119,7 +120,7 @@ export const listRequired = defineTeamsRead({
         cardId,
         changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
         done,
-        ...getOften({ given: assignments, isOrdered, law: card && getLawDates(card, facts) }),
+        ...getOften({ given: assignments, isOrdered, law: card && getClock(card, facts) }),
         id,
         isOrdered,
         isWaiting: card !== null && state === "draft",

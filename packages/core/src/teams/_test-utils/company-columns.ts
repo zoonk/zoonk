@@ -14,6 +14,7 @@ export const COMPANY_COLUMNS = {
     id: "internal",
     kind: "internal",
     language: "internal",
+    lawGroup: "internal",
     newsVersion: "internal",
     organizationId: "internal",
     pathId: "internal",

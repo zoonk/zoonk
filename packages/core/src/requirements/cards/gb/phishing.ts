@@ -49,8 +49,25 @@ export const gbPhishing: Requirement = {
       words: { en: "A place to report that everybody knows and feels safe using" },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "goodPractice",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [SMALL_CHUNKS], kind: "says", months: "companySets" }],
+      first: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
+      from: [training("What should you do?"), { article: "article 32", text: UK_GDPR.id }],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody, senior leaders too" },
+    },
+  ],
   id: "gb-phishing",
   languages: ["en"],
   lessons: [
@@ -69,31 +86,24 @@ export const gbPhishing: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [SMALL_CHUNKS],
-    words: {
-      en: "Yes. The national cyber agency suggests small, frequent pieces over an hour once a year.",
+  online: [
+    {
+      from: [SMALL_CHUNKS],
+      kind: "says",
+      words: {
+        en: "Yes. The national cyber agency suggests small, frequent pieces over an hour once a year.",
+      },
     },
-  },
+  ],
   places: UNITED_KINGDOM,
   proof: {
-    keep: [],
-    shows: [],
-    words: { en: "We found no rule on it. Keep the date, what was taught and who took it." },
+    keepFor: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
+    keeps: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
   },
   subject: "phishing",
   texts: [NCSC_SPOT_SCAMS, NCSC_ONLINE, NCSC_TRAINING, UK_GDPR, GOV_REPORT_SCAMS],
-  time: { minimum: [], words: { en: "We found no rule on hours." } },
-  when: {
-    again: [{ from: [SMALL_CHUNKS], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: { en: "The company decides. Little and often works better than once a year." },
-  },
   who: {
-    conditions: [],
     from: [training("What should you do?"), { article: "article 32", text: UK_GDPR.id }],
-    people: { en: "Everybody, senior leaders too" },
     words: {
       en: "We found no law that orders this training for every company. Data protection law does ask every business to keep the personal data it holds safe.",
     },

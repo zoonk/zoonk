@@ -1,10 +1,14 @@
 import { type TeamsCompany, foundRow } from "@zoonk/db";
 import { z } from "zod";
 import { type RequirementFacts } from "../../requirements/applies-to";
+import { listGroups } from "../../requirements/clocks";
 import {
+  ACTIVITIES,
+  type Activity,
   COMPANY_FACTS,
-  KINDS_OF_WORK,
-  type KindOfWork,
+  COUNTS,
+  type LawCard,
+  isActivity,
 } from "../../requirements/requirement-contract";
 import { type CountsTeam } from "../access/count-team";
 import { type Reads } from "../access/open-door";
@@ -13,11 +17,13 @@ const MAX_RISK_GRADE = 4;
 
 /** What `TeamsCompany.lawFacts` holds: what a company answered that its place, size and work don't say. */
 const lawFactsSchema = z.object({
-  company: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).default({}),
-  people: z.partialRecord(z.enum(["region", "workplace"]), z.int().nonnegative()).default({}),
+  counts: z.partialRecord(z.enum(COUNTS), z.int().nonnegative()).default({}),
+  is: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).default({}),
+  /** What it said nobody there does. What's in neither this nor its `work` was never answered. */
+  not: z.array(z.enum(ACTIVITIES)).default([]),
+  /** Cities it said nobody works in, whose laws ask for more than their state's. */
+  notIn: z.array(z.string()).default([]),
   riskGrade: z.int().min(1).max(MAX_RISK_GRADE).optional(),
-  /** It said what it does, even when that was none of what we asked about. */
-  saidWork: z.boolean().default(false),
   skipped: z.array(z.string()).default([]),
 });
 
@@ -54,8 +60,13 @@ export function readLawFacts({ lawFacts }: Pick<TeamsCompany, "lawFacts">): LawF
   return lawFactsSchema.parse(lawFacts);
 }
 
-function isKindOfWork(kind: string): kind is KindOfWork {
-  return KINDS_OF_WORK.some((known) => known === kind);
+/** `picked` out of the ones it was shown, or, for a list it's only changing, out of the ones it had. */
+export function withoutOthers(
+  { not }: LawFacts,
+  { others, picked }: { others: readonly Activity[]; picked: readonly Activity[] },
+): Activity[] {
+  const isPicked = new Set(picked);
+  return [...new Set([...not, ...others])].filter((activity) => !isPicked.has(activity));
 }
 
 const CITY_NAMES: Readonly<Record<string, string>> = {
@@ -78,18 +89,21 @@ function toCity(typed: string): string {
 /** A size nobody typed is only what we counted, or more. */
 export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
   const { city, country, region, size, team } = company;
-  const { company: facts, people, riskGrade, saidWork } = readLawFacts(company);
-  const work = company.work.filter((kind) => isKindOfWork(kind));
+  const { counts, is, not, notIn, riskGrade } = readLawFacts(company);
+  const does = company.work.filter((activity) => isActivity(activity));
 
   return {
-    company: facts,
-    people: {
-      ...people,
+    counts: {
+      ...counts,
       ...(size === null ? { atLeast: team } : { company: Math.max(size, team) }),
     },
-    place: { country, ...(city && { city: toCity(city) }), ...(region && { region }) },
+    does: Object.fromEntries([
+      ...not.map((activity) => [activity, false] as const),
+      ...does.map((activity) => [activity, true] as const),
+    ]),
+    is,
+    place: { country, notIn, ...(city && { city: toCity(city) }), ...(region && { region }) },
     riskGrade,
-    ...((work.length > 0 || saidWork) && { work }),
   };
 }
 
@@ -114,10 +128,20 @@ export function listPossibleFacts(
   return places.map((place) => toRequirementFacts(place));
 }
 
-/** Leading a team is the only thing we know that a law asks more of. */
+/**
+ * Of one person, in one law. `lawGroup` is what whoever gave it said they are. Without it they're one of the first
+ * group, and leading a team is the only other thing we know of anybody.
+ */
 export function toPersonFacts(
   company: PlacedCompany,
-  { leads }: { leads: boolean },
+  { card, lawGroup, leads }: { card: LawCard | null; lawGroup: string | null; leads: boolean },
 ): RequirementFacts {
-  return { ...toRequirementFacts(company), roles: leads ? ["manager"] : [] };
+  const facts = toRequirementFacts(company);
+  const groups = card ? listGroups(card, facts) : [];
+  const main = groups.find(({ id }) => id === lawGroup) ?? groups.find((group) => !group.leads);
+
+  return {
+    ...facts,
+    groups: groups.filter((group) => group === main || (leads && group.leads)).map(({ id }) => id),
+  };
 }

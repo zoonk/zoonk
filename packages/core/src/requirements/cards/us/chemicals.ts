@@ -1,23 +1,22 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { OSHA_CHEMICALS } from "./new-texts";
-
-const source = (article: string) => ({ article, text: OSHA_CHEMICALS.id });
+import { NOT_READ, silent } from "../unsaid";
+import { OSHA_CHEMICALS } from "./texts/osha";
 
 export const usChemicals: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("(h)(2) and (h)(3)")],
+      from: [{ article: "(h)(3)", text: OSHA_CHEMICALS.id }],
       id: "dangers",
       words: {
-        en: "What’s dangerous in the chemicals people use, and how to protect themselves",
-        es: "Qué es peligroso en los químicos que la gente usa, y cómo protegerse",
+        en: "What’s dangerous in the chemicals people use, how to notice it, and how to protect themselves",
+        es: "Qué es peligroso en los químicos que la gente usa, cómo notarlo y cómo protegerse",
       },
     },
     {
       by: "lesson",
-      from: [source("(h)(3)(iv)")],
+      from: [{ article: "(h)(3)(iv)", text: OSHA_CHEMICALS.id }],
       id: "labels",
       words: {
         en: "Reading the labels and the safety data sheets",
@@ -25,8 +24,20 @@ export const usChemicals: LawWithoutCourse = describeLaw({
       },
     },
     {
+      by: "lesson",
+      from: [{ article: "(h)(2)(iii)", text: OSHA_CHEMICALS.id }],
+      id: "where",
+      words: {
+        en: "Where your plan, your list of chemicals and the data sheets are",
+        es: "Dónde están tu plan, la lista de químicos y las hojas de seguridad",
+      },
+    },
+    {
       by: "company",
-      from: [source("(e) and (g)")],
+      from: [
+        { article: "(e)", text: OSHA_CHEMICALS.id },
+        { article: "(h)(2)(iii)", text: OSHA_CHEMICALS.id },
+      ],
       id: "list",
       todo: {
         en: "Keep the list and the sheets at hand",
@@ -38,32 +49,57 @@ export const usChemicals: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: NOT_READ,
+  before: [
+    {
+      from: [{ article: "(e)", text: OSHA_CHEMICALS.id }],
+      kind: "says",
+      words: {
+        en: "A written plan on your chemicals",
+        es: "Un plan por escrito sobre tus químicos",
+      },
+    },
+  ],
+  cost: [NOT_READ],
+  groups: [
+    {
+      again: [silent(OSHA_CHEMICALS)],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "(h)(1)", text: OSHA_CHEMICALS.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "(h)(1)", text: OSHA_CHEMICALS.id }],
+      holds: [NOT_READ],
+      id: "exposed",
+      lasts: [silent(OSHA_CHEMICALS)],
+      reaches: [{ does: ["chemicals"] }],
+      starts: [
+        {
+          from: [{ article: "(h)(1)", text: OSHA_CHEMICALS.id }],
+          kind: "says",
+          words: {
+            en: "A chemical with a new danger arrives",
+            es: "Llega un químico con un peligro nuevo",
+          },
+        },
+      ],
+      who: { en: "Whoever works with chemicals", es: "Quien trabaja con químicos" },
+    },
+  ],
   id: "us-chemicals",
   languages: ["es"],
   name: { en: "Chemicals at work", es: "Químicos en el trabajo" },
+  online: [silent(OSHA_CHEMICALS)],
   places: [{ country: "US" }],
+  proof: { keepFor: [silent(OSHA_CHEMICALS)], keeps: [silent(OSHA_CHEMICALS)] },
   subject: "chemicals",
   texts: [OSHA_CHEMICALS],
-  when: {
-    first: [{ countedFrom: "newRole", days: 0, from: [source("(h)(1)")] }],
-    onChange: [
-      {
-        from: [source("(h)(1)")],
-        words: {
-          en: "A chemical with a new danger arrives",
-          es: "Llega un químico con un peligro nuevo",
-        },
-      },
-    ],
-    words: {
-      en: "Before somebody starts working with them, and when a new danger arrives.",
-      es: "Antes de que alguien empiece a trabajar con ellos, y cuando llega un peligro nuevo.",
-    },
-  },
   who: {
-    conditions: [{ work: ["chemicals", "cleaning"] }],
-    from: [source("(b)(1), (b)(2) and (h)(1)")],
-    people: { en: "Whoever works with chemicals", es: "Quien trabaja con químicos" },
+    from: [{ article: "(h)(1)", text: OSHA_CHEMICALS.id }],
     words: {
       en: "Every company whose people work with dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them: the label says so.",
       es: "Toda empresa cuyo personal trabaja con químicos peligrosos. Limpiadores fuertes, pintura, pegamento y productos para el cabello pueden serlo: lo dice la etiqueta.",

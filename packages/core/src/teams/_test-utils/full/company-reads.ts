@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
+import {
+  ACTIVITIES,
+  type Activity,
+  COMPANY_FACTS,
+} from "../../../requirements/requirement-contract";
 import { payloadSchema } from "../../proposals/proposal-contract";
-import { answerLawQuestion } from "../../required/law-list";
 import { tickDuty } from "../../required/tick-duty";
 import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
@@ -84,6 +87,20 @@ const inOwnWorld = (input: FullRead["input"], more: Partial<FullRead> = {}): Ful
   ...more,
 });
 
+const SAID_NO = Object.fromEntries(COMPANY_FACTS.map((fact) => [fact, false]));
+
+function without(done: Activity): Activity[] {
+  return ACTIVITIES.filter((activity) => activity !== done);
+}
+
+/** Each stops at another question, or waits for another answer. */
+function askedWith(said: Partial<typeof tables.teamsCompanies.$inferInsert>) {
+  return inOwnWorld(async (world) => {
+    await world.db.update(tables.teamsCompanies).set({ size: null, ...said });
+    return {};
+  });
+}
+
 export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
   listEveryProof: [inOwnWorld(fillManyPeople)],
   listPaidMinutes: [{ input: () => ({ month: new Date().toISOString().slice(0, MONTH.length) }) }],
@@ -126,24 +143,15 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     },
   ],
   readLawList: [
-    inOwnWorld(async (world) => {
-      await world.db.update(tables.teamsCompanies).set({ size: null, work: ["retail"] });
-
-      const facts = ["farFromHospital", "handlesHealthRecords", "hasExtinguishers"];
-
-      await inTurn(facts, (fact) =>
-        get(world, {
-          capability: answerLawQuestion,
-          sent: { answer: { key: `company:${fact}`, kind: "skipped" } },
-        }),
-      );
-
-      return {};
+    askedWith({ region: null }),
+    askedWith({}),
+    askedWith({ lawFacts: { not: [...ACTIVITIES] } }),
+    askedWith({ lawFacts: { not: without("food") }, work: ["food"] }),
+    askedWith({
+      lawFacts: { is: SAID_NO, not: without("retail"), notIn: ["New York"] },
+      work: ["retail"],
     }),
-    inOwnWorld(async (world) => {
-      await world.db.update(tables.teamsCompanies).set({ region: null });
-      return {};
-    }),
+    askedWith({ country: "DE", lawFacts: { is: { usesHiringAi: true } }, region: null }),
   ],
   readRequired: [inOwnWorld(tickForklifts)],
   searchMade: [{ input: () => ({ search: "refund" }) }, { input: () => ({ search: "forklift" }) }],

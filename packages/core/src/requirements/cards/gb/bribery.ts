@@ -47,8 +47,34 @@ export const gbBribery: Requirement = {
       words: { en: "Rules that match your risk, backed by whoever runs the company" },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          from: [TRAINING],
+          kind: "says",
+          months: "companySets",
+          words: {
+            en: "The law sets no date. The government suggests it when somebody joins, and then as something that keeps going.",
+          },
+        },
+      ],
+      first: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
+      from: [act("section 7"), TRAINING],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody, with more for whoever buys, sells or works in riskier countries" },
+    },
+  ],
   id: "gb-bribery",
   languages: ["en"],
   lessons: [
@@ -65,35 +91,24 @@ export const gbBribery: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [TRAINING],
-    words: {
-      en: "Yes. The government accepts online training, as long as people come out knowing what the rules mean for them.",
+  online: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      words: {
+        en: "Yes. The government accepts online training, as long as people come out knowing what the rules mean for them.",
+      },
     },
-  },
+  ],
   places: UNITED_KINGDOM,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. In court, the company has to prove what it did: keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
+    keeps: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
   },
   subject: "corruption",
   texts: [BRIBERY_ACT, BRIBERY_GUIDANCE],
-  time: { minimum: [], words: { en: "The law sets no hours." } },
-  when: {
-    again: [{ from: [TRAINING], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The law sets no date. The government suggests it when somebody joins, and then as something that keeps going.",
-    },
-  },
   who: {
-    conditions: [],
     from: [act("section 7"), TRAINING],
-    people: { en: "Everybody, with more for whoever buys, sells or works in riskier countries" },
     words: {
       en: "Every company that does business in the United Kingdom, of any size. It answers for a bribe paid for it unless it had good enough rules to prevent one, and training is part of them.",
     },

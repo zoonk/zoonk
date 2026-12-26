@@ -24,40 +24,54 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: source, kind: "says", months: 120 }],
+      first: [{ countedFrom: "newRole", from: source, kind: "says", limits: [{ days: 0 }] }],
+      from: source,
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ from: source, kind: "says", minutes: 1200 }],
+      reaches: [{ does: ["alcohol"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever runs the place", fr: "La personne qui exploite l’établissement" },
+    },
+  ],
   id: "fr-alcohol",
   languages: ["fr"],
   name: { en: "Permit to serve alcohol", fr: "Permis d’exploitation (alcool)" },
-  online: {
-    from: source,
-    words: {
-      en: "Yes, live by video, over at least 3 days.",
-      fr: "Oui, en visioconférence, sur 3 jours au moins.",
+  online: [
+    {
+      from: source,
+      kind: "says",
+      words: {
+        en: "Yes, live by video, over at least 3 days.",
+        fr: "Oui, en visioconférence, sur 3 jours au moins.",
+      },
     },
-  },
+  ],
   places: [{ country: "FR" }],
   proof: {
-    words: {
-      en: "The permit itself, which is good for 10 years.",
-      fr: "Le permis lui-même, valable 10 ans.",
-    },
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
+      {
+        fields: [],
+        from: source,
+        kind: "says",
+        words: {
+          en: "The permit itself, which is good for 10 years.",
+          fr: "Le permis lui-même, valable 10 ans.",
+        },
+      },
+    ],
   },
   subject: "alcohol",
   texts: [LAW],
-  time: {
-    minimum: [{ from: source, minutes: 1200 }],
-    words: { en: "20 hours, and 6 to renew it.", fr: "20 heures, et 6 pour le renouveler." },
-  },
-  when: {
-    again: [{ from: source, months: 120 }],
-    words: {
-      en: "Before opening, and every 10 years.",
-      fr: "Avant l’ouverture, puis tous les 10 ans.",
-    },
-  },
   who: {
-    conditions: [{ work: ["alcohol"] }],
     from: source,
-    people: { en: "Whoever runs the place", fr: "La personne qui exploite l’établissement" },
     words: {
       en: "Bars and restaurants in France that serve alcohol.",
       fr: "Les bars et les restaurants qui servent de l’alcool.",

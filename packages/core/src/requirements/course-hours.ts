@@ -1,4 +1,6 @@
-import { type RequirementFacts, mayHoldFor } from "./applies-to";
+import { type RequirementFacts } from "./applies-to";
+import { listSaidAnswers } from "./claims";
+import { listGroups } from "./clocks";
 import { type LawCard, type Requirement } from "./requirement-contract";
 import { hasLessons, requirements } from "./requirements";
 
@@ -10,7 +12,11 @@ export function countCourseMinutes({ lessons }: Requirement): number {
 
 export function listLongerHours(card: Requirement) {
   const ours = countCourseMinutes(card);
-  return card.time.minimum.filter(({ minutes }) => minutes !== "companySets" && minutes > ours);
+
+  return card.groups
+    .flatMap(({ lasts }) => lasts)
+    .filter((clause) => clause.kind === "says")
+    .filter(({ minutes }) => minutes !== "companySets" && minutes > ours);
 }
 
 /**
@@ -25,7 +31,10 @@ export function getWayTaught(card: LawCard, facts: RequirementFacts): (typeof WA
     return card.asks.some(({ by }) => by === "lesson") ? "noCourse" : "inPerson";
   }
 
-  return listLongerHours(card).some((hours) => mayHoldFor(hours.for, facts)) ? "elsewhere" : "here";
+  const longer = new Set(listLongerHours(card));
+
+  const hours = listGroups(card, facts).flatMap(({ lasts }) => listSaidAnswers(lasts, facts));
+  return hours.some((clause) => longer.has(clause)) ? "elsewhere" : "here";
 }
 
 export function isTaughtHere(card: LawCard, facts: RequirementFacts): boolean {

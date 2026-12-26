@@ -83,8 +83,29 @@ export const brCorruption: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [TRAINING], kind: "says", months: "companySets" }],
+      first: [{ kind: "silent", read: [DECRETO_11129.id] }],
+      from: [
+        decree("art. 23, V, art. 56 e art. 57, II e III"),
+        law("art. 7º, VIII"),
+        { article: "art. 6º, XXII, art. 25, § 4º, e art. 182", text: LEI_14133.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [DECRETO_11129.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Everybody, directors included", pt: "Todo mundo, a diretoria também" },
+    },
+  ],
   id: "br-corruption",
   languages: ["pt"],
   lessons: [
@@ -123,39 +144,20 @@ export const brCorruption: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: { en: "Yes. The rule asks for no format.", pt: "Sim. A norma não pede um formato." },
-  },
+  online: [{ kind: "silent", read: [DECRETO_11129.id] }],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The rule names no document. The company is the one who has to show that the program existed before the problem and was in use. Keep dates, content and who took it.",
-      pt: "A norma não cita um documento. É a empresa que precisa mostrar que o programa já existia antes do problema e funcionava. Guarde datas, conteúdo e quem participou.",
-    },
+    keepFor: [{ kind: "silent", read: [DECRETO_11129.id] }],
+    keeps: [{ kind: "silent", read: [DECRETO_11129.id] }],
   },
   subject: "corruption",
   texts: [DECRETO_11129, LEI_12846, DECRETO_10889, LEI_14133, PENAL_CODE, LEI_13608, CGU_REPORTING],
-  time: { minimum: [], words: { en: "The rule sets no hours.", pt: "A norma não define horas." } },
-  when: {
-    again: [{ from: [TRAINING], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: {
-      en: "From time to time. The company sets how often.",
-      pt: "De tempos em tempos. A empresa define a frequência.",
-    },
-  },
   who: {
-    conditions: [],
     from: [
       decree("art. 23, V, art. 56 e art. 57, II e III"),
       law("art. 7º, VIII"),
       { article: "art. 6º, XXII, art. 25, § 4º, e art. 182", text: LEI_14133.id },
     ],
-    people: { en: "Everybody, directors included", pt: "Todo mundo, a diretoria também" },
     words: {
       en: "This decree orders no company to give it. When one is punished for corruption, a program like this, already in use, can lower the fine, and regular training is one of the things that’s judged. Whoever wins one of the largest public contracts has to have a program.",
       pt: "Este decreto não obriga nenhuma empresa. Quando uma é punida por corrupção, um programa assim, já em uso, pode diminuir a multa, e o treinamento periódico é um dos pontos avaliados. Quem ganha um contrato público de grande vulto, os de maior valor, precisa ter um programa.",

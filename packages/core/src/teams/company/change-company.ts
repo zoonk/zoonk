@@ -1,11 +1,12 @@
 import { tables } from "@zoonk/db";
 import { z } from "zod";
+import { isActivity } from "../../requirements/requirement-contract";
 import {
   type HistoryFields,
   defineTeamsChange,
   defineTeamsRead,
 } from "../access/define-teams-capability";
-import { readPlacedCompany } from "../required/law-facts";
+import { readLawFacts, readPlacedCompany, withoutOthers } from "../required/law-facts";
 import { pickLawsAgain } from "../required/pick-laws-again";
 import { companyFactsSchema } from "./company-facts";
 
@@ -68,7 +69,23 @@ export const changeCompanySettings = defineTeamsChange({
     }
 
     if (Object.keys(changes).length > 0) {
-      await db.update(tables.teamsCompanies).set(changes);
+      const { work } = changes;
+
+      await db
+        .update(tables.teamsCompanies)
+        .set({
+          ...changes,
+          ...(work && {
+            lawFacts: {
+              ...readLawFacts(company),
+              not: withoutOthers(readLawFacts(company), {
+                others: company.work.filter((activity) => isActivity(activity)),
+                picked: work,
+              }),
+            },
+          }),
+        });
+
       await pickLawsAgain(tx, { before: company, organizationId });
     }
 

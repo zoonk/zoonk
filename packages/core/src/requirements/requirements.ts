@@ -69,6 +69,7 @@ import { gbScreens } from "./cards/gb/screens";
 import { gbScreensNorthernIreland } from "./cards/gb/screens-northern-ireland";
 import { ptYearlyTraining } from "./cards/pt/yearly-training";
 import { usAiAtWork } from "./cards/us/ai-at-work";
+import { usAirborneCalifornia } from "./cards/us/airborne-california";
 import { usAlcohol } from "./cards/us/alcohol";
 import { usAlcoholOtherStates } from "./cards/us/alcohol-other-states";
 import { usBlood } from "./cards/us/blood";
@@ -89,6 +90,8 @@ import { usHarassmentIllinois } from "./cards/us/harassment-illinois";
 import { usHarassmentNewYork } from "./cards/us/harassment-new-york";
 import { usHarassmentOtherStates } from "./cards/us/harassment-other-states";
 import { usHealthPrivacy } from "./cards/us/health-privacy";
+import { usHealthPrivacyTexas } from "./cards/us/health-privacy-texas";
+import { usHealthViolenceCalifornia } from "./cards/us/health-violence-california";
 import { usHeat } from "./cards/us/heat";
 import { usHeights } from "./cards/us/heights";
 import { usHotels } from "./cards/us/hotels";
@@ -96,8 +99,10 @@ import { usHotelsOtherStates } from "./cards/us/hotels-other-states";
 import { usJobSafety } from "./cards/us/job-safety";
 import { usLoneWorkersWashington } from "./cards/us/lone-workers-washington";
 import { usMachines } from "./cards/us/machines";
+import { usNoise } from "./cards/us/noise";
 import { usPhishingCards } from "./cards/us/phishing-cards";
 import { usProtectiveEquipment } from "./cards/us/protective-equipment";
+import { usSafetyCommitteesNewYork } from "./cards/us/safety-committees-new-york";
 import { usScreensMaine } from "./cards/us/screens-maine";
 import { usShopViolenceNewYork } from "./cards/us/shop-violence-new-york";
 import { usTippedStaffDc } from "./cards/us/tipped-staff-dc";
@@ -179,6 +184,7 @@ const lawsWithoutCourse: readonly LawWithoutCourse[] = [
   frFairHiring,
   frStaffRepresentatives,
   ptYearlyTraining,
+  usAirborneCalifornia,
   usAlcoholOtherStates,
   usAlcohol,
   usBlood,
@@ -192,6 +198,8 @@ const lawsWithoutCourse: readonly LawWithoutCourse[] = [
   usFoodManagers,
   usFoodOtherStates,
   usHarassmentCalifornia,
+  usHealthPrivacyTexas,
+  usHealthViolenceCalifornia,
   usHeat,
   usHeights,
   usHotelsOtherStates,
@@ -199,7 +207,9 @@ const lawsWithoutCourse: readonly LawWithoutCourse[] = [
   usJobSafety,
   usLoneWorkersWashington,
   usMachines,
+  usNoise,
   usProtectiveEquipment,
+  usSafetyCommitteesNewYork,
   usScreensMaine,
   usTippedStaffDc,
   usWarehousesNewYork,

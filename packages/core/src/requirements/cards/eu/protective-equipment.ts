@@ -29,6 +29,30 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [PROTECTION_DIRECTIVE.id] }],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "article 4(8)", text: PROTECTION_DIRECTIVE.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["protectiveEquipment"] }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Alle, die sie tragen",
+        en: "Whoever wears it",
+        es: "Quien lo usa",
+        fr: "Quiconque en porte",
+        it: "Chi li indossa",
+        pl: "Osoby, które ich używają",
+        pt: "Quem o usa",
+      },
+    },
+  ],
   id: "eu-protective-equipment",
   languages: UNION_LANGUAGES,
   name: {
@@ -40,34 +64,13 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
     pl: "Środki ochrony",
     pt: "Equipamento de proteção",
   },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "EU" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "protectiveEquipment",
   texts: [PROTECTION_DIRECTIVE],
-  when: {
-    words: {
-      de: "Die Richtlinie nennt keinen Abstand.",
-      en: "The directive gives no interval.",
-      es: "La directiva no dice cada cuánto.",
-      fr: "La directive ne fixe pas de rythme.",
-      it: "La direttiva non dice ogni quanto.",
-      pl: "Dyrektywa nie podaje częstotliwości.",
-      pt: "A diretiva não diz de quanto em quanto tempo.",
-    },
-  },
   who: {
-    conditions: [{ work: ["protectiveEquipment"] }],
     from: [{ article: "article 4(8)", text: PROTECTION_DIRECTIVE.id }],
-    people: {
-      de: "Alle, die sie tragen",
-      en: "Whoever wears it",
-      es: "Quien lo usa",
-      fr: "Quiconque en porte",
-      it: "Chi li indossa",
-      pl: "Osoby, które ich używają",
-      pt: "Quem o usa",
-    },
     words: {
       de: "Jeder Betrieb, in dem die Arbeit Handschuhe, Brille, Helm, Maske oder andere Ausrüstung verlangt.",
       en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection.",

@@ -1,10 +1,23 @@
-import { type Requirement } from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { LEY_15_2022, LEY_4_2023, RD_1026_2024 } from "./texts";
 
 const decree = (article: string) => ({ article, text: RD_1026_2024.id });
 const law = (article: string) => ({ article, text: LEY_4_2023.id });
 
 const TRAINING = decree("anexo I, cuarto");
+
+const shared = {
+  again: [{ kind: "silent", read: [RD_1026_2024.id] }],
+  first: [{ kind: "silent", read: [RD_1026_2024.id] }],
+  from: [law("art. 15.1"), decree("art. 2.1, 2.2, 3 y anexo I, cuarto")],
+  holds: [{ kind: "notRead" }],
+  lasts: [{ kind: "silent", read: [RD_1026_2024.id] }],
+  reaches: [
+    { count: { min: 51, of: "company" } },
+    { count: { min: 51, of: "countedInSpain" }, is: { endedContracts: true } },
+  ],
+  starts: [{ kind: "notRead" }],
+} satisfies Partial<LawGroup>;
 
 export const esLgbtiEquality: Requirement = {
   asks: [
@@ -61,7 +74,7 @@ export const esLgbtiEquality: Requirement = {
     },
     {
       by: "lesson",
-      for: { roles: ["recruiter"] },
+      for: { groups: ["recruiters"] },
       from: [decree("anexo I, segundo")],
       id: "hiring",
       words: {
@@ -107,8 +120,27 @@ export const esLgbtiEquality: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      ...shared,
+      id: "everybody",
+      isEveryone: true,
+      who: {
+        en: "Everybody, managers and leadership included",
+        es: "Toda la plantilla, también mandos y dirección",
+      },
+    },
+    {
+      ...shared,
+      id: "recruiters",
+      who: { en: "Whoever takes part in hiring", es: "Quien participa en la contratación" },
+    },
+  ],
   id: "es-lgbti-equality",
   languages: ["es"],
   lessons: [
@@ -153,41 +185,19 @@ export const esLgbtiEquality: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: { en: "Yes. The rule asks for no format.", es: "Sí. La norma no pide un formato." },
-  },
+  online: [{ kind: "silent", read: [RD_1026_2024.id] }],
   places: [{ country: "ES" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "The rule names no document. Keep the date, what was taught and who took it.",
-      es: "La norma no nombra un documento. Conviene guardar la fecha, lo que se enseñó y quién participó.",
-    },
+    keepFor: [{ kind: "silent", read: [RD_1026_2024.id] }],
+    keeps: [{ kind: "silent", read: [RD_1026_2024.id] }],
   },
   subject: "lgbtiEquality",
   texts: [RD_1026_2024, LEY_4_2023, LEY_15_2022],
-  time: { minimum: [], words: { en: "The rule sets no hours.", es: "La norma no fija horas." } },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The rule sets no date for the training and doesn’t say how often. Your agreement may.",
-      es: "La norma no fija un plazo para la formación ni dice cada cuánto. El convenio o acuerdo puede hacerlo.",
-    },
-  },
   who: {
-    conditions: [{ people: { at: "company", min: 51 } }],
     from: [law("art. 15.1"), decree("art. 2.1, 2.2, 3 y anexo I, cuarto")],
-    people: {
-      en: "Everybody, managers and leadership included",
-      es: "Toda la plantilla, también mandos y dirección",
-    },
     words: {
-      en: "Companies with more than 50 people, counting every workplace and every kind of contract. Part-time people count as one each. For smaller companies it’s optional.",
-      es: "Empresas de más de 50 personas, sumando todos los centros y todos los tipos de contrato. Quien trabaja a tiempo parcial cuenta como una. Para las más pequeñas es voluntario.",
+      en: "Companies with more than 50 people, counting every workplace and every kind of contract. Part-time people count as one each, and so does each 100 days worked under a contract that ended in the last 6 months. For smaller companies it’s optional.",
+      es: "Empresas de más de 50 personas, sumando todos los centros y todos los tipos de contrato. Quien trabaja a tiempo parcial cuenta como una, y también cada 100 días trabajados con un contrato que terminó en los últimos 6 meses. Para las más pequeñas es voluntario.",
     },
   },
 };

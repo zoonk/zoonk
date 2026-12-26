@@ -43,6 +43,30 @@ export const euLifting: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [LIFTING_DIRECTIVE.id] }],
+      first: [{ kind: "notRead" }],
+      from: [{ article: "article 6(1)", text: LIFTING_DIRECTIVE.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["lifting", "warehouse"] }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Alle, die schwere Lasten bewegen",
+        en: "Whoever moves heavy loads by hand",
+        es: "Quien mueve cargas pesadas a mano",
+        fr: "Quiconque déplace des charges lourdes à la main",
+        it: "Chi sposta carichi pesanti a mano",
+        pl: "Osoby ręcznie przenoszące ciężary",
+        pt: "Quem move cargas pesadas à mão",
+      },
+    },
+  ],
   id: "eu-lifting",
   languages: UNION_LANGUAGES,
   name: {
@@ -54,34 +78,13 @@ export const euLifting: LawWithoutCourse = describeLaw({
     pl: "Podnoszenie i przenoszenie ciężarów",
     pt: "Levantar e carregar pesos",
   },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "EU" }],
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "lifting",
   texts: [LIFTING_DIRECTIVE],
-  when: {
-    words: {
-      de: "Die Richtlinie nennt keinen Abstand.",
-      en: "The directive gives no interval.",
-      es: "La directiva no dice cada cuánto.",
-      fr: "La directive ne fixe pas de rythme.",
-      it: "La direttiva non dice ogni quanto.",
-      pl: "Dyrektywa nie podaje częstotliwości.",
-      pt: "A diretiva não diz de quanto em quanto tempo.",
-    },
-  },
   who: {
-    conditions: [{ work: ["lifting", "warehouse"] }],
     from: [{ article: "article 6(1)", text: LIFTING_DIRECTIVE.id }],
-    people: {
-      de: "Alle, die schwere Lasten bewegen",
-      en: "Whoever moves heavy loads by hand",
-      es: "Quien mueve cargas pesadas a mano",
-      fr: "Quiconque déplace des charges lourdes à la main",
-      it: "Chi sposta carichi pesanti a mano",
-      pl: "Osoby ręcznie przenoszące ciężary",
-      pt: "Quem move cargas pesadas à mão",
-    },
     words: {
       de: "Jeder Betrieb, in dem jemand von Hand hebt, trägt, schiebt oder zieht und sich dabei den Rücken verletzen kann.",
       en: "Every company where somebody lifts, carries, pushes or pulls by hand and could hurt their back.",

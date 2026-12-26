@@ -5,8 +5,8 @@ import { LawQuestion } from "@/components/required/law-question";
 import { AddCity, NoCourseNote, OpenQuestionNote } from "@/components/required/no-course";
 import { NotForHere } from "@/components/required/not-for-here";
 import { SetUp } from "@/components/required/set-up";
-import { readWords } from "@/lib/laws";
 import { getMyPlace } from "@/lib/my-company";
+import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
 import { getRequiredBack } from "@/lib/required-back";
 import { getReadyLawPath, getRequirementPath, isPickedLaw } from "@/lib/required-paths";
@@ -63,7 +63,7 @@ async function ReadyLaw({ params, searchParams }: Props) {
     searchParams,
   ]);
 
-  const { askIds, asksRegionOf, isCityMissing, notForHere, taught, trainingId, ...often } = law;
+  const { askIds, asksRegionOf, isCityMissing, notForHere, rules, taught, trainingId } = law;
 
   if (notForHere?.right && isPickedLaw(query)) {
     redirect({ href: getReadyLawPath(address, notForHere.right.cardId), locale });
@@ -75,7 +75,7 @@ async function ReadyLaw({ params, searchParams }: Props) {
 
   return (
     <>
-      <LawColumns aside={<LawFacts card={card} {...often} />}>
+      <LawColumns aside={<LawFacts card={card} rules={rules} />}>
         {asksRegionOf && (
           <LawQuestion company={address} question={{ country: asksRegionOf, kind: "region" }} />
         )}
@@ -89,7 +89,7 @@ async function ReadyLaw({ params, searchParams }: Props) {
           lessons={lessons}
         />
         <Duties askIds={askIds} card={card} company={address} />
-        <NoCourseNote card={card} taught={taught} />
+        <NoCourseNote taught={taught} />
         {isCityMissing && <AddCity company={address} />}
       </LawColumns>
       {!asksRegionOf && (

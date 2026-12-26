@@ -6,10 +6,12 @@ import {
   foundRow,
   tables,
 } from "@zoonk/db";
-import { MONTHS_PER_YEAR, addMonths } from "@zoonk/utils/calendar-day";
+import { MONTHS_PER_YEAR, addDays, addMonths } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
-import { type RequirementFacts, mayHoldFor, pickClause } from "../../../requirements/applies-to";
+import { type RequirementFacts } from "../../../requirements/applies-to";
+import { listSaid } from "../../../requirements/claims";
+import { getClock } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { keepText } from "../texts";
@@ -33,32 +35,41 @@ function validUntil({
   card,
   doneOn,
   facts,
-}: Law & Pick<Finished, "assignment" | "doneOn">): Date | null {
-  const byLaw = pickClause(card?.when.again ?? [], facts)?.months ?? "companySets";
+  isFirstTime,
+}: Law & Pick<Finished, "assignment" | "doneOn"> & { isFirstTime: boolean }): Date | null {
+  const clock = card && getClock(card, facts);
+  const byLaw = (isFirstTime ? clock?.monthsAtFirst : null) ?? clock?.everyMonths ?? null;
 
-  const months = [
-    ...(byLaw === "companySets" ? [] : [byLaw]),
-    ...(assignment.everyMonths ? [assignment.everyMonths] : []),
-  ];
+  const months = [byLaw, assignment.everyMonths].filter((some) => some !== null);
 
   return doneOn && months.length > 0 ? addMonths(doneOn, Math.min(...months)) : null;
 }
 
+type Kept = { doneOn: Date; until: Date | null };
+
+/** Nobody knows the day somebody will leave, and until then every round is kept, so it's never known ahead. */
+export function isKeptAfterLeaving({ card, facts }: Law): boolean {
+  return (
+    card !== null && listSaid(card.proof.keepFor, facts).some(({ after }) => after === "leaving")
+  );
+}
+
 /**
- * The longest a law may want any part of it kept, counting whatever the company didn't rule out. Null: no law we know
- * asks, and it goes with the person.
+ * The longest a law may want any part of it kept, counting whatever the company didn't rule out. `leftOn` is the
+ * person's last day, for a law that counts from it. Null: no law we know asks, and it goes with the person.
  */
 export function getKeepUntil({
   card,
   doneOn,
   facts,
+  leftOn = null,
   until,
-}: Law & { doneOn: Date; until: Date | null }): Date | null {
-  const days = (card?.proof.keep ?? [])
-    .filter((clause) => mayHoldFor(clause.for, facts))
-    .map(({ after, years }) =>
-      addMonths(after === "expiry" ? (until ?? doneOn) : doneOn, years * MONTHS_PER_YEAR),
-    );
+}: Kept & Law & { leftOn?: Date | null }): Date | null {
+  const starts = { expiry: until ?? doneOn, leaving: leftOn ?? doneOn, training: doneOn };
+
+  const days = listSaid(card?.proof.keepFor ?? [], facts).map(({ after, days: more = 0, years }) =>
+    addDays(addMonths(starts[after], years * MONTHS_PER_YEAR), more),
+  );
 
   return days.length > 0 ? new Date(Math.max(...days.map(Number))) : null;
 }
@@ -99,7 +110,7 @@ export async function writeProof(
   }
 
   const db = systemDb(tx, organizationId);
-  const until = validUntil({ assignment: work.assignment, card, doneOn, facts });
+  const until = validUntil({ assignment: work.assignment, card, doneOn, facts, isFirstTime });
   const least = leastSeconds({ card, facts, isFirstTime });
   const signature = signatureSchema.safeParse(work.signature).data;
   const cardHash = card && (await keepCard(db, card));

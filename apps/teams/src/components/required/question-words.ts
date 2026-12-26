@@ -1,15 +1,23 @@
 import { type CompanyFact } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted } from "next-intl";
 
-export function useFactQuestions(): Record<CompanyFact, { detail?: string; question: string }> {
+type Asked = { detail?: string; question: string };
+
+function useAmericanQuestions() {
   const t = useExtracted();
 
   return {
+    billsElectronically: {
+      question: t({
+        description: "A question to a clinic or another health care company in the United States.",
+        message: "Do you, or somebody for you, send bills to health insurers by computer?",
+      }),
+    },
     coveredByCcpa: {
       detail: t({
         description: "Under a question on whether California's privacy law covers a company.",
         message:
-          "It covers you when you do business there and make over 28 million dollars a year, or buy, sell or share the data of 100,000 people there.",
+          "It covers you when you do business there and make over 28 million dollars a year, buy, sell or share the data of 100,000 people or homes there, or get half of your money or more from selling or sharing it.",
       }),
       question: t({
         description:
@@ -17,17 +25,104 @@ export function useFactQuestions(): Record<CompanyFact, { detail?: string; quest
         message: "Are you under California’s privacy law, the CCPA?",
       }),
     },
-    farFromHospital: {
+    followsSafetyProgram: {
+      detail: t({
+        description:
+          "Under a question to a company in California about its written safety program.",
+        message:
+          "California asks every company for one. It’s called an Injury and Illness Prevention Program.",
+      }),
       question: t({
         description:
-          "A question to a company in the United States. Yes means help is far, so somebody there has to know first aid.",
-        message: "Is the nearest clinic or hospital far from where people work?",
+          "A question to a company in California about its Injury and Illness Prevention Program.",
+        message: "Do you have a written safety program, and do you follow it?",
       }),
     },
     handlesHealthRecords: {
       question: t({
         description: "A question to a company that isn't a clinic or a hospital.",
         message: "Do you handle people’s health records for a clinic, a hospital or an insurer?",
+      }),
+    },
+    hasExtinguishers: {
+      question: t({
+        description: "A question to a company in the United States.",
+        message: "Do you have fire extinguishers your people may use?",
+      }),
+    },
+    hasLoneWorkers: {
+      question: t({
+        description:
+          "A question to a hotel, a shop or a cleaning or security company in Washington State.",
+        message:
+          "Does a cleaner, a guard, a housekeeper or room service work with nobody close by, half the time or more?",
+      }),
+    },
+    hasSafetyCommittee: {
+      question: t({
+        description: "A question to a company in New York, where people may set one up themselves.",
+        message: "Did your people set up a safety committee?",
+      }),
+    },
+    helpNearby: {
+      question: t({
+        description:
+          "A question to a company in the United States. No means somebody there has to know first aid.",
+        message:
+          "Is there a clinic or hospital close by that would treat anybody who gets hurt at work?",
+      }),
+    },
+    hospitalOrHomeCare: {
+      detail: t({
+        description: "Under a question to a health care company in California.",
+        message: "An ordinary clinic or a dentist isn’t one of these.",
+      }),
+      question: t({
+        description: "A question to a health care company in California.",
+        message:
+          "Do patients stay overnight, or do you care for people at home, run ambulances or treat addiction?",
+      }),
+    },
+    keepsMassachusettsData: {
+      question: t({
+        description:
+          "A question to a company in the United States, whichever its state, about a law of Massachusetts.",
+        message:
+          "Do you keep the card, bank account, driver’s license or Social Security number of anybody who lives in Massachusetts?",
+      }),
+    },
+    openToPublic: {
+      question: t({
+        description: "A question to a small workplace in California.",
+        message: "Can the public walk in where you work?",
+      }),
+    },
+    paysTippedWage: {
+      question: t({
+        description:
+          "A question to a company in Washington, D.C., where the law allows a lower wage for people who get tips.",
+        message: "Do you pay anybody the lower wage for people who get tips?",
+      }),
+    },
+    takesCards: {
+      question: t({
+        description: "A question to a company, about its customers' cards.",
+        message: "Do your customers pay you by card?",
+      }),
+    },
+  } satisfies Partial<Record<CompanyFact, Asked>>;
+}
+
+function useOtherQuestions() {
+  const t = useExtracted();
+
+  return {
+    endedContracts: {
+      question: t({
+        description:
+          "A question to a company in Spain, whose law on LGBTI equality counts them. An agency lends people to companies.",
+        message:
+          "Did anybody’s contract end in the last 6 months, or do you have people from an agency?",
       }),
     },
     hasCipa: {
@@ -48,19 +143,6 @@ export function useFactQuestions(): Record<CompanyFact, { detail?: string; quest
       question: t({
         description: "A question to a company in Europe, about its data protection officer.",
         message: "Do you have a data protection officer?",
-      }),
-    },
-    hasExtinguishers: {
-      question: t({
-        description: "A question to a company in the United States.",
-        message: "Do you have fire extinguishers your people may use?",
-      }),
-    },
-    hasLoneWorkers: {
-      question: t({
-        description:
-          "A question to a hotel, a shop or a cleaning company in Washington State, about people whom no colleague sees while they work.",
-        message: "Does anybody work alone, where no colleague sees them?",
       }),
     },
     hasNr5Representative: {
@@ -111,30 +193,11 @@ export function useFactQuestions(): Record<CompanyFact, { detail?: string; quest
         message: "Does your work need trained first-aiders, not only somebody in charge?",
       }),
     },
-    openToPublic: {
-      question: t({
-        description: "A question to a small workplace in California.",
-        message: "Can the public walk in where you work?",
-      }),
-    },
-    paysTippedWage: {
-      question: t({
-        description:
-          "A question to a company in Washington, D.C., where the law allows a lower wage for people who get tips.",
-        message: "Do you pay anybody the lower wage for people who get tips?",
-      }),
-    },
     registeredWithCqc: {
       question: t({
         description:
           "A question to a company in England. The Care Quality Commission, or CQC, checks clinics, dentists and care homes.",
         message: "Is it registered with the Care Quality Commission?",
-      }),
-    },
-    takesCards: {
-      question: t({
-        description: "A question to a company, about its customers' cards.",
-        message: "Do your customers pay you by card?",
       }),
     },
     usesHiringAi: {
@@ -143,5 +206,9 @@ export function useFactQuestions(): Record<CompanyFact, { detail?: string; quest
         message: "Do you use AI to pick or rank people when you hire?",
       }),
     },
-  };
+  } satisfies Partial<Record<CompanyFact, Asked>>;
+}
+
+export function useFactQuestions(): Record<CompanyFact, Asked> {
+  return { ...useAmericanQuestions(), ...useOtherQuestions() };
 }

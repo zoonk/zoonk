@@ -101,6 +101,34 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        { for: inGermany, from: [germany("§ 26(3)")], kind: "says", months: 24 },
+        { for: inItaly, from: [italy("articolo 3")], kind: "says", months: 36 },
+        { kind: "silent", read: [SAFETY_DIRECTIVE.id] },
+      ],
+      first: [{ kind: "notRead" }],
+      from: [source("article 8"), germany("§ 26(1)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Die Personen, die der Betrieb dafür benennt",
+        en: "The people the company picks for it",
+        es: "Las personas que la empresa elige",
+        fr: "Les personnes que l’entreprise désigne",
+        it: "Le persone che l’azienda sceglie",
+        pl: "Osoby, które firma wyznaczy",
+        pt: "As pessoas que a empresa escolhe",
+      },
+    },
+  ],
   id: "eu-first-aid",
   languages: UNION_LANGUAGES,
   name: {
@@ -112,7 +140,9 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
     pl: "Pierwsza pomoc i ochrona przeciwpożarowa",
     pt: "Primeiros socorros e incêndios",
   },
+  online: [{ kind: "notRead" }],
   places: [{ country: "EU" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "firstAid",
   texts: [
     SAFETY_DIRECTIVE,
@@ -125,33 +155,8 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
     POLAND_LABOR_CODE,
     PORTUGAL_SAFETY,
   ],
-  when: {
-    again: [
-      { for: inGermany, from: [germany("§ 26(3)")], months: 24 },
-      { for: inItaly, from: [italy("articolo 3")], months: 36 },
-    ],
-    words: {
-      de: "Die Richtlinie nennt keinen Abstand. Ersthelfende in Deutschland in der Regel alle 2 Jahre, in Italien alle 3.",
-      en: "The directive gives no interval. First-aiders in Germany usually again every 2 years, and in Italy every 3.",
-      es: "La directiva no dice cada cuánto. Quien da primeros auxilios en Alemania, por lo general cada 2 años, y en Italia cada 3.",
-      fr: "La directive ne fixe pas de rythme. Les secouristes en Allemagne, en général tous les 2 ans, et en Italie tous les 3 ans.",
-      it: "La direttiva non dice ogni quanto. Gli addetti in Germania di solito ogni 2 anni, in Italia ogni 3.",
-      pl: "Dyrektywa nie podaje częstotliwości. Osoby udzielające pierwszej pomocy w Niemczech zwykle co 2 lata, we Włoszech co 3.",
-      pt: "A diretiva não diz de quanto em quanto tempo. Socorristas na Alemanha, em regra, a cada 2 anos, e em Itália a cada 3.",
-    },
-  },
   who: {
-    conditions: [],
     from: [source("article 8"), germany("§ 26(1)")],
-    people: {
-      de: "Die Personen, die der Betrieb dafür benennt",
-      en: "The people the company picks for it",
-      es: "Las personas que la empresa elige",
-      fr: "Les personnes que l’entreprise désigne",
-      it: "Le persone che l’azienda sceglie",
-      pl: "Osoby, które firma wyznaczy",
-      pt: "As pessoas que a empresa escolhe",
-    },
     words: {
       de: "Jeder Betrieb, passend zu Größe und Risiko. In Deutschland ab 2 Anwesenden mindestens eine Person für Erste Hilfe. In Frankreich gilt es für gefährliche Werkstätten und große Baustellen.",
       en: "Every company, by its size and its risks. In Germany, one first-aider as soon as 2 people are there. In France, dangerous workshops and big building sites.",

@@ -1,9 +1,12 @@
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
-import { type RequirementFacts, decideReach, pickClause } from "./applies-to";
+import { type RequirementFacts, decideReach } from "./applies-to";
+import { getClock, listGroups } from "./clocks";
 import { LEGAL_PROMISES } from "./legal-promises";
+import { type LawCard } from "./requirement-contract";
 import { lawWithoutCourseSchema, requirementSchema } from "./requirement-schema";
 import { findRequirement, hasLessons, lawCards } from "./requirements";
+import { listSources } from "./rules";
 
 const requirements = lawCards.filter((card) => hasLessons(card));
 
@@ -63,21 +66,34 @@ function collectWords(value: unknown): Words[] {
     : [];
 }
 
-function collectCitedTexts(value: unknown): string[] {
-  if (typeof value !== "object" || value === null) {
-    return [];
-  }
-
-  return "article" in value && "text" in value
-    ? [String(value.text)]
-    : Object.values(value).flatMap((child) => collectCitedTexts(child));
-}
-
 function isOfficial({ country, url }: { country: string; url: string }): boolean {
   const { hostname } = new URL(url);
   const hosts = OFFICIAL_HOSTS[country] ?? [];
   return hosts.some((host) => hostname === host || hostname.endsWith(`.${host}`));
 }
+
+type Claim = readonly { for?: unknown; from?: unknown; kind: string; read?: readonly string[] }[];
+
+/** Everything a screen says of one law, by its place on the card. */
+function listClaims(card: LawCard): [string, Claim][] {
+  return [
+    ["before", card.before],
+    ["cost", card.cost],
+    ["online", card.online],
+    ["keeps", card.proof.keeps],
+    ["keepFor", card.proof.keepFor],
+    ...card.groups.flatMap(({ again, first, holds, id, lasts, starts }): [string, Claim][] => [
+      [`${id}: again`, again],
+      [`${id}: first`, first],
+      [`${id}: holds`, holds],
+      [`${id}: lasts`, lasts],
+      [`${id}: starts`, starts],
+    ]),
+  ];
+}
+
+/** Places whose texts still wait for their own words. Each lane takes its own out, and the last one this list. */
+const WITHOUT_WORDS_YET = new Set(["BR", "DE", "ES", "EU", "FR", "GB", "PT"]);
 
 function getDuplicates(ids: readonly string[]): string[] {
   return ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -118,15 +134,64 @@ describe("requirement cards", () => {
 
   it.each(lawCards)("$id stands on official pages it names", (card) => {
     const country = card.places[0]?.country ?? "";
-    const cited = new Set(collectCitedTexts(card));
+    const silent = listClaims(card).flatMap(([, claim]) => claim.flatMap(({ read = [] }) => read));
+    const cited = new Set([...listSources(card).map(({ text }) => text), ...silent]);
 
     expect(card.texts.filter(({ url }) => !isOfficial({ country, url }))).toStrictEqual([]);
     expect(cited).toStrictEqual(new Set(card.texts.map(({ id }) => id)));
   });
 
+  it.each(lawCards)("$id has an answer for everybody in each thing it says", (card) => {
+    const open = listClaims(card).filter(([, claim]) => claim.at(-1)?.for !== undefined);
+
+    expect(open.map(([name]) => name)).toStrictEqual([]);
+  });
+
+  it.each(lawCards)("$id is silent only about a text it names", (card) => {
+    const known = new Set(card.texts.map(({ id }) => id));
+
+    const read = listClaims(card).flatMap(([, claim]) =>
+      claim.flatMap((clause) => clause.read ?? []),
+    );
+
+    expect(read.filter((id) => !known.has(id))).toStrictEqual([]);
+  });
+
+  it.each(lawCards)("$id names only its own groups", (card) => {
+    const known = new Set(card.groups.map(({ id }) => id));
+
+    const named = [...card.asks, ...(card.orderedFor ?? [])].flatMap(
+      (clause) => clause.for?.groups ?? [],
+    );
+
+    expect(getDuplicates(card.groups.map(({ id }) => id))).toStrictEqual([]);
+    expect(named.filter((id) => !known.has(id))).toStrictEqual([]);
+  });
+
+  it("never calls two groups of one law the same, since each has its own dates", () => {
+    const twice = lawCards.filter(
+      ({ groups }) => new Set(groups.map(({ who }) => who.en)).size < groups.length,
+    );
+
+    expect(twice.map(({ id }) => id)).toStrictEqual([]);
+  });
+
+  it.each(lawCards.filter(({ places }) => !WITHOUT_WORDS_YET.has(places[0]?.country ?? "")))(
+    "$id has the text’s own words behind every claim",
+    (card) => {
+      const wordsOf = new Map(card.texts.map(({ articles = {}, id }) => [id, articles]));
+
+      const without = listSources(card)
+        .filter(({ article, text }) => !wordsOf.get(text)?.[article])
+        .map(({ article, text }) => `${text}: ${article}`);
+
+      expect([...new Set(without)]).toStrictEqual([]);
+    },
+  );
+
   it.each(lawCards)("$id asks who signs when somebody has to sign its certificate", (card) => {
-    const isSigned = card.proof.shows.some(({ fields }) =>
-      fields.includes("technicalLeadSignature"),
+    const isSigned = card.proof.keeps.some(
+      (clause) => clause.kind === "says" && clause.fields.includes("technicalLeadSignature"),
     );
 
     expect(card.needs.some(({ id }) => id === "technicalLead")).toBe(isSigned);
@@ -145,11 +210,11 @@ describe(decideReach, () => {
   const place = { country: "BR" };
 
   it.each<[string, RequirementFacts, boolean]>([
-    ["a company that says it has a CIPA", { company: { hasCipa: true }, place }, true],
-    ["20 people at risk grade 3", { people: { workplace: 20 }, place, riskGrade: 3 }, true],
-    ["80 people at risk grade 1", { people: { workplace: 80 }, place, riskGrade: 1 }, false],
-    ["20 people and no known grade", { people: { workplace: 20 }, place }, false],
-    ["a CIPA in another country", { company: { hasCipa: true }, place: { country: "PT" } }, false],
+    ["a company that says it has a CIPA", { is: { hasCipa: true }, place }, true],
+    ["20 people at risk grade 3", { counts: { inWorkplace: 20 }, place, riskGrade: 3 }, true],
+    ["80 people at risk grade 1", { counts: { inWorkplace: 80 }, place, riskGrade: 1 }, false],
+    ["20 people and no known grade", { counts: { inWorkplace: 20 }, place }, false],
+    ["a CIPA in another country", { is: { hasCipa: true }, place: { country: "PT" } }, false],
   ])("reaches %s: Brazil’s harassment training", (_, facts, reached) => {
     const card = findRequirement("br-harassment");
 
@@ -162,41 +227,40 @@ describe(decideReach, () => {
     [
       "51 people in Spain: LGBTI equality",
       "es-lgbti-equality",
-      { people: { company: 51 }, place: { country: "ES" } },
+      { counts: { company: 51 }, place: { country: "ES" } },
       true,
     ],
     [
       "50 people in Spain: LGBTI equality",
       "es-lgbti-equality",
-      { people: { company: 50 }, place: { country: "ES" } },
+      { counts: { company: 50 }, place: { country: "ES" } },
       false,
     ],
     [
       "directors under NIS2: cybersecurity",
       "eu-cyber-directors",
-      { company: { inNis2Scope: true }, place: { country: "DE" }, roles: ["director"] },
+      { is: { inNis2Scope: true }, place: { country: "DE" } },
       true,
-    ],
-    [
-      "a recruiter under NIS2: cybersecurity for directors",
-      "eu-cyber-directors",
-      { company: { inNis2Scope: true }, place: { country: "DE" }, roles: ["recruiter"] },
-      false,
     ],
     [
       "a small shop in California",
       "us-work-violence-california",
       {
-        company: { openToPublic: true },
-        people: { workplace: 4 },
+        counts: { inWorkplaceAtOnce: 4 },
+        does: { healthCare: false },
+        is: { followsSafetyProgram: true, openToPublic: true },
         place: { country: "US", region: "CA" },
       },
       true,
     ],
     [
-      "a small closed office in California",
+      "a small closed office in California that follows the basic program",
       "us-work-violence-california",
-      { people: { workplace: 4 }, place: { country: "US", region: "CA" } },
+      {
+        counts: { inWorkplaceAtOnce: 4 },
+        is: { followsSafetyProgram: true, openToPublic: false },
+        place: { country: "US", region: "CA" },
+      },
       false,
     ],
     [
@@ -214,7 +278,7 @@ describe(decideReach, () => {
     [
       "a manager in a Connecticut company of two",
       "us-harassment-connecticut-delaware-maine",
-      { people: { company: 2 }, place: { country: "US", region: "CT" }, roles: ["manager"] },
+      { counts: { company: 2 }, groups: ["managers"], place: { country: "US", region: "CT" } },
       true,
     ],
     [
@@ -230,21 +294,28 @@ describe(decideReach, () => {
   });
 });
 
-describe(pickClause, () => {
+describe(getClock, () => {
   const cipa = findRequirement("br-cipa");
   const place = { country: "BR" };
 
-  it("counts the hours of the workplace’s own risk grade", () => {
-    const facts: RequirementFacts = { place, riskGrade: 3, roles: ["nr5Representative"] };
-
-    expect(pickClause(cipa?.time.minimum ?? [], facts)?.minutes).toBe(960);
-  });
+  function clockOf(facts: Omit<RequirementFacts, "place">) {
+    return cipa && getClock(cipa, { ...facts, place });
+  }
 
   it("gives a first CIPA 30 days, and everybody else none", () => {
-    const facts: RequirementFacts = { place, roles: ["cipaMember"] };
-    const first = cipa?.when.first ?? [];
+    const members = { groups: ["members"] };
 
-    expect(pickClause(first, { ...facts, company: { isFirstCipa: true } })?.days).toBe(30);
-    expect(pickClause(first, facts)?.days).toBe(0);
+    expect(clockOf({ ...members, is: { hasCipa: true, isFirstCipa: true } })?.dueInDays).toBe(30);
+    expect(clockOf({ ...members, is: { hasCipa: true, isFirstCipa: false } })?.dueInDays).toBe(0);
+  });
+
+  it("has members at every grade of risk", () => {
+    const groups = [1, 2, 3, 4].map((riskGrade) =>
+      cipa
+        ? listGroups(cipa, { is: { hasCipa: true, hasNr5Representative: false }, place, riskGrade })
+        : [],
+    );
+
+    expect(groups.every((some) => some.some(({ id }) => id === "members"))).toBe(true);
   });
 });

@@ -2,16 +2,20 @@ import { type Filter } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts, decidePlace } from "../../requirements/applies-to";
+import { getClock } from "../../requirements/clocks";
 import { findLawHere, isOrderedFor } from "../../requirements/company-laws";
 import { type LawCard } from "../../requirements/requirement-contract";
+import { wordsSchema } from "../../requirements/requirement-schema";
 import { findLawCard } from "../../requirements/requirements";
+import { listRules } from "../../requirements/rules";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Reads } from "../access/open-door";
 import { notThere } from "../access/teams-answer";
 import { listAsks } from "./_utils/list-asks";
+import { rulesSchema } from "./_utils/rules-schema";
 import { getWayHere, isCityMissing, wayHereSchema } from "./_utils/way-taught";
-import { getLawDates } from "./law-dates";
 import { readLawFacts, readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { oftenSchema } from "./often";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 
 export const notForHereSchema = z
@@ -23,8 +27,10 @@ export const notForHereSchema = z
       .object({
         cardId: z.string(),
         everyMonths: z.int().nullable(),
-        isCompanysChoice: z.boolean(),
         isOrdered: z.boolean(),
+        /** Here, so no browser downloads every law to name one. */
+        name: wordsSchema,
+        often: oftenSchema,
         taught: wayHereSchema,
         trainingId: uuidSchema().nullable(),
       })
@@ -33,8 +39,8 @@ export const notForHereSchema = z
   .nullable();
 
 function pickOften(card: LawCard, facts: RequirementFacts) {
-  const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
-  return { everyMonths, isCompanysChoice };
+  const { everyMonths, often } = getClock(card, facts);
+  return { everyMonths, often };
 }
 
 /** Null for a law of the company's own place, or while its state could make it one. */
@@ -72,6 +78,7 @@ export async function readNotForHere(
       cardId: here.card.id,
       ...pickOften(here.card, facts),
       isOrdered: isOrderedFor(here.card, facts),
+      name: here.card.name,
       taught: getWayHere(here.card, { facts, ours }),
       trainingId: training?.id ?? null,
     },
@@ -86,10 +93,9 @@ export const seeLaw = defineTeamsRead({
     askIds: z.array(z.string()),
     /** Its country, while the state it's in could change which law this is and nobody said they don't know it. */
     asksRegionOf: z.string().nullable(),
-    everyMonths: z.int().nullable(),
     isCityMissing: z.boolean(),
-    isCompanysChoice: z.boolean(),
     notForHere: notForHereSchema,
+    rules: rulesSchema,
     taught: wayHereSchema,
     trainingId: uuidSchema().nullable(),
   }),
@@ -122,9 +128,9 @@ export const seeLaw = defineTeamsRead({
     return {
       askIds: (isForHere ? listAsks(card, facts) : card.asks).map(({ id }) => id),
       asksRegionOf: isAsking ? law.country : null,
-      ...pickOften(card, facts),
       isCityMissing: isForHere && isCityMissing(card, facts),
       notForHere: await readNotForHere(db, { card, facts: here, ours }),
+      rules: listRules(card, facts),
       taught: getWayHere(card, { facts, ours }),
       trainingId: training?.id ?? null,
     };

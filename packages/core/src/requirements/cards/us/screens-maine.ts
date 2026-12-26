@@ -1,70 +1,98 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { ME_SCREENS, ME_SCREEN_WORDS } from "./new-texts";
+import { NOT_READ, silent } from "../unsaid";
 import { MAINE } from "./places";
-
-const source = (article: string) => ({ article, text: ME_SCREENS.id });
+import { ME_SCREENS, ME_SCREEN_WORDS } from "./texts/east";
 
 export const usScreensMaine: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("(1)(B) and (C)")],
+      from: [{ article: "(1)(B) and (C)", text: ME_SCREENS.id }],
       id: "course",
       words: {
-        en: "Setting up the screen, sitting well, and avoiding pain and tired eyes",
-        es: "Acomodar la pantalla, sentarse bien, y evitar el dolor y la vista cansada",
+        en: "Using the screen well, sitting well, and adjusting the desk and the chair",
+        es: "Usar bien la pantalla, sentarse bien y ajustar el escritorio y la silla",
       },
     },
     {
       by: "person",
-      from: [source("(1)")],
+      for: { count: { min: 5, of: "screensInPlace" } },
+      from: [{ article: "(1)", text: ME_SCREENS.id }],
       id: "aloud",
-      who: { en: "Somebody from your company", es: "Alguien de tu empresa" },
+      who: { en: "Somebody at the company", es: "Alguien de la empresa" },
       words: {
-        en: "Also said aloud, unless you have fewer than 5 screens in one place",
-        es: "También en voz alta, salvo si tienes menos de 5 pantallas en un lugar",
+        en: "Somebody explaining it aloud, unless you have fewer than 5 screens in one place",
+        es: "Alguien que lo explique de viva voz, salvo que tengas menos de 5 pantallas en un lugar",
       },
     },
     {
       by: "company",
-      from: [source("(1)(A)")],
+      from: [{ article: "(1)(A)", text: ME_SCREENS.id }],
       id: "poster",
-      todo: { en: "Hang the law and what it means", es: "Colgar la ley y lo que significa" },
+      todo: { en: "Post the law where people work", es: "Colgar la ley donde la gente trabaja" },
       words: {
-        en: "The law itself on the wall, with a note in plain words",
-        es: "La ley en la pared, con una nota en palabras sencillas",
+        en: "A copy of the law on the wall, with a note in plain words",
+        es: "Una copia de la ley en la pared, con una nota en palabras sencillas",
+      },
+    },
+  ],
+  asksMore: silent(ME_SCREENS),
+  before: [NOT_READ],
+  cost: [NOT_READ],
+  groups: [
+    {
+      again: [
+        { from: [{ article: "(3), every year", text: ME_SCREENS.id }], kind: "says", months: 12 },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "(3)", text: ME_SCREENS.id }],
+          kind: "says",
+          limits: [{ months: 1 }],
+        },
+      ],
+      from: [{ article: "(5)", text: ME_SCREEN_WORDS.id }],
+      holds: [NOT_READ],
+      id: "operators",
+      lasts: [silent(ME_SCREENS)],
+      reaches: [{ count: { min: 2, of: "screensInPlace" }, does: ["longScreenDays"] }],
+      starts: [silent(ME_SCREENS)],
+      who: {
+        en: "Whoever works on a screen for more than 4 hours in a row, every day",
+        es: "Quien trabaja frente a una pantalla más de 4 horas seguidas, cada día",
       },
     },
   ],
   id: "us-screens-maine",
   languages: ["es"],
   name: { en: "Working on a screen, Maine", es: "Trabajar frente a una pantalla, Maine" },
-  online: {
-    from: [source("(1)")],
-    words: {
-      en: "In part. It’s given both in writing and aloud, unless you have fewer than 5 screens in one place.",
-      es: "En parte. Se da por escrito y en voz alta, salvo si tienes menos de 5 pantallas en un lugar.",
+  online: [
+    {
+      from: [{ article: "(1)", text: ME_SCREENS.id }],
+      kind: "says",
+      words: {
+        en: "In part. It’s given both in writing and aloud, unless you have fewer than 5 screens in one place.",
+        es: "En parte. Se da por escrito y de viva voz, salvo que tengas menos de 5 pantallas en un lugar.",
+      },
     },
-  },
+  ],
   places: [MAINE],
+  proof: {
+    keepFor: [silent(ME_SCREENS, ME_SCREEN_WORDS)],
+    keeps: [silent(ME_SCREENS, ME_SCREEN_WORDS)],
+  },
   subject: "deskWork",
   texts: [ME_SCREENS, ME_SCREEN_WORDS],
-  when: {
-    again: [{ from: [source("(3)")], months: 12 }],
-    first: [{ countedFrom: "newRole", days: 30, from: [source("(3)")] }],
-    words: { en: "In the first month, and every year.", es: "En el primer mes, y cada año." },
-  },
   who: {
-    conditions: [{ work: ["office", "callCenter"] }],
-    from: [{ article: "(4) to (6)", text: ME_SCREEN_WORDS.id }],
-    people: {
-      en: "Whoever works on a screen for more than 4 hours in a row, every day",
-      es: "Quien trabaja frente a una pantalla más de 4 horas seguidas, todos los días",
-    },
+    from: [
+      { article: "(4)", text: ME_SCREEN_WORDS.id },
+      { article: "(5)", text: ME_SCREEN_WORDS.id },
+    ],
     words: {
-      en: "Companies in Maine with 2 screens or more in one place. Cash registers don’t count.",
-      es: "Empresas de Maine con 2 pantallas o más en un mismo lugar. Las cajas registradoras no cuentan.",
+      en: "Companies in Maine with 2 screens or more in one place, where somebody’s main task is on one for more than 4 hours in a row, every day. Breaks don’t count.",
+      es: "Empresas de Maine con 2 pantallas o más en un lugar, donde la tarea principal de alguien es frente a una por más de 4 horas seguidas, cada día. Los descansos no cuentan.",
     },
   },
 });

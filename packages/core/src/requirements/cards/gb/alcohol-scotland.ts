@@ -24,34 +24,55 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "paragraph 6", text: SCOTLAND_ALCOHOL_ACT.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "paragraph 6", text: SCOTLAND_ALCOHOL_ACT.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [
+        {
+          from: [{ article: "3", text: SCOTLAND_ALCOHOL_TRAINING.id }],
+          kind: "says",
+          minutes: 120,
+        },
+      ],
+      reaches: [{ does: ["alcohol"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever sells or serves alcohol without a personal licence" },
+    },
+  ],
   id: "gb-alcohol-scotland",
   languages: ["en"],
   name: { en: "Selling alcohol in Scotland" },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "GB", region: "SCT" }],
   proof: {
-    words: { en: "A record for each person, in the form the law sets, kept on the premises." },
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
+      {
+        fields: [],
+        from: [{ article: "paragraph 6", text: SCOTLAND_ALCOHOL_ACT.id }],
+        kind: "says",
+        words: { en: "A record for each person, in the form the law sets, kept on the premises." },
+      },
+    ],
   },
   subject: "alcohol",
   texts: [SCOTLAND_ALCOHOL_ACT, SCOTLAND_ALCOHOL_TRAINING],
-  time: {
-    minimum: [{ from: [{ article: "3", text: SCOTLAND_ALCOHOL_TRAINING.id }], minutes: 120 }],
-    words: { en: "At least 2 hours." },
-  },
-  when: {
-    first: [
-      {
-        countedFrom: "newRole",
-        days: 0,
-        from: [{ article: "paragraph 6", text: SCOTLAND_ALCOHOL_ACT.id }],
-      },
-    ],
-    words: { en: "Before the first shift. The regulations give no interval." },
-  },
   who: {
-    conditions: [{ work: ["alcohol"] }],
     from: [{ article: "paragraph 6", text: SCOTLAND_ALCOHOL_ACT.id }],
-    people: { en: "Whoever sells or serves alcohol without a personal licence" },
     words: { en: "Bars, restaurants and shops in Scotland that sell alcohol." },
   },
 });

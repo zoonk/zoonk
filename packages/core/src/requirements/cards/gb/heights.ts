@@ -16,27 +16,49 @@ export const gbHeights: LawWithoutCourse = describeLaw({
       words: { en: "Working up high without falling, and using the ladder, platform or harness" },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [
+            { article: "5", text: HEIGHTS.id },
+            { article: "5", text: HEIGHTS_NORTHERN_IRELAND.id },
+          ],
+          kind: "says",
+          limits: [],
+          words: { en: "Before working there without somebody watching." },
+        },
+      ],
+      from: [
+        { article: "5", text: HEIGHTS.id },
+        { article: "5", text: HEIGHTS_NORTHERN_IRELAND.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["couldFall"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever works, plans or supervises there" },
+    },
+  ],
   id: "gb-heights",
   languages: ["en"],
   name: { en: "Working up high" },
-
+  online: [{ kind: "notRead" }],
   places: UNITED_KINGDOM,
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "heights",
   texts: [HEIGHTS, HEIGHTS_NORTHERN_IRELAND],
-
-  when: {
-    words: {
-      en: "Before working there without somebody watching. The regulations give no interval.",
-    },
-  },
   who: {
-    conditions: [{ work: ["heights"] }],
     from: [
       { article: "5", text: HEIGHTS.id },
       { article: "5", text: HEIGHTS_NORTHERN_IRELAND.id },
     ],
-    people: { en: "Whoever works, plans or supervises there" },
     words: {
       en: "Every company where somebody could fall and get hurt, from a ladder too. The regulations say each person has to know how to do it, or be watched by somebody who does while they learn.",
     },

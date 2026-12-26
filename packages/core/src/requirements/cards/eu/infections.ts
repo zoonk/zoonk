@@ -20,6 +20,62 @@ export const euInfections: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: { places: [{ country: "DE" }] },
+          from: [{ article: "§ 14(3)", text: GERMANY_INFECTIONS.id }],
+          kind: "says",
+          months: 12,
+        },
+        { kind: "notRead" },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [
+            { article: "article 9(2)", text: INFECTIONS_DIRECTIVE.id },
+            { article: "§ 14(3)", text: GERMANY_INFECTIONS.id },
+          ],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "article 9(1)", text: INFECTIONS_DIRECTIVE.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["healthCare"] }],
+      starts: [
+        {
+          from: [{ article: "article 9(1)", text: INFECTIONS_DIRECTIVE.id }],
+          kind: "says",
+          words: {
+            de: "Die Gefahr ändert sich",
+            en: "The danger changes",
+            es: "Cambia el peligro",
+            fr: "Le danger change",
+            it: "Il pericolo cambia",
+            pl: "Zmienia się zagrożenie",
+            pt: "O perigo muda",
+          },
+        },
+      ],
+      who: {
+        de: "Alle, die sich bei der Arbeit anstecken können",
+        en: "Whoever could catch something at work",
+        es: "Quien puede contagiarse en el trabajo",
+        fr: "Quiconque risque une infection au travail",
+        it: "Chi può contagiarsi sul lavoro",
+        pl: "Osoby narażone na zakażenie w pracy",
+        pt: "Quem pode ser infetado no trabalho",
+      },
+    },
+  ],
   id: "eu-infections",
   languages: UNION_LANGUAGES,
   name: {
@@ -31,68 +87,33 @@ export const euInfections: LawWithoutCourse = describeLaw({
     pl: "Zakażenia i igły",
     pt: "Infeções e agulhas",
   },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "EU" }],
   proof: {
-    shows: [
+    keepFor: [{ kind: "silent", read: [INFECTIONS_DIRECTIVE.id] }],
+    keeps: [
       {
         fields: ["content", "date", "personSignature"],
         for: { places: [{ country: "DE" }] },
         from: [{ article: "§ 14(3)", text: GERMANY_INFECTIONS.id }],
+        kind: "says",
+        words: {
+          de: "Die Richtlinie nennt kein Dokument. Deutschland verlangt Inhalt und Datum, von allen unterschrieben.",
+          en: "The directive names no document. Germany wants what was taught and the day, signed by each person.",
+          es: "La directiva no nombra un documento. Alemania pide lo que se enseñó y la fecha, con la firma de cada persona.",
+          fr: "La directive ne cite aucun document. L’Allemagne veut le contenu et la date, signés par chacun.",
+          it: "La direttiva non indica un documento. La Germania vuole gli argomenti e la data, con la firma di ognuno.",
+          pl: "Dyrektywa nie wymienia dokumentu. Niemcy wymagają tematu i daty z podpisem każdej osoby.",
+          pt: "A diretiva não refere um documento. A Alemanha quer o conteúdo e a data, com a assinatura de cada pessoa.",
+        },
       },
+      { kind: "notRead" },
     ],
-    words: {
-      de: "Die Richtlinie nennt kein Dokument. Deutschland verlangt Inhalt und Datum, von allen unterschrieben.",
-      en: "The directive names no document. Germany wants what was taught and the day, signed by each person.",
-      es: "La directiva no nombra un documento. Alemania pide lo que se enseñó y la fecha, con la firma de cada persona.",
-      fr: "La directive ne cite aucun document. L’Allemagne veut le contenu et la date, signés par chacun.",
-      it: "La direttiva non indica un documento. La Germania vuole gli argomenti e la data, con la firma di ognuno.",
-      pl: "Dyrektywa nie wymienia dokumentu. Niemcy wymagają tematu i daty z podpisem każdej osoby.",
-      pt: "A diretiva não refere um documento. A Alemanha quer o conteúdo e a data, com a assinatura de cada pessoa.",
-    },
   },
   subject: "bloodAndNeedles",
   texts: [INFECTIONS_DIRECTIVE, GERMANY_INFECTIONS],
-  when: {
-    again: [
-      {
-        for: { places: [{ country: "DE" }] },
-        from: [{ article: "§ 14(3)", text: GERMANY_INFECTIONS.id }],
-        months: 12,
-      },
-    ],
-    first: [
-      {
-        countedFrom: "newRole",
-        days: 0,
-        from: [
-          { article: "article 9(2)", text: INFECTIONS_DIRECTIVE.id },
-          { article: "§ 14(3)", text: GERMANY_INFECTIONS.id },
-        ],
-      },
-    ],
-    words: {
-      de: "Vor dem ersten Kontakt, und wieder, wenn sich die Gefahr ändert. In Deutschland mindestens jedes Jahr.",
-      en: "Before the first contact, and again when the danger changes. In Germany, at least every year.",
-      es: "Antes del primer contacto, y otra vez cuando cambia el peligro. En Alemania, al menos cada año.",
-      fr: "Avant le premier contact, et de nouveau quand le danger change. En Allemagne, au moins chaque année.",
-      it: "Prima del primo contatto, e di nuovo quando il pericolo cambia. In Germania, almeno ogni anno.",
-      pl: "Przed pierwszym kontaktem i ponownie, gdy zmienia się zagrożenie. W Niemczech co najmniej raz w roku.",
-      pt: "Antes do primeiro contacto, e de novo quando o perigo muda. Na Alemanha, pelo menos todos os anos.",
-    },
-  },
   who: {
-    conditions: [{ work: ["healthCare"] }],
     from: [{ article: "article 9(1)", text: INFECTIONS_DIRECTIVE.id }],
-    people: {
-      de: "Alle, die sich bei der Arbeit anstecken können",
-      en: "Whoever could catch something at work",
-      es: "Quien puede contagiarse en el trabajo",
-      fr: "Quiconque risque une infection au travail",
-      it: "Chi può contagiarsi sul lavoro",
-      pl: "Osoby narażone na zakażenie w pracy",
-      pt: "Quem pode ser infetado no trabalho",
-    },
     words: {
       de: "Praxen, Kliniken, Pflege, Labore und andere Betriebe, in denen Menschen mit Keimen in Kontakt kommen.",
       en: "Clinics, care homes, labs and other places where people can come into contact with germs.",

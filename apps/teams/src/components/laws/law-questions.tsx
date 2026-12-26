@@ -1,5 +1,5 @@
 import { type Question, Questions } from "@/components/questions";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import {
   countCourseMinutes,
   findLawCourse,
@@ -8,10 +8,14 @@ import {
 } from "@zoonk/core/requirements/course-hours";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons, listLawTexts } from "@zoonk/core/requirements/requirements";
+import { listEveryRule } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
+import { type ToldClaim, useClaims } from "./claim-words";
 import { LawAsks } from "./law-asks";
+import { LawQuotes } from "./law-quotes";
+import { LawRuleList } from "./law-rules";
 import { useLawPlaceName } from "./law-words";
 
 function LawSources({ card }: { card: LawCard }) {
@@ -188,6 +192,31 @@ function CourseLength({ course }: { course: Requirement }) {
   );
 }
 
+function toLine(told: readonly ToldClaim[]): string {
+  return told
+    .map(({ condition, text }) => [condition, text].filter(Boolean).join(": "))
+    .map((line) => line.charAt(0).toUpperCase() + line.slice(1).replace(/\.$/u, ""))
+    .join(". ")
+    .concat(".");
+}
+
+/** One line for each, which search engines read by itself: what each group owes is in the rows under it. */
+function useAnswers(card: LawCard) {
+  const locale = useAppLocale();
+  const claims = useClaims(card);
+  const rules = listEveryRule(card);
+  const [main] = card.groups;
+
+  return {
+    rules,
+    sentences: {
+      online: toLine(claims.words(card.online)),
+      when: main ? toLine([...claims.first(main.first), ...claims.again(main.again)]) : "",
+      who: new Intl.ListFormat(locale).format(card.groups.map(({ who }) => readWords(who, locale))),
+    },
+  };
+}
+
 export function LawQuestions({ card, course }: OfLaw) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -215,6 +244,8 @@ export function LawQuestions({ card, course }: OfLaw) {
       ]
     : [];
 
+  const { rules, sentences } = useAnswers(card);
+
   const items: Question[] = [
     {
       answer: readWords(card.who.words, locale),
@@ -240,41 +271,32 @@ export function LawQuestions({ card, course }: OfLaw) {
       }),
     },
     {
-      answer: readWords(card.who.people, locale),
+      answer: sentences.who,
       question: t({
         description: "A company asking which of its people take a training.",
         message: "Who takes it?",
       }),
     },
     {
-      answer: readWords(card.when.words, locale),
+      answer: sentences.when,
+      more: (
+        <div className="flex flex-col gap-6 pt-6">
+          <LawRuleList card={card} rules={rules} />
+          {course && <CourseLength course={course} />}
+          <LawQuotes card={card} />
+        </div>
+      ),
       open: true,
       question: t({
-        description: "A company asking when a training has to be repeated.",
-        message: "How often?",
+        description: "A company asking by when and how often its people take a training.",
+        message: "By when, how often and what do I keep?",
       }),
     },
     {
-      answer: readWords(card.time.words, locale),
-      more: course && <CourseLength course={course} />,
-      open: true,
-      question: t({
-        description: "A company asking how long a training has to take.",
-        message: "How many hours?",
-      }),
-    },
-    {
-      answer: readWords(card.online.words, locale),
+      answer: sentences.online,
       question: t({
         description: "A company asking whether a training can be given on a screen.",
         message: "Can it be online?",
-      }),
-    },
-    {
-      answer: readWords(card.proof.words, locale),
-      question: t({
-        description: "A company asking what record of a training it has to have.",
-        message: "What do I have to keep?",
       }),
     },
     ...news,

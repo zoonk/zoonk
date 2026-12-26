@@ -701,6 +701,8 @@ export const teamsAssignments = pgTable(
       .primaryKey(),
     kind: teamsGivenKind().notNull(),
     language: varchar({ length: 10 }),
+    /** Which of the people its law names they are, by the group's id on the law's card. */
+    lawGroup: text("law_group"),
     /** The training's version its news brings people to. Whoever has it already isn't told. */
     newsVersion: integer("news_version"),
     organizationId: uuid("organization_id").notNull(),

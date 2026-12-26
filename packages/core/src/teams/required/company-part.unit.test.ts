@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { type LawCard } from "../../requirements/requirement-contract";
 import { lawCards } from "../../requirements/requirements";
 import { listMissingNeeds } from "./company-part";
 
@@ -9,19 +10,21 @@ const ALONE = {
   policyHash: null,
 };
 
+function listWantedFirst({ before }: LawCard) {
+  return before.flatMap((clause) => (clause.kind === "says" ? (clause.need ?? []) : []));
+}
+
 describe(listMissingNeeds, () => {
   it.each(lawCards)(
     "lets a company of one give $id once it has what the law wants first",
     (card) => {
-      const wantedFirst = card.needs.filter((need) => need.wantedFirst).map(({ id }) => id);
-
-      expect(listMissingNeeds(card, ALONE)).toStrictEqual(wantedFirst);
+      expect(listMissingNeeds(card, ALONE)).toStrictEqual(listWantedFirst(card));
     },
   );
 
   it("asks for a paper first only where a law wants it with the training", () => {
-    const first = lawCards.flatMap(({ id, needs }) =>
-      needs.flatMap((need) => (need.wantedFirst ? [`${id}: ${need.id}`] : [])),
+    const first = lawCards.flatMap((card) =>
+      listWantedFirst(card).map((need) => `${card.id}: ${need}`),
     );
 
     expect(first.filter((need) => !need.endsWith(": technicalLead"))).toStrictEqual([

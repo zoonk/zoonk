@@ -1,5 +1,5 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
-import { NR_TECHNICAL_LEAD, NR_TRAINING_ON_CHANGE } from "./nr-training";
+import { NR_TECHNICAL_LEAD, NR_TECHNICAL_LEAD_FIRST, NR_TRAINING_STARTS } from "./nr-training";
 import { NR_1, NR_35 } from "./texts";
 
 const source = (article: string) => ({ article, text: NR_35.id });
@@ -66,25 +66,49 @@ export const brHeights: LawWithoutCourse = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [NR_TECHNICAL_LEAD_FIRST],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: [source("35.4.2.2")], kind: "says", months: 24 }],
+      first: [
+        { countedFrom: "newRole", from: [source("35.4.2.1")], kind: "says", limits: [{ days: 0 }] },
+      ],
+      from: [source("35.2.1 e 35.4.1")],
+      holds: [{ kind: "notRead" }],
+      id: "height-worker",
+      lasts: [{ from: [source("35.4.2.1 e 35.4.2.2")], kind: "says", minutes: 480 }],
+      reaches: [{ does: ["heightsOver2Meters"] }],
+      starts: NR_TRAINING_STARTS,
+      who: {
+        en: "Whoever works more than 2 meters up",
+        pt: "Quem trabalha a mais de 2 metros do chão",
+      },
+    },
+  ],
   id: "br-heights",
   languages: ["pt"],
   name: { en: "Working at height", pt: "Trabalho em altura" },
   needs: [NR_TECHNICAL_LEAD],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [source("35.4.5")],
-    words: {
-      en: "No. Since July 2026 the rule wants all of it in person.",
-      pt: "Não. Desde julho de 2026, a norma exige que ele seja todo presencial.",
+  online: [
+    {
+      from: [source("35.4.5")],
+      kind: "says",
+      words: {
+        en: "No. Since July 2026 the rule wants all of it in person.",
+        pt: "Não. Desde julho de 2026, a norma exige que ele seja todo presencial.",
+      },
     },
-  },
+  ],
   places: [{ country: "BR" }],
   proof: {
-    keep: [],
-    shows: [
+    keepFor: [{ kind: "notRead" }],
+    keeps: [
       {
         fields: [
           "personName",
@@ -97,35 +121,18 @@ export const brHeights: LawWithoutCourse = {
           "technicalLeadSignature",
         ],
         from: [general("1.7.1.1")],
+        kind: "says",
+        words: {
+          en: "A certificate with name and signature, content, hours, date, place, instructors, and the signature of who answers for the training.",
+          pt: "Um certificado com nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento.",
+        },
       },
     ],
-    words: {
-      en: "A certificate with name and signature, content, hours, date, place, instructors, and the signature of who answers for the training.",
-      pt: "Um certificado com nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento.",
-    },
   },
   subject: "heights",
   texts: [NR_35, NR_1],
-  time: {
-    minimum: [{ from: [source("35.4.2.1 e 35.4.2.2")], minutes: 480 }],
-    words: { en: "At least 8 hours each time.", pt: "Pelo menos 8 horas de cada vez." },
-  },
-  when: {
-    again: [{ from: [source("35.4.2.2")], months: 24 }],
-    first: [{ countedFrom: "newRole", days: 0, from: [source("35.4.2.1")] }],
-    onChange: NR_TRAINING_ON_CHANGE,
-    words: {
-      en: "Before the first job up high, and every 2 years.",
-      pt: "Antes do primeiro trabalho em altura, e a cada 2 anos.",
-    },
-  },
   who: {
-    conditions: [{ roles: ["heightWorker"], work: ["heights"] }],
     from: [source("35.2.1 e 35.4.1")],
-    people: {
-      en: "Whoever works more than 2 meters up",
-      pt: "Quem trabalha a mais de 2 metros do chão",
-    },
     words: {
       en: "Every company where somebody works more than 2 meters above the level below and could fall.",
       pt: "Toda empresa em que alguém trabalha a mais de 2 metros do nível inferior, com risco de queda.",

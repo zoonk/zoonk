@@ -64,12 +64,18 @@ export const NR_TRAINING_TEST = {
 /** NR-1, 1.7.1.1: whoever answers for a training signs its certificate, however it's taught. */
 export const NR_TECHNICAL_LEAD = {
   id: "technicalLead",
-  wantedFirst: [source("1.7.1.1")],
   words: {
     en: "Who answers for the training and signs the certificate",
     pt: "Quem responde pelo treinamento e assina o certificado",
   },
 } satisfies Requirement["needs"][number];
+
+export const NR_TECHNICAL_LEAD_FIRST = {
+  from: [source("1.7.1.1")],
+  kind: "says",
+  need: "technicalLead",
+  words: NR_TECHNICAL_LEAD.words,
+} satisfies Requirement["before"][number];
 
 export const NR_TRAINING_NEEDS = [
   NR_TECHNICAL_LEAD,
@@ -79,9 +85,10 @@ export const NR_TRAINING_NEEDS = [
   },
 ] satisfies Requirement["needs"];
 
-export const NR_TRAINING_ON_CHANGE = [
+export const NR_TRAINING_STARTS = [
   {
     from: [source("1.7.1.2.3, a")],
+    kind: "says",
     words: {
       en: "When the work changes in a way that changes its risks",
       pt: "Quando o trabalho muda e os riscos mudam junto",
@@ -89,6 +96,7 @@ export const NR_TRAINING_ON_CHANGE = [
   },
   {
     from: [source("1.7.1.2.3, b")],
+    kind: "says",
     words: {
       en: "After a serious accident that shows it’s needed",
       pt: "Depois de um acidente grave que mostre essa necessidade",
@@ -96,16 +104,34 @@ export const NR_TRAINING_ON_CHANGE = [
   },
   {
     from: [source("1.7.1.2.3, c")],
+    kind: "says",
     words: {
       en: "When somebody comes back after more than 180 days away",
       pt: "Quando alguém volta depois de mais de 180 dias de afastamento",
     },
   },
-] satisfies Requirement["when"]["onChange"];
+] satisfies Requirement["groups"][number]["starts"];
+
+const NR_CERTIFICATE_WORDS = {
+  en: "A certificate for the person and a copy for the company: name and signature, content, hours, date, place, instructors, and the signature of who answers for the training. The test result stays with it, and the access records for 2 years after it expires. Note the training in the person’s employee file too.",
+  pt: "Um certificado para a pessoa e uma cópia para a empresa: nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento. Guarde junto o resultado do teste e, por 2 anos depois do vencimento, os registros de acesso. Anote o treinamento também nos documentos funcionais da pessoa.",
+};
 
 export const NR_TRAINING_PROOF = {
-  keep: [{ after: "expiry", fields: ["accessLog"], from: [source("Anexo II, 4.7.1")], years: 2 }],
-  shows: [
+  keepFor: [
+    {
+      after: "expiry",
+      from: [source("Anexo II, 4.7.1")],
+      kind: "says",
+      words: {
+        en: "Records of who opened the course on a screen, and when",
+        pt: "Os registros de quem abriu o curso na tela, e quando",
+      },
+      years: 2,
+    },
+    { kind: "notRead" },
+  ],
+  keeps: [
     {
       fields: [
         "personName",
@@ -118,13 +144,10 @@ export const NR_TRAINING_PROOF = {
         "technicalLeadSignature",
       ],
       from: [source("1.7.1.1")],
+      kind: "says",
+      words: NR_CERTIFICATE_WORDS,
     },
-    { fields: ["reusedTraining"], from: [source("1.7.6.1 e 1.7.8")] },
-    { fields: ["testResult", "accessLog"], from: [source("Anexo II, 4.7")] },
+    { fields: ["reusedTraining"], from: [source("1.7.6.1 e 1.7.8")], kind: "says" },
+    { fields: ["testResult", "accessLog"], from: [source("Anexo II, 4.7")], kind: "says" },
   ],
-} satisfies Pick<Requirement["proof"], "keep" | "shows">;
-
-export const NR_TRAINING_PROOF_WORDS = {
-  en: "A certificate for the person and a copy for the company: name and signature, content, hours, date, place, instructors, and the signature of who answers for the training. The test result stays with it, and the access records for 2 years after it expires. Note the training in the person’s employee file too.",
-  pt: "Um certificado para a pessoa e uma cópia para a empresa: nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento. Guarde junto o resultado do teste e, por 2 anos depois do vencimento, os registros de acesso. Anote o treinamento também nos documentos funcionais da pessoa.",
-};
+} satisfies Requirement["proof"];

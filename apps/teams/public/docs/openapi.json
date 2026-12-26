@@ -3054,38 +3054,69 @@
                                 {
                                   "type": "object",
                                   "properties": {
-                                    "days": {
-                                      "anyOf": [
-                                        {
-                                          "type": "integer",
-                                          "minimum": -9007199254740991,
-                                          "maximum": 9007199254740991
-                                        },
-                                        {
-                                          "type": "null"
-                                        }
-                                      ]
+                                    "cardId": {
+                                      "type": "string"
                                     },
-                                    "everyMonths": {
-                                      "anyOf": [
-                                        {
-                                          "type": "integer",
-                                          "minimum": -9007199254740991,
-                                          "maximum": 9007199254740991
+                                    "groups": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "days": {
+                                            "anyOf": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": -9007199254740991,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "everyMonths": {
+                                            "anyOf": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": -9007199254740991,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "isEveryone": {
+                                            "type": "boolean"
+                                          },
+                                          "who": {
+                                            "type": "object",
+                                            "propertyNames": {
+                                              "type": "string"
+                                            },
+                                            "additionalProperties": {
+                                              "type": "string"
+                                            }
+                                          }
                                         },
-                                        {
-                                          "type": "null"
-                                        }
-                                      ]
-                                    },
-                                    "everyone": {
-                                      "type": "boolean"
+                                        "required": [
+                                          "days",
+                                          "everyMonths",
+                                          "id",
+                                          "isEveryone",
+                                          "who"
+                                        ],
+                                        "additionalProperties": false
+                                      }
                                     }
                                   },
                                   "required": [
-                                    "days",
-                                    "everyMonths",
-                                    "everyone"
+                                    "cardId",
+                                    "groups"
                                   ],
                                   "additionalProperties": false
                                 },
@@ -3454,20 +3485,126 @@
                                 "cardId": {
                                   "type": "string"
                                 },
-                                "everyMonths": {
-                                  "anyOf": [
-                                    {
-                                      "type": "integer",
-                                      "minimum": -9007199254740991,
-                                      "maximum": 9007199254740991
+                                "rules": {
+                                  "type": "object",
+                                  "properties": {
+                                    "before": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
                                     },
-                                    {
-                                      "type": "null"
+                                    "cost": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "groups": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "again": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "first": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "holds": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "lasts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "starts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "again",
+                                          "first",
+                                          "holds",
+                                          "id",
+                                          "lasts",
+                                          "starts"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "keepFor": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "keeps": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "online": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "texts": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
                                     }
-                                  ]
-                                },
-                                "isCompanysChoice": {
-                                  "type": "boolean"
+                                  },
+                                  "required": [
+                                    "before",
+                                    "cost",
+                                    "groups",
+                                    "keepFor",
+                                    "keeps",
+                                    "online",
+                                    "texts"
+                                  ],
+                                  "additionalProperties": false
                                 },
                                 "taught": {
                                   "type": "string",
@@ -3483,8 +3620,7 @@
                               "required": [
                                 "askIds",
                                 "cardId",
-                                "everyMonths",
-                                "isCompanysChoice",
+                                "rules",
                                 "taught"
                               ],
                               "additionalProperties": false
@@ -3499,38 +3635,69 @@
                             {
                               "type": "object",
                               "properties": {
-                                "days": {
-                                  "anyOf": [
-                                    {
-                                      "type": "integer",
-                                      "minimum": -9007199254740991,
-                                      "maximum": 9007199254740991
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
+                                "cardId": {
+                                  "type": "string"
                                 },
-                                "everyMonths": {
-                                  "anyOf": [
-                                    {
-                                      "type": "integer",
-                                      "minimum": -9007199254740991,
-                                      "maximum": 9007199254740991
+                                "groups": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "days": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "everyMonths": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "isEveryone": {
+                                        "type": "boolean"
+                                      },
+                                      "who": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        }
+                                      }
                                     },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
-                                "everyone": {
-                                  "type": "boolean"
+                                    "required": [
+                                      "days",
+                                      "everyMonths",
+                                      "id",
+                                      "isEveryone",
+                                      "who"
+                                    ],
+                                    "additionalProperties": false
+                                  }
                                 }
                               },
                               "required": [
-                                "days",
-                                "everyMonths",
-                                "everyone"
+                                "cardId",
+                                "groups"
                               ],
                               "additionalProperties": false
                             },
@@ -4687,14 +4854,20 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
-                          "isCompanysChoice": {
-                            "type": "boolean"
-                          },
                           "isOrdered": {
                             "type": "boolean"
                           },
                           "isWaiting": {
                             "type": "boolean"
+                          },
+                          "often": {
+                            "type": "string",
+                            "enum": [
+                              "companysChoice",
+                              "notRead",
+                              "says",
+                              "silent"
+                            ]
                           },
                           "taught": {
                             "type": "string",
@@ -4717,9 +4890,9 @@
                           "done",
                           "everyMonths",
                           "id",
-                          "isCompanysChoice",
                           "isOrdered",
                           "isWaiting",
+                          "often",
                           "taught",
                           "title"
                         ],

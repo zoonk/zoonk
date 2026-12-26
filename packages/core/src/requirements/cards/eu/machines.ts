@@ -29,6 +29,47 @@ export const euMachines: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: { places: [{ country: "DE" }] },
+          from: [{ article: "§ 12(1)", text: GERMANY_EQUIPMENT.id }],
+          kind: "says",
+          months: 12,
+        },
+        { kind: "notRead" },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: { places: [{ country: "DE" }] },
+          from: [{ article: "§ 12(1)", text: GERMANY_EQUIPMENT.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        { kind: "notRead" },
+      ],
+      from: [{ article: "article 9", text: EQUIPMENT_DIRECTIVE.id }],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["machines", "forklifts", "couldFall"] }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Alle, die damit arbeiten",
+        en: "Whoever uses them",
+        es: "Quien los usa",
+        fr: "Quiconque les utilise",
+        it: "Chi li usa",
+        pl: "Osoby, które ich używają",
+        pt: "Quem os usa",
+      },
+    },
+  ],
   id: "eu-machines",
   languages: UNION_LANGUAGES,
   name: {
@@ -40,66 +81,33 @@ export const euMachines: LawWithoutCourse = describeLaw({
     pl: "Maszyny, wózki widłowe i drabiny",
     pt: "Máquinas, empilhadores e escadas",
   },
-
+  online: [{ kind: "notRead" }],
   places: [{ country: "EU" }],
   proof: {
-    shows: [
+    keepFor: [{ kind: "silent", read: [EQUIPMENT_DIRECTIVE.id] }],
+    keeps: [
       {
         fields: ["date", "personName"],
         for: { places: [{ country: "DE" }] },
         from: [{ article: "§ 12(1)", text: GERMANY_EQUIPMENT.id }],
+        kind: "says",
+        words: {
+          de: "Die Richtlinie nennt kein Dokument. Deutschland verlangt das Datum jeder Unterweisung und die Namen.",
+          en: "The directive names no document. Germany wants the day of each training and the names.",
+          es: "La directiva no nombra un documento. Alemania pide la fecha de cada formación y los nombres.",
+          fr: "La directive ne cite aucun document. L’Allemagne veut la date de chaque formation et les noms.",
+          it: "La direttiva non indica un documento. La Germania vuole la data di ogni formazione e i nomi.",
+          pl: "Dyrektywa nie wymienia dokumentu. Niemcy wymagają daty każdego szkolenia i nazwisk.",
+          pt: "A diretiva não refere um documento. A Alemanha quer a data de cada formação e os nomes.",
+        },
       },
+      { kind: "notRead" },
     ],
-    words: {
-      de: "Die Richtlinie nennt kein Dokument. Deutschland verlangt das Datum jeder Unterweisung und die Namen.",
-      en: "The directive names no document. Germany wants the day of each training and the names.",
-      es: "La directiva no nombra un documento. Alemania pide la fecha de cada formación y los nombres.",
-      fr: "La directive ne cite aucun document. L’Allemagne veut la date de chaque formation et les noms.",
-      it: "La direttiva non indica un documento. La Germania vuole la data di ogni formazione e i nomi.",
-      pl: "Dyrektywa nie wymienia dokumentu. Niemcy wymagają daty każdego szkolenia i nazwisk.",
-      pt: "A diretiva não refere um documento. A Alemanha quer a data de cada formação e os nomes.",
-    },
   },
   subject: "machines",
   texts: [EQUIPMENT_DIRECTIVE, GERMANY_EQUIPMENT],
-  when: {
-    again: [
-      {
-        for: { places: [{ country: "DE" }] },
-        from: [{ article: "§ 12(1)", text: GERMANY_EQUIPMENT.id }],
-        months: 12,
-      },
-    ],
-    first: [
-      {
-        countedFrom: "newRole",
-        days: 0,
-        for: { places: [{ country: "DE" }] },
-        from: [{ article: "§ 12(1)", text: GERMANY_EQUIPMENT.id }],
-      },
-    ],
-    words: {
-      de: "Vor der ersten Nutzung. In Deutschland danach mindestens jedes Jahr.",
-      en: "Before the first use. In Germany, at least every year after that.",
-      es: "Antes del primer uso. En Alemania, después al menos cada año.",
-      fr: "Avant la première utilisation. En Allemagne, ensuite au moins chaque année.",
-      it: "Prima del primo uso. In Germania, poi almeno ogni anno.",
-      pl: "Przed pierwszym użyciem. W Niemczech potem co najmniej raz w roku.",
-      pt: "Antes da primeira utilização. Na Alemanha, depois pelo menos todos os anos.",
-    },
-  },
   who: {
-    conditions: [{ work: ["machines", "forklifts", "heights"] }],
     from: [{ article: "article 9", text: EQUIPMENT_DIRECTIVE.id }],
-    people: {
-      de: "Alle, die damit arbeiten",
-      en: "Whoever uses them",
-      es: "Quien los usa",
-      fr: "Quiconque les utilise",
-      it: "Chi li usa",
-      pl: "Osoby, które ich używają",
-      pt: "Quem os usa",
-    },
     words: {
       de: "Jeder Betrieb, in dem jemand mit Maschinen, Geräten, Staplern oder Leitern arbeitet. Viele Länder verlangen für Stapler einen eigenen Schein, und diese Regeln haben wir nicht gelesen.",
       en: "Every company where somebody works with machines, tools, forklifts or ladders. Many countries want a permit of its own for forklifts, and we haven’t read those rules.",

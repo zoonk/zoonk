@@ -2,7 +2,7 @@
 
 import { GivenIcon } from "@/components/given/given-icon";
 import { StateMark } from "@/components/results/state-mark";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 import { ListGroup, ListRowIcon } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";

@@ -99,6 +99,70 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
       },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [
+        {
+          for: inGermany,
+          from: [{ article: "§ 4(1)", text: GERMANY_PREVENTION.id }],
+          kind: "says",
+          months: 12,
+        },
+        { for: inItaly, from: [italyHours("aggiornamento")], kind: "says", months: 60 },
+        { for: inPoland, from: [poland("§ 15(1)")], kind: "says", months: 36 },
+        {
+          from: [source("article 12(1)")],
+          kind: "says",
+          months: "companySets",
+          words: {
+            de: "Vor der ersten Aufgabe und bei jeder Änderung. In Deutschland jedes Jahr, in Italien alle 5 Jahre, in Polen je nach Stelle alle 1 bis 6 Jahre.",
+            en: "Before starting a job, and when it changes. Every year in Germany, every 5 in Italy, and every 1 to 6 in Poland, by the job.",
+            es: "Antes de empezar en un puesto, y cuando cambia. Cada año en Alemania, cada 5 en Italia y cada 1 a 6 en Polonia, según el puesto.",
+            fr: "Avant de prendre un poste, et quand il change. Chaque année en Allemagne, tous les 5 ans en Italie, et tous les 1 à 6 ans en Pologne selon le poste.",
+            it: "Prima di iniziare una mansione, e quando cambia. Ogni anno in Germania, ogni 5 anni in Italia e ogni 1-6 anni in Polonia, secondo il posto.",
+            pl: "Przed rozpoczęciem pracy na stanowisku i gdy się ono zmienia. W Niemczech co roku, we Włoszech co 5 lat, w Polsce co 1–6 lat, zależnie od stanowiska.",
+            pt: "Antes de começar num posto, e quando ele muda. Todos os anos na Alemanha, a cada 5 em Itália e a cada 1 a 6 na Polónia, segundo o posto.",
+          },
+        },
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [source("article 12(1)"), { article: "art. 237³ § 2", text: POLAND_LABOR_CODE.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [source("article 12(1)")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [
+        { for: inItaly, from: [italyHours("parte II, 2.1")], kind: "says", minutes: 480 },
+        { kind: "silent", read: [SAFETY_DIRECTIVE.id] },
+      ],
+      reaches: [{ doesMoreThan: ["office"] }],
+      starts: [
+        {
+          from: [source("article 12(1)")],
+          kind: "says",
+          words: {
+            de: "Neue Aufgabe, neues Gerät oder neue Technik",
+            en: "A new job, new equipment or a new way of working",
+            es: "Un puesto nuevo, un equipo nuevo o una forma nueva de trabajar",
+            fr: "Un nouveau poste, un nouvel équipement ou une nouvelle technique",
+            it: "Una nuova mansione, una nuova attrezzatura o una nuova tecnica",
+            pl: "Nowe stanowisko, nowy sprzęt lub nowa technika",
+            pt: "Um posto novo, um equipamento novo ou uma técnica nova",
+          },
+        },
+      ],
+      who: EVERYBODY,
+    },
+  ],
   id: "eu-job-safety",
   languages: UNION_LANGUAGES,
   name: {
@@ -110,19 +174,23 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
     pl: "BHP na każdym stanowisku",
     pt: "Segurança no trabalho em cada posto",
   },
-  online: {
-    from: [italy("articolo 37, comma 7-ter"), poland("§ 15(1)")],
-    words: {
-      de: "Zum Teil. Es geht um den eigenen Arbeitsplatz, und den sieht kein Bildschirm. In Italien und Polen findet einiges vor Ort statt.",
-      en: "In part. It’s about each person’s own job, which no screen can see. Italy and Poland want some of it in person.",
-      es: "En parte. Trata del puesto de cada persona, y eso no lo ve ninguna pantalla. Italia y Polonia piden una parte presencial.",
-      fr: "En partie. Il s’agit du poste de chacun, qu’aucun écran ne voit. L’Italie et la Pologne en veulent une partie en présentiel.",
-      it: "In parte. Riguarda il posto di ognuno, che nessuno schermo vede. L’Italia e la Polonia ne vogliono una parte in presenza.",
-      pl: "Częściowo. Chodzi o stanowisko danej osoby, a tego nie widzi żaden ekran. Włochy i Polska wymagają części na miejscu.",
-      pt: "Em parte. Trata do posto de cada pessoa, e isso nenhum ecrã vê. A Itália e a Polónia querem uma parte presencial.",
+  online: [
+    {
+      from: [italy("articolo 37, comma 7-ter"), poland("§ 15(1)")],
+      kind: "says",
+      words: {
+        de: "Zum Teil. Es geht um den eigenen Arbeitsplatz, und den sieht kein Bildschirm. In Italien und Polen findet einiges vor Ort statt.",
+        en: "In part. It’s about each person’s own job, which no screen can see. Italy and Poland want some of it in person.",
+        es: "En parte. Trata del puesto de cada persona, y eso no lo ve ninguna pantalla. Italia y Polonia piden una parte presencial.",
+        fr: "En partie. Il s’agit du poste de chacun, qu’aucun écran ne voit. L’Italie et la Pologne en veulent une partie en présentiel.",
+        it: "In parte. Riguarda il posto di ognuno, che nessuno schermo vede. L’Italia e la Polonia ne vogliono una parte in presenza.",
+        pl: "Częściowo. Chodzi o stanowisko danej osoby, a tego nie widzi żaden ekran. Włochy i Polska wymagają części na miejscu.",
+        pt: "Em parte. Trata do posto de cada pessoa, e isso nenhum ecrã vê. A Itália e a Polónia querem uma parte presencial.",
+      },
     },
-  },
+  ],
   places: [{ country: "EU" }],
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "jobSafety",
   texts: [
     SAFETY_DIRECTIVE,
@@ -136,60 +204,8 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
     POLAND_SAFETY,
     PORTUGAL_SAFETY,
   ],
-  time: {
-    minimum: [{ for: inItaly, from: [italyHours("parte II, 2.1")], minutes: 480 }],
-    words: {
-      de: "Die Richtlinie legt keine Stundenzahl fest. Italien schon: 8, 12 oder 16 Stunden, je nach Risiko der Branche.",
-      en: "The directive sets no hours. Italy does: 8, 12 or 16, by how risky the trade is.",
-      es: "La directiva no fija horas. Italia sí: 8, 12 o 16, según el riesgo del sector.",
-      fr: "La directive ne fixe pas de durée. L’Italie, si : 8, 12 ou 16 heures, selon le risque du secteur.",
-      it: "La direttiva non fissa un numero di ore. L’Italia sì: 8, 12 o 16, secondo il rischio del settore.",
-      pl: "Dyrektywa nie określa liczby godzin. Włochy tak: 8, 12 lub 16, zależnie od ryzyka w branży.",
-      pt: "A diretiva não define horas. A Itália define: 8, 12 ou 16, segundo o risco do setor.",
-    },
-  },
-  when: {
-    again: [
-      { for: inGermany, from: [{ article: "§ 4(1)", text: GERMANY_PREVENTION.id }], months: 12 },
-      { for: inItaly, from: [italyHours("aggiornamento")], months: 60 },
-      { for: inPoland, from: [poland("§ 15(1)")], months: 36 },
-      { from: [source("article 12(1)")], months: "companySets" },
-    ],
-    first: [
-      {
-        countedFrom: "newRole",
-        days: 0,
-        from: [source("article 12(1)"), { article: "art. 237³ § 2", text: POLAND_LABOR_CODE.id }],
-      },
-    ],
-    onChange: [
-      {
-        from: [source("article 12(1)")],
-        words: {
-          de: "Neue Aufgabe, neues Gerät oder neue Technik",
-          en: "A new job, new equipment or a new way of working",
-          es: "Un puesto nuevo, un equipo nuevo o una forma nueva de trabajar",
-          fr: "Un nouveau poste, un nouvel équipement ou une nouvelle technique",
-          it: "Una nuova mansione, una nuova attrezzatura o una nuova tecnica",
-          pl: "Nowe stanowisko, nowy sprzęt lub nowa technika",
-          pt: "Um posto novo, um equipamento novo ou uma técnica nova",
-        },
-      },
-    ],
-    words: {
-      de: "Vor der ersten Aufgabe und bei jeder Änderung. In Deutschland jedes Jahr, in Italien alle 5 Jahre, in Polen je nach Stelle alle 1 bis 6 Jahre.",
-      en: "Before starting a job, and when it changes. Every year in Germany, every 5 in Italy, and every 1 to 6 in Poland, by the job.",
-      es: "Antes de empezar en un puesto, y cuando cambia. Cada año en Alemania, cada 5 en Italia y cada 1 a 6 en Polonia, según el puesto.",
-      fr: "Avant de prendre un poste, et quand il change. Chaque année en Allemagne, tous les 5 ans en Italie, et tous les 1 à 6 ans en Pologne selon le poste.",
-      it: "Prima di iniziare una mansione, e quando cambia. Ogni anno in Germania, ogni 5 anni in Italia e ogni 1-6 anni in Polonia, secondo il posto.",
-      pl: "Przed rozpoczęciem pracy na stanowisku i gdy się ono zmienia. W Niemczech co roku, we Włoszech co 5 lat, w Polsce co 1–6 lat, zależnie od stanowiska.",
-      pt: "Antes de começar num posto, e quando ele muda. Todos os anos na Alemanha, a cada 5 em Itália e a cada 1 a 6 na Polónia, segundo o posto.",
-    },
-  },
   who: {
-    conditions: [{ otherWorkThan: ["office"] }],
     from: [source("article 12(1)")],
-    people: EVERYBODY,
     words: {
       de: "Jeder Betrieb, egal wie groß. Jedes Land regelt es selbst: Wir haben Deutschland, Frankreich, Italien, Polen, Portugal und Spanien gelesen.",
       en: "Every company, of any size. Each country has its own law on it: we read the ones of France, Germany, Italy, Poland, Portugal and Spain.",

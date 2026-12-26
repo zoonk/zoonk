@@ -16,23 +16,38 @@ export const gbProtectiveEquipment: LawWithoutCourse = describeLaw({
       words: { en: "What it protects from, how to wear it, and how to look after it" },
     },
   ],
+  asksMore: { kind: "notRead" },
+  before: [{ kind: "notRead" }],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "notRead" }],
+      first: [{ kind: "notRead" }],
+      from: [
+        { article: "9(1)", text: PROTECTIVE_EQUIPMENT.id },
+        { article: "Training", text: PROTECTIVE_EQUIPMENT_NORTHERN_IRELAND.id },
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "notRead" }],
+      reaches: [{ does: ["protectiveEquipment"] }],
+      starts: [{ kind: "notRead" }],
+      who: { en: "Whoever wears it" },
+    },
+  ],
   id: "gb-protective-equipment",
   languages: ["en"],
   name: { en: "Protective equipment" },
-
+  online: [{ kind: "notRead" }],
   places: UNITED_KINGDOM,
-
+  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
   subject: "protectiveEquipment",
   texts: [PROTECTIVE_EQUIPMENT, PROTECTIVE_EQUIPMENT_NORTHERN_IRELAND],
-
-  when: { words: { en: "The regulations give no interval." } },
   who: {
-    conditions: [{ work: ["protectiveEquipment"] }],
     from: [
       { article: "9(1)", text: PROTECTIVE_EQUIPMENT.id },
       { article: "Training", text: PROTECTIVE_EQUIPMENT_NORTHERN_IRELAND.id },
     ],
-    people: { en: "Whoever wears it" },
     words: {
       en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection.",
     },

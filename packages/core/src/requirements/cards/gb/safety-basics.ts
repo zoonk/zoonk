@@ -70,8 +70,43 @@ export const gbSafetyBasics: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ from: regulation("13(3)(a)"), kind: "says", months: "companySets" }],
+      first: [
+        {
+          countedFrom: "firstDay",
+          from: regulation("13(2)(a)"),
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [...regulation("13"), act("section 2(2)(c)")],
+      holds: [{ kind: "notRead" }],
+      id: "everybody",
+      isEveryone: true,
+      lasts: [{ kind: "silent", read: [SAFETY_REGULATIONS.id] }],
+      reaches: [],
+      starts: [
+        {
+          from: CHANGES,
+          kind: "says",
+          words: { en: "Somebody moves to another job or takes on more" },
+        },
+        {
+          from: CHANGES,
+          kind: "says",
+          words: { en: "New equipment, technology or ways of working bring new risks" },
+        },
+      ],
+      who: { en: "Every employee" },
+    },
+  ],
   id: "gb-safety-basics",
   languages: ["en"],
   lessons: [
@@ -99,44 +134,24 @@ export const gbSafetyBasics: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [agency("How can I do it?, Step 3")],
-    words: {
-      en: "The basics, yes: the safety agency lists learning on a computer among the ways to do it. A risky task still needs its own training on the job.",
+  online: [
+    {
+      from: [agency("How can I do it?, Step 3")],
+      kind: "says",
+      words: {
+        en: "The basics, yes: the safety agency lists learning on a computer among the ways to do it. A risky task still needs its own training on the job.",
+      },
     },
-  },
+  ],
   places: UNITED_KINGDOM,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "These rules don’t ask for a record of the training. Keep the date, what was taught and who took it.",
-    },
+    keepFor: [{ kind: "silent", read: [SAFETY_REGULATIONS.id] }],
+    keeps: [{ kind: "silent", read: [SAFETY_REGULATIONS.id] }],
   },
   subject: "safetyBasics",
   texts: [SAFETY_REGULATIONS, SAFETY_NORTHERN_IRELAND, SAFETY_ACT, HSE_TRAINING, NHS_BURNS, HSENI],
-  time: {
-    minimum: [],
-    words: { en: "The law sets no hours. The training happens during working hours." },
-  },
-  when: {
-    again: [{ from: regulation("13(3)(a)"), months: "companySets" }],
-    first: [{ countedFrom: "firstDay", days: 0, from: regulation("13(2)(a)") }],
-    onChange: [
-      { from: CHANGES, words: { en: "Somebody moves to another job or takes on more" } },
-      {
-        from: CHANGES,
-        words: { en: "New equipment, technology or ways of working bring new risks" },
-      },
-    ],
-    words: {
-      en: "When somebody starts, when their risks change, and again from time to time when it’s needed.",
-    },
-  },
   who: {
-    conditions: [],
     from: [...regulation("13"), act("section 2(2)(c)")],
-    people: { en: "Every employee" },
     words: {
       en: "Every employer in the United Kingdom. Northern Ireland has its own regulations, which ask for the same training.",
     },

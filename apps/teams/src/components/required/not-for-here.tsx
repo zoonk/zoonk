@@ -1,9 +1,8 @@
 "use client";
 
 import { useLawPlaceName } from "@/components/laws/law-words";
-import { readWords } from "@/lib/laws";
+import { readWords } from "@/lib/read-words";
 import { getReadyLawPath, getRequirementPath } from "@/lib/required-paths";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type seeLaw } from "@zoonk/core/teams/required/see-law";
 import {
   NoticeCard,
@@ -68,7 +67,6 @@ export function NotForHere({
   const often = useLawOften();
   const nameOf = useLawPlaceName();
   const place = nameOf({ country, ...(region && { region }) });
-  const card = right && findLawCard(right.cardId);
 
   const getTitle = () => {
     if (!right) {
@@ -100,9 +98,9 @@ export function NotForHere({
       <MapPinIcon aria-hidden="true" />
       <NoticeCardContent>
         <NoticeCardTitle>{getTitle()}</NoticeCardTitle>
-        {card && (
+        {right && (
           <NoticeCardDescription>
-            {[readWords(card.name, locale), right.isOrdered && often(right)]
+            {[readWords(right.name, locale), right.isOrdered && often(right)]
               .filter(Boolean)
               .join(", ")}
           </NoticeCardDescription>

@@ -1,15 +1,15 @@
-import { type Requirement } from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { EEOC_FILING, EEOC_TIME_LIMITS } from "./lesson-texts";
 import { STATES_WITHOUT_HARASSMENT_TRAINING } from "./places";
+import { DC_TIPPED } from "./texts/east";
 import {
   CFR_1604_11,
-  DC_TIPPED,
   EEOC_HARASSMENT,
   EEOC_PRACTICES,
   ELLERTH,
   TITLE_VII,
-  WA_ISOLATED,
-} from "./texts";
+} from "./texts/harassment";
+import { WA_ISOLATED } from "./texts/washington";
 
 const eeoc = (article: string) => ({ article, text: EEOC_HARASSMENT.id });
 const practices = (article: string) => ({ article, text: EEOC_PRACTICES.id });
@@ -17,6 +17,21 @@ const rule = (article: string) => ({ article, text: CFR_1604_11.id });
 const court = (article: string) => ({ article, text: ELLERTH.id });
 
 const TRAINING = practices("D. Effective Harassment Training");
+
+const shared = {
+  again: [{ from: [TRAINING], kind: "says", months: "companySets" }],
+  first: [{ kind: "silent", read: [EEOC_PRACTICES.id] }],
+  from: [
+    TRAINING,
+    { article: "section 701(b)", text: TITLE_VII.id },
+    { article: "(1)(b) and (4)(b)", text: WA_ISOLATED.id },
+    { article: "(a) and (b)", text: DC_TIPPED.id },
+  ],
+  holds: [{ kind: "notRead" }],
+  lasts: [{ kind: "silent", read: [EEOC_PRACTICES.id] }],
+  reaches: [],
+  starts: [{ kind: "notRead" }],
+} satisfies Partial<LawGroup>;
 
 export const usHarassmentOtherStates: Requirement = {
   asks: [
@@ -67,7 +82,7 @@ export const usHarassmentOtherStates: Requirement = {
     },
     {
       by: "lesson",
-      for: { roles: ["manager"] },
+      for: { groups: ["managers"] },
       from: [TRAINING, court("page 765")],
       id: "managers",
       words: {
@@ -100,8 +115,25 @@ export const usHarassmentOtherStates: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "defense",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      ...shared,
+      id: "everybody",
+      isEveryone: true,
+      who: { en: "Everybody, managers too", es: "Todo el personal, también quien supervisa" },
+    },
+    {
+      ...shared,
+      id: "managers",
+      leads: true,
+      who: { en: "Whoever leads people", es: "Quien tiene gente a cargo" },
+    },
+  ],
   id: "us-harassment-other-states",
   languages: ["es"],
   lessons: [
@@ -144,21 +176,20 @@ export const usHarassmentOtherStates: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [TRAINING],
-    words: {
-      en: "Yes. The federal agency prefers a live trainer, and says that on a screen people should take part.",
-      es: "Sí. La agencia federal prefiere a alguien en vivo, y dice que en una pantalla la gente debe participar.",
+  online: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      words: {
+        en: "Yes. The federal agency prefers a live trainer, and says that on a screen people should take part.",
+        es: "Sí. La agencia federal prefiere a alguien en vivo, y dice que en una pantalla la gente debe participar.",
+      },
     },
-  },
+  ],
   places: STATES_WITHOUT_HARASSMENT_TRAINING,
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      en: "We found no rule on it. If there’s a case, you have to show what you did: keep the date, what was taught and who took it.",
-      es: "No encontramos una regla. Si hay un juicio, tienes que mostrar lo que hiciste: guarda la fecha, lo que se enseñó y quién participó.",
-    },
+    keepFor: [{ kind: "silent", read: [EEOC_PRACTICES.id] }],
+    keeps: [{ kind: "silent", read: [EEOC_PRACTICES.id] }],
   },
   subject: "harassment",
   texts: [
@@ -172,28 +203,13 @@ export const usHarassmentOtherStates: Requirement = {
     EEOC_FILING,
     EEOC_TIME_LIMITS,
   ],
-  time: {
-    minimum: [],
-    words: { en: "Federal law sets no hours.", es: "La ley federal no define horas." },
-  },
-  when: {
-    again: [{ from: [TRAINING], months: "companySets" }],
-    first: [],
-    onChange: [],
-    words: {
-      en: "The company decides. The federal agency suggests repeating it regularly.",
-      es: "La empresa decide. La agencia federal sugiere repetirla con regularidad.",
-    },
-  },
   who: {
-    conditions: [],
     from: [
       TRAINING,
       { article: "section 701(b)", text: TITLE_VII.id },
       { article: "(1)(b) and (4)(b)", text: WA_ISOLATED.id },
       { article: "(a) and (b)", text: DC_TIPPED.id },
     ],
-    people: { en: "Everybody, managers too", es: "Todo el personal, también quien supervisa" },
     words: {
       en: "Federal law orders no company to give it. When a manager harasses somebody, what the company did to prevent it can decide the case. Federal harassment law starts at 15 employees. Washington State has its own training for cleaners, guards and hotel staff who work alone and for their managers, and Washington, D.C., for businesses that pay the tipped wage: this course doesn’t replace those.",
       es: "La ley federal no obliga a ninguna empresa. Cuando alguien que supervisa acosa a otra persona, lo que la empresa hizo para prevenirlo puede decidir el caso. La ley federal sobre acoso se aplica desde 15 personas empleadas. El estado de Washington tiene su propia capacitación para personal de limpieza, seguridad y hoteles que trabaja a solas y para quien lo supervisa, y Washington, D. C., para negocios que pagan el salario reducido por propinas: este curso no las reemplaza.",

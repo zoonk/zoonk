@@ -1,0 +1,262 @@
+import { useEvery } from "@/components/required/use-rule-words";
+import { readWords } from "@/lib/read-words";
+import {
+  type LawCard,
+  type LawGroup,
+  type RequirementCondition,
+  type Said,
+} from "@zoonk/core/requirements/requirement-contract";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useExtracted } from "next-intl";
+import { useConditionWords } from "./law-words";
+
+const MINUTES_PER_HOUR = 60;
+
+type Limit = Said<LawGroup["first"]>["limits"][number];
+type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
+type Told = { condition: string; text: string };
+
+/** What a claim tells, each line with whom it's about. One we didn't read says so, never that the law asks nothing. */
+function useTold(card: LawCard) {
+  const t = useExtracted();
+  const conditionOf = useConditionWords();
+
+  return <One extends Clause>(
+    clauses: readonly One[],
+    say: (clause: Extract<One, { kind: "says" }>) => string,
+  ): Told[] => {
+    const isSaid = (clause: One): clause is Extract<One, { kind: "says" }> =>
+      clause.kind === "says";
+
+    const toText = (clause: One) => {
+      if (isSaid(clause)) {
+        return say(clause);
+      }
+
+      return clause.kind === "silent"
+        ? t({
+            description: "What a law's text says of something, when we read all of it.",
+            message: "The law doesn’t say.",
+          })
+        : t({
+            description:
+              "In place of what a law says of something, when we haven't read that part of it.",
+            message: "We haven’t read this yet.",
+          });
+    };
+
+    return clauses.map((clause) => ({
+      condition: clause.for ? conditionOf(clause.for, card.groups) : "",
+      text: toText(clause),
+    }));
+  };
+}
+
+function useLimit(): (limit: Limit) => string {
+  const t = useExtracted();
+
+  return (limit) => {
+    if ("days" in limit) {
+      return t({
+        description: "Inside “Within … of being hired”.",
+        message: "{count, plural, one {# day} other {# days}}",
+        values: { count: limit.days },
+      });
+    }
+
+    return "months" in limit
+      ? t({
+          description: "Inside “Within … of being hired”.",
+          message: "{count, plural, one {# month} other {# months}}",
+          values: { count: limit.months },
+        })
+      : t({
+          description: "Inside “Within 30 days of being hired, or …”.",
+          message: "{count, plural, one {# hour of work} other {# hours of work}}",
+          values: { count: limit.hoursWorked },
+        });
+  };
+}
+
+function useFirst(): (clause: Said<LawGroup["first"]>) => string {
+  const t = useExtracted();
+  const limitOf = useLimit();
+
+  return ({ countedFrom, limits: [first, second] }) => {
+    const from = countedFrom === "firstDay" ? "firstDay" : "newRole";
+
+    if (!first) {
+      return "";
+    }
+
+    if ("days" in first && first.days === 0) {
+      return t({
+        description:
+          "By when somebody takes a training a law asks for. firstDay: as they're hired. newRole: before the job, the machine or the task it's about.",
+        message: "{from, select, firstDay {On being hired} other {Before starting that work}}",
+        values: { from },
+      });
+    }
+
+    return second
+      ? t({
+          description:
+            "By when somebody takes a training a law asks for, with two limits: “Within 30 days of being hired, or 100 hours of work, whichever comes first”.",
+          message:
+            "{from, select, firstDay {Within {limit} of being hired, or {other}, whichever comes first} other {Within {limit} of starting that work, or {other}, whichever comes first}}",
+          values: { from, limit: limitOf(first), other: limitOf(second) },
+        })
+      : t({
+          description:
+            "By when somebody takes a training a law asks for: “Within 6 months of being hired”.",
+          message:
+            "{from, select, firstDay {Within {limit} of being hired} other {Within {limit} of starting that work}}",
+          values: { from, limit: limitOf(first) },
+        });
+  };
+}
+
+function useDuration(): (minutes: number) => string {
+  const t = useExtracted();
+
+  return (minutes) =>
+    minutes % MINUTES_PER_HOUR === 0
+      ? t({
+          description: "How long a training a law asks for takes at least.",
+          message: "{count, plural, one {# hour} other {# hours}}",
+          values: { count: minutes / MINUTES_PER_HOUR },
+        })
+      : t({
+          description: "How long a training a law asks for takes at least.",
+          message: "{count, plural, one {# minute} other {# minutes}}",
+          values: { count: minutes },
+        });
+}
+
+function useLasts(): (clause: Said<LawGroup["lasts"]>) => string {
+  const t = useExtracted();
+  const durationOf = useDuration();
+
+  return ({ minutes, mostPerDay, round }) => {
+    if (minutes === "companySets") {
+      return t({
+        description: "How long a training a law asks for takes, where the law leaves it open.",
+        message: "As long as you decide",
+      });
+    }
+
+    const time = durationOf(minutes);
+
+    if (round) {
+      return t({
+        description:
+          "How long a training takes, for the first time (first) or for each time after it (again).",
+        message:
+          "{round, select, first {{time} the first time} other {{time} after the first time}}",
+        values: { round, time },
+      });
+    }
+
+    return mostPerDay
+      ? t({
+          description: "How long a training takes: “16 hours, up to 8 hours a day”.",
+          message: "{time}, up to {most} a day",
+          values: { most: durationOf(mostPerDay), time },
+        })
+      : time;
+  };
+}
+
+function useAgain(): (clause: Said<LawGroup["again"]>) => string {
+  const t = useExtracted();
+  const every = useEvery();
+
+  return ({ months, monthsAtFirst }) => {
+    if (months === "companySets") {
+      return t({
+        description: "How often a training comes around, where a law leaves it to the company.",
+        message: "As often as you decide",
+      });
+    }
+
+    return monthsAtFirst
+      ? t({
+          description:
+            "How often a training comes around, when the first time is sooner: “every 3 years, but the first time every 2 years”.",
+          message: "{often}, but the first time {first}",
+          values: { first: every(monthsAtFirst), often: every(months) },
+        })
+      : every(months);
+  };
+}
+
+function useYears(): (years: number) => string {
+  const t = useExtracted();
+  return (years) => t("{count, plural, one {# year} other {# years}}", { count: years });
+}
+
+function useKept(): (clause: Said<LawCard["proof"]["keepFor"]>) => string {
+  const t = useExtracted();
+  const yearsOf = useYears();
+
+  return ({ after, days, years }) => {
+    const time = [
+      years > 0 && yearsOf(years),
+      days && t("{count, plural, one {# day} other {# days}}", { count: days }),
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    return t({
+      description:
+        "How long a company keeps the record of a training: “2 years”, “1 year after they leave” or “2 years after it runs out”.",
+      message:
+        "{after, select, leaving {{time} after they leave} expiry {{time} after it runs out} other {{time}}}",
+      values: { after, time },
+    });
+  };
+}
+
+/** Everything a card says, in words made from its own numbers, so a screen never tells another date than ours. */
+export function useClaims(card: LawCard) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const told = useTold(card);
+  const firstOf = useFirst();
+  const againOf = useAgain();
+  const lastsOf = useLasts();
+  const keptOf = useKept();
+  const every = useEvery();
+
+  const withNote = (text: string, words?: LawCard["name"]) =>
+    [text, words && readWords(words, locale)].filter(Boolean).join(". ");
+
+  return {
+    again: (clauses: LawGroup["again"]) =>
+      told(clauses, (clause) => withNote(againOf(clause), clause.words)),
+    first: (clauses: LawGroup["first"]) =>
+      told(clauses, (clause) => withNote(firstOf(clause), clause.words)),
+    holds: (clauses: LawGroup["holds"]) =>
+      told(clauses, ({ months, words }) =>
+        withNote(
+          t({
+            description:
+              "Until when a certificate a law asks for is good. {often} is such as “every 3 years”.",
+            message: "Renewed {often}",
+            values: { often: every(months) },
+          }),
+          words,
+        ),
+      ),
+    keepFor: (clauses: LawCard["proof"]["keepFor"]) =>
+      told(clauses, (clause) => withNote(keptOf(clause), clause.words)),
+    keeps: (clauses: LawCard["proof"]["keeps"]) =>
+      told(clauses, ({ words }) => withNote("", words)).filter(({ text }) => text !== ""),
+    lasts: (clauses: LawGroup["lasts"]) =>
+      told(clauses, (clause) => withNote(lastsOf(clause), clause.words)),
+    words: (clauses: LawCard["cost"] | LawCard["online"] | LawGroup["starts"]) =>
+      told<LawCard["cost"][number]>(clauses, ({ words }) => readWords(words, locale)),
+  };
+}
+
+export type ToldClaim = Told;

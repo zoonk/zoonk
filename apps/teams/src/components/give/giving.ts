@@ -39,6 +39,8 @@ export type Draft = {
   /** Teams somebody picked. `everyone` wins over them. */
   everyone: boolean;
   groupIds: readonly string[];
+  /** Which of the people a law names they are. */
+  lawGroup?: string;
   showOne: boolean;
   when: When;
   whoeverJoins: boolean;
@@ -82,6 +84,7 @@ export function toGiving(draft: Draft, { from, thing }: { from: GiveFrom; thing:
   return {
     by: toBy(draft.when),
     everyMonths: draft.everyMonths,
+    lawGroup: draft.lawGroup,
     showOne: draft.showOne,
     to: toTargets(draft, from),
     what: thing,

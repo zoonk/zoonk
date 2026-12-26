@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
 import { GDPR } from "./texts";
-import { LAW_SETS_NO_HOURS, UNION_LANGUAGES } from "./words";
+import { UNION_LANGUAGES } from "./words";
 
 const source = (article: string) => ({ article, text: GDPR.id });
 
@@ -164,8 +164,32 @@ export const euPersonalData: Requirement = {
       },
     },
   ],
+  asksMore: { kind: "notRead" },
   basis: "law",
+  before: [{ kind: "notRead" }],
   check: [],
+  cost: [{ kind: "notRead" }],
+  groups: [
+    {
+      again: [{ kind: "silent", read: [GDPR.id] }],
+      first: [{ kind: "silent", read: [GDPR.id] }],
+      from: [TRAINING, INSTRUCTIONS, source("art. 3(1)")],
+      holds: [{ kind: "notRead" }],
+      id: "them",
+      lasts: [{ kind: "silent", read: [GDPR.id] }],
+      reaches: [],
+      starts: [{ kind: "notRead" }],
+      who: {
+        de: "Wer bei der Arbeit mit personenbezogenen Daten zu tun hat",
+        en: "Whoever works with personal data",
+        es: "Quien trabaja con datos personales",
+        fr: "Toute personne qui travaille avec des données personnelles",
+        it: "Chi lavora con dati personali",
+        pl: "Każdy, kto pracuje z danymi osobowymi",
+        pt: "Quem trabalha com dados pessoais",
+      },
+    },
+  ],
   id: "eu-personal-data",
   languages: UNION_LANGUAGES,
   lessons: [
@@ -280,61 +304,16 @@ export const euPersonalData: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: {
-    from: [],
-    words: {
-      de: "Ja. Das Gesetz schreibt keine Form vor.",
-      en: "Yes. The law asks for no format.",
-      es: "Sí. La ley no pide un formato.",
-      fr: "Oui. La loi n’impose pas de format.",
-      it: "Sì. La legge non chiede un formato.",
-      pl: "Tak. Prawo nie narzuca formy.",
-      pt: "Sim. A lei não pede um formato.",
-    },
-  },
+  online: [{ kind: "silent", read: [GDPR.id] }],
   places: [{ country: "EU" }],
   proof: {
-    keep: [],
-    shows: [],
-    words: {
-      de: "Das Gesetz nennt kein Dokument für Schulungen, aber die Firma muss zeigen können, wie sie Daten schützt. Haltet fest, wann es war, was dran war und wer dabei war.",
-      en: "The law names no document for training, but a company has to be able to show how it protects data. Keep the date, what was taught and who took it.",
-      es: "La ley no nombra un documento para la formación, pero la empresa debe poder mostrar cómo protege los datos. Conviene guardar la fecha, lo que se enseñó y quién participó.",
-      fr: "La loi ne cite aucun document pour la formation, mais l’entreprise doit pouvoir montrer comment elle protège les données. Gardez la date, le contenu et le nom des participants.",
-      it: "La legge non indica un documento per la formazione, ma l’azienda deve poter mostrare come protegge i dati. Conservate la data, gli argomenti e chi ha partecipato.",
-      pl: "Prawo nie wymienia dokumentu dla szkoleń, ale firma musi umieć pokazać, jak chroni dane. Warto zapisać datę, temat i listę osób.",
-      pt: "A lei não refere um documento para a formação, mas a empresa tem de conseguir mostrar como protege os dados. Guarde a data, o que foi ensinado e quem participou.",
-    },
+    keepFor: [{ kind: "silent", read: [GDPR.id] }],
+    keeps: [{ kind: "silent", read: [GDPR.id] }],
   },
   subject: "customerData",
   texts: [GDPR],
-  time: { minimum: [], words: LAW_SETS_NO_HOURS },
-  when: {
-    again: [],
-    first: [],
-    onChange: [],
-    words: {
-      de: "Das Gesetz nennt keine Frist und sagt nicht, wie oft.",
-      en: "The law sets no date and doesn’t say how often.",
-      es: "La ley no fija un plazo ni dice cada cuánto.",
-      fr: "La loi ne fixe pas de délai et ne dit pas à quelle fréquence.",
-      it: "La legge non fissa un termine e non dice ogni quanto.",
-      pl: "Prawo nie podaje terminu ani tego, jak często szkolić.",
-      pt: "A lei não define um prazo nem de quanto em quanto tempo se repete.",
-    },
-  },
   who: {
-    conditions: [],
     from: [TRAINING, INSTRUCTIONS, source("art. 3(1)")],
-    people: {
-      de: "Wer bei der Arbeit mit personenbezogenen Daten zu tun hat",
-      en: "Whoever works with personal data",
-      es: "Quien trabaja con datos personales",
-      fr: "Toute personne qui travaille avec des données personnelles",
-      it: "Chi lavora con dati personali",
-      pl: "Każdy, kto pracuje z danymi osobowymi",
-      pt: "Quem trabalha com dados pessoais",
-    },
     words: {
       de: "Jede Firma, die Daten über Menschen hat, ob Kundschaft oder eigenes Team. Sie muss dafür sorgen, dass die Leute damit nur tun, was sie vorgibt. Gibt es Datenschutzbeauftragte, achten sie darauf, dass geschult wird.",
       en: "Every company that keeps data about people, customers or its own team. It has to make sure people do with it only what it says. Where there’s a data protection officer, they check that people are trained.",

@@ -1,34 +1,23 @@
 "use client";
 
-import { useCompany } from "@/components/app/company-context";
 import { useQuestionsFirst } from "@/components/required/use-questions-first";
-import { runsCompany } from "@/lib/places";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { type GiveChoices } from "./give-actions";
 import { GiveFooter } from "./give-footer";
 import { GiveLink } from "./give-link";
 import { GiveNotes } from "./give-notes";
 import { GiveWhen } from "./give-when";
 import { GiveWho } from "./give-who";
-import {
-  type Draft,
-  type GiveFrom,
-  type NamedThing,
-  type When,
-  getFridays,
-  hasTargets,
-  toGiving,
-} from "./giving";
+import { type Draft, type GiveFrom, type NamedThing, hasTargets, toGiving } from "./giving";
+import { PickLawGroup } from "./pick-law-group";
+import { getFirstWhen, getLawDays, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
 import { usePreview } from "./use-preview";
-
-type What = Pick<NamedThing, "law" | "minutes" | "thing">;
 
 const YEAR = 12;
 const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
@@ -164,42 +153,6 @@ function GiveMore({
   );
 }
 
-/** Nobody finishes more than this in a week beside their work. */
-const LONG_MINUTES = 120;
-
-function getFirstWhen({ law, minutes = 0, thing, today }: What & { today: Date }): When {
-  if (typeof law?.days === "number") {
-    return { days: law.days, kind: "daysIn" };
-  }
-
-  return thing.kind === "language" || minutes > LONG_MINUTES
-    ? { kind: "none" }
-    : { day: getFridays(today).next, kind: "day" };
-}
-
-/** Only whoever runs training gives to everybody. Somebody picked by name has no days counted from their first one. */
-function useDraft({
-  from: { group, people },
-  today,
-  what: { law, minutes, thing },
-}: {
-  from: GiveFrom;
-  today: Date;
-  what: What;
-}) {
-  const mine = useCompany()?.current;
-
-  return useState<Draft>(() => ({
-    everyMonths: law?.everyMonths ?? null,
-    everyone:
-      !group && !people && law?.everyone === true && mine !== undefined && runsCompany(mine),
-    groupIds: [],
-    showOne: false,
-    when: getFirstWhen({ law: people ? null : law, minutes, thing, today }),
-    whoeverJoins: true,
-  }));
-}
-
 export function GiveForm({
   choices,
   company,
@@ -251,6 +204,11 @@ export function GiveForm({
   return (
     <>
       <DrawerContent className="flex flex-col gap-7 pt-2">
+        <PickLawGroup
+          groups={law?.groups}
+          onPick={(group) => update(toGroup({ draft, from, group, minutes, thing, today }))}
+          picked={draft.lawGroup}
+        />
         <GiveTo
           draft={draft}
           from={from}
@@ -278,7 +236,7 @@ export function GiveForm({
             onChange={(when) => update({ when })}
             today={today}
             when={draft.when}
-            lawDays={law?.days ?? null}
+            lawDays={getLawDays({ draft, law })}
             withDaysIn={giving.whoeverJoins}
           />
         )}

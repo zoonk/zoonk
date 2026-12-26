@@ -1,6 +1,7 @@
+import { useWorkWords } from "@/components/company/work-words";
 import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawPlaceName } from "@/components/laws/law-words";
-import { readWords } from "@/lib/laws";
+import { readPeople, readWords } from "@/lib/read-words";
 import { getReadyLawPath, getRequirementPath, withFrom } from "@/lib/required-paths";
 import { getLawCoverage } from "@zoonk/core/requirements/coverage";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -19,12 +20,15 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { AskAgain } from "./ask-again";
 import { LawFactChips } from "./law-fact-chips";
 import { LawQuestion } from "./law-question";
 import { useNoCourseLabel } from "./no-course";
 import { SetUp } from "./set-up";
+import { useQuestionWords } from "./use-question-words";
 import { useLawOften } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
@@ -51,11 +55,29 @@ function useWayTaught(): (law: Law) => string {
   };
 }
 
-function LawRow({ card, company, law }: { card: LawCard; company: string; law: Law }) {
+function LawRow({
+  card,
+  company,
+  isAsking,
+  law,
+}: {
+  card: LawCard;
+  company: string;
+  /** The question over the list is what decides, so no row says it too. */
+  isAsking: boolean;
+  law: Law;
+}) {
+  const t = useExtracted();
   const locale = useAppLocale();
   const lawOften = useLawOften();
   const wayTaught = useWayTaught();
-  const [text] = card.texts;
+  const wordsOf = useQuestionWords();
+  const work = useWorkWords();
+  const text = card.texts.find(({ id }) => id === law.textId);
+  const [missing] = law.missing;
+
+  const turnsOn =
+    missing && (missing.kind === "does" ? work[missing.activity] : wordsOf(missing).question);
 
   return (
     <ListRowLinkWithAction
@@ -81,8 +103,36 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
       <ListRowContent>
         <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
         <ListRowDescription>
-          {[readWords(card.who.people, locale), lawOften(law)].filter(Boolean).join(", ")}
+          {[readPeople(card, { groupId: law.groupId, locale }), lawOften(law)]
+            .filter(Boolean)
+            .join(", ")}
         </ListRowDescription>
+        {turnsOn && !isAsking && (
+          <ListRowDescription>
+            {t({
+              description:
+                "Under a training a law may ask for. {question} is what the company didn't answer, and it decides.",
+              message: "It turns on this: {question}",
+              values: { question: turnsOn },
+            })}
+          </ListRowDescription>
+        )}
+        {law.startsOn && (
+          <ListRowDescription>
+            {t({
+              description: "Under a training whose law starts on a day that's still ahead.",
+              message: "Starts on {day}",
+              values: {
+                day: formatIsoDate({
+                  isoDate: law.startsOn,
+                  locale,
+                  today: law.startsOn,
+                  year: "always",
+                }),
+              },
+            })}
+          </ListRowDescription>
+        )}
         <ListRowDescription className="sm:hidden">{wayTaught(law)}</ListRowDescription>
       </ListRowContent>
       <ListRowTrailing className="hidden w-36 shrink-0 sm:flex">{wayTaught(law)}</ListRowTrailing>
@@ -90,7 +140,17 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
   );
 }
 
-function LawRows({ company, laws, title }: { company: string; laws: Law[]; title?: string }) {
+function LawRows({
+  company,
+  isAsking = false,
+  laws,
+  title,
+}: {
+  company: string;
+  isAsking?: boolean;
+  laws: Law[];
+  title?: string;
+}) {
   if (laws.length === 0) {
     return null;
   }
@@ -99,7 +159,12 @@ function LawRows({ company, laws, title }: { company: string; laws: Law[]; title
     <ListGroup>
       {laws.map((law) => {
         const card = findLawCard(law.cardId);
-        return card && <LawRow card={card} company={company} key={card.id} law={law} />;
+
+        return (
+          card && (
+            <LawRow card={card} company={company} isAsking={isAsking} key={card.id} law={law} />
+          )
+        );
       })}
     </ListGroup>
   );
@@ -116,7 +181,7 @@ function LawRows({ company, laws, title }: { company: string; laws: Law[]; title
 
 export function LawCheck({
   company,
-  list: { laws, place, question },
+  list: { laws, place, question, skipped },
   settings,
   unasked,
 }: {
@@ -141,10 +206,11 @@ export function LawCheck({
 
   // What can be given today comes first.
   const ordered = laws
-    .filter(({ isOrdered, isUnsure }) => isOrdered && !isUnsure)
+    .filter(({ isOrdered, isUnsure, startsOn }) => isOrdered && !isUnsure && !startsOn)
     .toSorted((one, other) => Number(other.taught === "here") - Number(one.taught === "here"));
 
   const unsure = laws.filter(({ isOrdered, isUnsure }) => isOrdered && isUnsure);
+  const later = laws.filter((law) => law.isOrdered && !law.isUnsure && law.startsOn);
 
   const toSetUp = ordered.filter(({ taught, trainingId }) => taught !== "soon" && !trainingId);
 
@@ -176,11 +242,21 @@ export function LawCheck({
       )}
       <LawRows
         company={company}
+        isAsking={question !== null}
         laws={unsure}
         title={t({
           description:
             "Over trainings a law asks some companies for, when we don't know if this company is one of them.",
           message: "Maybe these too",
+        })}
+      />
+      {!question && skipped > 0 && <AskAgain company={company} />}
+      <LawRows
+        company={company}
+        laws={later}
+        title={t({
+          description: "Over trainings whose law starts on a day that's still ahead.",
+          message: "Starting later",
         })}
       />
       {unasked.length > 0 && (

@@ -3,6 +3,7 @@ import { type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getClock } from "../../requirements/clocks";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -19,8 +20,7 @@ import { takesClass } from "./_utils/takes-class";
 import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
 import { WHATS_LEFT, toWhatsLeft } from "./_utils/whats-left";
-import { getLawDates } from "./law-dates";
-import { readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { readPlacedCompany, toPersonFacts, toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";
 
 const MAX_ROOM = 200;
@@ -32,6 +32,7 @@ const placeSchema = z.string().trim().min(1).max(MAX_PLACE);
 type Room = {
   db: PeopleDb;
   giverId: string;
+  lawGroup: string | null;
   personIds: readonly string[];
   training: { cardId: string | null; id: string };
 };
@@ -114,7 +115,7 @@ function findOpen(
 }
 
 /** Whoever wasn't given it, or already had it, gets a round now. */
-async function openRound({ db, giverId, personIds, training }: Room): Promise<void> {
+async function openRound({ db, giverId, lawGroup, personIds, training }: Room): Promise<void> {
   const trainingId = training.id;
 
   const have = await findOpen(db, { personIds, trainingId });
@@ -133,9 +134,12 @@ async function openRound({ db, giverId, personIds, training }: Room): Promise<vo
     await db
       .insert(tables.teamsAssignments)
       .values({
-        everyMonths: card && getLawDates(card, toRequirementFacts(company)).everyMonths,
+        everyMonths:
+          card &&
+          getClock(card, toPersonFacts(company, { card, lawGroup, leads: false })).everyMonths,
         givenById: giverId,
         kind: "training",
+        lawGroup,
         trainingId,
         whoeverJoins: false,
       })
@@ -191,6 +195,8 @@ export const recordTaught = defineTeamsChange({
     at: placeSchema,
     by: z.string().trim().min(1).max(MAX_TEACHER),
     day: z.iso.date(),
+    /** Which of the people a law names they are. Whoever was given it already is who that said. */
+    lawGroup: z.string().optional(),
     personIds: z.array(uuidSchema()).min(1).max(MAX_ROOM),
     sheet: z.string().optional(),
     trainingId: uuidSchema(),
@@ -204,7 +210,10 @@ export const recordTaught = defineTeamsChange({
     left: z.array(z.object({ personId: uuidSchema(), what: z.enum(WHATS_LEFT) })),
   }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { at, by, day, personIds, sheet, trainingId }) => {
+  run: async (
+    { actor, db, now, tx },
+    { at, by, day, lawGroup = null, personIds, sheet, trainingId },
+  ) => {
     refuseThemselves(actor, personIds);
 
     const { organizationId } = actor;
@@ -232,6 +241,10 @@ export const recordTaught = defineTeamsChange({
 
     const card = training.cardId ? findLawCard(training.cardId) : null;
 
+    if (lawGroup !== null && !card?.groups.some(({ id }) => id === lawGroup)) {
+      return notThere();
+    }
+
     if (
       !takesClass({ law: card && { card, facts: toRequirementFacts(company), ours }, training })
     ) {
@@ -250,7 +263,7 @@ export const recordTaught = defineTeamsChange({
     const began = await findOpen(db, { personIds: later, trainingId });
     const nextTime = new Set(began.map(({ personId }) => personId));
     const there = once.filter((id) => !nextTime.has(id));
-    await openRound({ db, giverId: actor.personId, personIds: there, training });
+    await openRound({ db, giverId: actor.personId, lawGroup, personIds: there, training });
     const works = await findOpen(db, { personIds: there, trainingId });
 
     const signature = file && { sheet: { cameOn: toIsoDay(today), fileUrl: file } };

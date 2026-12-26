@@ -1,26 +1,26 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { CA_HOTELS, FL_HOTELS, MD_HOTELS, MN_HOTELS, NY_HOTELS, VA_HOTELS } from "./new-texts";
-import { CALIFORNIA, FLORIDA, MARYLAND, MINNESOTA, NEW_YORK, VIRGINIA } from "./places";
-
-const california = (article: string) => ({ article, text: CA_HOTELS.id });
-const florida = (article: string) => ({ article, text: FL_HOTELS.id });
-const minnesota = (article: string) => ({ article, text: MN_HOTELS.id });
-const newYork = (article: string) => ({ article, text: NY_HOTELS.id });
-const virginia = (article: string) => ({ article, text: VA_HOTELS.id });
-const maryland = { article: "Training requirements", text: MD_HOTELS.id };
+import { NOT_READ } from "../unsaid";
+import { hotelGroups } from "./hotels-groups";
+import { CALIFORNIA, FLORIDA, MARYLAND, MINNESOTA, NEW_YORK, TEXAS, VIRGINIA } from "./places";
+import { CA_HOTELS } from "./texts/california-customers";
+import { MD_HOTELS, VA_HOTELS } from "./texts/east";
+import { NY_HOTELS } from "./texts/new-york";
+import { FL_HOTELS, TX_HOTELS } from "./texts/south";
+import { MN_HOTELS } from "./texts/west-and-midwest";
 
 export const usHotels: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
       from: [
-        california("(c)"),
-        florida("(2)"),
-        maryland,
-        minnesota("subdivision 2(c)"),
-        newYork("(1)"),
-        virginia("B"),
+        { article: "(c)", text: CA_HOTELS.id },
+        { article: "(2)", text: FL_HOTELS.id },
+        { article: "Training requirements", text: MD_HOTELS.id },
+        { article: "subdivision 2(c)", text: MN_HOTELS.id },
+        { article: "(1)(c)", text: NY_HOTELS.id },
+        { article: "114.0051(a)(5)", text: TX_HOTELS.id },
+        { article: "(B)", text: VA_HOTELS.id },
       ],
       id: "course",
       words: {
@@ -30,82 +30,185 @@ export const usHotels: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: { places: [FLORIDA, MARYLAND, MINNESOTA, NEW_YORK] },
-      from: [florida("(1)(a)"), maryland, minnesota("subdivision 2(a)"), newYork("(1)")],
-      id: "record",
-      keptAs: "record",
-      todo: { en: "Keep who took it", es: "Guardar quién la tomó" },
-      words: { en: "A record of who took it", es: "Un registro de quién la tomó" },
+      for: { places: [FLORIDA, TEXAS] },
+      from: [
+        { article: "(1)(b)", text: FL_HOTELS.id },
+        { article: "(1)(c)", text: FL_HOTELS.id },
+        { article: "114.0053", text: TX_HOTELS.id },
+      ],
+      id: "procedure",
+      todo: { en: "Post the state’s sign", es: "Colgar el cartel del estado" },
+      words: {
+        en: "A way to report it, and the state’s sign where staff can see it",
+        es: "Una forma de avisar, y el cartel del estado donde el personal lo vea",
+      },
+    },
+    {
+      by: "company",
+      for: { places: [MINNESOTA] },
+      from: [{ article: "subdivision 2(b)", text: MN_HOTELS.id }],
+      id: "campaign",
+      todo: {
+        en: "Remind your staff during the year",
+        es: "Recordárselo al personal durante el año",
+      },
+      words: {
+        en: "Reminders about it all year, beside the training",
+        es: "Recordatorios sobre el tema todo el año, además de la capacitación",
+      },
+    },
+    {
+      by: "company",
+      everyMonths: 12,
+      for: { places: [MARYLAND] },
+      from: [{ article: "Certification", text: MD_HOTELS.id }],
+      id: "certify",
+      todo: { en: "Send Maryland’s form", es: "Enviar el formulario de Maryland" },
+      words: {
+        en: "Telling Maryland’s labor department every year that everybody took it",
+        es: "Avisar cada año al departamento de trabajo de Maryland que todos la tomaron",
+      },
+    },
+    {
+      by: "company",
+      everyMonths: 12,
+      for: { places: [MINNESOTA] },
+      from: [{ article: "subdivision 2(a), every year", text: MN_HOTELS.id }],
+      id: "certify-in-files",
+      todo: { en: "Note who took it this year", es: "Anotar quién la tomó este año" },
+      words: {
+        en: "Noting every year, in a list or in each person’s file, that they took it",
+        es: "Anotar cada año, en una lista o en el expediente de cada persona, que la tomó",
+      },
     },
   ],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: [
+    {
+      for: { places: [FLORIDA] },
+      from: [{ article: "(3)", text: FL_HOTELS.id }],
+      kind: "says",
+      words: {
+        en: "Florida fines $2,000 a day. The first time, not if you show in writing that it’s fixed within 45 days.",
+        es: "Florida multa con 2,000 dólares por día. La primera vez no, si muestras por escrito que se corrige en 45 días.",
+      },
+    },
+    NOT_READ,
+  ],
+  groups: hotelGroups,
   id: "us-hotels",
   languages: ["es"],
   name: { en: "Human trafficking, for hotels", es: "Trata de personas, para hoteles" },
-  online: {
-    from: [virginia("B"), florida("(2)")],
-    words: {
-      en: "Ask your state: some accept only courses they approved, so a course of ours may not count.",
-      es: "Pregunta en tu estado: algunos solo aceptan cursos que aprobaron, así que uno nuestro puede no contar.",
+  online: [
+    {
+      for: { places: [NEW_YORK] },
+      from: [
+        { article: "(1)(b), how", text: NY_HOTELS.id },
+        { article: "(1)(f)", text: NY_HOTELS.id },
+      ],
+      kind: "says",
+      words: {
+        en: "Yes, with a course the state approved, taken at the hotel in paid time.",
+        es: "Sí, con un curso aprobado por el estado, en el hotel y en tiempo pagado.",
+      },
     },
+    {
+      for: { places: [FLORIDA, TEXAS, VIRGINIA] },
+      from: [
+        { article: "(2)", text: FL_HOTELS.id },
+        { article: "114.0051(a)(2)", text: TX_HOTELS.id },
+        { article: "114.0051(b)", text: TX_HOTELS.id },
+        { article: "(B)", text: VA_HOTELS.id },
+      ],
+      kind: "says",
+      words: {
+        en: "Yes, but only a course the state approved. One of ours wouldn’t count.",
+        es: "Sí, pero solo con un curso aprobado por el estado. Uno nuestro no contaría.",
+      },
+    },
+    {
+      for: { places: [CALIFORNIA] },
+      from: [{ article: "(b)(1)", text: CA_HOTELS.id }],
+      kind: "says",
+      words: {
+        en: "Yes, when people answer and take part.",
+        es: "Sí, si la gente responde y participa.",
+      },
+    },
+    NOT_READ,
+  ],
+  places: [CALIFORNIA, FLORIDA, MARYLAND, MINNESOTA, NEW_YORK, TEXAS, VIRGINIA],
+  proof: {
+    keepFor: [
+      {
+        after: "leaving",
+        for: { places: [NEW_YORK] },
+        from: [{ article: "(2)", text: NY_HOTELS.id }],
+        kind: "says",
+        years: 1,
+      },
+      NOT_READ,
+    ],
+    keeps: [
+      {
+        fields: ["personName", "personSignature", "date"],
+        for: { places: [FLORIDA] },
+        from: [{ article: "(1)(a), the receipt", text: FL_HOTELS.id }],
+        kind: "says",
+        words: {
+          en: "A receipt that each person signed and dated.",
+          es: "Un recibo que cada persona firmó y fechó.",
+        },
+      },
+      {
+        fields: ["personName"],
+        for: { places: [NEW_YORK] },
+        from: [{ article: "(2)", text: NY_HOTELS.id }],
+        kind: "says",
+        words: {
+          en: "A record that each of them took an approved training.",
+          es: "Un registro de que cada persona tomó una capacitación aprobada.",
+        },
+      },
+      {
+        fields: ["personName"],
+        for: { places: [TEXAS] },
+        from: [{ article: "114.0052", text: TX_HOTELS.id }],
+        kind: "says",
+        words: {
+          en: "Everybody’s certificate, whoever left included, ready within 72 hours when the state asks.",
+          es: "El certificado de cada persona, también de quien ya no trabaja allí, listo en 72 horas si el estado lo pide.",
+        },
+      },
+      {
+        fields: ["personName"],
+        for: { places: [MINNESOTA] },
+        from: [{ article: "subdivision 2(a), every year", text: MN_HOTELS.id }],
+        kind: "says",
+        words: {
+          en: "A list of who took it, or a note in each person’s file.",
+          es: "Una lista de quién la tomó, o una nota en el expediente de cada persona.",
+        },
+      },
+      NOT_READ,
+    ],
   },
-  places: [CALIFORNIA, FLORIDA, MARYLAND, MINNESOTA, NEW_YORK, VIRGINIA],
   subject: "hotelTrafficking",
-  texts: [CA_HOTELS, FL_HOTELS, MD_HOTELS, MN_HOTELS, NY_HOTELS, VA_HOTELS],
-  time: {
-    minimum: [{ for: { places: [CALIFORNIA] }, from: [california("(b)(1)")], minutes: 20 }],
-    words: {
-      en: "20 minutes in California. We found no length for the others.",
-      es: "20 minutos en California. No encontramos una duración para los otros.",
-    },
-  },
-  when: {
-    again: [
-      { for: { places: [CALIFORNIA] }, from: [california("(b)(2)")], months: 24 },
-      {
-        for: { places: [FLORIDA, MINNESOTA] },
-        from: [florida("(1)(a)"), minnesota("subdivision 2(a)")],
-        months: 12,
-      },
-    ],
-    first: [
-      {
-        countedFrom: "newRole",
-        days: 181,
-        for: { places: [CALIFORNIA] },
-        from: [california("(b)(1)")],
-      },
-      {
-        countedFrom: "newRole",
-        days: 60,
-        for: { places: [FLORIDA, NEW_YORK] },
-        from: [florida("(1)(a)"), newYork("(1)")],
-      },
-      {
-        countedFrom: "firstDay",
-        days: 90,
-        for: { places: [MARYLAND, MINNESOTA] },
-        from: [maryland, minnesota("subdivision 2(a)")],
-      },
-    ],
-    words: {
-      en: "Within 60 days in Florida and New York, 90 in Maryland and Minnesota, 6 months in California. Again every year in Florida and Minnesota, every 2 years in California.",
-      es: "En 60 días en Florida y Nueva York, 90 en Maryland y Minnesota, 6 meses en California. Otra vez cada año en Florida y Minnesota, y cada 2 años en California.",
-    },
-  },
+  texts: [CA_HOTELS, FL_HOTELS, MD_HOTELS, MN_HOTELS, NY_HOTELS, TX_HOTELS, VA_HOTELS],
   who: {
-    conditions: [{ work: ["hotel"] }],
     from: [
-      california("(a) and (b)"),
-      florida("(1)(a)"),
-      maryland,
-      minnesota("subdivision 2(a)"),
-      newYork("(1)"),
-      virginia("B"),
+      { article: "(b)(1)", text: CA_HOTELS.id },
+      { article: "(1)(a)", text: FL_HOTELS.id },
+      { article: "Training requirements", text: MD_HOTELS.id },
+      { article: "subdivision 2(a)", text: MN_HOTELS.id },
+      { article: "(1)(b)", text: NY_HOTELS.id },
+      { article: "114.0051(a)", text: TX_HOTELS.id },
+      { article: "(B)", text: VA_HOTELS.id },
     ],
-    people: { en: "Hotel and motel staff", es: "El personal del hotel o motel" },
     words: {
-      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York and Virginia. In Maryland, from 4 rooms.",
-      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York y Virginia. En Maryland, desde 4 habitaciones.",
+      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms, in Texas from 11. In New York not in a home with 5 rooms or fewer. In California a bed and breakfast is out, and in Virginia a short-term rental.",
+      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones, en Texas desde 11. En Nueva York no en una casa con 5 habitaciones o menos. En California queda fuera una posada con desayuno, y en Virginia un alquiler por temporada corta.",
     },
   },
 });
