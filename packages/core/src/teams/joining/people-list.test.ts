@@ -204,7 +204,7 @@ describe("bringing people from a list", () => {
       });
 
       await expect(undoPeopleFromList({ company, listId })).resolves.toStrictEqual({
-        data: { removed: 148 },
+        data: { removed: 148, stays: [] },
         status: "ready",
       });
     });
