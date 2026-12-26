@@ -122,12 +122,20 @@ function isAppWrite(input: RequestInfo | URL, init?: RequestInit): boolean {
 /** Next's `Next-Router-Prefetch` for a page's static parts, which hold nothing of the learner's. */
 const SHELL_PREFETCH = "1";
 
-/** A Server Action that expired tags says so in its answer, and Next then drops every copy it holds. */
+/** A Server Action that expired tags answers "1", and Next then drops every copy it holds. */
 async function forgetDroppedCopies(response: Promise<Response>): Promise<void> {
   const { headers } = await response;
 
-  if (Number(headers.get("x-action-revalidated")) > 0) {
+  if (headers.get("x-action-revalidated") === "1") {
     oldestCopies.clear();
+  }
+}
+
+/** Next keeps a read that lands after a refresh, so one sent before the refreshed writes is an old copy again. */
+function noteLateRead({ page, version }: { page: string; version: number }) {
+  if (version < refreshed) {
+    oldestCopies.set(page, version);
+    changed += 1;
   }
 }
 
@@ -181,7 +189,10 @@ export function noteAppWritesSent(): void {
       const read: { ok: boolean | null; succeeded: Promise<boolean>; version: number } = {
         ok: null,
         succeeded: arrivesWhole(response).then(
-          (ok) => (read.ok = ok),
+          (ok) => {
+            noteLateRead({ page: url.pathname, version: readVersion });
+            return (read.ok = ok);
+          },
           () => (read.ok = false),
         ),
         version: readVersion,
