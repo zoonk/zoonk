@@ -345,6 +345,13 @@ describe(withTileWords, () => {
       tiles: ["where", "is", "the", "fitting", "room"],
       translation: "Onde fica o provador?",
     },
+    {
+      language: "en",
+      otherOrders: ["Today, London is busy."],
+      sentence: "London is busy today.",
+      tiles: ["London", "is", "busy", "today"],
+      translation: "Londres está movimentada hoje.",
+    },
   ])(
     "removes sentence cues without changing the answer to $sentence",
     ({

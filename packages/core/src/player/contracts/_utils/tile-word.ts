@@ -12,6 +12,15 @@ function tileSpelling(word: string): string {
   );
 }
 
+/**
+ * Some saved orders copy their tiles ("the room? Where is"), so the sentence's opening word keeps its
+ * capital wherever it lands. Only an order that capitalized its own first word shows a real name.
+ */
+function hasOwnCapitals({ order, words }: { order: string[]; words: string[] }): boolean {
+  const [opening = ""] = order;
+  return /^\p{Lu}/u.test(opening) && !words.includes(opening);
+}
+
 function openingSpelling({
   exercise,
   language,
@@ -38,22 +47,23 @@ function openingSpelling({
   const reading = exercise.kind !== "listening";
   const orders = reading ? sentence.otherSentenceOrders : sentence.otherTranslationOrders;
 
-  const lessonSpellings = new Set(
+  const orderWords = orders.flatMap((order) =>
+    order
+      .slice(1)
+      .filter((word) => tileSpelling(word) !== first || hasOwnCapitals({ order, words })),
+  );
+
+  const spellings = new Set(
     [
       ...words.slice(1),
+      ...orderWords,
       ...exercise.vocabularyOptions.flatMap((option) =>
         segmentWords(reading ? option.word : option.translation),
       ),
     ].map((word) => tileSpelling(word)),
   );
 
-  // An order saved as its tiles keeps the opening word's capital wherever it lands ("the room? Where
-  // is"), so a capital in an order doesn't make the word a name.
-  const isLowerInOrders = orders.some((order) =>
-    order.slice(1).some((word) => tileSpelling(word) === lower),
-  );
-
-  if (lessonSpellings.has(lower) || isLowerInOrders) {
+  if (spellings.has(lower)) {
     return lower;
   }
 
@@ -66,7 +76,7 @@ function openingSpelling({
     (isWrittenInLatin(first) !== isWrittenInLatin(prompt) ||
       segmentWords(prompt).some((word) => tileSpelling(word) === first));
 
-  return locale === "de" || possibleName || lessonSpellings.has(first) ? first : lower;
+  return locale === "de" || possibleName || spellings.has(first) ? first : lower;
 }
 
 function labelTile({
