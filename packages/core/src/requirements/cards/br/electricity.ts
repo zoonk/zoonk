@@ -4,10 +4,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
+  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
-  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_10, NR_10_NEXT, ORDINANCE_737 } from "./texts/risky-work";
@@ -18,10 +18,7 @@ const COURSE_MINUTES = 2400;
 const source = (article: string) => ({ article, text: NR_10.id });
 const next = (article: string) => ({ article, text: NR_10_NEXT.id });
 
-const TEACHER = {
-  en: "A qualified instructor, with somebody who answers for the training",
-  pt: "Instrutor qualificado, com um responsável técnico pelo treinamento",
-};
+const TEACHER = { en: "A qualified instructor", pt: "Instrutor qualificado" };
 
 export const brElectricity: LawWithoutCourse = describeLaw({
   asks: [
@@ -41,8 +38,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       id: "power-grid",
       who: TEACHER,
       words: {
-        en: "For whoever works on live high voltage, or on or near the power grid (SEP): after passing the basic course, a second one, 40 hours more",
-        pt: "Para quem trabalha em alta tensão ligada, ou na rede de energia ou perto dela (SEP): depois de passar no básico, o curso complementar, de mais 40 horas",
+        en: "For whoever works on live high voltage, or on or near the power grid (SEP): a second course after the basic one, 40 hours more",
+        pt: "Para quem trabalha em alta tensão ligada, ou na rede de energia ou perto dela (SEP): depois do básico, o curso complementar, de mais 40 horas",
       },
     },
     {
@@ -74,7 +71,7 @@ export const brElectricity: LawWithoutCourse = describeLaw({
         pt: "Registrar a autorização de cada pessoa",
       },
       words: {
-        en: "The company’s permission for each qualified or trained person, after the course and the health check, in their employee record",
+        en: "Your permission for each qualified or trained person, after the course and the health check, in their record",
         pt: "A autorização da empresa para cada pessoa qualificada ou capacitada, depois do curso e do exame de saúde, no registro de empregado",
       },
     },
@@ -114,8 +111,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       from: [source("10.8.4 e 10.8.8.1")],
       mark: null,
       words: {
-        en: "A test at the end of the course. Only whoever passes gets the permission.",
-        pt: "Uma avaliação no fim do curso. Só recebe a autorização quem é aprovado.",
+        en: "A test they have to pass to get the permission",
+        pt: "Uma avaliação em que a pessoa precisa passar para ter a autorização",
       },
     },
   ],
@@ -159,8 +156,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
           from: [source("10.8.8.2, c")],
           kind: "says",
           words: {
-            en: "When the installation changes in an important way, or the way of working is replaced",
-            pt: "Quando a instalação muda de forma importante, ou se troca o jeito de trabalhar",
+            en: "When the installation or the way of working changes in an important way",
+            pt: "Quando a instalação ou o jeito de trabalhar muda de forma importante",
           },
         },
         ...NR_TRAINING_STARTS.slice(1, 2),
@@ -179,14 +176,11 @@ export const brElectricity: LawWithoutCourse = describeLaw({
     {
       from: [{ article: "1.7.9 e 1.7.9.1", text: NR_1.id }],
       kind: "says",
-      words: {
-        en: "The theory, yes, following NR-1’s rules for distance training. Practice, no.",
-        pt: "A teoria, sim, seguindo as regras da NR-1 para o ensino a distância. A prática, não.",
-      },
+      words: { en: "The theory, yes. Practice, no.", pt: "A teoria, sim. A prática, não." },
     },
   ],
   places: [{ country: "BR" }],
-  proof: NR_TRAINING_PROOF,
+  proof: NR_OTHERS_PROOF,
   subject: "electricity",
   texts: [NR_10, NR_1, NR_10_NEXT, ORDINANCE_737, ...NR_COST_TEXTS],
   who: {

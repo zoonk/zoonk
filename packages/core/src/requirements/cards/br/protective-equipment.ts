@@ -58,10 +58,7 @@ export const brProtectiveEquipment: Requirement = {
       by: "person",
       from: [source("6.7.2.1"), general("1.7.9.1")],
       id: "practice",
-      who: {
-        en: "An instructor the company names, with the signature of who answers for the training",
-        pt: "Um instrutor indicado pela empresa, com a assinatura de quem responde pelo treinamento",
-      },
+      who: { en: "An instructor the company names", pt: "Um instrutor indicado pela empresa" },
       words: {
         en: "Practice with the real equipment, when it’s one that needs training",
         pt: "Prática com o equipamento de verdade, quando ele pede treinamento",
@@ -76,8 +73,8 @@ export const brProtectiveEquipment: Requirement = {
         pt: "Entregar o equipamento e registrar",
       },
       words: {
-        en: "Approved equipment, free, replaced when damaged or lost, with a record of each delivery. Disposables and protective cream have a rule of their own",
-        pt: "Equipamento aprovado, de graça, trocado quando estraga ou some e com registro de cada entrega. Descartáveis e creme de proteção têm regra própria",
+        en: "Approved equipment, free, replaced when damaged or lost, each delivery on record. Disposables have a rule of their own",
+        pt: "Equipamento aprovado, de graça, trocado quando estraga ou some, com registro de cada entrega. Descartáveis têm regra própria",
       },
     },
     ...NR_TRAINING_ASKS,
@@ -153,8 +150,8 @@ export const brProtectiveEquipment: Requirement = {
       from: [source("6.7.1"), general("1.7.9 e 1.7.9.1")],
       kind: "says",
       words: {
-        en: "The information and the theory, yes. Practice has to be in person, because this rule doesn’t allow it at a distance.",
-        pt: "A informação e a teoria, sim. A prática precisa ser presencial, porque esta norma não autoriza que ela seja a distância.",
+        en: "The information and the theory, yes. Practice has to be in person.",
+        pt: "A informação e a teoria, sim. A prática precisa ser presencial.",
       },
     },
   ],
@@ -177,8 +174,8 @@ export const brProtectiveEquipment: Requirement = {
   who: {
     from: [source("6.2.1 e 6.7.2")],
     words: {
-      en: "Every company that gives people protective equipment. Everybody who wears one gets the information. Training comes on top when the equipment calls for it.",
-      pt: "Toda empresa que fornece equipamento de proteção. Todo mundo que usa recebe as informações. O treinamento vem junto quando o equipamento exige.",
+      en: "Every company that gives people protective equipment. Everybody who wears it gets the information, and training when the equipment calls for it.",
+      pt: "Toda empresa que fornece equipamento de proteção. Todo mundo que usa recebe as informações e, quando o equipamento exige, treinamento.",
     },
   },
   work: ["protectiveEquipment"],

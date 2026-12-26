@@ -52,8 +52,8 @@ export const CIPA_GROUPS: LawGroup[] = [
         kind: "says",
         months: REUSED_FOR_MONTHS,
         words: {
-          en: "Before each new term, which lasts a year. A training less than 2 years old, from the same company, can be reused, and its own date keeps counting.",
-          pt: "Antes de cada novo mandato, que dura um ano. Um treinamento feito há menos de 2 anos, na mesma empresa, pode ser aproveitado, e continua valendo a data dele.",
+          en: "Before each yearly term. One from the last 2 years, at the same company, still counts.",
+          pt: "Antes de cada mandato, que é de um ano. Um feito há menos de 2 anos, na mesma empresa, ainda vale.",
         },
       },
     ],
@@ -64,17 +64,14 @@ export const CIPA_GROUPS: LawGroup[] = [
         kind: "says",
         limits: [{ days: 30 }],
         when: { en: "A workplace’s first CIPA", pt: "Na primeira CIPA do local" },
-        words: {
-          en: "Counted from the day its members take their seats.",
-          pt: "Contados a partir da posse.",
-        },
+        words: { en: "Counted from taking the seat.", pt: "Contados a partir da posse." },
       },
       {
         ...BEFORE_THE_SEAT,
         from: [...BEFORE_THE_SEAT.from, source("5.6.7.5")],
         words: {
-          en: "Whoever is elected in the middle of a term, in an extra election, has up to 30 days after taking their seat.",
-          pt: "Quem entra no meio do mandato, por eleição extraordinária, tem até 30 dias depois da posse.",
+          en: "After an extra election, up to 30 days after taking the seat.",
+          pt: "Em eleição extraordinária, até 30 dias depois da posse.",
         },
       },
     ],
@@ -89,8 +86,8 @@ export const CIPA_GROUPS: LawGroup[] = [
         kind: "says",
         months: REUSED_FOR_MONTHS,
         words: {
-          en: "Somebody is named each year, and trained before starting. A training less than 2 years old, from the same company, can be reused, and its own date keeps counting.",
-          pt: "A nomeação é feita todo ano, e o treinamento vem antes de começar. Um feito há menos de 2 anos, na mesma empresa, pode ser aproveitado, e continua valendo a data dele.",
+          en: "Named every year. One from the last 2 years still counts.",
+          pt: "A nomeação é todo ano. Um feito há menos de 2 anos ainda vale.",
         },
       },
     ],

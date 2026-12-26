@@ -4,10 +4,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
+  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
-  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_33 } from "./texts/risky-work";
@@ -81,8 +81,8 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
       id: "supervising",
       who: TEACHER,
       words: {
-        en: "For whoever lets people in: also safe practices, the law, protecting the lungs, places that can explode, and rescue",
-        pt: "Para quem autoriza a entrada: também práticas seguras, a legislação, proteção respiratória, áreas que podem explodir e salvamento",
+        en: "For whoever lets people in: also the law, protecting the lungs, places that can explode, and rescue",
+        pt: "Para quem autoriza a entrada: também a legislação, proteção respiratória, áreas que podem explodir e salvamento",
       },
     },
     {
@@ -104,8 +104,8 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
         pt: "Fazer a avaliação de saúde de cada pessoa",
       },
       words: {
-        en: "A check of body and mind whose certificate (ASO) says the person may do this work",
-        pt: "Avaliação física e mental, com a aptidão para esse trabalho escrita no ASO",
+        en: "A check of body and mind, with the ASO saying they may do this work",
+        pt: "Avaliação física e mental, com a aptidão escrita no ASO",
       },
     },
     NR_PAID_TIME,
@@ -152,16 +152,16 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: NR_TRAINING_PROOF.keepFor,
+    keepFor: NR_OTHERS_PROOF.keepFor,
     keeps: [
-      ...NR_TRAINING_PROOF.keeps,
+      ...NR_OTHERS_PROOF.keeps,
       {
         fields: ["content"],
         from: [source("33.6.5")],
         kind: "says",
         words: {
-          en: "The certificate also has the kind of space, the work done there and the agreement of whoever answers for your confined spaces.",
-          pt: "O certificado também traz o tipo de espaço confinado, as atividades e a concordância de quem responde pelos espaços confinados da empresa.",
+          en: "The certificate also names the kind of space and the work, and has the agreement of whoever answers for those spaces.",
+          pt: "O certificado também traz o tipo de espaço, as atividades e a concordância de quem responde por esses espaços.",
         },
       },
     ],
@@ -171,8 +171,8 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
   who: {
     from: [source("33.2.1 e 33.2.2")],
     words: {
-      en: "Every company where somebody goes into a place not made for people to stay in, with few ways in and out, and air that can be dangerous or stored material that can bury or drown somebody, such as a tank, a silo or a manhole. A rescue team has hours of its own.",
-      pt: "Toda empresa em que alguém entra num lugar que não foi feito para ficar dentro, com poucas entradas e saídas, e com ar que pode ser perigoso ou material que pode soterrar ou afogar alguém, como tanque, silo ou bueiro. A equipe de resgate tem horas próprias.",
+      en: "Every company where somebody goes into a place not made to stay in, hard to get in and out of, where the air can be dangerous or what’s stored can bury or drown them: a tank, a silo, a manhole. A rescue team has hours of its own.",
+      pt: "Toda empresa em que alguém entra num lugar que não foi feito para ficar, difícil de entrar e sair, com ar que pode ser perigoso ou material que pode soterrar ou afogar: tanque, silo, bueiro. A equipe de resgate tem horas próprias.",
     },
   },
   work: ["confinedSpaces"],

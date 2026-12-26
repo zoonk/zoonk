@@ -3,10 +3,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
+  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
-  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_11, NR_12 } from "./texts/risky-work";
@@ -119,9 +119,9 @@ export const brForklifts: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: NR_TRAINING_PROOF.keepFor,
+    keepFor: NR_OTHERS_PROOF.keepFor,
     keeps: [
-      ...NR_TRAINING_PROOF.keeps,
+      ...NR_OTHERS_PROOF.keeps,
       {
         fields: ["courseMaterial", "instructorResume", "testResult"],
         from: [machines("12.16.5")],

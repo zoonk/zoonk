@@ -4,10 +4,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
+  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
-  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_26 } from "./texts/work-places";
@@ -85,7 +85,7 @@ export const brChemicals: LawWithoutCourse = describeLaw({
     },
   ],
   places: [{ country: "BR" }],
-  proof: NR_TRAINING_PROOF,
+  proof: NR_OTHERS_PROOF,
   subject: "chemicals",
   texts: [NR_26, NR_1, ...NR_COST_TEXTS],
   who: {
