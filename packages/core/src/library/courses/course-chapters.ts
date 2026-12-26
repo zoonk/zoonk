@@ -1,0 +1,130 @@
+import "server-only";
+import { type Chapter, and, asc, db, eq, matching, sql, tables } from "@zoonk/db";
+import { cacheLife, cacheTag } from "next/cache";
+import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
+import { canViewLibraryRow } from "../_utils/library-visibility";
+import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
+import { findOutlineChapter } from "../routes/find-outline-route";
+
+type ChapterDetails = Pick<Chapter, "description" | "homeCourseId" | "level" | "objectives">;
+
+const PUBLIC = { visibility: "public" } as const;
+
+function countPublicLessons({ id }: Pick<typeof tables.chapters, "id">) {
+  return db.$count(
+    tables.chapterLessons,
+    and(eq(tables.chapterLessons.chapterId, id), matching.chapterLessons({ lesson: PUBLIC })),
+  );
+}
+
+/**
+ * One statement for the course's chapters by name and, only for those at this address, what their
+ * own page shows: a reused chapter can share its slug with one of the course's own.
+ */
+async function getCachedPublicChapters({
+  chapterSlug,
+  courseId,
+}: {
+  chapterSlug: string;
+  courseId: string;
+}) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
+
+  return db.query.courses
+    .findFirst({
+      columns: { id: true, organizationId: true, userId: true, visibility: true },
+      where: { ...PUBLIC, id: courseId, isPublished: true },
+      with: {
+        courseChapters: {
+          columns: { level: true },
+          orderBy: (row) => [asc(row.level), asc(row.position)],
+          where: { chapter: PUBLIC },
+          with: {
+            chapter: {
+              columns: { id: true, slug: true, title: true },
+              extras: {
+                details: (row) =>
+                  sql<ChapterDetails | null>`case when ${row.slug} = ${chapterSlug} then json_build_object('description', ${row.description}, 'homeCourseId', ${row.homeCourseId}, 'level', ${row.level}, 'objectives', ${row.objectives}) end`,
+                lessonCount: countPublicLessons,
+              },
+              with: {
+                lessons: {
+                  columns: {},
+                  orderBy: { position: "asc" },
+                  where: { chapter: { slug: chapterSlug }, lesson: PUBLIC },
+                  with: {
+                    lesson: {
+                      columns: {
+                        estimatedMinutes: true,
+                        homeChapterId: true,
+                        id: true,
+                        identityKey: true,
+                        slug: true,
+                        targetLanguage: true,
+                        title: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    })
+    .then((row) => row ?? null);
+}
+
+/** The chapter at this address in a published public course, its lessons, and the chapters around it. */
+export async function getPublicCourseChapter({
+  chapterSlug,
+  courseId,
+}: {
+  chapterSlug: string;
+  courseId: string;
+}) {
+  const course = await getCachedPublicChapters({ chapterSlug, courseId });
+
+  if (!course || !(await canViewLibraryRow({ ...course, ownerId: course.userId }, "course"))) {
+    return null;
+  }
+
+  const chapter = findOutlineChapter({
+    chapterSlug,
+    chapters: course.courseChapters.flatMap(({ chapter: { details, ...item } }, index) =>
+      details ? [{ ...item, ...details, number: index + 1 }] : [],
+    ),
+    courseId,
+  });
+
+  if (!chapter) {
+    return { chapter };
+  }
+
+  const { lessonCount: _, lessons, number, ...details } = chapter;
+
+  return {
+    chapter: {
+      ...details,
+      lessons: lessons.map(({ lesson: { identityKey, targetLanguage, ...lesson } }) => ({
+        ...lesson,
+        estimatedMinutes: getDefaultLessonMinutes({
+          estimatedMinutes: lesson.estimatedMinutes,
+          identityKey,
+          targetLanguage,
+        }),
+      })),
+    },
+    chapters: course.courseChapters.map(({ chapter: { id, lessonCount, slug, title }, level }) => ({
+      band: level,
+      id,
+      lessonCount,
+      slug,
+      title,
+    })),
+    number,
+    total: course.courseChapters.length,
+  };
+}

@@ -565,6 +565,7 @@
     "./library/activities/templates/short-writing": "./src/library/activities/templates/short-writing.ts",
     "./library/activities/writer-templates": "./src/library/activities/writer-templates.ts",
     "./library/claims/generation-claim": "./src/library/claims/generation-claim.ts",
+    "./library/courses/course-chapters": "./src/library/courses/course-chapters.ts",
     "./library/courses/course-details": "./src/library/courses/course-details.ts",
     "./library/courses/course-icon": "./src/library/courses/course-icon.ts",
     "./library/courses/course-levels": "./src/library/courses/course-levels.ts",
