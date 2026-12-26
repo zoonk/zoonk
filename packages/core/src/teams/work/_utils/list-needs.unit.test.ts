@@ -104,6 +104,25 @@ describe("what a course waits for", () => {
     expect(needs({ card: law({}), read: 1, work })).toContain("lessons");
   });
 
+  it("is their company’s own words once the lessons are over, also with a conversation left for later", () => {
+    const words = {
+      companyFacts: { words: { reportingChannel: "Ask Elena" } },
+      mark: 80,
+      policyHash: null,
+    };
+
+    const course = { channels: ["chat"] as const, training: words };
+
+    expect(needs({ ...course, read: 1 })).toStrictEqual([
+      "practice",
+      "lessons",
+      "companyWords",
+      "check",
+    ]);
+
+    expect(needs({ ...course, read: 2 })).toStrictEqual(["companyWords", "check", "practice"]);
+  });
+
   it("is only the day in the room, and its sheet, for a law we have no course for", () => {
     const heights = {
       card: findLawCard("br-heights"),

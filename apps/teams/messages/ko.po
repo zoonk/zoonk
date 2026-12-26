@@ -10779,12 +10779,6 @@ msgctxt "n9wAxg"
 msgid "Open {name}’s page"
 msgstr "{name}님의 페이지 열기"
 
-#. A button. Opens the page with everybody at a company.
-#: src/components/results/home.tsx
-msgctxt "fkBJv_"
-msgid "Open People"
-msgstr "구성원 페이지 열기"
-
 #. Somebody new at a company. {name} is that person and {day} a weekday, such as Monday.
 #: src/components/results/home.tsx
 msgctxt "FIKEO6"
@@ -10796,6 +10790,12 @@ msgstr "{name}님이 {day}에 첫 출근해요"
 msgctxt "rjpi3C"
 msgid "{count, plural, one {# person starts} other {# people start}} on {day}"
 msgstr "{count, plural, other {#명이 {day}에 첫 출근해요}}"
+
+#. A button. Opens the page with everybody at a company.
+#: src/components/results/home.tsx
+msgctxt "fkBJv_"
+msgid "Open People"
+msgstr "구성원 페이지 열기"
 
 #. Title over the person who keeps a course true, its documents and the languages it's in.
 #: src/components/results/keeper.tsx

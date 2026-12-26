@@ -120,9 +120,15 @@ function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
     (line) => line.by === "person" && (!line.for || holdsFor(line.for, facts)),
   );
 
+  const practice = canPractice(input) && !work.practicedOn && "practice";
+  const reading = isRead && !hadItThere ? listLessonNeeds(input) : [];
+  // The conversation opens a course. Whoever left it for later still reads the company's words once the lessons are over.
+  const isWordsNext = reading.includes("companyWords") && !reading.includes("lessons");
+
   return [
-    canPractice(input) && !work.practicedOn && "practice",
-    ...(isRead && !hadItThere ? listLessonNeeds(input) : []),
+    !isWordsNext && practice,
+    ...reading,
+    isWordsNext && practice,
     ((!isRead && !isOnlySigned) || inPerson === true) && !work.taughtOn && "inPerson",
     ...listSigningNeeds(input),
   ];

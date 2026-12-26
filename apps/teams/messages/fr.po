@@ -10779,12 +10779,6 @@ msgctxt "n9wAxg"
 msgid "Open {name}’s page"
 msgstr "Ouvrir la page : {name}"
 
-#. A button. Opens the page with everybody at a company.
-#: src/components/results/home.tsx
-msgctxt "fkBJv_"
-msgid "Open People"
-msgstr "Ouvrir Personnes"
-
 #. Somebody new at a company. {name} is that person and {day} a weekday, such as Monday.
 #: src/components/results/home.tsx
 msgctxt "FIKEO6"
@@ -10796,6 +10790,12 @@ msgstr "{name} commence {day}"
 msgctxt "rjpi3C"
 msgid "{count, plural, one {# person starts} other {# people start}} on {day}"
 msgstr "{count, plural, one {# personne commence} other {# personnes commencent}} {day}"
+
+#. A button. Opens the page with everybody at a company.
+#: src/components/results/home.tsx
+msgctxt "fkBJv_"
+msgid "Open People"
+msgstr "Ouvrir Personnes"
 
 #. Title over the person who keeps a course true, its documents and the languages it's in.
 #: src/components/results/keeper.tsx

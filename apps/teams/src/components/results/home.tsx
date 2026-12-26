@@ -5,67 +5,100 @@ import { NowCard } from "@/components/given/now-card";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getPersonPath } from "@/lib/lead-paths";
 import { type seeHome } from "@zoonk/core/teams/results/see-home";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { Decisions, type OwnParts } from "./decisions";
 import { LearnedWeeks } from "./learned-weeks";
+import { PersonLink } from "./person-link";
 
 type SeenHome = z.output<typeof seeHome.output>;
+type NewPeopleSeen = NonNullable<SeenHome["newPeople"]>;
 type InCompany = { company: string };
 
-const FACES = 5;
+const MOST_NAMES = 5;
 
-function NewPeople({
+function NewPerson({
   company,
   day,
-  people,
-  today,
-}: InCompany & NonNullable<SeenHome["newPeople"]> & { today: Date }) {
+  person,
+}: InCompany & { day: string; person: NewPeopleSeen["people"][number] }) {
   const t = useExtracted();
-  const words = useDayWords(today);
-  const [first, second] = people;
-  const only = second ? undefined : first;
 
   return (
     <NowCard
       action={
         <LearnLink
           className={buttonVariants({ size: "lg" })}
-          href={only ? getPersonPath(company, only.id) : getCompanyPath(company, "/people")}
+          href={getPersonPath(company, person.id)}
         >
-          {only
-            ? t({
-                description:
-                  "A button. Opens the page of somebody about to start, with what they'll get. {name} is that person.",
-                message: "Open {name}’s page",
-                values: { name: getFirstName(only.name) },
-              })
-            : t({
-                description: "A button. Opens the page with everybody at a company.",
-                message: "Open People",
-              })}
+          {t({
+            description:
+              "A button. Opens the page of somebody about to start, with what they'll get. {name} is that person.",
+            message: "Open {name}’s page",
+            values: { name: getFirstName(person.name) },
+          })}
         </LearnLink>
       }
     >
-      <Faces more={people.length - FACES} people={people.slice(0, FACES)} size="lg" />
+      <Faces people={[person]} size="lg" />
       <h2 className="text-xl font-semibold tracking-[-0.02em] text-balance">
-        {only
-          ? t({
-              description:
-                "Somebody new at a company. {name} is that person and {day} a weekday, such as Monday.",
-              message: "{name} starts on {day}",
-              values: { day: words(day, "sentence"), name: only.name },
-            })
-          : t({
-              description: "New people at a company. {day} is a weekday, such as Monday.",
-              message: "{count, plural, one {# person starts} other {# people start}} on {day}",
-              values: { count: people.length, day: words(day, "sentence") },
-            })}
+        {t({
+          description:
+            "Somebody new at a company. {name} is that person and {day} a weekday, such as Monday.",
+          message: "{name} starts on {day}",
+          values: { day, name: person.name },
+        })}
       </h2>
     </NowCard>
+  );
+}
+
+function NewPeople({
+  company,
+  day: startsOn,
+  people,
+  today,
+}: InCompany & NewPeopleSeen & { today: Date }) {
+  const t = useExtracted();
+  const words = useDayWords(today);
+  const day = words(startsOn, "sentence");
+  const [first, second] = people;
+
+  if (first && !second) {
+    return <NewPerson company={company} day={day} person={first} />;
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-xl font-semibold tracking-[-0.02em] text-balance">
+        {t({
+          description: "New people at a company. {day} is a weekday, such as Monday.",
+          message: "{count, plural, one {# person starts} other {# people start}} on {day}",
+          values: { count: people.length, day },
+        })}
+      </h2>
+      <ListGroup>
+        {people.slice(0, MOST_NAMES).map((person) => (
+          <PersonLink company={company} key={person.id} person={person} />
+        ))}
+      </ListGroup>
+      {people.length > MOST_NAMES && (
+        <LearnLink
+          className={cn(buttonVariants({ variant: "outline" }), "self-start")}
+          href={getCompanyPath(company, "/people")}
+        >
+          {t({
+            description: "A button. Opens the page with everybody at a company.",
+            message: "Open People",
+          })}
+        </LearnLink>
+      )}
+    </section>
   );
 }
 

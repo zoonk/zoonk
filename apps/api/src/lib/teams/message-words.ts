@@ -3,6 +3,7 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { writeCeiling } from "./ceiling-words";
+import { writeInvite } from "./invite-words";
 import { type MessageWords, type Written, openAt, present, writeDay } from "./message-parts";
 import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
 import { writeNowOwns } from "./now-owns-words";
@@ -13,10 +14,6 @@ import { writeAnswered, writeWrong } from "./wrong-words";
 type Writers = {
   [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
 };
-
-function firstName(name: string): string {
-  return name.trim().split(/\s+/u)[0] ?? name;
-}
 
 export const MESSAGE_WRITERS: Writers = {
   answer: writeAnswer,
@@ -147,70 +144,7 @@ export const MESSAGE_WRITERS: Writers = {
     };
   },
 
-  invite: async ({ company, facts, locale, personName }) => {
-    const t = await getExtracted({ locale });
-    const { buddy, from, lead, startsOn, waits } = facts;
-    const helpers = [buddy, lead ?? from].filter((name) => name !== null);
-
-    return {
-      action: {
-        label: t({
-          description: "Button in an email: opens the company's page.",
-          message: "Open it",
-        }),
-        path: "",
-      },
-      lines: present([
-        startsOn &&
-          t({
-            description:
-              "Email to somebody new at a company. {day} is their first day of work, such as Monday, January 4.",
-            message: "You start on {day}.",
-            values: { day: writeDay(startsOn, locale) },
-          }),
-        waits.length > 0 &&
-          t({
-            description:
-              "Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.",
-            message: "Waiting for you: {titles}.",
-            values: { titles: new Intl.ListFormat(locale, { type: "conjunction" }).format(waits) },
-          }),
-        helpers.length > 0 &&
-          t({
-            description:
-              "Email to somebody new at a company. {names} is one or two people they can turn to.",
-            message: "If you have a question, ask {names}.",
-            values: {
-              names: new Intl.ListFormat(locale, { type: "disjunction" }).format([
-                ...new Set(helpers),
-              ]),
-            },
-          }),
-      ]),
-      note: from
-        ? t({
-            description:
-              "Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.",
-            message: "From {from}, for {name}. The link works once, in the next 14 days.",
-            values: { from, name: personName },
-          })
-        : t({
-            description: "Small print of an email that signs somebody in. {name} is who it's for.",
-            message: "For {name}. The link works once, in the next 14 days.",
-            values: { name: personName },
-          }),
-      subject: t({
-        description: "Email subject. {company} is the company somebody starts at.",
-        message: "Welcome to {company}",
-        values: { company: company.name },
-      }),
-      title: t({
-        description: "Title of an email. {name} is the first name of somebody new at a company.",
-        message: "Welcome, {name}",
-        values: { name: firstName(personName) },
-      }),
-    };
-  },
+  invite: writeInvite,
 
   leadWeek: async ({ company, facts: { waiting }, locale }) => {
     const t = await getExtracted({ locale });

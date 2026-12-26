@@ -99,9 +99,9 @@ describe(sendTeamMessagesStep, () => {
     const body = mail.mock.calls.at(-1)?.[1]?.body;
 
     expect(JSON.parse(typeof body === "string" ? body : "")).toMatchObject({
-      subject: "Welcome to Finch Home",
+      subject: "Your training at Finch Home",
       textbody: expect.stringMatching(
-        /^Welcome, Noah\n\nIf you have a question, ask Maya Torres\.\n\nOpen it: https:\/\/teams\.zoonk\.com\/i\/[\w-]{43}\n\nFrom Maya Torres, for Noah Fischer\./u,
+        /^Hi, Noah\n\nIf you have a question, ask Maya Torres\.\n\nOpen it: https:\/\/teams\.zoonk\.com\/i\/[\w-]{43}\n\nFrom Maya Torres, for Noah Fischer\./u,
       ),
     });
   });

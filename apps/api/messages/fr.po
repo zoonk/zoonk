@@ -1062,19 +1062,68 @@ msgctxt "hJfIjT"
 msgid "{company} is close to the AI it can use for now"
 msgstr "{company} a presque utilisé toute l’IA disponible pour l’instant"
 
-#. Small print of an email that signs somebody in. {name} is who it's for.
-#: src/lib/teams/message-email.ts
-#: src/lib/teams/message-words.ts
-msgctxt "N9yuB8"
-msgid "For {name}. The link works once, in the next 14 days."
-msgstr "Pour {name}. Le lien fonctionne une seule fois, dans les 14 prochains jours."
-
 #. Button in an email: opens the company's page.
+#: src/lib/teams/invite-words.ts
 #: src/lib/teams/message-parts.ts
 #: src/lib/teams/message-words.ts
 msgctxt "6zfkGJ"
 msgid "Open it"
 msgstr "Ouvrir"
+
+#. Email to somebody new at a company. {day} is their first day of work, such as Monday, January 4.
+#: src/lib/teams/invite-words.ts
+msgctxt "cjB6cW"
+msgid "You start on {day}."
+msgstr ""
+
+#. Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.
+#: src/lib/teams/invite-words.ts
+msgctxt "NwJdkA"
+msgid "Waiting for you: {titles}."
+msgstr ""
+
+#. Email to somebody new at a company. {names} is one or two people they can turn to.
+#: src/lib/teams/invite-words.ts
+msgctxt "AJcNoC"
+msgid "If you have a question, ask {names}."
+msgstr "Si tu as une question, demande à {names}."
+
+#. Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.
+#: src/lib/teams/invite-words.ts
+msgctxt "lmWu06"
+msgid "From {from}, for {name}. The link works once, in the next 14 days."
+msgstr "De la part de {from}, pour {name}. Le lien fonctionne une seule fois, dans les 14 prochains jours."
+
+#. Small print of an email that signs somebody in. {name} is who it's for.
+#: src/lib/teams/invite-words.ts
+#: src/lib/teams/message-email.ts
+msgctxt "N9yuB8"
+msgid "For {name}. The link works once, in the next 14 days."
+msgstr "Pour {name}. Le lien fonctionne une seule fois, dans les 14 prochains jours."
+
+#. Email subject. {company} is the company somebody starts at.
+#: src/lib/teams/invite-words.ts
+msgctxt "wSTA8I"
+msgid "Welcome to {company}"
+msgstr "Bienvenue chez {company}"
+
+#. Email subject to somebody whose company just started to train its people here. {company} is where they already work.
+#: src/lib/teams/invite-words.ts
+msgctxt "Ky0eBn"
+msgid "Your training at {company}"
+msgstr ""
+
+#. Title of an email. {name} is the first name of somebody new at a company.
+#: src/lib/teams/invite-words.ts
+msgctxt "msSyC_"
+msgid "Welcome, {name}"
+msgstr "Bienvenue, {name}"
+
+#. Title of an email. {name} is a first name.
+#: src/lib/teams/invite-words.ts
+msgctxt "3o4LMv"
+msgid "Hi, {name}"
+msgstr ""
 
 #. Email. {name} is whoever said yes to somebody joining a company.
 #: src/lib/teams/message-words.ts
@@ -1141,42 +1190,6 @@ msgstr "Envoyé par {name}."
 msgctxt "8Oq6oF"
 msgid "It’s for {day}."
 msgstr "C’est pour le {day}."
-
-#. Email to somebody new at a company. {day} is their first day of work, such as Monday, January 4.
-#: src/lib/teams/message-words.ts
-msgctxt "cjB6cW"
-msgid "You start on {day}."
-msgstr ""
-
-#. Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.
-#: src/lib/teams/message-words.ts
-msgctxt "NwJdkA"
-msgid "Waiting for you: {titles}."
-msgstr ""
-
-#. Email to somebody new at a company. {names} is one or two people they can turn to.
-#: src/lib/teams/message-words.ts
-msgctxt "AJcNoC"
-msgid "If you have a question, ask {names}."
-msgstr "Si tu as une question, demande à {names}."
-
-#. Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.
-#: src/lib/teams/message-words.ts
-msgctxt "lmWu06"
-msgid "From {from}, for {name}. The link works once, in the next 14 days."
-msgstr "De la part de {from}, pour {name}. Le lien fonctionne une seule fois, dans les 14 prochains jours."
-
-#. Email subject. {company} is the company somebody starts at.
-#: src/lib/teams/message-words.ts
-msgctxt "wSTA8I"
-msgid "Welcome to {company}"
-msgstr "Bienvenue chez {company}"
-
-#. Title of an email. {name} is the first name of somebody new at a company.
-#: src/lib/teams/message-words.ts
-msgctxt "msSyC_"
-msgid "Welcome, {name}"
-msgstr "Bienvenue, {name}"
 
 #. Button in an email: opens the page of the team somebody leads.
 #: src/lib/teams/message-words.ts
