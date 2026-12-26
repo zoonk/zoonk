@@ -2901,17 +2901,17 @@ msgstr "Pflichtschulungen"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.iMmWM-"
 msgid "Any kind of work"
-msgstr ""
+msgstr "Für jede Art von Arbeit"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.OrtkMb"
 msgid "No law asks every company for these"
-msgstr ""
+msgstr "Nicht für jedes Unternehmen gesetzlich vorgeschrieben"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.HKR1dy"
 msgid "Training laws in {place}"
-msgstr ""
+msgstr "Gesetzliche Schulungspflichten: {place}"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"

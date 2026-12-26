@@ -2901,17 +2901,17 @@ msgstr "필수 교육"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.iMmWM-"
 msgid "Any kind of work"
-msgstr ""
+msgstr "모든 업종"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.OrtkMb"
 msgid "No law asks every company for these"
-msgstr ""
+msgstr "모든 기업의 법적 의무는 아닌 교육"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.HKR1dy"
 msgid "Training laws in {place}"
-msgstr ""
+msgstr "{place}의 교육 관련 법규"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"

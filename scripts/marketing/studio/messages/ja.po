@@ -2901,17 +2901,17 @@ msgstr "必須研修"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.iMmWM-"
 msgid "Any kind of work"
-msgstr ""
+msgstr "すべての業種・職種"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.OrtkMb"
 msgid "No law asks every company for these"
-msgstr ""
+msgstr "全企業共通の法的義務ではないもの"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.HKR1dy"
 msgid "Training laws in {place}"
-msgstr ""
+msgstr "{place}の研修に関する法律"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"

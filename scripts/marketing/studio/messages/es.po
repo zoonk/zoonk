@@ -2901,17 +2901,17 @@ msgstr "Obligatorio"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.iMmWM-"
 msgid "Any kind of work"
-msgstr ""
+msgstr "Cualquier tipo de trabajo"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.OrtkMb"
 msgid "No law asks every company for these"
-msgstr ""
+msgstr "Ninguna ley se las exige a todas las empresas"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.HKR1dy"
 msgid "Training laws in {place}"
-msgstr ""
+msgstr "Leyes de capacitación en {place}"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"

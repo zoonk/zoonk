@@ -2901,17 +2901,17 @@ msgstr "Zorunlu eğitimler"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.iMmWM-"
 msgid "Any kind of work"
-msgstr ""
+msgstr "Her tür iş"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.OrtkMb"
 msgid "No law asks every company for these"
-msgstr ""
+msgstr "Yasaların her şirketten istemediği eğitimler"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.HKR1dy"
 msgid "Training laws in {place}"
-msgstr ""
+msgstr "Eğitimle ilgili yasalar: {place}"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"
