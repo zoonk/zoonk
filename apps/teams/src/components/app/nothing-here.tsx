@@ -2,13 +2,15 @@ import { MY_COMPANY_PATH } from "@/lib/company-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "@zoonk/ui/components/empty";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
-export function NothingHere({ title }: { title: string }) {
+/** `inFrame`: under the company's own bars, and not alone on a screen, which places it. */
+export function NothingHere({ inFrame = false, title }: { inFrame?: boolean; title: string }) {
   const t = useExtracted();
 
   return (
-    <Empty className="flex-none">
+    <Empty className={cn("flex-none", inFrame && "pt-16 lg:pt-24")}>
       <EmptyHeader>
         <EmptyTitle>
           <h1>{title}</h1>

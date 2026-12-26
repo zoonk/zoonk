@@ -23,14 +23,13 @@ export default function PlaceNotFound() {
   }
 
   return (
-    <div className="pt-16 lg:pt-24">
-      <NothingHere
-        title={t({
-          description:
-            "Title of a page that is over, such as one an old email leads to, about a course that was taken back.",
-          message: "This isn’t here anymore",
-        })}
-      />
-    </div>
+    <NothingHere
+      inFrame
+      title={t({
+        description:
+          "Title of a page that is over, such as one an old email leads to, about a course that was taken back.",
+        message: "This isn’t here anymore",
+      })}
+    />
   );
 }
