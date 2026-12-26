@@ -1,6 +1,6 @@
 import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { type Filter, db, matching, tables } from "../../../packages/db/src/index";
+import { type Filter, db, eq, foundRow, matching, tables } from "../../../packages/db/src/index";
 import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });
@@ -105,6 +105,54 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
       }),
     )
     .toStrictEqual({ timeZone: "America/Los_Angeles" });
+});
+
+test("what a company wrote for its people is a step of the course, and the proof has it", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const shop = await openShop({ baseURL, lead: context, worker: phone });
+  const words = "The ramp is wet when it rains. Take the front door.";
+
+  await db
+    .update(tables.teamsTrainings)
+    .set({ companyFacts: { words: { risks: words } } })
+    .where(eq(tables.teamsTrainings.id, shop.trainingId));
+
+  await giveCourse(page, shop);
+
+  const lesson = await phone.newPage();
+  await openQuestion(lesson, shop.company);
+  await answer(lesson, HEAVY.right);
+  await finishLesson(lesson);
+  await lesson.getByRole("link", { name: "Next lesson" }).click();
+  await lesson.getByRole("button", { name: "Continue" }).click();
+  await answer(lesson, TURNING.right);
+  await finishLesson(lesson);
+
+  await expect(lesson.getByText("From your company")).toBeVisible();
+
+  await lesson.getByRole("link", { name: "Go on" }).click();
+
+  await expect(lesson.getByText(words)).toBeVisible();
+
+  await lesson.getByRole("button", { name: "Go on" }).click();
+
+  await expect(lesson.getByRole("heading", { name: "All done" })).toBeVisible();
+
+  const { textHashes } = foundRow(
+    await db.query.teamsProofs.findFirst({ where: { trainingId: shop.trainingId } }),
+  );
+
+  await expect(
+    db.query.teamsTexts.findMany({
+      columns: { words: true },
+      where: { hash: { in: textHashes }, words },
+    }),
+  ).resolves.toHaveLength(1);
 });
 
 test("an answer given with no connection is there when it comes back, and the lesson ends", async ({

@@ -233,6 +233,9 @@ function LessonEnd({
   const isCourseDone =
     finished.passed !== false && !finished.next && finished.waitsFor.length === 0;
 
+  // What the company wrote comes before the test that's the next lesson.
+  const nextLesson = finished.waitsFor[0] === "companyWords" ? null : finished.next;
+
   if (completion.status === "failed") {
     return <FailedMoment failures={completion.failures} onRetry={onRetry} />;
   }
@@ -243,13 +246,13 @@ function LessonEnd({
         <MomentHeader title={title} />
         <AnswerMarks right={finished.right} wrong={finished.wrong} />
         {finished.passed !== null && <Missed missed={finished.missed} />}
-        {finished.passed !== false && finished.next && (
+        {finished.passed !== false && nextLesson && (
           <p className="flex flex-col gap-1">
             <span className="text-muted-foreground text-sm">{t("Next lesson")}</span>
-            <span className="text-base font-medium text-pretty">{finished.next.title}</span>
+            <span className="text-base font-medium text-pretty">{nextLesson.title}</span>
           </p>
         )}
-        {finished.passed !== false && !finished.next && <WhatsLeft waitsFor={finished.waitsFor} />}
+        {finished.passed !== false && !nextLesson && <WhatsLeft waitsFor={finished.waitsFor} />}
         {isCourseDone && <DidItHelp company={place.company} givenId={place.givenId} />}
         {isCourseDone && finished.keepGoing && <KeepGoing keepGoing={finished.keepGoing} />}
       </TaskBody>
