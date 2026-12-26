@@ -20,8 +20,6 @@ const WRITTEN_AT_COLUMNS = new Set(["created_at", "updated_at"]);
 const JSON_TYPES = new Set(["json", "jsonb"]);
 const TIME_ZONE_COLUMNS = new Set(["time_zone", "timezone"]);
 
-const WEEKDAY_COLUMNS = new Set(["day_of_week", "weekday"]);
-
 const WEEKDAY_LISTS = new Set(["weekdayMinutes"]);
 
 /**
@@ -140,7 +138,7 @@ function copyValue({
     return copy.timeZone;
   }
 
-  if (WEEKDAY_COLUMNS.has(column.name) && typeof value === "number") {
+  if (column.name === "day_of_week" && typeof value === "number") {
     return toWeekday(value + copy.shift.days);
   }
 

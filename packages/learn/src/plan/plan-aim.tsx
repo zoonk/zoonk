@@ -32,7 +32,7 @@ export function PlanAim() {
         numberKeys={false}
         onPick={(aim) => {
           if (aim !== languageAim.aim) {
-            void change([{ aim, kind: "setAim" }], choice.pick(aim));
+            change([{ aim, kind: "setAim" }], choice.pick(aim));
           }
         }}
         options={languageAim.choices.map((item) => ({

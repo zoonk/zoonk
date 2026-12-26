@@ -211,7 +211,7 @@ private fun TakenColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ColumnLabel(if (labeled) percent else "", strong = true, sans = true, crowded = crowded)
+        ColumnLabel(if (labeled) percent else "", strong = true, crowded = crowded)
         Box(
             Modifier
                 .barBottom()
@@ -275,7 +275,7 @@ private fun RunningColumn(
                 tint = ink,
             )
         }
-        ColumnLabel(resume, strong = true, sans = true, crowded = crowded)
+        ColumnLabel(resume, strong = true, crowded = crowded)
     }
 }
 
@@ -350,12 +350,11 @@ private fun Modifier.mockColumn(
 private fun ColumnLabel(
     text: String,
     strong: Boolean = false,
-    sans: Boolean = false,
     crowded: Boolean = false,
 ) {
     val weight = if (strong) FontWeight.Medium else null
     val style: TextStyle =
-        (if (sans) MaterialTheme.typography.labelMedium else MaterialTheme.zoonkType.data)
+        (if (strong) MaterialTheme.typography.labelMedium else MaterialTheme.zoonkType.data)
             .copy(fontSize = MaterialTheme.typography.labelSmall.fontSize, fontWeight = weight)
     val measurer = rememberTextMeasurer()
     // A column is as narrow as a few letters: at a large font its words shrink to fit it, and a label that

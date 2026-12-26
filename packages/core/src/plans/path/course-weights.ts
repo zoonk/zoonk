@@ -1,6 +1,7 @@
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
+import { readText } from "../../exams/cutoffs/cutoff-target";
 import { type PlanGraph } from "./plan-state";
 
 export const courseWeightSubjectsSchema = z.array(
@@ -20,10 +21,6 @@ export type CourseWeights = z.infer<typeof courseWeightsSchema>;
 
 export function readCourseWeightSubjects(value: unknown): CourseWeights["subjects"] {
   return courseWeightSubjectsSchema.safeParse(value).data ?? [];
-}
-
-function readText(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
 export function readCourseWeights(details: unknown): CourseWeights | null {

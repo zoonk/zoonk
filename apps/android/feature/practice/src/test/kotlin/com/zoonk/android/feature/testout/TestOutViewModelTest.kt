@@ -9,6 +9,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.UndoState
@@ -26,7 +27,6 @@ import com.zoonk.api.models.TestOutResult
 import com.zoonk.api.models.TestOutScopeLevel
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
@@ -34,13 +34,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
 
@@ -60,11 +57,8 @@ class TestOutViewModelTest {
     private val plansApi = FakePlanApi()
     private var clock = 0L
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun sitting(
         answered: Long = 0,

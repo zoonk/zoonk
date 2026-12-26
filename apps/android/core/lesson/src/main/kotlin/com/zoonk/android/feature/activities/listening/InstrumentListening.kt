@@ -15,9 +15,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.zoonk.android.feature.activities.music.MusicAudio
 import com.zoonk.android.feature.activities.music.MusicClock
@@ -42,9 +39,7 @@ class InstrumentListening(
     context: Context,
     private val music: MusicAudio,
 ) {
-    enum class Status { Closed, Opening, Listening, Unavailable }
-
-    var status by mutableStateOf(Status.Closed)
+    var isListening = false
         private set
 
     var onHeard: ((Heard) -> Unit)? = null
@@ -73,14 +68,13 @@ class InstrumentListening(
             return
         }
 
-        status = Status.Opening
         musicInterruption = music.onInterruption
         music.onInterruption = ::musicInterrupted
         capture = Capture().also { it.start() }
     }
 
     fun close() {
-        status = Status.Closed
+        isListening = false
         val open = capture ?: return
         open.isClosed = true
         capture = null
@@ -102,13 +96,12 @@ class InstrumentListening(
 
     private fun end() {
         if (capture == null) return
-        val opened = status == Status.Listening
+        val opened = isListening
         close()
         if (opened) onEnded?.invoke() else unavailable()
     }
 
     private fun unavailable() {
-        status = Status.Unavailable
         onUnavailable?.invoke()
     }
 
@@ -173,7 +166,7 @@ class InstrumentListening(
                 val reading = listener.reading
 
                 toMain {
-                    status = Status.Listening
+                    isListening = true
                     onHeard?.invoke(Heard(if (asked.takesAnswersTo(current)) events else emptyList(), reading, opened))
                 }
             }

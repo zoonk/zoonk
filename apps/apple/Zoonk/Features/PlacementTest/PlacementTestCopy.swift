@@ -24,9 +24,6 @@ enum PlacementTestCopy {
     )
   }
 
-  static let retakeTomorrow = LocalizedStringResource(
-    "You undid these today. Answer again tomorrow to skip them.", table: "Onboarding")
-
   static func rangeFacts(_ ranges: [PlacementTestResult.SkillRange]) -> [String] {
     ranges.map { skillRange($0.skill, $0.range) }
   }

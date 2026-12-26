@@ -7,11 +7,11 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.GenerationSource
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Explanation
 import com.zoonk.api.models.Generation
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
@@ -19,12 +19,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 private const val GOAL_ID = "00000000-0000-4000-8000-000000000031"
@@ -49,11 +46,8 @@ class ExplainViewModelTest {
     private val writes = mutableListOf<String>()
     private var events = listOf<GenerationEvent>()
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun TestScope.viewModel(): ExplainViewModel {
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))

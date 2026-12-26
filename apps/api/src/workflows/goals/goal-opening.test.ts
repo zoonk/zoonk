@@ -35,6 +35,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { buildChapterIdentityKey } from "@zoonk/utils/identity-key";
 import { type FailureReport } from "@zoonk/utils/logger";
@@ -46,7 +47,7 @@ import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-g
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { openingCourseFixture } from "../../../../../packages/core/src/goals/_test-utils/opening-course";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import * as outlineSteps from "../courses/steps/course-outline-steps";
@@ -818,11 +819,7 @@ describe("a learn goal's opening", () => {
 
   it("finishes outlining the opening's course after lesson 1 is ready", async () => {
     const { goal } = await newGoal();
-    let release!: () => void;
-
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    const { promise: held, resolve: release } = Promise.withResolvers<null>();
 
     const outlines: Promise<unknown>[] = [];
     let outlining = false;
@@ -889,7 +886,7 @@ describe("a learn goal's opening", () => {
         })
         .where(eq(tables.goals.id, goal.id));
 
-      release();
+      release(null);
       await run;
       await Promise.all(outlines);
     }
@@ -912,11 +909,7 @@ describe("a learn goal's opening", () => {
 
   it("saves the opening chapter before starting the graph", async () => {
     const { goal } = await newGoal();
-    let release!: () => void;
-
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    const { promise: held, resolve: release } = Promise.withResolvers<null>();
 
     const save = openingSteps.saveOpeningChapterStep;
     let saving = false;
@@ -934,7 +927,7 @@ describe("a learn goal's opening", () => {
 
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
     } finally {
-      release();
+      release(null);
       await run;
     }
   });
@@ -1478,11 +1471,7 @@ describe("a learn goal's opening", () => {
     const { goal } = await newGoal();
     const other = await userFixture();
     const otherGoal = await goalFixture({ userId: other.id });
-    let release!: () => void;
-
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    const { promise: held, resolve: release } = Promise.withResolvers<null>();
 
     let otherReplanStarted = false;
 
@@ -1535,7 +1524,7 @@ describe("a learn goal's opening", () => {
 
       expect(otherReplanStarted).toBe(false);
     } finally {
-      release();
+      release(null);
       await run;
     }
   });

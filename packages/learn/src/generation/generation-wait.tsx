@@ -18,10 +18,8 @@ import { type PhaseStatus, getPhaseProgress } from "./_utils/phase-progress";
 import { GenerationFailureNotice } from "./generation-failure-notice";
 import { type GenerationKind, getGenerationKind } from "./generation-kinds";
 import { type GenerationRun, isFollowing } from "./generation-run";
-import { getActiveStepLabel } from "./generation-step-label";
+import { useGenerationStepLabel } from "./generation-step-label";
 import { useGenerationCopy } from "./use-generation-copy";
-
-export { GenerationFailureNotice } from "./generation-failure-notice";
 
 /**
  * The bar drifts from when the running stage started, as the run reported it, so a page loaded
@@ -171,33 +169,19 @@ function RunningWait({
   kind,
   run,
   since,
-  doneLabel,
   hasHeading,
 }: {
   kind: GenerationKind;
   run: GenerationRun;
   since?: number;
-  doneLabel?: string;
   hasHeading: boolean;
 }) {
-  const t = useExtracted();
   const copy = useGenerationCopy(kind);
   const definition = getGenerationKind(kind);
   const progress = getPhaseProgress({ definition, run });
   const value = useGenerationProgress({ kind, run, since });
   const done = progress.progress === 100;
-  const active = getActiveStepLabel({ copy: copy.phases, progress, run });
-
-  const ready =
-    doneLabel ??
-    t({
-      description:
-        "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
-      id: "studyItemDone",
-      message: "Done",
-    });
-
-  const status = done ? ready : (active ?? copy.name);
+  const status = useGenerationStepLabel({ kind, run }) ?? copy.name;
 
   return (
     <>
@@ -239,8 +223,6 @@ export function GenerationWaitAction({
 export function GenerationWait({
   barHasMainAction,
   children,
-  className,
-  doneLabel,
   kind,
   retryInBar = false,
   run,
@@ -248,9 +230,6 @@ export function GenerationWait({
 }: {
   barHasMainAction?: boolean;
   children?: React.ReactNode;
-  className?: string;
-  /** What the status line says once it's done, for a screen that stays then. */
-  doneLabel?: string;
   kind: GenerationKind;
   /** The screen owns the retry action. */
   retryInBar?: boolean;
@@ -263,7 +242,6 @@ export function GenerationWait({
 
   return (
     <GenerationTimeline
-      className={className}
       data-paused={failure === "connection" ? "" : undefined}
       data-stopped={failure && failure !== "connection" ? "" : undefined}
     >
@@ -279,13 +257,7 @@ export function GenerationWait({
       ) : (
         <GenerationTimelineHeader>
           {children}
-          <RunningWait
-            kind={kind}
-            run={run}
-            since={since}
-            doneLabel={doneLabel}
-            hasHeading={Boolean(children)}
-          />
+          <RunningWait kind={kind} run={run} since={since} hasHeading={Boolean(children)} />
         </GenerationTimelineHeader>
       )}
     </GenerationTimeline>

@@ -2,14 +2,10 @@
 
 import { useExtracted } from "next-intl";
 import { EnterButton } from "../../_components/enter-button";
-import { FINISH_READY_ID, FinishReady } from "../../_components/finish-ready";
+import { FINISH_READY_ID } from "../../_components/finish-ready";
 import { TaskActions } from "../../_components/task-layout";
 import { focusWhenLost } from "../../_utils/is-focus-lost";
 import { type QuestionBlockPhase } from "./question-block-state";
-
-export function FinishReadyBody({ phase }: { phase: QuestionBlockPhase }) {
-  return phase.kind === "finishReady" ? <FinishReady /> : null;
-}
 
 /** Completing it can prepare the rest of the day (AI work), so it waits for this tap. */
 export function FinishReadyActions({

@@ -5,12 +5,7 @@ import { type DifficultyBias } from "../../plans/path/plan-state";
 import { QUESTION_CAP } from "../question-cap";
 import { listAskedSets, takePracticeQuestions, toSetUnits } from "./practice-sets";
 
-export type PracticeItem = {
-  singleCourseReview?: boolean;
-  itemId: string;
-  setId?: string;
-  skillId: string;
-};
+export type PracticeItem = { itemId: string; setId?: string; skillId: string };
 
 type PracticeCandidate = Pick<
   Item,
@@ -36,7 +31,7 @@ function compareDifficulty({
   return difficultyBias === "harder" ? -gap : gap;
 }
 
-function comparePractice({
+export function comparePractice({
   a,
   b,
   difficultyBias,
@@ -72,19 +67,6 @@ function comparePractice({
   return (a.lastAnsweredAt?.getTime() ?? 0) - (b.lastAnsweredAt?.getTime() ?? 0);
 }
 
-export function compareDayPractice({
-  a,
-  b,
-  repeatOnlyMissed,
-  ...rules
-}: Parameters<typeof comparePractice>[0] & { repeatOnlyMissed: boolean }): number {
-  const unseenFirst = repeatOnlyMissed
-    ? Number(a.lastAnsweredAt !== null) - Number(b.lastAnsweredAt !== null)
-    : 0;
-
-  return unseenFirst || comparePractice({ a, b, ...rules });
-}
-
 /** Questions back within the day: the ones last missed first, then the longest since answered. */
 function compareRepeats({
   a,
@@ -113,20 +95,18 @@ type PracticeBank = {
 
 /** A skill's groups and lone questions, each a unit asked whole. `sets` holds only groups to ask. */
 export function listPracticeUnits({
-  bank: { items, lastAnswers, listeningSkillIds, ordered },
+  bank: { items, lastAnswers, ordered },
   isAsked,
-  isOne = false,
   sets,
   skillId,
 }: {
   bank: PracticeBank;
   isAsked: (itemId: string) => boolean;
-  isOne?: boolean;
   sets: readonly ItemSetPick[];
   skillId: string;
 }): PracticeUnit[] {
   return [
-    ...toSetUnits({ isOne, listeningSkillIds, ordered, sets, skillId }),
+    ...toSetUnits({ ordered, sets, skillId }),
     ...items
       .filter((item) => item.skillId === skillId && isAsked(item.id))
       .map((item) => ({

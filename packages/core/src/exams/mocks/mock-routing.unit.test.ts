@@ -1,42 +1,31 @@
 import { describe, expect, it } from "vitest";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { type MockCandidate } from "./mock-plan";
 import { toRouting } from "./mock-routing";
 
 function text(id: string, difficulty: number): MockCandidate[] {
-  return [0, 1].map((position) => ({
-    answered: false,
-    area: null,
-    difficulty,
-    itemFormat: "multipleChoice",
-    itemId: `${id}${position}`,
-    set: { id, position, size: 2 },
-    skillId: "skill",
-  }));
+  return [0, 1].map((position) =>
+    mockCandidate({ difficulty, itemId: `${id}${position}`, set: { id, position, size: 2 } }),
+  );
 }
 
 function single(id: string, difficulty: number): MockCandidate {
-  return {
-    answered: false,
-    area: null,
-    difficulty,
-    itemFormat: "multipleChoice",
-    itemId: id,
-    skillId: "skill",
-  };
+  return mockCandidate({ difficulty, itemId: id });
 }
 
 describe(toRouting, () => {
   it("keeps each subject's share in both routes when difficulties tie", () => {
     // The section's pool arrives mixed by subject, as orderNewFirst and the subject shares order it.
     const pool: MockCandidate[] = Array.from({ length: 12 }, (_, index) =>
-      ["Info", "Expression"].map((area) => ({
-        answered: false,
-        area,
-        difficulty: 0,
-        itemFormat: "trueFalse" as const,
-        itemId: `${area}-${index}`,
-        skillId: area,
-      })),
+      ["Info", "Expression"].map((area) =>
+        mockCandidate({
+          area,
+          difficulty: 0,
+          itemFormat: "trueFalse",
+          itemId: `${area}-${index}`,
+          skillId: area,
+        }),
+      ),
     ).flat();
 
     const routes = toRouting({ pool, wanted: 10 });
@@ -49,15 +38,14 @@ describe(toRouting, () => {
   });
 
   it("fills both routes with unseen questions before the oldest repeats", () => {
-    const pool: MockCandidate[] = [1, 2, 3, 4, 5].map((difficulty, index) => ({
-      answered: false,
-      area: null,
-      difficulty,
-      itemFormat: "trueFalse",
-      itemId: String(index),
-      skillId: "skill",
-      ...(index >= 2 && { lastMockUse: index }),
-    }));
+    const pool: MockCandidate[] = [1, 2, 3, 4, 5].map((difficulty, index) =>
+      mockCandidate({
+        difficulty,
+        itemFormat: "trueFalse",
+        itemId: String(index),
+        ...(index >= 2 && { lastMockUse: index }),
+      }),
+    );
 
     const routes = toRouting({ pool, wanted: 2 });
 
@@ -65,14 +53,9 @@ describe(toRouting, () => {
   });
 
   it.each([0, 3, 12])("keeps both routes disjoint with %i candidates", (size) => {
-    const pool: MockCandidate[] = Array.from({ length: size }, (_, index) => ({
-      answered: false,
-      area: null,
-      difficulty: index,
-      itemFormat: "trueFalse" as const,
-      itemId: String(index),
-      skillId: "skill",
-    }));
+    const pool: MockCandidate[] = Array.from({ length: size }, (_, index) =>
+      mockCandidate({ difficulty: index, itemFormat: "trueFalse", itemId: String(index) }),
+    );
 
     const routes = toRouting({ pool, wanted: 4 });
 
@@ -116,15 +99,14 @@ describe(toRouting, () => {
   });
 
   it("keeps the section's format mix in both routes when one format is harder", () => {
-    const pool: MockCandidate[] = Array.from({ length: 12 }, (_, index) => ({
-      answered: false,
-      area: null,
-      difficulty: index,
-      format: index < 6 ? "choice" : "numeric",
-      itemFormat: index < 6 ? ("multipleChoice" as const) : ("numeric" as const),
-      itemId: String(index),
-      skillId: "skill",
-    }));
+    const pool: MockCandidate[] = Array.from({ length: 12 }, (_, index) =>
+      mockCandidate({
+        difficulty: index,
+        format: index < 6 ? "choice" : "numeric",
+        itemFormat: index < 6 ? "multipleChoice" : "numeric",
+        itemId: String(index),
+      }),
+    );
 
     const routes = toRouting({
       pool,

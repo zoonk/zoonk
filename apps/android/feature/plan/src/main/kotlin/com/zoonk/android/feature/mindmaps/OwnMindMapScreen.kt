@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -62,20 +61,15 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.subscription.CreateAccountGate
 import com.zoonk.android.feature.subscription.SubscribeGate
@@ -91,14 +85,12 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LimitTier
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
@@ -114,7 +106,6 @@ import com.zoonk.api.models.NearMindMap
 import com.zoonk.api.models.OwnMindMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Locale
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
@@ -138,7 +129,6 @@ fun OwnMindMapScreen(
     val close: () -> Unit = { navigator.closeTask() }
     val resource = app.ownMindMaps.map[id]
     val state by resource.collectShown()
-    val scope = rememberCoroutineScope()
     val files = LocalContext.current.applicationContext.contentResolver
     val vm =
         viewModel(key = "own-mind-map-$id-${host.session.localId}") {
@@ -180,78 +170,47 @@ fun OwnMindMapScreen(
     }
     ActOn(vm.pictureSaved) { app.snackbars.show(if (it == PictureSave.Saved) R.string.mindmaps_saved else R.string.mindmaps_save_failed) }
 
-    when (val shown = state) {
-        is LoadState.Loaded -> {
-            val map = shown.value
-            FollowWhileDrawn(resource, map.onItsWay)
-            CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
-                OwnMindMapPage(
-                    map = map,
-                    state = OwnMapState(isGuest = guest, busy = vm.busy, sharing = vm.isSharing),
-                    actions =
-                        OwnMapActions(
-                            close = close,
-                            navigate = navigator::open,
-                            share = { vm.share(map.visibility == OwnMindMap.Visibility.PUBLIC, map.shareCode) },
-                            closeShare = vm::closeShare,
-                            stopSharing = vm::stopSharing,
-                            delete = vm::delete,
-                            savePicture = vm::savePicture,
-                            copied = {
-                                if (Build.VERSION.SDK_INT <
-                                    Build.VERSION_CODES.TIRAMISU
-                                ) {
-                                    app.snackbars.show(R.string.mindmaps_link_copied)
-                                }
-                            },
-                        ),
-                    maker = { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) },
-                    retry = {
-                        MapRetry(
-                            maker,
-                            map,
-                            navigator::open,
-                        ) { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) }
-                    },
-                    understand = { title ->
-                        UnderstandBox(title, goalWords, sender, navigator)
-                    },
-                )
-            }
-        }
-
-        is LoadState.Failed -> {
-            if (shown.error == ApiError.NotFound) {
-                TaskNotFound(navigator)
-            } else {
-                TaskScaffold(onClose = close) { LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, Modifier.padding(it)) }
-            }
-        }
-
-        LoadState.Empty -> {
-            TaskNotFound(navigator)
-        }
-
-        LoadState.Idle, LoadState.Loading -> {
-            TaskScaffold(onClose = close) { PageLoading(Modifier.padding(it), MaterialTheme.colorScheme.tertiary) }
-        }
-    }
-}
-
-/** The API's pace for a map on its way: read it again every 3 seconds while the screen is started. */
-@Composable
-private fun FollowWhileDrawn(
-    resource: Resource<OwnMindMap>,
-    onItsWay: Boolean,
-) {
-    if (!onItsWay) return
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(resource, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+    MapLoaded(state, navigator, onRetry = { resource.refresh() }) { map ->
+        // The API's pace for a map on its way.
+        WhileShown(map.onItsWay, resource) {
             while (true) {
                 delay(3.seconds)
                 resource.refresh()
             }
+        }
+        CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
+            OwnMindMapPage(
+                map = map,
+                state = OwnMapState(isGuest = guest, busy = vm.busy, sharing = vm.isSharing),
+                actions =
+                    OwnMapActions(
+                        close = close,
+                        navigate = navigator::open,
+                        share = { vm.share(map.visibility == OwnMindMap.Visibility.PUBLIC, map.shareCode) },
+                        closeShare = vm::closeShare,
+                        stopSharing = vm::stopSharing,
+                        delete = vm::delete,
+                        savePicture = vm::savePicture,
+                        copied = {
+                            if (Build.VERSION.SDK_INT <
+                                Build.VERSION_CODES.TIRAMISU
+                            ) {
+                                app.snackbars.show(R.string.mindmaps_link_copied)
+                            }
+                        },
+                    ),
+                maker = { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) },
+                retry = {
+                    MapRetry(
+                        maker,
+                        map,
+                        navigator::open,
+                    ) { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) }
+                },
+                understand = { title ->
+                    UnderstandBox(title, goalWords, sender, navigator)
+                },
+            )
         }
     }
 }
@@ -268,42 +227,12 @@ private fun UnderstandBox(
     navigator: AppNavigator,
 ) {
     val locale = currentLocale()
-    val understand = understandWords(title)
+    val understand = stringResource(R.string.mindmaps_learn_about, title)
     LaunchedEffect(understand) { if (words.text.isEmpty()) words.edit { replace(0, length, understand) } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalBox(state = words, onSubmit = { sender.send(it, locale.language) }, isSubmitting = sender.isSending, placeholder = title)
-        GoalErrorAlert(
-            sender.error,
-            onCreateAccount = { navigator.open(AppRoute.Login) },
-            onOpenPlan = { navigator.open(AppRoute.Plan()) },
-            onSubscribe = { navigator.open(AppRoute.Subscription) },
-        )
+        GoalErrorAlert(sender.error, navigator::open)
     }
-}
-
-/** The goal box's words under a finished map: "understand" its title, or "learn about" it quoted whole when it's a question. */
-@Composable
-internal fun understandWords(title: String): String =
-    if (isQuestion(title)) {
-        stringResource(R.string.mindmaps_learn_about_question, title)
-    } else {
-        stringResource(R.string.mindmaps_understand_title, inSentence(title, currentLocale()))
-    }
-
-/** Main's `isQuestion`: a title asked as a question, in any script's question mark. */
-internal fun isQuestion(title: String): Boolean = title.any { it == '?' || it == '？' || it == '¿' }
-
-/**
- * A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a name like "DNA", or in
- * German, which capitalizes every noun.
- */
-internal fun inSentence(
-    title: String,
-    locale: Locale,
-): String {
-    val words = title.trimEnd('.', '?', '!')
-    val lower = locale.language != "de" && words.length > 1 && words[0].isUpperCase() && words[1].isLowerCase()
-    return if (lower) words.substring(0, 1).lowercase(locale) + words.substring(1) else words
 }
 
 internal data class OwnMapState(
@@ -759,7 +688,6 @@ private fun StopHeader(
     )
 }
 
-/** A request that made no map: why, in a heading and a line, and the box to ask again. */
 @Composable
 private fun NoMap(
     title: Int,
@@ -770,7 +698,6 @@ private fun NoMap(
     maker(Modifier)
 }
 
-/** The map's menu in the top bar: stopping a private link while it's shared, and deleting the map. */
 @Composable
 private fun MapMenu(
     map: OwnMindMap,
@@ -803,7 +730,6 @@ private fun MapMenu(
     }
 }
 
-/** A private map's link: who can open it, the link itself, the way to copy it, and the way to stop it. */
 @Composable
 private fun ShareSheet(
     map: OwnMindMap,

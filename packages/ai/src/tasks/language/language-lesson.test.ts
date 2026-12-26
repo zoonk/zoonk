@@ -8,8 +8,6 @@ import {
 } from "./language-lesson";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./language-lesson.prompt.md", () => ({
   default:
     "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#wholeLesson}}WordRules.{{/wholeLesson}}{{#patternTable}}TableRules.{{/patternTable}}ConversationRules.",

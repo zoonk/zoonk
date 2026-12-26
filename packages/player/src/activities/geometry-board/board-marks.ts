@@ -1,4 +1,4 @@
-type Vector = { x: number; y: number };
+import { type Vector } from "./board-geometry";
 
 const HALF_TURN = 180;
 const LABEL_GAP = 14;

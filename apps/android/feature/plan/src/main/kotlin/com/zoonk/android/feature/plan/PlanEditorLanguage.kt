@@ -3,7 +3,6 @@ package com.zoonk.android.feature.plan
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -21,7 +20,6 @@ import com.zoonk.android.ui.format.factsLine
 internal fun PlanAimChoices(
     page: PlanEditorState,
     edits: PlanEdits,
-    modifier: Modifier = Modifier,
 ) {
     val languageAim = page.plan.languageAim ?: return
     val aim = languageAim.aim?.value ?: return
@@ -35,7 +33,7 @@ internal fun PlanAimChoices(
     val pending = edits.isPending(PlanPart.Aim)
     val title = languageAimTitle(LocalResources.current, languageAim.targetLanguage, currentLocale())
 
-    LanguageSection(title, modifier, failed = edits.hasFailed(PlanPart.Aim)) {
+    LanguageSection(title, failed = edits.hasFailed(PlanPart.Aim)) {
         ChoiceList(
             choices =
                 languageAim.choices.map { choice ->
@@ -62,7 +60,6 @@ internal fun PlanAimChoices(
 internal fun PlanLanguageFocus(
     page: PlanEditorState,
     edits: PlanEdits,
-    modifier: Modifier = Modifier,
 ) {
     val focus = page.plan.languageFocus?.value ?: return
     val asked =
@@ -73,7 +70,7 @@ internal fun PlanLanguageFocus(
             ?.focus
     val pending = edits.isPending(PlanPart.LanguageFocus)
 
-    LanguageSection(stringResource(R.string.plan_focus_title), modifier, failed = edits.hasFailed(PlanPart.LanguageFocus)) {
+    LanguageSection(stringResource(R.string.plan_focus_title), failed = edits.hasFailed(PlanPart.LanguageFocus)) {
         LanguageFocusChoices(
             value = asked ?: focus,
             callsRequirePlus = page.plan.access.callsRequirePlus == true,
@@ -87,11 +84,10 @@ internal fun PlanLanguageFocus(
 @Composable
 private fun LanguageSection(
     title: String,
-    modifier: Modifier,
     failed: Boolean,
     content: @Composable () -> Unit,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(title)
         content()
         if (failed) SaveFailedText()

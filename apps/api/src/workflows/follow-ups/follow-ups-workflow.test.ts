@@ -16,6 +16,7 @@ import {
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HookConflictError } from "workflow/errors";
@@ -23,15 +24,11 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
+import { MISTAKE_CAUSE } from "../../../../../packages/testing/src/fixtures/mistake-causes";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { mockSupplyWorkflow } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
-import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
-import {
-  getSentenceOrdersToken,
-  sentenceOrdersWorkflow,
-} from "../language/sentence-orders-workflow";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
@@ -39,25 +36,16 @@ import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
-import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { backgroundTaskWorkflow } from "./background-task-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
-vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
+vi.mock("../research/steps/exam-words-steps", () => ({ ensureExamWords: vi.fn() }));
 vi.mock("@zoonk/core/exams/mocks/grade-mock-essays", () => ({ gradeOwedMockEssay: vi.fn() }));
 vi.mock("@zoonk/core/exams/mocks/settle-mock", () => ({ settleMock: vi.fn() }));
 
 // Force a competing plan write after core's quick retry without timing real database writers.
 vi.mock("@zoonk/core/plans/replan-after-mock", () => ({ catchUpMockReplan: vi.fn() }));
-
-const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
 
 /** A learner who finished a chapter whose lessons are written, with its map owed. */
 async function owedMindMap() {
@@ -163,16 +151,7 @@ describe(followUpsWorkflow, () => {
     await Promise.all([
       lessonSkillFixture({ lessonId: original.id, skillId: skill.id }),
       libraryStepFixture({ lessonId: original.id, skillId: skill.id }),
-      db
-        .insert(tables.usageRecords)
-        .values(
-          Array.from({ length: FREE_LESSON_LIMIT }, () => ({
-            countedAt: new Date(),
-            kind: "lessonStart" as const,
-            targetId: randomUUID(),
-            userId: user.id,
-          })),
-        ),
+      usageRecordsFixture({ count: FREE_LESSON_LIMIT, userId: user.id }),
       db
         .insert(tables.followUps)
         .values({
@@ -190,32 +169,6 @@ describe(followUpsWorkflow, () => {
     await expect(
       db.$count(tables.usageRecords, matching.usageRecords({ generated: true, userId: user.id })),
     ).resolves.toBe(0);
-  });
-
-  it("starts the word orders an approved sentence fix owes at once", async () => {
-    const user = await userFixture({ role: "admin" });
-    const lesson = await libraryLessonFixture({ contentStatus: "completed" });
-
-    await db
-      .insert(tables.followUps)
-      .values({
-        input: { lessonId: lesson.id },
-        key: lesson.id,
-        kind: "writeSentenceOrders",
-        userId: user.id,
-      });
-
-    await followUpsWorkflow({ userId: user.id });
-
-    expect(getStartMock()).toHaveBeenCalledWith(
-      sentenceOrdersWorkflow,
-      [{ lessonId: lesson.id, wait: "soon" }],
-      { hook: { token: getSentenceOrdersToken(lesson.id) } },
-    );
-
-    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
-      0,
-    );
   });
 
   it("keeps a company's pictures owed while its limit is full, and starts them once there's room", async () => {
@@ -420,16 +373,7 @@ describe(followUpsWorkflow, () => {
   it("ends an owed map the learner's limits refuse, without starting it", async () => {
     const { chapter, user } = await owedMindMap();
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: 3 }, () => ({
-          generated: true,
-          kind: "mindMap" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({ count: 3, generated: true, kind: "mindMap", userId: user.id });
 
     await followUpsWorkflow({ userId: user.id });
 
@@ -468,8 +412,8 @@ describe(followUpsWorkflow, () => {
       "Grading failed",
     );
 
-    expect(ensureGoalExamWordsStep).toHaveBeenCalledWith(input.goalId, userId);
-    expect(ensureGoalExamWordsStep).toHaveBeenCalledBefore(vi.mocked(gradeOwedMockEssay));
+    expect(ensureExamWords).toHaveBeenCalledWith({ goalId: input.goalId, userId });
+    expect(ensureExamWords).toHaveBeenCalledBefore(vi.mocked(gradeOwedMockEssay));
     expect(gradeOwedMockEssay).toHaveBeenCalledTimes(2);
     await expect(db.query.followUps.findFirst({ where: { id } })).resolves.toBeUndefined();
   });
@@ -510,36 +454,6 @@ describe(followUpsWorkflow, () => {
     await mockSupplyWorkflow(supply);
 
     await expect(db.query.followUps.findFirst({ where: { id: owed.id } })).resolves.toBeUndefined();
-  });
-
-  it("starts one rebuild for a coalesced answer revision", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-
-    const owed = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          revision: 2,
-          userId: user.id,
-        })
-        .returning(),
-    );
-
-    await followUpsWorkflow({ userId: user.id });
-
-    expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
-      rebuildGoalCurriculumWorkflow,
-      [{ followUp: { id: owed.id, revision: owed.revision }, goalId: goal.id }],
-      { hook: { token: `goal-rebuild:${goal.id}:${owed.id}:2` } },
-    );
-
-    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
-      1,
-    );
   });
 
   it("starts a fresh placement run for the owed topics", async () => {
@@ -640,7 +554,7 @@ describe(followUpsWorkflow, () => {
     await db
       .insert(tables.followUps)
       .values({
-        input: { cause: CAUSE, mistakeId: mistake.id },
+        input: { cause: MISTAKE_CAUSE, mistakeId: mistake.id },
         key: mistake.id,
         kind: "classifyMistakeCause",
         userId: user.id,

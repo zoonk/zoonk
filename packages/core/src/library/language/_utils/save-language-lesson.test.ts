@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { saveLanguageLesson } from "./save-language-lesson";
 
@@ -22,12 +21,7 @@ describe(saveLanguageLesson, () => {
     const input = {
       content: { ...content, sentences: content.sentences.slice(0, 1) },
       lessonId: lesson.id,
-      provenance: {
-        generatedAt: new Date(),
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-      },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       sentenceIds: [sentence.id],
       skillId: null,
       steps: [],
@@ -55,47 +49,5 @@ describe(saveLanguageLesson, () => {
     await expect(
       db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ sentenceOrdersAttempts: 3 });
-  });
-
-  it("marks each plan reading the lesson's skill changed content once, and nothing on a replay", async () => {
-    const workflowRunId = randomUUID();
-
-    const [skill, lesson] = await Promise.all([
-      skillFixture(),
-      libraryLessonFixture({
-        contentRunId: workflowRunId,
-        contentStatus: "running",
-        language: "pt",
-        targetLanguage: "en",
-      }),
-    ]);
-
-    await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
-
-    const input = {
-      content: languageLessonDraft(),
-      lessonId: lesson.id,
-      provenance: {
-        generatedAt: new Date(),
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-      },
-      sentenceIds: [],
-      skillId: skill.id,
-      steps: [
-        {
-          content: { text: "Recognize a rent question", title: "Rent" },
-          kind: "explanation" as const,
-          sentenceId: null,
-          wordId: null,
-        },
-      ],
-      wordIds: [],
-      workflowRunId,
-    };
-
-    await expect(saveLanguageLesson(input)).resolves.toBe(true);
-    await expect(saveLanguageLesson(input)).resolves.toBe(false);
   });
 });

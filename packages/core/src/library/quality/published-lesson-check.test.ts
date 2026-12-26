@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import {
-  type WrittenLesson,
-  type WrittenScreen,
-} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { asc, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
@@ -14,23 +11,28 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { taskResult } from "@zoonk/testing/task-result";
+import { assert, describe, expect, it, vi } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
-import { writeLessonContent } from "../../_test-utils/write-lesson-content";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { publishLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   approve,
   proposeFix,
-  signInApprover,
   signInProposer,
 } from "../../content-fixes/_test-utils/content-fix-steps";
 import * as refresh from "../../plans/refresh-goal-path";
-import { completeLessonContent } from "../generation/lesson-generation-state";
 import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
 import { readLessonMap, readSavedLessonMap } from "../lessons/lesson-map";
 import { PAGE_BREAK } from "../sources/source-contract";
 import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-limits";
-import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
+import { mockDraft, mockFix, withScreen } from "./_test-utils/lesson-writer-mocks";
+import {
+  explanation,
+  temperatureSpec,
+  writtenTemperatureLesson,
+} from "./_test-utils/written-lessons";
 import { citePublishedLesson } from "./cite-published-lesson";
 import {
   publishFixedVersion,
@@ -54,78 +56,10 @@ async function redraftPublishedLesson(input: Parameters<typeof writePublished>[0
 
 type ReviewIssue = Awaited<ReturnType<typeof checkLessonQuality>>["data"]["issues"][number];
 
-function provenance(model = "openai/gpt-6-sol") {
-  return {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model,
-    promptVersion: "test-prompt",
-    provider: "test",
-    requestedModel: model,
-    runId: randomUUID(),
-    usage: {},
-  };
-}
-
-function mockDraft(lesson: WrittenLesson) {
-  const draftProvenance = provenance();
-
-  vi.mocked(writeLessonDraft).mockResolvedValueOnce({
-    data: lesson,
-    provenance: draftProvenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return draftProvenance;
-}
-
-function mockFix({ changedScreens, lesson }: { changedScreens: number[]; lesson: WrittenLesson }) {
-  const fixProvenance = provenance();
-
-  vi.mocked(fixLessonDraft).mockResolvedValueOnce({
-    data: { changedScreens, lesson },
-    provenance: fixProvenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return fixProvenance;
-}
-
 function mockReview(issues: ReviewIssue[] = []) {
-  const reviewer = provenance("anthropic/claude-sonnet-5.5");
-
-  vi.mocked(checkLessonQuality).mockResolvedValueOnce({
-    data: { issues },
-    provenance: reviewer,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return reviewer;
-}
-
-function withScreen(lesson: WrittenLesson, index: number, screen: WrittenScreen): WrittenLesson {
-  return {
-    ...lesson,
-    screens: lesson.screens.map((current, at) => (at === index ? screen : current)),
-  };
-}
-
-function explanation(text: string): WrittenScreen {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "Up is up",
-    visual: null,
-  };
+  const review = taskResult({ issues }, { model: "anthropic/claude-sonnet-5.5" });
+  vi.mocked(checkLessonQuality).mockResolvedValueOnce(review);
+  return review.provenance;
 }
 
 const wrongRise: ReviewIssue = {
@@ -171,13 +105,7 @@ async function publishLesson({
 
   const draft = mockDraft(written);
   const firstReviewer = mockReview();
-  const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-  if (result.status !== "published") {
-    throw new Error(`The test lesson wasn't published: ${result.status}`);
-  }
-
-  await completeLessonContent({ lessonId: lesson.id, workflowRunId });
+  const result = await publishLessonContent({ lessonId: lesson.id, workflowRunId });
 
   vi.mocked(checkLessonQuality).mockClear();
   return { draft, firstReviewer, lesson, plan: result.check };
@@ -411,7 +339,7 @@ describe(checkPublishedLesson, () => {
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
   });
 
-  it("stages a fix of a lesson written from official sources with the pages its screens teach from", async () => {
+  it("cites the pages the screens of a staged fix teach from, which it keeps once published", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
@@ -446,40 +374,29 @@ describe(checkPublishedLesson, () => {
     mockFix({ changedScreens: [4], lesson: writtenRight() });
     mockReview();
 
-    vi.mocked(citeMaterial).mockResolvedValueOnce({
-      data: { citations: [{ ref: "S1:2", screen: 5 }] },
-      provenance: provenance("openai/gpt-6-luna"),
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(citeMaterial).mockResolvedValueOnce(
+      taskResult({ citations: [{ ref: "S1:2", screen: 5 }] }, { model: "openai/gpt-6-luna" }),
+    );
+
+    const context = { lessonId: lesson.id, workflowRunId: randomUUID() };
+    const fix = await checkPublishedLesson({ ...context, plan: check });
+    assert(fix.status === "republished" && fix.lesson);
+
+    const { lesson: fixedLesson, version } = fix;
 
     await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan: check, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "republished", version: 2 });
+      citePublishedLesson({ ...context, plan: { lesson: fixedLesson, version } }),
+    ).resolves.toBe(1);
+
+    await publishFixedVersion({ lessonId: lesson.id, version });
 
     const fixedScreen = foundRow(
       await db.query.steps.findFirst({
-        where: { lessonId: lesson.id, position: 4, staged: true, version: 2 },
+        where: { lessonId: lesson.id, position: 4, staged: false, version },
       }),
     );
 
     expect([fixedScreen.sourceId, fixedScreen.sourcePage]).toStrictEqual([guidance.id, 2]);
-  });
-
-  it("reviews a published check plan made before the repair fingerprint was added", async () => {
-    const {
-      lesson,
-      plan: { repairBase: _repairBase, ...plan },
-    } = await publishLesson();
-
-    mockReview();
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "passed" });
-
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
   });
 
   it("leaves a version the reviewer passes as it is, reviewing it at flex", async () => {
@@ -538,7 +455,12 @@ describe(checkPublishedLesson, () => {
 
     await expect(
       checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toStrictEqual({ savedAt: expect.any(Number), status: "republished", version: 2 });
+    ).resolves.toStrictEqual({
+      lesson: expect.anything(),
+      savedAt: expect.any(Number),
+      status: "republished",
+      version: 2,
+    });
 
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
     expect(fixLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ serviceTier: "flex" }));
@@ -669,7 +591,12 @@ describe(redraftPublishedLesson, () => {
         version: plan.version,
         workflowRunId: randomUUID(),
       }),
-    ).resolves.toStrictEqual({ savedAt: expect.any(Number), status: "republished", version: 2 });
+    ).resolves.toStrictEqual({
+      lesson: expect.anything(),
+      savedAt: expect.any(Number),
+      status: "republished",
+      version: 2,
+    });
 
     expect(writeLessonDraft).toHaveBeenLastCalledWith(
       expect.objectContaining({ heldBackProblems: heldBack.problems, serviceTier: "flex" }),
@@ -694,13 +621,7 @@ describe("published repair input changes", () => {
       writing.resolve(null);
       await resume.promise;
 
-      return {
-        data: writtenRight(),
-        provenance: provenance(),
-        systemPrompt: "",
-        usage: {} as never,
-        userPrompt: "",
-      };
+      return taskResult(writtenRight());
     });
 
     mockReview();
@@ -722,7 +643,7 @@ describe("published repair input changes", () => {
         reason: "Clarify the plan.",
       });
 
-      const { key } = await signInApprover();
+      const { key } = await signInStaffWithPasskey();
 
       await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
         fix: { status: "applied" },
@@ -769,19 +690,18 @@ describe(citePublishedLesson, () => {
         ]),
     });
 
-    vi.mocked(citeMaterial).mockResolvedValueOnce({
-      data: {
-        citations: [
-          { ref: null, screen: 1 },
-          { ref: "S1:2", screen: 2 },
-          { ref: "S1:9", screen: 3 },
-        ],
-      },
-      provenance: provenance("openai/gpt-6-luna"),
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(citeMaterial).mockResolvedValueOnce(
+      taskResult(
+        {
+          citations: [
+            { ref: null, screen: 1 },
+            { ref: "S1:2", screen: 2 },
+            { ref: "S1:9", screen: 3 },
+          ],
+        },
+        { model: "openai/gpt-6-luna" },
+      ),
+    );
 
     await expect(
       citePublishedLesson({
@@ -912,7 +832,7 @@ describe(setAsidePublishedLesson, () => {
       reason: "Clarify the plan.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(

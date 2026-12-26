@@ -10,24 +10,17 @@ import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
  * order needs no words.
  */
 export function ActivityBarAction({
-  busy = false,
   children,
   disabled = false,
   onPress,
 }: {
-  busy?: boolean;
   children: string;
   disabled?: boolean;
   onPress: () => void;
 }) {
   return (
     <MainActionInBar>
-      <EnterButton
-        busy={busy}
-        data-slot="activity-bar-action"
-        disabled={disabled}
-        onClick={onPress}
-      >
+      <EnterButton data-slot="activity-bar-action" disabled={disabled} onClick={onPress}>
         <TaskActionLabel>{children}</TaskActionLabel>
       </EnterButton>
     </MainActionInBar>

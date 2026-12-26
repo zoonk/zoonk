@@ -63,7 +63,6 @@ export type DrawingRows = {
   find: () => Promise<DrawingRow | null>;
   /** Updates the map only where the filter still holds, so a run that lost the map writes nothing. */
   update: (args: { data: DrawingData; where: DrawingWhere }) => Promise<number>;
-  /** Names the map in errors and logs. */
   label: string;
 };
 
@@ -74,12 +73,8 @@ export function toDrawingContext({
   analytics: MindMapAnalytics;
   libraryOnly: boolean;
 }): AiGenerationContext {
-  return {
-    contentScope: libraryOnly ? "shared" : "personal",
-    distinctId: analytics.distinctId,
-    goalId: analytics.goalId,
-    traceId: analytics.runId,
-  };
+  const { runId, ...context } = analytics;
+  return { ...context, contentScope: libraryOnly ? "shared" : "personal", traceId: runId };
 }
 
 const NO_IMAGE = {

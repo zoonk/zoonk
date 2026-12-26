@@ -349,7 +349,6 @@ struct MindMapRow: View {
   }
 }
 
-/// The row's leading square: the map's thumbnail once it's drawn, otherwise a dashed slot.
 enum MindMapSlotMetrics {
   static let side: CGFloat = 48
 }
@@ -512,14 +511,16 @@ struct MindMapRowContent: View {
     if let value = map.value {
       MindMapRow(goalId: goalId, map: value, place: place)
     } else {
-      MarkedRow(alignment: place.isMindMapsPage ? .center : .firstTextBaseline) {
-        MindMapSlot {
+      MarkedRow(alignment: .firstTextBaseline) {
+        // The mark the loaded row starts with, so nothing moves as the map arrives.
+        Group {
           if case .failed = map.state {
             KindMark(kind: .mindMap)
           } else {
-            ProgressView()
+            ProgressView().controlSize(.small)
           }
         }
+        .markColumn()
       } content: {
         placeholder
           .typeStyle(.rowTitle)

@@ -16,7 +16,7 @@ import {
   OnboardingHeading,
   OnboardingTitle,
 } from "./onboarding-frame";
-import { OnboardingRailProvider } from "./onboarding-rail";
+import { OnboardingRailContext } from "./onboarding-rail";
 import { StartOverMenuSkeleton } from "./start-over-menu";
 import { StepLoading } from "./steps/step-parts";
 
@@ -101,7 +101,7 @@ export function StartSentGoal({
 
 export function StartWaitSkeleton() {
   return (
-    <OnboardingRailProvider rail={<RailSkeleton />}>
+    <OnboardingRailContext value={<RailSkeleton />}>
       <OnboardingFrame>
         <OnboardingColumn aria-busy="true">
           <Skeleton className="h-11 w-3/5 self-end rounded-xl rounded-br-sm" />
@@ -119,7 +119,7 @@ export function StartWaitSkeleton() {
           </div>
         </OnboardingColumn>
       </OnboardingFrame>
-    </OnboardingRailProvider>
+    </OnboardingRailContext>
   );
 }
 
@@ -170,7 +170,7 @@ function LevelSkeleton() {
 
 export function StepsSkeleton() {
   return (
-    <OnboardingRailProvider rail={<RailSkeleton />}>
+    <OnboardingRailContext value={<RailSkeleton />}>
       <OnboardingFrame
         bar={{ backDisabled: true, end: <StartOverMenuSkeleton />, onBack: () => null }}
       >
@@ -178,7 +178,7 @@ export function StepsSkeleton() {
           <LevelSkeleton />
         </OnboardingColumn>
       </OnboardingFrame>
-    </OnboardingRailProvider>
+    </OnboardingRailContext>
   );
 }
 

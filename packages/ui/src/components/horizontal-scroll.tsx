@@ -1,6 +1,6 @@
 "use client";
 
-import { revealFocused } from "@zoonk/ui/lib/scroll-overflow";
+import { observeScrollBox, revealFocused } from "@zoonk/ui/lib/scroll-overflow";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -64,20 +64,11 @@ function HorizontalScroll({
 
     const update = () => onScrollChange();
 
-    update();
-
-    // The content is watched too: typing a longer line widens it without resizing the box.
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-
-    for (const child of el.children) {
-      observer.observe(child);
-    }
-
     el.addEventListener("scroll", update, { passive: true });
+    const stop = observeScrollBox({ box: el, check: update });
 
     return () => {
-      observer.disconnect();
+      stop();
       el.removeEventListener("scroll", update);
     };
   }, []);

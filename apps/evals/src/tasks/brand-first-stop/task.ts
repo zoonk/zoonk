@@ -1,4 +1,6 @@
+import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { usesAny } from "@/lib/words";
 import {
   type QuickChart,
   type QuickExplanation,
@@ -7,6 +9,7 @@ import {
 } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { checkQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation-checks";
 import { toCheckedChart } from "@zoonk/core/brands/problems/file-numbers";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { type BrandFirstStopExpected, TEST_CASES } from "./test-cases";
 
@@ -22,6 +25,7 @@ const checkFirstStop: TaskCodeChecks<BrandFirstStopExpected> = ({ output, testCa
   const { material } = testCase.userInput as QuickExplanationParams;
   const { absent = [], chart: wantsChart } = testCase.expected ?? {};
   const flaws = checkQuickExplanation(story);
+  const text = collectJsonStrings({ chart, story }).join("\n");
 
   const drawn =
     chart && material && toCheckedChart({ chart, file: { id: "file", text: material } });
@@ -30,18 +34,10 @@ const checkFirstStop: TaskCodeChecks<BrandFirstStopExpected> = ({ output, testCa
     { passed: flaws.length === 0, problem: flaws.join(" ") },
     { passed: !chart || Boolean(drawn), problem: "The chart has a number the file doesn't" },
     { passed: !wantsChart || chart !== null, problem: "No chart of the file's numbers" },
-    ...absent.map((word) => ({
-      passed: !output.toLowerCase().includes(word),
-      problem: `Holds "${word}"`,
-    })),
+    ...absent.map((word) => ({ passed: !usesAny(text, [word]), problem: `Holds "${word}"` })),
   ];
 
-  return {
-    judgedOutput: output,
-    passed: checks.filter((check) => check.passed).length,
-    problems: checks.filter((check) => !check.passed).map((check) => check.problem),
-    total: checks.length,
-  };
+  return summarizeChecks(checks);
 };
 
 const CRITERIA = [

@@ -5,7 +5,7 @@ import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 import { CHECK_SLOW_MS } from "@zoonk/learn/_components/check-note";
 import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
 import { settleWithin } from "@zoonk/utils/timeout";
-import { type Dispatch, useCallback, useRef } from "react";
+import { type Dispatch, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { type UnsentAnswer } from "./_utils/unsent-answers";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
@@ -86,164 +86,146 @@ export function useStepGrading(options: Grading) {
 
   const submitRetry = usePracticeRetry(options);
 
-  const recordInBackground = useCallback(
-    ({ answer, attemptId, isCorrect, step }: RecordContext) => {
-      hold({
-        answer,
-        answeredAt: new Date().toISOString(),
-        attemptId,
-        durationMs: getAnswerDurationMs(state.stepStartedAt),
-        isCorrect,
-        stepId: step.id,
-        usedHelp: state.helped.includes(step.id),
-      });
-    },
-    [hold, state.helped, state.stepStartedAt],
-  );
-
-  const gradeOnServer = useCallback(
-    async ({
+  const recordInBackground = ({ answer, attemptId, isCorrect, step }: RecordContext) => {
+    hold({
       answer,
-      answerText: localAnswerText,
-      step,
-    }: CheckContext & { answerText?: string | null }) => {
-      const durationMs = getAnswerDurationMs(state.stepStartedAt);
-      dispatch({ stepId: step.id, type: "checkStarted" });
-      const usedHelp = state.helped.includes(step.id);
-      const answerText = localAnswerText ?? ("text" in answer ? answer.text : "");
-      const attempt = startAttempt({ answer, key: step.id });
+      answeredAt: new Date().toISOString(),
+      attemptId,
+      durationMs: getAnswerDurationMs(state.stepStartedAt),
+      isCorrect,
+      stepId: step.id,
+      usedHelp: state.helped.includes(step.id),
+    });
+  };
 
-      const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.typed, () =>
-        keepGrade({
-          request: ensureRun().then((run) =>
-            run
-              ? adapters.checkStep({
-                  answer,
-                  attemptId: attempt.id,
-                  durationMs,
-                  runId: run.runId,
-                  stepId: step.id,
-                  usedHelp,
-                })
-              : null,
-          ),
-          stepId: step.id,
-        }),
-      );
+  const gradeOnServer = async ({
+    answer,
+    answerText: localAnswerText,
+    step,
+  }: CheckContext & { answerText?: string | null }) => {
+    const durationMs = getAnswerDurationMs(state.stepStartedAt);
+    dispatch({ stepId: step.id, type: "checkStarted" });
+    const usedHelp = state.helped.includes(step.id);
+    const answerText = localAnswerText ?? ("text" in answer ? answer.text : "");
+    const attempt = startAttempt({ answer, key: step.id });
 
-      if (outcome?.status === "checked") {
-        attempt.confirm();
+    const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.typed, () =>
+      keepGrade({
+        request: ensureRun().then((run) =>
+          run
+            ? adapters.checkStep({
+                answer,
+                attemptId: attempt.id,
+                durationMs,
+                runId: run.runId,
+                stepId: step.id,
+                usedHelp,
+              })
+            : null,
+        ),
+        stepId: step.id,
+      }),
+    );
 
-        if (outcome.result.practiceStatus === "deferred") {
-          dispatch({ stepId: step.id, type: "practiceDeferred" });
-          return;
-        }
+    if (outcome?.status === "checked") {
+      attempt.confirm();
 
-        dispatch({
-          counts: outcome.result.checked,
-          result: fromServerCheck({ answerText, result: outcome.result }),
-          stepId: step.id,
-          type: "checkResolved",
-        });
-
-        void resendUnsaved();
+      if (outcome.result.practiceStatus === "deferred") {
+        dispatch({ stepId: step.id, type: "practiceDeferred" });
         return;
       }
 
-      dispatch({ stepId: step.id, type: "checkFailed" });
-    },
-    [
-      adapters,
-      dispatch,
-      ensureRun,
-      keepGrade,
-      resendUnsaved,
-      startAttempt,
-      state.helped,
-      state.stepStartedAt,
-    ],
-  );
+      dispatch({
+        counts: outcome.result.checked,
+        result: fromServerCheck({ answerText, result: outcome.result }),
+        stepId: step.id,
+        type: "checkResolved",
+      });
+
+      void resendUnsaved();
+      return;
+    }
+
+    dispatch({ stepId: step.id, type: "checkFailed" });
+  };
 
   // After a missed start, grade every later take on this step as heard.
   const missedStartRef = useRef<string | null>(null);
 
-  const submitSpokenAnswer = useCallback(
-    async ({
-      attemptId,
-      audio,
-      durationMs: spokenMs,
-      micStartupMs,
-      stepId,
-    }: {
-      attemptId: string;
-      audio: Blob;
-      durationMs: number;
-      micStartupMs?: number;
-      stepId: string;
-    }) => {
-      const step = state.steps[stepId];
+  const submitSpokenAnswer = async ({
+    attemptId,
+    audio,
+    durationMs: spokenMs,
+    micStartupMs,
+    stepId,
+  }: {
+    attemptId: string;
+    audio: Blob;
+    durationMs: number;
+    micStartupMs?: number;
+    stepId: string;
+  }) => {
+    const step = state.steps[stepId];
 
-      if (!step || !adapters.gradeSpokenAnswer || state.phase !== "playing") {
-        return;
-      }
+    if (!step || !adapters.gradeSpokenAnswer || state.phase !== "playing") {
+      return;
+    }
 
-      dispatch({ stepId, type: "checkStarted" });
-      const { gradeSpokenAnswer } = adapters;
-      const measured = micStartupMs !== undefined && missedStartRef.current !== stepId;
+    dispatch({ stepId, type: "checkStarted" });
+    const { gradeSpokenAnswer } = adapters;
+    const measured = micStartupMs !== undefined && missedStartRef.current !== stepId;
 
-      const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.spoken, () =>
-        keepGrade({
-          request: ensureRun().then((run) =>
-            run
-              ? gradeSpokenAnswer({
-                  attemptId,
-                  audio,
-                  durationMs: spokenMs,
-                  ...(measured && { micStartupMs }),
-                  stepId,
-                })
-              : null,
-          ),
-          stepId,
-        }),
-      );
-
-      if (outcome?.status === "graded") {
-        dispatch({
-          counts: outcome.grade.checked !== false,
-          result: fromSpokenGrade({ audio, grade: outcome.grade, step }),
-          stepId,
-          type: "checkResolved",
-        });
-
-        void resendUnsaved();
-        return;
-      }
-
-      const issue =
-        outcome?.status === "limitReached" ||
-        outcome?.status === "signUpRequired" ||
-        outcome?.status === "slowDown" ||
-        outcome?.status === "missedStart" ||
-        outcome?.status === "noSpeech"
-          ? outcome
-          : undefined;
-
-      if (outcome?.status === "missedStart") {
-        missedStartRef.current = stepId;
-      }
-
-      dispatch({
-        failedTake: issue
-          ? undefined
-          : { attemptId, audio, durationMs: spokenMs, micStartupMs, stepId },
-        issue,
+    const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.spoken, () =>
+      keepGrade({
+        request: ensureRun().then((run) =>
+          run
+            ? gradeSpokenAnswer({
+                attemptId,
+                audio,
+                durationMs: spokenMs,
+                ...(measured && { micStartupMs }),
+                stepId,
+              })
+            : null,
+        ),
         stepId,
-        type: "checkFailed",
+      }),
+    );
+
+    if (outcome?.status === "graded") {
+      dispatch({
+        counts: outcome.grade.checked !== false,
+        result: fromSpokenGrade({ audio, grade: outcome.grade, step }),
+        stepId,
+        type: "checkResolved",
       });
-    },
-    [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.phase, state.steps],
-  );
+
+      void resendUnsaved();
+      return;
+    }
+
+    const issue =
+      outcome?.status === "limitReached" ||
+      outcome?.status === "signUpRequired" ||
+      outcome?.status === "slowDown" ||
+      outcome?.status === "missedStart" ||
+      outcome?.status === "noSpeech"
+        ? outcome
+        : undefined;
+
+    if (outcome?.status === "missedStart") {
+      missedStartRef.current = stepId;
+    }
+
+    dispatch({
+      failedTake: issue
+        ? undefined
+        : { attemptId, audio, durationMs: spokenMs, micStartupMs, stepId },
+      issue,
+      stepId,
+      type: "checkFailed",
+    });
+  };
 
   return { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer };
 }

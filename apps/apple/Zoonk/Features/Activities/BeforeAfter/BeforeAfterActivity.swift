@@ -1,10 +1,16 @@
 import SwiftUI
 
 extension ActivityRenderer {
-  static let beforeAfter = ActivityRenderer(template: "beforeAfter", badge: .always(.beforeAfter)) {
-    context, fields in
-    BeforeAfterCanvas(fields: fields, context: context)
-  }
+  static let beforeAfter = ActivityRenderer(
+    template: "beforeAfter", badge: .always(.beforeAfter),
+    question: { (_: BeforeAfterFields, check, work) in
+      // The number compares both states, so it's asked once both show.
+      guard case .numeric = check else { return .ready }
+      return work.value("isRevealed") == true ? .ready : .filling
+    },
+    canvas: { context, fields in
+      BeforeAfterCanvas(fields: fields, context: context)
+    })
 }
 
 struct BeforeAfterFields: Decodable, Hashable, Sendable {
@@ -46,10 +52,6 @@ private struct BeforeAfterCanvas: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @AccessibilityFocusState private var isAfterFocused: Bool
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var highlightId: String? {
     guard case .numeric(_, _, _, _, _, _, let output) = context.check else {
       return nil
@@ -59,7 +61,7 @@ private struct BeforeAfterCanvas: View {
   }
 
   var body: some View {
-    let showsAfter = isRevealed || isChecked
+    let showsAfter = isRevealed || context.phase.isChecked
 
     VStack(alignment: .leading, spacing: 12) {
       stateCard(fields.before, other: fields.after, isAfter: false)
@@ -164,8 +166,8 @@ private struct BeforeAfterCanvas: View {
         changeText(change)
           .typeStyle(.meta.weight(.semibold).monospaced())
           .foregroundStyle(fact.id == highlightId ? Color.successText : Color(.foreground))
-          .opacity(isChecked ? 1 : 0)
-          .accessibilityHidden(!isChecked)
+          .opacity(context.phase.isChecked ? 1 : 0)
+          .accessibilityHidden(!context.phase.isChecked)
       }
     }
     .accessibilityElement(children: .combine)

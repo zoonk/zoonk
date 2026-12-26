@@ -1,7 +1,5 @@
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
 import { z } from "zod";
+import { parseBody } from "./parse-body.mts";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
 
@@ -202,25 +200,17 @@ function collectLinks({
     : [];
 }
 
-function parseUrl(raw: string): URL | null {
-  try {
-    return new URL(raw);
-  } catch {
-    return null;
-  }
-}
-
 function normalizeRoute(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/u, "");
   return trimmed === "" ? "/" : trimmed;
 }
 
 function blogPreviewLinks(body: string): URL[] {
-  const tree = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  const tree = parseBody(body);
   const definitions = new Map(collectDefinitions(tree));
 
   return collectLinks({ definitions, node: tree })
-    .map((raw) => parseUrl(raw))
+    .map((raw) => URL.parse(raw))
     .filter(
       (url): url is URL =>
         url !== null && url.protocol === "https:" && VERCEL_BLOG_PREVIEW_HOST.test(url.hostname),

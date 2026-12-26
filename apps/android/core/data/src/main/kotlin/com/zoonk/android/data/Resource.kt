@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -32,7 +33,7 @@ class Resource<T : Any> internal constructor(
     val audience: Audience,
     val domains: Set<DataDomain>,
     private val maxAge: Duration,
-    private val session: SessionSource,
+    internal val session: SessionSource,
     private val scope: CoroutineScope,
     private val timeSource: TimeSource,
     private val isEmpty: (T) -> Boolean,
@@ -42,7 +43,8 @@ class Resource<T : Any> internal constructor(
     private val stored = MutableStateFlow<LoadState<T>>(LoadState.Idle)
     private val refreshing = MutableStateFlow(false)
     private val fresh = MutableStateFlow<LoadState<Unit>>(LoadState.Idle)
-    private var owner: AuthenticatedSession? = if (audience == Audience.Everyone) null else session.current
+    internal var owner: AuthenticatedSession? = if (audience == Audience.Everyone) null else session.current
+        private set
     private var loadedAt: TimeMark? = null
     private var isInvalidated = false
     private var request: Deferred<Unit>? = null
@@ -78,13 +80,6 @@ class Resource<T : Any> internal constructor(
     suspend fun refresh() {
         followSession()
         if (!canRequest) return
-        run()
-    }
-
-    /** Loads only when nothing is cached, ignoring staleness: for a screen a task opens over. */
-    suspend fun prepare() {
-        followSession()
-        if (!canRequest || stored.value.hasContent) return
         run()
     }
 
@@ -249,6 +244,38 @@ class Resource<T : Any> internal constructor(
 fun <T : Any> Resource<T>.collectShown(): State<LoadState<T>> {
     LocalPageReads.current?.Follow(freshState.collectAsStateWithLifecycle())
     return shown.collectAsStateWithLifecycle(state.value)
+}
+
+/**
+ * Appends the page [read] answers for the list's [cursor]. A list read again or changed meanwhile is asked for its next
+ * page again, from where it ends now, for the session that has it then. False when it didn't load, so the list offers to try
+ * again; a null page has nothing to append.
+ */
+internal suspend fun <T : Any> Resource<T>.appendNext(
+    cursor: (T) -> String?,
+    read: suspend (session: AuthenticatedSession?, cursor: String) -> T?,
+    append: (shown: T, next: T) -> T,
+): Boolean {
+    while (true) {
+        followSession()
+        val from = state.value.value?.let(cursor) ?: return true
+        val asked = revision
+        val reader = owner
+        val next =
+            try {
+                read(reader, from) ?: return true
+            } catch (e: ApiException) {
+                if (e.error == ApiError.Unauthorized && reader != null) session.expire(reader)
+                return false
+            }
+        // A read of the list on its way would land without this page, so the page waits for it.
+        isRefreshing.first { !it }
+        followSession()
+        if (revision == asked) {
+            update { append(it, next) }
+            return true
+        }
+    }
 }
 
 class Replacement internal constructor(

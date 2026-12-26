@@ -1,4 +1,4 @@
-import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
@@ -12,15 +12,6 @@ const MAX_TOOL_NAME_WORDS = 8;
 const MAX_CHAPTER_TOOLS = 4;
 
 type Outline = { chapters: OutlineChapter[]; uncoveredSkillKeys: string[] };
-
-function parseOutline(output: string): Outline {
-  try {
-    const parsed = JSON.parse(output) as Partial<Outline>;
-    return { chapters: parsed.chapters ?? [], uncoveredSkillKeys: parsed.uncoveredSkillKeys ?? [] };
-  } catch {
-    return { chapters: [], uncoveredSkillKeys: [] };
-  }
-}
 
 function getToolProblems({
   chapter,
@@ -141,20 +132,25 @@ function inspectOutline({
   output: string;
   params: CourseOutlineParams;
 }) {
-  const { chapters, uncoveredSkillKeys } = parseOutline(output);
+  const { chapters, uncoveredSkillKeys } = JSON.parse(output) as Outline;
   const kept = getKeptChapters({ chapters, existingBand: expected?.existingBand === true, params });
   return { chapters, kept, missing: missingSkills({ kept, params, uncoveredSkillKeys }) };
 }
 
-function checkOutline({
-  expected,
+export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeChecks>[0]) {
+  return inspectOutline({
+    expected: testCase.expected as CourseOutlineExpected | undefined,
+    output,
+    params: testCase.userInput as CourseOutlineParams,
+  }).missing.length;
+}
+
+export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = ({
   output,
-  params,
-}: {
-  expected: CourseOutlineExpected | undefined;
-  output: string;
-  params: CourseOutlineParams;
-}): CodeCheckResult {
+  testCase,
+}) => {
+  const { expected } = testCase;
+  const params = testCase.userInput as CourseOutlineParams;
   const { chapters, kept, missing } = inspectOutline({ expected, output, params });
   const { extendSkills = [], requiredSkills = [] } = params;
   const coversSkills = requiredSkills.length + extendSkills.length > 0;
@@ -204,21 +200,4 @@ function checkOutline({
     problems,
     total,
   };
-}
-
-export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeChecks>[0]) {
-  return inspectOutline({
-    expected: testCase.expected as CourseOutlineExpected | undefined,
-    output,
-    params: testCase.userInput as CourseOutlineParams,
-  }).missing.length;
-}
-
-export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = ({
-  output,
-  testCase,
-}) => {
-  const params = testCase.userInput as CourseOutlineParams;
-
-  return checkOutline({ expected: testCase.expected, output, params });
 };

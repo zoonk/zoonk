@@ -72,30 +72,25 @@ export async function openMicrophone({
   const context = new AudioContext();
   const started = context.resume();
 
+  let stream: MediaStream | null = null;
+
+  const stop = () => {
+    if (stream) {
+      stopTracks(stream);
+    }
+
+    void context.close();
+  };
+
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: INSTRUMENT_AUDIO });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: INSTRUMENT_AUDIO });
     const [track] = stream.getAudioTracks();
     track?.addEventListener("ended", onEnded, { once: true });
-
-    const stop = () => {
-      stopTracks(stream);
-      void context.close();
-    };
-
-    try {
-      await started;
-      await connect({ context, onSamples, stream });
-    } catch (error) {
-      stop();
-      throw error;
-    }
-
+    await started;
+    await connect({ context, onSamples, stream });
     return { context, stop };
   } catch (error) {
-    if (context.state !== "closed") {
-      void context.close();
-    }
-
+    stop();
     throw error;
   }
 }

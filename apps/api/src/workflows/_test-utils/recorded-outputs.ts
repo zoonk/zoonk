@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { taskResult } from "@zoonk/testing/task-result";
 
 function readRecorded(name: string): unknown {
   return JSON.parse(
@@ -12,36 +12,6 @@ export function recordedOutput<T>(
 ): T {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Recorded from the task that returns T.
   return readRecorded(`vaccines-${name}`) as T;
-}
-
-export function taskResult<T>(data: T, model = "openai/gpt-6-sol") {
-  return {
-    data,
-    provenance: {
-      costUsd: 0,
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model,
-      promptVersion: "recorded",
-      provider: model.split("/")[0] ?? "test",
-      requestedModel: model,
-      runId: randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {
-      inputTokenDetails: {
-        cacheReadTokens: undefined,
-        cacheWriteTokens: undefined,
-        noCacheTokens: 0,
-      },
-      inputTokens: 0,
-      outputTokenDetails: { reasoningTokens: undefined, textTokens: 0 },
-      outputTokens: 0,
-      totalTokens: 0,
-    },
-    userPrompt: "",
-  };
 }
 
 type StreamedOutline<Chapter> = { chapters: readonly Chapter[] };

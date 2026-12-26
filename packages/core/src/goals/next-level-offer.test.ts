@@ -1,6 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -265,13 +265,9 @@ describe(loadNextLevelOffer, () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: skills.map((skill) => ({
-              courseIds: [course.id, related.id, hidden.id],
-              lessons: 1,
-              name: skill.name,
-              round: 0,
-              skillId: skill.id,
-            })),
+            skills: plannedSkills(
+              skills.map((skill) => ({ ...skill, courseIds: [course.id, related.id, hidden.id] })),
+            ),
           },
         })
         .where(eq(tables.plans.id, plan.id)),

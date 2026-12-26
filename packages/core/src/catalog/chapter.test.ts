@@ -5,15 +5,10 @@ import {
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
-import { beforeEach, describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
 import { getCatalogChapter } from "./chapter";
 
 describe(getCatalogChapter, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("reads a chapter in its home course by default and in another course that places it", async () => {
     const [home, other] = await Promise.all([
       catalogCourseFixture({ lessonCounts: [1, 1] }),

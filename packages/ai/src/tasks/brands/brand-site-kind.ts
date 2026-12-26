@@ -1,12 +1,11 @@
 import "server-only";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./brand-site-kind.prompt.md";
 
 /** Only the eval runs this generation route, to measure generation models against the deciders. */
@@ -84,27 +83,18 @@ export async function classifyBrandSiteKind({
     formatUntrustedInput(toInput({ domain, pages })),
   ].join("\n\n");
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("brand-site-kind"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("brand-site-kind"),
     systemPrompt,
     task: "brand-site-kind",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

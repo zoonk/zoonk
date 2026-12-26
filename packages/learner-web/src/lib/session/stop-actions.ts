@@ -18,6 +18,7 @@ import {
 } from "@zoonk/core/stops/stop-action-contract";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -27,7 +28,6 @@ import { postAsLearner } from "../api/learner-api";
 import { readRefusedLimit } from "../api/refused-limit";
 import { logRefusedInput } from "../refused-input";
 
-const ACCEPTED = 202;
 const EXAM_CHOICE_REQUIRED = "EXAM_CHOICE_REQUIRED";
 const QUESTIONS_NEEDED = "QUESTIONS_NEEDED";
 
@@ -92,7 +92,7 @@ export async function startStopAction(input: Unchecked<StartStopInput>): Promise
     return readRefusal(response);
   }
 
-  if (response.status === ACCEPTED) {
+  if (response.status === httpStatus.accepted) {
     const writing = writingSchema.safeParse(response.json);
     return writing.success ? { ...writing.data, status: "writing" } : { status: "failed" };
   }
@@ -119,7 +119,7 @@ export async function prepareGoalNextAction(
     return null;
   }
 
-  return response.status === ACCEPTED
+  return response.status === httpStatus.accepted
     ? { datedMock: null, mistakes: null, stage: null, status: "preparing", writing: true }
     : (goalNextSchema.safeParse(response.json).data ?? null);
 }

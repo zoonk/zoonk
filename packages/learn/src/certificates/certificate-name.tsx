@@ -10,15 +10,12 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
-import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { NameHint } from "../_components/name-hint";
-import { useChangeSaveFailed } from "../_components/save-error";
 import { SheetHeader } from "../_components/sheet-header";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 
 /** Resolves false when it didn't save. The profile name is the one every certificate shows. */
 export type SaveCertificateName = (name: string) => Promise<boolean>;
@@ -40,8 +37,7 @@ function useNameSave({
   save: SaveCertificateName;
 }) {
   const [name, setName] = useState(current ?? "");
-  const saveFailed = useChangeSaveFailed();
-  const [pending, startTransition] = useTransition();
+  const { isPending: pending, run } = useOptimisticSave();
   const { isTooLong, valid } = checkName({ current, name });
   const canSave = !pending && valid;
 
@@ -52,44 +48,23 @@ function useNameSave({
       return;
     }
 
-    startTransition(async () => {
-      const { data: saved } = await safeAsync(() => untilNavigation(save(check.trimmed)));
-
-      if (saved === LEFT) {
-        return;
-      }
-
-      if (saved) {
-        onSaved?.(check.trimmed);
-      } else {
-        saveFailed();
-      }
-    });
+    run(
+      null,
+      () => save(check.trimmed),
+      () => onSaved?.(check.trimmed),
+    );
   };
 
   return { canSave, isTooLong, name, pending, setName, submit };
 }
 
-/** In place on the award moment and on the page, while there's no name to print or a change to make. */
-export function CertificateNameField({
-  className,
-  current,
-  onCancel,
-  onSaved,
-  save,
-}: {
-  className?: string;
-  current: string | null;
-  onCancel?: () => void;
-  onSaved?: (name: string) => void;
-  save: SaveCertificateName;
-}) {
+/** In place on the page while there's no name to print. */
+export function CertificateNameField({ save }: { save: SaveCertificateName }) {
   const t = useExtracted();
   const id = useId();
 
   const { canSave, isTooLong, name, pending, setName, submit } = useNameSave({
-    current,
-    onSaved,
+    current: null,
     save,
   });
 
@@ -99,11 +74,11 @@ export function CertificateNameField({
         const value = formData.get("name");
         submit(typeof value === "string" ? value : "");
       }}
-      className={cn("flex w-full max-w-md flex-col gap-2 text-left", className)}
+      className="flex w-full max-w-md flex-col gap-2 text-left"
       data-slot="certificate-name-field"
     >
       <label className="text-compact font-medium" htmlFor={`${id}-name`}>
-        {current ? t("Name on your certificates") : t("Your name, as it should appear")}
+        {t("Your name, as it should appear")}
       </label>
 
       <div className="flex gap-2">
@@ -111,16 +86,9 @@ export function CertificateNameField({
           aria-describedby={`${id}-hint`}
           aria-invalid={isTooLong}
           autoComplete="name"
-          autoFocus={Boolean(current)}
           id={`${id}-name`}
           name="name"
           onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && onCancel) {
-              event.stopPropagation();
-              onCancel();
-            }
-          }}
           placeholder={t("Your full name")}
           required
           value={name}

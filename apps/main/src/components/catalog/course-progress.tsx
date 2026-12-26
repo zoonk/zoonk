@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  getSecondaryStartControlClassName,
-  getStartControlClassName,
-} from "@/components/public/public-start";
+import { getStartControlClassName } from "@/components/public/public-start";
 import { type LearnerSummaryGoal } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { switchGoal } from "@zoonk/learner-web/frame/switch-goal";
 import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -25,7 +22,7 @@ import {
 } from "react";
 import { type CourseProgress } from "./course-progress-contract";
 
-type ProgressScope = { courseId: string; lessonId: string | null };
+type ProgressScope = { courseId: string; lessonId: string };
 
 const ProgressKeyContext = createContext<string | null>(null);
 
@@ -47,8 +44,7 @@ function subscribe(listener: () => void) {
 }
 
 function getProgressUrl({ courseId, lessonId }: ProgressScope): string {
-  const path = `/api/learner/courses/${encodeURIComponent(courseId)}/progress`;
-  return lessonId ? `${path}?lesson=${encodeURIComponent(lessonId)}` : path;
+  return `/api/learner/courses/${encodeURIComponent(courseId)}/progress?lesson=${encodeURIComponent(lessonId)}`;
 }
 
 function toProgress(body: unknown): CourseProgress | null {
@@ -104,7 +100,7 @@ export function CourseProgressScope({
   const learner = useLearnerSummary();
   const identity = learner.status === "ready" ? learner.summary.identity : null;
   const url = getProgressUrl({ courseId, lessonId });
-  const key = identity && lessonId ? `${identity.userId} ${identity.signedInAt} ${url}` : null;
+  const key = identity ? `${identity.userId} ${identity.signedInAt} ${url}` : null;
 
   useEffect(() => {
     if (key) {
@@ -135,15 +131,12 @@ export function CourseContinueLink({
   children,
   className,
   courseId,
-  secondary = false,
 }: {
   /** What follows the label, such as the public site's chevron. */
   children?: ReactNode;
   /** In place of the app's start control, as the public site's bar draws its button. */
   className?: string;
   courseId: string;
-  /** Beside the page's own main action, such as a lesson's start. */
-  secondary?: boolean;
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -156,9 +149,7 @@ export function CourseContinueLink({
   }
 
   const label = t("Continue your plan");
-
-  const controlClassName =
-    className ?? (secondary ? getSecondaryStartControlClassName() : getStartControlClassName());
+  const controlClassName = className ?? getStartControlClassName();
 
   if (goal.isSettingUp || goal.isActive) {
     return (
@@ -188,13 +179,7 @@ export function CourseContinueLink({
   };
 
   return (
-    <Button
-      busy={isPending}
-      className={controlClassName}
-      onClick={continueGoal}
-      size="lg"
-      variant={secondary ? "outline" : "default"}
-    >
+    <Button busy={isPending} className={controlClassName} onClick={continueGoal} size="lg">
       {label}
       {children}
     </Button>

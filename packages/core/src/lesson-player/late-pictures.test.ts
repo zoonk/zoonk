@@ -1,10 +1,9 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { setupPlayableLesson } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
@@ -70,8 +69,6 @@ describe("a question whose numbered picture was missing during the run", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("is optional in that run once its picture comes after its wait, so the lesson finishes without it", async () => {
     const { complete, drawPicture } = await runWithNumberedQuestion({ writtenAgo: 10 });
@@ -218,8 +215,7 @@ describe("a question whose numbered picture was missing during the run", () => {
 
   it("refuses another learner's run without starting a replacement", async () => {
     const { runId, setup } = await runWithNumberedQuestion({ writtenAgo: 10 });
-    const other = await userFixture();
-    mockSession(other.id);
+    const other = await signInLearner();
 
     await expect(
       startLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: setup.lesson.id }),

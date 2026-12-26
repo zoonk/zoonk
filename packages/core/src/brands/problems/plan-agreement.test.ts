@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { readSiteToken } from "@zoonk/auth/site-login";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,12 +55,7 @@ async function askedCompany({ subscribes = true }: { subscribes?: boolean } = {}
         slug: "mechanic",
         title: "Mechanic",
       }),
-    subscribes &&
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "brand", referenceId: organizationId, status: "active" })
-        .returning()
-        .then(foundRow),
+    subscribes && subscriptionFixture({ plan: "brand", referenceId: organizationId }),
   ]);
 
   account.mockResolvedValue({ session, user });

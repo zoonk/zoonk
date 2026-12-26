@@ -1,31 +1,13 @@
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import * as levelTestAudio from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import { db, foundRow, tables } from "@zoonk/db";
 import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { storeBlobUploads } from "../../../../../packages/core/src/_test-utils/blob-uploads";
+import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { levelTestAudioWorkflow } from "./level-test-audio-workflow";
-
-const voiced = {
-  clip: {
-    audio: new Uint8Array([1]),
-    durationMs: 40_000,
-    format: "mp3" as const,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.8-flash-tts",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.8-flash-tts",
-      runId: "speech-run",
-      usage: {},
-    },
-  },
-  status: "voiced" as const,
-};
 
 /** A Mandarin bank stored before its passages could be voiced, as the migration leaves one. */
 async function bankOwingAudio(levels: string[] = ["B1"]) {
@@ -58,20 +40,12 @@ function findBank(pair: { language: string; targetLanguage: string }) {
 describe(levelTestAudioWorkflow, () => {
   beforeEach(() => {
     serveStoredFiles();
-
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${pathname}`,
-    }));
+    storeBlobUploads();
   });
 
   it("voices the silent passages of a bank that owes audio and clears what it owes", async () => {
     const { pair, passage } = await bankOwingAudio();
-    vi.mocked(voiceClipWithModel).mockResolvedValue(voiced);
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip());
 
     await levelTestAudioWorkflow({ pair });
 
@@ -126,7 +100,9 @@ describe(levelTestAudioWorkflow, () => {
     const failing = `${passage} A2`;
 
     vi.mocked(voiceClipWithModel).mockImplementation(async ({ text }) =>
-      text === failing ? { reason: "Voice unavailable", status: "rejected" as const } : voiced,
+      text === failing
+        ? { reason: "Voice unavailable", status: "rejected" as const }
+        : voicedClip(),
     );
 
     await levelTestAudioWorkflow({ pair });

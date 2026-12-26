@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -51,7 +50,7 @@ internal class MarkInk(
 
 /**
  * Where the hands go, on the instrument itself: main's `InstrumentPosition`. A singer's is the line they sing on, drawn by the
- * set. It has no semantics: the screen says the same in words ([rememberPositionWords]).
+ * set. It has no semantics: the screen says the same in words.
  */
 @Composable
 internal fun InstrumentPosition(

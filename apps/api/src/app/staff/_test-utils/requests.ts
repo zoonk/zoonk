@@ -10,9 +10,9 @@ export function staffRequest({ path, body }: { path: string; body: unknown }) {
   });
 }
 
-export async function signInStaff() {
+export async function signInStaff({ scopes }: { scopes?: string[] } = {}) {
   const user = await userFixture({ role: "admin" });
-  const { accessToken } = await cliTokenFixture({ user });
+  const { accessToken } = await cliTokenFixture({ scopes, user });
   sendStaffAuthorization(`Bearer ${accessToken}`);
   return { accessToken, user };
 }

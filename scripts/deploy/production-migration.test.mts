@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { prepareProductionMigration } from "./production-migration.mts";
+import { stubVercelEnvironment } from "./stub-vercel-environment.mts";
 
 const RELEASING = "v2.4.1-sha";
 const RUNNING = "v2.4.0-sha";
@@ -8,13 +9,7 @@ const RUNNING = "v2.4.0-sha";
 type Served = { createdAt: number; sha: string };
 
 beforeEach(() => {
-  vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
-  vi.stubEnv("VERCEL_ORG_ID", "test-team");
-  vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
-  vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
+  stubVercelEnvironment();
   vi.stubEnv("DEPLOY_SHA", RELEASING);
 });
 

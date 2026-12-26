@@ -23,14 +23,13 @@ import { getLearnerBuddy } from "../lib/learn/learner-buddy";
 import { getQuestionTutorViewer } from "../lib/learn/tutor-viewer";
 import { getStudyTimeZone } from "../lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
-import { readLessonWritingRequest } from "../lib/lessons/lesson-writing-href";
 import {
   NO_READY_LESSONS,
   readFirstLessonReadyLessons,
 } from "../lib/ready-lessons/read-ready-lessons";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "../lib/session/lesson-limit-param";
-import { SESSION_BLOCK_PARAM, readSessionBlockParam } from "../lib/session/session-block-param";
-import { SESSION_GOAL_PARAM, readSessionGoalParam } from "../lib/session/session-goal-param";
+import { SESSION_BLOCK_PARAM, readUuidParam } from "../lib/session/session-block-param";
+import { SESSION_GOAL_PARAM } from "../lib/session/session-goal-param";
 import {
   SESSION_STOP_PARAM,
   SESSION_STORY_PARAM,
@@ -38,7 +37,12 @@ import {
   readSessionStopParam,
   readStopWaitParam,
 } from "../lib/session/session-stop-param";
-import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-stop-lesson";
+import {
+  getAskedRunId,
+  getNextStopLesson,
+  getNotWritten,
+  readAskedLesson,
+} from "./next-stop-lesson";
 import { SessionBlockClient, SessionNextClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { SessionSkeleton } from "./session-skeleton";
@@ -65,10 +69,10 @@ async function leaveToToday() {
 
 /** A link that names only the block finds its session in what the goal has next. */
 function findNamedBlock({ next, search }: { next: GoalNext | null; search: Search }) {
-  const blockId = readSessionBlockParam(search[SESSION_BLOCK_PARAM]);
+  const blockId = readUuidParam(search[SESSION_BLOCK_PARAM]);
 
   const sessionId =
-    readSessionBlockParam(search[STUDY_SESSION_PARAM]) ??
+    readUuidParam(search[STUDY_SESSION_PARAM]) ??
     (next && blockId
       ? getNextStops(next).find((stop) => stop.blockId === blockId)?.sessionId
       : null);
@@ -78,10 +82,12 @@ function findNamedBlock({ next, search }: { next: GoalNext | null; search: Searc
 
 async function loadLessonFacts({
   goalId,
+  isGuest,
   search,
   stop,
 }: {
   goalId: string;
+  isGuest: boolean;
   search: Search;
   stop: GoalStop;
 }) {
@@ -97,8 +103,8 @@ async function loadLessonFacts({
   const shown = readSessionStopParam(search[SESSION_STOP_PARAM]) === stop.key;
 
   const asked = {
-    limit: shown ? readLessonLimitParam(search[LESSON_LIMIT_PARAM]) : null,
-    request: shown ? readLessonWritingRequest(search) : ({ status: "idle" } as const),
+    limit: shown ? readLessonLimitParam({ isGuest, value: search[LESSON_LIMIT_PARAM] }) : null,
+    request: shown ? readAskedLesson(search) : ({ status: "idle" } as const),
     saved: state,
   };
 
@@ -119,12 +125,14 @@ async function loadLessonFacts({
 async function NextView({
   finished,
   goalId,
+  isGuest,
   next,
   search,
 }: {
   /** The finished task the address names: its story is read back before what's next. */
   finished: NamedBlock | null;
   goalId: string;
+  isGuest: boolean;
   next: GoalNext;
   search: Search;
 }) {
@@ -138,7 +146,7 @@ async function NextView({
   }
 
   const [{ facts, readyLessons }, told, buddy] = await Promise.all([
-    loadLessonFacts({ goalId, search, stop }),
+    loadLessonFacts({ goalId, isGuest, search, stop }),
     finished
       ? getStudyTimeZone().then((timeZone) => getStudyBlockStory({ ...finished, timeZone }))
       : null,
@@ -220,7 +228,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
     return <AuthGateScreen next={{ pathname: "/session", query: search }} />;
   }
 
-  const goalId = readSessionGoalParam(search[SESSION_GOAL_PARAM]) ?? activeGoalId;
+  const goalId = readUuidParam(search[SESSION_GOAL_PARAM]) ?? activeGoalId;
 
   if (!goalId) {
     redirect({ href: "/start", locale: await lang() });
@@ -253,7 +261,13 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   const finished = block?.status === "ready" && block.detail.block.status === "completed";
 
   return (
-    <NextView finished={finished ? named : null} goalId={goalId} next={next} search={search} />
+    <NextView
+      finished={finished ? named : null}
+      goalId={goalId}
+      isGuest={session.user.isAnonymous ?? false}
+      next={next}
+      search={search}
+    />
   );
 }
 

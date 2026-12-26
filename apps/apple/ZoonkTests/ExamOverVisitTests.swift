@@ -11,7 +11,7 @@ final class ExamOverVisitTests: XCTestCase {
     let tabs = Tabs()
     let window = try await showPlan(api: api, tabs: tabs)
     try await activate(String(localized: "Keep studying", table: "Plan"), in: window)
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     try await leaveAndComeBack(tabs, in: window)
     if spoken(in: window).contains(String(localized: "Keep studying", table: "Plan")) {
       try await activate(String(localized: "Keep studying", table: "Plan"), in: window)
@@ -20,8 +20,6 @@ final class ExamOverVisitTests: XCTestCase {
     try await waitForTestCondition("The change was not recorded") {
       await api.calls.changes.count == 1
     }
-    let calls = await api.calls
-    XCTAssertEqual(calls.changes.count, 1)
   }
 
   func testKeepStudyingCompletesAfterLeaving() async throws {
@@ -30,7 +28,7 @@ final class ExamOverVisitTests: XCTestCase {
     let tabs = Tabs()
     let window = try await showPlan(api: api, tabs: tabs)
     try await activate(String(localized: "Keep studying", table: "Plan"), in: window)
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     tabs.selected = 1
     try await waitForTestCondition("The other tab did not appear: \(seen(tabs, in: window))") {
       !tabs.pageVisible && spoken(in: window).contains("Elsewhere")
@@ -39,14 +37,9 @@ final class ExamOverVisitTests: XCTestCase {
     try await waitForTestCondition("The change was not recorded") {
       await api.calls.changes.count == 1
     }
-    let calls = await api.calls
-    XCTAssertEqual(calls.changes.count, 1)
     tabs.selected = 0
     try await waitForTestCondition("The page did not return: \(seen(tabs, in: window))") {
       tabs.pageVisible && spoken(in: window).contains("Your plan")
-    }
-    try await waitForTestCondition("Expected state did not arrive") {
-      !(spoken(in: window).contains(Self.failure))
     }
     XCTAssertFalse(spoken(in: window).contains(Self.failure))
   }
@@ -57,7 +50,7 @@ final class ExamOverVisitTests: XCTestCase {
     let tabs = Tabs()
     let window = try await showPlan(api: api, tabs: tabs)
     try await archive(in: window)
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     tabs.selected = 1
     try await waitForTestCondition("The other tab did not appear: \(seen(tabs, in: window))") {
       !tabs.pageVisible && spoken(in: window).contains("Elsewhere")
@@ -66,14 +59,9 @@ final class ExamOverVisitTests: XCTestCase {
     try await waitForTestCondition("Archive was not recorded") {
       await api.calls.statuses == [.archived]
     }
-    let calls = await api.calls
-    XCTAssertEqual(calls.statuses, [.archived])
     tabs.selected = 0
     try await waitForTestCondition("The page did not return: \(seen(tabs, in: window))") {
       tabs.pageVisible && spoken(in: window).contains("Your plan")
-    }
-    try await waitForTestCondition("Expected state did not arrive") {
-      !(spoken(in: window).contains(Self.failure))
     }
     XCTAssertFalse(spoken(in: window).contains(Self.failure))
   }
@@ -83,7 +71,7 @@ final class ExamOverVisitTests: XCTestCase {
     try await activate(String(localized: "Archive", table: "Plan"), in: window)
   }
 
-  private static let failure = String(localized: "That didn’t save. Try again.", table: "Plan")
+  private static let failure = String(localized: .didntSave)
 
   private func leaveAndComeBack(_ tabs: Tabs, in window: UIWindow) async throws {
     tabs.selected = 1

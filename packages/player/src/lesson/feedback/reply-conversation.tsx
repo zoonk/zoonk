@@ -4,6 +4,7 @@ import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contra
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { getTextDirection } from "../../components/_utils/text-direction";
 import { RomanizationText } from "../../components/romanization-text";
@@ -19,7 +20,15 @@ type Line = {
   translation?: string;
 };
 
-function ConversationLine({ language, line }: { language: string; line: Line }) {
+export function ConversationLine({
+  language,
+  line,
+  muted = false,
+}: {
+  language: string;
+  line: Line;
+  muted?: boolean;
+}) {
   const t = useExtracted();
   const hugRef = useHugLines<HTMLDivElement>();
 
@@ -41,8 +50,8 @@ function ConversationLine({ language, line }: { language: string; line: Line }) 
       <span dir={getTextDirection(language)} lang={language}>
         {line.text}
       </span>
-      <RomanizationText>{line.romanization}</RomanizationText>
-      {line.translation && line.translation !== line.text && (
+      {!muted && <RomanizationText>{line.romanization}</RomanizationText>}
+      {!muted && line.translation && line.translation !== line.text && (
         <span className="text-muted-foreground text-sm">{line.translation}</span>
       )}
     </>
@@ -53,14 +62,20 @@ function ConversationLine({ language, line }: { language: string; line: Line }) 
       {line.speaker === "them" ? (
         <Bubble variant="outline">
           <BubbleContent
-            className="text-reading flex flex-col gap-0.5 rounded-bl-sm leading-normal"
+            className={cn(
+              "flex flex-col rounded-bl-sm",
+              muted ? "text-muted-foreground" : "text-reading gap-0.5 leading-normal",
+            )}
             ref={hugRef}
           >
             {words}
           </BubbleContent>
         </Bubble>
       ) : (
-        <LearnerBubble className="flex flex-col gap-0.5" ref={hugRef}>
+        <LearnerBubble
+          className={cn("flex flex-col", muted ? "text-muted-foreground text-sm" : "gap-0.5")}
+          ref={hugRef}
+        >
           {words}
         </LearnerBubble>
       )}

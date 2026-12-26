@@ -9,7 +9,7 @@ struct CourseView: View {
   var body: some View {
     Group {
       switch catalog.course(id: course.id).state {
-      case .idle, .loading:
+      case .idle, .loading, .empty:
         PageLoading()
           .accessibilityLabel(
             Text(
@@ -20,8 +20,6 @@ struct CourseView: View {
           .onAppear {
             UsageAnalytics.track(.publicPageViewed(contentID: course.id, page: .course))
           }
-      case .empty:
-        CourseDetailEmptyView()
       case .failed(let failure):
         CatalogFailureRecoveryView(context: .course, failure: failure) {
           await catalog.course(id: course.id).refresh()
@@ -186,7 +184,13 @@ private struct CourseHeroSection: View {
           CourseSubjectLabel(subject: subject)
         }
 
-        HeroTitle(detail.course.title)
+        HeroTitle(
+          detail.course.isExam
+            ? String(
+              localized: "Get ready for the \(detail.course.title)", table: "Courses",
+              comment:
+                "The headline of an exam's course page. The value is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result."
+            ) : detail.course.title)
 
         if let promise {
           Text(promise)
@@ -396,26 +400,5 @@ struct CatalogClosing<Line: View, Start: View>: View {
           .padding(.top, 8)
       }
     }
-  }
-}
-
-private struct CourseDetailEmptyView: View {
-  var body: some View {
-    StateMessage {
-      Label {
-        Text(
-          "Course unavailable",
-          tableName: "Courses",
-          comment: "Title when a course cannot be loaded.")
-      } icon: {
-        Image(systemName: "book.closed")
-      }
-    } description: {
-      Text(
-        "Please return to the catalog and choose another course.",
-        tableName: "Courses",
-        comment: "Guidance when a course request returns no content.")
-    }
-    .lonePage()
   }
 }

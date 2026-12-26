@@ -22,6 +22,31 @@ import {
   toScopedGraphPrompt,
 } from "./shared-graph-prompt";
 
+async function answerLate({
+  answers,
+  details,
+  goalId,
+}: {
+  answers: object;
+  details: object;
+  goalId: string;
+}) {
+  const before = await loadGoalCurriculumInputs(goalId);
+
+  await db
+    .update(tables.goals)
+    .set({ details: { ...details, ...answers } })
+    .where(eq(tables.goals.id, goalId));
+
+  const after = await loadGoalCurriculumInputs(goalId);
+
+  if (!before || !after) {
+    throw new Error("Expected curriculum inputs");
+  }
+
+  return { after, before };
+}
+
 describe(loadGoalCurriculumInputs, () => {
   it("knows a guest and a plan already built, with the courses a rebuild keeps, and skips explain questions", async () => {
     const guest = await userFixture();
@@ -508,18 +533,7 @@ describe(isAwaitingGraphAnswers, () => {
         userId: user.id,
       });
 
-      const before = await loadGoalCurriculumInputs(goal.id);
-
-      await db
-        .update(tables.goals)
-        .set({ details: { ...details, ...personal } })
-        .where(eq(tables.goals.id, goal.id));
-
-      const after = await loadGoalCurriculumInputs(goal.id);
-
-      if (!before || !after) {
-        throw new Error("Expected curriculum inputs");
-      }
+      const { after, before } = await answerLate({ answers: personal, details, goalId: goal.id });
 
       const scope = {
         generalGoal: privateGraph ? null : "Accounting",
@@ -536,41 +550,28 @@ describe(isAwaitingGraphAnswers, () => {
     },
   );
 
-  it.each(["level"] as const)(
-    "a shared learn graph still reads and waits for %s",
-    async (question) => {
-      const user = await userFixture();
+  it("a shared learn graph still reads and waits for the level", async () => {
+    const user = await userFixture();
 
-      const details = {
-        answered: [],
-        level: "basic",
-        onboardingId: crypto.randomUUID(),
-        purpose: "deep",
-      };
+    const details = { answered: [], onboardingId: crypto.randomUUID(), purpose: "deep" };
 
-      const goal = await goalFixture({
-        details: Object.fromEntries(Object.entries(details).filter(([key]) => key !== question)),
-        userId: user.id,
-      });
+    const goal = await goalFixture({ details, userId: user.id });
 
-      const before = await loadGoalCurriculumInputs(goal.id);
-      await db.update(tables.goals).set({ details }).where(eq(tables.goals.id, goal.id));
-      const after = await loadGoalCurriculumInputs(goal.id);
+    const { after, before } = await answerLate({
+      answers: { level: "basic" },
+      details,
+      goalId: goal.id,
+    });
 
-      if (!before || !after) {
-        throw new Error("Expected curriculum inputs");
-      }
+    const scope = { generalGoal: "Accounting", ownerId: null };
 
-      const scope = { generalGoal: "Accounting", ownerId: null };
+    expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(true);
+    expect(isAwaitingGraphAnswers({ inputs: after, scope })).toBe(false);
 
-      expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(true);
-      expect(isAwaitingGraphAnswers({ inputs: after, scope })).toBe(false);
-
-      expect(toScopedGraphPrompt({ inputs: after, scope })).not.toStrictEqual(
-        toScopedGraphPrompt({ inputs: before, scope }),
-      );
-    },
-  );
+    expect(toScopedGraphPrompt({ inputs: after, scope })).not.toStrictEqual(
+      toScopedGraphPrompt({ inputs: before, scope }),
+    );
+  });
 
   it("rebuilds an own-material exam for its date, which sizes the graph, without waiting for it", async () => {
     const user = await userFixture();

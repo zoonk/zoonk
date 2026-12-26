@@ -4,6 +4,7 @@ import SwiftUI
 /// offer, or ends on the flag over the related courses. The story's last screen, and Today's page for a finished goal.
 struct NextLevelStage: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.stagePage) private var page
 
   let offer: NextLevelOffer
   var arrives = false
@@ -12,14 +13,19 @@ struct NextLevelStage: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
-      line
-        .frame(maxWidth: 480)
-        .accessibilityHidden(true)
-        .modifier(StartRoom(isOn: !isUnderTitle))
+      if page != .words {
+        line
+          .frame(maxWidth: 480)
+          .accessibilityHidden(true)
+          .modifier(StartRoom(isOn: !isUnderTitle))
+      }
 
-      words
+      if page != .object {
+        words
+          .modifier(StartRoom(isOn: page == .words))
+      }
 
-      if !offer.courses.isEmpty {
+      if page != .object, !offer.courses.isEmpty {
         DividedRows {
           ForEach(offer.courses) { course in
             Button {

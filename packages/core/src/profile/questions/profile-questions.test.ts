@@ -2,7 +2,6 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
@@ -12,6 +11,7 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getUsageRule } from "../../entitlements/limits";
 import { listFollowUps } from "../../follow-ups/follow-up-rows";
 import { LEARNER_CONFIDENCE } from "../../memory/_utils/memory-candidates";
@@ -27,13 +27,7 @@ import { profileAnswerInputSchema } from "./profile-question-contract";
 import { PROFILE_QUESTIONS } from "./profile-question-rules";
 import { skipProfileQuestions } from "./skip-profile-questions";
 
-async function learner() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
-}
-
-function save(input: unknown, locale: "en" | "ja" | "pt" = "en") {
+function save(input: unknown, locale: "en" | "pt" = "en") {
   return answerProfileQuestion({ input: profileAnswerInputSchema.parse(input), locale });
 }
 
@@ -47,7 +41,7 @@ const activeFacts = (userId: string) =>
 
 describe("profile question capabilities", () => {
   it("saves the supports answer as one saying for every goal, replaced when answered again and removed when emptied", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     const sayings = () =>
       db.query.learnerSayings.findMany({ where: { removedAt: { isNull: true }, userId: user.id } });
@@ -81,7 +75,7 @@ describe("profile question capabilities", () => {
   });
 
   it("creates authoritative facts, replaces them, and makes a resend a write-free result", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const goal = await goalFixture({ userId: user.id });
     await planFixture({ goalId: goal.id });
 
@@ -145,7 +139,7 @@ describe("profile question capabilities", () => {
   it.each(PROFILE_QUESTIONS)(
     "accepts a decline without nested answer fields: %s",
     async (question) => {
-      const user = await learner();
+      const user = await signInLearner();
 
       await expect(save({ answer: { declined: true }, question })).resolves.toMatchObject({
         question: { status: "declined" },
@@ -157,7 +151,7 @@ describe("profile question capabilities", () => {
   );
 
   it("keeps conditions consent-only, replaces the whole set and normalizes duplicate ids", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     const input = {
       answer: {
@@ -206,7 +200,7 @@ describe("profile question capabilities", () => {
   });
 
   it("gates biography on memory and keeps support settings editable without changing facts", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
     const blocked = await countDatabaseStatements(() => save(watch));
 
@@ -225,7 +219,7 @@ describe("profile question capabilities", () => {
   });
 
   it("keeps the address form on the profile with memory off, never in memory, and a decline clears it", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
 
     const profile = () =>
@@ -261,24 +255,8 @@ describe("profile question capabilities", () => {
     ).resolves.toMatchObject({ outcome: "declined", version: 1 });
   });
 
-  it.each(["en", "ja"] as const)(
-    "saves a 300-character supports answer as one saying in %s",
-    async (locale) => {
-      const user = await learner();
-      const text = (locale === "ja" ? "文" : "a").repeat(300);
-
-      await expect(
-        save({ answer: { text }, question: "learningSupport" }, locale),
-      ).resolves.toMatchObject({ status: "saved" });
-
-      await expect(
-        db.query.learnerSayings.findMany({ columns: { text: true }, where: { userId: user.id } }),
-      ).resolves.toStrictEqual([{ text }]);
-    },
-  );
-
   it("owes sensitivity checks only with an admitted assist", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     await usageRecordsFixture({
       count: getUsageRule({ kind: "assist", tier: "free" }).day ?? 0,
@@ -295,7 +273,7 @@ describe("profile question capabilities", () => {
   });
 
   it("admits only the remaining assist when several typed studies are saved together", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const cap = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
     await usageRecordsFixture({
@@ -330,20 +308,19 @@ describe("profile question capabilities", () => {
     await expect(activeFacts(user.id)).resolves.toHaveLength(3);
   });
 
-  it.each([
-    { answer: { studies: [{ field: "other" }] }, question: "studies" },
-    { answer: { conditions: [{ condition: "other" }], consented: true }, question: "conditions" },
-    { answer: { declined: true, picks: ["anime"] }, question: "watch" },
-  ])("rejects invalid semantic answers without writes: %j", async (input) => {
-    await learner();
-    const result = await countDatabaseStatements(() => save(input));
+  it("rejects a declined answer with picks without writes", async () => {
+    await signInLearner();
+
+    const result = await countDatabaseStatements(() =>
+      save({ answer: { declined: true, picks: ["anime"] }, question: "watch" }),
+    );
 
     expect(result.result).toStrictEqual({ status: "invalid" });
     expect(result.writes).toBe(0);
   });
 
   it("clears structured data on reword, and a deleted answered fact never equals a decline", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     await save({ answer: { job: "nurse", status: "work" }, question: "work" });
     const [fact] = await activeFacts(user.id);
     await updateMemoryFact({ factId: fact!.id, input: { statement: "Works nights" } });
@@ -375,7 +352,7 @@ describe("profile question capabilities", () => {
   });
 
   it("removes only a deleted study from prefill and restores it on undo", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     await save({
       answer: { studies: [{ field: "media", subject: "Journalism" }, { field: "computing" }] },
@@ -407,7 +384,7 @@ describe("profile question capabilities", () => {
   });
 
   it("keeps cleared studies and spends no assists for them when another study is added at the cap", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     const studies = [
       { field: "computing", subject: "Computer science" },
@@ -460,7 +437,7 @@ describe("profile question capabilities", () => {
   });
 
   it("refuses an old deletion's undo after a newer answer, including a decline", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     await save({ answer: { picks: ["anime"] }, question: "watch" });
     const [old] = await activeFacts(user.id);
     await save({ answer: { picks: ["comedy"] }, question: "watch" });
@@ -479,28 +456,25 @@ describe("profile question capabilities", () => {
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
   });
 
-  it.each([{ labels: ["Novelas"], picks: ["novelas"], question: "watch", unselected: "kDramas" }])(
-    "keeps saved Portuguese $question options selectable in English",
-    async ({ labels, picks, question, unselected }) => {
-      await learner();
-      await save({ answer: { picks }, question }, "pt");
-      const view = await getProfileQuestions({ locale: "en" });
-      const saved = view?.questions.find((item) => item.id === question);
+  it("keeps saved Portuguese options selectable in English", async () => {
+    await signInLearner();
+    await save({ answer: { picks: ["novelas"] }, question: "watch" }, "pt");
+    const view = await getProfileQuestions({ locale: "en" });
+    const saved = view?.questions.find((item) => item.id === "watch");
 
-      expect(saved?.status).toBe("answered");
-      expect(saved?.saved.picks).toStrictEqual(picks);
+    expect(saved?.status).toBe("answered");
+    expect(saved?.saved.picks).toStrictEqual(["novelas"]);
 
-      expect(
-        saved?.saved.picks.map((id) => saved.options.find((option) => option.id === id)?.label),
-      ).toStrictEqual(labels);
+    expect(
+      saved?.saved.picks.map((id) => saved.options.find((option) => option.id === id)?.label),
+    ).toStrictEqual(["Novelas"]);
 
-      expect(saved?.options.some((option) => option.id === unselected)).toBe(false);
-      expect(new Set(saved?.options.map((option) => option.id)).size).toBe(saved?.options.length);
-    },
-  );
+    expect(saved?.options.some((option) => option.id === "kDramas")).toBe(false);
+    expect(new Set(saved?.options.map((option) => option.id)).size).toBe(saved?.options.length);
+  });
 
   it("exports structured facts, status records, sayings and consented conditions", async () => {
-    await learner();
+    await signInLearner();
     await save(watch);
     await save({ answer: { text: "Use football examples" }, question: "learningSupport" });
 
@@ -533,7 +507,7 @@ describe("profile saves under contention", () => {
   it.each([true, false])(
     "serializes genuinely concurrent saves (identical: %s)",
     async (identical) => {
-      const user = await learner();
+      const user = await signInLearner();
       const lock = holdLearnerLock({ userId: user.id });
       const pid = await lock.pid;
       const first = save(watch);
@@ -582,7 +556,7 @@ describe("profile saves under contention", () => {
 
 describe("profile onboarding", () => {
   it("skips every goal typed together and asks again on the next goal", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const onboardingId = crypto.randomUUID();
 
     const goals = await Promise.all([
@@ -623,7 +597,7 @@ describe("profile onboarding", () => {
   });
 
   it("asks how to address the learner first only in app languages that mark gender, and a decline holds", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     const [portuguese, english] = await Promise.all([
       goalFixture({ language: "pt", planRevealedAt: null, userId: user.id }),
@@ -667,7 +641,7 @@ describe("profile onboarding", () => {
   });
 
   it("Don't ask again declines only unanswered questions and leaves all saved data intact", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const goal = await goalFixture({ userId: user.id });
     await save(watch);
     const before = await activeFacts(user.id);

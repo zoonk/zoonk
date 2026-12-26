@@ -57,6 +57,8 @@
     <!-- Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own. -->
     <string name="app_update_headline">Update Zoonk, &lt;em&gt;keep learning.&lt;/em&gt;</string>
     <string name="load_failed_title">This page didn’t load</string>
+    <!-- A range, such as "610–680" or "B1–B2": its low end, then its high one. -->
+    <string name="range">%1$s–%2$s</string>
     <string name="load_failed_description">Check your connection and try again.</string>
     <string name="load_failed_try_again">Try again</string>
     <!-- Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it. -->
@@ -64,7 +66,6 @@
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">View</string>
     <string name="suggestion_save_failed">That didn’t save. Try again.</string>
-    <string name="suggestion_other_options">Other options</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Pick up to %1$d.</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->

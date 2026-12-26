@@ -11,7 +11,7 @@ import { OpenGraphLogo } from "./open-graph-logo";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
-import { SHARE_CARD_SIZE } from "./share-card-image";
+import { type OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
 import { type ShareCardTitle } from "./share-card-title";
 import { SHARE_CARD_TONES, type ShareCardTone } from "./share-card-tones";
@@ -33,7 +33,6 @@ const TITLE_LINE_HEIGHT = 1.02;
 /** Geist's average advance at the title's weight and tracking. */
 export const NARROW_EM = 0.51;
 
-/** What a card says on its left: an optional line above the title, and the title. */
 type ShareCardText = {
   language: string;
   lead?: string | null;
@@ -55,10 +54,15 @@ type CatalogOpenGraphImageParams = {
  * right. The title is drawn whole, so a caller whose title has no bound, such as a course's, cuts it
  * first.
  */
-export function createShareCardImage({ art, ...text }: ShareCardText & { art: ReactNode }) {
+export function createShareCardImage({
+  art,
+  renderer,
+  ...text
+}: ShareCardText & { art: ReactNode; renderer?: typeof OWN_PICTURES_RENDERER }) {
   return new ImageResponse(<ShareCardLayout art={art} {...text} />, {
     ...SHARE_CARD_SIZE,
     fonts: shareCardFonts,
+    renderer,
   });
 }
 
@@ -159,7 +163,6 @@ export function ArtTile({ children, tilt = 3 }: { children: ReactNode; tilt?: nu
   );
 }
 
-/** A course's or a subject's picture on its card. */
 export function CoverTile({ src }: { src: string }) {
   return (
     <ArtTile>

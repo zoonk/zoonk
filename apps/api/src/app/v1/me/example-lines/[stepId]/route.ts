@@ -1,4 +1,4 @@
-import { errors, slowDownError } from "@/lib/api-errors";
+import { accessError, slowDownError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { stepPathParamsSchema } from "@/lib/openapi/schemas/steps";
@@ -19,12 +19,8 @@ async function exampleLine(
   const capability = request.method === "POST" ? requestStepExampleLine : getStepExampleLine;
   const result = await capability({ stepId: path.stepId });
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound("Screen not found");
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status, "Screen not found");
   }
 
   if (result.status === "slowDown") {

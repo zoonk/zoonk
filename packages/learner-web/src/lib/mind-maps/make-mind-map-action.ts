@@ -3,11 +3,10 @@
 import { mindMapRequestInputSchema } from "@zoonk/core/mind-maps/own-map-contract";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MindMapLimit } from "@zoonk/learn/_components/help-limit-notice";
-import { getString, isJsonObject } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LearnerApiResponse, postAsLearner } from "../api/learner-api";
-import { readRefusedLimit } from "../api/refused-limit";
+import { readLimitResource, readRefusedLimit } from "../api/refused-limit";
 import { isBotGuest } from "../bot/is-bot-guest";
 import { sentOnboardingMissionsSchema } from "../onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "../refused-input";
@@ -29,13 +28,6 @@ const unavailableSchema = z.object({
     details: z.object({ sourceIds: z.array(z.string()) }),
   }),
 });
-
-function readLimitResource(body: unknown): MindMapLimit["resource"] {
-  const error = isJsonObject(body) ? body.error : null;
-  const details = isJsonObject(error) ? error.details : null;
-  const resource = getString(isJsonObject(details) ? details.limit : null, "resource");
-  return resource === "aiSpend" || resource === "mindMap" ? resource : undefined;
-}
 
 function readOutcome(response: LearnerApiResponse): MakeMindMapOutcome {
   const made = response.ok ? madeSchema.safeParse(response.json).data : null;

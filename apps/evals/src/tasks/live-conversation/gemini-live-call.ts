@@ -1,3 +1,4 @@
+import { getGeminiLiveVoice } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import {
   BYTES_PER_SAMPLE,
@@ -7,9 +8,9 @@ import {
   type LiveCallScript,
   type LiveCallUsage,
   NodeWebSocket,
-  REPLY_TIMEOUT_MS,
-  START_TIMEOUT_MS,
+  createExchange,
   waitFor,
+  waitForStart,
 } from "./live-call";
 
 /** The unconstrained server endpoint: our server holds the key and sends the setup itself. */
@@ -22,36 +23,6 @@ const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PE
 
 /** Google's paid-tier prices for gemini-4-live, dollars per million tokens (checked 2 Dec 2026). */
 const PRICES = { audioIn: 3, audioOut: 12, textIn: 0.75, textOut: 4.5 };
-
-/**
- * One locale voice per target language, as production keeps one voice per language: Gemini's
- * catalog has native speakers of each variety, where GPT-Live's voices are English.
- */
-const VOICES: Record<string, { languageCode: string; voice: string }> = {
-  en: { languageCode: "en-US", voice: "callirrhoe" },
-  es: { languageCode: "es-ES", voice: "es-es-assistant-4" },
-  "es-AR": { languageCode: "es-AR", voice: "es-419-assistant-7" },
-  "es-MX": { languageCode: "es-MX", voice: "es-419-assistant-9" },
-  pt: { languageCode: "pt-BR", voice: "pt-br-assistant-5" },
-  "pt-PT": { languageCode: "pt-PT", voice: "pt-pt-assistant-1" },
-};
-
-export function getGeminiLiveVoice({
-  targetLanguage,
-  targetRegion,
-}: {
-  targetLanguage: string;
-  targetRegion?: string | null;
-}) {
-  const voice =
-    VOICES[`${targetLanguage}-${targetRegion ?? ""}`] ?? VOICES[targetLanguage] ?? VOICES.en;
-
-  if (!voice) {
-    throw new Error(`No Gemini Live voice for ${targetLanguage}.`);
-  }
-
-  return voice;
-}
 
 type TokenDetail = { modality?: string; tokenCount?: number };
 
@@ -240,7 +211,7 @@ export async function openGeminiLiveCall({
     socket.addEventListener("error", () => reject(new Error("The Gemini Live socket failed.")));
   });
 
-  const { languageCode, voice } = getGeminiLiveVoice({ targetLanguage, targetRegion });
+  const { language: languageCode, voice } = getGeminiLiveVoice({ targetLanguage, targetRegion });
 
   sendJson({
     setup: {
@@ -256,21 +227,6 @@ export async function openGeminiLiveCall({
 
   const microphone: { timer?: ReturnType<typeof setInterval> } = {};
 
-  const check = () => {
-    if (state.failure) {
-      throw state.failure;
-    }
-  };
-
-  const isQuiet = () =>
-    !state.responding && Date.now() - state.lastCharacterAt >= script.timing.characterQuietMs;
-
-  const takeHeard = () => {
-    const heard = state.character.slice(state.heardUpTo).trim();
-    state.heardUpTo = state.character.length;
-    return heard;
-  };
-
   const close = async (): Promise<LiveCallUsage> => {
     clearInterval(microphone.timer);
     socket.close();
@@ -282,15 +238,7 @@ export async function openGeminiLiveCall({
     };
   };
 
-  const started = await waitFor(
-    () => state.started || state.failure !== null,
-    Date.now() + START_TIMEOUT_MS,
-  );
-
-  if (!started || state.failure) {
-    await close();
-    throw state.failure ?? new Error("Gemini Live didn't start the session.");
-  }
+  await waitForStart({ close, didNotStart: "Gemini Live didn't start the session.", state });
 
   // Input sent before `setupComplete` isn't part of the session yet.
   microphone.timer = setInterval(
@@ -303,33 +251,5 @@ export async function openGeminiLiveCall({
     CHUNK_MS,
   );
 
-  return {
-    close,
-    exchange: async (cue) => {
-      await waitFor(() => {
-        check();
-        return isQuiet();
-      }, Date.now() + REPLY_TIMEOUT_MS);
-
-      const before = takeHeard();
-      state.firstTextAt = 0;
-      const sentAt = Date.now();
-
-      sendCue(cue);
-
-      await waitFor(() => {
-        check();
-        return state.lastCharacterAt > sentAt && isQuiet();
-      }, sentAt + REPLY_TIMEOUT_MS);
-
-      check();
-
-      return {
-        before,
-        firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
-        reply: takeHeard(),
-        sentAt,
-      };
-    },
-  };
+  return { close, exchange: createExchange({ script, sendCue, state }) };
 }

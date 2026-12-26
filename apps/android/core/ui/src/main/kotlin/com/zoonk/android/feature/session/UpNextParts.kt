@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.GenerationKind
+import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.NextStopState
@@ -43,7 +45,10 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.StageUnderTitle
 import com.zoonk.android.ui.components.color
+import com.zoonk.android.ui.components.rememberGenerationProgress
+import com.zoonk.android.ui.components.secondsLeft
 import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -60,14 +65,13 @@ import com.zoonk.android.ui.theme.zoonkType
 @Composable
 fun UpNextStop(
     next: GoalNextView,
-    state: NextStopState = NextStopState.Ready,
-    stop: PathStop? = next.next,
+    state: NextStopState,
+    stop: PathStop,
     title: String? = null,
     line: String? = null,
     writing: StopWriting? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
-    if (stop == null) return
     val shownTitle = title ?: (next as? GoalNextView.Study)?.block?.title?.takeIf { stop.kind == StopKind.Practice } ?: stopTitle(stop)
     val kind = kindName(stop.kind.learnKind)
     val ready = state == NextStopState.Ready || stop.kind == StopKind.Mock
@@ -80,22 +84,24 @@ fun UpNextStop(
         )
     }
     StageTitle(shownTitle, readOnShow = false)
-    val words = line ?: stop.summary?.takeIf { stop.kind != StopKind.Lesson && ready && state != NextStopState.Locked }
-    words?.let { StageText(it) }
-    val facts =
-        listOfNotNull(stop.minutes?.let { formatMinutes(it, currentLocale()) }, stopQuestionCount(stop))
-            .factsLine()
-            .takeIf { it.isNotBlank() && ready && (state != NextStopState.Locked) }
-    facts?.let {
-        Text(
-            it,
-            Modifier.padding(top = if (words == null) 20.dp else 8.dp).fillMaxWidth(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.data,
-            textAlign = TextAlign.Center,
-        )
+    StageUnderTitle {
+        val words = line ?: stop.summary?.takeIf { stop.kind != StopKind.Lesson && ready && state != NextStopState.Locked }
+        words?.let { StageText(it) }
+        val facts =
+            listOfNotNull(stop.minutes?.let { formatMinutes(it, currentLocale()) }, stopQuestionCount(stop))
+                .factsLine()
+                .takeIf { it.isNotBlank() && ready && (state != NextStopState.Locked) }
+        facts?.let {
+            Text(
+                it,
+                Modifier.padding(top = if (words == null) 32.dp else 12.dp).fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data,
+                textAlign = TextAlign.Center,
+            )
+        }
+        content?.invoke()
     }
-    content?.invoke()
 }
 
 /** How far a stop being written got (0 to 1), what the wait is called and about how long is left, until it's nearly done. */
@@ -105,6 +111,16 @@ data class StopWriting(
     val secondsLeft: Long?,
 )
 
+@Composable
+fun rememberStopWriting(
+    kind: GenerationKind,
+    run: GenerationRun,
+    label: String,
+): StopWriting {
+    val share = rememberGenerationProgress(kind, run)
+    return StopWriting(label, share, kind.secondsLeft(run, share))
+}
+
 /**
  * Main's `StopTile`: one activity as a screen's object, its kind's mark large on its hue. While the activity is written
  * ([writing]), a ring fills around the time left, and the mark turns to a warning when that failed.
@@ -113,13 +129,12 @@ data class StopWriting(
 @Composable
 fun StopTile(
     kind: StopKind,
-    modifier: Modifier = Modifier,
     failed: Boolean = false,
     label: String? = null,
     writing: StopWriting? = null,
 ) {
     if (writing != null && !failed) {
-        WritingRing(kind, writing, modifier)
+        WritingRing(kind, writing)
         return
     }
     val short = stageIsShort()
@@ -132,7 +147,7 @@ fun StopTile(
             else -> learn.color.copy(alpha = KIND_TINT)
         }
     Box(
-        modifier
+        Modifier
             .size(if (short) 64.dp else 96.dp)
             .background(tint, RoundedCornerShape(18.dp))
             .clearAndSetSemantics {
@@ -154,13 +169,12 @@ fun StopTile(
 
 /**
  * Main's `WritingTile`: a stop being written, about how long is left inside a ring that fills as the writing goes, and its
- * mark for the last seconds. It takes the tile's room, so the tile that replaces it stands where it did.
+ * mark for the last seconds. It stands on the tile's floor, so the tile that replaces it stands where it did.
  */
 @Composable
 private fun WritingRing(
     kind: StopKind,
     writing: StopWriting,
-    modifier: Modifier = Modifier,
 ) {
     val short = stageIsShort()
     val learn = kind.learnKind
@@ -171,7 +185,7 @@ private fun WritingRing(
     val duration = writing.secondsLeft?.let { formatDuration(it, currentLocale()) }
     val words = duration?.let { stringResource(R.string.mock_writing_time_left, it) }
     Box(
-        modifier
+        Modifier
             .size(if (short) 64.dp else 88.dp)
             .drawBehind {
                 val stroke = 3.dp.toPx()

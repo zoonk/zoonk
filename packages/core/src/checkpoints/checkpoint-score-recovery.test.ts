@@ -1,10 +1,11 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import {
@@ -23,10 +24,6 @@ describe("finished challenge score recovery", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps deleted answered misses in the active duel's verdicts and question count", async () => {
@@ -48,13 +45,7 @@ describe("finished challenge score recovery", () => {
     const block = await studySessionBlockFixture({
       kind: "checkpoint",
       payload: toBlockPayload({
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 5,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
+        checkpoint: bossCheckpoint(5),
         itemIds: items.map((item) => item.id),
         planItemId: boss.id,
         skillIds: skills.map((skill) => skill.id),
@@ -100,7 +91,7 @@ describe("finished challenge score recovery", () => {
       status: "ready",
     });
 
-    await expect(getChallenge({ input: {}, planItemId: boss.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: boss.id })).resolves.toMatchObject({
       challenge: { passMark: 5, questions: 6 },
       status: "ready",
     });

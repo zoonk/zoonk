@@ -55,11 +55,6 @@ function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: st
   );
 }
 
-function useStatusLine(status: TeachingChangeView["status"]): string | null {
-  const t = useExtracted();
-  return status === "undone" ? t("Undone.") : null;
-}
-
 export function TutorTeachingCard({
   change,
   question,
@@ -72,10 +67,6 @@ export function TutorTeachingCard({
   const cardRef = useRef<HTMLElement>(null);
   const t = useExtracted();
   const formName = useFormName();
-  const applyLabel = t("Use in my lessons");
-  const undoLabel = t("Undo");
-  const statusLine = useStatusLine(change.status);
-
   const { figure } = question;
 
   return (
@@ -94,15 +85,11 @@ export function TutorTeachingCard({
           <FigureFrame figure={figure} labelId={cardId} />
         ))}
 
-      <TeachingDecision
-        applyLabel={applyLabel}
-        cardRef={cardRef}
-        change={change}
-        question={question}
-        undoLabel={undoLabel}
-      />
+      <TeachingDecision cardRef={cardRef} change={change} question={question} />
 
-      <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
+      <StatusRegion className="text-muted-foreground text-sm">
+        {change.status === "undone" ? t("Undone.") : null}
+      </StatusRegion>
     </section>
   );
 }

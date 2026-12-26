@@ -98,7 +98,6 @@ msgid "Brands to follow"
 msgstr "Marques à suivre"
 
 #: src/brands/following-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
 msgstr "Marques"
@@ -718,10 +717,9 @@ msgid "Get started"
 msgstr "Pour commencer"
 
 #. [start-button] Starts a course from its page.
-#. [start-button] Button to start a lesson once it is ready.
 #. [start-button] Button that starts a learning activity.
 #: src/company/course-screen.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 #: src/lesson/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -752,7 +750,6 @@ msgid "What you’d do"
 msgstr "Ce que tu ferais"
 
 #: src/company/job-plan.tsx
-#: src/company/request-client.tsx
 #: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
@@ -879,7 +876,7 @@ msgstr "L’apprendre sur Zoonk"
 #: src/company/request-actions.tsx
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Réessayer"
@@ -990,6 +987,12 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Paramètres"
 
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "Télécharger l’application"
+
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx
 #: src/settings/settings-links.tsx
@@ -1047,14 +1050,14 @@ msgid "Page not found"
 msgstr "Page introuvable"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "shell.xUnZ3u"
-msgid "Check your connection and try again."
-msgstr "Vérifie ta connexion et réessaie."
-
-#: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"
 msgid "This page didn’t load"
 msgstr "Cette page ne s’est pas chargée"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Vérifie ta connexion et réessaie."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"
@@ -1065,17 +1068,6 @@ msgstr "Réessayer"
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Chargement"
-
-#: src/components/learn/journey-page-bar.tsx
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
 
 #: src/components/learn/not-found-words.tsx
 msgctxt "EdX_cR"
@@ -1159,10 +1151,11 @@ msgctxt "CJ4yhP"
 msgid "Build a plan for the whole subject"
 msgstr "Créer un plan pour toute la matière"
 
+#. A goal written for the learner from a quick explanation. {title} is the explanation's title, quoted whole: “I want to understand “How volcanoes form” in depth”.
 #: src/explain/explain-client.tsx
-msgctxt "xuyfqZ"
-msgid "I want to understand {topic} in depth"
-msgstr "Je veux comprendre {topic} en profondeur"
+msgctxt "PoJqmL"
+msgid "I want to understand “{title}” in depth"
+msgstr "Je veux comprendre « {title} » en profondeur"
 
 #: src/frame/company-links.tsx
 msgctxt "9AcATF"
@@ -1346,41 +1339,6 @@ msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "À propos de cette leçon"
 
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "Préparation de ta leçon"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "RV5w7O"
-msgid "This lesson isn’t ready yet"
-msgstr "Cette leçon n’est pas encore prête"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "Ta leçon est prête"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "x0ieQd"
-msgid "We couldn’t get this lesson ready"
-msgstr "Nous n’avons pas pu préparer cette leçon"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "La préparation prend quelques minutes."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "clDFQB"
-msgid "It keeps going if you leave."
-msgstr "La préparation continue même si tu pars."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "Préparer"
-
 #: src/lesson/lesson-waiting.tsx
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
@@ -1549,6 +1507,16 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Une unité de ton plan de langue, avec ses leçons et ta progression."
 
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
 #: src/plan/plan-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
@@ -1579,7 +1547,6 @@ msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."
 msgstr "Tes réponses servent à personnaliser tes exemples et ton binôme. Tout est facultatif."
 
-#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
 #. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/settings/appearance-page.tsx
 #: src/settings/settings-links.tsx

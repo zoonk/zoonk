@@ -10,11 +10,11 @@ import { routing } from "../../i18n/routing";
 import { startWritingFromBrowser } from "../essays/writing-requests";
 import { handOverWritingStart } from "../essays/writing-start-handoff";
 import { STUDY_SESSION_PARAM } from "../lessons/lesson-player-params";
-import { LESSON_GENERATION_PARAM } from "../lessons/lesson-writing-href";
 import { LESSON_LIMIT_PARAM, toLessonLimitParam } from "./lesson-limit-param";
 import { SESSION_BLOCK_PARAM } from "./session-block-param";
 import { SESSION_GOAL_PARAM } from "./session-goal-param";
 import {
+  SESSION_RUN_PARAM,
   SESSION_STOP_PARAM,
   SESSION_STORY_PARAM,
   SESSION_WRITING_PARAM,
@@ -55,7 +55,7 @@ export function getSessionHref({
       [SESSION_BLOCK_PARAM, blockId],
       [LESSON_LIMIT_PARAM, limit ? toLessonLimitParam(limit) : undefined],
       [SESSION_WRITING_PARAM, reason ?? wait],
-      [LESSON_GENERATION_PARAM, generationId],
+      [SESSION_RUN_PARAM, generationId],
       [SESSION_STORY_PARAM, storyId],
     ].filter((entry): entry is [string, string] => entry[1] !== undefined),
   );
@@ -181,18 +181,15 @@ export function useGoToStudyDestination() {
 export function useContinueStudy() {
   const router = useRouter();
 
-  return useCallback(
-    (moment?: { goalId: string | null; goalNext?: GoalNext } | null): Promise<boolean> => {
-      const next = moment?.goalNext;
+  return (moment?: { goalId: string | null; goalNext?: GoalNext } | null): Promise<boolean> => {
+    const next = moment?.goalNext;
 
-      router.push(
-        moment?.goalId && next && getUpNext(next)
-          ? getSessionHref({ goalId: moment.goalId, limit: null })
-          : "/today",
-      );
+    router.push(
+      moment?.goalId && next && getUpNext(next)
+        ? getSessionHref({ goalId: moment.goalId, limit: null })
+        : "/today",
+    );
 
-      return Promise.resolve(true);
-    },
-    [router],
-  );
+    return Promise.resolve(true);
+  };
 }

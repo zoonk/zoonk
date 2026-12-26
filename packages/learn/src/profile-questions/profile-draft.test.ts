@@ -8,12 +8,12 @@ import {
   getProfileJobPrefill,
   toProfileDraft,
   toProfileInput,
-  toggleProfileExclusive,
+  toggleDeclined,
   toggleProfilePick,
 } from "./profile-draft";
 
 function draft(overrides: Partial<ProfileDraft> = {}): ProfileDraft {
-  return { exclusive: null, picks: [], studies: [], text: "", typed: [], ...overrides };
+  return { declined: false, picks: [], studies: [], text: "", typed: [], ...overrides };
 }
 
 function view(overrides: Partial<ProfileQuestionView> & Pick<ProfileQuestionView, "id">) {
@@ -59,7 +59,7 @@ describe(getProfileJobPrefill, () => {
 describe(toggleProfilePick, () => {
   it("a pick clears the decline row", () => {
     const result = toggleProfilePick({
-      draft: draft({ exclusive: "ratherNot" }),
+      draft: draft({ declined: true }),
       id: "student",
       question: "work",
     });
@@ -78,18 +78,13 @@ describe(toggleProfilePick, () => {
   });
 });
 
-describe(toggleProfileExclusive, () => {
+describe(toggleDeclined, () => {
   it("clears everything else, and toggles off", () => {
-    const picked = toggleProfileExclusive({
-      draft: draft({ picks: ["student"], text: "note" }),
-      exclusive: "ratherNot",
-    });
+    const picked = toggleDeclined(draft({ picks: ["student"], text: "note" }));
 
-    expect(picked).toStrictEqual(draft({ exclusive: "ratherNot" }));
+    expect(picked).toStrictEqual(draft({ declined: true }));
 
-    expect(toggleProfileExclusive({ draft: picked, exclusive: "ratherNot" })).toStrictEqual(
-      draft(),
-    );
+    expect(toggleDeclined(picked)).toStrictEqual(draft());
   });
 });
 
@@ -111,7 +106,7 @@ describe(toProfileInput, () => {
 
   it("Settings lets the learner explicitly decline an unanswered question", () => {
     expect(
-      input({ draft: draft({ exclusive: "ratherNot" }), from: "settings", question: "work" }),
+      input({ draft: draft({ declined: true }), from: "settings", question: "work" }),
     ).not.toBeNull();
   });
 
@@ -172,12 +167,10 @@ describe(toProfileInput, () => {
       question: "addressForm",
     });
 
-    expect(
-      input({
-        draft: toggleProfileExclusive({ draft: picked, exclusive: "ratherNot" }),
-        question: "addressForm",
-      }),
-    ).toStrictEqual({ answer: { declined: true, form: null }, question: "addressForm" });
+    expect(input({ draft: toggleDeclined(picked), question: "addressForm" })).toStrictEqual({
+      answer: { declined: true, form: null },
+      question: "addressForm",
+    });
   });
 
   it("the job goes only with a working status", () => {
@@ -213,7 +206,7 @@ describe(toProfileInput, () => {
 describe(toProfileDraft, () => {
   it("a declined pick-one question shows its decline row", () => {
     expect(toProfileDraft(view({ id: "addressForm", status: "declined" }))).toStrictEqual(
-      draft({ exclusive: "ratherNot" }),
+      draft({ declined: true }),
     );
   });
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { pathOnboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
+import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
@@ -13,13 +13,9 @@ import { createAuthenticatedApiContext } from "./helpers/auth";
 import { createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Onboarding API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();
@@ -70,7 +66,7 @@ test.describe("Onboarding API", () => {
       response: await apiContext.post("/v1/goal-understandings", {
         data: { goal, language: "en", timeZone: "America/New_York" },
       }),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
       status: 201,
     });
 
@@ -99,7 +95,7 @@ test.describe("Onboarding API", () => {
     await expect(
       readBody({
         response: await apiContext.get(`/v1/goal-understandings/${draft.id}`),
-        schema: pathOnboardingDraftViewSchema,
+        schema: onboardingDraftViewSchema,
       }),
     ).resolves.toMatchObject({ goalId, status: "understood" });
 
@@ -162,7 +158,7 @@ test.describe("Onboarding API", () => {
       response: await guestApi.post("/v1/goal-understandings", {
         data: { goal, language: "en", timeZone: "UTC" },
       }),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
       status: 201,
     });
 

@@ -497,7 +497,9 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-language-no-country-named", {
     expected: {
-      goals: [{ kind: "language", targetLanguage: "es", targetRegion: null }],
+      goals: [
+        { kind: "language", languageFocus: "balanced", targetLanguage: "es", targetRegion: null },
+      ],
       route: "goals",
     },
     goal: "I want to learn Spanish",
@@ -513,7 +515,14 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-language-reason-partner-family-b1", {
     expected: {
-      goals: [{ kind: "language", targetLanguage: "it", targetScore: /^B1$/u }],
+      goals: [
+        {
+          kind: "language",
+          languageFocus: "conversation",
+          targetLanguage: "it",
+          targetScore: /^B1$/u,
+        },
+      ],
       route: "goals",
     },
     goal: "I want to learn Italian so I can talk with my partner's family",
@@ -851,26 +860,6 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       route: "goals",
     },
     goal: "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
-    language: "pt",
-  }),
-  testCase("pt-exam-concurso-camara-month", {
-    expected: {
-      goals: [
-        {
-          asksCountry: false,
-          examMonth: 1,
-          examYear: 2027,
-          hasTarget: true,
-          hasTargetDate: false,
-          kind: "exam",
-          targetPosition: /registro.*reda[cç][aã]o/iu,
-          targetPositionLeavesOut: /t[ée]cnico|taquigrafia/iu,
-          title: /câmara/iu,
-        },
-      ],
-      route: "goals",
-    },
-    goal: "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
     language: "pt",
   }),
   testCase("pt-exam-concurso-camara-owner", {
@@ -1353,14 +1342,6 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "I want to be able to hold conversations in Spanish",
     language: "en",
   }),
-  testCase("en-focus-talk-with-partners-family", {
-    expected: {
-      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "it" }],
-      route: "goals",
-    },
-    goal: "Learn Italian so I can talk with my partner's family",
-    language: "en",
-  }),
   testCase("pt-focus-conversar-com-nativos", {
     expected: {
       goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "en" }],
@@ -1392,14 +1373,6 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     },
     goal: "Ich möchte Portugiesisch lernen, um mit meinen Nachbarn zu sprechen",
     language: "de",
-  }),
-  testCase("en-focus-only-the-language", {
-    expected: {
-      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "es" }],
-      route: "goals",
-    },
-    goal: "Learn Spanish",
-    language: "en",
   }),
   testCase("en-focus-understand-podcasts", {
     expected: {

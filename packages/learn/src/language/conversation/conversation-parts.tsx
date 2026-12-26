@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -35,7 +36,7 @@ export function CharacterAvatar({ name, talking }: { name: string; talking: bool
       )}
       data-slot="character-avatar"
     >
-      {name.trim().charAt(0).toUpperCase()}
+      {firstCharacter(name).toUpperCase()}
     </span>
   );
 }
@@ -72,7 +73,7 @@ export function CharacterRow({
   );
 }
 
-/** A whole screen saying a call can't go on. Inside a sheet or under another title, use `CallReason`. */
+/** A whole screen saying a call can't go on. */
 export function CallOffMessage({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
     <div className="flex flex-col gap-2" role="alert">

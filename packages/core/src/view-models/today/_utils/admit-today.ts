@@ -6,7 +6,6 @@ import { getOwnedGoal } from "../../../learner/get-owned-goal";
 import { getLearnerSession } from "../../../users/get-session";
 import { isPlanRevealOwed } from "../../onboarding/onboarding-steps";
 
-/** Do not persist an empty day before the background plan has items. */
 async function isPlanBuilt({ goalId, userId }: { goalId: string; userId: string }) {
   const plan = await readSavedPlan(userId, goalId);
   return (plan?.items.length ?? 0) > 0;
@@ -27,14 +26,8 @@ export type TodayAdmission =
   | Exclude<OwnedGoal, { status: "ready" }>
   | { owned: Extract<OwnedGoal, { status: "ready" }>; status: "admitted" };
 
-/**
- * Read-only; admits only an owned active goal with a built plan and a seen reveal. The reveal reads
- * the day it introduces before it's seen (`revealing`).
- */
-export async function admitToday(
-  requestedGoalId?: string,
-  { revealing = false }: { revealing?: boolean } = {},
-): Promise<TodayAdmission> {
+/** Read-only; admits only an owned active goal with a built plan and a seen reveal. */
+export async function admitToday(requestedGoalId?: string): Promise<TodayAdmission> {
   const session = await getLearnerSession();
 
   if (!session) {
@@ -75,7 +68,7 @@ export async function admitToday(
 
   const { id, kind, title } = owned.goal;
 
-  if (!built || (!revealing && isPlanRevealOwed(owned.goal))) {
+  if (!built || isPlanRevealOwed(owned.goal)) {
     return {
       goal: { displayName: owned.goal.displayName, id, kind, title },
       status: "preparing",

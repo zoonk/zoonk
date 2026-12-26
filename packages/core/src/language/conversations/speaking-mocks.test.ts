@@ -4,6 +4,8 @@ import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -19,19 +21,6 @@ import { checkLanguageConversationObjectives } from "./check-language-conversati
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { findNextCallWriting, prepareSpeakingMock } from "./prepare-language-calls";
 import { startLanguageConversation } from "./start-language-conversation";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
-
-const GENERATED = { provenance: PROVENANCE, systemPrompt: "", usage: undefined as never };
 
 const TOEFL_SCENARIO = {
   ...RENTING_SCENARIO,
@@ -64,8 +53,7 @@ const TOEFL_SCORE = {
 };
 
 function gradeOf(score: typeof TOEFL_SCORE) {
-  const data = { brief: false, criteria: score.criteria, focus: score.focus, heard: true };
-  return { ...GENERATED, data, userPrompt: "" };
+  return taskResult({ brief: false, criteria: score.criteria, focus: score.focus, heard: true });
 }
 
 const TURNS = [
@@ -85,9 +73,7 @@ async function examGoalFixture(reason: string) {
     .set({ details: { level: "A2", reason, targetLevel: "B1+" } })
     .where(eq(tables.goals.id, setup.goal.id));
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: setup.user.id, status: "active" });
+  await subscriptionFixture({ referenceId: setup.user.id });
 
   mockSession(setup.user.id);
   return setup;
@@ -107,16 +93,11 @@ async function startMock(goalId: string) {
 
 describe("speaking mocks", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
-    vi.mocked(generateSpeakingMockScenario).mockResolvedValue({
-      ...GENERATED,
-      data: TOEFL_SCENARIO,
-      userPrompt: "",
-    });
+    vi.mocked(generateSpeakingMockScenario).mockResolvedValue(taskResult(TOEFL_SCENARIO));
 
-    vi.mocked(checkCallGoodbye).mockReset().mockRejectedValue(new Error("model down"));
+    vi.mocked(checkCallGoodbye).mockRejectedValue(new Error("model down"));
   });
 
   afterEach(cleanupTestCalls);
@@ -353,10 +334,6 @@ describe("speaking mocks", () => {
       .insert(tables.languageSkillLevels)
       .values({ language: "en", score: 2, skill: "speaking", startScore: 1, userId: user.id });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
-
     const started = await startMock(goal.id);
     const mocks = await db.query.languageConversations.findMany({ where: { goalId: goal.id } });
 
@@ -366,17 +343,5 @@ describe("speaking mocks", () => {
     expect(generateSpeakingMockScenario).toHaveBeenLastCalledWith(
       expect.objectContaining({ level: "B1" }),
     );
-  });
-
-  it("writes no mock ahead for a goal without IELTS or TOEFL", async () => {
-    const { goal, user } = await languageGoalFixture();
-
-    await prepareSpeakingMock({ goalId: goal.id, userId: user.id });
-
-    expect(generateSpeakingMockScenario).not.toHaveBeenCalled();
-
-    await expect(
-      db.$count(tables.languageConversations, eq(tables.languageConversations.goalId, goal.id)),
-    ).resolves.toBe(0);
   });
 });

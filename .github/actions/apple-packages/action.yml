@@ -1,0 +1,69 @@
+name: Restore Apple's packages
+description: >-
+  Restores the Swift packages and the generated API client main saved, so xcodebuild neither
+  downloads nor generates them again.
+
+outputs:
+  packages-key:
+    description: The key to save the Swift packages under.
+    value: ${{ steps.packages.outputs.name }}
+  save-packages:
+    description: Whether to save the Swift packages.
+    value: ${{ steps.packages.outputs.publish }}
+  api-client-tool-key:
+    description: The key to save the compiled OpenAPI generator binaries under.
+    value: ${{ steps.api-client-tool.outputs.name }}
+  save-api-client-tool:
+    description: Whether to save the compiled generator.
+    value: ${{ steps.api-client-tool.outputs.publish }}
+  api-client-key:
+    description: The key to save the generated ZoonkAPI Swift sources under.
+    value: ${{ steps.api-client.outputs.name }}
+  save-api-client:
+    description: Whether to save the generated Swift sources.
+    value: ${{ steps.api-client.outputs.publish }}
+
+runs:
+  using: composite
+  steps:
+    - name: Identify Xcode
+      id: xcode
+      shell: bash
+      run: echo "version=$(sh apps/apple/scripts/xcode-digest.sh)" >> "$GITHUB_OUTPUT"
+
+    # github.com sometimes answers a shared macOS runner's anonymous clones with 401, which fails a
+    # build that has to clone the Swift packages. git retries a 401 with these credentials, and the
+    # Makefile has xcodebuild read them for package downloads.
+    - name: Sign in to github.com for package clones
+      shell: bash
+      env:
+        TOKEN: ${{ github.token }}
+      run: |
+        umask 077
+        printf 'machine github.com login x-access-token password %s\n' "$TOKEN" > "$HOME/.netrc"
+
+    - name: Restore Swift packages
+      id: packages
+      uses: ./.github/actions/last-build
+      with:
+        workflow: apple.yml
+        path: ${{ runner.temp }}/apple-source-packages
+        # Frozen resolution needs a cache containing this lockfile's revisions.
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-swiftpm-v2-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}
+
+    - name: Restore generated ZoonkAPI sources
+      id: api-client
+      uses: ./.github/actions/last-build
+      with:
+        workflow: apple.yml
+        path: ~/.cache/zoonk/api-client
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/api/contract/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml') }}
+
+    - name: Restore OpenAPI generator binaries
+      id: api-client-tool
+      if: steps.api-client.outputs.restored != 'true'
+      uses: ./.github/actions/last-build
+      with:
+        workflow: apple.yml
+        path: ~/.cache/zoonk/api-client-tool
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-tool-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**') }}

@@ -27,18 +27,17 @@ function getFillMotion({
   return { "--fill-from": was / fill, animationDelay: `${delayMs + order * STAGGER_MS}ms` };
 }
 
-/** With a `label`, screen readers hear the track as that; without one it hides, for words that already say it. */
 export function MissionTrack({
   className,
-  delayMs = 0,
+  delayMs,
   from,
   label,
   missions,
 }: {
   className?: string;
-  delayMs?: number;
+  delayMs: number;
   from?: readonly TrackMission[];
-  label?: string;
+  label: string;
   missions: readonly TrackMission[];
 }) {
   const fills = byFurthest(missions.map((mission) => getFill(mission)));
@@ -54,11 +53,10 @@ export function MissionTrack({
 
   return (
     <div
-      aria-hidden={label ? undefined : true}
       aria-label={label}
       className={cn("flex gap-0.5", className)}
       data-slot="mission-track"
-      role={label ? "img" : undefined}
+      role="img"
     >
       {missions.map((mission, index) => {
         const fill = fills[index] ?? 0;

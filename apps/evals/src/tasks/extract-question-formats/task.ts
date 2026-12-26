@@ -69,19 +69,11 @@ function describeFact(fact: FormatFact): string {
   );
 }
 
-function parseOutput(output: string): FormatsEvalOutput | null {
-  try {
-    return JSON.parse(output) as FormatsEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 const scoreFormats: TaskScorer<FormatsExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as FormatsEvalOutput;
   const expected = testCase.expected;
 
-  if (!parsed?.formats || !expected) {
+  if (!parsed.formats || !expected) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

@@ -5,7 +5,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { Marker, MarkerContent } from "@zoonk/ui/components/marker";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useMemo } from "react";
 import { type LessonQuestionApiError } from "./lesson-question-api";
 import {
   QuestionErrorAction,
@@ -41,10 +40,7 @@ function useAnswerLinks({
   const { appLinks, linkComponent } = useLessonQuestionNavigation();
   const verified = linksVerified && status === "completed";
 
-  return useMemo(
-    () => (appLinks ? { Link: linkComponent, openBlock: appLinks.openBlock, verified } : undefined),
-    [appLinks, linkComponent, verified],
-  );
+  return appLinks ? { Link: linkComponent, openBlock: appLinks.openBlock, verified } : undefined;
 }
 
 export function Thinking() {
@@ -131,9 +127,13 @@ export function QuestionAnswer({
     );
   }
 
-  if (answer) {
-    return (
-      <div className="flex flex-col items-start gap-3">
+  if (!answer && status === "completed") {
+    return <p className="text-muted-foreground">{t("No answer available.")}</p>;
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      {answer ? (
         <div className="text-foreground w-full min-w-0">
           <LessonQuestionMarkdown
             answer={answer}
@@ -142,30 +142,9 @@ export function QuestionAnswer({
             isStreaming={status === "running"}
           />
         </div>
-        {status === "running" && !isLocallyStreaming && (
-          <Button
-            disabled={checkAgainDisabled}
-            focusableWhenDisabled
-            onClick={onCheckAgain}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <RotateCcwIcon aria-hidden="true" />
-            {t("Check again")}
-          </Button>
-        )}
-      </div>
-    );
-  }
-
-  if (status === "completed") {
-    return <p className="text-muted-foreground">{t("No answer available.")}</p>;
-  }
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <Thinking />
+      ) : (
+        <Thinking />
+      )}
       {status === "running" && !isLocallyStreaming && (
         <Button
           disabled={checkAgainDisabled}

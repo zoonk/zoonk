@@ -5,9 +5,10 @@ import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
@@ -17,7 +18,7 @@ const TODAY = new Date("2026-10-08T00:00:00Z");
 const ANNOUNCEMENT =
   "A prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!";
 
-const NOTES_STRUCTURE = {
+const NOTES_STRUCTURE = blueprintStructure({
   formats: [
     {
       citation: { passage: ANNOUNCEMENT, sourceId: "notes" },
@@ -32,10 +33,7 @@ const NOTES_STRUCTURE = {
       options: null,
     },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 const OSMOSIS = "Osmose em células animais e vegetais";
 
@@ -122,15 +120,7 @@ describe("a class test whose material announces its questions", () => {
     const now = new Date(TODAY.getTime() + 12 * 60 * 60 * 1000);
     vi.setSystemTime(now);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: TODAY,
-      currentInstant: now,
-      timeZone: "UTC",
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    mockProgressDay(now);
   });
 
   it("keeps the lesson on his miss the teacher announced an essay on, before what he knows", async () => {

@@ -67,6 +67,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActions
@@ -99,12 +100,19 @@ fun CourseStartScreen(
         return
     }
     if (session is SessionState.SignedIn && summary.value == null) {
-        when (summary) {
-            is LoadState.Failed -> LoadFailedMessage(onRetry = { retryScope.launch { app.learnerSummary.summary.refresh() } })
-            LoadState.Loading, LoadState.Idle -> PageLoading()
-            else -> Unit
+        if (summary !is LoadState.Empty) {
+            PageScaffold(onBack = navigator::back) { padding ->
+                if (summary is LoadState.Failed) {
+                    LoadFailedMessage(
+                        onRetry = { retryScope.launch { app.learnerSummary.summary.refresh() } },
+                        modifier = Modifier.padding(padding),
+                    )
+                } else {
+                    PageLoading(Modifier.padding(padding))
+                }
+            }
+            return
         }
-        if (summary !is LoadState.Empty) return
     }
     CourseStartScreen(
         route = route,
@@ -289,36 +297,29 @@ private fun CourseStartForm(
             onSubscribe = { remedy(AppRoute.Subscription) },
         ) {
             if (vm.failure == CourseStartFailure.Failed) {
-                Text(
-                    stringResource(R.string.onboarding_course_failed),
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                InlineFailure(stringResource(R.string.onboarding_course_failed))
             }
-            if (!blocked) {
-                val starting = stringResource(R.string.onboarding_course_starting)
-                TaskActions { main ->
-                    Button(
-                        busy = vm.isStarting,
-                        onClick = start,
-                        modifier =
-                            main.semantics {
-                                liveRegion = LiveRegionMode.Polite
-                                if (vm.isStarting) stateDescription = starting
-                            },
-                        enabled = chapter != null || vm.level != null,
-                    ) { Text(stringResource(R.string.onboarding_continue)) }
-                }
-                if (!signedIn && vm.failure == null) {
-                    Text(
-                        stringResource(R.string.onboarding_course_start_free),
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = if (isWideBar()) TextAlign.End else TextAlign.Center,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+            val starting = stringResource(R.string.onboarding_course_starting)
+            TaskActions { main ->
+                Button(
+                    busy = vm.isStarting,
+                    onClick = start,
+                    modifier =
+                        main.semantics {
+                            liveRegion = LiveRegionMode.Polite
+                            if (vm.isStarting) stateDescription = starting
+                        },
+                    enabled = chapter != null || vm.level != null,
+                ) { Text(stringResource(R.string.onboarding_continue)) }
+            }
+            if (!signedIn && vm.failure == null) {
+                Text(
+                    stringResource(R.string.onboarding_course_start_free),
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = if (isWideBar()) TextAlign.End else TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
     }

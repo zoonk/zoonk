@@ -147,6 +147,34 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertNil(composer.failure)
   }
 
+  /// A send dropped by leaving mid-upload ends without freeing the box the next visit's send holds.
+  func testASendDroppedMidUploadLeavesTheNextOneBusy() async throws {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+    let upload = TestGate()
+    let answer = TestGate()
+    var asked: [Int] = []
+
+    composer.add(BoxMaterial(kind: .text, value: "Notes")) {
+      await upload.wait()
+      return AttachedSource(id: "notes", title: "Notes", readStatus: .readable)
+    }
+    composer.send(onboarding: onboarding) { _ in asked.append(1) }
+    composer.leave()
+    composer.send(onboarding: onboarding) { _ in
+      asked.append(2)
+      await answer.wait()
+    }
+
+    upload.open()
+    try await answer.waitUntilHeld()
+    XCTAssertTrue(composer.isSending)
+
+    answer.open()
+    try await waitForTestCondition { !composer.isSending }
+    XCTAssertEqual(asked, [2])
+  }
+
   /// Pasted text removed while the send adds it says nothing when adding it fails: the goal still
   /// goes, without it.
   func testTextRemovedMidSendThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {
@@ -611,11 +639,11 @@ final class MaterialComposerTests: XCTestCase {
     field.insertText("Statistics")
     let dismiss = String(localized: "Not now", table: "Today")
     try await visit.activate(dismiss)
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     visit.window.frame.size.width = 1200
     try await waitForLayout(in: visit.window)
     try await visit.server.release()
-    let failure = String(localized: SuggestionSaveError.message)
+    let failure = String(localized: .didntSave)
     try await waitForTestCondition { self.spoken(in: visit.window).contains(failure) }
 
     visit.window.frame.size.width = 420
@@ -700,7 +728,7 @@ final class MaterialComposerTests: XCTestCase {
   /// the limit takes its place.
   func testUploadsStartedSinceTheReadShowAsUsed() {
     let allowance = PlanAllowance(
-      tier: .free, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
+      tier: .free,
       items: LearnerAllowance(
         tier: "free",
         items: [
@@ -718,7 +746,7 @@ final class MaterialComposerTests: XCTestCase {
 
   func testAnExpiredUploadAllowanceLetsTheServerDecideAgain() {
     let allowance = PlanAllowance(
-      tier: .free, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
+      tier: .free,
       items: LearnerAllowance(
         tier: "free",
         items: [
@@ -740,10 +768,7 @@ final class MaterialComposerTests: XCTestCase {
   }
 
   private func makeStore(_ server: UploadServer) -> OnboardingStore {
-    let session = SessionStore.preview(account: .onboardingStoreTest)
-    return OnboardingStore(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      cache: AppCache(session: session), session: session)
+    AppDependencies.hosted(transport: server).onboardingStore
   }
 }
 
@@ -834,10 +859,7 @@ private actor UploadServer: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     if operationID == "createUploadToken", let refusal {
-      return (
-        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-        HTTPBody(refusal)
-      )
+      return jsonResponse(refusal, status: status)
     }
 
     guard operationID == "createUpload", let body else {
@@ -852,30 +874,22 @@ private actor UploadServer: ClientTransport {
     }
 
     if status == .forbidden {
-      return (
-        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-        HTTPBody(
-          #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Too much text","details":{"bound":"characters"}}}"#
-        )
-      )
+      return jsonResponse(
+        #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Too much text","details":{"bound":"characters"}}}"#,
+        status: status)
     }
 
     if status == .unprocessableContent {
-      return (
-        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-        HTTPBody(#"{"error":{"code":"UNSUPPORTED","message":"Nothing to read"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"UNSUPPORTED","message":"Nothing to read"}}"#, status: status)
     }
 
     if status != .created {
       return (HTTPResponse(status: status), nil)
     }
 
-    return (
-      HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
-      HTTPBody(
-        #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00.000Z","id":"\#(Self.sourceID)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"BIO 110 syllabus","url":null,"validUntil":null,"visibility":"private"}}"#
-      )
-    )
+    return jsonResponse(
+      #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00.000Z","id":"\#(Self.sourceID)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"BIO 110 syllabus","url":null,"validUntil":null,"visibility":"private"}}"#,
+      status: .created)
   }
 }

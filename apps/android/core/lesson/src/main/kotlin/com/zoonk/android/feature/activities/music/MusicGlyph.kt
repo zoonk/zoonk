@@ -2,6 +2,8 @@
 package com.zoonk.android.feature.activities.music
 
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.PathNode
+import androidx.compose.ui.graphics.vector.PathParser
 
 /**
  * The outlines music notation is drawn with: the glyphs abcjs draws main's staves with, so a melody looks the same in the app.
@@ -671,9 +673,9 @@ internal enum class MusicGlyph(
     ;
 
     /** The outline's extent, its curves sampled. */
-    val bounds: GlyphBounds by lazy { outlineBounds(readOutline(outline)) }
+    val bounds: GlyphBounds by lazy { outlineBounds(PathParser().parsePathString(outline).toNodes()) }
 
-    val path: Path by lazy { outlinePath(readOutline(outline)) }
+    val path: Path by lazy { PathParser().parsePathString(outline).toPath() }
 
     companion object {
         const val STAFF_SPACE = 7.75f
@@ -685,114 +687,49 @@ internal data class GlyphBounds(
     val bottom: Float,
 )
 
-private sealed interface Segment {
-    data class Move(
-        val x: Float,
-        val y: Float,
-    ) : Segment
-
-    data class Line(
-        val x: Float,
-        val y: Float,
-    ) : Segment
-
-    /** [y0] is where it starts, for its extent. */
-    data class Curve(
-        val y0: Float,
-        val x1: Float,
-        val y1: Float,
-        val x2: Float,
-        val y2: Float,
-        val x: Float,
-        val y: Float,
-    ) : Segment
-
-    data object Close : Segment
-}
-
-/** abcjs's commands: `M`, `m`, `l`, `c` and `z`, all but `M` relative. */
-private fun readOutline(outline: String): List<Segment> {
-    val segments = mutableListOf<Segment>()
-    var x = 0f
+private fun outlineBounds(outline: List<PathNode>): GlyphBounds {
+    val ys = mutableListOf<Float>()
     var y = 0f
-    var startX = 0f
     var startY = 0f
 
-    Regex("([Mmlcz])([^Mmlcz]*)").findAll(outline).forEach { match ->
-        val numbers =
-            match.groupValues[2]
-                .split(' ', '\n')
-                .filter { it.isNotEmpty() }
-                .map { it.toFloat() }
-
-        when (match.groupValues[1]) {
-            "M", "m" -> {
-                if (match.groupValues[1] == "M") {
-                    x = numbers[0]
-                    y = numbers[1]
-                } else {
-                    x += numbers[0]
-                    y += numbers[1]
-                }
-                startX = x
+    outline.forEach { node ->
+        when (node) {
+            is PathNode.MoveTo -> {
+                y = node.y
                 startY = y
-                segments += Segment.Move(x, y)
             }
 
-            "l" -> {
-                x += numbers[0]
-                y += numbers[1]
-                segments += Segment.Line(x, y)
+            is PathNode.RelativeMoveTo -> {
+                y += node.dy
+                startY = y
             }
 
-            "c" -> {
-                val curve =
-                    Segment.Curve(y, x + numbers[0], y + numbers[1], x + numbers[2], y + numbers[3], x + numbers[4], y + numbers[5])
-                x = curve.x
-                y = curve.y
-                segments += curve
+            is PathNode.RelativeLineTo -> {
+                y += node.dy
             }
 
-            "z" -> {
-                x = startX
+            is PathNode.RelativeCurveTo -> {
+                (0..CURVE_SAMPLES).mapTo(ys) { y + node.dyAt(it.toFloat() / CURVE_SAMPLES) }
+                y += node.dy3
+            }
+
+            PathNode.Close -> {
                 y = startY
-                segments += Segment.Close
+            }
+
+            else -> {
+                error("The outlines have no $node")
             }
         }
+        ys += y
     }
-
-    return segments
-}
-
-private fun outlinePath(segments: List<Segment>): Path =
-    Path().apply {
-        segments.forEach { segment ->
-            when (segment) {
-                is Segment.Move -> moveTo(segment.x, segment.y)
-                is Segment.Line -> lineTo(segment.x, segment.y)
-                is Segment.Curve -> cubicTo(segment.x1, segment.y1, segment.x2, segment.y2, segment.x, segment.y)
-                Segment.Close -> close()
-            }
-        }
-    }
-
-private fun outlineBounds(segments: List<Segment>): GlyphBounds {
-    val ys =
-        segments.flatMap { segment ->
-            when (segment) {
-                is Segment.Move -> listOf(segment.y)
-                is Segment.Line -> listOf(segment.y)
-                is Segment.Curve -> (0..CURVE_SAMPLES).map { segment.yAt(it.toFloat() / CURVE_SAMPLES) }
-                Segment.Close -> emptyList()
-            }
-        }
 
     return GlyphBounds(ys.min(), ys.max())
 }
 
 private const val CURVE_SAMPLES = 8
 
-private fun Segment.Curve.yAt(t: Float): Float {
+private fun PathNode.RelativeCurveTo.dyAt(t: Float): Float {
     val u = 1 - t
-    return u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y
+    return 3 * u * u * t * dy1 + 3 * u * t * t * dy2 + t * t * t * dy3
 }

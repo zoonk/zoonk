@@ -145,7 +145,7 @@ internal fun TestTask(
             }
         }
     }
-    TestWaysOut(sitting, waysOut) {
+    TestWaysOut(sitting?.asking?.stop, waysOut) {
         waysOut.value = false
         leave()
     }
@@ -264,7 +264,6 @@ internal fun ColumnScope.PlacementTestFlow(
             val failedStart = shown is PlacementTestPhase.PreparationFailed
             PlacementWaiting(
                 startFailed = held == PlacementTestPhase.Arrived,
-                existingPlan = onboarding == null,
                 run =
                     if (failedStart) {
                         GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation)
@@ -343,8 +342,6 @@ internal fun ColumnScope.PlacementTestFlow(
                 },
                 undo = undo,
                 busy = onboarding?.saving == true,
-                pressed = vm.pressed,
-                failed = vm.failed,
             )
         }
     }
@@ -394,12 +391,9 @@ private fun ColumnScope.PlanCourseOffer(
     val offer = row?.offer
     val saved = row?.result?.phase()
     var retaking by rememberSaveable { mutableStateOf(false) }
-    // Undo reads the plan again, whose result then has no change left; the screen keeps its Undo to say the lessons are back.
-    var shownChange by rememberSaveable(saved?.attemptId) { mutableStateOf(saved?.changeId) }
-    LaunchedEffect(saved?.changeId) { saved?.changeId?.let { shownChange = it } }
     when {
         saved != null && !(retaking && offer != null) -> {
-            val undo = rememberPlacementUndo(plans, goalId, saved.changeId ?: shownChange)
+            val undo = rememberSavedPlacementUndo(plans, goalId, saved.attemptId, saved.changeId)
             PlacementResult(
                 saved,
                 action = stringResource(R.string.placementtest_done),

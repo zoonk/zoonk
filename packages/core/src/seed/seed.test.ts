@@ -1,7 +1,7 @@
 import { db, foundRow } from "@zoonk/db";
 import { SEED_PERSONA_NAMES } from "@zoonk/db/seed/learners/seed-personas";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { session as sessionBoundary } from "../_test-utils/test-boundaries";
 import { listCurrentUserCompletedLessons } from "../completed-lessons/list-current-user-completed-lessons";
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
@@ -18,10 +18,6 @@ describe("a persona's copy, opened later", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(IN_MAYAS_STUDY_HOUR);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it.each(SEED_PERSONA_NAMES)(

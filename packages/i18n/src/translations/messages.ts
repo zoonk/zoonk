@@ -33,7 +33,6 @@ export type Shape = {
   tags: { name: string; wraps?: string }[];
   /** Arguments the English formats as `{name, number}`, which reads like a native `%d` and the same as `{name}`. */
   numbers: Set<string>;
-  words: number;
 };
 
 const NAME = "\u{E000}";
@@ -245,7 +244,6 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
     selectors: tokens.selectors,
     sourceExact: exactBranches(parsed),
     tags: tagsOf(parsed),
-    words: key.split(/\s+/u).length,
   } satisfies Shape;
 }
 
@@ -274,9 +272,10 @@ function effectiveBranches({
 
     if (element.type === TYPE.select) {
       const options = Object.fromEntries(
-        Object.entries(element.options)
-          .toSorted(([first], [second]) => first.localeCompare(second))
-          .map(([key, option]) => [key, { value: recurse(option.value) }]),
+        Object.entries(element.options).map(([key, option]) => [
+          key,
+          { value: recurse(option.value) },
+        ]),
       );
 
       return { ...element, options };

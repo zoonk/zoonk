@@ -137,22 +137,22 @@ function EmailCode({
 function CreatePasskey({
   onAdded,
   onCancel,
-  onCodeNeeded,
+  onCodeSent,
   person,
   title: StepTitle,
 }: {
   onAdded: () => void;
   onCancel: () => void;
-  onCodeNeeded: () => void;
+  onCodeSent: () => void;
   person: Person;
   title: Title;
 }) {
   const t = useExtracted("passkeys");
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const create = () => {
-    setFailed(false);
+    setProblem(null);
 
     startTransition(async () => {
       const { data: added } = await safeAsync(() => untilNavigation(addPasskey()));
@@ -165,9 +165,19 @@ function CreatePasskey({
         await safeAsync(refreshPasskeysAction);
         onAdded();
       } else if (added?.status === "codeNeeded") {
-        onCodeNeeded();
+        const { data: sent } = await safeAsync(() => sendEmailCode(person.email));
+
+        if (sent === "sent") {
+          onCodeSent();
+        } else {
+          setProblem(
+            sent === "rateLimited"
+              ? t("Wait a minute, then try again.")
+              : t("We couldn’t send a code. Try again."),
+          );
+        }
       } else {
-        setFailed(true);
+        setProblem(t("That didn’t work. Try again."));
       }
     });
   };
@@ -196,9 +206,9 @@ function CreatePasskey({
         <Button onClick={onCancel} size="lg" type="button" variant="ghost">
           {t("Cancel")}
         </Button>
-        {failed && (
+        {problem && (
           <p className="text-destructive-text text-sm" role="alert">
-            {t("That didn’t work. Try again.")}
+            {problem}
           </p>
         )}
       </div>
@@ -226,16 +236,11 @@ export function FirstPasskey({
 }) {
   const [hasCode, setHasCode] = useState(!needsCode);
 
-  const askAgain = async () => {
-    await sendEmailCode(person.email);
-    setHasCode(false);
-  };
-
   return hasCode ? (
     <CreatePasskey
       onAdded={onAdded}
       onCancel={onCancel}
-      onCodeNeeded={askAgain}
+      onCodeSent={() => setHasCode(false)}
       person={person}
       title={title}
     />

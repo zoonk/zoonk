@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, db } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type LanguageUnit, isUnitFinished, loadLanguageUnits } from "./language-units";
@@ -8,16 +8,14 @@ type UnitGoal = Pick<Goal, "id">;
 
 async function loadWonCallUnitIds({
   chapterIds,
-  db: client = db,
   exceptId,
   userId,
 }: {
   chapterIds: readonly string[];
-  db?: TransactionClient;
   exceptId?: string;
   userId: string;
 }): Promise<Set<string>> {
-  const calls = await client.query.languageConversations.findMany({
+  const calls = await db.query.languageConversations.findMany({
     columns: { chapterId: true },
     where: {
       chapterId: { in: [...chapterIds] },
@@ -32,17 +30,14 @@ async function loadWonCallUnitIds({
 }
 
 export async function loadDoneUnitIds({
-  db: client,
   units,
   userId,
 }: {
-  db?: TransactionClient;
   units: readonly LanguageUnit[];
   userId: string;
 }): Promise<Set<string>> {
   const wonCalls = await loadWonCallUnitIds({
     chapterIds: units.map((unit) => unit.chapterId),
-    db: client,
     userId,
   });
 

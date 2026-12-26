@@ -47,7 +47,6 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
   return new Set(full.map(({ organizationId }) => organizationId));
 }
 
-/** Whether this company's own work waits for room under its limit. */
 export async function isCompanyFull(organizationId: string): Promise<boolean> {
   const full = await findFullCompanies([organizationId]);
   return full.has(organizationId);

@@ -11,10 +11,11 @@ import {
   useStudyBlockSkip,
 } from "../session/study-block-skip-menu";
 import { TaskFrame } from "../shell/task-frame";
+import { CallIntro, WonCallIntro } from "./challenge-call-intro";
 import {
   type ChallengeActions,
+  ChallengeContext,
   type ChallengeHrefs,
-  ChallengeProvider,
   type ChallengeWriting,
   useChallengeScreen,
 } from "./challenge-context";
@@ -23,7 +24,6 @@ import {
   useChallengeFooterEmpty,
   useChallengeFooterNote,
 } from "./challenge-footer";
-import { ChallengeIntro } from "./challenge-intro";
 import { DuelIntro, DuelIntroMenu, useDuelIntroAside } from "./duel-intro";
 import { useChallengeStart } from "./use-challenge-start";
 
@@ -53,7 +53,7 @@ function ChallengeWritingScreen({ run }: { run: GenerationRun }) {
 }
 
 function CallIntroScreen({ call }: { call: ChallengeCall }) {
-  const { hrefs } = useChallengeScreen();
+  const { challenge, hrefs } = useChallengeScreen();
   const note = useChallengeFooterNote();
   const empty = useChallengeFooterEmpty() && !note;
 
@@ -64,7 +64,7 @@ function CallIntroScreen({ call }: { call: ChallengeCall }) {
       footerNote={note}
       headerEnd={<TaskStudyBlockSkipMenu />}
     >
-      <ChallengeIntro call={call} />
+      {challenge.status === "done" ? <WonCallIntro /> : <CallIntro call={call} />}
     </TaskFrame>
   );
 }
@@ -113,9 +113,9 @@ export function ChallengeScreen({
   const start = rereading ? { ...ownStart, busy: true } : ownStart;
 
   return (
-    <ChallengeProvider value={{ challenge, hrefs, start, writing }}>
+    <ChallengeContext value={{ challenge, hrefs, start, writing }}>
       {writing?.kind === "writing" && <ChallengeWritingScreen run={writing.run} />}
       {writing?.kind !== "writing" && <ChallengeIntroScreen soundsEnabled={soundsEnabled} />}
-    </ChallengeProvider>
+    </ChallengeContext>
   );
 }

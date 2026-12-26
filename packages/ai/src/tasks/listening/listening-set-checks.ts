@@ -1,6 +1,7 @@
 import { findBareLatexText } from "@zoonk/utils/bare-latex";
 import { mapJsonStrings } from "@zoonk/utils/json";
 import { findMath } from "@zoonk/utils/math-spans";
+import { saysPhrase } from "@zoonk/utils/says-phrase";
 import { countWords, replaceEmDashes } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { decodeHtmlEntities } from "../_utils/html-entities";
@@ -36,7 +37,6 @@ const SPACES = /\s+/gu;
 export type ListeningSetRequest = {
   count: number;
   formats: readonly ListeningQuestionFormat[];
-  optionCount: number | null;
   /** A question's `skill` is one of them, from 1. */
   skillCount: number;
 };
@@ -126,14 +126,11 @@ function toTitle({
   questions: readonly ListeningQuestion[];
   title: string;
 }): string {
-  const words = ` ${normalizeTypedAnswer(title)} `;
+  const text = normalizeTypedAnswer(title);
 
   const givesAway = questions
     .flatMap((question) => getAnswerTexts(question))
-    .some((answer) => {
-      const normalized = normalizeTypedAnswer(answer);
-      return normalized.length > 0 && words.includes(` ${normalized} `);
-    });
+    .some((answer) => saysPhrase({ phrase: normalizeTypedAnswer(answer), text }));
 
   return givesAway ? "" : title;
 }

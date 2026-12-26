@@ -117,6 +117,30 @@ const CONFINED_ELECTRON = {
     "A energia mínima aumenta. A onda precisa variar mais para caber no espaço menor, mesmo sem aquecimento.",
 };
 
+const HIGH_BLOOD_PRESSURE = {
+  acceptedAnswers: ["hypertension"],
+  keyPoints: ["Names hypertension"],
+  language: "en",
+  question: "What is the medical term for high blood pressure?",
+  sampleAnswer: "Hypertension",
+};
+
+const BUYING_ABROAD = {
+  acceptedAnswers: ["importação"],
+  keyPoints: ["Diz que é importação"],
+  language: "pt",
+  question: "Como se chama a compra de produtos de outro país?",
+  sampleAnswer: "Importação",
+};
+
+const INEQUALITY = {
+  acceptedAnswers: ["x > 3"],
+  keyPoints: ["Gives every x greater than 3"],
+  language: "en",
+  question: "Solve 2x > 6.",
+  sampleAnswer: "x > 3",
+};
+
 export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInput>[] = [
   {
     expected: { isCorrect: true, keyPoints: null },
@@ -691,5 +715,35 @@ export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInpu
         "Light travels about 300,000,000 meters per second. Write that speed in scientific notation.",
       sampleAnswer: String.raw`$3 \times 10^8$ m/s`,
     },
+  },
+  {
+    expected: { isCorrect: false, keyPoints: [false] },
+    id: "en-opposite-term-hypotension",
+    userInput: { ...HIGH_BLOOD_PRESSURE, answer: "hypotension" },
+  },
+  {
+    expected: { isCorrect: true, keyPoints: [true] },
+    id: "en-slip-hypertention",
+    userInput: { ...HIGH_BLOOD_PRESSURE, answer: "hypertention" },
+  },
+  {
+    expected: { isCorrect: false, keyPoints: [false] },
+    id: "pt-termo-oposto-exportacao",
+    userInput: { ...BUYING_ABROAD, answer: "exportação" },
+  },
+  {
+    expected: { isCorrect: true, keyPoints: [true] },
+    id: "pt-deslize-importassao",
+    userInput: { ...BUYING_ABROAD, answer: "importasão" },
+  },
+  {
+    expected: { isCorrect: false, keyPoints: [false] },
+    id: "en-inequality-wrong-symbol",
+    userInput: { ...INEQUALITY, answer: "x < 3" },
+  },
+  {
+    expected: { isCorrect: true, keyPoints: [true] },
+    id: "en-inequality-turned-around",
+    userInput: { ...INEQUALITY, answer: "3 < x" },
   },
 ];

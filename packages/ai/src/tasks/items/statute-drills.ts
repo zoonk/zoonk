@@ -1,12 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "./item-schemas";
 import { checkStatuteDrills } from "./statute-drill-checks";
 import rulesTemplate from "./statute-drills.prompt.md";
@@ -146,27 +145,18 @@ export async function generateStatuteDrills(params: StatuteDrillParams) {
   const drillSchema = mixedWithBlanks ? STYLE_SCHEMAS.genericWithBlanks : STYLE_SCHEMAS[style];
   const schema = z.object({ drills: z.array(drillSchema) });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("statute-drills"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("statute-drills"),
     systemPrompt,
     task: "statute-drills",
+    useFallback,
+    userPrompt,
   });
 
   const drills: StatuteDrill[] = result.output.drills.map((drill) => ({

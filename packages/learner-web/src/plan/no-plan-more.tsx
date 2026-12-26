@@ -10,13 +10,7 @@ export function NoPlanMore() {
   return (
     <MoreSection
       hasChildren={false}
-      links={{
-        brands: places.brands ?? null,
-        exam: null,
-        lessons: null,
-        mindMaps: places.mindMaps ?? null,
-        mocks: null,
-      }}
+      links={{ exam: null, lessons: null, mindMaps: places.mindMaps ?? null, mocks: null }}
     />
   );
 }

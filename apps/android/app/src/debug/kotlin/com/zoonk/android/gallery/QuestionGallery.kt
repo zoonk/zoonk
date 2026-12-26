@@ -133,16 +133,7 @@ internal fun QuestionChoices() {
         Sample(choice) { QuestionAnswer(choice, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
         Sample(severalPicks) { QuestionAnswer(severalPicks, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
         Sample(choice.copy(itemId = "checked")) {
-            QuestionAnswer(
-                choice,
-                TrueFalseWords.TrueFalse,
-                false,
-                AnswerCheck(Answer.Choice(0), Answer.Choice(1), false),
-                null,
-                false,
-                {},
-                {},
-            )
+            CheckedAnswer(choice, AnswerCheck(Answer.Choice(0), Answer.Choice(1), false))
         }
     }
 }
@@ -177,8 +168,7 @@ internal fun QuestionCode() {
             QuestionAnswer(code, TrueFalseWords.TrueFalse, false, null, null, true, {}, {})
         }
         Sample(code.copy(itemId = "code-checked")) {
-            val check = AnswerCheck(Answer.Choice(1), Answer.Choice(0), false)
-            QuestionAnswer(code, TrueFalseWords.TrueFalse, false, check, null, false, {}, {})
+            CheckedAnswer(code, AnswerCheck(Answer.Choice(1), Answer.Choice(0), false))
         }
     }
 }
@@ -200,21 +190,7 @@ internal fun QuestionStatements() {
             )
         }
         key("checked") {
-            QuestionAnswer(
-                statement,
-                TrueFalseWords.TrueFalse,
-                false,
-                AnswerCheck(
-                    Answer.TrueFalse(false),
-                    Answer.TrueFalse(true),
-                    false,
-                ),
-                null,
-                false,
-                {
-                },
-                {},
-            )
+            CheckedAnswer(statement, AnswerCheck(Answer.TrueFalse(false), Answer.TrueFalse(true), false))
         }
     }
 }
@@ -227,21 +203,7 @@ internal fun QuestionOrderAndPairs() {
             QuestionAnswer(order, TrueFalseWords.TrueFalse, false, null, draft, true, { draft = it }, {})
         }
         Sample(order.copy(itemId = "order-checked")) {
-            QuestionAnswer(
-                order,
-                TrueFalseWords.TrueFalse,
-                false,
-                AnswerCheck(
-                    Answer.Order(listOf(1, 0, 2, 3)),
-                    Answer.Order(listOf(1, 0, 3, 2)),
-                    false,
-                ),
-                null,
-                false,
-                {
-                },
-                {},
-            )
+            CheckedAnswer(order, AnswerCheck(Answer.Order(listOf(1, 0, 2, 3)), Answer.Order(listOf(1, 0, 3, 2)), false))
         }
         Sample(pairs) { QuestionAnswer(pairs, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
     }
@@ -252,20 +214,11 @@ internal fun QuestionFields() {
     Samples {
         Sample(numeric) { QuestionAnswer(numeric, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
         Sample(numeric.copy(itemId = "numeric-checked")) {
-            QuestionAnswer(numeric, TrueFalseWords.TrueFalse, false, AnswerCheck(Answer.Numeric(68.0), null, true), null, false, {}, {})
+            CheckedAnswer(numeric, AnswerCheck(Answer.Numeric(68.0), null, true))
         }
         Sample(typed) { QuestionAnswer(typed, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
         Sample(typed.copy(itemId = "typed-checked")) {
-            QuestionAnswer(
-                typed,
-                TrueFalseWords.TrueFalse,
-                false,
-                AnswerCheck(Answer.Text("So"), Answer.Text("Na"), false),
-                null,
-                false,
-                {},
-                {},
-            )
+            CheckedAnswer(typed, AnswerCheck(Answer.Text("So"), Answer.Text("Na"), false))
         }
     }
 }
@@ -348,6 +301,14 @@ private fun Sample(
             answer()
         }
     }
+}
+
+@Composable
+private fun CheckedAnswer(
+    question: Question,
+    check: AnswerCheck,
+) {
+    QuestionAnswer(question, TrueFalseWords.TrueFalse, false, check, null, false, {}, {})
 }
 
 /** A checked question's verdict as its bar shows it, then what its Explain adds. */

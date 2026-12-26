@@ -1,5 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type FindTopicFrequencyParams } from "@zoonk/ai/tasks/research/find-topic-frequency";
+import { CGU_ADMINISTRACAO_TOPICS } from "../skill-graph/cgu-blueprint";
 import { type FindTopicFrequencyExpected } from "./task";
 
 type FindTopicFrequencyCase = TestCase<FindTopicFrequencyExpected, FindTopicFrequencyParams>;
@@ -7,7 +8,6 @@ type FindTopicFrequencyCase = TestCase<FindTopicFrequencyExpected, FindTopicFreq
 const TODAY = "2026-10-07";
 
 const NATUREZA = "Ciências da Natureza e suas Tecnologias";
-const HUMANAS = "Ciências Humanas e suas Tecnologias";
 
 const NATUREZA_TOPICS = [
   "Conhecimentos básicos e fundamentais",
@@ -35,27 +35,6 @@ const NATUREZA_TOPICS = [
   "Qualidade de vida das populações humanas",
 ];
 
-const HUMANAS_TOPICS = [
-  "Diversidade cultural, conflitos e vida em sociedade",
-  "Formas de organização social, movimentos sociais, pensamento político e ação do Estado",
-  "Características e transformações das estruturas produtivas",
-  "Os domínios naturais e a relação do ser humano com o ambiente",
-  "Representação espacial",
-];
-
-const CGU_ADMINISTRACAO_TOPICS = [
-  "1 Organização administrativa",
-  "1.1 Administração direta e indireta; descentralização e desconcentração; agentes públicos; funções da administração pública: formulação, execução, regulação e controle de políticas e ações públicas; arranjos de cooperação com entes federativos e entidades não estatais",
-  "2 Modelos de administração",
-  "2.1 Burocracia e profissionalização; gestão orientada a resultados; participação e governança; limites e contribuições de diferentes modelos na realidade brasileira",
-  "3 Políticas públicas",
-  "3.1 Problema público, agenda e formulação; instrumentos de ação estatal; implementação, monitoramento e avaliação; intersetorialidade e atores governamentais e sociais",
-  "4 Planejamento e recursos",
-  "4.1 Funções do planejamento e do orçamento; relação entre PPA, LDO e LOA; receita e despesa em nível conceitual; restrições fiscais, escolhas alocativas e sustentabilidade das ações",
-  "5 Serviços e transformação digital",
-  "5.1 Orientação ao usuário; simplificação e acessibilidade; coordenação de serviços; oportunidades e riscos da automação e da inteligência artificial na administração",
-];
-
 export const TEST_CASES: FindTopicFrequencyCase[] = [
   {
     expected: {
@@ -72,16 +51,6 @@ export const TEST_CASES: FindTopicFrequencyCase[] = [
       board: "Inep",
       exam: "ENEM",
       subjects: [{ name: NATUREZA, topics: NATUREZA_TOPICS }],
-      today: TODAY,
-    },
-  },
-  {
-    expected: { found: [], notHigh: [], notLow: [] },
-    id: "pt-enem-humanas",
-    userInput: {
-      board: "Inep",
-      exam: "ENEM",
-      subjects: [{ name: HUMANAS, topics: HUMANAS_TOPICS }],
       today: TODAY,
     },
   },

@@ -42,6 +42,11 @@ function findDrafts(draft: LessonDraft, { id }: AnswerPlace) {
   return Object.entries(draft.answers).filter(([, { placeId }]) => placeId === id);
 }
 
+function isAdded({ asked, text, was }: AnswerDraft, live: readonly SavedAnswer[]): boolean {
+  const saved = live.find((answer) => isSameAsked(answer.asked, asked));
+  return asked.kind === "answer" && (!saved || (was === null && text !== saved.text));
+}
+
 function toView(
   { asked, id, live }: { asked: AskedFor; id: string; live?: SavedAnswer },
   [key, written]: [string, AnswerDraft] | [],
@@ -75,7 +80,10 @@ export function viewAnswers({
   withBlanks: boolean;
 }): AnswerView[] {
   const { id, live, willChange } = place;
-  const drafts = findDrafts(draft, place);
+  const all = findDrafts(draft, place);
+  // "5" on the way to "50" is still their new one, whatever's already saved for "5".
+  const added = all.filter(([, entry]) => isAdded(entry, live));
+  const drafts = all.filter((entry) => !added.includes(entry));
   const find = (asked: AskedFor) => drafts.find(([, entry]) => isSameAsked(entry.asked, asked));
 
   const stays = (asked: AskedFor) =>
@@ -98,14 +106,11 @@ export function viewAnswers({
       : [];
   });
 
-  const added = drafts
-    .filter(
-      ([, { asked }]) =>
-        asked.kind === "answer" && !live.some((answer) => isSameAsked(answer.asked, asked)),
-    )
-    .map((entry) => ({ ...toView({ asked: entry[1].asked, id }, entry), isNew: true }));
-
-  return [...buddy, ...explained, ...added];
+  return [
+    ...buddy,
+    ...explained,
+    ...added.map((entry) => ({ ...toView({ asked: entry[1].asked, id }, entry), isNew: true })),
+  ];
 }
 
 export function writeAnswer(

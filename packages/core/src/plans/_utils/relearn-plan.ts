@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { getSkillArea } from "../path/graph-areas";
+import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { type PlanState } from "../path/plan-state";
 import { type PlanContext } from "./plan-context";
 
@@ -12,13 +12,7 @@ export function withoutSkippedAreas({
   skillIds: readonly string[];
   state: PlanState;
 }): string[] {
-  const { graph, settings } = state;
-  const skipped = new Set(settings.skippedAreas);
-
-  const takenOut = new Set(
-    graph.skills.filter((skill) => skipped.has(getSkillArea(skill))).map((skill) => skill.skillId),
-  );
-
+  const takenOut = getSkippedSkillIds(state);
   return [...new Set(skillIds)].filter((skillId) => !takenOut.has(skillId));
 }
 

@@ -26,8 +26,6 @@ export function getIdeasId({ id, rule }: DrillLesson): string {
 
 export type DrillView = { kind: MistakeDrillKind; lesson: DrillLesson | null };
 
-export type MistakeDrill = { itemIds: string[]; kind: MistakeDrillKind; lessonId: string | null };
-
 const DRILL_KINDS: Readonly<Record<MistakeCause, MistakeDrillKind>> = {
   gap: "reteach",
   guess: "noGuessing",

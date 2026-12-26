@@ -144,7 +144,6 @@ struct ChallengeScreen: View {
     .practiceActionsHidden(!hasActions(challenge))
   }
 
-  /// A call's or an older weekly set's intro: its title, what it is and its facts.
   @ViewBuilder
   private func leadingIntro(_ challenge: Components.Schemas.Challenge, won: Bool) -> some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -379,12 +378,10 @@ struct ChallengeScreen: View {
 
     let planItemId = itemId
     let written = await practice.write(.answered) { identity in
-      if case .generating(let generationId) = try await practice.api.writeChallenge(
+      let generationId = try await practice.api.writeChallenge(
         token: identity.bearerToken, planItemId: planItemId)
-      {
-        try? await practice.api.waitForQuestions(
-          token: identity.bearerToken, generationId: generationId)
-      }
+      try? await practice.api.waitForQuestions(
+        token: identity.bearerToken, generationId: generationId)
     }
 
     switch written {

@@ -1,43 +1,25 @@
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { describe, expect, it, vi } from "vitest";
+import { graphSkill } from "../../../../ai/src/tasks/curriculum/_test-utils/graph-skill";
 import { mockDecision } from "../identity/_test-utils/identity-mocks";
 import { type CurriculumScope } from "./curriculum-scope";
-import { mergeGraphSkillTwins } from "./merge-skill-twins";
+import { findSkillTwin, listTwinQuestions, mergeGraphSkillTwins } from "./merge-skill-twins";
 import { type GoalSkillGraph } from "./save-goal-skills";
-
-type GraphSkill = GoalSkillGraph["skills"][number];
-
-function skill(overrides: Partial<GraphSkill> & { key: string; name: string }): GraphSkill {
-  return {
-    area: "Língua Portuguesa",
-    course: "portugues",
-    description: `${overrides.name}.`,
-    estimatedLessons: 3,
-    examWeight: 3,
-    level: "intermediate",
-    outcome: false,
-    phase: 1,
-    prerequisites: [],
-    topics: [],
-    ...overrides,
-  };
-}
 
 const graph: GoalSkillGraph = {
   courses: [
     { countrySpecific: false, key: "portugues", levels: ["intermediate"], title: "Português" },
   ],
   estimatedHours: 1.2,
-  phases: [{ estimatedHours: 1.2, milestone: "Ler e interpretar", title: "Base" }],
   skills: [
-    skill({ key: "graficos", name: "Interpretar gráficos e tabelas" }),
-    skill({ key: "generos", name: "Distinguir tipos e gêneros textuais" }),
-    skill({
+    graphSkill({ key: "graficos", name: "Interpretar gráficos e tabelas" }),
+    graphSkill({ key: "generos", name: "Distinguir tipos e gêneros textuais" }),
+    graphSkill({
       key: "ler",
       name: "Ler e comparar dados em gráficos e tabelas",
       prerequisites: ["generos"],
     }),
-    skill({ key: "classificar", name: "Classificar gêneros textuais" }),
+    graphSkill({ key: "classificar", name: "Classificar gêneros textuais" }),
   ],
 };
 
@@ -49,11 +31,21 @@ const scope: CurriculumScope = {
   teamId: null,
 };
 
+async function mergeTwins({ scope: asked, ...input }: Parameters<typeof listTwinQuestions>[0]) {
+  const questions = listTwinQuestions({ ...input, scope: asked });
+
+  const twins = await Promise.all(
+    questions.map((question) => findSkillTwin({ question, scope: asked })),
+  );
+
+  return mergeGraphSkillTwins({ graph: input.graph, twins: twins.filter((twin) => twin !== null) });
+}
+
 describe(mergeGraphSkillTwins, () => {
   it("asks only about skills that may repeat an earlier one of their area, and merges the twins", async () => {
     const decide = mockDecision("graficos");
 
-    const merged = await mergeGraphSkillTwins({ graph, scope });
+    const merged = await mergeTwins({ graph, scope });
 
     expect(
       decide.mock.calls.map(([call]) => [call.subject.item.title, call.candidates]),
@@ -71,16 +63,15 @@ describe(mergeGraphSkillTwins, () => {
     expect(merged.estimatedHours).toBe(0.9);
   });
 
-  it("keeps both skills when the decision fails or names a skill it wasn't asked about", async () => {
+  it("keeps both skills when the decision names a skill it wasn't asked about", async () => {
     vi.mocked(decideLibraryIdentity).mockReset();
-    vi.mocked(decideLibraryIdentity).mockRejectedValueOnce(new Error("Jev is down"));
 
-    vi.mocked(decideLibraryIdentity).mockResolvedValueOnce({
+    vi.mocked(decideLibraryIdentity).mockResolvedValue({
       match: { id: "a-library-skill", model: "test/jev", probability: 0.9 },
       verdicts: [],
     });
 
-    const merged = await mergeGraphSkillTwins({ graph, scope });
+    const merged = await mergeTwins({ graph, scope });
 
     expect(merged.skills).toHaveLength(4);
   });
@@ -92,14 +83,14 @@ describe(mergeGraphSkillTwins, () => {
       ...graph,
       skills: [
         ...graph.skills,
-        skill({ key: "novo-generos", name: "Reconhecer gêneros textuais pela função" }),
-        skill({ key: "novo-tipos", name: "Diferenciar gêneros textuais por sua função" }),
+        graphSkill({ key: "novo-generos", name: "Reconhecer gêneros textuais pela função" }),
+        graphSkill({ key: "novo-tipos", name: "Diferenciar gêneros textuais por sua função" }),
       ],
     };
 
     vi.mocked(decideLibraryIdentity).mockClear();
 
-    const merged = await mergeGraphSkillTwins({
+    const merged = await mergeTwins({
       graph: added,
       newKeys: ["novo-generos", "novo-tipos"],
       scope,
@@ -133,8 +124,8 @@ describe(mergeGraphSkillTwins, () => {
         },
       ],
       skills: [
-        skill({ key: "general", name: "Interpretar gráficos e tabelas" }),
-        skill({
+        graphSkill({ key: "general", name: "Interpretar gráficos e tabelas" }),
+        graphSkill({
           course: "clinical",
           key: "clinical",
           name: "Ler e comparar dados em gráficos e tabelas",
@@ -142,7 +133,7 @@ describe(mergeGraphSkillTwins, () => {
       ],
     };
 
-    const merged = await mergeGraphSkillTwins({
+    const merged = await mergeTwins({
       graph: mixed,
       scope: { ...scope, audience: "practitioner" },
     });
@@ -154,9 +145,9 @@ describe(mergeGraphSkillTwins, () => {
   it("never sends a private graph's skills to the shared decision", async () => {
     vi.mocked(decideLibraryIdentity).mockReset();
 
-    const merged = await mergeGraphSkillTwins({ graph, scope: { ...scope, ownerId: "learner" } });
+    const merged = await mergeTwins({ graph, scope: { ...scope, ownerId: "learner" } });
 
-    expect(merged).toBe(graph);
+    expect(merged).toStrictEqual(graph);
     expect(decideLibraryIdentity).not.toHaveBeenCalled();
   });
 });

@@ -36,10 +36,12 @@ import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.components.LayoutScrollSignKey
+import com.zoonk.android.ui.components.LayoutStageKey
 import com.zoonk.android.ui.components.LayoutTargetKey
 import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.theme.Geist
 import com.zoonk.android.ui.theme.GeistMono
+import org.json.JSONObject
 import java.io.File
 import java.nio.ByteBuffer
 import java.security.MessageDigest
@@ -291,6 +293,7 @@ internal object LayoutCapture {
                         }
                     role?.let { put("textRole", it) }
                     put("align", align(layout))
+                    if (ancestors.any { it.config.contains(LayoutStageKey) }) put("stage", true)
                     putAll(textColumn(node, layout, ancestors))
                 }
         }
@@ -734,7 +737,6 @@ internal object LayoutCapture {
         /** A row's descriptions as the row itself decided they're drawn, so the record and the row never differ. */
         private fun drawnDescriptions(node: SemanticsNode): Int? = node.config.getOrNull(DrawnDescriptionsKey)?.invoke()
 
-        /** The part's own text, or the texts inside it, in order. */
         private fun drawsNoWords(node: SemanticsNode): Boolean {
             if (node.config.getOrNull(LayoutNoWordsKey) == true) return true
             val children = node.visibleChildren()
@@ -1075,7 +1077,7 @@ internal object LayoutCapture {
             return Face(capRatio, table("cmap")?.let { characterMap(font, it) } ?: { false })
         }
 
-        /** The Unicode subtable of a `cmap`: format 12 (every plane) when there is one, else format 4 (the first plane). */
+        /** The Unicode subtable of a `cmap`: format 4, the only one either app font has. */
         private fun characterMap(
             font: ByteBuffer,
             cmap: Int,
@@ -1085,14 +1087,6 @@ internal object LayoutCapture {
                     val record = cmap + 4 + index * 8
                     cmap + font.getInt(record + 4)
                 }
-            subtables.firstOrNull { u16(font, it) == 12 }?.let { table ->
-                val groups =
-                    (0 until font.getInt(table + 12)).map { index ->
-                        val group = table + 16 + index * 12
-                        font.getInt(group).toLong()..font.getInt(group + 4).toLong()
-                    }
-                return { code -> groups.any { code.toLong() in it } }
-            }
             val table = subtables.firstOrNull { u16(font, it) == 4 } ?: return null
             val segments = u16(font, table + 6) / 2
             val ends = table + 14
@@ -1195,28 +1189,14 @@ internal object Json {
         when (value) {
             null -> "null"
             is Raw -> value.json
-            is String -> quote(value)
+            is String -> JSONObject.quote(value)
             is Boolean -> value.toString()
-            is Float -> if (value.isNaN()) quote(NOT_MEASURED) else decimals(value)
+            is Float -> if (value.isNaN()) JSONObject.quote(NOT_MEASURED) else decimals(value)
             is Double -> write(value.toFloat())
             is Number -> value.toString()
-            is Map<*, *> -> value.entries.joinToString(",", "{", "}") { (key, item) -> "${quote(key.toString())}:${write(item)}" }
+            is Map<*, *> -> value.entries.joinToString(",", "{", "}") { (key, item) -> "${write(key.toString())}:${write(item)}" }
             is List<*> -> value.joinToString(",", "[", "]") { write(it) }
-            else -> quote(value.toString())
-        }
-
-    private fun quote(text: String): String =
-        buildString {
-            append('"')
-            text.forEach { char ->
-                when {
-                    char == '"' -> append("\\\"")
-                    char == '\\' -> append("\\\\")
-                    char < ' ' -> append("\\u%04x".format(Locale.ROOT, char.code))
-                    else -> append(char)
-                }
-            }
-            append('"')
+            else -> JSONObject.quote(value.toString())
         }
 }
 

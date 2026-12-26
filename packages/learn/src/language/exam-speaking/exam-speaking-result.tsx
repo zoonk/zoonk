@@ -6,7 +6,6 @@ import {
   type SpeakingCriterionView,
 } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { CHIP_CLASS } from "../../_components/chip";
 import { Eyebrow } from "../../_components/eyebrow";
@@ -14,8 +13,8 @@ import { StepCard, StepDetail, StepHeader, StepTitle } from "../../_components/s
 import { useSentenceSpace } from "../../_utils/locale";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { CallNote } from "../conversation/call-note";
 import { CallResultSteps } from "../conversation/call-result-steps";
+import { FocusStep } from "../conversation/focus-step";
 import { ResultRow, ResultRows } from "../conversation/result-rows";
 import { CriteriaDetails } from "./exam-speaking-criteria";
 import {
@@ -141,28 +140,6 @@ function CriteriaStep({
   );
 }
 
-function FocusStep({ focus }: { focus: GradedCriterion }) {
-  const t = useExtracted();
-  const gloss = useCriterionGloss();
-
-  return (
-    <>
-      <StepCard>
-        <StepHeader>
-          <Eyebrow>{t("Work on this first")}</Eyebrow>
-          <StepTitle>{gloss(focus.criterion)}</StepTitle>
-          <StepDetail>{focus.grade.evidence}</StepDetail>
-        </StepHeader>
-      </StepCard>
-
-      <CallNote>
-        <LightbulbIcon aria-hidden="true" />
-        <span>{focus.grade.tip}</span>
-      </CallNote>
-    </>
-  );
-}
-
 function NoGradeStep() {
   const t = useExtracted();
 
@@ -194,6 +171,7 @@ export function ExamSpeakingResult({
   nextTaskHref: string | null;
 }) {
   const t = useExtracted();
+  const gloss = useCriterionGloss();
   const scale = useLevelLine({ examTask });
   const criteria = feedback ? listCriteria({ examTask, feedback }) : [];
   const graded = criteria.filter((item) => isGraded(item));
@@ -204,7 +182,13 @@ export function ExamSpeakingResult({
       ? [
           { content: <CriteriaStep examTask={examTask} feedback={feedback} />, id: "criteria" },
           focus && {
-            content: <FocusStep focus={focus} />,
+            content: (
+              <FocusStep
+                evidence={focus.grade.evidence}
+                tip={focus.grade.tip}
+                title={gloss(focus.criterion)}
+              />
+            ),
             id: "focus",
             title: t("Work on this first"),
           },

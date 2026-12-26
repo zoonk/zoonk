@@ -4,9 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -25,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +45,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -71,11 +69,13 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityLegendItem
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.reservesRoom
@@ -287,11 +287,11 @@ private fun RhythmGrid(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LegendItem(stringResource(R.string.activities_music_rhythm_hits)) {
+                ActivityLegendItem(stringResource(R.string.activities_music_rhythm_hits)) {
                     Box(Modifier.width(12.dp).height(8.dp).background(MaterialTheme.zoonk.vizAccent, RoundedCornerShape(2.dp)))
                 }
-                LegendItem(stringResource(R.string.activities_music_on_time)) { ResultMark(TapStatus.OnTime, LEGEND_DOT) }
-                LegendItem(stringResource(R.string.activities_music_early_or_late)) { ResultMark(TapStatus.Early, LEGEND_DOT) }
+                ActivityLegendItem(stringResource(R.string.activities_music_on_time)) { ResultMark(TapStatus.OnTime, LEGEND_DOT) }
+                ActivityLegendItem(stringResource(R.string.activities_music_early_or_late)) { ResultMark(TapStatus.Early, LEGEND_DOT) }
             }
         }
     }
@@ -337,23 +337,12 @@ private fun ResultMark(
     }
 }
 
-@Composable
-private fun LegendItem(
-    text: String,
-    mark: @Composable () -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        mark()
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-    }
-}
-
 /**
- * Main's `RhythmTapPad`: a tap counts when the finger lands, at the time the touch screen sensed it, and Space taps from a
- * keyboard. TalkBack's double tap taps too, though only as closely as its gesture allows.
+ * Main's `RhythmTapPad`: a tap counts when a finger lands, at the time the touch screen sensed it, however many are still
+ * down, and Space taps from a keyboard. TalkBack's double tap taps too, though only as closely as its gesture allows.
  */
 @Composable
-private fun RhythmTapPad(
+internal fun RhythmTapPad(
     isActive: Boolean,
     isCountingIn: Boolean,
     focus: FocusRequester,
@@ -383,14 +372,20 @@ private fun RhythmTapPad(
                 }
                 true
             }.pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    if (!active) return@awaitEachGesture
-                    tap(MusicClock.ofUptimeMillis(down.uptimeMillis))
-                    val press = PressInteraction.Press(down.position)
-                    source.tryEmit(press)
-                    waitForUpOrCancellation()
-                    source.tryEmit(PressInteraction.Release(press))
+                awaitPointerEventScope {
+                    val presses = mutableMapOf<PointerId, PressInteraction.Press>()
+                    while (true) {
+                        awaitPointerEvent().changes.forEach { finger ->
+                            if (finger.changedToDown() && active) {
+                                tap(MusicClock.ofUptimeMillis(finger.uptimeMillis))
+                                val press = PressInteraction.Press(finger.position)
+                                presses[finger.id] = press
+                                source.tryEmit(press)
+                            } else if (!finger.pressed) {
+                                presses.remove(finger.id)?.let { source.tryEmit(PressInteraction.Release(it)) }
+                            }
+                        }
+                    }
                 }
             }.semantics(mergeDescendants = true) {
                 role = Role.Button
@@ -427,34 +422,22 @@ private fun RhythmControls(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onListen, enabled = enabled, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-                ButtonIcon(R.drawable.ic_headphones)
+            OutlinedButton(onClick = onListen, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_headphones) }) {
                 Text(stringResource(R.string.activities_music_listen_first))
             }
             // A try enables Check, so Try again steps down and Check is the one filled action, as Run does.
             if (hasTried) {
-                OutlinedButton(onClick = onStart, enabled = enabled, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-                    ButtonIcon(R.drawable.ic_replay)
+                OutlinedButton(onClick = onStart, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_replay) }) {
                     Text(stringResource(R.string.activities_music_try_again))
                 }
             } else {
                 Button(onClick = onStart, enabled = enabled) { Text(stringResource(R.string.activities_music_start_tapping)) }
             }
         }
-        TextButton(onClick = onCheckSound, enabled = enabled) {
-            ButtonIcon(R.drawable.ic_timer)
+        TextButton(onClick = onCheckSound, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_timer) }) {
             Text(stringResource(R.string.activities_music_check_sound_again))
         }
     }
-}
-
-@Composable
-private fun ButtonIcon(icon: Int) {
-    Icon(
-        painterResource(icon),
-        contentDescription = null,
-        modifier = Modifier.padding(end = ButtonDefaults.IconSpacing).size(ButtonDefaults.IconSize),
-    )
 }
 
 @Composable

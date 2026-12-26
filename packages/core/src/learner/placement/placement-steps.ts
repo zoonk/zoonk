@@ -17,7 +17,7 @@ export type AreaStart = PlacementStart & { area: string | null };
 export type OwnLevel = "advanced" | "basic" | "intermediate" | "none";
 
 /** Position fraction; zero means the first skill. */
-export const START_POSITIONS: Readonly<Record<OwnLevel, number>> = {
+const START_POSITIONS: Readonly<Record<OwnLevel, number>> = {
   advanced: 0.75,
   basic: 0.25,
   intermediate: 0.5,
@@ -26,19 +26,14 @@ export const START_POSITIONS: Readonly<Record<OwnLevel, number>> = {
 
 export const DEFAULT_START_POSITION = 0.5;
 
-function groupBy<TKey>(
-  skills: readonly PlacementSkill[],
-  keyOf: (skill: PlacementSkill) => TKey,
-): PlacementSkill[][] {
-  return [...Map.groupBy(skills, keyOf).values()];
-}
-
 function groupByArea(skills: readonly PlacementSkill[]): PlacementSkill[][] {
-  return groupBy(skills, (skill) => skill.sectionTitle);
+  return [...Map.groupBy(skills, (skill) => skill.sectionTitle).values()];
 }
 
 function groupByRoundAndArea(skills: readonly PlacementSkill[]): PlacementSkill[][] {
-  return groupBy(skills, (skill) => JSON.stringify([skill.round, skill.sectionTitle]));
+  return [
+    ...Map.groupBy(skills, (skill) => JSON.stringify([skill.round, skill.sectionTitle])).values(),
+  ];
 }
 
 function getStart({ skills, statuses }: PlacementGroup): PlacementStart {

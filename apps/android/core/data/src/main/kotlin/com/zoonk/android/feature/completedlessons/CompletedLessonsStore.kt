@@ -1,18 +1,15 @@
 package com.zoonk.android.feature.completedlessons
 
 import com.zoonk.android.data.ApiClients
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
-import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
 import com.zoonk.api.models.CompletedLessonList
-import kotlinx.coroutines.flow.first
 import java.util.UUID
 
 /** All the learner's completed lessons, narrowed to a goal or one of its groups when selected. */
@@ -51,7 +48,6 @@ class LiveCompletedLessonsApi(
 class CompletedLessonsStore(
     private val api: CompletedLessonsApi,
     cache: AppCache,
-    private val sessions: SessionSource,
 ) {
     /** Main's tags for the list: a save reads it again too, since a read out as it lands predates it. */
     val lessons: KeyedResources<CompletedLessonsQuery, CompletedLessonList> =
@@ -85,37 +81,15 @@ class CompletedLessonsStore(
     }
 
     /**
-     * Appends the next page; a list read again or changed meanwhile is asked for its next page again, from where it
-     * ends now. A lesson already shown is left out: a replay moves it to the top and shifts the pages after it.
-     * False when it didn't load, so the page offers to try again.
+     * Appends the next page, as [appendNext] does. A lesson already shown is left out: a replay moves it to the top and
+     * shifts the pages after it.
      */
-    suspend fun more(query: CompletedLessonsQuery): Boolean {
-        val list = lessons[query]
-        while (true) {
-            val cursor =
-                list.state.value.value
-                    ?.pagination
-                    ?.nextCursor ?: return true
-            val session = sessions.current ?: return true
-            val revision = list.revision
-
-            val next =
-                try {
-                    api.page(session, query, cursor, PAGE_SIZE)
-                } catch (e: ApiException) {
-                    if (e.error == ApiError.Unauthorized) sessions.expire(session)
-                    return false
-                }
-
-            if (sessions.current != session) return true
-            // A read of the list on its way would land without this page, so the page waits for it.
-            list.isRefreshing.first { !it }
-            if (list.revision == revision) {
-                list.update { it.append(next) }
-                return true
-            }
-        }
-    }
+    suspend fun more(query: CompletedLessonsQuery): Boolean =
+        lessons[query].appendNext(
+            cursor = { it.pagination.nextCursor },
+            read = { session, cursor -> session?.let { api.page(it, query, cursor, PAGE_SIZE) } },
+            append = { shown, next -> shown.append(next) },
+        )
 
     private companion object {
         const val PAGE_SIZE = 50L

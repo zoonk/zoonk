@@ -64,6 +64,11 @@ public struct ABCTune: Hashable, Sendable {
   }
 
   public struct Element: Hashable, Sendable {
+    public struct Tuplet: Hashable, Sendable {
+      public let number: Int
+      public let count: Int
+    }
+
     /// The notes struck together (one for a single note), or none for a rest.
     public var pitches: [Pitch]
     /// The length as drawn, in whole notes.
@@ -75,27 +80,15 @@ public struct ABCTune: Hashable, Sendable {
     public var breaksBeam = false
     public var chordSymbol: String?
     /// The number over a tuplet, on its first note, with how many notes it spans.
-    public var tuplet: (number: Int, count: Int)?
+    public var tuplet: Tuplet?
+    /// A new key signature that starts at this note (sharps positive, flats negative).
+    public var fifths: Int?
 
     public var isRest: Bool { pitches.isEmpty }
 
     public var isTied: Bool { pitches.contains(where: \.isTied) }
 
     public var continuesTie: Bool { !pitches.isEmpty && pitches.allSatisfy(\.continuesTie) }
-
-    public static func == (lhs: Element, rhs: Element) -> Bool {
-      lhs.pitches == rhs.pitches && lhs.written == rhs.written && lhs.sounding == rhs.sounding
-        && lhs.isInvisible == rhs.isInvisible && lhs.breaksBeam == rhs.breaksBeam
-        && lhs.chordSymbol == rhs.chordSymbol && lhs.tuplet?.number == rhs.tuplet?.number
-        && lhs.tuplet?.count == rhs.tuplet?.count
-    }
-
-    public func hash(into hasher: inout Hasher) {
-      hasher.combine(pitches)
-      hasher.combine(written)
-      hasher.combine(sounding)
-      hasher.combine(chordSymbol)
-    }
   }
 
   public enum BarLine: Hashable, Sendable {
@@ -109,8 +102,6 @@ public struct ABCTune: Hashable, Sendable {
     /// A first or second ending: played only on that pass through the repeat.
     public var ending: Int?
     public var end = BarLine.none
-    /// A new key signature from this bar on (sharps positive, flats negative).
-    public var fifths: Int?
   }
 
   public var title: String?
@@ -135,7 +126,7 @@ extension ABCTune {
 
   /// Tempos to practice at: slower steps rounded to 5, then the melody's own tempo.
   public static func practiceTempos(_ tempo: Int) -> [Int] {
-    let slower = [0.6, 0.8].map { Int(Rhythm.jsRound(Double(tempo) * $0 / 5)) * 5 }
+    let slower = [0.6, 0.8].map { Int(ChartsMath.jsRound(Double(tempo) * $0 / 5)) * 5 }
     return Array(Set(slower + [tempo])).sorted()
   }
 
@@ -218,9 +209,13 @@ private struct ABCReader {
   private var chordSymbol: String?
   private var tuplet: (number: Int, count: Int, left: Int, factor: Double)?
   private var broken: Double?
-  private var tiedMidis = Set<Int>()
+  /// The notes the last note or chord ties over, by staff step: the next one holds their pitch,
+  /// accidental and all.
+  private var tied: [Int: Int] = [:]
+  private var pendingFifths: Int?
   private var inBody = false
-  private var voices = 0
+  private var firstVoice: Substring?
+  private var voice: Substring?
 
   private static let letters = Array("CDEFGAB")
   private static let semitones = [0, 2, 4, 5, 7, 9, 11]
@@ -236,7 +231,7 @@ private struct ABCReader {
 
       if let (field, value) = Self.fieldLine(line) {
         readField(field, value)
-      } else if inBody, voices <= 1 {
+      } else if inBody {
         readBody(Array(line))
         breaksBeam = true
       }
@@ -273,9 +268,12 @@ private struct ABCReader {
       unitLength = Self.fraction(value)
     case "K":
       readKey(value)
+      // Voices declared in the header don't choose one: the body starts in the first.
+      if !inBody { voice = firstVoice }
       inBody = true
     case "V":
-      voices += 1
+      voice = value.prefix { !$0.isWhitespace }
+      firstVoice = firstVoice ?? voice
     default:
       break
     }
@@ -368,7 +366,7 @@ private struct ABCReader {
     let signature = min(max(fifths, -7), 7)
 
     if hasMusic {
-      bar.fifths = signature
+      pendingFifths = signature
     } else {
       tune.fifths = signature
     }
@@ -418,6 +416,12 @@ private struct ABCReader {
     while index < characters.count {
       let character = characters[index]
 
+      // Another voice's notes are read past, up to an inline field that changes the voice.
+      if voice != firstVoice, !characters[index...].starts(with: "[V:") {
+        index += 1
+        continue
+      }
+
       switch character {
       case " ", "\t":
         breaksBeam = true
@@ -440,7 +444,7 @@ private struct ABCReader {
             bar.elements[last].pitches[pitch].isTied = true
           }
 
-          tiedMidis = Set(bar.elements[last].pitches.map(\.midi))
+          tied = Self.held(bar.elements[last].pitches)
         }
 
         index += 1
@@ -763,33 +767,43 @@ private struct ABCReader {
     }
 
     var sounding = written
-    var tupletMark: (number: Int, count: Int)?
+    var tupletMark: ABCTune.Element.Tuplet?
 
     if let current = tuplet {
       sounding *= current.factor
 
       if current.left == current.count {
-        tupletMark = (current.number, current.count)
+        tupletMark = .init(number: current.number, count: current.count)
       }
 
       tuplet =
         current.left > 1 ? (current.number, current.count, current.left - 1, current.factor) : nil
     }
 
-    var tied = pitches
+    let pitches = pitches.map { pitch in
+      guard let midi = tied[pitch.step], pitch.accidental == nil || pitch.midi == midi else {
+        return pitch
+      }
 
-    for index in tied.indices where tiedMidis.contains(tied[index].midi) {
-      tied[index].continuesTie = true
+      return ABCTune.Pitch(
+        step: pitch.step, midi: midi, accidental: pitch.accidental, isTied: pitch.isTied,
+        continuesTie: true)
     }
 
     // A chord's own ties (`[C-EG]`) carry to the next note; a tie after it is read later.
-    tiedMidis = Set(tied.filter(\.isTied).map(\.midi))
+    tied = Self.held(pitches.filter(\.isTied))
 
     bar.elements.append(
       ABCTune.Element(
-        pitches: tied, written: written, sounding: sounding, isInvisible: isInvisible,
-        breaksBeam: breaksBeam, chordSymbol: chordSymbol, tuplet: tupletMark))
+        pitches: pitches, written: written, sounding: sounding, isInvisible: isInvisible,
+        breaksBeam: breaksBeam, chordSymbol: chordSymbol, tuplet: tupletMark,
+        fifths: pendingFifths))
     breaksBeam = false
     chordSymbol = nil
+    pendingFifths = nil
+  }
+
+  private static func held(_ pitches: [ABCTune.Pitch]) -> [Int: Int] {
+    Dictionary(pitches.map { ($0.step, $0.midi) }) { _, last in last }
   }
 }

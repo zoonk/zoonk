@@ -5,34 +5,30 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.audio.DisputeAnswer
 import com.zoonk.android.feature.audio.FakeSpokenTakeApi
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.practice.Graded
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.ui.components.MomentScore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
 
 /**
- * A replayed spoken take the learner said they said right is neither right nor wrong in the run and its score; its id stays among
+ * A replayed spoken take the learner said they said right is neither right nor wrong in the run; its id stays among
  * the run's answers for the server to resolve, and the end waits for the dispute. One that counted keeps its miss.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,11 +38,8 @@ class MistakeDisputeTest {
     private val takes = FakeSpokenTakeApi()
     private val audio = byteArrayOf(7, 3)
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private suspend fun TestScope.replayed(): Pair<MistakePracticeViewModel, FakeMistakesApi> {
         val api = FakeMistakesApi(practice(spokenLessonEntry(FIRST_MISTAKE), practiceEntry(SECOND_MISTAKE, practiceQuestion(SECOND))))
@@ -99,7 +92,6 @@ class MistakeDisputeTest {
             advanceUntilIdle()
             val state = viewModel.state.value!!
             assertEquals(Graded(isCorrect = false, blank = true), state.run.answers[0])
-            assertEquals(MomentScore(0, 0), state.score)
             assertTrue(viewModel.closed.value)
             assertTrue(api.finishes.isEmpty())
         }
@@ -138,7 +130,6 @@ class MistakeDisputeTest {
             assertEquals(setOf(0), state.disputed)
             viewModel.next(state.read.questions)
             advanceUntilIdle()
-            assertEquals(MomentScore(1, 1), viewModel.state.value!!.score)
             assertEquals(listOf(TAKE, SECOND_ANSWER).map(UUID::fromString), api.finishes.single().answerIds)
         }
 

@@ -1,13 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type LibraryCourse } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
-
-const SHARED_EXPECTATIONS = `
-  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them
-  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number
-  - Exam weights are null
-  - Don't evaluate JSON formatting
-`;
+import { SHARED_EXPECTATIONS } from "./narrow-goal-cases";
 
 const KEPT_COURSES = `
   - The learner changed their goal and their plan already teaches in the courses listed in PLAN_COURSES. A course of the new path that teaches a listed course's subject has exactly the listed title, letter for letter, even when the goal now asks for more or less of it; a reworded, broader or narrower title for that subject is a copy of the learner's course

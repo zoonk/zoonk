@@ -30,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,7 +115,7 @@ private fun MapExplorerActivity(props: ActivityProps) {
                 ""
             }
         }
-    val references = mapLabelReferences(content)
+    val references = mapLabelReferences(content, question)
     val maps = LocalBaseMaps.current
     val baseMap = props.baseMap
     val id = fields.baseMapId
@@ -124,16 +123,20 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val map = drawing?.value
 
     LaunchedEffect(maps, id) { if (drawing == LoadState.Idle) maps?.prepare(listOf(id)) }
-    fields.target?.let {
-        val scope = rememberCoroutineScope()
-        when {
-            map != null -> RegionPractice(props, id, it, map)
-            drawing == LoadState.Idle || drawing == LoadState.Loading -> CircularProgressIndicator()
-            else -> LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
+    val scope = rememberCoroutineScope()
+    if (map == null) {
+        if (drawing == LoadState.Idle || drawing == LoadState.Loading) {
+            CircularProgressIndicator()
+        } else {
+            LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
         }
         return
     }
-    if (map == null || baseMap == null) {
+    fields.target?.let {
+        RegionPractice(props, id, it, map)
+        return
+    }
+    if (baseMap == null) {
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),
@@ -197,24 +200,12 @@ private fun MapExplorerActivity(props: ActivityProps) {
     }
 }
 
-internal fun mapLabelReferences(content: com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorer): String {
-    val checkReferences =
-        when (val check = content.check) {
-            is com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue -> {
-                check.value.question +
-                    " " +
-                    check.value.options.joinToString(" ") { it.text }
-            }
-
-            is com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue -> {
-                check.value.question
-            }
-
-            else -> {
-                ""
-            }
-        }
-    return (listOf(checkReferences) + content.fields.places.map { it.label }).joinToString(" ")
+private fun mapLabelReferences(
+    content: com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorer,
+    question: String,
+): String {
+    val options = (content.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue)?.value?.options.orEmpty()
+    return (listOf(question) + options.map { it.text } + content.fields.places.map { it.label }).joinToString(" ")
 }
 
 internal class PinSpot(
@@ -297,7 +288,8 @@ private fun MapView(
                     isTraversalGroup = true
                 },
         ) {
-            MapDrawing(map, layout, Modifier.matchParentSize())
+            val labels = mapLabelLayout(map, layout, references, question)
+            MapDrawing(map, layout, strayRegions(map.drawing, labels.spots), Modifier.matchParentSize())
             Layout(
                 content = {
                     layout.pins.forEach { pin ->
@@ -316,7 +308,7 @@ private fun MapView(
                     }
                 }
             }
-            MapLabels(map, layout, references, question, Modifier.matchParentSize())
+            MapLabels(labels, Modifier.matchParentSize())
         }
     }
 }
@@ -325,6 +317,7 @@ private fun MapView(
 private fun MapDrawing(
     map: BaseMap,
     layout: MapLayout,
+    stray: Set<String>,
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -338,7 +331,7 @@ private fun MapDrawing(
         drawBaseMap(
             map,
             fit,
-            fill = { tones.getValue(it.tone) },
+            fill = { region -> tones.getValue(region.tone).takeUnless { region.id in stray } },
             borderColor = guide,
             insetColor = guide,
             sea = sea,
@@ -446,7 +439,9 @@ private fun PlaceNumber(
             "$number",
             color = content,
             style =
-                mapPinNumberStyle(),
+                MaterialTheme.typography.labelLarge
+                    .withTabularFigures()
+                    .copy(fontWeight = FontWeight.SemiBold),
         )
     }
 }
@@ -505,6 +500,7 @@ private fun baseMapName(id: String): Int? =
         "africa" -> R.string.activities_reasoning_map_africa
         "americas" -> R.string.activities_reasoning_map_americas
         "asia" -> R.string.activities_reasoning_map_asia
+        "brazil-regions" -> R.string.activities_reasoning_map_brazil_regions
         "brazil-states" -> R.string.activities_reasoning_map_brazil_states
         "europe" -> R.string.activities_reasoning_map_europe
         "europe-1914" -> R.string.activities_reasoning_map_europe_1914
@@ -560,9 +556,3 @@ private val TRUE_SPOT = 3.5.dp
 private val RING = 4.dp
 private val PIN_SHADOW = 4.dp
 private val PIN_FACE = 32.dp
-
-@Composable
-private fun mapPinNumberStyle() =
-    MaterialTheme.typography.labelLarge
-        .withTabularFigures()
-        .copy(fontWeight = FontWeight.SemiBold)

@@ -357,7 +357,7 @@ private struct PlanContent: View {
 
   private struct TestedOutUndo {
     let id: String
-    let restored: Bool
+    let outcome: TestedOutChangeCard.Undo
   }
 
   @ViewBuilder private var planChanges: some View {
@@ -366,29 +366,25 @@ private struct PlanContent: View {
     }
     ForEach(buddyAnswers + remaining, id: \.id) { change in
       TutorPlanChangeCard(change: change, lessonId: nil, decisions: decisions) { decision in
-        switch await tutor.decide(change, goalId: goal.id, decision: decision) {
-        case .done(let saved):
+        await tutor.decide(change, goalId: goal.id, decision: decision).map { saved in
           buddyAnswers.removeAll { $0.id == saved.id }
           buddyAnswers.append(saved)
-          return .done(())
-        case .failed(let error): return .failed(error)
-        case .obsolete: return .obsolete
         }
       }
     }
     if let change = plan.changes.first(where: { $0.kind == "testedOut" }),
       change.canUndo || change.status == "undone"
     {
-      let outcome = testedOutUndo.outcome.flatMap { $0.id == change.id ? $0.restored : nil }
-
       TestedOutChangeCard(
-        change: change, isUndone: outcome == true,
-        isSaving: testedOutUndo.isRunning, failed: outcome == false
+        change: change,
+        undo: testedOutUndo.outcome.flatMap { $0.id == change.id ? $0.outcome : nil },
+        isSaving: testedOutUndo.isRunning
       ) {
         testedOutUndo.run {
           switch await store.undo(goalId: goal.id, changeId: change.id) {
-          case .done(let saved): TestedOutUndo(id: change.id, restored: saved?.status == "undone")
-          case .failed: TestedOutUndo(id: change.id, restored: false)
+          case .done(let saved):
+            TestedOutUndo(id: change.id, outcome: saved == nil ? .refused : .restored)
+          case .failed: TestedOutUndo(id: change.id, outcome: .failed)
           case .obsolete: nil
           }
         }
@@ -545,7 +541,7 @@ struct PlanContext {
   var isPaused: Bool { goal.status == .paused }
 }
 
-/// One opening of the Plan's suggestion: whatever changes a field (put off, paged past, a refresh
+/// One opening of the Plan's suggestion: whatever changes a field (paged past, a refresh
 /// that shows another, another goal, the editor opened) ends what the opening asked for. Nothing
 /// else does: the rest of the plan can change under it.
 struct SuggestionOpening: Equatable {

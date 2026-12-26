@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@–%@" : {
+      "comment" : "A range, such as “610–680” or “B1–B2”: its low end, then its high one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@–%2$@"
+          }
+        }
+      }
+    },
     "%lld characters left" : {
       "comment" : "VoiceOver: how many more characters a text field takes, near its limit",
       "localizations" : {
@@ -120,9 +131,6 @@
     "Expanded" : {
       "comment" : "VoiceOver: a fold that is open"
     },
-    "Explain" : {
-      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
-    },
     "Fixed" : {
       "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed."
     },
@@ -174,7 +182,7 @@
       }
     },
     "That didn’t save. Try again." : {
-      "comment" : "Under a field in a sheet: the text edited there didn't save"
+      "comment" : "A change couldn't be saved"
     },
     "This question comes back another day to make sure." : {
       "comment" : "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day."

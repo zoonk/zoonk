@@ -1,20 +1,22 @@
 import "server-only";
 import { type StudySessionBlock, db, foundRow, matching, tables } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
-import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadBlockGoalNext } from "../../stops/_utils/block-goal-next";
 import { getNextHold } from "../../stops/_utils/next-hold";
 import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { getDayMissions } from "../missions/get-day-missions";
-import { doneBeat } from "../story-facts";
+import { basicStory, doneBeat } from "../story-facts";
+import { NO_ANSWERS_RESULT } from "./block-completion";
 import { pausedBlockTiming } from "./block-timing";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
 import { type StudySessionRow } from "./study-session-access";
 
-/** Roll back the early learner mark if another request already ended this empty block. */
-class EmptyBlockUnchangedError extends Error {
-  override name = "EmptyBlockUnchangedError";
+function emptyStory({ id, kind }: Pick<StudySessionBlock, "id" | "kind">) {
+  return basicStory({
+    completionId: id,
+    opening: doneBeat({ brainPower: 0, completionId: id, correct: 0, taskKind: kind, total: 0 }),
+  });
 }
 
 /** Empty attempts end neutrally, without a verdict or reward. */
@@ -33,46 +35,25 @@ export async function finishEmptyBlock({
   const now = new Date();
 
   if (!payload.checkpointAbandoned) {
-    const { error } = await safeAsync(() =>
-      db.transaction(async (tx) => {
-        await markLearnerChanged(tx, { planInputs: true, userId });
+    const settled = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+      const { rowCount } = await tx
+        .update(tables.studySessionBlocks)
+        .set({
+          completedAt: now,
+          payload: {
+            ...payload,
+            checkpointAbandoned: true,
+            story: emptyStory(block),
+            timing: pausedBlockTiming({ block, now }),
+          },
+          status: "skipped",
+        })
+        .where(matching.studySessionBlocks({ id: block.id, status: "active" }));
 
-        const count =
-          (
-            await tx
-              .update(tables.studySessionBlocks)
-              .set({
-                completedAt: now,
-                payload: {
-                  ...payload,
-                  checkpointAbandoned: true,
-                  story: {
-                    beats: [
-                      doneBeat({
-                        brainPower: 0,
-                        completionId: block.id,
-                        correct: 0,
-                        taskKind: block.kind,
-                        total: 0,
-                      }),
-                    ],
-                    completionId: block.id,
-                    version: 1,
-                  },
-                  timing: pausedBlockTiming({ block, now }),
-                },
-                status: "skipped",
-              })
-              .where(matching.studySessionBlocks({ id: block.id, status: "active" }))
-          ).rowCount ?? 0;
+      return Boolean(rowCount) || unchanged(false);
+    });
 
-        if (count === 0) {
-          throw new EmptyBlockUnchangedError("The empty block was already settled");
-        }
-      }),
-    );
-
-    if (error instanceof EmptyBlockUnchangedError) {
+    if (!settled) {
       const current = foundRow(
         await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
       );
@@ -80,10 +61,6 @@ export async function finishEmptyBlock({
       return readBlockPayload(current).checkpointAbandoned
         ? finishNeutralMoment({ block: current, session, timeZone, userId })
         : { status: "blockFinished" };
-    }
-
-    if (error) {
-      throw error;
     }
   }
 
@@ -107,46 +84,27 @@ export async function finishNeutralMoment({
 
   const story = await withLiveAwards({
     completedAt: stored.completedAt,
-    story: stored.story ?? {
-      beats: [
-        doneBeat({
-          brainPower: 0,
-          completionId: block.id,
-          correct: 0,
-          taskKind: block.kind,
-          total: 0,
-        }),
-      ],
-      completionId: block.id,
-      version: 1,
-    },
+    story: stored.story ?? emptyStory(block),
     timeZone,
     userId,
   });
 
   return {
     completion: {
+      ...NO_ANSWERS_RESULT,
       blockId: block.id,
-      brainPower: 0,
-      capsulesOpened: 0,
       ceremony: null,
       certificates: [],
-      checkpoint: null,
       completedMissions: [],
-      correct: 0,
-      finishedChapter: null,
       goalId: goal.goalId,
       ...(goalNext && { goalNext }),
       held,
       milestones: [],
       missions,
-      netScore: null,
       onboardingMissions: null,
       reached: { energy: null, level: null },
       sessionId: session.id,
       story,
-      topHyperdrive: 0,
-      total: 0,
     },
     status: "ready",
   };

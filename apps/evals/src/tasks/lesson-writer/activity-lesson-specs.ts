@@ -1,4 +1,5 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { screen } from "./plan-screen";
 
 export const ACTIVITY_LESSON_SPECS = {
   "en-major-minor-by-ear": {
@@ -6,51 +7,38 @@ export const ACTIVITY_LESSON_SPECS = {
     description: "Hear the one note that turns a bright major chord into a darker minor one.",
     estimatedMinutes: 3,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Happy birthday sounds bright and a sad film theme sounds dark, often with the same root note. Open with that contrast: one note makes the difference.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A major chord is a root, a major third (4 half steps up) and a fifth: C, E, G. Lower the middle note one half step and you get a minor chord: C, Eb, G. Major sounds bright; minor sounds darker.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "keyboardFretboard",
         brief:
           "By ear: the app plays an A minor chord (A, C, E) together, without naming it. The learner picks whether it was major or minor, then sees it on the keys. Tempting wrong answer: major, from not hearing the lowered third.",
         kind: "activity",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask which note changes when C major becomes C minor. Correct: E drops to Eb. Tempting wrong answer: G drops to Gb, the top note.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Maya plays G, B, D on her keyboard for a sad song and it sounds too bright. Ask which single key she should change (B to Bb) and why.",
         kind: "application",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -70,51 +58,40 @@ export const ACTIVITY_LESSON_SPECS = {
     description: "Fill a Punnett square, then see 100 seeds land close to what it predicts.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Mendel crossed purple and white pea plants and counted thousands of seeds: the white flowers came back in neat proportions. Open with that surprise.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Each parent passes one of its two alleles. P (purple) is dominant over p (white): Pp is purple, only pp is white. A Pp × pp cross gives Pp or pp, each half the time.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "combinationGrid",
         brief:
           "The learner fills the Punnett square for a purple Pp plant crossed with a white pp plant, then answers what share of the seeds grow white flowers (1 in 2). Tempting wrong answer: 1 in 4, from remembering the Pp × Pp cross.",
         kind: "activity",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "randomSimulation",
         brief:
           "Chance mode: plant batches of 100 seeds from the same Pp × pp cross, each white with chance 1/2. The learner guesses how often a batch has exactly 50 white flowers, then runs many batches: they land near 50, rarely on it (about 8% of the time). Tempting wrong answer: most of the time.",
         kind: "activity",
         skills: [1],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A gardener gets 47 white flowers out of 100 seeds from a Pp × pp cross. Ask whether the 1 in 2 prediction was wrong. Correct: no, chance spreads results around 50.",
         kind: "application",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -144,60 +121,46 @@ export const ACTIVITY_LESSON_SPECS = {
       "Read what someone types with input(), and turn it into a number with int() before doing math with it.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "A café's order screen asks for a product and a quantity, then shows the order back. Ask the learner to guess, without scoring, how a program gets words someone types.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           'product = input("Product: ") prints the prompt, waits for a line, and stores what was typed as text. Typing tea makes product the text tea.',
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "codeTracer",
         brief:
           'Trace product = input("Product: "), then quantity = int(input("Quantity: ")), then total = quantity * 2, with the typed lines tea and 3. Watch product, quantity and total; pause on total. Tempting wrong answer: 33, from repeating the text "3" twice without int().',
         kind: "activity",
         skills: [0, 1],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           'Ask what input() gives back when someone types 5. Right: the text "5". Tempting wrong answer: the number 5.',
         kind: "check",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "codeRunner",
         brief:
           'The learner fixes line 2, cups = input("Cups: "), so it becomes int(input("Cups: ")) and line 3, print(cups * 2), prints 6 when someone types 3. Left as it is, it prints 33.',
         kind: "activity",
         skills: [1],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A tip calculator asks for a bill amount and adds 10%. Ask which conversion the line needs before the math, int() or float(), when someone types 12.50.",
         kind: "application",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -227,17 +190,13 @@ export const ACTIVITY_LESSON_SPECS = {
       "Read range(start, stop) as counting up to but not including stop, and fix loops that stop one number early.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "A loop meant to print the numbers 1 to 5 prints only 1 to 4. Ask the learner to guess, without scoring, why the last number goes missing.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "range(start, stop) starts at start and stops before stop: range(1, 5) gives 1, 2, 3, 4. To reach 5, the stop is 6. The count of numbers is stop minus start.",
         kind: "explanation",
@@ -245,34 +204,27 @@ export const ACTIVITY_LESSON_SPECS = {
         visual:
           "The numbers 1 to 6 on a line, with range(1, 5) highlighting 1 to 4 and 5 left out.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask what for n in range(2, 6): print(n) prints. Tempting wrong answer: 2, 3, 4, 5, 6. Right: 2, 3, 4, 5, because the stop isn't included.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "codeRunner",
         brief:
           "The learner fixes a Python loop that should print the numbers 1 to 5, one per line, but uses range(1, 5). Only the loop line is editable. Likely mistakes: range(0, 5), which prints 0 to 4, and range(1, 5) left as it is.",
         kind: "activity",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A countdown uses for n in range(10, 0, -1). Ask what the last number printed is. Tempting wrong answer: 0. Right: 1, because the stop is still left out when counting down.",
         kind: "application",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -293,17 +245,13 @@ export const ACTIVITY_LESSON_SPECS = {
       "Tell needles from broad leaves, then use a key one question at a time to name pines, spruces, oaks and maples.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "In a park, two trees look alike from far away, but one keeps its leaves all winter. Ask the learner to guess, without scoring, which part of a tree gives it away fastest.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A tree key asks one question at a time about what you can see. First: needles or broad leaves? Needles in bundles mean a pine; single needles on the twig mean a spruce or fir. Broad leaves with rounded lobes mean an oak; pointed lobes mean a maple.",
         kind: "explanation",
@@ -311,34 +259,27 @@ export const ACTIVITY_LESSON_SPECS = {
         visual:
           "A simple tree key drawn as branches: needles or broad leaves, then bundles or single needles, then rounded or pointed lobes.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Show a twig with long needles growing in bundles of two and ask which tree the key leads to. Likely mistake: stopping at needles and saying spruce, without checking whether they grow in bundles.",
         kind: "check",
         skills: [0],
         visual: "A pine twig with long needles growing in bundles of two, close up.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask which question a key should ask first about a maple leaf. Tempting wrong answer: whether its lobes are pointed. Right: whether it has needles or broad leaves, because a key narrows from the broadest feature down.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "On a walk, a friend finds a broad leaf with rounded lobes. Ask which tree the key leads to and why. Right: an oak, because broad leaves with rounded lobes lead there.",
         kind: "application",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -359,51 +300,38 @@ export const ACTIVITY_LESSON_SPECS = {
       "State what should change in people's experience before choosing a design, and catch a goal that hides a solution.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "A team writes the goal 'Add a progress bar to checkout'. Ask the learner to guess, without scoring, whether that is a goal or a solution. Answer: a solution.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A UX goal names the change in people's experience ('fewer people give up at payment'), not the design that might cause it ('add a progress bar'). Explain with the checkout example.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask which of three statements is a UX goal. Tempting wrong answer: 'Redesign the payment button', a solution phrased like a goal.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "findError",
         brief:
           "Spot the AI's mistake: a designer asked an AI assistant to turn interview notes into a UX goal for a food delivery app. The assistant's four steps read the notes, find that people abandon orders when the delivery fee appears late, then in step 2 decide the goal is 'show the fee on the home screen' (the mistake: a solution, not a change in experience), and in steps 3 and 4 build the success measure and the summary on that wrong goal.",
         kind: "activity",
         skills: [1],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Application: in a banking app, support tickets show people can't find where to change their card limit. Ask the learner to pick the UX goal among options that mix goals and solutions.",
         kind: "application",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -433,17 +361,13 @@ export const ACTIVITY_LESSON_SPECS = {
       "Conheça átrios e ventrículos, o septo que separa os dois lados e o caminho do sangue para os pulmões e para o corpo.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "O coração bate cerca de 100 mil vezes por dia sem misturar o sangue que vai para os pulmões com o que vai para o corpo. Peça um palpite, sem avaliar, de como ele consegue isso.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "O coração tem quatro câmaras: dois átrios em cima, que recebem o sangue, e dois ventrículos embaixo, que bombeiam. O lado direito manda sangue para os pulmões; o esquerdo, para o corpo todo. O septo separa os dois lados.",
         kind: "explanation",
@@ -451,34 +375,27 @@ export const ACTIVITY_LESSON_SPECS = {
         visual:
           "Coração visto de frente, com os átrios em cima, os ventrículos embaixo e o septo no meio.",
         visualKind: "picture",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "labeledDiagram",
         brief:
           "O aprendiz arrasta os nomes átrio direito, átrio esquerdo, ventrículo direito, ventrículo esquerdo e septo para o desenho do coração visto de frente. Confusão provável: trocar direito e esquerdo, já que o lado direito do coração fica à esquerda de quem olha.",
         kind: "activity",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Pergunte qual câmara bombeia o sangue para o corpo todo. Resposta tentadora: o ventrículo direito. Certa: o ventrículo esquerdo, que tem a parede mais grossa porque empurra o sangue mais longe.",
         kind: "check",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Num exame, o médico ouve um sopro causado por um furo no septo. Pergunte o que acontece com o sangue. Resposta certa: sangue do lado esquerdo passa para o direito, e o sangue que vai para o corpo e para os pulmões se mistura.",
         kind: "application",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -508,51 +425,38 @@ export const ACTIVITY_LESSON_SPECS = {
     description: "Arraste a curva certa e veja o novo preço de equilíbrio aparecer no gráfico.",
     estimatedMinutes: 4,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Em 2022, a gripe aviária matou milhões de galinhas nos EUA e a dúzia de ovos passou de cerca de US$ 1,80 para mais de US$ 4. Peça um palpite: o que mudou, a oferta ou a demanda?",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "O preço de equilíbrio fica onde a curva de oferta cruza a de demanda. Menos galinhas é menos oferta: a curva de oferta vai para a esquerda, e o cruzamento sobe para um preço maior com menos ovos vendidos.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "lineCrossing",
         brief:
           "O aprendiz arrasta a curva certa para mostrar a gripe aviária (oferta para a esquerda) e vê o novo preço de equilíbrio. Use números de exemplo marcados como exemplo. Erro tentador: mover a demanda para a direita, porque o preço subiu.",
         kind: "activity",
         skills: [0],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Pergunte o que acontece com o preço e a quantidade de ovos se uma dieta da moda fizer muita gente comer mais ovos. Certa: demanda para a direita, preço e quantidade sobem. Tentadora: a oferta aumenta.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Uma padaria em Recife vê o preço do trigo cair depois de uma safra recorde. Pergunte o que acontece com a oferta de pão e o seu preço, e por quê.",
         kind: "application",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {

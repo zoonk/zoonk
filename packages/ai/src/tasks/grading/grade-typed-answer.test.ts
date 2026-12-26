@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { gradeTypedAnswer } from "./grade-typed-answer";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("../_utils/regional-forms.prompt.md", () => ({ default: "Regional forms." }));
 
 vi.mock("./grade-typed-answer.prompt.md", () => ({
@@ -70,16 +69,47 @@ describe(gradeTypedAnswer, () => {
     });
   });
 
-  it("accepts a spelling slip in code when spelling isn't being practiced", async () => {
-    const result = await gradeTypedAnswer({ ...shortAnswerParams, answer: "mitocondria" });
+  it("accepts a missing accent in code when spelling isn't being practiced", async () => {
+    const result = await gradeTypedAnswer({
+      ...shortAnswerParams,
+      acceptedAnswers: ["Mitocôndria"],
+      answer: "mitocondria",
+    });
 
     expect(generateText).not.toHaveBeenCalled();
     expect(result.data.method).toBe("typo");
     expect(result.data.isCorrect).toBe(true);
-    expect(result.data.spelling).toBe("Mitochondria");
+    expect(result.data.spelling).toBe("Mitocôndria");
     expect(result.data.keyPoints).toBeNull();
     expect(result.data.score).toBe(1);
   });
+
+  it.each([
+    { accepted: "Hypertension", answer: "hypotension", isCorrect: false, spelling: null },
+    { accepted: "Immortality", answer: "immorality", isCorrect: false, spelling: null },
+    { accepted: "Receive", answer: "recieve", isCorrect: true, spelling: "Receive" },
+  ])(
+    "lets the model judge $answer for $accepted and names the right spelling of a slip",
+    async ({ accepted, answer, isCorrect, spelling }) => {
+      vi.mocked(generateText).mockResolvedValueOnce(
+        createGenerateTextResult({
+          feedback: "Feedback.",
+          isCorrect,
+          keyPoints: [{ met: isCorrect, number: 1 }],
+        }),
+      );
+
+      const result = await gradeTypedAnswer({
+        acceptedAnswers: [accepted],
+        answer,
+        keyPoints: ["Names the term"],
+        language: "en",
+        question: "Which word is it?",
+      });
+
+      expect(result.data).toMatchObject({ isCorrect, method: "model", spelling });
+    },
+  );
 
   it("settles a fairly rounded number in code, but not in language practice", async () => {
     const params = {

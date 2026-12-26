@@ -1,20 +1,9 @@
 "use client";
 
+import { useMediaQuery } from "@zoonk/ui/hooks/use-media-query";
 import { PlayIcon } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ThemeImage } from "./theme-image";
-
-function useMediaQuery(query: string, serverValue: boolean) {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = matchMedia(query);
-      list.addEventListener("change", onChange);
-      return () => list.removeEventListener("change", onChange);
-    },
-    () => matchMedia(query).matches,
-    () => serverValue,
-  );
-}
 
 async function play(video: HTMLVideoElement) {
   try {
@@ -43,7 +32,7 @@ export function ThemeVideo({
   src: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const dark = useMediaQuery("(prefers-color-scheme: dark)", false);
+  const dark = useMediaQuery("(prefers-color-scheme: dark)");
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", true);
   const [pausedByReader, setPausedByReader] = useState<boolean>();
   const [playing, setPlaying] = useState(false);

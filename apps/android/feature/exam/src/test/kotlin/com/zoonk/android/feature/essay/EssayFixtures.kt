@@ -77,7 +77,6 @@ internal fun essay(
     draftRevision: Int = 1,
     graded: List<String> = emptyList(),
     status: String = "active",
-    withContext: Boolean = true,
 ): Essay {
     val drafts =
         graded.mapIndexed { index, grade ->
@@ -89,12 +88,8 @@ internal fun essay(
             """{"admissionId":"$ADMISSION","revision":$draftRevision,"text":${ApiJson.encodeToString(String.serializer(), it)}}"""
         } ?: "null"
     val context =
-        if (withContext) {
-            "\"The Federal Constitution of 1988 gives Congress, with the help of the Federal Court of Accounts (TCU), the external " +
-                "control of public administration, and each branch its own internal control.\""
-        } else {
-            "null"
-        }
+        "\"The Federal Constitution of 1988 gives Congress, with the help of the Federal Court of Accounts (TCU), the external " +
+            "control of public administration, and each branch its own internal control.\""
     return ApiJson.decodeFromString(
         Essay.serializer(),
         """{"admissionId":"$ADMISSION","blockId":"$ESSAY_BLOCK","sessionId":"$ESSAY_SESSION","context":$context,"draft":$saved,

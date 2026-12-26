@@ -31,7 +31,7 @@ export function contentOf(fields: readonly FieldChange[]) {
   const content = fields.find((field) => field.field === "content")?.after;
 
   if (!isJsonObject(content)) {
-    throw new Error("A question fix holds no content object");
+    throw new Error("A fix holds no content object");
   }
 
   return content;

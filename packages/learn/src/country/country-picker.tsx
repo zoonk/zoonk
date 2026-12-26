@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import {
   COMMAND_GROUP_LABEL_CLASS,
   Command,
@@ -26,6 +25,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { ListLoadError } from "../_components/list-load-error";
 import { StatusRegion } from "../_components/status-region";
 import { CHOICE_PICKED_ROW_CLASS } from "../onboarding/choice-styles";
 import { type CountryChoice, type SuggestedCountry } from "./country-choice";
@@ -124,12 +124,7 @@ function CatalogState({ onRetry, status }: { onRetry: () => void; status: "faile
           </div>
         ))
       ) : (
-        <p className="text-muted-foreground flex flex-wrap items-center gap-x-1 py-2 text-sm sm:px-2.5">
-          {t("Couldn’t load the list.")}
-          <Button onClick={onRetry} type="button" variant="link">
-            {t("Try again")}
-          </Button>
-        </p>
+        <ListLoadError className="py-2 sm:px-2.5" onRetry={onRetry} />
       )}
     </div>
   );

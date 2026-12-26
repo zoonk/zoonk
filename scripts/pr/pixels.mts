@@ -1,6 +1,6 @@
 import sharp from "sharp";
 
-export const BYTES_PER_PIXEL = 4;
+const BYTES_PER_PIXEL = 4;
 
 /** A channel that moves by this much or less looks the same. */
 export const UNSEEN_LEVELS = 2;

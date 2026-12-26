@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { readExamDomains, sizeExamDomains } from "./exam-domain-size";
 import { type PlanGraph } from "./plan-state";
@@ -16,7 +17,7 @@ const DOMAINS = [
 const topicOf = (domain: string) => `${domain} topic`;
 
 function structureOf(subjects: ExamStructure["subjects"]): ExamStructure {
-  return { formats: [], mock: null, rules: [], subjects };
+  return blueprintStructure({ subjects });
 }
 
 /** The section is one subject and its domains are its headings. */

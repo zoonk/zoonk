@@ -1,8 +1,11 @@
-import { type PlanItem } from "@zoonk/db";
+import { type PlanItem, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { finishFightsFixture } from "../../plans/_test-utils/finish-fights";
 
 export const SESSION_NOW = new Date("2026-09-30T12:00:00Z");
@@ -44,6 +47,21 @@ export async function sessionGoalFixture({
   return fixture;
 }
 
+/** One lesson, its fights done and no questions yet, so a test writes the ones practice asks. */
+export async function practiceGoalFixture(goal?: Parameters<typeof sessionGoalFixture>[0]["goal"]) {
+  const user = await userFixture();
+
+  const fixture = await sessionGoalFixture({
+    fightsDone: true,
+    goal,
+    itemsPerSkill: 0,
+    lessons: 1,
+    userId: user.id,
+  });
+
+  return { ...fixture, skillId: fixture.skills[0]?.id ?? "", user };
+}
+
 export function dueSkillFixture({
   due = daysAgo(1),
   skillId,
@@ -79,20 +97,38 @@ export function checkpointItemFixture({
   return planItemFixture({ kind, planId, position, stage, titleSnapshot: `Test ${kind}` });
 }
 
-export const NET_SCORED_EXAM_STRUCTURE = {
-  formats: [],
+/** The first stage's two lessons are done, so its fight is next, before a lesson of stage two. */
+export async function reachedFightFixture({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
+  const user = await userFixture();
+  const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
+  const [first, second, third] = fixture.planItems;
+
+  await Promise.all([
+    db
+      .update(tables.planItems)
+      .set({ position: 5, stage: 2 })
+      .where(eq(tables.planItems.id, foundRow(third).id)),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
+  ]);
+
+  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
+  mockSession(user.id);
+
+  return { ...fixture, boss, user };
+}
+
+export const NET_SCORED_EXAM_STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
     citations: [{ passage: "Each wrong answer cancels a right one.", sourceId: "source" }],
-    order: null,
     scoring: { description: "Wrong answers cancel right ones", method: "wrongCancelsRight" },
     sections: [],
     timeLimitMinutes: 180,
     totalQuestions: 120,
   },
-  rules: [],
-  subjects: [],
-};
+});
 
 export function statementContent(isTrue: boolean) {
   return {

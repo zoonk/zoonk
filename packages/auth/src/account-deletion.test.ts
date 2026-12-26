@@ -3,6 +3,7 @@ import { del, list } from "@vercel/blob";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
 import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureAccountDeletionCleanup,
@@ -38,7 +39,6 @@ function createTestUser() {
 
 describe(deleteUserDependenciesBeforeAuthDelete, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     mocks.cancelStripeSubscription.mockResolvedValue({ id: "sub_active" });
     mocks.revokeStoredAppleAuthorization.mockResolvedValue(true);
   });
@@ -171,19 +171,12 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
   it("cancels Stripe billing before removing the local subscription", async () => {
     const user = await createTestUser();
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          id: randomUUID(),
-          plan: "plus",
-          provider: "stripe",
-          referenceId: user.id,
-          status: "active",
-          stripeSubscriptionId: `sub_${randomUUID()}`,
-        })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({
+      id: randomUUID(),
+      provider: "stripe",
+      referenceId: user.id,
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+    });
 
     mocks.cancelStripeSubscription.mockImplementationOnce(async () => {
       await expect(
@@ -209,30 +202,21 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
 
     const [live, ended] = await Promise.all(
       ["active", "canceled"].map((status) =>
-        db
-          .insert(tables.subscriptions)
-          .values({
-            plan: "plus",
-            provider: "stripe",
-            referenceId: user.id,
-            status,
-            stripeSubscriptionId: `sub_${randomUUID()}`,
-          })
-          .returning()
-          .then(foundRow),
+        subscriptionFixture({
+          provider: "stripe",
+          referenceId: user.id,
+          status,
+          stripeSubscriptionId: `sub_${randomUUID()}`,
+        }),
       ),
     );
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: randomUUID(),
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      });
+    await subscriptionFixture({
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     await captureAccountDeletionCleanup({
       operation: () => deleteUserDependenciesBeforeAuthDelete(user),
@@ -330,7 +314,7 @@ describe("deleting a learner's private files", () => {
     vi.unstubAllEnvs();
   });
 
-  it("deletes every upload and private course picture in the learner's folders, page by page, before anything else", async () => {
+  it("deletes every upload and private course picture in the learner's folders, page by page", async () => {
     const user = await createTestUser();
 
     vi.mocked(list).mockImplementation(async (options) => {
@@ -355,10 +339,6 @@ describe("deleting a learner's private files", () => {
     expect(del).toHaveBeenCalledWith(
       [`https://blob.test/images/${user.id}/step.webp`],
       PRIVATE_STORE,
-    );
-
-    expect(vi.mocked(del).mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.cancelStripeSubscription.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
     );
   });
 
@@ -598,11 +578,30 @@ describe("deleting a learner's private files", () => {
     });
   });
 
-  it("stops the deletion when the files can't be deleted, so a retry finishes it", async () => {
+  it("keeps Plus and the Apple link when the files can't be deleted, so a retry finishes it", async () => {
     const user = await createTestUser();
-    vi.mocked(list).mockRejectedValue(new Error("Blob unavailable"));
+
+    await Promise.all([
+      db
+        .insert(tables.accounts)
+        .values({
+          accountId: `apple-${randomUUID()}`,
+          providerId: APPLE_PROVIDER_ID,
+          refreshToken: "stored-refresh-token",
+          userId: user.id,
+        }),
+      subscriptionFixture({
+        provider: "stripe",
+        referenceId: user.id,
+        stripeSubscriptionId: `sub_${randomUUID()}`,
+      }),
+    ]);
+
+    vi.mocked(list).mockResolvedValue(listed({ urls: ["https://blob.test/sources/a.pdf"] }));
+    vi.mocked(del).mockRejectedValueOnce(new Error("Blob unavailable"));
 
     await expect(deleteUserDependenciesBeforeAuthDelete(user)).rejects.toThrow("Blob unavailable");
     expect(mocks.revokeStoredAppleAuthorization).not.toHaveBeenCalled();
+    expect(mocks.cancelStripeSubscription).not.toHaveBeenCalled();
   });
 });

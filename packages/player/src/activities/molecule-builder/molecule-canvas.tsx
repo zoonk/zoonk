@@ -144,7 +144,6 @@ export function MoleculeCanvas({
   showsBondStatus = true,
 }: {
   atomLabel: (atom: BuildAtom) => string;
-  /** What pressing another atom does while one is selected, for screen readers. */
   bondHintId?: string;
   build: Build;
   className?: string;

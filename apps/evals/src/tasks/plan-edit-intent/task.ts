@@ -1,6 +1,7 @@
 import { createChoiceEvaluation } from "@/lib/evaluation-routes";
 import { type Task, type TestCase } from "@/lib/types";
 import {
+  type PlanEditInput,
   type PlanEditParams,
   interpretPlanEdit,
   planEditKindClassifier,
@@ -10,42 +11,17 @@ import { PERSONA_TEST_CASES } from "./persona-cases";
 import { type PlanEditExpected, scorePlanEditIntent } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
-/** The kinds the buddy hands this task with their words, the only calls it gets in production. */
-const RESOLVED_KINDS = new Set<string>([
-  "addTopics",
-  "deepenTopic",
-  "focusAreas",
-  "reviseDeepening",
-]);
-
-/**
- * The buddy names the kind of change before this task reads its words, so a case whose every
- * accepted answer is one such kind runs with it fixed, as production does.
- */
-function withBuddyKind(
-  testCase: TestCase<PlanEditExpected, PlanEditParams>,
-): TestCase<PlanEditExpected, PlanEditParams> {
-  const { expected } = testCase;
-
-  if (!expected) {
-    return testCase;
-  }
-
-  const answers = [expected.changes, ...(expected.alternatives ?? [])];
+/** Production always names the kind; a request that asks for no change runs as a focus. */
+function withBuddyKind({
+  expected,
+  userInput,
+  ...testCase
+}: TestCase<PlanEditExpected, PlanEditInput>): TestCase<PlanEditExpected, PlanEditParams> {
+  const [change] = expected?.changes ?? [];
   // A revised deepening comes back as a deepening; the buddy asks for it as a revision.
-  const kinds = new Set(
-    answers.flatMap((changes) =>
-      changes.map((change) =>
-        "revise" in change && change.revise ? "reviseDeepening" : change.kind,
-      ),
-    ),
-  );
+  const kind = change?.revise ? "reviseDeepening" : (change?.kind ?? "focusAreas");
 
-  const [kind] = kinds;
-
-  return kinds.size === 1 && kind && RESOLVED_KINDS.has(kind)
-    ? { ...testCase, userInput: { ...testCase.userInput, kind: kind as PlanEditParams["kind"] } }
-    : testCase;
+  return { ...testCase, expected, userInput: { ...userInput, kind } };
 }
 
 export const planEditIntentTask: Task<PlanEditParams, unknown, PlanEditExpected> = {

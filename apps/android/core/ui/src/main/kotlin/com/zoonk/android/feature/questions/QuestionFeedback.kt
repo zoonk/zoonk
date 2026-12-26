@@ -255,7 +255,12 @@ internal fun answerText(
         }
 
         is Answer.Numeric -> {
-            formattedAnswer ?: formatMathAnswer(answer.value, locale, question.unit?.symbol)
+            formattedAnswer ?: formatMathAnswer(
+                answer.value,
+                locale,
+                question.unit?.symbol,
+                typed = question.entry?.kind != NumericEntry.Kind.Fraction,
+            )
         }
 
         is Answer.Matches -> {

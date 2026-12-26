@@ -46,9 +46,9 @@ final class OwnMindMapsStoreTests: XCTestCase {
 
     let visit = VisitRequest<Bool>()
     visit.run({ await store.delete(id: "map") }, then: { _ in XCTFail("The map's page is gone") })
-    try await waitForTestCondition("The map wasn't deleted") { await api.isHoldingDelete }
+    try await api.heldDelete.waitUntilHeld()
     visit.leave()
-    await api.releaseDelete()
+    api.heldDelete.release()
 
     try await waitForTestCondition("The deleted map is still listed") {
       store.list.value?.mindMaps.isEmpty != false
@@ -95,22 +95,18 @@ final class OwnMindMapsStoreTests: XCTestCase {
 
   /// Words alone add no material, so nothing reaches it.
   private func makeOnboarding() -> OnboardingStore {
-    let session = SessionStore.preview(account: .ownMindMapsTestAccount)
-    return OnboardingStore(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: NoMaterialTransport()),
-      cache: AppCache(session: session), session: session)
+    AppDependencies.hosted(transport: NoMaterialTransport()).onboardingStore
   }
 
   private func makeStore(api: OwnMindMapsAPIStub) -> OwnMindMapsStore {
     OwnMindMapsStore(
-      api: api, cache: AppCache(session: .preview(account: .ownMindMapsTestAccount)), poll: .zero)
+      api: api, cache: AppCache(session: .preview(account: .planTestAccount)), poll: .zero)
   }
 }
 
 /// Answers every ask with `answer`, and the map's reads in turn; the last read answers every read
 /// after it.
-private actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
+actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
   struct Calls {
     var reads = 0
   }
@@ -120,7 +116,7 @@ private actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
   private(set) var deleted: [String] = []
   private let listed: [OwnMindMap]
   private var holdsDelete = false
-  private var heldDelete: TestContinuation<Void>?
+  let heldDelete = HeldReply()
   private let answer: OwnMindMap
   private var reads: [OwnMindMap]
   private var failsFirstMake: Bool
@@ -159,13 +155,9 @@ private actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
 
   func holdDelete() { holdsDelete = true }
 
-  var isHoldingDelete: Bool { heldDelete != nil }
-
-  func releaseDelete() { heldDelete?.resume() }
-
   func delete(token: String, id: String) async throws {
     if holdsDelete {
-      await withTestVoidContinuation { heldDelete = $0 }
+      try await heldDelete.wait()
     }
 
     try Task.checkCancellation()
@@ -209,19 +201,6 @@ extension OwnMindMap {
       id: "map", image: nil, nearMatches: [], outline: nil, shareCode: nil, slug: "photosynthesis",
       status: status, title: "Photosynthesis", visibility: .public, words: "photosynthesis")
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let ownMindMapsTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "own-mind-maps-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }
 
 private struct NoMaterialTransport: ClientTransport {

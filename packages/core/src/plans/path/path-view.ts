@@ -12,8 +12,9 @@ import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { readActiveSubscription } from "../../learner/facts/subscription";
+import { readFocusTestSummary } from "../../learner/placement/focus-test-summary";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
@@ -30,14 +31,9 @@ import { type PlanContext } from "../_utils/plan-context";
 import { loadPlanCourse } from "../_utils/plan-course";
 import { readPlanPlacementTest } from "../_utils/plan-placement-test";
 import { readPlanUnitCalls } from "../_utils/plan-unit-call-view";
-import {
-  buildAreas,
-  buildSteeringView,
-  loadChapterTitles,
-  readPlanFocusTest,
-} from "../_utils/plan-view";
+import { buildAreas, buildSteeringView, loadChapterTitles } from "../_utils/plan-view";
 import { countLessonProgress } from "../_utils/work-progress";
-import { getWrittenPracticeView, loadWrittenPracticeView } from "../_utils/written-practice-view";
+import { loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
 import { addDays, toIsoDate } from "../path/plan-date";
@@ -171,9 +167,7 @@ export async function buildPathView({
         readSubscription: readActiveSubscription,
         userId: goal.userId,
       }),
-      goal.examBlueprintId
-        ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-        : null,
+      readGoalBlueprint(goal),
       loadStartedItemIds(db, goal.id),
     ]);
 
@@ -242,7 +236,7 @@ export async function buildPathView({
     examChoices,
     examDate,
     examDocument: getExamDocument(goal),
-    focusTest: readPlanFocusTest(context),
+    focusTest: readFocusTestSummary({ goal }),
     goalId: goal.id,
     hasNotice: noticeFacts.hasNotice,
     keepsStudying: goal.kind === "exam" && settings.fullCourse,
@@ -288,7 +282,6 @@ export async function buildPathView({
       settings,
       today: context.today,
     }),
-    writtenPractice:
-      noticeFacts.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),
+    writtenPractice: noticeFacts.writtenPractice,
   };
 }

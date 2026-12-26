@@ -57,6 +57,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.OutlinedButton
@@ -81,14 +82,12 @@ import com.zoonk.api.models.TutorToolOfferStartGoal
 import com.zoonk.api.models.TutorToolOfferStartGoalCourse
 import com.zoonk.api.models.TutorToolOfferVariety
 
-/** A place or practice the buddy offers under its answer; each opens only from the learner's tap. */
 @Composable
 internal fun TutorOffer(
     offer: TutorToolOffer,
     routes: TutorRoutes,
     save: OfferSave?,
     onApply: () -> Unit,
-    modifier: Modifier = Modifier,
     goalError: GoalError? = null,
 ) {
     when (offer) {
@@ -97,11 +96,11 @@ internal fun TutorOffer(
         }
 
         is TutorToolOffer.TutorToolOfferStartGoalValue -> {
-            StartGoalOffer(offer.value, routes, sending = save == OfferSave.Saving, goalError, onStart = onApply, modifier)
+            StartGoalOffer(offer.value, routes, sending = save == OfferSave.Saving, goalError, onStart = onApply)
         }
 
         is TutorToolOffer.TutorToolOfferChapterTestValue -> {
-            ChapterTestOffer(offer.value, routes, modifier)
+            ChapterTestOffer(offer.value, routes)
         }
 
         is TutorToolOffer.TutorToolOfferChooseFocusValue -> {
@@ -109,7 +108,6 @@ internal fun TutorOffer(
                 title = stringResource(R.string.tutor_offer_choose_focus),
                 description = stringResource(R.string.tutor_offer_choose_focus_description),
                 tile = { OfferIcon(R.drawable.ic_my_location) },
-                modifier = modifier,
             ) {
                 OfferButton(stringResource(R.string.tutor_offer_open)) {
                     routes.open(AppRoute.Plan(focus = "choose", focusGoalId = offer.value.goalId.toString()))
@@ -118,31 +116,31 @@ internal fun TutorOffer(
         }
 
         is TutorToolOffer.TutorToolOfferConversationCallValue -> {
-            ConversationCallOffer(offer.value, routes, modifier)
+            ConversationCallOffer(offer.value, routes)
         }
 
         is TutorToolOffer.TutorToolOfferMockExamValue -> {
-            MockExamOffer(offer.value, routes, modifier)
+            MockExamOffer(offer.value, routes)
         }
 
         is TutorToolOffer.TutorToolOfferEssayValue -> {
-            EssayOffer(offer.value, routes, modifier)
+            EssayOffer(offer.value, routes)
         }
 
         is TutorToolOffer.TutorToolOfferMistakesValue -> {
-            MistakesOffer(routes, modifier)
+            MistakesOffer(routes)
         }
 
         is TutorToolOffer.TutorToolOfferPronunciationValue -> {
-            PronunciationOffer(offer.value, routes, modifier)
+            PronunciationOffer(offer.value, routes)
         }
 
         is TutorToolOffer.TutorToolOfferVarietyValue -> {
-            VarietyOffer(offer.value, save, onApply, modifier)
+            VarietyOffer(offer.value, save, onApply)
         }
 
         is TutorToolOffer.TutorToolOfferCountryValue -> {
-            CountryOffer(offer.value, save, onApply, modifier)
+            CountryOffer(offer.value, save, onApply)
         }
 
         is TutorToolOffer.TutorToolOfferStatsValue -> {
@@ -152,7 +150,6 @@ internal fun TutorOffer(
                 R.drawable.ic_bar_chart,
                 AppRoute.Statistics,
                 routes,
-                modifier,
             )
         }
 
@@ -163,7 +160,6 @@ internal fun TutorOffer(
                 R.drawable.ic_psychology,
                 AppRoute.AboutYou,
                 routes,
-                modifier,
             )
         }
 
@@ -174,7 +170,6 @@ internal fun TutorOffer(
                 description =
                     stringResource(if (subscribed) R.string.tutor_offer_plus_subscribed else R.string.tutor_offer_plus_description),
                 tile = { OfferIcon(R.drawable.ic_auto_awesome) },
-                modifier = modifier,
             ) {
                 OfferButton(
                     stringResource(if (subscribed) R.string.tutor_offer_manage else R.string.subscription_subscribe),
@@ -196,7 +191,6 @@ private fun StartGoalOffer(
     sending: Boolean,
     error: GoalError?,
     onStart: () -> Unit,
-    modifier: Modifier,
 ) {
     val locked = offer.access == TutorToolOfferStartGoal.Access.PLUS_REQUIRED
     val topic = offer.topic?.takeIf { it.isNotBlank() }
@@ -214,14 +208,13 @@ private fun StartGoalOffer(
                 stringResource(R.string.tutor_offer_goal, offer.goal)
             },
         tile = { OfferIcon(R.drawable.ic_add) },
-        modifier = modifier.bringIntoViewRequester(card),
+        modifier = Modifier.bringIntoViewRequester(card),
     ) {
         OfferAction(
             stringResource(R.string.gate_build_plan),
             gate = if (locked) stringResource(R.string.tutor_offer_goal_gate) else null,
             routes,
             busy = sending,
-            filled = true,
             onClick = onStart,
         )
         error?.let { OfferFailure(goalErrorMessage(it)) }
@@ -271,7 +264,6 @@ private fun CatalogCourseRow(
     }
 }
 
-/** Main's subject icon: the course's picture on white, or a book where it has none. */
 @Composable
 private fun CourseImage(imageUrl: String?) {
     val shape = Modifier.size(COURSE_IMAGE_SIZE).clip(MaterialTheme.shapes.medium)
@@ -290,7 +282,6 @@ private fun CourseImage(imageUrl: String?) {
 private fun ChapterTestOffer(
     offer: TutorToolOfferChapterTest,
     routes: TutorRoutes,
-    modifier: Modifier,
 ) {
     val lessons = offer.lessonsLeft.toInt()
 
@@ -298,7 +289,6 @@ private fun ChapterTestOffer(
         title = stringResource(R.string.tutor_offer_chapter_test, offer.chapterTitle),
         description = pluralStringResource(R.plurals.tutor_offer_chapter_test_lessons, lessons, lessons),
         tile = { OfferIcon(R.drawable.ic_fast_forward) },
-        modifier = modifier,
     ) {
         OfferButton(stringResource(R.string.tutor_offer_take_test), icon = R.drawable.ic_play_arrow) {
             routes.open(AppRoute.TestOut(chapterId = offer.chapterId.toString()))
@@ -310,7 +300,6 @@ private fun ChapterTestOffer(
 private fun ConversationCallOffer(
     offer: TutorToolOfferConversationCall,
     routes: TutorRoutes,
-    modifier: Modifier,
 ) {
     val call = offer.call
     val character = call.character
@@ -324,7 +313,6 @@ private fun ConversationCallOffer(
                 else -> stringResource(R.string.tutor_offer_call)
             },
         tile = { KindDot(LearnKind.Conversation) },
-        modifier = modifier,
     ) {
         if (!call.paused) {
             OfferButton(stringResource(R.string.tutor_offer_practice)) {
@@ -338,7 +326,6 @@ private fun ConversationCallOffer(
 private fun MockExamOffer(
     offer: TutorToolOfferMockExam,
     routes: TutorRoutes,
-    modifier: Modifier,
 ) {
     val locked = offer.access == TutorToolOfferMockExam.Access.PLUS_REQUIRED
 
@@ -347,7 +334,6 @@ private fun MockExamOffer(
         description =
             stringResource(if (offer.subjects.isEmpty()) R.string.tutor_offer_mock_description else R.string.tutor_offer_mock_by_subject),
         tile = { KindDot(LearnKind.Mock) },
-        modifier = modifier,
     ) {
         OfferAction(
             stringResource(R.string.tutor_offer_choose),
@@ -363,7 +349,6 @@ private fun MockExamOffer(
 private fun EssayOffer(
     offer: TutorToolOfferEssay,
     routes: TutorRoutes,
-    modifier: Modifier,
 ) {
     val lessons = offer.lessonsBetween?.toInt()
 
@@ -376,28 +361,17 @@ private fun EssayOffer(
                 pluralStringResource(R.plurals.tutor_offer_essay_lessons, lessons, lessons)
             },
         tile = { KindDot(LearnKind.Essay) },
-        modifier = modifier,
     ) {
-        OfferAction(
-            stringResource(R.string.tutor_offer_open),
-            gate = null,
-            routes,
-        ) {
-            routes.open(AppRoute.Subject(offer.subjectKey))
-        }
+        OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(AppRoute.Subject(offer.subjectKey)) }
     }
 }
 
 @Composable
-private fun MistakesOffer(
-    routes: TutorRoutes,
-    modifier: Modifier,
-) {
+private fun MistakesOffer(routes: TutorRoutes) {
     OfferCard(
         title = stringResource(R.string.tutor_offer_mistakes),
         description = null,
         tile = { KindDot(LearnKind.Mistakes) },
-        modifier = modifier,
     ) { OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(AppRoute.Mistakes) } }
 }
 
@@ -405,7 +379,6 @@ private fun MistakesOffer(
 private fun PronunciationOffer(
     offer: TutorToolOfferPronunciation,
     routes: TutorRoutes,
-    modifier: Modifier,
 ) {
     val count = offer.count.toInt()
 
@@ -413,7 +386,6 @@ private fun PronunciationOffer(
         title = pluralStringResource(R.plurals.tutor_offer_pronunciation, count, count),
         description = formatList(offer.words, currentLocale()),
         tile = { OfferIcon(R.drawable.ic_mic, tint = MaterialTheme.zoonk.warning) },
-        modifier = modifier,
     ) { OfferButton(stringResource(R.string.tutor_offer_practice)) { routes.open(AppRoute.Pronunciation(offer.goalId.toString())) } }
 }
 
@@ -423,7 +395,6 @@ private fun VarietyOffer(
     offer: TutorToolOfferVariety,
     save: OfferSave?,
     onApply: () -> Unit,
-    modifier: Modifier,
 ) {
     val locale = currentLocale()
     SettingOffer(
@@ -439,7 +410,6 @@ private fun VarietyOffer(
         button = stringResource(R.string.tutor_plan_change_apply),
         saved = stringResource(R.string.tutor_offer_variety_applied),
         onApply = onApply,
-        modifier = modifier,
     )
 }
 
@@ -449,7 +419,6 @@ private fun CountryOffer(
     offer: TutorToolOfferCountry,
     save: OfferSave?,
     onApply: () -> Unit,
-    modifier: Modifier,
 ) {
     if (offer.kind == TutorToolOfferCountry.Kind.HOME_COUNTRY) {
         SettingOffer(
@@ -460,7 +429,6 @@ private fun CountryOffer(
             button = stringResource(R.string.settings_save),
             saved = stringResource(R.string.tutor_offer_home_country_saved),
             onApply = onApply,
-            modifier = modifier,
         )
     } else {
         SettingOffer(
@@ -471,7 +439,6 @@ private fun CountryOffer(
             button = stringResource(R.string.country_change_confirm),
             saved = stringResource(R.string.tutor_offer_country_applied),
             onApply = onApply,
-            modifier = modifier,
         )
     }
 }
@@ -489,7 +456,6 @@ private fun SettingOffer(
     button: String,
     saved: String,
     onApply: () -> Unit,
-    modifier: Modifier,
 ) {
     val card = remember { BringIntoViewRequester() }
     LaunchedEffect(save) { if (save == OfferSave.Failed) card.bringIntoView() }
@@ -499,7 +465,7 @@ private fun SettingOffer(
         title = title,
         description = description.takeUnless { done },
         tile = tile,
-        modifier = modifier.bringIntoViewRequester(card),
+        modifier = Modifier.bringIntoViewRequester(card),
         note = saved.takeIf { done },
     ) {
         if (!done) OfferButton(button, busy = save == OfferSave.Saving, onClick = onApply)
@@ -507,7 +473,6 @@ private fun SettingOffer(
     }
 }
 
-/** Main's `FlagTile`: the country's flag, or [fallback] where it has none. */
 @Composable
 private fun FlagTile(
     flag: String?,
@@ -523,15 +488,9 @@ private fun FlagTile(
     }
 }
 
-/** Why a card's one-tap write didn't take, read out as it arrives. */
 @Composable
-private fun OfferFailure(message: String) {
-    Text(
-        message,
-        Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+internal fun OfferFailure(message: String) {
+    InlineFailure(message, politeness = LiveRegionMode.Assertive)
 }
 
 @Composable
@@ -541,17 +500,14 @@ private fun PlaceOffer(
     @DrawableRes icon: Int,
     route: AppRoute,
     routes: TutorRoutes,
-    modifier: Modifier,
 ) {
     OfferCard(
         title = stringResource(title),
         description = stringResource(description),
         tile = { OfferIcon(icon) },
-        modifier = modifier,
     ) { OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(route) } }
 }
 
-/** Main's `OfferCard`; [note] says how it went, in the description's place and type, once the card is used. */
 @Composable
 private fun OfferCard(
     title: String,
@@ -634,14 +590,12 @@ internal fun OfferButton(
     }
 }
 
-/** The card's usual action; with a [gate], tapping it shows the gate in its place instead. */
 @Composable
 private fun OfferAction(
     label: String,
     gate: String?,
     routes: TutorRoutes,
     busy: Boolean = false,
-    filled: Boolean = false,
     onClick: () -> Unit,
 ) {
     var gated by rememberSaveable { mutableStateOf(false) }
@@ -650,7 +604,7 @@ private fun OfferAction(
         TrackShown(AnalyticsEvent.SubscriptionGateShown)
         SubscribeGate(gate, routes.subscribe)
     } else {
-        OfferButton(label, busy = busy, filled = filled) { if (gate != null) gated = true else onClick() }
+        OfferButton(label, busy = busy) { if (gate != null) gated = true else onClick() }
     }
 }
 

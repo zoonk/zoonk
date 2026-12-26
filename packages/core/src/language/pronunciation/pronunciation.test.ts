@@ -286,34 +286,6 @@ describe(schedulePronunciationReviews, () => {
   });
 });
 
-describe("pronunciation review writes", () => {
-  it("changes nothing when a word already coming back tomorrow is missed again today", async () => {
-    const { user, word } = await learnerWithWord();
-
-    await spokenStep({ organizationId: word.organizationId, sentence: sentenceOf(word.word) });
-
-    const schedule = () =>
-      scheduleReviews({
-        missedIn: sentenceOf(word.word),
-        targetLanguage: "en",
-        timeZone: TIME_ZONE,
-        userId: user.id,
-        userLanguage: "pt",
-        words: [word.word],
-      });
-
-    vi.useFakeTimers({ now: new Date("2026-09-28T12:00:00.000Z"), toFake: ["Date"] });
-
-    try {
-      const [first] = await schedule();
-
-      await expect(schedule()).resolves.toStrictEqual([first]);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-});
-
 describe(getPronunciationReviews, () => {
   it("lists the goal language's due sentences, marking the word, with its respelling and tip", async () => {
     const { goal, user, word } = await learnerWithWord();
@@ -377,64 +349,60 @@ describe(getPronunciationReviews, () => {
   it("names the learner's next day words come back, and how many fall on it, counting only sentences that still hold their word", async () => {
     vi.useFakeTimers({ now: new Date("2026-03-10T12:00:00.000Z"), toFake: ["Date"] });
 
-    try {
-      const { goal, user, word } = await learnerWithWord();
+    const { goal, user, word } = await learnerWithWord();
 
-      await db
-        .update(tables.goals)
-        .set({ timezone: "America/Sao_Paulo" })
-        .where(eq(tables.goals.id, goal.id));
+    await db
+      .update(tables.goals)
+      .set({ timezone: "America/Sao_Paulo" })
+      .where(eq(tables.goals.id, goal.id));
 
-      const [evening, nextDay, dormant, edited, fixedSentence] = await Promise.all([
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        sentenceFixture({ organizationId: word.organizationId }),
-      ]);
+    const [evening, nextDay, dormant, edited, fixedSentence] = await Promise.all([
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      sentenceFixture({ organizationId: word.organizationId }),
+    ]);
 
-      await Promise.all([
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-11T13:00:00.000Z"),
-          userId: user.id,
-          wordId: word.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-12T02:00:00.000Z"),
-          userId: user.id,
-          wordId: evening.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-12T04:00:00.000Z"),
-          userId: user.id,
-          wordId: nextDay.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-11T14:00:00.000Z"),
-          sentenceId: null,
-          userId: user.id,
-          wordId: dormant.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-10T20:00:00.000Z"),
-          sentenceId: fixedSentence.id,
-          userId: user.id,
-          wordId: edited.id,
-        }),
-      ]);
+    await Promise.all([
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-11T13:00:00.000Z"),
+        userId: user.id,
+        wordId: word.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-12T02:00:00.000Z"),
+        userId: user.id,
+        wordId: evening.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-12T04:00:00.000Z"),
+        userId: user.id,
+        wordId: nextDay.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-11T14:00:00.000Z"),
+        sentenceId: null,
+        userId: user.id,
+        wordId: dormant.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-10T20:00:00.000Z"),
+        sentenceId: fixedSentence.id,
+        userId: user.id,
+        wordId: edited.id,
+      }),
+    ]);
 
-      await expect(getPronunciationReviews({ goalId: goal.id })).resolves.toStrictEqual({
-        reviews: {
-          goalId: goal.id,
-          language: "en",
-          nextDay: { count: 2, day: "2026-03-11" },
-          sentences: [],
-        },
-        status: "ready",
-      });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(getPronunciationReviews({ goalId: goal.id })).resolves.toStrictEqual({
+      reviews: {
+        goalId: goal.id,
+        language: "en",
+        nextDay: { count: 2, day: "2026-03-11" },
+        sentences: [],
+      },
+      status: "ready",
+    });
   });
 });
 

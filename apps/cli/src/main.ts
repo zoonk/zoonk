@@ -16,7 +16,6 @@ import {
 import { runLessonActivities } from "./lesson-activities.ts";
 import { logIn, logOut } from "./login.ts";
 import { type Note } from "./notes.ts";
-import { type OutputShape, shapeOutput } from "./output.ts";
 import { STAFF } from "./program.ts";
 import { runRepairPages } from "./repair-pages.ts";
 import { notLoggedIn, sendAuthorized } from "./session.ts";
@@ -114,16 +113,16 @@ async function runRequest({
   note,
   origin,
   request,
-  shape,
+  shape = (body) => body,
 }: {
   file: string;
   note?: Note;
   origin: string;
   request: ApiRequest;
-  shape?: OutputShape;
+  shape?: (body: Record<string, unknown>) => unknown;
 }) {
   const body = await sendJson({ file, origin, request });
-  printJson(shapeOutput({ body, shape }));
+  printJson(shape(body));
 
   if (note) {
     process.stderr.write(`${note(body)}\n`);

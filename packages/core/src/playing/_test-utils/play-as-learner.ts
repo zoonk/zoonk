@@ -53,8 +53,8 @@ export async function findLessonSet(lessonId: string) {
   return { fields: playFieldsSchema.parse(content.fields), stepId: step.id };
 }
 
-export async function openLesson(lessonId: string, studySessionId?: string): Promise<string> {
-  const started = await startLibraryLesson({ input: { studySessionId, timeZone }, lessonId });
+export async function openLesson(lessonId: string): Promise<string> {
+  const started = await startLibraryLesson({ input: { timeZone }, lessonId });
 
   if (started.status !== "started") {
     throw new Error(`Expected a started lesson, got ${started.status}`);
@@ -64,13 +64,11 @@ export async function openLesson(lessonId: string, studySessionId?: string): Pro
 }
 
 export function sendSet({
-  attemptId,
   played,
   retryRound,
   runId,
   stepId,
 }: {
-  attemptId?: string;
   played: PlayedSet;
   retryRound?: number;
   runId: string;
@@ -79,7 +77,6 @@ export function sendSet({
   return checkLessonStep({
     input: {
       answer: { answer: { kind: "played", ...played }, kind: "activity" },
-      attemptId,
       durationMs: 60_000,
       retryRound,
       runId,
@@ -93,14 +90,12 @@ export function sendSet({
 export async function playInstrumentLesson({
   heard,
   lessonId,
-  sessionId,
 }: {
   heard?: number;
   lessonId: string;
-  sessionId?: string;
 }) {
   const { fields, stepId } = await findLessonSet(lessonId);
-  const runId = await openLesson(lessonId, sessionId);
+  const runId = await openLesson(lessonId);
   await sendSet({ played: playedAll(fields, { heard }), runId, stepId });
   return completeLibraryLesson({ input: { runId, timeZone }, lessonId });
 }

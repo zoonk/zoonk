@@ -65,7 +65,7 @@ enum MistakePracticePhase: Equatable {
   case checking(SentAnswer)
   case ended(Components.Schemas.MistakePracticeCompletion?)
   case ending
-  case feedback(answer: PracticeAnswer, grade: MistakePracticeGrade, sender: AnswerSender)
+  case feedback(answer: PracticeAnswer, grade: MistakePracticeGrade)
   case idea
   case lessonChecking
   case lessonFeedback
@@ -84,7 +84,6 @@ struct MistakePracticeState: Equatable {
   private let resumed: Int
   private(set) var index: Int
   private(set) var phase: MistakePracticePhase
-  private(set) var reached = PracticeReached.nothing
   let steps: [MistakePracticeStep]
   private(set) var verdicts: [TaskSegment] = []
   /// Answers "I said it right" took back: still sent with the run's end, which leaves them out.
@@ -176,12 +175,11 @@ struct MistakePracticeState: Equatable {
 
   mutating func answered(_ grade: MistakePracticeGrade) {
     guard case .checking(let sent) = phase else { return }
-    let (answer, sender) = (sent.answer, sent.sender)
 
     record(
       grade,
-      verdict: answer.isDontKnow ? .done : (grade.isCorrect ? .right : .wrong))
-    phase = .feedback(answer: answer, grade: grade, sender: sender)
+      verdict: sent.answer.isDontKnow ? .done : (grade.isCorrect ? .right : .wrong))
+    phase = .feedback(answer: sent.answer, grade: grade)
   }
 
   mutating func checkingLesson() { phase = .lessonChecking }
@@ -215,7 +213,6 @@ struct MistakePracticeState: Equatable {
       answerPositions[answerId] = verdicts.count
     }
 
-    reached = reached.merged(with: grade.reached)
     verdicts.append(verdict)
   }
 
@@ -229,15 +226,6 @@ struct MistakePracticeState: Equatable {
   }
 
   mutating func ended(_ summary: Components.Schemas.MistakePracticeCompletion?) {
-    if let summary, let level = summary.reached.level {
-      reached = reached.merged(
-        with: PracticeReached(
-          energy: summary.reached.energy,
-          level: .init(
-            brainPower: level.brainPower, color: level.color.rawValue, level: level.level)))
-    } else if let energy = summary?.reached.energy {
-      reached = reached.merged(with: PracticeReached(energy: energy, level: nil))
-    }
     phase = .ended(summary)
   }
 

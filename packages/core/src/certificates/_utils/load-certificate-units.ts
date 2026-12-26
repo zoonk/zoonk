@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, type Plan, type PlanItem, type TransactionClient, db } from "@zoonk/db";
-import { loadSkillConfirmations } from "../../learner/_utils/load-skill-claims";
+import { loadConfirmedSkills } from "../../learner/_utils/load-skill-claims";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
@@ -26,22 +26,6 @@ export type UnitGoal = Pick<
   | "userId"
 >;
 
-export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "settings"> & {
-  items: readonly Pick<
-    PlanItem,
-    | "chapterId"
-    | "id"
-    | "completedAt"
-    | "kind"
-    | "lessonId"
-    | "lessons"
-    | "minutes"
-    | "skillId"
-    | "stage"
-    | "status"
-  >[];
-};
-
 export const UNIT_PLAN_SELECT = {
   columns: { createdAt: true, graph: true, settings: true },
   with: {
@@ -63,6 +47,10 @@ export const UNIT_PLAN_SELECT = {
   },
 } as const;
 
+export type UnitPlan = Pick<Plan, keyof typeof UNIT_PLAN_SELECT.columns> & {
+  items: readonly Pick<PlanItem, keyof typeof UNIT_PLAN_SELECT.with.items.columns>[];
+};
+
 /** A level counts only the chapters this learner can see, so another learner's private chapter in a shared level never blocks it. */
 async function loadPrimaryCourse(client: TransactionClient, goal: UnitGoal) {
   if (!goal.primaryCourseId) {
@@ -70,7 +58,7 @@ async function loadPrimaryCourse(client: TransactionClient, goal: UnitGoal) {
   }
 
   const course = await client.query.courses.findFirst({
-    columns: { format: true, title: true, visibility: true },
+    columns: { audience: true, format: true, title: true, visibility: true },
     where: { id: goal.primaryCourseId },
     with: {
       courseChapters: {
@@ -212,7 +200,7 @@ async function nameUnits(
   { course, units }: { course: UnitCourse | null; units: readonly CertificateUnit[] },
 ) {
   if (course) {
-    return units.map((unit) => ({ ...unit, title: course.title }));
+    return units.map((unit) => ({ ...unit, audience: course.audience, title: course.title }));
   }
 
   const chapterIds = [...new Set(units.flatMap((unit) => unit.chapterIds))];
@@ -222,15 +210,15 @@ async function nameUnits(
       ? await client.query.chapters.findMany({
           columns: { id: true },
           where: { homeCourseId: { isNotNull: true }, id: { in: [...chapterIds] } },
-          with: { homeCourse: { columns: { title: true } } },
+          with: { homeCourse: { columns: { audience: true, title: true } } },
         })
       : [];
 
-  const titles = new Map(chapters.map((chapter) => [chapter.id, chapter.homeCourse?.title]));
+  const courses = new Map(chapters.map((chapter) => [chapter.id, chapter.homeCourse]));
 
   return units.flatMap((unit) => {
-    const title = unit.chapterIds.map((id) => titles.get(id)).find(Boolean);
-    return title ? { ...unit, title } : [];
+    const home = unit.chapterIds.map((id) => courses.get(id)).find((entry) => entry?.title);
+    return home ? { ...unit, audience: home.audience, title: home.title } : [];
   });
 }
 
@@ -274,7 +262,7 @@ export async function loadCertificateUnits(
   const unproven = new Set(startFacts?.starts.keys());
 
   if (unproven.size > 0) {
-    const { confirmed } = await loadSkillConfirmations({
+    const confirmed = await loadConfirmedSkills({
       goalId: goal.id,
       skillIds: [...unproven],
       timeZone: goal.timezone ?? "UTC",

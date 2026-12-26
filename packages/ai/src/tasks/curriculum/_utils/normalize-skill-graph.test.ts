@@ -74,7 +74,6 @@ describe(normalizeSkillGraph, () => {
 
     expect(graph.skills).toMatchObject([{ key: "math", prerequisites: [] }]);
     expect(graph.estimatedHours).toBe(1);
-    expect(graph.phases).toHaveLength(1);
 
     expect(graph.extraSkills).toMatchObject([
       {
@@ -179,19 +178,16 @@ describe(normalizeSkillGraph, () => {
 
   it("merges a skill repeated with articles and takes em dashes out", () => {
     const graph = normalizeSkillGraph(
-      rawGraph(
-        [
-          rawSkill({ key: "tipos", name: "Distinguir tipos e gêneros textuais" }),
-          rawSkill({ key: "generos", name: "Distinguir os tipos e gêneros textuais" }),
-          rawSkill({
-            description: "Read a graph — then decide.",
-            key: "graphs",
-            name: "Read graphs — bars and lines",
-            prerequisites: ["generos"],
-          }),
-        ],
-        { phases: [{ milestone: "Read — and decide", title: "Reading — data" }] },
-      ),
+      rawGraph([
+        rawSkill({ key: "tipos", name: "Distinguir tipos e gêneros textuais" }),
+        rawSkill({ key: "generos", name: "Distinguir os tipos e gêneros textuais" }),
+        rawSkill({
+          description: "Read a graph — then decide.",
+          key: "graphs",
+          name: "Read graphs — bars and lines",
+          prerequisites: ["generos"],
+        }),
+      ]),
     );
 
     expect(graph.skills.map((skill) => [skill.name, skill.prerequisites])).toStrictEqual([
@@ -200,8 +196,6 @@ describe(normalizeSkillGraph, () => {
     ]);
 
     expect(graph.skills[1]?.description).toBe("Read a graph, then decide.");
-
-    expect(graph.phases).toStrictEqual([{ estimatedHours: 2, milestone: "", title: "" }]);
   });
 
   it("drops prerequisites that point nowhere, at the skill itself or close a cycle", () => {
@@ -245,18 +239,18 @@ describe(normalizeSkillGraph, () => {
     expect(graph.skills[0]?.phase).toBe(3);
   });
 
-  it("counts only the lessons that fit the budget in each round", () => {
+  it("counts only the lessons that fit the budget", () => {
     const graph = normalizeSkillGraph(
       rawGraph([rawSkill({ key: "a" }), rawSkill({ key: "b", phase: 2 })]),
       undefined,
       10,
     );
 
-    expect(graph.phases.map((round) => round.estimatedHours)).toStrictEqual([0.5, 0.5]);
+    expect(graph.skills.map((skill) => skill.estimatedLessons)).toStrictEqual([5, 5]);
     expect(graph.estimatedHours).toBe(1);
   });
 
-  it("sizes rounds in hours of study from their lessons", () => {
+  it("sizes a graph in hours of study from its lessons", () => {
     const graph = normalizeSkillGraph(
       rawGraph([
         rawSkill({ estimatedLessons: 25, key: "a", phase: 1 }),
@@ -266,7 +260,6 @@ describe(normalizeSkillGraph, () => {
     );
 
     expect(graph.skills.map((skill) => skill.estimatedLessons)).toStrictEqual([25, 15, 1]);
-    expect(graph.phases.map((phase) => phase.estimatedHours)).toStrictEqual([4, 0.1]);
     expect(graph.estimatedHours).toBe(4.1);
   });
 

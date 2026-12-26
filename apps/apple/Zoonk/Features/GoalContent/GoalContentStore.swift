@@ -14,7 +14,6 @@ struct GoalChapter: Decodable, Equatable, Sendable {
   struct Chapter: Decodable, Equatable, Sendable {
     let chapterId: String
     let position: Int
-    let state: String
     let title: String
   }
 
@@ -125,6 +124,10 @@ private struct AreaPracticeBlock: Decodable {
 @MainActor
 @Observable
 final class GoalContentStore {
+  private static let contentDomains: Set<DataDomain> = [
+    .goals, .learnerModel, .userProgress, .userSubscription,
+  ]
+
   @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private let api: GoalContentAPI
   @ObservationIgnored private let cache: AppCache
@@ -140,46 +143,30 @@ final class GoalContentStore {
   func chapter(goalId: String, chapterId: String) -> Resource<GoalChapter> {
     let key = "\(goalId):\(chapterId)"
 
-    if let chapter = chapters[key] {
-      return chapter
-    }
+    return chapters.kept(key) {
+      cache.resource(audience: .signedIn, domains: Self.contentDomains) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let chapter: Resource<GoalChapter> = cache.resource(
-      audience: .signedIn, domains: [.goals, .learnerModel, .userProgress, .userSubscription]
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.chapter(
+          token: session.bearerToken, goalId: goalId, chapterId: chapterId)
       }
-
-      return try await api.chapter(
-        token: session.bearerToken, goalId: goalId, chapterId: chapterId)
     }
-
-    chapters[key] = chapter
-    return chapter
   }
 
   func unit(goalId: String?, chapterId: String) -> Resource<LanguageUnit> {
     let key = "\(goalId ?? ""):\(chapterId)"
 
-    if let unit = units[key] {
-      return unit
-    }
+    return units.kept(key) {
+      cache.resource(audience: .signedIn, domains: Self.contentDomains) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let unit: Resource<LanguageUnit> = cache.resource(
-      audience: .signedIn, domains: [.goals, .learnerModel, .userProgress, .userSubscription]
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.unit(token: session.bearerToken, goalId: goalId, chapterId: chapterId)
       }
-
-      return try await api.unit(token: session.bearerToken, goalId: goalId, chapterId: chapterId)
     }
-
-    units[key] = unit
-    return unit
   }
 
   func changeLessons(goalId: String, chapterId: String, quote: String) async -> MutationResult<Bool>

@@ -1,19 +1,16 @@
-import { cn } from "@zoonk/ui/lib/utils";
 import { useSentenceSpace } from "../_utils/locale";
 
 /** A status, so a day that changes while the learner is here (lessons that arrive) is announced. */
 export function TodayStatusLine({
   children,
-  className,
   icon,
 }: {
   children: React.ReactNode;
-  className?: string;
   icon: React.ReactNode;
 }) {
   return (
     <div
-      className={cn("flex items-center gap-3 border-y py-3", className)}
+      className="flex items-center gap-3 border-y py-3"
       data-slot="today-status-line"
       role="status"
     >
@@ -37,8 +34,4 @@ export function TodayStatusSentence({ children }: { children: React.ReactNode })
       {space}
     </span>
   );
-}
-
-export function TodayStatusClause({ children }: { children: React.ReactNode }) {
-  return <span className="text-muted-foreground">{children}</span>;
 }

@@ -1,11 +1,10 @@
 import { type SpeakingExam } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-
-type SpeakingRole = "examiner" | "partner";
-
-type SpeakingMode = "monologue" | "interaction" | "monologueThenInteraction" | "rolePlay";
-
-type SpeakingStimulus = "topic" | "photos" | "text" | "data";
+import {
+  type SpeakingCriterionView,
+  type SpeakingSectionView,
+  type SpeakingTaskView,
+} from "./speaking-contract";
 
 type SpeakingCue = { atSeconds: number; say: string };
 
@@ -47,18 +46,16 @@ export type SpeakingTaskFormat = {
   activity: SpeakingActivity;
   key: string;
   name: string;
-  role: SpeakingRole;
-  mode: SpeakingMode;
+  role: SpeakingTaskView["role"];
+  mode: SpeakingTaskView["mode"];
   minutes: { max: number; min: number };
   prepMinutes: number;
   options: number;
-  stimulus: SpeakingStimulus;
+  stimulus: SpeakingTaskView["stimulus"];
   brief: string;
   cues: readonly SpeakingCue[];
   continues?: string;
 };
-
-type SpeakingBandDisplay = "band" | "letter" | "points";
 
 export type SpeakingCriterionFormat = {
   key: string;
@@ -67,7 +64,7 @@ export type SpeakingCriterionFormat = {
   maxBand: number;
   halfBands: boolean;
   levelBand: number | null;
-  display: SpeakingBandDisplay;
+  display: SpeakingCriterionView["display"];
   sound: boolean;
   voiceOnly: boolean;
   interactive?: boolean;
@@ -92,12 +89,6 @@ export type SpeakingScoreRow = {
   points: readonly number[];
 };
 
-type SpeakingPassRule =
-  | { kind: "group"; min: number; of: number }
-  | { kind: "paper"; min: number }
-  | { kind: "floor"; min: number }
-  | { kind: "none" };
-
 export type SpeakingFormat = {
   exam: SpeakingExam;
   level: CefrLevel;
@@ -110,7 +101,7 @@ export type SpeakingFormat = {
   criteria: readonly SpeakingCriterionFormat[];
   rows: readonly SpeakingScoreRow[];
   total: number;
-  pass: SpeakingPassRule;
+  pass: SpeakingSectionView["pass"];
   source: string;
 };
 

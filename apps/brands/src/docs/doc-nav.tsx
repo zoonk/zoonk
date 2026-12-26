@@ -34,7 +34,6 @@ function DocNavLinks({ current, map }: NavProps) {
   );
 }
 
-/** The guide's pages, beside the text on a laptop. */
 export function DocNav({ current, map }: NavProps) {
   return (
     <nav aria-label={GUIDE_NAME} className="brands-doc-nav" lang="en">
@@ -43,7 +42,6 @@ export function DocNav({ current, map }: NavProps) {
   );
 }
 
-/** On a phone, a bar that stays under the header names the page and opens the list over it. */
 export function DocNavBar({ current, map }: NavProps) {
   const name = map.flatMap(({ pages }) => pages).find(({ slug }) => slug === current)?.name;
 

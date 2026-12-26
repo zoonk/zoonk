@@ -1,4 +1,5 @@
-import { db, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { issueEarnedCertificates } from "./certificate-issuance";
 import { createCertificate, createLearner } from "./guests/_test-utils/learner-data";
@@ -18,9 +19,7 @@ describe(issueEarnedCertificates, () => {
 
     await Promise.all([
       createCertificate({ userId }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", referenceId: userId, status: "active", userId }),
+      subscriptionFixture({ provider: "stripe", referenceId: userId, userId }),
     ]);
 
     await expect(issue(userId, "check", first)).resolves.toBe(1);
@@ -49,9 +48,7 @@ describe(issueEarnedCertificates, () => {
     const userId = await createLearner({ isAnonymous: false });
     const earned = await createCertificate({ userId });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", referenceId: userId, status: "active", userId });
+    await subscriptionFixture({ provider: "stripe", referenceId: userId, userId });
 
     await expect(
       issue(userId, { grantedAt: new Date(earned.createdAt.getTime() - 1000) }),

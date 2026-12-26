@@ -36,7 +36,7 @@ export function sortBulkChapters(chapters: readonly BulkChapter[]) {
       .filter((chapter) => chapter.lessonsToWrite > 0)
       .map((chapter) => chapter.chapterId),
     onItsWay: chapters
-      .filter((chapter) => chapter.status === "drawing")
+      .filter((chapter) => chapter.status === "drawing" || chapter.status === "writingLessons")
       .map((chapter) => chapter.chapterId),
   };
 }
@@ -166,7 +166,6 @@ function stopNewMap({
     : toAllowanceStop({ decision: { status: "signUpRequired" }, now: ledger.now });
 }
 
-/** What "Create all chapter maps" would start now, and what stops a new map now. */
 export function offerChapterMaps({
   chapters,
   guestSpent,

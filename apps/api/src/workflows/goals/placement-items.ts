@@ -8,7 +8,7 @@ import {
 } from "@zoonk/core/library/generation/content-analytics";
 import { type PlacementBatch } from "@zoonk/core/library/items/write-skill-items";
 import { settle } from "../_shared/workflow-report";
-import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { writeRequestedDrawings } from "./item-drawings";
 import { readItemGuideline } from "./read-item-guideline";
 import { checkItemKeysStep } from "./steps/item-keys-step";
@@ -186,7 +186,7 @@ export async function preparePlacementItems(
   request: PlacementItemsRequest,
 ): Promise<PlacementItemsWritten> {
   const { analytics, later = false, workflowRunId } = request;
-  await ensureGoalExamWordsStep(request.goalId);
+  await ensureExamWords({ goalId: request.goalId });
   const { batches, prioritySkillIds, quickFormat } = await pickPlacementBatchesStep(request);
 
   const first = batches[0]?.[0]?.id;

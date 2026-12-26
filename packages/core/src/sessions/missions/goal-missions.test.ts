@@ -28,11 +28,7 @@ const TODAY = new Date("2026-12-10T00:00:00Z");
 const TOMORROW = new Date("2026-12-11T00:00:00Z");
 
 function offeredLately(kinds: readonly MissionKind[]) {
-  return {
-    picks: kinds.map((kind) => ({ anchor: {}, kind, total: 1 })),
-    source: "path",
-    version: 1,
-  };
+  return { picks: kinds.map((kind) => ({ anchor: {}, kind, total: 1 })), version: 1 };
 }
 
 async function learner() {
@@ -121,8 +117,7 @@ async function read(goal: Goal) {
 
 describe("a goal's missions", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(NOON);
+    freezeClock(NOON);
   });
 
   it("are the same before and after the day's record saves them, and reading saves nothing", async () => {

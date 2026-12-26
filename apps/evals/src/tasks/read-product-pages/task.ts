@@ -1,4 +1,4 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
   type ProductReading,
@@ -33,7 +33,6 @@ export type ReadProductPagesExpected = {
 type ReadOutput = { checked: CheckedProductReading; reading: ProductReading };
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
 
 function isSameName(left: string | null | undefined, right: string): boolean {
   return normalizeString(left ?? "") === normalizeString(right);
@@ -115,25 +114,14 @@ function listChecks({
 
 const scoreReading: TaskScorer<ReadProductPagesExpected> = ({ output, testCase }) => {
   const expected = testCase.expected;
-  let parsed: ReadOutput | null = null;
 
-  try {
-    parsed = JSON.parse(output) as ReadOutput;
-  } catch {
-    parsed = null;
-  }
-
-  if (!parsed || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No reading", score: MIN_SCORE });
   }
 
-  const checks = listChecks({ expected, output: parsed });
-  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
+  const checks = listChecks({ expected, output: JSON.parse(output) as ReadOutput });
 
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join("; ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * (checks.length - failed.length)) / checks.length,
-  });
+  return scoreCheckShare(checks);
 };
 
 export const readProductPagesTask: Task<

@@ -26,6 +26,7 @@ function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlay
     ...state,
     answers: omitKeys(state.answers, ids),
     firstAttempts: { ...state.firstAttempts, ...Object.fromEntries(attempts) },
+    helped: state.helped.filter((id) => !ids.includes(id)),
     results: omitKeys(state.results, ids),
     revealed: omitKeys(state.revealed, ids),
     rounds: { ...state.rounds, ...Object.fromEntries(rounds) },

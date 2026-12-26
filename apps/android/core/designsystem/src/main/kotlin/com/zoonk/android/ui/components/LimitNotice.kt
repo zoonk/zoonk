@@ -532,89 +532,38 @@ private fun rowLabel(subject: LimitSubject): Int? =
 private fun reachedTitle(
     limit: Limit.Reached,
     subject: LimitSubject,
-): Int? {
-    val used = limit.usedUp
-    val guest = limit.tier == LimitTier.Guest
-
-    return when (subject) {
+): Int? =
+    when (subject) {
         LimitSubject.Help -> {
-            if (guest) {
-                R.string.limit_help_guest
-            } else if (used) {
-                R.string.limit_help_used
-            } else {
-                R.string.limit_help_day
-            }
+            limit.title(guest = R.string.limit_help_guest, used = R.string.limit_help_used, day = R.string.limit_help_day)
         }
 
         LimitSubject.Messages -> {
-            if (guest) {
-                R.string.limit_help_guest
-            } else if (used) {
-                R.string.limit_messages_used
-            } else {
-                R.string.limit_messages_day
-            }
+            limit.title(guest = R.string.limit_help_guest, used = R.string.limit_messages_used, day = R.string.limit_messages_day)
         }
 
         LimitSubject.Explanations -> {
-            if (guest) {
-                R.string.limit_help_guest
-            } else if (used) {
-                R.string.limit_explanations_used
-            } else {
-                R.string.limit_explanations_day
-            }
+            limit.title(guest = R.string.limit_help_guest, used = R.string.limit_explanations_used, day = R.string.limit_explanations_day)
         }
 
         LimitSubject.MindMaps -> {
-            if (guest) {
-                R.string.limit_mind_maps_guest
-            } else if (used) {
-                R.string.limit_mind_maps_used
-            } else {
-                R.string.limit_mind_maps_day
-            }
+            limit.title(guest = R.string.limit_mind_maps_guest, used = R.string.limit_mind_maps_used, day = R.string.limit_mind_maps_day)
         }
 
         LimitSubject.Outlines -> {
-            if (guest) {
-                R.string.limit_outlines_guest
-            } else if (used) {
-                R.string.limit_outlines_used
-            } else {
-                R.string.limit_outlines_day
-            }
+            limit.title(guest = R.string.limit_outlines_guest, used = R.string.limit_outlines_used, day = R.string.limit_outlines_day)
         }
 
         LimitSubject.Uploads -> {
-            if (guest) {
-                R.string.limit_help_guest
-            } else if (used) {
-                R.string.limit_uploads_used
-            } else {
-                R.string.limit_uploads_day
-            }
+            limit.title(guest = R.string.limit_help_guest, used = R.string.limit_uploads_used, day = R.string.limit_uploads_day)
         }
 
         LimitSubject.Questions -> {
-            if (guest) {
-                R.string.limit_help_guest
-            } else if (used) {
-                R.string.limit_questions_used
-            } else {
-                R.string.limit_questions_day
-            }
+            limit.title(guest = R.string.limit_help_guest, used = R.string.limit_questions_used, day = R.string.limit_questions_day)
         }
 
         LimitSubject.Runs -> {
-            if (guest) {
-                R.string.limit_help_guest
-            } else if (used) {
-                R.string.limit_runs_used
-            } else {
-                R.string.limit_runs_day
-            }
+            limit.title(guest = R.string.limit_help_guest, used = R.string.limit_runs_used, day = R.string.limit_runs_day)
         }
 
         LimitSubject.Calls -> {
@@ -629,4 +578,15 @@ private fun reachedTitle(
             null
         }
     }
-}
+
+@StringRes
+private fun Limit.Reached.title(
+    @StringRes guest: Int,
+    @StringRes used: Int,
+    @StringRes day: Int,
+): Int =
+    when {
+        tier == LimitTier.Guest -> guest
+        usedUp -> used
+        else -> day
+    }

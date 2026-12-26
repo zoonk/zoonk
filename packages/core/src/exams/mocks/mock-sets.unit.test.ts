@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { type MockCandidate } from "./mock-plan";
 import { takeQuestions } from "./mock-sets";
 
 function single(itemId: string): MockCandidate {
-  return {
-    answered: false,
-    area: null,
-    difficulty: null,
-    itemFormat: "multipleChoice",
-    itemId,
-    skillId: "skill",
-  };
+  return mockCandidate({ itemId });
 }
 
 function of(format: string, itemId: string): MockCandidate {

@@ -14,14 +14,15 @@ export type JobsPageState = "arriving" | "empty" | "read" | "reading" | "unreada
 export function toJobsPageState({
   hasJobs,
   now,
-  site: { jobsHash, jobsReadAt, updatedAt },
+  site: { jobsHash, jobsReadAt, jobsSavedAt },
 }: {
   /** At least one job came from the page. */
   hasJobs: boolean;
   now: Date;
-  site: Pick<BrandSite, "jobsHash" | "jobsReadAt" | "updatedAt">;
+  site: Pick<BrandSite, "jobsHash" | "jobsReadAt" | "jobsSavedAt">;
 }): JobsPageState {
-  const isRecent = now.getTime() - (jobsReadAt ?? updatedAt).getTime() < READING_MS;
+  const startedAt = jobsReadAt ?? jobsSavedAt;
+  const isRecent = startedAt !== null && now.getTime() - startedAt.getTime() < READING_MS;
 
   if (!jobsReadAt) {
     return isRecent ? "reading" : "unreadable";

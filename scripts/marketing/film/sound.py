@@ -16,7 +16,7 @@ from scipy.ndimage import median_filter
 from scipy.signal import istft, stft
 
 HERE = Path(__file__).resolve().parent
-APP = HERE.parents[2] / "apps/main/public/sounds"
+APP = HERE.parents[2] / "packages/ui/src/sounds"
 RATE = 48000
 FILM = HERE / "films" / sys.argv[1]
 SPEC = json.loads((FILM / "sound.json").read_text())
@@ -35,7 +35,9 @@ def starts():
     return out, beat
 
 
-def load(path, semitones=0.0):
+def load(clip, semitones=0.0):
+    """`clip` leaves out the file type: a clip made again can come back in another, and the newest is the one to use."""
+    path = max(clip.parent.glob(f"{clip.name}.*"), key=lambda file: file.stat().st_mtime)
     rate = round(RATE * 2 ** (-semitones / 12))
     command = ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(rate), "-f", "f32le", "-"]
     raw = subprocess.run(command, capture_output=True, check=True).stdout
@@ -60,13 +62,12 @@ def tight(clip):
     return clip
 
 
-def room(dry):
-    size = int(0.32 * RATE)
-    noise = np.random.default_rng(7).normal(size=(size, 2)) * np.exp(-np.arange(size) / (0.07 * RATE))[:, None]
+def echo(dry, seconds, fade, seed):
+    size = int(seconds * RATE)
+    noise = np.random.default_rng(seed).normal(size=(size, 2)) * np.exp(-np.arange(size) / (fade * RATE))[:, None]
     noise /= np.sqrt((noise**2).sum(0))
     width = len(dry) + size
-    wet = np.fft.irfft(np.fft.rfft(dry, width, axis=0) * np.fft.rfft(noise, width, axis=0), width, axis=0)
-    return wet[: len(dry)]
+    return np.fft.irfft(np.fft.rfft(dry, width, axis=0) * np.fft.rfft(noise, width, axis=0), width, axis=0)
 
 
 STEPS = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
@@ -79,15 +80,6 @@ def note(name):
     body = np.sin(2 * np.pi * pitch * t + bell + 0.9 * np.exp(-t * 3) * np.sin(2 * np.pi * pitch * t))
     wave = (body + 0.3 * np.sin(2 * np.pi * pitch / 2 * t)) * np.exp(-t * 1.9) * np.minimum(1, t / 0.003)
     return np.stack([wave, wave], 1)
-
-
-def tail(beat, length=1.6):
-    size = int(length * RATE)
-    noise = np.random.default_rng(11).normal(size=(size, 2)) * np.exp(-np.arange(size) / (0.38 * RATE))[:, None]
-    noise /= np.sqrt((noise**2).sum(0))
-    width = len(beat) + size
-    wet = np.fft.irfft(np.fft.rfft(beat, width, axis=0) * np.fft.rfft(noise, width, axis=0), width, axis=0)
-    return wet[len(beat) :]
 
 
 def phone(clip):
@@ -118,7 +110,7 @@ def score(folder, bars):
     for piece in SPEC["score"]:
         name, first, count, level, *more = piece
         if name not in tracks:
-            track = load(folder / "music" / f"{name}.mp3")
+            track = load(folder / "music" / name)
             tracks[name] = track / loudness(track)
         begin = int((SPEC["phase"][name] + first * BAR) * RATE)
         size = int(count * BAR * RATE)
@@ -132,7 +124,8 @@ def score(folder, bars):
         total[spot : spot + len(clip)] += clip * gain(level)
         at += count
         end = int(at * BAR * RATE)
-        ring = tail(total[end - int(BEAT * RATE) : end]) * gain(next((x for x in more if x != "drums"), SPEC["ring"]))
+        beat = total[end - int(BEAT * RATE) : end]
+        ring = echo(beat, 1.6, 0.38, 11)[len(beat) :] * gain(next((x for x in more if x != "drums"), SPEC["ring"]))
         total[end : end + len(ring)] += ring[: len(total) - end]
     for start, end in SPEC["gaps"]:
         a, b, edge = int(start * BEAT * RATE), int(end * BEAT * RATE), int(0.02 * RATE)
@@ -157,7 +150,7 @@ def main(lang, folder, out):
         if kind == "note":
             clip = note(clip_name)
         else:
-            source = APP / f"{clip_name}.wav" if kind == "app" else next((folder / kind).glob(f"{clip_name}.*"))
+            source = (APP if kind == "app" else folder / kind) / clip_name
             clip = tight(load(source, more[0] if more else 0.0))
         if "phone" in more:
             clip = phone(clip)
@@ -168,7 +161,7 @@ def main(lang, folder, out):
         spot = max(0, int(time * RATE))
         clip = clip[: max(0, length - spot)]
         (voice if kind == "vo" else effects)[spot : spot + len(clip)] += clip
-    voice += room(voice) * gain(-13)
+    voice += echo(voice, 0.32, 0.07, 7)[: len(voice)] * gain(-13)
     block = int(0.02 * RATE)
     speaking = np.array([np.abs(voice[i : i + block]).max() for i in range(0, length, block)]) > 0.05
     duck = np.where(speaking, gain(SPEC["duck"]), 1.0)

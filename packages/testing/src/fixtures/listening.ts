@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { type ItemSet, db, tables } from "@zoonk/db";
-import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
-import { goalFixture, planFixture } from "./goals";
-import { itemSetFixture, skillFixture } from "./skills";
+import { type ItemSet } from "@zoonk/db";
+import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { goalFixture, planFixture, plannedSkills } from "./goals";
+import { examSkillGraphFixture, itemSetFixture, skillFixture } from "./skills";
 import { examBlueprintFixture } from "./sources";
 import { userFixture } from "./users";
 
@@ -99,29 +99,14 @@ export async function listeningExamFixture() {
   const blueprint = await listeningBlueprintFixture({ name: `Listening Exam ${unique}` });
 
   const graph = {
-    skills: [
-      { area: "Listening", skill: listeningDetail },
-      { area: "Reading", skill: reading },
-      { area: "Listening", skill: listeningGist },
-    ].map(({ area, skill }) => ({
-      area,
-      lessons: 2,
-      name: skill.name,
-      round: 0,
-      skillId: skill.id,
-      weight: null,
-    })),
+    skills: plannedSkills([
+      { ...listeningDetail, area: "Listening", lessons: 2 },
+      { ...reading, area: "Reading", lessons: 2 },
+      { ...listeningGist, area: "Listening", lessons: 2 },
+    ]),
   };
 
-  await db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      ...fixtureProvenance(),
-    });
+  await examSkillGraphFixture({ blueprint, graph });
 
   return { blueprint, graph, listeningSkills: [listeningDetail, listeningGist], reading };
 }

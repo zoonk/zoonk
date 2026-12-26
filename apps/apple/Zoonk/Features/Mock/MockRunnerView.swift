@@ -44,7 +44,7 @@ struct MockRunnerView: View {
       answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
     }
-    .alert(handInTitle, isPresented: $confirmsHandIn) {
+    .alert(view.handInTitle, isPresented: $confirmsHandIn) {
       Button(role: .cancel) {
       } label: {
         Text("Keep answering", tableName: "Mock", comment: "Cancels handing in")
@@ -221,10 +221,8 @@ struct MockRunnerView: View {
         } else {
           TaskActionLabel(title: next)
         }
-      } else if view.isLastSectionCurrent {
-        Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
       } else {
-        Text("Hand in section", tableName: "Mock", comment: "Hands in a section")
+        view.handInLabel
       }
     }
     .buttonStyle(.mainAction)
@@ -234,12 +232,6 @@ struct MockRunnerView: View {
       isLastQuestion || run.question?.format == .essay ? nil : .defaultAction
     )
     .practiceMainAction()
-  }
-
-  private var handInTitle: Text {
-    view.isLastSectionCurrent
-      ? Text("Hand in the mock exam?", tableName: "Mock", comment: "Confirms handing in a mock")
-      : Text("Hand in this section?", tableName: "Mock", comment: "Confirms handing in a section")
   }
 }
 
@@ -311,7 +303,8 @@ private struct MockQuestionCard: View {
         question: practice, labels: view.trueFalseLabels,
         allowsBlank: allowsBlank,
         isLocked: isLocked, continuesSet: previous?.set?.id == question.set?.id,
-        askedIn: view.blockId, recordingQuestions: recordingQuestions, served: served,
+        askedIn: view.blockId,
+        mock: plays,
         draft: run.answerBinding(for: question))
 
       switch part {
@@ -343,16 +336,12 @@ private struct MockQuestionCard: View {
 
   /// The exam plays each recording a set number of times and gives none back, so the mock counts
   /// plays across devices.
-  private var served: ServedPlays? {
-    guard let set = question.set, set.listening != nil else { return nil }
+  private var plays: ServedPlays? {
+    guard let set = question.set, let listening = set.listening else { return nil }
     let played = run.current?.plays.first { $0.setId == set.id }?.played ?? 0
-    return ServedPlays(played: played) { [run] in await run.play(setId: set.id) }
-  }
-
-  private var recordingQuestions: (prompts: [String], current: Int)? {
-    guard let set = question.set, set.listening != nil else { return nil }
-    let onRecording = run.questions.filter { $0.set?.id == set.id }
-    return (onRecording.map(\.question), onRecording.firstIndex(of: question) ?? 0)
+    return ServedPlays(limit: listening.plays, played: played) { [run] in
+      await run.play(setId: set.id)
+    }
   }
 }
 

@@ -1,211 +1,139 @@
-import { logInfo } from "@zoonk/utils/logger";
-import { type Client, escapeIdentifier, escapeLiteral } from "pg";
+import { type Client, escapeIdentifier } from "pg";
 import {
   CATALOG_ORGANIZATIONS,
   CATALOG_ROWS,
-  CONTENT_TABLES,
   type ContentTable,
   NOT_SEEDED,
+  PUBLIC_ROWS,
+  getPublicItems,
 } from "./metadata";
-import { LEARNER_REFERENCES } from "./preserve";
-import { type TableRows, getColumnValues, runInOrder } from "./rows";
+import { runInOrder } from "./rows";
 
-const PUBLIC_LIBRARY_TABLES = ["library_lessons", "library_chapters", "skills"] as const;
+function selectOwned(table: ContentTable): string {
+  return `SELECT id FROM sync_owned WHERE table_name = '${table}'`;
+}
 
-const PICTURE_LINKS = [{ column: "media_asset_id", table: "library_steps" }] as const;
+const IDENTITY = "ARRAY[jsonb_build_array(language, identity_key)]";
+const ONLY_ID = "ARRAY[]::jsonb[]";
 
-const CHILD_REMOVALS = [
-  { column: "lesson_id", parent: "library_lessons", table: "library_steps" },
-  { column: "skill_id", parent: "skills", table: "items" },
+/** Everything that shows a picture or plays a recording, and the row it stays or goes with. */
+const MEDIA_USES = [
+  { id: "id", owner: "library_steps", table: "library_steps" },
+  { id: "step_id", owner: "library_steps", table: "library_step_option_pictures" },
+  { id: "id", owner: "items", table: "items" },
+  { id: "id", owner: "item_sets", table: "item_sets" },
 ] as const;
 
-const REMOVED_TABLES: readonly ContentTable[] = [
-  "courses",
-  ...PUBLIC_LIBRARY_TABLES,
-  "media_assets",
-  ...CHILD_REMOVALS.map((removal) => removal.table),
-];
-
-function selectPublicRows(table: string): string {
-  return `SELECT ${escapeLiteral(table)}, id FROM ${escapeIdentifier(table)} WHERE ${CATALOG_ROWS}`;
-}
-
-function selectChildRows({ column, parent, table }: (typeof CHILD_REMOVALS)[number]): string {
-  return `SELECT ${escapeLiteral(table)}, id FROM ${escapeIdentifier(table)}
-           WHERE ${escapeIdentifier(column)} IN
-                 (SELECT id FROM sync_removed WHERE table_name = ${escapeLiteral(parent)})`;
-}
-
-function selectKeptPictures({ column, table }: (typeof PICTURE_LINKS)[number]): string {
-  return `SELECT ${escapeIdentifier(column)} FROM ${escapeIdentifier(table)}
-           WHERE ${escapeIdentifier(column)} IS NOT NULL
-             AND id NOT IN (SELECT id FROM sync_removed WHERE table_name = ${escapeLiteral(table)})`;
-}
-
-function selectReplacedPictures(): string {
-  return `SELECT 'media_assets', id FROM media_assets
-           WHERE ${CATALOG_ROWS}
-             AND id NOT IN (${PICTURE_LINKS.map((link) => selectKeptPictures(link)).join(" UNION ")})`;
-}
-
-type ForeignKey = { column_name: string; referenced_table: string; table_name: string };
+const STAYING_MEDIA = MEDIA_USES.map(
+  ({ id, owner, table }) =>
+    `SELECT media_asset_id FROM ${table}
+      WHERE media_asset_id IS NOT NULL AND ${id} NOT IN (${selectOwned(owner)})`,
+).join(" UNION ALL ");
 
 /**
- * Never lists learners' own courses, private or seeded content, the rows under them or the pictures
- * they show.
+ * The local rows the sync may change, each after the ones its condition reads. `keys`, best
+ * first, find the source's copy of a row that has another id there.
  */
-export async function markRemovedContent({
-  courses,
-  destination,
-}: {
-  courses: TableRows;
-  destination: Client;
-}): Promise<void> {
-  const courseKeys = [
-    getColumnValues(courses, "organization_id"),
-    getColumnValues(courses, "slug"),
-  ];
+export const OWNED_ROWS = [
+  {
+    keys: ONLY_ID,
+    table: "courses",
+    where: `organization_id IN (${CATALOG_ORGANIZATIONS})
+            AND user_id IS NULL AND visibility = 'public' AND ${NOT_SEEDED}`,
+  },
+  { keys: IDENTITY, table: "library_chapters", where: CATALOG_ROWS },
+  { keys: IDENTITY, table: "library_lessons", where: CATALOG_ROWS },
+  { keys: IDENTITY, table: "skills", where: CATALOG_ROWS },
+  {
+    keys: `ARRAY[
+             jsonb_build_array(COALESCE(origin_id, id)),
+             (SELECT jsonb_build_array(lesson.language, lesson.identity_key, library_steps.position)
+                FROM library_lessons lesson WHERE lesson.id = library_steps.lesson_id)]`,
+    table: "library_steps",
+    where: `lesson_id IN (${selectOwned("library_lessons")})`,
+  },
+  {
+    keys: ONLY_ID,
+    table: "items",
+    where: `skill_id IN (${selectOwned("skills")}) AND ${getPublicItems({ media: PUBLIC_ROWS })}`,
+  },
+  {
+    keys: ONLY_ID,
+    table: "item_sets",
+    where: `id NOT IN (SELECT set_id FROM items
+                        WHERE set_id IS NOT NULL AND id NOT IN (${selectOwned("items")}))`,
+  },
+  {
+    keys: "ARRAY[jsonb_build_array(reuse_key)]",
+    table: "media_assets",
+    where: `${CATALOG_ROWS} AND id NOT IN (${STAYING_MEDIA})`,
+  },
+] as const satisfies readonly { keys: string; table: ContentTable; where: string }[];
 
-  const ownCourses = await destination.query<{ slug: string }>(
-    `SELECT slug FROM courses WHERE user_id IS NOT NULL
-      AND (organization_id, slug) IN (SELECT * FROM unnest($1::uuid[], $2::text[]))`,
-    courseKeys,
-  );
-
-  if (ownCourses.rows[0]) {
-    throw new Error(`A local learner's course uses the catalog slug "${ownCourses.rows[0].slug}"`);
-  }
-
+/**
+ * Run it before anything else changes: learners' own courses, private or seeded content, the rows
+ * under them and the pictures they show are never listed, so the sync leaves them as they are.
+ */
+export async function claimOwnedRows(destination: Client): Promise<void> {
   await destination.query(
-    `CREATE TEMP TABLE sync_removed (
+    `CREATE TEMP TABLE sync_owned (
        table_name text NOT NULL,
        id uuid NOT NULL,
+       keys jsonb[] NOT NULL,
        PRIMARY KEY (table_name, id)
      ) ON COMMIT DROP`,
   );
 
-  await destination.query(
-    `INSERT INTO sync_removed
-     SELECT 'courses', id FROM courses
-      WHERE organization_id IN (${CATALOG_ORGANIZATIONS}) AND user_id IS NULL AND ${NOT_SEEDED}
-        AND (organization_id, slug) NOT IN (SELECT * FROM unnest($1::uuid[], $2::text[]))`,
-    courseKeys,
+  await runInOrder(
+    OWNED_ROWS.map(
+      ({ keys, table, where }) =>
+        () =>
+          destination.query(
+            `INSERT INTO sync_owned SELECT '${table}', id, ${keys} FROM ${table} WHERE ${where}`,
+          ),
+    ),
   );
-
-  await destination.query(
-    `INSERT INTO sync_removed ${PUBLIC_LIBRARY_TABLES.map((table) => selectPublicRows(table)).join(" UNION ALL ")}`,
-  );
-
-  await destination.query(
-    `INSERT INTO sync_removed ${CHILD_REMOVALS.map((removal) => selectChildRows(removal)).join(" UNION ALL ")}`,
-  );
-
-  await destination.query(`INSERT INTO sync_removed ${selectReplacedPictures()}`);
 }
 
-function isCheckedReference(foreignKey: ForeignKey): boolean {
-  const table = foreignKey.table_name;
+/** The copy adds these again. A private or seeded row's own links aren't under an owned row. */
+const OWNED_LINKS = [
+  ["course_categories", "course_id", "courses"],
+  ["course_chapters", "course_id", "courses"],
+  ["chapter_skills", "chapter_id", "library_chapters"],
+  ["chapter_lessons", "chapter_id", "library_chapters"],
+  ["conversation_scenarios", "chapter_id", "library_chapters"],
+  ["lesson_skills", "lesson_id", "library_lessons"],
+  ["lesson_words", "lesson_id", "library_lessons"],
+  ["lesson_sentences", "lesson_id", "library_lessons"],
+  ["skill_prerequisites", "skill_id", "skills"],
+  ["library_step_option_pictures", "step_id", "library_steps"],
+  ["answer_explanations", "step_id", "library_steps"],
+  ["answer_explanations", "item_id", "items"],
+] as const satisfies readonly (readonly [ContentTable, string, ContentTable])[];
 
-  const isLearnerReference = LEARNER_REFERENCES.some(
-    (reference) => reference.table === table && reference.column === foreignKey.column_name,
-  );
+/** Values only one row may have, which the source can have moved from one row to another. */
+const FREED_VALUES = [
+  ["courses", "instrument = NULL"],
+  ["library_chapters", "identity_key = id::text, home_course_id = NULL"],
+  ["library_lessons", "identity_key = id::text, home_chapter_id = NULL"],
+  ["library_steps", "position = -1 - position"],
+  ["media_assets", "reuse_key = id::text"],
+  ["skills", "identity_key = id::text"],
+] as const satisfies readonly (readonly [ContentTable, string])[];
 
-  const isCopiedChild =
-    CONTENT_TABLES.some((content) => content === table) &&
-    !REMOVED_TABLES.some((removed) => removed === table);
-
-  return !isLearnerReference && !isCopiedChild;
-}
-
-function getKeptRowsFilter(table: string): string {
-  return REMOVED_TABLES.some((removed) => removed === table)
-    ? `AND ref.id NOT IN (SELECT id FROM sync_removed WHERE table_name = ${escapeLiteral(table)})`
-    : "";
-}
-
-async function countReferences({
-  destination,
-  foreignKey,
-}: {
-  destination: Client;
-  foreignKey: ForeignKey;
-}): Promise<number> {
-  const table = escapeIdentifier(foreignKey.table_name);
-  const column = escapeIdentifier(foreignKey.column_name);
-
-  const result = await destination.query<{ count: number }>(
-    `SELECT count(*)::int AS count FROM ${table} ref
-      WHERE ref.${column} IN (SELECT id FROM sync_removed WHERE table_name = $1)
-        ${getKeptRowsFilter(foreignKey.table_name)}`,
-    [foreignKey.referenced_table],
-  );
-
-  return result.rows[0]?.count ?? 0;
-}
-
-/** Throws before anything is removed when rows the sync can't restore point at rows it replaces. */
-export async function assertNoUnkeptReferences(destination: Client): Promise<void> {
-  const foreignKeys = await destination.query<ForeignKey>(
-    `SELECT constraints.conrelid::regclass::text AS table_name,
-            columns.attname AS column_name,
-            constraints.confrelid::regclass::text AS referenced_table
-       FROM pg_constraint constraints
-       JOIN pg_attribute columns
-         ON columns.attrelid = constraints.conrelid AND columns.attnum = constraints.conkey[1]
-      WHERE constraints.contype = 'f'
-        AND cardinality(constraints.conkey) = 1
-        AND constraints.confrelid::regclass::text = ANY($1::text[])
-      ORDER BY 1, 2`,
-    [REMOVED_TABLES],
-  );
-
-  const checked = foreignKeys.rows.filter((foreignKey) => isCheckedReference(foreignKey));
-
-  const counts = await runInOrder(
-    checked.map((foreignKey) => async () => ({
-      count: await countReferences({ destination, foreignKey }),
-      foreignKey,
-    })),
-  );
-
-  const blocking = counts.filter(({ count }) => count > 0);
-
-  if (blocking.length > 0) {
-    const list = blocking
-      .map(
-        ({ count, foreignKey }) => `${foreignKey.table_name}.${foreignKey.column_name} (${count})`,
-      )
-      .join(", ");
-
-    throw new Error(
-      `Local rows point at catalog content the sync replaces and can't restore: ${list}`,
-    );
-  }
-}
-
-export async function clearDestinationContent({
-  destination,
-}: {
-  destination: Client;
-}): Promise<void> {
-  const removed = await runInOrder(
-    ["courses", ...PUBLIC_LIBRARY_TABLES, "media_assets"].map((table) => async () => {
-      const result = await destination.query(
-        `DELETE FROM ${escapeIdentifier(table)}
-          WHERE id IN (SELECT id FROM sync_removed WHERE table_name = $1)`,
-        [table],
-      );
-
-      return `${result.rowCount ?? 0} ${table}`;
-    }),
-  );
-
-  await destination.query(
-    `DELETE FROM course_categories
-      WHERE course_id IN (SELECT id FROM courses
-                           WHERE organization_id IN (${CATALOG_ORGANIZATIONS})
-                             AND user_id IS NULL AND ${NOT_SEEDED})`,
-  );
-
-  logInfo(`Removed ${removed.join(", ")} from local zoonk`);
+export async function clearOwnedRows(destination: Client): Promise<void> {
+  await runInOrder([
+    ...OWNED_LINKS.map(
+      ([table, column, parent]) =>
+        () =>
+          destination.query(
+            `DELETE FROM ${escapeIdentifier(table)} WHERE ${column} IN (${selectOwned(parent)})`,
+          ),
+    ),
+    ...FREED_VALUES.map(
+      ([table, values]) =>
+        () =>
+          destination.query(`UPDATE ${table} SET ${values} WHERE id IN (${selectOwned(table)})`),
+    ),
+  ]);
 }

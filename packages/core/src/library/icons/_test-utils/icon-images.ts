@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 
 const CIRCLE = `<circle cx="256" cy="256" r="160" fill="#F4B740" stroke="#000" stroke-width="16"/>`;
 
@@ -12,4 +13,13 @@ export function blankIcon(): Promise<Buffer> {
   return sharp({ create: { background: "rgba(0, 0, 0, 0)", channels: 4, height: 512, width: 512 } })
     .png()
     .toBuffer();
+}
+
+/** The image model's reply with `image`. */
+export function drawnImage(image: Buffer) {
+  return {
+    data: { image: { mediaType: "image/png", uint8Array: new Uint8Array(image) } },
+    prompt: "test",
+    provenance: generatedProvenance({ model: "openai/gpt-image-2.5-flare", runId: "test" }),
+  };
 }

@@ -69,7 +69,6 @@ export const dailyProgress = pgTable(
       .onDelete("cascade"),
     index("daily_progress_date_idx").on(t.date),
     uniqueIndex("daily_progress_user_id_date_key").on(t.userId, t.date),
-    index("daily_progress_user_id_day_of_week_idx").on(t.userId, t.dayOfWeek),
   ],
 );
 export type DailyProgress = typeof dailyProgress.$inferSelect;

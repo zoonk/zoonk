@@ -7,7 +7,6 @@ enum PracticeAPIError: Error, Equatable, Sendable {
   case invalid(code: String?)
   case limit(HelpLimit)
   case plusRequired
-  case preparing
 
   /// Main's `requestQuestionWriting`: Plus required only when the refusal says `PLUS_REQUIRED`;
   /// every other 402, 403 or 429 is the learner's help limit.
@@ -18,12 +17,6 @@ enum PracticeAPIError: Error, Equatable, Sendable {
   var helpLimit: HelpLimit? {
     if case .limit(let limit) = self { limit } else { nil }
   }
-}
-
-enum PracticeGenerationStart: Equatable {
-  case generating(generationId: String?)
-  case nothingToSkip
-  case ready
 }
 
 enum StudyAnswerOutcome: Equatable {
@@ -123,7 +116,6 @@ struct MistakePracticeGrade: Equatable {
   var fixed: Bool
   var fixedMistakeIds: [String]
   var isCorrect: Bool
-  var reached: PracticeReached
   var trap: String?
   /// Right on the day of the miss: it counts, and fixes the entry only on a later day.
   var requiresLaterDay = false
@@ -174,7 +166,7 @@ struct PracticeAPI: Sendable {
     durationMs: Int
   ) async throws -> StudyAnswerOutcome {
     let body = Components.Schemas.StudyAnswerInput(
-      answer: try PracticeJSON.recode(answer), durationMs: min(durationMs, 3_600_000),
+      answer: try PracticeJSON.recode(answer), durationMs: AnswerTime.sent(durationMs),
       itemId: itemId,
       timeZone: timeZone)
 
@@ -198,7 +190,7 @@ struct PracticeAPI: Sendable {
     attemptId: String, durationMs: Int, reason: SayItListeningReason
   ) async throws -> SayItListenOutcome {
     let request = SayItListeningRequest(
-      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000),
+      answer: answer, attemptId: attemptId, durationMs: AnswerTime.sent(durationMs),
       reason: reason, stepId: stepId, timeZone: timeZone)
     let body: Components.Schemas.SayItListeningInput = try PracticeJSON.recode(request)
 
@@ -292,7 +284,7 @@ struct PracticeAPI: Sendable {
               submitted: try entry.submitted.map {
                 .init(
                   answer: try PracticeJSON.recode($0.answer),
-                  grade: try MistakePracticeGrade($0.feedback))
+                  grade: MistakePracticeGrade($0.feedback))
               },
               tutorAvailable: entry.tutorAvailable,
               missedQuestion: entry.snapshot.question)
@@ -347,7 +339,7 @@ struct PracticeAPI: Sendable {
     try await submitMistake(
       token: token, mistakeId: mistakeId,
       request: MistakeAnswerRequest(
-        answer: answer, durationMs: min(durationMs, 3_600_000), itemId: itemId,
+        answer: answer, durationMs: AnswerTime.sent(durationMs), itemId: itemId,
         showing: showing, stepId: nil, attemptId: attemptId,
         run: run, timeZone: timeZone))
   }
@@ -357,7 +349,7 @@ struct PracticeAPI: Sendable {
     attemptId: String, run: MistakeRun, usedHelp: Bool? = nil, practiceRetry: Bool? = nil
   ) async throws -> MistakePracticeGrade {
     let request = MistakeAnswerRequest(
-      answer: LessonMistakeAnswer(answer), durationMs: min(durationMs, 3_600_000),
+      answer: LessonMistakeAnswer(answer), durationMs: AnswerTime.sent(durationMs),
       itemId: nil, showing: nil, stepId: stepId, attemptId: attemptId,
       run: run, timeZone: timeZone, usedHelp: usedHelp, practiceRetry: practiceRetry)
     return try await submitMistake(token: token, mistakeId: mistakeId, request: request)
@@ -371,7 +363,7 @@ struct PracticeAPI: Sendable {
       switch try await client.createMistakePracticeAnswer(
         path: .init(mistakeId: mistakeId), body: .json(body))
       {
-      case .ok(let response): return try MistakePracticeGrade(response.body.json)
+      case .ok(let response): return MistakePracticeGrade(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
       case .notFound, .unprocessableContent: throw APIError.notFound
       default: throw APIError.unavailable
@@ -479,20 +471,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func undoPlanChange(token: String, goalId: String, changeId: String) async throws {
-    try await clients.perform(token: token) { client in
-      switch try await client.decidePlanChange(
-        path: .init(goalId: goalId, changeId: changeId),
-        body: .json(.init(status: .undone, timeZone: timeZone)))
-      {
-      case .ok: return
-      case .unauthorized: throw APIError.unauthorized
-      case .conflict: throw PracticeAPIError.conflict(code: nil)
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
   func challenge(token: String, planItemId: String) async throws -> Components.Schemas.Challenge {
     try await clients.perform(token: token) { client in
       switch try await client.getChallenge(
@@ -506,15 +484,15 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func writeChallenge(token: String, planItemId: String) async throws -> PracticeGenerationStart {
+  /// The run that writes its questions; nil once they're ready.
+  func writeChallenge(token: String, planItemId: String) async throws -> String? {
     try await clients.perform(token: token) { client in
       switch try await client.createChallengeGeneration(path: .init(planItemId: planItemId)) {
       case .ok(let response):
         let generation = try response.body.json
-        return generation.status == .ready
-          ? .ready : .generating(generationId: generation.generationId)
+        return generation.status == .ready ? nil : generation.generationId
       case .accepted(let response):
-        return .generating(generationId: try response.body.json.generationId)
+        return try response.body.json.generationId
       case .code402(let response):
         throw PracticeAPIError(
           writingRefused: voiceRefusal(status: 402, error: try? response.body.json))
@@ -579,15 +557,22 @@ struct PracticeAPI: Sendable {
 
 }
 
+enum AnswerTime {
+  /// The time an answer took, as the API takes it: past an hour it counts as an hour, and a device
+  /// clock set back mid-question measures below zero, which the API refuses.
+  static func sent(_ measuredMs: Int) -> Int {
+    min(max(measuredMs, 0), 3_600_000)
+  }
+}
+
 struct PracticeChoiceAnswer: Equatable, Codable {
   var answer: PracticeAnswer
   var durationMs: Int
   var itemId: String
 
-  /// As the API takes it: a duration past an hour counts as an hour.
   var sent: Self {
     var sent = self
-    sent.durationMs = min(durationMs, 3_600_000)
+    sent.durationMs = AnswerTime.sent(durationMs)
     return sent
   }
 }
@@ -681,15 +666,14 @@ private struct LessonMistakeAnswer: Encodable {
 }
 
 extension MistakePracticeGrade {
-  init(_ grade: Components.Schemas.MistakePracticeFeedback) throws {
+  init(_ grade: Components.Schemas.MistakePracticeFeedback) {
     self.init(
       answerId: grade.answerId,
       correctAnswer: grade.formattedAnswer.map(PracticeAnswer.text)
         ?? (try? PracticeJSON.recode(grade.correctAnswer)),
       explanation: grade.explanation, fixed: grade.fixed, fixedMistakeIds: grade.fixedMistakeIds,
       isCorrect: grade.isCorrect,
-      reached: try PracticeJSON.recode(grade.reached), trap: grade.trap,
-      requiresLaterDay: grade.requiresLaterDay,
+      trap: grade.trap, requiresLaterDay: grade.requiresLaterDay,
       lessonResult: grade.lessonResult.map { LessonStepResult($0.value1) },
       workedSteps: grade.workedSteps)
   }

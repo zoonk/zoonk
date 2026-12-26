@@ -1,6 +1,5 @@
 import "server-only";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
-import { type TTSVoice } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
@@ -49,7 +48,6 @@ async function voiceAndHear({
   plan,
   text,
   usage,
-  voice,
 }: {
   analytics?: AiGenerationContext;
   language: string;
@@ -57,7 +55,6 @@ async function voiceAndHear({
   plan: ClipVoicingPlan;
   text: string;
   usage?: LanguageAudioUsage;
-  voice?: TTSVoice;
 }): Promise<Outcome> {
   const [requestedModel = model] = plan.models;
 
@@ -69,7 +66,6 @@ async function voiceAndHear({
     requestedModel,
     text,
     ...(usage ? { usage } : {}),
-    ...(voice ? { voice } : {}),
   });
 
   if (voicing.status !== "voiced") {
@@ -164,7 +160,6 @@ export async function generateLanguageAudio({
   model,
   text,
   usage,
-  voice,
 }: {
   analytics?: AiGenerationContext;
   checkEnding?: boolean;
@@ -172,7 +167,6 @@ export async function generateLanguageAudio({
   model?: SpeechModelName;
   text: string;
   usage?: LanguageAudioUsage;
-  voice?: TTSVoice;
 }): Promise<SafeReturn<VoicedClip>> {
   return safeAsync(async () => {
     const plan = await planClipVoicing({
@@ -191,7 +185,6 @@ export async function generateLanguageAudio({
       plan,
       text,
       ...(usage ? { usage } : {}),
-      ...(voice ? { voice } : {}),
     });
   });
 }

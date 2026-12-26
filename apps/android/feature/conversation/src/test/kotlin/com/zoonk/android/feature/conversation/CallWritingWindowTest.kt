@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.conversation
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +18,7 @@ import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.feature.livecall.CONNECTION
 import com.zoonk.android.feature.livecall.learnerSays
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -28,8 +28,6 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.UUID
 
@@ -142,13 +140,7 @@ class CallWritingWindowTest {
     }
 
     private fun open(content: @Composable () -> Unit) {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = CallWritingTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<CallWritingTestActivity>()
         CallWritingWindow.content = content
         scenario = ActivityScenario.launch(CallWritingTestActivity::class.java)
         compose.waitForIdle()

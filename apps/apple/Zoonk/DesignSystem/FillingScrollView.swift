@@ -6,20 +6,29 @@ import SwiftUI
 struct FillingScrollView<Content: View>: View {
   var fillsHeight = false
   var centersContent = false
+  /// Centered on the whole page, its bar included, level with what faces it on an open book.
+  var centersOnPage = false
   @ViewBuilder let content: Content
 
   @State private var visibleHeight: CGFloat?
+  @State private var barRoom: CGFloat = 0
 
   var body: some View {
     ScrollViewReader { proxy in
       ScrollView {
         content
+          .padding(.top, centersOnPage ? barRoom : 0)
           .frame(
             minHeight: fillsHeight || centersContent ? visibleHeight : nil,
             alignment: centersContent ? .center : .top)
       }
       .onScrollGeometryChange(for: CGFloat.self, of: \.containerSize.height) { _, height in
         visibleHeight = height
+      }
+      .onGeometryChange(for: CGFloat.self) {
+        max(0, $0.safeAreaInsets.bottom - $0.safeAreaInsets.top)
+      } action: {
+        barRoom = $0
       }
       .environment(\.scrollIntoView, ScrollIntoView(proxy: proxy))
     }

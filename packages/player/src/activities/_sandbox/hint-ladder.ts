@@ -1,13 +1,16 @@
-import { type ActivityHint } from "@zoonk/core/library/activities/hints/activity-hint-contract";
+import { activityHintSchema } from "@zoonk/core/library/activities/hints/activity-hint-contract";
+import { z } from "zod";
 import { type ActivityHintOutcome } from "../../lesson/lesson-player-types";
 
-type Ladder = {
-  failed: boolean;
-  hint: ActivityHint | null;
-  previous?: string;
-  solution: boolean;
-  written: number;
-};
+export const ladderSchema = z.object({
+  failed: z.boolean(),
+  hint: activityHintSchema.nullable(),
+  previous: z.string().optional(),
+  solution: z.boolean(),
+  written: z.int().nonnegative(),
+});
+
+type Ladder = z.infer<typeof ladderSchema>;
 
 export const initialHints: Ladder = { failed: false, hint: null, solution: false, written: 0 };
 
