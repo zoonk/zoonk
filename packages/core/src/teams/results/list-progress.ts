@@ -17,6 +17,11 @@ const PAGE_SIZE = 50;
 
 const signedSchema = z.object({ on: z.date(), version: z.date() });
 
+/** Of the company's own words, whichever language they signed them in. */
+function toOwnHash(signed: ReturnType<typeof signedOf>): string[] {
+  return signed ? [signed.of ?? signed.textHash] : [];
+}
+
 function signedOf(works: readonly Pick<TeamsWork, "signature">[]) {
   const signed = works.map(({ signature }) => signatureSchema.safeParse(signature).data?.policy);
   return signed.find((policy) => policy !== undefined);
@@ -116,7 +121,7 @@ export const listProgress = defineTeamsRead({
 
     const provenOn = new Map(lastProofs.map(({ max, personId }) => [personId, max]));
 
-    const hashes = people.flatMap(({ works }) => signedOf(works)?.textHash ?? []);
+    const hashes = people.flatMap(({ works }) => toOwnHash(signedOf(works)));
 
     const texts = await client.query.teamsTexts.findMany({
       columns: { createdAt: true, hash: true },
@@ -135,7 +140,7 @@ export const listProgress = defineTeamsRead({
         const last = works.find(({ doneOn }) => doneOn);
         const shown = isDone ? last : (open ?? works[0]);
         const signed = signedOf(works);
-        const version = signed && savedOn.get(signed.textHash);
+        const version = signed && savedOn.get(signed.of ?? signed.textHash);
 
         return {
           doneOn: shown?.doneOn ?? (isDone && !news ? (provenOn.get(id) ?? null) : null),

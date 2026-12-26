@@ -1,4 +1,5 @@
 import { type TeamsTraining } from "@zoonk/db";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -24,10 +25,24 @@ const writtenNeeds = NEEDS.filter(
   (need): need is WrittenNeed => !ANSWERED_ELSEWHERE.some((other) => other === need),
 );
 
+/**
+ * What a company wrote, in another language some of its people read. `of` is the hash of the words it says again, so it
+ * counts for nothing once those change. `askedAt` is while it's being written.
+ */
+const inAnotherSchema = z.object({
+  askedAt: z.iso.datetime().nullable().default(null),
+  policy: z.object({ hash: z.string(), of: z.string() }).nullable().default(null),
+  words: z
+    .object({ of: z.string(), words: z.partialRecord(z.enum(writtenNeeds), z.string()) })
+    .nullable()
+    .default(null),
+});
+
 const tickSchema = z.object({ byId: uuidSchema(), on: z.iso.date() });
 
 /** What `TeamsTraining.companyFacts` holds. `ticks` go by the line of the law's card. */
 export const companyPartSchema = z.object({
+  inOthers: z.partialRecord(z.enum(SUPPORTED_LOCALES), inAnotherSchema).default({}),
   technicalLead: technicalLeadSchema.optional(),
   ticks: z.record(z.string(), tickSchema).default({}),
   words: z.partialRecord(z.enum(writtenNeeds), wordsSchema).default({}),
@@ -41,16 +56,45 @@ export function readCompanyPart({
   return companyPartSchema.parse(companyFacts ?? {});
 }
 
+export type CompanyWords = { hash: string; text: string; words: CompanyPart["words"] };
+
+function toCompanyWords(words: CompanyPart["words"]): CompanyWords | null {
+  const text = writtenNeeds.flatMap((need) => words[need] ?? []).join("\n\n");
+  return text ? { hash: sha256(text), text, words } : null;
+}
+
 /**
  * What a company wrote for its people about a course, as they read it: theirs word for word, so its hash says which
  * words somebody saw. Null with nothing written.
  */
 export function readCompanyWords(
   training: Pick<TeamsTraining, "companyFacts">,
-): { hash: string; words: CompanyPart["words"]; text: string } | null {
-  const { words } = readCompanyPart(training);
-  const text = writtenNeeds.flatMap((need) => words[need] ?? []).join("\n\n");
-  return text ? { hash: sha256(text), text, words } : null;
+): CompanyWords | null {
+  return toCompanyWords(readCompanyPart(training).words);
+}
+
+/** The same words in another language, while they still say what the company's own say. */
+export function readCompanyWordsIn(
+  training: Pick<TeamsTraining, "companyFacts">,
+  language: string,
+): CompanyWords | null {
+  const said = findIn(training, language)?.words;
+  const own = readCompanyWords(training);
+  return said && said.of === own?.hash ? toCompanyWords(said.words) : null;
+}
+
+/** The hash of its policy's words in another language, while they still say what the company's own say. */
+export function findPolicyHashIn(
+  training: Pick<TeamsTraining, "companyFacts" | "policyHash">,
+  language: string,
+): string | null {
+  const said = findIn(training, language)?.policy;
+  return said && said.of === training.policyHash ? said.hash : null;
+}
+
+export function findIn(training: Pick<TeamsTraining, "companyFacts">, language: string) {
+  const { inOthers } = readCompanyPart(training);
+  return Object.entries(inOthers).find(([known]) => known === language)?.[1] ?? null;
 }
 
 type Given = Pick<TeamsTraining, "answererId" | "companyFacts" | "otherAnswererId" | "policyHash">;
@@ -77,13 +121,24 @@ function hasNeed(training: Given, need: LawNeed): boolean {
   return others[need];
 }
 
-/** Somebody at the company can always answer. What it has to write waits, unless the law wants it first. */
-function isNeededFirst({ before }: LawCard, need: LawNeed): boolean {
+/** Somebody at the company can always answer. What it has to write waits, unless it's printed on each certificate. */
+function isNeededFirst(card: LawCard, need: LawNeed): boolean {
   return (
     need === "contacts" ||
     need === "questionsContact" ||
-    before.some((clause) => clause.kind === "says" && clause.need === need)
+    (need === "technicalLead" && isWantedFirst(card, need))
   );
+}
+
+function isWantedFirst({ before }: LawCard, need: LawNeed): boolean {
+  return before.some((clause) => clause.kind === "says" && clause.need === need);
+}
+
+/** What its law wants before the course and nobody wrote yet, which people take without meanwhile. */
+export function listLate(card: LawCard, training: Given): LawNeed[] {
+  return card.needs
+    .map(({ id }) => id)
+    .filter((need) => isWantedFirst(card, need) && !hasNeed(training, need));
 }
 
 /** What stops a course from being given. The rest can be added while people take it. */

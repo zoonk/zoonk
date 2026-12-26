@@ -1,12 +1,14 @@
 import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { NEEDS } from "../../requirements/requirement-contract";
+import { ACTIVITIES, NEEDS, isActivity } from "../../requirements/requirement-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
+import { findWordsGaps, wordsGapSchema } from "../languages/words-gap";
 import { listLooseFor, looseSchema } from "../proof/loose-records";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
@@ -80,6 +82,21 @@ function readOfLaw(
   };
 }
 
+const partSchema = companyPartSchema.omit({ inOthers: true, ticks: true }).extend({
+  answerer: namedSchema.nullable(),
+  otherAnswerer: namedSchema.nullable(),
+  policy: z
+    .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
+    .nullable(),
+  /** Where the company said it works, which the empty field about it starts from. */
+  worksAt: z.object({
+    city: z.string().nullable(),
+    country: z.string(),
+    region: z.string().nullable(),
+    work: z.array(z.enum(ACTIVITIES)),
+  }),
+});
+
 export const readRequired = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "readRequired",
@@ -106,15 +123,7 @@ export const readRequired = defineTeamsRead({
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
     notForHere: notForHereSchema,
-    part: companyPartSchema
-      .omit({ ticks: true })
-      .extend({
-        answerer: namedSchema.nullable(),
-        otherAnswerer: namedSchema.nullable(),
-        policy: z
-          .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
-          .nullable(),
-      }),
+    part: partSchema,
     rules: rulesSchema.nullable(),
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
@@ -122,6 +131,8 @@ export const readRequired = defineTeamsRead({
     title: z.string(),
     today: z.date(),
     untaughtIds: z.array(z.string()),
+    /** Whoever still takes it and reads a language that what the company wrote about it isn't in. */
+    words: wordsGapSchema.nullable(),
   }),
   reach: "people",
   run: async ({ actor, db, now }, { trainingId }) => {
@@ -149,7 +160,9 @@ export const readRequired = defineTeamsRead({
     const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, named, left, notForHere, there, loose] = await Promise.all([
+    const main = company.languages[0] ?? DEFAULT_LOCALE;
+
+    const [coverage, named, left, notForHere, there, loose, words] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
       readWhatsLeft(db, {
@@ -162,12 +175,15 @@ export const readRequired = defineTeamsRead({
         : null,
       db.countThere(),
       law && runs ? listLooseFor(db, { card: law.card, title: training.title }) : [],
+      runs ? findWordsGaps(db, { main, now, trainingIds: [trainingId] }) : null,
     ]);
 
     const { all, done, missing } = coverage(trainingId);
 
     const nameOf = (id: string | null) => named.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;
+    const { city, country, region } = company;
+    const work = company.work.filter((one) => isActivity(one));
     const open = new Set(points.map(({ key }) => key));
 
     return {
@@ -195,12 +211,14 @@ export const readRequired = defineTeamsRead({
         answerer: nameOf(training.answererId),
         otherAnswerer: nameOf(training.otherAnswererId),
         policy,
+        worksAt: { city, country, region, work },
       },
       selfId: runs ? null : actor.personId,
       takesClass:
         training.state === "ready" && takesClass({ law: law && { ...law, ours }, training }),
       title: training.title,
       today,
+      words: words?.get(trainingId) ?? null,
     };
   },
   tool: false,

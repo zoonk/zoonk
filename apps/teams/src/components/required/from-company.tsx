@@ -1,8 +1,11 @@
+"use client";
+
 import { useAsked } from "@/components/given/asked-words";
 import { type seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { WrittenIn, useWrittenIn } from "./written-in";
 
 type Left = z.output<typeof seeWhatsLeft.output>;
 
@@ -43,7 +46,7 @@ function usePartLabels(): Record<keyof Left["part"]["words"], string> {
   };
 }
 
-export function CompanyWordsList({ part: { words } }: Pick<Left, "part">) {
+export function CompanyWordsList({ part: { language, words } }: Pick<Left, "part">) {
   const labels = usePartLabels();
 
   const said = Object.entries(labels).flatMap(([need, label]) => {
@@ -56,7 +59,9 @@ export function CompanyWordsList({ part: { words } }: Pick<Left, "part">) {
       {said.map(({ label, line }) => (
         <div className="flex flex-col gap-0.5" key={label}>
           <dt className="text-muted-foreground text-sm">{label}</dt>
-          <dd className="wrap-anywhere whitespace-pre-line">{line}</dd>
+          <dd className="wrap-anywhere whitespace-pre-line" lang={language}>
+            {line}
+          </dd>
         </div>
       ))}
     </dl>
@@ -65,11 +70,13 @@ export function CompanyWordsList({ part: { words } }: Pick<Left, "part">) {
 
 export function FromCompany({ part }: Pick<Left, "part">) {
   const { companyWords } = useAsked();
+  const written = useWrittenIn({ own: null, shown: part });
 
   return (
     Object.keys(part.words).length > 0 && (
       <section className="flex flex-col gap-4">
         <PageSectionTitle>{companyWords.title}</PageSectionTitle>
+        <WrittenIn {...written} />
         <CompanyWordsList part={part} />
       </section>
     )

@@ -7,7 +7,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { LeadSheet } from "./lead-sheet";
 import { type Said } from "./part-sheet-contract";
-import { type Part, type PartRow } from "./part-words";
+import { type Part, type PartRow, useWhereTheyWork } from "./part-words";
 import { PolicySheet } from "./policy-sheet";
 import { useWhyAsked } from "./use-why-asked";
 import { WordsSheet } from "./words-sheet";
@@ -61,6 +61,7 @@ export function PartSheet({
   const t = useExtracted();
   const { change, pending } = useChange();
   const whyAsked = useWhyAsked();
+  const whereTheyWork = useWhereTheyWork(part);
 
   const save = (said: Said, picked?: Parameters<typeof onSaved>[0]) =>
     change(() => saveLawPartAction({ company, input: { ...said, trainingId } }), {
@@ -140,12 +141,25 @@ export function PartSheet({
   };
 
   if (id === "policy") {
-    return <PolicySheet {...sheet} />;
+    return (
+      <PolicySheet
+        {...sheet}
+        company={company}
+        hasModel={template !== undefined}
+        source={template?.name}
+        trainingId={trainingId}
+      />
+    );
   }
 
   return id === "technicalLead" ? (
     <LeadSheet {...sheet} />
   ) : (
-    <WordsSheet {...sheet} id={id} mayStayOnPaper={mayStayOnPaper} />
+    <WordsSheet
+      {...sheet}
+      id={id}
+      mayStayOnPaper={mayStayOnPaper}
+      start={id === "workplaces" ? whereTheyWork : undefined}
+    />
   );
 }

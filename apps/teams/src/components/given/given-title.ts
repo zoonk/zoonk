@@ -1,4 +1,5 @@
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getVarietyNameInSentence } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 
@@ -12,6 +13,12 @@ type Titled = {
 export function useLanguageName(): (language: string) => string {
   const locale = useAppLocale();
   return (language) => getLanguageName({ targetLanguage: language, userLanguage: locale });
+}
+
+/** As it reads inside a sentence, which many languages write in lowercase: "en inglés". */
+export function useLanguageInSentence(): (language: string) => string {
+  const locale = useAppLocale();
+  return (language) => getVarietyNameInSentence({ language, userLanguage: locale });
 }
 
 export function useGivenTitle(): (given: Titled) => string {

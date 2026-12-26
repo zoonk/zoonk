@@ -2,8 +2,9 @@
 
 import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
-import { useLanguageName } from "@/components/given/given-title";
-import { useNames } from "@/components/people/list-notes";
+import { useLanguageInSentence } from "@/components/given/given-title";
+import { useNames } from "@/components/people/use-names";
+import { OtherLanguageNotes } from "@/components/required/other-languages";
 import { useChange } from "@/components/use-change";
 import { addLanguageAction } from "@/lib/actions/training-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
@@ -94,7 +95,7 @@ function WriteLanguage({
   trainingId: string;
 }) {
   const t = useExtracted();
-  const nameOf = useLanguageName();
+  const nameOf = useLanguageInSentence();
   const toPrice = useWritingPrice(cost);
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
@@ -147,7 +148,7 @@ function MissingLanguage({
   lessons: number | null;
 }) {
   const t = useExtracted();
-  const nameOf = useLanguageName();
+  const nameOf = useLanguageInSentence();
   const toNames = useNames();
   const name = nameOf(language);
 
@@ -207,7 +208,7 @@ export function GiveNotes({
 }: Asking & { hasDate: boolean; preview: Preview | null }) {
   const t = useExtracted();
   const toNames = useNames();
-  const nameOf = useLanguageName();
+  const nameOf = useLanguageInSentence();
   const format = useFormatter();
   const formatDate = useFormatIsoDate();
   const waiting = preview?.starting.filter(({ hasIt }) => hasIt) ?? [];
@@ -241,6 +242,15 @@ export function GiveNotes({
           lessons={preview?.lessonsToWrite ?? null}
         />
       ))}
+      {preview?.words && asking.thing.kind === "training" && (
+        <OtherLanguageNotes
+          company={asking.company}
+          cost={asking.cost}
+          gap={preview.words}
+          onAsked={asking.onAsked}
+          trainingId={asking.thing.trainingId}
+        />
+      )}
       {preview?.mainLanguage && preview.otherLanguages.length > 0 && (
         <Note icon={LanguagesIcon}>
           {t({

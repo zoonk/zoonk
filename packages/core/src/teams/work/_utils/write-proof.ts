@@ -13,6 +13,7 @@ import { findRoundEnd, getClock } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type LawReader } from "../../../requirements/where";
 import { type SystemDb, systemDb } from "../../access/system-db";
+import { readCompanyPart } from "../../required/company-part";
 import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
@@ -61,6 +62,12 @@ export function keepCard(db: SystemDb, card: LawCard): Promise<string> {
   });
 }
 
+/** What people read of it in another language is in the texts they signed. */
+function readLawFields(training: NonNullable<Finished["training"]>) {
+  const { inOthers: _, ...said } = readCompanyPart(training);
+  return said;
+}
+
 /** The only place a proof of something done here is made, from a work that was just finished. */
 export async function writeProof(
   tx: TransactionClient,
@@ -104,7 +111,7 @@ export async function writeProof(
       fileUrl: signature?.sheet?.fileUrl,
       keepUntil: getKeptFor({ card, doneOn, place: reader.place, validUntil }).until,
       language: work.language,
-      lawFields: (card && training.companyFacts) ?? undefined,
+      lawFields: card && training.companyFacts ? readLawFields(training) : undefined,
       lawGroup: work.lawGroup,
       minimumMet: least === null || parts.length === 0 ? null : countSeconds(parts) >= least,
       personId: person.id,
@@ -122,7 +129,9 @@ export async function writeProof(
       textHashes: [
         ...new Set([
           ...parts.flatMap(({ textHash }) => textHash ?? []),
-          ...[signature?.words, signature?.policy].flatMap((read) => read?.textHash ?? []),
+          ...[signature?.words, signature?.policy].flatMap((read) =>
+            [read?.textHash, read?.of].flatMap((hash) => hash ?? []),
+          ),
         ]),
       ],
       title: training.title,

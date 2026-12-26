@@ -131,7 +131,7 @@ describe("a company that moves", () => {
     ).resolves.toMatchObject({
       answererId: world.people.leo.id,
       cardId: YORK,
-      state: "draft",
+      state: "ready",
       title: "Sexual harassment at work, New\u00A0York",
     });
 

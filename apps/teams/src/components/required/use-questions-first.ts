@@ -4,7 +4,13 @@ import { useState } from "react";
 import { type AskedParts, useAskParts } from "./use-ask-parts";
 
 const NO_QUESTIONS: AskedParts = {
-  part: { answerer: null, otherAnswerer: null, policy: null, words: {} },
+  part: {
+    answerer: null,
+    otherAnswerer: null,
+    policy: null,
+    words: {},
+    worksAt: { city: null, country: "", region: null, work: [] },
+  },
   rows: [],
   trainingId: "",
 };

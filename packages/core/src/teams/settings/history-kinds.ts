@@ -12,6 +12,7 @@ export const HISTORY_KINDS = [
   "addPoints",
   "addReadySituation",
   "addSignedSheet",
+  "addWordsLanguage",
   "answerCertificate",
   "answerCourseQuestion",
   "answerForWhoTheyLead",

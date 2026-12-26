@@ -73,7 +73,7 @@ export function countSeconds(parts: readonly Pick<TeamsOwnPart, "seconds">[]): n
 function mustReadWords({ training, work }: Pick<NeedsInput, "training" | "work">): boolean {
   const written = training && readCompanyWords(training);
   const read = signatureSchema.safeParse(work.signature).data?.words;
-  return Boolean(written) && read?.textHash !== written?.hash;
+  return Boolean(written) && (read?.of ?? read?.textHash) !== written?.hash;
 }
 
 function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
@@ -101,10 +101,11 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
 
 function listSigningNeeds({ card, reader, training, work }: NeedsInput): (WorkNeed | false)[] {
   const signature = signatureSchema.safeParse(work.signature).data;
+  const signed = signature?.policy;
   const policy = training?.policyHash ?? null;
 
   return [
-    policy !== null && signature?.policy?.textHash !== policy && "signature",
+    policy !== null && (signed?.of ?? signed?.textHash) !== policy && "signature",
     isSignedOnPaper(card, reader) && !signature?.sheet && "signedSheet",
   ];
 }

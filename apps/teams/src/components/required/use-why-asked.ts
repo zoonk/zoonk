@@ -2,10 +2,10 @@ import { useExtracted } from "next-intl";
 import { type PartRow } from "./part-words";
 
 /** On the way to giving a course, where nothing around the question says what it's for, or whether it can wait. */
-export function useWhyAsked(): (row: Pick<PartRow, "canWait" | "id" | "without">) => string {
+export function useWhyAsked(): (row: Pick<PartRow, "id" | "isWantedFirst" | "without">) => string {
   const t = useExtracted();
 
-  return ({ canWait, id, without }) => {
+  return ({ id, isWantedFirst = false, without }) => {
     if (id === "technicalLead") {
       return t({
         description:
@@ -14,14 +14,22 @@ export function useWhyAsked(): (row: Pick<PartRow, "canWait" | "id" | "without">
       });
     }
 
-    if (!canWait) {
+    if (isWantedFirst) {
       const wanted = t({
         description:
-          "On a sheet that asks a company for its own policy or plan, before it can give a law's course.",
+          "On a sheet that asks a company for its own policy or plan, on the way to giving a law's course.",
         message: "The law wants it before the course.",
       });
 
-      return [wanted, without].filter(Boolean).join(" ");
+      const unsigned =
+        id === "policy" &&
+        t({
+          description:
+            "On a sheet that asks a company for its policy, after what its law says of it. It can be left for another day, and people sign it in the course only once it's there.",
+          message: "Nobody signs it until it’s here.",
+        });
+
+      return [without ?? wanted, unsigned].filter(Boolean).join(" ");
     }
 
     return id === "policy"

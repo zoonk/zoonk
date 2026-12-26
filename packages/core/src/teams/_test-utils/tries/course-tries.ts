@@ -5,6 +5,7 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { markLessonRead } from "../../trainings/change-training";
 import { findTeachableCourse } from "../../trainings/find-teachable-course";
 import { addPoints } from "../../trainings/write-points";
+import { keepText } from "../../work/texts";
 import { listWaitingLessons } from "../../writing/waiting-lessons";
 import { get } from "../ask-teams";
 import { finishWriting } from "../finish-writing";
@@ -121,6 +122,26 @@ export const COURSE_TRIES: Partial<Record<string, Try>> = {
     input: async (world) => {
       await startPaying(world);
       return { pointIds: [world.draft.pointId], trainingId: world.draft.trainingId };
+    },
+  },
+  addWordsLanguage: {
+    input: async (world) => {
+      await settleDraft(world, "ready");
+      const { trainingId } = world.draft;
+
+      const policyHash = await keepText(world.db, {
+        kind: "policy",
+        language: "en",
+        title: "Refunds",
+        words: SAID,
+      });
+
+      await world.db
+        .update(tables.teamsTrainings)
+        .set({ policyHash })
+        .where(eq(tables.teamsTrainings.id, trainingId));
+
+      return { language: "pt", trainingId };
     },
   },
   approveEdition: {

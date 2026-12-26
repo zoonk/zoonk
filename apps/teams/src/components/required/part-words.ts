@@ -1,5 +1,11 @@
+import { getPlaceName } from "@/components/company/fact-words";
+import { useWorkWords } from "@/components/company/work-words";
 import { readWords } from "@/lib/read-words";
-import { type LawCard, type LawNeed } from "@zoonk/core/requirements/requirement-contract";
+import {
+  type LawCard,
+  type LawNeed,
+  isWorkplace,
+} from "@zoonk/core/requirements/requirement-contract";
 import { type readRequired } from "@zoonk/core/teams/required/read-required";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
@@ -15,6 +21,8 @@ export type PartRow = {
   id: "answerer" | "otherAnswerer" | Exclude<LawNeed, "contacts" | "questionsContact">;
   isMissing: boolean;
   isOptional: boolean;
+  /** Its law wants it before the course, which people can take without meanwhile. */
+  isWantedFirst?: boolean;
   label: string;
   /** People only have to be able to get to it, so where it is can be said in its place. */
   mayStayOnPaper?: boolean;
@@ -42,6 +50,16 @@ function readSaid(id: PartRow["id"], part: Part): string | null {
   }
 
   return part.words[id] ?? null;
+}
+
+/** The kinds of place and the town, as the company said them when it opened or picked its laws. */
+export function useWhereTheyWork({ worksAt }: Part): string {
+  const locale = useAppLocale();
+  const words = useWorkWords();
+  const { city, region, work } = worksAt;
+  const kinds = work.filter((one) => isWorkplace(one)).map((one) => words[one]);
+  const town = city || region ? getPlaceName({ facts: worksAt, locale }) : "";
+  return [kinds.join(", "), town].filter(Boolean).join("\n");
 }
 
 export function usePartRows(
@@ -96,9 +114,11 @@ export function usePartRows(
         ? []
         : [
             row({
-              canWait: !first.has(id),
+              // It's printed on each certificate, which nobody can change after.
+              canWait: id !== "technicalLead" || !first.has(id),
               id,
               isOptional,
+              isWantedFirst: first.has(id),
               label: readWords(words, locale),
               mayStayOnPaper: mayStayOnPaper !== undefined,
               template: card.texts.find((text) => text.id === template?.text),

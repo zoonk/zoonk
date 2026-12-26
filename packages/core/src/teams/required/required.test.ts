@@ -221,7 +221,7 @@ describe("a law with more than one schedule", () => {
 });
 
 describe("a law on the company’s list", () => {
-  it("can’t be given before the company says its own part, nor once that’s taken away", async () => {
+  it("can’t be given before it says who answers questions, nor once that’s taken away, and its policy can wait", async () => {
     await writeOurTrainings(YORK);
     const world = await makeTeamsWorld();
     const { elena, former, leo } = world.people;
@@ -233,10 +233,10 @@ describe("a law on the company’s list", () => {
 
     const before = await get(world, { capability: readRequired, sent: { trainingId } });
 
-    expect(before).toMatchObject({ isReady: false, missingNeeds: ["policy", "contacts"] });
+    expect(before).toMatchObject({ isReady: false, missingNeeds: ["contacts"] });
 
     await expect(save({ words: PART })).resolves.toMatchObject({
-      data: { isReady: false, missing: ["policy", "contacts"] },
+      data: { isReady: false, missing: ["contacts"] },
     });
 
     await expect(save({ answererId: former.id })).resolves.toStrictEqual({ status: "notFound" });
@@ -245,6 +245,16 @@ describe("a law on the company’s list", () => {
       reason: "samePerson",
       status: "refused",
     });
+
+    await expect(save({ answererId: leo.id })).resolves.toMatchObject({
+      data: { isReady: true, missing: [] },
+    });
+
+    const { decisions } = await get(world, { capability: seeHome, sent: {} });
+
+    expect(decisions).toContainEqual(
+      expect.objectContaining({ id: trainingId, kind: "yourPart", left: 1 }),
+    );
 
     await expect(
       save({

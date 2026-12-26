@@ -1,6 +1,6 @@
 "use client";
 
-import { useNames } from "@/components/people/list-notes";
+import { useNames } from "@/components/people/use-names";
 import { type PeopleBill as Bill } from "@/lib/billing";
 import {
   ListGroup,

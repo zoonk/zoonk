@@ -6,7 +6,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTellSent } from "../hears/use-tell-sent";
-import { useNames } from "../people/list-notes";
+import { useNames } from "../people/use-names";
 import { useChange } from "../use-change";
 import { useRequestId } from "../use-request-id";
 import { giveAction, giveByLinkAction } from "./give-actions";
