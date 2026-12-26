@@ -196,8 +196,8 @@ export const NR_TRAINING_PROOF = {
       from: [source("Anexo II, 4.7")],
       kind: "says",
       words: {
-        en: "For what’s taught on a screen: the test result, and who opened the course and when.",
-        pt: "Do que é a distância: o resultado da prova, e quem abriu o curso e quando.",
+        en: "When it was on a screen, the test result too, and who opened the course and when.",
+        pt: "Se foi a distância, também o resultado da prova, e quem abriu o curso e quando.",
       },
     },
   ],

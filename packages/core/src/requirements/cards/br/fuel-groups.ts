@@ -119,6 +119,7 @@ export const FUEL_GROUPS: LawGroup[] = [
         minutes: SHORTEST_HOURS * HOUR,
       },
     ],
+    starts: NR_TRAINING_STARTS,
   },
   {
     ...describeCourse({
