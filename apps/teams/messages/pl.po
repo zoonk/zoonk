@@ -2092,6 +2092,11 @@ msgid "{place, select, inside {a call center} other {A call center}}"
 msgstr "{place, select, inside {call center} other {Call center}}"
 
 #: src/components/company/work-words.ts
+msgctxt "-aPqxx"
+msgid "{place, select, inside {caring for people: washing, dressing or moving them} other {Caring for people: washing, dressing or moving them}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "alBr5n"
 msgid "{place, select, inside {using strong cleaners, paint or other chemicals} other {Using strong cleaners, paint or other chemicals}}"
 msgstr ""
@@ -2114,6 +2119,11 @@ msgstr "{place, select, inside {pożyczki, podatki lub inne finanse osobiste} ot
 #: src/components/company/work-words.ts
 msgctxt "Q0hTiH"
 msgid "{place, select, inside {climbing or working where they could fall: ladders, roofs, platforms} other {Climbing or working where they could fall: ladders, roofs, platforms}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "rRAlCv"
+msgid "{place, select, inside {working on a screen every day, for an hour or more at a time} other {Working on a screen every day, for an hour or more at a time}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -2142,8 +2152,8 @@ msgid "{place, select, inside {working where fuel or gas is kept} other {Working
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "W3sWQC"
-msgid "{place, select, inside {guarding a place} other {Guarding a place}}"
+msgctxt "kNDiUk"
+msgid "{place, select, inside {guarding a place, at the door too} other {Guarding a place, at the door too}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -2197,6 +2207,11 @@ msgid "{place, select, inside {an office} other {An office}}"
 msgstr "{place, select, inside {biuro} other {Biuro}}"
 
 #: src/components/company/work-words.ts
+msgctxt "ihzW_M"
+msgid "{place, select, inside {drilling, cutting or repairing a building from before 2000} other {Drilling, cutting or repairing a building from before 2000}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "iWB1zq"
 msgid "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}"
 msgstr ""
@@ -2222,8 +2237,18 @@ msgid "{place, select, inside {a self-service store with checkouts} other {A sel
 msgstr "{place, select, inside {sklep samoobsługowy z kasami} other {Sklep samoobsługowy z kasami}}"
 
 #: src/components/company/work-words.ts
+msgctxt "FF1vir"
+msgid "{place, select, inside {using tools, knives, ladders or a hoist} other {Using tools, knives, ladders or a hoist}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "Ooe2Fh"
 msgid "{place, select, inside {work where they could touch blood: cleaning it up, first aid, needles} other {Work where they could touch blood: cleaning it up, first aid, needles}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "BBk2GM"
+msgid "{place, select, inside {using drills, grinders, mowers or other tools that shake} other {Using drills, grinders, mowers or other tools that shake}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -4852,6 +4877,11 @@ msgid "Health care that bills insurers by computer"
 msgstr ""
 
 #: src/components/laws/law-words.ts
+msgctxt "I1BHH3"
+msgid "Places that look after children under 5"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "9t9T0q"
 msgid "Companies under California’s privacy law"
 msgstr "Firmy objęte kalifornijską ustawą o ochronie prywatności"
@@ -4864,6 +4894,11 @@ msgstr ""
 #: src/components/laws/law-words.ts
 msgctxt "ciszxo"
 msgid "Companies that follow a safety program"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "GCh_5w"
+msgid "Guards who work for other companies, and door staff"
 msgstr ""
 
 #: src/components/laws/law-words.ts
@@ -4969,6 +5004,11 @@ msgid "Providers registered with the CQC"
 msgstr "Placówki zarejestrowane w CQC"
 
 #: src/components/laws/law-words.ts
+msgctxt "-YtQLt"
+msgid "Places that look after children outside school"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "IfZ1Z_"
 msgid "Companies that take cards"
 msgstr "Firmy przyjmujące płatności kartą"
@@ -4977,6 +5017,11 @@ msgstr "Firmy przyjmujące płatności kartą"
 msgctxt "PE80MS"
 msgid "Companies that hire with AI"
 msgstr "Firmy, które rekrutują z pomocą AI"
+
+#: src/components/laws/law-words.ts
+msgctxt "C8Y46n"
+msgid "Health care that uses needles"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "TJ9aI0"
@@ -10013,10 +10058,22 @@ msgctxt "gOnGy3"
 msgid "Do your customers pay you by card?"
 msgstr "Czy klienci płacą ci kartą?"
 
+#. A question to a school, a nursery or other day care in England.
+#: src/components/required/question-words.ts
+msgctxt "YrZ_Ib"
+msgid "Do you look after children under 5, in a school too?"
+msgstr ""
+
 #. A question to a company in Spain, whose law on LGBTI equality counts them. An agency lends people to companies.
 #: src/components/required/question-words.ts
 msgctxt "uQ6m6w"
 msgid "Did anybody’s contract end in the last 6 months, or do you have people from an agency?"
+msgstr ""
+
+#. A question to a company in the United Kingdom with guards. Yes means they need a license there.
+#: src/components/required/question-words.ts
+msgctxt "zg_8X-"
+msgid "Do your guards work for other companies, or at the door of a place that sells alcohol?"
 msgstr ""
 
 #. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
@@ -10085,11 +10142,23 @@ msgctxt "-AnLzg"
 msgid "Is it registered with the Care Quality Commission?"
 msgstr "Czy firma jest zarejestrowana w Care Quality Commission?"
 
+#. A question to a school or a day care in the United Kingdom.
+#: src/components/required/question-words.ts
+msgctxt "I00Pmx"
+msgid "Do you look after children outside school lessons, in a nursery or a club?"
+msgstr ""
+
 #. A question to a company in Europe about hiring.
 #: src/components/required/question-words.ts
 msgctxt "V9zFMJ"
 msgid "Do you use AI to pick or rank people when you hire?"
 msgstr "Czy podczas rekrutacji używasz AI do wybierania lub oceniania kandydatów?"
+
+#. A question to a clinic, a dentist, a lab or a care home in the United Kingdom.
+#: src/components/required/question-words.ts
+msgctxt "LT3y6C"
+msgid "Do your people use needles, scalpels or other sharps on patients?"
+msgstr ""
 
 #. Row that opens the page where somebody records who took a training outside Zoonk.
 #: src/components/required/record-row.tsx
