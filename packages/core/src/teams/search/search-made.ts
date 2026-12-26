@@ -4,9 +4,10 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { KEPT_DOCUMENTS, getDocumentTitle } from "../documents/list-documents";
+import { findLawCourses } from "../library/find-law-courses";
 import { REQUIRED_TRAININGS } from "../required/list-required";
 import { KEPT_TRAININGS } from "../trainings/list-trainings";
-import { pickTitled, searchInput } from "./search-contract";
+import { pickFew, pickTitled, searchInput } from "./search-contract";
 
 const foundSchema = z.object({ id: uuidSchema(), title: z.string() });
 
@@ -18,13 +19,15 @@ export const searchMade = defineTeamsRead({
   output: z.object({
     courses: z.array(foundSchema.extend({ isReady: z.boolean(), isRequired: z.boolean() })),
     documents: z.array(foundSchema.extend({ isFile: z.boolean() })),
+    /** Courses on laws that aren't on the company's list yet. */
+    laws: z.array(z.object({ cardId: z.string(), title: z.string() })),
     practices: z.array(foundSchema),
     /** Only for whoever has the Required page. To anybody else who writes, they're courses. */
     required: z.array(foundSchema),
   }),
   reach: "company",
   run: async ({ actor, db: client }, { search }) => {
-    const [trainings, required, situations, documents] = await Promise.all([
+    const [trainings, required, situations, documents, laws] = await Promise.all([
       client.query.teamsTrainings.findMany({
         columns: { cardId: true, id: true, state: true, title: true },
         orderBy: (row) => [asc(row.title), asc(row.id)],
@@ -42,6 +45,7 @@ export const searchMade = defineTeamsRead({
         orderBy: (row) => [asc(row.title), asc(row.id)],
         where: { ...KEPT_DOCUMENTS, organizationId: actor.organizationId },
       }),
+      findLawCourses(client, { mayAdd: holdsNeed(actor, "runs"), words: search }),
     ]);
 
     const requiredIds = new Set(required.map(({ id }) => id));
@@ -64,6 +68,7 @@ export const searchMade = defineTeamsRead({
         })),
         search,
       ),
+      laws: pickFew(laws.filter(({ trainingId }) => trainingId === null)),
       practices: pickTitled(situations, search),
       required: pickTitled(
         trainings.filter(({ id }) => requiredIds.has(id)),

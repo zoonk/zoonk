@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { setUpLaws } from "../../required/set-up-laws";
+import { get } from "../ask-teams";
 import { placeAt, playAs } from "../given-course";
+import { writeOurTrainings } from "../our-trainings";
 import { makeCourse } from "../teams-courses";
 import { type TeamsWorld } from "../teams-world";
 import { COURSE_TRIES } from "../tries/course-tries";
@@ -16,6 +19,7 @@ import { OWN_READS } from "./own-reads";
 import { TEAM_READS } from "./team-reads";
 
 const SHORT = 8;
+const PHISHING = "us-phishing-cards";
 
 async function runsOf(world: TeamsWorld, index: number): Promise<{ runId: string }> {
   const runs = await world.db.query.practiceRuns.findMany({
@@ -59,20 +63,37 @@ async function startLesson(world: TeamsWorld): Promise<{ givenId: string; lesson
   return at;
 }
 
+/** A course on a law of the company's country, on its list. */
+async function addPhishing(world: TeamsWorld): Promise<void> {
+  await writeOurTrainings(PHISHING);
+  await get(world, { capability: setUpLaws, sent: { cardIds: [PHISHING] } });
+}
+
 const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
   readPastTraining: [{ input: async (world) => ({ listId: await startPast(world) }) }],
   readPracticeForModel: RUNS,
-  searchLibrary: [{ input: nameInLibrary }],
+  searchLibrary: [
+    { input: nameInLibrary },
+    { input: (world) => addPhishing(world).then(() => ({ words: "phishing" })), isOwnWorld: true },
+  ],
+  searchMade: [
+    {
+      input: () => writeOurTrainings(PHISHING).then(() => ({ search: "phishing" })),
+      isOwnWorld: true,
+    },
+  ],
   seeCourseChanges: [{ input: waitForYes, isOwnWorld: true }],
   seeDayOne: [
     {
-      input: async ({ db: client }) => {
+      input: async (world) => {
+        const { db: client } = world;
+        await addPhishing(world);
         await client.delete(tables.teamsWorks);
         await client.delete(tables.teamsAssignments);
 
         await client
           .insert(tables.teamsHistories)
-          .values({ after: { need: "calm angry customers" }, by: "person", what: "openCompany" });
+          .values({ after: { need: "spot phishing" }, by: "person", what: "openCompany" });
 
         return {};
       },

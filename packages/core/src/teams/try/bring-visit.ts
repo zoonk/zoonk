@@ -1,5 +1,6 @@
 import "server-only";
 import { type Filter, db, foundRow, tables } from "@zoonk/db";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { addReadySituation } from "../../practice/situations";
 import { findCompanyId } from "../access/find-company";
 import { matching } from "../access/matching";
@@ -13,6 +14,7 @@ import { readVisitor } from "./visitor";
 export type Brought =
   | { kind: "course"; trainingId: string }
   | { isReady: boolean; kind: "law"; trainingId: string }
+  | { kind: "language"; language: SupportedLocale }
   | { kind: "need"; need: string }
   | { kind: "practice"; situationId: string };
 
@@ -121,5 +123,5 @@ export async function bringVisit({
     return taken.status === "ready" ? { kind: "course", trainingId: taken.data.trainingId } : box;
   }
 
-  return box;
+  return tried.kind === "language" ? tried : box;
 }

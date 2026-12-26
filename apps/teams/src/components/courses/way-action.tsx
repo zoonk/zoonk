@@ -3,6 +3,7 @@
 import { useChange } from "@/components/use-change";
 import { takeLibraryAction } from "@/lib/actions/training-actions";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getLawCoursePath } from "@/lib/required-paths";
 import { getDraftPath } from "@/lib/training-paths";
 import { type Sorted } from "@zoonk/core/teams/trainings/sort-need";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -45,7 +46,6 @@ export function WayAction({
       }),
       path: "/people",
     },
-    law: { label: t("See what’s required"), path: "/required" },
   };
 
   const isBlocked = cost.kind === "noPlan";
@@ -57,6 +57,18 @@ export function WayAction({
       <BottomBar>
         <BottomBarActions>
           <EnterLink href={getCompanyPath(company, link.path)}>{link.label}</EnterLink>
+        </BottomBarActions>
+      </BottomBar>
+    );
+  }
+
+  if (way === "law" && sorted.law) {
+    return (
+      <BottomBar>
+        <BottomBarActions>
+          <EnterLink href={getLawCoursePath(company, sorted.law)}>
+            {t({ description: "Opens a course Zoonk already has.", message: "See the course" })}
+          </EnterLink>
         </BottomBarActions>
       </BottomBar>
     );

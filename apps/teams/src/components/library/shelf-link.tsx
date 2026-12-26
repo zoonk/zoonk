@@ -2,9 +2,10 @@
 
 import { CourseArt, type ShelfCourse } from "@/components/shelves";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getShelfLanguagePath } from "@/lib/library-paths";
+import { getLanguagePath } from "@/lib/library-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { carryNeed } from "./carried-need";
 import { SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
 
@@ -17,9 +18,9 @@ export function ShelfLink({
   company: string;
   course: ShelfCourse;
   /** On the page that shows a language itself. */
-  onPickLanguage?: () => void;
+  onPickLanguage?: (language: SupportedLocale) => void;
 }) {
-  const isLanguage = "flag" in art;
+  const language = "flag" in art ? art.flag : null;
 
   const tile = (
     <>
@@ -28,9 +29,9 @@ export function ShelfLink({
     </>
   );
 
-  if (isLanguage && onPickLanguage) {
+  if (language && onPickLanguage) {
     return (
-      <button className={SHELF_TILE_CLASS} onClick={onPickLanguage} type="button">
+      <button className={SHELF_TILE_CLASS} onClick={() => onPickLanguage(language)} type="button">
         {tile}
       </button>
     );
@@ -39,12 +40,8 @@ export function ShelfLink({
   return (
     <LearnLink
       className={SHELF_TILE_CLASS}
-      href={
-        isLanguage
-          ? getShelfLanguagePath({ company, name })
-          : getCompanyPath(company, NEW_COURSE_PATH)
-      }
-      onClick={() => carryNeed(isLanguage ? "" : name)}
+      href={getCompanyPath(company, language ? getLanguagePath(language) : NEW_COURSE_PATH)}
+      onClick={() => carryNeed(language ? "" : name)}
     >
       {tile}
     </LearnLink>

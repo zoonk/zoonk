@@ -1,9 +1,10 @@
 import { type PropName } from "@/lib/pieces";
 import { LanguageFlag } from "@zoonk/ui/components/language-flag";
 import { FIGURE_SIZE } from "@zoonk/ui/components/poster";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 
-export type ShelfCourse = { art: { flag: string } | { prop: PropName }; name: string };
+export type ShelfCourse = { art: { flag: SupportedLocale } | { prop: PropName }; name: string };
 
 export function useShelves(): { courses: ShelfCourse[]; name: string }[] {
   const t = useExtracted();

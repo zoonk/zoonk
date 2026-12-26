@@ -2,10 +2,12 @@ import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { LibrarySearch } from "@/components/library/library-search";
 import { WhoRow } from "@/components/library/who-row";
+import { LANGUAGE_PARAM } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getWhoLearnsAlone } from "@/lib/my-library";
 import { leadsPeople, runsCompany } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { isValidLocale } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -25,11 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Library({ params, searchParams }: Props) {
-  const [{ address, leads, role }, { subject }] = await Promise.all([
+  const [{ address, leads, role }, asked] = await Promise.all([
     getMyPlace({ params, place: "courses" }),
     searchParams,
   ]);
 
+  const language = asked[LANGUAGE_PARAM];
   const { today } = readyOrMissing(await getWhoLearnsAlone(address));
   const runs = runsCompany({ role });
 
@@ -39,7 +42,7 @@ async function Library({ params, searchParams }: Props) {
         <LibrarySearch
           company={address}
           mayGive={leadsPeople({ leads, role })}
-          subject={typeof subject === "string" ? subject : undefined}
+          opensOn={typeof language === "string" && isValidLocale(language) ? language : null}
           today={today}
         />
       </FreshVisit>

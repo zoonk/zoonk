@@ -131,6 +131,7 @@ export function CourseChoice({
   chapterId,
   company,
   cost,
+  isChapter,
   mayGive,
   seen: { chapters, course, today },
 }: {
@@ -138,6 +139,8 @@ export function CourseChoice({
   chapterId: string;
   company: string;
   cost: WritingCost;
+  /** They looked for that chapter, and not for the course it's in. */
+  isChapter: boolean;
   /** Whoever only writes adds it to the company's courses, and somebody else gives it. */
   mayGive: boolean;
   seen: Seen;
@@ -148,7 +151,7 @@ export function CourseChoice({
   const toPrice = useWritingPrice(cost);
   const toLength = useFormatDuration();
   const { change, pending } = useChange();
-  const [part, setPart] = useState<"chapter" | "course">("course");
+  const [part, setPart] = useState<"chapter" | "course">(isChapter ? "chapter" : "course");
   const [pickedId, setPickedId] = useState(chapterId);
 
   const chapter = chapters.find(({ id }) => id === pickedId) ?? chapters[0];

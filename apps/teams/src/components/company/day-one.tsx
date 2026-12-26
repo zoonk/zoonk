@@ -58,7 +58,7 @@ type Now = { action: string; need?: string; path: string; title: string };
 
 async function readNow({
   company,
-  day: { course, need, others, situation },
+  day: { course, law, need, others, situation },
 }: {
   company: string;
   day: Day;
@@ -92,6 +92,18 @@ async function readNow({
         description: "On a company's first day. {course} is the course they made.",
         message: "{course} is ready",
         values: { course: title },
+      }),
+    };
+  }
+
+  if (law) {
+    return {
+      action: others.total === 0 ? t("See the course") : t("Give it to them"),
+      path: law.trainingId ? `/required/${law.trainingId}` : `/required/law/${law.cardId}`,
+      title: t({
+        description: "On a company's first day. {course} is the course they made.",
+        message: "{course} is ready",
+        values: { course: law.title },
       }),
     };
   }
