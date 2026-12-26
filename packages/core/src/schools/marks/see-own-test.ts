@@ -145,7 +145,7 @@ export const seeOwnTest = defineSchoolRead({
         return [
           {
             ...readAnswerPair({ answer: given, question }),
-            asked: showQuestion({ choices, question }),
+            asked: showQuestion({ choices, isHandedIn: true, question }),
             everyoneGot: question.everyoneGetsPoints === true,
             id: question.id,
             outOf: question.points,

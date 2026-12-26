@@ -3,6 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { RECORDING_WORDS, askAboutRecording } from "../_test-utils/ask-about-recording";
 import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addMarkColumn } from "../marks/columns";
@@ -146,6 +147,7 @@ describe("sharing what a test gave", () => {
         .then(foundRow),
     );
 
+    await school.within((db) => askAboutRecording({ assignmentId, db }));
     vi.setSystemTime(new Date(studentSeesAt));
 
     const see = () =>
@@ -163,6 +165,7 @@ describe("sharing what a test gave", () => {
     expect(points).toBe(early.points);
 
     expect(shown[0]).toMatchObject({
+      asked: { set: { listening: { transcript: RECORDING_WORDS } } },
       everyoneGot: true,
       points: 1,
       right: first?.choices[right]?.text,

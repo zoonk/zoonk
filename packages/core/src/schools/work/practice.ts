@@ -9,7 +9,7 @@ import { shaped } from "../access/shaped";
 import { signedQuestionsSchema } from "../places/signing-schema";
 import { readSignedQuestions } from "../signing/read-signing";
 import { answerQuestions } from "./answer-questions";
-import { FIRST_VERSION, readAssignmentContent } from "./assignment-content";
+import { FIRST_VERSION, type GivenQuestion, readAssignmentContent } from "./assignment-content";
 import { explainAnswer } from "./explain-answer";
 import { finishedLessonFields } from "./finish-lesson";
 import { holdWork } from "./hold-work";
@@ -49,6 +49,32 @@ async function readPractice(db: SchoolsDb, assignmentId: string) {
     classSubjectId,
     title: title ?? "",
   };
+}
+
+/** A recording's words, once this try has an answer to every question about it. */
+async function readTranscript({
+  asked,
+  db,
+  set,
+  workId,
+}: {
+  asked: NonNullable<Awaited<ReturnType<typeof readPractice>>>["asked"];
+  db: SchoolsDb;
+  set: GivenQuestion["set"];
+  workId: string;
+}) {
+  if (!set?.listening) {
+    return null;
+  }
+
+  const answers = await db.query.workAnswers.findMany({
+    columns: { questionKey: true },
+    where: { workId },
+  });
+
+  const answered = new Set(answers.map(({ questionKey }) => questionKey));
+  const about = asked.filter(({ question }) => question.set?.id === set.id);
+  return about.every(({ question }) => answered.has(question.id)) ? set.listening.transcript : null;
 }
 
 /** Practice as its student sees it, with what they've answered in the open try. It starts nothing. */
@@ -146,7 +172,7 @@ export const answerPractice = defineSchoolChange({
     const practice = held && (await readPractice(db, held.assignment.id));
     const asked = practice?.asked.find(({ question }) => question.id === questionId);
 
-    if (!held || !asked) {
+    if (!held || !practice || !asked) {
       return refuse("notForYou");
     }
 
@@ -184,7 +210,12 @@ export const answerPractice = defineSchoolChange({
           mistakeFixed: false,
           reinforcementLessons: null,
           savedToNotebook: false,
-          transcript: null,
+          transcript: await readTranscript({
+            asked: practice.asked,
+            db,
+            set: asked.question.set,
+            workId,
+          }),
           trap: null,
           ...toShown(explainAnswer({ ...asked, answer })),
         },
