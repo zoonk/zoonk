@@ -4,7 +4,9 @@ import { useState } from "react";
 import { PartSheet } from "./part-sheet";
 import { type Part, type PartRow } from "./part-words";
 
-/** What a course needs from the company, one question after the other. `onDone` runs once nothing is missing. */
+type Asked = { left: readonly PartRow[]; onDone: () => void };
+
+/** What a course needs from the company, one question after the other. `onDone` runs once each was answered or left. */
 export function useAskParts({
   company,
   part,
@@ -16,18 +18,28 @@ export function useAskParts({
   rows: readonly PartRow[];
   trainingId: string;
 }) {
-  const [asked, setAsked] = useState<{ onDone: () => void } | null>(null);
-  // The page may not have read the last answer yet.
-  const [answered, setAnswered] = useState<readonly PartRow["id"][]>([]);
-  const missing = rows.filter(({ id, isMissing }) => isMissing && !answered.includes(id));
-  const [next, ...later] = missing;
+  // Kept from the press: the page reads each answer as it's saved, and drops the questions that can wait.
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const [next, ...later] = asked?.left ?? [];
 
   const ask = (onDone: () => void) => {
-    if (next) {
-      setAsked({ onDone });
+    const left = rows.filter(({ isMissing }) => isMissing);
+
+    if (left.length > 0) {
+      setAsked({ left, onDone });
     } else {
       onDone();
     }
+  };
+
+  const goOn = () => {
+    if (later.length > 0) {
+      setAsked((before) => before && { ...before, left: later });
+      return;
+    }
+
+    setAsked(null);
+    asked?.onDone();
   };
 
   const sheet = asked && next && (
@@ -36,14 +48,8 @@ export function useAskParts({
       isAsked
       key={next.id}
       onClose={() => setAsked(null)}
-      onSaved={() => {
-        setAnswered([...answered, next.id]);
-
-        if (later.length === 0) {
-          setAsked(null);
-          asked.onDone();
-        }
-      }}
+      onLater={next.canWait ? goOn : undefined}
+      onSaved={goOn}
       part={part}
       row={next}
       trainingId={trainingId}

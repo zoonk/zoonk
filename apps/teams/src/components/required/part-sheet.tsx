@@ -3,9 +3,10 @@
 import { FactSheet } from "@/components/company/fact-sheet";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
-import { saveLawPartAction } from "@/lib/actions/required-actions";
+import { findAnswerersAction, saveLawPartAction } from "@/lib/actions/required-actions";
 import { type saveLawPart } from "@zoonk/core/teams/required/set-up-laws";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -15,6 +16,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
 import { type Part, type PartRow } from "./part-words";
+import { useWhyAsked } from "./use-why-asked";
 
 const MAX_NAME = 120;
 const MAX_WORDS = 4000;
@@ -24,6 +26,8 @@ type Said = Omit<z.input<typeof saveLawPart.input>, "trainingId">;
 
 type SheetProps = {
   busy: boolean;
+  /** Null while it can't be left for another day. */
+  later: React.ReactNode;
   description?: string;
   label: string;
   onClose: () => void;
@@ -31,7 +35,15 @@ type SheetProps = {
   part: Part;
 };
 
-function PolicySheet({ busy, description, label, onClose, onSave, part: { policy } }: SheetProps) {
+function PolicySheet({
+  busy,
+  description,
+  label,
+  later,
+  onClose,
+  onSave,
+  part: { policy },
+}: SheetProps) {
   const t = useExtracted();
   const id = useId();
   const locale = useAppLocale();
@@ -48,6 +60,7 @@ function PolicySheet({ busy, description, label, onClose, onSave, part: { policy
       description={description}
       disabled={title.trim() === "" || words.trim() === ""}
       done={t("Save")}
+      later={later}
       onClose={onClose}
       onDone={() => onSave({ policy: { language, title: title.trim(), words: words.trim() } })}
       title={label}
@@ -109,6 +122,7 @@ function LeadSheet({
   busy,
   description,
   label,
+  later,
   onClose,
   onSave,
   part: { technicalLead },
@@ -124,6 +138,7 @@ function LeadSheet({
       description={description}
       disabled={name.trim() === "" || qualification.trim() === ""}
       done={t("Save")}
+      later={later}
       onClose={onClose}
       onDone={() =>
         onSave({ technicalLead: { name: name.trim(), qualification: qualification.trim() } })
@@ -167,6 +182,7 @@ function WordsSheet({
   description,
   id,
   label,
+  later,
   onClose,
   onSave,
   part,
@@ -182,6 +198,7 @@ function WordsSheet({
       description={description}
       disabled={words.trim() === "" && before === ""}
       done={t("Save")}
+      later={later}
       onClose={onClose}
       onDone={() => onSave({ words: { [id]: words.trim() } })}
       title={label}
@@ -204,15 +221,17 @@ export function PartSheet({
   company,
   isAsked = false,
   onClose,
+  onLater,
   onSaved = onClose,
   part,
-  row: { id, label },
+  row: { canWait, id, label },
   trainingId,
 }: {
   company: string;
   /** On the way to giving the course, where nothing around it says what the answer is for. */
   isAsked?: boolean;
   onClose: () => void;
+  onLater?: () => void;
   onSaved?: () => void;
   part: Part;
   row: PartRow;
@@ -220,6 +239,7 @@ export function PartSheet({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
+  const whyAsked = useWhyAsked();
 
   const save = (said: Said) =>
     change(() => saveLawPartAction({ company, input: { ...said, trainingId } }), {
@@ -236,28 +256,47 @@ export function PartSheet({
       },
     });
 
+  const later = onLater && (
+    <Button disabled={pending} onClick={onLater} size="lg" type="button" variant="outline">
+      {t({ description: "[button] Leaves a step for another day.", message: "Later" })}
+    </Button>
+  );
+
   if (id === "answerer" || id === "otherAnswerer") {
     return (
       <PersonPicker
         busy={pending}
         company={company}
+        find={findAnswerersAction}
+        later={later}
         onClose={onClose}
         onPick={(person) =>
           save(id === "answerer" ? { answererId: person.id } : { otherAnswererId: person.id })
         }
         title={label}
         withoutId={(id === "answerer" ? part.otherAnswerer : part.answerer)?.id}
-      />
+      >
+        {later && (
+          <p className="text-muted-foreground text-sm">
+            {t({
+              description:
+                "Over a list of people, to pick a second one who answers questions about a course. “The other” is the first one.",
+              message: "For whoever can’t ask the other, since it may be about them.",
+            })}
+          </p>
+        )}
+      </PersonPicker>
     );
   }
 
   const sheet = {
     busy: pending,
     label,
+    later,
     onClose,
     onSave: save,
     part,
-    ...(isAsked && { description: t("People read it in the course.") }),
+    ...(isAsked && { description: whyAsked({ canWait, id }) }),
   };
 
   if (id === "policy") {

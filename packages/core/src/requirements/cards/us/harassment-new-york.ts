@@ -198,6 +198,7 @@ export const usHarassmentNewYork: Requirement = {
   needs: [
     {
       id: "policy",
+      wantedFirst: [law("2-a(a) and 2-a(c)")],
       words: { en: "Your policy on sexual harassment", es: "Tu política sobre acoso sexual" },
     },
     {

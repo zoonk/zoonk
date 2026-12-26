@@ -9,7 +9,13 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -61,6 +67,7 @@ export function PersonPicker({
   children,
   company,
   find = findPeopleAction,
+  later,
   onClose,
   onPick,
   title,
@@ -71,6 +78,8 @@ export function PersonPicker({
   company: string;
   /** Whoever only writes courses finds people by name alone. */
   find?: (company: string, search: string) => Promise<Person[] | null>;
+  /** A button that leaves the choice for another day. */
+  later?: React.ReactNode;
   onClose: () => void;
   onPick: (person: Person) => void;
   title: string;
@@ -115,6 +124,7 @@ export function PersonPicker({
             )}
           </div>
         </DrawerContent>
+        {later && <DrawerFooter>{later}</DrawerFooter>}
       </DrawerPopup>
     </Drawer>
   );

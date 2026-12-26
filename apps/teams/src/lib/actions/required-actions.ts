@@ -1,5 +1,7 @@
 "use server";
 
+import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
 import { addPastTraining, undoPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { changeLawCourse } from "@zoonk/core/teams/required/change-law-course";
@@ -21,6 +23,19 @@ export async function setUpLawsAction(sent: Unchecked<Sent<typeof setUpLaws>>) {
 
 export async function saveLawPartAction(sent: Unchecked<Sent<typeof saveLawPart>>) {
   return changeSent(saveLawPart, sent);
+}
+
+/** Only whoever can be asked something today, so nobody is offered and then refused. */
+export async function findAnswerersAction(
+  company: Unchecked<string>,
+  search: Unchecked<string>,
+): Promise<{ id: string; name: string }[] | null> {
+  if (typeof company !== "string" || typeof search !== "string") {
+    return null;
+  }
+
+  const found = await readTeams(listPeople, { company, input: { isInside: true, search } });
+  return found.status === "ready" ? found.data.people.map(({ id, name }) => ({ id, name })) : null;
 }
 
 export async function excusePersonAction(sent: Unchecked<Sent<typeof excusePerson>>) {

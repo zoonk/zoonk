@@ -9,7 +9,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { readWaitingProposals } from "../proposals/see-proposals";
-import { countMissing } from "../required/company-part";
+import { listMissingNeeds } from "../required/company-part";
 import { listBlankCourses } from "../trainings/list-blank-courses";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { countLearners } from "./_utils/count-learners";
@@ -173,7 +173,7 @@ async function readDecisions(
         const card = cardId && editions.length === 0 ? findLawCard(cardId) : null;
 
         return card
-          ? { id, kind: "yourPart", left: countMissing(card, training), title }
+          ? { id, kind: "yourPart", left: listMissingNeeds(card, training).length, title }
           : { id, kind: "draft", title };
       }
 

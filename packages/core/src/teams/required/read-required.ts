@@ -69,6 +69,8 @@ export const readRequired = defineTeamsRead({
   output: z.object({
     all: z.int().nonnegative(),
     askIds: z.array(z.string()),
+    /** Whether anybody else there could be the second person to ask. */
+    canPickOther: z.boolean(),
     cardId: z.string().nullable(),
     changesOn: daySchema.nullable(),
     dates: z
@@ -137,7 +139,7 @@ export const readRequired = defineTeamsRead({
     const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, named, left, notForHere] = await Promise.all([
+    const [coverage, named, left, notForHere, there] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
       readWhatsLeft(db, {
@@ -146,6 +148,7 @@ export const readRequired = defineTeamsRead({
         trainings: { id: trainingId },
       }),
       card && runs ? readNotForHere(db, { card, facts, ours }) : null,
+      db.countThere(),
     ]);
 
     const { all, done, missing } = coverage(trainingId);
@@ -157,6 +160,7 @@ export const readRequired = defineTeamsRead({
     return {
       ...readOfLaw(card, { facts, today }),
       all,
+      canPickOther: there > 1,
       cardId: training.cardId,
       done,
       duties: runs

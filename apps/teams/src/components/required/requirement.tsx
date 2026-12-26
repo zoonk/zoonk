@@ -171,8 +171,9 @@ function OwnTraining({ company, required }: Shown) {
 
 type OfLaw = Shown & { card: LawCard; runs: boolean };
 
-function CompanyPart({ card, company, required: { id, part }, runs }: OfLaw) {
-  const rows = usePartRows(card, part);
+function CompanyPart({ card, company, required, runs }: OfLaw) {
+  const { id, part } = required;
+  const rows = usePartRows(card, required);
 
   return (
     runs &&
@@ -182,7 +183,7 @@ function CompanyPart({ card, company, required: { id, part }, runs }: OfLaw) {
 
 function MainAction({ card, company, required, runs }: OfLaw) {
   const { id, isGiven, isReady, part, today } = required;
-  const rows = usePartRows(card, part);
+  const rows = usePartRows(card, required);
   const fills = runs && !isReady;
 
   if (isTaughtHere(required) && !isGiven && (runs || isReady)) {

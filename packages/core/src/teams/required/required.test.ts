@@ -12,6 +12,7 @@ import { readCompanySettings } from "../company/change-company";
 import { give } from "../giving/give";
 import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
+import { listPeople } from "../people/list-people";
 import { sayAway } from "../people/say-away";
 import { endStay, openStay } from "../people/stays";
 import { readInspectorFile } from "../proof/inspector";
@@ -21,6 +22,7 @@ import { retireTraining } from "../trainings/change-training";
 import { getEdition } from "../trainings/get-edition";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
+import { findGivingProblem } from "../trainings/whats-left";
 import { listOurLessons } from "../try/our-lessons";
 import { startWork } from "../work/finish-work";
 import { getCompanyDay } from "./_utils/today";
@@ -160,7 +162,7 @@ describe("what the law asks of a company", () => {
     expect(before).toMatchObject({
       dates: { dueInDays: null, everyMonths: 12, isCompanysChoice: false },
       isReady: false,
-      missingNeeds: ["policy", "reportingChannel", "contacts", "workplaces"],
+      missingNeeds: ["policy", "contacts"],
     });
 
     await expect(save({ words: PART })).resolves.toMatchObject({
@@ -182,7 +184,7 @@ describe("what the law asks of a company", () => {
       }),
     ).resolves.toMatchObject({ data: { isReady: true, missing: [] } });
 
-    await expect(save({ words: { reportingChannel: "" } })).resolves.toStrictEqual({
+    await expect(save({ answererId: null })).resolves.toStrictEqual({
       reason: "stillNeeded",
       status: "refused",
     });
@@ -197,6 +199,46 @@ describe("what the law asks of a company", () => {
         words: PART,
       },
     });
+  });
+
+  it("can be given with one person to ask, who is there today, and its papers later", async () => {
+    const FOOD = "br-food";
+    await writeOurTrainings(FOOD);
+    const world = await makeTeamsWorld();
+    await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
+    const trainingId = await setUp(world, FOOD);
+    const { db: client, organizationId, people } = world;
+
+    const outside = foundRow(
+      await client
+        .insert(tables.teamsPeople)
+        .values({ approvedAt: new Date(), name: "Tomás Rocha" })
+        .returning(),
+    );
+
+    const listed = async (sent: { isInside?: true }) => {
+      const { people: found } = await get(world, {
+        capability: listPeople,
+        sent: { ...sent, search: "Tomás" },
+      });
+
+      return found.map(({ id }) => id);
+    };
+
+    await expect(listed({})).resolves.toStrictEqual([outside.id]);
+    await expect(listed({ isInside: true })).resolves.toStrictEqual([]);
+
+    await expect(
+      ask(world, { capability: saveLawPart, sent: { answererId: outside.id, trainingId } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(
+      get(world, { capability: saveLawPart, sent: { answererId: people.maya.id, trainingId } }),
+    ).resolves.toStrictEqual({ isReady: true, missing: [] });
+
+    await expect(
+      db.transaction((tx) => findGivingProblem(tx, { organizationId, trainingId })),
+    ).resolves.toBeNull();
   });
 
   it("comes back as its law asks, and one somebody gave once isn't said to be once by law", async () => {

@@ -274,6 +274,8 @@ export const requirementSchema = z.strictObject({
     z.strictObject({
       id: z.enum(NEEDS),
       isOptional: z.literal(true).optional(),
+      /** The text wants it there before the training, or handed out with it. Any other can come later. */
+      wantedFirst: z.array(sourceSchema).min(1).optional(),
       words: wordsSchema,
     }),
   ),

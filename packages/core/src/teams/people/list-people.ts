@@ -43,6 +43,8 @@ export const listPeople = defineTeamsRead({
   input: z.strictObject({
     after: uuidSchema().optional(),
     groupId: uuidSchema().optional(),
+    /** Only whoever has a place there today. Somebody waiting for the plan can't read anything yet. */
+    isInside: z.literal(true).optional(),
     search: z.string().trim().max(MAX_SEARCH).optional(),
   }),
   name: "listPeople",
@@ -53,12 +55,13 @@ export const listPeople = defineTeamsRead({
     total: z.int().nonnegative(),
   }),
   reach: "people",
-  run: async ({ db, now }, { after, groupId, search }) => {
+  run: async ({ db, now }, { after, groupId, isInside, search }) => {
     const named = search ? await findPeopleByName(db, search) : null;
 
     const where = {
       ...WORKS_THERE,
       ...(groupId && { groups: { groupId } }),
+      ...(isInside && { stays: { toDay: { isNull: true } } }),
       ...(named && { id: { in: named.map(({ id }) => id) } }),
     } satisfies Filter<"teamsPeople">;
 
