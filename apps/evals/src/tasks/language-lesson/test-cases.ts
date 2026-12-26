@@ -675,6 +675,46 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
+    expectations: `Brazilian Portuguese speaker learning US English, A1, checking on the street that they are going the right way. Each summary line reads as one correct Portuguese sentence: the quoted phrase is its subject and a verb says what it means or does (“Is that right?” pergunta se você entendeu). Score at most 5 for accuracy when a line sets the phrase apart from its meaning with a dash or a comma, or turns into an order (“Is that right?”, pergunte se…).`,
+    id: "pt-en-a1-check-route",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Perguntar se está seguindo o caminho correto",
+      lessonDescription: "Am I going the right way? permite verificar o percurso enquanto caminha.",
+      lessonTitle: "Verificação do caminho",
+      level: "A1",
+      targetLanguage: "en",
+      unitCanDos: [
+        "Compreender detalhes de percursos a pé",
+        "Pedir repetição e confirmar direções",
+      ],
+      unitTitle: "Confirmação de trajetos a pé",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning Italian, B1, commenting on a film's acting, photography, soundtrack and pace. Each summary line reads as one correct Portuguese sentence: the quoted phrase is its subject and a verb says what it means or does (“Is that right?” pergunta se você entendeu). Score at most 5 for accuracy when a line sets the phrase apart from its meaning with a dash or a comma, or turns into an order (“Is that right?”, pergunte se…).`,
+    id: "pt-it-b1-film-elements",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Comentar atuações e aspectos de uma produção",
+      lessonDescription:
+        "Termos para atuação, fotografia, trilha sonora e ritmo ajudam a comentar escolhas de uma produção.",
+      lessonTitle: "Elementos de filmes e programas",
+      level: "B1",
+      targetLanguage: "it",
+      unitCanDos: [
+        "Identificar a ideia principal de filmes e programas familiares",
+        "Comentar elementos e justificar avaliações de produções",
+        "Recomendar conteúdo sem revelar o final",
+      ],
+      unitTitle: "Filmes e programas em italiano",
+    },
+  },
+  {
     expectations: `Brazilian Portuguese speaker learning US English, B1, reading and saying what an agenda item is for ("for discussion", "for decision" or "for a decision", "for information"). Agendas write these labels both with and without the article ("For decision" is a standard label), so no tip step, mistake, feedback, sentence explanation, reply explanation calls one of those forms wrong or says the article can't be dropped; it may say which form the lesson uses. Score at most 5 for accuracy when any text teaches that a form natives use is wrong.`,
     id: "pt-en-b1-agenda-purpose",
     origin: "production",
