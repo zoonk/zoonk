@@ -19,6 +19,8 @@ export function joinEntries(
   const [gone, kept] = mine.isYes ? [invited, mine] : [mine, invited];
   const wasIn = model.isIn(gone);
   const { role, stays } = gone;
+  // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
+  const ownersLast = mine.role === "owns" ? mine.last : null;
 
   if (kept === mine) {
     // What a list did to the entry that's gone isn't there to undo.
@@ -46,7 +48,7 @@ export function joinEntries(
   }
 
   if (kept.role === "owns") {
-    kept.last = mine.role === "owns" ? mine.last : null;
+    kept.last = ownersLast;
   }
 
   model.places = model.places.filter((place) => place !== gone);
