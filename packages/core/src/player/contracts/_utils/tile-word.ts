@@ -38,17 +38,22 @@ function openingSpelling({
   const reading = exercise.kind !== "listening";
   const orders = reading ? sentence.otherSentenceOrders : sentence.otherTranslationOrders;
 
-  const spellings = new Set(
+  const lessonSpellings = new Set(
     [
       ...words.slice(1),
-      ...orders.flatMap((order) => order.slice(1)),
       ...exercise.vocabularyOptions.flatMap((option) =>
         segmentWords(reading ? option.word : option.translation),
       ),
     ].map((word) => tileSpelling(word)),
   );
 
-  if (spellings.has(lower)) {
+  // An order saved as its tiles keeps the opening word's capital wherever it lands ("the room? Where
+  // is"), so a capital in an order doesn't make the word a name.
+  const isLowerInOrders = orders.some((order) =>
+    order.slice(1).some((word) => tileSpelling(word) === lower),
+  );
+
+  if (lessonSpellings.has(lower) || isLowerInOrders) {
     return lower;
   }
 
@@ -61,7 +66,7 @@ function openingSpelling({
     (isWrittenInLatin(first) !== isWrittenInLatin(prompt) ||
       segmentWords(prompt).some((word) => tileSpelling(word) === first));
 
-  return locale === "de" || possibleName || spellings.has(first) ? first : lower;
+  return locale === "de" || possibleName || lessonSpellings.has(first) ? first : lower;
 }
 
 function labelTile({
