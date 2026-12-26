@@ -35,7 +35,7 @@ export async function readWhatsLeft(
     return new Map();
   }
 
-  const open = await addTheirs(systemDb(db, organizationId), { now, works });
+  const open = await addTheirs(systemDb(db, organizationId), { now, tx: db, works });
 
   return new Map(
     open.flatMap((work) => {

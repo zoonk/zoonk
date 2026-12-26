@@ -49,7 +49,7 @@ async function readMine({
   const mine = await client.query.teamsWorks.findFirst({ where: { id: workId } });
 
   const [open] = mine
-    ? await readOpenWorks(systemDb(tx, actor.organizationId), { now, workIds: [workId] })
+    ? await readOpenWorks(systemDb(tx, actor.organizationId), { now, tx, workIds: [workId] })
     : [];
 
   return open ?? notThere();

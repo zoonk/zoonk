@@ -1,6 +1,8 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { settleHold } from "../../brands/billing/holds";
+import { MAX_LESSON_DRAFTS } from "../../library/generation/held-back-drafts";
+import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
 import { ask, get } from "../_test-utils/ask-teams";
 import { makeCatalogCourse, takeLesson } from "../_test-utils/catalog-course";
 import { startPaying } from "../_test-utils/paying-team";
@@ -11,6 +13,7 @@ import { seeLibraryCourse } from "../library/see-library-course";
 import { seeMyCourses } from "../today/see-my-courses";
 import { measureLibraryCourses } from "../trainings/find-library-chapters";
 import { takeLibraryCourse } from "../trainings/take-library-course";
+import { finishWaiting } from "../work/finish-waiting";
 import { settleLibraryEditions } from "../writing/settle-editions";
 import { seeCourse } from "./see-course";
 import { askForLesson } from "./write-ahead";
@@ -251,16 +254,24 @@ describe("a whole course of Zoonk's, given at once", () => {
 
     await expect(readWork()).resolves.toMatchObject({ doneOn: null });
 
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "failed", setAsideAt: new Date() })
-      .where(eq(tables.lessons.id, last));
+    const [draft, runId] = [{ lessonId: last, model: "test/writer", problems: [] }, "its run"];
+
+    for (const _ of Array.from({ length: MAX_LESSON_DRAFTS })) {
+      // oxlint-disable-next-line no-await-in-loop -- One draft after the other.
+      await db
+        .update(tables.lessons)
+        .set({ contentRunId: runId, contentStatus: "running" })
+        .where(eq(tables.lessons.id, last));
+
+      // oxlint-disable-next-line no-await-in-loop -- One draft after the other.
+      await holdBackLessonDraft({ ...draft, workflowRunId: runId });
+    }
 
     const { lessons } = await get(world, { as: "nina", capability: seeCourse, sent: { givenId } });
 
     expect(lessons.map(({ id }) => id)).toStrictEqual(others);
 
-    await settleLibraryEditions([last]);
+    await finishWaiting({ organizationId: world.organizationId });
     const { doneOn } = await readWork();
 
     expect(doneOn).not.toBeNull();

@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, asc } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
+import { isSetAside } from "../lessons/_utils/set-aside";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
 /** How a lesson somebody writes in their own words says so, from before there is any word in it. */
@@ -13,6 +14,8 @@ export type TeachableLesson = {
   chapterId: string;
   /** Nobody asked an AI for it. */
   isByHand: boolean;
+  /** Only of a company's own: it sees that one failed, and its people go on without it. */
+  isSetAside: boolean;
   isTest: boolean;
   isWritten: boolean;
   minutes: number;
@@ -121,11 +124,20 @@ function toTeachable(
     lessons: lessons.map(
       ({
         chapterId,
-        lesson: { contentStatus, estimatedMinutes, id, identityKey, promptVersion, title },
+        lesson: {
+          contentStatus,
+          estimatedMinutes,
+          id,
+          identityKey,
+          promptVersion,
+          setAsideAt,
+          title,
+        },
       }) => ({
         chapterId,
         id,
         isByHand: promptVersion === BY_HAND,
+        isSetAside: isSetAside({ contentStatus, setAsideAt }),
         isTest: isCourseTestKey(identityKey),
         isWritten: contentStatus === "completed",
         minutes: estimatedMinutes,

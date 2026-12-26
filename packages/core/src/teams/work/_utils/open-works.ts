@@ -1,7 +1,9 @@
 import "server-only";
+import { type TransactionClient } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
+import { findSetAside } from "../../lessons/_utils/set-aside";
 import { findPlaces } from "../../path/_utils/find-who";
 import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
@@ -28,15 +30,15 @@ type WorkWithRules = Awaited<ReturnType<typeof findOpenWorks>>[number];
 
 export async function readOpenWorks(
   client: SystemDb,
-  { now, workIds }: { now: Date; workIds: readonly string[] },
+  { now, tx, workIds }: { now: Date; tx: TransactionClient; workIds: readonly string[] },
 ) {
-  return addTheirs(client, { now, works: await findOpenWorks(client, workIds) });
+  return addTheirs(client, { now, tx, works: await findOpenWorks(client, workIds) });
 }
 
-/** How far each person is, which only our own code reads. */
+/** How far each person is, which only our own code reads. A lesson our checks set aside isn't theirs to do. */
 export async function addTheirs(
   client: SystemDb,
-  { now, works }: { now: Date; works: readonly WorkWithRules[] },
+  { now, tx, works }: { now: Date; tx: TransactionClient; works: readonly WorkWithRules[] },
 ) {
   const nowOf = await client.findEarlier(works.map(({ person }) => person));
 
@@ -56,6 +58,11 @@ export async function addTheirs(
     findPlaces(client, works),
   ]);
 
+  const setAside = await findSetAside(
+    tx,
+    parts.flatMap(({ doneAt, lessonId }) => (doneAt ? [] : [lessonId])),
+  );
+
   /** Whoever says it's done in a first month may be another person for each. Either of two who meet says it. */
   const checkerOf = ({ assignment, id }: (typeof works)[number]) => {
     const place = places.get(id);
@@ -65,6 +72,15 @@ export async function addTheirs(
     }
 
     return place.given.row.thing.kind === "meet" ? null : (place.who?.id ?? null);
+  };
+
+  /** Nobody is paid for a lesson that was taken away before they took it. */
+  const planOf = ({ doneOn, id, plannedMinutes }: (typeof works)[number]) => {
+    const gone = parts
+      .filter(({ doneAt, workId }) => !doneAt && workId === id)
+      .reduce((sum, { lessonId }) => sum + (setAside.get(lessonId) ?? 0), 0);
+
+    return doneOn || plannedMinutes === null ? plannedMinutes : Math.max(0, plannedMinutes - gone);
   };
 
   return works.map((work) => ({
@@ -78,9 +94,16 @@ export async function addTheirs(
         trainingId === work.trainingId &&
         workId !== work.id,
     ),
-    parts: parts.filter(({ workId }) => workId === work.id),
+    parts: parts.filter(
+      ({ doneAt, lessonId, workId }) =>
+        workId === work.id && (doneAt !== null || !setAside.has(lessonId)),
+    ),
     today: getCompanyDay(company, now),
-    work: { ...work, assignment: { ...work.assignment, checkerId: checkerOf(work) } },
+    work: {
+      ...work,
+      assignment: { ...work.assignment, checkerId: checkerOf(work) },
+      plannedMinutes: planOf(work),
+    },
   }));
 }
 

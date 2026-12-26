@@ -6,6 +6,7 @@ import { type OwnDb } from "../access/own-db";
 import { type Edition, getEditions } from "../trainings/get-edition";
 import { findMissed } from "./_utils/find-missed";
 import { getRound } from "./_utils/own-part";
+import { OPENS } from "./_utils/set-aside";
 
 type Row<Table extends "teamsTrainings" | "teamsWorks"> = NonNullable<
   Awaited<ReturnType<OwnDb["query"][Table]["findFirst"]>>
@@ -97,7 +98,7 @@ type Begun = Given & {
   parts: readonly TeamsOwnPart[];
 };
 
-/** A lesson that left the course since is still theirs to finish, unless it was set aside before they began it. */
+/** A lesson that left the course since is still theirs to finish, as long as it opens. */
 async function findLeftLessons(
   client: TransactionClient,
   begun: readonly Begun[],
@@ -112,13 +113,7 @@ async function findLeftLessons(
       ? []
       : await client.query.lessons.findMany({
           columns: { contentStatus: true, estimatedMinutes: true, id: true, title: true },
-          where: {
-            OR: [
-              { id: { in: gone.flatMap((part) => (part.lessonVersion ? part.lessonId : [])) } },
-              { setAsideAt: { isNull: true } },
-            ],
-            id: { in: gone.map(({ lessonId }) => lessonId) },
-          },
+          where: { ...OPENS, id: { in: gone.map(({ lessonId }) => lessonId) } },
         });
 
   return new Map(
@@ -137,7 +132,7 @@ function toStarted(
     const inCourse = edition?.lessons.find(({ id }) => id === part.lessonId);
     const lesson = inCourse ?? left.get(part.lessonId);
 
-    return lesson
+    return lesson && !inCourse?.isSetAside
       ? [
           {
             chapterId: inCourse?.chapterId ?? null,
@@ -155,16 +150,18 @@ function toStarted(
 }
 
 function toFresh(edition: Edition, { mark }: ShownTraining): OutlinedLesson[] {
-  return edition.lessons.map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
-    chapterId,
-    id,
-    isCheck: mark !== null && isTest,
-    isKnown: false,
-    isWritten,
-    minutes,
-    part: null,
-    title,
-  }));
+  return edition.lessons
+    .filter((lesson) => !lesson.isSetAside)
+    .map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
+      chapterId,
+      id,
+      isCheck: mark !== null && isTest,
+      isKnown: false,
+      isWritten,
+      minutes,
+      part: null,
+      title,
+    }));
 }
 
 async function readParts(
@@ -245,8 +242,10 @@ export async function outlineCourses(
       return { ...course, language: startedIn(one) ?? "", lessons: toStarted(one, left) };
     }
 
-    if (edition) {
-      return { ...course, language: edition.language, lessons: toFresh(edition, training) };
+    const fresh = edition ? toFresh(edition, training) : [];
+
+    if (edition && fresh.length > 0) {
+      return { ...course, language: edition.language, lessons: fresh };
     }
 
     // A document to read and sign has no lessons.
