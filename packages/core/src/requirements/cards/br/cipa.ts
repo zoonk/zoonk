@@ -20,53 +20,44 @@ export const brCipa: Requirement = {
       by: "lesson",
       from: [source("5.7.2, a"), source("5.7.4.4")],
       id: "workplace",
-      words: {
-        en: "Your workplace, how the work is done and the risks it brings",
-        pt: "O local, as condições de trabalho e os riscos que ele traz",
-      },
+      words: { en: "Your workplace and its risks", pt: "O local de trabalho e os riscos dele" },
     },
     {
       by: "lesson",
       from: [source("5.7.2, b")],
       id: "accidents",
       words: {
-        en: "Accidents and illnesses from work, and how to prevent them",
-        pt: "Acidentes e doenças do trabalho, e como prevenir",
+        en: "Preventing accidents and illnesses",
+        pt: "Como prevenir acidentes e doenças do trabalho",
       },
     },
     {
       by: "lesson",
       from: [source("5.7.2, c")],
       id: "investigation",
-      words: {
-        en: "How to find out why an accident happened",
-        pt: "Como descobrir por que um acidente aconteceu",
-      },
+      words: { en: "Why an accident happened", pt: "Por que um acidente aconteceu" },
     },
     {
       by: "lesson",
       from: [source("5.7.2, d")],
       id: "hygiene",
       words: {
-        en: "Basics of hygiene at work and of preventing risks",
-        pt: "O básico de higiene do trabalho e de prevenção de riscos",
+        en: "Hygiene and preventing risks",
+        pt: "Higiene do trabalho e prevenção de riscos",
       },
     },
     {
       by: "lesson",
       from: [source("5.7.2, e")],
       id: "laws",
-      words: {
-        en: "Labor and social security laws on safety and health",
-        pt: "Leis trabalhistas e previdenciárias sobre segurança e saúde",
-      },
+      words: { en: "Labor and social security laws", pt: "Leis trabalhistas e previdenciárias" },
     },
     {
       by: "lesson",
       from: [source("5.7.2, f")],
       id: "inclusion",
       words: {
-        en: "Including people with disabilities and people coming back after rehabilitation",
+        en: "Including people with disabilities or back from rehabilitation",
         pt: "Inclusão de pessoas com deficiência e de quem volta reabilitado",
       },
     },
@@ -83,19 +74,6 @@ export const brCipa: Requirement = {
       words: {
         en: "Preventing harassment and other violence",
         pt: "Prevenção do assédio e de outras violências",
-      },
-    },
-    {
-      by: "company",
-      from: [source("5.9.2")],
-      id: "documents",
-      todo: {
-        en: "Keep the CIPA’s documents at hand",
-        pt: "Guardar os documentos da CIPA no local",
-      },
-      words: {
-        en: "The CIPA’s documents, kept at the workplace for the inspector",
-        pt: "Os documentos da CIPA, guardados no local para a fiscalização",
       },
     },
     ...NR_TRAINING_ASKS,
@@ -140,8 +118,8 @@ export const brCipa: Requirement = {
     {
       id: "workplaces",
       words: {
-        en: "The risk grade of each workplace, and how many people work there",
-        pt: "O grau de risco de cada local e quantas pessoas trabalham nele",
+        en: "Each workplace’s risk grade and headcount",
+        pt: "O grau de risco e o número de pessoas de cada local",
       },
     },
     ...NR_TRAINING_NEEDS,
@@ -150,20 +128,11 @@ export const brCipa: Requirement = {
   offeredIn: [],
   online: [
     {
-      for: { riskGrade: { max: 1 } },
-      from: [source("5.7.4.3 e 5.7.4.4"), general("1.7.9")],
-      kind: "says",
-      words: {
-        en: "Yes, the whole of it, at grade 1. It has to cover this workplace’s own risks.",
-        pt: "Sim, por inteiro, no grau de risco 1. Precisa incluir os riscos do próprio local.",
-      },
-    },
-    {
       from: [source("5.7.4.2"), source("5.7.4.3 e 5.7.4.4"), general("1.7.9")],
       kind: "says",
       words: {
-        en: "For the NR-5 representative, yes, the whole of it. At grade 2, CIPA members need at least 4 hours in person, and at grades 3 and 4, 8 hours.",
-        pt: "Para o representante da NR-5, sim, por inteiro. No grau de risco 2, quem é da CIPA precisa de pelo menos 4 horas presenciais e, nos graus 3 e 4, de 8 horas.",
+        en: "At grade 1, and for the representative, yes. CIPA members need 4 hours in person at grade 2, and 8 at grades 3 and 4.",
+        pt: "No grau 1, e para o representante, sim. Quem é da CIPA precisa de 4 horas presenciais no grau 2, e de 8 nos graus 3 e 4.",
       },
     },
   ],
@@ -175,7 +144,10 @@ export const brCipa: Requirement = {
         after: "training",
         from: [source("5.9.2")],
         kind: "says",
-        words: { en: "Documents about the CIPA", pt: "Os documentos da CIPA" },
+        words: {
+          en: "The CIPA’s documents, at the workplace",
+          pt: "Os documentos da CIPA, no local",
+        },
         years: 5,
       },
     ],
@@ -194,8 +166,8 @@ export const brCipa: Requirement = {
       source("5.4.2, 5.8.1, 5.8.2 e Anexo I, 1.1"),
     ],
     words: {
-      en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. One with fewer names a representative instead, unless a safety team (SESMT) already looks after it. An owner registered as MEI doesn’t have to name one, and people on the SESMT don’t take this training. Companies that work at their clients’, building sites and seasonal businesses have rules of their own.",
-      pt: "Um local tem CIPA a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Com menos gente, a empresa nomeia um representante, a não ser que um SESMT já atenda o local. MEI não precisa nomear, e quem é do SESMT não faz esse treinamento. Empresa que trabalha nos clientes, canteiro de obras e negócio de temporada têm regras próprias.",
+      en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, 51 at grade 2 and 81 at grade 1. A smaller one names a representative, unless it’s an MEI or has a safety team (SESMT). Companies working at clients’, building sites and seasonal businesses have rules of their own.",
+      pt: "Um local tem CIPA a partir de 20 pessoas empregadas no grau de risco 3 ou 4, 51 no grau 2 e 81 no grau 1. Um menor nomeia um representante, a não ser que seja MEI ou tenha SESMT. Empresa que trabalha nos clientes, canteiro de obras e negócio de temporada têm regras próprias.",
     },
   },
 };

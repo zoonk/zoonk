@@ -4,10 +4,10 @@ import { HEALTH_SERVICE_GROUPS } from "./health-service-groups";
 import {
   NR_COST,
   NR_COST_TEXTS,
+  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
-  NR_TRAINING_PROOF,
 } from "./nr-training";
 import { LEI_6437, RDC_222, RDC_36, RDC_611, RDC_63 } from "./texts/health-surveillance";
 import { NR_32 } from "./texts/work-places";
@@ -25,53 +25,35 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       from: [care("art. 33"), work("32.2.4.9 e 32.2.4.9.1")],
       id: "course",
       words: {
-        en: "The risks there, hygiene, protective equipment and clothes, how to prevent an accident and what to do in one",
-        pt: "Os riscos dali, higiene, equipamento e roupa de proteção, como evitar um acidente e o que fazer se acontecer",
+        en: "The risks there, hygiene, protective equipment and clothes, and preventing accidents and handling one",
+        pt: "Os riscos dali, higiene, equipamento e roupa de proteção, como evitar acidentes e o que fazer quando acontecem",
       },
     },
     {
       by: "person",
-      for: { groups: ["patients"] },
-      from: [work("32.2.4.9, c")],
-      id: "infections",
+      from: [
+        work("32.2.4.9, c"),
+        work("32.2.4.16.2 e Anexo III, 7.1"),
+        work("32.10.3"),
+        work("32.10.12, a"),
+      ],
+      id: "practice",
       who: {
-        en: "A health professional who knows these risks",
-        pt: "Um profissional de saúde que conheça esses riscos",
+        en: "Somebody who knows the work, and a health professional for infections",
+        pt: "Alguém que conheça o trabalho e, para infecções, um profissional de saúde",
       },
       words: {
-        en: "How infections spread at work and how to avoid them",
-        pt: "Como se pega uma infecção no trabalho, e como evitar",
-      },
-    },
-    {
-      by: "person",
-      for: { groups: ["patients"] },
-      from: [work("32.2.4.16.2 e Anexo III, 7.1")],
-      id: "needles",
-      who: { en: "Somebody who knows the device", pt: "Alguém que conheça o dispositivo" },
-      words: {
-        en: "Using needles and blades with a safety device",
-        pt: "Usar agulhas e lâminas com dispositivo de segurança",
+        en: "How infections spread, safe needles and blades, running each device and moving patients without getting hurt",
+        pt: "Como se pega uma infecção, agulhas e lâminas seguras, operar cada aparelho e mover pacientes sem se machucar",
       },
     },
     {
       by: "lesson",
-      for: { groups: ["waste"] },
-      from: [waste("art. 91"), work("32.5.1")],
+      from: [waste("art. 91"), work("32.5.1"), work("32.8.1 e 32.8.1.1")],
       id: "waste",
       words: {
-        en: "Separating, packing and carrying health care waste safely, and what each symbol and color means. Article 91 lists every topic",
-        pt: "Separar, embalar e levar o lixo de saúde com segurança, e o que cada símbolo e cor quer dizer. O art. 91 lista todos os temas",
-      },
-    },
-    {
-      by: "lesson",
-      for: { groups: ["cleaners"] },
-      from: [work("32.8.1 e 32.8.1.1")],
-      id: "cleaning",
-      words: {
-        en: "For cleaners: hygiene, infections, chemicals, labels, protective equipment and emergencies",
-        pt: "Para a limpeza: higiene, infecções, produtos químicos, rótulos, equipamento de proteção e emergências",
+        en: "Whoever handles the waste: separating, packing, carrying, and its symbols. Whoever cleans: also infections, chemicals and labels",
+        pt: "Quem lida com o lixo: separar, embalar, levar, e os símbolos. Quem limpa: também infecções, produtos químicos e rótulos",
       },
     },
     {
@@ -81,18 +63,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       id: "x-rays",
       who: { en: "A trained instructor", pt: "Um instrutor capacitado" },
       words: {
-        en: "The service’s routines, patient safety and protection from radiation, in theory and practice, with a check that it worked",
-        pt: "As rotinas do serviço, a segurança do paciente e a proteção contra a radiação, na teoria e na prática, com uma avaliação no fim",
-      },
-    },
-    {
-      by: "person",
-      from: [work("32.10.3"), work("32.10.12, a")],
-      id: "equipment",
-      who: { en: "Somebody who knows the work", pt: "Alguém que conheça o trabalho" },
-      words: {
-        en: "Running each device before using it, and moving patients without getting hurt",
-        pt: "Operar cada aparelho antes de usar, e mover pacientes sem se machucar",
+        en: "Routines, patient safety and protection from radiation, in theory and practice, with a check that it worked",
+        pt: "As rotinas, a segurança do paciente e a proteção contra a radiação, na teoria e na prática, com uma avaliação no fim",
       },
     },
     {
@@ -103,7 +75,7 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       ],
       id: "patient-safety",
       words: {
-        en: "Patient safety, except in a professional’s own office, a lab, a mobile unit or care at home",
+        en: "Patient safety, except in a professional’s own office, a lab, a mobile unit or home care",
         pt: "Segurança do paciente, menos em consultório individual, laboratório, unidade móvel e atendimento em casa",
       },
     },
@@ -116,8 +88,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
         pt: "Entregar instruções por escrito e guardar os recibos",
       },
       words: {
-        en: "Written instructions on the routine and on avoiding accidents, with each person’s receipt",
-        pt: "Instruções por escrito sobre a rotina e a prevenção de acidentes, com recibo de cada pessoa",
+        en: "Written instructions on the routine and avoiding accidents",
+        pt: "Instruções por escrito sobre a rotina e a prevenção de acidentes",
       },
     },
     NR_PAID_TIME,
@@ -130,8 +102,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       from: [care("art. 66"), waste("art. 94"), { article: "art. 2º", text: LEI_6437.id }],
       kind: "says",
       words: {
-        en: "Health inspectors can also warn the company, fine it or close part or all of it.",
-        pt: "A vigilância sanitária também pode advertir, multar ou interditar parte ou todo o lugar.",
+        en: "Health inspectors can also warn, fine or close the place.",
+        pt: "A vigilância sanitária também pode advertir, multar ou interditar o lugar.",
       },
     },
   ],
@@ -148,10 +120,7 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
     {
       from: [{ article: "1.7.9 e 1.7.9.1", text: NR_1.id }, work("32.2.4.9, c")],
       kind: "says",
-      words: {
-        en: "Only the theory, and a health professional has to be the one who teaches about infections.",
-        pt: "Só a teoria, e quem ensina sobre infecções tem que ser um profissional de saúde.",
-      },
+      words: { en: "Only the theory.", pt: "Só a teoria." },
     },
   ],
   places: [{ country: "BR" }],
@@ -159,11 +128,10 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
     keepFor: [
       {
         after: "training",
-        for: { groups: ["cleaners"] },
         from: [waste("art. 6º, X e parágrafo único"), work("32.8.1 e 32.8.1.1")],
         kind: "says",
         words: {
-          en: "The proof of the cleaners’ training, outside staff too, at the workplace",
+          en: "Proof of the cleaners’ training, outside staff too, at the workplace",
           pt: "O comprovante de quem faz a limpeza, terceirizados também, no local de trabalho",
         },
         years: 5,
@@ -174,15 +142,15 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
         from: [rays("art. 16"), work("32.4.7")],
         kind: "says",
         words: {
-          en: "The records of the X-ray team. At a radiation facility, each person’s own file is kept for 30 years after they leave",
-          pt: "Os registros da equipe do raio X. Numa instalação radiativa, o registro individual fica guardado por 30 anos depois da saída",
+          en: "The X-ray team’s records. At a radiation facility, each person’s file, 30 years after they leave",
+          pt: "Os registros da equipe do raio X. Numa instalação radiativa, o registro individual, 30 anos depois da saída",
         },
         years: 5,
       },
-      ...NR_TRAINING_PROOF.keepFor,
+      ...NR_OTHERS_PROOF.keepFor,
     ],
     keeps: [
-      ...NR_TRAINING_PROOF.keeps,
+      ...NR_OTHERS_PROOF.keeps,
       {
         fields: [
           "content",
@@ -200,7 +168,7 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
         ],
         kind: "says",
         words: {
-          en: "A record of each training too: the day, the time, how long, what was taught, who taught and who took it, with what each trained in.",
+          en: "A record of each training too: day, time, hours, content, who taught and who came, with what each trained in.",
           pt: "Também um registro de cada capacitação: data, horário, carga horária, conteúdo, quem ensinou e quem participou, com a formação de cada um.",
         },
       },
@@ -211,8 +179,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
   who: {
     from: [work("32.1.2"), care("art. 3º"), waste("art. 2º"), work("32.3.6.1, 32.3.10.1 e 32.9.1")],
     words: {
-      en: "Clinics, dentists, labs, hospitals and every other health service, public or private. The waste rules reach vets, pharmacies, beauty salons, tattoo studios and care at home too. Chemicals, chemotherapy and maintenance have trainings of their own in NR-32.",
-      pt: "Clínicas, consultórios, laboratórios, hospitais e qualquer outro serviço de saúde, público ou particular. As regras do lixo valem também para veterinários, farmácias, salões de beleza, estúdios de tatuagem e atendimento em casa. Produtos químicos, quimioterapia e manutenção têm treinamento próprio na NR-32.",
+      en: "Every health service: clinics, dentists, labs, hospitals. The waste rules reach vets, pharmacies, beauty and tattoo studios and home care too. Chemicals, chemotherapy and maintenance have trainings of their own.",
+      pt: "Todo serviço de saúde: clínicas, consultórios, laboratórios, hospitais. As regras do lixo valem também para veterinários, farmácias, salões de beleza, estúdios de tatuagem e atendimento em casa. Produtos químicos, quimioterapia e manutenção têm treinamento próprio.",
     },
   },
 });
