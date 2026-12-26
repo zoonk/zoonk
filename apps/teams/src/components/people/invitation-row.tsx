@@ -6,9 +6,9 @@ import {
   ListRowContent,
   ListRowIcon,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { MailIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -26,7 +26,7 @@ export function InvitationRow({
 
   return (
     <ListGroup variant="panel">
-      <ListRow className="items-center">
+      <ListRow className={cn("items-center", onSend && "py-2")}>
         <ListRowIcon>
           <MailIcon aria-hidden="true" />
         </ListRowIcon>
@@ -34,15 +34,13 @@ export function InvitationRow({
           <ListRowTitle>{title}</ListRowTitle>
         </ListRowContent>
         {onSend && (
-          <ListRowTrailing>
-            <Button busy={busy} onClick={onSend} size="sm" variant="outline">
-              {t({
-                description:
-                  "A button beside when invitations leave, such as “Monday at 9:00 AM”: they leave at once instead.",
-                message: "Send now",
-              })}
-            </Button>
-          </ListRowTrailing>
+          <Button busy={busy} onClick={onSend} size="sm" variant="outline">
+            {t({
+              description:
+                "A button beside when invitations leave, such as “Monday at 9:00 AM”: they leave at once instead.",
+              message: "Send now",
+            })}
+          </Button>
         )}
       </ListRow>
     </ListGroup>

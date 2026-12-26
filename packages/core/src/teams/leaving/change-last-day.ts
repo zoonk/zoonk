@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
-import { toWallClock } from "../messages/who-hears";
+import { findClocked, findLeavesAt, toWallClock } from "../messages/who-hears";
 import { findStillHere, findToChange } from "../people/_utils/find-to-change";
 import { hasOtherOwner } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
@@ -70,17 +70,24 @@ export const seePlace = defineTeamsRead({
     hasCome: z.boolean(),
     hasEmail: z.boolean(),
     /** Null for whoever came in, or has no invitation on its way or sent. */
-    invitation: z.object({ isSent: z.boolean(), on: z.date() }).nullable(),
+    invitation: z
+      .object({
+        isSent: z.boolean(),
+        /** Null for one that leaves right now. */
+        on: z.date().nullable(),
+      })
+      .nullable(),
     lastDay: z.iso.date().nullable(),
     /** What they may do there. */
     role: z.enum(["leads", "learns", "writes", "runs", "owns"]),
   }),
   reach: "people",
   run: async ({ actor, db, now }, { personId }) => {
-    const [person, { timeZone }, leading, invitedToday] = await Promise.all([
+    const [person, { timeZone }, leading, isThere, invitedToday] = await Promise.all([
       findStillHere(db, personId),
       readToday(db, now),
       db.$count(tables.teamsGroupPeople, matching.teamsGroupPeople({ leads: true, personId })),
+      db.$count(tables.teamsStays, matching.teamsStays({ personId, toDay: { isNull: true } })),
       hasInvitedToday(db, { byId: actor.personId, now, personId }),
     ]);
 
@@ -91,6 +98,14 @@ export const seePlace = defineTeamsRead({
           where: { kind: "invite", personId },
         });
 
+    // Owed within the hour of coming in, so until then it's when it would leave.
+    const [coming] =
+      invited || person.userId || !person.email || !isThere
+        ? []
+        : await findClocked(db, [personId]);
+
+    const leavesAt = coming ? findLeavesAt(coming, { kind: "invite", now }) : null;
+
     return {
       canInvite: person.userId === null && person.email !== null && !invitedToday,
       hasCome: person.userId !== null,
@@ -99,9 +114,12 @@ export const seePlace = defineTeamsRead({
         ? {
             isSent: invited.sentAt !== null,
             // Whoever never came has no clock but the company's.
-            on: toWallClock(invited.sentAt ?? invited.notBefore, timeZone),
+            on:
+              invited.sentAt || invited.notBefore > now
+                ? toWallClock(invited.sentAt ?? invited.notBefore, timeZone)
+                : null,
           }
-        : null,
+        : leavesAt && { isSent: false, on: leavesAt },
       lastDay: person.leavesOn && toIsoDay(person.leavesOn),
       role: person.role === "learns" && leading > 0 ? ("leads" as const) : person.role,
     };

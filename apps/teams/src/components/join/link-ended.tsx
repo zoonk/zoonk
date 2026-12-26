@@ -1,19 +1,16 @@
 import { StepPage } from "@/components/steps/step-page";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 
-/** `href` has its language in it already, so it's a plain link: the app's own would write the language twice. */
+/** `href` has its language in it already: the app's own link would write it twice. */
 function LogIn({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
     <BottomBar>
       <BottomBarActions>
-        <EnterLink href={href} link={DocumentLink}>
-          {t("Log in")}
-        </EnterLink>
+        <LearnerDocumentLink href={href}>{t("Log in")}</LearnerDocumentLink>
       </BottomBarActions>
     </BottomBar>
   );

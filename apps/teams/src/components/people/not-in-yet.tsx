@@ -32,7 +32,8 @@ export function NotInYet({
   company: string;
   hasEmail: boolean;
   id: string;
-  invitation: { isSent: boolean; on: Date } | null;
+  /** `on` is null for one that leaves right now. */
+  invitation: { isSent: boolean; on: Date | null } | null;
   name: string;
 }) {
   const t = useExtracted();
@@ -70,6 +71,10 @@ export function NotInYet({
 
   if (!invitation) {
     return null;
+  }
+
+  if (!invitation.on) {
+    return <InvitationRow title={t("Their invitation is on its way")} />;
   }
 
   return invitation.isSent ? (
