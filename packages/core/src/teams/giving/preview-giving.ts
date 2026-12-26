@@ -31,6 +31,8 @@ const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const languageSchema = z.object({
   language: z.string(),
+  /** Who reads it, by name. */
+  names: z.array(z.string()),
   people: z.int(),
   /** `onItsWay`: being written, and whoever reads it gets the course once it's there. */
   state: z.enum(["missing", "onItsWay", "ready"]),
@@ -223,6 +225,10 @@ export const previewGiving = defineTeamsRead({
     isReady: z.boolean(),
     languages: z.array(languageSchema),
     lessonsToWrite: z.int().nullable(),
+    /** The language whoever reads another one gets it in. Null for what has none, such as a task. */
+    mainLanguage: z.string().nullable(),
+    /** What the company says its people read and it isn't in, when nobody we know of who gets it reads that. */
+    otherLanguages: z.array(z.string()),
     people: z.int(),
     practice: z.enum(["chat", "phone"]).nullable(),
     /** Whoever was picked by name and starts on a day ahead, which is when they get it. */
@@ -235,7 +241,8 @@ export const previewGiving = defineTeamsRead({
 
     const [people, company, editions, channels] = await Promise.all([
       client.query.teamsPeople.findMany({
-        columns: { id: true, language: true },
+        columns: { id: true, language: true, name: true },
+        orderBy: BY_NAME,
         where: reachedWhere(to),
       }),
       client.query.teamsCompanies
@@ -283,6 +290,7 @@ export const previewGiving = defineTeamsRead({
         : [...readers]
             .map(([language, them]) => ({
               language,
+              names: them.map(({ name }) => name),
               people: them.length,
               state:
                 (ready.has(language) && ("ready" as const)) ||
@@ -290,6 +298,8 @@ export const previewGiving = defineTeamsRead({
                 ("missing" as const),
             }))
             .toSorted((a, b) => b.people - a.people || a.language.localeCompare(b.language));
+
+    const known = new Set([...ready, ...onItsWay, ...languages.map(({ language }) => language)]);
 
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
@@ -313,6 +323,9 @@ export const previewGiving = defineTeamsRead({
       lessonsToWrite: languages.some(({ state }) => state === "missing")
         ? await countToWrite(actor, editions)
         : null,
+      mainLanguage: editions[0]?.language ?? null,
+      otherLanguages:
+        editions.length === 0 ? [] : company.languages.filter((language) => !known.has(language)),
       people: people.length - having,
       practice: pickChannel({ isByChat, isByPhone }),
       starting,

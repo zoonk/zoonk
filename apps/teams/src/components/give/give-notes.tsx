@@ -23,7 +23,7 @@ import {
   PenLineIcon,
   UserCheckIcon,
 } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { type Thing } from "./giving";
 import { type Preview } from "./use-preview";
 
@@ -135,13 +135,20 @@ function WriteLanguage({
 
 function MissingLanguage({
   cost,
-  language: { language, people, state },
+  instead,
+  language: { language, names, people, state },
   lessons,
   thing,
   ...asking
-}: Asking & { language: Preview["languages"][number]; lessons: number | null }) {
+}: Asking & {
+  /** The language they get it in meanwhile. */
+  instead: string;
+  language: Preview["languages"][number];
+  lessons: number | null;
+}) {
   const t = useExtracted();
   const nameOf = useLanguageName();
+  const toNames = useNames();
   const name = nameOf(language);
 
   if (state === "onItsWay") {
@@ -169,10 +176,15 @@ function MissingLanguage({
       <span className="flex flex-col items-start gap-2">
         {t({
           description:
-            "A course isn't written in a language some people read. {language} is that language.",
+            "Before giving a course that isn't written in {language}, which the people in {names} read. {instead} is the language they get it in. {names} is one name or more.",
           message:
-            "Not in {language} yet, which {count, plural, one {# person reads} other {# people read}}",
-          values: { count: people, language: name },
+            "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}",
+          values: {
+            count: people,
+            instead: nameOf(instead),
+            language: name,
+            names: toNames(names),
+          },
         })}
         {canWrite && (
           <WriteLanguage
@@ -195,6 +207,8 @@ export function GiveNotes({
 }: Asking & { hasDate: boolean; preview: Preview | null }) {
   const t = useExtracted();
   const toNames = useNames();
+  const nameOf = useLanguageName();
+  const format = useFormatter();
   const formatDate = useFormatIsoDate();
   const waiting = preview?.starting.filter(({ hasIt }) => hasIt) ?? [];
   const missing = preview?.languages.filter(({ state }) => state !== "ready") ?? [];
@@ -222,10 +236,24 @@ export function GiveNotes({
         <MissingLanguage
           key={language.language}
           {...asking}
+          instead={preview?.mainLanguage ?? ""}
           language={language}
           lessons={preview?.lessonsToWrite ?? null}
         />
       ))}
+      {preview?.mainLanguage && preview.otherLanguages.length > 0 && (
+        <Note icon={LanguagesIcon}>
+          {t({
+            description:
+              "Before giving a course that's only in {language}, when the company said some of its people read others. {others} is one language or more.",
+            message: "In {language} for now. Some of your people read {others}.",
+            values: {
+              language: nameOf(preview.mainLanguage),
+              others: format.list(preview.otherLanguages.map((code) => nameOf(code))),
+            },
+          })}
+        </Note>
+      )}
       {waiting.map(({ firstDay, id, name }) => (
         <Note icon={UserCheckIcon} key={id}>
           {t({
