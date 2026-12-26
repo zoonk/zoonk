@@ -7,7 +7,6 @@ import {
   addPastTrainingAction,
   keepPastListAction,
   startStrangersAction,
-  undoPastTrainingAction,
 } from "@/lib/actions/required-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { PAST_PARAM, getRequiredPath } from "@/lib/required-paths";
@@ -27,74 +26,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { FileRecords } from "./file-records";
 import { DayField, KindRow, Takers } from "./past-kind";
 import { LeftOut } from "./past-left-out";
 import { LEFT_OUT, usePastChoices } from "./use-past-choices";
 
 type List = z.output<typeof readPastTraining.output>;
-
-/** Gone once it can't be taken back. While a law asks for what's on it, only a record can be corrected. */
-function TakeBack({ company, list: { id, undo } }: { company: string; list: List }) {
-  const t = useExtracted();
-  const router = useRouter();
-  const { change, pending } = useChange();
-
-  const lawAsks = t({
-    description:
-      "Under the records a list of old training brought, each with a button to correct it. The list can't be taken back, since a law may ask to see one of them.",
-    message: "A law may still ask for these, so they stay. Correct one that’s wrong.",
-  });
-
-  if (undo === "over") {
-    return null;
-  }
-
-  return undo === "lawAsks" ? (
-    <p className="text-muted-foreground text-sm">{lawAsks}</p>
-  ) : (
-    <div>
-      <Button
-        busy={pending}
-        onClick={() =>
-          change(() => undoPastTrainingAction({ company, input: { listId: id } }), {
-            onReady: () => router.push(getRequiredPath(company)),
-            refusals: {
-              lawAsks,
-              tooLate: t({
-                description: "A list of past training can be taken back for 30 days only.",
-                message: "It’s been over 30 days, so these records stay.",
-              }),
-            },
-          })
-        }
-        size="lg"
-        variant="outline"
-      >
-        {t({
-          description: "A button. Takes back a whole list of past training that was added.",
-          message: "Take this list back",
-        })}
-      </Button>
-    </div>
-  );
-}
-
-/** What came of a list, each record with what corrects it. */
-export function PastAdded({ company, list }: { company: string; list: List }) {
-  return (
-    <>
-      {list.records.map(({ id, records, title }) => (
-        <PageSection key={id}>
-          <PageSectionTitle>{title}</PageSectionTitle>
-          <FileRecords company={company} records={records} title={title} today={list.today} />
-        </PageSection>
-      ))}
-      <LeftOut {...list} />
-      <TakeBack company={company} list={list} />
-    </>
-  );
-}
 
 /** Whoever the company doesn't have yet, added like anybody else and with what they add to the bill. */
 function useStrangers({ company, id }: { company: string; id: string }) {

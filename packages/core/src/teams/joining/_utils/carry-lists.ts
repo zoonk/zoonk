@@ -6,7 +6,8 @@ import { type Made, type Member, agreedSchema, madeSchema } from "./list-contrac
 
 type Moved = { from: string; to: string };
 
-const FACTS = ["email", "language", "name", "number", "place"] as const;
+/** Not the name, which whoever joined the two said. */
+const FACTS = ["email", "language", "number", "place"] as const;
 
 const keyOf = ({ groupId, personId }: Pick<Member, "groupId" | "personId">) =>
   `${groupId}:${personId}`;

@@ -16,7 +16,33 @@ import { ITS_OWN_NAME, LEFT_OUT } from "./use-past-choices";
 
 type List = z.output<typeof readPastTraining.output>;
 type Kind = List["kinds"][number];
-type Taker = Kind["takers"][number];
+
+/** When it was taken, and until when it's good. */
+export function useTakenWords(): (taken: {
+  doneOn: string | null;
+  validUntil: string | null;
+}) => string {
+  const t = useExtracted();
+  const toDay = useDay();
+
+  return ({ doneOn, validUntil }) =>
+    [
+      doneOn
+        ? toDay(doneOn)
+        : t({
+            description: "Beside somebody a list says took a training, without the day.",
+            message: "No date",
+          }),
+      validUntil &&
+        t({
+          description: "Beside training people took before: the last day any of it is good.",
+          message: "good until {day}",
+          values: { day: toDay(validUntil) },
+        }),
+    ]
+      .filter(Boolean)
+      .join(", ");
+}
 
 function useDay(): (isoDate: string) => string {
   const locale = useAppLocale();
@@ -36,32 +62,13 @@ export function Takers({
   takers: Kind["takers"];
 }) {
   const t = useExtracted();
-  const toDay = useDay();
+  const toWords = useTakenWords();
   const count = takers.filter(({ line }) => !out.has(line)).length;
 
   const label = t("{count, plural, one {# person} other {# people}}", { count });
 
-  const toFacts = ({ doneOn, validUntil }: Taker) => {
-    const takenOn = doneOn ?? day;
-
-    return [
-      takenOn
-        ? toDay(takenOn)
-        : t({
-            description: "Beside somebody a list says took a training, without the day.",
-            message: "No date",
-          }),
-      validUntil &&
-        t({
-          description: "Beside training people took before: the last day any of it is good.",
-          message: "good until {day}",
-          values: { day: toDay(validUntil) },
-        }),
-    ];
-  };
-
   const people = takers.map((taker) => ({
-    description: toFacts(taker).filter(Boolean).join(", "),
+    description: toWords({ ...taker, doneOn: taker.doneOn ?? (day || null) }),
     id: String(taker.line),
     name: taker.name,
   }));

@@ -1,6 +1,7 @@
 import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { PastAdded, PastFound } from "@/components/required/past-found";
+import { PastAdded } from "@/components/required/past-added";
+import { PastFound } from "@/components/required/past-found";
 import { getMyPlace } from "@/lib/my-company";
 import { getPastList } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";

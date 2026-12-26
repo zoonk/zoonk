@@ -1,12 +1,22 @@
 import { asc } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeString } from "@zoonk/utils/string";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
-import { proofRecordSchema, toProofRecord } from "./proof-record";
+
+const daySchema = z.iso.date();
 
 export const addedRecordsSchema = z.object({
   id: z.string(),
-  records: z.array(proofRecordSchema),
+  records: z.array(
+    z.object({
+      doneOn: daySchema,
+      id: uuidSchema(),
+      name: z.string(),
+      validUntil: daySchema.nullable(),
+    }),
+  ),
   title: z.string(),
 });
 
@@ -35,7 +45,12 @@ export async function readAddedRecords(
   return [...groups]
     .map(([id, some]) => ({
       id,
-      records: some.map((proof) => toProofRecord(proof)),
+      records: some.map((proof) => ({
+        doneOn: toIsoDay(proof.doneOn),
+        id: proof.id,
+        name: proof.personName,
+        validUntil: proof.validUntil && toIsoDay(proof.validUntil),
+      })),
       title: titleOf.get(id) ?? some[0]?.title ?? "",
     }))
     .toSorted((a, b) => a.title.localeCompare(b.title));

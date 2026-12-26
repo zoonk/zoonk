@@ -711,7 +711,7 @@ describe("somebody let in who was on the list too", () => {
     ).resolves.toMatchObject({
       groups: [{ groupId: world.groupId("Support") }],
       leftOn: null,
-      name: "Noah",
+      name: "Noah Webb",
       number: null,
     });
   });
