@@ -67,12 +67,12 @@ export const brCallCenter: Requirement = {
       from: [source("7.3")],
       id: "contributors",
       todo: {
-        en: "Bring in your occupational doctor and whoever runs the PGR",
+        en: "Bring in your occupational doctor and the PGR’s lead",
         pt: "Envolver a medicina do trabalho e quem cuida do PGR",
       },
       words: {
-        en: "Your occupational doctor and whoever runs your plan against risks (PGR), with the safety team, the CIPA and the others the rule lists where you have them, take part in the content, in the teaching and in judging the results",
-        pt: "A medicina do trabalho e quem cuida do PGR, com a equipe de segurança, a CIPA e os outros que a norma lista, quando existem, participam do conteúdo, das aulas e da avaliação dos resultados",
+        en: "Your occupational doctor, whoever runs your plan against risks (PGR) and the others in the rule help write it, teach it and judge the results",
+        pt: "A medicina do trabalho, quem cuida do PGR e os outros que a norma lista participam do conteúdo, das aulas e da avaliação",
       },
     },
     ...NR_TRAINING_ASKS,

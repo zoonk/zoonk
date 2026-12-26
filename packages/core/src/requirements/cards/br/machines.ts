@@ -3,10 +3,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
+  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
-  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_12 } from "./texts/risky-work";
@@ -19,99 +19,45 @@ const general = (article: string) => ({ article, text: NR_1.id });
 const TAUGHT = [source("12.16.3, d e e, e 12.16.3.1")];
 
 const TEACHER = {
-  en: "Qualified instructors, supervised by a licensed professional who answers for the training. In a small company, also one of its own workers trained at an official vocational school",
-  pt: "Instrutores qualificados, com supervisão de um profissional legalmente habilitado, que responde pelo treinamento. Em micro e pequenas empresas, também alguém da equipe formado numa escola oficial de educação profissional",
+  en: "A qualified instructor, under a licensed professional. A small company may use a trained worker of its own",
+  pt: "Instrutor qualificado, sob a supervisão de um profissional habilitado. Empresa pequena pode usar alguém da equipe com formação",
 };
 
 export const brMachines: LawWithoutCourse = {
   asks: [
     {
       by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, a")],
-      id: "risks",
-      who: TEACHER,
-      words: {
-        en: "The risks of each machine and the guard for each one",
-        pt: "Os riscos de cada máquina e a proteção contra cada um",
-      },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, b")],
+      from: [
+        ...TAUGHT,
+        source("Anexo II, 1, a"),
+        source("Anexo II, 1, b"),
+        source("Anexo II, 1, c"),
+        source("Anexo II, 1, d"),
+      ],
       id: "guards",
       who: TEACHER,
       words: {
-        en: "How the guards work, and why to use them",
-        pt: "Como as proteções funcionam e por que usar",
+        en: "Each machine’s risks and guards: how they work, who may take one off, and what to do when one is damaged",
+        pt: "Os riscos e as proteções de cada máquina: como funcionam, quem pode retirar e o que fazer quando uma estraga",
       },
     },
     {
       by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, c")],
-      id: "removing-guards",
-      who: TEACHER,
-      words: {
-        en: "When a guard can come off, and who may take it off",
-        pt: "Quando uma proteção pode ser retirada, e por quem",
-      },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, d")],
-      id: "broken-guard",
-      who: TEACHER,
-      words: {
-        en: "What to do when a guard is damaged",
-        pt: "O que fazer quando uma proteção estraga",
-      },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, e")],
-      id: "principles",
-      who: TEACHER,
-      words: { en: "Using the machine safely", pt: "Usar a máquina com segurança" },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, f")],
-      id: "other-risks",
-      who: TEACHER,
-      words: {
-        en: "Mechanical, electrical and other risks",
-        pt: "Riscos mecânicos, elétricos e outros",
-      },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, g")],
-      id: "method",
-      who: TEACHER,
-      words: { en: "A safe way of working", pt: "Um jeito seguro de trabalhar" },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, h")],
-      id: "permit",
-      who: TEACHER,
-      words: { en: "The work permit", pt: "A permissão de trabalho" },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1, i")],
-      id: "lockout",
-      who: TEACHER,
-      words: {
-        en: "Locking the machine to inspect, clean, oil or repair it",
-        pt: "Bloquear a máquina para inspecionar, limpar, lubrificar ou consertar",
-      },
-    },
-    {
-      by: "person",
-      from: [...TAUGHT, source("Anexo II, 1")],
+      from: [
+        ...TAUGHT,
+        source("Anexo II, 1, e"),
+        source("Anexo II, 1, f"),
+        source("Anexo II, 1, g"),
+        source("Anexo II, 1, h"),
+        source("Anexo II, 1, i"),
+        source("Anexo II, 1"),
+      ],
       id: "practice",
       who: TEACHER,
-      words: { en: "Practice on the machine", pt: "Prática na máquina" },
+      words: {
+        en: "Practice in working safely: the method, the work permit, and locking the machine to clean, oil or repair it",
+        pt: "Prática de trabalho seguro: o método, a permissão de trabalho e o bloqueio da máquina para limpar, lubrificar ou consertar",
+      },
     },
     {
       by: "company",
@@ -119,8 +65,8 @@ export const brMachines: LawWithoutCourse = {
       id: "handout",
       todo: { en: "Hand out the course material", pt: "Entregar o material do curso" },
       words: {
-        en: "Course material in words your people understand",
-        pt: "Material do curso em palavras que o seu pessoal entende",
+        en: "Course material your people understand",
+        pt: "Material do curso que o seu pessoal entenda",
       },
     },
     {
@@ -132,8 +78,8 @@ export const brMachines: LawWithoutCourse = {
         pt: "Registrar a autorização de cada pessoa",
       },
       words: {
-        en: "Permission to work on the machine, and the job written in the person’s record and work card (CTPS)",
-        pt: "Autorização para trabalhar na máquina e a função anotada no registro da pessoa e na carteira de trabalho (CTPS)",
+        en: "Permission to work on the machine, with the job in their record and work card (CTPS)",
+        pt: "Autorização para trabalhar na máquina, com a função no registro e na carteira de trabalho (CTPS)",
       },
     },
     NR_PAID_TIME,
@@ -145,10 +91,7 @@ export const brMachines: LawWithoutCourse = {
     {
       from: [source("12.16.5")],
       mark: null,
-      words: {
-        en: "A test for each person, kept for the labor inspector.",
-        pt: "Uma avaliação de cada pessoa, guardada para a fiscalização.",
-      },
+      words: { en: "A test for each person", pt: "Uma avaliação de cada pessoa" },
     },
   ],
   cost: NR_COST,
@@ -205,23 +148,23 @@ export const brMachines: LawWithoutCourse = {
       from: [source("Anexo II, 1")],
       kind: "says",
       words: {
-        en: "Not all of it. The rule wants practice too, and the risks and guards of each machine you have.",
-        pt: "Não inteiro. A norma exige também a prática, e os riscos e as proteções de cada máquina que a empresa tem.",
+        en: "Not all of it: the rule wants practice too.",
+        pt: "Não inteiro: a norma exige também a prática.",
       },
     },
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: NR_TRAINING_PROOF.keepFor,
+    keepFor: NR_OTHERS_PROOF.keepFor,
     keeps: [
-      ...NR_TRAINING_PROOF.keeps,
+      ...NR_OTHERS_PROOF.keeps,
       {
         fields: ["courseMaterial", "instructorResume", "testResult"],
         from: [source("12.16.5 e 12.16.6")],
         kind: "says",
         words: {
-          en: "The course material, the instructors’ resumes and each person’s test too. The labor inspector can ask for them. With few exceptions, the training is only good at the company that gave it.",
-          pt: "Também o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização pode pedir. Com poucas exceções, o treinamento só vale na empresa que deu.",
+          en: "Also the course material, the instructors’ resumes and each test, for the inspector. With few exceptions, the training is only good at the company that gave it.",
+          pt: "Também o material do curso, o currículo dos instrutores e cada avaliação, para a fiscalização. Com poucas exceções, o treinamento só vale na empresa que deu.",
         },
       },
     ],
@@ -231,8 +174,8 @@ export const brMachines: LawWithoutCourse = {
   who: {
     from: [source("12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11"), source("Anexo II, 1.1")],
     words: {
-      en: "Every company whose people run, clean, repair or inspect machines. Machines moved by hand, home appliances and a few others in 12.1.4 are out, some only on conditions. Forklifts, other machines that drive themselves and injection molding machines ask for training of their own.",
-      pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Máquinas movidas à mão, eletrodomésticos e mais algumas do item 12.1.4 ficam de fora, umas só com condições. Empilhadeiras, outras máquinas autopropelidas e injetoras pedem treinamento próprio.",
+      en: "Every company whose people run, clean, repair or inspect machines. Machines moved by hand and home appliances are out. Forklifts and injection molding machines ask for training of their own.",
+      pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Máquinas movidas à mão e eletrodomésticos ficam de fora. Empilhadeiras e injetoras pedem treinamento próprio.",
     },
   },
 };

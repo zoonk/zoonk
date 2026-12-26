@@ -91,8 +91,6 @@ export const NR_20: OfficialText = {
     "20.12.13":
       "20.12.13 Para os cursos de Iniciação sobre Inflamáveis e Combustíveis, Básico, Intermediário, Avançados I e II e Específico, a emissão do certificado se dará para os trabalhadores que, após avaliação, tenham obtido aproveitamento satisfatório",
     "20.12.14": "20.12.14 Os participantes da capacitação devem receber material didático",
-    "20.12.15":
-      "O empregador deve estabelecer e manter sistema de identificação que permita conhecer a capacitação de cada trabalhador",
     "20.12.2 e 20.12.3.1":
       '20.12.2 O tipo de capacitação exigida está condicionada à atividade desempenhada pelo trabalhador, à classe da instalação e ao fato do trabalhador adentrar ou não na área e manter ou não contato direto com o processo ou processamento … 20.12.3.1 Os cursos previstos nas alíneas "b", "c", "d" e "e" possuem um conteúdo programático prático, que deve contemplar conhecimentos e utilização dos sistemas de segurança contra incêndio com inflamáveis existentes na instalação',
     "20.12.4":
@@ -105,13 +103,9 @@ export const NR_20: OfficialText = {
       "20.12.9.1 Deve ser realizado curso de Atualização nas seguintes situações: … a) onde o histórico de acidentes e/ou incidentes assim o exigir … b) em até 30 (trinta) dias, quando ocorrer modificação significativa; c) em até 45 (quarenta e cinco) dias, quando ocorrerem ferimentos em decorrência de explosão e/ou queimaduras de 2º (segundo) ou 3º (terceiro) grau, que implicaram em necessidade de internação hospitalar; d) em até 90 (noventa) dias, quando ocorrer morte de trabalhador",
     "20.4.1, tabela 1":
       "20.4.1 Para efeito desta NR, as instalações são divididas em classes, conforme Tabela 1. … a.1 - postos de serviço com inflamáveis e/ou líquidos combustíveis … b.1 - gases inflamáveis: acima de 2 ton até 60 ton … b.2 - líquidos inflamáveis e/ou combustíveis: acima de 10 m³ até 5.000 m³",
-    "20.4.1.1":
-      "20.4.1.1 Para critérios de classificação, o tipo de atividade enunciada possui prioridade sobre a capacidade de armazenamento",
     "anexo I, a": "a) Curso de Iniciação sobre Inflamáveis e Combustíveis Carga horária: 3 horas",
     "anexo I, tabela 1":
       "Tabela 1 - Critérios para Capacitação … Específica, pontual e de curta duração Curso Básico (4 horas) Curso Básico (6 horas) Curso Básico (8 horas) … Manutenção e inspeção Curso Intermediário (12 horas) Curso Intermediário (14 horas) Curso Intermediário (16 horas) … Operação e atendimento a emergências Curso Intermediário (12 horas) Curso Avançado I (20 horas) Curso Avançado II (32 horas)",
-    "anexo I, tabela 1, segurança":
-      "Tabela 1 - Critérios para Capacitação … Segurança e saúde no trabalho … Curso Específico (14 horas) … Curso Específico (16 horas)",
     "anexo I, tabela 2":
       "Tabela 2 - Critérios para Atualização … Básico Trienal 4 horas … Classe I Classe II Classe III Intermediário 4 horas Trienal Bienal Bienal … Avançado I Bienal 4 horas … Avançado II Anual 4 horas",
     "anexo II, 1 e 1.1":
@@ -185,8 +179,6 @@ export const NR_32: OfficialText = {
       "32.2.4.9 O empregador deve assegurar capacitação aos trabalhadores, antes do início das atividades e de forma continuada",
     "32.2.4.9 e 32.2.4.9.1":
       "32.2.4.9 O empregador deve assegurar capacitação aos trabalhadores, antes do início das atividades e de forma continuada … 32.2.4.9.1 A capacitação deve ser adaptada à evolução do conhecimento e à identificação de novos riscos biológicos e deve incluir: … a) os dados disponíveis sobre riscos potenciais para a saúde; b) medidas de controle que minimizem a exposição aos agentes; c) normas e procedimentos de higiene; d) utilização de equipamentos de proteção coletiva, individual e vestimentas de trabalho; e) medidas para a prevenção de acidentes e incidentes; f) medidas a serem adotadas pelos trabalhadores no caso de ocorrência de incidentes e acidentes",
-    "32.2.4.9, a":
-      "32.2.4.9 O empregador deve assegurar capacitação aos trabalhadores, antes do início das atividades e de forma continuada … a) sempre que ocorra uma mudança das condições de exposição dos trabalhadores aos agentes biológicos",
     "32.2.4.9, c":
       "32.2.4.9 O empregador deve assegurar capacitação aos trabalhadores, antes do início das atividades e de forma continuada … c) por profissionais de saúde familiarizados com os riscos inerentes aos agentes biológicos",
     "32.2.4.9.2":

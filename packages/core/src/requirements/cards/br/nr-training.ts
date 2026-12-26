@@ -4,61 +4,6 @@ import { NR_1, NR_28 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_1.id });
 
-/** NR-1, 1.7 and Anexo II: what every training an NR asks for owes when it's taught at a distance. */
-export const NR_TRAINING_ASKS = [
-  {
-    by: "company",
-    everyMonths: 24,
-    from: [source("Anexo II, 3.1, 3.3 e 4.1")],
-    id: "teaching-plan",
-    todo: {
-      en: "If it’s on a screen, write a plan of the course",
-      pt: "Se for a distância, escrever o plano do curso",
-    },
-    words: {
-      en: "When it’s taught on a screen: a written plan of the course, reviewed every 2 years, for the inspector, the union and the CIPA to see",
-      pt: "Quando é a distância: um plano escrito do curso, revisto a cada 2 anos, à disposição da fiscalização, do sindicato e da CIPA",
-    },
-  },
-  {
-    by: "company",
-    from: [source("Anexo II, 4.5")],
-    id: "questions",
-    keptAs: "part",
-    todo: {
-      en: "If it’s on a screen, pick who answers questions",
-      pt: "Se for a distância, escolher quem responde às dúvidas",
-    },
-    words: {
-      en: "When it’s taught on a screen: somebody who answers questions while the course is open",
-      pt: "Quando é a distância: alguém que responda às dúvidas enquanto o curso estiver aberto",
-    },
-  },
-  {
-    by: "company",
-    from: [source("1.7.2 e Anexo II, 4.3 e 4.4")],
-    id: "work-time",
-    todo: { en: "Give paid time and a calm place", pt: "Dar tempo pago e um lugar tranquilo" },
-    words: {
-      en: "The training counts as working time. On a screen, it also needs a calm place just for it",
-      pt: "O treinamento conta como hora de trabalho. A distância, precisa também de um lugar tranquilo só para ele",
-    },
-  },
-  {
-    by: "company",
-    from: [source("Anexo II, 2.2")],
-    id: "contract",
-    todo: {
-      en: "If you buy it on a screen, put these rules in the contract",
-      pt: "Se contratar a distância, pôr estas regras no contrato",
-    },
-    words: {
-      en: "When another company teaches it on a screen: a contract that binds it to these rules",
-      pt: "Quando outra empresa dá o curso a distância: um contrato que obrigue essa empresa a seguir estas regras",
-    },
-  },
-] satisfies Requirement["asks"];
-
 /** NR-1, 1.7.2: a course on somebody's day off is work too. */
 export const NR_PAID_TIME = {
   by: "company",
@@ -68,18 +13,36 @@ export const NR_PAID_TIME = {
     en: "Count the training as working time",
     pt: "Contar o treinamento como hora de trabalho",
   },
-  words: {
-    en: "The training counts as working time",
-    pt: "O treinamento conta como hora de trabalho",
-  },
+  words: { en: "Training is working time", pt: "Treinamento é hora de trabalho" },
 } satisfies Requirement["asks"][number];
+
+/** NR-1, 1.7 and Anexo II: what a training an NR asks for owes, and what it owes besides at a distance. */
+export const NR_TRAINING_ASKS = [
+  NR_PAID_TIME,
+  {
+    by: "company",
+    everyMonths: 24,
+    from: [
+      source("Anexo II, 3.1, 3.3 e 4.1"),
+      source("Anexo II, 4.5"),
+      source("1.7.2 e Anexo II, 4.3 e 4.4"),
+      source("Anexo II, 2.2"),
+    ],
+    id: "distance",
+    todo: { en: "If it’s on a screen, write its plan", pt: "Se for a distância, escrever o plano" },
+    words: {
+      en: "On a screen: a written plan reviewed every 2 years, somebody who answers questions, a quiet place, and these rules in any contract",
+      pt: "A distância: um plano escrito e revisto a cada 2 anos, alguém que responda às dúvidas, um lugar tranquilo e estas regras no contrato, se houver",
+    },
+  },
+] satisfies Requirement["asks"];
 
 export const NR_TRAINING_TEST = {
   from: [source("Anexo II, 4.6 a 4.6.3")],
   mark: null,
   words: {
-    en: "On a screen, a test on real situations of the job, with the person’s own password or signed on paper. The result is satisfactory or not.",
-    pt: "A distância, uma prova com situações reais do trabalho, com a senha da própria pessoa ou assinada no papel. O resultado é satisfatório ou insatisfatório.",
+    en: "On a screen, a test on real situations of the job",
+    pt: "A distância, uma prova com situações reais do trabalho",
   },
 } satisfies Requirement["check"][number];
 
@@ -87,7 +50,7 @@ export const NR_TRAINING_TEST = {
 export const NR_TECHNICAL_LEAD = {
   id: "technicalLead",
   words: {
-    en: "Who answers for the training and signs the certificate",
+    en: "Who answers for it and signs the certificate",
     pt: "Quem responde pelo treinamento e assina o certificado",
   },
 } satisfies Requirement["needs"][number];
@@ -111,26 +74,20 @@ export const NR_TRAINING_STARTS = [
   {
     from: [source("1.7.1.2.3, a")],
     kind: "says",
-    words: {
-      en: "When the work changes in a way that changes its risks",
-      pt: "Quando o trabalho muda e os riscos mudam junto",
-    },
+    words: { en: "When its risks change", pt: "Quando os riscos do trabalho mudam" },
   },
   {
     from: [source("1.7.1.2.3, b")],
     kind: "says",
     words: {
-      en: "After a serious or fatal accident that shows it’s needed",
-      pt: "Depois de um acidente grave ou fatal que mostre essa necessidade",
+      en: "After a serious or fatal accident, if needed",
+      pt: "Depois de um acidente grave ou fatal, se for preciso",
     },
   },
   {
     from: [source("1.7.1.2.3, c")],
     kind: "says",
-    words: {
-      en: "When somebody comes back after more than 180 days away",
-      pt: "Quando alguém volta depois de mais de 180 dias de afastamento",
-    },
+    words: { en: "After more than 180 days away", pt: "Depois de mais de 180 dias de afastamento" },
   },
 ] satisfies Requirement["groups"][number]["starts"];
 
@@ -150,8 +107,8 @@ export const NR_CERTIFICATE = {
   from: [source("1.7.1.1"), source("1.7.3 e 1.7.4")],
   kind: "says",
   words: {
-    en: "A certificate for the person and a copy for the company, with name and signature, content, hours, date, place, who taught it and why they could, and the signature of who answers for the training. Note it in the person’s employee file too.",
-    pt: "Um certificado para a pessoa e uma cópia para a empresa, com nome e assinatura, conteúdo, carga horária, data, local, instrutores e a qualificação deles, e a assinatura do responsável técnico. Anote também na ficha da pessoa.",
+    en: "A certificate with the content, hours, date, place, teachers and their qualifications, signed by the person and by whoever answers for it. Keep a copy, and note it in their file.",
+    pt: "Um certificado com conteúdo, carga horária, data, local, instrutores e a qualificação deles, assinado pela pessoa e pelo responsável técnico. Guarde uma cópia e anote na ficha da pessoa.",
   },
 } satisfies Requirement["proof"]["keeps"][number];
 
@@ -164,8 +121,8 @@ export const NR_COST = [
     ],
     kind: "says",
     words: {
-      en: "A labor inspector can fine the company. The fine depends on what’s missing and on how many people it employs.",
-      pt: "A fiscalização do trabalho pode multar a empresa. O valor depende do que falta e de quantas pessoas ela emprega.",
+      en: "A labor inspector can fine the company.",
+      pt: "A fiscalização do trabalho pode multar a empresa.",
     },
   },
 ] satisfies Requirement["cost"];
@@ -181,8 +138,8 @@ export const NR_TRAINING_PROOF = {
       from: [source("Anexo II, 4.7.1")],
       kind: "says",
       words: {
-        en: "Records of who opened the course on a screen, and when",
-        pt: "Os registros de quem abriu o curso na tela, e quando",
+        en: "The log of who opened it on a screen",
+        pt: "O registro de quem abriu o curso na tela",
       },
       years: 2,
     },
@@ -196,9 +153,15 @@ export const NR_TRAINING_PROOF = {
       from: [source("Anexo II, 4.7")],
       kind: "says",
       words: {
-        en: "When it was on a screen, the test result too, and who opened the course and when.",
-        pt: "Se foi a distância, também o resultado da prova, e quem abriu o curso e quando.",
+        en: "On a screen, also the test result and who opened it, when.",
+        pt: "Se foi a distância, também o resultado da prova e quem abriu o curso, e quando.",
       },
     },
   ],
+} satisfies Requirement["proof"];
+
+/** For a law we have no course for: its log alone says what a lesson on a screen owes. */
+export const NR_OTHERS_PROOF = {
+  keepFor: NR_TRAINING_PROOF.keepFor,
+  keeps: [NR_CERTIFICATE],
 } satisfies Requirement["proof"];
