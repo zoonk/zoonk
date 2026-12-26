@@ -177,7 +177,8 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
               answer: 6,
               explanation: "−3 + 8 = 6, so it's 6 °C at noon.",
               kind: "numeric",
-              question: "What's the temperature at noon?",
+              question:
+                "At 7 am it's −3 °C. By noon it's 8 degrees warmer. What's the temperature at noon?",
               tolerance: { kind: "absolute", value: 0.01 },
               unit: "°C",
             },
@@ -190,7 +191,17 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
               step: 1,
               unit: "°C",
             },
-            prompt: "At 7 am it's −3 °C. By noon it's 8 degrees warmer. Move the dot.",
+            practice: {
+              bridge: {
+                text: "Lena checks the thermometer at 7 am and wants to know if she needs a coat at noon.",
+                title: "Coat or no coat?",
+              },
+              hints: [
+                { text: "A rise moves the dot up, toward the warmer side." },
+                { text: "Climb to zero first, then count the degrees that are left." },
+              ],
+            },
+            prompt: "Move the dot to the noon temperature.",
           }),
           kind: "activity",
           template: "numberLine",
