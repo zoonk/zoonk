@@ -144,8 +144,11 @@ function ShownRow({ company, shown }: InCompany & { shown: SeenTeam["shown"][num
 export function MyTeam({
   children,
   company,
+  wrote,
   ...team
-}: InCompany & SeenTeam & { children?: React.ReactNode }) {
+}: InCompany &
+  Pick<React.ComponentProps<typeof WriteTo>, "wrote"> &
+  SeenTeam & { children?: React.ReactNode }) {
   const t = useExtracted();
   const { hard, now, people, shown, things, today } = team;
 
@@ -189,6 +192,7 @@ export function MyTeam({
           key={now.id}
           thing={{ ...now, ...findWhoseDay(now.people, today) }}
           today={today}
+          wrote={wrote}
         />
       )}
       {(hard || shown.length > 0) && (

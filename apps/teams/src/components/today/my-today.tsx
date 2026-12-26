@@ -8,7 +8,12 @@ import { LastDayRow } from "./last-day-row";
 import { PracticeRows } from "./practice-rows";
 import { TodayNext, TodayNow } from "./today-list";
 
-type Props = z.output<typeof seeToday.output> & { company: string; companyName: string };
+type Props = z.output<typeof seeToday.output> & {
+  company: string;
+  companyName: string;
+  /** Something else waits for them over this, so "nothing today" wouldn't be true. */
+  hasMore: boolean;
+};
 
 function useNothingWords(companyName: string): string {
   const t = useExtracted();
@@ -26,7 +31,7 @@ function hasRows({ answers, comingBack, returns, toShow }: Rows): boolean {
   return answers.length > 0 || comingBack.length > 0 || returns > 0 || toShow.length > 0;
 }
 
-export function MyToday({ company, companyName, month, open, today, ...rest }: Props) {
+export function MyToday({ company, companyName, hasMore, month, open, today, ...rest }: Props) {
   const nothing = useNothingWords(companyName);
   const [first, ...others] = open;
   // A first month says what's first, so what else they were given is rows.
@@ -37,7 +42,9 @@ export function MyToday({ company, companyName, month, open, today, ...rest }: P
     <>
       {month && <MonthToday company={company} month={month} today={today} />}
       {now && <TodayNow company={company} item={now} today={today} />}
-      {!now && !month && !hasRows(rest) && <p className="text-title text-balance">{nothing}</p>}
+      {!now && !month && !hasMore && !hasRows(rest) && (
+        <p className="text-title text-balance">{nothing}</p>
+      )}
       <MyRows
         company={company}
         items={next}
@@ -57,7 +64,7 @@ export function MyTodayAfterHome({
   open,
   today,
   ...rest
-}: Omit<Props, "companyName">) {
+}: Omit<Props, "companyName" | "hasMore">) {
   const t = useExtracted();
 
   return (

@@ -1,4 +1,6 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { writeToPeople } from "../../results/write-to-people";
+import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
 import { fillTopics } from "./fill-topics";
 import { type FullRead } from "./full-read";
@@ -49,6 +51,18 @@ async function finishTogether(world: TeamsWorld): Promise<{ trainingId: string }
   return { trainingId };
 }
 
+async function writeToNina(world: TeamsWorld) {
+  const about = { id: world.refunds.trainingId, kind: "training" };
+
+  await get(world, {
+    as: "leo",
+    capability: writeToPeople,
+    sent: { about, personIds: [world.people.nina.id], words: "Is anything in your way?" },
+  });
+
+  return about;
+}
+
 const nothing = async (world: TeamsWorld) => {
   await finishTogether(world);
   return {};
@@ -68,4 +82,5 @@ export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   seeResults: [inOwnWorld({ input: nothing })],
   seeTeamPractice: [inOwnWorld({ as: "leo", input: nothing })],
   seeTraining: [inOwnWorld({ input: finishTogether })],
+  seeWritten: [{ as: "leo", input: writeToNina }],
 };

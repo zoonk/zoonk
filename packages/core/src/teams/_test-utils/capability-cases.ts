@@ -182,6 +182,11 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeToKeepRight: { can: KEEP, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
   seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
+  seeWritten: {
+    can: LEAD,
+    elsewhere: ({ lifting }) => ({ id: lifting.trainingId, kind: "training" }),
+    input: ({ refunds }) => ({ id: refunds.trainingId, kind: "training" }),
+  },
   sendNotice: { can: RUN, input: () => ({}) },
   sendToChat: {
     can: RUN,

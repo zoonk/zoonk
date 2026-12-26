@@ -8,12 +8,20 @@ import { ClosedToday } from "@/components/today/closed-today";
 import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
 import { NowOwnsRow } from "@/components/today/now-owns-row";
 import { StillRightRows } from "@/components/today/still-right-rows";
+import { TeamStillHas, readTeamStillHas } from "@/components/today/team-still-has";
 import { getOffer } from "@/lib/billing";
 import { isServerNew } from "@/lib/is-server-new";
 import { getMyPlace } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
-import { getDayOne, getHome, getToday } from "@/lib/today-reads";
+import {
+  getDayOne,
+  getHome,
+  getNewPeopleToMe,
+  getQuestionsToMe,
+  getToKeepRight,
+  getToday,
+} from "@/lib/today-reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { type Metadata } from "next";
@@ -64,6 +72,25 @@ async function Today({ params }: Pick<Props, "params">) {
   );
 }
 
+/** Each is a row of its own over what the company gave them. */
+async function hasRowsAbove(params: Props["params"]): Promise<boolean> {
+  const { company } = await params;
+
+  const [team, newPeople, { questions }, toKeepRight] = await Promise.all([
+    readTeamStillHas(params),
+    getNewPeopleToMe(company),
+    getQuestionsToMe(company),
+    getToKeepRight(company),
+  ]);
+
+  return (
+    team !== null ||
+    (newPeople.status === "ready" && newPeople.data.rows.length > 0) ||
+    questions.some(({ answer }) => !answer) ||
+    toKeepRight.length > 0
+  );
+}
+
 async function WhatToDo({ params }: Pick<Props, "params">) {
   const { company, day, home, mine } = await readDay(params);
 
@@ -87,7 +114,14 @@ async function WhatToDo({ params }: Pick<Props, "params">) {
   }
 
   if (!home) {
-    return <MyToday company={address} companyName={name} {...mine.data} />;
+    return (
+      <MyToday
+        company={address}
+        companyName={name}
+        hasMore={await hasRowsAbove(params)}
+        {...mine.data}
+      />
+    );
   }
 
   return (
@@ -118,6 +152,7 @@ export default async function TodayPage({ params }: Props) {
         <QuestionsRow params={params} />
         <NewPeopleToMe params={params} />
         <StillRightRows params={params} />
+        <TeamStillHas params={params} />
         <Today params={params} />
       </CompanyRootPage>
     </Suspense>

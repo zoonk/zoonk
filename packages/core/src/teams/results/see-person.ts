@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
-import { isInAMonth } from "../path/_utils/in-a-month";
+import { isInAMonth, isOnMonthAlone } from "../path/_utils/in-a-month";
 import { byName } from "../people/_utils/by-name";
 import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
@@ -34,10 +34,6 @@ type Given = {
   assignment: { forEveryone: boolean; pathId: string | null; targets: readonly unknown[] };
   round: number;
 };
-
-function isOnMonthAlone(work: Given & { kind: string }): boolean {
-  return isInAMonth(work) && (work.kind === "meeting" || work.kind === "task");
-}
 
 function toBy(work: Given): z.output<typeof workSchema>["by"] {
   if (isInAMonth(work)) {

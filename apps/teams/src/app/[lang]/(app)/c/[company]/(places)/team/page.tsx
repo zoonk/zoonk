@@ -2,9 +2,9 @@ import { CompanyRootPage } from "@/components/app/company-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { NewPeople } from "@/components/path/new-people";
 import { MyTeam } from "@/components/results/my-team";
-import { getMyTeam } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
 import { missing } from "@/lib/ready-or-missing";
+import { getMyTeam, getWritten } from "@/lib/team-reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -25,9 +25,16 @@ async function Team({ params }: Pick<Props, "params">) {
     return missing();
   }
 
+  const { now } = seen.data;
+  const written = now && (await getWritten({ company: address, id: now.id, kind: now.kind }));
+
   return (
     <FreshVisit>
-      <MyTeam company={address} {...seen.data}>
+      <MyTeam
+        company={address}
+        wrote={written?.status === "ready" ? written.data : []}
+        {...seen.data}
+      >
         <NewPeople params={params} />
       </MyTeam>
     </FreshVisit>

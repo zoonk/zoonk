@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
+import { isOnMonthAlone } from "../path/_utils/in-a-month";
 import { BY_NAME, whoIsAfter } from "./_utils/after-person";
 import { WORKS_THERE, findPeopleByName } from "./_utils/find-by-name";
 import { readToday } from "./_utils/read-today";
@@ -20,6 +21,7 @@ const personSchema = z.object({
   lead: z.string().nullable(),
   name: z.string(),
   role: z.enum(["learns", "writes", "runs", "owns"]),
+  /** As many as their own page lists. */
   toGo: z.int().nonnegative(),
 });
 
@@ -71,7 +73,11 @@ export const listPeople = defineTeamsRead({
         where: { AND: [where, next] },
         with: {
           groups: OWN_GROUPS,
-          works: { columns: { id: true }, where: { doneOn: { isNull: true } } },
+          works: {
+            columns: { kind: true, round: true },
+            where: { doneOn: { isNull: true } },
+            with: { assignment: { columns: { pathId: true } } },
+          },
         },
       }),
       db.$count(tables.teamsPeople, matching.teamsPeople(where)),
@@ -101,7 +107,7 @@ export const listPeople = defineTeamsRead({
         lead: findLead(id, groups),
         name,
         role,
-        toGo: works.length,
+        toGo: works.filter((work) => !isOnMonthAlone(work)).length,
       })),
       total,
     };

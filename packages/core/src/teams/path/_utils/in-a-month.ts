@@ -22,3 +22,8 @@ export function isInAMonth({
 }): boolean {
   return pathId !== null && round === IN_A_MONTH.round;
 }
+
+/** A talk or something to do in a first month is that page's, and often somebody else's to tick. */
+export function isOnMonthAlone(work: Parameters<typeof isInAMonth>[0] & { kind: string }): boolean {
+  return isInAMonth(work) && (work.kind === "meeting" || work.kind === "task");
+}
