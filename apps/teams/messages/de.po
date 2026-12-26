@@ -5784,7 +5784,7 @@ msgstr "Was ein Unternehmen sieht, wenn sein Team hier lernt: wer abgeschlossen 
 #: src/components/pages/privacy-page.tsx
 msgctxt "GUh7sN"
 msgid "Whether somebody is under 18, where a law asks"
-msgstr ""
+msgstr "Ob jemand unter 18 ist, wenn ein Gesetz das verlangt"
 
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
@@ -12157,7 +12157,7 @@ msgstr "Erstellt Kurse, sieht keine Lernstände"
 #: src/lib/sees-words.ts
 msgctxt "QR8MLe"
 msgid "Whether you’re under 18, where a law asks"
-msgstr ""
+msgstr "Ob du unter 18 bist, wenn ein Gesetz das verlangt"
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

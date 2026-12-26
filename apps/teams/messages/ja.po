@@ -5784,7 +5784,7 @@ msgstr "チームがZoonkで学ぶとき、企業に見えるのは、誰が完�
 #: src/components/pages/privacy-page.tsx
 msgctxt "GUh7sN"
 msgid "Whether somebody is under 18, where a law asks"
-msgstr ""
+msgstr "18歳未満かどうか（法律で確認が必要な場合）"
 
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
@@ -12157,7 +12157,7 @@ msgstr "コースを作成でき、個人の記録は見られません"
 #: src/lib/sees-words.ts
 msgctxt "QR8MLe"
 msgid "Whether you’re under 18, where a law asks"
-msgstr ""
+msgstr "18歳未満かどうか（法律で確認が必要な場合）"
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

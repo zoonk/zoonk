@@ -5784,7 +5784,7 @@ msgstr "Ekibi burada öğrenirken bir şirketin gördükleri: kimin tamamladığ
 #: src/components/pages/privacy-page.tsx
 msgctxt "GUh7sN"
 msgid "Whether somebody is under 18, where a law asks"
-msgstr ""
+msgstr "Yasanın gerektirdiği yerlerde, kişinin 18 yaşından küçük olup olmadığı"
 
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
@@ -12157,7 +12157,7 @@ msgstr "Kurs hazırlar, kimsenin kaydını görmez"
 #: src/lib/sees-words.ts
 msgctxt "QR8MLe"
 msgid "Whether you’re under 18, where a law asks"
-msgstr ""
+msgstr "Yasanın gerektirdiği yerlerde, 18 yaşından küçük olup olmadığın"
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"
