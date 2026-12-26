@@ -19,6 +19,7 @@ Each door says what answers it, and in brackets the functions that write. `plan-
 - **A day passes that our job hasn't acted on:** it counts from that midnight on the company's own calendar, for who may act, own, be next and be paid for (`still-here.ts`).
 - **Somebody with the company's work email asks to join one nobody runs:** the company is settled first, and so it is for a link and an invitation (`isClosedOnceSettled`), so a colleague only ever gets a closed one, with nothing of the old plan left. Then it's theirs at once, open, with a place of their own (`joinByDomain`). Of two at once, one owns it and the other waits for a yes.
 - **Somebody comes, leaves, comes back, is taken out, an import is undone:** a person's days on the open month (`openStay`, `openStays`, `openWaitingStays`, `bringBack`, `endStay`, `endStays`). Once it's over nothing they do changes it, before or after its bill is made (`every-ending.test.ts`).
+- **Somebody let in by a link uses the invitation the company sent them too:** their two entries become one. A day both had is one person's from the month that's going on, and a month that's over stays as it was (`joinDays`).
 
 ## Our team
 

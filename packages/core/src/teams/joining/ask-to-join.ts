@@ -15,10 +15,11 @@ import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { becomeOwner } from "../people/become-owner";
 import { isClosedOnceSettled } from "../people/keep-owned";
-import { type OpenedStay, openStay } from "../people/stays";
-import { countEarlier } from "../work/count-earlier";
+import { type OpenedStay } from "../people/stays";
+import { enterInvited } from "./_utils/enter-invited";
 import { findByDomain } from "./_utils/find-by-domain";
 import { openLink } from "./_utils/links";
+import { openMine } from "./_utils/open-mine";
 import { findWhoAnswers } from "./_utils/people-who-answer";
 import { type Account, readAccount } from "./_utils/read-account";
 import { digestToken } from "./tokens";
@@ -64,40 +65,30 @@ export async function toJoined(
   return { address, status: "in" };
 }
 
-/** They get in without a yes: the company named them itself. */
-async function findListed(
+/** They get in without a yes: the company named them itself, before or after they asked. Null for whoever is new. */
+async function enterKnown(
   tx: TransactionClient,
-  { account, now, organizationId }: Pick<Asking, "account" | "now" | "organizationId">,
-) {
-  const client = systemDb(tx, organizationId);
+  {
+    account,
+    locale,
+    now,
+    organizationId,
+  }: Pick<Asking, "account" | "locale" | "now" | "organizationId">,
+): Promise<OpenedStay | null> {
+  const listed = account.isEmailProven
+    ? await systemDb(tx, organizationId).query.teamsPeople.findFirst({
+        where: {
+          approvedAt: { isNotNull: true },
+          email: account.email,
+          leftOn: { isNull: true },
+          userId: { isNull: true },
+        },
+      })
+    : null;
 
-  const mine = await client.query.teamsPeople.findFirst({
-    where: { leftOn: { isNull: true }, userId: account.id },
-  });
-
-  if (mine || !account.isEmailProven) {
-    return mine;
-  }
-
-  const [listed] = await client
-    .update(tables.teamsPeople)
-    .set({ userId: account.id })
-    .where(
-      matching.teamsPeople({
-        approvedAt: { isNotNull: true },
-        email: account.email,
-        leftOn: { isNull: true },
-        userId: { isNull: true },
-      }),
-    )
-    .returning();
-
-  if (!listed) {
-    return null;
-  }
-
-  await countEarlier(tx, { now, organizationId, personId: listed.id, userId: account.id });
-  return listed;
+  return listed
+    ? enterInvited(tx, { invited: listed, locale, now, organizationId, userId: account.id })
+    : openMine(tx, { now, organizationId, userId: account.id });
 }
 
 async function join(
@@ -114,10 +105,9 @@ async function join(
   }: Asking,
 ): Promise<Joined> {
   const client = systemDb(tx, organizationId);
-  const listed = await findListed(tx, { account, now, organizationId });
+  const opened = await enterKnown(tx, { account, locale, now, organizationId });
 
-  if (listed) {
-    const opened = await openStay(tx, { now, organizationId, personId: listed.id });
+  if (opened) {
     return toJoined(tx, { opened, organizationId });
   }
 

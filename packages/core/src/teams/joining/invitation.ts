@@ -10,9 +10,9 @@ import { matching } from "../access/matching";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { isClosedOnceSettled } from "../people/keep-owned";
-import { openStay } from "../people/stays";
-import { countEarlier } from "../work/count-earlier";
+import { enterInvited } from "./_utils/enter-invited";
 import { findInviter } from "./_utils/find-inviter";
+import { openMine } from "./_utils/open-mine";
 import { readAccount } from "./_utils/read-account";
 import { type Waiting, readWhatWaits } from "./_utils/read-what-waits";
 import { type Joined, toJoined } from "./ask-to-join";
@@ -161,7 +161,10 @@ async function findUserId(person: Pick<TeamsPerson, "email" | "name">): Promise<
   return userId;
 }
 
-/** Once, by a press. They read what the page was in, unless whoever brought them said. */
+/**
+ * Once, by a press, and it's a yes, also for somebody who asked to join before. They read what the page was in, unless
+ * whoever brought them said.
+ */
 export async function acceptInvitation(
   token: string,
   locale: SupportedLocale,
@@ -169,7 +172,7 @@ export async function acceptInvitation(
   const invited = await findInvited(token, new Date());
 
   if (!invited) {
-    return { status: "ended" };
+    return (await findOwn(token)) ?? { status: "ended" };
   }
 
   const userId = await findUserId(invited);
@@ -188,38 +191,29 @@ export async function acceptInvitation(
     const now = new Date();
     const client = systemDb(tx, organizationId);
 
-    const mine = await client.query.teamsPeople.findFirst({
-      where: { leftOn: { isNull: true }, userId },
-    });
+    const [taken] = await client
+      .update(tables.teamsPeople)
+      .set({ inviteUsedAt: now })
+      .where(
+        matching.teamsPeople({
+          id: personId,
+          inviteDigest: digestToken(token),
+          inviteEndsAt: { gt: now },
+          inviteUsedAt: { isNull: true },
+          leftOn: { isNull: true },
+          userId: { isNull: true },
+        }),
+      )
+      .returning();
 
-    if (mine) {
-      const opened = await openStay(tx, { now, organizationId, personId: mine.id });
-      return toJoined(tx, { opened, organizationId });
-    }
+    const opened = taken
+      ? await enterInvited(tx, { invited: taken, locale, now, organizationId, userId })
+      : await openMine(tx, { now, organizationId, userId });
 
-    const count =
-      (
-        await client
-          .update(tables.teamsPeople)
-          .set({ inviteUsedAt: now, language: invited.language ?? locale, userId })
-          .where(
-            matching.teamsPeople({
-              id: personId,
-              inviteDigest: digestToken(token),
-              inviteEndsAt: { gt: now },
-              inviteUsedAt: { isNull: true },
-              leftOn: { isNull: true },
-              userId: { isNull: true },
-            }),
-          )
-      ).rowCount ?? 0;
-
-    if (count === 0) {
+    if (!opened) {
       return { status: "ended" };
     }
 
-    await countEarlier(tx, { now, organizationId, personId, userId });
-    const opened = await openStay(tx, { now, organizationId, personId });
     return toJoined(tx, { opened, organizationId });
   });
 
