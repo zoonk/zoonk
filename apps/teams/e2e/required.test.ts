@@ -1,64 +1,7 @@
-import { type BrowserContext } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
-import { signInNewPerson } from "./account";
-import { startPaying } from "./paying";
-
-const FIRST_DAY = new Date("2026-03-02");
-
-async function openShop({
-  baseURL,
-  context,
-}: {
-  baseURL: string | undefined;
-  context: BrowserContext;
-}): Promise<string> {
-  const email = await signInNewPerson({ baseURL, context, name: "Maya Torres" });
-
-  const user = foundRow(
-    await db.query.users.findFirst({ columns: { id: true }, where: { email } }),
-  );
-
-  const address = `finch-${uniqueTag()}`;
-  const joined = { approvedAt: FIRST_DAY, firstDay: FIRST_DAY };
-
-  const { id: organizationId } = foundRow(
-    await db
-      .insert(tables.organizations)
-      .values({ kind: "teams", name: address, slug: address })
-      .returning(),
-  );
-
-  await db
-    .insert(tables.teamsCompanies)
-    .values({
-      address,
-      country: "US",
-      languages: ["en"],
-      organizationId,
-      region: "NY",
-      timeZone: "America/New_York",
-    });
-
-  const people = await db
-    .insert(tables.teamsPeople)
-    .values([
-      { ...joined, email, name: "Maya Torres", organizationId, role: "owns", userId: user.id },
-      { ...joined, email: `carla-${address}@finch.example`, name: "Carla Mendes", organizationId },
-    ])
-    .returning();
-
-  if (people.length > 0) {
-    await db
-      .insert(tables.teamsStays)
-      .values(people.map(({ id: personId }) => ({ fromDay: FIRST_DAY, organizationId, personId })));
-  }
-
-  await startPaying(address);
-  return address;
-}
+import { openOwnCompany } from "./_test-utils/own-company";
 
 /** What was wrong in each record of a person, and whether it's the one that counts. */
 function listWhatCounts(spreadsheet: string, name: string): (string | undefined)[][] {
@@ -81,7 +24,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   context,
   page,
 }) => {
-  const address = await openShop({ baseURL, context });
+  const address = await openOwnCompany({ baseURL, context });
   const required = `/c/${address}/required`;
 
   await page.goto(`${required}/law/us-forklifts`);
@@ -208,7 +151,7 @@ test("a law's course asks who gets it first, and then what it needs from the com
   page,
 }) => {
   await writeOurCourse("us-ai-at-work");
-  const address = await openShop({ baseURL, context });
+  const address = await openOwnCompany({ baseURL, context });
 
   await page.goto(`/c/${address}/required/law/us-ai-at-work`);
   await page.getByRole("button", { name: "Give it to…" }).click();

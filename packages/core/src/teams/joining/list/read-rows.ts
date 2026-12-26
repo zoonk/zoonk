@@ -1,7 +1,11 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { parse } from "csv-parse/sync";
 import { readDataGrids } from "../../../library/data-tables/data-grids";
+import { parseDocument } from "../../../library/sources/parse-document";
+import { PAGE_BREAK } from "../../../library/sources/source-contract";
+import { readHeader } from "./column-words";
 import { type Rows } from "./cut-header";
 
 /** Named only when it came from a workbook. */
@@ -105,28 +109,73 @@ function shareRows(sheets: readonly Sheet[]): Sheet[] {
   });
 }
 
+type ListFile = { bytes: Uint8Array; contentType: string };
+
+function hasWords({ rows }: Sheet): boolean {
+  return rows.some((row) => row.some((cell) => cell.trim() !== ""));
+}
+
 /** Every sheet somebody sees in a workbook, or every table of another file. */
-export async function readFileRows(file: {
-  bytes: Uint8Array;
-  contentType: string;
-}): Promise<Sheet[]> {
+async function readTables(file: ListFile): Promise<Sheet[]> {
+  // PDF.js takes the bytes it's given with it, and they may be read once more.
+  const grids = await readDataGrids({
+    ...file,
+    bytes: Uint8Array.from(file.bytes),
+    isChecked: true,
+  });
+
+  return grids
+    .filter(({ sheet }) => !sheet?.isHidden)
+    .map(({ rows, sheet }) => ({
+      name: sheet?.name ?? null,
+      rows: rows.map((row) =>
+        row.map(({ covered, day, printed }) => (covered ? "" : (day ?? printed))),
+      ),
+    }))
+    .filter((sheet) => hasWords(sheet));
+}
+
+/** The text of a PDF has no columns: what's left to tell them apart is an address, or a line that only names them. */
+function cutColumns(line: string): string {
+  const words = line.split(" ");
+
+  return words.length > 1 && words.every((word) => readHeader(word))
+    ? words.join("\t")
+    : line.replace(/ +(?<email>\S+@\S+)(?: +|$)/u, "\t$<email>\t").trimEnd();
+}
+
+/** A list in Word is often lines with no table around them. */
+async function readLines(file: ListFile): Promise<Sheet[]> {
+  const { text } = await parseDocument({
+    ...file,
+    bytes: Uint8Array.from(file.bytes),
+    topic: "data",
+  });
+
+  const cut = (text ?? "")
+    .split(new RegExp(`[${PAGE_BREAK}\n]`, "u"))
+    .map((line) => (line.includes("\t") ? line : cutColumns(line)));
+
+  const lines = { name: null, rows: await readPastedRows(cut.join("\n")) };
+  return hasWords(lines) ? [lines] : [];
+}
+
+/** Null for a file we couldn't open, or found nothing written in, such as a scan. */
+export async function readFileRows(file: ListFile): Promise<Sheet[] | null> {
   if (TEXT_TYPES.has(file.contentType.split(";")[0] ?? "")) {
     return [{ name: null, rows: await readPastedRows(decodeText(file.bytes)) }];
   }
 
-  // oxlint-disable-next-line zoonk/no-silent-catch -- A file we can't read has no rows, and the page says so.
-  const { data: grids } = await safeAsync(() => readDataGrids(file));
+  const { data: sheets, error } = await safeAsync(async () => {
+    const tables = await readTables(file);
+    return tables.length > 0 ? tables : readLines(file);
+  });
 
-  return shareRows(
-    (grids ?? [])
-      .filter(({ sheet }) => !sheet?.isHidden)
-      .map(({ rows, sheet }) => ({
-        name: sheet?.name ?? null,
-        rows: rows.map((row) =>
-          row.map(({ covered, day, printed }) => (covered ? "" : (day ?? printed))),
-        ),
-      })),
-  );
+  if (error) {
+    reportFailure("Somebody's list couldn't be opened", { error: withoutPayload(error) });
+  }
+
+  return sheets?.length ? shareRows(sheets) : null;
 }
 
 const UTF16 = ["utf-16le", "utf-16be"] as const;

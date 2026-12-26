@@ -1,4 +1,7 @@
+import { readFile } from "node:fs/promises";
+import { extname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DOCX_CONTENT_TYPE, PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
 import { type KnownPerson } from "./find-change";
 import { planList } from "./plan-list";
 import { readPeopleSheets } from "./read-people-sheets";
@@ -6,6 +9,17 @@ import { readFileRows, readPastedRows } from "./read-rows";
 
 async function readList(text: string, country = "US", teams: readonly string[] = []) {
   return readPeopleSheets([{ name: null, rows: await readPastedRows(text) }], { country, teams });
+}
+
+const TYPES: Readonly<Record<string, string>> = {
+  ".docx": DOCX_CONTENT_TYPE,
+  ".pdf": PDF_CONTENT_TYPE,
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+
+async function openFixture(name: string) {
+  const file = await readFile(join(import.meta.dirname, "_test-fixtures", name));
+  return { bytes: new Uint8Array(file), contentType: TYPES[extname(name)] ?? "" };
 }
 
 const FINCH = `
@@ -51,6 +65,35 @@ describe("reading a list of people", () => {
       ]);
     },
   );
+
+  it.each(["people.xlsx", "people.docx", "people.pdf", "lines.docx", "lines.pdf"])(
+    "reads the people in %s, as Office saves it",
+    async (name) => {
+      const sheets = await readFileRows(await openFixture(name));
+      const people = readPeopleSheets(sheets ?? [], { country: "GB", teams: [] });
+
+      expect(people.map(({ email, name: person }) => [person, email])).toStrictEqual(
+        name.startsWith("lines")
+          ? [
+              ["Anna Bell", "anna@x.test"],
+              ["Carl Dean", "carl@x.test"],
+              ["Eva Fox", "eva@x.test"],
+            ]
+          : [
+              ["Margaret Hughes", "margaret.hughes@oakfield.example"],
+              ["Joanne Walker", "joanne.walker@oakfield.example"],
+              ["David Okafor", "david.okafor@oakfield.example"],
+            ],
+      );
+    },
+  );
+
+  it("says it couldn't open a broken file, never that nobody is in it", async () => {
+    const { bytes, contentType } = await openFixture("people.xlsx");
+    const half = bytes.slice(0, bytes.length / 2);
+
+    await expect(readFileRows({ bytes: half, contentType })).resolves.toBeNull();
+  });
 
   it("finds the columns under two rows of headers and copies each line", async () => {
     const people = await readList(FINCH);
