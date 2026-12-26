@@ -85,7 +85,7 @@ async function joinFacts(
       inviteUsedAt: invited.inviteUsedAt,
       language: kept.language ?? gone.language,
       linkId: kept.linkId ?? gone.linkId,
-      name: isWholeName(mine.name) ? mine.name : invited.name,
+      name: pickName({ invited, mine }),
       number: kept.number ?? gone.number,
       place: kept.place ?? gone.place,
       userId,
@@ -104,6 +104,11 @@ async function removeEmpty(db: SystemDb, personId: string): Promise<void> {
       .delete(tables.teamsPeople)
       .where(matching.teamsPeople({ ...NAMED_NOWHERE, id: personId, stays: false, works: false }));
   }
+}
+
+/** What somebody calls themselves, unless it's one word: a record of training needs a whole name. */
+export function pickName({ invited, mine }: Record<"invited" | "mine", { name: string }>): string {
+  return isWholeName(mine.name) ? mine.name : invited.name;
 }
 
 /**
