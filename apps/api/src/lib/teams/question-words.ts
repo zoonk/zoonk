@@ -45,13 +45,13 @@ export async function writeQuestion({
 
 export async function writeAnswer({
   company,
-  facts: { answer, by, question, title },
+  facts: { answer, by, path, question, title },
   locale,
 }: Written<"answer">): Promise<MessageWords> {
   const t = await getExtracted({ locale });
 
   return {
-    action: await openAt({ company, locale }),
+    action: await openAt({ company, locale, path }),
     lines: [
       t({
         description: "Email. Shows back the question somebody asked about a course.",

@@ -143,7 +143,7 @@ export async function writeProof(
       textHashes: [
         ...new Set([
           ...parts.flatMap(({ textHash }) => textHash ?? []),
-          ...(signature?.policy ? [signature.policy.textHash] : []),
+          ...[signature?.words, signature?.policy].flatMap((read) => read?.textHash ?? []),
         ]),
       ],
       title: training.title,

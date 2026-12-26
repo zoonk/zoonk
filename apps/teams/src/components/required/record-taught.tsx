@@ -1,6 +1,7 @@
 "use client";
 
 import { type LawGroup, PickLawGroup } from "@/components/give/pick-law-group";
+import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
 import { recordTaughtAction } from "@/lib/actions/proof-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -116,6 +117,7 @@ export function RecordTaught({
   // Only whoever is on the list now: somebody recorded a moment ago has left it.
   const there = listed.filter(({ id }) => here.has(id));
   const { at, by, day } = taught;
+  useStayOnEscape(!after && (at !== "" || by !== "" || here.size > 0 || photo !== null));
 
   /** A big class is saved in parts. Whoever is saved leaves the list, so pressing again records nobody twice. */
   const saveAll = async () => {

@@ -19,6 +19,7 @@ import { MAX_REQUEST_FILE_BYTES } from "@zoonk/utils/upload";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useStayOnEscape } from "./use-stay-on-escape";
 
 type OnSend = (form: FormData) => void;
 
@@ -117,6 +118,7 @@ export function PasteList({
   const t = useExtracted();
   const id = useId();
   const [text, setText] = useState("");
+  useStayOnEscape(text.trim() !== "");
 
   return (
     <PageSection>

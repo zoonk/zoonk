@@ -1,3 +1,4 @@
+import { useAsked } from "@/components/given/asked-words";
 import { type seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
@@ -42,8 +43,7 @@ function usePartLabels(): Record<keyof Left["part"]["words"], string> {
   };
 }
 
-export function FromCompany({ part: { words } }: Pick<Left, "part">) {
-  const t = useExtracted();
+export function CompanyWordsList({ part: { words } }: Pick<Left, "part">) {
   const labels = usePartLabels();
 
   const said = Object.entries(labels).flatMap(([need, label]) => {
@@ -52,23 +52,25 @@ export function FromCompany({ part: { words } }: Pick<Left, "part">) {
   });
 
   return (
-    said.length > 0 && (
+    <dl className="flex flex-col gap-4">
+      {said.map(({ label, line }) => (
+        <div className="flex flex-col gap-0.5" key={label}>
+          <dt className="text-muted-foreground text-sm">{label}</dt>
+          <dd className="wrap-anywhere whitespace-pre-line">{line}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function FromCompany({ part }: Pick<Left, "part">) {
+  const { companyWords } = useAsked();
+
+  return (
+    Object.keys(part.words).length > 0 && (
       <section className="flex flex-col gap-4">
-        <PageSectionTitle>
-          {t({
-            description:
-              "Over what a company wrote for its people about a course, such as who to tell and where the exits are.",
-            message: "From your company",
-          })}
-        </PageSectionTitle>
-        <dl className="flex flex-col gap-4 text-sm">
-          {said.map(({ label, line }) => (
-            <div className="flex flex-col gap-0.5" key={label}>
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="whitespace-pre-line">{line}</dd>
-            </div>
-          ))}
-        </dl>
+        <PageSectionTitle>{companyWords.title}</PageSectionTitle>
+        <CompanyWordsList part={part} />
       </section>
     )
   );

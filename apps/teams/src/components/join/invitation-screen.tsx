@@ -4,7 +4,7 @@ import { GivenIcon } from "@/components/given/given-icon";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
-import { FIRST_PATH, getCompanyPath, getWaitingPath } from "@/lib/company-paths";
+import { getPathNext, getWaitingPath } from "@/lib/company-paths";
 import { type Invitation } from "@zoonk/core/teams/joining/invitation";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
@@ -33,6 +33,7 @@ export function InvitationScreen({
   company,
   loginHref,
   name,
+  next,
   pageHref,
   signedInAs,
   token,
@@ -43,6 +44,8 @@ export function InvitationScreen({
   /** For an email that has an account already, which comes back here signed in. */
   loginHref: string;
   name: string;
+  /** The page the email was about. */
+  next?: string;
   pageHref: string;
   /** The account a press would use, when it isn't the one it was sent to. */
   signedInAs: string | null;
@@ -59,7 +62,7 @@ export function InvitationScreen({
       const { data: used } = await safeAsync(() => acceptInvitationAction(token, locale));
 
       if (used?.status === "in") {
-        router.replace(getCompanyPath(used.address, FIRST_PATH));
+        router.replace(getPathNext(used.address, next));
       } else if (used?.status === "waits") {
         router.replace(getWaitingPath(used.companyId));
       } else if (used?.status === "signIn") {

@@ -1,5 +1,6 @@
 "use server";
 
+import { showChange } from "@zoonk/core/cache/show-change";
 import { type NewCompany, openCompany } from "@zoonk/core/teams/company/open-company";
 import { readCompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { joinByDomain, joinWithLink } from "@zoonk/core/teams/joining/ask-to-join";
@@ -15,6 +16,19 @@ export async function readSiteAction(typed: Unchecked<string>) {
 export async function openCompanyAction(company: Unchecked<NewCompany>) {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own schema reads it.
   return openCompany(company as NewCompany);
+}
+
+/** Pages they opened before still say they aren't in. */
+async function showJoined<Answer extends { status: string }>(
+  joining: Promise<Answer>,
+): Promise<Answer> {
+  const joined = await joining;
+
+  if (joined.status === "in") {
+    showChange();
+  }
+
+  return joined;
 }
 
 type Asked = {
@@ -36,7 +50,7 @@ export async function joinByDomainAction(address: Unchecked<string>, asked: Unch
   const person = readAsked(asked);
 
   return typeof address === "string" && person
-    ? joinByDomain({ address, ...person })
+    ? showJoined(joinByDomain({ address, ...person }))
     : { status: "ended" as const };
 }
 
@@ -45,7 +59,7 @@ export async function enterListedAction(
   locale: Unchecked<SupportedLocale>,
 ) {
   return typeof address === "string" && typeof locale === "string" && isValidLocale(locale)
-    ? enterListed({ address, locale })
+    ? showJoined(enterListed({ address, locale }))
     : { status: "ended" as const };
 }
 
@@ -53,7 +67,7 @@ export async function joinWithLinkAction(token: Unchecked<string>, asked: Unchec
   const person = readAsked(asked);
 
   return typeof token === "string" && person
-    ? joinWithLink({ ...person, token })
+    ? showJoined(joinWithLink({ ...person, token }))
     : { status: "ended" as const };
 }
 
@@ -62,6 +76,6 @@ export async function acceptInvitationAction(
   locale: Unchecked<SupportedLocale>,
 ) {
   return typeof token === "string" && typeof locale === "string" && isValidLocale(locale)
-    ? acceptInvitation(token, locale)
+    ? showJoined(acceptInvitation(token, locale))
     : { status: "ended" as const };
 }

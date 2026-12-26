@@ -134,7 +134,7 @@ export async function addTheirs(
 export type OpenWork = Awaited<ReturnType<typeof readOpenWorks>>[number];
 
 /**
- * A lesson, a practice, a policy they signed, the day somebody taught it. A sheet signed by hand only says it
+ * A lesson, a practice, what the company wrote for them, a policy they signed, the day somebody taught it. A sheet signed by hand only says it
  * happened, so the day its photo came in is never one. Null while nothing of it happened.
  */
 export function findLastDay({
@@ -143,11 +143,11 @@ export function findLastDay({
   work,
 }: Pick<OpenWork, "company" | "parts" | "work">): Date | null {
   const toDay = (moment: Date) => getCompanyDay(company, moment);
-  const signed = signatureSchema.safeParse(work.signature).data?.policy;
+  const { policy, words } = signatureSchema.safeParse(work.signature).data ?? {};
 
   const days = [
     ...parts.flatMap(({ doneAt }) => (doneAt ? [toDay(doneAt)] : [])),
-    ...(signed ? [new Date(signed.on)] : []),
+    ...[policy, words].flatMap((read) => (read ? [new Date(read.on)] : [])),
     ...[work.practicedOn, work.taughtOn].flatMap((day) => day ?? []),
   ];
 

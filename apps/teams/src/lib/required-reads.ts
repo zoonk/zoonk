@@ -4,7 +4,7 @@ import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { listInspectorLinks, readInspectorFile } from "@zoonk/core/teams/proof/inspector";
 import { listPastLists, readPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { listSentCertificates, seeMyCertificates } from "@zoonk/core/teams/proof/sent-certificates";
-import { seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
+import { seeCompanyWords, seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
 import { seeLawChange } from "@zoonk/core/teams/required/law-changes";
 import { readLawList } from "@zoonk/core/teams/required/law-list";
 import { listRequired } from "@zoonk/core/teams/required/list-required";
@@ -74,6 +74,11 @@ export async function getInspectorLinks(company: string) {
 export async function getWhatsLeft(company: string, workId: string) {
   "use cache: private";
   return readyOrMissing(await askOwn(seeWhatsLeft, { company, input: { workId } }));
+}
+
+export async function getCompanyWords(company: string, workId: string) {
+  "use cache: private";
+  return readyOrMissing(await askOwn(seeCompanyWords, { company, input: { workId } }));
 }
 
 export async function getMyCertificates(company: string) {

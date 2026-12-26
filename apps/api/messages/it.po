@@ -1062,6 +1062,13 @@ msgctxt "hJfIjT"
 msgid "{company} is close to the AI it can use for now"
 msgstr "{company} si avvicina al massimo di IA che può usare per ora"
 
+#. Small print of an email that signs somebody in. {name} is who it's for.
+#: src/lib/teams/message-email.ts
+#: src/lib/teams/message-words.ts
+msgctxt "N9yuB8"
+msgid "For {name}. The link works once, in the next 14 days."
+msgstr "Per {name}. Il link funziona una sola volta, entro i prossimi 14 giorni."
+
 #. Button in an email: opens the company's page.
 #: src/lib/teams/message-parts.ts
 #: src/lib/teams/message-words.ts
@@ -1135,11 +1142,17 @@ msgctxt "8Oq6oF"
 msgid "It’s for {day}."
 msgstr "È per {day}."
 
-#. Email to somebody new at a company. {title} is their first course.
+#. Email to somebody new at a company. {day} is their first day of work, such as Monday, January 4.
 #: src/lib/teams/message-words.ts
-msgctxt "l9mcCz"
-msgid "Your first course is {title}."
-msgstr "Il tuo primo corso è {title}."
+msgctxt "cjB6cW"
+msgid "You start on {day}."
+msgstr ""
+
+#. Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.
+#: src/lib/teams/message-words.ts
+msgctxt "NwJdkA"
+msgid "Waiting for you: {titles}."
+msgstr ""
 
 #. Email to somebody new at a company. {names} is one or two people they can turn to.
 #: src/lib/teams/message-words.ts
@@ -1152,12 +1165,6 @@ msgstr "Se hai una domanda, chiedi a {names}."
 msgctxt "lmWu06"
 msgid "From {from}, for {name}. The link works once, in the next 14 days."
 msgstr "Da {from}, per {name}. Il link funziona una sola volta, entro i prossimi 14 giorni."
-
-#. Small print of an email that signs somebody in. {name} is who it's for.
-#: src/lib/teams/message-words.ts
-msgctxt "N9yuB8"
-msgid "For {name}. The link works once, in the next 14 days."
-msgstr "Per {name}. Il link funziona una sola volta, entro i prossimi 14 giorni."
 
 #. Email subject. {company} is the company somebody starts at.
 #: src/lib/teams/message-words.ts

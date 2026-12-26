@@ -19,6 +19,7 @@ export function KnownCompany({
   children,
   companies,
   disabled = false,
+  next,
   onJoin,
   onOpenAnother,
   toTitle,
@@ -27,13 +28,16 @@ export function KnownCompany({
   children?: React.ReactNode;
   companies: CompanyStart["opened"];
   disabled?: boolean;
+  /** The page they came for, which opens once they're in. */
+  next?: string;
   onJoin: (address: string) => Promise<Joined>;
-  onOpenAnother: () => void;
+  /** Left out where they came for this company alone. */
+  onOpenAnother?: () => void;
   toTitle: (company: string) => string;
 }) {
   const t = useExtracted();
   const [address, setAddress] = useState(companies[0]?.address ?? "");
-  const { join, pending } = useJoin();
+  const { join, pending } = useJoin(next);
   const picked = companies.find((company) => company.address === address);
 
   return (
@@ -42,9 +46,11 @@ export function KnownCompany({
         <BottomBar>
           <BottomBarActions
             secondary={
-              <Button disabled={pending} onClick={onOpenAnother} type="button" variant="outline">
-                {t("Open another company")}
-              </Button>
+              onOpenAnother && (
+                <Button disabled={pending} onClick={onOpenAnother} type="button" variant="outline">
+                  {t("Open another company")}
+                </Button>
+              )
             }
           >
             <EnterButton

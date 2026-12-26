@@ -1,6 +1,7 @@
 "use client";
 
 import { YesNo } from "@/components/steps/list-parts";
+import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
 import { addPastTrainingAction, undoPastTrainingAction } from "@/lib/actions/required-actions";
 import { getRequiredPath } from "@/lib/required-paths";
@@ -66,6 +67,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
   const { change, pending } = useChange();
   const choices = usePastChoices(list);
   const { doubts, isAdded, kinds, trainings } = list;
+  useStayOnEscape(!isAdded);
 
   const add = () =>
     change(() => addPastTrainingAction({ company, input: choices.input }), {

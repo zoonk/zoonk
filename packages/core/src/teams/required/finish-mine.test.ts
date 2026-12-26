@@ -7,6 +7,7 @@ import { certificateOf } from "../_test-utils/files-of";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { companyDb } from "../access/company-db";
 import { endStay } from "../people/stays";
+import { readInspectorFile } from "../proof/inspector";
 import {
   answerCertificate,
   listSentCertificates,
@@ -16,7 +17,7 @@ import {
 import { seeHome } from "../results/see-home";
 import { giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
-import { seeWhatsLeft, signPolicy } from "./finish-mine";
+import { sayWordsRead, seeCompanyWords, seeWhatsLeft, signPolicy } from "./finish-mine";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./questions";
 import { readRequired } from "./read-required";
 
@@ -93,7 +94,46 @@ function whatsLeft(world: TeamsWorld, workId: string) {
   return get(world, { as: "nina", capability: seeWhatsLeft, sent: { workId } });
 }
 
+async function readTheirWords(world: TeamsWorld, workId: string) {
+  const { hash: textHash } = await get(world, {
+    as: "nina",
+    capability: seeCompanyWords,
+    sent: { workId },
+  });
+
+  return {
+    said: await get(world, { as: "nina", capability: sayWordsRead, sent: { textHash, workId } }),
+    textHash,
+  };
+}
+
 describe("what’s left after the lessons", () => {
+  it("is what her company wrote, before anything else, and words it changed are read again", async () => {
+    const { trainingId, workId, world } = await makeChicago(171);
+
+    await expect(whatsLeft(world, workId)).resolves.toMatchObject({
+      waitsFor: ["companyWords", "signature"],
+    });
+
+    const { said, textHash } = await readTheirWords(world, workId);
+
+    expect(said).toStrictEqual({ isDone: false });
+    await expect(whatsLeft(world, workId)).resolves.toMatchObject({ waitsFor: ["signature"] });
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ companyFacts: { words: { reportingChannel: "Ask for Elena at the desk" } } })
+      .where(eq(tables.teamsTrainings.id, trainingId));
+
+    await expect(whatsLeft(world, workId)).resolves.toMatchObject({
+      waitsFor: ["companyWords", "signature"],
+    });
+
+    await expect(
+      ask(world, { as: "nina", capability: sayWordsRead, sent: { textHash, workId } }),
+    ).resolves.toStrictEqual({ reason: "wordsChanged", status: "refused" });
+  });
+
   it("is the time her city fixes and her company’s policy, and signing alone doesn’t end it", async () => {
     const { policyHash, workId, world } = await makeChicago(38);
     const left = await whatsLeft(world, workId);
@@ -104,7 +144,7 @@ describe("what’s left after the lessons", () => {
       part: { words: { reportingChannel: "The form by the lockers" } },
       policy: { hash: policyHash, words: POLICY },
       time: { done: 38, least: 120 },
-      waitsFor: ["time", "signature"],
+      waitsFor: ["companyWords", "time", "signature"],
     });
 
     const sign = { how: "typed", name: "Nina Park", workId };
@@ -121,11 +161,15 @@ describe("what’s left after the lessons", () => {
       get(world, { as: "nina", capability: signPolicy, sent: { ...sign, textHash: policyHash } }),
     ).resolves.toStrictEqual({ isDone: false });
 
+    await readTheirWords(world, workId);
+
     await expect(whatsLeft(world, workId)).resolves.toMatchObject({ waitsFor: ["time"] });
   });
 
   it("ends with a finger’s signature, and the company hears the time was reached, never how long", async () => {
     const { policyHash, trainingId, workId, world } = await makeChicago(171);
+
+    const { textHash: wordsHash } = await readTheirWords(world, workId);
 
     const drawn = {
       drawing: "M10 60 L40 20 L70 90",
@@ -159,8 +203,12 @@ describe("what’s left after the lessons", () => {
     expect(proof).toMatchObject({
       minimumMet: true,
       signature: { policy: { drawing, how, name, textHash } },
-      textHashes: ["words", policyHash],
+      textHashes: ["words", wordsHash, policyHash],
     });
+
+    const { words } = await get(world, { capability: readInspectorFile, sent: { shown: {} } });
+
+    expect(words.map((text) => text.words)).toContain("The form by the lockers");
 
     const seen = await get(world, { capability: readRequired, sent: { trainingId } });
 

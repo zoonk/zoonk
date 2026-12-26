@@ -6,6 +6,14 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/(app)/c/[company]/(places)/[...missing]/page.tsx
+#: src/app/[lang]/(app)/not-found.tsx
+#: src/app/global-not-found.tsx
+#: src/components/not-found-screen.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "페이지를 찾을 수 없어요"
+
 #: src/app/[lang]/(app)/c/[company]/(places)/approve/[proposal]/page.tsx
 msgctxt "qQ2x_R"
 msgid "From your AI"
@@ -307,6 +315,12 @@ msgstr "신규 입사자"
 msgctxt "gUISau"
 msgid "Your first month"
 msgstr "나의 첫 달"
+
+#. Title of a page that is over, such as one an old email leads to, about a course that was taken back.
+#: src/app/[lang]/(app)/c/[company]/(places)/not-found.tsx
+msgctxt "lSepRJ"
+msgid "This isn’t here anymore"
+msgstr ""
 
 #. Title of a new person's page, on their first day at a company.
 #. {name} is the first name of somebody new at a company.
@@ -783,7 +797,7 @@ msgstr "직접 해보기"
 
 #. A button. Opens a course's page, which says what's left of it.
 #: src/app/[lang]/(app)/c/[company]/(task)/finish/[work]/page.tsx
-#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
 msgctxt "C8YQYg"
 msgid "What’s left"
 msgstr "남은 내용"
@@ -792,6 +806,13 @@ msgstr "남은 내용"
 msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "레슨"
+
+#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
+#: src/app/[lang]/(app)/c/[company]/(task)/learn/[given]/from-company/page.tsx
+#: src/components/given/asked-words.ts
+msgctxt "Wz31w2"
+msgid "From your company"
+msgstr "소속 기업의 안내"
 
 #: src/app/[lang]/(app)/c/[company]/(task)/practice/[situation]/colleague/page.tsx
 #: src/components/practice/situation-screen.tsx
@@ -857,17 +878,18 @@ msgctxt "FMhPQ6"
 msgid "Certificate"
 msgstr "인증서"
 
-#. Leads to somebody's own company.
-#: src/app/[lang]/(app)/error.tsx
-#: src/app/[lang]/(app)/not-found.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "오늘로 이동"
-
+#: src/app/[lang]/(app)/enter/[company]/page.tsx
 #: src/app/[lang]/(app)/i/[token]/page.tsx
 msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "환영합니다"
+
+#. Leads to somebody's own company.
+#: src/app/[lang]/(app)/error.tsx
+#: src/components/app/nothing-here.tsx
+msgctxt "4IVFWL"
+msgid "Go to Today"
+msgstr "오늘로 이동"
 
 #. Title of the page a link in a group chat opens.
 #: src/app/[lang]/(app)/j/[token]/page.tsx
@@ -907,13 +929,6 @@ msgstr "알림"
 msgctxt "lvutaP"
 msgid "Your company"
 msgstr "내 기업"
-
-#: src/app/[lang]/(app)/not-found.tsx
-#: src/app/global-not-found.tsx
-#: src/components/not-found-screen.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
-msgstr "페이지를 찾을 수 없어요"
 
 #: src/app/[lang]/(app)/signed-out/page.tsx
 #: src/components/app/sign-in-gate.tsx
@@ -1254,6 +1269,8 @@ msgstr "이미지 만들기"
 #. Goes on with something approved that stopped.
 #. A button. Goes back to a course's lessons.
 #: src/components/approve/decision-bar.tsx
+#: src/components/lesson/use-next.ts
+#: src/components/required/company-words.tsx
 #: src/components/required/finish-work.tsx
 msgctxt "RTVXrA"
 msgid "Go on"
@@ -5080,17 +5097,6 @@ msgctxt "2T_YHJ"
 msgid "{count, plural, one {# to see again} other {# to see again}}"
 msgstr "{count, plural, other {다시 볼 문제 #개}}"
 
-#: src/components/lesson/lesson-end.tsx
-msgctxt "UI79fv"
-msgid "Next lesson"
-msgstr "다음 레슨"
-
-#. A button. Opens a conversation to practice, the last part of a course.
-#: src/components/lesson/lesson-end.tsx
-msgctxt "vM7I9_"
-msgid "Practice it"
-msgstr "연습하기"
-
 #. [button] Leaves a finished lesson for the Today page.
 #. [button] Leaves a finished screen.
 #: src/components/lesson/lesson-end.tsx
@@ -5127,6 +5133,12 @@ msgstr "혼자서 계속 배우기"
 msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "여기서 학습한 내용은 그곳에 표시되지 않아요"
+
+#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/use-next.ts
+msgctxt "UI79fv"
+msgid "Next lesson"
+msgstr "다음 레슨"
 
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "57Hm5c"
@@ -5170,6 +5182,12 @@ msgstr "더 자세히 설명해 주세요"
 msgctxt "KPsIMl"
 msgid "Give me another example"
 msgstr "다른 예를 들어 주세요"
+
+#. A button. Opens a conversation to practice, the last part of a course.
+#: src/components/lesson/use-next.ts
+msgctxt "vM7I9_"
+msgid "Practice it"
+msgstr "연습하기"
 
 #: src/components/library/course-choice.tsx
 msgctxt "Do1Pfd"
@@ -6671,6 +6689,12 @@ msgstr "단체 채팅방에 링크 보내기"
 msgctxt "4QAMWH"
 msgid "We couldn’t find any names there. Try a list with a name on each line."
 msgstr "이름을 찾지 못했어요. 한 줄에 이름이 하나씩 있는 명단으로 다시 시도해 보세요."
+
+#: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
+msgctxt "Qcu4rz"
+msgid "We couldn’t open that file. Save it again as an Excel file, or paste your list."
+msgstr ""
 
 #: src/components/people/bring-people.tsx
 msgctxt "UHlcN-"
@@ -8828,6 +8852,13 @@ msgctxt "Un1QQR"
 msgid "It’s good"
 msgstr "인정하기"
 
+#. A company changed its policy while somebody was reading it.
+#: src/components/required/company-words.tsx
+#: src/components/required/finish-work.tsx
+msgctxt "PxAcPm"
+msgid "Your company just changed these words. Read them again."
+msgstr "방금 회사에서 이 내용을 변경했어요. 다시 읽어 주세요."
+
 #. [profile-or-buddy-name] A field: somebody's name on their training record.
 #. [profile-or-buddy-name] A field: somebody's name.
 #. [profile-or-buddy-name] Over people's names.
@@ -9079,12 +9110,6 @@ msgctxt "BJKVSX"
 msgid "See your certificate"
 msgstr "인증서 보기"
 
-#. A company changed its policy while somebody was reading it.
-#: src/components/required/finish-work.tsx
-msgctxt "PxAcPm"
-msgid "Your company just changed these words. Read them again."
-msgstr "방금 회사에서 이 내용을 변경했어요. 다시 읽어 주세요."
-
 #. A button. Signs a company's policy after reading it.
 #: src/components/required/finish-work.tsx
 msgctxt "XBrELa"
@@ -9150,12 +9175,6 @@ msgstr "주의해야 할 위험"
 msgctxt "JFdOKH"
 msgid "Where we work"
 msgstr "우리가 일하는 곳"
-
-#. Over what a company wrote for its people about a course, such as who to tell and where the exits are.
-#: src/components/required/from-company.tsx
-msgctxt "Wz31w2"
-msgid "From your company"
-msgstr "소속 기업의 안내"
 
 #. A button. Makes a link to records of training that ends after some days.
 #: src/components/required/inspector-links.tsx

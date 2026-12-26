@@ -29,7 +29,16 @@ export type DataGrid = {
   sheet?: { isHidden: boolean; name: string };
 };
 
-type DocumentBytes = { bytes: Uint8Array; charset?: string | null; contentType: string };
+type DocumentBytes = {
+  bytes: Uint8Array;
+  charset?: string | null;
+  contentType: string;
+  /**
+   * Somebody checks every row before it counts. So a table that only the layout of a PDF shows is one too, and
+   * so is a single column.
+   */
+  isChecked?: boolean;
+};
 
 const MAX_GRIDS = 12;
 const MAX_ROWS = 5000;
@@ -301,11 +310,13 @@ function officeNodeToGrid(node: OfficeContentNode): DataGrid {
 async function readOfficeGrids({
   bytes,
   fileType,
+  isChecked,
 }: {
   bytes: Uint8Array;
   fileType: SupportedFileType;
+  isChecked: boolean;
 }): Promise<DataGrid[]> {
-  const tagged = fileType === "pdf" ? await listTaggedTables(bytes) : null;
+  const tagged = fileType === "pdf" && !isChecked ? await listTaggedTables(bytes) : null;
 
   if (tagged && !tagged.some((page) => page.length > 0)) {
     return [];
@@ -321,6 +332,7 @@ async function readOfficeGrids({
   });
 
   if (
+    !isChecked &&
     ast.warnings.some((warning) => warning.code === OfficeWarningType.PDF_STRUCT_TREE_UNRELIABLE)
   ) {
     return [];
@@ -361,6 +373,7 @@ export async function readDataGrids(document: DocumentBytes): Promise<DataGrid[]
         )
       : document.bytes;
 
-  const grids = await readOfficeGrids({ bytes, fileType });
-  return grids.filter((grid) => hasShape(grid)).slice(0, MAX_GRIDS);
+  const { isChecked = false } = document;
+  const grids = await readOfficeGrids({ bytes, fileType, isChecked });
+  return grids.filter((grid) => isChecked || hasShape(grid)).slice(0, MAX_GRIDS);
 }

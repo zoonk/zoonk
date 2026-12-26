@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cookies } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -12,6 +14,7 @@ import { digestToken } from "../joining/tokens";
 import { pickLanguage } from "../people/pick-language";
 import { changeWorkingHours } from "./change-working-hours";
 import { FIRST_DAY_CAME, oweMessage, oweMessages } from "./owe-message";
+import { toNudgeAbout } from "./read-work-messages";
 import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
 
 const WORKING = new Date("2026-06-03T14:00:00Z");
@@ -129,6 +132,50 @@ describe("messages of a company", () => {
     await expect(zoneAfter("maya", "Europe/London")).resolves.toBe("Europe/London");
   });
 
+  it("leaves by new hours when it waited for the old ones, and one for a day keeps its day", async () => {
+    const world = await makeTeamsWorld();
+    const { maya, nina, noah } = world.people;
+    const now = new Date();
+
+    const isoDay = ((getDateInTimeZone({ date: now, timeZone: "UTC" }).getUTCDay() + 6) % 7) + 1;
+    const always = { from: "00:00", to: "23:59" };
+
+    const notToday = [1, 2, 3, 4, 5, 6, 7].filter(
+      (day) => day !== isoDay && day !== (isoDay % 7) + 1,
+    );
+
+    await world.db
+      .update(tables.teamsCompanies)
+      .set({ timeZone: "UTC", workingHours: { days: notToday, ...always } });
+
+    const nextWeek = new Date(now.getTime() + 7 * MS_PER_DAY);
+
+    await db.transaction(async (tx) => {
+      await oweMessage(tx, { about: "x", kind: "notice", personId: nina.id });
+
+      await oweMessage(tx, {
+        about: maya.id,
+        kind: "notice",
+        notBefore: nextWeek,
+        personId: noah.id,
+      });
+    });
+
+    const [held, later] = await readMessages(world);
+
+    expect(held && held.notBefore > now).toBe(true);
+
+    await get(world, {
+      capability: changeWorkingHours,
+      sent: { groupId: null, hours: { days: [1, 2, 3, 4, 5, 6, 7], ...always } },
+    });
+
+    const [first, second] = await readMessages(world);
+
+    expect(first?.notBefore.getTime()).toBeLessThan(now.getTime() + MS_PER_DAY / 24);
+    expect(second?.notBefore).toStrictEqual(later?.notBefore);
+  });
+
   it("is taken once by runs that overlap, and comes back when the mail service refuses it", async () => {
     const world = await makeTeamsWorld();
     const { maya, nina } = world.people;
@@ -206,19 +253,110 @@ describe("messages of a company", () => {
 
     expect(taken?.facts).toStrictEqual({
       buddy: "Nina Park",
-      first: "Refunds after 30 days",
       from: "Maya Torres",
       lead: "Leo Martins",
-      path: expect.stringMatching(/^\/i\/[\w-]{43}$/u),
+      startsOn: null,
+      waits: ["Refunds after 30 days"],
     });
 
+    expect(taken?.wayIn).toMatch(/^\/i\/[\w-]{43}$/u);
+
     const person = await world.db.query.teamsPeople.findFirst({ where: { id: marcus.id } });
-    const token = taken?.kind === "invite" ? taken.facts.path.slice("/i/".length) : "";
+    const token = taken?.wayIn?.slice("/i/".length) ?? "";
 
     expect(person).toMatchObject({
       inviteDigest: digestToken(token),
       inviteEndsAt: new Date("2026-06-17T14:00:00Z"),
       inviteUsedAt: null,
+    });
+  });
+
+  it("sends one email until somebody is in, and after it only what's new, with a way in", async () => {
+    const world = await makeTeamsWorld();
+    const { marcus, maya } = world.people;
+
+    const { assignmentId } = foundRow(
+      await world.db.query.teamsWorks.findFirst({
+        where: { doneOn: { isNull: true }, personId: marcus.id },
+      }),
+    );
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ userId: null })
+      .where(eq(tables.teamsPeople.id, marcus.id));
+
+    const send = async (
+      now: Date,
+      owed: { about: string; kind: "given" | "invite" | "nudge"; words?: string },
+    ) => {
+      await db.transaction((tx) =>
+        oweMessage(tx, { ...owed, notBefore: now, personId: marcus.id }),
+      );
+
+      await world.db
+        .update(tables.teamsMessages)
+        .set({ createdAt: now })
+        .where(matching.teamsMessages({ sentAt: { isNull: true } }));
+
+      const due = await world.db.query.teamsMessages.findMany({
+        orderBy: { id: "asc" },
+        where: { notBefore: { lte: now }, sentAt: { isNull: true } },
+      });
+
+      const taken = await Promise.all(due.map(({ id }) => takeMessage({ id, now })));
+      return taken.filter((message) => message !== null);
+    };
+
+    const given = { about: assignmentId, kind: "given" } as const;
+
+    // Before the invitation, and in the same minute: it says what they were given.
+    await expect(send(WORKING, given)).resolves.toStrictEqual([]);
+    await expect(send(WORKING, { about: maya.id, kind: "invite" })).resolves.toHaveLength(1);
+
+    // Another day, something new is news, and its button lets them in.
+    await expect(send(MORNING, given)).resolves.toMatchObject([
+      { kind: "given", wayIn: expect.stringMatching(/^\/i\//u) },
+    ]);
+  });
+
+  it("keeps somebody's own words until the invitation left, and never drops them", async () => {
+    const world = await makeTeamsWorld();
+    const { maya, noah } = world.people;
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ userId: null })
+      .where(eq(tables.teamsPeople.id, noah.id));
+
+    await db.transaction((tx) =>
+      oweMessage(tx, {
+        about: toNudgeAbout({ fromId: maya.id, words: "Call me" }),
+        kind: "nudge",
+        notBefore: WORKING,
+        personId: noah.id,
+        words: "Call me",
+      }),
+    );
+
+    const [message] = await readMessages(world);
+    const id = message?.id ?? "";
+
+    await expect(takeMessage({ id, now: WORKING })).resolves.toBeNull();
+
+    await db.transaction((tx) =>
+      oweMessage(tx, { about: maya.id, kind: "invite", notBefore: WORKING, personId: noah.id }),
+    );
+
+    const invitation = foundRow(
+      await world.db.query.teamsMessages.findFirst({ where: { kind: "invite" } }),
+    );
+
+    await expect(takeMessage({ id: invitation.id, now: WORKING })).resolves.not.toBeNull();
+
+    await expect(takeMessage({ id, now: MORNING })).resolves.toMatchObject({
+      wayIn: expect.stringMatching(/^\/i\//u),
+      words: "Call me",
     });
   });
 
