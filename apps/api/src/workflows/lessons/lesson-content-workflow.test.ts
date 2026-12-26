@@ -188,6 +188,15 @@ describe(lessonContentWorkflow, () => {
       expect.objectContaining({ analytics: held }),
     ]);
 
+    // It's settled once its review ended, which is nearly a quarter of what a lesson costs.
+    const started = getStartMock().mock;
+    const review = started.calls.findIndex(([workflow]) => workflow === lessonCheckWorkflow);
+    const { runId } = await foundRow(started.results[review]).value;
+
+    expect(getStartMock()).toHaveBeenCalledWith(settleLessonWorkflow, [
+      { holdId: hold.id, runIds: [runId] },
+    ]);
+
     expect(hold).toMatchObject({ lessonId: lesson.id, settledAt: expect.any(Date) });
 
     await db
