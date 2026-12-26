@@ -957,7 +957,7 @@ msgstr "Abbiamo avvisato l’azienda. Ti scriveremo quando dirà di sì."
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "0VqeeE"
 msgid "We’re letting them know. We’ll write to you when they say yes."
-msgstr ""
+msgstr "Li stiamo avvisando. Ti scriveremo quando diranno di sì."
 
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "ZoS5lr"
@@ -1579,19 +1579,19 @@ msgstr "{days, plural, one {# giorno} many {# giorni} other {# giorni}}"
 #: src/components/billing/people-bill.tsx
 msgctxt "1mnZWW"
 msgid "{dates}, {price} each for {count, plural, one {# day} other {# days}}"
-msgstr ""
+msgstr "{dates}, {price} a persona per {count, plural, one {# giorno} other {# giorni}}"
 
 #. On what a company pays for its people: nobody pays for a day only one person was there.
 #: src/components/billing/people-bill.tsx
 msgctxt "kktASH"
 msgid "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
-msgstr ""
+msgstr "{count, plural, one {# giorno con una sola persona è gratis} other {# giorni con una sola persona sono gratis}}"
 
 #. The last row of what each person came to on a past bill: people the company doesn't keep anymore, or days that changed later. The bill itself never changes.
 #: src/components/billing/people-bill.tsx
 msgctxt "z-xFTu"
 msgid "Changed since this bill"
-msgstr ""
+msgstr "Modifiche dopo questa fattura"
 
 #: src/components/billing/plan-actions.tsx
 msgctxt "xcdnrF"
@@ -1811,7 +1811,7 @@ msgstr "{count, plural, one {# persona} many {# di persone} other {# persone}}, 
 #: src/components/billing/who-sees-bills.tsx
 msgctxt "89bDTb"
 msgid "{count, plural, one {Only the owner sees what your company pays.} other {Only the owners see what your company pays.}}"
-msgstr ""
+msgstr "{count, plural, one {Solo il proprietario vede quanto paga la tua azienda.} other {Solo i proprietari vedono quanto paga la tua azienda.}}"
 
 #: src/components/company/already-open.tsx
 msgctxt "aWnToj"
@@ -2057,7 +2057,7 @@ msgstr "Da lì ricaviamo il nome, il logo e il colore della tua azienda."
 #: src/components/company/work-email.tsx
 msgctxt "VvR2rk"
 msgid "you@company.com"
-msgstr ""
+msgstr "nome@azienda.it"
 
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
@@ -4834,7 +4834,7 @@ msgstr "Un altro capitolo"
 #: src/components/library/course-choice.tsx
 msgctxt "6YSmcg"
 msgid "Your company needs a plan to give this to somebody."
-msgstr ""
+msgstr "Alla tua azienda serve una formula per assegnare questo corso a qualcuno."
 
 #: src/components/library/course-choice.tsx
 #: src/components/library/found-courses.tsx
@@ -6299,7 +6299,7 @@ msgstr "Oppure incolla i nomi"
 #: src/components/people/bring-people.tsx
 msgctxt "XoVOJz"
 msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
-msgstr ""
+msgstr "Giulia Rossi, giulia@azienda.it, Vendite\nMarco Bianchi, marco@azienda.it"
 
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
@@ -6367,19 +6367,19 @@ msgstr "{count, plural, one {Nuovo team: {names}} other {Nuovi team: {names}}}"
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"
 msgid "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}"
-msgstr ""
+msgstr "{count, plural, one {Questa email contiene un errore: {people}. Correggila nel tuo elenco oppure invia un link alla persona.} other {Queste email contengono un errore: {people}. Correggile nel tuo elenco oppure invia un link alle persone.}}"
 
 #. A list of people had columns with no name over them that we couldn't read, such as a role.
 #: src/components/people/list-notes.tsx
 msgctxt "ghnicP"
 msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
-msgstr ""
+msgstr "Alcune colonne non sono state usate. Scrivi un’intestazione sopra ognuna, per esempio Nome, Email e Team."
 
 #. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
 #: src/components/people/list-notes.tsx
 msgctxt "eihCD_"
 msgid "Not used: {words}"
-msgstr ""
+msgstr "Parole non usate: {words}"
 
 #. People of a list who can't be invited by email. {names} is their names.
 #: src/components/people/list-notes.tsx
@@ -6706,7 +6706,7 @@ msgstr "Il tuo link è pronto"
 #: src/components/people/send-link.tsx
 msgctxt "1WbJyD"
 msgid "It works until {day}. People get in once you say yes and your plan starts."
-msgstr ""
+msgstr "Ultimo giorno per usarlo: {day}. Le persone entrano solo dopo il tuo sì e l’attivazione della formula."
 
 #: src/components/people/send-link.tsx
 #: src/components/send/link-sent.tsx
@@ -6728,7 +6728,7 @@ msgstr "Un link per la tua chat di gruppo"
 #: src/components/people/send-link.tsx
 msgctxt "G2BS-D"
 msgid "How many people will join?"
-msgstr ""
+msgstr "Quante persone parteciperanno?"
 
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
@@ -8110,7 +8110,7 @@ msgstr "Incolla il tuo elenco"
 #: src/components/required/bring-past.tsx
 msgctxt "tePsCx"
 msgid "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"
-msgstr ""
+msgstr "Giulia Rossi, Primo soccorso, 20/03/2026\nMarco Bianchi, Carrelli elevatori, 04/11/2025"
 
 #. Label of a field: what a certificate is for, such as First aid.
 #: src/components/required/certificate-fields.tsx

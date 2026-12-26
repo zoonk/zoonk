@@ -957,7 +957,7 @@ msgstr "기업에 알렸어요. 수락하면 이메일로 알려 드릴게요."
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "0VqeeE"
 msgid "We’re letting them know. We’ll write to you when they say yes."
-msgstr ""
+msgstr "지금 소식을 전하고 있어요. 승인되면 이메일로 알려 드릴게요."
 
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "ZoS5lr"
@@ -1579,19 +1579,19 @@ msgstr "{days, plural, other {#일}}"
 #: src/components/billing/people-bill.tsx
 msgctxt "1mnZWW"
 msgid "{dates}, {price} each for {count, plural, one {# day} other {# days}}"
-msgstr ""
+msgstr "{dates}, {count, plural, other {#일}} 기준 1인당 {price}"
 
 #. On what a company pays for its people: nobody pays for a day only one person was there.
 #: src/components/billing/people-bill.tsx
 msgctxt "kktASH"
 msgid "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
-msgstr ""
+msgstr "{count, plural, other {한 명만 있었던 #일은 무료예요}}"
 
 #. The last row of what each person came to on a past bill: people the company doesn't keep anymore, or days that changed later. The bill itself never changes.
 #: src/components/billing/people-bill.tsx
 msgctxt "z-xFTu"
 msgid "Changed since this bill"
-msgstr ""
+msgstr "이 청구서 이후 변경된 내역"
 
 #: src/components/billing/plan-actions.tsx
 msgctxt "xcdnrF"
@@ -1811,7 +1811,7 @@ msgstr "{count, plural, other {본인 포함 #명}}: 월 {price}, 새 레슨과 
 #: src/components/billing/who-sees-bills.tsx
 msgctxt "89bDTb"
 msgid "{count, plural, one {Only the owner sees what your company pays.} other {Only the owners see what your company pays.}}"
-msgstr ""
+msgstr "{count, plural, other {기업에서 내는 금액은 소유자만 볼 수 있어요.}}"
 
 #: src/components/company/already-open.tsx
 msgctxt "aWnToj"
@@ -2057,7 +2057,7 @@ msgstr "이메일 주소로 기업 이름, 로고, 색상을 가져와요."
 #: src/components/company/work-email.tsx
 msgctxt "VvR2rk"
 msgid "you@company.com"
-msgstr ""
+msgstr "name@company.com"
 
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
@@ -4834,7 +4834,7 @@ msgstr "다른 챕터"
 #: src/components/library/course-choice.tsx
 msgctxt "6YSmcg"
 msgid "Your company needs a plan to give this to somebody."
-msgstr ""
+msgstr "구성원에게 배정하려면 기업 요금제가 필요해요."
 
 #: src/components/library/course-choice.tsx
 #: src/components/library/found-courses.tsx
@@ -6299,7 +6299,7 @@ msgstr "또는 이름 붙여넣기"
 #: src/components/people/bring-people.tsx
 msgctxt "XoVOJz"
 msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
-msgstr ""
+msgstr "박지은, jieun@company.com, 영업팀\n이민준, minjun@company.com"
 
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
@@ -6367,19 +6367,19 @@ msgstr "{count, plural, other {새 팀: {names}}}"
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"
 msgid "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}"
-msgstr ""
+msgstr "{count, plural, other {이메일 주소에 오타가 있어요: {people}. 목록에서 고치거나 링크를 보내 주세요.}}"
 
 #. A list of people had columns with no name over them that we couldn't read, such as a role.
 #: src/components/people/list-notes.tsx
 msgctxt "ghnicP"
 msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
-msgstr ""
+msgstr "사용하지 않은 열이 있어요. 이름, 이메일, 팀처럼 각 열 위에 제목을 붙여 주세요."
 
 #. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
 #: src/components/people/list-notes.tsx
 msgctxt "eihCD_"
 msgid "Not used: {words}"
-msgstr ""
+msgstr "사용하지 않음: {words}"
 
 #. People of a list who can't be invited by email. {names} is their names.
 #: src/components/people/list-notes.tsx
@@ -6706,7 +6706,7 @@ msgstr "링크가 준비됐어요"
 #: src/components/people/send-link.tsx
 msgctxt "1WbJyD"
 msgid "It works until {day}. People get in once you say yes and your plan starts."
-msgstr ""
+msgstr "이 링크는 {day}까지 쓸 수 있어요. 승인하고 요금제가 시작되면 구성원이 들어올 수 있어요."
 
 #: src/components/people/send-link.tsx
 #: src/components/send/link-sent.tsx
@@ -6728,7 +6728,7 @@ msgstr "단체 채팅방에 보낼 링크"
 #: src/components/people/send-link.tsx
 msgctxt "G2BS-D"
 msgid "How many people will join?"
-msgstr ""
+msgstr "몇 명이 참여하나요?"
 
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
@@ -8110,7 +8110,7 @@ msgstr "목록 붙여넣기"
 #: src/components/required/bring-past.tsx
 msgctxt "tePsCx"
 msgid "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"
-msgstr ""
+msgstr "박지은, 응급처치, 2026-03-20\n이민준, 지게차 운전, 2025-11-04"
 
 #. Label of a field: what a certificate is for, such as First aid.
 #: src/components/required/certificate-fields.tsx
