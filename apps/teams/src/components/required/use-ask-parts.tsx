@@ -14,8 +14,9 @@ export function useAskParts({ company, part, rows, trainingId }: AskedParts & { 
   const [asked, setAsked] = useState<Asked | null>(null);
   const [next, ...later] = asked?.left ?? [];
 
-  // A sheet that's kept over the pages has the rows it was opened with.
+  // A sheet that's kept over the pages has the rows and the answers it was opened with.
   const [saved, setSaved] = useState<readonly string[]>([]);
+  const [picked, setPicked] = useState<Partial<Part>>({});
   const missing = rows.filter(({ id, isMissing }) => isMissing && !saved.includes(id));
 
   const ask = (onDone: () => void) => {
@@ -43,11 +44,12 @@ export function useAskParts({ company, part, rows, trainingId }: AskedParts & { 
       key={next.id}
       onClose={() => setAsked(null)}
       onLater={next.canWait ? goOn : undefined}
-      onSaved={() => {
+      onSaved={(said) => {
         setSaved((before) => [...before, next.id]);
+        setPicked((before) => ({ ...before, ...said }));
         goOn();
       }}
-      part={part}
+      part={{ ...part, ...picked }}
       row={next}
       step={{ at: asked.of - later.length, of: asked.of }}
       trainingId={trainingId}

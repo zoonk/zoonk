@@ -8,7 +8,7 @@ import {
   sum,
   tables,
 } from "@zoonk/db";
-import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
+import { addDays, earliest } from "@zoonk/utils/calendar-day";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCents, toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
@@ -144,6 +144,13 @@ function toTeamMonth({
   );
 
   const owedCents = countAiOwed(aiCents, contract);
+
+  // AI used on a card whose days another plan had goes by the day it was bought.
+  const shown =
+    days.charged.from <= days.charged.to
+      ? days.charged
+      : { from: days.month.from, to: days.month.from };
+
   const fixed = listFixed(contract, days);
   const fixedCents = fixed.reduce((added, { amount }) => added + amount, 0);
 
@@ -155,13 +162,13 @@ function toTeamMonth({
     },
     closedDays: days.closed.map(({ from, to }) => ({ firstDay: from, lastDay: to })),
     currency: period.currency ?? DEFAULT_CURRENCY,
-    firstDay: days.charged.from,
+    firstDay: shown.from,
     fixedCents,
     fixedIds: fixed.map(({ id }) => id),
     id: period.id,
     isNow: period.closedAt === null && isMonthOf({ card, contract }, { now, period }),
     isUnpaid,
-    lastDay: latest(days.charged.from, days.charged.to),
+    lastDay: shown.to,
     organizationId: period.organizationId,
     people,
     peopleDays: days,

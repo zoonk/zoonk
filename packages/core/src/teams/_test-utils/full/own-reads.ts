@@ -7,6 +7,7 @@ import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contr
 import { toSavedAnswer } from "../../lessons/_utils/own-answers";
 import { excusePerson } from "../../required/excuse";
 import { get } from "../ask-teams";
+import { deleteAccount } from "../delete-account";
 import { type TeamsWorld } from "../teams-world";
 import { PRACTICE_TRIES } from "../tries/practice-tries";
 import { DAYS_AGO } from "./fill-practice";
@@ -139,7 +140,22 @@ export const OWN_READS: Partial<Record<string, readonly FullRead[]>> = {
       { as: "nina" },
     ),
   ],
-  seeToday: [asNina, inOwnWorld(takeChapters, { as: "nina" })],
+  seeToday: [
+    asNina,
+    inOwnWorld(takeChapters, { as: "nina" }),
+    inOwnWorld(
+      async ({ db: client, people }) => {
+        await client
+          .update(tables.teamsPeople)
+          .set({ leavesOn: new Date("2099-01-08") })
+          .where(eq(tables.teamsPeople.id, people.maya.id));
+
+        await deleteAccount(people.victor.userId);
+        return {};
+      },
+      { as: "maya" },
+    ),
+  ],
   seeWhatsLeft: [
     inOwnWorld(
       async ({ db: client, people, refunds }) => {

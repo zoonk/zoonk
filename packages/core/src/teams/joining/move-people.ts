@@ -52,7 +52,7 @@ export async function movePeople({
     }
 
     if (made.data.state === "undoing") {
-      const next = await undoLot(tx, given);
+      const next = await undoLot(tx, { ...given, since: list?.appliedAt ?? now });
       const isUndone = next.state === "undone";
 
       await client

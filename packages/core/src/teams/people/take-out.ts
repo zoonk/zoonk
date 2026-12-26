@@ -49,6 +49,27 @@ export const takeOutPerson = defineTeamsChange({
   tool: false,
 });
 
+/** The last day somebody had set before they were taken out. Nobody took that back, so it stands while it's ahead. */
+async function keepLastDay(
+  tx: TransactionClient,
+  {
+    now,
+    organizationId,
+    personId,
+    taken,
+  }: { now: Date; organizationId: string; personId: string; taken: TakenOut | null },
+): Promise<void> {
+  const db = systemDb(tx, organizationId);
+  const leavesOn = toDate(taken?.held.leavesOn ?? null);
+
+  if (leavesOn && leavesOn >= (await readToday(db, now)).today) {
+    await db
+      .update(tables.teamsPeople)
+      .set({ leavesOn })
+      .where(eq(tables.teamsPeople.id, personId));
+  }
+}
+
 type Back = { leads: string[]; role: TakenOut["role"] };
 
 function mayGive(actor: Pick<TeamsActor, "role">, role: TakenOut["role"]): boolean {
@@ -110,6 +131,8 @@ export const bringBackPerson = defineTeamsChange({
     if (back === "closed" || back === "taken") {
       return refuse(back);
     }
+
+    await keepLastDay(tx, { now, organizationId, personId, taken });
 
     const { leads, role }: Back = taken?.isToday
       ? await undo(tx, { actor, personId, taken })

@@ -120,33 +120,37 @@ function findStage(model: PlanModel): string {
   return hadCard || model.listStanding().length > 0 ? "ended" : "none";
 }
 
-/** Everything somebody could read or press at this moment, against what the model works out by itself. */
-export async function checkNow({
-  isWhole = false,
-  model,
-  world,
-}: {
-  /** With our team's list, which reads every company there is. */
-  isWhole?: boolean;
-  model: PlanModel;
-  world: PlanWorld;
-}): Promise<void> {
+/** What our team sees and can press, and whether anybody gets in. */
+async function checkOurs({ isWhole, model, world }: Checked): Promise<void> {
   const { organizationId } = world;
   const { rows, soFar } = listExpected(model);
   const running = model.getRunning();
 
-  const [page, ai, admin, isOpen, stage] = await Promise.all([
-    world.readBill(),
-    world.readAi(),
+  const [admin, isOpen, stage] = await Promise.all([
     readAdmin(world, running?.name),
     hasLivePlan(organizationId),
     isWhole ? readStage(organizationId) : null,
   ]);
 
+  expect({ admin, isOpen, stage }).toStrictEqual({
+    admin: {
+      firstStart: model.getFirstStart(),
+      hasCard: model.hasCard(),
+      lastDays: running && listLastDays(model, running),
+      rows: sorted(rows),
+      soFar: sorted(soFar),
+    },
+    isOpen: model.isOpen(),
+    stage: isWhole ? findStage(model) : null,
+  });
+}
+
+/** What its owner reads. */
+async function checkTheirs(model: PlanModel, reads: Reads): Promise<void> {
+  const [page, ai] = await Promise.all([reads.readBill(), reads.readAi()]);
   const shown = [...page.bills, ...(page.month ? [page.month] : [])];
 
   expect({
-    admin,
     ai: { cents: ai.aiCents, isFull: ai.isLimitFull },
     bills: listRows(
       shown.map(({ firstDay, lastDay, totalCents }) => ({
@@ -155,7 +159,6 @@ export async function checkNow({
         to: toIsoDay(lastDay),
       })),
     ),
-    isOpen,
     plan: readPlan(page),
     received: listComing(
       page.received.map(({ cents, paidOn, startsOn }) => ({
@@ -164,23 +167,37 @@ export async function checkNow({
         startsOn: startsOn && toIsoDay(startsOn),
       })),
     ),
-    stage,
   }).toStrictEqual({
-    admin: {
-      firstStart: model.getFirstStart(),
-      hasCard: model.hasCard(),
-      lastDays: running && listLastDays(model, running),
-      rows: sorted(rows),
-      soFar: sorted(soFar),
-    },
     ai: {
       cents: model.getAiUsed(),
       isFull: ai.limitCents !== null && model.getAiUsed() >= ai.limitCents,
     },
     bills: listRows(listBills(model)),
-    isOpen: model.isOpen(),
-    plan: { isPaused: !running && model.isPaused(), ...describePlan(model) },
+    plan: { isPaused: !model.getRunning() && model.isPaused(), ...describePlan(model) },
     received: listComing(listReceived(model)),
-    stage: isWhole ? findStage(model) : null,
   });
+}
+
+type Reads = Pick<PlanWorld, "readAi" | "readBill">;
+
+type Checked = {
+  /** With our team's list, which reads every company there is. */
+  isWhole?: boolean;
+  model: PlanModel;
+  world: PlanWorld;
+};
+
+/**
+ * Everything somebody could read or press at this moment, against what the model works out by itself. `owner` is
+ * whoever reads it as its owner when that isn't the first one, and null while it has none.
+ */
+export async function checkNow({
+  owner,
+  ...checked
+}: Checked & { owner?: Reads | null }): Promise<void> {
+  await checkOurs(checked);
+
+  if (owner !== null) {
+    await checkTheirs(checked.model, owner ?? checked.world);
+  }
 }

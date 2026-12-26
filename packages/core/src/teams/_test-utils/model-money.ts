@@ -8,7 +8,7 @@ import {
   listMonths,
   total,
 } from "./model-calendar";
-import { type ModelCard, type ModelContract } from "./model-plans";
+import { type ModelCard, type ModelContract, type ModelStay, keyOf } from "./model-plans";
 import { type PlanModel } from "./plan-model";
 
 export type Row = {
@@ -37,13 +37,30 @@ const CARD_PRICE = 500;
 const DAYS_OF_LONGEST = 200;
 const least = (one: string, other: string | null) => (other && other < one ? other : one);
 
+const isUndone = (
+  undone: ModelStay["undone"],
+  { day, plan }: { day: string; plan: string },
+): boolean =>
+  undone !== undefined &&
+  (!undone.known.includes(plan) || (undone.month?.plan === plan && undone.month.from <= day));
+
 /** Two of them on a day are two, and one alone is free. */
-function countPersonDays(model: PlanModel, days: readonly string[]): number {
-  const stays = [...model.people.values()].flat();
+function countPersonDays(
+  model: PlanModel,
+  plan: ModelCard | ModelContract,
+  days: readonly string[],
+): number {
+  const stays = [...model.people.values()]
+    .flat()
+    .filter(({ openedAt = 0 }) => plan.closedAt === undefined || openedAt < plan.closedAt);
 
   return total(
     days.map((day) => {
-      const there = stays.filter(({ from, to }) => from <= day && (!to || day <= to)).length;
+      const there = stays.filter(
+        ({ from, to, undone }) =>
+          from <= day && (!to || day <= to) && !isUndone(undone, { day, plan: keyOf(plan) }),
+      ).length;
+
       return there > 1 ? there : 0;
     }),
   );
@@ -61,7 +78,9 @@ function countAdded(model: PlanModel, contract: ModelContract, month: ModelMonth
   const wholeMonth = listDays(month.from, month.to).length;
 
   const people =
-    unit === "personMonth" ? Math.round((price * countPersonDays(model, days)) / wholeMonth) : 0;
+    unit === "personMonth"
+      ? Math.round((price * countPersonDays(model, contract, days)) / wholeMonth)
+      : 0;
 
   return people + Math.max(0, (aiUsed.get(month.index) ?? 0) - (aiInside ?? 0));
 }
@@ -149,9 +168,12 @@ export function listExpected(model: PlanModel): { rows: Row[]; soFar: SoFar[] } 
     for (const { dueOn, months } of isCounted ? listGroups(model, contract) : []) {
       const added = months.filter((month) => month.from <= today);
       const cents = total(added.map((month) => countAdded(model, contract, month)));
-      const isFinal = dueOn < today && months.every(({ index }) => closed.has(index));
+      // One that a closing ended is over at that moment, and nobody who comes since is on it.
+      const isOver = dueOn < today || contract.closedAt !== undefined;
+      const isFinal = isOver && months.every(({ index }) => closed.has(index));
 
-      if (!isFinal && (cents > 0 || dueOn >= today)) {
+      // One that added nothing says so until its last day passed.
+      if (cents > 0 ? !isFinal : dueOn >= today) {
         soFar.push({ cents, contract: name, dueOn, readyOn: after(dueOn, 1) });
       } else if (isFinal && cents > 0) {
         const paid = paidOn("used", dueOn);
@@ -175,19 +197,22 @@ function hasCardDay(model: PlanModel, card: ModelCard, day: string): boolean {
 
 /** The days of a card's month that are its own, and what they come to. */
 function listCardMonths(model: PlanModel, card: ModelCard) {
-  const { aiUsed, from, knownFrom } = card;
+  const { aiUsed, from, knownFrom, shift } = card;
 
-  return (knownFrom ? listMonths(from, knownFrom) : []).map((month) => {
+  return (knownFrom ? listMonths(from, knownFrom, shift) : []).map((month) => {
     const whole = listDays(month.from, month.to);
     const days = whole.filter((day) => hasCardDay(model, card, day));
-    const people = Math.round((CARD_PRICE * countPersonDays(model, days)) / whole.length);
+    const people = Math.round((CARD_PRICE * countPersonDays(model, card, days)) / whole.length);
     return { ai: aiUsed.get(month.index) ?? 0, days, month, people };
   });
 }
 
 /** Each line of the card's invoices, for the month it was used in, once all of them went out. */
-export function listCardLines(model: PlanModel): CardLine[] {
-  return model.cards
+export function listCardLines(
+  model: PlanModel,
+  cards: readonly ModelCard[] = model.cards,
+): CardLine[] {
+  return cards
     .flatMap((card) => listCardMonths(model, card).map((one) => ({ ...one, method: card.method })))
     .flatMap(({ ai, method, month, people }) => [
       { cents: people, from: month.from, kind: "people", method, to: after(month.to, 1) },
@@ -244,7 +269,7 @@ export function listReceived(model: PlanModel) {
   return model.contracts.flatMap((contract) => {
     const { from, isTakenBack, name } = contract;
     const stop = model.findStop(contract);
-    const isOver = (day: string) => day < model.today;
+    const isOver = (day: string) => contract.closedAt !== undefined || day < model.today;
 
     return rows
       .filter(({ contract: own, kind, paidOn }) => own === name && kind === "agreed" && paidOn)

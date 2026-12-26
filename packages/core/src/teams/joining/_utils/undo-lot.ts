@@ -1,95 +1,98 @@
 import "server-only";
-import { type TransactionClient, eq, tables } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
+import { inTurn } from "../../../_utils/in-turn";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
-import { endStays, openStays } from "../../people/stays";
+import { bringBack, endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
-import { type Made, type Member } from "./list-contract";
+import { leaveTeams } from "./leave-teams";
+import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
+import { removePeople } from "./remove-people";
 
-type Lot = { made: Made; now: Date; organizationId: string };
-
-async function leaveTeams(db: SystemDb, joined: readonly Member[]): Promise<void> {
-  await Promise.all(
-    [...Map.groupBy(joined, ({ groupId }) => groupId)].map(([groupId, members]) =>
-      db
-        .delete(tables.teamsGroupPeople)
-        .where(
-          matching.teamsGroupPeople({
-            groupId,
-            personId: { in: members.map(({ personId }) => personId) },
-          }),
-        ),
-    ),
-  );
-}
-
-/** A month that's over and not billed yet: whoever was there is on it, so their record has to stay until then. */
-async function hasMonthToBill(
-  tx: TransactionClient,
-  { now, organizationId }: Omit<Lot, "made">,
-): Promise<boolean> {
-  const plan = await findLivePlan(tx, { now, organizationId, product: "teams" });
-
-  const count = await tx.$count(
-    tables.brandPeriods,
-    matching.brandPeriods({
-      billedAt: { isNull: true },
-      organizationId,
-      ...(plan && {
-        NOT: { startsAt: { eq: getPlanMonth(plan, now).startsAt }, subscriptionId: plan.id },
-      }),
-    }),
-  );
-
-  return count > 0;
-}
-
-/** Whoever came in keeps their record as somebody who left, and whoever never did leaves none. */
-async function removePeople(
-  tx: TransactionClient,
-  { lot, made, now, organizationId }: Lot & { lot: readonly string[] },
-): Promise<Made> {
-  const db = systemDb(tx, organizationId);
-  const gone = new Set(lot);
-  await endStays(tx, { now, organizationId, personIds: lot });
-
-  await leaveTeams(
-    db,
-    made.joined.filter(({ personId }) => gone.has(personId)),
-  );
-
-  const isOwed = await hasMonthToBill(tx, { now, organizationId });
-
-  const kept = await db.query.teamsProofs.findMany({
-    columns: { personId: true },
-    where: { personId: { in: [...lot] } },
-  });
-
-  await db
-    .delete(tables.teamsPeople)
-    .where(
-      matching.teamsPeople({
-        id: { in: [...lot], notIn: kept.flatMap(({ personId }) => (personId ? [personId] : [])) },
-        userId: { isNull: true },
-        works: false,
-        ...(isOwed && { NOT: { stays: true } }),
-      }),
-    );
-
-  return {
-    ...made,
-    added: made.added.filter((id) => !gone.has(id)),
-    joined: made.joined.filter(({ personId }) => !gone.has(personId)),
-  };
-}
+type Lot = {
+  made: Made;
+  now: Date;
+  organizationId: string;
+  /** When the list was agreed to. What somebody decided about one person since then stays. */
+  since: Date;
+};
 
 type Changed = Made["changed"][number];
+type Ended = Made["ended"][number];
+
+/**
+ * Whoever the list took out is back with what they were there and the last day somebody had set, unless that passed
+ * meanwhile, or somebody brought them back or took them out by hand.
+ */
+async function bringEndedBack(
+  tx: TransactionClient,
+  { lot, now, organizationId, since }: Omit<Lot, "made"> & { lot: readonly Ended[] },
+): Promise<void> {
+  const db = systemDb(tx, organizationId);
+
+  const [{ today }, decided] = await Promise.all([
+    readToday(db, now),
+    db.query.teamsHistories.findMany({
+      columns: { aboutId: true },
+      where: {
+        aboutId: { in: lot.map(({ id }) => id) },
+        createdAt: { gt: since },
+        what: { in: ["bringBackPerson", "takeOutPerson"] },
+      },
+    }),
+  ]);
+
+  const isDecided = new Set(decided.map(({ aboutId }) => aboutId));
+
+  const theirs = lot.filter(
+    ({ id, leavesOn }) => !isDecided.has(id) && !(leavesOn && new Date(leavesOn) < today),
+  );
+
+  await inTurn(theirs, async ({ id, leavesOn, role }) => {
+    const back = await bringBack(tx, { now, organizationId, personId: id });
+
+    if (back !== "closed" && back !== "notFound" && back !== "taken") {
+      await db
+        .update(tables.teamsPeople)
+        .set({ leavesOn: leavesOn ? new Date(leavesOn) : null, role })
+        .where(eq(tables.teamsPeople.id, id));
+    }
+  });
+}
+
+const factsOf = ({ firstDay, ...person }: TeamsPerson) => ({
+  ...person,
+  firstDay: firstDay && toIsoDay(firstDay),
+});
+
+/** What the list wrote and nobody wrote over since. */
+async function keepDecided(db: SystemDb, lot: readonly Changed[]): Promise<Changed[]> {
+  const people = await db.query.teamsPeople.findMany({
+    where: { id: { in: lot.map(({ id }) => id) } },
+  });
+
+  const byId = new Map(people.map((person) => [person.id, factsOf(person)]));
+
+  return lot.map(({ after, before, ...one }) => {
+    const saved = byId.get(one.id);
+
+    const isTheirs = (key: string) =>
+      Reflect.get(after, key) === (saved && Reflect.get(saved, key));
+
+    return {
+      ...one,
+      after,
+      before: personFieldsSchema.parse(
+        Object.fromEntries(Object.entries(before).filter(([key]) => isTheirs(key))),
+      ),
+    };
+  });
+}
 
 /**
  * Whoever came in by an email this takes back leaves with what they did, and the person it was for is there again
@@ -97,7 +100,7 @@ type Changed = Made["changed"][number];
  */
 async function splitWhoCame(
   tx: TransactionClient,
-  { lot, now, organizationId }: Omit<Lot, "made"> & { lot: readonly Changed[] },
+  { lot, now, organizationId }: Pick<Lot, "now" | "organizationId"> & { lot: readonly Changed[] },
 ): Promise<Map<string, string>> {
   const db = systemDb(tx, organizationId);
 
@@ -132,8 +135,13 @@ async function splitWhoCame(
 
         return {
           approvedAt: person.approvedAt,
+          awayFrom: person.awayFrom,
+          awayUntil: person.awayUntil,
+          buddyId: person.buddyId,
+          buddyUntil: person.buddyUntil,
           importId: person.importId,
           language: person.language,
+          leavesOn: person.leavesOn,
           name: person.name,
           number: person.number,
           place: person.place,
@@ -159,14 +167,15 @@ async function splitWhoCame(
 
 async function restorePeople(
   tx: TransactionClient,
-  { lot, made, now, organizationId }: Lot & { lot: readonly Changed[] },
+  { lot: listed, made, now, organizationId }: Lot & { lot: readonly Changed[] },
 ): Promise<Made> {
   const db = systemDb(tx, organizationId);
+  const lot = await keepDecided(db, listed);
   const split = await splitWhoCame(tx, { lot, now, organizationId });
 
   await Promise.all(
     lot
-      .filter(({ id }) => !split.has(id))
+      .filter(({ before, id }) => !split.has(id) && Object.keys(before).length > 0)
       .map(({ before: { firstDay, ...before }, id }) =>
         db
           .update(tables.teamsPeople)
@@ -241,11 +250,11 @@ export async function undoLot(
   tx: TransactionClient,
   { size, ...given }: Lot & { size: number },
 ): Promise<Made> {
-  const { made, now, organizationId } = given;
+  const { made, organizationId } = given;
   const back = made.ended.slice(0, size);
 
   if (back.length > 0) {
-    await openStays(tx, { now, organizationId, personIds: back });
+    await bringEndedBack(tx, { ...given, lot: back });
     return { ...made, ended: made.ended.slice(size) };
   }
 

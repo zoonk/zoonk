@@ -64,7 +64,7 @@ async function makeEndingWorld() {
     const added = [await findPerson("Kim")];
     const made = { ...NOTHING_MADE, added };
     const now = new Date();
-    await db.transaction((tx) => undoLot(tx, { made, now, organizationId, size: 100 }));
+    await db.transaction((tx) => undoLot(tx, { made, now, organizationId, since: now, size: 100 }));
   };
 
   /** Whoever has it now pays with a card of their own, whose days begin once the old plan's are over. */

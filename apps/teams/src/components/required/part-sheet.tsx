@@ -49,7 +49,8 @@ export function PartSheet({
   isAsked?: boolean;
   onClose: () => void;
   onLater?: () => void;
-  onSaved?: () => void;
+  /** With whoever was just picked, for a sheet that's kept while the page under it changes. */
+  onSaved?: (picked?: Partial<Pick<Part, "answerer" | "otherAnswerer">>) => void;
   part: Part;
   row: PartRow;
   /** Which of how many questions this is. */
@@ -61,9 +62,9 @@ export function PartSheet({
   const { change, pending } = useChange();
   const whyAsked = useWhyAsked();
 
-  const save = (said: Said) =>
+  const save = (said: Said, picked?: Parameters<typeof onSaved>[0]) =>
     change(() => saveLawPartAction({ company, input: { ...said, trainingId } }), {
-      onReady: onSaved,
+      onReady: () => onSaved(picked),
       refusals: {
         samePerson: t({
           description: "Somebody picked one person for both places that answer questions.",
@@ -101,7 +102,9 @@ export function PartSheet({
         later={later}
         onClose={onClose}
         onPick={(person) =>
-          save(id === "answerer" ? { answererId: person.id } : { otherAnswererId: person.id })
+          id === "answerer"
+            ? save({ answererId: person.id }, { answerer: person })
+            : save({ otherAnswererId: person.id }, { otherAnswerer: person })
         }
         title={label}
         withoutId={(id === "answerer" ? part.otherAnswerer : part.answerer)?.id}
@@ -131,7 +134,7 @@ export function PartSheet({
     label,
     later,
     onClose,
-    onSave: save,
+    onSave: (said: Said) => save(said),
     part,
     ...(isAsked && { description: [place, whyAsked(row)].filter(Boolean).join(" · ") }),
   };

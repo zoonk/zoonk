@@ -21,6 +21,7 @@ import { forgetFirstDay } from "./forget-first-day";
 import { setMoney } from "./paying-team";
 import { readAsked, readLedger } from "./read-money";
 import { type Agreed, toSent } from "./sent-contract";
+import { makeStripeClock, neverClear } from "./stripe-clock";
 import { makeCompany } from "./teams-world";
 import { unlessDown } from "./unless-down";
 
@@ -82,10 +83,13 @@ const makeStripeSide = ({
     fake.pause(getCardId());
     await syncCompanySubscription(getCardId());
   },
+  /** Nothing tells us of either. */
+  pauseUnheard: () => fake.pause(getCardId()),
   resumeCard: async (anchor: "now" | "unchanged") => {
     fake.resume(getCardId(), anchor);
     await syncCompanySubscription(getCardId());
   },
+  resumeUnheard: (anchor: "now" | "unchanged") => fake.resume(getCardId(), anchor),
   /** It stops trying the card, and ends the plan. */
   stopTrying: async () => {
     const id = getCardId();
@@ -99,6 +103,8 @@ async function runJob(organizationId: string) {
   await unlessDown(() => hearPauses());
   return unlessDown(() => reconcileCompanyBill(organizationId));
 }
+
+const runTwice = (organizationId: string) => Promise.all([1, 2].map(() => runJob(organizationId)));
 
 /**
  * One company, its card and its contracts, moved through days that a test names. Everything is ours but Stripe and
@@ -138,38 +144,24 @@ export async function makePlanWorld({
   const listCards = () => fake.rows.subscriptions.map(({ id }) => id);
   const listAlive = () => fake.rows.subscriptions.filter((one) => one.ended_at === null);
 
-  const card = { isDeclined: false };
+  const card: { declined: string | null } = { declined: null };
   const getCardId = () => listAlive()[0]?.id ?? "";
+  const { tellNews, turnClock, turnSilently } = makeStripeClock({ card, fake });
 
   /** The news of the payment that failed comes after it was paid, and twice: what counts is how it is now. */
   async function payFailedCard() {
     const id = getCardId();
-    card.isDeclined = false;
+    card.declined = null;
     fake.set("subscriptions", id, { status: "active" });
     await handleCompanyEvent(companyEvent("invoice", id));
     await Promise.all([1, 2].map(() => handleCompanyEvent(companyEvent("invoice", id))));
-  }
-
-  /** What Stripe does by itself, and its news of it. */
-  async function turnClock() {
-    for (const id of listCards()) {
-      while (fake.turnClock(id)) {
-        if (card.isDeclined && !fake.rows.subscriptions.find((one) => one.id === id)?.ended_at) {
-          fake.set("subscriptions", id, { status: "past_due" });
-        }
-
-        // oxlint-disable-next-line no-await-in-loop -- Each month closes the one before.
-        await syncCompanySubscription(id);
-      }
-    }
   }
 
   /** Stripe's clock, then what our hourly job does, twice at once as a repeated event would. */
   async function passHour() {
     // Our job reports a company that failed, and asks again the next hour.
     await unlessDown(turnClock);
-
-    await Promise.all([1, 2].map(() => runJob(organizationId)));
+    await runTwice(organizationId);
   }
 
   async function agree(name: string, agreed: Agreed) {
@@ -195,10 +187,6 @@ export async function makePlanWorld({
     openedAt,
     startsAt = new Date(Date.now() + listCards().length * MS_PER_SECOND),
   }: { openedAt?: Date; startsAt?: Date } = {}): string {
-    if (listAlive().length === 0) {
-      card.isDeclined = false;
-    }
-
     const { id } = fake.addSubscription({ customer, organizationId, startsAt });
 
     fake.set("subscriptions", id, {
@@ -223,7 +211,7 @@ export async function makePlanWorld({
     customer,
     db: database,
     declineCard: async () => {
-      card.isDeclined = true;
+      card.declined = getCardId();
     },
     endContract: (name: string, lastDay: string) =>
       endTeamsPlan({
@@ -261,6 +249,8 @@ export async function makePlanWorld({
     /** On a page opened now, or left open since then. */
     payByCard: (openedAt?: Date) => syncCompanySubscription(buyCard({ openedAt })),
     payFailedCard,
+    /** The bank never confirms the first payment. */
+    payInVain: () => neverClear({ fake, id: buyCard() }),
     /** Its events come in the wrong order, and each of them twice. */
     payTwice: async () => {
       const first = buyCard({ startsAt: new Date(Date.now() - MS_PER_MINUTE) });
@@ -271,12 +261,16 @@ export async function makePlanWorld({
         await handleCompanyEvent(companyEvent("subscription", id));
       }
     },
+    /** Nothing tells us, so our job finds it. */
+    payUnheard: async () => {
+      buyCard();
+    },
     readAsked: () => readAsked({ fake, given, organizationId, timeZone }),
     readLedger: () => readLedger(organizationId),
     receive: async (
       name: string,
       dueOn: string,
-      paidOn = dueOn,
+      paidOn: string | null = dueOn,
       kind?: ContractPayment["kind"],
     ) => {
       const { payments } = await readAsked({ fake, given, organizationId, timeZone });
@@ -288,7 +282,10 @@ export async function makePlanWorld({
       return recordContractPayment({ paidOn, paymentId: payment?.id ?? randomUUID() });
     },
     runJob: () => runJob(organizationId),
+    runJobTwice: () => runTwice(organizationId),
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
+    tellNews: () => unlessDown(tellNews),
+    turnSilently,
   };
 }
 

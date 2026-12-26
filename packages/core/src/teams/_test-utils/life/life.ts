@@ -1,0 +1,35 @@
+import { type ModelCard } from "../model-plans";
+import { type Turn } from "../plan-steps";
+import { type LifeModel, type Said } from "./life-model";
+import { type LifeWorld } from "./life-world";
+
+export type Life = {
+  hearPauses: () => void;
+  /** Our jobs have something to find. */
+  isDirty: boolean;
+  /** Lists somebody agreed to that our job still has to move, by the name of the step that brought each. */
+  lists: Map<string, { id: string; isMoving: boolean }>;
+  /** Lessons somebody asked for that are still written, by the name of the step, each with what pays for it. */
+  making: Map<
+    string,
+    { began: { day: string; minute: number }; cents: number; holdId: string; plan: string }
+  >;
+  model: LifeModel;
+  /** A payment page its owner left open, and when. */
+  page: { at: Date; count: number } | null;
+  moveList: (name: string) => Promise<void>;
+  /** Its last bills that Stripe couldn't charge, each with the months on it, and what our side knows of that. */
+  owed: Map<string, { isKnown: boolean; months: string[] }>;
+  /** Our team paused its card in Stripe, and nothing told us. */
+  unheardPause: { card: ModelCard; from: string; through: string; to: string | null } | null;
+  world: LifeWorld;
+};
+
+/** What the older steps about a plan take. */
+export const turnOf = ({ model, world }: Life) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- They read these two and nothing else of it.
+  ({ model: model.plan, world }) as unknown as Turn;
+
+/** What a press answered, as the model says it. A refusal has a reason, and which one is the page's to show. */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One that's another word fails where it's compared.
+export const saidOf = ({ status }: { status: string }): Said => status as Said;

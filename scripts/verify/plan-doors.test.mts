@@ -38,6 +38,32 @@ const doors = globSync("**/*.ts", { cwd: CORE })
   )
   .filter(({ name }) => !ANSWERS.test(name));
 
+/** Where somebody's place at a company is written. */
+const WRITES_A_PLACE = /\.(?:insert|update|delete)\(\s*tables\.teams(?:People|Stays)\b/u;
+
+/** What the apps call of those and a random life leaves alone, with why. */
+const NOT_LIVED: Readonly<Record<string, string>> = {
+  attachContractInvoice: "It says which invoice a payment was, and asks for nothing",
+  changeBuddy: "Whom somebody asks first. `only-lives-move.test.ts` tries it",
+  changeContractFacts: "The names and the file of a contract",
+  declineContract: "A request that never was a plan",
+  markNoticeRead: "That somebody read the company's notice",
+  openCompany: "A life begins with a company that's open",
+  openTeamsCompany: "The same, by our team",
+  pickLanguage: "The language somebody reads",
+  sayAway: "Days somebody isn't asked for anything. They count as before",
+  settleHold: "What AI cost. A life writes it on the plan's month itself (`chargeAi`)",
+};
+
+function readAll(pattern: string): string {
+  return globSync(pattern, { cwd: ROOT })
+    .filter((file) => !file.includes(".test."))
+    .map((file) => readFileSync(join(ROOT, file), "utf8"))
+    .join("\n");
+}
+
+const isNamed = (text: string, name: string) => new RegExp(`\\b${name}\\b`, "u").test(text);
+
 describe("the doors to a plan or a bill", () => {
   it("names in plan-doors.md every function that writes a company's plan or bill", () => {
     const missing = doors
@@ -49,5 +75,29 @@ describe("the doors to a plan or a bill", () => {
 
     expect(doors.length).toBeGreaterThan(0);
     expect(missing).toStrictEqual([]);
+  });
+
+  it("has a random life press every one the apps do, or says why not", () => {
+    const apps = readAll("apps/{api,teams,admin}/src/**/*.{ts,tsx}");
+
+    const lives = readAll(
+      "packages/core/src/teams/_test-utils/{life/*,act-as-owner,plan-world}.ts",
+    );
+
+    const pressed = globSync("**/*.ts", { cwd: CORE })
+      .filter(
+        (file) =>
+          !/\/_utils\/|\.test\.ts$|_test-utils\/|\/seed\//u.test(file) && OF_A_COMPANY.test(file),
+      )
+      .map((file) => readFileSync(join(CORE, file), "utf8"))
+      .filter((source) => WRITES_A_PLACE.test(source) || isDoor("teams/any", source))
+      .flatMap((source) => [...source.matchAll(EXPORTED)].map(({ groups }) => String(groups?.name)))
+      .filter((name) => !ANSWERS.test(name) && isNamed(apps, name));
+
+    expect(
+      pressed.filter((name) => !isNamed(lives, name) && !Object.hasOwn(NOT_LIVED, name)),
+    ).toStrictEqual([]);
+
+    expect(Object.keys(NOT_LIVED).filter((name) => !pressed.includes(name))).toStrictEqual([]);
   });
 });

@@ -11045,6 +11045,12 @@ msgctxt "HCQYFO"
 msgid "Nothing from {company} today"
 msgstr "Nothing from {company} today"
 
+#. Under “You’re the owner now”, for somebody whose last day was said before that. {day} is a date, such as April 15.
+#: src/components/today/now-owns-row.tsx
+msgctxt "TZw3ni"
+msgid "{day} isn’t your last day anymore"
+msgstr "{day} isn’t your last day anymore"
+
 #. On a company's Today, for whoever ran it when its last owner left. Opens its plan and bills.
 #: src/components/today/now-owns-row.tsx
 msgctxt "ZOtfWN"

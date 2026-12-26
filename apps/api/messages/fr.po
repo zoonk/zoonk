@@ -1287,6 +1287,12 @@ msgctxt "KlYdKr"
 msgid "The last owner of {company} left, and you’ve run it the longest. You can change the plan, add another owner or close the company."
 msgstr "La dernière personne propriétaire de l’entreprise {company} est partie, et c’est toi qui la gères depuis le plus longtemps. Tu peux changer de formule, ajouter un autre propriétaire ou fermer l’entreprise."
 
+#. In the same email, when the company had said their last day before. {day} is a date, such as Thursday, April 15.
+#: src/lib/teams/now-owns-words.ts
+msgctxt "qT-9kV"
+msgid "{day} isn’t your last day anymore, since you own it now. To leave, make somebody else the owner first."
+msgstr "Ton dernier jour n’est plus le {day}, car tu es maintenant propriétaire. Pour partir, désigne d’abord quelqu’un d’autre comme propriétaire."
+
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "pfQLeW"

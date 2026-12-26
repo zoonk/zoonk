@@ -38,7 +38,7 @@ async function become(tx: TransactionClient, { now, organizationId, personId }: 
     .where(matching.teamsPeople({ id: personId }));
 
   await giveRole(db, { now, personId, role: "owns" });
-  await openStay(tx, { isOwner: true, now, organizationId, personId });
+  await openStay(tx, { hasPlace: true, now, organizationId, personId });
 
   const owners = await findOwners(tx, [organizationId]);
 

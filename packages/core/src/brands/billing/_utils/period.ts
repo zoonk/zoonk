@@ -3,8 +3,9 @@ import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables
 import { listContractMonths } from "../../../companies/money/contract-month";
 import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
-import { type Contract, getPersonPrice } from "../../../contracts/contract";
+import { type Contract, getPersonPrice, isRunning } from "../../../contracts/contract";
 import { readContracts } from "../../../contracts/read-contracts";
+import { readPlans } from "../../../contracts/read-plans";
 import { sumOtherMonths } from "../../../teams/money/_utils/ai-ceiling";
 import { findBrandSubscription } from "../../sites/subscription";
 import { type BillTerms, readBillTerms } from "./bill-terms";
@@ -221,6 +222,40 @@ export async function findNextPeriod(
 ): Promise<BrandPeriod | null> {
   const next = await openPeriod(tx, { now, organizationId: period.organizationId });
   return next?.subscriptionId === period.subscriptionId ? next : null;
+}
+
+/**
+ * The month a plan of Teams is in now, whether or not our job closed the one before: work that's ready after midnight is
+ * on the new one. A card that isn't paid still has its month. Null once that plan is over, so the rest is ours.
+ */
+export async function findPlanPeriod(
+  tx: TransactionClient,
+  {
+    now,
+    organizationId,
+    subscriptionId,
+  }: Pick<BrandPeriod, "organizationId" | "subscriptionId"> & { now: Date },
+): Promise<BrandPeriod | null> {
+  const { cards, contracts } = await readPlans({
+    db: tx,
+    now,
+    organizationIds: [organizationId],
+    product: "teams",
+  });
+
+  if (contracts.some((one) => one.subscriptionId === subscriptionId && isRunning(one))) {
+    return openPeriod(tx, { now, organizationId });
+  }
+
+  const card = cards.find(({ id, isOver }) => id === subscriptionId && !isOver);
+
+  const period = card?.periodStart
+    ? await tx.query.brandPeriods.findFirst({
+        where: { startsAt: { eq: card.periodStart }, subscriptionId },
+      })
+    : null;
+
+  return period && !period.closedAt ? period : null;
 }
 
 /** AI is counted in dollars and a limit is set in the company's currency, at the rate the month opened with. */

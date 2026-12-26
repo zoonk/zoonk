@@ -20,6 +20,7 @@ import {
 } from "../lessons/given";
 import { readNeeds } from "../lessons/read-needs";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
+import { readLastDayBefore } from "../people/_utils/read-hand-over";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 
@@ -268,7 +269,12 @@ export const seeToday = defineOwnRead({
     comingBack: z.array(z.object({ situationId: uuidSchema(), title: z.string() })),
     leavesOn: z.date().nullable(),
     month: myMonthTodaySchema.extend({ open: z.array(itemSchema) }).nullable(),
-    nowOwns: z.boolean().describe("The last owner left, and they own the company since this week"),
+    nowOwns: z
+      .object({
+        wasLeavingOn: z.date().nullable().describe("A last day they had, which owning it took off"),
+      })
+      .nullable()
+      .describe("The last owner left, and they own the company since this week"),
     open: z.array(itemSchema),
     returns: z.int(),
     returnsLater: z.boolean(),
@@ -314,7 +320,10 @@ export const seeToday = defineOwnRead({
           month.items.some(({ kind, workId }) => workId === id && OPENED.has(kind)),
         ),
       },
-      nowOwns: news !== undefined && person?.role === "owns",
+      nowOwns:
+        news && person?.role === "owns"
+          ? { wasLeavingOn: await readLastDayBefore(db, actor) }
+          : null,
       open,
       returns: returns.due.length,
       returnsLater: returns.laterToo,

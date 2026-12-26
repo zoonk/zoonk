@@ -212,7 +212,11 @@ function findLastDay({ isSilent, it, model }: Turn): string {
   const isFailing = model.card?.failsNext && !model.card.failedOn;
 
   const month =
-    model.card && after(findMonth(model.card.from, today).to, isFailing ? DAYS_AFTER_FAILING : 1);
+    model.card &&
+    after(
+      findMonth(model.card.from, today, model.card.shift).to,
+      isFailing ? DAYS_AFTER_FAILING : 1,
+    );
 
   const until = next?.from ?? [today, last ?? today, month ?? today].toSorted().at(-1) ?? today;
   const wanted = after(until, DAYS_AFTER);

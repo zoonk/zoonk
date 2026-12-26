@@ -1287,6 +1287,12 @@ msgctxt "KlYdKr"
 msgid "The last owner of {company} left, and you’ve run it the longest. You can change the plan, add another owner or close the company."
 msgstr "{company}의 마지막 소유자가 나갔고, 남은 관리자 중 가장 오래 관리해 온 분이라 소유자로 지정되었어요. 요금제를 변경하거나, 다른 소유자를 추가하거나, 기업을 폐쇄할 수 있어요."
 
+#. In the same email, when the company had said their last day before. {day} is a date, such as Thursday, April 15.
+#: src/lib/teams/now-owns-words.ts
+msgctxt "qT-9kV"
+msgid "{day} isn’t your last day anymore, since you own it now. To leave, make somebody else the owner first."
+msgstr "이제 소유자가 되었으니 {day}에 떠나는 일정은 취소됐어요. 나가려면 먼저 다른 사람을 소유자로 지정해 주세요."
+
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "pfQLeW"

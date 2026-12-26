@@ -39,7 +39,12 @@ const HANDED_ON: Partial<Record<Persona, readonly string[]>> = {
   noah: ["listNotes", "seeFirstMonth", "seeMyMonth"],
 };
 
-const names = READS.map(({ name }) => name).filter((name) => !NEW_EVERY_TIME.has(name));
+/** It shows which laws Zoonk teaches, and other files write those courses meanwhile. */
+const OURS = "readLawList";
+
+const names = READS.map(({ name }) => name).filter(
+  (name) => !NEW_EVERY_TIME.has(name) && name !== OURS,
+);
 
 describe.each(["noah", "maya"] as const)(
   "the last day of %s, before our job ends it",
