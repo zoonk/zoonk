@@ -42,6 +42,11 @@ describe(listLawSubjects, () => {
     ["manipulador de alimentos", "food"],
     ["primeros auxilios", "firstAid"],
     ["COSHH", "chemicals"],
+    ["treinamento NR-1", "safetyBasics"],
+    ["treinamento da CIPA", "safetyCommittee"],
+    ["NR-5", "safetyCommittee"],
+    ["treinamento NR-17", "lifting"],
+    ["curso NR-35", "heights"],
   ])("hears what “%s” is about", (words, subject) => {
     expect(listLawSubjects(words)).toContain(subject);
   });
@@ -65,6 +70,7 @@ describe("a word that can mean another course, typed alone", () => {
   it.each([
     ["Higiene", "food"],
     ["máquinas", "machines"],
+    ["NR-17", "callCenter"],
   ])("offers one for “%s” in a list, and opens none by itself", (words, subject) => {
     expect(listLawSubjects(words)).toContain(subject);
     expect(listLawSubjects(words, { isSure: true })).toStrictEqual([]);

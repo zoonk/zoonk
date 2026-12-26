@@ -1,7 +1,14 @@
 import { LawQuestions } from "@/components/laws/law-questions";
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
-import { type LawPlace, getLawCurrency, getLawLocales, getLawPath, getLawPlace } from "@/lib/laws";
+import {
+  type LawPlace,
+  getLawCurrency,
+  getLawLocales,
+  getLawPath,
+  getLawPlace,
+  readLawTitle,
+} from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type PieceName } from "@/lib/pieces";
 import { readWords } from "@/lib/read-words";
@@ -33,8 +40,7 @@ const YEAR = 12;
 
 export async function getLawMetadata(card: LawCard): Promise<Metadata> {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-  const name = readWords(card.name, locale);
-  const law = card.texts[0]?.name ?? "";
+  const { law, name } = readLawTitle(card, locale);
 
   return getPageMetadata({
     description: t({
@@ -130,8 +136,8 @@ const LONGEST_LAW_NAME = 24;
 function LawTitle({ card }: { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const law = card.texts[0]?.name ?? "";
-  const values = { em, law, name: readWords(card.name, locale) };
+  const { law, name } = readLawTitle(card, locale);
+  const values = { em, law, name };
 
   const months = card.groups.flatMap(({ again, isEveryone }) =>
     isEveryone ? again.map((clause) => (clause.kind === "says" ? clause.months : null)) : [null],

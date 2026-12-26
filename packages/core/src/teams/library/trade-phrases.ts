@@ -1,4 +1,4 @@
-import { type SubjectPhrases, says, saysBoth, saysOnly } from "./says";
+import { NR_17, type SubjectPhrases, says, saysBoth } from "./says";
 
 const HARASSMENT = [String.raw`harass\w*`, String.raw`acos[oa]\w*`];
 
@@ -44,6 +44,22 @@ export const TRADE_PHRASES: SubjectPhrases = [
         ["schools?", "children", String.raw`escolas?`, "criancas?", "creches?"],
       ),
     ],
+  ],
+  [
+    "childProtection",
+    [
+      says(
+        "protecting children",
+        "child (?:abuse|protection)",
+        "conselho tutelar",
+        "(?:protecao|abuso|violencia|maus-tratos) (?:de|contra|a|as|em) (?:criancas?|menores)",
+      ),
+    ],
+  ],
+  ["confinedSpaces", [says("nr[- ]?33", "confined spaces?", "espacos? confinados?")]],
+  [
+    "motorcycleCouriers",
+    [says("motofretistas?", "motoboys?", "moto-?frete", "motorcycle couriers?")],
   ],
   [
     "alcohol",
@@ -107,7 +123,7 @@ export const TRADE_PHRASES: SubjectPhrases = [
         String.raw`zakazen\w*`,
         "infecc?(?:oes|ao)",
         "biosseguranca",
-        "nr-?32",
+        "nr[- ]?32",
       ),
     ],
   ],
@@ -118,7 +134,7 @@ export const TRADE_PHRASES: SubjectPhrases = [
         "(?:hazardous |dangerous )?chemicals?(?: safety| at work)?",
         "haz(?:ardous )?com(?:munication)?",
         "coshh",
-        "nr-?26",
+        "nr[- ]?26",
         "(?:produtos? |productos? )?quimicos?",
         String.raw`gefahrstoff\w*`,
         "produits? chimiques?",
@@ -134,18 +150,20 @@ export const TRADE_PHRASES: SubjectPhrases = [
         "(?:shipping )?(?:dangerous goods|hazardous materials|hazmat)",
         "materiales peligrosos",
         "mercancias peligrosas",
+        "mopp",
+        "(?:produtos|cargas) perigos[oa]s",
       ),
     ],
   ],
   [
     "electricity",
-    [says("nr-?10", "(?:electricity|electrical safety)", "(?:eletricidade|seguranca eletrica)")],
+    [says("nr[- ]?10", "(?:electricity|electrical safety)", "(?:eletricidade|seguranca eletrica)")],
   ],
   [
     "fuel",
     [
       says(
-        "nr-?20",
+        "nr[- ]?20",
         "fuel(?: and gas)?",
         "(?:petrol|gas) stations?",
         "combustive(?:l|is)(?: e gas)?",
@@ -162,9 +180,11 @@ export const TRADE_PHRASES: SubjectPhrases = [
         "heat (?:illness|stress|safety|stroke)",
         "trabajar con calor",
         "golpes? de calor",
+        String.raw`trabalh\w+ (?:no|com|sob) (?:o )?(?:calor|sol)`,
       ),
     ],
-    saysOnly("heat", "calor"),
+    // NR-9 is about vibration and other dangers too.
+    says("^heat$", "^calor$", "nr[- ]?9"),
   ],
   [
     "lifting",
@@ -183,7 +203,7 @@ export const TRADE_PHRASES: SubjectPhrases = [
         String.raw`podnoszeni\w+ (?:i przenoszenie )?ciezarow`,
       ),
     ],
-    saysOnly("lifting", "ergonomics", "ergonomia"),
+    says("^lifting$", "^ergonomics$", "^ergonomia$", NR_17),
   ],
   [
     "fairHiring",

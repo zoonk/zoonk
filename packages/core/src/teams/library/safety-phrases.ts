@@ -1,4 +1,4 @@
-import { type SubjectPhrases, says, saysBoth, saysOnly } from "./says";
+import { NR_17, type SubjectPhrases, says, saysBoth, saysOnly } from "./says";
 
 const FOOD_PLACES = [
   String.raw`aliment\w*`,
@@ -43,7 +43,7 @@ const WORK_SAFETY = says(
   "health and safety",
   "safety (?:basics|training|at work|on day one)",
   "seguranca (?:do|no) (?:trabalho|escritorio|primeiro dia)",
-  "nr-?1",
+  "nr[- ]?1",
   "(?:seguridad|prevencion de riesgos) (?:en (?:el trabajo|la oficina)|laboral(?:es)?)",
   String.raw`arbeits(?:sicherheit|schutz)\w*`,
   "sicherheit (?:im buro|am arbeitsplatz|bei der arbeit)",
@@ -95,7 +95,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
         "ppe",
         "protective equipment",
         "epis?",
-        "nr-?6",
+        "nr[- ]?6",
         "equipamentos? de protecao(?: individual)?",
         "equipos? de proteccion(?: individual)?",
         String.raw`schutzausrustung\w*`,
@@ -106,12 +106,12 @@ export const SAFETY_PHRASES: SubjectPhrases = [
       ),
     ],
   ],
-  ["safetyCommittee", [says("cipa", String.raw`cipeir\w+`, "safety committee")]],
+  ["safetyCommittee", [says("cipa", "nr[- ]?5", String.raw`cipeir\w+`, "safety committee")]],
   [
     "machines",
     [
       says(
-        "nr-?12",
+        "nr[- ]?12",
         "machine(?:ry|s)? safety",
         "seguranca (?:em|com|de|das|nas) maquinas",
         "(?:operar|usar) (?:as )?maquinas(?: com seguranca)?",
@@ -131,7 +131,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
     "heights",
     [
       says(
-        "nr-?35",
+        "nr[- ]?35",
         "work(?:ing)? (?:at heights?|up high)",
         "trabajos? en alturas?",
         "(?:fall protection|ladder safety|hohenarbeit|travail en hauteur|lavori in quota)",
@@ -156,7 +156,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
         "carrelli? elevator[ei]",
         "muletti?",
         String.raw`wozk\w+ widlow\w+`,
-        "nr-?11",
+        "nr[- ]?11",
       ),
     ],
   ],
@@ -164,7 +164,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
     "construction",
     [
       says(
-        "nr-?18",
+        "nr[- ]?18",
         "(?:basic )?safety (?:in|on) (?:the )?construction(?: sites?)?",
         "construction (?:site )?safety",
         "safety on a building site",
@@ -177,13 +177,13 @@ export const SAFETY_PHRASES: SubjectPhrases = [
     "callCenter",
     [
       says(
-        "nr-?17",
         "telemarketing",
         "teleatendimento",
         "(?:saude|ergonomia|pausas?) n[ao]s? (?:call ?centers?|centra(?:l|is) de atendimento)",
         "(?:health|ergonomics|breaks) in (?:the |a )?call cent(?:er|re)s?",
       ),
     ],
+    says(NR_17),
   ],
   [
     "checkout",
@@ -194,6 +194,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
         "health at the (?:checkout|till)",
       ),
     ],
+    says(NR_17),
   ],
   [
     "preventiveHealth",
@@ -277,7 +278,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
         "(?:securite|risque) incendie",
         "antincendio",
         String.raw`(?:ochron\w+ )?przeciwpozarow\w+`,
-        "nr-?23",
+        "nr[- ]?23",
       ),
     ],
   ],
