@@ -152,8 +152,8 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
         from: [note("conclusões, certificação"), note("conclusões, registo")],
         kind: "says",
         words: {
-          en: "Your company can give the training itself, without being certified. It then enters it on the state’s site, SIGO",
-          pt: "A própria empresa pode dar a formação, sem ser entidade certificada. Nesse caso, também a regista no SIGO",
+          en: "Your company can give the training itself, without being certified. It then keeps who taught it, what, for how long and where, and enters it on the state’s site, SIGO",
+          pt: "A própria empresa pode dar a formação, sem ser entidade certificada. Nesse caso, guarda quem a deu, o conteúdo, a duração e o local, e regista-a no SIGO",
         },
       },
     ],

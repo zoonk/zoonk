@@ -75,7 +75,7 @@ export const PORTUGAL_MONEY: OfficialText = {
   place: PLACE,
   readOn: READ_ON,
   title: "Lei n.º 83/2017, de 18 de agosto, combate ao branqueamento de capitais",
-  url: "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=2750&tabela=leis&artigo_id=2750A0055",
+  url: "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=2750&tabela=leis",
 };
 
 export const PORTUGAL_RGPC: OfficialText = {
