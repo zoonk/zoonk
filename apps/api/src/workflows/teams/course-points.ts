@@ -64,7 +64,8 @@ async function readBatch({ batch, ...run }: Reading) {
   };
 }
 
-export async function readCoursePoints({ analytics, course }: PointsInput): Promise<void> {
+/** Whether any page was read: one that says what it said before is skipped. */
+export async function readCoursePoints({ analytics, course }: PointsInput): Promise<boolean> {
   const { workflowRunId } = getWorkflowMetadata();
   const run = { analytics, course, workflowRunId };
 
@@ -85,6 +86,8 @@ export async function readCoursePoints({ analytics, course }: PointsInput): Prom
     found: read.flatMap(({ found }) => found),
     unread: read.flatMap(({ unread }) => unread),
   });
+
+  return read.some(({ unread }, index) => unread.length < (batches[index]?.length ?? 0));
 }
 
 export async function askAboutPoints({ analytics, course }: PointsInput): Promise<void> {
@@ -139,8 +142,7 @@ export async function lookAtCourse({
       const look = await takeLookStep({ ...course, by });
 
       if (look === "reading") {
-        await readCoursePoints({ analytics, course });
-        kept.push(true);
+        kept.push(await readCoursePoints({ analytics, course }));
       }
 
       if (look === "check") {

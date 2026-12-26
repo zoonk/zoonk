@@ -56,9 +56,9 @@ export async function recordFixMedia({
 }): Promise<boolean> {
   return db.transaction(async (tx) => {
     const [fix] = (
-      await tx.execute<{ media: unknown }>(sql`
-      SELECT media FROM content_fixes WHERE id = ${fixId}::uuid
-        AND status = 'proposed' AND voice_owed_at IS NOT NULL FOR UPDATE`)
+      await tx.execute<{ isOwed: boolean; media: unknown }>(sql`
+      SELECT media, voice_owed_at IS NOT NULL AS "isOwed" FROM content_fixes
+        WHERE id = ${fixId}::uuid AND status = 'proposed' FOR UPDATE`)
     ).rows;
 
     if (!fix) {
@@ -68,8 +68,9 @@ export async function recordFixMedia({
     const media = readContentFixMedia(fix.media);
     const item = media.find(({ need }) => need.key === key);
 
-    if (!item || item.result !== null) {
-      return isDeepStrictEqual(item?.result, result);
+    // Saved again after its answer was lost, it's there already.
+    if (!fix.isOwed || !item || item.result !== null) {
+      return result !== "failed" && isDeepStrictEqual(item?.result, result);
     }
 
     if (result !== "failed" && (result.key !== key || result.kind !== item.need.kind)) {

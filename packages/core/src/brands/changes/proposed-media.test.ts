@@ -252,5 +252,6 @@ describe("a picture an AI tool asks for", () => {
     await setStatus("proposed");
 
     await expect(save()).resolves.toBe(true);
+    await expect(save()).resolves.toBe(true);
   });
 });
