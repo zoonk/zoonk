@@ -11,7 +11,7 @@ export const OSHA_BLOOD: OfficialText = {
     "(g)(2)(ii)":
       "Training shall be provided as follows: … At the time of initial assignment to tasks where occupational exposure may take place; … At least annually thereafter.",
     "(g)(2)(v)":
-      "Employers shall provide additional training when changes such as modification of tasks or procedures or institution of new tasks or procedures affect the employee's occupational exposure. The additional training may be limited to addressing the new exposures created.",
+      "Employers shall provide additional training when changes such as modification of tasks or procedures or institution of new tasks or procedures affect the employee's occupational exposure.",
     "(g)(2)(vii)": "The training program shall contain at a minimum the following elements",
     "(g)(2)(vii)(N)":
       "An opportunity for interactive questions and answers with the person conducting the training session.",
@@ -284,4 +284,18 @@ export const OSHA_TRUCKS: OfficialText = {
   readOn: "2026-12-23",
   title: "29 CFR 1910.178, Powered industrial trucks",
   url: "https://www.ecfr.gov/current/title-29/section-1910.178",
+};
+
+export const OSHA_PROCESS: OfficialText = {
+  articles: {
+    "(a)(1)":
+      "(i) A process which involves a chemical at or above the specified threshold quantities listed in appendix A to this section; (ii) A process which involves a Category 1 flammable gas (as defined in 1910.1200(c)) or a flammable liquid with a flashpoint below 100 °F (37.8 °C) on site in one location, in a quantity of 10,000 pounds (4535.9 kg) or more",
+    "(n)":
+      "The employer shall establish and implement an emergency action plan for the entire plant in accordance with the provisions of 29 CFR 1910.38.",
+  },
+  id: "osha-1910-119",
+  name: "29 CFR 1910.119",
+  readOn: "2026-12-26",
+  title: "29 CFR 1910.119, Process safety management of highly hazardous chemicals",
+  url: "https://www.ecfr.gov/current/title-29/section-1910.119",
 };

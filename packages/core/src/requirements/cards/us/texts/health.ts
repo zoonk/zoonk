@@ -28,6 +28,8 @@ export const HIPAA_DEFINITIONS: OfficialText = {
   articles: {
     "covered entity, business associate and workforce":
       "A health care provider who transmits any health information in electronic form in connection with a transaction covered by this subchapter. … business associate means, with respect to a covered entity, a person who",
+    transaction:
+      "Transaction means the transmission of information between two parties to carry out financial or administrative activities related to health care. It includes the following types of information transmissions: (1) Health care claims or equivalent encounter information. … (6) Eligibility for a health plan. … (8) Referral certification and authorization.",
   },
   id: "hipaa-definitions",
   name: "HIPAA definitions",

@@ -31,6 +31,16 @@ export const usBlood: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
+      from: [source("(g)(2)(i)")],
+      id: "paid-time",
+      todo: { en: "Give it in work hours, for free", es: "Darla en horario de trabajo, sin costo" },
+      words: {
+        en: "The training during working hours, at no cost to the person",
+        es: "La capacitación en horario de trabajo, sin costo para la persona",
+      },
+    },
+    {
+      by: "company",
       everyMonths: 12,
       from: [source("(c)(1)(iv)")],
       id: "plan",
@@ -64,10 +74,16 @@ export const usBlood: LawWithoutCourse = describeLaw({
         {
           from: [source("(g)(2)(v)"), { article: "(g)(2)(E)", text: CA_BLOOD.id }],
           kind: "says",
-          words: { en: "The tasks change", es: "Cambian las tareas" },
+          words: {
+            en: "The tasks change, or the way of doing one, and that changes who may touch blood or how",
+            es: "Cambian las tareas, o la forma de hacer una, y eso cambia quién puede tocar sangre o cómo",
+          },
         },
       ],
-      who: { en: "Whoever may touch blood at work", es: "Quien puede tocar sangre en el trabajo" },
+      who: {
+        en: "Whoever may touch blood at work, or other body fluids that carry infections",
+        es: "Quien puede tocar sangre en el trabajo, u otros fluidos del cuerpo que contagian",
+      },
     },
   ],
   id: "us-blood",

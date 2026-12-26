@@ -64,6 +64,14 @@ export const usDangerousGoods: LawWithoutCourse = describeLaw({
           kind: "says",
           words: { en: "Somebody’s job changes", es: "Cambia el trabajo de alguien" },
         },
+        {
+          from: [{ article: "(c)(2)", text: DOT_HAZMAT.id }],
+          kind: "says",
+          words: {
+            en: "Your security plan is revised, for whoever is trained in it: within 90 days of the day it starts",
+            es: "Se revisa tu plan de seguridad, para quien se capacitó en él: en los 90 días desde que empieza",
+          },
+        },
       ],
       who: { en: "Whoever packs, labels or ships them", es: "Quien los empaca, etiqueta o envía" },
     },

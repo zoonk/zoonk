@@ -50,7 +50,6 @@ export const CA_CONSUMER_PRIVACY: OfficialText = {
   },
   id: "ca-civ-1798-140",
   name: "Civil Code 1798.140",
-  place: { country: "US", region: "CA" },
   readOn: "2026-12-26",
   title: "California Civil Code § 1798.140, Definitions of the consumer privacy law",
   url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.140.",
@@ -69,7 +68,9 @@ export const CA_FOOD: OfficialText = {
     "(c)":
       "The food handler training course and examination may be offered through a trainer-led class and examination, through the use of a computer program or the internet",
     "(e)":
-      "This section shall not apply to a food handler who is employed by any of the following: … Certified farmer's markets. … Commissaries. … Grocery stores, except for separately owned food facilities",
+      'This section shall not apply to a food handler who is employed by any of the following: … Grocery stores, except for separately owned food facilities to which this section otherwise applies that are located in the grocery store. … "Grocery store" includes convenience stores. … Licensed health care facilities. … Public and private school cafeterias. … Restricted food service facilities.',
+    "(i)":
+      "An employer shall consider the time that it takes for the employee to complete the training and the examination as compensable “hours worked,” for which the employer shall pay and, pursuant to Section 2802 of the Labor Code, shall pay the employee for any necessary expenditures or losses associated with the employee obtaining a food handler card. An employer shall relieve an employee of all other work duties while the employee is taking the training course and examination.",
   },
   id: "ca-hsc-113948",
   name: "Health and Safety Code 113948",
@@ -82,7 +83,7 @@ export const CA_FOOD: OfficialText = {
 export const CA_FOOD_MANAGER: OfficialText = {
   articles: {
     "(a)":
-      "There shall be at least one food safety certified owner or employee at each food facility. … The certified owner or employee need not be present at the food facility during all hours of operation.",
+      "Food facilities that prepare, handle, or serve nonprepackaged potentially hazardous food, except temporary food facilities, shall have an owner or employee who has successfully passed an approved and accredited food safety certification examination … There shall be at least one food safety certified owner or employee at each food facility. … The certified owner or employee need not be present at the food facility during all hours of operation.",
     "(e)":
       "A food facility that commences operation, changes ownership, or no longer has a certified owner or employee pursuant to this section shall have 60 days to comply with this subdivision.",
     "(g)":
@@ -127,7 +128,6 @@ export const CA_PRIVACY_7100: OfficialText = {
   },
   id: "ca-privacy-7100",
   name: "California’s privacy regulations",
-  place: { country: "US", region: "CA" },
   readOn: "2026-12-23",
   title: "California Consumer Privacy Act Regulations, § 7100, Training",
   url: "https://cppa.ca.gov/regulations/pdf/ccpa_regs_coic.pdf",

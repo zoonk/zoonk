@@ -116,3 +116,31 @@ export const OR_FOOD: OfficialText = {
   title: "Oregon Health Authority, Food handler card",
   url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
 };
+
+export const IL_ALCOHOL: OfficialText = {
+  articles: {
+    Bartending:
+      "The State of Illinois requires all individuals who check ID, sell, or serve alcohol, including bartenders and servers, to be BASSET certified. BASSET certification is required within 120 days from an employee's hire date and is valid for three years after completing BASSET training.",
+  },
+  id: "il-newsletter",
+  name: "Illinois Liquor Control Commission",
+  place: { country: "US", region: "IL" },
+  readOn: "2026-12-26",
+  title: "Illinois Liquor Control Commission, newsletter of the first quarter of 2026, page 14",
+  url: "https://ilcc.illinois.gov/content/dam/soi/en/web/ilcc/newsletters/ILCC%20Q1%2726%20Newsletter.pdf",
+};
+
+export const IL_ALCOHOL_CARDS: OfficialText = {
+  articles: {
+    "BASSET Requirements":
+      "BASSET cards are valid for 3 years in Illinois. If you are a server, seller, bartender or security personnel, you are required by law to be BASSET certified in order to work in any establishment that sells or serves alcohol.",
+    "When does my BASSET certificate expire?":
+      "BASSET certifications are only valid for 3 years. To renew, you'll have to take the class again.",
+  },
+  id: "il-basset-bulletin",
+  name: "BASSET Bulletin",
+  place: { country: "US", region: "IL" },
+  readOn: "2026-12-26",
+  title: "Illinois Liquor Control Commission, BASSET Bulletin, May 2026",
+  url: "https://ilcc.illinois.gov/content/dam/soi/en/web/ilcc/divisions/basset---industry-education/basset-bulletin/BASSET%20Bulletin%20May%202026.pdf",
+};
