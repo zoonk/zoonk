@@ -7005,7 +7005,7 @@ msgstr "Toutes les personnes que la liste a ajoutées s’en vont, et toutes cel
 #: src/components/people/people-lists.tsx
 msgctxt "K4WBh6"
 msgid "Undone. Nothing changed for {people}."
-msgstr ""
+msgstr "C’est annulé. Rien n’a changé pour {people}."
 
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
@@ -7036,7 +7036,7 @@ msgstr "Annuler cette liste ?"
 #: src/components/people/people-lists.tsx
 msgctxt "25GrvT"
 msgid "Nothing changes for {people}. You can move them by hand."
-msgstr ""
+msgstr "Rien ne change pour {people}. Tu peux faire le changement d’équipe à la main."
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

@@ -7005,7 +7005,7 @@ msgstr "Las personas que la lista agregó salen de la empresa, y las que cambió
 #: src/components/people/people-lists.tsx
 msgctxt "K4WBh6"
 msgid "Undone. Nothing changed for {people}."
-msgstr ""
+msgstr "Se deshizo la lista. Nada cambió para {people}."
 
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
@@ -7036,7 +7036,7 @@ msgstr "¿Deshacer esta lista?"
 #: src/components/people/people-lists.tsx
 msgctxt "25GrvT"
 msgid "Nothing changes for {people}. You can move them by hand."
-msgstr ""
+msgstr "Nada cambia para {people}. Puedes hacer el cambio de equipo a mano."
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

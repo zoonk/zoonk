@@ -7005,7 +7005,7 @@ msgstr "Todo mundo que a lista adicionou sai, e quem ela mudou volta a ficar com
 #: src/components/people/people-lists.tsx
 msgctxt "K4WBh6"
 msgid "Undone. Nothing changed for {people}."
-msgstr ""
+msgstr "Desfeito. Nada mudou para {people}."
 
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
@@ -7036,7 +7036,7 @@ msgstr "Desfazer esta lista?"
 #: src/components/people/people-lists.tsx
 msgctxt "25GrvT"
 msgid "Nothing changes for {people}. You can move them by hand."
-msgstr ""
+msgstr "Nada muda para {people}. Você pode fazer a troca de equipe manualmente."
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

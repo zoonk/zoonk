@@ -7005,7 +7005,7 @@ msgstr "このリストで追加された人は全員外れ、変更された人
 #: src/components/people/people-lists.tsx
 msgctxt "K4WBh6"
 msgid "Undone. Nothing changed for {people}."
-msgstr ""
+msgstr "元に戻しました。{people}の情報は変わっていません。"
 
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
@@ -7036,7 +7036,7 @@ msgstr "このリストを取り消しますか？"
 #: src/components/people/people-lists.tsx
 msgctxt "25GrvT"
 msgid "Nothing changes for {people}. You can move them by hand."
-msgstr ""
+msgstr "{people}の情報は変わりません。チームは手動で変更できます。"
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

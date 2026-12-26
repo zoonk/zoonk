@@ -7005,7 +7005,7 @@ msgstr "Alle, die durch die Liste dazukamen, werden entfernt, und alle, die sie 
 #: src/components/people/people-lists.tsx
 msgctxt "K4WBh6"
 msgid "Undone. Nothing changed for {people}."
-msgstr ""
+msgstr "Rückgängig gemacht. Für {people} hat sich nichts geändert."
 
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
@@ -7036,7 +7036,7 @@ msgstr "Diese Liste rückgängig machen?"
 #: src/components/people/people-lists.tsx
 msgctxt "25GrvT"
 msgid "Nothing changes for {people}. You can move them by hand."
-msgstr ""
+msgstr "Für {people} ändert sich nichts. Das Team kannst du von Hand ändern."
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

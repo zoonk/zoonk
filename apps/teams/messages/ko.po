@@ -7005,7 +7005,7 @@ msgstr "이 명단으로 추가된 사람은 모두 나가고, 정보가 바뀐 
 #: src/components/people/people-lists.tsx
 msgctxt "K4WBh6"
 msgid "Undone. Nothing changed for {people}."
-msgstr ""
+msgstr "실행 취소했어요. {people}님의 정보는 그대로예요."
 
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
@@ -7036,7 +7036,7 @@ msgstr "이 명단을 되돌릴까요?"
 #: src/components/people/people-lists.tsx
 msgctxt "25GrvT"
 msgid "Nothing changes for {people}. You can move them by hand."
-msgstr ""
+msgstr "{people}님에게는 바뀌는 것이 없어요. 팀은 직접 옮길 수 있어요."
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

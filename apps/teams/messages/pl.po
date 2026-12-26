@@ -7005,7 +7005,7 @@ msgstr "Osoby dodane z tej listy odejdą z firmy, a zmiany u pozostałych zo
 #: src/components/people/people-lists.tsx
 msgctxt "K4WBh6"
 msgid "Undone. Nothing changed for {people}."
-msgstr ""
+msgstr "Cofnięto. Bez zmian: {people}."
 
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
@@ -7036,7 +7036,7 @@ msgstr "Cofnąć tę listę?"
 #: src/components/people/people-lists.tsx
 msgctxt "25GrvT"
 msgid "Nothing changes for {people}. You can move them by hand."
-msgstr ""
+msgstr "Bez zmian: {people}. Zespół możesz zmienić ręcznie."
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"
