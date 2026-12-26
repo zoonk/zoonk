@@ -259,4 +259,36 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "America/Phoenix",
     },
   },
+  {
+    name: "a list undone the day after its plan ended, before another card that day",
+    script: {
+      since: "2027-09-26",
+      steps: [
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: false, first: 0, name: "Cy Qaa" }],
+          what: "bring a list",
+        },
+        {
+          aiInside: 100,
+          every: 3,
+          from: 0,
+          long: 16,
+          name: "c2",
+          price: 400,
+          unit: "personMonth",
+          what: "agree on a contract",
+        },
+        { isNext: false, lastDay: 0, what: "end a contract" },
+        { days: 1, jobs: "late", minute: 5, what: "wait" },
+        { by: "Ada", list: "L1", what: "undo a list" },
+        { isHeard: true, what: "add a card" },
+      ],
+      timeZone: "America/Sao_Paulo",
+    },
+  },
 ];
