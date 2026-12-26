@@ -183,10 +183,10 @@ function LawSection({ company, place, section: { about, laws } }: Where & { sect
   );
 }
 
-/** By kind of work, closed under its count, so nothing here disappears by what somebody ticked. */
-function OtherLaws({ name, sections, ...where }: Where & { name: string; sections: Section[] }) {
+/** Closed under its count, so nothing here disappears by what somebody ticked. */
+function OtherLaws({ laws, name, ...where }: Where & { laws: Law[]; name: string }) {
   const t = useExtracted();
-  const count = sections.reduce((sum, { laws }) => sum + laws.length, 0);
+  const count = laws.length;
 
   return (
     count > 0 && (
@@ -198,11 +198,11 @@ function OtherLaws({ name, sections, ...where }: Where & { name: string; section
           values: { count, place: name },
         })}
       >
-        <div className="flex flex-col gap-7">
-          {sections.map((section) => (
-            <LawSection key={JSON.stringify(section.about)} section={section} {...where} />
+        <ListGroup>
+          {laws.map((law) => (
+            <LawRow key={law.cardId} law={law} {...where} />
           ))}
-        </div>
+        </ListGroup>
       </Disclosure>
     )
   );
@@ -246,7 +246,11 @@ export function LawList({
         .map((section) => (
           <LawSection key={JSON.stringify(section.about)} section={section} {...where} />
         ))}
-      <OtherLaws name={name} sections={sections.filter((section) => isRest(section))} {...where} />
+      <OtherLaws
+        laws={sections.filter((section) => isRest(section)).flatMap(({ laws }) => laws)}
+        name={name}
+        {...where}
+      />
       {sections
         .filter((section) => !isLaw(section))
         .map((section) => (

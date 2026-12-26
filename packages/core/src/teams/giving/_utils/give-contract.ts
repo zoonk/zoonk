@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -62,11 +63,32 @@ export function toDueColumns(by: GivenBy | undefined): {
   };
 }
 
-/** What the history keeps of it: a day, a number of days, or months such as "6 months". */
-export function toHistoryBy(by: GivenBy | undefined): number | string | null {
+/** By when a giving already kept says to do it. */
+export function readDueColumns({
+  dueInDays,
+  dueInMonths,
+  dueOn,
+}: {
+  dueInDays: number | null;
+  dueInMonths: number | null;
+  dueOn: Date | null;
+}): GivenBy {
+  if (dueOn) {
+    return { day: toIsoDay(dueOn), kind: "day" };
+  }
+
+  if (dueInMonths !== null) {
+    return { kind: "monthsIn", months: dueInMonths };
+  }
+
+  return dueInDays === null ? null : { days: dueInDays, kind: "daysIn" };
+}
+
+/** What the history keeps of it: a day, a number of days, or a number of months. */
+export function toHistoryBy(by: GivenBy | undefined): number | string | { months: number } | null {
   if (by?.kind === "day") {
     return by.day;
   }
 
-  return by?.kind === "monthsIn" ? `${by.months} months` : (by?.days ?? null);
+  return by?.kind === "monthsIn" ? { months: by.months } : (by?.days ?? null);
 }

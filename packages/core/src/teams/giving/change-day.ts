@@ -8,7 +8,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
-import { givenBySchema, toDueColumns, toHistoryBy } from "./_utils/give-contract";
+import { givenBySchema, readDueColumns, toDueColumns, toHistoryBy } from "./_utils/give-contract";
 import { nameSome, readGiving, readTheirs } from "./_utils/read-giving";
 import { giveOut } from "./give-out";
 
@@ -52,7 +52,7 @@ export const changeDay = defineTeamsChange({
     return {
       aboutId: assignmentId,
       after: { by: toHistoryBy(by), title: giving.title, to: nameSome(giving.to) },
-      before: { by: giving.dueOn ? toIsoDay(giving.dueOn) : giving.dueInDays },
+      before: { by: toHistoryBy(readDueColumns(giving)) },
       output: { assignmentId },
     };
   },
