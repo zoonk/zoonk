@@ -7,9 +7,8 @@ import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";
 import { takeCarriedGiving } from "./carried-giving";
 import { type Part, type PartRow } from "./part-words";
-import { useAskParts } from "./use-ask-parts";
 
-/** One press, whatever the course still needs from the company: it's asked on the way to who gets it. */
+/** Who gets it comes first, as the button says, and what the course still needs from the company right after. */
 export function GiveLaw({
   company,
   part,
@@ -26,13 +25,7 @@ export function GiveLaw({
   what: NamedThing;
 }) {
   const t = useExtracted();
-  const { ask, sheet: question } = useAskParts({ company, part, rows, trainingId });
-
-  const { press } = useGive({
-    company,
-    from: { take: (onReady) => ask(() => onReady(what)) },
-    today,
-  });
+  const { press } = useGive({ company, from: { first: { part, rows, trainingId }, what }, today });
 
   const goOn = useEffectEvent(() => {
     if (takeCarriedGiving(trainingId)) {
@@ -43,15 +36,11 @@ export function GiveLaw({
   useEffect(() => goOn(), []);
 
   return (
-    <>
-      <EnterButton onClick={press}>
-        {t({
-          description:
-            "A button. Opens who gets a course, a conversation to practice or a language.",
-          message: "Give it to…",
-        })}
-      </EnterButton>
-      {question}
-    </>
+    <EnterButton onClick={press}>
+      {t({
+        description: "A button. Opens who gets a course, a conversation to practice or a language.",
+        message: "Give it to…",
+      })}
+    </EnterButton>
   );
 }

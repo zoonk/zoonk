@@ -1,5 +1,6 @@
 import {
   type CompanyFact,
+  type KindOfWork,
   type LawCard,
   type RequirementCondition,
   type RequirementPlace,
@@ -126,13 +127,18 @@ function decideHeadcount(
   return min === 0 && most <= max ? true : { at, kind: "people" };
 }
 
+function doesOtherWork(work: readonly KindOfWork[], than: readonly KindOfWork[]): boolean {
+  return work.length === 0 || work.some((kind) => !than.includes(kind));
+}
+
 function listParts(condition: RequirementCondition, facts: RequirementFacts): Part[] {
-  const { company, people, places, riskGrade, roles, work } = condition;
+  const { company, otherWorkThan, people, places, riskGrade, roles, work } = condition;
 
   return [
     !places || decidePlace(places, facts.place),
     !roles || !facts.roles || roles.some((role) => facts.roles?.includes(role)),
     !work || (facts.work ? work.some((kind) => facts.work?.includes(kind)) : { kind: "work" }),
+    !otherWorkThan || (facts.work ? doesOtherWork(facts.work, otherWorkThan) : { kind: "work" }),
     !company || (facts.company?.[company] ?? { fact: company, kind: "company" }),
     !people || decideHeadcount(people, facts.people ?? {}),
     !riskGrade ||
@@ -149,7 +155,13 @@ function decideCondition(condition: RequirementCondition, facts: RequirementFact
     return { reaches: "no" };
   }
 
-  const missing = parts.filter((part) => typeof part !== "boolean");
+  const unknown = parts.filter((part) => typeof part !== "boolean");
+
+  // Where it is only matters here to a company that does this work, so that's asked first.
+  const missing = unknown.some(({ kind }) => kind === "work")
+    ? unknown.filter(({ kind }) => kind !== "region")
+    : unknown;
+
   return missing.length > 0 ? { missing, reaches: "maybe" } : { reaches: "yes" };
 }
 

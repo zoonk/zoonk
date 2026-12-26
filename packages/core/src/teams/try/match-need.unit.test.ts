@@ -46,6 +46,12 @@ describe(matchNeed, () => {
     expect(matchNeed({ locale: "en", need, place: NEW_YORK })).toBeNull();
   });
 
+  it("opens what Spain's law calls sexual violence for “acoso”", () => {
+    expect(matchNeed({ locale: "es", need: "acoso", place: { country: "ES" } })).toStrictEqual(
+      law("es-sexual-violence"),
+    );
+  });
+
   it("opens the course a law's own page names, wherever they are", () => {
     const need = "Assédio e violência no trabalho";
 

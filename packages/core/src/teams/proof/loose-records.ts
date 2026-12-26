@@ -1,4 +1,5 @@
 import { type Filter, asc } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -20,32 +21,48 @@ export const LOOSE_RECORDS = {
   trainingId: { isNull: true },
 } satisfies Filter<"teamsProofs">;
 
-export const looseSchema = z.object({ people: z.int().positive(), title: z.string() });
+export const looseSchema = z.object({
+  /** The day of the latest one. */
+  lastDoneOn: z.iso.date(),
+  people: z.int().positive(),
+  title: z.string(),
+});
+
+type Loose = z.output<typeof looseSchema>;
+
+/** One for each name they were kept by. */
+export async function listLoose(db: PeopleDb): Promise<Loose[]> {
+  const loose = await db.query.teamsProofs.findMany({
+    columns: { doneOn: true, personId: true, title: true },
+    orderBy: (row) => [asc(row.title), asc(row.id)],
+    where: LOOSE_RECORDS,
+  });
+
+  return [...Map.groupBy(loose, (proof) => normalizeString(proof.title)).values()].flatMap(
+    (same) => {
+      const [first] = same;
+
+      return first
+        ? [
+            {
+              lastDoneOn: toIsoDay(new Date(Math.max(...same.map(({ doneOn }) => Number(doneOn))))),
+              people: new Set(same.map(({ personId }) => personId)).size,
+              title: first.title,
+            },
+          ]
+        : [];
+    },
+  );
+}
 
 /** By their name, the ones that sound like this training. A person says whether they count for it. */
 export async function listLooseFor(
   db: PeopleDb,
   { card, title }: { card: LawCard | null; title: string },
-): Promise<z.output<typeof looseSchema>[]> {
-  const loose = await db.query.teamsProofs.findMany({
-    columns: { personId: true, title: true },
-    orderBy: (row) => [asc(row.title), asc(row.id)],
-    where: LOOSE_RECORDS,
-  });
-
+): Promise<Loose[]> {
   const words = [title, ...Object.values(card?.name ?? {})];
-
-  return [...Map.groupBy(loose, (proof) => normalizeString(proof.title)).values()].flatMap(
-    ([first, ...others]) =>
-      first && findLikeliest(first.title, [{ id: title, words }])
-        ? [
-            {
-              people: new Set([first, ...others].map(({ personId }) => personId)).size,
-              title: first.title,
-            },
-          ]
-        : [],
-  );
+  const loose = await listLoose(db);
+  return loose.filter((one) => findLikeliest(one.title, [{ id: title, words }]));
 }
 
 /**

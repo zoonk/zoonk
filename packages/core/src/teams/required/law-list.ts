@@ -10,7 +10,7 @@ import {
 } from "../../requirements/requirement-contract";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { companyFactsSchema } from "../company/company-facts";
-import { getWayHere } from "./_utils/way-taught";
+import { getWayHere, wayHereSchema } from "./_utils/way-taught";
 import { getLawDates } from "./law-dates";
 import {
   type LawFacts,
@@ -58,7 +58,7 @@ export const readLawList = defineTeamsRead({
         isCompanysChoice: z.boolean(),
         isOrdered: z.boolean(),
         isUnsure: z.boolean(),
-        taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
+        taught: wayHereSchema,
         trainingId: uuidSchema().nullable(),
       }),
     ),

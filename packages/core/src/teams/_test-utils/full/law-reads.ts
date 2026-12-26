@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { changeLawCourse } from "../../required/change-law-course";
@@ -149,6 +150,20 @@ const theirOwn = inOwnWorld({
   },
 });
 
+/** From before the company used Zoonk, so no training of its own. */
+async function keepByName({ db, people }: TeamsWorld): Promise<void> {
+  await db
+    .insert(tables.teamsProofs)
+    .values({
+      code: `harassment-2025-${randomUUID()}`,
+      doneOn: new Date("2025-10-04"),
+      personId: people.noah.id,
+      personName: "Noah Fischer",
+      source: "beforeZoonk",
+      title: "Sexual harassment 2025",
+    });
+}
+
 export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
   listGiveable: [
     inOwnWorld({ input: (world) => fillLaw(world).then(() => ({})) }),
@@ -167,7 +182,15 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
       },
     }),
   ],
-  listRequired: [inOwnWorld({ input: (world) => fillLaw(world).then(() => ({})) })],
+  listRequired: [
+    inOwnWorld({
+      input: async (world) => {
+        await fillLaw(world);
+        await keepByName(world);
+        return {};
+      },
+    }),
+  ],
   readInspectorFile: [
     {
       input: async (world) => {
@@ -195,17 +218,7 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
         const trainingId = await fillLaw(world);
         await takeUpLaw(world, "us-harassment-illinois");
 
-        await world.db
-          .insert(tables.teamsProofs)
-          .values({
-            code: "harassment-2025",
-            doneOn: new Date("2025-10-04"),
-            personId: world.people.noah.id,
-            personName: "Noah Fischer",
-            source: "beforeZoonk",
-            title: "Sexual harassment 2025",
-          });
-
+        await keepByName(world);
         await world.db.update(tables.teamsCompanies).set({ region: "IL" });
         return { trainingId };
       },

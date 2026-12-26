@@ -1,4 +1,4 @@
-import { type InPersonRequirement } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { NR_TECHNICAL_LEAD, NR_TRAINING_ON_CHANGE } from "./nr-training";
 import { NR_1, NR_12 } from "./texts";
 
@@ -13,7 +13,7 @@ const TEACHER = {
   pt: "Instrutores qualificados, com supervisão de um profissional legalmente habilitado, que responde pelo treinamento. Em micro e pequenas empresas, também alguém da equipe formado numa escola oficial de educação profissional",
 };
 
-export const brMachines: InPersonRequirement = {
+export const brMachines: LawWithoutCourse = {
   asks: [
     {
       by: "person",

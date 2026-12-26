@@ -2,7 +2,7 @@ import { Duties } from "@/components/required/duties";
 import { LawColumns, LawFacts } from "@/components/required/law-facts";
 import { LawLines } from "@/components/required/law-lines";
 import { LawQuestion } from "@/components/required/law-question";
-import { AddCity, NoCourseNote } from "@/components/required/no-course";
+import { AddCity, NoCourseNote, OpenQuestionNote } from "@/components/required/no-course";
 import { NotForHere } from "@/components/required/not-for-here";
 import { SetUp } from "@/components/required/set-up";
 import { readWords } from "@/lib/laws";
@@ -80,6 +80,7 @@ async function ReadyLaw({ params, searchParams }: Props) {
           <LawQuestion company={address} question={{ country: asksRegionOf, kind: "region" }} />
         )}
         {notForHere && <NotForHere company={address} notForHere={notForHere} />}
+        <OpenQuestionNote card={card} />
         <LawLines
           askIds={askIds}
           card={card}
@@ -92,7 +93,12 @@ async function ReadyLaw({ params, searchParams }: Props) {
         {isCityMissing && <AddCity company={address} />}
       </LawColumns>
       {!asksRegionOf && (
-        <SetUp cardIds={[card.id]} company={address} isGiving={taught === "here"} />
+        <SetUp
+          cardIds={[card.id]}
+          company={address}
+          hasCourse={taught === "here"}
+          isGiving={taught === "here"}
+        />
       )}
     </>
   );

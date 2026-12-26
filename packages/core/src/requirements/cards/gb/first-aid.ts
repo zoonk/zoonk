@@ -1,4 +1,4 @@
-import { type InPersonRequirement } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { GREAT_BRITAIN } from "./places";
 import { HSE_FIRST_AID, HSE_FIRST_AID_PROVIDERS } from "./texts";
 
@@ -8,7 +8,7 @@ const providers = (article: string) => ({ article, text: HSE_FIRST_AID_PROVIDERS
 const COURSE = [providers("3; Table 1")];
 const TEACHER = { en: "A first aid school you checked, or your own qualified trainers" };
 
-export const gbFirstAid: InPersonRequirement = {
+export const gbFirstAid: LawWithoutCourse = {
   asks: [
     {
       by: "person",

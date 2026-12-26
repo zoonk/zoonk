@@ -56,8 +56,19 @@ async function openPage(url: string) {
   return { answered: false, status: first?.error?.message ?? first?.status, url };
 }
 
-const urls = new Set(lawCards.flatMap(({ texts }) => texts.map(({ url }) => url)));
-const pages = await Promise.all([...urls].map((url) => openPage(url)));
+/** All at once, governments drop most of the connections. */
+const PAGES_AT_ONCE = 12;
+
+const urls = [...new Set(lawCards.flatMap(({ texts }) => texts.map(({ url }) => url)))];
+const waiting = urls.values();
+
+const pages = (
+  await Promise.all(
+    Array.from({ length: PAGES_AT_ONCE }, () =>
+      Array.fromAsync(waiting, async (url) => openPage(url)),
+    ),
+  )
+).flat();
 
 for (const { status, url } of pages) {
   process.stdout.write(`${status} ${url}\n`);

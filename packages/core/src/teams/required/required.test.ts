@@ -2,6 +2,7 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { inTurn } from "../../_utils/in-turn";
 import { createRandomCode } from "../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -91,10 +92,14 @@ describe("what the law asks of a company", () => {
 
     expect(next.question).toStrictEqual({ fact: "handlesHealthRecords", kind: "company" });
 
-    await get(world, {
-      capability: answerLawQuestion,
-      sent: { answer: { key: "company:handlesHealthRecords", kind: "skipped" } },
-    });
+    const facts = ["handlesHealthRecords", "hasExtinguishers", "farFromHospital"];
+
+    await inTurn(facts, (fact) =>
+      get(world, {
+        capability: answerLawQuestion,
+        sent: { answer: { key: `company:${fact}`, kind: "skipped" } },
+      }),
+    );
 
     const last = await get(world, {
       capability: answerLawQuestion,

@@ -1,13 +1,20 @@
 import { type z } from "zod";
-import { type inPersonRequirementSchema, type requirementSchema } from "./requirement-schema";
+import { type lawWithoutCourseSchema, type requirementSchema } from "./requirement-schema";
 
 export const COMPANY_FACTS = [
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
+  /** The nearest clinic or hospital is far from where people work. */
+  "farFromHospital",
   /** Works with health records on behalf of a health care company. */
   "handlesHealthRecords",
   "hasCipa",
+  /** France's elected staff committee, the CSE. */
+  "hasCse",
   "hasDataOfficer",
+  /** For the people who work there to use. */
+  "hasExtinguishers",
+  "hasLoneWorkers",
   "hasNr5Representative",
   /** Essential or important under the European Union's NIS2 directive. */
   "inNis2Scope",
@@ -19,24 +26,41 @@ export const COMPANY_FACTS = [
   /** Its own look at first aid says it needs trained people, not only somebody in charge. */
   "needsFirstAiders",
   "openToPublic",
+  /** Pays the lower wage a place allows for people who get tips. */
+  "paysTippedWage",
+  /** With England's Care Quality Commission. */
+  "registeredWithCqc",
   "takesCards",
   "usesHiringAi",
 ] as const;
 
 export const KINDS_OF_WORK = [
+  "accountsOrHomes",
+  "alcohol",
   "callCenter",
+  "chemicals",
+  "children",
+  "cleaning",
   "construction",
   "consumerFinance",
+  "dangerousGoods",
+  "electricity",
   "foodService",
   "forklifts",
+  "fuel",
   "healthCare",
+  "heat",
   "heights",
+  "hotel",
+  "lifting",
   "machines",
+  "nightlife",
   "office",
   "protectiveEquipment",
   "restaurantOrBar",
   "retail",
   "selfServiceStore",
+  "warehouse",
 ] as const;
 
 export const NEEDS = [
@@ -56,8 +80,8 @@ export const NEEDS = [
 ] as const;
 
 export type Requirement = z.infer<typeof requirementSchema>;
-export type InPersonRequirement = z.infer<typeof inPersonRequirementSchema>;
-export type LawCard = InPersonRequirement | Requirement;
+export type LawWithoutCourse = z.infer<typeof lawWithoutCourseSchema>;
+export type LawCard = LawWithoutCourse | Requirement;
 export type CompanyFact = (typeof COMPANY_FACTS)[number];
 export type KindOfWork = (typeof KINDS_OF_WORK)[number];
 export type LawNeed = (typeof NEEDS)[number];

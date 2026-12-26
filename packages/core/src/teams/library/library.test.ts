@@ -18,11 +18,12 @@ async function payingWorld() {
   return world;
 }
 
+/** The first chapter alone, so there's one the words are about. */
 async function named(course: Awaited<ReturnType<typeof makeCourse>>, title: string) {
   await db
     .update(tables.chapters)
     .set({ title })
-    .where(matching.chapters({ id: { in: [...course.chapterIds] } }));
+    .where(matching.chapters({ id: { in: course.chapterIds.slice(0, 1) } }));
 
   return course;
 }

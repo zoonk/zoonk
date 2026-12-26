@@ -45,11 +45,14 @@ export function useSetUp({
 export function SetUp({
   cardIds,
   company,
+  hasCourse = true,
   isDisabled = false,
   isGiving = false,
 }: {
   cardIds: readonly string[];
   company: string;
+  /** Without one, the company only keeps who took it somewhere else. */
+  hasCourse?: boolean;
   isDisabled?: boolean;
   /** One course that people take here, so its page goes on to who gets it. */
   isGiving?: boolean;
@@ -57,16 +60,24 @@ export function SetUp({
   const t = useExtracted();
   const { pending, setUp } = useSetUp({ cardIds, company, isGiving });
 
+  const addsOne = hasCourse
+    ? t({
+        description: "A button. Adds the training on the page to the company's own.",
+        message: "Set it up",
+      })
+    : t({
+        description:
+          "A button. Adds a training Zoonk has no course on to the company's list, to keep who took it somewhere else.",
+        message: "Add it to your list",
+      });
+
   const setsUp =
     cardIds.length > 1
       ? t({
           description: "A button. Adds the trainings listed on the page to the company's own.",
           message: "Set these up",
         })
-      : t({
-          description: "A button. Adds the training on the page to the company's own.",
-          message: "Set it up",
-        });
+      : addsOne;
 
   const words = isGiving
     ? t({

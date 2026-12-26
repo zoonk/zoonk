@@ -17,7 +17,7 @@ import { listAsks } from "./_utils/list-asks";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
-import { getWayHere, isCityMissing } from "./_utils/way-taught";
+import { getWayHere, isCityMissing, wayHereSchema } from "./_utils/way-taught";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
@@ -112,7 +112,7 @@ export const readRequired = defineTeamsRead({
       }),
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
-    taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
+    taught: wayHereSchema,
     title: z.string(),
     today: z.date(),
     untaughtIds: z.array(z.string()),

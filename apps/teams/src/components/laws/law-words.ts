@@ -19,7 +19,9 @@ export function usePlaceNames(): Record<LawPlace, string> {
     DE: t("Germany"),
     ES: t("Spain"),
     EU: t("European Union"),
+    FR: t("France"),
     GB: t("United Kingdom"),
+    PT: t("Portugal"),
     US: t("United States"),
   };
 }
@@ -31,15 +33,25 @@ function useRegionNames(): Record<string, string> {
     CA: t("California"),
     CT: "Connecticut",
     "Chicago IL": "Chicago",
+    DC: "Washington, D.C.",
     DE: "Delaware",
     ENG: t("England"),
+    FL: "Florida",
     IL: "Illinois",
     MA: "Massachusetts",
+    MD: "Maryland",
     ME: "Maine",
+    MN: "Minnesota",
     NIR: t("Northern Ireland"),
     NY: t("New York"),
     "New York NY": t("New York City"),
+    OR: "Oregon",
     SCT: t("Scotland"),
+    VA: "Virginia",
+    WA: t({
+      description: "The state, not the city of Washington, D.C.",
+      message: "Washington State",
+    }),
     WLS: t("Wales"),
   };
 }
@@ -100,12 +112,19 @@ function useCompanyNames(): Record<CompanyFact, string> {
 
   return {
     coveredByCcpa: t("Companies under California’s privacy law"),
+    farFromHospital: t("Places far from a clinic or hospital"),
     handlesHealthRecords: t("Companies that handle health records for others"),
     hasCipa: t({
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
       message: "Companies with a CIPA",
     }),
+    hasCse: t({
+      description: "The CSE is the staff committee people elect in France, and keeps its name.",
+      message: "Companies with a CSE",
+    }),
     hasDataOfficer: t("Companies with a data protection officer"),
+    hasExtinguishers: t("Places with extinguishers"),
+    hasLoneWorkers: t("Where somebody works alone"),
     hasNr5Representative: t({
       description: "NR-5 is a Brazilian safety rule, and one person can represent it in a company.",
       message: "Companies with an NR-5 representative",
@@ -125,6 +144,11 @@ function useCompanyNames(): Record<CompanyFact, string> {
     largeUkOrganization: t("Large companies"),
     needsFirstAiders: t("Companies that need first-aiders"),
     openToPublic: t("Places open to the public"),
+    paysTippedWage: t("Businesses that pay the tipped wage"),
+    registeredWithCqc: t({
+      description: "The CQC checks clinics, dentists and care homes in England.",
+      message: "Providers registered with the CQC",
+    }),
     takesCards: t("Companies that take cards"),
     usesHiringAi: t("Companies that hire with AI"),
   };

@@ -7,6 +7,7 @@ import { useExtracted } from "next-intl";
 
 export function GiveFooter({
   canGive,
+  left,
   onBack,
   onGive,
   pending,
@@ -14,6 +15,8 @@ export function GiveFooter({
   whoeverJoins,
 }: {
   canGive: boolean;
+  /** Questions to the company that come before it's given. */
+  left: number;
   onBack?: () => void;
   onGive: () => void;
   pending: boolean;
@@ -32,12 +35,22 @@ export function GiveFooter({
         message: "Give it to…",
       });
 
-  const label =
+  const givesLabel =
     people > 0
       ? t("{count, plural, one {Give it to # person} other {Give it to # people}}", {
           count: people,
         })
       : whoeverLabel;
+
+  const label =
+    left > 0
+      ? t({
+          description:
+            "A button. After picking who gets a course: goes on to a few questions about the company, and then it's given.",
+          message: "{count, plural, one {Next, # question} other {Next, # questions}}",
+          values: { count: left },
+        })
+      : givesLabel;
 
   return (
     <DrawerFooter>

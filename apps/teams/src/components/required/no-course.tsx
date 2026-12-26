@@ -1,11 +1,13 @@
 import { readWords } from "@/lib/laws";
 import { getRequiredPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { type readLawList } from "@zoonk/core/teams/required/law-list";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useExtracted } from "next-intl";
+import { type z } from "zod";
 
-export type WayTaught = "elsewhere" | "here" | "inPerson" | "soon";
+export type WayTaught = z.output<typeof readLawList.output>["laws"][number]["taught"];
 
 export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => string {
   const t = useExtracted();
@@ -15,6 +17,13 @@ export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => stri
       return t({
         description: "Beside a course on a law that we're still writing.",
         message: "Soon",
+      });
+    }
+
+    if (taught === "noCourse") {
+      return t({
+        description: "Beside a training a law asks for that Zoonk has no course on.",
+        message: "No course yet",
       });
     }
 
@@ -53,6 +62,18 @@ export function NoCourseNote({ card, taught }: { card: LawCard; taught: WayTaugh
   const t = useExtracted();
   const locale = useAppLocale();
 
+  if (taught === "noCourse") {
+    return (
+      <p className="text-muted-foreground max-w-prose text-sm">
+        {t({
+          description: "On the page of a training a law asks for that Zoonk has no course on.",
+          message:
+            "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates.",
+        })}
+      </p>
+    );
+  }
+
   if (taught === "soon") {
     return (
       <p className="text-muted-foreground max-w-prose text-sm">
@@ -80,4 +101,13 @@ export function NoCourseNote({ card, taught }: { card: LawCard; taught: WayTaugh
       })}
     </p>
   );
+}
+
+/** What we couldn't open or settle, in the card's own words. */
+export function OpenQuestionNote({ card }: { card: LawCard }) {
+  const locale = useAppLocale();
+
+  return card.basis === "maybe" ? (
+    <p className="max-w-prose">{readWords(card.who.words, locale)}</p>
+  ) : null;
 }

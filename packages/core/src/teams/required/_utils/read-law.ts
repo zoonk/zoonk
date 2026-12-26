@@ -4,14 +4,14 @@ import { getLawDates } from "../law-dates";
 import { toRequirementFacts } from "../law-facts";
 import { type OurTraining } from "../our-trainings";
 import { listAsks } from "./list-asks";
-import { getWayHere } from "./way-taught";
+import { getWayHere, wayHereSchema } from "./way-taught";
 
 export const lawSchema = z.object({
   askIds: z.array(z.string()),
   cardId: z.string(),
   everyMonths: z.int().nullable(),
   isCompanysChoice: z.boolean(),
-  taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
+  taught: wayHereSchema,
 });
 
 export function readLaw(

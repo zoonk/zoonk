@@ -1,4 +1,4 @@
-import { type InPersonRequirement } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { GREAT_BRITAIN } from "./places";
 import { HSE_LIFT_TRUCKS } from "./texts";
 
@@ -8,7 +8,7 @@ const TEACHER = {
   en: "An instructor trained and experienced on that kind of truck, from your company or from outside",
 };
 
-export const gbForklifts: InPersonRequirement = {
+export const gbForklifts: LawWithoutCourse = {
   asks: [
     {
       by: "person",

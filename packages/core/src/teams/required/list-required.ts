@@ -5,9 +5,10 @@ import { z } from "zod";
 import { isOrderedFor } from "../../requirements/company-laws";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { listLoose, looseSchema } from "../proof/loose-records";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
-import { getWayHere } from "./_utils/way-taught";
+import { getWayHere, wayHereSchema } from "./_utils/way-taught";
 import { listCardChanges } from "./law-changes";
 import { type LawDates, getLawDates } from "./law-dates";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
@@ -25,7 +26,7 @@ const rowSchema = z.object({
   isCompanysChoice: z.boolean(),
   isOrdered: z.boolean(),
   isWaiting: z.boolean(),
-  taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
+  taught: wayHereSchema,
   title: z.string(),
 });
 
@@ -79,13 +80,15 @@ export const listRequired = defineTeamsRead({
   output: z.object({
     /** One for each person and each training here. It says nothing of what else a law asks and nobody set up. */
     given: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
+    /** Trainings from before Zoonk or another school, kept by their own name: none of the ones below. */
+    loose: z.array(looseSchema),
     next: z.object({ day: daySchema.nullable(), people: z.int().positive() }).nullable(),
     today: daySchema,
     trainings: z.array(rowSchema),
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const [company, trainings, ours] = await Promise.all([
+    const [company, trainings, ours, loose] = await Promise.all([
       readPlacedCompany(db),
       db.query.teamsTrainings.findMany({
         orderBy: (row) => [asc(row.createdAt), asc(row.id)],
@@ -99,6 +102,7 @@ export const listRequired = defineTeamsRead({
         },
       }),
       findOurTrainings(),
+      listLoose(db),
     ]);
 
     const today = getCompanyDay(company, now);
@@ -131,6 +135,7 @@ export const listRequired = defineTeamsRead({
         all: rows.reduce((sum, { all }) => sum + all, 0),
         done: rows.reduce((sum, { done }) => sum + done, 0),
       },
+      loose,
       next: findNext(
         rows.map(({ id }) => coverage(id)),
         today,

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { get } from "../_test-utils/ask-teams";
 import { innerTeams } from "../_test-utils/capabilities";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { listRequired } from "../required/list-required";
 import { readRequired } from "../required/read-required";
 import { seePerson } from "../results/see-person";
 import { readInspectorFile } from "./inspector";
@@ -92,6 +93,11 @@ describe("records kept by their own name", () => {
 
     await expect(see()).resolves.toMatchObject({ all: 0, loose: [{ people: 2, title: TITLE }] });
 
+    const listLooseOnRequired = async () =>
+      (await get(world, { capability: listRequired })).loose.map(({ title }) => title);
+
+    await expect(listLooseOnRequired()).resolves.toStrictEqual([TITLE, "Ladders"]);
+
     const count = () =>
       get(world, {
         capability: countLooseRecords,
@@ -104,6 +110,7 @@ describe("records kept by their own name", () => {
 
     // Delaware's is good for two years when the list didn't say. The other had ended, so he takes it again.
     await expect(see()).resolves.toMatchObject({ all: 2, done: 1, loose: [] });
+    await expect(listLooseOnRequired()).resolves.toStrictEqual(["Ladders"]);
 
     await expect(
       world.db.query.teamsProofs.findMany({

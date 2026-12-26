@@ -2,33 +2,44 @@ import { type RequirementPlace } from "../../requirement-contract";
 
 export const CALIFORNIA: RequirementPlace = { country: "US", region: "CA" };
 export const CHICAGO: RequirementPlace = { city: "Chicago", country: "US", region: "IL" };
+export const WASHINGTON_DC: RequirementPlace = { country: "US", region: "DC" };
+export const WASHINGTON_STATE: RequirementPlace = { country: "US", region: "WA" };
 export const CONNECTICUT: RequirementPlace = { country: "US", region: "CT" };
 export const DELAWARE: RequirementPlace = { country: "US", region: "DE" };
+export const FLORIDA: RequirementPlace = { country: "US", region: "FL" };
 export const ILLINOIS: RequirementPlace = { country: "US", region: "IL" };
 export const MAINE: RequirementPlace = { country: "US", region: "ME" };
+export const MARYLAND: RequirementPlace = { country: "US", region: "MD" };
 export const MASSACHUSETTS: RequirementPlace = { country: "US", region: "MA" };
+export const MINNESOTA: RequirementPlace = { country: "US", region: "MN" };
 export const NEW_YORK: RequirementPlace = { country: "US", region: "NY" };
 export const NEW_YORK_CITY: RequirementPlace = { city: "New York", country: "US", region: "NY" };
+export const OREGON: RequirementPlace = { country: "US", region: "OR" };
+export const VIRGINIA: RequirementPlace = { country: "US", region: "VA" };
 
-/** Every state without a harassment training law of its own for most companies, and D.C. */
-export const STATES_WITHOUT_HARASSMENT_TRAINING: RequirementPlace[] = [
+const STATES = [
   "AK",
   "AL",
   "AR",
   "AZ",
+  "CA",
   "CO",
+  "CT",
   "DC",
+  "DE",
   "FL",
   "GA",
   "HI",
   "IA",
   "ID",
+  "IL",
   "IN",
   "KS",
   "KY",
   "LA",
   "MA",
   "MD",
+  "ME",
   "MI",
   "MN",
   "MO",
@@ -41,6 +52,7 @@ export const STATES_WITHOUT_HARASSMENT_TRAINING: RequirementPlace[] = [
   "NJ",
   "NM",
   "NV",
+  "NY",
   "OH",
   "OK",
   "OR",
@@ -50,6 +62,7 @@ export const STATES_WITHOUT_HARASSMENT_TRAINING: RequirementPlace[] = [
   "SD",
   "TN",
   "TX",
+  "US",
   "UT",
   "VA",
   "VT",
@@ -57,4 +70,22 @@ export const STATES_WITHOUT_HARASSMENT_TRAINING: RequirementPlace[] = [
   "WI",
   "WV",
   "WY",
-].map((region) => ({ country: "US", region }));
+];
+
+/** For a card on what may be asked where we read no law of the state's own. */
+export function listOtherStates(...known: readonly string[]): RequirementPlace[] {
+  return STATES.filter((region) => !known.includes(region)).map((region) => ({
+    country: "US",
+    region,
+  }));
+}
+
+/** Every state without a harassment training law of its own for most companies, and D.C. */
+export const STATES_WITHOUT_HARASSMENT_TRAINING = listOtherStates(
+  "CA",
+  "CT",
+  "DE",
+  "IL",
+  "ME",
+  "NY",
+);

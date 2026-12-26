@@ -9,12 +9,10 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Reads } from "../access/open-door";
 import { notThere } from "../access/teams-answer";
 import { listAsks } from "./_utils/list-asks";
-import { getWayHere, isCityMissing } from "./_utils/way-taught";
+import { getWayHere, isCityMissing, wayHereSchema } from "./_utils/way-taught";
 import { getLawDates } from "./law-dates";
 import { readLawFacts, readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
-
-const wayTaughtSchema = z.enum(["elsewhere", "here", "inPerson", "soon"]);
 
 export const notForHereSchema = z
   .object({
@@ -27,7 +25,7 @@ export const notForHereSchema = z
         everyMonths: z.int().nullable(),
         isCompanysChoice: z.boolean(),
         isOrdered: z.boolean(),
-        taught: wayTaughtSchema,
+        taught: wayHereSchema,
         trainingId: uuidSchema().nullable(),
       })
       .nullable(),
@@ -92,7 +90,7 @@ export const seeLaw = defineTeamsRead({
     isCityMissing: z.boolean(),
     isCompanysChoice: z.boolean(),
     notForHere: notForHereSchema,
-    taught: wayTaughtSchema,
+    taught: wayHereSchema,
     trainingId: uuidSchema().nullable(),
   }),
   reach: "company",

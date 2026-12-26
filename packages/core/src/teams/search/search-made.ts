@@ -5,6 +5,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { KEPT_DOCUMENTS, getDocumentTitle } from "../documents/list-documents";
 import { findLawCourses } from "../library/find-law-courses";
+import { wayHereSchema } from "../required/_utils/way-taught";
 import { REQUIRED_TRAININGS } from "../required/list-required";
 import { KEPT_TRAININGS } from "../trainings/list-trainings";
 import { pickFew, pickTitled, searchInput } from "./search-contract";
@@ -20,7 +21,7 @@ export const searchMade = defineTeamsRead({
     courses: z.array(foundSchema.extend({ isReady: z.boolean(), isRequired: z.boolean() })),
     documents: z.array(foundSchema.extend({ isFile: z.boolean() })),
     /** Courses on laws that aren't on the company's list yet. */
-    laws: z.array(z.object({ cardId: z.string(), title: z.string() })),
+    laws: z.array(z.object({ cardId: z.string(), taught: wayHereSchema, title: z.string() })),
     practices: z.array(foundSchema),
     /** Only for whoever has the Required page. To anybody else who writes, they're courses. */
     required: z.array(foundSchema),

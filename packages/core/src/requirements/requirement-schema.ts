@@ -6,25 +6,42 @@ import { COMPANY_FACTS, KINDS_OF_WORK, NEEDS } from "./requirement-contract";
 const SUBJECTS = [
   "aiAtWork",
   "aiOversight",
+  "alcohol",
+  "asbestos",
+  "bloodAndNeedles",
   "callCenter",
   "cardPayments",
   "checkout",
+  "chemicals",
+  "childrensFirstAid",
+  "cleanersHarassment",
   "construction",
   "corruption",
   "customerData",
   "cyberDirectors",
+  "dangerousGoods",
   "deskWork",
+  "disabilityAwareness",
+  "electricity",
   "equalTreatment",
+  "fairHiring",
   "fire",
   "firstAid",
   "food",
   "forklifts",
   "fraud",
+  "fuel",
   "harassment",
   "healthPrivacy",
+  "heat",
   "heights",
+  "hotelTrafficking",
+  "jobSafety",
   "lgbtiEquality",
+  "lifting",
+  "loneWorkers",
   "machines",
+  "moneyLaundering",
   "phishing",
   "preventiveHealth",
   "protectiveEquipment",
@@ -32,7 +49,12 @@ const SUBJECTS = [
   "safetyCommittee",
   "sexualViolence",
   "shopViolence",
+  "staffRepresentatives",
+  "switchingOff",
+  "tippedStaff",
+  "womenAtRisk",
   "workViolence",
+  "yearlyTraining",
 ] as const;
 
 const ROLES = [
@@ -108,6 +130,8 @@ const rangeSchema = z.strictObject({
 /** Every key has to hold; within a list, one is enough. */
 const conditionSchema = z.strictObject({
   company: z.enum(COMPANY_FACTS).optional(),
+  /** Does any work besides these. A company that says it does none of what we ask about does. */
+  otherWorkThan: z.array(z.enum(KINDS_OF_WORK)).min(1).optional(),
   people: rangeSchema.extend({ at: z.enum(["company", "region", "workplace"]) }).optional(),
   places: z.array(placeSchema).min(1).optional(),
   /** Brazil's NR-4 grade of the workplace's main activity, from 1 to 4. */
@@ -259,8 +283,9 @@ export const requirementSchema = z.strictObject({
   /**
    * `law`: a law tells the company to train or inform its people. `defense`: no law orders it, and
    * having done it counts for the company when a court or an authority judges. `goodPractice`: neither.
+   * `maybe`: we couldn't open or settle the text that would say, so `who` says what's open.
    */
-  basis: z.enum(["defense", "goodPractice", "law"]),
+  basis: z.enum(["defense", "goodPractice", "law", "maybe"]),
   /** The oldest first. Companies see it by its day. */
   changes: z.array(changeSchema).min(1).optional(),
   /** `mark` is the least share of right answers the text sets, from 0 to 1. */
@@ -274,8 +299,16 @@ export const requirementSchema = z.strictObject({
     z.strictObject({
       id: z.enum(NEEDS),
       isOptional: z.literal(true).optional(),
+      /** The text only wants it where people can get to it, so a company may say where that is instead of its words. */
+      mayStayOnPaper: z.array(sourceSchema).min(1).optional(),
+      /** An official one to start from. */
+      template: sourceSchema.optional(),
       /** The text wants it there before the training, or handed out with it. Any other can come later. */
       wantedFirst: z.array(sourceSchema).min(1).optional(),
+      /** What its text says of a company that has none, or of who has to get it. */
+      without: z
+        .strictObject({ from: z.array(sourceSchema).min(1), words: wordsSchema })
+        .optional(),
       words: wordsSchema,
     }),
   ),
@@ -298,9 +331,5 @@ export const requirementSchema = z.strictObject({
   who: whoSchema,
 });
 
-/** A law whose training only a person can give, so we have no course for it. */
-export const inPersonRequirementSchema = requirementSchema
-  .omit({ lessons: true })
-  .extend({
-    asks: z.array(z.discriminatedUnion("by", [personLineSchema, companyLineSchema])).min(1),
-  });
+/** A law we have no course for. Its lines still say what a screen may teach and what a person has to. */
+export const lawWithoutCourseSchema = requirementSchema.omit({ lessons: true });

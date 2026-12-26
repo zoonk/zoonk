@@ -1,4 +1,4 @@
-import { type InPersonRequirement } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { NR_TECHNICAL_LEAD, NR_TRAINING_ON_CHANGE } from "./nr-training";
 import { NR_1, NR_18 } from "./texts";
 
@@ -12,7 +12,7 @@ const TEACHER = {
   pt: "Instrutor qualificado, com alguém que responda pelo treinamento",
 };
 
-export const brConstruction: InPersonRequirement = {
+export const brConstruction: LawWithoutCourse = {
   asks: [
     {
       by: "person",

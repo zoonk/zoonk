@@ -1,6 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
+import { useQuestionsFirst } from "@/components/required/use-questions-first";
 import { runsCompany } from "@/lib/places";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
@@ -228,6 +229,7 @@ export function GiveForm({
   const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone, preview, waiting });
 
   const giving = toGiving(draft, { from, thing });
+  const { askFirst, left, question } = useQuestionsFirst(company, from.first);
   const isCourse = thing.kind === "training" || thing.kind === "situation";
 
   const update = (next: Partial<Draft>) => {
@@ -257,7 +259,7 @@ export function GiveForm({
               busy={pending}
               className="w-fit"
               edge="start"
-              onClick={() => giveByLink(giving)}
+              onClick={() => askFirst(() => giveByLink(giving))}
               variant="ghost"
             >
               <LinkIcon aria-hidden="true" data-icon="inline-start" />
@@ -295,11 +297,13 @@ export function GiveForm({
       <GiveFooter
         canGive={hasTargets(draft, from)}
         onBack={onBack}
-        onGive={() => giveIt(giving)}
+        left={left}
+        onGive={() => (left > 0 ? askFirst() : giveIt(giving))}
         pending={pending}
         people={preview?.people ?? 0}
         whoeverJoins={giving.whoeverJoins}
       />
+      {question}
     </>
   );
 }

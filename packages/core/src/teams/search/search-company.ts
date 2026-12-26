@@ -1,6 +1,7 @@
 import "server-only";
 import { readOwn } from "../access/run-own-capability";
 import { readTeams } from "../access/run-teams-capability";
+import { type WayHere } from "../required/_utils/way-taught";
 import { pickFew } from "./search-contract";
 import { searchMade } from "./search-made";
 import { searchOwn } from "./search-own";
@@ -21,7 +22,13 @@ export type CompanySearch = {
   people: { id: string; name: string }[];
   practices: FoundWork[];
   /** Its `id` is null while it's one of ours the company hasn't put on its list. */
-  required: { cardId: string | null; id: string | null; title: string }[];
+  required: {
+    cardId: string | null;
+    id: string | null;
+    /** Null once it's on the list. */
+    taught: WayHere | null;
+    title: string;
+  }[];
 };
 
 function joinWork<Row extends FoundWork>(mine: readonly Row[], made: readonly Row[]): Row[] {
@@ -82,8 +89,8 @@ export async function searchCompany({
       made.practices.map((practice) => ({ ...practice, isMade: true, workId: null })),
     ),
     required: pickFew([
-      ...made.required.map(({ id, title }) => ({ cardId: null, id, title })),
-      ...made.laws.map(({ cardId, title }) => ({ cardId, id: null, title })),
+      ...made.required.map(({ id, title }) => ({ cardId: null, id, taught: null, title })),
+      ...made.laws.map(({ cardId, taught, title }) => ({ cardId, id: null, taught, title })),
     ]),
   };
 }

@@ -1,3 +1,4 @@
+import { useNoCourseLabel } from "@/components/required/no-course";
 import { useSettingsPlaces } from "@/components/settings/settings-places";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
@@ -95,6 +96,7 @@ type Found = Pick<CompanySearch["courses"][number], "id" | "isReady" | "isRequir
 function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
   const t = useExtracted();
   const names = usePlaceNames();
+  const noCourse = useNoCourseLabel();
   const { address, role } = company;
 
   // As on Courses: a finished one opens on how it goes, for whoever sees that. A draft, or a law's, on its lessons.
@@ -139,7 +141,8 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
       label: names.practice,
     },
     {
-      items: found.required.map(({ cardId, id, title }) => ({
+      items: found.required.map(({ cardId, id, taught, title }) => ({
+        detail: taught && taught !== "here" ? noCourse(taught) : null,
         href: id ? getRequirementPath(address, id) : getReadyLawPath(address, cardId ?? ""),
         icon: ShieldCheckIcon,
         id: id ?? cardId ?? title,

@@ -85,7 +85,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   const required = `/c/${address}/required`;
 
   await page.goto(`${required}/law/us-forklifts`);
-  await page.getByRole("button", { name: "Set it up" }).click();
+  await page.getByRole("button", { name: "Add it to your list" }).click();
   await page.getByRole("link", { name: "Record a class" }).click();
   await page.getByLabel("Taught at").fill("Syracuse warehouse");
   await page.getByLabel("Taught by").fill("Raymond Cole");
@@ -202,7 +202,7 @@ async function writeOurCourse(cardId: string): Promise<void> {
   }
 }
 
-test("one press gives a law's course, and asks what it needs from the company on the way", async ({
+test("a law's course asks who gets it first, and then what it needs from the company", async ({
   baseURL,
   context,
   page,
@@ -212,6 +212,8 @@ test("one press gives a law's course, and asks what it needs from the company on
 
   await page.goto(`/c/${address}/required/law/us-ai-at-work`);
   await page.getByRole("button", { name: "Give it to…" }).click();
+
+  await page.getByRole("button", { name: "Next, 3 questions" }).click();
 
   const sheet = page.getByRole("dialog");
 

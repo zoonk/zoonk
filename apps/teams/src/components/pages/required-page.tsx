@@ -1,4 +1,5 @@
-import { usePlaceNames } from "@/components/laws/law-words";
+import { useReadMonth } from "@/components/laws/law-coverage";
+import { useLawPlaceName, usePlaceNames } from "@/components/laws/law-words";
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
 import { TeamBox } from "@/components/team-box";
@@ -7,13 +8,14 @@ import {
   getLawPath,
   isForOtherStates,
   listLawsByPlace,
+  listUnnamedStates,
   readWords,
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { findLawCourse } from "@zoonk/core/requirements/course-hours";
+import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
-import { hasLessons } from "@zoonk/core/requirements/requirements";
+import { lawCards } from "@zoonk/core/requirements/requirements";
 import { listReadyLaws } from "@zoonk/core/teams/required/list-ready-laws";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -43,49 +45,96 @@ export async function getRequiredMetadata(): Promise<Metadata> {
   });
 }
 
-/** `course` is ours, once every lesson of it is written in the page's language. */
-function LawRow({ card, course }: { card: LawCard; course: Requirement | null }) {
+function useRowDetail(): (card: LawCard, course: Requirement | null) => string {
+  const t = useExtracted();
+
+  return (card, course) => {
+    if (course) {
+      return t({
+        description: "Beside a course's name: how many lessons it has.",
+        message: "{count, plural, one {# lesson} other {# lessons}}",
+        values: { count: course.lessons.length },
+      });
+    }
+
+    if (card.basis === "maybe") {
+      return t({
+        description:
+          "Beside a training in a list of laws, when some places order it and we don't know which.",
+        message: "Maybe",
+      });
+    }
+
+    const [place = { country: "" }] = card.places;
+    const taught = getWayTaught(card, { place });
+
+    if (taught === "inPerson") {
+      return t({
+        description: "Beside a part of a training that a person teaches, never a screen.",
+        message: "In person",
+      });
+    }
+
+    return taught === "noCourse"
+      ? t({
+          description: "Beside a training a law asks for that Zoonk has no course on.",
+          message: "No course yet",
+        })
+      : "";
+  };
+}
+
+function useRowName(): (card: LawCard) => string {
   const t = useExtracted();
   const locale = useAppLocale();
-  const name = readWords(card.name, locale);
+  const placeOf = useLawPlaceName();
+
+  return (card) => {
+    const name = readWords(card.name, locale);
+    const states = listUnnamedStates(card);
+
+    if (isForOtherStates(card)) {
+      return t({
+        description:
+          "In a list of laws, beside the ones of New York, Illinois and others: the same training in every state with no law of its own. {name} is the training, such as “Harassment at work”.",
+        message: "{name}, the other states",
+        values: { name },
+      });
+    }
+
+    return [name, ...states.map((place) => placeOf(place))].join(", ");
+  };
+}
+
+/** `course` is ours, once every lesson of it is written in the page's language. */
+function LawRow({ card, course }: { card: LawCard; course: Requirement | null }) {
+  const locale = useAppLocale();
+  const nameOf = useRowName();
+  const detailOf = useRowDetail();
   const shown = getLawLocales(card).includes(locale) ? undefined : DEFAULT_LOCALE;
 
   return (
     <li>
       <Link href={getLawPath(card)} locale={shown} prefetch={false}>
-        <span>
-          {isForOtherStates(card)
-            ? t({
-                description:
-                  "In a list of laws, beside the ones of New York, Illinois and others: the same training in every state with no law of its own. {name} is the training, such as “Harassment at work”.",
-                message: "{name}, the other states",
-                values: { name },
-              })
-            : name}
-        </span>
-        <small>
-          {course &&
-            t({
-              description: "Beside a course's name: how many lessons it has.",
-              message: "{count, plural, one {# lesson} other {# lessons}}",
-              values: { count: course.lessons.length },
-            })}
-          {!hasLessons(card) &&
-            t({
-              description: "Beside a part of a training that a person teaches, never a screen.",
-              message: "In person",
-            })}
-        </small>
+        <span>{nameOf(card)}</span>
+        <small>{detailOf(card, course)}</small>
       </Link>
     </li>
   );
+}
+
+/** What a law orders comes before what it may, and that before what's only wise. */
+function rankBasis({ basis }: LawCard): number {
+  return { defense: 2, goodPractice: 2, law: 0, maybe: 1 }[basis];
 }
 
 type Ready = Awaited<ReturnType<typeof listReadyLaws>>;
 
 function LawsByPlace({ ready }: { ready: Ready }) {
   const locale = useAppLocale();
+  const t = useExtracted();
   const names = usePlaceNames();
+  const monthOf = useReadMonth();
 
   const listRows = (laws: readonly LawCard[]) =>
     laws
@@ -93,11 +142,24 @@ function LawsByPlace({ ready }: { ready: Ready }) {
         card,
         course: ready[card.id]?.includes(locale) ? findLawCourse(card) : null,
       }))
-      .toSorted((one, other) => Number(other.course !== null) - Number(one.course !== null));
+      .toSorted(
+        (one, other) =>
+          rankBasis(one.card) - rankBasis(other.card) ||
+          Number(other.course !== null) - Number(one.course !== null),
+      );
 
   return (
     <Field tone="paper">
       <div className="st-wrap st-room teams-laws">
+        <p className="teams-laws-reach">
+          {t({
+            description:
+              "Over a list of trainings laws ask for, by place, about how far it goes. {month} is when we read them, such as December 2026.",
+            message:
+              "Not every law is here. We read these in {month}. A country, state, city or licensed trade may ask for more.",
+            values: { month: monthOf(lawCards) },
+          })}
+        </p>
         {listLawsByPlace(locale).map(({ laws, place }) => (
           <section key={place}>
             <Headline size="small">{names[place]}</Headline>
@@ -125,7 +187,7 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
       <SplitHero
         clip
         lead={t({
-          description: "Under “What the law asks, already written.”, over a list of laws.",
+          description: "Under “What the law asks, in plain words.”, over a list of laws.",
           message:
             "Zoonk says who takes each training, how often and what to keep. Every page links to the law, so you can check.",
         })}
@@ -145,8 +207,8 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
         }
         title={t.rich({
           description:
-            "On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.",
-          message: "What the law asks, <em>already written.</em>",
+            "On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.",
+          message: "What the law asks, <em>in plain words.</em>",
           values: { em },
         })}
         tone="mint"

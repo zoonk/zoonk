@@ -3,6 +3,7 @@ import { readWords } from "@/lib/laws";
 import {
   countCourseMinutes,
   findLawCourse,
+  getWayTaught,
   listLongerHours,
 } from "@zoonk/core/requirements/course-hours";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
@@ -57,6 +58,17 @@ type OfLaw = {
 
 function useWithoutCourse(card: LawCard): string {
   const t = useExtracted();
+
+  const [place = { country: "" }] = card.places;
+
+  if (getWayTaught(card, { place }) === "noCourse") {
+    return t({
+      description:
+        "Answers “What does it have to cover?”, over the list, for a training Zoonk has no course on.",
+      message:
+        "We don’t have a course on it yet. When your people take it somewhere else, record who and when, and we keep the dates.",
+    });
+  }
 
   if (!hasLessons(card)) {
     return t({
@@ -274,7 +286,7 @@ export function LawQuestions({ card, course }: OfLaw) {
       help={<LawSources card={card} />}
       items={items}
       title={
-        card.basis === "law"
+        card.basis === "law" || card.basis === "maybe"
           ? t({
               description: "Over the questions about one law on training.",
               message: "What the law asks",

@@ -21,7 +21,7 @@ import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
 import { LooseRecords } from "./loose-records";
 import { MissingPeople } from "./missing-people";
-import { AddCity, NoCourseNote } from "./no-course";
+import { AddCity, NoCourseNote, OpenQuestionNote } from "./no-course";
 import { NotForHere } from "./not-for-here";
 import { PartRows } from "./part-rows";
 import { type PartRow, type Requirement, usePartRows } from "./part-words";
@@ -76,16 +76,16 @@ function RecordAction({ company, required }: Shown) {
 
   return (
     <EnterLink href={getRequirementPath(company, required.id, "/taught")}>
-      {required.taught === "elsewhere" || required.taught === "soon"
+      {required.taught === "inPerson"
         ? t({
-            description:
-              "Row that opens the page where somebody records who took a training outside Zoonk.",
-            message: "Record who took it",
-          })
-        : t({
             description:
               "[navigation-action] Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
             message: "Record a class",
+          })
+        : t({
+            description:
+              "Row that opens the page where somebody records who took a training outside Zoonk.",
+            message: "Record who took it",
           })}
     </EnterLink>
   );
@@ -273,6 +273,7 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
         {notForHere && !notForHere.right?.trainingId && notForHere.right?.isOrdered !== false && (
           <NotForHere company={company} notForHere={notForHere} />
         )}
+        <OpenQuestionNote card={card} />
         {!isReady && <CompanyPart {...given} />}
         <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}

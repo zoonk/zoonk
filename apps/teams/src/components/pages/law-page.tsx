@@ -12,7 +12,7 @@ import {
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type PieceName } from "@/lib/pieces";
 import { getStartHref } from "@/lib/start-path";
-import { findLawCourse } from "@zoonk/core/requirements/course-hours";
+import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -29,7 +29,9 @@ const PLACE_PIECES: Record<LawPlace, PieceName> = {
   DE: "requiredEurope",
   ES: "requiredEurope",
   EU: "requiredEurope",
+  FR: "requiredEurope",
   GB: "requiredKingdom",
+  PT: "requiredEurope",
   US: "requiredStates",
 };
 
@@ -61,6 +63,25 @@ export async function getLawMetadata(card: LawCard): Promise<Metadata> {
 
 function useLead(card: LawCard, isReady: boolean): string {
   const t = useExtracted();
+  const [place = { country: "" }] = card.places;
+
+  if (card.basis === "maybe") {
+    return t({
+      description:
+        "Under the name of a training some places order by law, when we don't know which ones do.",
+      message:
+        "Some places order it by law, and we don’t know if yours does. Here’s what we read, and where to ask.",
+    });
+  }
+
+  if (getWayTaught(card, { place }) === "noCourse") {
+    return t({
+      description:
+        "Under the name of a law on training that Zoonk has no course on. It says what the page and our product do.",
+      message:
+        "What the law asks of your company, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again.",
+    });
+  }
 
   if (hasLessons(card) && !findLawCourse(card)) {
     return t({
@@ -118,6 +139,15 @@ function LawTitle({ card }: { card: LawCard }) {
   const law = card.texts[0]?.name ?? "";
   const values = { em, law, name: readWords(card.name, locale) };
   const { again } = card.when;
+
+  if (card.basis === "maybe") {
+    return t.rich({
+      description:
+        "Over a page about a training some places order by law, when we don't know which ones do: “Serving alcohol: does the law ask?”. <em> marks the part on its own line.",
+      message: "{name}: <em>does the law ask?</em>",
+      values,
+    });
+  }
 
   if (card.basis !== "law") {
     return t.rich({

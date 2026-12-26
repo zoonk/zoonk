@@ -38,6 +38,10 @@ describe(listLawSubjects, () => {
     ["Korruption vermeiden", "corruption"],
     ["uso de EPI", "protectiveEquipment"],
     ["dirigir empilhadeira", "forklifts"],
+    ["carretilla elevadora", "forklifts"],
+    ["manipulador de alimentos", "food"],
+    ["primeros auxilios", "firstAid"],
+    ["COSHH", "chemicals"],
   ])("hears what “%s” is about", (words, subject) => {
     expect(listLawSubjects(words)).toContain(subject);
   });
@@ -50,6 +54,8 @@ describe(listLawSubjects, () => {
     "presentes e decoração",
     "speak English with customers",
     "abrir a padaria às seis",
+    "heat map of our sales",
+    "levantar o ânimo da equipe",
   ])("is sure of nothing in “%s”", (words) => {
     expect(listLawSubjects(words)).toStrictEqual([]);
   });

@@ -17,6 +17,13 @@ export function useFactQuestions(): Record<CompanyFact, { detail?: string; quest
         message: "Are you under California’s privacy law, the CCPA?",
       }),
     },
+    farFromHospital: {
+      question: t({
+        description:
+          "A question to a company in the United States. Yes means help is far, so somebody there has to know first aid.",
+        message: "Is the nearest clinic or hospital far from where people work?",
+      }),
+    },
     handlesHealthRecords: {
       question: t({
         description: "A question to a company that isn't a clinic or a hospital.",
@@ -30,10 +37,30 @@ export function useFactQuestions(): Record<CompanyFact, { detail?: string; quest
         message: "Does your company have a CIPA?",
       }),
     },
+    hasCse: {
+      question: t({
+        description:
+          "A question to a company in France. The CSE is the staff committee people there elect, and keeps its name.",
+        message: "Does your company have a CSE?",
+      }),
+    },
     hasDataOfficer: {
       question: t({
         description: "A question to a company in Europe, about its data protection officer.",
         message: "Do you have a data protection officer?",
+      }),
+    },
+    hasExtinguishers: {
+      question: t({
+        description: "A question to a company in the United States.",
+        message: "Do you have fire extinguishers your people may use?",
+      }),
+    },
+    hasLoneWorkers: {
+      question: t({
+        description:
+          "A question to a hotel, a shop or a cleaning company in Washington State, about people whom no colleague sees while they work.",
+        message: "Does anybody work alone, where no colleague sees them?",
       }),
     },
     hasNr5Representative: {
@@ -88,6 +115,20 @@ export function useFactQuestions(): Record<CompanyFact, { detail?: string; quest
       question: t({
         description: "A question to a small workplace in California.",
         message: "Can the public walk in where you work?",
+      }),
+    },
+    paysTippedWage: {
+      question: t({
+        description:
+          "A question to a company in Washington, D.C., where the law allows a lower wage for people who get tips.",
+        message: "Do you pay anybody the lower wage for people who get tips?",
+      }),
+    },
+    registeredWithCqc: {
+      question: t({
+        description:
+          "A question to a company in England. The Care Quality Commission, or CQC, checks clinics, dentists and care homes.",
+        message: "Is it registered with the Care Quality Commission?",
       }),
     },
     takesCards: {

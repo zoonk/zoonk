@@ -7,7 +7,7 @@ import { REQUIRED_PATH } from "./site-paths";
 export type LawPath = `${typeof REQUIRED_PATH}/${string}`;
 type Words = LawCard["name"];
 
-const LAW_PLACES = ["US", "BR", "EU", "ES", "DE", "GB"] as const;
+const LAW_PLACES = ["US", "BR", "EU", "ES", "DE", "FR", "PT", "GB"] as const;
 export type LawPlace = (typeof LAW_PLACES)[number];
 
 const PLACE_CURRENCIES: Record<LawPlace, BillCurrency> = {
@@ -15,7 +15,9 @@ const PLACE_CURRENCIES: Record<LawPlace, BillCurrency> = {
   DE: "eur",
   ES: "eur",
   EU: "eur",
+  FR: "eur",
   GB: "gbp",
+  PT: "eur",
   US: "usd",
 };
 
@@ -52,7 +54,7 @@ export function readWords(words: Words, locale: SupportedLocale): string {
 const READERS_PLACES: Partial<Record<SupportedLocale, readonly LawPlace[]>> = {
   de: ["EU", "DE"],
   es: ["EU", "ES"],
-  fr: ["EU"],
+  fr: ["EU", "FR"],
   it: ["EU"],
   pl: ["EU"],
   pt: ["BR"],
@@ -67,11 +69,24 @@ export function listLawsByPlace(locale: SupportedLocale): { laws: LawCard[]; pla
   }));
 }
 
-/** More of a country's states than this, and the card is for the ones with no law of their own. */
-const FEW_STATES = 3;
+/** Up to so many, a card's own name says its states. */
+const NAMED_STATES = 3;
+/** More of a country's states than this, and the card is for the ones we read no law of their own for. */
+const FEW_STATES = 6;
 
-export function isForOtherStates({ places }: LawCard): boolean {
-  return places.length > FEW_STATES && places.every(({ region }) => region !== undefined);
+function isForStates({ places }: LawCard): boolean {
+  return places.every(({ region }) => region !== undefined);
+}
+
+export function isForOtherStates(card: LawCard): boolean {
+  return isForStates(card) && card.places.length > FEW_STATES;
+}
+
+/** The states a list has to say, since the card's name doesn't. */
+export function listUnnamedStates(card: LawCard): LawCard["places"] {
+  return isForStates(card) && card.places.length > NAMED_STATES && !isForOtherStates(card)
+    ? card.places
+    : [];
 }
 
 /**

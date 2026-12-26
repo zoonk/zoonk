@@ -1,6 +1,8 @@
+import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawPlaceName } from "@/components/laws/law-words";
 import { readWords } from "@/lib/laws";
 import { getReadyLawPath, getRequirementPath, withFrom } from "@/lib/required-paths";
+import { getLawCoverage } from "@zoonk/core/requirements/coverage";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type readCompanySettings } from "@zoonk/core/teams/company/change-company";
@@ -127,7 +129,21 @@ export function LawCheck({
   const t = useExtracted();
   const nameOf = useLawPlaceName();
   const { city, country, region } = place;
-  const ordered = laws.filter(({ isOrdered, isUnsure }) => isOrdered && !isUnsure);
+
+  const placeName = nameOf({
+    country,
+    ...(region && { region }),
+    ...(!region && city && { city }),
+  });
+
+  const here = { country, ...(region && { region }) };
+  const isRead = getLawCoverage(here) !== "none";
+
+  // What can be given today comes first.
+  const ordered = laws
+    .filter(({ isOrdered, isUnsure }) => isOrdered && !isUnsure)
+    .toSorted((one, other) => Number(other.taught === "here") - Number(one.taught === "here"));
+
   const unsure = laws.filter(({ isOrdered, isUnsure }) => isOrdered && isUnsure);
 
   const toSetUp = ordered.filter(({ taught, trainingId }) => taught !== "soon" && !trainingId);
@@ -137,14 +153,18 @@ export function LawCheck({
       <LawFactChips
         company={company}
         facts={companyFactsSchema.strip().parse(settings)}
-        placeName={nameOf({ country, ...(region && { region }), ...(!region && city && { city }) })}
+        placeName={placeName}
       />
       {question && (
         <LawQuestion company={company} key={JSON.stringify(question)} question={question} />
       )}
-      {ordered.length > 0 ? (
-        <LawRows company={company} laws={ordered} />
-      ) : (
+      <LawCoverage
+        cards={laws.flatMap(({ cardId }) => findLawCard(cardId) ?? [])}
+        name={nameOf(here)}
+        place={here}
+      />
+      <LawRows company={company} laws={ordered} />
+      {isRead && ordered.length === 0 && (
         <p className="text-muted-foreground max-w-prose text-sm">
           {t({
             description:
@@ -183,13 +203,13 @@ export function LawCheck({
           </ListGroup>
         </PageSection>
       )}
-      {ordered.some(({ taught }) => taught === "inPerson") && (
+      {ordered.some(({ taught }) => taught !== "here") && (
         <p className="text-muted-foreground max-w-prose text-sm">
           {t({
             description:
-              "Under a list of trainings laws ask for, about the ones only a person can teach.",
+              "Under a list of trainings laws ask for, about the ones without a course of ours and the ones only a person can teach.",
             message:
-              "For what’s taught in person, record who taught it and when, and we’ll keep the dates.",
+              "When people take one somewhere else, record who and when, and we’ll keep the dates.",
           })}
         </p>
       )}

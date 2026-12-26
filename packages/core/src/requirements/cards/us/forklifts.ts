@@ -1,4 +1,4 @@
-import { type InPersonRequirement } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { OSHA_TRUCKS } from "./texts";
 
 const source = (article: string) => ({ article, text: OSHA_TRUCKS.id });
@@ -8,7 +8,7 @@ const TEACHER = {
   es: "Alguien con el conocimiento, la formación y la experiencia para enseñar a operadores y evaluarlos",
 };
 
-export const usForklifts: InPersonRequirement = {
+export const usForklifts: LawWithoutCourse = {
   asks: [
     {
       by: "person",

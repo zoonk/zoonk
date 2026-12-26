@@ -6,7 +6,7 @@ import { COMPANY_FACTS, KINDS_OF_WORK, type RequirementPlace } from "./requireme
 import { findLawCard, lawCards } from "./requirements";
 
 const NEW_YORK_SHOP: RequirementFacts = {
-  company: { handlesHealthRecords: false },
+  company: { farFromHospital: false, handlesHealthRecords: false, hasExtinguishers: true },
   people: { company: 148, region: 148 },
   place: { city: "New York", country: "US", region: "NY" },
   work: ["retail", "forklifts"],
@@ -65,6 +65,7 @@ describe(listCompanyLaws, () => {
       "us-harassment-new-york",
       "us-shop-violence-new-york",
       "us-forklifts",
+      "us-fire",
     ]);
 
     expect(listIds(NEW_YORK_SHOP, { isOrdered: false })).toStrictEqual([
@@ -72,6 +73,18 @@ describe(listCompanyLaws, () => {
       "us-customer-data",
       "us-ai-at-work",
     ]);
+  });
+
+  it("puts what a law orders first, then what it may, and what's only wise last", () => {
+    const facts = { place: { country: "US", region: "TX" }, work: ["restaurantOrBar" as const] };
+    const laws = listCompanyLaws({ ...facts, company: { hasExtinguishers: true } });
+
+    const told = laws.map(({ isOrdered, isUnsure }) => {
+      const ordered = isUnsure ? "maybe" : "yes";
+      return isOrdered ? ordered : "wise";
+    });
+
+    expect([...new Set(told)]).toStrictEqual(["yes", "maybe", "wise"]);
   });
 
   it("counts as ordered what a law orders only for some companies", () => {
@@ -124,6 +137,11 @@ describe("a size nobody typed", () => {
   });
 });
 
+function listWorkAsked(region: string) {
+  const question = getNextLawQuestion({ place: { country: "US", region } });
+  return question?.kind === "work" ? question.options : [];
+}
+
 describe(getNextLawQuestion, () => {
   it("asks a small Brazilian company nothing about sizes it can’t reach", () => {
     const facts = { people: { company: 8 }, place: { country: "BR" } };
@@ -140,10 +158,9 @@ describe(getNextLawQuestion, () => {
   });
 
   it("offers only the kinds of work a law of that place names", () => {
-    expect(getNextLawQuestion({ place: { country: "US", region: "TX" } })).toStrictEqual({
-      kind: "work",
-      options: ["consumerFinance", "healthCare", "forklifts"],
-    });
+    expect(listWorkAsked("TX")).toContain("forklifts");
+    expect(listWorkAsked("TX")).not.toContain("office");
+    expect(listWorkAsked("ME")).toContain("office");
   });
 
   it("has nothing left to ask once every answer is in", () => {
@@ -235,8 +252,7 @@ describe(findLawHere, () => {
     ["DE", "us-harassment-connecticut-delaware-maine"],
     ["ME", "us-harassment-connecticut-delaware-maine"],
     ["TX", "us-harassment-other-states"],
-    // Its law asks for a course of its own, which we haven't written.
-    ["CA", "none"],
+    ["CA", "us-harassment-california"],
   ])("harassment in %s is %s", (region, course) => {
     expect(pickHere("us-harassment-other-states", { country: "US", region })).toBe(course);
   });
@@ -248,13 +264,67 @@ describe(findLawHere, () => {
   });
 });
 
+/** What each one is told: `yes` that a law asks for it, `maybe`, or `no`. */
+function hear(cardId: string, facts: RequirementFacts): "maybe" | "no" | "yes" {
+  const law = listCompanyLaws(facts).find(({ card }) => card.id === cardId);
+
+  if (law?.isUnsure) {
+    return "maybe";
+  }
+
+  return law?.isOrdered ? "yes" : "no";
+}
+
+describe("a law we have no course for", () => {
+  const spain = { place: { country: "ES" } };
+  const california = { place: { country: "US", region: "CA" } };
+  const texas = { place: { country: "US", region: "TX" } };
+
+  it.each<[string, string, RequirementFacts, string]>([
+    ["a tapas bar: food", "eu-food", { ...spain, work: ["restaurantOrBar"] }, "yes"],
+    ["a tapas bar: safety", "eu-job-safety", { ...spain, work: ["restaurantOrBar"] }, "yes"],
+    ["an office, with a course of ours", "eu-job-safety", { ...spain, work: ["office"] }, "no"],
+    ["a school that does nothing we name", "eu-job-safety", { ...spain, work: [] }, "yes"],
+    [
+      "22 people in California",
+      "us-harassment-california",
+      { ...california, people: { company: 22 } },
+      "yes",
+    ],
+    [
+      "4 people in California",
+      "us-harassment-california",
+      { ...california, people: { company: 4 } },
+      "no",
+    ],
+    ["a cafe in California", "us-food-handlers", { ...california, work: ["foodService"] }, "yes"],
+    // We haven't read Texas's own rules, so nobody there is told that one asks, nor that none does.
+    ["a cafe in Texas", "us-food-other-states", { ...texas, work: ["foodService"] }, "maybe"],
+    ["an office in Texas", "us-food-other-states", { ...texas, work: ["office"] }, "no"],
+    [
+      "a bar in São Paulo",
+      "br-women-at-risk",
+      { place: { country: "BR", region: "SP" }, work: ["restaurantOrBar"] },
+      "yes",
+    ],
+  ])("is said as it is to %s", (_, cardId, facts, told) => {
+    expect(hear(cardId, facts)).toBe(told);
+  });
+
+  it("is never counted as asked while its text is an open question", () => {
+    const card = findLawCard("us-food-other-states");
+
+    expect(card && isAskedOf(card, { ...texas, work: ["foodService"] })).toBe(false);
+  });
+});
+
 describe("a company that never said its state", () => {
   it("is asked for it first, and hears of each law it may have until then", () => {
     const facts = { people: { company: 40 }, place: { country: "US" } };
     const harassment = listCompanyLaws(facts).filter(({ card }) => card.subject === "harassment");
 
     expect(getNextLawQuestion(facts)).toStrictEqual({ country: "US", kind: "region" });
-    expect(harassment).toHaveLength(4);
+    expect(harassment).toHaveLength(5);
     expect(harassment.every(({ isUnsure }) => isUnsure)).toBe(true);
     expect(getNextLawQuestion({ place: { country: "BR" } })?.kind).toBe("work");
   });

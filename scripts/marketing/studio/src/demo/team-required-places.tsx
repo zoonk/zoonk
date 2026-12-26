@@ -93,6 +93,7 @@ function RequiredPlace({
     >
       <RequiredList
         company={ADDRESS}
+        loose={[]}
         laws={ready.map((card) => toReady(card))}
         next={{ day: DAY, people: Math.max(...laws.map(({ all, done }) => all - done)) }}
         sent={0}

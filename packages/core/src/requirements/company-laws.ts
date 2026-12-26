@@ -30,7 +30,11 @@ type Subject = LawCard["subject"];
 
 /** Where a place has no law on the first one, these hold what it does say about it. */
 const NEAR_SUBJECTS: Partial<Record<Subject, readonly Subject[]>> = {
+  fire: ["firstAid"],
+  forklifts: ["machines"],
   harassment: ["sexualViolence", "equalTreatment"],
+  heights: ["machines"],
+  jobSafety: ["safetyBasics"],
   sexualViolence: ["harassment"],
 };
 
@@ -39,12 +43,17 @@ export type LawHere =
   | { country: string; kind: "askRegion" }
   | { kind: "none" };
 
+/** The subject first, then what else may stand for it where a place has no law on it. */
+export function listNearSubjects(subject: Subject): Subject[] {
+  return [subject, ...(NEAR_SUBJECTS[subject] ?? [])];
+}
+
 /**
  * A subject's course is another one in each place, so one picked before a company's place was known is picked
  * again with this. `none`: we have no card on it for that place, so nothing of ours stands in for its law.
  */
 export function findLawHere({ subject }: LawCard, place: RequirementPlace): LawHere {
-  const found = [subject, ...(NEAR_SUBJECTS[subject] ?? [])].map((one): LawHere => {
+  const found = listNearSubjects(subject).map((one): LawHere => {
     const cards = lawCards.filter((card) => card.subject === one);
     const card = cards.find(({ places }) => decidePlace(places, place) === true);
 
@@ -58,6 +67,11 @@ export function findLawHere({ subject }: LawCard, place: RequirementPlace): LawH
   });
 
   return found.find(({ kind }) => kind !== "none") ?? { kind: "none" };
+}
+
+/** We couldn't read or settle its text, so it's never said to be asked of a company, nor left out. */
+function isOpenQuestion({ basis }: LawCard): boolean {
+  return basis === "maybe";
 }
 
 function decideOrder({ basis, orderedFor }: LawCard, facts: RequirementFacts) {
@@ -80,14 +94,27 @@ export function isAskedOf(card: LawCard, facts: RequirementFacts): boolean {
   return decideReach(card, facts).reaches === "yes" && isOrderedFor(card, facts);
 }
 
+/** What a law orders comes before what it may, and that before what's only wise. */
+function rankLaw({ isOrdered, isUnsure }: CompanyLaw): number {
+  return Number(!isOrdered) * 2 + Number(isUnsure);
+}
+
 export function listCompanyLaws(facts: RequirementFacts): CompanyLaw[] {
-  return lawCards.flatMap((card) => {
+  const laws = lawCards.flatMap((card) => {
     const { reaches } = decideReach(card, facts);
 
     return reaches === "no"
       ? []
-      : [{ card, isOrdered: isOrderedFor(card, facts), isUnsure: reaches === "maybe" }];
+      : [
+          {
+            card,
+            isOrdered: isOpenQuestion(card) || isOrderedFor(card, facts),
+            isUnsure: isOpenQuestion(card) || reaches === "maybe",
+          },
+        ];
   });
+
+  return laws.toSorted((one, other) => rankLaw(one) - rankLaw(other));
 }
 
 function listKindsOfWork(place: RequirementPlace): KindOfWork[] {

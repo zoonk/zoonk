@@ -1,3 +1,4 @@
+import { type AskedParts } from "@/components/required/use-ask-parts";
 import { type give } from "@zoonk/core/teams/giving/give";
 import { type listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
@@ -18,6 +19,8 @@ export type NamedThing = {
 };
 
 export type GiveFrom = {
+  /** What the company still says of its own, asked once somebody picked who gets it and before it's given. */
+  first?: AskedParts;
   group?: { id: string; name: string };
   /** Makes what's given, such as a course of ours that isn't the company's yet, before the sheet opens on it. */
   take?: (onReady: (what: NamedThing) => void) => void;
