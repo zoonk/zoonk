@@ -49,6 +49,8 @@ export type TeamMonth = {
   lastDay: Date;
   organizationId: string;
   people: { cents: number; count: number };
+  /** What its people's days are counted from. */
+  peopleDays: Days;
   personCents: number | null;
   subscriptionId: string;
   totalCents: number;
@@ -162,6 +164,7 @@ function toTeamMonth({
     lastDay: latest(days.charged.from, days.charged.to),
     organizationId: period.organizationId,
     people,
+    peopleDays: days,
     personCents: period.personCents,
     subscriptionId: period.subscriptionId,
     totalCents: fixedCents + people.cents + owedCents,

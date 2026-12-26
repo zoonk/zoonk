@@ -4,6 +4,7 @@ import { checkCourse } from "./check-course";
 import { finishWaiting } from "./finish-waiting";
 import { giveToAll } from "./give-to-all";
 import { movePeopleOfList } from "./move-people";
+import { sendDueMessages } from "./send-due-messages";
 import { testSituation } from "./test-situation";
 import { writeCourse } from "./write-course";
 import { writeLanguage } from "./write-language";
@@ -25,6 +26,9 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
       return testSituation(job);
     case "finishWaiting":
       return finishWaiting(job.organizationId);
+    case "sendMessages":
+      await sendDueMessages(job.organizationId);
+      return undefined;
     case "giveToAll":
       return giveToAll(job);
     case "checkCourse":

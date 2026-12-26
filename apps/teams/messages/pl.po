@@ -145,6 +145,7 @@ msgstr "Przeczytaj"
 #: src/app/[lang]/(app)/c/[company]/(places)/people/teams/[group]/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/teams/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/waiting/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/[day]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/app/people-back.ts
 #: src/components/people/group-people.tsx
@@ -595,6 +596,7 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Ustawienia"
 
+#: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/[day]/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/page.tsx
 #: src/components/settings/settings-places.ts
 msgctxt "bNyQ8N"
@@ -951,6 +953,11 @@ msgstr "Nauka w firmie {company} wkrótce rusza"
 msgctxt "58RHxM"
 msgid "We told them. We’ll write to you when they say yes."
 msgstr "Firma już o tym wie. Napiszemy do ciebie, gdy się zgodzi."
+
+#: src/app/[lang]/(app)/waiting/page.tsx
+msgctxt "0VqeeE"
+msgid "We’re letting them know. We’ll write to you when they say yes."
+msgstr ""
 
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "ZoS5lr"
@@ -1340,6 +1347,7 @@ msgstr "{count, plural, one {# osoba i każdy, kto dołączy później} few {# 
 
 #: src/components/approve/proposal.tsx
 #: src/components/billing/bill-lines.tsx
+#: src/components/billing/people-bill.tsx
 #: src/components/company/fact-rows.tsx
 #: src/components/people/people-found.tsx
 #: src/components/required/inspector-view.tsx
@@ -1457,6 +1465,7 @@ msgstr "{from} – {to}"
 
 #. On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.
 #: src/components/billing/bill-lines.tsx
+#: src/components/billing/people-bill.tsx
 msgctxt "91Xwni"
 msgid "Except {days}"
 msgstr "Z wyjątkiem dni: {days}"
@@ -1560,6 +1569,30 @@ msgctxt "gVzoS7"
 msgid "since {date}"
 msgstr "od {date}"
 
+#: src/components/billing/people-bill.tsx
+#: src/components/give/give-when.tsx
+msgctxt "UA5qaX"
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}"
+
+#. Under what a company pays for its people. {dates} are the days of the bill, such as Dec 1 – Dec 31, and {price} is for one person who's there on all of them.
+#: src/components/billing/people-bill.tsx
+msgctxt "1mnZWW"
+msgid "{dates}, {price} each for {count, plural, one {# day} other {# days}}"
+msgstr ""
+
+#. On what a company pays for its people: nobody pays for a day only one person was there.
+#: src/components/billing/people-bill.tsx
+msgctxt "kktASH"
+msgid "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
+msgstr ""
+
+#. The last row of what each person came to on a past bill: people the company doesn't keep anymore, or days that changed later. The bill itself never changes.
+#: src/components/billing/people-bill.tsx
+msgctxt "z-xFTu"
+msgid "Changed since this bill"
+msgstr ""
+
 #: src/components/billing/plan-actions.tsx
 msgctxt "xcdnrF"
 msgid "Cancel the plan"
@@ -1627,6 +1660,7 @@ msgid "From {day}, {price} for everybody"
 msgstr "Od {day}: {price} za wszystkich"
 
 #: src/components/billing/plan-notice.tsx
+#: src/components/give/give-link.tsx
 msgctxt "pJEzFF"
 msgid "{price} for each person, each month"
 msgstr "{price} za osobę miesięcznie"
@@ -1766,6 +1800,18 @@ msgstr "Zaproś swój zespół"
 msgctxt "6YJFeU"
 msgid "{name} has to add a card"
 msgstr "{name} musi dodać kartę"
+
+#. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
+#: src/components/billing/use-price.ts
+msgctxt "XMarxk"
+msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
+msgstr "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}, licząc z tobą: {price} miesięcznie, plus nowe lekcje i ćwiczenia."
+
+#. On a company's Plan and bills page, for somebody who runs its training. The names of whoever sees them are under it.
+#: src/components/billing/who-sees-bills.tsx
+msgctxt "89bDTb"
+msgid "{count, plural, one {Only the owner sees what your company pays.} other {Only the owners see what your company pays.}}"
+msgstr ""
 
 #: src/components/company/already-open.tsx
 msgctxt "aWnToj"
@@ -2006,6 +2052,12 @@ msgstr "Anuluj"
 msgctxt "TO_upI"
 msgid "We get your company’s name, logo and color from it."
 msgstr "Na jego podstawie ustalimy nazwę, logo i kolor twojej firmy."
+
+#. The empty field's example of somebody's email at work.
+#: src/components/company/work-email.tsx
+msgctxt "VvR2rk"
+msgid "you@company.com"
+msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
@@ -2355,14 +2407,14 @@ msgstr "Wasze kursy"
 #: src/components/try/ask-need.tsx
 msgctxt "24_L0E"
 msgid "Our team needs"
-msgstr "Nasz zespół musi"
+msgstr "Nasz zespół potrzebuje"
 
 #. The empty box's example on a company's New course page, after “Our team needs”.
 #: src/components/courses/course-box.tsx
 #: src/components/courses/new-course.tsx
 msgctxt "GCsDgJ"
 msgid "to handle refunds after 30 days the new way…"
-msgstr "obsługiwać zwroty po 30 dniach według nowych zasad…"
+msgstr "nowego sposobu obsługi zwrotów po 30 dniach…"
 
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/place-link.tsx
@@ -2834,6 +2886,12 @@ msgctxt "goDbKV"
 msgid "Only the warehouse does this"
 msgstr "Dotyczy tylko magazynu"
 
+#. Puts everything a document says that a course doesn't in it.
+#: src/components/courses/left-out.tsx
+msgctxt "hq6gPF"
+msgid "{count, plural, one {Add} =2 {Add both} other {Add all #}}"
+msgstr "{count, plural, one {Dodaj} =2 {Dodaj oba} other {Dodaj wszystkie #}}"
+
 #. Title over rules of a document that are about something else than the course.
 #: src/components/courses/left-out.tsx
 msgctxt "N8Zr4w"
@@ -2844,12 +2902,6 @@ msgstr "Na inny temat"
 msgctxt "lJtdhA"
 msgid "Leave them all out"
 msgstr "Pomiń wszystkie"
-
-#. Puts everything a document says that a course doesn't in it.
-#: src/components/courses/left-out.tsx
-msgctxt "hq6gPF"
-msgid "{count, plural, one {Add} =2 {Add both} other {Add all #}}"
-msgstr "{count, plural, one {Dodaj} =2 {Dodaj oba} other {Dodaj wszystkie #}}"
 
 #: src/components/courses/new-course.tsx
 msgctxt "f0Sf6g"
@@ -3286,6 +3338,7 @@ msgstr "Przydziel każdemu, kto dołączy"
 #. Gives a course to people or teams at work. The next step asks who.
 #: src/components/give/give-footer.tsx
 #: src/components/give/give.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/path/open-give-month.tsx
 #: src/components/required/give-law.tsx
 #: src/components/required/requirement-menu.tsx
@@ -3498,11 +3551,6 @@ msgstr "Bez terminu"
 msgctxt "BKKjuW"
 msgid "The day they start"
 msgstr "W dniu rozpoczęcia pracy"
-
-#: src/components/give/give-when.tsx
-msgctxt "UA5qaX"
-msgid "{days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}"
 
 #: src/components/give/give-who.tsx
 msgctxt "hvH0rZ"
@@ -4781,6 +4829,12 @@ msgstr "Rozdziały"
 msgctxt "U3WOFC"
 msgid "Another chapter"
 msgstr "Inny rozdział"
+
+#. Over the button that gives a course, whose press shows what a plan costs.
+#: src/components/library/course-choice.tsx
+msgctxt "6YSmcg"
+msgid "Your company needs a plan to give this to somebody."
+msgstr ""
 
 #: src/components/library/course-choice.tsx
 #: src/components/library/found-courses.tsx
@@ -6241,6 +6295,12 @@ msgctxt "1lirAT"
 msgid "Or paste their names"
 msgstr "Lub wklej imiona i nazwiska"
 
+#. The empty field's example of a list of people, one on each line: a name, an email and a team. Use names and an address people write in this language, and keep the two lines.
+#: src/components/people/bring-people.tsx
+msgctxt "XoVOJz"
+msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
+msgstr ""
+
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
 #: src/components/people/group-menu.tsx
@@ -6302,6 +6362,24 @@ msgstr "jeszcze {count, number}"
 msgctxt "Buoxje"
 msgid "{count, plural, one {New team: {names}} other {New teams: {names}}}"
 msgstr "{count, plural, one {Nowy zespół: {names}} other {Nowe zespoły: {names}}}"
+
+#. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
+#: src/components/people/list-notes.tsx
+msgctxt "yfUUxj"
+msgid "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}"
+msgstr ""
+
+#. A list of people had columns with no name over them that we couldn't read, such as a role.
+#: src/components/people/list-notes.tsx
+msgctxt "ghnicP"
+msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
+msgstr ""
+
+#. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
+#: src/components/people/list-notes.tsx
+msgctxt "eihCD_"
+msgid "Not used: {words}"
+msgstr ""
 
 #. People of a list who can't be invited by email. {names} is their names.
 #: src/components/people/list-notes.tsx
@@ -6626,6 +6704,11 @@ msgid "Your link is ready"
 msgstr "Twój link jest gotowy"
 
 #: src/components/people/send-link.tsx
+msgctxt "1WbJyD"
+msgid "It works until {day}. People get in once you say yes and your plan starts."
+msgstr ""
+
+#: src/components/people/send-link.tsx
 #: src/components/send/link-sent.tsx
 msgctxt "RSjjaa"
 msgid "It works until {day}. Nobody gets in before you say yes."
@@ -6643,9 +6726,9 @@ msgid "A link for your group chat"
 msgstr "Link do wysłania na czacie grupowym"
 
 #: src/components/people/send-link.tsx
-msgctxt "AQD9V6"
-msgid "How many people are in it?"
-msgstr "Ile osób jest na tym czacie?"
+msgctxt "G2BS-D"
+msgid "How many people will join?"
+msgstr ""
 
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
@@ -8022,6 +8105,12 @@ msgstr "Ten plik ma ponad 4 MB. Zostaw w nim tylko listę."
 msgctxt "pO27k9"
 msgid "Paste your list"
 msgstr "Wklej listę"
+
+#. The empty field's example of a list of past training, one on each line: a name, a course and a day. Use names and a date people write in this language, and keep the two lines.
+#: src/components/required/bring-past.tsx
+msgctxt "tePsCx"
+msgid "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"
+msgstr ""
 
 #. Label of a field: what a certificate is for, such as First aid.
 #: src/components/required/certificate-fields.tsx
@@ -9989,12 +10078,6 @@ msgctxt "gKz7K-"
 msgid "The lessons"
 msgstr "Lekcje"
 
-#. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
-#: src/components/send/send-to-chat.tsx
-msgctxt "XMarxk"
-msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}, licząc z tobą: {price} miesięcznie, plus nowe lekcje i ćwiczenia."
-
 #. The name a small company's one team gets when its owner sends the first link to a group chat.
 #: src/components/send/send-to-chat.tsx
 msgctxt "wsUmh9"
@@ -10373,13 +10456,13 @@ msgstr "poznać {language}"
 #: src/components/try/ask-need.tsx
 msgctxt "NeAgW2"
 msgid "to give hard feedback"
-msgstr "przekazywać trudny feedback"
+msgstr "wprawy w przekazywaniu trudnego feedbacku"
 
 #. Something a team needs, ending “Our team needs …” and going on from it. Keep the word “phishing” or its usual name.
 #: src/components/try/ask-need.tsx
 msgctxt "zr8wYv"
 msgid "to spot phishing emails"
-msgstr "rozpoznawać phishing w e-mailach"
+msgstr "wprawy w rozpoznawaniu phishingu w e-mailach"
 
 #. Title over a few things other teams need, each one press away.
 #: src/components/try/ask-need.tsx

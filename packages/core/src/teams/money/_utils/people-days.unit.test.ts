@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countPersonDays, toPeopleCents } from "./people-days";
+import { countDaysOfEach, countPersonDays, splitPeopleCents, toPeopleCents } from "./people-days";
 
 const day = (value: string) => new Date(`${value}T00:00:00Z`);
 
@@ -47,5 +47,23 @@ describe("a month's people", () => {
 
     expect(countPersonDays({ days: JANUARY, stays: [ALWAYS, left] })).toBe(10 * 2);
     expect(bill(FEBRUARY, [ALWAYS, left])).toBe(0);
+  });
+
+  it("splits into each person's days, to the cent, with the whole price for a whole month", () => {
+    const stays = [
+      ALWAYS,
+      ALWAYS,
+      { from: day("2027-01-03"), to: day("2027-01-09") },
+      { from: day("2027-01-20"), to: day("2027-01-20") },
+      { from: day("2027-01-22"), to: null },
+      { from: day("2027-01-22"), to: null },
+    ];
+
+    const days = countDaysOfEach({ days: JANUARY, stays });
+    const split = splitPeopleCents({ days, month: JANUARY, personCents: PRICE });
+
+    expect(days).toStrictEqual([31, 31, 7, 1, 10, 10]);
+    expect(split.slice(0, 2)).toStrictEqual([PRICE, PRICE]);
+    expect(split.reduce((sum, cents) => sum + cents, 0)).toBe(bill(JANUARY, stays));
   });
 });

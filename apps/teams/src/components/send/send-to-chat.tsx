@@ -1,7 +1,7 @@
 "use client";
 
 import { StartPaying } from "@/components/billing/start-paying";
-import { useMoney } from "@/components/billing/use-money";
+import { useTeamPrice } from "@/components/billing/use-price";
 import { sendToChatAction } from "@/components/give/give-actions";
 import { type MadeLink } from "@/components/people/message-ready";
 import { CompanyName } from "@/components/steps/company-name";
@@ -41,7 +41,6 @@ export function SendToChat({
 }) {
   const t = useExtracted();
   const id = useId();
-  const money = useMoney(offer.currency);
   const { change, pending } = useChange();
   const [typed, setTyped] = useState(String(asked ?? Math.max(offer.people, USUAL)));
   const [made, setMade] = useState<MadeLink | null>(null);
@@ -49,16 +48,7 @@ export function SendToChat({
   const people = Math.min(Number(typed), MOST);
   const canSend = people >= 2;
 
-  const priceLine =
-    offer.isContract || !canSend
-      ? null
-      : t({
-          description:
-            "Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.",
-          message:
-            "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice.",
-          values: { count: people, price: money(people * offer.personCents) },
-        });
+  const priceLine = useTeamPrice(offer, people);
 
   if (made) {
     return <LinkSent company={company} made={made} priceLine={priceLine} sending={sending} />;

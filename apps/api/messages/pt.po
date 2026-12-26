@@ -391,7 +391,7 @@ msgstr "Atualize seu cartão até {date}. Se não fizer isso, a partir daí as a
 #: src/lib/teams/bill-words.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
-msgstr "O pagamento de {company} não foi processado"
+msgstr "O pagamento da empresa {company} não foi processado"
 
 #. Email to a company's owners who set no monthly limit.
 #: src/lib/brands/bill-notice-email.ts
@@ -1048,7 +1048,7 @@ msgstr "O que tem data marcada ainda começa, e o que as pessoas já começaram 
 #: src/lib/teams/ceiling-words.ts
 msgctxt "HKbWQJ"
 msgid "AI is paused at {company}"
-msgstr "A IA está em pausa na {company}"
+msgstr "A IA está em pausa na empresa {company}"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/ceiling-words.ts
@@ -1073,7 +1073,7 @@ msgstr "{name} disse sim."
 #: src/lib/teams/message-words.ts
 msgctxt "e8-G12"
 msgid "You’re in at {company}"
-msgstr "Você entrou na {company}"
+msgstr "Você entrou na empresa {company}"
 
 #. Button in an email: opens the list of people waiting for a yes.
 #: src/lib/teams/message-words.ts
@@ -1085,7 +1085,7 @@ msgstr "Ver quem é"
 #: src/lib/teams/message-words.ts
 msgctxt "-Vc9g2"
 msgid "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}"
-msgstr "{count, plural, one {# pessoa quer entrar na {company}} other {# pessoas querem entrar na {company}}}"
+msgstr "{count, plural, one {# pessoa quer entrar na empresa {company}} other {# pessoas querem entrar na empresa {company}}}"
 
 #. Button in an email to a company's owner. Opens the page to add a card.
 #: src/lib/teams/message-words.ts
@@ -1097,7 +1097,7 @@ msgstr "Adicionar um cartão"
 #: src/lib/teams/message-words.ts
 msgctxt "MZmN5Y"
 msgid "Add a card to bring the team in at {company}."
-msgstr "Adicione um cartão para trazer a equipe da {company}."
+msgstr "Adicione um cartão para trazer a equipe da empresa {company}."
 
 #. Email subject. {name} runs training at the company of whoever gets it.
 #: src/lib/teams/message-words.ts
@@ -1157,7 +1157,7 @@ msgstr "Para {name}. O link funciona uma vez, nos próximos 14 dias."
 #: src/lib/teams/message-words.ts
 msgctxt "wSTA8I"
 msgid "Welcome to {company}"
-msgstr "Boas-vindas à {company}"
+msgstr "Boas-vindas à empresa {company}"
 
 #. Title of an email. {name} is the first name of somebody new at a company.
 #: src/lib/teams/message-words.ts
@@ -1199,13 +1199,13 @@ msgstr "A empresa vê quando você começa e termina. Nunca o que você errou."
 #: src/lib/teams/message-words.ts
 msgctxt "mDu8TP"
 msgid "What {company} sees about you changed"
-msgstr "Mudou o que a {company} vê sobre você"
+msgstr "Mudou o que a empresa {company} vê sobre você"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/message-words.ts
 msgctxt "J4UoBv"
 msgid "What {company} sees about you"
-msgstr "O que a {company} vê sobre você"
+msgstr "O que a empresa {company} vê sobre você"
 
 #. Email subject. {name} is somebody at the reader's company who wrote.
 #. Email subject. {name} is a colleague who wrote something.
@@ -1243,7 +1243,7 @@ msgstr "Começa em {day}. Cada dia mostra só o que é para aquele dia."
 #: src/lib/teams/month-words.ts
 msgctxt "Ojoz_i"
 msgid "Your first month at {company}"
-msgstr "Seu primeiro mês na {company}"
+msgstr "Seu primeiro mês na empresa {company}"
 
 #. Email subject, over a list of things to do for somebody new at work. {name} is that person.
 #: src/lib/teams/month-words.ts
@@ -1279,13 +1279,13 @@ msgstr "Ver o plano e as faturas"
 #: src/lib/teams/now-owns-words.ts
 msgctxt "KlYdKr"
 msgid "The last owner of {company} left, and you’ve run it the longest. You can change the plan, add another owner or close the company."
-msgstr "O último proprietário de {company} saiu, e você é quem administra a empresa há mais tempo. Você pode mudar o plano, adicionar outro proprietário ou encerrar a empresa."
+msgstr "O último proprietário da empresa {company} saiu, e você é quem a administra há mais tempo. Você pode mudar o plano, adicionar outro proprietário ou encerrar a empresa."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "pfQLeW"
 msgid "You’re the owner of {company} now"
-msgstr "Agora você tem a função de proprietário em {company}"
+msgstr "Agora você tem a função de proprietário na empresa {company}"
 
 #. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
 #. [reply-button] Button in an email: opens the page where somebody answers a colleague.

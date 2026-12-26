@@ -34,6 +34,8 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     situationId: uuidSchema(),
   }),
   z.object({ job: z.literal("finishWaiting"), organizationId: uuidSchema() }),
+  /** What can't wait for the next run of every company's messages. */
+  z.object({ job: z.literal("sendMessages"), organizationId: uuidSchema() }),
   z.object({
     assignmentId: uuidSchema(),
     isRedated: z.boolean().optional(),
@@ -67,7 +69,9 @@ export function getTeamsJobTurn(job: TeamsJob): string | null {
     return `${job.job}:${job.assignmentId}`;
   }
 
-  return job.job === "finishWaiting" || job.job === "movePeople" ? getTeamsJobKey(job) : null;
+  return job.job === "finishWaiting" || job.job === "movePeople" || job.job === "sendMessages"
+    ? getTeamsJobKey(job)
+    : null;
 }
 
 /** Asked again under the same key while it waits, it's the same work. */
@@ -78,6 +82,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "testSituation":
       return `${job.job}:${job.situationId}:${job.hash}`;
     case "finishWaiting":
+    case "sendMessages":
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}`;

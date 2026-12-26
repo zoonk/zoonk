@@ -2,8 +2,17 @@ import { normalizeHeader } from "./column-words";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
 import { normalizeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
+import {
+  type Named,
+  hasOneName,
+  isSlipOf,
+  isSureSame,
+  keysOf,
+  mayBeSame,
+  nearKeysOf,
+} from "./same-person";
 
-export type PlannedPerson = Omit<ListedPerson, "row" | "team"> & {
+export type PlannedPerson = Omit<ListedPerson, "mistyped" | "row" | "team" | "unread"> & {
   rows: number[];
   teams: string[];
 };
@@ -41,11 +50,15 @@ export type ListPlan = {
   changed: PersonChange[];
   doubts: Doubt[];
   isFirst: boolean;
+  /** Whoever has no email but this one, which can't be right. */
+  mistyped: { email: string; name: string }[];
   /** On an earlier list and not on this one, when this one is of everybody. They stay unless somebody says otherwise. */
   missing: { id: string; name: string }[];
   newTeams: string[];
   same: number;
   teamDoubts: TeamDoubt[];
+  /** What stood beside people and says nothing we know: the words of a line or two, or only that there was something. */
+  unread: { hasColumns: boolean; words: string[] };
 };
 
 export function firstRowOf({ rows }: { rows: readonly number[] }): number {
@@ -53,60 +66,6 @@ export function firstRowOf({ rows }: { rows: readonly number[] }): number {
 }
 
 export type Answers = Readonly<Record<string, boolean>>;
-
-const MIN_SHORT_NAME = 3;
-
-type Named = { email: string | null; name: string; number: string | null };
-
-function sharesId(a: Named, b: Named): boolean {
-  return (a.email !== null && a.email === b.email) || (a.number !== null && a.number === b.number);
-}
-
-function haveTwoNumbers(a: Named, b: Named): boolean {
-  return a.number !== null && b.number !== null && a.number !== b.number;
-}
-
-/** Two different emails, or two different numbers, are two people whatever their names. */
-function areApart(a: Named, b: Named): boolean {
-  return (a.email !== null && b.email !== null && a.email !== b.email) || haveTwoNumbers(a, b);
-}
-
-function soundAlike(a: string, b: string): boolean {
-  const [one, two] = [a, b].map((name) => normalizeName(name).split(" "));
-
-  if (!one || !two) {
-    return false;
-  }
-
-  if (one.join(" ") === two.join(" ")) {
-    return true;
-  }
-
-  const [short = "", long = ""] = [one[0] ?? "", two[0] ?? ""].toSorted(
-    (x, y) => x.length - y.length,
-  );
-
-  return (
-    one.length > 1 &&
-    two.length > 1 &&
-    one.at(-1) === two.at(-1) &&
-    short.length >= MIN_SHORT_NAME &&
-    long.startsWith(short)
-  );
-}
-
-function isSureSame(a: Named, b: Named): boolean {
-  return sharesId(a, b) && soundAlike(a.name, b.name);
-}
-
-function mayBeSame(a: Named, b: Named): boolean {
-  return sharesId(a, b) || (!areApart(a, b) && soundAlike(a.name, b.name));
-}
-
-/** A list from payroll often has the email people use at home. */
-function hasOneName(a: Named, b: Named): boolean {
-  return !haveTwoNumbers(a, b) && normalizeName(a.name) === normalizeName(b.name);
-}
 
 /** Two people can't sign in with one email or have one number, so the second comes without it. */
 function withoutIdsOf(person: PlannedPerson, others: readonly Named[]): PlannedPerson {
@@ -181,14 +140,14 @@ function addPerson(
     : { index: people.length, person: withoutIdsOf(person, [other]) };
 }
 
-function toPlanned({ row, team, ...person }: ListedPerson): PlannedPerson {
+function toPlanned({
+  mistyped: _mistyped,
+  row,
+  team,
+  unread: _unread,
+  ...person
+}: ListedPerson): PlannedPerson {
   return { ...person, rows: [row], teams: team ? [team] : [] };
-}
-
-function keysOf({ email, name, number }: Named): string[] {
-  return [email, number && `#${number}`, normalizeName(name).split(" ").at(-1)].filter(
-    (key): key is string => Boolean(key),
-  );
 }
 
 /** Many lines, so each is compared only with the ones that share an email, a number or a last name. */
@@ -213,12 +172,12 @@ function joinLines(lines: readonly ListedPerson[], answers: Answers): Joined {
 
 function indexKnown(known: readonly KnownPerson[]): (person: Named) => KnownPerson[] {
   const byKey = Map.groupBy(
-    known.flatMap((other, index) => keysOf(other).map((key) => ({ index, key, other }))),
+    known.flatMap((other, index) => nearKeysOf(other).map((key) => ({ index, key, other }))),
     ({ key }) => key,
   );
 
   return (person) => {
-    const near = keysOf(person).flatMap((key) => byKey.get(key) ?? []);
+    const near = nearKeysOf(person).flatMap((key) => byKey.get(key) ?? []);
     return near.toSorted((a, b) => a.index - b.index).map(({ other }) => other);
   };
 }
@@ -246,7 +205,8 @@ function findKnown(
 
   const maybe =
     known.find((other) => mayBeSame(person, other)) ??
-    known.find((other) => !taken.has(other.id) && hasOneName(person, other));
+    known.find((other) => !taken.has(other.id) && hasOneName(person, other)) ??
+    known.find((other) => !taken.has(other.id) && isSlipOf(person, other));
 
   if (!maybe) {
     return { doubt: null, known: null };
@@ -362,6 +322,13 @@ export function planList({
     ).values(),
   ];
 
+  const slips = new Map(listed.flatMap(({ mistyped, row }) => (mistyped ? [[row, mistyped]] : [])));
+
+  const mistyped = matched.flatMap(({ known: match, person }) => {
+    const email = person.rows.flatMap((row) => slips.get(row) ?? [])[0];
+    return email && !person.email && !match?.email ? [{ email, name: person.name }] : [];
+  });
+
   const had = new Set(hadTeams.map((team) => normalizeHeader(team)));
 
   return {
@@ -370,8 +337,13 @@ export function planList({
     doubts: [...doubts, ...matched.flatMap(({ doubt }) => (doubt ? [doubt] : []))],
     isFirst: known.length <= 1,
     missing: isOfEverybody ? missing.map(({ id, name }) => ({ id, name })) : [],
+    mistyped,
     newTeams: teams.filter((team) => !had.has(normalizeHeader(team))),
     same: changes.length - changed.length,
     teamDoubts,
+    unread: {
+      hasColumns: listed.some(({ unread }) => unread === ""),
+      words: [...new Set(listed.flatMap(({ unread }) => unread || []))],
+    },
   };
 }

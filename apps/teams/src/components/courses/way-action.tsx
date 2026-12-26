@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanBar } from "@/components/billing/plan-button";
 import { useChange } from "@/components/use-change";
 import { takeLibraryAction } from "@/lib/actions/training-actions";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -83,12 +84,20 @@ export function WayAction({
       .flatMap(({ lessons }) => lessons)
       .filter(({ isWritten }) => !isWritten).length;
 
+    const label = t({
+      description: "Adds one of Zoonk's courses to a company's own list.",
+      message: "Take it",
+    });
+
+    if (toWrite > 0 && isBlocked) {
+      return <PlanBar note={refusals.noPlan}>{label}</PlanBar>;
+    }
+
     return (
       <BottomBar note={toWrite > 0 && toPrice(toWrite, { asTheyGo: sorted.chapters.length > 1 })}>
         <BottomBarActions>
           <EnterButton
             busy={pending}
-            disabled={toWrite > 0 && isBlocked}
             onClick={() =>
               change(
                 () =>
@@ -104,21 +113,24 @@ export function WayAction({
               )
             }
           >
-            {t({
-              description: "Adds one of Zoonk's courses to a company's own list.",
-              message: "Take it",
-            })}
+            {label}
           </EnterButton>
         </BottomBarActions>
       </BottomBar>
     );
   }
 
+  const label = t({ description: "Starts writing a new course.", message: "Write it" });
+
+  if (isBlocked) {
+    return <PlanBar note={refusals.noPlan}>{label}</PlanBar>;
+  }
+
   return (
-    <BottomBar note={isBlocked ? refusals.noPlan : toPrice()}>
+    <BottomBar note={toPrice()}>
       <BottomBarActions>
-        <EnterButton busy={busy} disabled={isBlocked} onClick={() => onWrite(sorted, words)}>
-          {t({ description: "Starts writing a new course.", message: "Write it" })}
+        <EnterButton busy={busy} onClick={() => onWrite(sorted, words)}>
+          {label}
         </EnterButton>
       </BottomBarActions>
     </BottomBar>

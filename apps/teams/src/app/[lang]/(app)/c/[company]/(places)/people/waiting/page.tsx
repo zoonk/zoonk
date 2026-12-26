@@ -1,4 +1,5 @@
 import { WaitingPeople } from "@/components/people/waiting-people";
+import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getPlaces } from "@/lib/places";
@@ -31,8 +32,12 @@ async function Waiting({ params }: Pick<Props, "params">) {
   }
 
   const { address } = company;
-  const people = await getWaitingPeople(address);
   const isRunning = getPlaces(company).includes("people");
+
+  const [people, offer] = await Promise.all([
+    getWaitingPeople(address),
+    isRunning ? getOffer(params) : null,
+  ]);
 
   return (
     <PlaceChildPage
@@ -49,7 +54,7 @@ async function Waiting({ params }: Pick<Props, "params">) {
         message: "Want to join",
       })}
     >
-      <WaitingPeople company={address} people={people} />
+      <WaitingPeople company={address} offer={offer} people={people} />
     </PlaceChildPage>
   );
 }

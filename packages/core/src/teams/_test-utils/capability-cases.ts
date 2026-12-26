@@ -167,6 +167,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeLogoFolder: { can: RUN, input: () => ({}) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   seeOffer: { can: RUN, input: () => ({}) },
+  // The plain company's plan has no price for a person.
+  seePeopleBill: { can: ["victor"], input: () => ({ firstDay: "2026-01-01" }) },
   seePerson: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ people }) => ({ personId: people.carla.id }),

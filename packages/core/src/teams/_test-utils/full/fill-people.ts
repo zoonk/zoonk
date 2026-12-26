@@ -184,6 +184,16 @@ export async function startList(world: TeamsWorld): Promise<{ listId: string }> 
   return { listId };
 }
 
+/** One line somebody typed, with a slip in the email and a team nobody has. */
+export async function startTypedList(world: TeamsWorld): Promise<{ listId: string }> {
+  const { id: listId } = await get(world, {
+    capability: startPeopleList,
+    sent: { fileName: null, rows: [["Paul Novak", "paul@finch", "Kitchen"]] },
+  });
+
+  return { listId };
+}
+
 export async function startPast(world: TeamsWorld): Promise<string> {
   const { id } = startedListOutput.parse(
     await get(world, {

@@ -8,6 +8,7 @@ import { get } from "../ask-teams";
 import { innerTeams } from "../capabilities";
 import { startList } from "../full/fill-people";
 import { YORK, takeUpLaw } from "../full/law-reads";
+import { payForPeople } from "../full/money-reads";
 import { moveOurVersion } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type Try } from "./try";
@@ -73,6 +74,7 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
   },
   markClosed: { input: () => ({}), isPaid: false },
   readPeopleList: { input: startList },
+  seePeopleBill: { input: payForPeople, isPaid: false },
   sendToChat: {
     input: async ({ db, refunds }) => {
       await db.delete(tables.teamsGroups).where(matching.teamsGroups({ name: "Warehouse" }));

@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanBar } from "@/components/billing/plan-button";
 import { CourseChapters } from "@/components/courses/course-chapters";
 import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
@@ -127,6 +128,32 @@ function OneChapter({
   );
 }
 
+function WaitsForPlan({ mayGive }: { mayGive: boolean }) {
+  const t = useExtracted();
+  const refusals = useCourseRefusals();
+
+  return mayGive ? (
+    <PlanBar
+      note={t({
+        description: "Over the button that gives a course, whose press shows what a plan costs.",
+        message: "Your company needs a plan to give this to somebody.",
+      })}
+    >
+      {t({
+        description: "A button. Opens who gets a course, a conversation to practice or a language.",
+        message: "Give it to…",
+      })}
+    </PlanBar>
+  ) : (
+    <PlanBar note={refusals.noPlan}>
+      {t({
+        description: "Adds one of Zoonk's courses to a company's own list.",
+        message: "Take it",
+      })}
+    </PlanBar>
+  );
+}
+
 export function CourseChoice({
   chapterId,
   company,
@@ -227,43 +254,33 @@ export function CourseChoice({
       {!isWhole && (
         <OneChapter chapters={chapters} onPick={({ id }) => setPickedId(id)} picked={chapter} />
       )}
-      <BottomBar
-        note={
-          (isBlocked && refusals.noPlan) ||
-          (toWrite > 0 && toPrice(toWrite, { asTheyGo: given.length > 1 })) ||
-          undefined
-        }
-      >
-        <BottomBarActions>
-          {mayGive ? (
-            <Give
-              busy={pending}
-              company={company}
-              disabled={isBlocked}
-              from={{ take }}
-              isMain
-              today={today}
-            />
-          ) : (
-            <EnterButton
-              busy={pending}
-              disabled={isBlocked}
-              onClick={() =>
-                take(({ thing }) => {
-                  if (thing.kind === "training") {
-                    router.push(getDraftPath({ company, trainingId: thing.trainingId }));
-                  }
-                })
-              }
-            >
-              {t({
-                description: "Adds one of Zoonk's courses to a company's own list.",
-                message: "Take it",
-              })}
-            </EnterButton>
-          )}
-        </BottomBarActions>
-      </BottomBar>
+      {isBlocked ? (
+        <WaitsForPlan mayGive={mayGive} />
+      ) : (
+        <BottomBar note={toWrite > 0 && toPrice(toWrite, { asTheyGo: given.length > 1 })}>
+          <BottomBarActions>
+            {mayGive ? (
+              <Give busy={pending} company={company} from={{ take }} isMain today={today} />
+            ) : (
+              <EnterButton
+                busy={pending}
+                onClick={() =>
+                  take(({ thing }) => {
+                    if (thing.kind === "training") {
+                      router.push(getDraftPath({ company, trainingId: thing.trainingId }));
+                    }
+                  })
+                }
+              >
+                {t({
+                  description: "Adds one of Zoonk's courses to a company's own list.",
+                  message: "Take it",
+                })}
+              </EnterButton>
+            )}
+          </BottomBarActions>
+        </BottomBar>
+      )}
     </>
   );
 }

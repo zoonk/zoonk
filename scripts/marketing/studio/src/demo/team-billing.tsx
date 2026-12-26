@@ -71,7 +71,7 @@ export function BillingPage() {
         )}
         <PageSection>
           <PageSectionTitle>{t("Bills")}</PageSectionTitle>
-          <PastBills bills={bills} pages={PAGES} received={[]} />
+          <PastBills bills={bills} company={ADDRESS} pages={PAGES} received={[]} />
         </PageSection>
         <ListGroup>
           <Row icon={CreditCardIcon} opens>

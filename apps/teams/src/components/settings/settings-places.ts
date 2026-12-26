@@ -1,4 +1,5 @@
 import { OWN_COURSES_PATH } from "@/lib/library-paths";
+import { runsCompany } from "@/lib/places";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
   BuildingIcon,
@@ -60,7 +61,8 @@ export function useSettingsPlaces({ role }: Pick<MyCompany, "role">): SettingsPl
       path: OWN_COURSES_PATH,
     },
     { icon: SparklesIcon, label: t("Artificial intelligence"), path: "/settings/ai" },
-    ...(role === "owns"
+    // Whoever runs it reads there who sees them.
+    ...(runsCompany({ role })
       ? [{ icon: CreditCardIcon, label: t("Plan and bills"), path: "/settings/billing" }]
       : []),
     { icon: DownloadIcon, label: t("Your data"), path: "/settings/data" },

@@ -1085,7 +1085,7 @@ msgstr "Vedi chi"
 #: src/lib/teams/message-words.ts
 msgctxt "-Vc9g2"
 msgid "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}"
-msgstr "{count, plural, one {# persona vuole entrare in {company}} other {# persone vogliono entrare in {company}}}"
+msgstr "{count, plural, one {# persona vuole unirsi a {company}} other {# persone vogliono unirsi a {company}}}"
 
 #. Button in an email to a company's owner. Opens the page to add a card.
 #: src/lib/teams/message-words.ts
@@ -1157,7 +1157,7 @@ msgstr "Per {name}. Il link funziona una sola volta, entro i prossimi 14 giorni.
 #: src/lib/teams/message-words.ts
 msgctxt "wSTA8I"
 msgid "Welcome to {company}"
-msgstr "Ti diamo il benvenuto in {company}"
+msgstr "Ti diamo il benvenuto presso {company}"
 
 #. Title of an email. {name} is the first name of somebody new at a company.
 #: src/lib/teams/message-words.ts
@@ -1243,7 +1243,7 @@ msgstr "Si comincia {day}. Ogni giorno mostra solo ciò che è previsto per quel
 #: src/lib/teams/month-words.ts
 msgctxt "Ojoz_i"
 msgid "Your first month at {company}"
-msgstr "Il tuo primo mese in {company}"
+msgstr "Il tuo primo mese presso {company}"
 
 #. Email subject, over a list of things to do for somebody new at work. {name} is that person.
 #: src/lib/teams/month-words.ts

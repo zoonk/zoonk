@@ -5,6 +5,7 @@ import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
+import { oweMessages } from "../messages/owe-message";
 import { giveMissing } from "../work/give-missing";
 import { findWhoHolds } from "./_utils/find-who-holds";
 import { handOver } from "./_utils/hand-over";
@@ -230,7 +231,13 @@ export async function bringBack(
 
 const OPEN_LOT = 100;
 
-/** A hundred at a time: call it again, each in a write of its own, until it lets nobody in. */
+/** What it waited for came. Nobody said yes just now, so the message names nobody. */
+const LET_IN = "opened";
+
+/**
+ * A hundred at a time: call it again, each in a write of its own, until it lets nobody in. Whoever waits with an
+ * account was told we'd write when it opens. Whoever has none gets an invitation.
+ */
 export async function openWaitingStays(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
@@ -241,7 +248,7 @@ export async function openWaitingStays(
   const { today } = await readToday(db, now);
 
   const waiting = await db.query.teamsPeople.findMany({
-    columns: { id: true },
+    columns: { id: true, userId: true },
     limit: OPEN_LOT,
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
@@ -258,7 +265,15 @@ export async function openWaitingStays(
     personIds: waiting.map(({ id }) => id),
   });
 
-  return [...answers.values()].filter((answer) => answer === "opened").length;
+  const opened = waiting.filter(({ id }) => answers.get(id) === "opened");
+
+  await oweMessages(tx, {
+    about: LET_IN,
+    kind: "approved",
+    personIds: opened.flatMap(({ id, userId }) => (userId ? [id] : [])),
+  });
+
+  return opened.length;
 }
 
 export type EndedStay = "ended" | "lastOwner" | "notFound";

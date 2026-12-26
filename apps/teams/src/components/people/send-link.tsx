@@ -1,6 +1,6 @@
 "use client";
 
-import { useAddedPrice } from "@/components/billing/use-added-price";
+import { countOnPlan, useAddedPrice, useTeamPrice } from "@/components/billing/use-price";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { useChange } from "@/components/use-change";
@@ -24,7 +24,16 @@ import { TeamField } from "./team-field";
 const USUAL = "10";
 const DIGITS = /\D/gu;
 
-function LinkReady({ company, made }: { company: MyCompany; made: MadeLink }) {
+function LinkReady({
+  company,
+  made,
+  teamPrice,
+}: {
+  company: MyCompany;
+  made: MadeLink;
+  /** Null once there's a plan. */
+  teamPrice: string | null;
+}) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
 
@@ -43,11 +52,18 @@ function LinkReady({ company, made }: { company: MyCompany; made: MadeLink }) {
       words={words}
     >
       <p className="bg-muted rounded-xl p-5 leading-7 wrap-anywhere select-all">{words}</p>
-      <p className="text-muted-foreground text-sm">
-        {t("It works until {day}. Nobody gets in before you say yes.", {
-          day: formatDate(made.endsAt, "sentence"),
-        })}
-      </p>
+      <div className="text-muted-foreground flex flex-col gap-2 text-sm">
+        <p>
+          {teamPrice
+            ? t("It works until {day}. People get in once you say yes and your plan starts.", {
+                day: formatDate(made.endsAt, "sentence"),
+              })
+            : t("It works until {day}. Nobody gets in before you say yes.", {
+                day: formatDate(made.endsAt, "sentence"),
+              })}
+        </p>
+        {teamPrice && <p>{teamPrice}</p>}
+      </div>
     </MessageReady>
   );
 }
@@ -70,9 +86,12 @@ export function SendLink({
   const [groupId, setGroupId] = useState(runs ? "" : (groups[0]?.id ?? ""));
   const [made, setMade] = useState<MadeLink | null>(null);
   const price = useAddedPrice(offer, Number(people));
+  const everybody = offer ? countOnPlan(offer, Number(people)) : 0;
+  const wholePrice = useTeamPrice(offer, everybody);
+  const teamPrice = offer?.isPaying ? null : wholePrice;
 
   if (made) {
-    return <LinkReady company={company} made={made} />;
+    return <LinkReady company={company} made={made} teamPrice={teamPrice} />;
   }
 
   return (
@@ -111,7 +130,7 @@ export function SendLink({
         title={t("A link for your group chat")}
       >
         <Field>
-          <FieldLabel htmlFor={id}>{t("How many people are in it?")}</FieldLabel>
+          <FieldLabel htmlFor={id}>{t("How many people will join?")}</FieldLabel>
           <div className="flex items-center gap-4">
             <Input
               className="max-w-32"
@@ -125,6 +144,11 @@ export function SendLink({
               {price && t("{price} a month", { price })}
             </span>
           </div>
+          {teamPrice && (
+            <p aria-live="polite" className="text-muted-foreground text-sm">
+              {teamPrice}
+            </p>
+          )}
         </Field>
         {groups.length > 0 && (
           <TeamField label={t("Their team")} onChange={setGroupId} teams={groups} value={groupId}>

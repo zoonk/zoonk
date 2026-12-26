@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type BrandPeriod, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { addDays } from "@zoonk/utils/calendar-day";
+import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { contractFixture } from "../../../_test-utils/contract-fixture";
+import { readTeamMonths } from "../../money/_utils/read-team-month";
 import { startPaying } from "../paying-team";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead, type Sent } from "./full-read";
@@ -140,6 +141,19 @@ async function payByContract({ organizationId }: TeamsWorld): Promise<Sent> {
     });
 
   return {};
+}
+
+export async function payForPeople(world: TeamsWorld): Promise<Sent> {
+  await payByCard(world);
+  const { organizationId } = world;
+
+  const { months } = await readTeamMonths(db, {
+    now: new Date(),
+    onlyNow: true,
+    organizationIds: [organizationId],
+  });
+
+  return { firstDay: toIsoDay(foundRow(months[0]).firstDay) };
 }
 
 const inOwnWorld = (input: FullRead["input"], more: Partial<FullRead> = {}): FullRead => ({

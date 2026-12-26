@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanButton } from "@/components/billing/plan-button";
 import { useChange } from "@/components/use-change";
 import { addPointsAction, settlePointsAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
@@ -154,6 +155,14 @@ export function LeftOut({
       refusals,
     });
 
+  const isBlocked = cost.kind === "noPlan";
+
+  const addLabel = t({
+    description: "Puts everything a document says that a course doesn't in it.",
+    message: "{count, plural, one {Add} =2 {Add both} other {Add all #}}",
+    values: { count: about.length },
+  });
+
   const toRow = (point: Point) => (
     <OpenPoint
       company={company}
@@ -206,21 +215,17 @@ export function LeftOut({
           ))}
         </ListGroup>
       )}
-      <BottomBar note={about.length > 0 && toPrice(toWrite ?? undefined)}>
+      <BottomBar
+        note={about.length > 0 && (isBlocked ? refusals.noPlan : toPrice(toWrite ?? undefined))}
+      >
         <BottomBarActions>
-          {about.length > 0 ? (
-            <EnterButton
-              busy={pending}
-              disabled={cost.kind === "noPlan"}
-              onClick={() => add(about)}
-            >
-              {t({
-                description: "Puts everything a document says that a course doesn't in it.",
-                message: "{count, plural, one {Add} =2 {Add both} other {Add all #}}",
-                values: { count: about.length },
-              })}
+          {about.length > 0 && isBlocked && <PlanButton>{addLabel}</PlanButton>}
+          {about.length > 0 && !isBlocked && (
+            <EnterButton busy={pending} onClick={() => add(about)}>
+              {addLabel}
             </EnterButton>
-          ) : (
+          )}
+          {about.length === 0 && (
             <EnterLink href={getDraftPath({ company, trainingId })}>
               {t("Back to the course")}
             </EnterLink>

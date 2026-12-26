@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanBar } from "@/components/billing/plan-button";
 import { useChange } from "@/components/use-change";
 import {
   addPointsAction,
@@ -34,12 +35,22 @@ function WriteAgain({ company, cost, seen: { changes }, trainingId }: Omit<BarPr
   const open = changes.filter(({ state }) => state === "open");
   const lessons = new Set(open.map(({ id, lessonId }) => lessonId ?? id)).size;
 
+  const label = t({
+    description: "Has the lessons that teach the old thing written again.",
+    message: "Update {count, plural, one {# lesson} other {# lessons}}",
+    values: { count: lessons },
+  });
+
+  if (lessons > 0 && cost.kind === "noPlan") {
+    return <PlanBar note={refusals.noPlan}>{label}</PlanBar>;
+  }
+
   return (
     <BottomBar note={lessons > 0 && toPrice(lessons)}>
       <BottomBarActions>
         <EnterButton
           busy={pending}
-          disabled={lessons === 0 || cost.kind === "noPlan"}
+          disabled={lessons === 0}
           onClick={() =>
             change(
               () => addPointsAction(company, { pointIds: open.map(({ id }) => id), trainingId }),
@@ -47,11 +58,7 @@ function WriteAgain({ company, cost, seen: { changes }, trainingId }: Omit<BarPr
             )
           }
         >
-          {t({
-            description: "Has the lessons that teach the old thing written again.",
-            message: "Update {count, plural, one {# lesson} other {# lessons}}",
-            values: { count: lessons },
-          })}
+          {label}
         </EnterButton>
       </BottomBarActions>
     </BottomBar>

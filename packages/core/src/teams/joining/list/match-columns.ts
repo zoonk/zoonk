@@ -1,11 +1,19 @@
-import { type Column, readHeader } from "./column-words";
+import { type Column, normalizeHeader, readHeader } from "./column-words";
 
 export type Rows = readonly (readonly string[])[];
 
-export type MatchedColumns = { columns: Partial<Record<Column, number>>; people: Rows };
+export type MatchedColumns = {
+  columns: Partial<Record<Column, number>>;
+  people: Rows;
+  /** Columns with no name over them that say nothing we know. */
+  unread: number[];
+};
 
 const HEADERS_IN_FIRST = 12;
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
+/** With a slip in it, such as no dot, it was still meant as one. */
+const MEANT_AS_EMAIL = /^[^\s@<>]*@[^\s@<>]*$/u;
+const MEANT_INSIDE = /[^\s<>"(),;]*@[^\s<>"(),;]*/u;
 const EMAIL_INSIDE = /[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+/u;
 const NUMBER_AT_WORK = /^[A-Z]{0,4}[-\s]?\d{2,10}$/iu;
 const HAS_DATE = /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/u;
@@ -44,10 +52,10 @@ function isWhoSomebodyIs(cell: string): boolean {
   return (email !== null || LETTERS.test(name)) && !/\d/u.test(name);
 }
 
-function readContent(cells: readonly string[]): Column | null {
+function readContent(cells: readonly string[], teams: ReadonlySet<string>): Column | null {
   const distinct = new Set(cells.filter((cell) => cell.trim() !== "")).size;
 
-  if (share(cells, (cell) => EMAIL.test(cell)) >= MOST) {
+  if (share(cells, (cell) => MEANT_AS_EMAIL.test(cell)) >= MOST) {
     return "email";
   }
 
@@ -57,6 +65,10 @@ function readContent(cells: readonly string[]): Column | null {
 
   if (distinct > cells.length * MOST && share(cells, (cell) => NUMBER_AT_WORK.test(cell)) >= MOST) {
     return "number";
+  }
+
+  if (share(cells, (cell) => teams.has(normalizeHeader(cell))) >= MOST) {
+    return "team";
   }
 
   const hasNames = share(cells, isWhoSomebodyIs) >= MOST;
@@ -89,7 +101,10 @@ function hasSomebody(columns: Partial<Record<Column, number>>): boolean {
   );
 }
 
-function addByContent(columns: Partial<Record<Column, number>>, people: Rows) {
+function addByContent(
+  columns: Partial<Record<Column, number>>,
+  { people, teams }: { people: Rows; teams: ReadonlySet<string> },
+) {
   const width = Math.max(0, ...people.map((row) => row.length));
   const used = new Set(Object.values(columns));
 
@@ -101,7 +116,7 @@ function addByContent(columns: Partial<Record<Column, number>>, people: Rows) {
   const found = Array.from({ length: width }, (_, index) => index)
     .filter((index) => !used.has(index))
     .flatMap((index): [Column, number][] => {
-      const column = readContent(columnOf(people, index));
+      const column = readContent(columnOf(people, index), teams);
       return column ? [[column, index]] : [];
     });
 
@@ -116,9 +131,12 @@ function addByContent(columns: Partial<Record<Column, number>>, people: Rows) {
 
 /**
  * By the names over them, in our ten languages and in as many rows of headers as there are, then by what's in
- * the ones nobody named. Null when no column has names or emails.
+ * the ones nobody named, the company's own teams included. Null when no column has names or emails.
  */
-export function matchColumns(rows: Rows): MatchedColumns | null {
+export function matchColumns(
+  rows: Rows,
+  { teams = [] }: { teams?: readonly string[] } = {},
+): MatchedColumns | null {
   const filled = rows.filter((row) => !isEmpty(row));
   const lastHeader = filled.slice(0, HEADERS_IN_FIRST).findLastIndex((row) => isHeader(row));
   const people = filled.slice(lastHeader + 1).filter((row) => !isHeader(row));
@@ -128,19 +146,39 @@ export function matchColumns(rows: Rows): MatchedColumns | null {
   const named = nameColumns(headers.flatMap((row) => readRow(row)));
 
   // With a header, only who somebody is may be guessed: a column named "Salary" is nobody's team.
-  const columns = lastHeader === -1 || !hasSomebody(named) ? addByContent(named, people) : named;
+  const isGuessed = lastHeader === -1 || !hasSomebody(named);
 
-  return hasSomebody(columns) && people.length > 0 ? { columns, people } : null;
+  const columns = isGuessed
+    ? addByContent(named, { people, teams: new Set(teams.map((team) => normalizeHeader(team))) })
+    : named;
+
+  const used = new Set(Object.values(columns));
+  const width = Math.max(0, ...people.map((row) => row.length));
+
+  const unread =
+    lastHeader === -1
+      ? Array.from({ length: width }, (_, index) => index).filter((index) => !used.has(index))
+      : [];
+
+  return hasSomebody(columns) && people.length > 0 ? { columns, people, unread } : null;
 }
 
-export function splitAddress(text: string): { email: string | null; name: string } {
-  const email = EMAIL_INSIDE.exec(text)?.[0] ?? null;
+/** `mistyped` was meant as an address and isn't one, such as "paul@finch". */
+export function splitAddress(text: string): {
+  email: string | null;
+  mistyped: string | null;
+  name: string;
+} {
+  const [email = null] = EMAIL_INSIDE.exec(text) ?? [];
+  const [mistyped = null] = (email === null && MEANT_INSIDE.exec(text)) || [];
+  const address = email ?? mistyped;
 
   return {
     email,
-    name: email
+    mistyped,
+    name: address
       ? text
-          .replace(email, " ")
+          .replace(address, " ")
           .replaceAll(/[<>"(),;]+/gu, " ")
           .trim()
       : text.trim(),

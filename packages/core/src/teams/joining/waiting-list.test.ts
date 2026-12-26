@@ -19,7 +19,7 @@ const unsure = (
 describe("a list nobody added yet", () => {
   it("says who's new, what changes and who it isn't sure of, to whoever runs the company alone", async () => {
     const world = await makeTeamsWorld();
-    const { leo, marcus, nina, noah, priya, writer } = world.people;
+    const { elena, leo, marcus, nina, noah, priya, writer } = world.people;
     const sent = await startList(world);
 
     const [maya, victor] = await Promise.all(
@@ -57,6 +57,13 @@ describe("a list nobody added yet", () => {
         },
       ],
       doubts: [
+        {
+          first: { email: "elena.petrova@finch.example", name: "Elena Petrova", team: "Warehouse" },
+          id: `${elena.id}-1`,
+          knownId: elena.id,
+          row: 1,
+          second: { email: null, name: "Elena Petrov", team: "Warehouses" },
+        },
         unsure({ id: nina.id, name: "Nina Park" }, { email: null, listed: "Nin Park", row: 3 }),
         unsure(
           { id: priya.id, name: "Priya Raman" },
@@ -71,6 +78,7 @@ describe("a list nobody added yet", () => {
       id: sent.listId,
       isFirst: false,
       missing: [{ id: noah.id, name: "Noah Fischer" }],
+      mistyped: [],
       newTeams: ["Night shift", "Warehouses"],
       same: 0,
       teamDoubts: [
@@ -81,6 +89,7 @@ describe("a list nobody added yet", () => {
           team: "Warehouses",
         },
       ],
+      unread: { hasColumns: false, words: [] },
     });
 
     const others = await Promise.all(

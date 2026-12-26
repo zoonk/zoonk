@@ -8,6 +8,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type PeopleDb } from "../access/company-db";
 import { matching } from "../access/matching";
 import { type Reads } from "../access/open-door";
@@ -187,7 +188,10 @@ export const MESSAGE_READERS: Readers = {
   },
 
   approved: {
-    read: async ({ db, message }) => ({ by: await readName(db, message.about) }),
+    // Whoever a plan or a day let in has nobody to name.
+    read: async ({ db, message: { about } }) => ({
+      by: isUuid(about) ? await readName(db, about) : null,
+    }),
     to: "themselves",
   },
 

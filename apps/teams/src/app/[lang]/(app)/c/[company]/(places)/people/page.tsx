@@ -78,7 +78,7 @@ async function People({ params, searchParams }: Props) {
             {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
             {query[LINK_PARAM] && <LinkOpen isQuiet={waiting.length > 0} />}
             <PlanWaitsRow company={address} offer={offer} />
-            {(people.length > 0 || search) && (
+            {(total > 1 || search) && (
               <div className="flex items-center gap-3">
                 {(total > FEW || search) && (
                   <PeopleSearch company={address} search={search ?? ""} />
