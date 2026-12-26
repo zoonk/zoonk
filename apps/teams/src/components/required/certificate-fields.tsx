@@ -1,9 +1,7 @@
 "use client";
 
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
+import { LabeledInput } from "./labeled-input";
 
 const MAX_TEXT = 200;
 
@@ -35,7 +33,6 @@ export function CertificateFields({
   today: string;
 }) {
   const t = useExtracted();
-  const id = useId();
 
   const texts = [
     {
@@ -57,46 +54,34 @@ export function CertificateFields({
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       {texts.map(({ key, label }) => (
-        <Field key={key}>
-          <FieldLabel htmlFor={`${id}-${key}`}>{label}</FieldLabel>
-          <Input
-            id={`${id}-${key}`}
-            maxLength={MAX_TEXT}
-            onChange={(event) => onChange({ ...said, [key]: event.target.value })}
-            value={said[key]}
-          />
-        </Field>
+        <LabeledInput
+          key={key}
+          label={label}
+          maxLength={MAX_TEXT}
+          onChange={(typed) => onChange({ ...said, [key]: typed })}
+          value={said[key]}
+        />
       ))}
-      <Field>
-        <FieldLabel htmlFor={`${id}-from`}>
-          {t({
-            description: "Label of a field: the day somebody earned a certificate.",
-            message: "Earned on",
-          })}
-        </FieldLabel>
-        <Input
-          id={`${id}-from`}
-          max={today}
-          onChange={(event) => onChange({ ...said, doneOn: event.target.value })}
-          type="date"
-          value={said.doneOn}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-until`}>
-          {t({
-            description: "Label of a field: the last day a certificate is good.",
-            message: "Until, if it ends",
-          })}
-        </FieldLabel>
-        <Input
-          id={`${id}-until`}
-          min={said.doneOn}
-          onChange={(event) => onChange({ ...said, validUntil: event.target.value })}
-          type="date"
-          value={said.validUntil}
-        />
-      </Field>
+      <LabeledInput
+        label={t({
+          description: "Label of a field: the day somebody earned a certificate.",
+          message: "Earned on",
+        })}
+        max={today}
+        onChange={(doneOn) => onChange({ ...said, doneOn })}
+        type="date"
+        value={said.doneOn}
+      />
+      <LabeledInput
+        label={t({
+          description: "Label of a field: the last day a certificate is good.",
+          message: "Until, if it ends",
+        })}
+        min={said.doneOn}
+        onChange={(validUntil) => onChange({ ...said, validUntil })}
+        type="date"
+        value={said.validUntil}
+      />
     </div>
   );
 }

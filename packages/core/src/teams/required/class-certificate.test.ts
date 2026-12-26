@@ -1,17 +1,16 @@
 import { tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
+import { makeBrazilianClass } from "../_test-utils/brazilian-class";
 import { sheetOf } from "../_test-utils/files-of";
-import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { type Persona, type TeamsWorld } from "../_test-utils/teams-world";
 import { readInspectorFile } from "../proof/inspector";
 import { readCertificate } from "../proof/read-certificate";
 import { renew } from "../today/company-day";
-import { addLaw } from "./add-law";
 import { listRequired } from "./list-required";
 import { readRequired } from "./read-required";
 import { readSheets } from "./read-sheets";
 import { recordTaught } from "./record-taught";
-import { saveLawPart } from "./save-law-part";
 
 const DAY = "2026-04-07";
 
@@ -21,18 +20,7 @@ describe("a class in Recife", () => {
   let trainingId: string;
 
   beforeAll(async () => {
-    world = await makeTeamsWorld();
-    await world.db.update(tables.teamsCompanies).set({ country: "BR", region: "PE" });
-
-    ({ id: trainingId } = await get(world, {
-      capability: addLaw,
-      sent: { cardId: "br-health-services" },
-    }));
-
-    await get(world, {
-      capability: saveLawPart,
-      sent: { technicalLead: { name: "Renata Prado", qualification: "Engineer" }, trainingId },
-    });
+    ({ trainingId, world } = await makeBrazilianClass("br-health-services"));
   });
 
   const teach = (

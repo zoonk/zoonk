@@ -1,6 +1,7 @@
 import { asc } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
 import { findEveryRow } from "../../people/_utils/every-row";
+import { nameTeams } from "../../people/_utils/name-teams";
 
 /** Whoever is in a team, by every row of theirs, and the teams of each by the row they have now. */
 export async function readTeams(db: PeopleDb, groupId: string | null) {
@@ -13,15 +14,12 @@ export async function readTeams(db: PeopleDb, groupId: string | null) {
   const only = groups.find(({ id }) => id === groupId) ?? null;
   const memberIds = only?.people.map(({ personId }) => personId) ?? [];
 
-  const teamsOf = Map.groupBy(
-    groups.flatMap(({ name, people }) => people.map(({ personId }) => ({ name, personId }))),
-    ({ personId }) => personId,
-  );
+  const teamsOf = nameTeams(groups);
 
   return {
     name: only?.name ?? null,
     namesOf: (personId: string): string[] =>
-      groupId || groups.length < 2 ? [] : (teamsOf.get(personId) ?? []).map(({ name }) => name),
+      groupId || groups.length < 2 ? [] : teamsOf(personId),
     /** Null: everybody. */
     only: groupId ? { members: new Set(memberIds), rows: await findEveryRow(db, memberIds) } : null,
   };

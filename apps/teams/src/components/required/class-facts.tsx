@@ -1,11 +1,9 @@
 "use client";
 
 import { type ClassField } from "@zoonk/core/requirements/certificate-fields";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
 import { useCertificateLabels } from "./certificate-words";
+import { LabeledInput } from "./labeled-input";
 
 const MAX_PLACE = 120;
 const MAX_TEACHER = 200;
@@ -56,7 +54,6 @@ export function ClassFactFields({
 }) {
   const t = useExtracted();
   const labels = useCertificateLabels();
-  const id = useId();
 
   const texts = [
     { isShown: true, key: "at", label: labels.place, max: MAX_PLACE },
@@ -77,41 +74,31 @@ export function ClassFactFields({
 
   return (
     <div className="grid gap-5 sm:grid-cols-3">
-      <Field>
-        <FieldLabel htmlFor={`${id}-day`}>
-          {t({ description: "Label over the day a training happened.", message: "Day" })}
-        </FieldLabel>
-        <Input
-          id={`${id}-day`}
-          max={today}
-          onChange={(event) => onChange({ day: event.target.value })}
-          type="date"
-          value={value.day}
-        />
-      </Field>
+      <LabeledInput
+        label={t({ description: "Label over the day a training happened.", message: "Day" })}
+        max={today}
+        onChange={(day) => onChange({ day })}
+        type="date"
+        value={value.day}
+      />
       {fields.includes("hours") && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-hours`}>{labels.hours}</FieldLabel>
-          <Input
-            id={`${id}-hours`}
-            inputMode="decimal"
-            onChange={(event) => onChange({ hours: event.target.value })}
-            value={value.hours}
-          />
-        </Field>
+        <LabeledInput
+          inputMode="decimal"
+          label={labels.hours}
+          onChange={(hours) => onChange({ hours })}
+          value={value.hours}
+        />
       )}
       {texts.map(
         ({ isShown, key, label, max }) =>
           isShown && (
-            <Field key={key}>
-              <FieldLabel htmlFor={`${id}-${key}`}>{label}</FieldLabel>
-              <Input
-                id={`${id}-${key}`}
-                maxLength={max}
-                onChange={(event) => onChange({ [key]: event.target.value })}
-                value={value[key]}
-              />
-            </Field>
+            <LabeledInput
+              key={key}
+              label={label}
+              maxLength={max}
+              onChange={(typed) => onChange({ [key]: typed })}
+              value={value[key]}
+            />
           ),
       )}
     </div>

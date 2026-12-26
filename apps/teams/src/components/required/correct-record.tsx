@@ -5,13 +5,12 @@ import { useChange } from "@/components/use-change";
 import { correctProofAction } from "@/lib/actions/proof-actions";
 import { type ProofRecord } from "@zoonk/core/teams/proof/inspector";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useCertificateLabels } from "./certificate-words";
 import { toMinutes } from "./class-facts";
+import { LabeledInput } from "./labeled-input";
 
 const MAX_TEXT = 200;
 
@@ -74,7 +73,6 @@ function CorrectSheet({
   today: string;
 }) {
   const t = useExtracted();
-  const id = useId();
   const labels = useCertificateLabels();
   const { change, pending } = useChange();
   const before = toSaid(record);
@@ -184,34 +182,27 @@ function CorrectSheet({
       {fields.map(
         ({ isShown, key, label, type }) =>
           isShown && (
-            <Field key={key}>
-              <FieldLabel htmlFor={`${id}-${key}`}>{label}</FieldLabel>
-              <Input
-                id={`${id}-${key}`}
-                max={type === "date" ? today : undefined}
-                maxLength={type === "date" ? undefined : MAX_TEXT}
-                onChange={(event) => setSaid({ ...said, [key]: event.target.value })}
-                type={type}
-                value={said[key]}
-              />
-            </Field>
+            <LabeledInput
+              key={key}
+              label={label}
+              max={type === "date" ? today : undefined}
+              maxLength={type === "date" ? undefined : MAX_TEXT}
+              onChange={(typed) => setSaid({ ...said, [key]: typed })}
+              type={type}
+              value={said[key]}
+            />
           ),
       )}
-      <Field>
-        <FieldLabel htmlFor={`${id}-why`}>
-          {t({
-            description:
-              "Label of a field: why somebody corrects a training record. An inspector reads the answer.",
-            message: "What was wrong? It shows in the file",
-          })}
-        </FieldLabel>
-        <Input
-          id={`${id}-why`}
-          maxLength={MAX_TEXT}
-          onChange={(event) => setWhy(event.target.value)}
-          value={why}
-        />
-      </Field>
+      <LabeledInput
+        label={t({
+          description:
+            "Label of a field: why somebody corrects a training record. An inspector reads the answer.",
+          message: "What was wrong? It shows in the file",
+        })}
+        maxLength={MAX_TEXT}
+        onChange={setWhy}
+        value={why}
+      />
     </FactSheet>
   );
 }
