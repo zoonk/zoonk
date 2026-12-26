@@ -5,7 +5,7 @@ import { chunk } from "@zoonk/utils/chunk";
 import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
-import { getClock, getSoonestClock } from "../../../requirements/clocks";
+import { getClock } from "../../../requirements/clocks";
 import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
@@ -113,7 +113,7 @@ export async function addOutsideProofs(
 
   type Law = NonNullable<ReturnType<(typeof laws)["get"]>>;
 
-  /** By the group somebody said they're in. With none said, by the soonest of them all. */
+  /** By the group somebody said they're in. With none said they're most people, whose interval is the first one's. */
   const findEnd = (
     law: Law,
     {
@@ -128,10 +128,9 @@ export async function addOutsideProofs(
 
     const leads = person.groups.some((group) => group.leads);
 
-    const clocks =
-      theirs.length > 0
-        ? theirs.map((lawGroup) => getClock(law.card, toPersonReader(law, { lawGroup, leads })))
-        : [getSoonestClock(law.card, law.reader)];
+    const clocks = (theirs.length > 0 ? theirs : [null]).map((lawGroup) =>
+      getClock(law.card, toPersonReader(law, { lawGroup, leads })),
+    );
 
     const isFirst = isFirstClass(
       { doneOn, lawGroup: null, trainingId },

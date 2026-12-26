@@ -285,6 +285,71 @@ describe("a sheet with a column for each training", () => {
   });
 });
 
+describe("a list with more than trainings on it", () => {
+  it("never takes a birth date for a day, nor a signature for a training", () => {
+    const head = ["Nr.", "Name", "Geb.-Datum", "Abteilung", "Eintritt"];
+
+    expect(
+      read(
+        [
+          ["Unterweisungsliste Finch Metallbau GmbH, Stand Januar 2026"],
+          [],
+          [...head, "Unterweisung 2025", "Unterweisung 2026", "Unterschrift"],
+          ["1", "Park, Nina", "03.01.1965", "Lager", "01.05.2005", "13.01.2025", "12.01.2026", "x"],
+          ["2", "Lee, Marcus", "14.03.2009", "Lager", "01.09.2025", "", "12.01.2026", "x"],
+        ],
+        { country: "DE" },
+      ),
+    ).toStrictEqual({
+      taken: [
+        "Nina Park | Unterweisung 2025 | 2025-01-13",
+        "Nina Park | Unterweisung 2026 | 2026-01-12",
+        "Marcus Lee | Unterweisung 2026 | 2026-01-12",
+      ],
+      unclear: [],
+      unread: ["Nr.", "Geb.-Datum"],
+    });
+  });
+
+  it("reads a sheet people only signed as one training, on the day over it or one to be told", () => {
+    const signed = [
+      ["Name", "Date of birth", "Signature"],
+      ["Nina Park", "1/3/1965", "x"],
+      ["Leo Martins", "2/4/1968", ""],
+    ];
+
+    expect(read(signed).taken).toStrictEqual(["Nina Park | ? | no day"]);
+
+    expect(read([["Forklift talk, 3/14/2025", "", ""], ...signed]).taken).toStrictEqual([
+      "Nina Park | ? | 2025-03-14",
+    ]);
+  });
+
+  it("makes a record of each training a cell names, on its own day", () => {
+    expect(
+      read(
+        [
+          ["Nome completo", "Cargo", "Treinamentos feitos"],
+          ["Karina Pereira", "Analista", "NR-32 10/03/2026; LGPD 12/05/2026"],
+          ["Renata Barbosa", "Analista", "NR-32 (mar/2026)"],
+          ["Paulo Gomes", "Analista", ""],
+          ["Sérgio Duarte", "Analista", "NR-32 10/03/2026, assédio 20/08/2025"],
+          ["Joana Lins", "Analista", "NR-32 10/03/2026 LGPD 12/05/2026"],
+        ],
+        { country: "BR" },
+      ).taken,
+    ).toStrictEqual([
+      "Karina Pereira | NR-32 | 2026-03-10",
+      "Karina Pereira | LGPD | 2026-05-12",
+      "Renata Barbosa | NR-32 | no day",
+      "Sérgio Duarte | NR-32 | 2026-03-10",
+      "Sérgio Duarte | assédio | 2025-08-20",
+      "Joana Lins | NR-32 | 2026-03-10",
+      "Joana Lins | LGPD | 2026-05-12",
+    ]);
+  });
+});
+
 describe("a list with a line for each training", () => {
   it("reads the rows under a name written once as that person's", () => {
     expect(

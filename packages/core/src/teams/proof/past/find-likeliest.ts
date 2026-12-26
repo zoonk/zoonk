@@ -8,17 +8,28 @@ const ENOUGH = 0.5;
 /** `words` are the names it goes by, in each language. */
 export type NamedTraining = { id: string; words: readonly string[] };
 
+/** "NR-32" and "ISO 9001": a rule goes by its letters and its number, too short to be words of their own. */
+const CODE = /(?<![\p{L}\p{N}])(?<letters>\p{L}{1,4}) ?(?<number>\d{1,5})(?![\p{L}\p{N}])/gu;
+
+function toCodes(label: string): string[] {
+  return [...label.matchAll(CODE)].map(
+    ({ groups: { letters, number } = {} }) => `${letters}${number}`,
+  );
+}
+
 /** A Japanese or Korean title has short words or none, so its characters are compared in pairs. */
 function toWords(text: string): string[] {
-  return normalizeHeader(text)
-    .split(" ")
-    .flatMap((word) => {
-      if (isUnspaced(word)) {
-        return toPairs(word);
-      }
+  const label = normalizeHeader(text);
 
-      return word.length >= MIN_WORD ? [word] : [];
-    });
+  const words = label.split(" ").flatMap((word) => {
+    if (isUnspaced(word)) {
+      return toPairs(word);
+    }
+
+    return word.length >= MIN_WORD ? [word] : [];
+  });
+
+  return [...new Set([...words, ...toCodes(label)])];
 }
 
 /** The one whose name shares enough words with what somebody typed. Null: none does. */

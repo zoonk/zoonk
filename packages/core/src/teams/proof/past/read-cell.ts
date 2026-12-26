@@ -59,23 +59,34 @@ function startsWithAny(words: readonly string[], known: ReadonlySet<string>): bo
   );
 }
 
-/** The one day in what somebody wrote, with whatever they wrote around it: "3/5/25 (late)". */
-export function findDay(text: string, order: DateOrder): string | null {
+type WrittenDay = { day: string | null; written: string };
+
+/** `written` is the day as somebody wrote it, also when no calendar has it. */
+export function cutDay(text: string, order: DateOrder): WrittenDay | null {
   const plain = text.normalize("NFKC");
   const [numbered] = NUMBERED.exec(plain) ?? [];
 
   if (numbered) {
-    return readDate((numbered.match(/\d+/gu) ?? []).join("/"), order);
+    const day = readDate((numbered.match(/\d+/gu) ?? []).join("/"), order);
+    return { day, written: numbered };
   }
 
   const [worded] = WORDED.exec(plain) ?? MONTH_FIRST.exec(plain) ?? [];
 
   return worded
-    ? readPrintedDay(
-        worded.replace(SHORT_YEAR, (year) => String(THIS_CENTURY + Number(year))),
-        order,
-      )
+    ? {
+        day: readPrintedDay(
+          worded.replace(SHORT_YEAR, (year) => String(THIS_CENTURY + Number(year))),
+          order,
+        ),
+        written: worded,
+      }
     : null;
+}
+
+/** The one day in what somebody wrote, with whatever they wrote around it: "3/5/25 (late)". */
+export function findDay(text: string, order: DateOrder): string | null {
+  return cutDay(text, order)?.day ?? null;
 }
 
 /** A card good until June 2026 is good to its last day. */

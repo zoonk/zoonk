@@ -3,6 +3,8 @@ import { type CutRows, type Rows, columnOf, shareOf } from "../../joining/list/c
 import { isWholeName } from "../../joining/list/person-name";
 import { type DateOrder } from "../../joining/list/read-date";
 import { OTHER_DAYS } from "./cell-words";
+import { isTrainingsHeader, readNamed } from "./named-trainings";
+import { isBirthHeader, isSignatureHeader } from "./other-columns";
 import { type PastHeader, readPastHeader } from "./past-header";
 import { findDay, readPastCell } from "./read-cell";
 
@@ -14,6 +16,8 @@ export type TrainingColumns = {
   dayAt?: number;
   doneOn?: number;
   isOfSheet: boolean;
+  /** Where each cell names the trainings of one person, and the day of each. */
+  namedAt?: number;
   teacher?: number;
   title: string | null;
   training?: number;
@@ -55,7 +59,31 @@ function holdsTraining(cells: readonly string[], order: DateOrder): boolean {
   );
 }
 
-type Found = { trainings: TrainingColumns[]; unread: string[]; whole: TrainingColumns };
+/** Under "Trainings", and never under one's own name: "First aid" over "3/5/25 (late)" is one training and a note. */
+function namesTrainings(
+  label: string,
+  { cells, order }: { cells: readonly string[]; order: DateOrder },
+) {
+  return (
+    isTrainingsHeader(label) &&
+    cells.some((cell) => readNamed(cell, order).some(({ doneOn }) => doneOn !== null))
+  );
+}
+
+/** The one day the title over a list says, when it says one: "Safety talk, January 12, 2026". */
+function findDayOver(over: Rows, order: DateOrder): string | null {
+  const days = new Set(over.flat().flatMap((cell) => findDay(cell, order) ?? []));
+  const [day] = days;
+  return days.size === 1 ? (day ?? null) : null;
+}
+
+type Found = {
+  /** Where an "x" says who was there. */
+  signedAt?: number;
+  trainings: TrainingColumns[];
+  unread: string[];
+  whole: TrainingColumns;
+};
 
 /** "Date" or "Expires" is of the training it names or stands under, of the one before it, or of the whole list. */
 function placeFact(
@@ -80,43 +108,81 @@ function placeFact(
   }
 }
 
+type Facts = {
+  order: DateOrder;
+  /** The rows over the people, a title over the names of the columns included. */
+  over: Rows;
+  used: ReadonlySet<number>;
+};
+
+/** One column with a name over it, put where it belongs. */
+function placeColumn(
+  found: Found,
+  {
+    at,
+    group,
+    label,
+    order,
+    people,
+  }: { at: number; group: string | null; label: string; order: DateOrder; people: Rows },
+): void {
+  const cells = columnOf(people, at);
+  const past = readPastHeader(label);
+  const isTicked = (other: number) => !holdsDays(columnOf(people, other), order);
+
+  // "Unterweisung" over days is one training and when, and over names it's which one.
+  const isItsOwnDays =
+    past?.column === "training" && holdsDays(cells, order) && holdsTraining(cells, order);
+
+  if (isBirthHeader(label)) {
+    found.unread.push(label);
+  } else if (isSignatureHeader(label) && holdsTraining(cells, order)) {
+    found.signedAt ??= at;
+  } else if (namesTrainings(label, { cells, order })) {
+    found.trainings.push({ day: null, isOfSheet: true, namedAt: at, title: null });
+  } else if (past && !isItsOwnDays) {
+    placeFact(found, { at, column: past.column, isTicked, title: past.title ?? group });
+  } else if (!NOT_TRAININGS.has(normalizeHeader(label)) && holdsTraining(cells, order)) {
+    const title = LETTERS.test(label) ? label : group;
+    found.trainings.push({ day: findDay(label, order), doneOn: at, isOfSheet: true, title });
+  } else {
+    found.unread.push(label);
+  }
+}
+
 function findInSheet(
   { above, people }: CutRows,
-  { order, used }: { order: DateOrder; used: ReadonlySet<number> },
+  { order, over, used }: Facts,
 ): Omit<Found, "whole"> {
   const whole: TrainingColumns = { day: null, isOfSheet: false, title: null };
   const found: Found = { trainings: [], unread: [], whole };
-  const isTicked = (at: number) => !holdsDays(columnOf(people, at), order);
 
   for (let at = 0; at < getWidth([...above, ...people]); at += 1) {
     const { group, label } = readLabel(above, at);
-    const past = label && !used.has(at) ? readPastHeader(label) : null;
 
-    if (past) {
-      placeFact(found, { at, column: past.column, isTicked, title: past.title ?? group });
-    } else if (label && !used.has(at)) {
-      const isTraining =
-        !NOT_TRAININGS.has(normalizeHeader(label)) && holdsTraining(columnOf(people, at), order);
-
-      const title = LETTERS.test(label) ? label : group;
-
-      if (isTraining) {
-        found.trainings.push({ day: findDay(label, order), doneOn: at, isOfSheet: true, title });
-      } else {
-        found.unread.push(label);
-      }
+    if (label && !used.has(at)) {
+      placeColumn(found, { at, group, label, order, people });
     }
   }
 
-  const { trainings, unread } = found;
+  const { signedAt, trainings, unread } = found;
 
   if (whole.training === undefined && trainings.length > 0) {
     const { doneOn: dayAt, teacher } = whole;
     return { trainings: trainings.map((one) => ({ dayAt, teacher, ...one })), unread };
   }
 
-  const hasDays = whole.doneOn !== undefined || whole.validUntil !== undefined;
-  return { trainings: hasDays ? [whole] : [], unread };
+  if (whole.doneOn !== undefined || whole.validUntil !== undefined) {
+    return { trainings: [whole], unread };
+  }
+
+  // A list with nothing but who signed is of one training, on the day its title says or somebody gives.
+  return signedAt === undefined
+    ? { trainings: [], unread }
+    : {
+        trainings: [{ ...whole, day: findDayOver(over, order), doneOn: signedAt, isOfSheet: true }],
+        unread,
+      };
 }
 
 /**
@@ -125,7 +191,7 @@ function findInSheet(
  */
 function guessColumns(
   people: Rows,
-  { order, used }: { order: DateOrder; used: ReadonlySet<number> },
+  { order, used }: Pick<Facts, "order" | "used">,
 ): TrainingColumns {
   const free = Array.from({ length: getWidth(people) }, (_, at) => at).filter(
     (at) => !used.has(at),
@@ -147,7 +213,7 @@ function guessColumns(
 
 export function findTrainings(
   cut: CutRows,
-  facts: { order: DateOrder; used: ReadonlySet<number> },
+  facts: Facts,
 ): { trainings: TrainingColumns[]; unread: string[] } {
   return cut.above.length > 0
     ? findInSheet(cut, facts)
