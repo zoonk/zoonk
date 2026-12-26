@@ -3,9 +3,10 @@ import { gradeReply } from "@zoonk/ai/tasks/grading/grade-reply";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { recordAnswerOnce } from "../learner/_utils/answer-once";
+import { getAnswerContext } from "../lesson-questions/_utils/library-answer-context";
 import { recordPracticeAnswerFeedback } from "../mistakes/_utils/practice-feedback";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
@@ -14,6 +15,7 @@ import { replyGrade } from "./_test-utils/reply-grade";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { getLessonVisit } from "./get-lesson-progress";
+import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
 
 vi.mock("../learner/_utils/answer-once", { spy: true });
@@ -71,7 +73,7 @@ function sendReply({
 }
 
 describe("checking a conversation reply no listed answer matches", () => {
-  it("accepts a right one the judge reads as the screen showed it, and keeps the model reply beside it after a reload", async () => {
+  it("accepts a right one the judge reads as the screen showed it, and keeps the model reply beside it after a reload and the verdict for the tutor", async () => {
     const { lesson, run, stepId, user } = await setupReplyRun();
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
     const attemptId = randomUUID();
@@ -106,6 +108,22 @@ describe("checking a conversation reply no listed answer matches", () => {
     await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
       resume: [{ isCorrect: true, result: { correctAnswer: MODEL_REPLY, isCorrect: true } }],
     });
+
+    const playable = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const step = playable?.status === "ready" ? playable.lesson.steps[0] : undefined;
+    assert(step);
+
+    const tutorReads = (arrangedWords: string[]) =>
+      getAnswerContext({
+        answer: { arrangedWords, kind: "reply" },
+        language: "pt",
+        step,
+        targetLanguage: "en",
+        userId: user.id,
+      });
+
+    await expect(tutorReads(UNLISTED)).resolves.toMatchObject({ isCorrect: true });
+    await expect(tutorReads(OTHER_TILES)).resolves.toMatchObject({ isCorrect: false });
 
     expect(gradeReply).toHaveBeenCalledOnce();
   });

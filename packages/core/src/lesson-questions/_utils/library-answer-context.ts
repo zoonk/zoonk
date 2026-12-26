@@ -15,6 +15,37 @@ import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
 type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
 
+type RecordedPlace = { mistakeId?: string; stepId: string; userId: string };
+
+async function findLatestAttempt({ mistakeId, stepId, userId }: RecordedPlace) {
+  return db.query.attempts.findFirst({
+    columns: { answer: true, isCorrect: true },
+    orderBy: { answeredAt: "desc" },
+    where: {
+      userId,
+      ...(mistakeId
+        ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
+        : { ...NOT_MISTAKE_PRACTICE, stepId }),
+    },
+  });
+}
+
+/** Whether the grader that reads the cue accepted this reply, which code alone can't tell. */
+async function isAcceptedReply({
+  answer,
+  ...place
+}: RecordedPlace & { answer: Extract<LessonStepAnswer, { kind: "reply" }> }): Promise<boolean> {
+  const attempt = await findLatestAttempt(place);
+  const saved = lessonStepAnswerSchema.safeParse(attempt?.answer);
+
+  return (
+    attempt?.isCorrect === true &&
+    saved.success &&
+    saved.data.kind === "reply" &&
+    isDeepStrictEqual(saved.data.arrangedWords, answer.arrangedWords)
+  );
+}
+
 /** Model-graded answers must use the recorded verdict the learner actually saw. */
 async function getRecordedAnswer({
   answer,
@@ -27,16 +58,7 @@ async function getRecordedAnswer({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<SnapshotAnswer | null> {
-  const attempt = await db.query.attempts.findFirst({
-    columns: { isCorrect: true },
-    orderBy: { answeredAt: "desc" },
-    where: {
-      userId,
-      ...(mistakeId
-        ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
-        : { ...NOT_MISTAKE_PRACTICE, stepId: step.id }),
-    },
-  });
+  const attempt = await findLatestAttempt({ mistakeId, stepId: step.id, userId });
 
   if (!attempt) {
     return null;
@@ -160,18 +182,20 @@ export async function getAnswerContext({
     return getRecordedAnswer({ answer, mistakeId, step, userId });
   }
 
-  const graded = gradeStepAnswer({
-    answer: toStoredAnswer({ answer, language: targetLanguage, step }),
-    language,
-    step,
-  });
+  const stored = toStoredAnswer({ answer, language: targetLanguage, step });
+  const graded = gradeStepAnswer({ answer: stored, language, step });
 
-  return graded?.answerText
-    ? {
-        correctAnswer: graded.correctAnswer,
-        feedback: graded.feedback,
-        isCorrect: graded.isCorrect,
-        selectedAnswer: graded.answerText,
-      }
-    : null;
+  if (!graded?.answerText) {
+    return null;
+  }
+
+  return {
+    correctAnswer: graded.correctAnswer,
+    feedback: graded.feedback,
+    isCorrect:
+      graded.isCorrect ||
+      (stored.kind === "reply" &&
+        (await isAcceptedReply({ answer: stored, mistakeId, stepId: step.id, userId }))),
+    selectedAnswer: graded.answerText,
+  };
 }
