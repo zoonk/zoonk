@@ -47,6 +47,10 @@ export const LARKFIELD: SeededSchool = {
   confirmed: true,
   help: { university: "on" },
   key: "larkfield",
+  life: [
+    { className: "Calculus 1, A", subject: CALCULUS },
+    { className: "Programming, evening", subject: PROGRAMMING },
+  ],
   name: "Larkfield College",
   place: PLACE,
   rules: {

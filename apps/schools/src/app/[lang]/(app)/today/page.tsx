@@ -168,7 +168,8 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   const isNew = firstDay !== null && !answer.data.hasClasses;
   // Its own card says a plan is over to whoever can pick one.
   const showsPlan = showsPlanToday(current.areas) && !firstDay?.needsPlan;
-  const hasMore = isNew || showsPlan || steps.length > 0 || town !== null;
+  const hasPicture = day !== null && day.days.length > 0;
+  const hasMore = isNew || showsPlan || hasPicture || steps.length > 0 || town !== null;
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
