@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANA, BO, CY, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { seeClassLearning } from "../day/see-class-learning";
+import { closeTerm } from "../marks/close-term";
 import { addMarkColumn } from "../marks/columns";
 import { seeGrades } from "../marks/see-grades";
 import { listMyWork } from "../student/list-my-work";
 import { seeAssignment, seeClassWork } from "../work/see-class-work";
+import { readYear } from "../years/saved-year";
 import { type TestChange } from "./draft-test";
 import { endTest } from "./end-test";
 import { giveMoreTime, giveTest } from "./give-test";
@@ -153,6 +156,47 @@ describe("a test open over several days", () => {
     });
 
     await ready(changeSchool(shareTest, { assignmentId }));
+  });
+
+  it("keeps its term open until it closes, though everybody is done", async () => {
+    const { rules } = await school.within((db) => readYear(db, school.yearId));
+    const ends = rules.terms[0]?.ends ?? "";
+    await on(ends);
+
+    const assignmentId = await school.draft([{ kind: "way", way: "screens" }]);
+    const lastDay = addIsoDays({ day: ends, days: 2 });
+
+    await ready(
+      changeSchool(giveTest, {
+        assignmentId,
+        when: { day: ends, ends: null, lastDay, starts: null },
+      }),
+    );
+
+    const classSubjectId = school.subjectId("6A", "math");
+    const source = { assignmentId, is: "work" } as const;
+
+    await ready(
+      changeSchool(addMarkColumn, {
+        classSubjectId,
+        source,
+        termKey: "1",
+        title: "The week's test",
+        weight: 1,
+      }),
+    );
+
+    for (const name of [ANA, BO, CY]) {
+      // oxlint-disable-next-line no-await-in-loop -- One student after another on one clock.
+      await takeWrong(assignmentId, name);
+    }
+
+    const close = () => changeSchool(closeTerm, { classSubjectId, termKey: "1" });
+
+    await expect(close()).resolves.toMatchObject({ reason: "testOpen" });
+
+    await ready(changeSchool(endTest, { assignmentId }));
+    await ready(close());
   });
 
   it("lets a student take it on any of its days, and tells them which they are", async () => {

@@ -31,6 +31,7 @@ export function getWritingBand(age: number): WritingBand {
 /** What a text of this kind is read for at this age, ideas first and spelling last. */
 export function listRubricPoints({ age, kind }: { age: number; kind: WritingKind }): ReadyPoint[] {
   const band = getWritingBand(age);
+
   return kind === "poem"
     ? [...POEM_POINTS[band], POEM_SPELLING[band]]
     : [...OWN[kind][band], ...SHARED_POINTS[band]];
