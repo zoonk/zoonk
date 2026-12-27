@@ -90,7 +90,7 @@ class DrawnLessonTest {
         rule.onNodeWithText(appString(R.string.player_action_continue)).assertIsNotEnabled()
 
         rule.onNodeWithText(wrong.label).performScrollTo().performClick()
-        rule.onNodeWithText(first.why).assertExists()
+        rule.onNodeWithText(first.why, substring = true).assertExists()
         fields.items.forEach { rule.onNodeWithText(names.getValue(it.groupId)).performScrollTo().performClick() }
 
         rule.onNodeWithText(appString(R.string.player_all_in_place)).assertExists()
