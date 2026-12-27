@@ -69,6 +69,35 @@ describe(skipStop, () => {
     await expect(readRows()).resolves.toStrictEqual(before);
   });
 
+  it("goes on to the next stage with no challenge once only one block of this one was studied", async () => {
+    freezeClock(PATH_NOW);
+
+    const { goal, items } = await pathGoalFixture({
+      chapters: ["Maps", "Rivers", "Climate", "Empires", "Planets"].map((title) => ({
+        lessons: 1,
+        title,
+      })),
+    });
+
+    const [first, practice, ...later] = items;
+    const skipped = later.filter(({ kind, stage }) => kind === "lesson" && stage === first?.stage);
+
+    await settleItems({ ids: [foundRow(first).id, foundRow(practice).id] });
+
+    for (const { lessonId } of skipped) {
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+      await skippedStop({ goalId: goal.id, stopKey: `lesson:${lessonId}` });
+    }
+
+    const nextStage = { nextKey: expect.stringMatching(/^lesson:/u), stage: { number: 2 } };
+
+    await expect(readNext(goal.id)).resolves.toMatchObject(nextStage);
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject(nextStage);
+  });
+
   it("keeps the next unit's practice when a whole language unit is skipped", async () => {
     freezeClock(PATH_NOW);
 

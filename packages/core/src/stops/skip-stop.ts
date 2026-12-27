@@ -14,7 +14,7 @@ import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
-import { isOnlyPathLesson } from "../plans/path/path-stages";
+import { hasMoreToAsk, isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -159,8 +159,8 @@ async function skipReview(
 }
 
 /**
- * Closing stops whose every lesson is skipped now, which a rebuilt path wouldn't hold either: the
- * block's own closer, and the stage's fight, which covers the whole stage.
+ * Closing stops with nothing left to ask once this lesson is skipped, which a rebuilt path wouldn't
+ * hold either: the block's own closer, and the stage's fight, which covers the whole stage.
  */
 function listEmptyClosers({
   facts,
@@ -173,13 +173,14 @@ function listEmptyClosers({
   const fight = stage.end?.kind === "boss" ? stage.end : null;
 
   return [...new Set([block.closer, fight])].flatMap((closer) => {
-    const covered = closer?.kind === "boss" ? stage.items : block.lessons;
-
-    const empty = covered.every(
-      (row) => row.kind !== "lesson" || row.id === item.id || row.status === "skipped",
+    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).map(({ lessons }) =>
+      lessons.map((row) => (row.id === item.id ? { ...row, status: "skipped" as const } : row)),
     );
 
-    return closer?.id && closer.status === "todo" && empty && !started.has(closer.id)
+    return closer?.id &&
+      closer.status === "todo" &&
+      !hasMoreToAsk(covered) &&
+      !started.has(closer.id)
       ? [closer.id]
       : [];
   });
