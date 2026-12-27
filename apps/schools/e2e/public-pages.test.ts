@@ -70,7 +70,7 @@ test("a school sees the price of the country it's in, for its size", async ({
     await page.getByRole("slider", { name: "Students in your school" }).press("End");
 
     // oxlint-disable-next-line no-await-in-loop -- As above.
-    await expect(page.getByText("R$150,000 a month")).toBeVisible();
+    await expect(page.getByText("R$125,000 a month")).toBeVisible();
     // oxlint-disable-next-line no-await-in-loop -- As above.
     await expect(page.getByText("R$40,000 a month")).toBeVisible();
   }
@@ -93,7 +93,7 @@ test("an AI agent asking for Markdown reads the prices of every country", async 
   const response = await request.get("/pricing", { headers: { accept: "text/markdown" } });
 
   expect(response.headers()["content-type"]).toContain("text/markdown");
-  expect(await response.text()).toContain("School 8, School and lessons 30");
+  expect(await response.text()).toContain("School 8, School and lessons 25");
 });
 
 test("whoever searched a code reads its class without the answers, and finds no page for one nobody wrote", async ({
