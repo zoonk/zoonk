@@ -5,7 +5,7 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { HeroGoal } from "../hero-goal";
-import { getBudgetIdea } from "../pages/hands-on-ideas";
+import { getWordOfMouthIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
@@ -29,10 +29,10 @@ async function BusinessHero() {
           <Prop eager at={[6, 384, 205, -4]} name="pour-over-coffee" phone={[4, 208, 118, -4]} />
           <Piece
             eager
-            alt={t("A lesson that works out how much a price dropped.")}
+            alt={t("A test passed, and the lessons it lets the plan skip.")}
             at={[2, 570, 222]}
             layer={3}
-            name="lessonWorked"
+            name="testOut"
             phone={[-14, 310, 150]}
           />
           <Prop eager at={[238, 200, 195, 4]} name="economics" phone={[144, 112, 110, 4]} />
@@ -47,10 +47,12 @@ async function BusinessHero() {
           <Cast eager at={[458, -8, 224, 6]} name="zu-cheer" phone={[262, -4, 124, 6]} />
           <Piece
             eager
-            alt={t("A lesson step with a chart of a business’s sales by month.")}
+            alt={t(
+              "A recorded request with the last question underlined and its effect explained.",
+            )}
             at={[446, 190, 256]}
             layer={5}
-            name="lessonChart"
+            name="lessonSpeech"
             phone={[258, 110, 160]}
           />
         </Scene>
@@ -103,11 +105,11 @@ async function getBusinessQuestions(): Promise<SolutionContent["questions"]> {
 
 /** Where do I start, does it fit a business like mine, can I ask about mine, and can I use what I have. */
 export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
-  const [t, goals, questions, budget] = await Promise.all([
+  const [t, goals, questions, wordOfMouth] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getBusinessQuestions(),
-    getBudgetIdea(),
+    getWordOfMouthIdea(),
   ]);
 
   return {
@@ -148,7 +150,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         ),
         tone: "blue",
       },
-      { ...budget, feature: "hands-on-practice", tone: "sky" },
+      { ...wordOfMouth, feature: "hands-on-practice", tone: "sky" },
       {
         feature: "personal-tutor",
         headline: t.rich({

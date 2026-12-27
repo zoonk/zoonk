@@ -10,17 +10,12 @@ import { type MindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page"
 import { getCallStory, getSpeakingTaskStory } from "./demo-call-story";
 import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
+import { getAverageLesson, getWavesLesson } from "./demo-drawn-lessons";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
 import { getGuitarHoldLesson, getGuitarLesson } from "./demo-guitar-story";
-import {
-  getMapLesson,
-  getRodsLesson,
-  getSketchLesson,
-  getSpeechLesson,
-  getStoryLesson,
-} from "./demo-hands-on";
-import { getBudgetLesson, getDiscountLesson } from "./demo-lesson-practice";
+import { getRodsLesson, getSketchLesson, getSpeechLesson, getStoryLesson } from "./demo-hands-on";
+import { getDiscountLesson } from "./demo-lesson-practice";
 import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
 import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
@@ -44,6 +39,7 @@ import {
   getMemoryStory,
   getTutorStory,
 } from "./demo-tutor-story";
+import { getWordOfMouthLesson } from "./demo-word-of-mouth";
 import {
   type DemoCriterionCard,
   type DemoWritingStory,
@@ -127,20 +123,22 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   duel: async () => ({ duel: await getDuelStory({ won: false }), kind: "duel" }),
   "duel-won": async () => ({ duel: await getDuelStory({ won: true }), kind: "duel" }),
   "exam-question": async () => lessonStory(await getExamLesson()),
-  "lesson-budget": async () => lessonStory(await getBudgetLesson()),
+  "lesson-average": async () => lessonStory(await getAverageLesson("watch")),
+  "lesson-average-try": async () => lessonStory(await getAverageLesson("try")),
   "lesson-chart": async () => lessonStory(await getPercentLesson("chart")),
   "lesson-customers": async () => lessonStory(await getCustomersLesson()),
   "lesson-dialogue": async () => lessonStory(await getDialogueLesson()),
   "lesson-guitar": async () => lessonStory(await getGuitarLesson()),
   "lesson-guitar-hold": async () => lessonStory(await getGuitarHoldLesson()),
   "lesson-light": async () => lessonStory(await getLightLesson()),
-  "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
   "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
   "lesson-sketch": async () => lessonStory(await getSketchLesson()),
   "lesson-speech": async () => lessonStory(await getSpeechLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),
   "lesson-story": async () => lessonStory(await getStoryLesson()),
   "lesson-try": async () => lessonStory(await getDiscountLesson()),
+  "lesson-waves": async () => lessonStory(await getWavesLesson()),
+  "lesson-word-of-mouth": async () => lessonStory(await getWordOfMouthLesson()),
   "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),
   "level-result": async () => ({ kind: "level", level: await getLevelStory() }),
   "mind-maps-page": async () => ({ kind: "mindMaps", mindMaps: await getMindMapsStory() }),

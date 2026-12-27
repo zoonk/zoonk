@@ -26,6 +26,8 @@ const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slo
 /** A result or a list whose button sits at the screen's foot ends with its last line above it. */
 const ABOVE_BUTTON = 640;
 
+/** A lesson told on a drawing, on a phone short enough to keep what came out near it. */
+const drawn = (screen: string) => ({ height: 704, screen });
 const stage = (screen: string) => ({ screen, through: LESSON_STAGE });
 const plan = (screen: string) => ({ screen });
 
@@ -42,14 +44,14 @@ export const SCREEN_PIECES = {
   certificatePhysics: { part: CERTIFICATE, screen: "certificate-physics" },
   duel: { screen: "duel", through: "[data-slot=checkpoint-question]" },
   duelWon: { part: RESULT, screen: "duel-won" },
-  lessonBudget: stage("lesson-budget"),
+  lessonAverage: drawn("lesson-average"),
+  lessonAverageTry: { height: 560, screen: "lesson-average-try" },
   lessonChart: stage("lesson-chart"),
   lessonCustomers: stage("lesson-customers"),
   lessonDialogue: stage("lesson-dialogue"),
   lessonGuitar: { height: 640, moving: true, screen: "lesson-guitar" },
   lessonGuitarHold: stage("lesson-guitar-hold"),
   lessonLight: stage("lesson-light"),
-  lessonMap: stage("lesson-map"),
   lessonMistake: stage("mistake"),
   lessonReview: stage("review-question"),
   lessonRods: stage("lesson-rods"),
@@ -58,6 +60,8 @@ export const SCREEN_PIECES = {
   lessonSql: stage("lesson-sql"),
   lessonStory: stage("lesson-story"),
   lessonTry: stage("lesson-try"),
+  lessonWaves: drawn("lesson-waves"),
+  lessonWordOfMouth: drawn("lesson-word-of-mouth"),
   lessonWorked: stage("lesson-worked"),
   level: { cut: ABOVE_BUTTON, screen: "level-result" },
   mapLibrary: { cut: ABOVE_BUTTON, screen: "mind-maps-page" },
@@ -121,10 +125,26 @@ export const TOOL_PIECES = {
   molecule: "moleculeBuilder",
   notation: "notationPlayer",
   triangle: "geometryBoard",
-  unitCircle: "unitCircle",
 } as const satisfies Record<string, string>;
 
+/**
+ * Real lessons' drawings without their words (`/demo/drawing-<name>`), the same in every language.
+ * @lintignore
+ */
+export const DRAWING_PIECES = {
+  drawingAverage: "average",
+  drawingBread: "bread",
+  drawingDrain: "drain",
+  drawingLock: "lock",
+  drawingOffside: "offside",
+  drawingPerspective: "perspective",
+  drawingTimeZones: "timeZones",
+  drawingVaccine: "vaccine",
+  drawingWaves: "waves",
+} as const satisfies Record<string, string>;
+
+type DrawingPieceName = keyof typeof DRAWING_PIECES;
 type ScreenPieceName = keyof typeof SCREEN_PIECES;
 type ScenePieceName = keyof typeof SCENE_PIECES;
 type ToolPieceName = keyof typeof TOOL_PIECES;
-export type PieceName = ScreenPieceName | ScenePieceName | ToolPieceName;
+export type PieceName = DrawingPieceName | ScreenPieceName | ScenePieceName | ToolPieceName;

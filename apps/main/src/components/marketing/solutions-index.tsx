@@ -70,9 +70,9 @@ async function getSolutionPosters(): Promise<Record<SolutionSlug, SolutionPoster
       scene: (
         <Scene height={740} phone={520}>
           <Piece
-            alt={t("A chart in a lesson on percent change.")}
+            alt={t("A lesson on averages: three friends share their stickers equally.")}
             at={[190, 70, 400, 3]}
-            name="lessonChart"
+            name="lessonAverage"
             phone={[45, 20, 310, 2]}
           />
           <Cast at={[-25, 420, 250, -6]} layer={4} name="zu-think" phone={[-20, 350, 128, -6]} />
@@ -84,9 +84,9 @@ async function getSolutionPosters(): Promise<Record<SolutionSlug, SolutionPoster
       scene: (
         <Scene height={740} phone={520}>
           <Piece
-            alt={t("A lesson step with a chart of where a business’s first customers came from.")}
+            alt={t("A lesson on word of mouth: columns of people that double with every round.")}
             at={[40, 70, 400, -3]}
-            name="lessonCustomers"
+            name="lessonWordOfMouth"
             phone={[30, 20, 310, -2]}
           />
           <Prop at={[385, 450, 220, 8]} layer={4} name="economics" phone={[240, 320, 150, 8]} />
@@ -114,9 +114,9 @@ async function getSolutionPosters(): Promise<Record<SolutionSlug, SolutionPoster
       scene: (
         <Scene height={740} phone={480}>
           <Piece
-            alt={t("A short lesson’s question: is light a wave or a particle?")}
+            alt={t("A lesson on sound waves: two waves that cancel out, and why nothing is left.")}
             at={[10, 100, 450, -3]}
-            name="lessonLight"
+            name="lessonWaves"
             phone={[25, 20, 325, -2]}
           />
           <Prop

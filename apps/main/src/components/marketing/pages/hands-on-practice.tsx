@@ -1,3 +1,4 @@
+import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { back } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
@@ -5,20 +6,21 @@ import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { HeroGoal } from "../hero-goal";
 import { getFeatureNames } from "../marketing-names";
-import { getCallIdea, getInstrumentIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
-import { InstrumentScene, OtherTools, SimulationsSection } from "./hands-on-tools";
+import { getCallIdea, getDrawingIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
+import { InstrumentSection, LessonScene, SubjectsWall } from "./hands-on-tools";
 import { getFreeQuestion, getListeningQuestion } from "./shared-questions";
 
 export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
-  const [t, freeQuestion, listeningQuestion, names, instrument, speech, writing, calls] =
+  const [t, freeQuestion, listeningQuestion, names, goals, speech, writing, drawing, calls] =
     await Promise.all([
       getExtracted("marketing"),
       getFreeQuestion(),
       getListeningQuestion(),
       getFeatureNames(),
-      getInstrumentIdea(),
+      getExampleGoals(),
       getSpeechIdea(),
       getWritingIdea(),
+      getDrawingIdea(),
       getCallIdea(),
     ]);
 
@@ -28,16 +30,17 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       message: "practice public speaking",
     }),
     description: t(
-      "Play your own guitar or piano and the lesson listens. Practice public speaking, write a story, run an experiment or have a conversation. Start free.",
+      "See how things work on a drawing that moves, then move it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free.",
     ),
     hero: (
       <CenterHero
         lead={t({
           description:
-            "Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.",
-          message: "Play a chord, run an experiment or give a speech, right in the lesson.",
+            "Under the Hands-on practice page's headline “Try it yourself”, over a drawing from a lesson on tides that the visitor can press and move.",
+          message:
+            "Lessons show you how things work, then let you move them. Start with the tides.",
         })}
-        scene={<InstrumentScene />}
+        scene={<LessonScene />}
         title={t.rich({
           description:
             "Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.",
@@ -46,16 +49,12 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
         })}
         tone="sky"
       >
-        <HeroGoal
-          example={t({
-            description: "Example goal after “I want to”.",
-            message: "learn to play the piano",
-          })}
-        />
+        <HeroGoal example={goals["learn-anything"]} />
       </CenterHero>
     ),
     ideas: [
-      { ...instrument, id: "instrument", tone: "sky" },
+      { id: "subjects", section: <SubjectsWall /> },
+      { id: "instrument", section: <InstrumentSection /> },
       { ...speech, id: "speech", tone: "mint" },
       {
         ...writing,
@@ -63,30 +62,29 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
         link: { name: names["writing-feedback"].name, slug: "writing-feedback" },
         tone: "peach",
       },
-      { id: "simulations", section: <SimulationsSection /> },
+      { ...drawing, id: "drawing", tone: "violet" },
       {
         ...calls,
         id: "calls",
         link: { name: names["conversation-practice"].name, slug: "conversation-practice" },
         tone: "blue",
       },
-      { id: "tools", section: <OtherTools /> },
     ],
     mood: "wow",
     questions: [
       {
         answer: t(
-          "A hint shows you where to start. Ask for another if you need it, then try again.",
+          "The lesson tells you what to change, and you try again as often as you like. You can also ask your personal tutor.",
         ),
         id: "hints",
         question: t("What if I get stuck?"),
       },
       {
         answer: t(
-          "The lesson picks the tool that fits what you’re learning: a piano for chords, a map for geography, a code editor for programming.",
+          "Most lessons teach one idea on a drawing you press and move. Some skills need the real thing, so those lessons have you play an instrument, write code, write a text or talk out loud.",
         ),
-        id: "which-tool",
-        question: t("Which tools will I use?"),
+        id: "what",
+        question: t("What will I do in a lesson?"),
       },
       {
         answer: t(
@@ -101,9 +99,8 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
     related: ["short-lessons", "conversation-practice", "personal-tutor", "writing-feedback"],
     statement: t.rich({
       description:
-        "The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.",
-      message:
-        "<back>You don’t learn the piano by reading about it.</back> So in your lessons, you play.",
+        "The Hands-on practice page: how a page and a video teach, then what lessons do. <back> marks the first sentence, drawn lighter.",
+      message: "<back>A page tells you. A video shows you.</back> In a lesson, you make it happen.",
       values: { back },
     }),
     title: t("Hands-on practice in your lessons | Zoonk"),

@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import { CAST, getCastName } from "../../apps/main/src/lib/public/cast.ts";
 import {
+  DRAWING_PIECES,
   SCENE_PIECES,
   SCREEN_PIECES,
   type ScreenPieceSpec,
@@ -215,6 +216,51 @@ export async function captureScenePieces({
       return [name, { dark: files.dark, light: files.light }];
     }),
   );
+}
+
+/** Real lessons' drawings with no words in them, the same in every language. */
+export async function captureDrawings({
+  base,
+  browser,
+}: {
+  base: string;
+  browser: Browser;
+}): Promise<Record<string, Shots>> {
+  const drawings = await Promise.all(
+    Object.entries(DRAWING_PIECES).map(async ([name, drawing]) => {
+      const [light, dark] = await Promise.all(
+        THEMES.map(async (theme) => {
+          const { context, page, screenshot } = await openScreen({
+            base,
+            browser,
+            locale: "en",
+            scale: SCALE,
+            screen: `drawing-${drawing}`,
+            size: { width: WIDTH },
+            theme,
+          });
+
+          const clip = await page.locator("[data-drawing-piece]").boundingBox();
+
+          if (!clip) {
+            throw new Error(`No drawing for ${name}`);
+          }
+
+          const image = await screenshot({ clip });
+          await context.close();
+          return save({ image, name: `${name}/${theme}` });
+        }),
+      );
+
+      if (!light || !dark) {
+        throw new Error(`${name} is missing a theme`);
+      }
+
+      return [name, { dark, light }] as const;
+    }),
+  );
+
+  return Object.fromEntries(drawings);
 }
 
 /** The lesson tools and the cast, the same in every language. Returns the cast's drawings by name. */

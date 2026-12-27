@@ -219,6 +219,11 @@ msgctxt "2mygEi"
 msgid "Taking your time? Your buddy can explain it another way."
 msgstr "Taking your time? Your buddy can explain it another way."
 
+#. Picks which maps the page lists
+msgctxt "2tgdTC"
+msgid "Maps"
+msgstr "Maps"
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"

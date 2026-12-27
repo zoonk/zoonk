@@ -2,6 +2,7 @@ import "server-only";
 import { type PlayableStepImage } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
+import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ReplyConversation } from "@zoonk/player/preview/preview-replies";
 import { getFormattingLocale } from "@zoonk/utils/locale";
@@ -33,11 +34,13 @@ export type DemoStep =
 export type DemoTutorAnswers = Record<LessonScreenSuggestion, string>;
 
 /**
+ * `drawing`: the one a lesson's screens are drawn on, already in the page's language.
  * `playedNotes`: what a guitar in the room plays once the lesson listens, as MIDI numbers.
  * `presses`: how many times a still presses Enter first, such as to show a worked example's steps.
  * `targetLanguage`: the language a language lesson teaches.
  */
 export type DemoLessonStory = {
+  drawing?: LessonDrawing;
   playedNotes?: readonly number[];
   presses?: number;
   steps: readonly DemoStep[];

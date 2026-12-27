@@ -183,11 +183,11 @@ export async function PracticeGroup() {
         span={12}
         tone="sky"
       >
-        <Piece at={[40, 250, 330, -6]} layer={1} name="notation" phone={null} />
+        <Piece at={[40, 250, 330, -6]} layer={1} name="drawingOffside" phone={null} />
         <Piece
-          alt={t("Brazil selected on a map of the Americas.")}
+          alt={t("A lesson on sound waves: two waves that cancel out, and why nothing is left.")}
           at={[400, 70, 260, -5]}
-          name="lessonMap"
+          name="lessonWaves"
           phone={[-30, 200, 200, -7]}
         />
         <Piece

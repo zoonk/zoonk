@@ -4,18 +4,20 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { describe, expect, it } from "vitest";
 import { CAST, getCastName } from "./cast";
 import { getPieceShots } from "./piece-shots";
-import { type PieceName, SCENE_PIECES, SCREEN_PIECES, TOOL_PIECES } from "./pieces";
+import { DRAWING_PIECES, type PieceName, SCENE_PIECES, SCREEN_PIECES, TOOL_PIECES } from "./pieces";
 import { FEATURE_LOOKS, SOLUTION_LOOKS, getArtSrc } from "./tones";
 
 const PUBLIC = join(import.meta.dirname, "../../../public");
 
 function isPieceName(name: string): name is PieceName {
-  return name in SCREEN_PIECES || name in SCENE_PIECES || name in TOOL_PIECES;
+  return [DRAWING_PIECES, SCREEN_PIECES, SCENE_PIECES, TOOL_PIECES].some(
+    (pieces) => name in pieces,
+  );
 }
 
 describe("the public site's pictures", () => {
   it("has every piece on disk in every language and theme", () => {
-    const names = [SCREEN_PIECES, SCENE_PIECES, TOOL_PIECES]
+    const names = [DRAWING_PIECES, SCREEN_PIECES, SCENE_PIECES, TOOL_PIECES]
       .flatMap((pieces) => Object.keys(pieces))
       .filter((name) => isPieceName(name));
 

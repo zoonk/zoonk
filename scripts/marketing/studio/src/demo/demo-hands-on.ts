@@ -1,45 +1,10 @@
 import "server-only";
 import { sceneLabels, sceneView } from "@zoonk/core/library/activities/templates/scene";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import {
-  activityContentFixtures,
-  regionPractice,
-  sceneFixtures,
-} from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, sceneFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { getExtracted } from "next-intl/server";
 import { type DemoLessonStory } from "./demo-exam-lesson";
 import strokes from "./mug-strokes.json";
-
-export async function getMapLesson(): Promise<DemoLessonStory> {
-  const t = await getExtracted("marketing");
-  const title = t("South America");
-  const explanation = t("Brazil covers much of eastern South America, along the Atlantic coast.");
-  const hint = t("Follow the east coast to the widest part of the continent.");
-
-  return {
-    steps: [
-      {
-        content: {
-          check: { explanation, kind: "interaction" },
-          fields: regionPractice.fields,
-          practice: {
-            bridge: { text: t("Use the shape of the coastline to find a country."), title },
-            hints: [{ text: t("Tap a country to mark it.") }, { text: hint }],
-          },
-          prompt: t("Find Brazil."),
-          template: "mapExplorer",
-        },
-        kind: "activity",
-      },
-    ],
-    title,
-    tutor: {
-      deeper: explanation,
-      example: t("Chile is the long, narrow country on the west coast."),
-      simpler: hint,
-    },
-  };
-}
 
 export async function getRodsLesson(): Promise<DemoLessonStory> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
