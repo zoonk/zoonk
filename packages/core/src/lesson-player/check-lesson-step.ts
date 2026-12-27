@@ -5,6 +5,7 @@ import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
+import { answeredFrom, finishedSinceAnswer } from "./_utils/answered-before-run";
 import { assignedStep } from "./_utils/assigned-step";
 import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
@@ -179,7 +180,11 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
   const excused =
     saved || retry
       ? null
-      : await excuseFixedAnswer({ run, screen: row, verdict: ready?.verdict ?? null });
+      : await excuseFixedAnswer({
+          run: { startedAt: answeredFrom(submission) },
+          screen: row,
+          verdict: ready?.verdict ?? null,
+        });
 
   if (excused || !ready) {
     return excused
@@ -272,7 +277,11 @@ async function loadSubmission(submission: Submission) {
 
   const replayed = Boolean(saved || completed);
 
-  if (run.endedAt && !replayed && !reopened) {
+  if (
+    !replayed &&
+    !reopened &&
+    (run.endedAt || (await finishedSinceAnswer({ ...submission, lessonId: row.lessonId })))
+  ) {
     return { status: "runEnded" as const };
   }
 

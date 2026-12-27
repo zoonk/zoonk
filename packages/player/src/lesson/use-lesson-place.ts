@@ -122,8 +122,8 @@ export function useLessonPlace({
 
   usePageLifecycle({ onAway: sendWaiting, onLeave: sendWaiting });
 
-  /** A place without a run on a screen the lesson no longer has would open its old version. */
-  const isOnLesson = (kept: Kept & { value: string }) =>
+  /** Without a run, a screen the lesson no longer has would open its old version. */
+  const stillCounts = (kept: Kept & { value: string }) =>
     isInRun(kept) || lesson.steps.some((step) => step.id === kept.input.place.stepId);
 
   const readPlaces = () => {
@@ -133,7 +133,7 @@ export function useLessonPlace({
     return owners
       .flatMap((owner) => deviceStorage.keys(keyPrefix(owner, lesson.id)))
       .flatMap((key) => readKept(key))
-      .filter((kept) => isOnLesson(kept));
+      .filter((kept) => stillCounts(kept));
   };
 
   const keepInRun = (kept: LessonPlace, run: StartedRun, from: string): KeptInRun => {

@@ -89,6 +89,8 @@ export type LessonStartOutcome =
       answers: LessonRunAnswers;
       clockId: string | null;
       hyperdrive: LessonRunHyperdrive;
+      /** Whether the run is a guest's, the only kind that takes up a visitor's work. */
+      isGuest?: boolean;
       /** Whose run it is: answers not saved yet are kept on the device under this learner. */
       learnerId: string;
       optionalStepIds?: string[];
@@ -162,6 +164,8 @@ export type RunCode = (input: {
 export type ExampleLine = { line: string | null };
 
 export type LessonViewer = {
+  /** Guests whose progress moved to this learner. */
+  guestIds?: string[];
   guestRuns?: { guestId: string; runId: string }[];
   isGuest?: boolean;
   /** Null for a visitor, whose first action makes a guest. */
@@ -176,6 +180,8 @@ export type LessonPlayerAdapters = {
     practiceAction?: "prepare" | "defer" | "record";
     recording?: string;
     answer: LessonStepAnswer;
+    /** When it was given, only for one given before the run started. */
+    answeredAt?: string;
     attemptId: string;
     durationMs: number;
     retryRound?: number;

@@ -45,9 +45,11 @@ function readLimit(body: unknown): LimitRefusal {
 
 function toStartOutcome({
   body,
+  isGuest,
   learnerId,
 }: {
   body: unknown;
+  isGuest: boolean;
   learnerId: string;
 }): LessonStartOutcome {
   const status = getString(body, "status");
@@ -60,6 +62,7 @@ function toStartOutcome({
           answers: run.data.answers,
           clockId: run.data.clockId ?? null,
           hyperdrive: run.data.hyperdrive,
+          isGuest,
           learnerId,
           optionalStepIds: run.data.optionalStepIds,
           place: run.data.place,
@@ -175,5 +178,5 @@ export async function startLibraryLesson({
     }
   }
 
-  return toStartOutcome({ body, learnerId: guest.learnerId });
+  return toStartOutcome({ body, isGuest: guest.isGuest, learnerId: guest.learnerId });
 }

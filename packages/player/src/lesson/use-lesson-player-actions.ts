@@ -5,6 +5,7 @@ import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
 import { type Dispatch, use, useEffect, useEffectEvent } from "react";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
+import { ungradedAnswers } from "./_utils/ungraded-answers";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import {
   type LessonPlayerAction,
@@ -143,6 +144,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
   const { adapters, dispatch, lesson, state, track, viewer, writeExampleLines } = options;
   const lessonRun = useLessonRun({ adapters, dispatch, lesson, state, viewer });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
+  const ungraded = ungradedAnswers({ lesson, viewer });
 
   const { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
@@ -150,6 +152,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     dispatch,
     ensureRun: lessonRun.ensureRunForAnswer,
     state,
+    ungraded,
   });
 
   useCompletionSave({ ...lessonRun, adapters, dispatch, state });
@@ -288,7 +291,15 @@ export function useLessonPlayerActions(options: ActionsInput) {
     tryAgain: () => dispatch({ type: "tryAgain" }),
   };
 
-  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces, submitRetry };
+  const restoreUngraded = () => {
+    for (const { answer } of ungraded.read()) {
+      dispatch({ answers: [], type: "unsentPlaced", ungraded: answer });
+    }
+  };
+
+  const { reopen, replayPlaces } = lessonRun;
+
+  return { actions, reopen, replayPlaces, restoreUngraded, submitRetry };
 }
 
 function recordingHandler(

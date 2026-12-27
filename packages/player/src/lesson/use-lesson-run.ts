@@ -91,7 +91,7 @@ export function useLessonRun({
           type: "runStarted",
         });
 
-        return { learnerId: outcome.learnerId, runId: outcome.runId };
+        return outcome;
       }
 
       runRef.current = null;

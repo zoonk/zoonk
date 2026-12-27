@@ -12,14 +12,13 @@ export function getDeviceOwner({ learnerId }: LessonViewer): string {
  * action makes, never to an account signed in to later: that can be someone else's.
  */
 export function getDeviceOwners(viewer: LessonViewer): string[] {
-  const owner = getDeviceOwner(viewer);
-  return viewer.isGuest ? [owner, VISITOR] : [owner];
+  return [getDeviceOwner(viewer), ...(viewer.isGuest ? [VISITOR] : []), ...(viewer.guestIds ?? [])];
 }
 
-/**
- * Another tab can sign in to another account under this page. A guest's sign-in takes their work
- * with it; an account's work never goes to someone else's run.
- */
-export function isViewersRun(viewer: LessonViewer, run: { learnerId: string }): boolean {
-  return viewer.learnerId === null || viewer.isGuest || viewer.learnerId === run.learnerId;
+/** Another tab can change who is signed in under this page, and its work never goes to their run. */
+export function isViewersRun(
+  viewer: LessonViewer,
+  run: { isGuest?: boolean; learnerId: string },
+): boolean {
+  return viewer.learnerId === null ? run.isGuest !== false : viewer.learnerId === run.learnerId;
 }

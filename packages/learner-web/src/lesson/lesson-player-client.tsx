@@ -41,7 +41,7 @@ export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLe
 
 const DEFAULT_ROUTING: LessonRouting = { exit: "/", exitTo: null, nextLesson: null };
 
-type LessonPlayerClientProps = {
+type LessonPlayerClientProps = Omit<LessonPlayerProviderProps["viewer"], "learnerId"> & {
   endingSlots?: Pick<
     NonNullable<LessonPlayerProviderProps["slots"]>,
     | "completion"
@@ -52,8 +52,6 @@ type LessonPlayerClientProps = {
   >;
   firstAnswer: string | null;
   goalId?: string | null;
-  guestRuns?: LessonPlayerProviderProps["viewer"]["guestRuns"];
-  isGuest?: boolean;
   learnerId: string | null;
   leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
@@ -87,6 +85,7 @@ function LessonWithMissions() {
 function LessonPlayerVisit({
   goalId: lessonGoalId = null,
   endingSlots,
+  guestIds,
   guestRuns,
   firstAnswer,
   isGuest,
@@ -211,7 +210,7 @@ function LessonPlayerVisit({
       takeNavigationStart={opening ? takeStudyNavigation : undefined}
       track={trackEvent}
       tutor={tutor}
-      viewer={{ guestRuns, isGuest, learnerId }}
+      viewer={{ guestIds, guestRuns, isGuest, learnerId }}
     >
       <LessonWithMissions />
     </LessonPlayerProvider>

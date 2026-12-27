@@ -200,7 +200,7 @@ export function LessonPlayerProvider({
   const exampleLines = useExampleLines({ adapters, steps: lesson.steps });
   useFirstSceneClock({ goalId, lessonId: lesson.id, state, track });
 
-  const { actions, reopen, replayPlaces, submitRetry } = useLessonPlayerActions({
+  const { actions, reopen, replayPlaces, restoreUngraded, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
     lesson,
@@ -222,7 +222,12 @@ export function LessonPlayerProvider({
   function recoverPlaces(held?: LessonRunAnswers) {
     const posted = replayPlaces();
 
-    if (!posted || state.run.status !== "idle") {
+    if (state.run.status !== "idle") {
+      return;
+    }
+
+    if (!posted) {
+      restoreUngraded();
       return;
     }
 
@@ -232,6 +237,8 @@ export function LessonPlayerProvider({
       if (recovered.length > 0) {
         dispatch({ answers, recovered, type: "unsentPlaced" });
       }
+
+      restoreUngraded();
     });
   }
 
@@ -251,6 +258,7 @@ export function LessonPlayerProvider({
     }
 
     if (takeNavigationStart?.() && viewer.learnerId) {
+      restoreUngraded();
       actions.retryStart();
     } else if (state.run.status === "idle") {
       recoverPlaces(held);

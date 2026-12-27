@@ -9,6 +9,7 @@ import { RIGHT_OPTION, WRONG_OPTION, answer } from "../_test-utils/check-answers
 import { TestIntl } from "../_test-utils/render";
 import {
   LEARNER_ID,
+  acceptedAnswerCheck,
   buildAdapters,
   lessonPlace,
   lessonPlayerElement,
@@ -545,7 +546,7 @@ describe("saving answers", () => {
     await expect.poll(() => unsentKeys()).toStrictEqual([]);
 
     expect(adapters.checkStep).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ runId: run.runId, stepId: first }),
+      expect.objectContaining({ answeredAt: expect.any(String), runId: run.runId, stepId: first }),
     );
 
     expect(updateLessonPlace).toHaveBeenCalledWith({
@@ -573,6 +574,41 @@ describe("saving answers", () => {
     await page.getByRole("button", { name: /^Try again/u }).click();
 
     await expect.poll(() => vi.mocked(adapters.checkStep).mock.calls.length).toBe(1);
+    await expect.poll(() => unsentKeys()).toStrictEqual([]);
+  });
+
+  it("brings back a typed answer the server never graded, also for the account its guest became", async () => {
+    const typed = "Because it's probably around there";
+    const writing = teachingStep("typedAnswer");
+    const step = { ...writing, content: { ...writing.content, acceptedAnswers: [typed] } };
+    const lesson = buildLesson([step, teachingStep("summary")]);
+    const checkStep = acceptedAnswerCheck(step);
+    const field = page.getByRole("textbox", { name: /why is the electron drawn as a cloud/u });
+
+    const failing = Promise.withResolvers<{ reason: "failed" }>();
+    const offline = buildAdapters(lesson, { startLesson: () => failing.promise });
+    const guest = { isGuest: true, learnerId: "guest" };
+    const left = renderLessonPlayer({ adapters: offline, lesson, viewer: guest });
+
+    await field.fill(typed);
+    await page.getByRole("button", { name: /^Check/u }).click();
+    failing.resolve({ reason: "failed" });
+
+    await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+
+    left.unmount();
+
+    const account = { guestIds: ["guest"], learnerId: "account" };
+    const run = startedRun({ isGuest: false, learnerId: "account" });
+    const adapters = buildAdapters(lesson, { checkStep, startLesson: vi.fn(async () => run) });
+    renderLessonPlayer({ adapters, lesson, viewer: account });
+
+    await expect.element(field).toHaveValue(typed);
+    expect(adapters.startLesson).not.toHaveBeenCalled();
+
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await expect.poll(() => vi.mocked(checkStep).mock.calls.length).toBe(1);
     await expect.poll(() => unsentKeys()).toStrictEqual([]);
   });
 
@@ -612,9 +648,21 @@ describe("saving answers", () => {
 
     fresh.unmount();
 
-    const attemptId = keep({});
-    const theirs = startedRun({ learnerId: "someone-else" });
+    const theirs = startedRun({ isGuest: false, learnerId: "someone-else" });
     const switched = buildAdapters(lesson, { startLesson: vi.fn(async () => theirs) });
+    const visitor = renderLessonPlayer({ adapters: switched, lesson, viewer: { learnerId: null } });
+
+    await answer(RIGHT_OPTION, "Correct!");
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
+    expect(switched.checkStep).not.toHaveBeenCalled();
+
+    visitor.unmount();
+    localStorage.clear();
+
+    const attemptId = keep({});
+    vi.mocked(switched.startLesson).mockClear();
     renderLessonPlayer({ adapters: switched, lesson });
 
     await page.getByRole("heading", { name: EXPLANATION }).click();
