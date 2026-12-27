@@ -74,6 +74,9 @@ private struct ChapterLandingList: View {
       }
     }
     .pageGoalSwitch()
+    .pinnedStart {
+      StartCourseButton(courseID: chapter.courseID, chapterID: startsHere ? chapter.id : nil)
+    }
   }
 
   private var outline: [CourseChapter] {

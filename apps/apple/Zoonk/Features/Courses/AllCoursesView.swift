@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AllCoursesView: View {
+  @Environment(AppRouter.self) private var router
   @Environment(CourseCatalogStore.self) private var catalog
   /// iPhone Duo keeps the box and the categories on the page before the hinge, flat or folded; nil
   /// elsewhere.
@@ -46,6 +47,15 @@ struct AllCoursesView: View {
       leadingPageMargin = $0
     }
     .loads(catalog.courses(category: category), catalog.categoryCounts)
+    .pinnedStart {
+      Button {
+        router.open(.startGoal())
+      } label: {
+        Text(
+          "Build my plan", tableName: "Onboarding",
+          comment: "Sends the typed goal to start building a plan")
+      }
+    }
   }
 
   private var hasCourses: Bool {

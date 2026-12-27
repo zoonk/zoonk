@@ -37,6 +37,7 @@ import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldValue
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,6 +83,7 @@ import com.zoonk.android.ui.components.firstSentence
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -124,12 +127,14 @@ fun CatalogScreen(
     val goal = rememberTextFieldState()
     val sender = viewModel(key = "catalog-goal") { GoalSenderViewModel(app.onboarding, app.analytics) }
     SentGoalOpens(sender, goal, navigator)
+    val starts = rememberPageStarts()
     val title = category?.let { stringResource(R.string.catalog_category_title, stringResource(Subject.of(it).label!!)) }
 
     PageScaffold(
         onBack = { navigator.back() },
         title = { Text(title ?: stringResource(R.string.catalog_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         actions = { VisitorBarLinks(app, navigator, beside = CATALOG_BAR_BESIDE) },
+        bottomBar = pinnedStart(app, navigator, starts, AppRoute.StartGoal(), R.string.goal_box_submit),
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = isRefreshing,
@@ -137,7 +142,7 @@ fun CatalogScreen(
                 scope.launch { courses.refresh() }
                 scope.launch { counts.refresh() }
             },
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).layoutBounds(starts.viewport),
         ) {
             val grid = @Composable { withChips: Boolean, modifier: Modifier ->
                 CourseGrid(
@@ -148,16 +153,18 @@ fun CatalogScreen(
                     state = state,
                     gridState = gridState,
                     header = {
-                        CatalogHeader(
-                            title ?: stringResource(R.string.catalog_title),
-                            subjectGoalExample(Subject.of(category)),
-                            showSubtitle = category == null && hasCourses,
-                            goal,
-                            isSending = sender.isSending,
-                            onGoal = { sender.send(it, language) },
-                            onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
-                        ) {
-                            GoalErrorAlert(sender.error, navigator::open)
+                        CompositionLocalProvider(LocalPageStarts provides starts) {
+                            CatalogHeader(
+                                title ?: stringResource(R.string.catalog_title),
+                                subjectGoalExample(Subject.of(category)),
+                                showSubtitle = category == null && hasCourses,
+                                goal,
+                                isSending = sender.isSending,
+                                onGoal = { sender.send(it, language) },
+                                onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
+                            ) {
+                                GoalErrorAlert(sender.error, navigator::open)
+                            }
                         }
                     },
                     chips = if (withChips) ({ CategoryChips(categories, onSelect = { category = it }) }) else null,
@@ -299,6 +306,7 @@ private fun CatalogHeader(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             GoalBox(
+                modifier = Modifier.pageStart(),
                 state = goal,
                 onSubmit = onGoal,
                 isSubmitting = isSending,
@@ -390,6 +398,7 @@ private fun CourseGrid(
             .collect { if (!loadMoreFailed) loadMore() }
     }
 
+    TrackBarEdge(gridState)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 320.dp),
         state = gridState,
