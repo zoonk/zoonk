@@ -55,18 +55,18 @@ test("a visitor reads every public page without a call to our API or an error", 
 
 test("a school sees its own country's price for its size", async ({ page }) => {
   await page.goto("/pricing");
-  await page.getByRole("combobox", { name: "Country" }).selectOption("Brazil, public schools");
+  await page.getByRole("combobox", { name: "Country" }).selectOption("Brazil");
   await page.getByRole("slider", { name: "Students in your school" }).press("End");
 
-  await expect(page.getByText("R$450,000 a year")).toBeVisible();
-  await expect(page.getByText("R$180,000 a year")).toBeVisible();
+  await expect(page.getByText("R$75,000 a month")).toBeVisible();
+  await expect(page.getByText("R$20,000 a month")).toBeVisible();
 });
 
 test("an AI agent asking for Markdown reads the prices of every country", async ({ request }) => {
   const response = await request.get("/pricing", { headers: { accept: "text/markdown" } });
 
   expect(response.headers()["content-type"]).toContain("text/markdown");
-  expect(await response.text()).toContain("School 48, School and lessons 180");
+  expect(await response.text()).toContain("School 4, School and lessons 15");
 });
 
 test("whoever searched a code reads its class without the answers, and finds no page for one nobody wrote", async ({

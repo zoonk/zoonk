@@ -8,8 +8,6 @@ import { type SchoolBill } from "./bill-ask";
 import { quoteSchool } from "./card-plan";
 import { findRunning, previewUpgrade } from "./change-card-plan";
 import { type SavedCardPlan, getId, getItem } from "./save-card-plan";
-import { findCustomer } from "./sync-card-plan";
-import { readWaiting } from "./waiting-plan";
 
 async function readRunning(running: SavedCardPlan): Promise<SchoolBill["running"]> {
   const { plan, schoolId, subscription } = running;
@@ -54,11 +52,5 @@ export async function readBill(schoolId: string): Promise<SchoolBill> {
     listStripeInvoices(schoolId),
   ]);
 
-  const customer = running ? null : await findCustomer(schoolId);
-
-  return {
-    invoices: invoices.filter(({ amountCents }) => amountCents > 0),
-    running,
-    waiting: customer ? await readWaiting(customer) : null,
-  };
+  return { invoices: invoices.filter(({ amountCents }) => amountCents > 0), running };
 }

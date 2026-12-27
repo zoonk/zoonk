@@ -101,7 +101,7 @@ test("a school that never had a plan starts its trial from Today, and what a pla
   await page.getByRole("button", { name: "Start today" }).click();
 
   await expect(page.getByText(/^left in your trial, until/u)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pay for a year" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay by card" })).toHaveCount(2);
 
   await page.getByRole("link", { name: "Today" }).click();
 

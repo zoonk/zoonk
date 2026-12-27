@@ -13,7 +13,6 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
 import { recordSecondStep } from "../access/second-step";
 import { seeContract } from "../plans/see-contract";
-import { searchCustomers } from "../staff/list-customers";
 import { makeNextYear } from "../years/next-year";
 import { openSchoolYear } from "../years/open-and-close";
 import { quoteSchool } from "./card-plan";
@@ -32,7 +31,7 @@ const STUDENTS = [
   ["Ben", "Ito"],
 ] as const;
 
-const DAYS_A_YEAR = 365;
+const DAYS_A_MONTH = 30;
 const TRIAL_DAYS = 60;
 
 let fake: ReturnType<typeof createFakeStripe>;
@@ -102,12 +101,6 @@ async function toDay(schoolId: string, now: Date): Promise<string> {
   return getIsoDay({ now, timeZone });
 }
 
-/** What our team's list says of it. */
-async function findStage(schoolId: string) {
-  const { customers } = await searchCustomers({ limit: 500, offset: 0, view: "all" });
-  return customers.find(({ id }) => id === schoolId)?.stage;
-}
-
 function readItems(subscriptionId: string) {
   const row = fake.rows.subscriptions.find(({ id }) => id === subscriptionId);
 
@@ -115,8 +108,8 @@ function readItems(subscriptionId: string) {
   return items.data;
 }
 
-/** Moves a paid year so it started that many days ago. */
-function startYear(subscriptionId: string, daysAgo: number, data: Record<string, unknown> = {}) {
+/** Moves a paid month so it started that many days ago. */
+function startMonth(subscriptionId: string, daysAgo: number, data: Record<string, unknown> = {}) {
   const [item] = readItems(subscriptionId);
 
   fake.set("subscriptions", subscriptionId, {
@@ -124,7 +117,7 @@ function startYear(subscriptionId: string, daysAgo: number, data: Record<string,
       data: [
         {
           ...item,
-          current_period_end: toSeconds(daysFromNow(DAYS_A_YEAR - daysAgo)),
+          current_period_end: toSeconds(daysFromNow(DAYS_A_MONTH - daysAgo)),
           current_period_start: toSeconds(daysFromNow(-daysAgo)),
         },
       ],
@@ -246,8 +239,11 @@ describe("a school that pays by card", () => {
 
     expect(getCheckout()).toMatchObject({
       line_items: [
-        // Two students are under the smallest bill, whoever sends what.
-        { price_data: { currency: "usd", unit_amount: 120_000 }, quantity: 1 },
+        // Two students pay for two, whoever sends what.
+        {
+          price_data: { currency: "usd", recurring: { interval: "month" }, unit_amount: 300 },
+          quantity: 2,
+        },
       ],
       subscription_data: {
         metadata: { organizationId: schoolId, plan: "schoolAndLessons", students: "2" },
@@ -261,15 +257,15 @@ describe("a school that pays by card", () => {
       state: "active",
     });
 
-    // The first bill fails for a month, and the plan ends like any other.
-    startYear(subscriptionId, 1, { status: "past_due" });
+    // The first bill fails for two weeks, and the plan ends like any other.
+    startMonth(subscriptionId, 1, { status: "past_due" });
     await tendSchoolBill(schoolId);
     await tendSchoolBill(schoolId);
 
     expect(sendEmail).toHaveBeenCalledOnce();
     await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "active" });
 
-    startYear(subscriptionId, 30);
+    startMonth(subscriptionId, 14);
     await tendSchoolBill(schoolId);
 
     await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "notice" });
@@ -358,13 +354,13 @@ describe("a school that pays by card", () => {
     );
   });
 
-  it("counts its students again only when its year is about to end", async () => {
+  it("counts its students again only when its next bill is about to come, and sends no word of it", async () => {
     const students = Array.from({ length: 200 }, (_, index) => [`S${index}`, "Quill"] as const);
     const school = await makeSchool({ students });
     const subscriptionId = await pay(school.schoolId, "school");
 
     expect(readItems(subscriptionId)).toMatchObject([
-      { price: { unit_amount: 800 }, quantity: 200 },
+      { price: { unit_amount: 100 }, quantity: 200 },
     ]);
 
     await expect(
@@ -380,27 +376,21 @@ describe("a school that pays by card", () => {
         .where(eq(tables.enrollments.id, school.enrollmentId(["S0", "Quill"]))),
     );
 
-    startYear(subscriptionId, 300);
+    startMonth(subscriptionId, 20);
     await tendSchoolBill(school.schoolId);
 
     expect(readItems(subscriptionId)).toMatchObject([{ quantity: 200 }]);
     expect(sendEmail).not.toHaveBeenCalled();
 
     // Stopped for its last day and then kept, it still pays for who studies there.
-    startYear(subscriptionId, 364, { cancel_at_period_end: true });
-    await tendSchoolBill(school.schoolId);
-
-    expect(sendEmail).not.toHaveBeenCalled();
-
-    startYear(subscriptionId, 364, { cancel_at_period_end: false });
-    await tendSchoolBill(school.schoolId);
+    startMonth(subscriptionId, 29, { cancel_at_period_end: true });
     await tendSchoolBill(school.schoolId);
 
     expect(readItems(subscriptionId)).toMatchObject([
-      { price: { unit_amount: 800 }, quantity: 199 },
+      { price: { unit_amount: 100 }, quantity: 199 },
     ]);
 
-    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 
   it("gets its money back for a second plan, paid twice or beside one our team gave", async () => {
@@ -414,7 +404,7 @@ describe("a school that pays by card", () => {
     const ended = fake.rows.subscriptions.filter((row) => row.ended_at);
 
     expect(ended).toHaveLength(1);
-    expect(fake.rows.refunds).toMatchObject([{ amount: 120_000 }]);
+    expect(fake.rows.refunds).toMatchObject([{ amount: 200 }]);
 
     await expect(change(schoolId, "checkout")).resolves.toStrictEqual({
       reason: "hasPlan",
@@ -445,14 +435,14 @@ describe("a school that pays by card", () => {
 
     // Stopped again, and another plan is agreed for the day after.
     await change(schoolId, "stop");
-    const end = daysFromNow(DAYS_A_YEAR);
+    const end = daysFromNow(DAYS_A_MONTH);
     fake.set("subscriptions", subscriptionId, { cancel_at: toSeconds(end) });
     await hear(subscriptionId);
 
     await db
       .insert(tables.subscriptions)
       .values({
-        periodEnd: daysFromNow(DAYS_A_YEAR * 2),
+        periodEnd: daysFromNow(DAYS_A_MONTH * 2),
         periodStart: end,
         plan: "school",
         provider: "zoonk",
@@ -468,33 +458,30 @@ describe("a school that pays by card", () => {
     expect(fake.rows.subscriptions).toMatchObject([{ cancel_at_period_end: true }]);
   });
 
-  it("isn't open while its first bill waits, and paying another way drops that bill", async () => {
+  it("says once, a week before, that its trial's card is about to pay for the first time", async () => {
     const { schoolId } = await makeSchool();
-    await change(schoolId, "checkout", "school");
-    const waiting = fake.payCheckout(getCheckout().id);
-    const url = "https://example.test/pay";
+    await change(schoolId, "trial");
+    const subscriptionId = await pay(schoolId);
 
-    fake.set("subscriptions", waiting, {
-      latest_invoice: { hosted_invoice_url: url },
-      status: "incomplete",
-    });
+    const endTrialIn = (days: number) => startMonth(subscriptionId, DAYS_A_MONTH - days);
 
-    await hear(waiting);
+    endTrialIn(8);
+    await tendSchoolBill(schoolId);
 
-    await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "none" });
-    await expect(readBill(schoolId)).resolves.toMatchObject({ running: null, waiting: { url } });
-    await expect(findStage(schoolId)).resolves.toBe("none");
+    expect(sendEmail).not.toHaveBeenCalled();
 
-    await pay(schoolId);
+    endTrialIn(6);
+    await tendSchoolBill(schoolId);
+    await tendSchoolBill(schoolId);
 
-    await expect(findStage(schoolId)).resolves.toBe("active");
+    expect(sendEmail).toHaveBeenCalledOnce();
+  });
 
-    expect(fake.rows.subscriptions).toMatchObject([{ id: waiting, status: "canceled" }, {}]);
+  it("opens no checkout while nobody studies there", async () => {
+    const { schoolId } = await makeSchool({ students: [] });
 
-    await expect(getPlan(schoolId)).resolves.toMatchObject({
-      name: "schoolAndLessons",
-      state: "active",
-    });
+    await expect(change(schoolId, "checkout")).resolves.toMatchObject({ status: "refused" });
+    expect(fake.rows.checkouts).toHaveLength(0);
   });
 
   it("believes no subscription that only says it's a school's, and nobody without its money", async () => {

@@ -55,8 +55,6 @@ const billSchema = z.object({
       upgrade: z.object({ dueNow: z.number(), monthly: z.number() }).nullable(),
     })
     .nullable(),
-  /** The first bill of a way to pay that takes days, such as a boleto, which opens the plan once it's paid. */
-  waiting: z.object({ url: z.string() }).nullable(),
 });
 
 export type SchoolBill = z.infer<typeof billSchema>;
