@@ -377,7 +377,8 @@
     },
     "No table after FROM has a column called %@." : {},
     "The query stops making sense at %@." : {},
-    "There’s no table called %@." : {}
+    "There’s no table called %@." : {},
+    "The query isn’t finished yet." : {}
   },
   "version" : "1.1"
 }

@@ -20,7 +20,12 @@ import { exerciseDraft } from "../_utils/lesson-place";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps } from "../steps/lesson-step-view-props";
 import { useCheckWhenAnswered } from "../use-check-when-answered";
-import { type BoardProgress, boardProgressSchema, tapEnding } from "./drawn-board-state";
+import {
+  type BoardProgress,
+  boardProgressSchema,
+  reopenBoard,
+  tapEnding,
+} from "./drawn-board-state";
 import { DrawnFigure } from "./drawn-figure";
 import { DrawnIcon } from "./drawn-icon";
 import { DrawnTask } from "./drawn-task";
@@ -203,7 +208,10 @@ function DrawnBoard({
   const situations = getSituations(fields);
 
   const [made, setMade] = usePracticeState("board", boardProgressSchema, NOTHING_TAPPED);
-  const progress = answer ? { ...made, landed: situations.length, tried: [] } : made;
+
+  const progress = answer
+    ? { ...made, landed: situations.length, tried: [] }
+    : reopenBoard(made, situations.length);
 
   const { landed, tried } = progress;
   const asked = situations[landed];

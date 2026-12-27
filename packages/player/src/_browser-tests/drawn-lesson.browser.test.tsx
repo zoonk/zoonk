@@ -217,6 +217,37 @@ describe("a lesson on its drawing", () => {
     });
   });
 
+  it("asks only the last situation again when its answer never got saved", async () => {
+    const lesson = gearsFrom(BOARD);
+    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
+
+    const firstTaps = {
+      "situation-1": "ending-1",
+      "situation-2": "ending-1",
+      "situation-3": "ending-3",
+      "situation-4": "ending-2",
+    };
+
+    const board = JSON.stringify({ firstTaps, landed: 4, tried: [] });
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, { checkStep }),
+      lesson,
+      place: lessonPlace({
+        draft: { answer: null, revision: 5, shown: 0, work: { board } },
+
+        stepId: lesson.steps[0]?.id ?? "",
+        view: "exercise",
+      }),
+    });
+
+    await ending("Subida leve").click();
+
+    await expect.poll(() => checkStep.mock.calls.length).toBe(1);
+
+    expect(checkStep.mock.calls[0]?.[0].answer).toMatchObject({ answer: { pairs: firstTaps } });
+  });
+
   it("opens a watch that was played as finished, though nobody went on yet", async () => {
     const lesson = gearsFrom(WATCH);
 

@@ -9,6 +9,11 @@ export const boardProgressSchema = z.object({
 
 export type BoardProgress = z.infer<typeof boardProgressSchema>;
 
+/** Left right after the last tap, before its answer was kept: only that tap is asked again. */
+export function reopenBoard(progress: BoardProgress, asks: number): BoardProgress {
+  return progress.landed < asks ? progress : { ...progress, landed: asks - 1, tried: [] };
+}
+
 export function tapEnding({
   groupId,
   progress: { firstTaps, landed, tried },
