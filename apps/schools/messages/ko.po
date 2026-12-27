@@ -620,6 +620,11 @@ msgid "Families of {className}"
 msgstr "{className}의 가정"
 
 #: src/app/[lang]/(app)/people/page.tsx
+msgctxt "x-6WBL"
+msgid "Nobody by that name or number"
+msgstr "그런 이름이나 번호인 사람이 없어요"
+
+#: src/app/[lang]/(app)/people/page.tsx
 msgctxt "nvaACN"
 msgid "Nobody’s here yet"
 msgstr "아직 아무도 없어요"
@@ -678,11 +683,6 @@ msgstr "논의할 학생"
 msgctxt "hYOE-U"
 msgid "Invite"
 msgstr "초대"
-
-#: src/app/[lang]/(app)/people/page.tsx
-msgctxt "x-6WBL"
-msgid "Nobody by that name or number"
-msgstr "그런 이름이나 번호인 사람이 없어요"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"

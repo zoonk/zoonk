@@ -59,6 +59,16 @@ async function Add({ mayInvite, school }: { mayInvite: boolean; school: MySchool
   ) : null;
 }
 
+async function NobodyHere({ query }: { query: string }) {
+  const t = await getExtracted();
+
+  return (
+    <p className="text-muted-foreground text-sm" role="status">
+      {query ? t("Nobody by that name or number") : t("No students yet")}
+    </p>
+  );
+}
+
 async function People({ searchParams }: Pick<Props, "searchParams">) {
   const [t, params, person, current] = await Promise.all([
     getExtracted(),
@@ -154,9 +164,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
       {people.length > 0 ? (
         <PeopleList kind={kind} people={people} />
       ) : (
-        <p className="text-muted-foreground text-sm" role="status">
-          {query ? t("Nobody by that name or number") : t("No students yet")}
-        </p>
+        <NobodyHere query={query} />
       )}
       {(skip > 0 || hasMore) && (
         <nav className="flex justify-between gap-2">

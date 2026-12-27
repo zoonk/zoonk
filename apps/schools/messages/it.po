@@ -620,6 +620,11 @@ msgid "Families of {className}"
 msgstr "Famiglie della classe {className}"
 
 #: src/app/[lang]/(app)/people/page.tsx
+msgctxt "x-6WBL"
+msgid "Nobody by that name or number"
+msgstr "Nessuno con questo nome o numero"
+
+#: src/app/[lang]/(app)/people/page.tsx
 msgctxt "nvaACN"
 msgid "Nobody’s here yet"
 msgstr "Qui non c’è ancora nessuno"
@@ -678,11 +683,6 @@ msgstr "Da seguire"
 msgctxt "hYOE-U"
 msgid "Invite"
 msgstr "Invita"
-
-#: src/app/[lang]/(app)/people/page.tsx
-msgctxt "x-6WBL"
-msgid "Nobody by that name or number"
-msgstr "Nessuno con questo nome o numero"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"

@@ -620,6 +620,11 @@ msgid "Families of {className}"
 msgstr "{className} sınıfındaki aileler"
 
 #: src/app/[lang]/(app)/people/page.tsx
+msgctxt "x-6WBL"
+msgid "Nobody by that name or number"
+msgstr "Bu ad ya da numarayla kimse yok"
+
+#: src/app/[lang]/(app)/people/page.tsx
 msgctxt "nvaACN"
 msgid "Nobody’s here yet"
 msgstr "Henüz kimse yok"
@@ -678,11 +683,6 @@ msgstr "Takip"
 msgctxt "hYOE-U"
 msgid "Invite"
 msgstr "Davet et"
-
-#: src/app/[lang]/(app)/people/page.tsx
-msgctxt "x-6WBL"
-msgid "Nobody by that name or number"
-msgstr "Bu ad ya da numarayla kimse yok"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"

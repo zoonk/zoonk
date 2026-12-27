@@ -620,6 +620,11 @@ msgid "Families of {className}"
 msgstr "{className}の保護者"
 
 #: src/app/[lang]/(app)/people/page.tsx
+msgctxt "x-6WBL"
+msgid "Nobody by that name or number"
+msgstr "その名前や番号の人はいません"
+
+#: src/app/[lang]/(app)/people/page.tsx
 msgctxt "nvaACN"
 msgid "Nobody’s here yet"
 msgstr "まだだれもいません"
@@ -678,11 +683,6 @@ msgstr "話し合う生徒"
 msgctxt "hYOE-U"
 msgid "Invite"
 msgstr "招待する"
-
-#: src/app/[lang]/(app)/people/page.tsx
-msgctxt "x-6WBL"
-msgid "Nobody by that name or number"
-msgstr "その名前や番号の人はいません"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"
