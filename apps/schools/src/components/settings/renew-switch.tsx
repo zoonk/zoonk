@@ -44,7 +44,7 @@ export function RenewSwitch({
       change={{ schoolId, what: "stop" }}
       className="self-start"
       description={t(
-        "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records.",
+        "You won’t be charged again. After that day you can still read and download everything for 90 days.",
       )}
       title={t("Stop on {day}?", { day })}
     >

@@ -6,7 +6,7 @@ import { type PriceTable, type Quote, findPrices, quoteMonth } from "./prices";
 import type Stripe from "stripe";
 
 /** The key that names each plan's price in Stripe, which is the only place its amounts are. */
-export const PRICE_KEYS = {
+const PRICE_KEYS = {
   school: "schools_school_monthly",
   schoolAndLessons: "schools_lessons_monthly",
 } as const satisfies Record<SchoolPlanName, string>;
