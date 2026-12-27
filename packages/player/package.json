@@ -7,6 +7,8 @@
     "./activities/play/play-picture": "./src/activities/play/play-picture.tsx",
     "./activities/play/tuned-on-device": "./src/activities/play/tuned-on-device.ts",
     "./drawings/drawing-board": "./src/drawings/drawing-board.tsx",
+    "./drawings/drawing-still": "./src/drawings/drawing-still.tsx",
+    "./drawings/small-drawing": "./src/drawings/small-drawing.tsx",
     "./lesson/_components/marked-text": "./src/lesson/_components/marked-text.tsx",
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",

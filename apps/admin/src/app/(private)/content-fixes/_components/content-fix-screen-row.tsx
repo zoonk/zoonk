@@ -2,13 +2,17 @@ import { textOf } from "@/components/content-words";
 import { ScreenWords, screenKindLabel } from "@/components/screen-words";
 import { StateMark } from "@/components/state-mark";
 import { formatCount } from "@/lib/format";
+import { drawingOfScreens } from "@zoonk/core/library/drawings/drawing-of-screens";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { isJsonObject } from "@zoonk/utils/json";
+import { DrawnScreen } from "./content-fix-drawn-screen";
 import { type readMapIdeas } from "./content-fix-map";
 import { IdeaLine, ScreenQuoteLines, marksLinkOf } from "./content-fix-marks";
 import { type MediaItem, type ReviewPictures, ScreenAttachments } from "./content-fix-media-item";
+import { readDrawnScreen } from "./drawn-review";
 import {
+  type ReviewDrawings,
   type ScreenRow,
   type ScreenSnapshot,
   type SnapshotScreen,
@@ -20,6 +24,7 @@ export type ScreenMedia = ReadonlyMap<string, MediaItem>;
 
 export type ScreenContext = {
   change: StoredScreens;
+  drawings: ReviewDrawings;
   ideas: ReturnType<typeof readMapIdeas>;
   lang?: string;
   media: ScreenMedia;
@@ -94,14 +99,24 @@ function ScreenBody({
   screen: SnapshotScreen;
   snapshot: ScreenSnapshot;
 }) {
+  const drawn = readDrawnScreen(screen);
+
   return (
     <div className={cn("flex flex-col gap-3 text-sm leading-6", className)}>
-      <ScreenWords
-        content={screen.content}
-        kind={screen.kind}
-        lang={context.lang}
-        {...vocabularyOf(snapshot, screen)}
-      />
+      {drawn ? (
+        <DrawnScreen
+          drawing={context.drawings.get(drawingOfScreens(snapshot.screens) ?? "")}
+          lang={context.lang}
+          screen={drawn}
+        />
+      ) : (
+        <ScreenWords
+          content={screen.content}
+          kind={screen.kind}
+          lang={context.lang}
+          {...vocabularyOf(snapshot, screen)}
+        />
+      )}
       <ScreenAttachments context={context} proposed={proposed} screen={screen} />
       {quotes && <ScreenQuoteLines context={context} proposed={proposed} screen={screen} />}
     </div>

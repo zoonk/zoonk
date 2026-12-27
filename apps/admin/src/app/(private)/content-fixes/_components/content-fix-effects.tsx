@@ -51,7 +51,7 @@ function describeLevelTestChange({
 
 type EffectsFix = Pick<
   ContentFixDetail,
-  "changes" | "effects" | "media" | "rowLabels" | "status" | "unit"
+  "changes" | "drawings" | "effects" | "media" | "rowLabels" | "status" | "unit"
 >;
 
 /** A decided fix's outcome says what learners get, so only a waiting one says it here. */
@@ -207,13 +207,16 @@ function screenName(row: { position: number; screen: { content: unknown; kind: s
   return `screen ${String(row.position)} · ${screenKindLabel(row.screen)}`;
 }
 
-function screenListLines(changes: ContentFixDetail["changes"]): Line[] {
+function screenListLines({
+  changes,
+  drawings,
+}: Pick<ContentFixDetail, "changes" | "drawings">): Line[] {
   return changes.flatMap((change) => {
     if (change.model !== "Lesson" || change.op !== "setScreens") {
       return [];
     }
 
-    const rows = readScreenRows(change);
+    const rows = readScreenRows(change, drawings);
 
     const answerKeys = rows.flatMap((row) =>
       row.status === "changed" && row.answerKey
@@ -295,7 +298,7 @@ function effectLines(fix: EffectsFix): Line[] {
     };
   });
 
-  const lines = [...stored, ...screenListLines(fix.changes), ...planLines(fix.changes)];
+  const lines = [...stored, ...screenListLines(fix), ...planLines(fix.changes)];
 
   return [...lines.filter((line) => line.warning), ...lines.filter((line) => !line.warning)];
 }
