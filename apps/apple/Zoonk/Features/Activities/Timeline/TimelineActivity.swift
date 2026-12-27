@@ -86,6 +86,8 @@ private struct TimelineCanvas: View {
         guess = year
         way = nil
       }
+      // Around the track, so the room it gives its years grows no more than they do.
+      .chartsPlotText()
 
       if context.phase == .explore {
         TimelineGaps(fields: fields)
@@ -202,7 +204,6 @@ private struct TimelineTrack: View {
       reduceMotion || heldFrom != nil ? nil : .snappy(duration: 0.3), value: items.map(\.year)
     )
     .background { widestCard }
-    .chartsPlotText()
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
       Text(
