@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { DRAWING_FILES, DRAWING_PACKAGES } from "@zoonk/core/library/drawings/next-config";
 import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
@@ -160,11 +161,12 @@ const nextConfig: NextConfig = {
     ...localNextBuildExperimental(),
   },
   headers: async () => [...(await getPublicAppSecurityHeaders()), ...authLocaleCookies],
-  // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson
-  // diagrams their fonts, which fontconfig finds through fonts.conf.
+  // The PDF renderer, lesson code checks and lesson drawings load native and WebAssembly assets from
+  // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [
       ...DOCUMENT_READER_FILES,
+      ...DRAWING_FILES,
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
@@ -183,7 +185,7 @@ const nextConfig: NextConfig = {
     ],
     fallback: [],
   }),
-  serverExternalPackages: DOCUMENT_READERS,
+  serverExternalPackages: [...DOCUMENT_READERS, ...DRAWING_PACKAGES],
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),

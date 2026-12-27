@@ -20,12 +20,14 @@ import {
   type PlannedLessonSpecs,
   type SpecAnalytics,
   type SpecInput,
+  planDrawnLesson,
   planLesson,
 } from "@zoonk/core/library/curriculum/plan-lesson";
 import {
   planLessonSplits,
   storeLessonSpecs,
 } from "@zoonk/core/library/curriculum/save-lesson-specs";
+import { forgetDrawnPlan } from "@zoonk/core/library/generation/forget-drawn-plan";
 import {
   isLessonSpecSavedByRun,
   readLessonSpecRunId,
@@ -53,7 +55,10 @@ async function claimSpec({ lessonId, workflowRunId }: SpecInput) {
   return claimLibraryGeneration({ id: lessonId, target: "lessonSpec", workflowRunId });
 }
 
-async function writeLessonPlan(input: SpecInput): Promise<PlanResult> {
+/** The screens are still to be planned, since no drawing can teach this lesson. */
+type PlanStart = PlanResult | { status: "needsScreens" };
+
+async function startLessonPlan(input: DrawableInput): Promise<PlanStart> {
   const claim = await claimSpec(input);
 
   if (claim === "completed") {
@@ -78,22 +83,40 @@ async function writeLessonPlan(input: SpecInput): Promise<PlanResult> {
   await using stream = createStepStream<LessonStreamStep>();
   await stream.status({ entityId: input.lessonId, status: "started", step: "planLesson" });
 
-  const planned = await planLesson(input);
-
-  if (planned.status !== "planned") {
-    await stream.status({ entityId: input.lessonId, status: "completed", step: "planLesson" });
-  }
-
-  return planned;
+  return (input.withoutDrawing ? null : await planDrawnLesson(input)) ?? { status: "needsScreens" };
 }
 
-/** Plans the lesson without saving it, so each planned picture can be judged in its own step. */
+type DrawableInput = SpecInput & {
+  /** Its drawing failed, so it's planned for the screens every other lesson has. */
+  withoutDrawing?: boolean;
+};
+
+/** Claims the lesson's plan and decides its one idea, when a drawing can teach it. */
 export async function planLessonSpecStep(
+  input: DrawableInput,
+): Promise<CourseContentWrite<PlanStart>> {
+  "use step";
+
+  return collectCourseContentTags(() => startLessonPlan(input));
+}
+
+/** Plans the lesson's screens without saving them, so each planned picture can be judged in its own step. */
+export async function planLessonScreensStep(
   input: SpecInput,
 ): Promise<CourseContentWrite<PlanResult>> {
   "use step";
 
-  return collectCourseContentTags(() => writeLessonPlan(input));
+  return collectCourseContentTags(() => planLesson(input));
+}
+
+/** Internal bridge: a drawn plan whose drawing failed leaves room for a plan with screens. */
+export async function forgetDrawnPlanStep(input: {
+  lessonId: string;
+  workflowRunId: string;
+}): Promise<void> {
+  "use step";
+
+  await forgetDrawnPlan(input);
 }
 
 export async function judgeLessonPictureStep({
