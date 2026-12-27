@@ -7,6 +7,7 @@ struct LessonPlayerView: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.lessonAudio) private var audio
+  @Environment(\.imageLoader) private var images
   let store: LessonPlayerStore
   let app: LessonAppViews
   @State private var answerOption: LessonAnswerOption?
@@ -40,10 +41,11 @@ struct LessonPlayerView: View {
         )
         // A story's dots take the bar's middle, as main's story frame has them.
         .taskTitle(
-          !endShowsTitle && !(isInStory && app.endIsStory) && !isUnwritten ? title : nil,
+          !endShowsTitle && !(isInStory && app.endIsStory) && !isUnwritten && !isHeard
+            ? title : nil,
           name: title, reservesActions: true
         )
-        .toolbar(removing: isUnwritten ? .title : nil)
+        .toolbar(removing: isUnwritten || isHeard ? .title : nil)
         .taskClose { closeButton }
         .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
         .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
@@ -124,6 +126,9 @@ struct LessonPlayerView: View {
     }
     .task(id: store.openedAt) {
       await store.loadExampleLines()
+    }
+    .task(id: store.openedAt) {
+      await keepHeardLesson()
     }
     .environment(\.lessonAudio, sounds)
     .onChange(of: store.state?.currentStep?.id) { sounds.stop() }
@@ -417,6 +422,26 @@ struct LessonPlayerView: View {
   /// Main's story bar holds only the way out and the story's dots.
   private var isInStory: Bool {
     store.state?.phase == .completed && store.state?.completion?.status == .saved
+  }
+
+  /// A child who doesn't read yet gets no title over the screen.
+  private var isHeard: Bool {
+    store.screen == .playing && store.state?.phase != .completed
+      && store.state?.currentStep?.isHeard == true
+  }
+
+  /// A lesson that's heard is short and is nothing without its voice and pictures, so all of them are
+  /// here if the signal goes.
+  private func keepHeardLesson() async {
+    let heard = (store.state?.steps.values).map { $0.filter(\.isHeard) } ?? []
+    guard !heard.isEmpty else { return }
+    await sounds.keep(heard.flatMap { $0.voice?.urls ?? [] })
+
+    for step in heard {
+      for picture in HeardPicture.all(of: step) {
+        await images?.keep(picture)
+      }
+    }
   }
 
   private var isUnwritten: Bool {

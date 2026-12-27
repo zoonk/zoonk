@@ -1,0 +1,313 @@
+import SwiftUI
+
+/// A screen for a child who doesn't read yet (main's `HeardStepView`): one picture, a button to hear
+/// it again and the answers to touch. It speaks as it opens, names what's touched and says why after
+/// the check. The words are always there for VoiceOver, and shown when nobody can listen.
+struct HeardStepView: View {
+  @Environment(\.lessonAudio) private var audio
+  @Environment(LessonPromptAudio.self) private var prompt
+  @Environment(\.isPaneSplit) private var isPaneSplit
+  @Environment(\.lessonScreenHeight) private var screenHeight
+  @Environment(\.lessonPageHeight) private var pageHeight
+  @ScaledMetric private var earSize: CGFloat = 80
+
+  let step: LessonStep
+  let context: LessonStepContext
+  let isFixing: Bool
+  let isReviewing: Bool
+  let part: LessonStepPart
+  @Binding var cantListen: Bool
+
+  /// The sound of a verdict comes first, and what it means after it.
+  private static let afterVerdict = Duration.milliseconds(550)
+
+  var body: some View {
+    switch part {
+    case .screen:
+      if let picture = HeardPicture(step.image, .screen) {
+        HeardPictureView(picture: picture, maxHeight: pictureHeight)
+      }
+    case .turn: turn
+    }
+  }
+
+  private var turn: some View {
+    VStack(spacing: 20) {
+      if let words = step.heard?.words {
+        Text(verbatim: words)
+          .typeStyle(.heroTitle)
+          .multilineTextAlignment(.center)
+      }
+
+      if showsWords {
+        LessonRichText(says)
+          .typeStyle(.lessonText)
+          .multilineTextAlignment(.center)
+          .accessibilityAddTraits(.isHeader)
+      } else {
+        Color.clear
+          .frame(width: 1, height: 1)
+          .accessibilityElement()
+          .accessibilityLabel(Text(verbatim: LessonRichText.spoken(says)))
+          .accessibilityAddTraits(.isHeader)
+      }
+
+      if !cantListen { ear }
+
+      if let check {
+        HStack(alignment: .top, spacing: 12) {
+          ForEach(Array(check.options.enumerated()), id: \.element.id) { index, option in
+            HeardAnswer(
+              option: option, picture: HeardPicture(step.optionPictures[option.id], .option),
+              isPicked: option.id == pickedId, result: result(option), showsName: showsWords,
+              maxHeight: screenHeight < 480 ? 112 : 208
+            ) {
+              pick(option.id)
+            }
+            .disabled(context.isLocked || context.waitsForPicture)
+            .modifier(PickKey(index: index))
+            .practiceFocus(index == 0 ? .answer : nil)
+          }
+        }
+        // Room for the verdict on a card's edge.
+        .padding(.top, HeardAnswer.badge / 2)
+        .id(ActivityStepView.answerId)
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .lessonAnswerOption(context.isLocked ? nil : cantListen ? .listen : .stopListening) {
+      cantListen.toggle()
+    }
+    .task(id: reasonURL) {
+      guard let reasonURL, !cantListen,
+        (try? await Task.sleep(for: Self.afterVerdict)) != nil
+      else { return }
+
+      prompt.follow(with: reasonURL, audio: audio)
+    }
+  }
+
+  private var ear: some View {
+    Button {
+      if let url = reasonURL ?? step.voice?.audioUrl { prompt.say(url, audio: audio) }
+    } label: {
+      Image(systemName: "speaker.wave.2.fill")
+        .resizable()
+        .scaledToFit()
+        .frame(width: earSize * 0.45)
+        .foregroundStyle(Color(isSpeaking ? .primary : .foreground))
+        .frame(width: earSize, height: earSize)
+        .background(isSpeaking ? Color.selectedTint : .muted, in: .circle)
+        .contentShape(.circle)
+    }
+    .buttonStyle(.plain)
+    .shortcut(.audio) {
+      if let url = reasonURL ?? step.voice?.audioUrl { prompt.say(url, audio: audio) }
+    }
+    .accessibilityLabel(
+      Text(
+        "Listen again", tableName: "Player",
+        comment: "Hint on the first miss while arranging words by ear"))
+  }
+
+  private func pick(_ id: String) {
+    context.select(.check(optionId: id))
+
+    if !cantListen, let url = step.voice?.options?[id]?.audioUrl { prompt.say(url, audio: audio) }
+  }
+
+  private var check: CheckContent? {
+    if case .check(let check) = step.content { check } else { nil }
+  }
+
+  private var asked: String {
+    switch step.content {
+    case .check(let check): check.question
+    case .explanation(let explanation): explanation.text
+    default: ""
+    }
+  }
+
+  private var pickedId: String? {
+    if case .check(let id) = context.answer { id } else { nil }
+  }
+
+  /// What was picked, once it's checked.
+  private var judged: CheckContent.Option? {
+    guard context.result != nil else { return nil }
+    return check?.options.first { $0.id == pickedId }
+  }
+
+  /// A screen answered before it opened is heard from its question.
+  private var reasonURL: URL? {
+    guard !isReviewing, let judged else { return nil }
+    return step.voice?.options?[judged.id]?.reasonAudioUrl
+  }
+
+  /// Read instead of heard, what a verdict means takes the question's place, as it does in the voice.
+  private var says: String {
+    showsWords ? judged?.reason ?? asked : asked
+  }
+
+  private var showsWords: Bool {
+    guard step.voice?.audioUrl != nil else { return true }
+    return cantListen || prompt.failed != nil
+  }
+
+  private var isSpeaking: Bool { prompt.playing != nil }
+
+  /// The right answer of a first miss stays a secret while it's fixed.
+  private func result(_ option: CheckContent.Option) -> AnswerOptionResult? {
+    guard context.result != nil else { return nil }
+    if option.isCorrect { return isFixing ? nil : .right }
+    return option.id == pickedId ? .wrong : nil
+  }
+
+  private var pictureHeight: CGFloat {
+    if isPaneSplit { return pageHeight * 0.8 }
+    return check == nil ? min(screenHeight * 0.52, 416) : min(screenHeight * 0.34, 256)
+  }
+}
+
+/// Nothing lies over its picture, whose every part may count: the pick is its edge, and the verdict
+/// sits on it.
+private struct HeardAnswer: View {
+  static let badge: CGFloat = 32
+
+  let option: CheckContent.Option
+  let picture: HeardPicture?
+  let isPicked: Bool
+  let result: AnswerOptionResult?
+  let showsName: Bool
+  let maxHeight: CGFloat
+  let pick: () -> Void
+
+  var body: some View {
+    Button(action: pick) {
+      VStack(spacing: 4) {
+        if let picture {
+          HeardPictureView(picture: picture, maxHeight: maxHeight, cornerRadius: Radius.sm)
+            .accessibilityHidden(true)
+        }
+
+        if showsName || picture == nil {
+          LessonRichText(option.text)
+            .typeStyle(.reading)
+            .multilineTextAlignment(.center)
+        }
+      }
+      .padding(6)
+      .frame(maxWidth: .infinity)
+      .overlay {
+        RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+          .strokeBorder(
+            isPicked ? Color(.foreground) : Color(.input), lineWidth: isPicked ? 3 : 1)
+      }
+      .overlay(alignment: .top) {
+        if let mark {
+          Image(systemName: mark.symbol)
+            .resizable()
+            .scaledToFit()
+            .fontWeight(.bold)
+            .foregroundStyle(Color(.background))
+            .padding(Self.badge * 0.28)
+            .frame(width: Self.badge, height: Self.badge)
+            .background(mark.color, in: .circle)
+            .padding(2)
+            .background(Color(.background), in: .circle)
+            .offset(y: -Self.badge / 2 - 2)
+            .accessibilityHidden(true)
+        }
+      }
+      .contentShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Text(verbatim: LessonRichText.spoken(option.text)))
+    .accessibilityAddTraits(isPicked ? .isSelected : [])
+    .accessibilityValue(verdict)
+  }
+
+  private var mark: (symbol: String, color: Color)? {
+    switch result {
+    case .right: ("checkmark", .success)
+    case .wrong: ("xmark", .destructive)
+    default: nil
+    }
+  }
+
+  private var verdict: Text {
+    switch result {
+    case .right: Text("Correct answer", tableName: "Player")
+    case .wrong: Text("Your answer", tableName: "Player")
+    default: Text(verbatim: "")
+    }
+  }
+}
+
+/// Held in memory from the lesson's start, no larger than it's shown, so it's there without a signal.
+struct HeardPicture: Hashable {
+  enum Place: Int {
+    case screen = 1300
+    case option = 640
+  }
+
+  let url: URL
+  let alt: String?
+  let aspectRatio: CGFloat
+  let maxPixelSize: Int
+
+  init?(_ image: LessonStepImage?, _ place: Place) {
+    guard let image, let url = URL(string: image.url) else { return nil }
+    self.url = url
+    alt = image.alt
+    maxPixelSize = place.rawValue
+    let drawn =
+      place == .screen
+      ? LessonPicturePlaceholder.screenAspectRatio : LessonPicturePlaceholder.optionAspectRatio
+    aspectRatio =
+      image.width.flatMap { width in image.height.map { CGFloat(width) / CGFloat(max($0, 1)) } }
+      ?? drawn
+  }
+
+  static func all(of step: LessonStep) -> [HeardPicture] {
+    [HeardPicture(step.image, .screen)].compactMap(\.self)
+      + step.optionPictures.values.compactMap { HeardPicture($0, .option) }
+  }
+}
+
+extension ImageLoader {
+  @discardableResult
+  func keep(_ picture: HeardPicture) async -> UIImage? {
+    await image(for: picture.url, token: token(), maxPixelSize: picture.maxPixelSize)
+  }
+
+  func kept(_ picture: HeardPicture) -> UIImage? {
+    cachedImage(for: picture.url, token: token(), maxPixelSize: picture.maxPixelSize)
+  }
+}
+
+private struct HeardPictureView: View {
+  @Environment(\.imageLoader) private var images
+  @State private var loaded: UIImage?
+
+  let picture: HeardPicture
+  let maxHeight: CGFloat
+  var cornerRadius = Radius.xl
+
+  var body: some View {
+    Group {
+      if let image = loaded ?? images?.kept(picture) {
+        Image(uiImage: image).resizable().scaledToFit()
+      } else {
+        LessonPicturePlaceholder(alt: nil, isDrawing: false)
+      }
+    }
+    .pictureFrame(
+      aspectRatio: picture.aspectRatio, maxHeight: maxHeight, cornerRadius: cornerRadius
+    )
+    .accessibilityElement()
+    .accessibilityLabel(Text(verbatim: picture.alt ?? ""))
+    .accessibilityAddTraits(.isImage)
+    .task(id: picture) { loaded = await images?.keep(picture) }
+  }
+}

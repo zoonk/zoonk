@@ -12,37 +12,34 @@ struct LessonAudio: Sendable {
   private var owner = "lesson"
   private let playing:
     @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String) async -> Playback
-  private let speaking:
-    (
-      @MainActor @Sendable (
-        _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ autoplay: Bool,
-        _ owner: String
-      ) async -> Void
-    )?
+  typealias Speak =
+    @MainActor @Sendable (
+      _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ autoplay: Bool,
+      _ owner: String
+    ) async -> Void
+  private let speaking: Speak?
   typealias PlayTake = @MainActor @Sendable (Data, Range<Int>, String) async throws -> Void
   private let playingTake: PlayTake?
   private let stopping: @MainActor @Sendable (_ owner: String) -> Void
   private let reading: @MainActor @Sendable (_ owner: String) -> SpeechPlayer.State
+  private let keeping: @MainActor @Sendable ([URL]) async -> Void
 
   init(
     play:
       @escaping @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String)
       async -> Playback,
-    speak: (
-      @MainActor @Sendable (
-        _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ autoplay: Bool,
-        _ owner: String
-      ) async -> Void
-    )?,
+    speak: Speak?,
     playTake: PlayTake? = nil,
     stop: @escaping @MainActor @Sendable (_ owner: String) -> Void,
-    state: @escaping @MainActor @Sendable (_ owner: String) -> SpeechPlayer.State = { _ in .idle }
+    state: @escaping @MainActor @Sendable (_ owner: String) -> SpeechPlayer.State = { _ in .idle },
+    keep: @escaping @MainActor @Sendable ([URL]) async -> Void = { _ in }
   ) {
     playing = play
     speaking = speak
     playingTake = playTake
     stopping = stop
     reading = state
+    keeping = keep
   }
 
   /// Slow enough to hear each sound, close enough to real speech to still sound like the word.
@@ -75,6 +72,12 @@ struct LessonAudio: Sendable {
   func playTake(_ data: Data, milliseconds: Range<Int>) async throws {
     guard let playingTake else { throw APIError.unavailable }
     try await playingTake(data, milliseconds, owner)
+  }
+
+  /// Downloads recordings ahead of the screens that play them.
+  @MainActor
+  func keep(_ urls: [URL]) async {
+    await keeping(urls)
   }
 
   /// A sound still loading never starts.

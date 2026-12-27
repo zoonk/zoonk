@@ -95,6 +95,8 @@ extension LessonStep {
       spokenMode == .listen ? listening.promptAudio(cantListen: cantListen) : nil
     case .language(let exercise, _):
       exercise.promptAudio(cantListen: cantListen)
+    case .check, .explanation:
+      isHeard && !cantListen ? voice?.audioUrl : nil
     default:
       nil
     }
