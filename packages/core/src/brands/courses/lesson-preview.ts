@@ -8,11 +8,7 @@ import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { playableStepInclude } from "../../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
-import {
-  assignScene,
-  lessonSeed,
-  showLessonSteps,
-} from "../../lesson-player/_utils/shown-step-options";
+import { showLessonSteps } from "../../lesson-player/_utils/shown-step-options";
 import {
   type LessonStepAnswer,
   type LessonStepCheckResult,
@@ -205,17 +201,11 @@ export async function checkPreviewAnswer({
   }
 
   const { lesson } = row;
-  const [loaded] = await loadPlayableSteps({ lesson, rows: [row] });
+  const [step] = await loadPlayableSteps({ lesson, rows: [row] });
 
-  if (!loaded) {
+  if (!step) {
     return { status: "invalid" };
   }
-
-  const step = assignScene({
-    language: lesson.language,
-    seed: `${lessonSeed(userId, lesson.id, null)}:${stepId}`,
-    step: loaded,
-  });
 
   const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
 

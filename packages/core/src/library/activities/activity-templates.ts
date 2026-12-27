@@ -1,12 +1,10 @@
 import { z } from "zod";
 import { exploreActivitySchema } from "./explore-activity-schema";
-import { boardTemplate } from "./templates/board";
 import {
   codeRunnerTemplate,
   codeTracerTemplate,
   sqlPlaygroundTemplate,
 } from "./templates/computing";
-import { fillTableTemplate, visibleTable } from "./templates/fill-table";
 import { formulaModelTemplate } from "./templates/formula-model";
 import { timelineTemplate } from "./templates/history-society";
 import { patternTableTemplate } from "./templates/languages";
@@ -25,17 +23,13 @@ import {
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
 import { drawRepotting } from "./templates/repotting";
-import { sceneTemplate } from "./templates/scene";
 import { processOrderTemplate } from "./templates/science";
-import { sheetTemplate } from "./templates/sheet";
 import { shortWritingTemplate } from "./templates/short-writing";
 import { sketchTemplate } from "./templates/sketch";
 import { speakTemplate } from "./templates/speak";
 
 export const activityTemplates = [
   formulaModelTemplate,
-  fillTableTemplate,
-  sceneTemplate,
   chartReaderTemplate,
   processOrderTemplate,
   codeRunnerTemplate,
@@ -51,11 +45,9 @@ export const activityTemplates = [
   keyboardFretboardTemplate,
   notationPlayerTemplate,
   rhythmTapperTemplate,
-  sheetTemplate,
   shortWritingTemplate,
   sketchTemplate,
   speakTemplate,
-  boardTemplate,
   playTemplate,
 ] as const;
 
@@ -78,8 +70,6 @@ export type ActivityStepContent = z.infer<typeof activityContentSchema>;
 
 export function privateActivity(content: ActivityStepContent) {
   return (
-    content.template === "scene" ||
-    content.template === "fillTable" ||
     (content.template === "categorize" && !content.fields.drawn) ||
     (content.template === "formulaModel" && Boolean(content.fields.setup))
   );
@@ -121,10 +111,7 @@ export function getActivityTemplate(id: string): ActivityTemplate | null {
   return templatesById.get(id) ?? null;
 }
 
-export function showAssignment(
-  content: ActivityStepContent,
-  language: string,
-): ActivityStepContent {
+export function showAssignment(content: ActivityStepContent): ActivityStepContent {
   if (
     content.template === "formulaModel" &&
     content.fields.setup &&
@@ -146,24 +133,12 @@ export function showAssignment(
     };
   }
 
-  const hidden = { explanation: " ", kind: "interaction" as const };
-
-  if (content.template === "fillTable") {
-    const fields = visibleTable(content.fields, language);
-
-    if (!fields) {
-      throw new Error("Invalid published table");
-    }
-
-    return { ...content, check: hidden, fields };
-  }
-
   if (content.template === "categorize" && !content.fields.drawn) {
     const { fields } = content;
 
     return {
       ...content,
-      check: hidden,
+      check: { explanation: " ", kind: "interaction" },
       fields: {
         ...fields,
         groups: fields.groups.map(({ id, label }) => ({ id, label, rule: " " })),

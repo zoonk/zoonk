@@ -405,21 +405,20 @@ describe(getPlayableLibraryLesson, () => {
     ).toStrictEqual([null, null]);
   });
 
-  it("offers a worked solution for a setup but keeps the private boards closed after the last hint", async () => {
-    const { scene, fillTable, categorize, sheet } = activityContentFixtures;
+  it("offers a worked solution for a setup but keeps a private board closed after the last hint", async () => {
+    const { categorize, play } = activityContentFixtures;
 
     const { lesson } = await playableLessonFixture({
-      steps: [scene, fillTable, categorize, sheet, engineModeFixtures.formulaModel.repotting].map(
-        (content) => ({ content, kind: "activity" as const }),
-      ),
+      steps: [categorize, play, engineModeFixtures.formulaModel.repotting].map((content) => ({
+        content,
+        kind: "activity" as const,
+      })),
     });
 
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
     const steps = result?.status === "ready" ? result.lesson.steps : [];
 
     expect(steps.map((step) => step.kind === "activity" && step.offersSolution)).toStrictEqual([
-      false,
-      false,
       false,
       false,
       true,

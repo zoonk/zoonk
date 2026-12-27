@@ -11,15 +11,6 @@ import { societyMoneyRenderers } from "./activity-registry-society-money";
 export const activityRenderers: {
   [TId in ActivityTemplateId]: ActivityRendererEntry<TId>;
 } = {
-  board: defineActivityRenderer({
-    explain: {
-      load: () => import("./board/board-activity").then((module) => module.PlacementCorrections),
-      when: ({ content, isCorrect }) => !isCorrect && "mode" in content.fields,
-    },
-    load: () => import("./board/board-activity").then((module) => module.BoardActivity),
-    practice: () => import("./board/board-result").then((module) => module.practice),
-    template: "board",
-  }),
   categorize: defineActivityRenderer({
     explain: {
       load: () =>
@@ -52,13 +43,6 @@ export const activityRenderers: {
     load: () =>
       import("./code-tracer/code-tracer-activity").then((module) => module.CodeTracerActivity),
     template: "codeTracer",
-  }),
-  fillTable: defineActivityRenderer({
-    answersOnCanvas: true,
-    load: () =>
-      import("./fill-table/fill-table-activity").then((module) => module.FillTableActivity),
-    restoreOnServer: true,
-    template: "fillTable",
   }),
   findError: defineActivityRenderer({
     explain: {
@@ -108,18 +92,6 @@ export const activityRenderers: {
         (module) => module.PatternTesterActivity,
       ),
     template: "patternTester",
-  }),
-  scene: defineActivityRenderer({
-    load: () => import("./scene/scene-activity").then((module) => module.SceneActivity),
-    restoreOnServer: true,
-    template: "scene",
-  }),
-  sheet: defineActivityRenderer({
-    answersOnCanvas: true,
-    load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
-    practice: () => import("./sheet/sheet-result").then((module) => module.practice),
-    restoreOnServer: true,
-    template: "sheet",
   }),
   shortWriting: defineActivityRenderer({
     answersOnCanvas: true,

@@ -5,7 +5,6 @@ import { namedValueSchema } from "./activity-schemas";
 import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "./answer-limits";
 import { MAX_CODE_BYTES } from "./programs/program-languages";
 import { MAX_PROGRAM_OUTPUT_LENGTH, MAX_QUERY_ROWS } from "./programs/program-limits";
-import { sceneAnswerSchema } from "./scene-contract";
 import { sketchAnswerSchema, sketchPhotoSchema } from "./sketch-contract";
 import { MAX_DEVICE_DELAY_MS, MIN_DEVICE_DELAY_MS } from "./templates/_utils/music";
 
@@ -18,7 +17,6 @@ export const activityAnswerSchema = z
   .discriminatedUnion("kind", [
     sketchAnswerSchema,
     sketchPhotoSchema,
-    sceneAnswerSchema,
     z
       .object({
         kind: z.literal("assignment"),

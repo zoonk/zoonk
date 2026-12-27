@@ -147,10 +147,6 @@ export function checkIssues(
     return [];
   }
 
-  if (content.template === "scene") {
-    return [];
-  }
-
   const expected = template.computeExpected(content.fields);
 
   if (!expected) {

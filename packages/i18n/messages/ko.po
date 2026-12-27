@@ -180,6 +180,11 @@ msgctxt "1Efmhi"
 msgid "Zoonk issues this certificate when a learner finishes every chapter of a course’s level, studying each lesson or passing its test, and passes every quiz in it."
 msgstr "코스 레벨의 모든 챕터에서 각 레슨을 학습하거나 해당 테스트에 통과하고, 모든 퀴즈에 통과하면 Zoonk가 이 인증서를 발급해요."
 
+#. Upper limit for work in the named column
+msgctxt "1GjQsj"
+msgid "Limit in “{arg1}”"
+msgstr "‘{arg1}’ 한도"
+
 #. Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again.
 msgctxt "1JRnfn"
 msgid "Your purchase went through, but Plus isn’t on yet. We’ll try again when you come back."
@@ -298,6 +303,11 @@ msgctxt "3D9u8j"
 msgid "The mind map couldn’t be made this time."
 msgstr "이번에는 마인드맵을 만들지 못했어요."
 
+#. All cards can be in progress
+msgctxt "3MDM2X"
+msgid "No limit"
+msgstr "제한 없음"
+
 msgctxt "3NVBlM"
 msgid "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
 msgstr "{count, plural, other {답변 {arg1}개}}"
@@ -306,6 +316,11 @@ msgstr "{count, plural, other {답변 {arg1}개}}"
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, other {{arg1}. 살펴볼 장소가 #곳 있어요.}}"
+
+#. Current day on the practice board
+msgctxt "3X4QcJ"
+msgid "Day {arg1} of {arg2}"
+msgstr "총 {arg2}일 중 {arg1}일째"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -346,6 +361,11 @@ msgstr "이 챕터부터 코스 끝까지 이어지는 계획을 세워 드려�
 msgctxt "4NU5xz"
 msgid "double bond"
 msgstr "이중 결합"
+
+#. The plan balances.
+msgctxt "4OOuPT"
+msgid "You’ve allocated the full amount."
+msgstr "전부 나눴어요."
 
 #. A net-scored block with no wrong answers yet.
 msgctxt "4Sabpu"
@@ -995,6 +1015,11 @@ msgctxt "D1L_Jp"
 msgid "{arg1} and {arg2}: triple bond."
 msgstr "{arg1}와(과) {arg2}: 삼중 결합이에요."
 
+#. Move the work on the board forward by one day
+msgctxt "D31XSz"
+msgid "Advance one day"
+msgstr "하루 진행하기"
+
 #. Beside “Your plan's focus”: the plan gives its one subject more time
 msgctxt "D5tqMw"
 msgid "This subject"
@@ -1550,6 +1575,11 @@ msgctxt "MFT025"
 msgid "{count, plural, one {Leaving the ones you weren’t sure of blank would have added {arg1} point.} other {Leaving the ones you weren’t sure of blank would have added {arg1} points.}}"
 msgstr "{count, plural, other {헷갈린 답을 빈칸으로 뒀다면 {arg1}점을 더 얻었을 거예요.}}"
 
+#. The remaining amount in the plan.
+msgctxt "MMsZ38"
+msgid "{arg1} left to allocate."
+msgstr "아직 {arg1} 남았어요."
+
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
 msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
@@ -1955,6 +1985,11 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, other {레슨 {arg1}개를 먼저 만들어야 해서 몇 분 걸려요.}}"
 
+#. Maximum jobs in progress during this run
+msgctxt "S3hRkh"
+msgid "Limit of {arg1}"
+msgstr "최대 {arg1}개"
+
 #. Removes the selected atom
 msgctxt "S5rysV"
 msgid "Remove the selected atom"
@@ -2039,6 +2074,11 @@ msgstr "Zoonk에서 {arg1} 학습을 막 마쳤어요({arg2})."
 msgctxt "T0hmU4"
 msgid "{arg1} runs of {arg2}"
 msgstr "{arg1}회 실험(매회 {arg2})"
+
+#. The allocation exceeds the available amount.
+msgctxt "TE3oH7"
+msgid "You’re {arg1} over the total."
+msgstr "총액을 {arg1} 초과했어요."
 
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
@@ -2356,6 +2396,11 @@ msgstr "격자 위에 꼭짓점이 {arg1}개인 도형이 있어요. {count, plu
 msgctxt "XMshBb"
 msgid "The question asks about {arg1}, where {arg2} = {arg3}."
 msgstr "문제에서 묻는 각도는 {arg1}이고, 이때 {arg2} = {arg3} 관계가 성립해요."
+
+#. Heading above the orders finished after this many days
+msgctxt "X_whic"
+msgid "{count, plural, one {Finished in # day} other {Finished in # days}}"
+msgstr "{count, plural, other {#일 동안 완료한 작업}}"
 
 #. The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every second until they can try again.
 msgctxt "Xm6IYO"
@@ -3332,6 +3377,11 @@ msgctxt "kXuEWG"
 msgid "Move the line {arg1}"
 msgstr "{arg1} 선 옮기기"
 
+#. Amount available in a plan
+msgctxt "ka1Jtf"
+msgid "Total"
+msgstr "합계"
+
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -3398,6 +3448,11 @@ msgstr "{arg1} 수직선으로, 범위는 {arg2}부터 {arg3}까지예요. 시�
 msgctxt "lfHk3f"
 msgid "Nothing selected."
 msgstr "선택한 원자가 없어요."
+
+#. Allocated and available amounts on the bar
+msgctxt "lfVWEo"
+msgid "{arg1} of {arg2} allocated"
+msgstr "전체 {arg2} 중 {arg1} 배분 완료"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
@@ -4225,6 +4280,11 @@ msgstr "실제 변화"
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "주간 점수 추이: {arg1}. {arg2}"
+
+#. Unassigned part of the total
+msgctxt "y8A3jt"
+msgid "Left to allocate"
+msgstr "남은 금액"
 
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"

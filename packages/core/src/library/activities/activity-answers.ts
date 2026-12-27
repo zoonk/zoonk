@@ -11,7 +11,6 @@ import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { isKeyboardMelody } from "./templates/_utils/music";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
-import { sceneResult } from "./templates/scene";
 
 /** Control-driven practices submit positions, never a claimed output. */
 export function numericSubmission(
@@ -44,10 +43,6 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
       answer.kind === "choice" &&
       check.options.some((option) => option.id === answer.optionId && option.isCorrect)
     );
-  }
-
-  if (content.template === "scene") {
-    return answer.kind === "scene" && Boolean(sceneResult(content.fields, answer)?.isCorrect);
   }
 
   const template = getActivityTemplate(content.template);

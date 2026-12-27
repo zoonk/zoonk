@@ -1,12 +1,11 @@
 import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "./activity-answers";
 import { getActivityExpected } from "./activity-expected";
-import { activityContentSchema, getActivityTemplate } from "./activity-templates";
+import { activityContentSchema } from "./activity-templates";
 import { WRITING_LIMIT, readWriting } from "./templates/short-writing";
 import { validateActivity } from "./validate-activity";
-
-const { sheet } = fixtures;
 
 const target = {
   answer: 0.5,
@@ -25,7 +24,7 @@ function ohm(step: number) {
       outputs: [{ formula: "6/R", id: "i", label: "Current" }],
       variables: [{ initial: 30, label: "Resistance", max: 30, min: 10, name: "R", step }],
     },
-    practice: sheet.practice,
+    practice: samplePractice,
   };
 }
 
@@ -48,7 +47,7 @@ describe("practice controls", () => {
 
     expect(grade(12)).toBe(true);
     expect(grade(14)).toBe(false);
-    expect(validateActivity({ ...content, check: sheet.check }).ok).toBe(false);
+    expect(validateActivity({ ...content, check: fixtures.play.check }).ok).toBe(false);
   });
 
   it.each([0, 0.01])("grades every displayed 0.5 A alike at tolerance %s", (value) => {
@@ -70,52 +69,6 @@ describe("practice controls", () => {
     const variables = model.fields.variables.map((item) => ({ ...item, initial: 11 }));
 
     expect(validateActivity({ ...content, fields: { ...model.fields, variables } }).ok).toBe(false);
-  });
-
-  it("accepts either extreme and computes the projection from the actual split", () => {
-    const read = (leisure: number, savings: number) =>
-      getActivityTemplate("sheet")?.read(sheet.fields, { leisure, savings });
-
-    expect(read(300, 0)).toMatchObject({
-      complete: true,
-      readings: { derived: [{ value: 0 }], unit: "BRL" },
-      valid: true,
-    });
-
-    expect(read(0, 300)).toMatchObject({
-      complete: true,
-      readings: { derived: [{ value: 1800 }] },
-      valid: true,
-    });
-
-    expect(read(0, 150)).toMatchObject({
-      complete: false,
-      readings: { remainder: 150 },
-      valid: true,
-    });
-
-    expect(read(600, 0)).toMatchObject({
-      complete: false,
-      readings: { remainder: -300 },
-      valid: false,
-    });
-
-    expect(read(325, -25)).toBeNull();
-    expect(validateActivity({ ...sheet, fields: { ...sheet.fields, total: 2425 } }).ok).toBe(false);
-  });
-
-  it("refuses to grade a leisure budget even with only one editable row", () => {
-    const fields = { ...sheet.fields, derived: [], rows: sheet.fields.rows.slice(0, 3) };
-
-    const check = {
-      ...target,
-      answer: 300,
-      inputs: undefined,
-      question: "How much do you want for leisure?",
-    };
-
-    expect(validateActivity({ ...sheet, check, fields }).ok).toBe(false);
-    expect(validateActivity({ ...sheet, fields }).ok).toBe(false);
   });
 });
 

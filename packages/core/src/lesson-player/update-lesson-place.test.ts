@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -23,10 +24,7 @@ const draft = (revision: number) => ({
 
 describe(updateLessonPlace, () => {
   it("reopens the submitted practice after publication replaces every step", async () => {
-    const content = {
-      ...activityContentFixtures.categorize,
-      practice: activityContentFixtures.sheet.practice,
-    };
+    const content = { ...activityContentFixtures.categorize, practice: samplePractice };
 
     const { lesson, user, steps } = await setupPlayableLesson({
       steps: [{ content, kind: "activity" }, "check"],
@@ -78,7 +76,7 @@ describe(updateLessonPlace, () => {
 
   it("keeps a practice exercise ahead of a late bridge, without treating a place as an answer", async () => {
     const { lesson, user, steps } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
+      steps: [{ content: activityContentFixtures.play, kind: "activity" }],
     });
 
     const lessonId = lesson.id;

@@ -180,6 +180,11 @@ msgctxt "1Efmhi"
 msgid "Zoonk issues this certificate when a learner finishes every chapter of a course’s level, studying each lesson or passing its test, and passes every quiz in it."
 msgstr "Zoonk wydaje ten certyfikat po ukończeniu wszystkich rozdziałów danego poziomu kursu przez przerobienie każdej lekcji lub zdanie jej testu oraz zdanie wszystkich quizów z tego poziomu."
 
+#. Upper limit for work in the named column
+msgctxt "1GjQsj"
+msgid "Limit in “{arg1}”"
+msgstr "Limit w kolumnie „{arg1}”"
+
 #. Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again.
 msgctxt "1JRnfn"
 msgid "Your purchase went through, but Plus isn’t on yet. We’ll try again when you come back."
@@ -298,6 +303,11 @@ msgctxt "3D9u8j"
 msgid "The mind map couldn’t be made this time."
 msgstr "Tym razem nie udało się utworzyć mapy myśli."
 
+#. All cards can be in progress
+msgctxt "3MDM2X"
+msgid "No limit"
+msgstr "Bez limitu"
+
 msgctxt "3NVBlM"
 msgid "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
 msgstr "{count, plural, one {{arg1} odpowiedź} few {{arg1} odpowiedzi} many {{arg1} odpowiedzi} other {{arg1} odpowiedzi}}"
@@ -306,6 +316,11 @@ msgstr "{count, plural, one {{arg1} odpowiedź} few {{arg1} odpowiedzi} many {{a
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, one {{arg1}: # miejsce do poznania.} few {{arg1}: # miejsca do poznania.} many {{arg1}: # miejsc do poznania.} other {{arg1}: # miejsca do poznania.}}"
+
+#. Current day on the practice board
+msgctxt "3X4QcJ"
+msgid "Day {arg1} of {arg2}"
+msgstr "Dzień {arg1} z {arg2}"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -346,6 +361,11 @@ msgstr "Dostaniesz plan od tego rozdziału aż do końca kursu, po kilka lekcji 
 msgctxt "4NU5xz"
 msgid "double bond"
 msgstr "wiązanie podwójne"
+
+#. The plan balances.
+msgctxt "4OOuPT"
+msgid "You’ve allocated the full amount."
+msgstr "Całość rozdzielona."
 
 #. A net-scored block with no wrong answers yet.
 msgctxt "4Sabpu"
@@ -995,6 +1015,11 @@ msgctxt "D1L_Jp"
 msgid "{arg1} and {arg2}: triple bond."
 msgstr "{arg1} i {arg2}: wiązanie potrójne."
 
+#. Move the work on the board forward by one day
+msgctxt "D31XSz"
+msgid "Advance one day"
+msgstr "Przejdź o dzień dalej"
+
 #. Beside “Your plan's focus”: the plan gives its one subject more time
 msgctxt "D5tqMw"
 msgid "This subject"
@@ -1550,6 +1575,11 @@ msgctxt "MFT025"
 msgid "{count, plural, one {Leaving the ones you weren’t sure of blank would have added {arg1} point.} other {Leaving the ones you weren’t sure of blank would have added {arg1} points.}}"
 msgstr "{count, plural, one {Pozostawienie pustych odpowiedzi oznaczonych jako „Niepewne” dałoby {arg1} punkt.} few {Pozostawienie pustych odpowiedzi oznaczonych jako „Niepewne” dałoby {arg1} punktów.} many {Pozostawienie pustych odpowiedzi oznaczonych jako „Niepewne” dałoby {arg1} punktów.} other {Pozostawienie pustych odpowiedzi oznaczonych jako „Niepewne” dałoby {arg1} punktów.}}"
 
+#. The remaining amount in the plan.
+msgctxt "MMsZ38"
+msgid "{arg1} left to allocate."
+msgstr "Do rozdzielenia pozostało {arg1}."
+
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
 msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
@@ -1955,6 +1985,11 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, one {Najpierw przygotujemy {arg1} lekcję, więc zajmie to kilka minut.} few {Najpierw przygotujemy {arg1} lekcje, więc zajmie to kilka minut.} many {Najpierw przygotujemy {arg1} lekcji, więc zajmie to kilka minut.} other {Najpierw przygotujemy {arg1} lekcji, więc zajmie to kilka minut.}}"
 
+#. Maximum jobs in progress during this run
+msgctxt "S3hRkh"
+msgid "Limit of {arg1}"
+msgstr "Limit {arg1}"
+
 #. Removes the selected atom
 msgctxt "S5rysV"
 msgid "Remove the selected atom"
@@ -2039,6 +2074,11 @@ msgstr "Kurs „{arg1}” w Zoonku już za mną: {arg2}."
 msgctxt "T0hmU4"
 msgid "{arg1} runs of {arg2}"
 msgstr "Liczba powtórzeń: {arg1}, próba: {arg2}"
+
+#. The allocation exceeds the available amount.
+msgctxt "TE3oH7"
+msgid "You’re {arg1} over the total."
+msgstr "Przekraczasz sumę o {arg1}."
 
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
@@ -2356,6 +2396,11 @@ msgstr "Figura o {arg1} wierzchołkach na siatce. {count, plural, one {Możesz 
 msgctxt "XMshBb"
 msgid "The question asks about {arg1}, where {arg2} = {arg3}."
 msgstr "Pytanie dotyczy kąta {arg1}, dla którego {arg2} = {arg3}."
+
+#. Heading above the orders finished after this many days
+msgctxt "X_whic"
+msgid "{count, plural, one {Finished in # day} other {Finished in # days}}"
+msgstr "Ukończono w {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}"
 
 #. The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every second until they can try again.
 msgctxt "Xm6IYO"
@@ -3332,6 +3377,11 @@ msgctxt "kXuEWG"
 msgid "Move the line {arg1}"
 msgstr "Przesuń linię: {arg1}"
 
+#. Amount available in a plan
+msgctxt "ka1Jtf"
+msgid "Total"
+msgstr "Suma"
+
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -3398,6 +3448,11 @@ msgstr "Oś liczbowa: {arg1}, od {arg2} do {arg3}. Wartość początkowa: {arg4}
 msgctxt "lfHk3f"
 msgid "Nothing selected."
 msgstr "Nic nie wybrano."
+
+#. Allocated and available amounts on the bar
+msgctxt "lfVWEo"
+msgid "{arg1} of {arg2} allocated"
+msgstr "Rozdzielono {arg1} z {arg2}"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
@@ -4225,6 +4280,11 @@ msgstr "Co się stało"
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "Zmiany wyniku z tygodnia na tydzień: {arg1}. {arg2}"
+
+#. Unassigned part of the total
+msgctxt "y8A3jt"
+msgid "Left to allocate"
+msgstr "Do rozdzielenia"
 
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"

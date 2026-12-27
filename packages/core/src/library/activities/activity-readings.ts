@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { namedValueSchema } from "./activity-schemas";
-import { sceneReadings } from "./scene-contract";
 import { sketchReadingsSchema } from "./sketch-contract";
 
 export const writingFeedbackSchema = z.strictObject({
@@ -9,26 +8,9 @@ export const writingFeedbackSchema = z.strictObject({
   quote: z.string(),
 });
 
-const boardReadings = z.strictObject({
-  day: z.int(),
-  kind: z.literal("board"),
-  limit: z.int(),
-  progress: z
-    .array(z.number())
-    .describe("Fraction completed per card in queue order. Zero means waiting, one means done."),
-  runs: z.array(
-    z.strictObject({
-      done: z.array(z.int()).describe("Zero-based indexes of finished cards in queue order."),
-      limit: z.int(),
-    }),
-  ),
-});
-
 export const activityReadingsSchema = z
   .discriminatedUnion("kind", [
     sketchReadingsSchema,
-    sceneReadings,
-    boardReadings,
     z
       .strictObject({
         inputs: z.array(namedValueSchema),
@@ -45,14 +27,6 @@ export const activityReadingsSchema = z
         picked: z.array(z.string()),
       })
       .meta({ id: "MapRegionReadings" }),
-    z.strictObject({
-      amounts: z.array(namedValueSchema),
-      derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
-      kind: z.literal("sheet"),
-      remainder: z.number(),
-      total: z.number(),
-      unit: z.string(),
-    }),
     z.strictObject({
       feedback: writingFeedbackSchema.optional(),
       kind: z.literal("shortWriting"),

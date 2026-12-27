@@ -1,15 +1,10 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 import { explained, numericCheck, reasonedChoice } from "./activity-checks";
-import { boardModes } from "./board-modes";
-import { budget, receipt } from "./fill-table";
 import { patternTesterModes } from "./pattern-tester-modes";
 import { playModes } from "./play";
 import { repotting } from "./repotting";
-import { indicators, response, rods } from "./scene";
 
 export const engineModeFixtures = {
-  board: boardModes,
-  fillTable: { budget, receipt },
   formulaModel: {
     calculator: {
       check: numericCheck(251.54, {
@@ -161,19 +156,4 @@ export const engineModeFixtures = {
   },
   patternTester: patternTesterModes,
   play: playModes,
-  scene: {
-    indicators,
-    response,
-    rods,
-    rodsB: {
-      ...rods,
-      fields: {
-        ...rods.fields,
-        rounds: rods.fields.rounds.map((round) => ({
-          ...round,
-          variants: round.variants.toReversed(),
-        })),
-      },
-    },
-  },
 };

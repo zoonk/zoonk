@@ -420,55 +420,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note}-Moll mit kleiner Septime"
 
-#: src/activities/board/board-activity.tsx
-msgctxt "PfW4AI"
-msgid "No limit"
-msgstr "Unbegrenzt"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "zu7dh5"
-msgid "Limit of {count}"
-msgstr "Limit von {count}"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "oqurXX"
-msgid "Day {day} of {days}"
-msgstr "Tag {day} von {days}"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "vILjId"
-msgid "Limit in “{column}”"
-msgstr "Limit für „{column}“"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "cLnYrE"
-msgid "Advance one day"
-msgstr "Einen Tag weiter"
-
-#: src/activities/board/board-columns.tsx
-#: src/activities/fill-table/table-cell.tsx
-#: src/activities/map-explorer/region-practice.tsx
-#: src/activities/short-writing/short-writing-activity.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Richtige Antwort"
-
-#: src/activities/board/board-columns.tsx
-#: src/activities/fill-table/table-cell.tsx
-#: src/activities/short-writing/short-writing-activity.tsx
-#: src/activities/timeline/timeline-event-card.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "Falsch"
-
-#: src/activities/board/board-result.tsx
-msgctxt "FBHA1h"
-msgid "Finished in {days, plural, one {# day} other {# days}}"
-msgstr "In {days, plural, one {# Tag} other {# Tagen}} erledigt"
-
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
 msgid "Sort {total, plural, one {# card} other {# cards}} into {groups}, one at a time."
@@ -1048,6 +999,13 @@ msgstr "Prüf deine Verbindung und versuch es noch einmal."
 msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "Deine Antwort"
+
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Richtige Antwort"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -1944,36 +1902,13 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "Ein Rhythmus mit {length} Schritten und einem Taktschlag alle {perBeat} Schritte. Tippe bei den Schritten {hits}. Bei jedem Taktschlag hörst du ein Klicken."
 
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "PTTmrC"
-msgid "{used} of {total} allocated"
-msgstr "{used} von {total} verteilt"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "giB_R7"
-msgid "You’re {amount} over the total."
-msgstr "Du liegst {amount} über der Gesamtsumme."
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "3rHLKj"
-msgid "{amount} left to allocate."
-msgstr "Noch {amount} zu verteilen."
-
-#: src/activities/sheet/sheet-activity.tsx
-#: src/activities/sheet/sheet-result.tsx
-msgctxt "0_RRxd"
-msgid "You’ve allocated the full amount."
-msgstr "Du hast alles verteilt."
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "MJ2jZQ"
-msgid "Total"
-msgstr "Gesamt"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "l17CED"
-msgid "Left to allocate"
-msgstr "Noch zu verteilen"
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "Falsch"
 
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/lesson/steps/typed-answer-step.tsx

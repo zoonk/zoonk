@@ -5,11 +5,9 @@ import {
   entry,
   isRight,
   isSearched,
-  isTablePart,
   isToldByMark,
   isToldElsewhere,
   keyOf,
-  listColumns,
   sayValue,
 } from "./screen-answers";
 
@@ -130,39 +128,23 @@ function isRow(value: unknown, isInList: boolean): boolean {
   );
 }
 
-/** A row's cells in the order of their columns, since stored content keeps none. */
-function listColumnIds({ after, before }: Sides<Side>, path: readonly string[]): string[] {
-  return path.at(-1) === "cells"
-    ? [after, before].flatMap(({ parents }) =>
-        listColumns(parents).flatMap((column) => {
-          const id = entry(column, "id");
-          return typeof id === "string" ? [id] : [];
-        }),
-      )
-    : [];
-}
-
 function toLeaves({
   path,
-  ...sides
+  after,
+  before,
 }: {
   after: Side;
   before: Side;
   path: readonly string[];
 }): Leaf[] {
-  const { after, before } = sides;
   const isInList = [before, after].some(({ parents }) => Array.isArray(parents.at(-1)));
-  const isWhole = isTablePart(path) || [before, after].some(({ value }) => isRow(value, isInList));
+  const isWhole = [before, after].some(({ value }) => isRow(value, isInList));
 
   const keys = isWhole
     ? []
-    : [
-        ...new Set([
-          ...listColumnIds(sides, path),
-          ...keysOf(before.value),
-          ...keysOf(after.value),
-        ]),
-      ].filter((key) => [before, after].some(({ value }) => entry(value, key) !== undefined));
+    : [...new Set([...keysOf(before.value), ...keysOf(after.value)])].filter((key) =>
+        [before, after].some(({ value }) => entry(value, key) !== undefined),
+      );
 
   if (keys.length === 0) {
     return [{ after: { ...after, path }, before: { ...before, path }, path }];

@@ -555,8 +555,6 @@
     "./library/activities/templates/_utils/pattern-checks": "./src/library/activities/templates/_utils/pattern-checks.ts",
     "./library/activities/templates/_utils/timeline": "./src/library/activities/templates/_utils/timeline.ts",
     "./library/activities/templates/computing": "./src/library/activities/templates/computing.ts",
-    "./library/activities/templates/fill-table": "./src/library/activities/templates/fill-table.ts",
-    "./library/activities/templates/scene": "./src/library/activities/templates/scene.ts",
     "./library/activities/templates/shapes": "./src/library/activities/templates/shapes.ts",
     "./library/activities/templates/short-writing": "./src/library/activities/templates/short-writing.ts",
     "./library/activities/writer-templates": "./src/library/activities/writer-templates.ts",

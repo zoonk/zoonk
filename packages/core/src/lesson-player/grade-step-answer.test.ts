@@ -3,6 +3,7 @@ import {
   engineModeFixtures,
   regionPractice,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
@@ -332,7 +333,7 @@ describe(gradeStepAnswer, () => {
         },
         variables: [{ initial: 0, label: "Wire", max: 1, min: 0, name: "wire", step: 1 }],
       },
-      practice: activityContentFixtures.sheet.practice,
+      practice: samplePractice,
       prompt: "Light the lamp",
       template: "formulaModel",
     });

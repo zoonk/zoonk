@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, playedAnswers } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -25,6 +26,7 @@ import { signInLearner } from "../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../analytics/server";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
+import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { ensureSecondTake } from "../library/second-takes/ensure-second-take";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { getLearningActivityTotals } from "../progress/get-learning-activity-totals";
@@ -84,6 +86,10 @@ async function playLesson({ checkOption = "likely" }: { checkOption?: string } =
   });
 
   return { ...setup, runId };
+}
+
+function played(set: object) {
+  return { answer: activityAnswerSchema.parse(set), kind: "activity" as const };
 }
 
 describe(completeLibraryLesson, () => {
@@ -861,26 +867,13 @@ describe(completeLibraryLesson, () => {
 
   it("finishes an exploration with no graded questions or attempts", async () => {
     const { lesson, steps } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
+      steps: [{ content: activityContentFixtures.play, kind: "activity" }],
     });
 
     const { runId } = await startRun(lesson.id);
     const stepId = stepOfKind(steps, "activity").id;
 
-    await answerStep({
-      runId,
-      stepId,
-      value: {
-        answer: {
-          inputs: [
-            { name: "leisure", value: 0 },
-            { name: "savings", value: 300 },
-          ],
-          kind: "inputs",
-        },
-        kind: "activity",
-      },
-    });
+    await answerStep({ runId, stepId, value: played(playedAnswers.byEar) });
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
       completion: { correctCount: 0, incorrectCount: 0 },
@@ -889,10 +882,7 @@ describe(completeLibraryLesson, () => {
   });
 
   it("reopens the latest practice work without changing the miss, recall or credit", async () => {
-    const content = {
-      ...activityContentFixtures.categorize,
-      practice: activityContentFixtures.sheet.practice,
-    };
+    const content = { ...activityContentFixtures.categorize, practice: samplePractice };
 
     const { lesson, steps, user } = await setupPlayableLesson({
       steps: [{ content, kind: "activity" }],
@@ -957,12 +947,12 @@ describe(completeLibraryLesson, () => {
     });
   });
 
-  it("saves only completed allocations, replays their readings and gives no credit from a different skill", async () => {
+  it("saves only completed sets, replays the latest and gives no credit from a different skill", async () => {
     const skill = await skillFixture();
 
     const { user, lesson, steps } = await setupPlayableLesson({
       steps: [
-        { content: activityContentFixtures.sheet, kind: "activity", skillId: skill.id },
+        { content: activityContentFixtures.play, kind: "activity", skillId: skill.id },
         "check",
       ],
     });
@@ -972,30 +962,16 @@ describe(completeLibraryLesson, () => {
     const { runId } = await startRun(lesson.id);
     const stepId = stepOfKind(steps, "activity").id;
 
-    const submit = (leisure: number, savings: number, retryRound?: number) =>
+    const submit = (set: object, retryRound?: number) =>
       checkLessonStep({
-        input: {
-          answer: {
-            answer: {
-              inputs: [
-                { name: "leisure", value: leisure },
-                { name: "savings", value: savings },
-              ],
-              kind: "inputs",
-            },
-            kind: "activity",
-          },
-          durationMs: 1200,
-          retryRound,
-          runId,
-          timeZone: TIME_ZONE,
-        },
+        input: { answer: played(set), durationMs: 1200, retryRound, runId, timeZone: TIME_ZONE },
         stepId,
       });
 
-    await expect(submit(50, 100)).resolves.toStrictEqual({ status: "invalid" });
-    await expect(submit(200, 200)).resolves.toStrictEqual({ status: "invalid" });
-    await expect(submit(175, 125)).resolves.toStrictEqual({ status: "invalid" });
+    const { byEar, playAlong, switched } = playedAnswers;
+    const unfinished = { ...byEar, parts: byEar.parts.slice(0, 2) };
+
+    await expect(submit(unfinished)).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
       status: "invalid",
@@ -1003,31 +979,24 @@ describe(completeLibraryLesson, () => {
 
     const result = {
       checked: false,
-      feedback: activityContentFixtures.sheet.check.explanation,
-      readings: { derived: [{ value: 1200 }], remainder: 0, total: 2400 },
+      feedback: activityContentFixtures.play.check.explanation,
       savedMistake: false,
       score: null,
     };
 
-    await expect(submit(100, 200)).resolves.toMatchObject({ result, status: "checked" });
+    await expect(submit(byEar)).resolves.toMatchObject({ result, status: "checked" });
 
-    await submit(300, 0);
+    await submit(playAlong);
 
     await expect(
       startLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: lesson.id }),
-    ).resolves.toMatchObject({ run: { answers: [{ result, stepId }] } });
+    ).resolves.toMatchObject({ run: { answers: [{ answer: played(byEar), result, stepId }] } });
 
-    await expect(submit(300, 0, 0)).resolves.toMatchObject({ status: "checked" });
-    await expect(submit(300, 50, 0)).resolves.toStrictEqual({ status: "invalid" });
+    await expect(submit(switched, 0)).resolves.toMatchObject({ status: "checked" });
+    await expect(submit(unfinished, 0)).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
-      resume: [
-        {
-          counted: false,
-          result: { checked: false, readings: { derived: [{ value: 0 }] } },
-          stepId,
-        },
-      ],
+      resume: [{ answer: played(switched), counted: false, result: { checked: false }, stepId }],
     });
 
     await expect(
@@ -1053,10 +1022,7 @@ describe(completeLibraryLesson, () => {
   it.each(["formulaModel", "sqlPlayground", "codeRunner"] as const)(
     "finishes a revealed %s practice without a grade or subsequent credit",
     async (template) => {
-      const content = {
-        ...activityContentFixtures[template],
-        practice: activityContentFixtures.sheet.practice,
-      };
+      const content = { ...activityContentFixtures[template], practice: samplePractice };
 
       const { lesson, steps, user } = await setupPlayableLesson({
         steps: [{ content, kind: "activity" }],

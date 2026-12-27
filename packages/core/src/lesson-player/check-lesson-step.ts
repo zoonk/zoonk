@@ -5,7 +5,6 @@ import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
-import { assignedStep } from "./_utils/assigned-step";
 import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
@@ -256,7 +255,7 @@ function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, re
 }
 
 async function loadSubmission(submission: Submission) {
-  const { input, organizationId, receivedAt, row, run, userId } = submission;
+  const { input, receivedAt, row, run, userId } = submission;
   const stepId = row.id;
   const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
 
@@ -286,12 +285,7 @@ async function loadSubmission(submission: Submission) {
     return loaded.outcome;
   }
 
-  const step = await assignedStep({
-    before: run.startedAt,
-    learner: { organizationId, userId },
-    row,
-    step: loaded.step,
-  });
+  const { step } = loaded;
 
   if (reopened && !isDeferrablePractice(step)) {
     return { status: "runEnded" as const };

@@ -9,12 +9,11 @@ import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playabl
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answer";
 import { findPlayableStepRows } from "./lesson-rows";
-import { type ProgressAttempt, findLastLessonFinish } from "./lesson-runs";
+import { type ProgressAttempt } from "./lesson-runs";
 import { type LessonTake } from "./lesson-takes";
 import { loadPlayableSteps } from "./load-playable-steps";
 import { type PracticeAnswer, type practiceAnswers } from "./practice-answers";
 import { needsPrivateCheck } from "./private-check";
-import { assignScene, lessonSeed } from "./shown-step-options";
 import { withWritingFeedback } from "./writing-feedback";
 
 /** Its steps are written in `readingScript`, the learner's script for its `targetLanguage`. */
@@ -205,21 +204,10 @@ async function restorePrivateActivities({
     return lesson;
   }
 
-  const [steps, finish] = await Promise.all([
-    loadPlayableSteps({ lesson: source, rows }),
-    findLastLessonFinish({ ...learner, lessonId: source.id }),
-  ]);
+  const steps = await loadPlayableSteps({ lesson: source, rows });
+  const full = new Map(steps.map((step) => [step.id, step]));
 
-  const seed = lessonSeed(learner.userId, source.id, finish);
-
-  const assigned = new Map(
-    steps.map((step) => [
-      step.id,
-      assignScene({ language: source.language, seed: `${seed}:${step.id}`, step }),
-    ]),
-  );
-
-  return { ...lesson, steps: lesson.steps.map((step) => assigned.get(step.id) ?? step) };
+  return { ...lesson, steps: lesson.steps.map((step) => full.get(step.id) ?? step) };
 }
 
 /**

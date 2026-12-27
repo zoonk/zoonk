@@ -1,6 +1,7 @@
-import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { sortCard } from "../_test-utils/activity-player";
 import { allowMicrophone } from "../_test-utils/microphone";
 import {
   type Actions,
@@ -191,16 +192,13 @@ describe("exact lesson mistake practice", () => {
   it("keeps a replay's cards still while waiting for the grade and when it arrives", async () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<Actions["answer"]>>>();
     const answer = vi.fn<Actions["answer"]>().mockReturnValue(pending.promise);
-    const content = engineModeFixtures.board.place;
+    const content = activityContentFixtures.categorize;
     openPractice(activityStep({ content }), { answer });
 
-    await page.getByRole("button", { name: /^Posters/u }).click();
-    await page.getByRole("button", { name: /^Done/u }).click();
-    await page.getByRole("button", { name: /^Badges/u }).click();
-    await page.getByRole("button", { name: /^To do/u }).click();
-    await page.getByRole("button", { name: /^Invitations/u }).click();
-    await page.getByRole("button", { name: /^Doing/u }).click();
-    const card = page.getByText(/^Badges/u);
+    await sortCard({ group: "Same substance", item: "Burning wood" });
+    await sortCard({ group: "Same substance", item: "Melting ice" });
+    await sortCard({ group: "New substance", item: "Rusting iron" });
+    const card = page.getByText(/^Burning wood/u);
     const top = card.element().getBoundingClientRect().top;
     await page.getByRole("button", { name: /^Check/u }).click();
 

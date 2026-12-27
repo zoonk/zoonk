@@ -7,6 +7,7 @@ import {
   choiceCheck,
   exampleData,
   numericCheck,
+  samplePractice,
 } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { parseStepContent } from "../steps/contract/step-contract";
@@ -119,7 +120,7 @@ describe(validateActivity, () => {
         },
         variables: [{ initial: 1, label: "Length", max: 3, min: 1, name: "length", step: 1 }],
       },
-      practice: fixtures.sheet.practice,
+      practice: samplePractice,
       prompt: "Measure the line.",
       template: "formulaModel",
     });

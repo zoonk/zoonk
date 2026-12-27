@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
@@ -15,10 +16,7 @@ import { updateMistakePracticePlace } from "./update-mistake-practice-place";
 
 describe(updateMistakePracticePlace, () => {
   it("reopens a notebook placement and then the saved correction until Continue", async () => {
-    const content = {
-      ...activityContentFixtures.categorize,
-      practice: activityContentFixtures.sheet.practice,
-    };
+    const content = { ...activityContentFixtures.categorize, practice: samplePractice };
 
     const { lesson, user, steps } = await setupPlayableLesson({
       steps: [{ content, kind: "activity" }],
