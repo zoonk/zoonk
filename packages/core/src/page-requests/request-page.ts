@@ -88,7 +88,7 @@ export async function requestPage({
 
   if (
     page &&
-    (page.complete || !finish) &&
+    (page.missing === null || !finish) &&
     !(await bringsNewNotice({ input: parsed.data, page }))
   ) {
     return { page, status: "exists" };

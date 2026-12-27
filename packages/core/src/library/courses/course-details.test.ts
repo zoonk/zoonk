@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
 import { blueprintStructure, subject } from "../exams/_test-utils/exam-structure";
 import { details, outlinedCourse, provenance } from "./_test-utils/course-details";
-import { writeCourseDetails } from "./course-details";
+import { listCoursesWithoutSearchText, writeCourseDetails } from "./course-details";
 
 const storedLandingPage = {
   audience: ["Nurses"],
@@ -62,6 +62,31 @@ describe(writeCourseDetails, () => {
     });
 
     expect(stored.categories.map((item) => item.category)).toStrictEqual(["health", "science"]);
+  });
+
+  it("gives a page written before search titles only its search text, keeping staff's copy", async () => {
+    const organization = await aiOrganizationFixture();
+
+    const course = await outlinedCourse({
+      description: "What a blood test says.",
+      isPublished: true,
+      landingPage: storedLandingPage,
+      organizationId: organization.id,
+      visibility: "public",
+    });
+
+    await courseCategoryFixture({ category: "health", courseId: course.id });
+
+    await expect(listCoursesWithoutSearchText()).resolves.toContain(course.id);
+    await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("written");
+
+    await expect(readCourse(course.id)).resolves.toMatchObject({
+      description: "What a blood test says.",
+      landingPage: { ...storedLandingPage, search: details.landingPage.search },
+    });
+
+    await expect(listCoursesWithoutSearchText()).resolves.not.toContain(course.id);
+    await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("skipped");
   });
 
   it("writes the description, landing copy and categories of a new shared course from its outline", async () => {

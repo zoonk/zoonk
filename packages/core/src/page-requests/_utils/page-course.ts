@@ -3,12 +3,17 @@ import { type Course, db, isListedCourse } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { MASTERY_LEVELS } from "../../library/courses/course-levels";
 import { isWholeCourse } from "../../library/courses/whole-course";
+import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { listPageOpenings } from "../page-openings";
 
 export type RequestedPage = {
-  /** Nothing is left to make: it's listed, its copy and art are there and no level is missing. */
-  complete: boolean;
   id: string;
   language: string;
+  /**
+   * What's left to make: the page's copy, art or a level, then the lessons people who start from it
+   * open on. Null when it's whole.
+   */
+  missing: "lessons" | "page" | null;
   /** Anyone can open it now. */
   open: boolean;
   slug: string;
@@ -26,6 +31,19 @@ function teachesEveryLevel(
     isWholeCourse(course) ||
     MASTERY_LEVELS.every((level) => levels.has(level))
   );
+}
+
+/** An exam's subjects are outlined with its lessons, so with none to open on it isn't whole. */
+async function hasOpeningLessons(course: Course): Promise<boolean> {
+  if (course.instrument !== null) {
+    return true;
+  }
+
+  const openings = await listPageOpenings(course);
+  const lessonIds = openings.flatMap(({ lessonId }) => lessonId ?? []);
+  const states = await getLessonGenerationStates(lessonIds);
+
+  return lessonIds.length > 0 && lessonIds.every((id) => states.get(id)?.status === "ready");
 }
 
 /** The page people reach by this course: the one the catalog lists in its place, when it does. */
@@ -46,17 +64,21 @@ export async function readRequestedPage(courseId: string): Promise<RequestedPage
     return readRequestedPage(course.listedAsId);
   }
 
+  const isWhole =
+    isListedCourse(course) &&
+    // Code writes an instrument's page and draws its art.
+    (course.instrument !== null ||
+      (course.landingPage !== null &&
+        // A language course shows its flag.
+        (course.imageUrl !== null || course.targetLanguage !== null) &&
+        teachesEveryLevel(course, course.courseChapters)));
+
+  const missing = isWhole && !(await hasOpeningLessons(course)) ? "lessons" : null;
+
   return {
-    complete:
-      isListedCourse(course) &&
-      // Code writes an instrument's page and draws its art.
-      (course.instrument !== null ||
-        (course.landingPage !== null &&
-          // A language course shows its flag.
-          (course.imageUrl !== null || course.targetLanguage !== null) &&
-          teachesEveryLevel(course, course.courseChapters))),
     id: course.id,
     language: course.language,
+    missing: isWhole ? missing : "page",
     open: course.isPublished,
     slug: course.slug,
     title: course.title,

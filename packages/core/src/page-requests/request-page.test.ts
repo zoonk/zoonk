@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -44,8 +44,16 @@ async function libraryCourse(name: string, levels = MASTERY_LEVELS) {
     visibility: "public",
   });
 
-  await courseBandsFixture({ courseId: course.id, levels });
-  return course;
+  const bands = await courseBandsFixture({ courseId: course.id, levels });
+
+  return { ...course, lessonIds: bands.map(({ lesson }) => lesson.id) };
+}
+
+function writeLessons(lessonIds: string[]) {
+  return db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(matching.lessons({ id: { in: lessonIds } }));
 }
 
 async function readRequest(name: string) {
@@ -93,16 +101,29 @@ describe("asking for a page", () => {
 
   it("gives back a course that exists without a passkey or a run, and says when it isn't finished", async () => {
     const [whole, partial] = [newName(), newName()];
-    await Promise.all([libraryCourse(whole), libraryCourse(partial, ["beginner"])]);
+
+    const [{ lessonIds }] = await Promise.all([
+      libraryCourse(whole),
+      libraryCourse(partial, ["beginner"]),
+    ]);
+
     await signInStaffWithPasskey();
 
+    // Whoever starts from it would wait for a first lesson nobody wrote.
     await expect(requestPage({ input: courseInput(whole) })).resolves.toMatchObject({
-      page: { complete: true, open: true, title: whole },
+      page: { missing: "lessons", open: true },
+      status: "exists",
+    });
+
+    await writeLessons(lessonIds);
+
+    await expect(requestPage({ input: courseInput(whole) })).resolves.toMatchObject({
+      page: { missing: null, open: true, title: whole },
       status: "exists",
     });
 
     await expect(requestPage({ input: courseInput(partial) })).resolves.toMatchObject({
-      page: { complete: false, open: true },
+      page: { missing: "page", open: true },
       status: "exists",
     });
 

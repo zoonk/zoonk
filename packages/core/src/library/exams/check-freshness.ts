@@ -51,7 +51,8 @@ export type FreshnessCheck =
       status: "scheduled";
     };
 
-const NEXT_NOTICE_SEARCH_DAYS = 7;
+/** Less often for an exam with only a page, which nobody is waiting on. */
+const NEXT_NOTICE_SEARCH_DAYS = { page: 30, waiting: 7 } as const;
 
 async function refreshSafely({ sourceId, readScan }: { sourceId: string; readScan?: ReadScan }) {
   const { data, error } = await safeAsync(() => refreshWebSource(sourceId, readScan));
@@ -132,7 +133,8 @@ async function searchNextNotice({
     hasExamPage(examBlueprintId),
   ]);
 
-  const nextCheckAt = waiting > 0 || hasPage ? addDays(now, NEXT_NOTICE_SEARCH_DAYS) : null;
+  const days = NEXT_NOTICE_SEARCH_DAYS[waiting > 0 ? "waiting" : "page"];
+  const nextCheckAt = waiting > 0 || hasPage ? addDays(now, days) : null;
 
   foundRow(
     await db

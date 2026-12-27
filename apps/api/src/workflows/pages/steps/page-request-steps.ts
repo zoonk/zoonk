@@ -8,7 +8,8 @@ import {
   readRequestedPage,
 } from "@zoonk/core/page-requests/_utils/page-course";
 import { findOrCreateExamPage } from "@zoonk/core/page-requests/exam-page-row";
-import { findPageOpening } from "@zoonk/core/page-requests/find-page-opening";
+import { listExamsWithoutPage } from "@zoonk/core/page-requests/exams-without-page";
+import { type PageOpening, readPageOpenings } from "@zoonk/core/page-requests/page-openings";
 import {
   beginPageRequest,
   listOwedPageRequests,
@@ -111,7 +112,14 @@ export async function publishPageStep(courseId: string): Promise<void> {
   await publishPage(courseId);
 }
 
-export async function findPageOpeningStep(courseId: string): Promise<string | null> {
+export async function readPageOpeningsStep(courseId: string): Promise<PageOpening[]> {
   "use step";
-  return findPageOpening(courseId);
+  return readPageOpenings(courseId);
+}
+
+export async function listExamsWithoutPageStep(
+  input?: Parameters<typeof listExamsWithoutPage>[0],
+): ReturnType<typeof listExamsWithoutPage> {
+  "use step";
+  return listExamsWithoutPage(input);
 }

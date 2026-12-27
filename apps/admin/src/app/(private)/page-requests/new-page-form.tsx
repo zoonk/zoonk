@@ -155,6 +155,15 @@ function toFields(draft: PageDraft | undefined): PageFields {
   };
 }
 
+/** What's already there says whether it's worth finishing before anyone is sent to it. */
+function getFoundState(missing: FoundPage["missing"]): string {
+  if (missing === "lessons") {
+    return "Already here, first lessons not written";
+  }
+
+  return missing ? "Already here, not finished" : "Already here";
+}
+
 type FormState = AdminActionState & { found: FoundPage | null };
 
 /** What's already there, where the button was about to make it again. */
@@ -166,9 +175,7 @@ function FoundPageRow({ page }: { page: FoundPage }) {
     >
       <span className="min-w-0">
         <span className="block font-medium text-balance wrap-break-word">{page.title}</span>
-        <span className="text-muted-foreground block text-xs">
-          {page.complete ? "Already here" : "Already here, not finished"}
-        </span>
+        <span className="text-muted-foreground block text-xs">{getFoundState(page.missing)}</span>
       </span>
       {page.link && <CopyLinkButton link={page.link} name={page.title} />}
     </div>
@@ -258,7 +265,7 @@ export function NewPageForm({
 
       <DrawerFooter>
         {found?.link ? (
-          <OpenPageButton isMain={found.complete} link={found.link} />
+          <OpenPageButton isMain={found.missing === null} link={found.link} />
         ) : (
           <DrawerClose
             render={
@@ -268,7 +275,7 @@ export function NewPageForm({
             }
           />
         )}
-        {!found?.complete && (
+        {found?.missing !== null && (
           <EnterButton busy={isSending} type="submit">
             {found ? "Finish the page" : "Make the page"}
           </EnterButton>

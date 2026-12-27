@@ -20,7 +20,7 @@ export async function beginPageRequest({
 
 /**
  * Only the run that holds the request writes its outcome. `owes` keeps it owed while the page is up
- * but its opening lesson isn't written, so the daily sweep finishes one a crash cut short.
+ * but a lesson people open it on isn't written, so the daily sweep tries that lesson again.
  */
 export async function settlePageRequest({
   courseId,

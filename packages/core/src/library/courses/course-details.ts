@@ -4,11 +4,12 @@ import {
   type CourseDetailsParams,
   generateCourseDetails,
 } from "@zoonk/ai/tasks/courses/course-details";
-import { asc, db, eq, foundRow, tables } from "@zoonk/db";
+import { asc, db, eq, foundRow, jsonAt, sql, tables } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
+import { parseCourseSearchText } from "../../courses/course-landing-page";
 import { listExamPageSubjects } from "../../exams/page/exam-page-subjects";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { findOrCreateLanguageCourse } from "../curriculum/find-or-create-goal-course";
@@ -58,11 +59,22 @@ async function listPromptChapters(course: DetailsCourse): Promise<CourseDetailsP
 
 type DetailsCourse = NonNullable<Awaited<ReturnType<typeof findCourse>>>;
 
+/** Code words an instrument's page, and a company's courses are found through its own pages. */
+function lacksSearchText({ instrument, landingPage, organization }: DetailsCourse): boolean {
+  return (
+    landingPage !== null &&
+    instrument === null &&
+    organization?.slug === AI_ORG_SLUG &&
+    parseCourseSearchText(landingPage) === null
+  );
+}
+
 function findMissingDetails(course: DetailsCourse) {
   return {
     categories: course.categories.length === 0,
     description: !course.description,
     landingPage: course.landingPage === null,
+    search: lacksSearchText(course),
   };
 }
 
@@ -81,6 +93,7 @@ function needsModel({ course, missing }: { course: DetailsCourse; missing: Missi
   return (
     missing.description ||
     missing.landingPage ||
+    missing.search ||
     (missing.categories && getFormatCategories(course).length === 0)
   );
 }
@@ -155,6 +168,10 @@ async function saveMissingDetails({
           ...(listedAsId && { listedAsId }),
           ...(missing.description && details && { description: details.description }),
           ...(missing.landingPage && details && { landingPage: details.landingPage }),
+          ...(missing.search &&
+            details?.landingPage.search && {
+              landingPage: sql`jsonb_set(${tables.courses.landingPage}, '{search}', ${JSON.stringify(details.landingPage.search)}::jsonb)`,
+            }),
           ...(missing.landingPage && generated && toDetailsProvenanceData(generated.provenance)),
           updatedAt: new Date(),
         })
@@ -191,7 +208,7 @@ export async function writeCourseDetails({
 
   const missing = findMissingDetails(course);
 
-  if (!missing.categories && !missing.description && !missing.landingPage) {
+  if (!Object.values(missing).some(Boolean)) {
     return "skipped";
   }
 
@@ -210,4 +227,26 @@ export async function writeCourseDetails({
   await saveMissingDetails({ course, generated, missing });
 
   return "written";
+}
+
+const SEARCH_TEXTS_A_DAY = 100;
+
+/** Internal workflow bridge. Pages written before they had a search title, for the daily sweep. */
+export async function listCoursesWithoutSearchText(): Promise<string[]> {
+  const courses = await db.query.courses.findMany({
+    columns: { id: true },
+    limit: SEARCH_TEXTS_A_DAY,
+    orderBy: { createdAt: "desc" },
+    where: {
+      RAW: (row) => jsonAt(row.landingPage, ["search"]).isNull(),
+      instrument: { isNull: true },
+      isPublished: true,
+      landingPage: { isNotNull: true },
+      listedAsId: { isNull: true },
+      organization: { slug: AI_ORG_SLUG },
+      visibility: "public",
+    },
+  });
+
+  return courses.map(({ id }) => id);
 }

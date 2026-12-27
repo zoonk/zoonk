@@ -9,7 +9,7 @@ import { readBlockPayload } from "../../sessions/block-payload";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
 import { findLessonFinishes } from "../_utils/lesson-finishes";
-import { type PlanContext } from "../_utils/plan-context";
+import { type PathContext } from "../_utils/plan-context";
 import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { loadPlannerExamFacts, loadPlannerInputs } from "../_utils/planner-inputs";
 import { loadQuickBaseLessons } from "../_utils/quick-bases";
@@ -46,7 +46,7 @@ async function hasOldPracticeOpen({
   context,
 }: {
   client: TransactionClient;
-  context: PlanContext;
+  context: PathContext;
 }): Promise<boolean> {
   if (context.items.some((item) => item.stage !== null)) {
     return false;
@@ -123,7 +123,7 @@ export async function loadSavedPathBases({
   now,
 }: {
   blueprint: LearnerExamBlueprint | null;
-  context: PlanContext;
+  context: PathContext;
   now: Date;
 }) {
   const { goal, state } = context;
@@ -178,7 +178,7 @@ export async function loadPathInputs({
   wording,
 }: {
   client?: TransactionClient;
-  context: PlanContext;
+  context: PathContext;
   known?: {
     resolved: PlanState["graph"];
     sources: NonNullable<Parameters<typeof loadPlannerInputs>[0]["sources"]>;
