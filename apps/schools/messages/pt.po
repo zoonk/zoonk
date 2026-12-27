@@ -11971,7 +11971,7 @@ msgstr "Frequência"
 #: src/components/student/student-days.tsx
 msgctxt "8R0PHU"
 msgid "{away, number} away, {late, number} late"
-msgstr "{away, plural, one {# falta} other {# faltas}}, {late, plural, one {# atraso} other {# atrasos}}"
+msgstr "{away, plural, =0 {# faltas} one {# falta} other {# faltas}}, {late, plural, =0 {# atrasos} one {# atraso} other {# atrasos}}"
 
 #: src/components/student/student-days.tsx
 msgctxt "m0BHUW"
