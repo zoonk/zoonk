@@ -9,6 +9,13 @@
     <string name="school_today_open_class">Open the class</string>
     <!-- [button] Opens a test somebody else made, for a teacher to pick paper or screens and a day. -->
     <string name="school_today_test_choose">Choose how</string>
+    <!-- How many classes finished a test, of all that have it. -->
+    <plurals name="school_today_classes_done">
+        <item quantity="one">%1$d of %2$d class</item>
+        <item quantity="other">%1$d of %2$d classes</item>
+    </plurals>
+    <!-- To whoever made a test: a teacher says the answer key of one of its questions is wrong. -->
+    <string name="school_today_key_to_check">Answer key to check</string>
     <string name="school_today_no_internet">No internet</string>
     <string name="school_today_attendance">Attendance</string>
     <!-- How many students are here, of how many in the class. -->

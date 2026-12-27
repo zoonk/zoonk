@@ -22,6 +22,39 @@
         }
       }
     },
+    "%lld of %lld classes" : {
+      "comment" : "How many classes finished a test, of all that have it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg class"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg classes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "A question in “%@” has a wrong answer key, %@" : {
       "localizations" : {
         "en" : {
@@ -36,6 +69,9 @@
       "comment" : "Starts setting up the person's own school."
     },
     "All done" : {},
+    "Answer key to check" : {
+      "comment" : "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
+    },
     "At school" : {},
     "Attendance" : {},
     "Attendance not taken, %@" : {},

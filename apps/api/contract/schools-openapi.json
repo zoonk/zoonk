@@ -4078,6 +4078,78 @@
         }
       }
     },
+    "/schools/openTownTests": {
+      "post": {
+        "operationId": "openTownTests",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Open town tests",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenTownTestsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OpenTownTestsOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/pickBuddy": {
       "post": {
         "operationId": "pickBuddy",
@@ -13459,6 +13531,45 @@
         ],
         "additionalProperties": false
       },
+      "KeyToCheck": {
+        "type": "object",
+        "properties": {
+          "gradeName": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "roundId": {
+            "type": "string"
+          },
+          "roundTestId": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "gradeName",
+          "languages",
+          "roundId",
+          "roundTestId",
+          "subjectName"
+        ],
+        "additionalProperties": false
+      },
       "KeyboardTarget": {
         "oneOf": [
           {
@@ -21424,6 +21535,33 @@
         },
         "required": [
           "assignmentId"
+        ],
+        "additionalProperties": false
+      },
+      "OpenTownTestsInput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "OpenTownTestsOutput": {
+        "type": "object",
+        "properties": {
+          "keysToCheck": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeyToCheck"
+            }
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TownTest"
+            }
+          }
+        },
+        "required": [
+          "keysToCheck",
+          "tests"
         ],
         "additionalProperties": false
       },
@@ -47551,6 +47689,52 @@
           "max",
           "min",
           "year"
+        ],
+        "additionalProperties": false
+      },
+      "TownTest": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "of": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "roundId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "done",
+          "firstDay",
+          "lastDay",
+          "of",
+          "roundId",
+          "title",
+          "today"
         ],
         "additionalProperties": false
       },

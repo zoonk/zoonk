@@ -42,6 +42,11 @@ public struct SchoolPerson: Codable, Hashable, Sendable {
 
   /// Someone's own children go to one of the schools, a teacher's too.
   public var hasFamily: Bool { schools.contains(where: \.isFamily) }
+
+  /// They work at a town's office, which follows the tests its schools take.
+  public var followsTownTests: Bool {
+    schools.contains { $0.isTown && $0.areas["rounds"] != nil }
+  }
 }
 
 /// A school somebody belongs to, and what's theirs there.
@@ -68,6 +73,8 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
   public let color: String?
   public let crestURL: URL?
   public let isFamily: Bool
+  /// A town's or a group's own office, and none of its schools.
+  public let isTown: Bool
   /// Families, messages and records: a school we haven't confirmed keeps none.
   public let keepsRecords: Bool
   /// Whose country's words, marks and terms it uses.
@@ -78,8 +85,8 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
 
   public init(
     id: String, name: String, personID: String, color: String? = nil, crestURL: URL? = nil,
-    isFamily: Bool = false, keepsRecords: Bool = true, place: String, roles: [Role] = [],
-    timeZone: String, areas: [String: Access] = [:]
+    isFamily: Bool = false, isTown: Bool = false, keepsRecords: Bool = true, place: String,
+    roles: [Role] = [], timeZone: String, areas: [String: Access] = [:]
   ) {
     self.id = id
     self.name = name
@@ -87,6 +94,7 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
     self.color = color
     self.crestURL = crestURL
     self.isFamily = isFamily
+    self.isTown = isTown
     self.keepsRecords = keepsRecords
     self.place = place
     self.roles = roles

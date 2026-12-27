@@ -26,9 +26,15 @@ import { listRoundCopies } from "./list-copies";
 import { listRoundRooms } from "./list-rooms";
 import { readProgress } from "./round-progress";
 import { seeRound, seeRoundTest } from "./see-round";
+import { openTownTests } from "./town-tests";
 
 const SIXTH = { grade: "6", name: "6A", students: [ANA, BO], subjects: ["math"] } as const;
 const WHEN = { day: ROUND_DAY, ends: null, starts: null };
+
+async function openOnPhone() {
+  const answer = await openTownTests.run({}, { files: [] });
+  return answer.status === "ready" ? answer.data : null;
+}
 
 describe("what a town's test shows, and to whom", () => {
   let town: Awaited<ReturnType<typeof makeTown>>;
@@ -191,6 +197,29 @@ describe("what a town's test shows, and to whom", () => {
     await expect(
       changeSchool(changeTestDay, { assignmentId, day: "2026-09-21" }),
     ).resolves.toMatchObject({ reason: "outOfRound" });
+  });
+
+  it("tells a town's office on its phone how far its tests are and which keys to look at, and nobody else", async () => {
+    await giveOnScreens();
+    await sit(ANA);
+    await sit(BO);
+    await school.asTeacher();
+    const { questions } = await ready(askSchool(seeTest, { assignmentId }));
+    const questionId = questions[0]?.id ?? "";
+    await ready(changeSchool(tellOffice, { assignmentId, questionId, right: 0 }));
+
+    await expect(openOnPhone()).resolves.toStrictEqual({ keysToCheck: [], tests: [] });
+
+    await town.signIn();
+
+    await expect(openOnPhone()).resolves.toMatchObject({
+      keysToCheck: [{ gradeName: { en: "Grade 6" }, roundId, subjectName: { en: "Mathematics" } }],
+      tests: [{ done: 1, lastDay: LAST_DAY, of: 1, roundId, title: "March test" }],
+    });
+
+    vi.setSystemTime(new Date("2026-09-19T15:00:00Z"));
+
+    await expect(openOnPhone()).resolves.toStrictEqual({ keysToCheck: [], tests: [] });
   });
 
   it("never lets a class or a student go on past the last day, when its answers are out", async () => {

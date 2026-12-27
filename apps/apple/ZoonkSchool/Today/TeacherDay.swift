@@ -18,6 +18,8 @@ struct TeacherDay: View {
   let read: TeacherToday
   /// The day is the one this device had.
   let isOffline: Bool
+  /// Something else on the page is to do, so an empty day says nothing.
+  var hasMore = false
 
   /// With what this device took since it was read, sent or not.
   private var today: TeacherToday {
@@ -96,7 +98,7 @@ struct TeacherDay: View {
     }
 
     if day.current.isEmpty, today.next == nil, day.later.isEmpty, toCheck == 0,
-      firstTest == nil
+      firstTest == nil, !hasMore
     {
       Section {
         Text(
@@ -310,7 +312,7 @@ extension RoundTest {
   }
 }
 
-/// A test many classes take: its days, its class, and the page where its teacher says how.
+/// A test many classes take, waiting for this teacher to say how.
 private struct RoundTestCard: View {
   let test: RoundTest
   let school: ClassCard.School?
@@ -323,31 +325,18 @@ private struct RoundTestCard: View {
   }
 
   var body: some View {
-    TopCard {
-      FlowLayout(spacing: 10) {
-        Label {
-          Text(verbatim: test.days).foregroundStyle(.mutedForeground)
-        } icon: {
-          Image(systemName: "list.clipboard")
-        }
-        .typeStyle(.body)
-        if let school {
-          SchoolCrest(
-            name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
-        }
+    TestCard(
+      days: test.days, title: test.title, about: Text(verbatim: about),
+      action: Text(
+        "Choose how", tableName: "Today",
+        comment:
+          "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
+      ), page: WebAddress.school("tests/\(test.assignmentId)")
+    ) {
+      if let school {
+        SchoolCrest(
+          name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
       }
-      Text(verbatim: test.title).typeStyle(.heroTitle)
-      Text(verbatim: about).typeStyle(.body).foregroundStyle(.mutedForeground)
-      WebPageButton(
-        words: Text(
-          "Choose how", tableName: "Today",
-          comment:
-            "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
-        ), page: WebAddress.school("tests/\(test.assignmentId)")
-      )
-      .buttonStyle(.mainAction)
-      .controlSize(.large)
-      .buttonSizing(.flexible)
     }
   }
 }

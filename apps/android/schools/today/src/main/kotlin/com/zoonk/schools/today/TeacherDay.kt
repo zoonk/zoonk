@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
@@ -66,8 +65,6 @@ import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.showClockTime
 import com.zoonk.schools.ui.showComingDay
-import com.zoonk.schools.ui.showNearDay
-import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.Instant
 import java.time.LocalDate
@@ -84,6 +81,8 @@ internal fun TeacherDay(
     isOffline: Boolean,
     howItWent: HowItWentViewModel,
     navigator: SchoolNavigator,
+    /** Something else on the page is to do, so an empty day says nothing. */
+    hasMore: Boolean = false,
 ) {
     var aboutKey by rememberSaveable { mutableStateOf<String?>(null) }
     val now by rememberNow()
@@ -141,7 +140,7 @@ internal fun TeacherDay(
         NextClassCard(next, schoolOf(next.schoolId), now.atZone(ZoneId.of(zone)).toLocalDate())
     }
 
-    if (day.current.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0 && firstTest == null) {
+    if (day.current.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0 && firstTest == null && !hasMore) {
         Text(
             stringResource(if (today.hasClasses) R.string.school_today_no_classes else R.string.school_today_nothing_waiting),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -178,7 +177,7 @@ private fun ToCheck(
                 DayRow(
                     it.title,
                     R.drawable.ic_assignment,
-                    factsLine(it.className, showDays(it)),
+                    factsLine(it.className, showRoundDays(it.firstDay, it.lastDay, it.today)),
                     inBrowser = true,
                     onOpen = { openSchoolPage("tests/${it.assignmentId}") },
                 )
@@ -230,48 +229,19 @@ private fun ToCheck(
     DaySection(stringResource(R.string.school_today_waiting), rows) { it() }
 }
 
-/** The days a class can still take it on. */
-@Composable
-private fun showDays(test: RoundTestToGive): String {
-    val today = test.today.toJavaLocalDate()
-    val last = test.lastDay.toJavaLocalDate()
-    return showTestDays(showNearDay(last, today), last, test.firstDay.toJavaLocalDate(), today)
-}
-
-/** A test many classes take: its days, its class, and the page where its teacher says how. */
+/** A test many classes take, waiting for this teacher to say how. */
 @Composable
 private fun RoundTestCard(
     test: RoundTestToGive,
     school: ShownSchool?,
-) {
-    val locale = currentLocale()
-    val openSchoolPage = rememberOpenSchoolPage()
-    TopCard {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            MarkIcon(R.drawable.ic_assignment)
-            Text(showDays(test), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
-        }
-        Text(test.title, style = MaterialTheme.typography.headlineSmall)
-        Text(
-            factsLine(test.className, test.subjectName?.readName(locale.language, test.languages)),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Button(
-            { openSchoolPage("tests/${test.assignmentId}") },
-            Modifier.fillMaxWidth(),
-            trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
-            size = ButtonSize.Large,
-        ) {
-            Text(stringResource(R.string.school_today_test_choose))
-        }
-    }
-}
+) = TestCard(
+    days = showRoundDays(test.firstDay, test.lastDay, test.today),
+    title = test.title,
+    about = factsLine(test.className, test.subjectName?.readName(currentLocale().language, test.languages)),
+    action = stringResource(R.string.school_today_test_choose),
+    page = "tests/${test.assignmentId}",
+    school = school,
+)
 
 @Composable
 private fun ClassCard(
