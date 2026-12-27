@@ -1,18 +1,19 @@
-import { formatPriceUnits } from "@/components/site/format-price-units";
 import { Prices } from "@/components/site/prices";
 import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
 import { TALK_HREF, TalkField } from "@/components/site/talk-field";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { PRICES, type PriceCurrency } from "@zoonk/core/schools/billing/prices";
+import { getPrices } from "@zoonk/core/schools/billing/get-prices";
+import { findPrices } from "@zoonk/core/schools/billing/prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { em } from "@zoonk/ui/components/poster-field";
+import { formatPrice } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
-export async function getPricingMetadata(currency: PriceCurrency): Promise<Metadata> {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-  const { school, schoolAndLessons } = PRICES[currency];
+export async function getPricingMetadata(visitorCurrency: string): Promise<Metadata> {
+  const [t, locale, prices] = await Promise.all([getExtracted(), getAppLocale(), getPrices()]);
+  const { currency, school, schoolAndLessons } = findPrices(prices, visitorCurrency);
 
   return getPageMetadata({
     description: t({
@@ -20,8 +21,8 @@ export async function getPricingMetadata(currency: PriceCurrency): Promise<Metad
       message:
         "{school} a student a month, or {lessons} with lessons and AI included. Try it for 30 days, and stop any month.",
       values: {
-        lessons: formatPriceUnits({ amount: schoolAndLessons, currency, locale }),
-        school: formatPriceUnits({ amount: school, currency, locale }),
+        lessons: formatPrice(schoolAndLessons, currency, locale),
+        school: formatPrice(school, currency, locale),
       },
     }),
     href: "/pricing",
@@ -154,7 +155,7 @@ async function PriceTalk() {
   );
 }
 
-export function PricingPage({ currency }: { currency: PriceCurrency }) {
+export function PricingPage({ currency }: { currency: string }) {
   return (
     <SitePage closing={<PriceTalk />} current="/pricing" tone="peach">
       <Prices first currency={currency} />

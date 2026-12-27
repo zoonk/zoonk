@@ -6,8 +6,10 @@ const ofSchool = { schoolId: uuidSchema() };
 
 /** What the schools app asks the API about a school's bill, since only the API has Stripe's key. */
 export const billAskSchema = z.discriminatedUnion("ask", [
-  z.strictObject({ ...ofSchool, ask: z.enum(["cardPage", "read", "renewAgain", "stop", "sync"]) }),
-  z.strictObject({ ...ofSchool, ask: z.literal("addLessons"), language: z.string() }),
+  z.strictObject({
+    ...ofSchool,
+    ask: z.enum(["addLessons", "cardPage", "read", "renewAgain", "stop", "sync"]),
+  }),
   z.strictObject({
     ...ofSchool,
     ask: z.literal("checkout"),

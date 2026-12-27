@@ -1,25 +1,26 @@
-import { BILLING_CURRENCIES } from "@zoonk/utils/currency";
 import { describe, expect, it } from "vitest";
-import { PRICES, getMonthPrice, getPriceCurrency } from "./prices";
+import { findPrices, getPriceCurrency, quoteMonth } from "./prices";
 
-describe(getMonthPrice, () => {
+const TABLE = {
+  brl: { currency: "brl", school: 400, schoolAndLessons: 1100 },
+  usd: { currency: "usd", school: 100, schoolAndLessons: 300 },
+};
+
+describe(quoteMonth, () => {
   it.each([
-    { bill: 6, currency: "usd", plan: "school", students: 3 },
-    { bill: 1800, currency: "usd", plan: "schoolAndLessons", students: 300 },
-    { bill: 125_000, currency: "brl", plan: "schoolAndLessons", students: 5000 },
+    { amount: 300, currency: "usd", plan: "school", students: 3 },
+    { amount: 5_500_000, currency: "brl", plan: "schoolAndLessons", students: 5000 },
+    // A country Stripe has no price in.
+    { amount: 90_000, currency: "clp", plan: "schoolAndLessons", students: 300 },
+    { amount: 100, currency: "usd", plan: "school", students: 0 },
   ] as const)(
-    "bills $students students in $currency $bill a month for $plan, whatever the size",
-    ({ bill, currency, plan, students }) => {
-      expect(getMonthPrice({ currency, plan, students }).bill).toBe(bill);
+    "bills $students students in $currency $amount a month for $plan",
+    ({ amount, currency, plan, students }) => {
+      expect(quoteMonth({ plan, prices: findPrices(TABLE, currency), students }).amount).toBe(
+        amount,
+      );
     },
   );
-
-  // Without one, a school there would pay in dollars what a learner pays in their own money.
-  it("has a price in every currency a learner pays in", () => {
-    expect(BILLING_CURRENCIES.filter((currency) => !Object.hasOwn(PRICES, currency))).toStrictEqual(
-      [],
-    );
-  });
 });
 
 describe(getPriceCurrency, () => {

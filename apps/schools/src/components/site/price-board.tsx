@@ -1,50 +1,44 @@
 "use client";
 
-import { type PriceCurrency, getMonthPrice } from "@zoonk/core/schools/billing/prices";
+import { type PlanPrices, quoteMonth } from "@zoonk/core/schools/billing/prices";
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlanLines, PlanPrice } from "@zoonk/ui/components/site-prices";
 import { cn } from "@zoonk/ui/lib/utils";
+import { formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { formatPriceUnits } from "./format-price-units";
 
 /** Sizes a slider can reach, from one class to a town, each a round number. */
 const SIZES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
 const FIRST_SIZE = 300;
 
-/** Writes the currency's own amounts, in the page's language. */
-function usePriceUnits(currency: PriceCurrency) {
-  const locale = useAppLocale();
-  return (amount: number) => formatPriceUnits({ amount, currency, locale });
-}
-
 /** One plan's price for a student, and its month for the school's size. */
 function PlanCard({
-  currency,
   href,
   lines,
   name,
   plan,
+  prices,
   students,
 }: {
-  currency: PriceCurrency;
   href: string;
   lines: readonly string[];
   name: string;
   plan: SchoolPlanName;
+  prices: PlanPrices;
   students: number;
 }) {
   const t = useExtracted("prices");
-  const price = usePriceUnits(currency);
-  const month = getMonthPrice({ currency, plan, students });
+  const locale = useAppLocale();
+  const { amount, currency, perStudent } = quoteMonth({ plan, prices, students });
 
   return (
     <div className="st-card st-plan flex flex-col">
       <h2 className="schools-plan-name">{name}</h2>
       <PlanPrice
-        amount={price(month.student)}
+        amount={formatPrice(perStudent, currency, locale)}
         per={t({
           description: "Beside a price: what it pays for, one student for one month.",
           message: "a student, a month",
@@ -54,7 +48,7 @@ function PlanCard({
         {t({
           description: "On a price card: a month for the number of students chosen above.",
           message: "{bill} a month",
-          values: { bill: price(month.bill) },
+          values: { bill: formatPrice(amount, currency, locale) },
         })}
       </p>
       <a className={cn("st-button", plan === "school" && "st-button-ghost")} href={href}>
@@ -110,11 +104,11 @@ function SizeSlider({
 /** The plans, for the size a visitor picks. */
 export function PriceBoard({
   href,
-  currency,
+  prices,
 }: {
   /** Where a school is set up. */
   href: string;
-  currency: PriceCurrency;
+  prices: PlanPrices;
 }) {
   const [students, setStudents] = useState(FIRST_SIZE);
   const t = useExtracted("prices");
@@ -135,8 +129,8 @@ export function PriceBoard({
             description: "The name of the plan that runs a school, without lessons for students.",
             message: "School",
           })}
-          currency={currency}
           plan="school"
+          prices={prices}
           students={students}
         />
         <PlanCard
@@ -155,8 +149,8 @@ export function PriceBoard({
             description: "The name of the plan that runs a school and teaches every student.",
             message: "School and lessons",
           })}
-          currency={currency}
           plan="schoolAndLessons"
+          prices={prices}
           students={students}
         />
       </div>

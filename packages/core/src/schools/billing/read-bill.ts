@@ -5,14 +5,14 @@ import { db, foundRow } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { listStripeInvoices } from "../../brands/billing/list-invoices";
 import { type SchoolBill } from "./bill-ask";
-import { quoteSchool } from "./card-plan";
+import { countBilled } from "./card-plan";
 import { findRunning, previewUpgrade } from "./change-card-plan";
-import { type SavedCardPlan, getId, getItem } from "./save-card-plan";
+import { type SavedCardPlan, getId, getItem, getStudentPrice } from "./save-card-plan";
 
 async function readRunning(running: SavedCardPlan): Promise<SchoolBill["running"]> {
   const { plan, schoolId, subscription } = running;
   const item = getItem(subscription);
-  const unit = item.price.unit_amount ?? 0;
+  const { currency, perStudent } = getStudentPrice(subscription);
   const quantity = item.quantity ?? 1;
 
   const { timeZone } = foundRow(
@@ -24,19 +24,19 @@ async function readRunning(running: SavedCardPlan): Promise<SchoolBill["running"
 
   const [customer, next, upgrade] = await Promise.all([
     stripeClient.customers.retrieve(getId(subscription.customer) ?? ""),
-    quoteSchool({ plan: plan.plan, schoolId }),
+    countBilled(schoolId),
     previewUpgrade(running),
   ]);
 
   return {
-    amount: unit * quantity,
-    currency: item.price.currency,
+    amount: perStudent * quantity,
+    currency,
     email: customer.deleted ? null : customer.email,
     isFailing: isUnpaid(subscription),
     isTrial: subscription.status === "trialing",
     lastDay: toDay(new Date(endsAt.getTime() - 1)),
-    next: { amount: next.amount, students: next.students },
-    perStudent: unit,
+    next: { amount: perStudent * next, students: next },
+    perStudent,
     plan: plan.plan,
     renewsOn: toDay(endsAt),
     stops: subscription.cancel_at_period_end || subscription.cancel_at !== null,

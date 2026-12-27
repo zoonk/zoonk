@@ -1,5 +1,6 @@
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
-import { type PriceCurrency } from "@zoonk/core/schools/billing/prices";
+import { getPrices } from "@zoonk/core/schools/billing/get-prices";
+import { findPrices } from "@zoonk/core/schools/billing/prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { em } from "@zoonk/ui/components/poster-field";
@@ -8,14 +9,8 @@ import { getExtracted } from "next-intl/server";
 import { PriceBoard } from "./price-board";
 
 /** `first` is the prices page's own first screen. */
-export async function Prices({
-  currency,
-  first = false,
-}: {
-  currency: PriceCurrency;
-  first?: boolean;
-}) {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+export async function Prices({ currency, first = false }: { currency: string; first?: boolean }) {
+  const [t, locale, prices] = await Promise.all([getExtracted(), getAppLocale(), getPrices()]);
 
   return (
     <SitePrices
@@ -27,7 +22,10 @@ export async function Prices({
         values: { em },
       })}
     >
-      <PriceBoard currency={currency} href={getPathname({ href: NEW_SCHOOL_PATH, locale })} />
+      <PriceBoard
+        href={getPathname({ href: NEW_SCHOOL_PATH, locale })}
+        prices={findPrices(prices, currency)}
+      />
     </SitePrices>
   );
 }

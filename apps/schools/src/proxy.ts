@@ -1,8 +1,8 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { DEFAULT_PRICE_CURRENCY } from "@zoonk/core/schools/billing/prices";
 import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
 import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
 import { routing } from "@zoonk/learner-web/i18n/routing";
+import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
@@ -44,7 +44,7 @@ const PRICED_PATH = new RegExp(
 function getPricedPathname(resolved: string, request: NextRequest): string | null {
   const { locale, page = "/home" } = PRICED_PATH.exec(resolved)?.groups ?? {};
   const currency = getVisitorCurrency(request.headers);
-  return locale && currency !== DEFAULT_PRICE_CURRENCY ? `/${locale}${page}/${currency}` : null;
+  return locale && currency !== DEFAULT_CURRENCY ? `/${locale}${page}/${currency}` : null;
 }
 
 /** It runs in every region ahead of the CDN's cache, far from the database, so it reads only the request. */

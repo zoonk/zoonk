@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { type FindPrice, type SubscriptionPreview, createPrices, toAmount } from "./fake-prices";
 import type Stripe from "stripe";
 
 type Row = Record<string, unknown> & { id: string; metadata: Record<string, string> };
@@ -29,18 +30,16 @@ function sumRefunds(refunds: readonly Row[], paymentIntent: string): number {
     .reduce((sum, refund) => sum + Number(refund.amount), 0);
 }
 
-type NewLine = {
-  price_data: { currency: string; product: string; unit_amount: number };
-  quantity: number;
-};
+/** Without a price, the line keeps the one it has. */
+type NewLine = { price?: string; quantity: number };
 
 type SubscriptionUpdate = Record<string, unknown> & {
   items?: NewLine[];
   metadata?: Record<string, string>;
 };
 
-function toLine({ price_data: price, quantity }: NewLine) {
-  return { price, quantity };
+function toLine({ price, quantity }: NewLine, find: FindPrice) {
+  return { ...(price && { price: find(price) }), quantity };
 }
 
 function getLine(row: Row): Record<string, unknown> {
@@ -53,8 +52,9 @@ function page<T>(data: T[]) {
 }
 
 type SchoolCheckout = Row & {
+  currency: string;
   customer: string;
-  line_items: [NewLine];
+  line_items: [{ price: string; quantity: number }];
   subscription_data: { metadata: Record<string, string>; trial_end?: number };
 };
 
@@ -79,27 +79,28 @@ function toCompanyPlan({
   };
 }
 
-function readUpdate(row: Row, { items, ...data }: SubscriptionUpdate) {
+function readUpdate(row: Row, { items, ...data }: SubscriptionUpdate, find: FindPrice) {
   const [line] = items ?? [];
 
   return {
     ...data,
-    items: line ? { data: [{ ...getLine(row), ...toLine(line) }] } : row.items,
+    items: line ? { data: [{ ...getLine(row), ...toLine(line, find) }] } : row.items,
     metadata: { ...row.metadata, ...data.metadata },
   };
 }
 
-function readPaid(row: Row) {
+function readPaid(row: Row, find: FindPrice) {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What `openCheckout` sent.
-  const { customer, line_items: lines, subscription_data: data } = row as SchoolCheckout;
-  const [{ price_data: price, quantity }] = lines;
+  const { currency, customer, line_items: lines, subscription_data: data } = row as SchoolCheckout;
+  const [{ price: priceId, quantity }] = lines;
+  const price = find(priceId);
   const start = Math.floor(Date.now() / 1000);
-  const amount = price.unit_amount * quantity;
+  const amount = toAmount({ currency, price, quantity });
   const isTrial = data.trial_end !== undefined;
 
   return {
     invoice: {
-      currency: price.currency,
+      currency,
       customer,
       payments: { data: isTrial ? [] : [paidNow(amount)] },
       status: "paid",
@@ -109,6 +110,7 @@ function readPaid(row: Row) {
       cancel_at: null,
       cancel_at_period_end: false,
       canceled_at: null,
+      currency,
       customer,
       ended_at: null,
       items: {
@@ -184,6 +186,7 @@ export function createFakeStripe() {
 
   const { change, forgetKeys, get, insert, ofCustomer } = createRows();
   const periodEnds = new Map<string, number>();
+  const prices = createPrices();
 
   const client = {
     checkout: {
@@ -218,6 +221,10 @@ export function createFakeStripe() {
     invoices: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.invoices, { ...input, billing_reason: "manual", status: "draft" }, options),
+      /** The whole difference, as on the month's first day. */
+      createPreview: async (input: SubscriptionPreview) => ({
+        amount_due: prices.compare(get(rows.subscriptions, input.subscription), input),
+      }),
       finalizeInvoice: async (id: string, input: Record<string, unknown> = {}) =>
         change(rows.invoices, id, { ...input, status: "open" }),
       list: ({ customer }: { customer: string }) => page(ofCustomer(rows.invoices, customer)),
@@ -232,7 +239,12 @@ export function createFakeStripe() {
         latest_charge: { amount_refunded: sumRefunds(rows.refunds, id) },
       }),
     },
-    prices: { list: async () => ({ data: [COMPANY_PRICE] }) },
+    prices: {
+      list: async ({ lookup_keys: keys }: { lookup_keys: string[] }) => {
+        const own = prices.list(keys);
+        return { data: own.length > 0 ? own : [COMPANY_PRICE] };
+      },
+    },
     products: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.products, input, options),
@@ -257,7 +269,7 @@ export function createFakeStripe() {
           : row;
       },
       update: async (id: string, data: SubscriptionUpdate) =>
-        change(rows.subscriptions, id, readUpdate(get(rows.subscriptions, id), data)),
+        change(rows.subscriptions, id, readUpdate(get(rows.subscriptions, id), data, prices.get)),
     },
   };
 
@@ -294,7 +306,7 @@ export function createFakeStripe() {
     forgetKeys,
     /** What Stripe makes once a school's checkout is paid. */
     payCheckout: (id: string) => {
-      const paid = readPaid(get(rows.checkouts, id));
+      const paid = readPaid(get(rows.checkouts, id), prices.get);
       const invoice = insert(rows.invoices, paid.invoice);
       const made = insert(rows.subscriptions, { ...paid.subscription, latest_invoice: invoice.id });
       change(rows.checkouts, id, { status: "complete", subscription: made.id });
@@ -316,6 +328,7 @@ export function createFakeStripe() {
       return invoice;
     },
     rows,
+    sell: prices.sell,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
       change(rows[list], id, data),
   };

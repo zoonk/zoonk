@@ -8,8 +8,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getSchoolsApp } from "../schools-app";
-import { quoteSchool, toLine, toMetadata } from "./card-plan";
-import { type SavedCardPlan, getId, getItem } from "./save-card-plan";
+import { countBilled, toMetadata } from "./card-plan";
+import { type SavedCardPlan, getId, getItem, getStudentPrice } from "./save-card-plan";
 import type Stripe from "stripe";
 
 /**
@@ -32,26 +32,18 @@ function getFailingSince(subscription: Stripe.Subscription): Date | null {
   return isUnpaid(subscription) ? toDate(getItem(subscription).current_period_start) : null;
 }
 
-/** The next month's bill, for whoever studies there now. It changes nothing that was paid. */
+/** The next month's bill, for whoever studies there now, at the price it has. It changes nothing that was paid. */
 async function countAgain({ plan, schoolId, subscription }: SavedCardPlan): Promise<boolean> {
-  const quote = await quoteSchool({ plan: plan.plan, schoolId });
-  const { price, quantity } = toLine(quote);
-  const item = getItem(subscription);
-  const isSame = item.quantity === quantity && item.price.unit_amount === price.unit_amount;
+  const students = await countBilled(schoolId);
+  const { id, quantity } = getItem(subscription);
 
-  if (isSame && plan.students === quote.students) {
+  if (quantity === students && plan.students === students) {
     return false;
   }
 
-  const product = getId(item.price.product);
-
-  if (!product) {
-    throw new Error(`Subscription ${subscription.id} has no product`);
-  }
-
   await stripeClient.subscriptions.update(subscription.id, {
-    items: [{ id: item.id, price_data: { ...price, product }, quantity }],
-    metadata: toMetadata({ ...plan, students: quote.students }),
+    items: [{ id, quantity: students }],
+    metadata: toMetadata({ ...plan, students }),
     proration_behavior: "none",
   });
 
@@ -82,7 +74,7 @@ async function claimNotice({
 
 async function sendNotice({
   notice,
-  saved: { plan, schoolId, subscription },
+  saved: { schoolId, subscription },
 }: {
   notice: Notice;
   saved: SavedCardPlan;
@@ -116,11 +108,12 @@ async function sendNotice({
     return;
   }
 
-  const { amount, currency, students } = await quoteSchool({ plan: plan.plan, schoolId });
+  const { currency, perStudent } = getStudentPrice(subscription);
+  const students = await countBilled(schoolId);
 
   await sendSchoolFirstPayment({
     ...about,
-    amount,
+    amount: perStudent * students,
     currency,
     on: parseIsoDay(getIsoDay({ now: toDate(getItem(subscription).current_period_end), timeZone })),
     students,

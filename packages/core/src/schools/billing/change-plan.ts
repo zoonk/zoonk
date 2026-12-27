@@ -42,9 +42,6 @@ async function makeChange({
   sent: PlanChange;
 }): Promise<BillAnswer> {
   switch (what) {
-    case "addLessons":
-      return askBill({ ask: "addLessons", language, schoolId });
-
     case "checkout":
       return askBill({
         ask: "checkout",
@@ -54,6 +51,7 @@ async function makeChange({
         schoolId,
       });
 
+    case "addLessons":
     case "cardPage":
     case "renewAgain":
     case "stop":

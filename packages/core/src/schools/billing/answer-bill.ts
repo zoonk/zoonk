@@ -15,7 +15,7 @@ export async function answerBill(input: BillAsk): Promise<BillAnswer> {
 
   switch (input.ask) {
     case "addLessons": {
-      const result = await addLessons(input);
+      const result = await addLessons(schoolId);
       return result === "done" ? {} : { problem: result };
     }
 

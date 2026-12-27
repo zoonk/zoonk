@@ -1,14 +1,9 @@
 import "server-only";
-import { stripeClient } from "@zoonk/auth/stripe/client";
 import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
-import { getTranslation } from "@zoonk/auth/translations/get-translations";
-import { db, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { countStudentsNow } from "../people/count-students";
-import { type SchoolPlanName } from "../plans/school-plan";
-import { type Quote, quoteMonth } from "./quote";
 import type Stripe from "stripe";
 
 /** What Stripe keeps of a school's plan. Whose it is, is still read from the customer. */
@@ -35,53 +30,7 @@ export function readCardPlan(object: { metadata: Stripe.Metadata | null }): Card
   return metadataSchema.safeParse(object.metadata).data ?? null;
 }
 
-/** From what our server knows: the school's place, and who studies there today unless they were counted. */
-export async function quoteSchool({
-  plan,
-  schoolId,
-  students,
-}: {
-  plan: SchoolPlanName;
-  schoolId: string;
-  students?: number;
-}): Promise<Quote> {
-  const { place } = foundRow(
-    await db.query.schools.findFirst({ columns: { place: true }, where: { id: schoolId } }),
-  );
-
-  return quoteMonth({ place, plan, students: students ?? (await countStudentsNow(schoolId)) });
-}
-
-/** One line on the invoice: students times one number. */
-export function toLine({ currency, perStudent, students }: Quote) {
-  return {
-    price: { currency, recurring: { interval: "month" as const }, unit_amount: perStudent },
-    quantity: students,
-  };
-}
-
-/**
- * What the invoice calls the plan, in the language it's bought in. Ours and not Checkout's own, which Stripe
- * archives once it's paid, so the same line can be counted again every month.
- */
-export async function makePlanProduct({
-  customer,
-  language,
-  plan,
-}: {
-  customer: string;
-  language: string;
-  plan: SchoolPlanName;
-}): Promise<string> {
-  const t = await getTranslation(language);
-
-  const { id } = await stripeClient.products.create(
-    {
-      description: t.schoolPlanBilled,
-      name: plan === "school" ? t.schoolPlanName : t.schoolLessonsPlanName,
-    },
-    { idempotencyKey: `school-product-${customer}-${plan}-${language}` },
-  );
-
-  return id;
+/** Whom a month's bill counts, at this moment. A school with nobody in it yet pays for one, and brings the rest. */
+export async function countBilled(schoolId: string): Promise<number> {
+  return Math.max(1, await countStudentsNow(schoolId));
 }

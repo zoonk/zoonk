@@ -13,7 +13,6 @@ import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
 import { RecordIdea } from "@/components/site/work-ideas";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { type PriceCurrency } from "@zoonk/core/schools/billing/prices";
 import { JsonLd, siteJsonLd } from "@zoonk/ui/components/json-ld";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
@@ -51,7 +50,7 @@ function HeroPieces() {
   );
 }
 
-export async function HomePage({ currency }: { currency: PriceCurrency }) {
+export async function HomePage({ currency }: { currency: string }) {
   const t = await getExtracted();
 
   return (

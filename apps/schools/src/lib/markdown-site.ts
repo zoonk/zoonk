@@ -1,16 +1,20 @@
-import { PRICES } from "@zoonk/core/schools/billing/prices";
 import { type MarkdownSite } from "@zoonk/page-markdown/site";
+import { formatPrice } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
+import { listPricedCurrencies } from "./price-currency";
 
-/** The prices in every currency, since the page shows the reader's own. */
-const getPriceFacts = () =>
-  Object.fromEntries(
-    Object.entries(PRICES).map(([currency, { school, schoolAndLessons }]) => [
+/** The prices in every currency, since the page shows the reader's own. Only the build that writes them needs Stripe. */
+async function getPriceFacts() {
+  const { readPrices } = await import("@zoonk/core/schools/billing/read-prices");
+
+  return Object.fromEntries(
+    Object.entries(await readPrices()).map(([currency, { school, schoolAndLessons }]) => [
       `price ${currency}`,
-      `School ${school}, School and lessons ${schoolAndLessons}, for each student each month`,
+      `School ${formatPrice(school, currency)}, School and lessons ${formatPrice(schoolAndLessons, currency)}, for each student each month`,
     ]),
   );
+}
 
 /**
  * The public pages an AI agent reads as Markdown (`@zoonk/page-markdown`), and `llms.txt`'s list.
@@ -43,6 +47,6 @@ export const MARKDOWN_SITE: MarkdownSite = {
     "/codes",
     "/today",
     // A page's copy in another currency, served at the page's address. The page itself gives every price here.
-    ...Object.keys(PRICES).flatMap((currency) => [`/home/${currency}`, `/pricing/${currency}`]),
+    ...listPricedCurrencies().flatMap((currency) => [`/home/${currency}`, `/pricing/${currency}`]),
   ],
 };

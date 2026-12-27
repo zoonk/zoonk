@@ -15,7 +15,7 @@ import { recordSecondStep } from "../access/second-step";
 import { seeContract } from "../plans/see-contract";
 import { makeNextYear } from "../years/next-year";
 import { openSchoolYear } from "../years/open-and-close";
-import { quoteSchool } from "./card-plan";
+import { countBilled } from "./card-plan";
 import { changeSchoolPlan } from "./change-plan";
 import { readBill } from "./read-bill";
 import { beginTrial } from "./start-trial";
@@ -44,12 +44,15 @@ function daysFromNow(days: number): Date {
 
 const toSeconds = (date: Date) => Math.floor(date.getTime() / 1000);
 
-/** A school in Oregon with its principal signed in, past the second step. */
-async function makeSchool({ students = STUDENTS as readonly (readonly [string, string])[] } = {}) {
+/** A school, in Oregon unless said, with its principal signed in, past the second step. */
+async function makeSchool({
+  place = "US-OR",
+  students = STUDENTS as readonly (readonly [string, string])[],
+} = {}) {
   const school = await makeOneSchool({
     classes: [{ grade: "6", name: "6A", students, subjects: ["math"] }],
     contract: null,
-    place: "US-OR",
+    place,
   });
 
   const { user, userId } = foundRow(
@@ -149,6 +152,9 @@ describe("a school that pays by card", () => {
   beforeEach(() => {
     fake = createFakeStripe();
     stripe.client = fake.client;
+    // Without a key, prices are made up and Stripe is never asked.
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_key");
+    onTestFinished(() => void vi.unstubAllEnvs());
     vi.mocked(sendEmail).mockClear();
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
   });
@@ -244,7 +250,7 @@ describe("a school that pays by card", () => {
 
     expect(sendEmail).toHaveBeenCalledOnce();
 
-    expect(JSON.stringify(vi.mocked(sendEmail).mock.calls)).toMatch(/\$4 a month.*\$12/u);
+    expect(JSON.stringify(vi.mocked(sendEmail).mock.calls)).toMatch(/\$6 a month.*\$14/u);
   });
 
   it("pays for its students when the trial ends, and keeps every day of it", async () => {
@@ -261,10 +267,7 @@ describe("a school that pays by card", () => {
     expect(getCheckout()).toMatchObject({
       line_items: [
         // Two students pay for two, whoever sends what.
-        {
-          price_data: { currency: "usd", recurring: { interval: "month" }, unit_amount: 600 },
-          quantity: 2,
-        },
+        { quantity: 2 },
       ],
       subscription_data: {
         metadata: { organizationId: schoolId, plan: "schoolAndLessons", students: "2" },
@@ -370,9 +373,7 @@ describe("a school that pays by card", () => {
       changeSchool(openSchoolYear, { yearId: next.status === "ready" ? next.data.yearId : "" }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await expect(quoteSchool({ plan: "school", schoolId: school.schoolId })).resolves.toMatchObject(
-      { students: STUDENTS.length },
-    );
+    await expect(countBilled(school.schoolId)).resolves.toBe(STUDENTS.length);
   });
 
   it("counts its students again only when its next bill is about to come, and sends no word of it", async () => {
@@ -380,9 +381,7 @@ describe("a school that pays by card", () => {
     const school = await makeSchool({ students });
     const subscriptionId = await pay(school.schoolId, "school");
 
-    expect(readItems(subscriptionId)).toMatchObject([
-      { price: { unit_amount: 200 }, quantity: 200 },
-    ]);
+    expect(readItems(subscriptionId)).toMatchObject([{ quantity: 200 }]);
 
     const countPaidFor = () =>
       db.query.subscriptions
@@ -408,9 +407,7 @@ describe("a school that pays by card", () => {
     startMonth(subscriptionId, 29, { cancel_at_period_end: true });
     await tendSchoolBill(school.schoolId);
 
-    expect(readItems(subscriptionId)).toMatchObject([
-      { price: { unit_amount: 200 }, quantity: 199 },
-    ]);
+    expect(readItems(subscriptionId)).toMatchObject([{ quantity: 199 }]);
 
     expect(sendEmail).not.toHaveBeenCalled();
     await expect(countPaidFor()).resolves.toBe(200);
@@ -457,7 +454,7 @@ describe("a school that pays by card", () => {
     const ended = fake.rows.subscriptions.filter((row) => row.ended_at);
 
     expect(ended).toHaveLength(1);
-    expect(fake.rows.refunds).toMatchObject([{ amount: 400 }]);
+    expect(fake.rows.refunds).toMatchObject([{ amount: 600 }]);
 
     await expect(change(schoolId, "checkout")).resolves.toStrictEqual({
       reason: "hasPlan",
@@ -528,6 +525,74 @@ describe("a school that pays by card", () => {
     await tendSchoolBill(schoolId);
 
     expect(sendEmail).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the price it subscribed at when Stripe's changes, and a new school pays the new one", async () => {
+    const before = await makeSchool({ place: "BR-SC" });
+    const subscriptionId = await pay(before.schoolId, "school");
+    fake.sell("schools_school_monthly", { brl: 900, usd: 500 });
+    const after = await makeSchool({ place: "BR-SC" });
+    await pay(after.schoolId, "school");
+
+    startMonth(subscriptionId, 29);
+    await tendSchoolBill(before.schoolId);
+
+    await expect(readBill(before.schoolId)).resolves.toMatchObject({
+      running: { amount: 800, currency: "brl", next: { amount: 800 }, perStudent: 400 },
+    });
+
+    await expect(readBill(after.schoolId)).resolves.toMatchObject({
+      running: { amount: 1800, currency: "brl", perStudent: 900 },
+    });
+  });
+
+  it("adds lessons at what they cost now, in the money it already pays", async () => {
+    const { schoolId } = await makeSchool({ place: "BR-SC" });
+    await pay(schoolId, "school");
+    fake.sell("schools_lessons_monthly", { brl: 1500, usd: 800 });
+
+    await expect(readBill(schoolId)).resolves.toMatchObject({
+      running: { amount: 800, upgrade: { dueNow: 2200, monthly: 3000 } },
+    });
+
+    await expect(change(schoolId, "addLessons")).resolves.toMatchObject({ status: "ready" });
+
+    await expect(readBill(schoolId)).resolves.toMatchObject({
+      running: { amount: 3000, currency: "brl", plan: "schoolAndLessons" },
+    });
+  });
+
+  it("pays in dollars, on its page and in the checkout, where Stripe has no price of the country's", async () => {
+    const { schoolId } = await makeSchool({ place: "MX" });
+    await begin(schoolId);
+
+    await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
+      data: {
+        offers: [
+          { amount: 600, currency: "usd", perStudent: 300, plan: "school" },
+          { amount: 1400, currency: "usd", perStudent: 700, plan: "schoolAndLessons" },
+        ],
+      },
+    });
+
+    await pay(schoolId);
+
+    expect(getCheckout()).toMatchObject({ currency: "usd" });
+  });
+
+  it("shows its plan and nothing to pick while Stripe doesn't answer", async () => {
+    const { schoolId } = await makeSchool();
+    await begin(schoolId);
+
+    stripe.client = {
+      ...fake.client,
+      prices: { list: () => Promise.reject(new Error("Stripe is down")) },
+    };
+
+    await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
+      data: { offers: null, plan: "schoolAndLessons" },
+      status: "ready",
+    });
   });
 
   it("pays for one while nobody is in it yet", async () => {

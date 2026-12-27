@@ -3,7 +3,8 @@ import { getEnvironment, isLocalhostSupported } from "@zoonk/utils/environment";
 import { stripeClient } from "./client";
 import type Stripe from "stripe";
 
-function extractPrice(price: Stripe.Price, targetCurrency: string): PriceInfo | null {
+/** A price in this currency, or in its own where it has none. */
+export function extractPrice(price: Stripe.Price, targetCurrency: string): PriceInfo | null {
   const currencyOption = price.currency_options?.[targetCurrency];
 
   if (currencyOption?.unit_amount !== undefined && currencyOption.unit_amount !== null) {
@@ -29,12 +30,21 @@ function getPricesByCurrency(price: Stripe.Price, currencies: readonly string[])
   );
 }
 
-/** E2E and local runs without a Stripe key show plans without prices; a deployment without one fails. */
-function canListPrices(): boolean {
-  return (
-    getEnvironment() !== "e2e" &&
-    (Boolean(process.env.STRIPE_SECRET_KEY) || !isLocalhostSupported())
-  );
+/** E2E, previews and local runs work without a Stripe key. Production without one fails. */
+export function canListPrices(): boolean {
+  const hasKey = Boolean(process.env.STRIPE_SECRET_KEY || process.env.STRIPE_PRICES_KEY);
+  const mayGoWithout = isLocalhostSupported() || process.env.VERCEL_ENV === "preview";
+  return getEnvironment() !== "e2e" && (hasKey || !mayGoWithout);
+}
+
+/** The price each key names now, in every currency it has. */
+export async function listStripePrices(lookupKeys: string[]): Promise<Stripe.Price[]> {
+  const { data } = await stripeClient.prices.list({
+    expand: ["data.currency_options"],
+    lookup_keys: lookupKeys,
+  });
+
+  return data;
 }
 
 export async function getStripePriceTable(
@@ -45,13 +55,10 @@ export async function getStripePriceTable(
     return {};
   }
 
-  const prices = await stripeClient.prices.list({
-    expand: ["data.currency_options"],
-    lookup_keys: lookupKeys,
-  });
+  const prices = await listStripePrices(lookupKeys);
 
   return Object.fromEntries(
-    prices.data.flatMap((price) =>
+    prices.flatMap((price) =>
       price.lookup_key ? [[price.lookup_key, getPricesByCurrency(price, currencies)]] : [],
     ),
   );

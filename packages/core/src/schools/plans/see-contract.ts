@@ -1,4 +1,3 @@
-import { foundRow } from "@zoonk/db";
 import { addIsoDays, daysBetweenIsoDays, getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -8,7 +7,8 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFirstCharge } from "../billing/first-charge";
-import { quoteMonth } from "../billing/quote";
+import { findPriceTable } from "../billing/get-prices";
+import { type PriceTable, findPrices, getPriceCurrency, quoteMonth } from "../billing/prices";
 import { countStudents } from "../people/count-students";
 import { readPlanSurroundings } from "./plan-lender";
 import { getLastDays } from "./school-plan";
@@ -183,51 +183,43 @@ function isOwnTrial({ id, plan }: Pick<SchoolFacts, "id" | "plan">): boolean {
   return plan.state === "active" && plan.isTrial && !plan.isCard && plan.signedById === id;
 }
 
-async function readOffers({
-  db,
-  school,
-  students,
-}: {
-  db: SchoolsDb;
+type Offering = {
+  /** Null while Stripe doesn't answer, and then there's nothing to pick from. */
+  prices: PriceTable | null;
   school: SchoolFacts;
   students: number | null;
-}) {
-  if (students === null || !canPay(school)) {
+};
+
+function listOffers({ prices: table, school, students }: Offering) {
+  if (students === null || !table || !canPay(school)) {
     return null;
   }
 
-  const { place } = foundRow(
-    await db.query.schools.findFirst({ columns: { place: true }, where: { id: school.id } }),
-  );
+  const prices = findPrices(table, getPriceCurrency(school.place));
 
   // With nobody in it yet it pays for one, and that's still nobody to name.
   return CONTRACT_PLANS.schools.map((plan) => ({
-    ...quoteMonth({ place, plan, students }),
+    ...quoteMonth({ plan, prices, students }),
     students,
   }));
 }
 
 /** A card has it in its own bill, and a network's schools don't pick for themselves. */
-async function readMore({
-  db,
-  school: { id, kind, plan },
-  students,
-}: {
-  db: SchoolsDb;
-  school: SchoolFacts;
-  students: number | null;
-}) {
+function findMore({ prices: table, school: { id, kind, place, plan }, students }: Offering) {
   const isTheirs = plan.signedById === id && kind !== "network" && !plan.isCard;
 
-  if (students === null || !isTheirs || plan.state !== "active" || plan.name !== "school") {
+  if (
+    students === null ||
+    !table ||
+    !isTheirs ||
+    plan.state !== "active" ||
+    plan.name !== "school"
+  ) {
     return null;
   }
 
-  const { place } = foundRow(
-    await db.query.schools.findFirst({ columns: { place: true }, where: { id } }),
-  );
-
-  const { amount, currency } = quoteMonth({ place, plan: "schoolAndLessons", students });
+  const prices = findPrices(table, getPriceCurrency(place));
+  const { amount, currency } = quoteMonth({ plan: "schoolAndLessons", prices, students });
   return { amount, currency };
 }
 
@@ -235,10 +227,17 @@ async function readMore({
 export const seeContract = defineSchoolRead({
   area: "money",
   input: z.strictObject({ schoolId: uuidSchema() }),
-  load: ({ schoolId }) => readPlanSurroundings(schoolId),
+  load: async ({ schoolId }) => {
+    const [surroundings, prices] = await Promise.all([
+      readPlanSurroundings(schoolId),
+      findPriceTable(),
+    ]);
+
+    return { ...surroundings, prices };
+  },
   name: "seeContract",
   output: outputSchema,
-  run: async ({ db, loaded: { countInside, networkName, schoolCount }, now, school }) => {
+  run: async ({ db, loaded: { countInside, networkName, prices, schoolCount }, now, school }) => {
     const { plan, timeZone } = school;
     const today = getIsoDay({ now, timeZone });
     const isLent = plan.signedById !== null && plan.signedById !== school.id;
@@ -265,9 +264,9 @@ export const seeContract = defineSchoolRead({
       isCard: plan.isCard,
       isTrial: plan.isTrial,
       lentBy: isLent ? networkName : null,
-      more: await readMore({ db, school, students: own }),
+      more: findMore({ prices, school, students: own }),
       nextOn: plan.nextStartsAt && getIsoDay({ now: plan.nextStartsAt, timeZone }),
-      offers: await readOffers({ db, school, students: own }),
+      offers: listOffers({ prices, school, students: own }),
       plan: plan.name,
       state: plan.state,
       students: own,

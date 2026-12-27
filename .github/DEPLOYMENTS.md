@@ -86,6 +86,16 @@ Firewall rules are set with the Vercel CLI or dashboard, never in a `vercel.json
 
 Vitest and the E2E suites run on every PR and again, without the sites suite, on every push to `main`, whose CI releases and staging require. See [the workflows](workflows/) for check names, matrices, and deployment gates.
 
+## Zoonk for Schools' prices
+
+They're in Stripe and nowhere in our code: two products, each with one monthly price for a student, found by its lookup key (`schools_school_monthly` and `schools_lessons_monthly`). A price is in dollars, with a currency option for every other money a school can pay in. A country whose currency has no option pays in dollars, on the page and in the checkout alike.
+
+**To change an amount,** add a monthly price to the same product, with the new amounts in every currency, and move the lookup key from the old price to it. The public pages show it within fifteen minutes with no release, and the copies of them that AI agents read as Markdown are written by the next one. While neither price has the key, or Stripe doesn't answer, the pages keep the last prices.
+
+**Schools that already pay keep theirs.** Each month only their students are counted again, so don't archive the old price's product. To move one, update its subscription in Stripe to the new price without prorating: its next bill has it. One that adds lessons pays what lessons cost that day.
+
+Schools reads them while its pages are built and after, with `STRIPE_PRICES_KEY`: a restricted key that can only read prices, so the key that moves money stays on the API. The build asks Stripe and not our API because both apps go live together, and an API that isn't out yet can't answer. Production and staging need one each, from their own Stripe account, and a preview without one shows invented prices.
+
 ## Preview behavior
 
 Previews are on request: `pnpm preview` previews the current branch's PR, and `pnpm preview <number>` any open PR from this repository. Both start the PR Preview workflow from the PR's branch, which deploys the PR's current commit. Pushing to a PR deploys nothing; request a new preview to see later commits.

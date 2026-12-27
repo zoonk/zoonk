@@ -1,5 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
+import { extractPrice } from "@zoonk/auth/stripe/prices";
 import { getLatestInvoice, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import {
   type Subscription,
@@ -36,6 +37,21 @@ export function getItem(subscription: Stripe.Subscription): Stripe.SubscriptionI
   }
 
   return item;
+}
+
+/** What it pays for a student, in the currency it subscribed in, until our team moves it to another price. */
+export function getStudentPrice(subscription: Stripe.Subscription): {
+  currency: string;
+  perStudent: number;
+} {
+  const { currency } = subscription;
+  const price = extractPrice(getItem(subscription).price, currency);
+
+  if (price?.currency !== currency) {
+    throw new Error(`Subscription ${subscription.id} has no price in ${currency}`);
+  }
+
+  return { currency, perStudent: price.amount };
 }
 
 function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
@@ -227,7 +243,8 @@ async function saveRead(
 
 function readSubscription(subscriptionId: string): Promise<Stripe.Subscription> {
   return stripeClient.subscriptions.retrieve(subscriptionId, {
-    expand: ["latest_invoice.payments"],
+    // A price says its own amount in dollars, and any other currency only when it's asked for.
+    expand: ["items.data.price.currency_options", "latest_invoice.payments"],
   });
 }
 

@@ -5,10 +5,10 @@ import { getPortalConfigurationId } from "../../brands/billing/open-portal";
 import { findPlan } from "../../contracts/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
-import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
+import { toMetadata } from "./card-plan";
+import { quoteInStripe } from "./read-prices";
 import {
   type SavedCardPlan,
-  getId,
   getItem,
   isMonthPaid,
   keepCardPlan,
@@ -59,20 +59,23 @@ export async function renewAgain(schoolId: string): Promise<"done" | "hasPlan" |
  * Lessons for the students already counted. Null for a plan that has them, or whose month isn't paid yet, which takes
  * Stripe about an hour: the difference is on top of what was paid.
  */
-async function toUpgrade({ plan, schoolId, subscription }: SavedCardPlan) {
+async function toUpgrade({ plan, subscription }: SavedCardPlan) {
   if (plan.plan === EVERY_LESSON || !isMonthPaid(subscription) || isStopping(subscription)) {
     return null;
   }
 
-  const { students } = plan;
-  return { quote: await quoteSchool({ plan: EVERY_LESSON, schoolId, students }), subscription };
+  const { currency } = subscription;
+  const quote = await quoteInStripe({ currency, plan: EVERY_LESSON, students: plan.students });
+
+  // A plan is paid in one currency for as long as it runs.
+  return quote.currency === currency ? { quote, subscription } : null;
 }
 
 type Upgrade = NonNullable<Awaited<ReturnType<typeof toUpgrade>>>;
 
-function getProduct(item: Stripe.SubscriptionItem): string {
-  const { product } = item.price;
-  return typeof product === "string" ? product : product.id;
+/** Its one line, for the same students in the other price. */
+function toItems({ quote: { priceId, students }, subscription }: Upgrade) {
+  return [{ id: getItem(subscription).id, price: priceId, quantity: students }];
 }
 
 /** What lessons cost: the difference for the rest of this month now, and each month after. */
@@ -86,8 +89,6 @@ export async function previewUpgrade(
   }
 
   const { quote, subscription } = upgrade;
-  const item = getItem(subscription);
-  const { price, quantity } = toLine(quote);
 
   if (subscription.status === "trialing") {
     return { dueNow: 0, monthly: quote.amount };
@@ -95,34 +96,17 @@ export async function previewUpgrade(
 
   const invoice = await stripeClient.invoices.createPreview({
     subscription: subscription.id,
-    subscription_details: {
-      items: [{ id: item.id, price_data: { ...price, product: getProduct(item) }, quantity }],
-      proration_behavior: "always_invoice",
-    },
+    subscription_details: { items: toItems(upgrade), proration_behavior: "always_invoice" },
   });
 
   return { dueNow: Math.max(0, invoice.amount_due), monthly: quote.amount };
 }
 
-async function applyUpgrade({
-  language,
-  schoolId,
-  upgrade: { quote, subscription },
-}: {
-  language: string;
-  schoolId: string;
-  upgrade: Upgrade;
-}): Promise<void> {
-  const { price, quantity } = toLine(quote);
-
-  const product = await makePlanProduct({
-    customer: getId(subscription.customer) ?? "",
-    language,
-    plan: EVERY_LESSON,
-  });
+async function applyUpgrade(schoolId: string, upgrade: Upgrade): Promise<void> {
+  const { quote, subscription } = upgrade;
 
   await stripeClient.subscriptions.update(subscription.id, {
-    items: [{ id: getItem(subscription).id, price_data: { ...price, product }, quantity }],
+    items: toItems(upgrade),
     metadata: toMetadata({
       organizationId: schoolId,
       plan: EVERY_LESSON,
@@ -136,13 +120,7 @@ async function applyUpgrade({
   await saveCardPlan(subscription.id);
 }
 
-export async function addLessons({
-  language,
-  schoolId,
-}: {
-  language: string;
-  schoolId: string;
-}): Promise<"cardFailed" | "done" | "notYours"> {
+export async function addLessons(schoolId: string): Promise<"cardFailed" | "done" | "notYours"> {
   const running = await findRunning(schoolId);
   const upgrade = running && (await toUpgrade(running));
 
@@ -151,7 +129,7 @@ export async function addLessons({
   }
 
   try {
-    await applyUpgrade({ language, schoolId, upgrade });
+    await applyUpgrade(schoolId, upgrade);
     return "done";
     // A refused card is the person's to know, and anything else throws again.
   } catch (error) {

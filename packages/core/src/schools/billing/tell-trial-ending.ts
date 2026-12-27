@@ -11,7 +11,8 @@ import { readSchoolFacts } from "../access/school-facts";
 import { countStudentsNow } from "../people/count-students";
 import { findPlace } from "../places/find-place";
 import { getSchoolsApp } from "../schools-app";
-import { quoteMonth } from "./quote";
+import { findPrices, getPriceCurrency, quoteMonth } from "./prices";
+import { readPrices } from "./read-prices";
 
 const NOTICE_DAYS = 7;
 const TELL_AGAIN_MS = 30 * MS_PER_DAY;
@@ -61,16 +62,17 @@ export async function tellTrialEnding({ email, endsOn, id, schoolId }: Ending): 
     return;
   }
 
+  const { place } = school;
+  const students = await countStudentsNow(schoolId);
+  // Before it's told, so Stripe not answering leaves it for another time.
+  const prices = findPrices(await readPrices(), getPriceCurrency(place));
+  const only = quoteMonth({ plan: "school", prices, students });
+  const all = quoteMonth({ plan: "schoolAndLessons", prices, students });
   const key = `school-trial-ending:${id}:${endsOn}`;
 
   if (!(await takeTry({ key, lastsMs: TELL_AGAIN_MS, limit: 1 }))) {
     return;
   }
-
-  const students = await countStudentsNow(schoolId);
-  const { place } = school;
-  const only = quoteMonth({ place, plan: "school", students });
-  const all = quoteMonth({ place, plan: "schoolAndLessons", students });
 
   const { error } = await safeAsync(() =>
     sendSchoolTrialEnding({

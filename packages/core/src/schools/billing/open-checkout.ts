@@ -1,14 +1,17 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
+import { getTranslation } from "@zoonk/auth/translations/get-translations";
 import { db, foundRow, sql } from "@zoonk/db";
 import { ensureCompanyCustomer } from "../../brands/billing/_utils/company-customer";
 import { findPlan } from "../../contracts/find-plans";
 import { type HeldPlan } from "../../contracts/plan-days";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
-import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
+import { countBilled, toMetadata } from "./card-plan";
 import { getFirstCharge } from "./first-charge";
+import { getPriceCurrency } from "./prices";
+import { quoteInStripe } from "./read-prices";
 import { syncSchoolBill } from "./sync-card-plan";
 import type Stripe from "stripe";
 
@@ -45,8 +48,8 @@ function getFirstBill(
 }
 
 /**
- * Stripe's page for this plan by the month. The price is worked out here, from the school's own place and
- * students. Only a card pays it: a boleto would wait for somebody to pay it by hand every month, with the plan
+ * Stripe's page for this plan by the month: its price there, in what the school's country pays, for the students we
+ * count. Only a card pays it: a boleto would wait for somebody to pay it by hand every month, with the plan
  * unpaid until then.
  */
 export async function openCheckout({
@@ -82,21 +85,19 @@ export async function openCheckout({
     return { problem: "hasPlan" };
   }
 
+  const students = await countBilled(schoolId);
+
   const [customer, quote] = await Promise.all([
     db.transaction(async (tx) => {
       await tx.execute(sql`SELECT 1 FROM organizations WHERE id = ${schoolId}::uuid FOR UPDATE`);
       return ensureCompanyCustomer(tx, { email, kind: SCHOOL_KIND, organizationId: schoolId });
     }),
-    quoteSchool({ plan, schoolId }),
+    quoteInStripe({ currency: getPriceCurrency(school.place), plan, students }),
   ]);
 
-  const { price, quantity } = toLine(quote);
-  const metadata = toMetadata({ organizationId: schoolId, plan, students: quote.students });
-
-  const [product, latest] = await Promise.all([
-    makePlanProduct({ customer, language, plan }),
-    closeOpenCheckouts(customer),
-  ]);
+  const { amount, currency, priceId } = quote;
+  const metadata = toMetadata({ organizationId: schoolId, plan, students });
+  const [t, latest] = await Promise.all([getTranslation(language), closeOpenCheckouts(customer)]);
 
   const session = await stripeClient.checkout.sessions.create(
     {
@@ -104,9 +105,11 @@ export async function openCheckout({
       adaptive_pricing: { enabled: false },
       allowed_payment_method_types: ["card"],
       cancel_url: getPlanPage().toString(),
+      currency,
+      custom_text: { submit: { message: t.schoolPlanBilled } },
       customer,
       customer_update: { address: "auto", name: "auto" },
-      line_items: [{ price_data: { ...price, product }, quantity }],
+      line_items: [{ price: priceId, quantity: students }],
       metadata,
       mode: "subscription",
       subscription_data: {
@@ -117,7 +120,7 @@ export async function openCheckout({
       success_url: getPaidUrl(schoolId),
       tax_id_collection: { enabled: true },
     },
-    { idempotencyKey: `school-checkout-${customer}-${latest}-${plan}-${quote.amount}` },
+    { idempotencyKey: `school-checkout-${customer}-${latest}-${priceId}-${currency}-${amount}` },
   );
 
   if (!session.url) {
