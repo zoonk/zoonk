@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button

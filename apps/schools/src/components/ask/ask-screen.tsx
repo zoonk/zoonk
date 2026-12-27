@@ -45,8 +45,8 @@ function useExamples() {
       text: t("How was attendance each month?"),
     },
     {
-      query: { ...ANY, by: "grade", kind: "students" },
-      text: t("How many students are in each grade?"),
+      query: { ...ANY, by: "class", kind: "students" },
+      text: t("How many students are in each class?"),
     },
   ] satisfies { query: SchoolQuery; text: string }[];
 }

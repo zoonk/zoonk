@@ -252,6 +252,7 @@ msgstr "인쇄"
 #. [school-need] A school that brought no list of its students yet.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
+#: src/app/[lang]/(app)/people/page.tsx
 #: src/components/marks/papers-screen.tsx
 #: src/components/marks/reports-screen.tsx
 #: src/components/town/school-classes.tsx
@@ -2415,9 +2416,9 @@ msgid "How was attendance each month?"
 msgstr "달마다 출석률은 어땠나요?"
 
 #: src/components/ask/ask-screen.tsx
-msgctxt "v5gPtU"
-msgid "How many students are in each grade?"
-msgstr "학년마다 학생이 몇 명인가요?"
+msgctxt "KL2Jl9"
+msgid "How many students are in each class?"
+msgstr "반마다 학생이 몇 명인가요?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "ynWMp2"

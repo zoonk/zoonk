@@ -155,7 +155,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         <PeopleList kind={kind} people={people} />
       ) : (
         <p className="text-muted-foreground text-sm" role="status">
-          {t("Nobody by that name or number")}
+          {query ? t("Nobody by that name or number") : t("No students yet")}
         </p>
       )}
       {(skip > 0 || hasMore) && (

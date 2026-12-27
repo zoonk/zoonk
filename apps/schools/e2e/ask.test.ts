@@ -10,7 +10,7 @@ test("a principal asks how many students there are, without any model", async ({
   await signInTeacher({ baseURL, context, isPrincipal: true });
   await page.goto("/ask");
 
-  await page.getByRole("button", { name: "How many students are in each grade?" }).click();
+  await page.getByRole("button", { name: "How many students are in each class?" }).click();
 
   await expect(page.getByRole("heading", { name: "3 students" })).toBeVisible();
 });
