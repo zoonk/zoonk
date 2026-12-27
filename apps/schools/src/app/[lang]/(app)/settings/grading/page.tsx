@@ -70,6 +70,7 @@ async function Grading({ hasFamilies, schoolId }: { hasFamilies: boolean; school
           const keys = grades.map(({ key }) => key);
           return { ...group, grades: keys, name: toGrades(keys) };
         })}
+        hasGrades={hasFamilies}
         words={words}
         yearId={yearId}
       />
