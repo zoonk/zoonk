@@ -619,6 +619,7 @@
     "./library/curriculum/settle-exam-graph": "./src/library/curriculum/settle-exam-graph.ts",
     "./library/curriculum/shared-graph-prompt": "./src/library/curriculum/shared-graph-prompt.ts",
     "./library/curriculum/skill-extensions": "./src/library/curriculum/skill-extensions.ts",
+    "./library/curriculum/skill-lesson-order": "./src/library/curriculum/skill-lesson-order.ts",
     "./library/curriculum/uncovered-topic-skill": "./src/library/curriculum/uncovered-topic-skill.ts",
     "./library/curriculum/write-course-outline": "./src/library/curriculum/write-course-outline.ts",
     "./library/curriculum/write-skill-graph": "./src/library/curriculum/write-skill-graph.ts",

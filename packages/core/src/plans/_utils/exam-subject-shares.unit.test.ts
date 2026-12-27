@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
+import {
+  blueprintStructure,
+  exam,
+  part,
+  subject,
+} from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type PlanGraph } from "../path/plan-state";
-import { getAreaShares, getExamSubjectShares, getSkillAreaShares } from "./exam-subject-shares";
+import {
+  getAreaShares,
+  getExamSubjectShares,
+  getScoredAreas,
+  getSkillAreaShares,
+} from "./exam-subject-shares";
 
 const citation = { passage: "passage", sourceId: "source" };
 
@@ -66,6 +76,32 @@ describe(getExamSubjectShares, () => {
         structure: enem,
       }),
     ).toBeNull();
+  });
+});
+
+describe(getScoredAreas, () => {
+  it("knows an exam's subjects when their points and questions don't add up, unlike a class test's steps", () => {
+    const areas = ["Languages", "Mathematics", "Essay"];
+
+    const mixed = exam({
+      method: "itemResponseTheory",
+      parts: [part("Languages", 45), part("Mathematics", 45), part("Essay", null, 1000)],
+      subjects: [
+        subject("Languages", { questions: 45 }),
+        subject("Mathematics", { questions: 45 }),
+        subject("Essay"),
+      ],
+    });
+
+    const classTest = blueprintStructure({ subjects: areas.map((area) => subject(area)) });
+
+    expect(getAreaShares({ graph: graphOf(areas), structure: mixed })).toBeNull();
+
+    expect(getScoredAreas({ graph: graphOf(areas), structure: mixed })).toStrictEqual(
+      new Set(areas),
+    );
+
+    expect(getScoredAreas({ graph: graphOf(areas), structure: classTest })).toBeNull();
   });
 });
 

@@ -8,6 +8,7 @@ import {
 import { type PlannerLesson, assignLessonSkills } from "./plan-units";
 import { countCoreLessons } from "./studied-cores";
 import { type TeachingInput } from "./teaching-queue";
+import { type SkillLessonOrders, listDeeperLessons } from "./topic-lessons";
 
 type ChoiceBase = Pick<PlanBase, "choices" | "known" | "skillId">;
 
@@ -26,13 +27,36 @@ export function getKeptBaseChoices(
   );
 }
 
+/** The lessons a base needs most, plus the ones the learner asked to go deeper with. */
+function listEssential({
+  core,
+  deeper,
+  order = [],
+  own,
+}: {
+  core: number;
+  deeper: ReadonlySet<string>;
+  order?: readonly string[];
+  own: readonly PlannerLesson[];
+}): string[] {
+  const ids = own.map((lesson) => lesson.lessonId);
+  const basic = new Set(ids.filter((id) => !deeper.has(id)));
+  const ranked = new Set([...order.filter((id) => basic.has(id)), ...basic]);
+
+  return [...[...ranked].slice(0, core), ...ids.filter((id) => deeper.has(id))];
+}
+
 function sizeBases({
   chosen,
+  deeper,
   lessons,
+  orders,
   skills,
 }: {
   chosen: ReadonlyMap<string, BaseChoice>;
+  deeper: ReadonlySet<string>;
   lessons: readonly PlannerLesson[];
+  orders?: SkillLessonOrders;
   skills: readonly PlanGraphSkill[];
 }): Map<string, { kept: ReadonlySet<string>; lessons: number }> {
   const teaching = assignLessonSkills({ lessons, skills });
@@ -49,7 +73,10 @@ function sizeBases({
       const core = countCoreLessons({ outlined: own.length, skill });
 
       const size = {
-        essential: { kept: own.slice(0, core).map((lesson) => lesson.lessonId), lessons: core },
+        essential: {
+          kept: listEssential({ core, deeper, order: orders?.get(skill.skillId), own }),
+          lessons: core,
+        },
         quick: { kept: [], lessons: skill.outlined && own.length === 0 ? 0 : 1 },
         skip: { kept: [], lessons: 0 },
       }[choice];
@@ -62,19 +89,23 @@ function sizeBases({
 function applyBaseChoices({
   bases,
   choices,
+  deeper,
   graph,
   lessons,
+  orders,
   quickLessons = new Map(),
 }: {
   bases: readonly ChoiceBase[];
   choices: readonly StoredBaseChoice[];
+  deeper: ReadonlySet<string>;
   graph: PlanGraph;
   lessons: readonly PlannerLesson[];
+  orders?: SkillLessonOrders;
   quickLessons?: ReadonlyMap<string, PlannerLesson>;
 }): { graph: PlanGraph; lessons: PlannerLesson[] } {
   const chosen = getBaseChoices({ bases, choices });
 
-  const sized = sizeBases({ chosen, lessons, skills: graph.skills });
+  const sized = sizeBases({ chosen, deeper, lessons, orders, skills: graph.skills });
 
   if (sized.size === 0) {
     return { graph, lessons: [...lessons] };
@@ -121,7 +152,7 @@ function applyBaseChoices({
   };
 }
 
-type BaseInput = Pick<TeachingInput, "graph" | "lessons"> & {
+type BaseInput = Pick<TeachingInput, "graph" | "lessonOrders" | "lessons" | "settings"> & {
   bases?: readonly ChoiceBase[];
   quickLessons?: ReadonlyMap<string, PlannerLesson>;
 };
@@ -138,8 +169,10 @@ export function withBaseChoices<TInput extends BaseInput>({
     ...applyBaseChoices({
       bases: input.bases ?? [],
       choices,
+      deeper: listDeeperLessons(input.settings),
       graph: input.graph,
       lessons: input.lessons,
+      orders: input.lessonOrders,
       quickLessons: input.quickLessons,
     }),
   };

@@ -1,0 +1,1 @@
+ALTER TABLE "skills" ADD COLUMN "lesson_order" uuid[] DEFAULT '{}'::uuid[] NOT NULL;

@@ -67,6 +67,7 @@ function units({
   taught = [],
   levelCourseId = COURSE,
   missing = [],
+  pastSize = [],
 }: {
   chapters?: LevelChapter[];
   /** Graph skills the plan holds no item of. */
@@ -78,6 +79,8 @@ function units({
   taught?: CountedLesson[];
   levelCourseId?: string | null;
   missing?: UnwrittenLessons[];
+  /** Lessons the course teaches past what the plan asks of each topic. */
+  pastSize?: CountedLesson[];
 } = {}) {
   const taughtIds = new Set(taught.map((entry) => entry.lessonId));
 
@@ -110,6 +113,7 @@ function units({
     levelCourseId,
     planCreatedAt: PLAN_CREATED_AT,
     scope: {
+      courseLessons: [...held, ...taught, ...pastSize],
       graphSkillIds: skillIds,
       keptSkills: skillIds.map((skillId) => ({ skillId })),
       lessons: [...held, ...taught],
@@ -205,6 +209,23 @@ describe(listCertificateUnits, () => {
     expect(finished(units({ items, missing: [{ lessons: 2, skillId: "waves" }] }))).toStrictEqual([
       "course:overview",
       "course:beginner",
+    ]);
+  });
+
+  it("certifies a small plan, but not a level whose course teaches far more than it asked for", () => {
+    const items = [
+      ...Array.from({ length: 3 }, () => lesson({ chapterId: "physics" })),
+      item("boss"),
+    ];
+
+    const pastSize = Array.from({ length: 6 }, () => ({
+      chapterId: "physics",
+      lessonId: randomUUID(),
+      skillIds: ["physics-skill"],
+    }));
+
+    expect(finished(units({ chapters: [chapter("physics")], items, pastSize }))).toStrictEqual([
+      "goal",
     ]);
   });
 

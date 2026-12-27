@@ -33,9 +33,6 @@ export async function planLibraryFixture({
   rounds?: string[];
   skills: SkillSpec[];
 }) {
-  // Plans teach a title once, so two libraries in one test need lesson titles of their own.
-  const [libraryId] = crypto.randomUUID().split("-");
-
   const chapterNames = chapterPerSkill ? skills.map((_, index) => `Skill ${index + 1}`) : rounds;
 
   const chapters = await Promise.all(
@@ -58,7 +55,7 @@ export async function planLibraryFixture({
         const lesson = await libraryLessonFixture({
           estimatedMinutes: 3,
           homeChapterId: chapter?.id ?? null,
-          title: `Lesson ${skillIndex + 1}.${lessonIndex + 1} ${libraryId}`,
+          title: `Lesson ${skillIndex + 1}.${lessonIndex + 1}`,
         });
 
         await Promise.all([

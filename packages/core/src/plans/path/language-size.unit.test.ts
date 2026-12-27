@@ -1,8 +1,7 @@
 import { type CourseLevel } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { keepSituationLessons, sizeLanguageGraph } from "./language-size";
+import { sizeLanguageGraph } from "./language-size";
 import { type PlanGraph } from "./plan-state";
-import { getStandInLessons } from "./plan-units";
 
 const SITUATIONS: [lessons: number, band: CourseLevel][] = [
   [10, "beginner"],
@@ -35,17 +34,6 @@ function size({ aim, graph = GRAPH, level }: { aim: string; graph?: PlanGraph; l
     graph,
     state: { goal: { aim }, settings: { stopsAtAim: true } },
   });
-}
-
-function lesson(lessonId: string, position: number) {
-  return {
-    chapterId: "chapter",
-    courseOrder: { position, round: 0 },
-    lessonId,
-    minutes: 4,
-    skillIds: ["s1"],
-    title: lessonId,
-  };
 }
 
 function lessonsOf(graph: PlanGraph): Record<string, number> {
@@ -88,67 +76,5 @@ describe(sizeLanguageGraph, () => {
 
     expect(lessonsOf(raised.planned)).toStrictEqual({ s4: 280, s5: 300, s6: 320 });
     expect(raised.graph.skills.every((skill) => skill.graphLessons === undefined)).toBe(true);
-  });
-});
-
-describe(keepSituationLessons, () => {
-  it("plans the lessons a learner finished, then a situation's next ones in course order up to its size", () => {
-    const written = Array.from({ length: 14 }, (_, index) => lesson(`l${index + 1}`, index + 1));
-
-    const kept = keepSituationLessons({
-      graph: GRAPH,
-      items: [{ lessonId: "l13", skillId: "s1", status: "done" }],
-      lessons: written.toReversed(),
-      settings: {},
-    });
-
-    expect(kept.map((each) => each.lessonId).toSorted()).toStrictEqual(
-      ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l13"].toSorted(),
-    );
-  });
-
-  it("keeps a lesson the learner asked to go deeper with on top of the situation's size", () => {
-    const written = Array.from({ length: 11 }, (_, index) => lesson(`l${index + 1}`, index + 1));
-
-    const kept = keepSituationLessons({
-      graph: GRAPH,
-      items: [{ lessonId: "l1", skillId: "s1", status: "done" }],
-      lessons: written,
-      settings: {
-        deepenings: [
-          {
-            anchorLessonId: "l1",
-            id: "d",
-            lessonIds: ["l11"],
-            objective: "More",
-            skillId: "s1",
-            write: false,
-          },
-        ],
-      },
-    });
-
-    expect(kept.map((each) => each.lessonId)).toStrictEqual(written.map((each) => each.lessonId));
-  });
-
-  it.each([
-    ["a chapter two situations share", ["s1", "s2"]],
-    ["a lesson linked to another situation since", ["s2"]],
-  ])("counts a lesson finished under a situation for it, in %s", (_case, skillIds) => {
-    const shared = Array.from({ length: 4 }, (_, index) => ({
-      ...lesson(`l${index + 1}`, index + 1),
-      skillIds,
-    }));
-
-    const kept = keepSituationLessons({
-      graph: GRAPH,
-      items: shared.map((each) => ({ lessonId: each.lessonId, skillId: "s1", status: "done" })),
-      lessons: shared,
-      settings: {},
-    });
-
-    const standIns = getStandInLessons({ lessons: kept, skills: GRAPH.skills });
-
-    expect([standIns.get("s1"), standIns.get("s2")]).toStrictEqual([6, 12]);
   });
 });

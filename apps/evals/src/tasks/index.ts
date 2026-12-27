@@ -135,6 +135,7 @@ import { researchPlanTask } from "./research-plan/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
+import { skillLessonOrderTask } from "./skill-lesson-order/task";
 import { skillLevelsTask } from "./skill-levels/task";
 import { solveItemsTask } from "./solve-items/task";
 import { sourceChangeNoticeTask } from "./source-change-notice/task";
@@ -255,6 +256,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonBriefTask,
       drawLessonTask,
       writeDrawnLessonTask,
+      skillLessonOrderTask,
       lessonSpecTask,
       pictureNeedTask,
       lessonWriterTask,

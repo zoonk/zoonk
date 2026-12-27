@@ -4,6 +4,7 @@ import { inWaves } from "@zoonk/utils/waves";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
+import { orderTopicLessons } from "../plans/topic-lessons";
 import {
   listWaitingGoalsStep,
   logReplanFailureStep,
@@ -24,6 +25,16 @@ export async function replanWaitingGoals({
   skillIds: string[];
 }): Promise<void> {
   const listed = await listWaitingGoalsStep({ goalIds, skillIds });
+
+  if (listed.length > 0 && skillIds.length > 0) {
+    await orderTopicLessons({
+      analytics: context.analytics,
+      goalIds: listed,
+      skillIds,
+      wait: "soon",
+    });
+  }
+
   const initiating = context.analytics?.goalId;
 
   const waiting =

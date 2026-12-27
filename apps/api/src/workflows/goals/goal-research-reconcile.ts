@@ -4,6 +4,7 @@ import { toContentAnalytics } from "@zoonk/core/library/generation/content-analy
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { settle } from "../_shared/workflow-report";
+import { fitPlanTopics } from "../plans/topic-lessons";
 import { mergeAddedTwins, saveAddedSkills } from "./goal-added-skills";
 import { isBuiltBeforeResearch, loadResearchedInputs } from "./goal-content-inputs";
 import { findGoalCourses } from "./goal-courses";
@@ -218,6 +219,10 @@ async function landReading({
 
   if (changed && !early) {
     await retryPlanConflicts(applyNoticeGraphStep, { ...input, blueprintId, droppedSkillIds });
+  }
+
+  if (early || changed) {
+    await fitPlanTopics({ analytics: context.analytics, goalId, wait: "learner" });
   }
 
   await keepExamGraph({ courseIdsByKey, curriculum, graph, idsByKey, researched, scope });

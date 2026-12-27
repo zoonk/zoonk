@@ -54,6 +54,7 @@ export const boundaries = {
     generateSkillGraphSection: vi.fn(),
     generateWholeSkillGraph: vi.fn(),
   },
+  "@zoonk/ai/tasks/curriculum/skill-lesson-order": { orderSkillLessons: vi.fn() },
   "@zoonk/ai/tasks/curriculum/teaching-chapters": { findTeachingChapters: vi.fn() },
   // No drawing teaches a lesson, unless a test says otherwise.
   "@zoonk/ai/tasks/drawn-lesson/lesson-brief": {
