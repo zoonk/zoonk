@@ -1366,7 +1366,7 @@ msgstr "簡単にログイン。<em>どの年齢でも。</em>"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "qnYeEe"
 msgid "Children tap their pictures or show a printed card. Older students can use their own email. Nobody has a password to forget."
-msgstr "子どもは自分の写真を選ぶか、印刷したカードを見せてログインします。年上の生徒は自分のメールアドレスを使えます。覚えておくパスワードはありません。"
+msgstr "子どもは自分の絵を選ぶか、印刷したカードを見せてログインします。学年が上の生徒は自分のメールアドレスを使えます。覚えておくパスワードはありません。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1615,7 +1615,7 @@ msgstr "生徒の記録をだれが変えたか、健康や親権など非公開
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "FAQsFf"
 msgid "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. Children log in with a class code, a printed card or pictures. Older students can use an email, if their school writes it down for them."
-msgstr "いいえ。ただし、なくても使えます。レッスンは生徒自身のスマートフォンや、学校のパソコン・タブレットで開けます。生徒はクラスコードや印刷したカード、写真を使ってログインできます。年上の生徒は、学校が書き留めておけばメールアドレスでもログインできます。"
+msgstr "いいえ。ただし、あれば使えます。レッスンは生徒自身のスマートフォンや、学校のパソコン・タブレットで開けます。子どもはクラスコードや印刷したカード、絵を使ってログインします。学年が上の生徒は、学校が登録しておけばメールアドレスでもログインできます。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0NOKVS"
@@ -1790,7 +1790,7 @@ msgstr "教育委員会で全校をまとめて見られますか？"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "UfN3b4"
 msgid "They’re enough. Students can use their own phones, share the computers or tablets you have, or answer on paper that the teacher’s phone reads."
-msgstr "十分です。生徒は自分のスマートフォンを使ったり、学校にあるパソコンやタブレットを共有したり、先生のスマートフォンで読み取れる紙に答えたりできます。"
+msgstr "十分です。生徒は自分のスマートフォンを使ったり、学校にあるパソコンやタブレットを共有したりできます。紙に答えて、先生のスマートフォンで読み取ることもできます。"
 
 #. A worry a town brings, said as a statement.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1838,7 +1838,7 @@ msgstr "同じ良い授業を<em>どの学校でも。</em>"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "8VOhGf"
 msgid "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code."
-msgstr "先生は全員、学校の公式カリキュラムに沿って、コードごとにレッスン、活動、ワークシート、確認問題を用意できます。"
+msgstr "どの先生も公式のカリキュラムから始められます。コードごとに、レッスン、活動、ワークシート、確認問題がそろっています。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -3587,7 +3587,7 @@ msgstr "保護者用にダウンロードする"
 #: src/components/data/family-asks.tsx
 msgctxt "DvE08f"
 msgid "Download for the student"
-msgstr "生徒のデータをダウンロード"
+msgstr "生徒用にダウンロードする"
 
 #: src/components/data/family-asks.tsx
 msgctxt "KlE0TN"
@@ -3625,7 +3625,7 @@ msgstr "保護者に求められたとき。"
 #: src/components/data/family-asks.tsx
 msgctxt "Wlstiy"
 msgid "When the student asks."
-msgstr "生徒からの依頼があった場合。"
+msgstr "生徒に求められたとき。"
 
 #: src/components/data/family-asks.tsx
 msgctxt "3G7NPA"
@@ -4788,7 +4788,7 @@ msgstr "同じ学年をもう一度"
 #: src/components/grading/grading-screen.tsx
 msgctxt "URhy9B"
 msgid "They take it again"
-msgstr "もう一度受けます"
+msgstr "同じ科目をもう一度"
 
 #. What a high school student collects to graduate.
 #: src/components/grading/grading-screen.tsx
@@ -6442,13 +6442,13 @@ msgstr "自分で作ったもの"
 #: src/components/library/library-home.tsx
 msgctxt "umEeIA"
 msgid "From your files"
-msgstr "持ち込み資料から"
+msgstr "自分のファイルから"
 
 #. A lesson from a teacher's own file waits until the school picks a plan.
 #: src/components/library/own-lesson-list.tsx
 msgctxt "7NAJV5"
 msgid "Waits for your school’s plan"
-msgstr "学校が計画を選ぶまで待機中"
+msgstr "学校がプランを選ぶまで待機中"
 
 #. Writing a lesson a teacher asked for failed.
 #: src/components/library/own-lesson-list.tsx
@@ -8280,7 +8280,7 @@ msgstr "この年齢向けの教材はまだ作成していません。計画に
 #: src/components/plan/not-written.tsx
 msgctxt "g_LxyB"
 msgid "We write it once your school picks a plan. You can still plan it."
-msgstr "学校が計画を選ぶと、作成します。引き続き計画を立てられます。"
+msgstr "学校がプランを選ぶと作成します。計画には入れられます。"
 
 #: src/components/plan/not-written.tsx
 msgctxt "0j3Zb0"
@@ -10199,7 +10199,7 @@ msgstr "お支払いができませんでした。お支払いいただければ
 #: src/components/settings/card-plan.tsx
 msgctxt "qmYZ8x"
 msgid "{count, plural, =0 {a month} one {a month, for {amount} student} other {a month, for {amount} students}}"
-msgstr "{count, plural, =0 {1か月分} other {1か月分、{amount}人の生徒向け}}"
+msgstr "{count, plural, =0 {月額} other {月額（生徒{amount}人分）}}"
 
 #. What a month of the plan costs for one student.
 #: src/components/settings/card-plan.tsx
@@ -10342,7 +10342,7 @@ msgstr "次のプランは{next}に始まります。{works}まではすべて�
 #: src/components/settings/contract-view.tsx
 msgctxt "SAtfD-"
 msgid "Your trial ended on {ended}. Nothing is lost: pick a plan and it all goes on. Until {read} you can read and download everything."
-msgstr "トライアルは{ended}に終了しました。データは失われません。プランを選べば、引き続き利用できます。{read}までは、すべて閲覧・ダウンロードできます。"
+msgstr "無料体験は{ended}に終了しました。データは失われません。プランを選べば、そのまま続けられます。{read}までは、すべて閲覧・ダウンロードできます。"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "hU6sd7"
@@ -10466,7 +10466,7 @@ msgstr "月額、1人あたり{price}"
 #: src/components/settings/plan-offers.tsx
 msgctxt "Mm6mAj"
 msgid "per student, per month"
-msgstr "生徒1人あたり、月額"
+msgstr "生徒1人あたり（月額）"
 
 #. Opens the page to pay a plan by card.
 #: src/components/settings/plan-offers.tsx
@@ -10520,7 +10520,7 @@ msgstr "「学校」プランのすべてに、授業計画、ワークシート
 #: src/components/settings/plan-words.ts
 msgctxt "3_S1Eq"
 msgid "Attendance, grades, report cards, messages to families, results, and your own tests on paper."
-msgstr "出席、成績、通知表、保護者へのメッセージ、結果、独自の紙テスト。"
+msgstr "出席、成績、通知表、保護者へのメッセージ、結果、自作の紙のテスト。"
 
 #: src/components/settings/quiet-hours.tsx
 msgctxt "JZjcp2"
@@ -10915,7 +10915,7 @@ msgstr "各学年に1つ"
 #: src/components/setup/grade-doubts.tsx
 msgctxt "5m3Kg6"
 msgid "Whose emails are these, like {email}?"
-msgstr "{email}のようなメールアドレスは、誰のものですか？"
+msgstr "{email}のようなメールアドレスは、だれのものですか？"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "MG8aD9"
@@ -11344,7 +11344,7 @@ msgstr "Zoonkは学習指導要領に沿って各レッスンを作成し、紙�
 #: src/components/site/home-page.tsx
 msgctxt "epBLXD"
 msgid "Lessons ready. <em>Tests graded.</em>"
-msgstr "レッスンの準備完了。<em>テストの採点完了。</em>"
+msgstr "授業の準備完了。<em>採点も完了。</em>"
 
 #. Families hear from the school without installing anything. <em> marks the part on its own line.
 #: src/components/site/home-school-ideas.tsx
@@ -11404,13 +11404,13 @@ msgstr "生徒を守るしくみ"
 #: src/components/site/lesson-idea.tsx
 msgctxt "zivOY2"
 msgid "Lessons students do, <em>not just watch.</em>"
-msgstr "生徒が取り組むレッスン。<em>見るだけではありません。</em>"
+msgstr "見るだけではない、<em>体験するレッスン。</em>"
 
 #. Under “Lessons students do, not just watch.”, over a lesson with a slider the visitor can move.
 #: src/components/site/lesson-idea.tsx
 msgctxt "x4fiEe"
 msgid "They move things, test, draw and answer, and see why right away. Go on, try this one."
-msgstr "ものを動かしたり、試したり、描いたり、答えたりしながら、すぐに理由がわかります。さあ、このレッスンを試してみましょう。"
+msgstr "生徒は、ものを動かし、試し、描き、答えながら、理由をすぐに理解できます。こちらのレッスンをぜひお試しください。"
 
 #. The task of a lesson the visitor can try: two mixes of blue and yellow paint, a small one and a bigger one with a slider that adds yellow.
 #: src/components/site/lesson-idea.tsx
@@ -11455,7 +11455,7 @@ msgstr "地理のレッスンで、生徒が地図からブラジルを見つけ
 #: src/components/site/lesson-idea.tsx
 msgctxt "MTgeF0"
 msgid "A science lesson where a student tests which rod is charged."
-msgstr "理科のレッスンで、生徒がどの棒に電気が帯びているかを調べています。"
+msgstr "理科のレッスンで、生徒がどの棒が電気を帯びているかを調べています。"
 
 #. Leads back to the site's first page.
 #: src/components/site/not-found-page.tsx
@@ -11491,7 +11491,7 @@ msgstr "校長は <em>必要な対応がわかる</em>"
 #: src/components/site/price-board.tsx
 msgctxt "prices.Mm6mAj"
 msgid "per student, per month"
-msgstr "生徒1人あたり、月額"
+msgstr "生徒1人あたり（月額）"
 
 #. On a price card: a month for the number of students chosen above.
 #: src/components/site/price-board.tsx
@@ -11534,7 +11534,7 @@ msgstr "学校全体の成績"
 #: src/components/site/price-board.tsx
 msgctxt "prices.dLvZSP"
 msgid "Your own tests on paper, graded by phone"
-msgstr "紙のテストを作成し、スマートフォンで採点"
+msgstr "自作の紙のテストを、スマートフォンで採点"
 
 #. The name of the plan that runs a school, without lessons for students.
 #: src/components/site/price-board.tsx
@@ -11609,7 +11609,7 @@ msgstr "カードなしで支払えますか？"
 #: src/components/site/pricing-page.tsx
 msgctxt "eW1DII"
 msgid "No. The “School and lessons” plan has all of it, with no limits and nothing more to pay. The “School” plan has only the AI that translates messages."
-msgstr "いいえ。「学校・レッスン」プランにはすべて含まれており、利用制限も追加料金もありません。「学校」プランには、メッセージを翻訳するAIだけが含まれています。"
+msgstr "いいえ。「学校とレッスン」プランにはすべて含まれており、利用制限も追加料金もありません。「学校」プランには、メッセージを翻訳するAIだけが含まれています。"
 
 #: src/components/site/pricing-page.tsx
 msgctxt "Qqe0H-"
@@ -11664,12 +11664,12 @@ msgstr "先に試せますか？"
 #: src/components/site/pricing-page.tsx
 msgctxt "B2KuGF"
 msgid "They cost nothing until the next month’s bill, which counts who studies with you that day."
-msgstr "生徒が加わったり、利用をやめたりしても、翌月の請求までは料金はかかりません。請求額はその日に一緒に学んだ生徒数で決まります。"
+msgstr "生徒が加わったり、いなくなったりしても、翌月の請求までは料金は変わりません。請求額は、その日に在籍している生徒の人数で決まります。"
 
 #: src/components/site/pricing-page.tsx
 msgctxt "YquiUZ"
 msgid "What if students arrive or leave?"
-msgstr "生徒が加わったり、利用をやめたりしたらどうなりますか？"
+msgstr "生徒が加わったり、いなくなったりしたらどうなりますか？"
 
 #. Answers “Can a university use it?” on the prices page.
 #: src/components/site/pricing-page.tsx
@@ -11739,7 +11739,7 @@ msgstr "テストの結果。もう一度教える問題が最初に出ます。
 #: src/components/site/scenes.tsx
 msgctxt "9D5Lrf"
 msgid "A child’s report, as their family opens it."
-msgstr "保護者が開いた、生徒の通知表。"
+msgstr "保護者が開いたときの、子どもの通知表。"
 
 #. Starts the sentence a visitor finishes in the box with their school's name: “Our school is Riverbend”.
 #: src/components/site/school-box.tsx
@@ -12140,7 +12140,7 @@ msgstr "{name}がもう知っていること"
 #: src/components/tests/give-test.tsx
 msgctxt "FdGu6o"
 msgid "With your own questions"
-msgstr "自分で問題を作成"
+msgstr "自分で作った問題で"
 
 #: src/components/tests/keep-open.tsx
 #: src/components/tests/test-results.tsx
@@ -12670,17 +12670,17 @@ msgstr "プランを選ぶ"
 #: src/components/today/first-day.tsx
 msgctxt "p4PVQG"
 msgid "Your plan ended. Everything is still here."
-msgstr "プランの期限が終了しました。データはすべてそのまま残っています。"
+msgstr "プランは終了しました。データはすべてそのまま残っています。"
 
 #: src/components/today/first-day.tsx
 msgctxt "lJOTe3"
 msgid "Your trial ended. Everything is still here."
-msgstr "お試し期間が終了しました。データはすべてそのまま残っています。"
+msgstr "無料体験は終了しました。データはすべてそのまま残っています。"
 
 #: src/components/today/first-day.tsx
 msgctxt "r_nRHR"
 msgid "You already tried Zoonk. Pick a plan to start."
-msgstr "すでにZoonkをお試し済みです。プランを選んで始めましょう。"
+msgstr "すでにZoonkをお試しいただいています。利用を始めるにはプランを選んでください。"
 
 #: src/components/today/first-day.tsx
 msgctxt "445vmD"
@@ -12930,7 +12930,7 @@ msgstr "まだログインしていません"
 #: src/components/town/school-leaders.tsx
 msgctxt "7YNWfY"
 msgid "Call {name}"
-msgstr "{name}さんと会話練習をする"
+msgstr "{name}さんに電話する"
 
 #: src/components/town/school-leaders.tsx
 msgctxt "475jp0"
@@ -12941,13 +12941,13 @@ msgstr "{name}さんにメールを送る"
 #: src/components/town/school-leaders.tsx
 msgctxt "qJAAXJ"
 msgid "No principal yet"
-msgstr "校長はまだいません"
+msgstr "校長がまだ登録されていません"
 
 #. Under how many of a town's students are at school. Not every school has said yet.
 #: src/components/town/town-schools.tsx
 msgctxt "zrbSAp"
 msgid "{count, plural, one {here, in the one school counted so far} other {here, in the # schools counted so far}}"
-msgstr "{count, plural, =1 {ここまでに集計した1校では在校中} other {ここまでに集計した#校では在校中}}"
+msgstr "{count, plural, other {出席（出席をとった#校の合計）}}"
 
 #: src/components/town/town-schools.tsx
 msgctxt "nwV5pP"
@@ -12974,7 +12974,7 @@ msgstr "該当する学校はありません"
 #: src/components/town/use-school-need.ts
 msgctxt "5mbfPm"
 msgid "Nobody signed in yet"
-msgstr "まだ誰もログインしていません"
+msgstr "まだだれもログインしていません"
 
 #. [school-need] None of a school's classes began a test its town gave them. The title is the town's own.
 #: src/components/town/use-school-need.ts
@@ -13904,7 +13904,7 @@ msgstr "全員を進級させて準備する"
 #: src/lib/page-metadata.ts
 msgctxt "8LbScF"
 msgid "Lessons ready. Tests graded."
-msgstr "レッスンの準備完了。テストの採点完了。"
+msgstr "授業の準備完了。採点も完了。"
 
 #. An absence with a reason the school took.
 #: src/lib/records/record-words.ts

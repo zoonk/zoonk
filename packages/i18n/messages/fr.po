@@ -583,7 +583,7 @@ msgstr "réussir mon partiel d'algèbre linéaire"
 #. Only the schools that need something from their town's office.
 msgctxt "854aay"
 msgid "To look at"
-msgstr "À traiter"
+msgstr "À voir"
 
 msgctxt "8Gl2z6"
 msgid "{arg1}%%"

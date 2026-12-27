@@ -2257,12 +2257,12 @@ msgstr "Prozent von einer Zahl"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
 msgid "Language"
-msgstr "Sprache"
+msgstr "Deutsch"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.pxUFUs"
 msgid "{child} reads aloud very well and helps their table with the hard words."
-msgstr "{child} liest sehr gut laut vor und hilft der Klasse bei schwierigen Wörtern."
+msgstr "{child} liest sehr gut laut vor und hilft den anderen am Tisch bei schwierigen Wörtern."
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.dPgwrL"
@@ -2272,7 +2272,7 @@ msgstr "Mathe"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "Addiert jetzt Brüche mit Zeichnungen und übt, wenn sich die Nenner ändern."
+msgstr "Addiert Brüche jetzt mithilfe von Zeichnungen und übt gerade Aufgaben mit verschiedenen Nennern."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2465,7 +2465,7 @@ msgstr "für Schulen"
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.epBLXD"
 msgid "Lessons ready. <em>Tests graded.</em>"
-msgstr "Lektionen bereit. <em>Tests korrigiert.</em>"
+msgstr "Lektionen fertig. <em>Tests korrigiert.</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"

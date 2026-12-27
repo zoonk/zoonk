@@ -2257,12 +2257,12 @@ msgstr "Pourcentage d’un nombre"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
 msgid "Language"
-msgstr "Langues"
+msgstr "Français"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.pxUFUs"
 msgid "{child} reads aloud very well and helps their table with the hard words."
-msgstr "{child} lit très bien à voix haute et aide sa classe avec les mots difficiles."
+msgstr "{child} lit très bien à voix haute et aide son groupe pour les mots difficiles."
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.dPgwrL"
@@ -2272,7 +2272,7 @@ msgstr "Mathématiques"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "L’enfant additionne maintenant des fractions avec des dessins et s’entraîne à le faire quand les dénominateurs changent."
+msgstr "Additionne maintenant des fractions à l’aide de dessins et s’entraîne avec des dénominateurs différents."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2352,7 +2352,7 @@ msgstr "trois biscuits"
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.0KsZMH"
 msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
-msgstr "Liam a un biscuit et en reçoit un autre. Combien en a-t-il maintenant ?"
+msgstr "Liam a un biscuit et en reçoit un autre. Combien de biscuits a-t-il maintenant ?"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.7mbYvk"

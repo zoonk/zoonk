@@ -2257,7 +2257,7 @@ msgstr "Bir sayının yüzdesi"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
 msgid "Language"
-msgstr "Dil"
+msgstr "Türkçe"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.pxUFUs"
@@ -2272,7 +2272,7 @@ msgstr "Matematik"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "Artık kesirleri çizimlerle topluyor. Paydalar değiştiğinde de alıştırma yapıyor."
+msgstr "Artık kesirleri çizimlerle topluyor, paydaları farklı kesirlerle de alıştırma yapıyor."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2352,7 +2352,7 @@ msgstr "üç kurabiye"
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.0KsZMH"
 msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
-msgstr "Liam'ın bir kurabiyesi var ve bir tane daha alıyor. Şimdi kaç kurabiyesi var?"
+msgstr "Liam’ın bir kurabiyesi var ve bir tane daha alıyor. Şimdi kaç kurabiyesi var?"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.7mbYvk"
@@ -2465,7 +2465,7 @@ msgstr "okullar için"
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.epBLXD"
 msgid "Lessons ready. <em>Tests graded.</em>"
-msgstr "Dersler hazır. <em>Sınavlar değerlendirildi.</em>"
+msgstr "Dersler hazır. <em>Sınavlar okundu.</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"

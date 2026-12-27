@@ -2262,7 +2262,7 @@ msgstr "Língua Portuguesa"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.pxUFUs"
 msgid "{child} reads aloud very well and helps their table with the hard words."
-msgstr "{child} lê muito bem em voz alta e ajuda a turma com as palavras difíceis."
+msgstr "{child} lê muito bem em voz alta e ajuda os colegas do grupo com as palavras difíceis."
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.dPgwrL"
@@ -2272,7 +2272,7 @@ msgstr "Matemática"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "Agora soma frações com desenhos e está praticando quando os números de baixo mudam."
+msgstr "Agora soma frações com desenhos e está praticando com denominadores diferentes."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2352,7 +2352,7 @@ msgstr "três biscoitos"
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.0KsZMH"
 msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
-msgstr "Liam tem um biscoito e ganha mais um. Quantos biscoitos ele tem agora?"
+msgstr "O Liam tem um biscoito e ganha mais um. Quantos biscoitos ele tem agora?"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.7mbYvk"

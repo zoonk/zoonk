@@ -1366,7 +1366,7 @@ msgstr "쉽게 로그인해요. <em>나이에 상관없이.</em>"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "qnYeEe"
 msgid "Children tap their pictures or show a printed card. Older students can use their own email. Nobody has a password to forget."
-msgstr "어린이는 자기 사진을 선택하거나 인쇄된 카드를 보여 줘요. 나이가 더 많은 학생은 자기 이메일을 사용할 수 있어요. 외울 비밀번호는 없어요."
+msgstr "어린이는 자기 그림을 누르거나 인쇄된 카드를 보여 줘요. 나이가 더 많은 학생은 자기 이메일을 사용할 수 있어요. 외울 비밀번호는 없어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1615,7 +1615,7 @@ msgstr "누가 학생 기록을 바꿨는지, 건강이나 양육권 같은 비�
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "FAQsFf"
 msgid "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. Children log in with a class code, a printed card or pictures. Older students can use an email, if their school writes it down for them."
-msgstr "아니요. 하지만 학생들은 휴대폰으로 레슨을 열거나 학교의 컴퓨터나 태블릿을 사용할 수 있어요. 어린이는 반 코드, 인쇄된 카드 또는 사진으로 로그인해요. 나이가 더 많은 학생은 학교에서 알려 준 이메일 주소로 로그인할 수 있어요."
+msgstr "아니요, 하지만 있으면 쓸 수 있어요. 레슨은 학생의 휴대폰이나 학교의 컴퓨터, 태블릿에서 열려요. 어린이는 반 코드, 인쇄된 카드 또는 그림으로 로그인해요. 나이가 더 많은 학생은 학교에서 등록해 두면 이메일로 로그인할 수 있어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0NOKVS"
@@ -1790,7 +1790,7 @@ msgstr "교육청에서 모든 학교를 한 번에 볼 수 있나요?"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "UfN3b4"
 msgid "They’re enough. Students can use their own phones, share the computers or tablets you have, or answer on paper that the teacher’s phone reads."
-msgstr "그것만으로도 충분해요. 학생들은 자기 휴대폰을 쓰거나, 학교에 있는 컴퓨터나 태블릿을 함께 쓰거나, 선생님 휴대폰으로 읽을 수 있는 종이에 답을 적을 수 있어요."
+msgstr "그것만으로도 충분해요. 학생들은 자기 휴대폰을 쓰거나, 학교에 있는 컴퓨터나 태블릿을 함께 쓸 수 있어요. 종이에 답을 적으면 선생님 휴대폰으로 읽을 수도 있어요."
 
 #. A worry a town brings, said as a statement.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1814,7 +1814,7 @@ msgstr "지역 또는 학교 그룹"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "Pomkzn"
 msgid "See who came today, how each grade is learning and which school needs you, in every school of your town, district or network. One contract covers them all."
-msgstr "지역, 교육구 또는 학교 그룹의 모든 학교에서 오늘 출석한 학생, 학년별 학습 현황, 도움이 필요한 학교를 확인하세요. 계약 하나로 모든 학교를 이용할 수 있어요."
+msgstr "지역이나 학교 그룹의 모든 학교에서 오늘 출석한 학생, 학년별 학습 현황, 도움이 필요한 학교를 확인하세요. 계약 하나로 모든 학교를 이용할 수 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1826,7 +1826,7 @@ msgstr "지역의 아침 풍경: 학교별 출석 현황과 아직 출석을 부
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "vP8duN"
 msgid "Every school. <em>One page.</em>"
-msgstr "모든 학교를 한눈에. <em>한 페이지에서.</em>"
+msgstr "모든 학교를 <em>한 페이지에서.</em>"
 
 #. On the page for towns: what each teacher gets, whatever their school has. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1838,7 +1838,7 @@ msgstr "똑같이 좋은 수업을 <em>모든 학교에서.</em>"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "8VOhGf"
 msgid "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code."
-msgstr "모든 선생님은 공식 교육과정에 따라 각 성취기준마다 레슨, 활동, 학습지, 확인 문제를 준비해요."
+msgstr "모든 선생님이 공식 교육과정에서 시작해요. 성취기준 코드마다 레슨, 활동, 학습지, 확인 문제가 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -3587,7 +3587,7 @@ msgstr "가정에 줄 파일 다운로드"
 #: src/components/data/family-asks.tsx
 msgctxt "DvE08f"
 msgid "Download for the student"
-msgstr "학생 자료 다운로드"
+msgstr "학생에게 줄 파일 다운로드"
 
 #: src/components/data/family-asks.tsx
 msgctxt "KlE0TN"
@@ -3625,7 +3625,7 @@ msgstr "가정에서 요청할 때."
 #: src/components/data/family-asks.tsx
 msgctxt "Wlstiy"
 msgid "When the student asks."
-msgstr "학생이 요청한 경우."
+msgstr "학생이 요청할 때."
 
 #: src/components/data/family-asks.tsx
 msgctxt "3G7NPA"
@@ -4236,7 +4236,7 @@ msgstr "먼저 다른 연락처를 추가해 주세요."
 #: src/components/family/family-details.tsx
 msgctxt "cnjLrJ"
 msgid "That’s your child’s own email. Write yours."
-msgstr "그건 자녀의 이메일 주소예요. 보호자님의 이메일 주소를 적어 주세요."
+msgstr "자녀 본인의 이메일 주소입니다. 보호자님의 이메일 주소를 입력해 주세요."
 
 #: src/components/family/family-details.tsx
 msgctxt "YUjaN2"
@@ -4788,7 +4788,7 @@ msgstr "같은 학년을 다시 다님"
 #: src/components/grading/grading-screen.tsx
 msgctxt "URhy9B"
 msgid "They take it again"
-msgstr "다시 시험을 봐요"
+msgstr "같은 과목을 다시 들음"
 
 #. What a high school student collects to graduate.
 #: src/components/grading/grading-screen.tsx
@@ -6167,7 +6167,7 @@ msgstr "몇 분 전에 받았어요."
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "kkLjsK"
 msgid "{count, plural, one {Sent to # student} other {Sent to # students}}"
-msgstr "{count, plural, other {#명에게 전송했어요}}"
+msgstr "{count, plural, other {학생 #명에게 보냈어요}}"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "oklsRO"
@@ -6442,13 +6442,13 @@ msgstr "내가 만든 것"
 #: src/components/library/library-home.tsx
 msgctxt "umEeIA"
 msgid "From your files"
-msgstr "내 자료에서"
+msgstr "내 파일에서"
 
 #. A lesson from a teacher's own file waits until the school picks a plan.
 #: src/components/library/own-lesson-list.tsx
 msgctxt "7NAJV5"
 msgid "Waits for your school’s plan"
-msgstr "학교에서 계획을 정할 때까지 대기 중"
+msgstr "학교에서 요금제를 고를 때까지 대기 중"
 
 #. Writing a lesson a teacher asked for failed.
 #: src/components/library/own-lesson-list.tsx
@@ -8280,7 +8280,7 @@ msgstr "이 나이를 위한 내용은 아직 만들지 않아요. 그래도 계
 #: src/components/plan/not-written.tsx
 msgctxt "g_LxyB"
 msgid "We write it once your school picks a plan. You can still plan it."
-msgstr "학교에서 계획을 정하면 만들어요. 그래도 직접 계획할 수 있어요."
+msgstr "학교에서 요금제를 고르면 만들어요. 그래도 계획할 수 있어요."
 
 #: src/components/plan/not-written.tsx
 msgctxt "0j3Zb0"
@@ -10005,17 +10005,17 @@ msgstr "{email}에 보낸 코드를 입력하세요."
 #: src/components/settings/contract-view.tsx
 msgctxt "bw5V7z"
 msgid "{price} a month for everything"
-msgstr "모든 항목 월 {price}"
+msgstr "모두 포함 월 {price}"
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "qfssby"
 msgid "It’s the difference for the rest of this month. From the next one, everything is {price} a month."
-msgstr "이번 달 남은 기간에는 차액만 내면 돼요. 다음 달부터는 모든 항목이 월 {price}예요."
+msgstr "이번 달 남은 기간의 차액이에요. 다음 달부터는 모두 포함해서 매달 {price}씩 결제돼요."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "NquVhb"
 msgid "Nothing to pay now. From the next payment, everything is {price} a month."
-msgstr "지금은 낼 금액이 없어요. 다음 결제부터는 모든 항목이 월 {price}예요."
+msgstr "지금은 낼 금액이 없어요. 다음 결제부터는 모두 포함해서 매달 {price}씩 결제돼요."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "BsrTvm"
@@ -10199,7 +10199,7 @@ msgstr "결제되지 않았어요. 결제하시면 그대로 계속 쓸 수 있�
 #: src/components/settings/card-plan.tsx
 msgctxt "qmYZ8x"
 msgid "{count, plural, =0 {a month} one {a month, for {amount} student} other {a month, for {amount} students}}"
-msgstr "{count, plural, =0 {월} other {월, 학생 {amount}명 기준}}"
+msgstr "{count, plural, =0 {월 요금} other {월 요금, 학생 {amount}명 기준}}"
 
 #. What a month of the plan costs for one student.
 #: src/components/settings/card-plan.tsx
@@ -10342,7 +10342,7 @@ msgstr "다음 요금제는 {next}에 시작해요. {works}까지는 모두 쓸 
 #: src/components/settings/contract-view.tsx
 msgctxt "SAtfD-"
 msgid "Your trial ended on {ended}. Nothing is lost: pick a plan and it all goes on. Until {read} you can read and download everything."
-msgstr "체험 기간이 {ended}에 끝났어요. 잃는 건 없어요. 요금제를 선택하면 모두 이어서 이용할 수 있어요. {read}까지 모든 항목을 읽고 다운로드할 수 있어요."
+msgstr "무료 체험이 {ended}에 끝났어요. 사라지는 건 없어요. 요금제를 고르면 모두 이어서 쓸 수 있어요. {read}까지 모두 읽고 다운로드할 수 있어요."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "hU6sd7"
@@ -10460,7 +10460,7 @@ msgstr "직접 추가하기"
 #: src/components/settings/plan-offers.tsx
 msgctxt "HhsiIx"
 msgid "a month, {price} a student"
-msgstr "월, 학생 1명당 {price}"
+msgstr "월 요금, 학생 1명당 {price}"
 
 #. Beside a price: what it pays for, one student for one month.
 #: src/components/settings/plan-offers.tsx
@@ -10520,7 +10520,7 @@ msgstr "학교 요금제의 모든 기능에 수업 계획안, 학습지, 확인
 #: src/components/settings/plan-words.ts
 msgctxt "3_S1Eq"
 msgid "Attendance, grades, report cards, messages to families, results, and your own tests on paper."
-msgstr "출석, 성적, 성적표, 가정에 보내는 메시지, 결과, 종이 시험을 직접 만들 수 있어요."
+msgstr "출석, 성적, 성적표, 가정에 보내는 메시지, 결과, 직접 만든 종이 시험."
 
 #: src/components/settings/quiet-hours.tsx
 msgctxt "JZjcp2"
@@ -10541,7 +10541,7 @@ msgstr "요금제 계속 쓰기"
 #: src/components/settings/renew-switch.tsx
 msgctxt "FQCTnz"
 msgid "You won’t be charged again. After that day you can still read and download everything for 90 days."
-msgstr "다시 청구되지 않아요. 그날 이후에도 90일 동안 모든 항목을 읽고 다운로드할 수 있어요."
+msgstr "다시 청구되지 않아요. 그날 이후에도 90일 동안 모두 읽고 다운로드할 수 있어요."
 
 #: src/components/settings/renew-switch.tsx
 msgctxt "WAVwvt"
@@ -11404,13 +11404,13 @@ msgstr "학생을 보호하는 방법"
 #: src/components/site/lesson-idea.tsx
 msgctxt "zivOY2"
 msgid "Lessons students do, <em>not just watch.</em>"
-msgstr "학생이 직접 하는 레슨, <em>보기만 하는 게 아니에요.</em>"
+msgstr "보기만 하지 않고 <em>직접 해 보는 레슨.</em>"
 
 #. Under “Lessons students do, not just watch.”, over a lesson with a slider the visitor can move.
 #: src/components/site/lesson-idea.tsx
 msgctxt "x4fiEe"
 msgid "They move things, test, draw and answer, and see why right away. Go on, try this one."
-msgstr "이것저것 움직여 보고, 시험하고, 그려 보고 답을 찾으면서 이유를 바로 알 수 있어요. 한번 해 보세요."
+msgstr "학생들은 이것저것 움직이고, 시험해 보고, 그리고, 답하면서 이유를 바로 알게 돼요. 이 레슨을 한번 해 보세요."
 
 #. The task of a lesson the visitor can try: two mixes of blue and yellow paint, a small one and a bigger one with a slider that adds yellow.
 #: src/components/site/lesson-idea.tsx
@@ -11421,7 +11421,7 @@ msgstr "같은 초록색이 될 때까지 노란색을 더하세요."
 #: src/components/site/lesson-idea.tsx
 msgctxt "8B-neQ"
 msgid "Cups of yellow"
-msgstr "노란색 컵"
+msgstr "노란색 컵 수"
 
 #: src/components/site/lesson-idea.tsx
 msgctxt "EY_Rbh"
@@ -11585,7 +11585,7 @@ msgstr "학생 수만큼 내세요. <em>그게 전부예요.</em>"
 #: src/components/site/pricing-page.tsx
 msgctxt "jsUXZb"
 msgid "{school} a student a month, or {lessons} with lessons and AI included. Try it for 30 days, and stop any month."
-msgstr "학생 한 명당 한 달에 {school}, 또는 레슨과 AI가 포함된 {lessons}예요. 30일 동안 체험하고, 원할 때 언제든 해지할 수 있어요."
+msgstr "학생 한 명당 한 달에 {school}, 레슨과 AI를 포함하면 {lessons}. 30일 동안 체험하고, 원할 때 언제든 해지할 수 있어요."
 
 #: src/components/site/pricing-page.tsx
 #: src/components/site/site-header.tsx
@@ -11609,7 +11609,7 @@ msgstr "카드 없이 결제할 수 있나요?"
 #: src/components/site/pricing-page.tsx
 msgctxt "eW1DII"
 msgid "No. The “School and lessons” plan has all of it, with no limits and nothing more to pay. The “School” plan has only the AI that translates messages."
-msgstr "아니요. ‘학교 및 레슨’ 요금제에는 모든 기능이 포함되어 있고, 제한도 추가 비용도 없어요. ‘학교’ 요금제에는 메시지를 번역하는 AI만 포함되어 있어요."
+msgstr "아니요. ‘학교와 레슨’ 요금제에는 모든 기능이 포함되어 있고, 제한도 추가 비용도 없어요. ‘학교’ 요금제에는 메시지를 번역하는 AI만 포함되어 있어요."
 
 #: src/components/site/pricing-page.tsx
 msgctxt "Qqe0H-"
@@ -11664,7 +11664,7 @@ msgstr "먼저 써 볼 수 있나요?"
 #: src/components/site/pricing-page.tsx
 msgctxt "B2KuGF"
 msgid "They cost nothing until the next month’s bill, which counts who studies with you that day."
-msgstr "학생이 새로 오거나 떠나도 다음 달 청구 전까지는 비용이 들지 않아요. 다음 달 청구에는 해당 날짜에 함께 공부한 학생 수가 반영돼요."
+msgstr "학생이 새로 오거나 떠나도 다음 달 청구 전까지는 비용이 들지 않아요. 다음 달 요금은 그날 학교에 다니는 학생 수로 정해져요."
 
 #: src/components/site/pricing-page.tsx
 msgctxt "YquiUZ"
@@ -11739,7 +11739,7 @@ msgstr "시험 결과. 다시 가르칠 문제가 먼저 나와요."
 #: src/components/site/scenes.tsx
 msgctxt "9D5Lrf"
 msgid "A child’s report, as their family opens it."
-msgstr "가족이 아이의 성적표를 열어 보는 모습."
+msgstr "가족이 열어 본 아이의 성적표."
 
 #. Starts the sentence a visitor finishes in the box with their school's name: “Our school is Riverbend”.
 #: src/components/site/school-box.tsx
@@ -12665,7 +12665,7 @@ msgstr "학생이 누군가를 찾을 때 답할 사람을 정하세요. 그러�
 #: src/components/today/first-day.tsx
 msgctxt "MHVmvR"
 msgid "Pick a plan"
-msgstr "요금제 선택"
+msgstr "요금제 고르기"
 
 #: src/components/today/first-day.tsx
 msgctxt "p4PVQG"
@@ -12675,7 +12675,7 @@ msgstr "요금제가 종료됐어요. 모든 내용은 그대로 있어요."
 #: src/components/today/first-day.tsx
 msgctxt "lJOTe3"
 msgid "Your trial ended. Everything is still here."
-msgstr "체험 기간이 끝났어요. 모든 내용은 그대로 있어요."
+msgstr "무료 체험이 끝났어요. 모든 내용은 그대로 있어요."
 
 #: src/components/today/first-day.tsx
 msgctxt "r_nRHR"
@@ -12930,7 +12930,7 @@ msgstr "아직 로그인하지 않았어요"
 #: src/components/town/school-leaders.tsx
 msgctxt "7YNWfY"
 msgid "Call {name}"
-msgstr "{name}와(과) 대화하기"
+msgstr "{name}님에게 전화하기"
 
 #: src/components/town/school-leaders.tsx
 msgctxt "475jp0"
@@ -12941,13 +12941,13 @@ msgstr "{name}님에게 이메일 보내기"
 #: src/components/town/school-leaders.tsx
 msgctxt "qJAAXJ"
 msgid "No principal yet"
-msgstr "아직 교장이 없어요"
+msgstr "아직 등록된 교장 선생님이 없어요"
 
 #. Under how many of a town's students are at school. Not every school has said yet.
 #: src/components/town/town-schools.tsx
 msgctxt "zrbSAp"
 msgid "{count, plural, one {here, in the one school counted so far} other {here, in the # schools counted so far}}"
-msgstr "{count, plural, =1 {여기, 지금까지 집계된 학교 1곳에서} other {여기, 지금까지 집계된 학교 #곳에서}}"
+msgstr "{count, plural, other {출석(지금까지 집계된 학교 #곳)}}"
 
 #: src/components/town/town-schools.tsx
 msgctxt "nwV5pP"
@@ -12980,7 +12980,7 @@ msgstr "아직 로그인한 사람이 없어요"
 #: src/components/town/use-school-need.ts
 msgctxt "cPHXGg"
 msgid "Hasn’t given “{title}”"
-msgstr "“{title}”을(를) 내지 않았어요"
+msgstr "아직 “{title}” 시험을 보지 않았어요"
 
 #: src/components/town/use-student-count.ts
 msgctxt "5PkWks"

@@ -2272,7 +2272,7 @@ msgstr "Matemáticas"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "Ahora suma fracciones con dibujos y practica cuando cambian los denominadores."
+msgstr "Ya suma fracciones con dibujos y ahora practica con denominadores distintos."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx

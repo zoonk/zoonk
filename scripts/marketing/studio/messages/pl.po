@@ -2257,7 +2257,7 @@ msgstr "Procent danej liczby"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
 msgid "Language"
-msgstr "Język"
+msgstr "Język polski"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.pxUFUs"
@@ -2272,7 +2272,7 @@ msgstr "Matematyka"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "Teraz dodaje ułamki za pomocą rysunków i ćwiczy, gdy zmieniają się mianowniki."
+msgstr "Dodaje już ułamki za pomocą rysunków i ćwiczy ułamki o różnych mianownikach."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx

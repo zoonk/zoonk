@@ -2257,12 +2257,12 @@ msgstr "Percentuale di un numero"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
 msgid "Language"
-msgstr "Lingua"
+msgstr "Italiano"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.pxUFUs"
 msgid "{child} reads aloud very well and helps their table with the hard words."
-msgstr "{child} legge molto bene ad alta voce e aiuta la classe con le parole difficili."
+msgstr "{child} legge molto bene ad alta voce e aiuta il suo gruppo con le parole difficili."
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.dPgwrL"
@@ -2272,7 +2272,7 @@ msgstr "Matematica"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "Ora addiziona le frazioni con i disegni e si esercita con quelle in cui cambia il denominatore."
+msgstr "Ora somma le frazioni con i disegni e si esercita con denominatori diversi."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx

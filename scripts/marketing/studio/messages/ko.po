@@ -2257,7 +2257,7 @@ msgstr "어떤 수의 백분율"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
 msgid "Language"
-msgstr "언어"
+msgstr "국어"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.pxUFUs"
@@ -2272,7 +2272,7 @@ msgstr "수학"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "이제 그림을 보며 분수를 더하고, 분모가 달라질 때도 연습하고 있습니다."
+msgstr "이제 그림을 보며 분수를 더하고, 분모가 다른 분수도 연습하고 있습니다."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2352,7 +2352,7 @@ msgstr "쿠키 세 개"
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.0KsZMH"
 msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
-msgstr "리엄은 쿠키 한 개가 있고 쿠키를 하나 더 받았어요. 이제 쿠키가 몇 개일까요?"
+msgstr "리엄은 쿠키를 한 개 가지고 있어요. 한 개를 더 받았어요. 이제 쿠키는 몇 개일까요?"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.7mbYvk"

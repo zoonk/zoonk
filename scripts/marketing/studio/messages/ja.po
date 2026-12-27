@@ -2272,7 +2272,7 @@ msgstr "算数"
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.H-iapq"
 msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
-msgstr "今では図を使って分数を足せるようになりました。分母が変わるときの練習をしています。"
+msgstr "図を使って分数を足せるようになりました。今は、分母が違う分数の計算を練習しています。"
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2337,27 +2337,27 @@ msgstr "8は2の4倍です。"
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
-msgstr "クッキー1枚"
+msgstr "クッキー1まい"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.xzHiVO"
 msgid "two cookies"
-msgstr "クッキー2枚"
+msgstr "クッキー2まい"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.6ZR72D"
 msgid "three cookies"
-msgstr "クッキー3枚"
+msgstr "クッキー3まい"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.0KsZMH"
 msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
-msgstr "リアムさんはクッキーを1枚持っていて、もう1枚もらいました。今、クッキーは何枚ありますか？"
+msgstr "リアムさんは、クッキーを1まいもっています。もう1まいもらいました。いま、クッキーはなんまいありますか？"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.7mbYvk"
 msgid "One more"
-msgstr "もう1枚"
+msgstr "もう1まい"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.bv6fnw"
@@ -2465,7 +2465,7 @@ msgstr "学校向け"
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.epBLXD"
 msgid "Lessons ready. <em>Tests graded.</em>"
-msgstr "レッスンの準備完了。<em>テストの採点完了。</em>"
+msgstr "授業の準備完了。<em>採点も完了。</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"
