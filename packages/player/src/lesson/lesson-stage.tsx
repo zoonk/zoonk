@@ -11,6 +11,7 @@ import { FILL_FOR_WORD_BANK_CLASS, PlayerContentFrame } from "../components/step
 import { LessonCitation } from "./_components/lesson-citation";
 import { UpcomingPictures } from "./_components/lesson-pictures";
 import { OrientationStrip } from "./_components/orientation-strip";
+import { isDrawnBoard } from "./_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
@@ -58,7 +59,8 @@ export function LessonScreenFrame({
 
 function showsSortedBoard(step: PlayableLibraryStep) {
   return (
-    checksEachPair(step) || (step.kind === "activity" && step.content.template === "categorize")
+    checksEachPair(step) ||
+    (step.kind === "activity" && step.content.template === "categorize" && !isDrawnBoard(step))
   );
 }
 

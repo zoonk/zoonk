@@ -1,6 +1,5 @@
 "use client";
 
-import { MainActionSlotProvider } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionOptionProvider } from "@zoonk/learn/_components/question-option";
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
 import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
@@ -13,6 +12,7 @@ import { playScreen } from "../activities/play/load-play-screen";
 import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
+import { isDrawnTry } from "./_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
@@ -31,6 +31,7 @@ import { type PlayableLibraryStep } from "./lesson-player-types";
 import { LessonPrompt } from "./lesson-prompt";
 import { LessonSounds } from "./lesson-sounds";
 import { LessonStage } from "./lesson-stage";
+import { ScreenBarSlots } from "./screen-bar-slots";
 import { getScreenRef, useKeptScreens } from "./use-kept-screens";
 import { useLessonKeyboard } from "./use-lesson-keyboard";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
@@ -173,7 +174,7 @@ function LessonScreen({
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
-          <MainActionSlotProvider>
+          <ScreenBarSlots>
             <div
               className="flex flex-1 flex-col"
               data-screen={screenKey}
@@ -187,7 +188,7 @@ function LessonScreen({
               />
             </div>
             {isShown && <LessonActionBar boardMisses={boardMisses} />}
-          </MainActionSlotProvider>
+          </ScreenBarSlots>
         </LessonPrompt>
       </LessonPlayerRuntimeContext>
     </Activity>
@@ -263,7 +264,10 @@ function useDotPaper(): boolean {
     return state.phase !== "map" && screen.step?.kind === "summary";
   }
 
-  return state.phase === "map" || Boolean(screen.step && isReadStep(screen.step));
+  return (
+    state.phase === "map" ||
+    Boolean(screen.step && isReadStep(screen.step) && !isDrawnTry(screen.step))
+  );
 }
 
 function LessonPlayerFrame() {

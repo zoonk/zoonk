@@ -18,8 +18,9 @@ import {
 } from "./_test-utils/lesson-steps";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { revealGuess } from "./_utils/lesson-results";
+import { countLessonAnswers } from "./_utils/lesson-score";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
-import { countLessonAnswers, getLessonScreen } from "./lesson-player-screen";
+import { getLessonScreen } from "./lesson-player-screen";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -256,10 +257,7 @@ describe(lessonPlayerReducer, () => {
     expect(debrief.phase).toBe("feedback");
     expect(getLessonScreen(debrief).practice).toStrictEqual({ round: 1, view: "debrief" });
 
-    expect(countLessonAnswers(getLessonScreen(debrief).segments)).toStrictEqual({
-      correctCount: 1,
-      incorrectCount: 1,
-    });
+    expect(countLessonAnswers(debrief)).toStrictEqual({ correctCount: 1, incorrectCount: 1 });
 
     expect(debrief.position).toBe(2);
 
@@ -1099,10 +1097,7 @@ describe(lessonPlayerReducer, () => {
 
     expect(getLessonScreen(state).segments).toStrictEqual(["almost", "ahead"]);
 
-    expect(countLessonAnswers(getLessonScreen(state).segments)).toStrictEqual({
-      correctCount: 0,
-      incorrectCount: 1,
-    });
+    expect(countLessonAnswers(state)).toStrictEqual({ correctCount: 0, incorrectCount: 1 });
   });
 
   it("reveals a hook's guess without counting it", () => {

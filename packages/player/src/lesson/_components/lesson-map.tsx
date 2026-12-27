@@ -1,5 +1,6 @@
 "use client";
 
+import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
@@ -7,10 +8,42 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
+import { SmallDrawing } from "../../drawings/small-drawing";
 import { type IdeaSlot, getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
 import { LessonIconImage } from "./lesson-icon";
 
 type MapIdea = LessonMapData["ideas"][number];
+
+type MapCases = NonNullable<MapIdea["cases"]>;
+
+/** The lesson's cases side by side: what each looks like, what came out and what it's called. */
+function IdeaCases({ cases, drawing }: { cases: MapCases; drawing?: LessonDrawing }) {
+  return (
+    <ul className="divide-border mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 divide-y">
+      {cases.map(({ line, part, place, realName, word }) => (
+        <li
+          className="col-span-2 grid min-h-14 grid-cols-subgrid items-center py-1.5 first:pt-0 last:pb-0"
+          key={word}
+        >
+          {drawing && (
+            <span className="flex w-25 items-center justify-center">
+              <SmallDrawing drawing={drawing} part={part} place={place} />
+            </span>
+          )}
+          <span className="col-start-2 flex min-w-0 flex-col text-sm leading-snug">
+            <span className="font-semibold">{word}</span>
+            {realName && <span className="font-medium">{realName}</span>}
+            {line && (
+              <span className="text-muted-foreground">
+                <LessonRichText text={line} />
+              </span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function IdeaContent({ idea, number }: { idea: MapIdea; number: number }) {
   return (
@@ -97,9 +130,17 @@ function slotPlacement({
   return { "--map-column": columns[slot.column], "--map-row": slot.row - first + 1 };
 }
 
-function MindMap({ ideas, title }: { ideas: readonly MapIdea[]; title: string }) {
+function MindMap({
+  drawing,
+  map: { ideas, what },
+  title,
+}: {
+  drawing?: LessonDrawing;
+  map: LessonMapData;
+  title: string;
+}) {
   const { paths, ref } = useBranchPaths();
-  const slots = getIdeaSlots(ideas.length);
+  const slots = getIdeaSlots(ideas);
   const { first } = getSlotRows(slots);
 
   return (
@@ -114,14 +155,15 @@ function MindMap({ ideas, title }: { ideas: readonly MapIdea[]; title: string })
         })}
       </svg>
 
-      <div className="relative grid grid-cols-1 gap-x-3 gap-y-5 @[22rem]/lesson-map:grid-cols-2 @[22rem]/lesson-map:gap-y-7">
-        <p
-          className="bg-muted text-reading relative w-fit max-w-64 justify-self-center rounded-lg px-3 py-2 text-start leading-5 font-semibold tracking-tight text-balance @[22rem]/lesson-map:col-span-2 @[22rem]/lesson-map:row-(--map-row)"
+      <div className="relative grid grid-cols-1 gap-x-3 gap-y-5 @[20rem]/lesson-map:grid-cols-2 @[20rem]/lesson-map:gap-y-7">
+        <div
+          className="bg-background relative w-fit max-w-72 justify-self-center px-4 py-1 text-center text-balance @[20rem]/lesson-map:col-span-2 @[20rem]/lesson-map:row-(--map-row)"
           data-slot="lesson-map-center"
           style={{ "--map-row": 1 - first } as CSSPropertiesWithVariables}
         >
-          {title}
-        </p>
+          <p className="text-title">{title}</p>
+          {what && <p className="text-muted-foreground mt-1 text-sm leading-snug">{what}</p>}
+        </div>
 
         <ol className="contents">
           {ideas.map((idea, index) => {
@@ -133,15 +175,18 @@ function MindMap({ ideas, title }: { ideas: readonly MapIdea[]; title: string })
                 <li
                   className={cn(
                     "bg-card ring-border relative flex flex-col rounded-xl p-3 ring-1 ring-inset",
-                    "@[22rem]/lesson-map:col-(--map-column) @[22rem]/lesson-map:row-(--map-row)",
+                    "@[20rem]/lesson-map:col-(--map-column) @[20rem]/lesson-map:row-(--map-row)",
+                    slot.wide && "@[20rem]/lesson-map:col-span-2",
                     slot.column === 0 &&
-                      "@[22rem]/lesson-map:w-[calc((100%-0.75rem)/2)] @[22rem]/lesson-map:justify-self-center",
+                      !slot.wide &&
+                      "@[20rem]/lesson-map:w-[calc((100%-0.75rem)/2)] @[20rem]/lesson-map:justify-self-center",
                   )}
                   data-slot="lesson-map-idea"
                   key={key}
                   style={slotPlacement({ first, slot })}
                 >
                   <IdeaContent idea={idea} number={index + 1} />
+                  {idea.cases && <IdeaCases cases={idea.cases} drawing={drawing} />}
                 </li>
               )
             );
@@ -166,10 +211,19 @@ function NestingNote() {
   );
 }
 
-export function LessonMap({ map, title }: { map: LessonMapData; title: string }) {
+/** `drawing`: what the map's cases are drawn from. Without it they're told in words alone. */
+export function LessonMap({
+  drawing,
+  map,
+  title,
+}: {
+  drawing?: LessonDrawing;
+  map: LessonMapData;
+  title: string;
+}) {
   return (
     <div className="w-full" data-shape={map.shape} data-slot="lesson-map">
-      <MindMap ideas={map.ideas} title={title} />
+      <MindMap drawing={drawing} map={map} title={title} />
       {map.shape === "nested" && <NestingNote />}
     </div>
   );

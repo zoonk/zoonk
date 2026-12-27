@@ -14,6 +14,7 @@ import {
   typedNumberAnswerContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
 import { chartEntries } from "./preview-charts";
+import { drawnEntries } from "./preview-drawn-lessons";
 import { type PreviewEntry, type PreviewState, entry } from "./preview-entry";
 import { grammarTipEntries } from "./preview-grammar-tips";
 import { heardListeningStep, heardSpokenSentenceStep } from "./preview-heard";
@@ -287,6 +288,7 @@ export const previewEntries: readonly PreviewEntry[] = [
   ...engineModeEntries,
   ...programInputEntries,
   ...screenEntries,
+  ...drawnEntries,
   ...pictureEntries,
   ...languageEntries,
   ...replyEntries,

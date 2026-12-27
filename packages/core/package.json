@@ -342,6 +342,8 @@
     "./feedback/submit-feedback": "./src/feedback/submit-feedback.ts",
     "./files/read-own-file": "./src/files/read-own-file.ts",
     "./fixtures/completion-stories.json": "./fixtures/completion-stories.json",
+    "./fixtures/drawn-lessons/marchas-da-bicicleta.json": "./fixtures/drawn-lessons/marchas-da-bicicleta.json",
+    "./fixtures/drawn-lessons/quando-usar-crase.json": "./fixtures/drawn-lessons/quando-usar-crase.json",
     "./fixtures/goal-next.json": "./fixtures/goal-next.json",
     "./fixtures/play-work.json": "./fixtures/play-work.json",
     "./fixtures/today.json": "./fixtures/today.json",

@@ -1,0 +1,23 @@
+import { cn } from "@zoonk/ui/lib/utils";
+import { LessonIconImage } from "../_components/lesson-icon";
+import { useLessonPlayerConfig } from "../lesson-player-context";
+
+/** An icon the lesson's screens name. While it isn't drawn its room stays empty. */
+export function DrawnIcon({
+  className,
+  name,
+  size,
+}: {
+  className: string;
+  name: string;
+  size: number;
+}) {
+  const { lesson } = useLessonPlayerConfig();
+  const icon = lesson.drawing?.icons[name];
+
+  return icon ? (
+    <LessonIconImage className={className} icon={icon} size={size} />
+  ) : (
+    <span aria-hidden="true" className={cn("shrink-0", className)} />
+  );
+}

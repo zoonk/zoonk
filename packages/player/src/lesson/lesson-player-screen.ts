@@ -3,6 +3,7 @@ import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { partSegments, readPlayWork } from "../activities/play/play-progress";
+import { awaitsDrawnPlay, getFirstTaps, isDrawnBoard } from "./_utils/drawn-steps";
 import { showAttemptAt } from "./_utils/lesson-attempts";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
@@ -18,8 +19,9 @@ import {
   isSolution,
 } from "./_utils/lesson-steps";
 import { getStruggleOffer } from "./_utils/lesson-struggle";
+import { hasText, isAnswerReady } from "./_utils/ready-answer";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
-import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-player-types";
+import { type PlayableLibraryStep } from "./lesson-player-types";
 
 /**
  * `reveal`: an opening guess with nothing picked shows its answer, counting for nothing.
@@ -52,25 +54,6 @@ export type LessonScreen = {
   unsentAnswer: boolean;
 };
 
-const WORD_OR_NUMBER = /[\p{L}\p{N}]/u;
-
-/** A sign or a stray mark alone, such as "-" from the sign key, isn't an answer yet. */
-function hasText(text: string): boolean {
-  return WORD_OR_NUMBER.test(text);
-}
-
-function isAnswerReady(answer: LessonPlayerAnswer | undefined): boolean {
-  if (!answer) {
-    return false;
-  }
-
-  if (answer.kind === "typedAnswer" || answer.kind === "spokenAnswer") {
-    return hasText(answer.text);
-  }
-
-  return true;
-}
-
 function hasUnsentAnswer(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
   const awaitingCheck = state.phase === "playing" || state.phase === "checking";
   const answer = step && awaitingCheck ? state.answers[step.id] : undefined;
@@ -99,7 +82,9 @@ function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   }
 
   const selfChecks =
-    checksEachPair(step) || (step.kind === "activity" && step.content.template === "codeRunner");
+    checksEachPair(step) ||
+    isDrawnBoard(step) ||
+    (step.kind === "activity" && step.content.template === "codeRunner");
 
   return selfChecks ? "continue" : "check";
 }
@@ -119,7 +104,12 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
   const answer = state.answers[step.id];
 
   if (isReadStep(step)) {
-    return { action: "continue", busy: false, disabled: false, label: getReadLabel(state, step) };
+    return {
+      action: "continue",
+      busy: false,
+      disabled: awaitsDrawnPlay(state, step),
+      label: getReadLabel(state, step),
+    };
   }
 
   if (step.kind === "hook") {
@@ -169,7 +159,10 @@ function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | nu
     return false;
   }
 
-  return state.phase === "feedback" || (state.phase === "playing" && isReadStep(step));
+  return (
+    state.phase === "feedback" ||
+    (state.phase === "playing" && isReadStep(step) && !awaitsDrawnPlay(state, step))
+  );
 }
 
 /** A retry or a quick check starts its screen over, so only a first copy keeps the run's answer. */
@@ -223,7 +216,10 @@ function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
     return "right";
   }
 
-  return shown && shown.score !== null && shown.score > 0 ? "almost" : "wrong";
+  const isPartRight =
+    (shown?.score ?? 0) > 0 || (getFirstTaps(state, stepId)?.correctCount ?? 0) > 0;
+
+  return isPartRight ? "almost" : "wrong";
 }
 
 function endsOnMap(state: LessonPlayerState): boolean {
@@ -238,7 +234,7 @@ function getMapSegment(state: LessonPlayerState): TaskSegment {
   return state.phase === "completed" ? "done" : "ahead";
 }
 
-function getSegments(state: LessonPlayerState): TaskSegment[] {
+export function getSegments(state: LessonPlayerState): TaskSegment[] {
   const screens = state.queue.map((_, index): TaskSegment => {
     if (isDone(state, index)) {
       return getDoneSegment(state, index);
@@ -328,15 +324,6 @@ function getScreenActions(
     canGoBack: step ? canGoBack(state) : false,
     canGoForward: canTurnForward(state, step),
     primary: step && getPrimaryAction(state, step),
-  };
-}
-
-const MISSED = new Set<TaskSegment>(["almost", "wrong"]);
-
-export function countLessonAnswers(segments: readonly TaskSegment[]) {
-  return {
-    correctCount: segments.filter((segment) => segment === "right").length,
-    incorrectCount: segments.filter((segment) => MISSED.has(segment)).length,
   };
 }
 

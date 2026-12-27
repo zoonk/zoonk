@@ -19,12 +19,23 @@ import {
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
+import { DrawnExplanationView } from "../drawn/drawn-explanation";
 import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
 import { FigureBody } from "./figure-body";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
+  const { drawn } = step.content;
+
+  return drawn ? (
+    <DrawnExplanationView drawn={drawn} step={step} />
+  ) : (
+    <WrittenExplanation step={step} />
+  );
+}
+
+function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
   const exploredPictureLost = useIsExploredPictureLost(step);

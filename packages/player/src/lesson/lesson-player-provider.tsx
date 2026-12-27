@@ -314,6 +314,7 @@ export function LessonPlayerProvider({
 
 function lessonDetails(lesson: LessonPlayerProviderProps["lesson"]) {
   return {
+    drawing: lesson.drawing,
     id: lesson.id,
     language: lesson.language,
     readingScript: lesson.readingScript ?? null,

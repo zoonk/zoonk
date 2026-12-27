@@ -256,6 +256,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
       }
     },
     explainFirst: () => dispatch({ type: "explainFirst" }),
+    finishDrawnPlay: (stepId) => dispatch({ stepId, type: "drawnPlayed" }),
     goBack: () => {
       writeExampleLines();
       dispatch({ direction: "prev", type: "navigate" });

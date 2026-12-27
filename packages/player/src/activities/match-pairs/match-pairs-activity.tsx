@@ -1,17 +1,15 @@
 "use client";
 import { MatchBoard } from "@zoonk/learn/_components/match-board";
 import { MatchEntry } from "@zoonk/learn/_components/match-entry";
-import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { type MatchTry, useMatchBoard } from "@zoonk/learn/_components/use-match-board";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
-import { CircleX } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
-import { NotQuite } from "../../components/not-quite";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { MissNote } from "../_components/miss-note";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -26,22 +24,6 @@ const boardSchema = z
   .optional();
 
 type MatchPairsProps = ActivityRendererProps<"matchPairs">;
-
-/**
- * Why a wrong try was wrong, when its card says; the try's own cue already says it was wrong. It
- * scrolls into sight when it appears under a tall board.
- */
-function MissNote({ explanation }: { explanation: string }) {
-  return (
-    <div className="bg-destructive/10 flex gap-2.5 rounded-xl px-3.5 py-3 text-sm leading-snug">
-      <RevealWhenShown />
-      <CircleX aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
-      <p>
-        <NotQuite reason={explanation} />
-      </p>
-    </div>
-  );
-}
 
 export function MatchPairsActivity({
   answer,

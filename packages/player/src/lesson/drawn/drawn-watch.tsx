@@ -1,0 +1,92 @@
+"use client";
+
+import { type DrawnExplanationOf } from "@zoonk/core/library/drawings/drawn-contract";
+import { useId, useState } from "react";
+import { startActivityAudio } from "../../activities/_utils/activity-audio";
+import { getEndPicture } from "../../drawings/_utils/painted-shapes";
+import { DrawingBoard } from "../../drawings/drawing-board";
+import { isDrawnDone } from "../_utils/drawn-steps";
+import { useLessonPlayer } from "../lesson-player-context";
+import { type StepOf } from "../steps/lesson-step-view-props";
+import { DrawnFigure } from "./drawn-figure";
+import { getPlace, movePicture, playWatch } from "./drawn-frames";
+import { DrawnPlayAction } from "./drawn-play-action";
+import { DrawnResult } from "./drawn-result";
+import { DrawnTelling } from "./drawn-telling";
+import { useLessonDrawing } from "./use-lesson-drawing";
+
+/** They read what's about to happen, press, and watch. The words about it come only once it's over. */
+export function DrawnWatch({
+  drawn,
+  step,
+}: {
+  drawn: DrawnExplanationOf<"watch">;
+  step: StepOf<"explanation">;
+}) {
+  const labelId = useId();
+  const drawing = useLessonDrawing();
+  const { actions, state } = useLessonPlayer();
+  const [plays, setPlays] = useState({ finished: 0, started: 0 });
+
+  const { after, afterMarks, marks, place, press, start, text, word } = drawn;
+  const isDone = isDrawnDone(state, step.id);
+  const isPlaying = plays.started !== plays.finished;
+  const isEnded = isDone && !isPlaying;
+  const startPicture = getPlace(drawing, start).picture;
+  const rest = isDone ? getEndPicture(drawing, place) : startPicture;
+
+  const play = () => {
+    if (!isPlaying) {
+      void startActivityAudio();
+      setPlays({ ...plays, started: plays.started + 1 });
+    }
+  };
+
+  const settle = () => {
+    setPlays({ ...plays, finished: plays.started });
+    actions.finishDrawnPlay(step.id);
+  };
+
+  return (
+    <>
+      <DrawnTelling labelId={labelId} marks={step.marks} text={text} title={step.content.title}>
+        <DrawnFigure labelId={labelId} onClick={play}>
+          <DrawingBoard
+            drawing={drawing}
+            marks={isEnded ? afterMarks : (!isPlaying && marks) || []}
+            onSettled={settle}
+            place={isEnded ? place : start}
+            run={
+              plays.started === 0
+                ? { frames: [movePicture(rest)], id: "rest" }
+                : {
+                    frames: playWatch({
+                      again: plays.started > 1 || isDone,
+                      drawing,
+                      place,
+                      start,
+                    }),
+                    from: startPicture,
+                    id: `play-${String(plays.started)}`,
+                  }
+            }
+          />
+        </DrawnFigure>
+      </DrawnTelling>
+
+      {isDone ? (
+        <DrawnResult
+          isReplaying={isPlaying}
+          line={after}
+          onReplay={play}
+          tone="neutral"
+          word={word}
+        />
+      ) : (
+        <DrawnPlayAction disabled={isPlaying} onPress={play}>
+          {press}
+        </DrawnPlayAction>
+      )}
+    </>
+  );
+}

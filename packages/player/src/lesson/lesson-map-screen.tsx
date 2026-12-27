@@ -29,7 +29,7 @@ export function LessonMapScreen() {
                 message: "Lesson map",
               })}
             </Eyebrow>
-            <LessonMap map={lesson.summary} title={lesson.title} />
+            <LessonMap drawing={lesson.drawing} map={lesson.summary} title={lesson.title} />
           </PlayerReadScene>
         </LessonScreenFrame>
       </div>

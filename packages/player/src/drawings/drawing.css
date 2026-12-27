@@ -1,0 +1,51 @@
+.drawing-ring {
+  animation: drawing-ring 0.9s 0.35s ease-in-out 2 both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.drawing-arrow {
+  animation: drawing-arrow 0.7s 0.4s ease-in-out 2 both;
+}
+
+/* Seconds of rest between nods, so they call again only once nobody has touched them for a while. */
+.drawing-nod {
+  animation: drawing-nod 7s 0.5s infinite;
+}
+
+@keyframes drawing-ring {
+  50% {
+    opacity: 0.45;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes drawing-arrow {
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes drawing-nod {
+  0%,
+  14%,
+  100% {
+    transform: none;
+  }
+
+  4% {
+    transform: translateY(-4px);
+  }
+
+  8% {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawing-ring,
+  .drawing-arrow,
+  .drawing-nod {
+    animation: none;
+  }
+}

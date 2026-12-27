@@ -2,8 +2,11 @@
  * Where each lesson-map idea sits around the map's center, in reading order: with three or more
  * ideas the first two sit above the center, the rest below in pairs, and a last idea without a pair
  * is centered. The strip's mini map and the end mind map both place ideas this way.
+ *
+ * On a map with an idea about the lesson's cases (`casesAt`), that idea and the ones after it take
+ * the whole width under the center, one to a row, and the ones before it sit above.
  */
-export type IdeaSlot = { column: -1 | 0 | 1; row: number };
+export type IdeaSlot = { column: -1 | 0 | 1; row: number; wide?: boolean };
 
 const IDEAS_ABOVE_CENTER = 2;
 
@@ -18,7 +21,29 @@ function slotBelow({ count, index }: { count: number; index: number }): IdeaSlot
   return { column: index % 2 === 0 ? -1 : 1, row };
 }
 
-export function getIdeaSlots(count: number): IdeaSlot[] {
+function slotAroundCases({ casesAt, index }: { casesAt: number; index: number }): IdeaSlot {
+  if (index >= casesAt) {
+    return { column: 0, row: index - casesAt + 1, wide: true };
+  }
+
+  const row = Math.floor(index / 2) - Math.ceil(casesAt / 2);
+  const isLastAlone = index === casesAt - 1 && index % 2 === 0;
+
+  if (isLastAlone) {
+    return { column: 0, row, wide: true };
+  }
+
+  return { column: index % 2 === 0 ? -1 : 1, row };
+}
+
+export function getIdeaSlots(ideas: readonly { cases?: unknown }[]): IdeaSlot[] {
+  const count = ideas.length;
+  const casesAt = ideas.findIndex((idea) => idea.cases);
+
+  if (casesAt !== -1) {
+    return ideas.map((_, index) => slotAroundCases({ casesAt, index }));
+  }
+
   const above = count > IDEAS_ABOVE_CENTER ? IDEAS_ABOVE_CENTER : 0;
 
   return Array.from({ length: count }, (_, index) =>

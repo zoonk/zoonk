@@ -26,6 +26,7 @@ import {
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
+import { isDrawnBoard } from "../_utils/drawn-steps";
 import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
@@ -85,6 +86,10 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 
   if (step.kind === "hook") {
     return result.isCorrect ? "guessRight" : "guess";
+  }
+
+  if (isDrawnBoard(step)) {
+    return "inPlace";
   }
 
   if (!result.checked) {
