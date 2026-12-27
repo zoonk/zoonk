@@ -189,7 +189,7 @@ export async function SubjectsWall() {
             message: "Each idea gets a drawing of its own, made for you to press and move.",
           })}
         </p>
-        <ul className="st-wall st-tools">
+        <ul className="st-wall st-subjects">
           {subjects.map(({ line, name, piece, place: { top, width }, tone }, index) => {
             const tilt = index % 2 === 0 ? -2 : 2;
             const phoneWidth = width - PHONE.narrower;

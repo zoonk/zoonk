@@ -1,20 +1,17 @@
 "use client";
 
 import { DrawingBoard } from "@zoonk/player/drawings/drawing-board";
-import { useMemo } from "react";
+import { useDeferredValue, useMemo } from "react";
 import { getTidesDrawing } from "./tides-drawing";
-import { STILL_PLACE, type TidesWords } from "./tides-hours";
+import { STILL_PLACE, type TidesTry, type TidesWords, UNTRIED } from "./tides-hours";
 
 const PULL_MS = 1400;
 const MOVE_MS = 320;
 
-/** What the visitor did last: `run` counts it, and `place` is where it left the beach. */
-export type TidesTry = { place: number; pulls: boolean; run: number };
-
 /** The lesson's own drawing, on the player's own board. It loads once the page is scrolled near it. */
 export function TidesBoard({
   isPulling,
-  last: { place, pulls, run },
+  last,
   onMove,
   onSettled,
   words,
@@ -26,6 +23,9 @@ export function TidesBoard({
   words: TidesWords;
 }) {
   const drawing = useMemo(() => getTidesDrawing(words), [words]);
+  // A press made while this was loading still plays: the still water is drawn first, then the press.
+  const isDrawn = useDeferredValue(true, false);
+  const { place, pulls, run } = isDrawn ? last : UNTRIED;
   const canMove = place !== STILL_PLACE && !isPulling;
 
   return (

@@ -1,15 +1,19 @@
 "use client";
 
+import { createSharedImport } from "@zoonk/utils/shared-import";
 import { PlayIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { type TidesTry } from "./tides-board";
-import { STILL_PLACE, TIDE_HOURS, getTide, hourOfPlace, placeOfHour } from "./tides-hours";
+import { type TidesBoard as TidesBoardComponent } from "./tides-board";
+import { STILL_PLACE, TIDE_HOURS, UNTRIED, getTide, hourOfPlace, placeOfHour } from "./tides-hours";
 
-const TidesBoard = dynamic(() => import("./tides-board").then((mod) => mod.TidesBoard), {
-  ssr: false,
-});
+const importBoard = createSharedImport<{ TidesBoard: typeof TidesBoardComponent }>();
+
+const TidesBoard = dynamic(
+  () => importBoard(() => import("./tides-board")).then((mod) => mod.TidesBoard),
+  { ssr: false },
+);
 
 /** How far below the screen the drawing starts to load, so it's there before the visitor is. */
 const LOAD_AHEAD = "0px 0px 800px";
@@ -149,7 +153,7 @@ export function PlayableTides() {
   const titleId = useId();
   const words = useTidesWords();
   const { isNear, ref } = useIsNear();
-  const [last, setLast] = useState<TidesTry>({ place: STILL_PLACE, pulls: false, run: 0 });
+  const [last, setLast] = useState(UNTRIED);
   const [isPulling, setIsPulling] = useState(false);
 
   const isStill = last.place === STILL_PLACE;

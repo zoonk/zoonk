@@ -29,3 +29,8 @@ export function getTide(hour: number): "high" | "low" | null {
 
   return fromHigh >= HALF_DAY / 2 - 1 ? "low" : null;
 }
+
+/** What the visitor did last: `run` counts it, and `place` is where it left the beach. */
+export type TidesTry = { place: number; pulls: boolean; run: number };
+
+export const UNTRIED: TidesTry = { place: STILL_PLACE, pulls: false, run: 0 };

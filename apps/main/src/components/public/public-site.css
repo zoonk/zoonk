@@ -608,13 +608,6 @@
   }
 }
 
-/* A wall of cards that open nothing: on a phone each is only as tall as the drawing it shows. */
-@media (width < 64rem) {
-  .st-tools > .st-poster {
-    height: calc(352 * var(--u));
-  }
-}
-
 .st-choices {
   display: flex;
   flex-wrap: wrap;
