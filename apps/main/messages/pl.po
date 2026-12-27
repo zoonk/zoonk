@@ -6852,7 +6852,7 @@ msgstr "oszczędź {amount}"
 #: src/components/pricing/studio-plans.tsx
 msgctxt "dyhF_4"
 msgid "Cancel anytime."
-msgstr "Możesz zrezygnować w dowolnej chwili."
+msgstr "Zrezygnuj w dowolnej chwili."
 
 #: src/components/pricing/plus-pricing.tsx
 msgctxt "i4iuRN"
