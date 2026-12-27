@@ -125,6 +125,7 @@ extension ActivityAnswer {
 }
 
 /// Tables to ask, a query to write, and what the database answers: the right rows are the answer.
+/// Only watched (`preview`), the query is written already and runs in front of the learner.
 private struct SQLPlaygroundCanvas: View {
   let context: ActivityCanvasContext
   let fields: SQLPlaygroundFields
@@ -149,10 +150,12 @@ private struct SQLPlaygroundCanvas: View {
     self.fields = fields
     let saved = try? context.answer?.decode(as: SQLResult.self)
     _source = ActivityState(
-      wrappedValue: EditorSource(context.phase == .explore ? fields.solution : saved?.query ?? ""),
+      wrappedValue: EditorSource(
+        context.phase == .explore || context.preview ? fields.solution : saved?.query ?? ""),
       "query")
+    let seen = SQLResult(columns: fields.expected.columns, rows: fields.expected.rows)
     _queryRun = ActivityState(
-      wrappedValue: saved.map(SQLRun.done), "queryRun")
+      wrappedValue: (context.shown?.isDone == true ? seen : saved).map(SQLRun.done), "queryRun")
   }
 
   private var isChecked: Bool { context.phase.isChecked }
@@ -182,7 +185,7 @@ private struct SQLPlaygroundCanvas: View {
   }
 
   private var said: ToolInBar.Said? {
-    guard context.phase == .answering, let shown, shown != .unavailable,
+    guard context.phase == .answering, !context.preview, let shown, shown != .unavailable,
       result.map(fields.expected.matches) != true
     else { return nil }
     var said =
@@ -193,20 +196,18 @@ private struct SQLPlaygroundCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      canvas.activityPanel()
+      if context.preview {
+        canvas
+      } else {
+        canvas.activityPanel()
 
-      SandboxHints(context: context, running: activeRun != nil) {
-        CodeHintRequest.sql(query: query, run: shown)
+        SandboxHints(context: context, running: activeRun != nil) {
+          CodeHintRequest.sql(query: query, run: shown)
+        }
       }
     }
-    .toolAction(
-      context.phase == .answering
-        ? .run(
-          isBusy: activeRun != nil, isDisabled: isBlank && runtime != .failed,
-          retries: runtime == .failed) : nil
-    ) {
-      if runtime == .failed { runtimeAttempt += 1 } else { runQuery() }
-    }
+    .toolAction(context.phase == .answering && !context.preview ? action : nil, press: press)
+    .toolShown(context, action: action, isOver: result != nil, press: press)
     .toolSaid(said)
     .announcesStatus(result.map(resultLine))
     .announcesStatus(statusLine)
@@ -233,11 +234,19 @@ private struct SQLPlaygroundCanvas: View {
     }
   }
 
+  private var action: ToolInBar.Action {
+    .run(
+      isBusy: activeRun != nil, isDisabled: isBlank && runtime != .failed,
+      retries: runtime == .failed)
+  }
+
+  private func press() {
+    if runtime == .failed { runtimeAttempt += 1 } else { runQuery() }
+  }
+
   private var canvas: some View {
     VStack(alignment: .leading, spacing: 12) {
-      ForEach(fields.tables, id: \.name) { table in
-        SQLTableViewer(table: table)
-      }
+      SQLTables(tables: fields.tables)
 
       // An answer saved before queries were kept has only its rows to show.
       if !isChecked || revealed || !query.isEmpty { editor }
@@ -273,7 +282,7 @@ private struct SQLPlaygroundCanvas: View {
       RunProblem.runtimeFailed("SQLite")
     }
 
-    if context.phase == .explore, let errorLine {
+    if context.phase == .explore || context.preview, let errorLine {
       RunFailure(errorLine, tone: .error)
     }
   }
@@ -284,7 +293,7 @@ private struct SQLPlaygroundCanvas: View {
       LabeledTextField(
         text: Binding(
           get: { revealed ? fields.solution : query },
-          set: { if !isChecked { query = $0 } }),
+          set: { if isWritten { query = $0 } }),
         selection: $selection, prompt: Text(verbatim: "SELECT … FROM …"), axis: .vertical
       ) { Text("Query", tableName: "ActivitiesCode") }
       .codeColors(revealed ? fields.solution : query, language: "sql")
@@ -296,18 +305,23 @@ private struct SQLPlaygroundCanvas: View {
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
       .keyboardType(.asciiCapable)
-      .disabled(isChecked)
+      .disabled(!isWritten)
 
-      CodeSnippetBar(
-        snippets: fields.snippets,
-        label: Text("SQL words, tables and columns", tableName: "ActivitiesCode"),
-        isEnabled: !isChecked
-      ) { snippet in
-        snippet.insert(into: &query, selection: &selection)
+      if !context.preview {
+        CodeSnippetBar(
+          snippets: fields.snippets,
+          label: Text("SQL words, tables and columns", tableName: "ActivitiesCode"),
+          isEnabled: !isChecked
+        ) { snippet in
+          snippet.insert(into: &query, selection: &selection)
+        }
       }
     }
     .staysOverKeyboard(isFocused: isEditorFocused)
   }
+
+  /// The learner writes it, here and now.
+  private var isWritten: Bool { !isChecked && !context.preview }
 
   private var statusLine: String? {
     guard showsPhase, activeRun != nil else {
@@ -321,7 +335,8 @@ private struct SQLPlaygroundCanvas: View {
   /// unsaid.
   private func resultView(_ result: SQLResult) -> some View {
     let extra =
-      context.phase == .answering ? fields.expected.difference(from: result)?.extra : nil
+      context.phase == .answering && !context.preview
+      ? fields.expected.difference(from: result)?.extra : nil
 
     return VStack(alignment: .leading, spacing: 6) {
       // Main's `ActivityCanvasLabel`.
@@ -421,7 +436,7 @@ private struct SQLPlaygroundCanvas: View {
       rows.query = sql.utf16.count <= CodeSQLRunner.maxCellLength ? sql : nil
       queryRun = .done(rows)
 
-      guard !editorRun.isStale, context.phase == .answering else { return }
+      guard !editorRun.isStale, context.phase == .answering, !context.preview else { return }
       if fields.expected.matches(rows), let answer = ActivityAnswer.rows(rows) {
         context.complete(answer)
       } else {
@@ -431,10 +446,72 @@ private struct SQLPlaygroundCanvas: View {
   }
 
   private func missed(error: Bool) {
-    guard context.phase == .answering else { return }
+    guard context.phase == .answering, !context.preview else { return }
     work?.progress(0, failed: true)
     hints?.progress.finish(error: error, matches: [])
   }
+}
+
+/// Tables narrow enough to share a row do, so the query under them starts on a phone's screen.
+private struct SQLTables: View {
+  private static let gap: CGFloat = 8
+
+  let tables: [SQLPlaygroundFields.Table]
+
+  @State private var width: CGFloat = 0
+  /// The room each one's words need.
+  @State private var needed: [Int: CGFloat] = [:]
+
+  /// What's left of the row for each one once they all have their room, nil when they don't fit.
+  private var spare: CGFloat? {
+    guard tables.count > 1, needed.count == tables.count else { return nil }
+    let left = width - needed.values.reduce(0, +) - Self.gap * CGFloat(tables.count - 1)
+    return left < 0 ? nil : left / CGFloat(tables.count)
+  }
+
+  var body: some View {
+    let spare = spare
+    let layout =
+      spare == nil
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+      : AnyLayout(HStackLayout(alignment: .top, spacing: Self.gap))
+
+    layout {
+      ForEach(Array(tables.enumerated()), id: \.element.name) { index, table in
+        SQLTableViewer(table: table)
+          .frame(width: spare.map { $0 + (needed[index] ?? 0) })
+      }
+    }
+    .environment(\.sqlCellInset, tables.count > 1 ? 10 : 12)
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+    .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+    .background {
+      if tables.count > 1 { measured }
+    }
+  }
+
+  private var measured: some View {
+    ZStack {
+      ForEach(Array(tables.enumerated()), id: \.element.name) { index, table in
+        VStack(alignment: .leading, spacing: 0) {
+          SQLTableViewer.name(of: table).padding(.horizontal, 14)
+          SQLRowsTable(
+            caption: Text(verbatim: table.name), columns: table.columns.map(\.name),
+            rows: table.rows
+          ).grid
+        }
+        .fixedSize()
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { needed[index] = $0.rounded(.up) }
+      }
+    }
+    .environment(\.sqlCellInset, 10)
+    .hidden()
+    .accessibilityHidden(true)
+  }
+}
+
+extension EnvironmentValues {
+  @Entry fileprivate var sqlCellInset: CGFloat = 12
 }
 
 /// A table the learner asks things of. A long one folds, so the query stays on the screen.
@@ -450,7 +527,7 @@ private struct SQLTableViewer: View {
 
   private var isLong: Bool { table.rows.count > 6 }
 
-  private var name: some View {
+  static func name(of table: SQLPlaygroundFields.Table) -> some View {
     Text(verbatim: table.name)
       .typeStyle(.body.weight(.semibold).monospaced())
       .foregroundStyle(Color(.foreground))
@@ -463,7 +540,7 @@ private struct SQLTableViewer: View {
           EmptyView()
         } label: {
           HStack(alignment: .firstTextBaseline, spacing: 8) {
-            name
+            Self.name(of: table)
 
             // Open, the table's own header names the columns.
             if !isExpanded {
@@ -483,7 +560,7 @@ private struct SQLTableViewer: View {
         .tint(.mutedForeground)
         .padding(.trailing, 14)
       } else {
-        name
+        Self.name(of: table)
           .padding(.horizontal, 14)
           .padding(.vertical, 8)
       }
@@ -510,6 +587,8 @@ private struct SQLRowsTable: View {
   var marks: [Mark]?
   var isEmbedded = false
 
+  @Environment(\.sqlCellInset) private var inset
+
   var body: some View {
     let table = HorizontalScroll(keyboardScroll: true) {
       grid
@@ -526,7 +605,7 @@ private struct SQLRowsTable: View {
     }
   }
 
-  private var grid: some View {
+  fileprivate var grid: some View {
     let digits = columns.indices.map(columnDigits)
     return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
@@ -534,7 +613,7 @@ private struct SQLRowsTable: View {
           SQLCellLayout {
             Text(verbatim: column).typeStyle(.data).foregroundStyle(.mutedForeground)
           }
-          .padding(.horizontal, 12)
+          .padding(.horizontal, inset)
           .padding(.vertical, 6)
           .gridColumnAlignment(digits[index] != nil ? .trailing : .leading)
         }
@@ -552,7 +631,7 @@ private struct SQLRowsTable: View {
             SQLCellLayout {
               SQLCell(value: value, digits: digits.indices.contains(column) ? digits[column] : nil)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, inset)
             .padding(.vertical, 8)
           }
         }

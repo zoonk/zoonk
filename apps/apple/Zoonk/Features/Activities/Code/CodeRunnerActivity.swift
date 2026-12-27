@@ -220,6 +220,11 @@ private struct CodeRunnerCanvas: View {
     (editorRun.isStale && isJudged) || revealed ? nil : run
   }
 
+  /// What it printed when the learner watched it, there before it runs again.
+  private var outputBefore: String? {
+    context.shown?.isDone == true && activeRun == nil ? fields.expectedOutput : nil
+  }
+
   private var settledRun: CodeProgramRun? {
     isJudged && activeRun == nil ? shownRun : nil
   }
@@ -263,9 +268,7 @@ private struct CodeRunnerCanvas: View {
   }
 
   private var action: ToolInBar.Action? {
-    guard context.phase == .answering, limit?.hasWayOn != true,
-      !(context.preview && settledRun != nil)
-    else { return nil }
+    guard context.phase == .answering, limit?.hasWayOn != true else { return nil }
     return .run(isBusy: activeRun != nil, isDisabled: limit != nil, retries: needsRetry)
   }
 
@@ -296,9 +299,8 @@ private struct CodeRunnerCanvas: View {
         CodeHintRequest.code(edits: edits, input: fields.inputLines, run: settledRun)
       }
     }
-    .toolAction(action) {
-      if needsRetry { retry() } else { startRun() }
-    }
+    .toolAction(context.preview ? nil : action) { press() }
+    .toolShown(context, action: action, isOver: settledRun != nil) { press() }
     .toolSaid(context.phase == .answering && !context.preview ? words : nil)
     .announcesStatus(refusal?.words(.runs).said)
     .task(id: refusal) {
@@ -355,7 +357,8 @@ private struct CodeRunnerCanvas: View {
       }
 
       ProgramScreen(
-        lines: ProgramOutput.screenLines(expected: expected, output: shownRun?.output),
+        lines: ProgramOutput.screenLines(
+          expected: expected, output: shownRun?.output ?? outputBefore),
         isGoal: expected != nil, isJudged: isJudged && shownRun != nil,
         // Only watched, the screen holds the room of what it'll print.
         room: context.preview
@@ -457,6 +460,10 @@ private struct CodeRunnerCanvas: View {
     hints?.change()
     editorRun.edit(code)
     context.setAnswer(nil)
+  }
+
+  private func press() {
+    if needsRetry { retry() } else { startRun() }
   }
 
   private func startRun() {

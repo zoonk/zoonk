@@ -170,7 +170,16 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     guard let step = currentStep, step.practice != nil else { return nil }
     if phase == .feedback { return .debrief }
     return practicingAgain || isSecondTry || enteredPractice.contains(step.id)
-      || !step.showsPracticeFirst ? .exercise : .bridge
+      || !showsPracticeFirst(step) ? .exercise : .bridge
+  }
+
+  /// Whether a practice has something to watch or read before the work.
+  private func showsPracticeFirst(_ step: LessonStep) -> Bool {
+    if case .activity(let content) = step.content {
+      content.isShownFirst(in: steps.values)
+    } else {
+      false
+    }
   }
 
   public mutating func startPractice(draft: PracticeDraft? = nil, now: Date = .now) {
@@ -324,7 +333,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     if practicingAgain
-      || (practiceView == .exercise && !isSecondTry && currentStep?.showsPracticeFirst == true)
+      || (practiceView == .exercise && !isSecondTry && currentStep.map(showsPracticeFirst) == true)
     {
       return true
     }
@@ -404,7 +413,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       let id = queue[index]
       guard steps[id]?.practice != nil, queue.firstIndex(of: id) == index else { return [segment] }
       let exercise = exerciseSegments(id, segment)
-      guard steps[id]?.showsPracticeFirst == true else { return exercise }
+      guard steps[id].map(showsPracticeFirst) == true else { return exercise }
       switch segment {
       case .ahead: return [.ahead] + exercise
       case .current where practiceView == .bridge: return [.current] + exercise.map { _ in .ahead }
@@ -669,7 +678,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     notice = nil
     missedTry = nil
-    if practiceView == .exercise && !isSecondTry, currentStep?.showsPracticeFirst == true,
+    if practiceView == .exercise && !isSecondTry, currentStep.map(showsPracticeFirst) == true,
       let id = currentStep?.id
     {
       enteredPractice.remove(id)
@@ -1738,11 +1747,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 extension LessonStep {
   public var practice: ActivityStepContent.Practice? {
     if case .activity(let content) = content { content.practice } else { nil }
-  }
-
-  /// Whether the practice has something to watch or read before the work.
-  public var showsPracticeFirst: Bool {
-    if case .activity(let content) = content { content.isShownFirst } else { false }
   }
 
   /// A set played on an instrument, which no AI wrote.

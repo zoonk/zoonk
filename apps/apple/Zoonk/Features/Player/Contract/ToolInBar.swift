@@ -21,6 +21,8 @@ final class ToolInBar {
     /// What it was, in the tool's own word. "Not quite" without one.
     var word: String?
     var line: AttributedString?
+    /// The lesson's own words in place of `line`, with its new names and code.
+    var told: String?
     /// Counts the tries, so another one that says the same is heard again.
     var attempt = 0
 
@@ -35,8 +37,11 @@ final class ToolInBar {
     }
 
     var spoken: String {
-      [word ?? String(localized: LessonVerdict.notQuite.title), line.map { String($0.characters) }]
-        .compactMap(\.self).joinedSentences()
+      [
+        word ?? String(localized: LessonVerdict.notQuite.title),
+        told.map(LessonRichText.spoken) ?? line.map { String($0.characters) },
+      ]
+      .compactMap(\.self).joinedSentences()
     }
   }
 
@@ -101,6 +106,28 @@ extension View {
   /// What came out, up from the bar. `replay` is left out where nothing moved or sounded.
   func toolSaid(_ said: ToolInBar.Said?, replay: (() -> Void)? = nil) -> some View {
     modifier(ToolSaidInBar(said: said, replay: replay))
+  }
+}
+
+extension View {
+  /// A tool doing its thing by itself, to be watched or heard: its press, then what came of it, in
+  /// the lesson's words where the screen is the lesson's own.
+  func toolShown(
+    _ context: ActivityCanvasContext, action: ToolInBar.Action?, isOver: Bool,
+    said: ToolInBar.Said? = nil, press: @escaping () -> Void
+  ) -> some View {
+    let isOver = isOver || (context.shown?.isDone == true && action?.isBusy != true)
+    let told = context.shown.map { shown in
+      var said = ToolInBar.Said(tone: .neutral, word: shown.word, line: nil)
+      said.told = shown.line
+      return said
+    }
+
+    return toolAction(context.preview && !isOver ? action : nil, press: press)
+      .toolSaid(context.preview && isOver ? told ?? said : nil, replay: press)
+      .onChange(of: context.preview && isOver, initial: true) { _, isOver in
+        if isOver { context.shown?.onDone() }
+      }
   }
 }
 
@@ -185,7 +212,10 @@ struct ToolResult: View {
         }
       }
 
-      if let line = said.line {
+      if let told = said.told {
+        VerdictBarReason { LessonTextBlocks(told) }
+          .environment(\.highlightsLessonTerms, true)
+      } else if let line = said.line {
         VerdictBarReason { Text(line) }
       }
     }

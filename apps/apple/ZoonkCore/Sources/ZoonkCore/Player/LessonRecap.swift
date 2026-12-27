@@ -18,9 +18,13 @@ extension LessonPlayerEngine {
       return nil
     }
 
+    let isChecked = phase == .feedback && currentResult != nil
+
+    // Nothing offers help with a try on a tool before it's made.
+    guard question.handsOn == nil || isChecked else { return nil }
+
     let read = queue[..<position].compactMap { steps[$0] }.filter(\.isRecapped)
       .sorted { $0.position < $1.position }
-    let isChecked = phase == .feedback && currentResult != nil
 
     // A screen written after the question was written knowing it and may answer it.
     guard

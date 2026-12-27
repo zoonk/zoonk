@@ -247,6 +247,8 @@ extension LessonStep {
   public var withoutExplore: LessonStep {
     guard case .explanation(var explanation) = content else { return self }
     explanation.explore = nil
+    // A tool to watch is the one left out, unless it's a rhythm, which is written beside the words.
+    if case .tool(let tool) = explanation.drawn, tool.rhythm == nil { explanation.drawn = nil }
     return LessonStep(
       id: id, position: position, skillId: skillId, citation: citation, image: image,
       imagePending: imagePending, picture: picture, optionPictures: optionPictures,

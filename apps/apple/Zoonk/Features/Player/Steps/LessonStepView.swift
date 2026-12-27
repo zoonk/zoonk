@@ -77,7 +77,9 @@ struct LessonStepView: View {
       if let drawn = content.drawn, applied == nil {
         DrawnExplanationView(
           drawn: drawn, title: content.title, player: player, part: part,
-          soundsEnabled: store.soundsEnabled)
+          soundsEnabled: store.soundsEnabled, explore: content.explore,
+          isWatched: store.hasWatched(step)
+        ) { store.watched(step) }
       } else if let applied {
         ExplanationStepView(step: step, content: content, part: part, applied: applied)
           .environment(store.work(for: applied.changeId, round: 0))
@@ -129,6 +131,7 @@ struct LessonStepView: View {
 
   private var context: LessonStepContext {
     LessonStepContext(
+      problem: step.handsOn?.problem(in: state.steps.values),
       practiceView: state.practiceView,
       lessonId: state.lessonId,
       answer: state.answers[step.id],
@@ -197,6 +200,8 @@ struct LessonQuestionStepView: View {
 }
 
 struct LessonStepContext {
+  /// What the learner has to know to work on this screen's tool.
+  var problem: String? = nil
   var practiceView: LessonPlace.PracticeView? = nil
   let lessonId: String
   let answer: LessonAnswer?

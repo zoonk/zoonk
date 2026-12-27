@@ -13,6 +13,9 @@ extension ActivityStepContent {
   /// Each does something by itself: a program runs, a tune plays.
   private static let shownFirst: Set<String> = ["codeRunner", "notationPlayer", "rhythmTapper"]
 
+  /// A tune or a rhythm is another one on each try, so hearing the lesson's own isn't hearing it.
+  private static let newEachTime: Set<String> = ["notationPlayer", "rhythmTapper"]
+
   private var fields: JSONValue? { payload["fields"] }
 
   private func text(_ key: String) -> String? {
@@ -22,9 +25,16 @@ extension ActivityStepContent {
   public var isHandsOn: Bool { practice != nil && Self.handsOnTools.contains(template) }
 
   /// Whether the learner first watches or hears the tool do something (a program run, a chord
-  /// sound). With nothing to show, a screen before the work would only say the same thing twice.
-  public var isShownFirst: Bool {
+  /// sound). With nothing to show, or once a screen of the lesson's own showed it, a screen before the
+  /// work would only say the same thing twice.
+  public func isShownFirst(in steps: some Collection<LessonStep>) -> Bool {
     guard isHandsOn else { return practice != nil }
+
+    if !Self.newEachTime.contains(template),
+      steps.contains(where: { $0.shownTool != nil && $0.shownTemplate == template })
+    {
+      return false
+    }
 
     switch template {
     case "chartReader":
@@ -57,12 +67,12 @@ extension ActivityStepContent {
   }
 
   /// What the learner has to know to do the work, over the line that asks for it.
-  public var problem: String? {
+  public func problem(in steps: some Collection<LessonStep>) -> String? {
     switch template {
     case "findError": text("problem")
     case "patternTester": text("task")
     case "shortWriting", "speak": text("situation")
-    default: isShownFirst ? nil : practice?.bridge.text
+    default: isShownFirst(in: steps) ? nil : practice?.bridge.text
     }
   }
 

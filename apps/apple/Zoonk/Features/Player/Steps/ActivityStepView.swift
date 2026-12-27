@@ -124,7 +124,7 @@ struct ActivityStepView: View {
   @ViewBuilder private var head: some View {
     let problem =
       content.isHandsOn
-      ? content.problem ?? (context.practiceView == nil ? content.practice?.bridge.text : nil)
+      ? context.problem ?? (context.practiceView == nil ? content.practice?.bridge.text : nil)
       : context.practiceView == nil && !showsDebrief ? content.practice?.bridge.text : nil
 
     VStack(alignment: .leading, spacing: 12) {

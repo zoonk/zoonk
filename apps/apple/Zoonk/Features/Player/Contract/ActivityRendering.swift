@@ -2,11 +2,22 @@ import SwiftUI
 
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
+/// What a lesson says once a tool has done its thing by itself, in place of the tool's own words.
+struct ShownWords {
+  let word: String
+  let line: String
+  /// The learner already watched it, so it opens as it ended.
+  let isDone: Bool
+  let onDone: @MainActor () -> Void
+}
+
 struct ActivityCanvasContext {
   var optionPictures: [String: LessonStepImage] = [:]
   var imagePending = false
   /// The tool shows what it does before it's the learner's turn.
   var preview = false
+  /// Set only with `preview`, on a screen of the lesson's own.
+  var shown: ShownWords?
   /// Their last try isn't it: what they did stays on the canvas, marked, for them to go on from.
   var missed = false
   var showsDebrief = false

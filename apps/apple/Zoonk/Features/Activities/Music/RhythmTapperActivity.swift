@@ -6,7 +6,7 @@ extension ActivityRenderer {
     template: "rhythmTapper", saysMiss: true, grade: Rhythm.grade
   ) { context, fields in
     if context.preview {
-      ShownRhythm(fields: fields)
+      ShownRhythm(fields: fields, context: context)
     } else {
       TappedRhythm(fields: fields, context: context)
     }
@@ -20,21 +20,21 @@ private struct ShownRhythm: View {
   @State private var isHeard = false
 
   let fields: RhythmTapperFields
+  let context: ActivityCanvasContext
 
   var body: some View {
     MusicCanvas(audio: audio) {
       RhythmStage(fields: fields, run: run, rounds: 1, results: nil)
     }
-    .toolAction(isHeard ? nil : .listen(isBusy: run.isRunning), press: listen)
-    .toolSaid(
-      isHeard
-        ? .init(
-          tone: .neutral,
-          word: String(
-            localized: "\(fields.hitSteps.count) taps", table: "ActivitiesMusic",
-            locale: .appLanguage,
-            comment: "How many times a rhythm is tapped, once the learner has heard it."),
-          line: nil) : nil, replay: listen
+    .toolShown(
+      context, action: .listen(isBusy: run.isRunning), isOver: isHeard && !run.isRunning,
+      said: .init(
+        tone: .neutral,
+        word: String(
+          localized: "\(fields.hitSteps.count) taps", table: "ActivitiesMusic",
+          locale: .appLanguage,
+          comment: "How many times a rhythm is tapped, once the learner has heard it."),
+        line: nil), press: listen
     )
     .modifier(EndsWithTheScreen(audio: audio, run: run))
   }

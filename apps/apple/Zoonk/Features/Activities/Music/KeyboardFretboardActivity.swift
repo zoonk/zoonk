@@ -129,14 +129,11 @@ private struct ShownSound: View {
           firstFret: KeyboardFretboard.fretWindowStart(voicing), voicing: shape, spell: spell)
       }
     }
-    .toolAction(context.preview && !heard.isDone ? .listen(isBusy: heard.isPlaying) : nil) {
-      listen()
-    }
-    .toolSound(!context.preview && isAnswering) { listen() }
-    .toolSaid(
-      context.preview && heard.isDone
-        ? .init(tone: .neutral, word: name, text: name == notes ? nil : notes) : nil
+    .toolShown(
+      context, action: .listen(isBusy: heard.isPlaying), isOver: heard.isDone,
+      said: .init(tone: .neutral, word: name, text: name == notes ? nil : notes)
     ) { listen() }
+    .toolSound(!context.preview && isAnswering) { listen() }
     .onDisappear { heard.stop() }
 
     if context.phase == .explore {
@@ -151,7 +148,9 @@ private struct ShownSound: View {
   }
 
   private var marks: [Int: NoteMarkKind] {
-    if context.preview, !heard.isPlaying, !heard.isDone { return [:] }
+    if context.preview, !heard.isPlaying, !heard.isDone, context.shown?.isDone != true {
+      return [:]
+    }
     let lit = heard.isPlaying ? Array(shown.pitches.prefix(heard.count)) : shown.pitches
     return Dictionary(
       lit.map { (KeyboardFretboard.keyboardFrom + $0, .new) }, uniquingKeysWith: { $1 })

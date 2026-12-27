@@ -150,8 +150,6 @@ private struct NotationPlayerCanvas: View {
     tune.title ?? String(localized: "Melody", table: "ActivitiesMusic")
   }
 
-  private var isWatching: Bool { context.preview && tune.hasMusic }
-
   var body: some View {
     MusicCanvas(audio: audio) {
       if !context.preview {
@@ -185,10 +183,12 @@ private struct NotationPlayerCanvas: View {
         }
       }
     }
-    .toolAction(isWatching && !isHeard ? .listen(isBusy: playback.isPlaying) : nil, press: play)
-    .toolSaid(
-      isWatching && isHeard
-        ? .init(tone: .neutral, word: title, text: tune.composer) : nil, replay: play
+    .toolShown(
+      context, action: .listen(isBusy: playback.isPlaying),
+      // A tune that can't be drawn has nothing to wait for.
+      isOver: (isHeard && !playback.isPlaying) || !tune.hasMusic,
+      said: tune.hasMusic ? .init(tone: .neutral, word: title, text: tune.composer) : nil,
+      press: play
     )
     .toolSound(!context.preview && context.phase == .answering && tune.hasMusic, listen: play)
     .onChange(of: playback.isDone) { _, isDone in

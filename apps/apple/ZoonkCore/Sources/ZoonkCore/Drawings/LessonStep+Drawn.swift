@@ -18,13 +18,17 @@ extension LessonStep {
     if case .attempt = drawnExplanation { true } else { false }
   }
 
-  /// The screen as this version can show it: without the lesson's drawing, or with a place the
-  /// drawing doesn't have, it keeps to its own words.
-  public func drawable(on book: DrawingBook?) -> LessonStep {
-    guard let book else { return withoutDrawn }
+  /// A tool that does its thing in front of the learner, and what the lesson says about it.
+  public var shownTool: ShownTool? {
+    if case .tool(let tool) = drawnExplanation { tool } else { nil }
+  }
 
+  /// The screen as this version can show it: without the lesson's drawing, or with a place the
+  /// drawing doesn't have, it keeps to its own words. Pictures and a tool need no drawing.
+  public func drawable(on book: DrawingBook?) -> LessonStep {
     let has = { (drawing: String, places: [Int]) in
-      drawing == book.id && places.allSatisfy(book.places.indices.contains)
+      guard let book else { return false }
+      return drawing == book.id && places.allSatisfy(book.places.indices.contains)
     }
     let fits =
       switch drawnExplanation {
@@ -33,9 +37,21 @@ extension LessonStep {
       case .attempt(let attempt):
         has(attempt.drawing, [attempt.start] + attempt.works.places.prefix(1))
       case .uses: true
+      case .tool(let tool):
+        tool.rhythm != nil || shownTemplate.map(Self.shownTools.contains) == true
       case nil: drawnBoard.map { has($0.drawing, $0.endings.map(\.place)) } ?? true
       }
 
     return fits ? self : withoutDrawn
   }
+
+  /// The tool in an explanation, as its template's name.
+  package var shownTemplate: String? {
+    if case .explanation(let content) = content { content.explore?.template } else { nil }
+  }
+
+  /// Those that do something by themselves: a program runs, a chord sounds.
+  private static let shownTools: Set<String> = [
+    "codeRunner", "keyboardFretboard", "notationPlayer", "sqlPlayground",
+  ]
 }

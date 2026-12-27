@@ -58,7 +58,7 @@ final class LessonPlayerDependencies {
           PlayableLesson(
             id: lesson.id, title: host.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
-            steps: host.steps, drawing: host.drawing, summary: lesson.summary,
+            steps: host.steps, drawing: host.drawing, icons: host.icons, summary: lesson.summary,
             tutorSuggestions: lesson.tutorSuggestions,
             appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
       }
@@ -72,6 +72,7 @@ struct LessonHost: Sendable {
   let title: String
   let steps: [LessonStep]
   var drawing: LessonDrawing?
+  var icons: [String: LessonIcon?]?
 }
 
 extension EnvironmentValues {
@@ -306,6 +307,7 @@ private struct LessonPlayerContent: View {
     }
     .environment(\.lessonAudio, sounds)
     .environment(\.drawingStage, store.drawing)
+    .environment(\.lessonIcons, store.drawing?.book.icons ?? store.lesson?.icons ?? [:])
     .task(id: store.drawing?.book.id) { await store.drawing?.load(from: images) }
     .onChange(of: store.state?.currentStep?.id) { sounds.stop() }
     // From here rather than the stage, which is made anew as a lesson comes back from its end.

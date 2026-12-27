@@ -88,6 +88,7 @@ final class LessonPlayerStore {
   /// What a drawn lesson's screens and map are drawn from.
   private(set) var drawing: DrawingStage?
   @ObservationIgnored private var drawnPlayers: [String: DrawnPlayer] = [:]
+  private var watchedTools: Set<String> = []
   private var placings: [String: DrawnPlacing] = [:]
   private var deferredChange: String?
   private(set) var state: LessonPlayerState? {
@@ -454,6 +455,7 @@ final class LessonPlayerStore {
       drawing = lesson.drawing.map { DrawingStage(DrawingBook($0)) }
     }
     drawnPlayers = [:]
+    watchedTools = []
     placings = [:]
     originalPractice = nil
     heldForRun = []
@@ -825,6 +827,17 @@ final class LessonPlayerStore {
     player?.touched = { [weak self] in self?.act() }
     drawnPlayers[step.id] = player
     return player
+  }
+
+  /// Whether the tool on this screen did its thing, now or on an earlier visit.
+  func hasWatched(_ step: LessonStep) -> Bool {
+    watchedTools.contains(step.id) || state?.isPassed(step.id) == true
+  }
+
+  func watched(_ step: LessonStep) {
+    guard !hasWatched(step) else { return }
+    act()
+    watchedTools.insert(step.id)
   }
 
   func placing(on step: LessonStep) -> DrawnPlacing? {

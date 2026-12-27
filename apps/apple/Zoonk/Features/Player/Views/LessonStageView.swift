@@ -77,6 +77,7 @@ struct LessonStageView: View {
 
   /// Where a try on a tool shows: the options it was picked from, or a result at the canvas's foot.
   private func tryEnd(_ step: LessonStep) -> (id: String, anchor: UnitPoint?)? {
+    if step.shownTool != nil { return (Self.screenId, .bottom) }
     guard let tool = step.handsOn, state.practiceView != .bridge else { return nil }
     if tool.renderer?.endsWithResult == true { return (Self.turnId, .bottom) }
     if case .choice = tool.check { return (ActivityStepView.answerId, nil) }
@@ -214,7 +215,9 @@ struct LessonStageView: View {
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
         let recap = step.drawnBoard == nil ? state.recap : nil
-        let showsIdea = store.drawing == nil || proxy.size.height >= Self.ideaHeight
+        let showsIdea =
+          (store.drawing == nil && store.lesson?.icons == nil)
+          || proxy.size.height >= Self.ideaHeight
         let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let isUnsupported = step.kind == .unsupported
@@ -819,6 +822,11 @@ struct LessonActionBar: View {
 
     if let player, !player.isDone {
       return PrimaryAction(plays: player.press, isDisabled: player.isBusy)
+    }
+
+    if step.shownTool != nil, !store.hasWatched(step) {
+      return PrimaryAction(
+        action: .continueLesson, title: Self.continueTitle, isDisabled: true)
     }
 
     if step.isRead {
