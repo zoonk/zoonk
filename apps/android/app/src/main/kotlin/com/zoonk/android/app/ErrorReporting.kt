@@ -29,6 +29,8 @@ internal fun startErrorReporting(context: Context) {
         // Also reports a hang the app recovers from, on Android 11 and later; iOS uses the same bar.
         options.nonFatalAnrSampleRate = 1.0
         options.nonFatalAnrThresholdMs = 750
+        // Android 17 ends an app that goes over its memory limit, with no exception for Sentry to catch.
+        options.isMemoryLimiterEnabled = true
     }
     ShownFailures.reporter = shownFailureReporter(online = context::isOnline, capture = Sentry::captureEvent)
 }

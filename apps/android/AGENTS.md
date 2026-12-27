@@ -18,7 +18,7 @@ Android-specific constraints. Setup, the commands, signing a Debug build in, ope
 - A snackbar goes through `AppContainer.snackbars`, filled by the asker's frame as it acts on an outcome, never `showSnackbar` on a host captured from the window, which a recreated window drops. Only account-wide work the learner can't leave (signing out, deleting the account) and a certificate's download, a file they keep, say their result wherever they are.
 - Scope every asynchronous result and credential change to the session that started it. Before publishing or deleting state, confirm that session is still current.
 - Usage analytics go to PostHog from release builds only, and only the events main sends from the browser, typed in `AnalyticsEvent` with main's names and properties: composables through `LocalEventTracker` (`TrackShown` for a viewed or shown event), view models through the tracker they're given. Never call the SDK directly, and never send an outcome the server already records from API requests.
-- Crashes and errors go to Sentry from release builds only, and a report never names a learner.
+- Crashes, errors and memory limit kills go to Sentry from release builds only, and a report never names a learner, so PostHog's `captureLowMemoryKills` stays off: it files each kill under the learner's account. Play Console's user-perceived LMK rate counts kills on a phone low on memory.
 
 ## Native UI
 
