@@ -20239,6 +20239,7 @@
         "type": "object",
         "properties": {
           "matches": {
+            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "integer",
@@ -21158,6 +21159,7 @@
         "type": "object",
         "properties": {
           "order": {
+            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "integer",
