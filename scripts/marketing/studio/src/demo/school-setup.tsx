@@ -40,6 +40,7 @@ export function ListRead() {
           counts: COUNTS,
           doubts: {
             classes: [],
+            emails: null,
             grades: [],
             noClass: 0,
             pair: null,

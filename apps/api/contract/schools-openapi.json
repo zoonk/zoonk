@@ -42864,6 +42864,9 @@
       "SeeClassOutput": {
         "type": "object",
         "properties": {
+          "hasFamilies": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -42872,9 +42875,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "hasFamilies": {
-            "type": "boolean"
           },
           "may": {
             "type": "object",
@@ -43031,9 +43031,9 @@
           }
         },
         "required": [
+          "hasFamilies",
           "id",
           "languages",
-          "hasFamilies",
           "may",
           "name",
           "noteKinds",
