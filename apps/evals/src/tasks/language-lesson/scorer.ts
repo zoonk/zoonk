@@ -11,7 +11,7 @@ import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_uti
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { type LanguageLessonInput } from "./test-cases";
+import { type LanguageLessonExpected, type LanguageLessonInput } from "./test-cases";
 
 function checkDefinitions(lesson: LanguageLessonContent): CodeCheckResult {
   const named = lesson.words.filter((word) =>
@@ -59,6 +59,49 @@ function checkScript({
   return { criteria: ["accuracy"], passed: problems.length === 0 ? 1 : 0, problems, total: 1 };
 }
 
+const QUOTED = /[“"«„「](?<phrase>[^”"»“」]+)[”"»“」]/gu;
+
+function toSearchable(text: string): string {
+  return text
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .replaceAll(/[^\p{L}\p{M}\p{N}']+/gu, " ")
+    .trim();
+}
+
+/** What the lesson teaches as right: a wrong option or a crossed-out mistake doesn't count. */
+function toTaughtText(lesson: Omit<LanguageLessonContent, "description">): string {
+  const wrong = new Set(["distractors", "mistake", "translationDistractors"]);
+  return JSON.stringify(lesson, (key, value: unknown) => (wrong.has(key) ? undefined : value));
+}
+
+/** Learners read the description before the lesson, so a phrase it names is one the lesson has. */
+function checkDescription({
+  lesson: { description, ...taught },
+  outlinePhrases,
+}: {
+  lesson: LanguageLessonContent;
+  outlinePhrases: readonly string[];
+}): CodeCheckResult {
+  const read = toSearchable(description);
+  const lessonText = toSearchable(toTaughtText(taught));
+  const quoted = [...description.matchAll(QUOTED)].flatMap(({ groups }) => groups?.phrase ?? []);
+  const named = outlinePhrases.filter((phrase) => read.includes(toSearchable(phrase)));
+
+  const untaught = [...quoted, ...named].filter(
+    (phrase) => !lessonText.includes(toSearchable(phrase)),
+  );
+
+  return {
+    criteria: ["accuracy"],
+    passed: untaught.length === 0 ? 1 : 0,
+    problems: untaught.map(
+      (phrase) => `The description names “${phrase}”, which no screen teaches.`,
+    ),
+    total: 1,
+  };
+}
+
 /** Comparisons count a failed check against every criterion it lists, so list only failed ones. */
 function combineChecks(first: CodeCheckResult, second: CodeCheckResult): CodeCheckResult {
   return {
@@ -71,7 +114,10 @@ function combineChecks(first: CodeCheckResult, second: CodeCheckResult): CodeChe
   };
 }
 
-export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) => {
+export const checkLanguageLessonOutput: TaskCodeChecks<LanguageLessonExpected> = ({
+  output,
+  testCase,
+}) => {
   const input = testCase.userInput as LanguageLessonInput;
   const lesson = parseSavedLanguageLesson(output);
 
@@ -107,8 +153,13 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
     total: 1,
   };
 
+  const description = checkDescription({
+    lesson: cleaned,
+    outlinePhrases: testCase.expected?.outlinePhrases ?? [],
+  });
+
   const numbers = combineChecks(
-    checkNumbers(lesson),
+    combineChecks(description, checkNumbers(lesson)),
     checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
   );
 

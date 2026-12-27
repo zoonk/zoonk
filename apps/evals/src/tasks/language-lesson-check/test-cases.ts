@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
+import { DUTCH_LESSONS } from "./dutch-lessons";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "./language-lessons";
 import { RESPELLING_LESSONS } from "./respelling-lessons";
 
@@ -428,4 +429,23 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     pronunciation: "khoh-roh-SHOH",
     word: "хорошо",
   }),
+  {
+    expected: { screen: null, verdict: "fail" },
+    id: "en-nl-repeat-description-names-untaught-phrase",
+    origin: "production",
+    userInput: DUTCH_LESSONS.askingToRepeat,
+  },
+  {
+    expected: { screen: null, verdict: "fail" },
+    id: "en-nl-origin-description-names-untaught-phrase",
+    origin: "production",
+    userInput: DUTCH_LESSONS.sayingOrigin,
+  },
+  clean(
+    "en-nl-repeat-description-in-plain-words",
+    plantSlip(DUTCH_LESSONS.askingToRepeat, (lesson) => ({
+      ...lesson,
+      description: "Politely ask someone to repeat or slow down when you miss something",
+    })),
+  ),
 ];

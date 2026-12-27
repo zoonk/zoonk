@@ -7,6 +7,7 @@ import { listLessonScriptProblems } from "./lesson-script";
 function serbianLesson(overrides: Partial<LanguageLessonContent> = {}): LanguageLessonContent {
   return {
     conversation: null,
+    description: "Pergunte quanto é o aluguel",
     patternTable: null,
     practice: [
       {

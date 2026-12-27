@@ -10,7 +10,7 @@ Report only these in `issues`:
 6. A respelling that keeps letters for a sound its reader can't spell (the "TH" of "THRI") with no `tip` on making that sound, or a `tip` that tells the learner not to say what its respelling shows and would still be wrong beside the `closerRespelling`. The respellings themselves go in `respellings`, never here.
 7. A translation, definition, tip, note, explanation or feedback that says something false about either language, or a tip whose examples or practice don't follow its rule. A tip step's `mistake` is shown crossed out above its sentence as what not to say: report one that is in fact acceptable in {{TARGET_LANGUAGE}}, or that its sentence doesn't correct, since teaching that a right sentence is wrong is the worst error a tip can make.
 8. A typo or grammar error in {{LEARNER_LANGUAGE}} text: instructions, prompts, translations, tips, feedback or the summary.
-9. A screen that contradicts another, such as a summary line that quotes a phrase no screen teaches.
+9. A screen that contradicts another, such as a summary line that quotes a phrase no screen teaches, or a `LESSON_DESCRIPTION` that names a phrase or promises something no screen teaches. The description belongs to the whole lesson, so its `screen` is null.
 10. A broken conversation. Read the `reply` screens in sequence, from the other person's first line through the learner's last reply. Report each problem on the specific reply screen where it occurs, including the last one for an unresolved ending:
 
 - The cue asks for more or less than the answer says, gets a detail wrong or leaves the intended reply ambiguous. Check politeness, apologies and thanks too.
@@ -32,7 +32,7 @@ The lesson's writer follows these rules.
 
 The lesson teaches {{TARGET_LANGUAGE}}: judge every target-language form in that variant. The learner reads the app in {{LEARNER_LANGUAGE}}; when that's also the language they learn, nothing is translated: a word's meaning is a short definition.
 
-- `LEVEL`, `UNIT`, `UNIT_CAN_DOS`, `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the situation the lesson prepares for. `KNOWN_WORDS` were taught earlier and may appear without being taught.
+- `LEVEL`, `UNIT`, `UNIT_CAN_DOS`, `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the situation the lesson prepares for. Learners read the title and the description before they open the lesson. `KNOWN_WORDS` were taught earlier and may appear without being taught.
 
 Each screen has a `kind` and the `content` the learner sees:
 

@@ -99,7 +99,7 @@ Each lesson of a chapter teaches something the others don't. Lessons are written
 For each lesson:
 
 - `title`: the canonical, searchable name of the topic, the way a serious learner would search for it: "Function parameters and return values", not "Send data in and get an answer back". Close natural variants in `LANGUAGE` are fine.
-- `description`: one plain sentence on what the lesson covers and why it's useful, naming its actual scope. Don't start with "Introduces", "Presents", "Explains" or "Covers".
+- `description`: one plain sentence on what the lesson covers and why it's useful, naming its actual scope. Don't start with "Introduces", "Presents", "Explains" or "Covers".{{#languageCourse}} In this language course, it names a word or phrase of the language taught only when the lesson is about that very word: learners can't read it yet, and the lesson's own phrases are chosen when it's written.{{/languageCourse}}
 - `canDo`: what the learner can do afterwards, as a short action worded in `VERB_FORM`, up to 12 words: "Calculate a 20% discount in your head".
 - `estimatedMinutes`: 2 to 5. An advanced lesson whose one idea can't be split, such as a derivation, may take 6.
 - `skills`: the 1 to 3 skills the lesson teaches, each an action worded in `VERB_FORM`, up to 8 words. Skills are shared across courses, so name them generically: "Calculate a percentage" is the same skill wherever it's taught.
