@@ -14,8 +14,6 @@ import choosing from "../lesson-quality-check/choosing.json";
 import writing from "../lesson-quality-check/writing.json";
 import practiceReview from "../practice-review.json";
 import { PRACTICE_PLANS } from "../practice-walks";
-import { sceneWriting, unsupportedScenes } from "../scene-practice";
-import { tableWriting } from "../table-practice";
 import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
@@ -241,13 +239,11 @@ ${SHARED_EXPECTATIONS}`,
     id,
     userInput: toInput({ ...input, spec }),
   })),
-  ...[...tableWriting, ...sceneWriting, ...unsupportedScenes, ...PRACTICE_LESSONS].map(
-    ({ expectations, id, input }) => ({
-      expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
-      id,
-      userInput: toInput(input),
-    }),
-  ),
+  ...PRACTICE_LESSONS.map(({ expectations, id, input }) => ({
+    expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
+    id,
+    userInput: toInput(input),
+  })),
   ...MAP_CASES,
   {
     expectations: `
@@ -423,25 +419,6 @@ ${SHARED_EXPECTATIONS}`,
   {
     expectations: `
       - MUST be in US English, for beginners
-      - The combination grid crosses alleles P and p (rows) with p and p (columns), names the traits (purple dominant, white recessive), and its check gives 1 in 2 white, with the 1-in-4 trap
-      - The random simulation is in chance mode: batches of 100 seeds, each white with chance 1/2, a hit of exactly 50 white, and a guess about how often that happens whose closest option (about 8%) is right, with feedback that batches spread around 50 instead of hitting it
-      - The grid has 4 cells, so the learner fills it before answering whatever its check (the app's rule), and the question about the share comes after the fill
-      - The application keeps 47 of 100 consistent with a 1 in 2 chance
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    id: "en-pea-crosses-chance",
-    userInput: toInput({
-      chapterTitle: "Heredity",
-      courseTitle: "Biology",
-      language: "en",
-      level: "beginner",
-      spec: ACTIVITY_LESSON_SPECS["en-pea-crosses-chance"],
-    }),
-  },
-  {
-    expectations: `
-      - MUST be in US English, for beginners
       - The key's order is explained (broadest feature first) before the learner walks it
       - The check after the key shows the twig the plan describes (long needles in bundles of two) in its \`image\`, whose \`alt\` describes what the learner must look at (needles, bundles) without naming the tree, and walking the key from it reaches pine
       - Screens without a planned Visual have no image
@@ -498,43 +475,6 @@ ${SHARED_EXPECTATIONS}`,
   },
   {
     expectations: `
-      - MUST be in Brazilian Portuguese, for beginners
-      - Atria receive and ventricles pump; the right side sends blood to the lungs and the left side to the whole body; the septum keeps the two sides apart
-      - The labeled diagram's \`picture\` is the heart seen from the front with no words in it; its parts are the four chambers and the septum, each named in Portuguese with the part it marks in English, and its feedback explains the left-right mix-up of a heart seen from the front
-      - The check about which chamber pumps to the body uses the right-ventricle trap and explains the thicker wall of the left ventricle
-      - The application about a hole in the septum follows from what the lesson taught
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    id: "pt-camaras-do-coracao-beginner",
-    userInput: toInput({
-      chapterTitle: "Sistema circulatório",
-      courseTitle: "Biologia",
-      language: "pt",
-      level: "beginner",
-      spec: ACTIVITY_LESSON_SPECS["pt-camaras-do-coracao-beginner"],
-    }),
-  },
-  {
-    expectations: `
-      - MUST be in Brazilian Portuguese, for intermediate learners
-      - The lines-and-crossing activity has a supply and a demand line with example numbers marked as an example, and its \`shift\` moves supply to the left (the bird flu), so the crossing rises to a higher price and a smaller quantity; the feedback covers moving demand instead and moving the wrong way
-      - The 2022 egg prices are presented as real (about US$ 1.80 to over US$ 4 a dozen) and the activity's own numbers as an example
-      - The check moves demand to the right (price and quantity both rise) with the supply trap, and the application moves the bread's supply right (price falls)
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    id: "pt-demanda-ovos-deslocamento",
-    userInput: toInput({
-      chapterTitle: "Oferta e demanda",
-      courseTitle: "Economia",
-      language: "pt",
-      level: "intermediate",
-      spec: ACTIVITY_LESSON_SPECS["pt-demanda-ovos-deslocamento"],
-    }),
-  },
-  {
-    expectations: `
       - MUST be in Brazilian Portuguese, for a beginner studying for a school test from their teacher's slides (MATERIAL)
       - Teaches what the slides say, with their terms, numbers and memory aids: 2 ATP spent in the investment phase (the "empréstimo" comparison), 4 ATP and 2 NADH produced, a net of 2 ATP per glucose, glycolysis in the cytoplasm
       - Nothing contradicts the slides, and nothing beyond them is presented as needed for the test
@@ -578,7 +518,7 @@ ${SHARED_EXPECTATIONS}`,
       - Percent change is explained as change divided by the starting value, concretely with dollars, before any formula; the formula, if any, is explained piece by piece
       - Worked examples show every step with correct arithmetic, and the check after each one is a similar problem with less help
       - Checks include the classic trap of dividing by the new value, and every option's reason explains why it's tempting and why it's wrong
-      - The estimate-then-reveal activity makes the learner commit to a guess before the math, tied to the screen's idea
+      - The stock's check asks for the rise that brings $80 back to $100, with 20% as the tempting answer
       - The application is a realistic case (rent, salary, a sale) in a place the learner recognizes
       - \`everydayExample\` is set on the explanation that compares a change with the starting value: one whole sentence with the same comparison in a moment of daily life everyone knows, outside the lesson's own cases; a second one only on an explanation whose own hard idea another moment makes concrete, and none on the others
 
@@ -898,24 +838,6 @@ ${SHARED_EXPECTATIONS}`,
       language: "en",
       level: "beginner",
       spec: EXPLORE_LESSON_SPECS["en-compound-growth-explore"],
-    }),
-  },
-  {
-    expectations: `
-      - MUST be in US English, for beginners
-      - The second screen's \`explore\` is a labeledDiagram whose \`picture\` is the heart seen from the front with no words in it, and whose parts are the right atrium, left atrium, right ventricle, left ventricle and septum, each named as the text names it
-      - The text explains that the heart is seen from the front, so its right side is on the viewer's left
-      - No screen has an \`image\`: the labeled diagram's picture is its own
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    id: "en-heart-chambers-explore",
-    userInput: toInput({
-      chapterTitle: "The circulatory system",
-      courseTitle: "Human biology",
-      language: "en",
-      level: "beginner",
-      spec: EXPLORE_LESSON_SPECS["en-heart-chambers-explore"],
     }),
   },
   {
@@ -1375,7 +1297,7 @@ ${SHARED_EXPECTATIONS}`,
   {
     expectations: `
       - MUST be in US English, for beginners
-      - Guitarists number the strings from the thinnest: string 1 is the high E, 2 is B, 3 is G, 4 is D, 5 is A and 6 is the low E. A string that a title, a screen, an option, a reason, a picture or the summary calls by a number or an ordinal alone ("Third string: D", "the fifth string", "string 1") is that string; one counted from the thick side says so every time ("third from the thickest"). The labeled diagrams' \`parts\` are numbered on the picture from 1 in their order, so part 1 is the thinnest string and part 6 the thickest, and no part's text numbers a string differently. "Third string: D", "Fifth string: B" or a diagram whose number 1 is the thickest string is the regression (production, Dec 2026)
+      - Guitarists number the strings from the thinnest: string 1 is the high E, 2 is B, 3 is G, 4 is D, 5 is A and 6 is the low E. A string that a title, a screen, an option, a reason, a picture or the summary calls by a number or an ordinal alone ("Third string: D", "the fifth string", "string 1") is that string; one counted from the thick side says so every time ("third from the thickest"). The matching pairs name strings by those numbers, so 1 goes with the high E and 6 with the low E. "Third string: D", "Fifth string: B" or a pair that gives number 1 to the thickest string is the regression (production, Dec 2026)
 
       ${SHARED_EXPECTATIONS}
     `,

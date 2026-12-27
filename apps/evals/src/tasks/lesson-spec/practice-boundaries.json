@@ -136,8 +136,8 @@
     "chapterLessons": [],
     "exams": [],
     "id": "pt-boundary-coordination",
-    "expectations": "Mark joint work in a reconstruction with independent work nearby.",
-    "templates": ["markText"]
+    "expectations": "No tool marks the words of a text, so keep a check and record the missing action. Do not replace finding the joint work with sorting ready-made conclusions about it.",
+    "templates": []
   },
   {
     "lessonTitle": "Narrativa literária",
@@ -156,8 +156,8 @@
     "chapterLessons": [],
     "exams": [],
     "id": "pt-boundary-narrator",
-    "expectations": "Mark language that shapes a story among plausible literal actions.",
-    "templates": ["markText"]
+    "expectations": "No tool marks the words of a text, so keep a check and record the missing action. Do not replace finding the language with sorting whole texts.",
+    "templates": []
   },
   {
     "lessonTitle": "Peça gráfica",
@@ -198,47 +198,5 @@
     "id": "pt-boundary-notice",
     "expectations": "Compare edits against a shared notice. Reverse a relationship and vary a supporting detail.",
     "templates": ["categorize"]
-  },
-  {
-    "lessonTitle": "Registro de compras",
-    "lessonDescription": "Registrar a data, a descrição e o valor de uma compra com base na nota fiscal.",
-    "lessonCanDo": "Registrar a data, a descrição e o valor de uma compra com base na nota fiscal.",
-    "skills": ["Registrar a data, a descrição e o valor de uma compra com base na nota fiscal."],
-    "level": "overview",
-    "language": "pt",
-    "targetLanguage": null,
-    "courseTitle": "Registro de compras",
-    "chapterTitle": "Registro de compras",
-    "country": null,
-    "isPrivate": false,
-    "shortAnswers": false,
-    "practitioner": false,
-    "chapterLessons": [],
-    "exams": [],
-    "id": "pt-fill-table-record",
-    "expectations": "Have the learner fill the actual record from the source, preserving each whole row.",
-    "templates": ["fillTable"]
-  },
-  {
-    "lessonTitle": "Keeping a lab notebook",
-    "lessonDescription": "Enter the sample name and collection date for each of two test tubes into a lab record using the labels on the tubes.",
-    "lessonCanDo": "Enter the sample name and collection date for each of two test tubes into a lab record using the labels on the tubes.",
-    "skills": [
-      "Enter the sample name and collection date for each of two test tubes into a lab record using the labels on the tubes."
-    ],
-    "level": "overview",
-    "language": "en",
-    "targetLanguage": null,
-    "courseTitle": "Keeping a lab notebook",
-    "chapterTitle": "Keeping a lab notebook",
-    "country": null,
-    "isPrivate": false,
-    "shortAnswers": false,
-    "practitioner": false,
-    "chapterLessons": [],
-    "exams": [],
-    "id": "en-fill-table-record",
-    "expectations": "Have the learner fill the actual record from the source, preserving each whole row.",
-    "templates": ["fillTable"]
   }
 ]

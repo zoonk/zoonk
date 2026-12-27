@@ -95,7 +95,7 @@ export const TEST_CASES = [
   lessonCase({
     expectations:
       "The checks ask whether a given value solves an equation in context, which is verifying, not producing a solution, so they stay checks. Never code.",
-    expected: { forbiddenTemplates: [...CODE_TEMPLATES, "stepSolver", "balance", "shortWriting"] },
+    expected: { forbiddenTemplates: [...CODE_TEMPLATES, "shortWriting"] },
     id: "math-solutions-in-context",
     lessonId: LESSON_IDS.solutionsInContext,
   }),
