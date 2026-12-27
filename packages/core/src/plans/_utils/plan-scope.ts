@@ -3,6 +3,7 @@ import { type Goal, type Plan, type PlanItem, type TransactionClient } from "@zo
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { type PlanGraphSkill, parsePlanGraph, parsePlanSettings } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 import { getSpareLessons, keepTopicLessons } from "../path/topic-lessons";
 import { type CountedLesson, type PlanScope, type UnwrittenLessons } from "./half-studied";
 import { loadGoalPlannerLessons } from "./planner-lessons";
@@ -137,22 +138,25 @@ export async function loadPlanScope(
     }).map((lesson) => lesson.lessonId),
   );
 
-  const counted = loaded.filter((lesson) => planned.has(lesson.lessonId));
+  const removedIds = new Set(graphSkillIds.filter((skillId) => !keptIds.has(skillId)));
 
-  const lessons = [
-    ...counted.map(({ chapterId, lessonId, linkedSkillIds, skillIds }) => ({
+  const withHeld = (written: readonly PlannerLesson[]): CountedLesson[] => [
+    ...written.map(({ chapterId, lessonId, linkedSkillIds, skillIds }) => ({
       chapterId,
       lessonId,
       skillIds: linkedSkillIds ?? skillIds,
     })),
     ...listHeldLessons({
       items: plan.items,
-      loaded: new Set(counted.map((lesson) => lesson.lessonId)),
-      removed: new Set(graphSkillIds.filter((skillId) => !keptIds.has(skillId))),
+      loaded: new Set(written.map((lesson) => lesson.lessonId)),
+      removed: removedIds,
     }),
   ];
 
+  const lessons = withHeld(loaded.filter((lesson) => planned.has(lesson.lessonId)));
+
   return {
+    courseLessons: withHeld(loaded),
     graphSkillIds,
     keptSkills: skills.map(({ courseIds, skillId }) => ({ courseIds, skillId })),
     lessons,

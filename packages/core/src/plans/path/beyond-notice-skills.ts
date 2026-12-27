@@ -12,7 +12,7 @@ export function findBeyondNoticeSkillIds({
 }: {
   graph: PlanGraph;
   prerequisites?: ReadonlyMap<string, readonly string[]>;
-  /** The subjects whose part of the score the notice gives. */
+  /** The exam's subjects when its notice says what they count (`getScoredAreas`). */
   scoredAreas?: ReadonlySet<string>;
 }): Set<string> {
   const listed = new Set(graph.skills.filter(hasTopics).map((skill) => getSkillArea(skill)));

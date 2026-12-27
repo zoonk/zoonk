@@ -16,6 +16,11 @@ export function getSpareLessons(goal: { kind: string }): number {
   return goal.kind === "language" ? 0 : SPARE_LESSONS;
 }
 
+/** The lessons the learner asked to go deeper with, which come on top of a topic's size. */
+export function listDeeperLessons({ deepenings }: Pick<PlanSettings, "deepenings">): Set<string> {
+  return new Set((deepenings ?? []).flatMap((deepening) => deepening.lessonIds));
+}
+
 function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
   return (
     (a.courseOrder?.round ?? 0) - (b.courseOrder?.round ?? 0) ||
@@ -83,7 +88,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
     return skillId && planned.has(skillId) ? { ...lesson, skillIds: [skillId] } : lesson;
   });
 
-  const deeper = new Set((settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds));
+  const deeper = listDeeperLessons(settings);
   const assigned = assignLessonSkills({ lessons: pinned, skills: graph.skills });
   const counted = listCountedSkills({ assigned, graph, spare });
 
@@ -118,7 +123,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
         const skillId = assigned.get(lesson.lessonId) ?? "";
         const left = room.get(skillId);
 
-        if (left === undefined || (deeper.has(lesson.lessonId) && !isKept(lesson))) {
+        if (left === undefined || deeper.has(lesson.lessonId)) {
           return [];
         }
 
@@ -134,13 +139,11 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
       return [];
     }
 
-    return skillId
-      ? [
-          {
-            ...lesson,
-            skillIds: lesson.skillIds.filter((each) => each === skillId || !room.has(each)),
-          },
-        ]
-      : [lesson];
+    if (!skillId) {
+      return [lesson];
+    }
+
+    const others = room.has(skillId) ? [] : lesson.skillIds.filter((each) => !room.has(each));
+    return [{ ...lesson, skillIds: [...new Set([skillId, ...others])] }];
   });
 }

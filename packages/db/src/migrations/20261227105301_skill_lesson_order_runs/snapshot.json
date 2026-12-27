@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "454d4e18-c284-4481-a8f6-9c1b2c40efcc",
+  "prevIds": ["f0c3b886-1b47-4f36-897d-092fffcc4ae5"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "skills", "lesson_order_key"],
+      "writes": [
+        "s|col|public.skills.lesson_order_key",
+        "n|col|public.skills.lesson_order_key",
+        "e|col|public.skills.lesson_order_key"
+      ],
+      "reads": ["n|tbl|public.skills", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "skills", "lesson_order_run_id"],
+      "writes": [
+        "s|col|public.skills.lesson_order_run_id",
+        "n|col|public.skills.lesson_order_run_id",
+        "e|col|public.skills.lesson_order_run_id"
+      ],
+      "reads": ["n|tbl|public.skills", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "skills",
+        "name": "lesson_order_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "skills",
+        "name": "lesson_order_run_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

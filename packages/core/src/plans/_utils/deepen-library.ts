@@ -111,16 +111,22 @@ function matchesScope({
 }
 
 function matchesSkill({
+  anchor,
   row,
   skillId,
   skillName,
 }: {
+  anchor: DeepenLesson;
   row: DeepenLesson;
   skillId: string;
   skillName: string;
 }) {
+  const inTopicChapter = row.chapters.some(({ chapter }) =>
+    chapter.goalSkills.some((tag) => tag.skillId === skillId),
+  );
+
   return (
-    row.chapters.some(({ chapter }) => chapter.goalSkills.some((tag) => tag.skillId === skillId)) ||
+    (inTopicChapter && row.level === anchor.level) ||
     row.skills.some(
       ({ skill }) =>
         skill.id === skillId || matchesObjective({ objective: skillName, text: skill.name }),
@@ -173,7 +179,7 @@ export async function findDeepenLessons({
 
   const matches = (row: DeepenLesson) =>
     matchesScope({ anchor, row, skillId }) &&
-    matchesSkill({ row, skillId, skillName }) &&
+    matchesSkill({ anchor, row, skillId, skillName }) &&
     [row.title, row.canDo, row.description].some((text) => matchesObjective({ objective, text }));
 
   const direct = sameSkill.filter((row) => matches(row));

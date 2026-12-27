@@ -56,6 +56,7 @@ const p1OnlyThenShared = [
 describe("a scaled score whose notice gives one test points and the others only questions", () => {
   it("never adds an essay's 1,000 points to papers of 45 questions", () => {
     const structure = exam({
+      method: "itemResponseTheory",
       parts: [part("Languages", 45), part("Mathematics", 45), part("Essay", null, 1000)],
       sections: [
         { day: 1, kind: "objective", minutes: 330, name: "Day 1", questions: 90 },
@@ -68,15 +69,7 @@ describe("a scaled score whose notice gives one test points and the others only 
       ],
     });
 
-    const scaled = {
-      ...structure,
-      mock: structure.mock && {
-        ...structure.mock,
-        scoring: { ...structure.mock.scoring, method: "itemResponseTheory" as const },
-      },
-    };
-
-    expect(listSubjectShares(scaled)).toStrictEqual([null, null, null]);
+    expect(listSubjectShares(structure)).toStrictEqual([null, null, null]);
   });
 
   it("splits the score by questions when none has points", () => {

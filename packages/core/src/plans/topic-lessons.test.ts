@@ -65,6 +65,21 @@ describe("a topic whose course holds more lessons than its plan asks for", () =>
     ]);
   });
 
+  it("asks the model once for a set of lessons, however many runs want it or fail at it", async () => {
+    const { skills } = await unitPlan();
+    const skillId = pick(skills, 0).id;
+
+    vi.mocked(orderSkillLessons).mockReset().mockRejectedValue(new Error("The model refused"));
+
+    await expect(saveSkillLessonOrder({ skillId, workflowRunId: "first" })).rejects.toThrow(
+      "The model refused",
+    );
+
+    await saveSkillLessonOrder({ skillId, workflowRunId: "second" });
+
+    expect(orderSkillLessons).toHaveBeenCalledOnce();
+  });
+
   it("leaves a private topic in its course's order, so no provider reads its lessons for this", async () => {
     const { goal, skills } = await unitPlan();
 

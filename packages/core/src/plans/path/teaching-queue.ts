@@ -16,11 +16,13 @@ import {
   orderSkills,
 } from "../path/skill-order";
 import { putStartLessonFirst } from "../path/start-lesson";
+import { type SkillLessonOrders } from "../path/topic-lessons";
 
 export type TeachingInput = {
   bands?: ReadonlyMap<string, CourseLevel>;
   goal: { kind: GoalKind };
   graph: PlanGraph;
+  lessonOrders?: SkillLessonOrders;
   items: readonly Pick<
     ExistingPlanItem,
     "chapterId" | "completedAt" | "kind" | "lessonId" | "skillId" | "status"
@@ -30,7 +32,7 @@ export type TeachingInput = {
   mockMisses?: ReadonlyMap<string, MockMiss>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   readiness: ReadonlyMap<string, SkillReadiness>;
-  /** The subjects whose part of the score the exam's notice gives; absent when it splits none. */
+  /** The exam's subjects when its notice says what they count (`getScoredAreas`). */
   scoredAreas?: ReadonlySet<string>;
   settings: PlanSettings;
   /** A conversation goal's situations learners talk through; absent for any other focus. */

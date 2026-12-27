@@ -135,7 +135,7 @@ export function listPlanLevels({
   skills,
 }: {
   items: readonly LevelItem[];
-  scope: Omit<PlanScope, "keptSkills">;
+  scope: Omit<PlanScope, "courseLessons" | "keptSkills">;
   skills: ReadonlyMap<string, LevelSkill>;
 }): PlanLevel[] {
   const { lessons, place } = placeItems({ scope, skills });

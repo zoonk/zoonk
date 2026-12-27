@@ -113,4 +113,50 @@ describe(keepTopicLessons, () => {
       }),
     ).toStrictEqual(lessons);
   });
+
+  it("keeps the topic's own lessons when one the learner added to it is finished", () => {
+    const kept = keepTopicLessons({
+      graph: EXAM_GRAPH,
+      items: [{ lessonId: "l9", skillId: "s1", status: "done" }],
+      lessons: listIds(9).map((id, index) => lesson(id, index)),
+      settings: {
+        deepenings: [
+          {
+            anchorLessonId: "l1",
+            id: "d",
+            lessonIds: ["l9"],
+            objective: "More",
+            skillId: "s1",
+            write: false,
+          },
+        ],
+      },
+      spare: SPARE_LESSONS,
+    });
+
+    expect(kept.map((each) => each.lessonId)).toStrictEqual(["l1", "l2", "l3", "l4", "l9"]);
+  });
+
+  it("leaves no topic waiting for lessons nobody will write after a chapter two topics share is cut", () => {
+    const graph = { skills: [topic("s1", 1), topic("s2", 3)] };
+
+    const kept = keepTopicLessons({
+      graph,
+      items: [],
+      lessons: listIds(5).map((id, index) => ({
+        ...lesson(id, index),
+        chapterId: index < 2 ? "shared" : "own",
+        skillIds: index < 2 ? ["s1", "s2"] : ["s1"],
+      })),
+      settings: {},
+      spare: SPARE_LESSONS,
+    });
+
+    expect(getStandInLessons({ lessons: kept, skills: graph.skills })).toStrictEqual(
+      new Map([
+        ["s1", 0],
+        ["s2", 0],
+      ]),
+    );
+  });
 });
