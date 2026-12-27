@@ -9,7 +9,7 @@ import { writeSampleOpenings } from "@zoonk/core/staff/write-sample-openings";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { loginRefusal } from "../content-fixes/_utils/response";
+import { loginRefusal } from "../_utils/login-refusal";
 
 const MAX_LESSONS = 30;
 

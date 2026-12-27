@@ -133,6 +133,14 @@ const PROGRAM_RUNTIMES = [
   "../../node_modules/.pnpm/sql.js@*/node_modules/sql.js/{package.json,dist/sql-wasm.*}",
 ];
 
+/** What running and laying out a lesson's drawing loads from disk. */
+const DRAWING_RUNTIME = [
+  ...DRAWING_FILES,
+  "../../packages/core/src/images/fonts/**/*",
+  "../../packages/core/node_modules/quickjs-wasi/package.json",
+  "../../node_modules/.pnpm/quickjs-wasi@*/node_modules/quickjs-wasi/**",
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
@@ -164,12 +172,10 @@ const nextConfig: NextConfig = {
   // The PDF renderer, lesson code checks and lesson drawings load native and WebAssembly assets from
   // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
-    "/.well-known/workflow/**": [
-      ...DOCUMENT_READER_FILES,
-      ...DRAWING_FILES,
-      "../../packages/core/src/images/fonts/**/*",
-      ...PROGRAM_RUNTIMES,
-    ],
+    "/.well-known/workflow/**": [...DOCUMENT_READER_FILES, ...DRAWING_RUNTIME, ...PROGRAM_RUNTIMES],
+    // A staff person's edited drawing runs and is laid out as they check and propose it.
+    "/staff/content-fixes/**": DRAWING_RUNTIME,
+    "/staff/drawn-lessons/**": DRAWING_RUNTIME,
   },
   partialPrefetching: true,
   reactCompiler: true,

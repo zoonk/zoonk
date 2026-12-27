@@ -1,7 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readDisputedTakeRecordingForStaff } from "@zoonk/core/spoken-takes/disputed-takes-staff";
-import { loginRefusal } from "../../../content-fixes/_utils/response";
+import { loginRefusal } from "../../../_utils/login-refusal";
 
 export const GET = withApiErrorBoundary(
   "/staff/disputed-takes/[takeId]/recording",
