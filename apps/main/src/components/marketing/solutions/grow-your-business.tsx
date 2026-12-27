@@ -25,7 +25,7 @@ async function BusinessHero() {
       clip
       lead={t("One step at a time, with examples from businesses like yours.")}
       scene={
-        <Scene height={860} phone={590}>
+        <Scene height={780} phone={480}>
           <Prop eager at={[6, 384, 205, -4]} name="pour-over-coffee" phone={[4, 208, 118, -4]} />
           <Piece
             eager

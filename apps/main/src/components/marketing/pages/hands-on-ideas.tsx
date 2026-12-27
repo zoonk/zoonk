@@ -83,7 +83,7 @@ export async function getWavesIdea(): Promise<ToolIdea> {
           name="lessonWaves"
           phone={[28, 30, 320, 2]}
         />
-        <Cast at={[-60, 560, 240, -6]} layer={4} name="zu-wow" phone={[-8, 480, 140, -6]} />
+        <Cast at={[400, 0, 200, 8]} layer={1} name="zu-wow" phone={[262, -52, 124, 8]} />
       </Scene>
     ),
   };
@@ -111,7 +111,7 @@ export async function getWordOfMouthIdea(): Promise<ToolIdea> {
           name="lessonWordOfMouth"
           phone={[28, 30, 320, -2]}
         />
-        <Prop at={[420, 330, 220, 8]} layer={4} name="economics" phone={[262, 262, 122, 8]} />
+        <Prop at={[420, 330, 220, 8]} layer={4} name="economics" phone={[286, -34, 104, 8]} />
       </Scene>
     ),
   };
