@@ -65,11 +65,8 @@ final class RhythmRun {
   ) {
     reset()
 
-    guard let soonest = audio.soonestHeardTime() else {
-      return
-    }
-
-    let start = soonest + Self.leadIn
+    // Without sound the grid still plays to its end, so nobody waits on it.
+    let start = (audio.soonestHeardTime() ?? CACurrentMediaTime()) + Self.leadIn
     let stepSeconds = fields.stepMs / 1000
     let beatSeconds = stepSeconds * Double(fields.stepsPerBeat)
     let beats = fields.beats

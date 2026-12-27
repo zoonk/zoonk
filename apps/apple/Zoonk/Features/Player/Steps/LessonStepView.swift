@@ -70,17 +70,13 @@ struct LessonStepView: View {
         step: step, content: content, context: context, part: part,
         openingMap: store.lesson?.openingMap, lessonTitle: store.lesson?.title)
     case .explanation(let content):
-      let player = store.drawnPlayer(for: step)
-      let applied = player == nil ? store.appliedFigure(for: step.id) : nil
-
-      // A figure the buddy drew for this screen takes the place of one to look at, never of a play.
-      if let drawn = content.drawn, applied == nil {
+      if let drawn = content.drawn {
         DrawnExplanationView(
-          drawn: drawn, title: content.title, player: player, part: part,
+          drawn: drawn, title: content.title, player: store.drawnPlayer(for: step), part: part,
           soundsEnabled: store.soundsEnabled, explore: content.explore,
           isWatched: state.hasPlayed(step.id)
         ) { store.played(step) }
-      } else if let applied {
+      } else if let applied = store.appliedFigure(for: step.id) {
         ExplanationStepView(step: step, content: content, part: part, applied: applied)
           .environment(store.work(for: applied.changeId, round: 0))
           .id(applied.changeId)

@@ -163,6 +163,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// Explanations whose drawing or tool already did its thing.
   private var played: Set<String> = []
   private var retry: LessonPlace.Retry?
+  /// Where the learner left a screen half done, until they're back on it.
+  private var halfDone: LessonPlace?
 
   public mutating func keepRetry(from place: LessonPlace) {
     if let saved = place.retry, saved.revision > (retry?.revision ?? 0) { retry = saved }
@@ -1017,6 +1019,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       var protected = workedStepIds
       if let currentStep { protected.insert(currentStep.id) }
       restoreMarks(place, keeping: protected)
+      if let place, !protected.contains(place.stepId) { halfDone = place }
       if notice == nil, let currentStep { notice = recovery?[currentStep.id] }
       return
     }
@@ -1218,6 +1221,16 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
     position = newPosition
     stepStartedAt = now
+    openHalfDone(now: now)
+  }
+
+  private mutating func openHalfDone(now: Date) {
+    guard phase == .playing, quickCheck == nil, let place = halfDone,
+      place.stepId == currentStep?.id, place.view == .exercise,
+      (place.round ?? 0) == (isSecondTry ? 1 : 0)
+    else { return }
+    halfDone = nil
+    startPractice(draft: place.draft, now: now)
   }
 
   /// A checked attempt comes back: the screen's answer and result start over, and its canvas with
@@ -1454,6 +1467,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       rounds[id] = nil
     }
     enteredPractice = []
+    halfDone = nil
     drafts = [:]
     misses = []
     quickCheck = nil
@@ -1596,6 +1610,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     restoreMarks(place)
+    halfDone = place
     if let last = known.last, last.counts, last.result.checked, !last.isCorrect,
       let answer = last.answer, steps[last.stepId]?.hasWordBank(answer: answer) == true,
       counted.count(where: { $0.stepId == last.stepId }) == 1,
@@ -1651,11 +1666,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     } else {
       position = max(queue.count - 1, 0)
       end(.ready, now: .now)
-    }
-    if let place, place.stepId == currentStep?.id, place.view == .exercise,
-      (place.round ?? 0) == (isSecondTry ? 1 : 0)
-    {
-      startPractice(draft: place.draft)
     }
   }
 
@@ -1740,10 +1750,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
         results[id] = LessonStepResult(grade)
       }
     }
-    for example in place.examples where !protected.contains(example.stepId) {
+    for example in place.examples {
       let id = example.stepId
+      // Seen on another device is seen, on the screen in use too.
       if steps[id]?.isPlayed == true { played.insert(id) }
-      guard case .workedExample(let content) = steps[id]?.content,
+      guard !protected.contains(id), case .workedExample(let content) = steps[id]?.content,
         example.shown > 0
       else { continue }
       revealed[id] = max(revealed[id] ?? 1, min(example.shown, content.steps.count))

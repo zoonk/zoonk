@@ -49,12 +49,8 @@ final class NotationPlayback {
     stop(audio: audio)
 
     let (events, sounds, length) = Self.schedule(tune, bpm: bpm)
-
-    guard !events.isEmpty, let soonest = audio.soonestHeardTime() else {
-      return
-    }
-
-    let start = soonest + 0.05
+    // Without sound the notes still light to the end, so nobody waits on them.
+    let start = (audio.soonestHeardTime() ?? CACurrentMediaTime()) + 0.05
     isDone = false
     audio.play(sounds, on: .piano, from: start)
     self.events = events
