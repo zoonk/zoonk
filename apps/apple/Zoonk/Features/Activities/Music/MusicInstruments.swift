@@ -175,7 +175,8 @@ struct PianoKeyboard: View {
       }
     }
     .frame(height: keyboardHeight)
-    .frame(maxWidth: .infinity)
+    // The room it's given, never the width its keys had on the last one, as when a phone turns.
+    .frame(minWidth: 0, maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) {
       $0.size.width
     } action: {
