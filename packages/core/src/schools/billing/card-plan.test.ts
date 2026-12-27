@@ -241,7 +241,7 @@ describe("a school that pays by card", () => {
       line_items: [
         // Two students pay for two, whoever sends what.
         {
-          price_data: { currency: "usd", recurring: { interval: "month" }, unit_amount: 300 },
+          price_data: { currency: "usd", recurring: { interval: "month" }, unit_amount: 600 },
           quantity: 2,
         },
       ],
@@ -360,7 +360,7 @@ describe("a school that pays by card", () => {
     const subscriptionId = await pay(school.schoolId, "school");
 
     expect(readItems(subscriptionId)).toMatchObject([
-      { price: { unit_amount: 100 }, quantity: 200 },
+      { price: { unit_amount: 200 }, quantity: 200 },
     ]);
 
     const countPaidFor = () =>
@@ -388,7 +388,7 @@ describe("a school that pays by card", () => {
     await tendSchoolBill(school.schoolId);
 
     expect(readItems(subscriptionId)).toMatchObject([
-      { price: { unit_amount: 100 }, quantity: 199 },
+      { price: { unit_amount: 200 }, quantity: 199 },
     ]);
 
     expect(sendEmail).not.toHaveBeenCalled();
@@ -436,7 +436,7 @@ describe("a school that pays by card", () => {
     const ended = fake.rows.subscriptions.filter((row) => row.ended_at);
 
     expect(ended).toHaveLength(1);
-    expect(fake.rows.refunds).toMatchObject([{ amount: 200 }]);
+    expect(fake.rows.refunds).toMatchObject([{ amount: 400 }]);
 
     await expect(change(schoolId, "checkout")).resolves.toStrictEqual({
       reason: "hasPlan",
