@@ -485,11 +485,6 @@ msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "설정에서 마이크를 허용한 다음 녹음 버튼을 누르세요."
 
-#. VoiceOver hint of the "I didn't get this" button under an explanation
-msgctxt "6y2Uap"
-msgid "Your buddy explains this screen more simply"
-msgstr "짝꿍이 이 화면의 내용을 더 쉽게 설명해 줘요"
-
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
 msgstr "{count, plural, other {#줄에 맞춰 쓰기}}"
@@ -2954,11 +2949,6 @@ msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 �
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "아직 학습하지 않았다면 Zoonk가 하루 한 번 알림을 보내요."
-
-#. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
-msgctxt "oBsrgC"
-msgid "I didn’t get this"
-msgstr "이해가 안 돼요"
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
