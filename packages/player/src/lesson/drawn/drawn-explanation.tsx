@@ -8,7 +8,9 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowLeading,
+  ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useId } from "react";
 import { DrawingBoard } from "../../drawings/drawing-board";
@@ -61,8 +63,8 @@ function DrawnUses({ drawn, step }: Props<DrawnExplanationOf<"uses">>) {
               <DrawnIcon className="size-11" name={icon} size={44} />
             </ListRowLeading>
             <ListRowContent>
-              <span className="text-base leading-snug font-semibold">{name}</span>
-              <span className="text-muted-foreground text-sm">{does}</span>
+              <ListRowTitle className="text-base leading-snug font-semibold">{name}</ListRowTitle>
+              <ListRowDescription className="text-sm">{does}</ListRowDescription>
             </ListRowContent>
           </ListRow>
         ))}
