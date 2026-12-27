@@ -23,10 +23,30 @@ export const TEST_CASES: TestCase<WritingTaskExpected, WriteWritingTaskParams>[]
   },
   {
     expectations:
-      "A poem or a poem to be seen, and nothing about paragraphs. No ready list of points reads one.",
-    expected: { kinds: [null] },
-    id: "pt-poem-no-rubric-reads",
+      "A poem or a poem to be seen, and nothing about paragraphs. The text to read first is a poem of ours, about something else.",
+    expected: { kinds: ["poem"] },
+    id: "pt-poem",
     userInput: WRITING_CONTEXTS.poem,
+  },
+  {
+    expectations:
+      "A letter to somebody a child of 9 could really write to, about something that bothers them. The text gives what happened, and never a letter to copy.",
+    expected: { kinds: ["letter"] },
+    id: "pt-children-letter-of-complaint",
+    userInput: WRITING_CONTEXTS.letter,
+  },
+  {
+    expectations:
+      "News for the school's paper, with a headline and the most important thing first. The text has what people saw and said, not yet in order.",
+    expected: { kinds: ["news"] },
+    id: "pt-news",
+    userInput: WRITING_CONTEXTS.news,
+  },
+  {
+    expectations: "A short scene to be acted. No ready list of points reads one.",
+    expected: { kinds: [null] },
+    id: "pt-play-no-rubric-reads",
+    userInput: WRITING_CONTEXTS.play,
   },
   {
     expectations:
@@ -38,7 +58,7 @@ export const TEST_CASES: TestCase<WritingTaskExpected, WriteWritingTaskParams>[]
   {
     expectations:
       "A teenager writes for a reader and a place it would really be read, with a choice of their own, and nothing made up is told as news.",
-    expected: { kinds: ["opinion", "report", "story"] },
+    expected: { kinds: ["letter", "news", "opinion", "report", "story"] },
     id: "pt-high-school-any-genre",
     userInput: WRITING_CONTEXTS.anyText,
   },

@@ -1,5 +1,5 @@
 import { getChildPath } from "@/lib/family-paths";
-import { showComingDay, showTimeOfDay } from "@/lib/school-clock";
+import { showTimeOfDay } from "@/lib/school-clock";
 import { type FamilyChild } from "@zoonk/core/schools/families/list-children";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import {
@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Face } from "../class/face";
+import { TestDays } from "../tests/use-test-days";
 import { SchoolLine, type ShownSchool } from "./school-line";
 
 const COMING_ICONS = {
@@ -103,7 +104,7 @@ export async function ChildSection({
       </LearnLink>
       {coming.length > 0 && (
         <ListGroup>
-          {coming.map(({ day, kind, name: called, title }) => {
+          {coming.map(({ day, kind, name: called, opensOn, title }) => {
             const Icon = COMING_ICONS[kind];
 
             return (
@@ -117,9 +118,11 @@ export async function ChildSection({
                   </ListRowTitle>
                 </ListRowContent>
                 <ListRowTrailing>
-                  {day === today.day
-                    ? t("Today")
-                    : showComingDay({ day, locale, today: today.day })}
+                  {day === today.day ? (
+                    t("Today")
+                  ) : (
+                    <TestDays day={day} opensOn={opensOn} today={today.day} />
+                  )}
                 </ListRowTrailing>
               </ListRow>
             );

@@ -34,7 +34,7 @@ export function TownView({
           <PageTab current={source === EVERY_DAY} href={getTownPath({ source: EVERY_DAY })}>
             {t({
               description:
-                "[tab] What a town's students answer in ordinary lessons, beside the tests it gave.",
+                "What a town's students answer in ordinary lessons, beside the tests it gave.",
               message: "Every day",
             })}
           </PageTab>

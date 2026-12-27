@@ -130,6 +130,7 @@ export async function FamilyToday() {
                   kind: "test",
                   lessonId: null,
                   name: null,
+                  opensOn: null,
                   title: t("Ratios test"),
                 },
                 {
@@ -137,6 +138,7 @@ export async function FamilyToday() {
                   kind: "work",
                   lessonId: null,
                   name: null,
+                  opensOn: null,
                   title: t("Ten questions on ratios"),
                 },
               ],
@@ -159,6 +161,7 @@ export async function FamilyToday() {
                   kind: "work",
                   lessonId: null,
                   name: null,
+                  opensOn: null,
                   title: t("My street, drawn"),
                 },
               ],

@@ -72,6 +72,14 @@ export const COURSES_PATH = "/library/courses";
 /** The tests somebody gave, in any of their classes. */
 export const OWN_TESTS_PATH = "/library/tests";
 
+/** The questions there are, by grade and subject. */
+export function getQuestionShelfPath({
+  gradeKey,
+  subjectKey,
+}: { gradeKey?: string; subjectKey?: string } = {}) {
+  return `/library/questions${toQuery({ grade: gradeKey, subject: subjectKey })}` as const;
+}
+
 /** How a class's students sign in. */
 export function getClassKeysPath(classId: string) {
   return `/classes/${classId}/keys` as const;
@@ -262,22 +270,25 @@ export function getItemPath({
   return `/library/${itemId}${toQuery({ class: subjectId })}` as const;
 }
 
-export type ItemPiece = "activity" | "check" | "sheet" | "writing";
+export type ItemPiece = "activity" | "check" | "questions" | "sheet" | "writing";
 
 /** One thing that's ready for an item, to look at before it's used. */
 export function getPiecePath({
+  gradeKey,
   itemId,
   piece,
   planId,
   subjectId,
 }: {
+  /** For whoever looks at another grade than their classes'. */
+  gradeKey?: string | null;
   itemId: string;
   piece: ItemPiece;
   /** A version other than the newest, such as one in another language. */
   planId?: string;
   subjectId?: string | null;
 }) {
-  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, plan: planId })}` as const;
+  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, grade: gradeKey, plan: planId })}` as const;
 }
 
 /** An item about to be planned for a class, on a day or on its next free one. */

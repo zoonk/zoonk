@@ -142,6 +142,7 @@ function CodeScreen({
             version: 1,
           },
           planned: null,
+          questions: 0,
           task: null,
           time: null,
           track: useTrack(className),

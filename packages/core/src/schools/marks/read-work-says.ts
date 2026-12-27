@@ -1,6 +1,7 @@
 import "server-only";
 import { type Assignment, type Work, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { keepsResults } from "../tests/keeps-results";
 import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
@@ -172,6 +173,11 @@ export async function readWorkSays({
         return null;
       }
 
+      // Done early is nothing to check: there's a mark once it closes.
+      if (keepsResults(one, now)) {
+        return { is: "notIn", isLate: false };
+      }
+
       const ended = (triesOf.get(`${one.id}:${enrollmentId}`) ?? []).filter((work) =>
         isTryOver({ closesAt: one.dueAt, now, work }),
       );
@@ -188,7 +194,7 @@ export async function readWorkSays({
       const isScored =
         one.kind === "test" &&
         (score?.waiting ?? 0) === 0 &&
-        mayReadResults({ now, rules: readTestRules(one.rules), teaches: false, timeZone });
+        mayReadResults({ now, teaches: false, test: one, timeZone });
 
       return isScored
         ? {
@@ -198,6 +204,7 @@ export async function readWorkSays({
               score,
               variant: latest.variant ?? FIRST_VERSION,
             }),
+            workId: latest.id,
           }
         : { is: "in" };
     },

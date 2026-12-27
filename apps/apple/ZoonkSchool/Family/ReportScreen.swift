@@ -98,15 +98,7 @@ private struct ReportRows: View {
 
       if !report.tests.isEmpty {
         Section {
-          ForEach(report.tests, id: \.assignmentId) { test in
-            ListRow(test.title) {
-              EmptyView()
-            } trailing: {
-              Text(
-                "\(shown(test.points)) of \(shown(test.outOf))", tableName: "Family",
-                comment: "A test's points, of how many.")
-            }
-          }
+          ForEach(report.tests, id: \.assignmentId) { SharedTestRow(test: $0) }
         } header: {
           SectionTitle(Text("Tests", tableName: "Family"))
         }
@@ -129,14 +121,66 @@ private struct ReportRows: View {
       }
     }
   }
-
-  private func shown(_ points: Double) -> String {
-    points.formatted(.number.locale(.appLanguage))
-  }
 }
 
 /// How the year ended, once the school shared it: the word for it, and what each subject added up
 /// to.
+/// How a test went, and a press away what they got of each skill it asked.
+private struct SharedTestRow: View {
+  @State private var isOpen = false
+
+  let test: ZoonkSchoolsAPI.Components.Schemas.SharedTest
+
+  var body: some View {
+    if test.skills.contains(where: { $0.skill != nil }) {
+      FoldButton(isOpen: $isOpen) { row }
+
+      if isOpen {
+        VStack(spacing: 10) {
+          ForEach(test.skills.indices, id: \.self) { SkillLine(got: test.skills[$0]) }
+        }
+        .padding(.leading, 16)
+        .rowInsets(.top, 4)
+        .listRowSeparator(.hidden, edges: .top)
+      }
+    } else {
+      row
+    }
+  }
+
+  private var row: some View {
+    ListRow(test.title) {
+      EmptyView()
+    } trailing: {
+      Text(
+        "\(schoolNumber(test.points)) of \(schoolNumber(test.outOf))", tableName: "Family",
+        comment: "A test's points, of how many.")
+    }
+  }
+}
+
+private struct SkillLine: View {
+  let got: ZoonkSchoolsAPI.Components.Schemas.SkillPoints
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 16) {
+      name.typeStyle(.note)
+      Spacer(minLength: 0)
+      Text(verbatim: "\(schoolNumber(got.points))/\(schoolNumber(got.outOf))")
+        .typeStyle(.data)
+    }
+    .foregroundStyle(.mutedForeground)
+    .accessibilityElement(children: .combine)
+  }
+
+  private var name: Text {
+    got.skill.map { Text(verbatim: $0.value1.name) }
+      ?? Text(
+        "Other questions", tableName: "Study",
+        comment: "Over a test's questions that don't belong to any skill.")
+  }
+}
+
 private struct YearRows: View {
   let report: SharedReport
   let student: SharedReport.Student

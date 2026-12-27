@@ -1,30 +1,22 @@
 import "server-only";
 import { type z } from "zod";
-import {
-  getLessonSkillRows,
-  getSkillNameRows,
-  getSkillsBefore,
-  toIdKey,
-} from "../../library/_utils/shared-rows";
+import { getLessonSkillRows, getSkillsBefore, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getCourseUnits } from "../student/get-my-day";
-import { listQuestionTexts } from "../work/given-rows";
 import { getYoungest } from "../work/old-enough";
-import { copyBankQuestions } from "../work/practice-questions";
 import { seeToGive } from "../work/see-to-give";
-import { toJson } from "../work/to-json";
 import { changeTest, draftTest } from "./draft-test";
 import { listCandidates } from "./list-candidates";
 import { draftExam } from "./official-exams";
 import { seeTestToCopy } from "./own-tests";
 import { pickFirstTest, pickSwap, pickTest } from "./pick-test";
+import { type QuestionBank, listAskableSkills, readQuestionBank } from "./question-bank";
 import { type SeenTest, seeTest } from "./see-test";
 
 /** A test is on what was taught lately, and what a class did weeks ago is another's. */
 const RECENT_LESSONS = 12;
 const NEXT_LESSONS = 4;
-const MOST_TO_PICK = 12;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
@@ -255,14 +247,6 @@ export async function swapTestQuestion({
     : NOTHING_ELSE;
 }
 
-export type TestBank = {
-  /** The bank's, on the skill that was picked, with those the class wasn't asked first. */
-  questions: { choices: string[]; itemId: string; text: string }[];
-  skillId: string | null;
-  /** Those of the test, then the class's latest. */
-  skills: { id: string; name: string }[];
-};
-
 type Drafted = Pick<SeenTest, "askedItemIds" | "classSubjectId" | "questions" | "youngest">;
 
 async function listBankSkills({ classSubjectId, questions }: Drafted): Promise<string[]> {
@@ -271,14 +255,21 @@ async function listBankSkills({ classSubjectId, questions }: Drafted): Promise<s
   return [...new Set([...questions.flatMap(({ skillId }) => skillId ?? []), ...lately])];
 }
 
-/** What a teacher can add to a test from the bank, one skill at a time. */
+/**
+ * What a teacher can add to a test from the bank, one skill at a time: those of the test, then the class's latest,
+ * or the ones behind an official code they looked for.
+ */
 export async function readTestBank({
   assignmentId,
-  skillId: picked,
+  itemId,
+  most,
+  skillId,
 }: {
   assignmentId: string;
+  itemId?: string;
+  most?: number;
   skillId?: string;
-}): Promise<SchoolAnswer<TestBank>> {
+}): Promise<SchoolAnswer<QuestionBank>> {
   const answer = await askSchoolNow(seeTest, { assignmentId });
 
   if (answer.status !== "ready") {
@@ -291,49 +282,50 @@ export async function readTestBank({
     return { reason: "given", status: "refused" };
   }
 
-  const skillIds = await listBankSkills(test);
-  const skillId = skillIds.find((id) => id === picked) ?? skillIds[0] ?? null;
-  const used = new Set(test.questions.flatMap(({ itemId }) => itemId ?? []));
-  const asked = new Set(test.askedItemIds);
+  const { askedItemIds: asked, exam, questions, youngest: age } = test;
 
-  const [names, candidates] = await Promise.all([
-    getSkillNameRows(toIdKey(skillIds)),
-    test.youngest === null || skillId === null
-      ? []
-      : listCandidates({
-          age: test.youngest,
-          examBlueprintId: test.exam?.examBlueprintId,
-          skillIds: [skillId],
-        }),
-  ]);
-
-  const free = candidates.filter(({ id }) => !used.has(id));
-
-  const inOrder = [
-    ...free.filter(({ id }) => !asked.has(id)),
-    ...free.filter(({ id }) => asked.has(id)),
-  ];
-
-  const copied = await copyBankQuestions(inOrder.slice(0, MOST_TO_PICK).map(({ id }) => id));
-  const questions = copied.map(({ question }) => question);
-  const texts = listQuestionTexts({ content: toJson({ questions }) });
+  const skillIds = itemId
+    ? (await listAskableSkills({ age, itemId })).skillIds
+    : await listBankSkills(test);
 
   return {
-    data: {
-      questions: questions.map((question) => ({
-        choices:
-          question.format === "multipleChoice"
-            ? question.content.options.map(({ text }) => text)
-            : [],
-        itemId: question.itemId ?? "",
-        text: texts.get(question.id) ?? "",
-      })),
+    data: await readQuestionBank({
+      age,
+      asked,
+      examBlueprintId: exam?.examBlueprintId,
+      most,
       skillId,
-      skills: skillIds.flatMap((id) => {
-        const name = names.find((row) => row.id === id)?.name;
-        return name ? [{ id, name }] : [];
-      }),
-    },
+      skillIds,
+      used: questions.flatMap((question) => question.itemId ?? []),
+    }),
     status: "ready",
   };
+}
+
+/** One of the bank's questions into the test they're making for a class, or into a new one it starts. */
+export async function addToClassTest({
+  classSubjectId,
+  itemId,
+  title,
+}: {
+  classSubjectId: string;
+  itemId: string;
+  /** What a new one is called. */
+  title: string;
+}): Promise<SchoolAnswer<unknown>> {
+  const room = await askSchoolNow(seeToGive, { classSubjectId });
+
+  if (room.status !== "ready") {
+    return room;
+  }
+
+  if (!room.data) {
+    return { reason: "yearClosed", status: "refused" };
+  }
+
+  const draft = room.data.testDrafts.find(({ isFirst }) => !isFirst);
+
+  return draft
+    ? changeSchool(changeTest, { assignmentId: draft.id, change: { itemId, kind: "add" } })
+    : changeSchool(draftTest, { asks: [{ itemId }], classSubjectId, isFirst: false, title });
 }

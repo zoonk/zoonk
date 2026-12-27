@@ -4,6 +4,7 @@ import { FoundItems } from "@/components/library/found-items";
 import { LibraryHome, LibraryRowsSkeleton } from "@/components/library/library-home";
 import { LibrarySearch } from "@/components/library/library-search";
 import { ListCredits } from "@/components/library/official-text";
+import { QuestionBankRow } from "@/components/library/question-bank-row";
 import { TrainingRow } from "@/components/training/training-row";
 import { type CurrentSchool } from "@/lib/current-school";
 import { getGradeNames } from "@/lib/grade-names";
@@ -57,9 +58,12 @@ async function Library({ areas, school, searchParams }: CurrentSchool & Search) 
           <Suspense fallback={<LibraryRowsSkeleton />}>
             <Home areas={areas} school={school} />
           </Suspense>
-          <Suspense fallback={null}>
-            <TrainingRow schoolId={school.id} />
-          </Suspense>
+          <div className="flex flex-col">
+            <QuestionBankRow />
+            <Suspense fallback={null}>
+              <TrainingRow schoolId={school.id} />
+            </Suspense>
+          </div>
           <Suspense fallback={null}>
             <Credits schoolId={school.id} />
           </Suspense>

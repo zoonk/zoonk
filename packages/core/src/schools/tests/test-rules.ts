@@ -5,6 +5,9 @@ import { z } from "zod";
 export const TEST_WAYS = ["paper", "screens", "cards"] as const;
 export type TestWay = (typeof TEST_WAYS)[number];
 
+/** An hour of the school's clock. */
+export const timeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u);
+
 export const MOST_VERSIONS = 4;
 /** An official exam asks up to 54 in one subject. */
 export const MOST_QUESTIONS = 60;
@@ -12,6 +15,8 @@ export const MOST_TRIES = 3;
 export const MOST_MINUTES = 300;
 /** Questions a model writes for one test, whether the teacher takes them or not. */
 export const MOST_WRITTEN = 10;
+/** A screen of the bank's questions, and as many more each time somebody asks. */
+export const QUESTIONS_AT_ONCE = 12;
 /** As many as a room is asked at once. */
 export const MOST_WITH_CARDS = 16;
 const BEAT_SECONDS = 20;
@@ -79,6 +84,8 @@ const testRulesSchema = z.object({
     .default([]),
   /** The year's first: it says where to start and is never a mark. */
   isFirst: z.boolean().default(false),
+  /** On screens, open from its first day to a later one, so what anyone got waits until it closes. */
+  isOverDays: z.boolean().default(false),
   /** How hard each question of the year's first test is, which decides what a screen asks next. */
   levels: z.record(z.string(), z.int()).default({}),
   /** Null for as long as they need. */

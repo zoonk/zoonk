@@ -10,7 +10,8 @@ struct TestResultPage: SchoolPage {
   var screen: some View { TestResultScreen(page: self) }
 }
 
-/// How many, then each question with the right answer and why, once it's their last try.
+/// How many, then each question under the skill it asks, with the right answer and why, once it's
+/// their last try.
 private struct TestResultScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
@@ -51,8 +52,12 @@ private struct TestResultScreen: View {
           .listBlock()
         }
       } else {
-        Section {
-          ForEach(test.questions, id: \.id) { AnsweredQuestion(one: $0, isOpen: isOpen($0)) }
+        ForEach(test.bySkill, id: \.first?.id) { questions in
+          Section {
+            ForEach(questions, id: \.id) { AnsweredQuestion(one: $0, isOpen: isOpen($0)) }
+          } header: {
+            SkillTitle(questions: questions)
+          }
         }
       }
     }
@@ -67,6 +72,40 @@ private struct TestResultScreen: View {
   }
 }
 
+extension OwnTestResult {
+  /// Their questions by what each one asks, in the order the test first asked it. Those of no skill
+  /// come last.
+  fileprivate var bySkill: [[QuestionsPayloadPayload]] {
+    var order: [String?] = []
+    for id in questions.map(\.skill?.value1.id) where !order.contains(id) { order.append(id) }
+
+    let named = order.filter { $0 != nil }
+    let others = order.filter { $0 == nil }
+    return (named + others).map { id in questions.filter { $0.skill?.value1.id == id } }
+  }
+}
+
+/// What a question asks for, and what they got of it.
+private struct SkillTitle: View {
+  let questions: [OwnTestResult.QuestionsPayloadPayload]
+
+  var body: some View {
+    let points = questions.map(\.points).reduce(0, +)
+    let outOf = questions.map(\.outOf).reduce(0, +)
+
+    SectionTitle(title) {
+      Text(verbatim: "\(schoolNumber(points))/\(schoolNumber(outOf))")
+    }
+  }
+
+  private var title: Text {
+    questions.first?.skill.map { Text(verbatim: $0.value1.name) }
+      ?? Text(
+        "Other questions", tableName: "Study",
+        comment: "Over a test's questions that don't belong to any skill.")
+  }
+}
+
 private struct AnsweredQuestion: View {
   private static let labels = PracticeTrueFalseLabels.trueFalse
 
@@ -78,35 +117,22 @@ private struct AnsweredQuestion: View {
   private var isRight: Bool { one.went == .right }
 
   var body: some View {
-    Button {
-      isOpen.toggle()
-    } label: {
-      HStack(spacing: MarkColumnMetrics.gap) {
-        ListRow(
-          Text(LessonRichText.typeset(one.asked.question).text), titleStyle: .body,
-          description: nil, valuePart: .declared
-        ) {
-          Image(systemName: symbol)
-            .foregroundStyle(color)
-            .accessibilityLabel(Text(words))
-        } trailing: {
-          if one.outOf != 1 {
-            Text(verbatim: "\(schoolNumber(one.points))/\(schoolNumber(one.outOf))")
-          }
+    FoldButton(isOpen: $isOpen) {
+      ListRow(
+        Text(LessonRichText.typeset(one.asked.question).text), titleStyle: .body,
+        description: nil, valuePart: .declared
+      ) {
+        Image(systemName: symbol)
+          .foregroundStyle(color)
+          .accessibilityLabel(Text(words))
+      } trailing: {
+        if one.outOf != 1 {
+          Text(verbatim: "\(schoolNumber(one.points))/\(schoolNumber(one.outOf))")
         }
-        // Two lines of the largest words end before a question says what it asks.
-        .lineLimit(isOpen || isStacked ? nil : 2)
-
-        DisclosureChevron(foldIsOpen: isOpen)
       }
-      .contentShape(.rect)
+      // Two lines of the largest words end before a question says what it asks.
+      .lineLimit(isOpen || isStacked ? nil : 2)
     }
-    .tint(.primary)
-    .accessibilityValue(
-      isOpen
-        ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
-        : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed")
-    )
 
     if isOpen {
       why

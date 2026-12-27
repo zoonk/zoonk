@@ -59,7 +59,7 @@ export async function listToCheck({
             assignmentId: { in: written.map((one) => one.assignmentId) },
             enrollmentId: { in: written.map((one) => one.enrollmentId) },
           },
-          with: { assignment: { columns: { dueAt: true, kind: true } } },
+          with: { assignment: { columns: { dueAt: true, kind: true, rules: true } } },
         });
 
   const works = [

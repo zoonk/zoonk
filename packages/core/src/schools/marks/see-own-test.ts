@@ -3,11 +3,13 @@ import { matching, tables } from "@zoonk/db";
 import { type AnswerVerdict } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
 import { shaped } from "../access/shaped";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { askedSkillSchema, withSkillNames } from "../tests/by-skill";
 import { mayReadResults } from "../tests/may-read-results";
 import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
@@ -32,6 +34,7 @@ const questionSchema = z.object({
   outOf: z.number(),
   points: z.number(),
   right: z.string().nullable(),
+  skill: askedSkillSchema,
   steps: z.array(z.string()),
   /**
    * Partly right is a teacher's own points. Waiting is for their teacher to read. A dropped one has no right
@@ -89,6 +92,14 @@ function getWent({
 export const seeOwnTest = defineSchoolRead({
   area: "marks",
   audiences: ["student"],
+  complete: async (test) =>
+    test && {
+      ...test,
+      questions: withSkillNames(
+        test.questions,
+        await getSkillNameRows(toIdKey(test.questions.map(({ skill }) => skill?.id))),
+      ),
+    },
   input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema() }),
   isOnPhone: true,
   name: "seeOwnTest",
@@ -111,7 +122,7 @@ export const seeOwnTest = defineSchoolRead({
     const { classId, classSubject, content, dueAt, kind, title } = assignment;
     const rules = readTestRules(assignment.rules);
 
-    if (!mayReadResults({ now, rules, teaches: false, timeZone: school.timeZone })) {
+    if (!mayReadResults({ now, teaches: false, test: assignment, timeZone: school.timeZone })) {
       return null;
     }
 
@@ -156,6 +167,7 @@ export const seeOwnTest = defineSchoolRead({
             id: question.id,
             outOf: question.points,
             points,
+            skill: question.skillId ? { id: question.skillId, name: "" } : null,
             went: getWent({ points, question, verdict: answer?.verdict }),
           },
         ];

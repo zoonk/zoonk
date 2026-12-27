@@ -7,71 +7,25 @@ import { getSchoolDay } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourse, nameCourses } from "../classes/name-courses";
-import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { readWorkColumns } from "../marks/work-columns";
-import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
 import { mayReadResults } from "../tests/may-read-results";
-import { TEST_WAYS, readTestRules } from "../tests/test-rules";
-import { textToReadFirstSchema } from "../writing/text-to-read-first";
-import { assignmentKindSchema } from "./assignment-kind";
+import { findOpensOn } from "../tests/opens-on";
+import { isTryOver } from "../tests/test-clock";
+import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "./class-course";
+import { assignmentSchema, classWorkSchema } from "./class-work-schema";
 import { findStuck } from "./find-stuck";
-import {
-  WORK_STATES,
-  WORK_STATE_FIELDS,
-  findWorkState,
-  listQuestionTexts,
-  toSchoolDay,
-} from "./given-rows";
+import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { nameLessons } from "./name-lessons";
 import { findLatestTry } from "./work-decision";
 
 /** Newest first, more than a class gets in a month. */
 const MOST_WORK = 60;
-
-const givenSchema = z.object({
-  classSubjectId: z.string(),
-  dueOn: z.iso.date().nullable(),
-  givenOn: z.iso.date(),
-  id: z.string(),
-  kind: assignmentKindSchema,
-  /** Whose title a lesson goes by. */
-  lessonId: z.string().nullable(),
-  subjectKey: z.string(),
-  title: z.string(),
-});
-
-const classWorkSchema = z.object({
-  className: z.string(),
-  languages: z.array(z.string()),
-  mayGive: z.boolean(),
-  subjects: z.array(
-    z.object({
-      /** There are lessons in it to go ahead to. */
-      hasCourse: z.boolean(),
-      id: z.string(),
-      key: z.string(),
-      mayGoAhead: z.boolean(),
-      name: localizedSchema,
-    }),
-  ),
-  today: z.iso.date(),
-  work: z.array(
-    givenSchema.extend({
-      done: z.int(),
-      of: z.int(),
-      /** Students with something only a teacher can read. */
-      toCheck: z.int(),
-      /** How a class takes a test: on paper, on screens or holding up cards. Null for any other work. */
-      way: z.enum(TEST_WAYS).nullable(),
-    }),
-  ),
-});
 
 /** What a class was given, newest first, with how many did it. Never who's behind. */
 export const seeClassWork = defineSchoolRead({
@@ -165,6 +119,7 @@ export const seeClassWork = defineSchoolRead({
           kind: row.kind,
           lessonId: row.lessonId,
           of: present.length,
+          opensOn: findOpensOn(row, school.timeZone),
           subjectKey: own.find(({ id }) => id === row.classSubjectId)?.subjectKey ?? "",
           title: row.title ?? "",
           toCheck: states.filter((state) => state === "toCheck").length,
@@ -176,40 +131,6 @@ export const seeClassWork = defineSchoolRead({
   target: ({ classId }) => ({ class: classId }),
 });
 
-const oneSchema = givenSchema.extend({
-  /** What a whole room answered to each question at once, by cards or by hands. */
-  asked: z.array(z.object({ id: z.string(), of: z.int(), right: z.int(), text: z.string() })),
-  /** Nobody opened it yet and it has no grade, so giving it can be undone. */
-  canTakeBack: z.boolean(),
-  classId: z.string(),
-  className: z.string(),
-  languages: z.array(z.string()),
-  mayCheck: z.boolean(),
-  /** What a student can be handed in for. */
-  mayHandInFor: z.boolean(),
-  prompt: z.string().nullable(),
-  /** The questions most missed at first, each with who. */
-  stuck: z.array(z.object({ id: z.string(), personIds: z.array(z.string()), text: z.string() })),
-  students: z.array(
-    z.object({
-      enrollmentId: z.string(),
-      name: shownNameSchema,
-      personId: z.string(),
-      right: z.int(),
-      state: z.enum(WORK_STATES),
-      /** They weren't here the day it was given, and haven't done it. */
-      wasAway: z.boolean(),
-      /** Their latest try. */
-      workId: z.string().nullable(),
-      wrong: z.int(),
-    }),
-  ),
-  subjectName: localizedSchema,
-  /** What a class reads before it writes. */
-  texts: z.array(textToReadFirstSchema),
-  today: z.iso.date(),
-});
-
 /** One thing that was given: who did it, where they got stuck and what waits to be read. */
 export const seeAssignment = defineSchoolRead({
   area: "work",
@@ -219,7 +140,7 @@ export const seeAssignment = defineSchoolRead({
   },
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeAssignment",
-  output: oneSchema,
+  output: assignmentSchema,
   run: async ({ db, may, now, school, teaches }, { assignmentId }) => {
     const {
       classSubject,
@@ -243,11 +164,14 @@ export const seeAssignment = defineSchoolRead({
 
     const { timeZone } = school;
 
-    const mayRead =
-      row.kind !== "test" ||
-      mayReadResults({ now, rules: readTestRules(row.rules), teaches, timeZone });
+    const mayRead = mayReadResults({ now, teaches, test: row, timeZone });
 
-    const works = mayRead ? every : every.map((work) => ({ ...work, answers: [] }));
+    // In the middle of a test, what they said is nobody's to read either.
+    const works = every.map((work) =>
+      mayRead && (row.kind !== "test" || isTryOver({ closesAt: row.dueAt, now, work }))
+        ? work
+        : { ...work, answers: [] },
+    );
 
     const { schoolClass, subjectKey } = classSubject;
     const { year } = schoolClass;

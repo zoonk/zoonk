@@ -12,7 +12,6 @@ export function recordFailureReports(): FailureReport[] {
 
   consoleSpies.forEach((spy) => spy.mockImplementation(() => null));
   vi.stubEnv("NODE_ENV", "production");
-  vi.stubEnv("BETTER_AUTH_SECRET", "a-login-secret-every-deployment-has");
   registerFailureReporter((report) => sent.push(report));
 
   onTestFinished(() => {

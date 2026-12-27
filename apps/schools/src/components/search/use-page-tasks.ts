@@ -8,6 +8,7 @@ import {
   ChartColumnIcon,
   CircleHelpIcon,
   ClipboardCheckIcon,
+  ClipboardListIcon,
   ClockIcon,
   EarIcon,
   FileSpreadsheetIcon,
@@ -77,7 +78,18 @@ function useTeachingPages({
       words: t({
         description:
           "[search-words] What teachers type to find the tests they gave before, to give one again. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "tests, my tests, exams, quizzes, old tests, test bank",
+        message: "tests, my tests, exams, quizzes, old tests",
+      }),
+    },
+    {
+      href: "/library/questions",
+      icon: ClipboardListIcon,
+      id: "question-bank",
+      label: t("Question bank"),
+      words: t({
+        description:
+          "[search-words] What teachers type to find the questions they can put in a test, by grade, subject and official code. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "question bank, questions, test bank, item bank, exam questions",
       }),
     },
     {

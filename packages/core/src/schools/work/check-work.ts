@@ -10,6 +10,7 @@ import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
 import { oweTallies } from "../results/owe-tallies";
 import { endTry } from "../tests/end-try";
+import { keepsResults } from "../tests/keeps-results";
 import { isTryOver } from "../tests/test-clock";
 import { findPointsProblem } from "../writing/points-problem";
 import { MOST_POINTS, stepsSchema } from "../writing/rubric-point";
@@ -208,7 +209,7 @@ export const checkAnswer = defineSchoolChange({
 
     // Until a test is over, what they wrote can still become something else.
     if (assignment.kind === "test") {
-      if (!isTryOver({ closesAt: assignment.dueAt, now, work })) {
+      if (keepsResults(assignment, now) || !isTryOver({ closesAt: assignment.dueAt, now, work })) {
         return refuse("notHandedIn");
       }
 

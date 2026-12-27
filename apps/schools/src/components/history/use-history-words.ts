@@ -84,6 +84,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     joinNetwork: t("Joined its network"),
     joinPeople: t("Two records joined"),
     joinSchool: t("Joined the school"),
+    keepTestOpen: t("Test kept open longer"),
     leaveSchool: t("Left the school"),
     letGoAhead: t("Students can go ahead"),
     makeClass: t("Class added"),

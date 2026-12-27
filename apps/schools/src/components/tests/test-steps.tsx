@@ -13,6 +13,7 @@ import { ScanLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useShownNote } from "../marks/use-shown-note";
 import { findNeeds } from "./find-needs";
+import { useEndTest } from "./use-end-test";
 import { useTestReasons } from "./use-test-reasons";
 
 type Step = { icon?: React.ReactNode; name: string } & (
@@ -66,12 +67,17 @@ function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage
   const isUnread = isPileUnread(test);
   const needs = isFirst ? null : findNeeds(skills);
   const { share, takeBack } = useSharing({ assignmentId, test });
+  const { end, name, pending } = useEndTest(assignmentId);
 
   if (!mayChange) {
     return [];
   }
 
+  // Nobody is left to take it, so its results needn't wait for its last day.
+  const isOverEarly = test.keepsResults && students.every(({ state }) => state === "done");
+
   return [
+    ...(isOverEarly ? [{ busy: pending, name, onClick: end }] : []),
     ...(way === "paper" && isUnread
       ? [
           {

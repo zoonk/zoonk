@@ -9,14 +9,21 @@ import { endTest } from "@zoonk/core/schools/tests/end-test";
 import { draftFirstTest } from "@zoonk/core/schools/tests/first-test-for";
 import { fixKey } from "@zoonk/core/schools/tests/fix-key";
 import { changeTestDay, giveMoreTime, giveTest } from "@zoonk/core/schools/tests/give-test";
+import { keepTestOpen } from "@zoonk/core/schools/tests/keep-open";
 import {
-  type TestBank,
+  addToClassTest,
   copyOwnTest,
   makeTestDraft,
   readTestBank,
   swapTestQuestion,
 } from "@zoonk/core/schools/tests/make-test";
 import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
+import {
+  type FoundTopic,
+  type QuestionBank,
+  findTopicsForTest,
+  readItemQuestions,
+} from "@zoonk/core/schools/tests/question-bank";
 import { rereadSheet } from "@zoonk/core/schools/tests/save-sheet";
 import { type TestOnPaper, seeTestPaper } from "@zoonk/core/schools/tests/see-paper";
 import { listTestsByNumber } from "@zoonk/core/schools/tests/see-pile";
@@ -29,6 +36,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
+const MOST_TYPED = 200;
+
 const madeSchema = z.strictObject({
   classSubjectId: uuidSchema(),
   examKey: z.string().optional(),
@@ -38,7 +47,34 @@ const madeSchema = z.strictObject({
 
 const copiedSchema = z.strictObject({ assignmentId: uuidSchema(), classSubjectId: uuidSchema() });
 const questionSchema = z.strictObject({ assignmentId: uuidSchema(), questionId: uuidSchema() });
-const bankSchema = z.strictObject({ assignmentId: uuidSchema(), skillId: uuidSchema().optional() });
+
+const askedSchema = z.strictObject({
+  most: z.int().positive().optional(),
+  skillId: uuidSchema().optional(),
+});
+
+const bankSchema = askedSchema.extend({
+  assignmentId: uuidSchema(),
+  itemId: uuidSchema().optional(),
+});
+
+const itemBankSchema = askedSchema.extend({
+  age: z.int().nullable(),
+  itemId: uuidSchema(),
+  schoolId: uuidSchema(),
+});
+
+const topicSchema = z.strictObject({
+  assignmentId: uuidSchema(),
+  typed: z.string().max(MOST_TYPED),
+});
+
+const addedSchema = z.strictObject({
+  classSubjectId: uuidSchema(),
+  itemId: uuidSchema(),
+  title: z.string(),
+});
+
 const skillSchema = z.strictObject({ assignmentId: uuidSchema(), skillId: uuidSchema() });
 
 const INVALID = { message: "It isn't what the form sends.", status: "invalid" } as const;
@@ -79,9 +115,31 @@ export async function swapQuestionAction(
 
 export async function readBankAction(
   input: Unchecked<z.input<typeof bankSchema>>,
-): Promise<SchoolAnswer<TestBank>> {
+): Promise<SchoolAnswer<QuestionBank>> {
   const { data } = bankSchema.safeParse(input);
   return data ? readTestBank(data) : INVALID;
+}
+
+/** The official codes a teacher typed while building a test, those with something to ask. */
+export async function findTopicsAction(
+  input: Unchecked<z.input<typeof topicSchema>>,
+): Promise<SchoolAnswer<FoundTopic[]>> {
+  const { data } = topicSchema.safeParse(input);
+  return data ? findTopicsForTest(data) : INVALID;
+}
+
+export async function readItemBankAction(
+  input: Unchecked<z.input<typeof itemBankSchema>>,
+): Promise<SchoolAnswer<QuestionBank>> {
+  const { data } = itemBankSchema.safeParse(input);
+  return data ? readItemQuestions(data) : INVALID;
+}
+
+export async function addToClassTestAction(
+  input: Unchecked<z.input<typeof addedSchema>>,
+): Promise<SchoolAnswer<unknown>> {
+  const { data } = addedSchema.safeParse(input);
+  return data ? addToClassTest(data) : INVALID;
 }
 
 export async function writeQuestionAction(
@@ -107,6 +165,12 @@ export async function changeTestDayAction(
   input: Unchecked<z.input<typeof changeTestDay.input>>,
 ): Promise<ChangeAnswer<unknown>> {
   return runChange(changeTestDay, input);
+}
+
+export async function keepTestOpenAction(
+  input: Unchecked<z.input<typeof keepTestOpen.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(keepTestOpen, input);
 }
 
 export async function giveMoreTimeAction(

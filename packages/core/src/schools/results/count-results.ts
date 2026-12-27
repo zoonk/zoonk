@@ -1,9 +1,9 @@
 import "server-only";
-import { sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getTermSpan } from "../marks/term-days";
 import { type YearRules } from "../places/year-schema";
-import { isOpenToAll } from "../tests/may-read-results";
+import { whereMayReadResults } from "../tests/may-read-results";
 
 /** One class in one subject and grade: `sum` over `count` is its average. */
 export type ResultRow = {
@@ -43,8 +43,17 @@ export function countMarks(
 
 type YearAsked = { now: Date; timeZone: string; yearId: string };
 
+/** A school's numbers are of more than one class, whoever asks. */
+const isOutForAll = ({ given, ...clock }: Pick<YearAsked, "now" | "timeZone"> & { given: SQL }) =>
+  whereMayReadResults({
+    ...clock,
+    dueAt: sql`${given}.due_at`,
+    rules: sql`${given}.rules`,
+    teaches: false,
+  });
+
 /**
- * What a year gave to do, but for a test many classes are still taking. `OFFSET 0` has it read first, whatever the
+ * What a year gave to do, but for a test somebody can still take. `OFFSET 0` has it read first, whatever the
  * planner guesses.
  */
 const askedIn = ({ now, timeZone, yearId }: YearAsked) => sql`(
@@ -53,7 +62,7 @@ const askedIn = ({ now, timeZone, yearId }: YearAsked) => sql`(
     JOIN assignments given ON given.class_id = class.id
     JOIN class_subjects subject ON subject.id = given.class_subject_id
   WHERE class.year_id = ${yearId}::uuid
-    AND ${isOpenToAll({ now, rules: sql`given.rules`, timeZone })}
+    AND ${isOutForAll({ given: sql`given`, now, timeZone })}
   OFFSET 0
 ) asked`;
 
@@ -143,7 +152,7 @@ function answeredIn({ gradeKey, now, subjectKey, term, timeZone, yearId }: Squar
       JOIN works work ON work.id = answer.work_id
       JOIN enrollments enrollment ON enrollment.id = work.enrollment_id
     WHERE class.year_id = ${yearId}::uuid AND enrollment.grade_key = ${gradeKey}
-      AND ${isOpenToAll({ now, rules: sql`asked.rules`, timeZone })}
+      AND ${isOutForAll({ given: sql`asked`, now, timeZone })}
       AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
       AND answer.answered_at >= ${from}::timestamp AND answer.answered_at < ${after}::timestamp`;
 }

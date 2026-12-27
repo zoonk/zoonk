@@ -3,6 +3,7 @@
 import { SchoolLink } from "@/components/app/school-link";
 import { getTestToTakePath } from "@/lib/school-paths";
 import { type OwnTest } from "@zoonk/core/schools/marks/see-own-test";
+import { groupBySkill } from "@zoonk/core/schools/tests/by-skill";
 import { AnswerPair } from "@zoonk/learn/_components/answer-pair";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -31,6 +32,8 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, CircleIcon, ClockIcon, ContrastIcon, MinusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
+import { SkillHeading } from "../tests/skill-heading";
 
 type Question = OwnTest["questions"][number];
 
@@ -129,6 +132,25 @@ function QuestionRow({ question }: { question: Question }) {
   );
 }
 
+/** What they got of one skill, then its questions. A test on nothing we can name is only its questions. */
+function SkillQuestions({ questions, skill }: ReturnType<typeof groupBySkill<Question>>[number]) {
+  const headingId = useId();
+  const sum = (key: "outOf" | "points") => questions.reduce((all, one) => all + one[key], 0);
+
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <SkillHeading id={headingId} outOf={sum("outOf")} points={sum("points")} skill={skill} />
+      <ListGroup>
+        <ol>
+          {questions.map((question) => (
+            <QuestionRow key={question.id} question={question} />
+          ))}
+        </ol>
+      </ListGroup>
+    </section>
+  );
+}
+
 /** A student's test after its results are out: how many, then each question with the right answer and why, once it's their last try. */
 export function OwnTestReview({
   assignmentId,
@@ -166,13 +188,11 @@ export function OwnTestReview({
           </SchoolLink>
         </div>
       ) : (
-        <ListGroup>
-          <ol>
-            {questions.map((question) => (
-              <QuestionRow key={question.id} question={question} />
-            ))}
-          </ol>
-        </ListGroup>
+        <div className="flex flex-col gap-10 pt-4">
+          {groupBySkill(questions).map((group) => (
+            <SkillQuestions key={group.skill?.id ?? ""} {...group} />
+          ))}
+        </div>
       )}
     </PlaceChildPage>
   );

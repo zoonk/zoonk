@@ -18,3 +18,6 @@ export type ReadyPoint = {
 };
 
 export type RubricsByBand = Record<WritingBand, readonly [ReadyPoint, ReadyPoint]>;
+
+/** A poem shares none of its points with the other kinds: these and its own spelling. */
+export type PoemRubrics = Record<WritingBand, readonly [ReadyPoint, ReadyPoint, ReadyPoint]>;

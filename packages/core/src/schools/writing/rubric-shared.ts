@@ -2,13 +2,13 @@ import { type RubricsByBand } from "./rubric-bands";
 
 const ORDER = { en: "How it’s put together", es: "Cómo está organizado", pt: "Organização" };
 
-const CONVENTIONS = {
+export const CONVENTIONS = {
   en: "Spelling and punctuation",
   es: "Ortografía y puntuación",
   pt: "Ortografia e pontuação",
 };
 
-/** What every kind of text is read for, whatever it's about. */
+/** What every kind of text but a poem is read for, whatever it's about. */
 export const SHARED_POINTS: RubricsByBand = {
   children: [
     {

@@ -2,9 +2,8 @@ import "server-only";
 import { type Filter, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { isOpenToAll, mayReadResults } from "./may-read-results";
+import { mayReadResults, whereMayReadResults } from "./may-read-results";
 import { isTryOver } from "./test-clock";
-import { readTestRules } from "./test-rules";
 
 /** The tries at a test this person may not read yet, for a query that reads answers to leave out. */
 export async function listRunningTries({
@@ -21,23 +20,24 @@ export async function listRunningTries({
   where: Filter<"assignments">;
 }): Promise<string[]> {
   const held = {
-    RAW: ({ rules }) => sql`NOT ${isOpenToAll({ now, rules, timeZone })}`,
+    RAW: ({ dueAt, rules }) =>
+      sql`NOT ${whereMayReadResults({ dueAt, now, rules, teaches, timeZone })}`,
   } satisfies Filter<"assignments">;
 
   const works = await db.query.works.findMany({
     columns: { endsAt: true, id: true, place: true, startedAt: true, state: true },
     where: {
-      OR: [{ state: "started" }, ...(teaches ? [] : [{ assignment: held }])],
+      OR: [{ state: "started" }, { assignment: held }],
       assignment: { AND: [where], kind: "test" },
     },
-    with: { assignment: { columns: { dueAt: true, rules: true } } },
+    with: { assignment: { columns: { dueAt: true, kind: true, rules: true } } },
   });
 
   return works
     .filter(
-      ({ assignment: { dueAt, rules }, ...work }) =>
-        !isTryOver({ closesAt: dueAt, now, work }) ||
-        !mayReadResults({ now, rules: readTestRules(rules), teaches, timeZone }),
+      ({ assignment: test, ...work }) =>
+        !isTryOver({ closesAt: test.dueAt, now, work }) ||
+        !mayReadResults({ now, teaches, test, timeZone }),
     )
     .map(({ id }) => id);
 }

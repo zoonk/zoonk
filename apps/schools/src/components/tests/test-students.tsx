@@ -54,8 +54,17 @@ function StudentMark({
     });
   }
 
+  const finished = (
+    <>
+      <DoneMark />
+      <span className="sr-only">
+        {t({ description: "A student finished what they were given.", message: "Finished" })}
+      </span>
+    </>
+  );
+
   if (!score) {
-    return null;
+    return state === "done" ? finished : null;
   }
 
   return (
@@ -67,12 +76,7 @@ function StudentMark({
         </>
       )}
       {isFirst ? (
-        <>
-          <DoneMark />
-          <span className="sr-only">
-            {t({ description: "A student finished what they were given.", message: "Finished" })}
-          </span>
-        </>
+        finished
       ) : (
         <span className="text-foreground font-mono text-sm tabular-nums">
           {t({

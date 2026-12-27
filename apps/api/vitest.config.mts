@@ -63,6 +63,8 @@ export default defineConfig({
   test: {
     env: {
       AI_GATEWAY_API_KEY: "",
+      // Every deployment has one, and a test that runs as one would miss it.
+      BETTER_AUTH_SECRET: "a-login-secret-only-tests-have",
       ...getAppRunEnvironment(),
       NEXT_PUBLIC_APP_DOMAIN: "localhost:9002",
     },

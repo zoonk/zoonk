@@ -29,8 +29,8 @@ export const shareTest = defineSchoolChange({
 
     const { timeZone } = school;
 
-    // Another class hasn't sat it yet.
-    if (!mayReadResults({ now, rules: test.rules, teaches: false, timeZone })) {
+    // Somebody hasn't sat it yet, in this class or another.
+    if (!mayReadResults({ now, teaches: false, test: test.row, timeZone })) {
       return refuse("notOver");
     }
 

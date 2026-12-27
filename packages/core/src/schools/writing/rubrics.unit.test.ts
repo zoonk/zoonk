@@ -1,7 +1,7 @@
 import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { describe, expect, it } from "vitest";
 import curricula from "../curricula/generated/bncc.json";
-import { listRubricPoints } from "./rubrics";
+import { READY_POINTS, listRubricPoints } from "./rubrics";
 
 const COMMON_CORE = /^(?:W|L)\.(?:[2-8]|9-10|11-12)\.[1-4]$/u;
 const items = curricula.flatMap((curriculum) => curriculum.items);
@@ -41,5 +41,11 @@ describe(listRubricPoints, () => {
         expect({ code, fits }).toStrictEqual({ code, fits: true });
       }
     }
+  });
+
+  it("never calls two points the same, or a grade's letters would count with its news", () => {
+    const keys = READY_POINTS.map(({ key }) => key);
+
+    expect(keys.filter((key, index) => keys.indexOf(key) !== index)).toStrictEqual([]);
   });
 });
