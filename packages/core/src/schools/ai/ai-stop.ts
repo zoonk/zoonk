@@ -11,7 +11,12 @@ const storedSchema = z.object({
 
 export type AiStop = z.output<typeof storedSchema>;
 
-/** Null for a trial with something left this month. Only a trial has a fixed amount: a plan that's paid never stops. */
+/** Only a plan that's paid has no fixed amount. A school without one is held like a trial. */
+export function isPaid({ isTrial, name }: Pick<SchoolPlan, "isTrial" | "name">): boolean {
+  return name !== null && !isTrial;
+}
+
+/** Null for a plan that's paid, which never stops, and for a trial with something left this month. */
 export function readAiStop({
   now,
   plan,
@@ -22,7 +27,7 @@ export function readAiStop({
   stored: unknown;
 }): AiStop | null {
   const stop = storedSchema.nullable().parse(stored);
-  const isSame = plan.isTrial && stop?.trialId === plan.subscriptionId;
+  const isSame = !isPaid(plan) && stop?.trialId === plan.subscriptionId;
   return stop && isSame && stop.until > now ? stop : null;
 }
 

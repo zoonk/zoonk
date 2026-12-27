@@ -3,6 +3,7 @@ import { type AiPayment } from "../../ai-calls/school-ai-days";
 import { findOwnTrial } from "../../contracts/find-plans";
 import { getPot } from "../../library/official-units/claim-writing";
 import { type SchoolFacts } from "../access/school-facts";
+import { isPaid } from "./ai-stop";
 
 /** A month's, for every trial together, and for one of them. */
 const TRIALS_MONTH_USD = 50;
@@ -15,7 +16,7 @@ export async function findAiPayment({
   now: Date;
   school: Pick<SchoolFacts, "id" | "plan">;
 }): Promise<AiPayment> {
-  if (!plan.isTrial) {
+  if (isPaid(plan)) {
     return { limits: [], payer: "contract", planId: plan.subscriptionId ?? id };
   }
 

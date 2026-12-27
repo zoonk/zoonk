@@ -129,4 +129,17 @@ describe(askForSchool, () => {
 
     await expect(ask(await makeOneSchool({ contract: TRIAL }), 0.1)).resolves.toBeNull();
   });
+
+  it("holds a school with no plan like a trial, in the same pot", async () => {
+    goTo("2031-11-10");
+    const school = await makeOneSchool({ contract: null });
+
+    await expect(ask(school, 10)).resolves.toBe("said");
+    await expect(ask(school, 0.1)).resolves.toBeNull();
+    await expect(ask(school, 0.1, { isSafety: true })).resolves.toBe("said");
+
+    await expect(
+      db.query.schoolAiDays.findMany({ where: { organizationId: school.schoolId } }),
+    ).resolves.toMatchObject([{ payer: "trial" }]);
+  });
 });
