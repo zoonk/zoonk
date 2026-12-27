@@ -9,6 +9,8 @@ export type LessonSpecExpected = {
   avoidTemplates?: readonly string[];
   display?: readonly (LessonVisualKind | "annualBalance")[];
   explanation?: "brainLobes" | "covalentBond";
+  /** Every date is invented, so none carries a calendar year. */
+  inventedDates?: boolean;
   maps?: "none" | "some";
   pictures?: "any" | "none" | "some";
   practiceTemplates?: readonly string[];
