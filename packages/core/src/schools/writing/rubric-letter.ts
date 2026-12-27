@@ -10,6 +10,7 @@ export const LETTER_POINTS: RubricsByBand = {
         es: "Le habla a quien la va a leer, desde el saludo hasta la despedida.",
         pt: "Fala com quem vai ler, da saudação à despedida.",
       },
+      key: "reader",
       steps: [
         {
           en: "It talks to that person, and the greeting or the goodbye is missing.",
@@ -45,6 +46,7 @@ export const LETTER_POINTS: RubricsByBand = {
         es: "Dice para qué se escribe y todo lo que esa persona necesita saber.",
         pt: "Diz para que foi escrita e tudo o que essa pessoa precisa saber.",
       },
+      key: "purpose",
       steps: [
         {
           en: "It says why it’s written, and leaves out one thing that person needs to know.",
@@ -73,6 +75,7 @@ export const LETTER_POINTS: RubricsByBand = {
         es: "El tono, los ejemplos y lo que se da por sabido están elegidos para quien la va a leer.",
         pt: "O tom, os exemplos e o que fica subentendido foram escolhidos para quem vai ler.",
       },
+      key: "reader",
       steps: [
         {
           en: "The tone suits the reader, but an example or a detail is meant for someone else.",
@@ -99,6 +102,7 @@ export const LETTER_POINTS: RubricsByBand = {
         es: "El propósito es claro, las razones le importan a quien lee, y el final dice qué sigue.",
         pt: "O objetivo é claro, os motivos importam para quem lê, e o fim diz o que vem depois.",
       },
+      key: "purpose",
       steps: [
         {
           en: "Its purpose and its reasons are clear, but the end leaves open what comes next.",
@@ -127,6 +131,7 @@ export const LETTER_POINTS: RubricsByBand = {
         es: "El saludo, el tono y lo que se explica van con quien la va a leer.",
         pt: "A saudação, o tom e o que é explicado combinam com quem vai ler.",
       },
+      key: "reader",
       steps: [
         {
           en: "The greeting and the tone fit, but something that person doesn’t know goes unexplained.",
@@ -153,6 +158,7 @@ export const LETTER_POINTS: RubricsByBand = {
         es: "Dice pronto para qué es y da todo lo que hace falta para responder.",
         pt: "Diz logo para que serve e dá tudo o que é preciso para responder.",
       },
+      key: "purpose",
       steps: [
         {
           en: "It says what it’s for, but one thing the reader needs to answer is missing.",

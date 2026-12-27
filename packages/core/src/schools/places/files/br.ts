@@ -122,6 +122,8 @@ export const BRAZIL: PlaceFile = {
       url: "https://www.gov.br/mec/pt-br/cne/pdf/pareceres-do-cne/ceb/2004/pceb037_04.pdf",
     },
   },
+  // Children of 5 learn it in the field of experience that has listening, speaking and first writing.
+  earlyWriting: { subjects: ["portuguese", "listening-and-speaking"] },
   exams: [
     {
       for: ["medio"],

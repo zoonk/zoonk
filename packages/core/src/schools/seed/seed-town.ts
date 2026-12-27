@@ -322,6 +322,22 @@ async function giveToSchool(
 
 const A_WHOLE_SCHOOL_MS = 60_000;
 
+/** Everything these schools did, counted as the nightly sweep counts it. */
+export async function tallySeeded(schools: readonly SeededSchool[]): Promise<void> {
+  const schoolIds = schools.map(({ key }) => seededId(key, "school"));
+  await oweAllTallies({ now: new Date(), schoolIds });
+
+  await Promise.all(
+    schoolIds.map(async (schoolId) => {
+      const owed = await workInSchool(schoolId, ({ db }) =>
+        db.query.schoolDues.findMany({ columns: { rowId: true }, where: { kind: "tallyResults" } }),
+      );
+
+      await tallyResults({ rowIds: (owed ?? []).map(({ rowId }) => rowId), schoolId });
+    }),
+  );
+}
+
 /**
  * A town that gave the same test twice in the year, and what its schools did with it and with ordinary work,
  * counted as the nightly sweep counts them.
@@ -338,16 +354,5 @@ export async function seedTown({
   await writeRounds(town, written);
   await Promise.all(schools.map((school) => giveToSchool(school, written)));
 
-  const schoolIds = schools.map(({ key }) => seededId(key, "school"));
-  await oweAllTallies({ now: new Date(), schoolIds });
-
-  await Promise.all(
-    schoolIds.map(async (schoolId) => {
-      const owed = await workInSchool(schoolId, ({ db }) =>
-        db.query.schoolDues.findMany({ columns: { rowId: true }, where: { kind: "tallyResults" } }),
-      );
-
-      await tallyResults({ rowIds: (owed ?? []).map(({ rowId }) => rowId), schoolId });
-    }),
-  );
+  await tallySeeded(schools);
 }

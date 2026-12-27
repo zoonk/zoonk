@@ -12,6 +12,7 @@ import {
 import { placeWordsSchema } from "./place-words-schema";
 import { signingSchema } from "./signing-schema";
 import { sourceSchema } from "./source-schema";
+import { earlyWritingSchema } from "./writing-stages-schema";
 
 const paceSchema = z.tuple([z.int().positive(), z.int().positive()]);
 
@@ -93,6 +94,12 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .describe("Whom the country says to call when nobody can find a child, the first one first"),
   code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
   diary: diarySchema.optional().describe("What a class diary has beyond what everyone's has"),
+  earlyWriting: earlyWritingSchema
+    .partial()
+    .optional()
+    .describe(
+      "How children come to write. A place with stages of its own gives its lists, and any place names its subject. Read live, and copied into each check",
+    ),
   exams: z
     .array(officialExamSchema)
     .optional()

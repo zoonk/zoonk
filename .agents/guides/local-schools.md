@@ -2,9 +2,9 @@
 
 The seed's schools and people are invented. An adult's address is their first name at `@zoonk.test`, with its code in the local mailbox ([running the app locally](local-app.md)).
 
-- **Riverbend School** (United States), with a person of every kind: `dana` (principal), `cora` (coordinator), `rita` (office), `nadia` (counselor), `fay` (money), `grace` (teaches 6A), `theo` (teaches 7B math), `sam` (substitute), `june` (teaches 1A, whose math lesson is heard instead of read), `jill` (Ava's mother, with a question, a talk and times to meet the teacher waiting), `frank` (Ava's father, who may not see her).
+- **Riverbend School** (United States), with a person of every kind: `dana` (principal), `cora` (coordinator), `rita` (office), `nadia` (counselor), `fay` (money), `grace` (teaches 6A), `theo` (teaches 7B math), `june` (teaches 1A, whose math lesson is heard instead of read), `hope` (teaches 1B, whose children are learning to write), `sam` (substitute), `jill` (Ava's and Max's mother, with a question, a talk and times to meet the teacher waiting), `frank` (Ava's father, who may not see her).
 - **Escola Jardim das Águas** (Brazil): `sandra` (principal), `ivo` (counselor), `marina` (teaches 6º A math), `caetano` (teaches 9º A, which took a test like Saeb, and math to the 3ª série, which sits ENEM), `celia` (Lia's mother), `nilza` (Davi's mother, whose terms are shared).
-- **Serra Clara**, a small town in Brazil with five schools and two tests it gave them all: `nair` (the town's office), `beto` (Escola Ipê Amarelo), `zilda` (Escola Rio Manso), `elza` (teaches its 1º A, with a lesson that's heard).
+- **Serra Clara**, a small town in Brazil with five schools and two tests it gave them all: `nair` (the town's office), `beto` (Escola Ipê Amarelo), `zilda` (Escola Rio Manso) and `lara` (teaches its 1º A, learning to write, with a lesson that's heard).
 - **Colegio Las Acacias** (Mexico): `lucia`, `ramiro` (6.º A, and 1.º A with a lesson that's heard, for the class's wall). **Oakfield Primary** (England): `priya`, `alun`. Both are practice spaces until someone reads their country's privacy law.
 - **A teacher alone,** in a country nobody prepared: `teresa`.
 - **Harbor Rings School,** in an invented country with every odd rule at once (five terms, two sessions a day, 1 is the best mark): `mira` (principal), `osk` (teaches Ring 4 East).

@@ -119,6 +119,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
       message: "Lesson’s answers saved",
     }),
     saveSheet: t("Paper test read"),
+    saveStage: t("How a child writes"),
     sayHowItWent: t("How a lesson went"),
     sayWeTalked: t({
       description:
@@ -132,6 +133,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     setDayLength: calendar,
     setHolidayDate: calendar,
     setSchoolCycle: calendar,
+    setStagePhoto: t("Photo of what a child wrote"),
     setSubjectHours: setup,
     setSubjectTeacher: teacher,
     setYearCurriculum: grading,
@@ -140,6 +142,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
       description: "The class's screen at the front of the room.",
       message: "Shown on the board",
     }),
+    showStages: t("A child’s writing shown to their family"),
     splitPeople: t("Records taken apart"),
     splitYear: calendar,
     stopClassCode: t("Class code stopped: too many wrong tries"),

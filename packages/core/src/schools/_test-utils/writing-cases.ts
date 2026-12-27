@@ -18,7 +18,27 @@ export const WRITING_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS,
     input: ({ enrollmentId, given: { assignmentId } }) => ({ assignmentId, enrollmentId }),
   },
+  saveStage: {
+    can: GIVES,
+    canElsewhere: LEADS,
+    // Refused, since nobody in the world is as young as 7.
+    input: ({ classSubjectId, enrollmentId }) => ({
+      classSubjectId,
+      enrollmentId,
+      stageKey: "syllabic",
+    }),
+  },
   seeClassReading: {
+    can: [...GIVES, "substitute"],
+    canElsewhere: LEADS,
+    input: ({ given: { assignmentId } }) => ({ assignmentId }),
+  },
+  seeClassStages: {
+    can: [...GIVES, "substitute"],
+    canElsewhere: LEADS,
+    input: ({ classId }) => ({ classId }),
+  },
+  seeClassWriting: {
     can: [...GIVES, "substitute"],
     canElsewhere: LEADS,
     input: ({ given: { assignmentId } }) => ({ assignmentId }),
@@ -30,6 +50,30 @@ export const WRITING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: GIVES,
     canElsewhere: LEADS,
     input: ({ classSubjectId }) => ({ classSubjectId }),
+  },
+  seeShownWriting: {
+    can: ["mother", "motherByPhone"],
+    canElsewhere: [],
+    input: ({ personId }) => ({ personId }),
+  },
+  seeWritingRoad: {
+    can: [...GIVES, "substitute"],
+    canElsewhere: LEADS,
+    input: ({ personId }) => ({ personId }),
+  },
+  setStagePhoto: {
+    can: GIVES,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId, enrollmentId }) => ({ classSubjectId, ending: "webp", enrollmentId }),
+  },
+  showStages: {
+    can: GIVES,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId, given: { workId } }) => ({
+      classSubjectId,
+      isShown: true,
+      workIds: [workId],
+    }),
   },
   startReading: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
 };

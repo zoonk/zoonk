@@ -139,11 +139,13 @@ async function seedReports({ classId, db, key, teacherId }: Given) {
   const id = seededId(key, "assignment", "report");
 
   const rubric = listRubricPoints({ age, kind: "report" }).map(
-    ({ criterion, description, steps }) => ({
+    ({ criterion, description, key: pointKey, steps }) => ({
       code: null,
       criterion: criterion.en ?? "",
       description: description.en ?? "",
       id: seededId(id, criterion.en ?? ""),
+      key: pointKey,
+      stages: null,
       steps: steps.map((step) => step.en ?? ""),
     }),
   );

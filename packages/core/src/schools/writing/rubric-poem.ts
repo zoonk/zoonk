@@ -16,6 +16,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Hace ver, oír o sentir algo.",
         pt: "Faz ver, ouvir ou sentir alguma coisa.",
       },
+      key: "showing",
       steps: [
         {
           en: "One part makes the reader see, hear or feel something, and another only explains it.",
@@ -42,6 +43,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Al leerlo en voz alta, suena de una manera propia: un ritmo, una palabra que vuelve o una rima.",
         pt: "Lido em voz alta, tem um som próprio: um ritmo, uma palavra que volta ou uma rima.",
       },
+      key: "sound",
       steps: [
         {
           en: "It has a sound of its own, and loses it in a line or two.",
@@ -68,6 +70,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Cada verso termina donde hay que hacer una pausa, o las palabras forman una figura en la hoja.",
         pt: "Cada verso acaba onde quem lê deve parar um pouco, ou as palavras formam um desenho na folha.",
       },
+      key: "lines",
       steps: [
         {
           en: "Most lines end where the reader should pause, and one or two end anywhere.",
@@ -96,6 +99,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Sus imágenes son propias, y dicen lo que nunca hace falta explicar.",
         pt: "As imagens são próprias, e dizem o que ele nunca precisa explicar.",
       },
+      key: "images",
       steps: [
         {
           en: "Its images are its own, and a line explains what they already said.",
@@ -122,6 +126,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Cada palabra se gana su lugar, y cómo suenan juntas suma a lo que dicen.",
         pt: "Cada palavra merece o lugar que tem, e o som delas juntas soma ao que dizem.",
       },
+      key: "words",
       steps: [
         {
           en: "Most words earn their place, and a few only fill the line.",
@@ -148,6 +153,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Su forma, fija o libre, cambia cómo se lee: los versos, las estrofas y los silencios.",
         pt: "A forma, fixa ou livre, muda como se lê: os versos, as estrofes e os silêncios.",
       },
+      key: "form",
       steps: [
         {
           en: "Its form changes how it’s read, and a few breaks change nothing.",
@@ -176,6 +182,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Muestra un sentimiento o una idea con cosas que se pueden ver, oír o tocar.",
         pt: "Mostra um sentimento ou uma ideia com coisas que dá para ver, ouvir ou tocar.",
       },
+      key: "images",
       steps: [
         {
           en: "It shows it through things, and then explains what they mean.",
@@ -202,6 +209,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "El ritmo, o lo que repite o rima, va con lo que dice.",
         pt: "O ritmo, ou o que ele repete ou rima, combina com o que diz.",
       },
+      key: "sound",
       steps: [
         {
           en: "The sound goes with what it says, except where a word is there only to rhyme.",
@@ -228,6 +236,7 @@ export const POEM_POINTS: PoemRubrics = {
         es: "Dónde termina cada verso y cada estrofa, o la figura en la hoja, cambia cómo se lee.",
         pt: "Onde cada verso e cada estrofe acaba, ou o desenho na folha, muda como se lê.",
       },
+      key: "lines",
       steps: [
         {
           en: "Most breaks change how it’s read, and a few could be anywhere.",

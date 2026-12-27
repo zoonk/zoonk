@@ -15,6 +15,7 @@ import { StudentDays } from "./student-days";
 import { StudentFamily } from "./student-family";
 import { StudentLearning } from "./student-learning";
 import { StudentNotes } from "./student-notes";
+import { StudentWriting } from "./student-writing";
 
 async function GoodToKnow({ alerts }: { alerts: string[] }) {
   const t = await getExtracted();
@@ -110,6 +111,7 @@ export function TeacherParts({
       )}
       <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         {may.seeLearning && <StudentLearning personId={personId} />}
+        <StudentWriting personId={personId} />
         {away}
         {may.seeAttendance && <StudentDays personId={personId} />}
         {may.seeNotes && <Notes canWrite={may.writeNotes} name={name.full} personId={personId} />}

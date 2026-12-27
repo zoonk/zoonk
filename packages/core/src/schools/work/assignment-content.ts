@@ -3,6 +3,7 @@ import { z } from "zod";
 import { storedItemSchema } from "../../library/items/item-content";
 import { itemImageSchema } from "../../library/items/item-image";
 import { itemSetViewSchema } from "../../library/items/item-set-view";
+import { writingStageSchema } from "../places/writing-stages-schema";
 import { stepsSchema } from "../writing/rubric-point";
 import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { askedQuestionSchema } from "./asked-question";
@@ -100,6 +101,10 @@ const rubricRowSchema = z.strictObject({
   criterion: z.string(),
   description: z.string(),
   id: uuidSchema(),
+  /** Two texts with one key are read for the same thing, step by step. Null for a teacher's own. */
+  key: z.string().nullable().default(null),
+  /** How a child writes, first to last, in place of steps: the one point of a check of early writing. */
+  stages: z.array(writingStageSchema).min(1).nullable().default(null),
   steps: stepsSchema.default(null),
 });
 

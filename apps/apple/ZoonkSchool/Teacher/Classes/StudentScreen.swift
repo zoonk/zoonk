@@ -26,7 +26,9 @@ private struct StudentScreen: View {
     Group {
       switch read.state {
       case .loaded(let person):
-        StudentParts(student: person.student, page: page, notes: notes)
+        StudentParts(
+          student: person.student, page: page, notes: notes,
+          seesWork: seesWork(at: person.schoolId))
       case .failed, .empty: PageNotRead(read)
       case .idle, .loading:
         // Who it is needs no answer: the list they came from had it.
@@ -63,6 +65,10 @@ private struct StudentScreen: View {
   private func mayWrite(at school: String) -> Bool {
     sessions.current?.who.schools.first { $0.id == school }?.areas["messages"] == .change
   }
+
+  private func seesWork(at school: String) -> Bool {
+    sessions.current?.who.schools.first { $0.id == school }?.areas["work"] != nil
+  }
 }
 
 private struct StudentName: View {
@@ -81,15 +87,18 @@ private struct StudentParts: View {
   let student: SeenPerson.StudentPayload
   let page: StudentPage
   let notes: NoteWriting
+  /// Their teachers and whoever leads the school.
+  let seesWork: Bool
 
   var body: some View {
     let store = dependencies.teacher.classes
     let may = student.may
     let knows = may.seeLearning ? store.knows[page.personID] : nil
+    let road = seesWork ? store.roads[page.personID] : nil
     let days = may.seeAttendance ? store.days[page.personID] : nil
     let written = may.seeNotes ? store.notes[page.personID] : nil
     let family = may.seeFamily ? store.families[page.personID] : nil
-    let reads: [(any CachedResource)?] = [knows, days, written, family]
+    let reads: [(any CachedResource)?] = [knows, road, days, written, family]
 
     ZoonkList {
       Section { StudentName(name: page.name, initials: student.name.initials) }
@@ -103,6 +112,9 @@ private struct StudentParts: View {
       }
 
       if let knows { StudentPart(read: knows, title: Self.knowsTitle) { Knows(learning: $0) } }
+      if let road {
+        StudentPart(read: road, title: Self.roadTitle) { WritingRoadView(road: $0) }
+      }
       if let days { StudentPart(read: days, title: Self.daysTitle) { DaysAtSchool(read: $0) } }
       if let written {
         StudentPart(read: written, title: Self.notesTitle) {
@@ -115,6 +127,7 @@ private struct StudentParts: View {
   }
 
   fileprivate static let knowsTitle = LocalizedStringResource("What they know", table: "Teacher")
+  fileprivate static let roadTitle = LocalizedStringResource("Writing", table: "Teacher")
   fileprivate static let daysTitle = LocalizedStringResource("Days at school", table: "School")
   fileprivate static let notesTitle = LocalizedStringResource("Teachers’ notes", table: "Teacher")
   fileprivate static let familyTitle = LocalizedStringResource("Family", table: "Teacher")

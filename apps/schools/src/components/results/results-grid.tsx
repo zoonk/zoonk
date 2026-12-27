@@ -4,6 +4,7 @@ import { type Results } from "@zoonk/core/schools/results/see-results";
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
+import { PenLineIcon } from "lucide-react";
 
 /** Hardly any group is under half or over nine in ten, so the shades are for what's between. */
 const FLOOR = 0.5;
@@ -22,13 +23,21 @@ export type GridCell = {
   change?: string;
   gradeKey: string;
   href: string;
+  /** Nothing was answered there, and it opens on how they write. */
+  isWriting?: boolean;
   /** Its number in words, for who hears the page. */
   label: string;
   share: number | null;
   subjectKey: string;
 };
 
-function Square({ cell: { change, href, label, share }, name }: { cell: GridCell; name: string }) {
+function Square({
+  cell: { change, href, isWriting, label, share },
+  name,
+}: {
+  cell: GridCell;
+  name: string;
+}) {
   const toShare = useFormatShare();
 
   return (
@@ -42,6 +51,7 @@ function Square({ cell: { change, href, label, share }, name }: { cell: GridCell
         style={share === null ? undefined : { background: toFill(share) }}
       >
         {share !== null && <span className="font-medium">{toShare(share)}</span>}
+        {isWriting && <PenLineIcon aria-hidden="true" className="size-4" />}
         {change && <span className="max-sm:hidden">{change}</span>}
       </span>
     </LearnLink>

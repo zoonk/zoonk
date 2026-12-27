@@ -3,7 +3,7 @@ import { sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 
 /** Some grades of a school in one subject, from the first month of a year on, and every test for many classes they had. */
-type TallySlice = {
+export type TallySlice = {
   /** The first day of a month. */
   from: string;
   gradeKeys: string[];

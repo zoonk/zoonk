@@ -87,7 +87,10 @@
     "This page didn’t load" : {},
     "This part didn’t load" : {},
     "Today" : {},
-    "Try again" : {}
+    "Try again" : {},
+    "The page they wrote" : {
+      "comment" : "For VoiceOver: a photo of the page a child wrote on."
+    }
   },
   "version" : "1.0"
 }

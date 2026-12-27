@@ -6,11 +6,10 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { findCurriculum } from "../places/curricula-for";
-import { readName } from "../places/read-name";
 import { readAssignmentContent } from "../work/assignment-content";
 import { readClassToGive } from "../work/given-to";
+import { getWritingGrade, listReadyPoints } from "./ready-points";
 import { rubricPointSchema } from "./rubric-point";
-import { listRubricPoints } from "./rubrics";
 
 /** How far back a teacher's own rubric is looked for, in texts they gave. */
 const RECENT = 20;
@@ -65,15 +64,8 @@ export const seeRubrics = defineSchoolRead({
   output: rubricsSchema,
   run: async ({ actor, db, now, school, target }, { classSubjectId }) => {
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
-    const { ageOf, rules, schoolClass, today } = given;
-    // A class of several grades writes for its oldest, as it does with everything it's given.
-    const [grade = ""] = schoolClass.gradeKeys.toSorted(
-      (a, b) => (ageOf(b) ?? 0) - (ageOf(a) ?? 0),
-    );
-
-    const age = ageOf(grade);
-    const { languages } = rules;
-    const [language = "en"] = languages;
+    const { rules, today } = given;
+    const { age, grade } = getWritingGrade(given);
 
     if (age === null) {
       return { own: null, ready: [] };
@@ -83,7 +75,7 @@ export const seeRubrics = defineSchoolRead({
       await db.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
     );
 
-    const kinds = WRITING_KINDS.map((kind) => ({ kind, points: listRubricPoints({ age, kind }) }));
+    const kinds = listReadyPoints(given);
     const publisherId = findCurriculum({ day: today, grade, place: rules, subject });
 
     const items = await db.query.curriculumItems.findMany({
@@ -101,11 +93,9 @@ export const seeRubrics = defineSchoolRead({
 
     const ready = kinds.map(({ kind, points }) => ({
       kind,
-      points: points.map(({ codes, criterion, description, steps }) => ({
+      points: points.map(({ codes, ...point }) => ({
+        ...point,
         code: codes.find((code) => asked.has(code)) ?? null,
-        criterion: readName({ language, languages, name: criterion }),
-        description: readName({ language, languages, name: description }),
-        steps: steps.map((name) => readName({ language, languages, name })),
       })),
     }));
 

@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
+import { POINT_COLUMNS, pointsBetween } from "./read-points";
 import { type TownSquare, readEveryDay, readRound } from "./read-town-counts";
 import { listRoundTests, listRoundsOver } from "./town-rounds";
 import { EVERY_DAY } from "./town-source";
@@ -46,6 +47,18 @@ export async function readTown(
   const asked = { isClose, reach, schoolIds: inside.map(({ id }) => id), square };
   const today = parseIsoDay(getIsoDay({ now, timeZone: town.timeZone }));
 
+  // How they write is of every day, and no test a town gives asks it.
+  const points = round
+    ? []
+    : await reach.resultTallies.findMany({
+        columns: POINT_COLUMNS,
+        where: {
+          ...pointsBetween({ from: monthsBefore(today, MONTHS - 1), to: today }),
+          schoolId: { in: asked.schoolIds },
+          ...square,
+        },
+      });
+
   const counted = round
     ? await readRound({ ...asked, tests: await listRoundTests({ isClose, reach, round, square }) })
     : await readEveryDay({
@@ -54,5 +67,5 @@ export async function readTown(
         from: monthsBefore(today, MONTHS - 1),
       });
 
-  return { counted, inside, round: round ?? null, rounds, town };
+  return { counted, inside, points, round: round ?? null, rounds, town };
 }

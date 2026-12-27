@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
@@ -58,6 +59,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.ListChildrenOutputInner
+import com.zoonk.schools.api.models.SeeShownWritingOutput
 import com.zoonk.schools.api.models.SeeTeachersOutputInner
 import com.zoonk.schools.data.ChildDetails
 import com.zoonk.schools.data.FamilyStore
@@ -65,6 +67,7 @@ import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.StagePhoto
 import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.showDays
@@ -83,6 +86,9 @@ fun ChildScreen(
     store: FamilyStore,
     child: ListChildrenOutputInner,
     model: ChildViewModel,
+    output: AudioOutput,
+    /** Where a page they wrote is, by its work and its name. */
+    photoUrl: (UUID, String) -> String,
     onBack: () -> Unit,
     onOpenReport: () -> Unit,
     onOpenFamily: () -> Unit,
@@ -132,7 +138,7 @@ fun ChildScreen(
 
             when (val shown = state) {
                 is LoadState.Loaded -> {
-                    Details(shown.value, child) { teacher ->
+                    Details(shown.value, child, output, photoUrl) { teacher ->
                         model.forgetProblem()
                         writingTo = teacher.id
                     }
@@ -205,10 +211,13 @@ private fun SaidAway(
 private fun Details(
     details: ChildDetails,
     child: ListChildrenOutputInner,
+    output: AudioOutput,
+    photoUrl: (UUID, String) -> String,
     onWrite: (SeeTeachersOutputInner) -> Unit,
 ) {
     val locale = currentLocale()
     DaysAtSchool(details.days)
+    details.writing?.let { Writing(it, child.languages, output, photoUrl) }
     if (details.notes.isNotEmpty()) {
         val today = child.today.day.toJavaLocalDate()
         Section(stringResource(R.string.school_student_notes), details.notes) { note ->
@@ -227,6 +236,26 @@ private fun Details(
             leadingIsGlyph = false,
             supporting = listRowDescription(teacher.subject?.readName(locale.language, child.languages)),
         )
+    }
+}
+
+/** The page they wrote and what they can do now, in plain words. */
+@Composable
+private fun Writing(
+    writing: SeeShownWritingOutput,
+    languages: List<String>,
+    output: AudioOutput,
+    photoUrl: (UUID, String) -> String,
+) {
+    val language = currentLocale().language
+    val words = writing.about.readName(language, languages)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(stringResource(R.string.school_student_writing))
+        writing.photo?.let { StagePhoto(photoUrl(it.workId, it.name)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(words, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            ReadAloudButton(output, language, listOf(words))
+        }
     }
 }
 

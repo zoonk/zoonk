@@ -7,6 +7,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { GroupRow, ShareBar } from "./share-row";
 import { getChange } from "./use-change-text";
+import { WritingPoints } from "./writing-points";
 
 type Skills = Extract<Awaited<ReturnType<typeof getResultSkills>>, { status: "ready" }>["data"];
 type OneClass = Results["classes"][number];
@@ -69,10 +70,12 @@ function SkillRows({
 /** One grade in one subject: its classes, then what it was asked. A single class has nobody beside it. */
 export function SquareView({
   classes,
+  languages,
   skills,
   toPath,
 }: {
   classes: readonly OneClass[];
+  languages: string[];
   skills: Skills;
   toPath: Record<string, string>;
 }) {
@@ -80,6 +83,7 @@ export function SquareView({
     <>
       {classes.length > 1 && <Classes classes={classes} />}
       {skills.skills.length > 0 && <SkillRows skills={skills} toPath={toPath} />}
+      <WritingPoints languages={languages} points={skills.points} />
     </>
   );
 }

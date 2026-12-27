@@ -807,6 +807,11 @@
       }
     },
     {
+      "operation": "seeShownWriting",
+      "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
+      "body": { "data": null }
+    },
+    {
       "operation": "seeStudentDays",
       "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
       "body": {
@@ -1286,6 +1291,11 @@
       "operation": "seeAiChoice",
       "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
       "body": { "data": { "isMine": false, "isOther": false, "isTranslated": false } }
+    },
+    {
+      "operation": "seeShownWriting",
+      "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
+      "body": { "data": null }
     },
     {
       "operation": "seeStudentDays",

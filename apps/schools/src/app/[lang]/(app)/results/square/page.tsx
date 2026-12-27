@@ -57,6 +57,7 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
     >
       <SquareView
         classes={results.classes.filter((one) => isHere(one))}
+        languages={languages}
         skills={skills}
         toPath={Object.fromEntries(
           skills.skills.map(({ skillId }) => [

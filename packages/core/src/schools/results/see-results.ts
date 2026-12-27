@@ -1,4 +1,4 @@
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -13,6 +13,7 @@ import { isMarked, toShare } from "../places/scale-values";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { pickCurrentYear } from "../years/current-year";
 import { type ResultRow, countAnswers, countMarks, hasResults } from "./count-results";
+import { POINT_COLUMNS, listWritingSquares, pointsBetween } from "./read-points";
 import { FEWEST_STUDENTS, listShown } from "./small-groups";
 
 /** The first is what a page opens with. */
@@ -29,7 +30,12 @@ const shareSchema = z.object({
   students: z.int().nullable(),
 });
 
-const cellSchema = shareSchema.extend({ gradeKey: z.string(), subjectKey: z.string() });
+const cellSchema = shareSchema.extend({
+  gradeKey: z.string(),
+  /** Nothing was answered or marked there, and it opens on how they write. */
+  isWriting: z.literal(true).optional(),
+  subjectKey: z.string(),
+});
 
 const classSchema = shareSchema.extend({
   gradeKey: z.string(),
@@ -141,11 +147,14 @@ export async function readResults({
   db,
   now,
   school,
+  withWriting = false,
 }: {
   asked: Pick<z.output<typeof askedResultsSchema>, "measure" | "termKey">;
   db: SchoolsDb;
   now: Date;
   school: SchoolFacts;
+  /** Also the squares with only how they write, which have no number to take out or ask about. */
+  withWriting?: boolean;
 }): Promise<Results | null> {
   const year = await readResultsYear({ db, now, school });
   const term = year?.terms.find(({ key }) => key === asked.termKey) ?? year?.terms.at(-1);
@@ -165,6 +174,15 @@ export async function readResults({
   const rows = counted.filter(({ isNow }) => isNow);
   const before = counted.filter(({ isNow }) => !isNow);
 
+  const written = withWriting
+    ? await db.query.resultTallies.findMany({
+        columns: POINT_COLUMNS,
+        where: pointsBetween({ from: parseIsoDay(term.starts), to: parseIsoDay(term.ends) }),
+      })
+    : [];
+
+  const writing = listWritingSquares(written, rows);
+
   const classes = await db.query.schoolClasses.findMany({
     columns: { id: true, name: true },
     where: { yearId },
@@ -179,28 +197,31 @@ export async function readResults({
   const shownBefore = listClasses(before);
 
   const present = {
-    grades: new Set(rows.map(({ gradeKey }) => gradeKey)),
-    subjects: new Set(rows.map(({ subjectKey }) => subjectKey)),
+    grades: new Set([...rows, ...writing].map(({ gradeKey }) => gradeKey)),
+    subjects: new Set([...rows, ...writing].map(({ subjectKey }) => subjectKey)),
   };
 
   const known = new Set(rules.subjects.map(({ key }) => key));
 
   return {
-    cells: [...Map.groupBy(rows, keyOf)].flatMap(([key, own]) => {
-      const [one] = own;
+    cells: [
+      ...writing.map((one) => ({ ...one, before: null, share: null, students: null })),
+      ...[...Map.groupBy(rows, keyOf)].flatMap(([key, own]) => {
+        const [one] = own;
 
-      return one
-        ? [
-            {
-              before: share(beforeOf.get(key) ?? []),
-              gradeKey: one.gradeKey,
-              share: share(own),
-              students: share(own) === null ? null : countStudents(own),
-              subjectKey: one.subjectKey,
-            },
-          ]
-        : [];
-    }),
+        return one
+          ? [
+              {
+                before: share(beforeOf.get(key) ?? []),
+                gradeKey: one.gradeKey,
+                share: share(own),
+                students: share(own) === null ? null : countStudents(own),
+                subjectKey: one.subjectKey,
+              },
+            ]
+          : [];
+      }),
+    ],
     classes: rows
       .map((row) => ({
         before: share(
@@ -238,6 +259,6 @@ export const seeResults = defineSchoolRead({
   input: askedResultsSchema,
   name: "seeResults",
   output: resultsSchema.nullable(),
-  run: ({ db, now, school }, asked) => readResults({ asked, db, now, school }),
+  run: ({ db, now, school }, asked) => readResults({ asked, db, now, school, withWriting: true }),
   target: ({ schoolId }) => ({ school: schoolId }),
 });

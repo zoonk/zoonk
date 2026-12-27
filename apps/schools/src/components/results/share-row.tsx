@@ -52,6 +52,7 @@ export function GroupRow({
   change,
   href,
   isBesideLinks = false,
+  isWriting = false,
   name,
   share,
 }: {
@@ -60,10 +61,22 @@ export function GroupRow({
   href?: string;
   /** Others in its list open something, so its end lines up with theirs. */
   isBesideLinks?: boolean;
+  /** Nothing was answered there, and it opens on how they write. */
+  isWriting?: boolean;
   name: string;
   share: number | null;
 }) {
   const t = useExtracted();
+
+  if (isWriting && href) {
+    return (
+      <ListRowLink href={href}>
+        <ListRowContent>
+          <ListRowTitle>{name}</ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+    );
+  }
 
   if (share === null) {
     return (

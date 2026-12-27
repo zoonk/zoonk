@@ -5,6 +5,7 @@ import ZoonkSchoolsAPI
 
 typealias StudentNote = ZoonkSchoolsAPI.Components.Schemas.SeeNotesOutput.NotesPayloadPayload
 typealias ChildTeacher = ZoonkSchoolsAPI.Components.Schemas.SeeTeachersOutputPayload
+typealias ShownWriting = ZoonkSchoolsAPI.Components.Schemas.SeeShownWritingOutput
 typealias SharedReport = ZoonkSchoolsAPI.Components.Schemas.OpenReportOutput
 typealias SeenFamily = ZoonkSchoolsAPI.Components.Schemas.SeeFamilyOutput
 typealias AIChoice = ZoonkSchoolsAPI.Components.Schemas.SeeAiChoiceOutput
@@ -22,6 +23,8 @@ extension DataDomain {
 /// What a family's page about one child shows, besides what their Today already has.
 struct ChildDetails: Equatable {
   let days: StudentDays
+  /// The last page they wrote that their teacher showed, while they learn to. Nil before one was.
+  let writing: ShownWriting?
   /// What a teacher wrote for the family too.
   let notes: [StudentNote]
   let teachers: [ChildTeacher]
@@ -69,6 +72,9 @@ final class FamilyStore {
       async let days = client.ask(session) {
         try await $0.seeStudentDays(body: .json(.init(personId: id))).ok.body.json.data
       }
+      async let writing = client.ask(session) {
+        try await $0.seeShownWriting(body: .json(.init(personId: id))).ok.body.json.data?.value1
+      }
       async let notes = client.ask(session) {
         try await $0.seeNotes(body: .json(.init(personId: id))).ok.body.json.data.notes
       }
@@ -80,8 +86,8 @@ final class FamilyStore {
       }
 
       return ChildDetails(
-        days: try await days, notes: try await notes, teachers: try await teachers,
-        report: try await report)
+        days: try await days, writing: try await writing, notes: try await notes,
+        teachers: try await teachers, report: try await report)
     }
     children[id] = read
     return read

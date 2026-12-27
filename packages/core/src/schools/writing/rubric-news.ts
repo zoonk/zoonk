@@ -10,6 +10,7 @@ export const NEWS_POINTS: RubricsByBand = {
         es: "Dice qué pasó, quiénes estaban, dónde y cuándo.",
         pt: "Diz o que aconteceu, quem estava lá, onde e quando.",
       },
+      key: "happened",
       steps: [
         {
           en: "It says what happened, and leaves out who, where or when.",
@@ -36,6 +37,7 @@ export const NEWS_POINTS: RubricsByBand = {
         es: "El título y las primeras líneas dicen lo más importante.",
         pt: "O título e as primeiras linhas contam o mais importante.",
       },
+      key: "opening",
       steps: [
         {
           en: "The first lines tell the most important thing, and the title doesn’t say what the news is.",
@@ -64,6 +66,7 @@ export const NEWS_POINTS: RubricsByBand = {
         es: "El titular y el comienzo dicen qué hay de nuevo y por qué importa, y lo demás sigue por importancia.",
         pt: "A manchete e a abertura dizem o que há de novo e por que importa, e o resto segue por importância.",
       },
+      key: "whatsNew",
       steps: [
         {
           en: "The headline and the opening say what’s new, but not why it matters.",
@@ -90,6 +93,7 @@ export const NEWS_POINTS: RubricsByBand = {
         es: "Dice de dónde salen los hechos, escucha a más de una parte y separa la opinión.",
         pt: "Diz de onde vêm os fatos, ouve mais de um lado e separa a opinião.",
       },
+      key: "sources",
       steps: [
         {
           en: "It says where its facts come from, but only one side is heard.",
@@ -118,6 +122,7 @@ export const NEWS_POINTS: RubricsByBand = {
         es: "El titular y el primer párrafo dan la noticia, y lo demás viene por orden de importancia.",
         pt: "A manchete e o primeiro parágrafo dão a notícia, e o resto vem por ordem de importância.",
       },
+      key: "lead",
       steps: [
         {
           en: "The headline and the first paragraph give the news, and the rest comes in the order it happened.",
@@ -144,6 +149,7 @@ export const NEWS_POINTS: RubricsByBand = {
         es: "Da hechos exactos, dice quién los contó o los vio, y deja fuera la opinión de quien escribe.",
         pt: "Dá fatos exatos, diz quem contou ou viu, e deixa de fora a opinião de quem escreve.",
       },
+      key: "facts",
       steps: [
         {
           en: "The facts are exact, but for some it doesn’t say who told or saw them.",

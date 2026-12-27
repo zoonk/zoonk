@@ -19,6 +19,11 @@ export const rubricPointSchema = z
     code: z.string().max(MAX_CRITERION).nullable(),
     criterion: z.string().trim().min(1).max(MAX_CRITERION),
     description: z.string().trim().max(MAX_DESCRIPTION),
+    key: z
+      .string()
+      .nullable()
+      .default(null)
+      .describe("Which of our ready points it is, in any text. Null for a teacher's own"),
     steps: stepsSchema,
   })
   .meta({ id: "RubricPoint" });

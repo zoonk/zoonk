@@ -10,6 +10,7 @@ export const STORY_POINTS: RubricsByBand = {
         es: "Le pasa algo a alguien, y llega a un final.",
         pt: "Alguma coisa acontece com alguém e chega a um fim.",
       },
+      key: "events",
       steps: [
         {
           en: "Something happens to someone, and it stops before the end.",
@@ -36,6 +37,7 @@ export const STORY_POINTS: RubricsByBand = {
         es: "Los detalles hacen ver, oír o sentir lo que ocurre.",
         pt: "Os detalhes fazem ver, ouvir ou sentir o que acontece.",
       },
+      key: "details",
       steps: [
         {
           en: "Details show one or two moments, and the rest is told fast.",
@@ -64,6 +66,7 @@ export const STORY_POINTS: RubricsByBand = {
         es: "Los hechos se construyen unos sobre otros, y el final nace de lo anterior.",
         pt: "Os fatos se constroem uns sobre os outros, e o fim nasce do que veio antes.",
       },
+      key: "events",
       steps: [
         {
           en: "The events build on one another, but the ending feels added on.",
@@ -90,6 +93,7 @@ export const STORY_POINTS: RubricsByBand = {
         es: "Las palabras y los detalles le dan una voz propia y muestran a las personas por dentro.",
         pt: "As palavras e os detalhes dão uma voz própria e mostram as pessoas por dentro.",
       },
+      key: "details",
       steps: [
         {
           en: "It has a voice of its own, but people are seen mostly from the outside.",
@@ -118,6 +122,7 @@ export const STORY_POINTS: RubricsByBand = {
         es: "Alguien quiere o enfrenta algo, eso cambia en el camino, y el final le responde.",
         pt: "Alguém quer ou enfrenta algo, isso muda no caminho, e o fim responde.",
       },
+      key: "events",
       steps: [
         {
           en: "Someone wants or faces something and it changes, but the ending doesn’t answer it.",
@@ -144,6 +149,7 @@ export const STORY_POINTS: RubricsByBand = {
         es: "Detalles exactos y diálogos muestran el lugar y a las personas, más que contarlos.",
         pt: "Detalhes exatos e falas mostram o lugar e as pessoas, mais do que contam.",
       },
+      key: "details",
       steps: [
         {
           en: "Exact details show the place or the people, but not both.",

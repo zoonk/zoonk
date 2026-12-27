@@ -72,13 +72,14 @@ export function ResultsView({
           />
         )}
       </div>
-      {measures.length > 0 ? (
+      {cells.length > 0 ? (
         <ResultsGrid
           cells={cells.map(({ gradeKey, subjectKey, ...cell }) => ({
             change: toChange(getChange(cell)),
             gradeKey,
             href: getSquarePath({ gradeKey, measure, schoolId, subjectKey, termKey }),
-            label: toWords(cell),
+            isWriting: cell.isWriting,
+            label: toWords(cell.isWriting ? null : cell),
             share: cell.share,
             subjectKey,
           }))}

@@ -59,6 +59,8 @@ fun EntryProviderScope<NavKey>.familyEntries(
                 app.family,
                 child,
                 viewModel { ChildViewModel(app.family, id, createSavedStateHandle()) },
+                app.sound,
+                photoUrl = { workId, name -> app.workFileUrl(workId.toString(), name) },
                 onBack = back,
                 onOpenReport = { navigator.open(ReportPage(child.id)) },
                 onOpenFamily = { navigator.open(DetailsPage(child.id)) },

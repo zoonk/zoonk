@@ -324,6 +324,22 @@ msgctxt "GcPFLS"
 msgid "Work"
 msgstr "Travail"
 
+#. Opens how each child of a class writes, while they learn to: what stage each one is at.
+#: src/app/[lang]/(app)/classes/[classId]/work/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/writing/page.tsx
+#: src/components/writing/class-stages.tsx
+#: src/components/writing/stage-check.tsx
+msgctxt "kQtTrI"
+msgid "How they write"
+msgstr ""
+
+#. [button] A teacher goes through what each child of a class wrote, to say how each one writes.
+#: src/app/[lang]/(app)/classes/[classId]/writing/check/page.tsx
+#: src/components/writing/class-stages.tsx
+msgctxt "FvGHI5"
+msgid "Check their writing"
+msgstr ""
+
 #: src/app/[lang]/(app)/classes/new/page.tsx
 #: src/app/[lang]/(app)/classes/page.tsx
 #: src/components/classes/no-classes.tsx
@@ -2182,6 +2198,7 @@ msgstr "Enfant retrouvé"
 #: src/components/tests/fit-students.tsx
 #: src/components/training/training-end.tsx
 #: src/components/work/check-work.tsx
+#: src/components/writing/stage-check.tsx
 #: src/components/year/next-year-students.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -3109,6 +3126,7 @@ msgstr "Retiré de la liste"
 #: src/components/plan/use-plan-links.ts
 #: src/components/safety/asks.tsx
 #: src/components/work/use-give-work.ts
+#: src/components/writing/class-stages.tsx
 #: src/components/year/add-days.tsx
 #: src/components/year/day-list.tsx
 msgctxt "JkS37H"
@@ -4515,6 +4533,16 @@ msgctxt "0BCBlo"
 msgid "That file didn’t get through. Try again."
 msgstr "Le fichier n’est pas parti. Réessayez."
 
+#. Over how one child has learned to write so far.
+#. Over how the students of a grade write, in a school's results.
+#: src/components/family/shown-page.tsx
+#: src/components/results/use-change-text.ts
+#: src/components/results/writing-points.tsx
+#: src/components/student/student-writing.tsx
+msgctxt "GoReDj"
+msgid "Writing"
+msgstr ""
+
 #. The day a child comes in late to school.
 #. Over a column of dates.
 #: src/components/family/tell-absence.tsx
@@ -5673,6 +5701,11 @@ msgid "Paper test read"
 msgstr "Contrôle papier lu"
 
 #: src/components/history/use-history-words.ts
+msgctxt "Hd9y38"
+msgid "How a child writes"
+msgstr ""
+
+#: src/components/history/use-history-words.ts
 msgctxt "LrenIM"
 msgid "How a lesson went"
 msgstr "Déroulement d’un cours"
@@ -5688,11 +5721,21 @@ msgctxt "k8Pu8J"
 msgid "New student placed"
 msgstr "Nouvel élève affecté à une classe"
 
+#: src/components/history/use-history-words.ts
+msgctxt "3zqEty"
+msgid "Photo of what a child wrote"
+msgstr ""
+
 #. The class's screen at the front of the room.
 #: src/components/history/use-history-words.ts
 msgctxt "9yccf0"
 msgid "Shown on the board"
 msgstr "Affiché sur le grand écran"
+
+#: src/components/history/use-history-words.ts
+msgctxt "tBOtvq"
+msgid "A child’s writing shown to their family"
+msgstr ""
 
 #: src/components/history/use-history-words.ts
 msgctxt "vl-neI"
@@ -8714,6 +8757,18 @@ msgstr ""
 msgctxt "Qk5MST"
 msgid "{share}, after {before}"
 msgstr "{share}, contre {before} avant"
+
+#. Over a bar with how children who are learning to write do it now, from marks to whole words.
+#: src/components/results/writing-points.tsx
+msgctxt "sL7k3w"
+msgid "Learning to write"
+msgstr ""
+
+#. One part of a bar: what share of a grade's students write at this step, the first one the lowest.
+#: src/components/results/writing-points.tsx
+msgctxt "pgm8ni"
+msgid "Step {step, number} of {all, number}: {share}"
+msgstr ""
 
 #: src/components/roles/find-person.tsx
 msgctxt "UPIXEb"
@@ -12707,6 +12762,7 @@ msgstr "Tout est corrigé"
 
 #. A teacher's answer about a student's work didn't get through.
 #: src/components/work/check-work.tsx
+#: src/components/writing/use-stage-check.ts
 msgctxt "udH3f_"
 msgid "{name} wasn’t saved. Check it again."
 msgstr "{name} : la correction n’est pas enregistrée. Refaites-la."
@@ -12859,6 +12915,12 @@ msgctxt "1TfSYy"
 msgid "Write here"
 msgstr "Écris ici"
 
+#. [button] A student wrote on paper and takes a photo of the page.
+#: src/components/work/hand-in.tsx
+msgctxt "NIJ2VQ"
+msgid "Photo of my page"
+msgstr "Photo de ma page"
+
 #: src/components/work/hand-in.tsx
 msgctxt "cZNsyh"
 msgid "Your teacher has read it already"
@@ -12942,11 +13004,29 @@ msgctxt "O1jBCQ"
 msgid "That kind of file can’t be handed in"
 msgstr "Ce type de fichier ne peut pas être rendu"
 
-#. [button] A student wrote on paper and takes a photo of the page.
-#: src/components/writing/add-page.tsx
-msgctxt "NIJ2VQ"
-msgid "Photo of my page"
-msgstr "Photo de ma page"
+#. One part of a bar: how many students' texts do this much of what was asked.
+#: src/components/writing/class-levels.tsx
+msgctxt "pyNSUt"
+msgid "{count, plural, one {# student} other {# students}}: {step}"
+msgstr ""
+
+#. Each family can now see the page their own child wrote.
+#: src/components/writing/class-stages.tsx
+msgctxt "Bds0Q3"
+msgid "Their families can see it"
+msgstr ""
+
+#. [button] Lets each child's own family see the page they wrote, with what they can do now.
+#: src/components/writing/class-stages.tsx
+msgctxt "_i8wsn"
+msgid "Let families see it"
+msgstr ""
+
+#. Beside the children whose writing nobody checked so far.
+#: src/components/writing/class-stages.tsx
+msgctxt "cELc_F"
+msgid "Not checked yet"
+msgstr ""
 
 #. Beside a point of a rubric the teacher left out, when they try to send a text graded on the others.
 #: src/components/writing/level-bars.tsx
@@ -12976,6 +13056,12 @@ msgstr "Lecture de ta page…"
 msgctxt "KUeY5M"
 msgid "Read it through and fix what the photo got wrong"
 msgstr "Relis tout et corrige ce que la photo a mal lu"
+
+#. Beside one thing a class's text was read for: how many students do it better than in their text before.
+#: src/components/writing/point-heading.tsx
+msgctxt "Wa-4-X"
+msgid "{count, plural, one {# moved up} other {# moved up}}"
+msgstr ""
 
 #. Why a text got what it got for one point, in words its student reads.
 #: src/components/writing/point-row.tsx
@@ -13044,6 +13130,24 @@ msgstr "Modifier"
 msgctxt "xYKkQd"
 msgid "Add something to look for"
 msgstr "Ajouter un critère"
+
+#. Over the ways a child may write: which one is most like the page they wrote.
+#: src/components/writing/stage-check.tsx
+msgctxt "tbEVhU"
+msgid "Most like"
+msgstr ""
+
+#. Over the faces of a class: the teacher taps whose page is in front of them.
+#: src/components/writing/stage-check.tsx
+msgctxt "X6IXjC"
+msgid "Whose page?"
+msgstr ""
+
+#. [button] A teacher takes a photo of the page a child wrote.
+#: src/components/writing/stage-check.tsx
+msgctxt "moLw6e"
+msgid "Photo of the page"
+msgstr ""
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx
@@ -13117,6 +13221,30 @@ msgstr "Explication"
 msgctxt "Bfq-7w"
 msgid "Story"
 msgstr "Récit"
+
+#. A photo of what one child wrote didn't get through.
+#: src/components/writing/use-stage-check.ts
+msgctxt "ofO2jy"
+msgid "{name}’s photo wasn’t saved. Take it again."
+msgstr ""
+
+#. A student whose writing went further since the last time.
+#: src/components/writing/writer-face.tsx
+msgctxt "BBDm9K"
+msgid "{name}, moved up"
+msgstr ""
+
+#. A switch: whether a child's family can see the page they wrote, with what they can do now.
+#: src/components/writing/writing-road.tsx
+msgctxt "NDVcw3"
+msgid "Their family can see it"
+msgstr ""
+
+#. One check of how a child writes: its day and the stage.
+#: src/components/writing/writing-road.tsx
+msgctxt "ZudMPW"
+msgid "{day}: {stage}"
+msgstr ""
 
 #. A fact about a student's text: a long piece was pasted at {time}.
 #: src/components/writing/writing-to-read.tsx

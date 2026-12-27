@@ -529,6 +529,12 @@
     },
     "Coming later" : {
       "comment" : "A family said their child comes later."
+    },
+    "Writing" : {
+      "comment" : "Over how one child has learned to write so far."
+    },
+    "Their family can see it" : {
+      "comment" : "A switch: whether a child's family can see the page they wrote, with what they can do now."
     }
   },
   "version" : "1.0"

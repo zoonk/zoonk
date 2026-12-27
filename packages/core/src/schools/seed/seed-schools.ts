@@ -8,11 +8,13 @@ import { seedClassWork } from "./seed-class-work";
 import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import { seedEarlyWriting } from "./seed-early-writing";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
+import { seedGradedTexts } from "./seed-graded-texts";
 import { seedHeardLessons } from "./seed-heard-lessons";
 import { type SeededRound, seedRound } from "./seed-rounds";
-import { listTownClasses, seedTown } from "./seed-town";
+import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
 import { seedWritingTasks } from "./seed-writing-tasks";
@@ -92,6 +94,36 @@ const RIVERBEND: SeededSchool = {
       ],
       subjects: ["math"],
     },
+    {
+      grade: "1",
+      name: "1B",
+      students: [
+        ["Abel", "Tesfaye"],
+        ["Bea", "Lindqvist"],
+        ["Cora", "Nakamura"],
+        ["Dario", "Bianchi"],
+        ["Ellis", "Grant"],
+        ["Fatima", "Zahra"],
+        ["Gia", "Romano"],
+        ["Hugo", "Prescott"],
+        ["Ines", "Duarte"],
+        ["Jude", "Okonkwo"],
+        ["Kai", "Whitaker"],
+        ["Lila", "Banerjee"],
+        ["Max", "Moss"],
+        ["Nell", "Sorensen"],
+        ["Oscar", "Pham"],
+        ["Penny", "Alcott"],
+        ["Reza", "Karimi"],
+        ["Sadie", "Kowalczyk"],
+        ["Tomas", "Novak"],
+        ["Uma", "Venkataraman"],
+        ["Vera", "Montgomery"],
+        ["Wes", "Carter"],
+        ["Zoe", "Papadopoulos"],
+      ],
+      subjects: ["english", "math"],
+    },
   ],
   color: "#1d4ed8",
   confirmed: true,
@@ -99,7 +131,10 @@ const RIVERBEND: SeededSchool = {
   contract: null,
   families: [
     {
-      children: [{ maySee: true, name: ["Ava", "Moss"] }],
+      children: [
+        { maySee: true, name: ["Ava", "Moss"] },
+        { maySee: true, name: ["Max", "Moss"] },
+      ],
       email: at("jill"),
       name: ["Jill", "Moss"],
       relation: "mother",
@@ -146,6 +181,7 @@ const RIVERBEND: SeededSchool = {
       place: { inClass: "7B", subject: "math" },
       role: "teacher",
     },
+    { email: at("hope"), name: ["Hope", "Adler"], place: { inClass: "1B" }, role: "teacher" },
     { email: at("sam"), name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
     { email: at("june"), name: ["June", "Abbott"], place: { inClass: "1A" }, role: "teacher" },
   ],
@@ -356,6 +392,22 @@ const IPE: SeededSchool = {
       subjects: ["math"],
     },
     {
+      grade: "1",
+      name: "1º B",
+      students: [
+        ["Agatha", "Ferraz"],
+        ["Benjamim", "Rocha"],
+        ["Clarice", "Nunes"],
+        ["Danilo", "Xavier"],
+        ["Eloá", "Pacheco"],
+        ["Francisco", "Leme"],
+        ["Giovana", "Assis"],
+        ["Heloísa", "Macedo"],
+        ["Iago", "Portela"],
+      ],
+      subjects: ["portuguese"],
+    },
+    {
       grade: "6",
       name: "6º A",
       students: [
@@ -403,12 +455,20 @@ const RIO_MANSO: SeededSchool = {
       grade: "1",
       name: "1º A",
       students: [
-        ["Caio", "Nunes"],
-        ["Ícaro", "Bento"],
-        ["Luna", "Prado"],
-        ["Maitê", "Rocha"],
+        ["Aline", "Cordeiro"],
+        ["Bernardo", "Luz"],
+        ["Cecília", "Matos"],
+        ["Dandara", "Reis"],
+        ["Enrico", "Palma"],
+        ["Fernanda", "Goulart"],
+        ["Gustavo", "Mourão"],
+        ["Isadora", "Vale"],
+        ["João Pedro", "Siqueira"],
+        ["Kauã", "Barreto"],
+        ["Luíza", "Teles"],
+        ["Maria Eduarda", "Campos"],
       ],
-      subjects: ["portuguese"],
+      subjects: ["portuguese", "math"],
     },
     {
       grade: "6",
@@ -451,7 +511,7 @@ const RIO_MANSO: SeededSchool = {
   staff: [
     { email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" },
     { name: ["Rosana", "Lins"], role: "counselor" },
-    { email: at("elza"), name: ["Elza", "Prates"], place: { inClass: "1º A" }, role: "teacher" },
+    { email: at("lara"), name: ["Lara", "Brito"], place: { inClass: "1º A" }, role: "teacher" },
   ],
   timeZone: "America/Sao_Paulo",
   year: SPRING_YEAR,
@@ -735,6 +795,41 @@ export async function seedSchools(): Promise<void> {
   const { courseId, lessonId, ...practice } = await seedClassLesson(math);
   await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
   await seedClassWriting(math);
+
+  await seedEarlyWriting([
+    {
+      className: "1B",
+      school: RIVERBEND,
+      shown: 2,
+      subject: "english",
+      teacher: ["Hope", "Adler"],
+    },
+    {
+      className: "1º A",
+      school: RIO_MANSO,
+      shown: 0,
+      subject: "portuguese",
+      teacher: ["Lara", "Brito"],
+    },
+    {
+      className: "1º B",
+      school: IPE,
+      shown: 0,
+      subject: "portuguese",
+      teacher: ["Beto", "Lacerda"],
+    },
+  ]);
+
+  await seedGradedTexts([
+    { className: "6A", school: RIVERBEND, subject: "english", teacher: ["Grace", "Lin"] },
+    ...TOWN_SCHOOLS.map((school) => ({
+      className: "6º A",
+      school,
+      subject: "portuguese",
+      teacher: school.staff[0]?.name ?? ["", ""],
+    })),
+  ]);
+
   await seedClassTest({ ...math, ...practice });
   const { courseId: brazilCourseId } = await seedUnits({ courseId, lessonId });
   await followCourse({ className: "6º A", courseId: brazilCourseId, grade: "6", key: JARDIM.key });
@@ -755,7 +850,7 @@ export async function seedSchools(): Promise<void> {
       file: "pt",
       school: RIO_MANSO,
       subject: "portuguese",
-      teacher: ["Elza", "Prates"],
+      teacher: ["Lara", "Brito"],
     },
     {
       className: "1.º A",
@@ -797,6 +892,7 @@ export async function seedSchools(): Promise<void> {
   }
 
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
+  await tallySeeded([RIVERBEND, RIO_MANSO]);
   await payByCard(RIVERBEND);
   await seedCustomers();
 

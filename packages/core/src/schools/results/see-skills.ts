@@ -1,3 +1,4 @@
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
@@ -7,6 +8,7 @@ import { byClassAndName } from "../classes/class-order";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listRunningTries } from "../tests/list-running-tries";
 import { countSkills, countStudentsOfSkill } from "./count-results";
+import { POINT_COLUMNS, pointSchema, pointsBetween, toWritingPoints } from "./read-points";
 import { readResultsYear } from "./see-results";
 import { FEWEST_STUDENTS } from "./small-groups";
 
@@ -39,6 +41,8 @@ export const seeResultSkills = defineSchoolRead({
   output: z.object({
     /** Whether this person may also see who. */
     canSeeStudents: z.boolean(),
+    /** How they write, point by point. */
+    points: z.array(pointSchema),
     skills: z.array(
       z.object({ name: z.string(), share: z.number(), skillId: z.string(), students: z.int() }),
     ),
@@ -59,8 +63,20 @@ export const seeResultSkills = defineSchoolRead({
           })
         : [];
 
+    const written = term
+      ? await db.query.resultTallies.findMany({
+          columns: POINT_COLUMNS,
+          where: {
+            ...pointsBetween({ from: parseIsoDay(term.starts), to: parseIsoDay(term.ends) }),
+            gradeKey,
+            subjectKey,
+          },
+        })
+      : [];
+
     return {
       canSeeStudents: may("see", "learning") && may("see", "people"),
+      points: toWritingPoints(written),
       skills: rows
         .filter(({ students }) => students >= FEWEST_STUDENTS)
         .map(({ count, right, skillId, students }) => ({

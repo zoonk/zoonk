@@ -10,6 +10,7 @@ export const REPORT_POINTS: RubricsByBand = {
         es: "Dice de qué trata y da datos ciertos o lo que se observó.",
         pt: "Diz do que trata e dá fatos verdadeiros ou o que foi observado.",
       },
+      key: "facts",
       steps: [
         {
           en: "It says what it’s about and gives facts, with one missing or mixed up.",
@@ -32,6 +33,7 @@ export const REPORT_POINTS: RubricsByBand = {
         es: "Explica los datos, para que lo entienda alguien que no estuvo ahí.",
         pt: "Explica os fatos, para quem não estava lá entender.",
       },
+      key: "why",
       steps: [
         {
           en: "It explains most of the facts, and leaves one for the reader to work out.",
@@ -60,6 +62,7 @@ export const REPORT_POINTS: RubricsByBand = {
         es: "Elige los datos más importantes, exactos y con su fuente.",
         pt: "Escolhe os dados que mais importam, exatos e com a fonte.",
       },
+      key: "facts",
       steps: [
         {
           en: "It picks exact facts that matter, but not where all of them come from.",
@@ -86,6 +89,7 @@ export const REPORT_POINTS: RubricsByBand = {
         es: "Muestra cómo los datos llevan a la conclusión y qué no alcanzan a decir.",
         pt: "Mostra como os dados levam à conclusão e o que eles não conseguem dizer.",
       },
+      key: "why",
       steps: [
         {
           en: "It shows how the facts lead to the conclusion, but not what they can’t tell.",
@@ -114,6 +118,7 @@ export const REPORT_POINTS: RubricsByBand = {
         es: "Da datos o números exactos de todo lo que compara.",
         pt: "Dá fatos ou números exatos de tudo o que compara.",
       },
+      key: "facts",
       steps: [
         {
           en: "It gives exact facts or numbers for all but one thing it compares.",
@@ -140,6 +145,7 @@ export const REPORT_POINTS: RubricsByBand = {
         es: "Explica qué significan los datos y no afirma más de lo que muestran.",
         pt: "Explica o que os fatos significam e não afirma mais do que eles mostram.",
       },
+      key: "why",
       steps: [
         {
           en: "It explains what the facts mean, but one claim goes further than they show.",

@@ -2,6 +2,7 @@ import { PLACE_FILES } from "./files";
 import { type ParsedPlaceFile, type PlaceFile, placeFileSchema } from "./place-file-schema";
 import { type SchoolChanges, schoolChangesSchema } from "./place-schema";
 import { type PlaceWords } from "./place-words-schema";
+import { type EarlyWriting } from "./writing-stages-schema";
 
 type AlwaysSet =
   | "attendance"
@@ -27,6 +28,7 @@ type AlwaysSet =
 /** A place with everything its parents fill for it. */
 export type Place = ParsedPlaceFile &
   Required<Pick<ParsedPlaceFile, AlwaysSet>> & {
+    earlyWriting: EarlyWriting;
     /** False when no file covers this country, so nothing here comes from its rules. */
     prepared: boolean;
   };
@@ -55,7 +57,7 @@ function mergeByKey<T extends { key: string }>(parent: T[] = [], child: T[] = []
   return [...new Map([...parent, ...child].map((entry) => [entry.key, entry])).values()];
 }
 
-/** Holidays, exams, words and how long things stay add to the parent's. Any other field a child fills replaces the parent's. */
+/** Holidays, exams, words, early writing and how long things stay add to the parent's. Any other field a child fills replaces the parent's. */
 function inherit({
   child,
   parent,
@@ -66,6 +68,7 @@ function inherit({
   return {
     ...parent,
     ...child,
+    earlyWriting: { ...parent.earlyWriting, ...child.earlyWriting },
     exams: mergeByKey(parent.exams, child.exams),
     holidays: mergeByKey(parent.holidays, child.holidays),
     keeps: { ...parent.keeps, ...child.keeps },
@@ -94,6 +97,8 @@ function isComplete(place: ParsedPlaceFile): place is Place {
   return Boolean(
     place.attendance &&
     place.diary &&
+    place.earlyWriting?.lists &&
+    place.earlyWriting.subjects &&
     place.passing &&
     place.keeps &&
     place.scales &&

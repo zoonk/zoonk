@@ -3,6 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { EARLY_CHECK } from "../writing/early-writing";
 import {
   claimFile,
   claimedFileSchema,
@@ -77,16 +78,27 @@ export const handInFor = defineSchoolChange({
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
-/** Where one of its files is kept, for whoever may read this student's work. */
+/**
+ * Where one of its files is kept, for whoever may read this student's work. A family has only the page of a check of
+ * early writing, once their teacher showed it.
+ */
 export const seeWorkFile = defineSchoolRead({
   area: "work",
-  audiences: ["staff", "student"],
+  audiences: ["staff", "student", "family"],
   input: z.strictObject({ name: z.string(), workId: uuidSchema() }),
   name: "seeWorkFile",
   output: z.object({ pathname: z.string().nullable() }),
-  run: async ({ db }, { name, workId }) => {
-    const { fileUrls } = foundRow(await db.query.works.findFirst({ where: { id: workId } }));
-    return { pathname: fileUrls.find((one) => getWorkFileName(one) === name) ?? null };
+  run: async ({ actor, db }, { name, workId }) => {
+    const isFamily = actor.audience === "family";
+
+    const work = await db.query.works.findFirst({
+      where: {
+        id: workId,
+        ...(isFamily && { assignment: EARLY_CHECK, sentAt: { isNotNull: true } }),
+      },
+    });
+
+    return { pathname: work?.fileUrls.find((one) => getWorkFileName(one) === name) ?? null };
   },
   target: ({ workId }) => ({ work: workId }),
 });

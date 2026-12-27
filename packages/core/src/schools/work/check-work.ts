@@ -8,6 +8,7 @@ import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
+import { oweTallies } from "../results/owe-tallies";
 import { endTry } from "../tests/end-try";
 import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
@@ -295,6 +296,12 @@ export const checkWork = defineSchoolChange({
     }
 
     const task = await readHandInTask(db, assignment.id);
+
+    // How a child writes is saved on its own page, and never by the words for a text.
+    if (assignment.kind === "writing" && !task) {
+      return refuse("notHandedIn");
+    }
+
     const said = points.filter(({ level, reason }) => level !== null || reason !== "");
     const rubric = task?.rubric ?? [];
     const problem = findPointsProblem({ points: said, rubric, text: readWorkText(work) });
@@ -328,6 +335,8 @@ export const checkWork = defineSchoolChange({
         .returning({ id: tables.works.id }),
     );
 
+    await oweTallies(db, { assignmentIds: rubric.length > 0 ? [assignment.id] : [] });
+
     return {
       after: toFields(decision, words || null),
       before: toFields(readWorkDecision(work), work.reply),
@@ -335,29 +344,4 @@ export const checkWork = defineSchoolChange({
     };
   },
   target: ({ workId }) => ({ work: workId }),
-});
-
-/** Whether students may open lessons their class hasn't reached. */
-export const letGoAhead = defineSchoolChange({
-  alsoChanges: ["learning", "work"],
-  area: "teaching",
-  input: z.strictObject({ classSubjectId: uuidSchema(), mayGoAhead: z.boolean() }),
-  name: "letGoAhead",
-  output: z.object({ mayGoAhead: z.boolean() }),
-  run: async ({ db }, { classSubjectId: id, mayGoAhead }) => {
-    const before = foundRow(
-      await db.query.classSubjects.findFirst({ columns: { mayGoAhead: true }, where: { id } }),
-    );
-
-    foundRow(
-      await db
-        .update(tables.classSubjects)
-        .set({ mayGoAhead })
-        .where(eq(tables.classSubjects.id, id))
-        .returning({ id: tables.classSubjects.id }),
-    );
-
-    return { after: { mayGoAhead }, before, output: { mayGoAhead } };
-  },
-  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

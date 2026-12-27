@@ -4,6 +4,7 @@ import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
+import { pointSchema, toWritingPoints } from "./read-points";
 import { askedTownSchema, readTown } from "./read-town";
 import { isWhole, nameTown, partSchema, toPart, toParts } from "./town-parts";
 import { EVERY_DAY } from "./town-source";
@@ -15,15 +16,26 @@ const nameSchema = z.object({ key: z.string(), name: localizedSchema });
 const squareSchema = partSchema.extend({
   grade: nameSchema,
   languages: z.array(z.string()),
+  /** How they write, point by point. */
+  points: z.array(pointSchema),
   /** The one it's about. Null for the whole town. */
   school: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** By name and never by number. Empty for one school. */
-  schools: z.array(partSchema.extend({ id: z.string(), name: z.string() })),
+  schools: z.array(
+    partSchema.extend({
+      id: z.string(),
+      /** Nothing was answered there, and it opens on how they write. */
+      isWriting: z.boolean(),
+      name: z.string(),
+    }),
+  ),
   /** The least known first, since that's what to teach again. */
   skills: z.array(partSchema.extend({ name: z.string(), share: z.number(), skillId: z.string() })),
   source: z.string(),
   subject: nameSchema,
 });
+
+const NOTHING = { change: null, share: null };
 
 /** One grade in one subject in the whole town, or in one of its schools. Null for one too small to say. */
 export const seeTownSquare = defineSchoolList({
@@ -61,7 +73,7 @@ export const seeTownSquare = defineSchoolList({
     const square = { gradeKey, subjectKey };
     const read = await readTown(reading, { ...asked, isClose: true, square });
 
-    const { counted, inside, round } = read;
+    const { counted, inside, points: written, round } = read;
 
     const {
       grades: [grade],
@@ -72,9 +84,12 @@ export const seeTownSquare = defineSchoolList({
     const whole = counted.filter((row) => isWhole(row));
     const parts = toParts(whole);
     const school = insideId && inside.find(({ id }) => id === insideId);
-    const part = school ? parts.get(school.id) : toPart(whole);
+    const part = (school ? parts.get(school.id) : toPart(whole)) ?? NOTHING;
+    const pointsOf = (id: string) => toWritingPoints(written, { schoolId: id });
+    const points = school ? pointsOf(school.id) : toWritingPoints(written);
+    const isEmpty = part.share === null && points.length === 0;
 
-    if (!grade || !subject || !part || (insideId && (!school || part.share === null))) {
+    if (!grade || !subject || (insideId && (!school || isEmpty))) {
       return null;
     }
 
@@ -84,13 +99,15 @@ export const seeTownSquare = defineSchoolList({
       ...part,
       grade,
       languages,
+      points,
       school: school ? { id: school.id, name: school.name } : null,
       schools: school
         ? []
         : inside
             .flatMap(({ id, name }) => {
               const own = parts.get(id);
-              return own ? [{ ...own, id, name }] : [];
+              const isWriting = (own?.share ?? null) === null && pointsOf(id).length > 0;
+              return own || isWriting ? [{ ...NOTHING, ...own, id, isWriting, name }] : [];
             })
             .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
       skills: [...bySkill]

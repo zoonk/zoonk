@@ -4,6 +4,7 @@ import { showComingDay } from "@/lib/school-clock";
 import { getCheckPath, getClassWorkPath } from "@/lib/school-paths";
 import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
+import { type ClassWriting } from "@zoonk/core/schools/writing/see-class-writing";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -15,6 +16,7 @@ import { useExtracted } from "next-intl";
 import { SharedRow } from "../class/shared-row";
 import { BeingTested, HardWords, UsualPace } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
+import { ClassLevels } from "../writing/class-levels";
 import { TextsFirst } from "../writing/text-first";
 import { GivenStudents } from "./given-students";
 import { TakeBackMenu } from "./take-back-menu";
@@ -46,10 +48,13 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
 export function GivenWork({
   given,
   reading,
+  writing,
 }: {
   given: NamedAssignment;
   /** How they read, when it's a text to read aloud. */
   reading: ClassReading | null;
+  /** Where they stand on each point, when it's a text. */
+  writing: ClassWriting | null;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -85,6 +90,7 @@ export function GivenWork({
       }
       title={title}
     >
+      {writing && writing.points.length > 0 && <ClassLevels given={given} writing={writing} />}
       {prompt && (
         <p className="max-w-column text-base leading-7 wrap-anywhere whitespace-pre-line">
           {prompt}

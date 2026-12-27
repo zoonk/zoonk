@@ -11,6 +11,7 @@ export const POEM_SPELLING: Record<WritingBand, ReadyPoint> = {
       es: "Las palabras de todos los días están bien escritas, y las mayúsculas y los signos se usan, o se dejan, igual en todo el poema.",
       pt: "As palavras do dia a dia estão escritas certo, e as maiúsculas e os sinais são usados, ou deixados de fora, do mesmo jeito no poema todo.",
     },
+    key: "conventions",
     steps: [
       {
         en: "Most everyday words are right, and a capital or a mark comes and goes.",
@@ -37,6 +38,7 @@ export const POEM_SPELLING: Record<WritingBand, ReadyPoint> = {
       es: "La ortografía y la concordancia están bien, y donde se rompe una regla, se siente por qué.",
       pt: "Ortografia e concordância estão certas, e onde uma regra é quebrada, dá para sentir por quê.",
     },
+    key: "conventions",
     steps: [
       {
         en: "Right almost everywhere, with a slip or two that add nothing.",
@@ -63,6 +65,7 @@ export const POEM_SPELLING: Record<WritingBand, ReadyPoint> = {
       es: "Las palabras están bien escritas, o cambiadas por una razón que se nota, y los signos se usan o se dejan igual en todo el poema.",
       pt: "As palavras estão escritas certo, ou mudadas por um motivo que dá para perceber, e os sinais são usados ou deixados de fora do mesmo jeito no poema todo.",
     },
+    key: "conventions",
     steps: [
       {
         en: "A few slips, and none of them makes the reader stop.",

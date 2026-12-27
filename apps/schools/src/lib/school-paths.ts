@@ -166,6 +166,16 @@ export function getClassWorkPath(classId: string) {
   return `/classes/${classId}/work` as const;
 }
 
+/** How each child of a class writes, while they learn to. */
+export function getClassStagesPath(classId: string) {
+  return `/classes/${classId}/writing` as const;
+}
+
+/** Where their teacher goes through the pages, one child after another. */
+export function getStageCheckPath(classId: string) {
+  return `/classes/${classId}/writing/check` as const;
+}
+
 /** Where giving a class something starts: from nothing, or from one lesson or kind of work. */
 export function getGivePath({
   classId,

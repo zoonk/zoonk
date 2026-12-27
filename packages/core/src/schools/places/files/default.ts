@@ -1,5 +1,6 @@
 import { type PlaceFile } from "../place-file-schema";
 import { DEFAULT_WORDS } from "./default-words";
+import { EARLY_WRITING } from "./early-writing";
 import { numberedGrades } from "./numbered-grades";
 
 const GRADE_NAME = {
@@ -95,6 +96,7 @@ export const DEFAULT_PLACE: PlaceFile = {
   curricula: [],
   dayLength: [{ minutes: 300 }],
   diary: { here: ["•"], signs: ["teacher"] },
+  earlyWriting: EARLY_WRITING,
   help: [],
   holidays: [],
   keeps: {

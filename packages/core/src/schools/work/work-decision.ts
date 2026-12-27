@@ -1,5 +1,11 @@
 import { z } from "zod";
+import { MOST_STAGES } from "../places/writing-stages-schema";
 import { decidedPointSchema } from "../writing/writing-points";
+
+/** A child who is learning to write may stand at more stages than a text has steps. */
+const savedPointSchema = decidedPointSchema.extend({
+  level: z.int().min(1).max(MOST_STAGES).nullable(),
+});
 
 /** `Work.decision`: what the teacher said of a try. */
 const workDecisionSchema = z.object({
@@ -7,7 +13,7 @@ const workDecisionSchema = z.object({
   again: z.boolean(),
   byId: z.string(),
   /** What they made of each point of the rubric, for a text. The first read stays beside it. */
-  points: z.array(decidedPointSchema).optional(),
+  points: z.array(savedPointSchema).optional(),
 });
 
 export type WorkDecision = z.infer<typeof workDecisionSchema>;

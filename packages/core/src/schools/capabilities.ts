@@ -107,9 +107,10 @@ import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { LEADER_CAPABILITIES } from "./today/leader-capabilities";
 import { TRAINING_CAPABILITIES } from "./training/training-capabilities";
-import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
+import { checkAnswer, checkWork, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { HAND_IN_CAPABILITIES } from "./work/hand-in-capabilities";
+import { letGoAhead } from "./work/let-go-ahead";
 import {
   answerGivenLesson,
   finishLesson,

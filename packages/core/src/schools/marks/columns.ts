@@ -56,7 +56,7 @@ async function toKey({
   const { assignmentId } = source;
 
   const given = await db.query.assignments.findFirst({
-    where: { classSubjectId, id: assignmentId },
+    where: { classSubjectId, givenById: { isNotNull: true }, id: assignmentId },
   });
 
   return given && canBeColumn(given) ? { assignmentId, key: assignmentId } : refuse("notFound");
