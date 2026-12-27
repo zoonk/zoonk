@@ -30,7 +30,12 @@ export function useChange(
   const withReason = useReason();
   const [pending, startTransition] = useTransition();
 
-  const everywhere: Why = { someoneAbove: t("Only whoever leads the school can change this now.") };
+  const everywhere: Why = {
+    someoneAbove: t("Only whoever leads the school can change this now."),
+    tooManyEmails: t(
+      "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest.",
+    ),
+  };
 
   function change<Data>(
     send: (why?: string) => Promise<Answer<Data>>,

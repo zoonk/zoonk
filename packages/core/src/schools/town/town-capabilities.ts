@@ -4,6 +4,7 @@ import { answerTown } from "./answer-town";
 import { findTownSchools } from "./find-schools";
 import { inviteTownLeader } from "./invite-leaders";
 import { endTownSchool, leaveTown } from "./leave-town";
+import { letSchoolIn } from "./let-school-in";
 import { listTownSchools } from "./list-town-schools";
 import { seeTown } from "./see-town";
 import { seeTownSchool } from "./see-town-school";
@@ -17,6 +18,7 @@ export const TOWN_CAPABILITIES = [
   findTownSchools,
   inviteTownLeader,
   leaveTown,
+  letSchoolIn,
   listTownSchools,
   seeTown,
   seeTownSchool,

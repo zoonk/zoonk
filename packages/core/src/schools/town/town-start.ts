@@ -6,9 +6,9 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getFullName } from "../day/shown-name";
 import { LEADER_ROLES } from "../roles/leaders";
 import { liveRole } from "../roles/role-rules";
-import { readAround } from "./around-town";
+import { readAround, toOpened } from "./around-town";
 import { byName } from "./list-town-schools";
-import { readTownLine } from "./town-line";
+import { isInUse, readTownLine } from "./town-line";
 
 /** How long Today still says that a school said no. */
 const NO_SHOWN_DAYS = 30;
@@ -16,9 +16,20 @@ const NO_SHOWN_DAYS = 30;
 const wayInSchema = z.object({ email: z.string().nullable(), name: z.string() });
 
 const outputSchema = z.object({
-  /** Schools somebody else opened, waiting for their yes, and the ones that just said no. */
+  /** Schools somebody else opened: waiting for their yes, for the office to let them in, and the ones that just said no. */
   asks: z.array(
-    z.object({ askedAt: z.iso.datetime(), id: z.string(), name: z.string(), saidNo: z.boolean() }),
+    z.object({
+      askedAt: z.iso.datetime(),
+      /** Who said yes, which is all the office has to tell if they run the school. */
+      by: wayInSchema.extend({ email: z.string() }).nullable(),
+      id: z.string(),
+      /** Somebody is already in the town's own one, which keeps its place. */
+      isHere: z.boolean(),
+      name: z.string(),
+      /** The town's own one, still empty, for whoever really runs it. */
+      ownId: z.string().nullable(),
+      saidNo: z.boolean(),
+    }),
   ),
   /** Where our team is with whoever answers for the town. Only a confirmed town adds schools. */
   confirmed: z.enum(["checking", "needed", "yes"]),
@@ -32,6 +43,8 @@ const outputSchema = z.object({
       crestUrl: z.string().nullable(),
       id: z.string(),
       invited: wayInSchema.extend({ until: z.iso.datetime().nullable() }).nullable(),
+      /** The town asked whoever opened this school on their own, and it isn't settled yet. */
+      isAsked: z.boolean(),
       name: z.string(),
       /** The official line somebody opened on their own meanwhile, which the town can ask. */
       openedApart: z.string().nullable(),
@@ -45,37 +58,60 @@ export type TownStart = z.output<typeof outputSchema>;
 export const seeTownStart = defineSchoolList({
   area: "schools",
   complete: async (start, { schoolId }) => {
-    const { accounts, asks, hasAgreement, schools } = await readAround(schoolId);
+    const { accounts, asks, begunIds, hasAgreement, schools } = await readAround(schoolId);
     const since = new Date(Date.now() - NO_SHOWN_DAYS * MS_PER_DAY);
 
     return {
       ...start,
-      asks: asks
+      asks: asks.flatMap(({ acceptedById, askedAt, askedByName, refusedAt, school }) => {
+        const by = accounts.find(({ id }) => id === acceptedById);
+
+        const own = (school.officialSchool?.schools ?? []).filter(
+          ({ parentId }) => parentId === schoolId,
+        );
+
+        const isHere = own.some((one) => isInUse(one));
         // One that left wasn't asked by anybody, and an old no is only said where the school would be asked again.
-        .filter(({ askedByName, refusedAt }) => askedByName && (!refusedAt || refusedAt > since))
-        .map(({ askedAt, id, refusedAt, school }) => ({
-          askedAt: askedAt.toISOString(),
-          id,
-          name: school.officialSchool?.name ?? school.name,
-          saidNo: refusedAt !== null,
-        })),
-      confirmed: start.confirmed === "needed" && hasAgreement ? "checking" : start.confirmed,
-      waiting: start.waiting.map((one) => {
-        const around = schools.find(({ id }) => id === one.id);
-        const account = accounts.find(({ id }) => id === around?.joinAskedById);
-        const line = around?.officialSchool;
+        const isOpen = askedByName && !isHere && (!refusedAt || refusedAt > since);
 
-        const isApart =
-          line && readTownLine({ asks, schools: line.schools, townId: schoolId }).ask !== null;
-
-        return {
-          ...one,
-          asked: account
-            ? { email: account.email, name: account.name.trim() || account.email }
-            : null,
-          openedApart: isApart ? line.id : null,
-        };
+        return by || isOpen
+          ? [
+              {
+                askedAt: askedAt.toISOString(),
+                by: by ? { email: by.email, name: by.name } : null,
+                id: school.id,
+                isHere,
+                name: school.officialSchool?.name ?? school.name,
+                ownId: isHere ? null : (own[0]?.id ?? null),
+                saidNo: refusedAt !== null,
+              },
+            ]
+          : [];
       }),
+      confirmed: start.confirmed === "needed" && hasAgreement ? "checking" : start.confirmed,
+      waiting: start.waiting
+        // Its people are gone, and what they left is theirs: our team says who runs it now.
+        .filter(({ id }) => !begunIds.has(id))
+        .map((one) => {
+          const around = schools.find(({ id }) => id === one.id);
+          const account = accounts.find(({ id }) => id === around?.joinAskedById);
+          const line = around?.officialSchool;
+
+          const { askId, state } = readTownLine({
+            asks,
+            schools: (line?.schools ?? []).map((school) => toOpened(school)),
+            townId: schoolId,
+          });
+
+          return {
+            ...one,
+            asked: account
+              ? { email: account.email, name: account.name.trim() || account.email }
+              : null,
+            isAsked: state === "asked",
+            openedApart: line && askId ? line.id : null,
+          };
+        }),
     };
   },
   from: ({ schoolId }) => ({ town: schoolId }),
@@ -86,7 +122,10 @@ export const seeTownStart = defineSchoolList({
     const inside = schools.filter(({ id }) => id !== townId && wholeIds.includes(id));
 
     const begun = await reach.schoolPeople
-      .select({ schoolId: tables.schoolPeople.schoolId }, { logins: true })
+      .select(
+        { schoolId: tables.schoolPeople.schoolId },
+        { OR: [{ logins: true }, { keys: { kind: "invitation", usedAt: { isNotNull: true } } }] },
+      )
       .groupBy(tables.schoolPeople.schoolId);
 
     const waiting = inside.filter(({ id }) => !begun.some(({ schoolId }) => schoolId === id));
@@ -104,7 +143,7 @@ export const seeTownStart = defineSchoolList({
           where: { channel: "email", stoppedAt: { isNull: true } },
         },
         keys: {
-          columns: { endsAt: true },
+          columns: { emailedAt: true, endsAt: true },
           where: {
             endsAt: { gt: now },
             kind: "invitation",
@@ -124,6 +163,8 @@ export const seeTownStart = defineSchoolList({
       waiting: waiting
         .map(({ color, crestUrl, id, name }) => {
           const leader = leaders.find(({ schoolId }) => schoolId === id);
+          const email = leader?.contacts[0]?.address ?? null;
+          const key = leader?.keys[0];
 
           return {
             asked: null,
@@ -132,11 +173,13 @@ export const seeTownStart = defineSchoolList({
             id,
             invited: leader
               ? {
-                  email: leader.contacts[0]?.address ?? null,
+                  email,
                   name: getFullName(leader),
-                  until: leader.keys[0]?.endsAt?.toISOString() ?? null,
+                  // An email that never went invited nobody.
+                  until: email && !key?.emailedAt ? null : (key?.endsAt?.toISOString() ?? null),
                 }
               : null,
+            isAsked: false,
             name,
             openedApart: null,
           };

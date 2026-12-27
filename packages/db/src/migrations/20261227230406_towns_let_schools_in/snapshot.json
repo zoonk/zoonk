@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5ffbad0f-2e26-4657-a873-6c34ed35a1d7",
+  "prevIds": ["e0592389-209e-40b1-8c5d-cebc8c5de6e7"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "school_keys", "emailed_at"],
+      "writes": [
+        "s|col|public.school_keys.emailed_at",
+        "n|col|public.school_keys.emailed_at",
+        "e|col|public.school_keys.emailed_at"
+      ],
+      "reads": ["n|tbl|public.school_keys", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "school_town_asks", "accepted_by_id"],
+      "writes": [
+        "s|col|public.school_town_asks.accepted_by_id",
+        "n|col|public.school_town_asks.accepted_by_id",
+        "e|col|public.school_town_asks.accepted_by_id"
+      ],
+      "reads": ["n|tbl|public.school_town_asks", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "schools", "days_after_town_at"],
+      "writes": [
+        "s|col|public.schools.days_after_town_at",
+        "n|col|public.schools.days_after_town_at",
+        "e|col|public.schools.days_after_town_at"
+      ],
+      "reads": ["n|tbl|public.schools", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "schools", "invites_emailed"],
+      "writes": [
+        "s|col|public.schools.invites_emailed",
+        "n|col|public.schools.invites_emailed",
+        "e|col|public.schools.invites_emailed"
+      ],
+      "reads": ["n|tbl|public.schools", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "school_keys",
+        "name": "emailed_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "school_town_asks",
+        "name": "accepted_by_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "schools",
+        "name": "days_after_town_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "schools",
+        "name": "invites_emailed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

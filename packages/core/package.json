@@ -1475,6 +1475,7 @@
     "./schools/town/get-town": "./src/schools/town/get-town.ts",
     "./schools/town/invite-leaders": "./src/schools/town/invite-leaders.ts",
     "./schools/town/leave-town": "./src/schools/town/leave-town.ts",
+    "./schools/town/let-school-in": "./src/schools/town/let-school-in.ts",
     "./schools/town/see-town": "./src/schools/town/see-town.ts",
     "./schools/town/see-town-school": "./src/schools/town/see-town-school.ts",
     "./schools/town/town-start": "./src/schools/town/town-start.ts",

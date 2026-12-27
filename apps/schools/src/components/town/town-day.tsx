@@ -18,15 +18,22 @@ import { CardFrame } from "../today/card-frame";
 import { TownTests } from "../today/town-tests";
 import { AskedSchools } from "./asked-schools";
 import { PickSchools } from "./pick-schools";
+import { SaidYesSchools } from "./said-yes";
 import { TownFirstStep } from "./town-first-step";
 import { TownSchools } from "./town-schools";
 
 /** Its schools as they are today, with the ones that have no plan of any kind since nobody came in to them yet. */
 function withWaiting(town: Town | null, start: TownStart | null): Town | null {
-  const known = new Set(town?.schools.map(({ id }) => id));
+  // One that whoever opened it was asked about is under what the town waits for.
+  const asked = new Set(
+    start?.asks.flatMap(({ ownId, saidNo }) => (ownId && !saidNo ? ownId : [])),
+  );
+
+  const listed = (town?.schools ?? []).filter(({ id }) => !asked.has(id));
+  const known = new Set(listed.map(({ id }) => id));
 
   const waiting = (start?.waiting ?? [])
-    .filter(({ id }) => !known.has(id))
+    .filter(({ id }) => !known.has(id) && !asked.has(id))
     .map(({ color, crestUrl, id, name }) => ({
       color,
       crestUrl,
@@ -39,7 +46,7 @@ function withWaiting(town: Town | null, start: TownStart | null): Town | null {
       testToGive: null,
     }));
 
-  const schools = [...(town?.schools ?? []), ...waiting].toSorted((a, b) =>
+  const schools = [...listed, ...waiting].toSorted((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true }),
   );
 
@@ -113,19 +120,19 @@ export function TownDay({
     return <TownFirstStep confirmed={start.confirmed} />;
   }
 
-  const uninvited = (start?.waiting ?? []).filter(
-    ({ invited, openedApart }) => !invited && !openedApart,
-  );
+  const uninvited = (start?.waiting ?? []).filter(({ invited, isAsked }) => !invited && !isAsked);
 
-  const asks = start?.asks ?? [];
+  const saidYes = (start?.asks ?? []).flatMap(({ by, ...ask }) => (by ? [{ ...ask, by }] : []));
+  const asks = (start?.asks ?? []).filter(({ by }) => !by);
 
   return (
     <>
+      {saidYes.length > 0 && <SaidYesSchools schools={saidYes} townId={townId} />}
       {start?.confirmed === "yes" && uninvited.length > 0 && <ToInvite count={uninvited.length} />}
       {tests && <TownTests {...tests} />}
       {schools && <TownSchools town={schools} uninvitedIds={uninvited.map(({ id }) => id)} />}
       {asks.length > 0 && <AskedSchools asks={asks} />}
-      {start?.confirmed === "yes" && !schools && <FirstSchools townId={townId} />}
+      {start?.confirmed === "yes" && !start.hasSchools && <FirstSchools townId={townId} />}
     </>
   );
 }

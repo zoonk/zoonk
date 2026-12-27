@@ -7,6 +7,7 @@ import {
   matchTowns,
   toCountry,
 } from "../official-schools/official-towns";
+import { OWN_TRIAL } from "./own-trial";
 import { type LineState, readTownLine } from "./town-line";
 
 /**
@@ -71,6 +72,19 @@ export async function loadTowns({
   };
 }
 
+/** The schools of an official line, as what a town may do with it reads them. */
+const OPENED = {
+  columns: { confirmedAt: true, id: true, parentId: true },
+  with: { logins: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
+} as const;
+
+export function toOpened<School extends { confirmedAt: Date | null }>({
+  confirmedAt,
+  ...school
+}: School) {
+  return { ...school, isConfirmed: confirmedAt !== null };
+}
+
 /** Whether each official school is here already, for this town: what anybody who opens one is told. */
 export async function readStates(
   townId: string,
@@ -79,7 +93,7 @@ export async function readStates(
   const [asks, schools] = await Promise.all([
     db.query.schoolTownAsks.findMany({ where: { townId } }),
     db.query.schools.findMany({
-      columns: { id: true, name: true, officialSchoolId: true, parentId: true },
+      columns: { confirmedAt: true, id: true, officialSchoolId: true, parentId: true },
       orderBy: (row) => [asc(row.confirmedAt), asc(row.createdAt)],
       where: { officialSchoolId: { in: [...officialSchoolIds] } },
       with: { logins: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
@@ -88,20 +102,25 @@ export async function readStates(
 
   return new Map(
     [...Map.groupBy(schools, ({ officialSchoolId }) => officialSchoolId ?? "")].map(
-      ([lineId, opened]) => [lineId, readTownLine({ asks, schools: opened, townId }).state],
+      ([lineId, opened]) => [
+        lineId,
+        readTownLine({ asks, schools: opened.map((school) => toOpened(school)), townId }).state,
+      ],
     ),
   );
 }
 
-/** A town's own records, and what's around its schools: only names of places, and accounts that asked. */
+/** A town's own records, and what's around its schools: only names of places, and accounts that asked or said yes. */
 export async function readAround(townId: string) {
   const [asks, agreement, schools] = await Promise.all([
     db.query.schoolTownAsks.findMany({
       orderBy: { askedAt: "asc" },
       where: { townId },
       with: {
-        // Its name in the list, since what it calls itself is one more thing the town can't read yet.
-        school: { columns: { name: true }, with: { officialSchool: { columns: { name: true } } } },
+        school: {
+          columns: { id: true, name: true },
+          with: { officialSchool: { columns: { name: true }, with: { schools: OPENED } } },
+        },
       },
     }),
     db.query.schoolAgreements.findFirst({
@@ -111,26 +130,36 @@ export async function readAround(townId: string) {
     db.query.schools.findMany({
       columns: { id: true, joinAskedById: true, officialSchoolId: true },
       where: { logins: false, parentId: townId },
-      with: {
-        officialSchool: {
-          columns: { id: true },
-          with: {
-            schools: {
-              columns: { id: true, name: true, parentId: true },
-              with: { logins: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
-            },
-          },
-        },
-      },
+      with: { officialSchool: { columns: { id: true }, with: { schools: OPENED } } },
     }),
   ]);
 
-  const accounts = await db.query.users.findMany({
-    columns: { email: true, id: true, name: true },
-    where: { id: { in: schools.flatMap(({ joinAskedById }) => joinAskedById ?? []) } },
-  });
+  const [accounts, contracts] = await Promise.all([
+    db.query.users.findMany({
+      columns: { email: true, id: true, name: true },
+      where: {
+        id: {
+          in: [
+            ...schools.flatMap(({ joinAskedById }) => joinAskedById ?? []),
+            ...asks.flatMap(({ acceptedById }) => acceptedById ?? []),
+          ],
+        },
+      },
+    }),
+    db.query.organizationContracts.findMany({
+      columns: { organizationId: true },
+      where: { ...OWN_TRIAL, organizationId: { in: schools.map(({ id }) => id) } },
+    }),
+  ]);
 
-  return { accounts, asks, hasAgreement: agreement !== undefined, schools };
+  return {
+    accounts,
+    asks,
+    /** Its people are gone, and it had some: a trial starts with the first of them. */
+    begunIds: new Set(contracts.map(({ organizationId }) => organizationId)),
+    hasAgreement: agreement !== undefined,
+    schools,
+  };
 }
 
 export async function readPlaceNames(ids: readonly string[]): Promise<Map<string, string>> {
@@ -140,6 +169,17 @@ export async function readPlaceNames(ids: readonly string[]): Promise<Map<string
   });
 
   return new Map(places.map(({ id, name }) => [id, name]));
+}
+
+/** A school as its official list has it, since what it calls itself is one more thing a town can't read yet. */
+export async function readListedName(id: string): Promise<string> {
+  const school = await db.query.schools.findFirst({
+    columns: { name: true },
+    where: { id },
+    with: { officialSchool: { columns: { name: true } } },
+  });
+
+  return school?.officialSchool?.name ?? school?.name ?? "";
 }
 
 export async function readPlaceName(id: string): Promise<string> {

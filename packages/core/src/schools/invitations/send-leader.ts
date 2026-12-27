@@ -1,4 +1,5 @@
 import "server-only";
+import { type Inviter } from "@zoonk/auth/school-emails";
 import { type Invited } from "./make-invitations";
 import { getInvitationUrl, sendInvitations } from "./send-invitations";
 
@@ -30,11 +31,13 @@ export type MadeLeader = { invitation: Invited; language: string; school: Invite
 /** Emails whoever runs a place their invitation, or answers with what's printed when there's no address. */
 export async function sendLeader({
   app,
+  by,
   email,
   made: { invitation, language, school },
 }: {
   /** The address of the schools app. */
   app: string;
+  by: Inviter;
   email: string | null;
   made: MadeLeader;
 }): Promise<InvitedLeader> {
@@ -43,10 +46,12 @@ export async function sendLeader({
   const mail = email
     ? await sendInvitations({
         app,
+        by,
         emails: new Map([[personId, email]]),
         invited: [invitation],
         language,
         school: school.name,
+        schoolId: school.id,
       })
     : null;
 

@@ -105,6 +105,10 @@ export const schools = pgTable.withRLS(
     /** The last account that said it works here while nobody was in to answer, so our team does. */
     joinAskedAt: timestamp("join_asked_at", { precision: 3 }),
     joinAskedById: uuid("join_asked_by_id"),
+    /** When it was given days to pick a plan after leaving a town. A school gets them once. */
+    daysAfterTownAt: timestamp("days_after_town_at", { precision: 3 }),
+    /** Invitations it emailed before our team knew who answers for it. */
+    invitesEmailed: integer("invites_emailed").default(0).notNull(),
     /** Counts by month for our Admin, which never reads the records they count. */
     monthlyUse: jsonb("monthly_use").default([]).notNull(),
     /** Since when a trial has no AI left, and until when. */
@@ -262,6 +266,8 @@ export const schoolKeys = pgTable.withRLS(
     stoppedAt: timestamp("stopped_at", { precision: 3 }),
     endsAt: timestamp("ends_at", { precision: 3 }),
     usedAt: timestamp("used_at", { precision: 3 }),
+    /** When an invitation's email went. Null for one that was only printed, or whose email failed. */
+    emailedAt: timestamp("emailed_at", { precision: 3 }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -2125,6 +2131,8 @@ export const schoolTownAsks = pgTable.withRLS(
     askedByName: text("asked_by_name").notNull(),
     /** The school said no, or left. The town can't ask again, and the school can still say yes. */
     refusedAt: timestamp("refused_at", { precision: 3 }),
+    /** The account that said yes for the school. It gives nothing until the town's office lets that person in. */
+    acceptedById: uuid("accepted_by_id"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()

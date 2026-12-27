@@ -5,12 +5,14 @@ import { addTownSchools } from "@zoonk/core/schools/town/add-schools";
 import { answerTown } from "@zoonk/core/schools/town/answer-town";
 import {
   addSchoolsToTown,
+  answerSchool,
   answerTownAsk,
   leaveOwnTown,
   letGoOfSchool,
 } from "@zoonk/core/schools/town/change-town";
 import { inviteTownLeaders, townLeadersSchema } from "@zoonk/core/schools/town/invite-leaders";
 import { endTownSchool, leaveTown } from "@zoonk/core/schools/town/leave-town";
+import { letSchoolIn } from "@zoonk/core/schools/town/let-school-in";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
 import { runChange } from "./run-change";
@@ -35,6 +37,11 @@ export async function letGoOfSchoolAction(sent: Unchecked<z.input<typeof endTown
 export async function answerTownAction(sent: Unchecked<z.input<typeof answerTown.input>>) {
   const parsed = answerTown.input.safeParse(sent);
   return parsed.success ? answerTownAsk(parsed.data) : INVALID;
+}
+
+export async function answerSchoolAction(sent: Unchecked<z.input<typeof letSchoolIn.input>>) {
+  const parsed = letSchoolIn.input.safeParse(sent);
+  return parsed.success ? answerSchool(parsed.data) : INVALID;
 }
 
 export async function leaveTownAction(sent: Unchecked<z.input<typeof leaveTown.input>>) {

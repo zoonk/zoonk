@@ -20,7 +20,10 @@ export function LetGoButton({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const { change, pending } = useChange();
+
+  const { change, pending } = useChange({
+    notYours: t("Only someone who runs your town’s office for good can do this."),
+  });
 
   return (
     <SureButton

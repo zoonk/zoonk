@@ -1,24 +1,26 @@
 import "server-only";
 import {
+  sendSchoolLetIn,
+  sendSchoolSaidYes,
   sendSchoolTownAsk,
   sendSchoolTownEnded,
-  sendSchoolTownJoined,
 } from "@zoonk/auth/school-emails";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getSession } from "../../users/get-session";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getSchoolTag } from "../access/school-tags";
+import { readAccount } from "../access/signed-in-adult";
 import { findDeciders } from "../roles/find-deciders";
 import { type HelperAddress } from "../safety/helper-address";
 import { addTownSchools } from "./add-schools";
 import { answerTown } from "./answer-town";
-import { readPlaceName } from "./around-town";
+import { readListedName, readPlaceName } from "./around-town";
 import { endTownSchool, leaveTown } from "./leave-town";
+import { letSchoolIn } from "./let-school-in";
 
 /** The other side reads its own pages from here on: who may see what there may have changed too. */
 function clearOther(schoolId: string): void {
@@ -45,12 +47,6 @@ async function tell(
 
 const toUrl = (path: string) => new URL(path, getBaseUrl()).toString();
 
-async function readAccount(): Promise<{ email: string; name: string }> {
-  const session = await getSession();
-  const email = session?.user.email ?? "";
-  return { email, name: session?.user.name.trim() || email };
-}
-
 /** What a town's own page needs back, and never the id of a school that isn't its. */
 type Added = { added: number; asked: number };
 
@@ -67,7 +63,7 @@ export async function addSchoolsToTown(
   const { added, asked } = answer.data;
 
   if (asked.length > 0) {
-    const [town, { name: person }] = await Promise.all([
+    const [town, { email: own, name }] = await Promise.all([
       readPlaceName(sent.schoolId),
       readAccount(),
     ]);
@@ -80,7 +76,7 @@ export async function addSchoolsToTown(
           sendSchoolTownAsk({
             email,
             language,
-            person,
+            person: name || own,
             school,
             town,
             url: toUrl(`/settings/town?school=${id}`),
@@ -93,7 +89,7 @@ export async function addSchoolsToTown(
   return { data: { added: added.length, asked: asked.length }, status: "ready" };
 }
 
-/** Answers, and tells the town's office who said yes, since only it knows if that's who runs the school. */
+/** Answers, and tells the town's office who said yes, since only it knows if that's who runs the school and lets it in. */
 export async function answerTownAsk(
   sent: z.input<typeof answerTown.input>,
 ): Promise<SchoolAnswer<object>> {
@@ -107,19 +103,35 @@ export async function answerTownAsk(
 
   if (sent.isYes && answer.data.isNew) {
     const [school, { email: personEmail, name: person }] = await Promise.all([
-      readPlaceName(sent.schoolId),
+      readListedName(sent.schoolId),
       readAccount(),
     ]);
 
     await tell(sent.townId, ({ email, language }) =>
-      sendSchoolTownJoined({
-        email,
-        language,
-        person,
-        personEmail,
-        school,
-        url: toUrl(`/schools/${sent.schoolId}`),
-      }),
+      sendSchoolSaidYes({ email, language, person, personEmail, school, url: toUrl("/today") }),
+    );
+  }
+
+  return answer;
+}
+
+/** Lets in the school whose yes the office got, or not. Whoever leads it hears a yes. */
+export async function answerSchool(
+  sent: z.input<typeof letSchoolIn.input>,
+): Promise<SchoolAnswer<object>> {
+  const answer = await changeSchool(letSchoolIn, sent);
+
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  clearOther(sent.insideId);
+
+  if (sent.isYes && answer.data.isNew) {
+    const town = await readPlaceName(sent.schoolId);
+
+    await tell(sent.insideId, (address) =>
+      sendSchoolLetIn({ ...address, town, url: toUrl("/today") }),
     );
   }
 

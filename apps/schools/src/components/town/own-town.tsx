@@ -46,9 +46,9 @@ function WhatTownSees() {
   );
 }
 
-/** A town that asked: yes lets it in now, and no is the last it hears. */
+/** A town that asked: a yes waits for its office to let the school in, and no is the last it hears. */
 function TownAsk({
-  ask: { askedByName, saidNo, townId, townName },
+  ask: { askedByName, saidNo, saidYes, townId, townName },
   paysByCard,
   schoolId,
 }: {
@@ -68,10 +68,33 @@ function TownAsk({
     change(() => answerTownAction({ isYes, schoolId, townId }), {
       onDone: () => {
         if (isYes) {
-          showSuccessToast(t("Your school is with {town} now", { town: townName }));
+          showSuccessToast(t("We told {town}", { town: townName }));
         }
       },
     });
+
+  if (saidYes) {
+    return (
+      <section className="flex flex-col items-start gap-4">
+        <h2 className="text-2xl font-semibold tracking-tight text-balance">
+          {t("Waiting for {town} to let you in", { town: townName })}
+        </h2>
+        <Button
+          className="-ms-3"
+          disabled={pending}
+          onClick={() => answer(false)}
+          type="button"
+          variant="ghost"
+        >
+          {t({
+            description:
+              "[button] A school that said yes to a town changes its answer to no before the town let it in.",
+            message: "We’re not one of theirs",
+          })}
+        </Button>
+      </section>
+    );
+  }
 
   if (saidNo) {
     return (
@@ -81,8 +104,8 @@ function TownAsk({
         </p>
         <Button disabled={pending} onClick={() => answer(true)} type="button" variant="outline">
           {t({
-            description: "[button] A school that said no to its town lets it in after all.",
-            message: "Let them in",
+            description: "[button] A school that said no to its town says yes after all.",
+            message: "Say yes",
           })}
         </Button>
       </section>
@@ -147,11 +170,12 @@ function InTown({ schoolId, town }: { schoolId: string; town: NonNullable<SeenTo
     notYours: t("Only someone who runs the school for good can answer."),
   });
 
-  const { confirms, id: townId, lendsPlan, name } = town;
+  const { afterwards, confirms, id: townId, name } = town;
 
   const loses = [
     t("{town} stops seeing your school.", { town: name }),
-    lendsPlan && t("You have 30 days to pick your own plan."),
+    afterwards === "days" && t("You have 30 days to pick your own plan."),
+    afterwards === "none" && t("Your classes stop until you pick your own plan."),
     confirms && t("Your students can’t log in until you sign for their records and we check."),
   ].filter(Boolean);
 

@@ -44,6 +44,15 @@ export const TOWN_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ email: null, name: "Rosa Lira", schoolId }),
   },
   leaveTown: { ...OF_THE_SCHOOL, input: ({ schoolId }) => ({ schoolId, townId: randomUUID() }) },
+  letSchoolIn: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({
+      insideId: randomUUID(),
+      isYes: true,
+      schoolId: townOf(place, world),
+      seen: { email: "rosa@example.com", name: "Rosa Lira" },
+    }),
+  },
   seeTown: { ...OF_THE_SCHOOL, input: ({ schoolId }) => ({ schoolId }) },
   seeTownStart: { ...OF_THE_TOWN, input: (place, world) => ({ schoolId: townOf(place, world) }) },
 };

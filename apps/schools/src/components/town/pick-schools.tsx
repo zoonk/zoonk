@@ -17,11 +17,12 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { MapPinIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { SchoolChoiceRow, TickRow, canPick } from "./school-choice";
+import { type SchoolChoice, SchoolChoiceRow, TickRow, canPick } from "./school-choice";
 import { TypeSchool } from "./type-school";
 import { useTownChoices } from "./use-town-choices";
 
@@ -47,6 +48,9 @@ function Towns({ onPick, towns }: { onPick: (name: string) => void; towns: TownC
   ));
 }
 
+const isSame = (one: string, another: string) =>
+  normalizeForSearch(one) === normalizeForSearch(another);
+
 /** The town's own public schools to tick, all at once if they like, or any other by its name. */
 export function PickSchools({ first, townId }: { first: TownChoices; townId: string }) {
   const t = useExtracted();
@@ -59,34 +63,53 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
 
   const [typed, setTyped] = useState("");
   const [inTown, setInTown] = useState<string | null>(null);
-  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  /** By id, with the name each had where it was found. */
+  const [picked, setPicked] = useState<ReadonlyMap<string, string>>(new Map());
   const [names, setNames] = useState<readonly string[]>([]);
   const choices = useTownChoices({ asked: { inTown, typed }, first, townId });
   const free = choices.schools.filter((school) => canPick(school));
   const isAll = free.length > 0 && free.every(({ id }) => picked.has(id));
   const count = picked.size + names.length;
 
-  const pick = (ids: readonly string[], isOn: boolean) =>
-    setPicked((now) => {
-      const next = new Set(now);
+  function pick(schools: readonly SchoolChoice[], isOn: boolean) {
+    const next = new Map(picked);
 
-      for (const id of ids) {
-        if (isOn) {
-          next.add(id);
-        } else {
-          next.delete(id);
-        }
+    for (const { id, name } of schools) {
+      if (isOn) {
+        next.set(id, name);
+      } else {
+        next.delete(id);
       }
+    }
 
-      return next;
-    });
+    setPicked(next);
+
+    // Typed before it was found in the list, it's the same school.
+    if (isOn) {
+      setNames(names.filter((typedName) => !schools.some(({ name }) => isSame(name, typedName))));
+    }
+  }
+
+  /** One the list has is ticked there, and one that's here already isn't added again. */
+  function addTyped(name: string) {
+    const listed = choices.schools.find((school) => isSame(school.name, name));
+    const isPicked = [...picked.values(), ...names].some((one) => isSame(one, name));
+
+    if (isPicked || (listed && !canPick(listed))) {
+      showErrorToast(t("{school} is on the list already", { school: name }));
+    } else if (listed) {
+      pick([listed], true);
+    } else {
+      setNames([...names, name]);
+    }
+  }
 
   const add = () =>
     change(
       () =>
         addTownSchoolsAction({
           names: [...names],
-          officialSchoolIds: [...picked],
+          officialSchoolIds: [...picked.keys()],
           schoolId: townId,
         }),
       {
@@ -95,9 +118,9 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
             showSuccessToast(
               t({
                 description:
-                  "After a town's office added schools: these ones were opened by somebody already, so each has to say yes.",
+                  "After a town's office added schools: these ones were opened by somebody already, so each is asked first.",
                 message:
-                  "{count, plural, one {We asked # school. It joins when it says yes.} other {We asked # schools. Each joins when it says yes.}}",
+                  "{count, plural, one {We asked # school. When somebody says yes, you say if they run it.} other {We asked # schools. When somebody says yes, you say if they run it.}}",
                 values: { count: asked },
               }),
             );
@@ -142,15 +165,7 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
             towns={choices.towns}
           />
           {choices.inTown !== null && free.length > 1 && (
-            <TickRow
-              isOn={isAll}
-              onChange={(isOn) =>
-                pick(
-                  free.map(({ id }) => id),
-                  isOn,
-                )
-              }
-            >
+            <TickRow isOn={isAll} onChange={(isOn) => pick(free, isOn)}>
               <ListRowContent>
                 <ListRowTitle className="text-base font-semibold">{choices.inTown}</ListRowTitle>
               </ListRowContent>
@@ -161,7 +176,7 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
             <SchoolChoiceRow
               isOn={picked.has(school.id)}
               key={school.id}
-              onChange={(isOn) => pick([school.id], isOn)}
+              onChange={(isOn) => pick([school], isOn)}
               school={school}
               withTown={choices.inTown === null}
             />
@@ -177,10 +192,7 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
         {typed.trim() !== "" && choices.schools.length + choices.towns.length === 0 && (
           <p className="text-muted-foreground text-sm">{t("No school by that name")}</p>
         )}
-        <TypeSchool
-          isOpen={!choices.hasList}
-          onAdd={(name) => setNames([...names.filter((one) => one !== name), name])}
-        />
+        <TypeSchool isOpen={!choices.hasList} onAdd={addTyped} />
       </div>
       <BottomBar>
         <BottomBarActions>

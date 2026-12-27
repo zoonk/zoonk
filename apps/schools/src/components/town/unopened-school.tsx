@@ -17,7 +17,11 @@ import { useExtracted } from "next-intl";
 import { type WaitingSchool } from "./leader-row";
 
 /** A school of a town that nobody signed in to: who was invited, or who says they work there, and the way to invite. */
-export function UnopenedSchool({ school: { asked, id, invited } }: { school: WaitingSchool }) {
+export function UnopenedSchool({
+  school: { asked, id, invited, isAsked },
+}: {
+  school: WaitingSchool;
+}) {
   const t = useExtracted();
   const formatDay = useFormatMomentDate();
   const person = invited ?? asked;
@@ -35,6 +39,7 @@ export function UnopenedSchool({ school: { asked, id, invited } }: { school: Wai
               <ListRowDescription className="wrap-anywhere">
                 {[
                   invited?.until && t("Invited until {day}", { day: formatDay(invited.until) }),
+                  invited && !invited.until && invited.email && t("The email didn’t go"),
                   !invited && t("Says they work here"),
                   person.email,
                 ]
@@ -45,8 +50,14 @@ export function UnopenedSchool({ school: { asked, id, invited } }: { school: Wai
           </ListRow>
         </ListGroup>
       )}
+      {isAsked && !invited && (
+        <p className="text-sm">{t("Someone opened this school on their own. We asked them.")}</p>
+      )}
       <LearnLink
-        className={buttonVariants({ size: "lg", variant: invited?.until ? "outline" : "default" })}
+        className={buttonVariants({
+          size: "lg",
+          variant: invited?.until || isAsked ? "outline" : "default",
+        })}
         href={getInviteLeadersPath(id)}
       >
         {invited?.until ? t("Invite again") : t("Invite its principal")}

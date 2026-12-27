@@ -3,145 +3,34 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type Account, asAccount, signInToSchool } from "../_test-utils/sign-in";
+import { asAccount, signInToSchool } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
+import {
+  PLACE,
+  addList,
+  addOne,
+  answer,
+  findSchool,
+  historyOf,
+  linksTo,
+  makeOffice,
+  openAlone,
+  sentTo,
+} from "../_test-utils/town-office";
 import { withinSchool } from "../_test-utils/within-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { joinSchool } from "../invitations/join-school";
 import { seeTownResults } from "../results/see-town";
 import { askToJoin } from "../schools/ask-to-join";
-import { openSchool } from "../schools/open-school";
 import { writeSchool } from "../seed/write-school";
 import { addTownSchools } from "./add-schools";
-import { addSchoolsToTown, answerTownAsk, leaveOwnTown, letGoOfSchool } from "./change-town";
+import { addSchoolsToTown, answerTownAsk, leaveOwnTown } from "./change-town";
 import { findTownSchools } from "./find-schools";
 import { inviteTownLeaders } from "./invite-leaders";
-import { listTownSchools } from "./list-town-schools";
 import { seeTown } from "./see-town";
 import { seeTownSchool } from "./see-town-school";
-import { seeTownStart } from "./town-start";
 
-const PLACE = { place: "US-TX", timeZone: "America/Chicago", year: 2026 } as const;
-
-/** The official list of a town of its own, so no other test's schools are in it. */
-async function addList(count: number, place = "US-TX") {
-  const town = `Vale ${randomUUID().slice(0, 8)}`;
-
-  const rows = Array.from({ length: count }, (_, index) => ({
-    authority: town,
-    id: randomUUID(),
-    isPublic: true,
-    name: `School ${index + 1}`,
-    number: String(index),
-    place,
-    searchName: `school ${index + 1} ${town.toLowerCase()} tx`,
-    town: `${town}, TX`,
-  }));
-
-  await db.insert(tables.officialSchools).values(rows);
-  return { ids: rows.map(({ id }) => id), town };
-}
-
-async function makeOffice({
-  confirmed = true,
-  hasPlan = false,
-  name = "Vale schools",
-}: { confirmed?: boolean; hasPlan?: boolean; name?: string } = {}) {
-  const key = randomUUID();
-  const account = await userFixture({ name: "Tess Moreau" });
-
-  const townId = await writeSchool({
-    ...PLACE,
-    classes: [],
-    confirmed,
-    contract: hasPlan ? undefined : null,
-    key,
-    kind: "network",
-    name,
-    staff: [
-      {
-        email: account.email,
-        name: ["Tess", "Moreau"],
-        place: { network: true },
-        role: "townOffice",
-      },
-    ],
-  });
-
-  const act = <T>(run: () => Promise<T>) => asAccount(account, run);
-
-  return {
-    act,
-    add: (officialSchoolIds: readonly string[], names: readonly string[] = []) =>
-      act(() =>
-        addSchoolsToTown({
-          names: [...names],
-          officialSchoolIds: [...officialSchoolIds],
-          schoolId: townId,
-        }),
-      ),
-    email: account.email,
-    key,
-    letGo: (insideId: string) => act(() => letGoOfSchool({ insideId, schoolId: townId })),
-    list: () => act(() => ready(askSchool(listTownSchools, { schoolId: townId }))),
-    start: () => act(() => ready(askSchool(seeTownStart, { schoolId: townId }))),
-    townId,
-  };
-}
-
-/** A town with one school nobody is in yet. */
-async function addOne() {
-  const { ids } = await addList(1);
-  const office = await makeOffice();
-  await office.add(ids);
-  const { waiting } = await office.start();
-  return { id: waiting[0]?.id ?? "", ids, office };
-}
-
-/** Somebody who opened the school on their own, as anybody can. */
-async function openAlone(officialSchoolId: string, { apart = false } = {}) {
-  const account = await userFixture({ name: "Rosa Lira" });
-
-  const opened = await asAccount(account, () =>
-    openSchool({
-      apart,
-      from: "list",
-      key: randomUUID(),
-      officialSchoolId,
-      timeZone: PLACE.timeZone,
-    }),
-  );
-
-  if (opened.status !== "opened") {
-    throw new Error(`The school didn't open: ${opened.status}`);
-  }
-
-  return { account, schoolId: opened.schoolId };
-}
-
-const answer = (account: Account, input: Parameters<typeof answerTownAsk>[0]) =>
-  asAccount(account, () => answerTownAsk(input));
-
-const findSchool = (id: string) => db.query.schools.findFirst({ where: { id } });
-
-const historyOf = (schoolId: string) =>
-  withinSchool(schoolId, async (client) => {
-    const rows = await client.query.schoolHistories.findMany({ orderBy: { createdAt: "asc" } });
-    return rows.map(({ capability }) => capability);
-  });
-
-const sentTo = (email: string) =>
-  vi
-    .mocked(sendEmail)
-    .mock.calls.map(([mail]) => mail)
-    .filter(({ to }) => to === email);
-
-/** What opens each invitation somebody got by email. */
-const linksTo = (email: string) =>
-  sentTo(email).flatMap(
-    ({ htmlBody }) => /\/join#(?<link>[\w-]+)/u.exec(htmlBody ?? "")?.groups?.link ?? [],
-  );
-
+const seenAs = ({ email, name }: { email: string; name: string }) => ({ email, name });
 const refused = (reason: string) => ({ reason, status: "refused" });
 
 describe("a town brings its own schools", () => {
@@ -248,9 +137,10 @@ describe("a town brings its own schools", () => {
     expect(answers).toStrictEqual(expect.arrayContaining([asked, nothing]));
     expect(sentTo(account.email)).toHaveLength(1);
 
+    // The town has an empty one of its own beside it, and waits for the other to answer.
     await expect(office.start()).resolves.toMatchObject({
-      asks: [{ name: "School 1", saidNo: false }],
-      hasSchools: false,
+      asks: [{ by: null, isHere: false, name: "School 1", saidNo: false }],
+      waiting: [{ isAsked: true, name: "School 1" }],
     });
 
     await expect(
@@ -277,9 +167,22 @@ describe("a town brings its own schools", () => {
 
     expect(said.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
 
+    // Its yes changes nothing yet: the office says whether that's who runs the school.
+    expect(sentTo(office.email)).toHaveLength(1);
+    await expect(findSchool(schoolId)).resolves.toMatchObject({ parentId: null });
+    await expect(office.start()).resolves.toMatchObject({ asks: [{ by: seenAs(account) }] });
+
+    const pressed = await Promise.all([
+      office.letIn(schoolId, account),
+      office.letIn(schoolId, account),
+    ]);
+
+    expect(pressed.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
+    expect(sentTo(account.email)).toHaveLength(2);
+
     await expect(findSchool(schoolId)).resolves.toMatchObject({ parentId: office.townId });
     await expect(office.list()).resolves.toMatchObject({ schools: [{ id: schoolId }] });
-    await expect(office.start()).resolves.toMatchObject({ asks: [], hasSchools: true });
+    await expect(office.start()).resolves.toMatchObject({ asks: [], waiting: [] });
 
     // The town has no plan, and still opens the results of a school that tries for itself.
     await expect(
@@ -289,11 +192,11 @@ describe("a town brings its own schools", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(historyOf(schoolId)).resolves.toStrictEqual(
-      expect.arrayContaining(["askedByTown", "answerTown"]),
+      expect.arrayContaining(["askedByTown", "answerTown", "townLetIn"]),
     );
 
     await expect(historyOf(office.townId)).resolves.toStrictEqual(
-      expect.arrayContaining(["addTownSchools", "schoolJoinedTown"]),
+      expect.arrayContaining(["addTownSchools", "schoolSaidYes", "letSchoolIn"]),
     );
   });
 
@@ -322,6 +225,8 @@ describe("a town brings its own schools", () => {
       status: "ready",
     });
 
+    await ready(office.letIn(schoolId, account));
+
     await expect(findSchool(schoolId)).resolves.toMatchObject({ parentId: office.townId });
   });
 
@@ -337,7 +242,12 @@ describe("a town brings its own schools", () => {
       [one, two].map(({ townId }) => answer(account, { isYes: true, schoolId, townId })),
     );
 
-    expect(said.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+    // It may say yes to both, and the first office that lets it in has it.
+    expect(said.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
+
+    const pressed = await Promise.all([one, two].map((town) => town.letIn(schoolId, account)));
+
+    expect(pressed.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
 
     const school = foundRow(await findSchool(schoolId));
 
@@ -356,10 +266,13 @@ describe("a town brings its own schools", () => {
     await answer(account, { isYes: false, schoolId, townId: no.townId });
     await yes.add(ids);
     await answer(account, { isYes: true, schoolId, townId: yes.townId });
+    await ready(yes.letIn(schoolId, account));
     await asAccount(account, () => leaveOwnTown({ schoolId, townId: yes.townId }));
 
     await expect(no.add(ids)).resolves.toMatchObject({ data: { added: 0, asked: 0 } });
-    await expect(yes.add(ids)).resolves.toMatchObject({ data: { added: 0, asked: 0 } });
+
+    // The one it left may still have an empty one, for whoever says they run it now.
+    await expect(yes.add(ids)).resolves.toMatchObject({ data: { added: 1, asked: 0 } });
   });
 
   it("lets nobody who is in the office only for a while name a principal", async () => {
@@ -476,6 +389,8 @@ describe("a town brings its own schools", () => {
       answer(account, { isYes: true, schoolId, townId: office.townId }),
     ).resolves.toMatchObject({ status: "ready" });
 
+    await ready(office.letIn(schoolId, account));
+
     await expect(findSchool(empty?.id ?? "")).resolves.toBeUndefined();
     await expect(office.list()).resolves.toMatchObject({ schools: [{ id: schoolId }] });
   });
@@ -578,7 +493,7 @@ describe("a town brings its own schools", () => {
     const act = <T>(run: () => Promise<T>) => asAccount(principal, run);
 
     await expect(act(() => ready(askSchool(seeTown, { schoolId: first })))).resolves.toMatchObject({
-      town: { confirms: true, id: office.townId, lendsPlan: true },
+      town: { afterwards: "days", confirms: true, id: office.townId },
     });
 
     const leave = { schoolId: first, townId: office.townId };
