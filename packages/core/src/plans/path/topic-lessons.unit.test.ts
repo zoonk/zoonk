@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type PlanGraph } from "./plan-state";
 import { getStandInLessons } from "./plan-units";
-import { SPARE_LESSONS, keepTopicLessons } from "./topic-lessons";
+import { getSpareLessons, keepTopicLessons } from "./topic-lessons";
 
 function listIds(count: number) {
   return Array.from({ length: count }, (_, index) => `l${index + 1}`);
@@ -93,7 +93,7 @@ describe(keepTopicLessons, () => {
       lessons: listIds(20).map((id, index) => lesson(id, index)),
       orders: new Map([["s1", ["l12", "l11", "l15"]]]),
       settings: {},
-      spare: SPARE_LESSONS,
+      spare: getSpareLessons({ kind: "learn" }),
       startLessonId: "l19",
     });
 
@@ -109,7 +109,7 @@ describe(keepTopicLessons, () => {
         items: [],
         lessons,
         settings: {},
-        spare: SPARE_LESSONS,
+        spare: getSpareLessons({ kind: "learn" }),
       }),
     ).toStrictEqual(lessons);
   });
@@ -131,7 +131,7 @@ describe(keepTopicLessons, () => {
           },
         ],
       },
-      spare: SPARE_LESSONS,
+      spare: getSpareLessons({ kind: "learn" }),
     });
 
     expect(kept.map((each) => each.lessonId)).toStrictEqual(["l1", "l2", "l3", "l4", "l9"]);
@@ -149,7 +149,7 @@ describe(keepTopicLessons, () => {
         skillIds: index < 2 ? ["s1", "s2"] : ["s1"],
       })),
       settings: {},
-      spare: SPARE_LESSONS,
+      spare: getSpareLessons({ kind: "learn" }),
     });
 
     expect(getStandInLessons({ lessons: kept, skills: graph.skills })).toStrictEqual(

@@ -7,7 +7,7 @@ import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
 import { getSkillCourses } from "../../plans/_utils/skill-courses";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type PlannerLesson } from "../../plans/path/plan-units";
-import { SPARE_LESSONS } from "../../plans/path/topic-lessons";
+import { listOverfullTopics } from "../../plans/path/topic-lessons";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { LIBRARY_BANK } from "../items/question-bank";
 import { EVERYONE } from "../private-to";
@@ -38,32 +38,31 @@ async function listUnorderedSkills({
 }): Promise<string[]> {
   const graph = parsePlanGraph(plan.graph);
 
-  const topics = graph.skills.filter(
-    (skill) => !skill.outlined && (!only || only.has(skill.skillId)),
+  // The whole plan's lessons, since the topics that share a chapter divide its lessons between them.
+  const lessons = await loadPublicLessons({
+    skillCourses: getSkillCourses(graph),
+    skillIds: graph.skills.map((skill) => skill.skillId),
+  });
+
+  const overfull = listOverfullTopics({ graph, lessons }).filter(
+    ({ skill }) => !only || only.has(skill.skillId),
   );
 
-  if (topics.length === 0) {
+  if (overfull.length === 0) {
     return [];
   }
 
   const rows = await db.query.skills.findMany({
     columns: { id: true, lessonOrder: true },
-    where: { id: { in: topics.map((skill) => skill.skillId) }, visibility: "public" },
+    where: { id: { in: overfull.map(({ skill }) => skill.skillId) }, visibility: "public" },
   });
 
   const orders = new Map(rows.map((row) => [row.id, new Set(row.lessonOrder)]));
 
-  const lessons = await loadPublicLessons({
-    skillCourses: getSkillCourses(graph),
-    skillIds: [...orders.keys()],
-  });
-
-  return topics.flatMap(({ lessons: size, skillId }) => {
-    const order = orders.get(skillId);
-    const own = lessons.filter((lesson) => lesson.skillIds.includes(skillId));
+  return overfull.flatMap(({ lessons: own, skill }) => {
+    const order = orders.get(skill.skillId);
     const ordered = own.filter((lesson) => order?.has(lesson.lessonId)).length;
-
-    return order && own.length > size + SPARE_LESSONS && ordered < size ? [skillId] : [];
+    return order && ordered < skill.lessons ? [skill.skillId] : [];
   });
 }
 
@@ -93,8 +92,9 @@ export async function listSkillsToOrder({
 }
 
 /**
- * One run orders a set of lessons, once: another run finds it taken, and so does a later one when
- * the first failed for good, since asking again would only pay for the same failure.
+ * A set of lessons is ordered once: a run that comes after another ordered it, or failed at it for
+ * good, finds it taken, since asking again would only pay for the same answer. The run that took it
+ * keeps it, so its step can retry.
  */
 async function claimLessonSet({
   key,

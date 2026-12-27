@@ -9,7 +9,7 @@ export type SkillLessonOrders = ReadonlyMap<string, readonly string[]>;
  * A topic a lesson or two over its size keeps them all: the size is an estimate, and dropping one
  * would only leave a hole in a chapter.
  */
-export const SPARE_LESSONS = 2;
+const SPARE_LESSONS = 2;
 
 /** A language situation keeps to its size, since a level's lessons are counted by it. */
 export function getSpareLessons(goal: { kind: string }): number {
@@ -44,6 +44,22 @@ function listCountedSkills({
       !skill.outlined &&
       (spare === 0 || (written.get(skill.skillId)?.length ?? 0) > skill.lessons + spare),
   );
+}
+
+/** The topics a plan cuts, each with all the lessons the path gives it before the cut. */
+export function listOverfullTopics<Lesson extends PlannerLesson>({
+  graph,
+  lessons,
+}: {
+  graph: PlanGraph;
+  lessons: readonly Lesson[];
+}) {
+  const assigned = assignLessonSkills({ lessons, skills: graph.skills });
+
+  return listCountedSkills({ assigned, graph, spare: SPARE_LESSONS }).map((skill) => ({
+    lessons: lessons.filter((lesson) => assigned.get(lesson.lessonId) === skill.skillId),
+    skill,
+  }));
 }
 
 /**

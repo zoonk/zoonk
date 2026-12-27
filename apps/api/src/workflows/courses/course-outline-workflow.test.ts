@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { EvaluationTimeoutError } from "@zoonk/ai/evaluate/evaluation-timeout";
 import {
   generateCourseOutline,
@@ -40,6 +41,7 @@ import { mockLastRunEvent } from "../../../mocks/workflow-runtime";
 import { courseContentNotificationWorkflow } from "../_shared/course-content-notification-workflow";
 import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
+import { skillLessonOrderWorkflow } from "../plans/skill-lesson-order-workflow";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
 import { courseOutlineWorkflow } from "./course-outline-workflow";
 import { saveOutlineChapterStep, writeOutlineBandStep } from "./steps/course-outline-steps";
@@ -1136,6 +1138,14 @@ describe(courseOutlineWorkflow, () => {
         taskResult(chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)).toReversed()),
       ),
     );
+
+    getStartMock().mockImplementation(async (workflow, args) => {
+      if (workflow === skillLessonOrderWorkflow) {
+        await skillLessonOrderWorkflow(...(args as Parameters<typeof skillLessonOrderWorkflow>));
+      }
+
+      return { runId: `started-${randomUUID()}` } as never;
+    });
 
     await courseOutlineWorkflow({
       bands: [
