@@ -7,6 +7,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { parseFormField } from "@zoonk/utils/form";
 import { initBotId } from "botid/client/core";
 import { CheckIcon } from "lucide-react";
 import { useActionState, useEffect, useId, useState } from "react";
@@ -82,10 +83,19 @@ export function SiteForm({
     }
   }, []);
 
-  const [isSent, send, pending] = useActionState(async (_previous: boolean | null) => {
-    const { data } = await safeAsync(() => action(typed));
-    return data === true;
-  }, null);
+  const [isSent, send, pending] = useActionState(
+    async (_previous: boolean | null, form: FormData) => {
+      // What's in the boxes, since someone may type before the page's scripts are here to hear it.
+      const written = Object.fromEntries(
+        fields.map(({ name }) => [name, parseFormField(form, name) ?? ""]),
+      );
+
+      setTyped(written);
+      const { data } = await safeAsync(() => action(written));
+      return data === true;
+    },
+    null,
+  );
 
   if (isSent) {
     return (

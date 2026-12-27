@@ -39,7 +39,7 @@ async function TalkToUs() {
   return (
     <a className="st-button st-card" href={TALK_HREF}>
       {t({
-        description: "The button that starts a conversation between a town and Zoonk.",
+        description: "[talk-link] Leads to the form that writes to Zoonk's team.",
         message: "Talk to us",
       })}
     </a>

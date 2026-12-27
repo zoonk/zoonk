@@ -157,9 +157,9 @@ function toContract({
   };
 }
 
-function toEnds({ plan: { endsAt, state }, timeZone }: SchoolFacts) {
+function toEnds({ plan: { endsAt, isCard, state }, timeZone }: SchoolFacts) {
   return endsAt && state !== "active" && state !== "none"
-    ? getLastDays({ endsAt, timeZone })
+    ? getLastDays({ endsAt, isCard, timeZone })
     : null;
 }
 

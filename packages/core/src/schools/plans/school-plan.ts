@@ -4,7 +4,10 @@ import { type PlanNow } from "../../contracts/find-plans";
 import { type SchoolAction, type SchoolArea } from "../access/areas";
 import { type SchoolAudience } from "../access/grants";
 
-/** How long everything goes on after a plan ends. */
+/**
+ * How long everything goes on after a plan ends, while a school and our team agree on the next one. A card pays by
+ * the month and is asked for two weeks when it fails, so nothing goes on after it.
+ */
 const READ_ONLY_AFTER_DAYS = 30;
 /** How long a school can still read and take its records after that. */
 const DOWNLOAD_DAYS = 90;
@@ -50,24 +53,24 @@ export function isSchoolPlanName(name: string): name is SchoolPlanName {
 }
 
 /** Whole days by the school's own clock, which are the ones its page says. */
-export function getLastDays({ endsAt, timeZone }: { endsAt: Date; timeZone: string }) {
+export function getLastDays({
+  endsAt,
+  isCard,
+  timeZone,
+}: Pick<SchoolPlan, "isCard"> & { endsAt: Date; timeZone: string }) {
   const endedOn = getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone });
-  const worksUntil = addIsoDays({ day: endedOn, days: READ_ONLY_AFTER_DAYS });
+  const worksUntil = isCard ? endedOn : addIsoDays({ day: endedOn, days: READ_ONLY_AFTER_DAYS });
   return { endedOn, readUntil: addIsoDays({ day: worksUntil, days: DOWNLOAD_DAYS }), worksUntil };
 }
 
 function getEndedState({
   endsAt,
   hasNext,
+  isCard,
   now,
   timeZone,
-}: {
-  endsAt: Date;
-  hasNext: boolean;
-  now: Date;
-  timeZone: string;
-}) {
-  const { readUntil, worksUntil } = getLastDays({ endsAt, timeZone });
+}: Pick<SchoolPlan, "isCard"> & { endsAt: Date; hasNext: boolean; now: Date; timeZone: string }) {
+  const { readUntil, worksUntil } = getLastDays({ endsAt, isCard, timeZone });
   const today = getIsoDay({ now, timeZone });
 
   if (today <= worksUntil) {
@@ -93,9 +96,11 @@ export function toSchoolPlan({
     return { ...NO_PLAN, nextStartsAt };
   }
 
+  const isCard = held.provider === "stripe";
+
   return {
     endsAt: held.endsAt,
-    isCard: held.provider === "stripe",
+    isCard,
     isTrial: held.isTrial,
     name: held.isTrial ? TRIAL_HAS : held.plan,
     nextStartsAt,
@@ -103,7 +108,13 @@ export function toSchoolPlan({
     state:
       plan.current || !held.endsAt
         ? "active"
-        : getEndedState({ endsAt: held.endsAt, hasNext: nextStartsAt !== null, now, timeZone }),
+        : getEndedState({
+            endsAt: held.endsAt,
+            hasNext: nextStartsAt !== null,
+            isCard,
+            now,
+            timeZone,
+          }),
     subscriptionId: held.id,
   };
 }
