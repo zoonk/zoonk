@@ -5,6 +5,7 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { toMathTeacher } from "../_test-utils/math-teacher";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { ANA, BO, CY, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -34,11 +35,33 @@ describe("a test many classes take, until its last day ends", () => {
   let school: TestSchool;
   let assignmentId: string;
   let teacher: Awaited<ReturnType<typeof userFixture>>;
+  let counselor: Awaited<ReturnType<typeof userFixture>>;
 
   beforeEach(async () => {
     forbidAi();
     teacher = await userFixture({ name: "Grace Lin" });
-    school = await makeTestSchool({ more: MORE, staff: [toMathTeacher(teacher.email)] });
+    counselor = await userFixture({ name: "Noor Haddad" });
+
+    school = await makeTestSchool({
+      more: MORE,
+      staff: [
+        toMathTeacher(teacher.email),
+        {
+          email: counselor.email,
+          name: ["Noor", "Haddad"],
+          place: { inClass: "6A" },
+          role: "counselor",
+        },
+      ],
+    });
+
+    // In this school a counselor sees a class's work, and teaches nothing in it.
+    await setSettings(school.schoolId, {
+      roles: {
+        counselor: { access: { learning: "see", marks: "see", people: "see", work: "see" } },
+      },
+    });
+
     freezeClock(DURING);
     assignmentId = await school.give();
 
@@ -103,6 +126,10 @@ describe("a test many classes take, until its last day ends", () => {
     const { students } = await ready(askSchool(seeTest, { assignmentId }));
 
     expect(students.map(({ state }) => state)).toStrictEqual(students.map(() => "done"));
+
+    await signInToSchool(counselor);
+
+    await expect(look()).resolves.toStrictEqual(NOTHING);
 
     await signInToSchool(teacher);
     // The whole school's results are nobody's page who only teaches there.
