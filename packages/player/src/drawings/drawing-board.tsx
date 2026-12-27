@@ -4,7 +4,6 @@ import { type DrawingMove } from "@zoonk/core/library/drawings/drawing-contract"
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { type PointerEvent, useRef } from "react";
 import { startActivityAudio } from "../activities/_utils/activity-audio";
-import { useLessonPlayerConfig } from "../lesson/lesson-player-context";
 import {
   type DragMove,
   type TapMove,
@@ -73,6 +72,7 @@ export function DrawingBoard({
   onSettled,
   place,
   run,
+  soundsEnabled,
 }: {
   drawing: LessonDrawing;
   hasPlayed?: boolean;
@@ -83,8 +83,8 @@ export function DrawingBoard({
   onSettled?: (runId: string) => void;
   place: number;
   run: DrawingRun;
+  soundsEnabled: boolean;
 }) {
-  const { soundsEnabled } = useLessonPlayerConfig();
   const picture = useRef<SVGSVGElement>(null);
   const motion = useDrawingRun({ drawing, onSettled, run, soundsEnabled });
 

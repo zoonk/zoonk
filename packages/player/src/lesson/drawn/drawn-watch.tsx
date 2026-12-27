@@ -6,7 +6,7 @@ import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { getEndPicture } from "../../drawings/_utils/painted-shapes";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { isDrawnDone } from "../_utils/drawn-steps";
-import { useLessonPlayer } from "../lesson-player-context";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
 import { DrawnFigure } from "./drawn-figure";
 import { getPlace, movePicture, playWatch } from "./drawn-frames";
@@ -25,6 +25,7 @@ export function DrawnWatch({
 }) {
   const labelId = useId();
   const drawing = useLessonDrawing();
+  const { soundsEnabled } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const [plays, setPlays] = useState({ finished: 0, started: 0 });
 
@@ -71,6 +72,7 @@ export function DrawnWatch({
                     id: `play-${String(plays.started)}`,
                   }
             }
+            soundsEnabled={soundsEnabled}
           />
         </DrawnFigure>
       </DrawnTelling>

@@ -152,6 +152,7 @@ export function DrawnTry({
               onSettled={settle}
               place={place}
               run={toRun({ attempt, drawing, touches: press === null })}
+              soundsEnabled={soundsEnabled}
             />
           </DrawnFigure>
         </QuestionPages>

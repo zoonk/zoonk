@@ -36,6 +36,7 @@ function DrawnStill({ drawn, step }: Props<DrawnExplanationOf<"still">>) {
           marks={marks}
           place={place}
           run={{ frames: [movePicture(getPlace(drawing, place).picture)], id: "still" }}
+          soundsEnabled={false}
         />
       </DrawnFigure>
     </DrawnTelling>
