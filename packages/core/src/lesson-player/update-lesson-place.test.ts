@@ -12,6 +12,7 @@ import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { getLessonVisit, hasStartedLesson } from "./get-lesson-progress";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
+import { type LessonPlace } from "./lesson-place-contract";
 import { startLibraryLesson } from "./start-library-lesson";
 import { updateLessonPlace } from "./update-lesson-place";
 
@@ -185,9 +186,9 @@ describe(updateLessonPlace, () => {
     const examples = [{ shown: 1, stepId: stepOfKind(steps, "explanation").id }];
     const played = { ...lessonPlace(examples[0]?.stepId ?? ""), examples };
 
-    await expect(
-      updateLessonPlace({ input: { place: played, runId }, lessonId }),
-    ).resolves.toStrictEqual({ status: "updated" });
+    const save = (place: LessonPlace) => updateLessonPlace({ input: { place, runId }, lessonId });
+
+    await expect(save(played)).resolves.toStrictEqual({ status: "updated" });
 
     const place = {
       ...lessonPlace(stepOfKind(steps, "activity").id),
@@ -202,10 +203,7 @@ describe(updateLessonPlace, () => {
       view: "exercise" as const,
     };
 
-    await expect(updateLessonPlace({ input: { place, runId }, lessonId })).resolves.toStrictEqual({
-      status: "updated",
-    });
-
+    await expect(save(place)).resolves.toStrictEqual({ status: "updated" });
     await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ place });
   });
 
