@@ -9259,13 +9259,13 @@ msgstr "Dodaj plik lub zdjęcie"
 #: src/research/upload-request-card.tsx
 msgctxt "hGbX1p"
 msgid "Add your notes, slides or book"
-msgstr ""
+msgstr "Dodaj swoje notatki, slajdy lub książkę"
 
 #: src/onboarding/entry/own-material-step.tsx
 #: src/research/upload-request-card.tsx
 msgctxt "ul-B3E"
 msgid "Your plan and lessons will follow them."
-msgstr ""
+msgstr "Plan i lekcje będą się na nich opierać."
 
 #. [material] On the sheet that shows a pasted text: takes it out of the goal's material.
 #: src/onboarding/entry/pasted-text-sheet.tsx

@@ -3449,11 +3449,6 @@ msgctxt "xCtZxO"
 msgid "Enter a number."
 msgstr "Bir sayı gir."
 
-#. Title over adding material: a guest's way to an account, or the uploads limit
-msgctxt "xEIzQS"
-msgid "Study your own material"
-msgstr "Kendi materyalinle çalış"
-
 #. Title of a block opened again with every answer in.
 msgctxt "xSLFLb"
 msgid "Every question is answered"
