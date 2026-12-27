@@ -11,8 +11,8 @@ function bookOf(places: DrawingShape[][]): DrawingBook {
     colors: [],
     height: 100,
     pictures: places.map((own) => ({
-      label: "",
       shapes: own.map((shape) => shapes.indexOf(shape)),
+      spots: [],
     })),
     places: places.map((_, picture) => ({ film: [], label: "", moves: [], picture })),
     shapes,

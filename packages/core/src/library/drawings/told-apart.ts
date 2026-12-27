@@ -31,7 +31,7 @@ function looksOf(book: DrawingBook, { part, place }: { part: DrawingArea; place:
     )
     .map(({ id: _id, ...shape }) => JSON.stringify(shape))
     .toSorted()
-    .join();
+    .join(",");
 }
 
 /**

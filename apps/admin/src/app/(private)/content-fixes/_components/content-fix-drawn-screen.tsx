@@ -233,7 +233,7 @@ function Board({
         {drawn.endings.map(({ groupId, part, place }) => (
           <li className="flex flex-col gap-2" key={groupId}>
             <span className="flex items-center gap-3 font-medium">
-              <SmallCopy drawing={drawing} part={part} place={place} />
+              {part && <SmallCopy drawing={drawing} part={part} place={place} />}
               {groups.find(({ id }) => id === groupId)?.label}
             </span>
             <ul className="flex flex-col gap-2">

@@ -480,15 +480,18 @@ describe("computing activities with a keyboard or a runaway program", () => {
     openActivity({ content: runawayPatternTester, template: "patternTester" });
     await page.getByRole("textbox", { name: "Your pattern" }).fill("^a+b$");
 
-    const RealWorker = window.Worker;
-    const worker = vi.spyOn(window, "Worker").mockImplementation(function broken() {
-      return new RealWorker("data:text/javascript,throw new Error('blocked')");
-    });
+    class BlockedWorker extends Worker {
+      constructor() {
+        super("data:text/javascript,throw new Error('blocked')");
+      }
+    }
+
+    vi.stubGlobal("Worker", BlockedWorker);
     await testIt().click();
 
     await expect.element(page.getByText("Something went wrong. Please try again.")).toBeVisible();
 
-    worker.mockRestore();
+    vi.unstubAllGlobals();
     await testIt().click();
     await expectVerdict("Correct!");
   });
