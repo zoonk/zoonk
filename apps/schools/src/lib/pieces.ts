@@ -13,7 +13,6 @@ export const PIECES = {
   cards: "school-cards",
   codeBr: "school-code-br",
   codeUs: "school-code-us",
-  contract: "school-contract",
   diary: "school-diary",
   exams: "school-exams",
   family: "school-family",
@@ -34,6 +33,7 @@ export const PIECES = {
   rules: "school-rules",
   student: "school-student",
   talk: "school-talk",
+  town: "school-town",
   writing: "school-writing",
 } as const satisfies Record<string, string>;
 

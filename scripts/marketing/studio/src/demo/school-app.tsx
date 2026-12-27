@@ -13,7 +13,7 @@ import { type ReactNode } from "react";
 import { useCast } from "./school-data";
 import { Crest, SCHOOLS } from "./school-frame";
 
-export type Who = "family" | "principal" | "student" | "teacher";
+export type Who = "family" | "principal" | "student" | "teacher" | "town";
 
 const MENUS: Record<Who, SchoolMenu> = {
   family: { hasMessages: true },
@@ -24,6 +24,7 @@ const MENUS: Record<Who, SchoolMenu> = {
   },
   student: { isStudent: true },
   teacher: { areas: { classes: "change", teaching: "change" }, hasMessages: true },
+  town: { hasResults: true },
 };
 
 /** The schools app's own frame on a phone. What's inside is that app's own screen, with a made-up school. */
