@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.drawing
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.api.models.DrawingMove
 import com.zoonk.api.models.DrawnBoard
 import com.zoonk.api.models.DrawnExplanation
 import com.zoonk.api.models.DrawnExplanationStill
@@ -73,8 +74,13 @@ sealed interface DrawnScreen {
         override val start get() = content.start.toInt()
         override val press get() = content.press
 
-        /** The move is already made, so there's only the button. */
-        val isShown get() = content.surprise == true
+        /** What a finger can do at [place]; on a surprise the move is already made, so there's only the button. */
+        fun movesAt(place: Int): List<DrawingMove> =
+            if (content.surprise == true) {
+                emptyList()
+            } else {
+                drawing.places[place].moves.filter { it.id in (content.moves ?: return@filter true) }
+            }
 
         override fun isDoneAt(place: Int) = place.toLong() in content.works.places
 

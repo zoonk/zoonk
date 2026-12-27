@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -260,7 +260,7 @@ private fun MapCases(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DrawingPart(drawing, case.place.toInt(), case.part, Modifier.width(CASE_WIDTH))
+                DrawingPart(drawing, case.place.toInt(), case.part, CASE_BOX)
                 Column(Modifier.weight(1f)) {
                     Text(case.word, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                     case.realName?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)) }
@@ -278,7 +278,7 @@ private fun MapCases(
 
 private val CENTER_WIDTH = 288.dp
 
-private val CASE_WIDTH = 100.dp
+private val CASE_BOX = DpSize(148.dp, 84.dp)
 
 private val CASE_HEIGHT = 56.dp
 

@@ -46,11 +46,15 @@ internal fun MissNote(
                 tint = MaterialTheme.colorScheme.error,
             )
         }
-        FeedbackLine(
-            R.string.activities_solver_not_quite,
-            itemLine(explanation),
-            label = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        NotQuite(explanation)
     }
 }
+
+@Composable
+internal fun NotQuite(reason: String) =
+    FeedbackLine(
+        R.string.activities_solver_not_quite,
+        itemLine(reason),
+        label = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold),
+        style = MaterialTheme.typography.bodyMedium,
+    )

@@ -47,6 +47,8 @@ sealed interface DrawnShape {
         val corners: List<Float>,
         val fill: Color? = null,
         val line: DrawnLine? = null,
+        /** Filled with the page's own color, as a card on the drawing is. */
+        val isPage: Boolean = false,
     ) : DrawnShape
 
     data class Outline(

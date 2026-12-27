@@ -96,13 +96,16 @@ internal fun DrawScope.drawRing(
 
 /** Where a dragged thing is on its way, and what holds it: a knob, when it has one, else the thing itself. */
 internal class DragHint(
-    private val middle: Offset,
+    middle: Offset,
     private val thing: Size,
     private val back: Float?,
     private val on: Float?,
     private val knob: Knob?,
     private val held: Boolean,
 ) {
+    /** Where a finger holds it. */
+    val grip = middle + (knob?.offset ?: Offset.Zero)
+
     fun DrawScope.draw(
         accent: Color,
         panel: Color,
@@ -111,16 +114,15 @@ internal class DragHint(
     ) {
         val ways = listOfNotNull(back?.let { it to 0f }, on?.let { it to nudge })
         val isHandle = knob != null || ways.firstOrNull()?.let { (turn) -> thing.reach(turn) < THIN } == true
-        val center = middle + (knob?.offset ?: Offset.Zero)
         if (isHandle) {
             val radius = (if (knob == null) HANDLE else KNOB) + if (held) HELD_GROWS else 0f
-            drawCircle(knob?.color ?: accent, radius, center)
-            drawCircle(panel, radius, center, style = Stroke(OUTLINE))
-            ways.forEach { (turn, ahead) -> arrow(center, turn, ahead) { drawPath(it.small, arrow) } }
+            drawCircle(knob?.color ?: accent, radius, grip)
+            drawCircle(panel, radius, grip, style = Stroke(OUTLINE))
+            ways.forEach { (turn, ahead) -> arrow(grip, turn, ahead) { drawPath(it.small, arrow) } }
         } else {
             val alpha = if (held) HELD_ALPHA else 1f
             ways.forEach { (turn, ahead) ->
-                arrow(center, turn, thing.reach(turn) + ahead) {
+                arrow(grip, turn, thing.reach(turn) + ahead) {
                     drawPath(it.large, panel, alpha, Stroke(OUTLINE, join = StrokeJoin.Round))
                     drawPath(it.large, accent, alpha)
                 }

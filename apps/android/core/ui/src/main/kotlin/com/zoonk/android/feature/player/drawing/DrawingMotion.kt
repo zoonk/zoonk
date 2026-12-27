@@ -74,14 +74,15 @@ internal const val SLIDE_MILLIS = 320f
 internal fun Drawing.steps(
     show: DrawingShow,
     dark: Boolean,
+    isTouched: Boolean,
 ): List<DrawingStep> {
     val place = places[show.place]
     if (show.run == DrawingRun.Running && place.film.isNotEmpty()) {
         return place.film.map {
-            DrawingStep(picture(it.picture.toInt(), dark), it.millis * show.pace, it.steady == true, it.sound)
+            DrawingStep(picture(it.picture.toInt(), dark, isTouched), it.millis * show.pace, it.steady == true, it.sound)
         }
     }
-    return listOf(DrawingStep(picture(settled(show), dark), SLIDE_MILLIS * show.pace))
+    return listOf(DrawingStep(picture(settled(show), dark, isTouched), SLIDE_MILLIS * show.pace))
 }
 
 /** What [show] shows, said only once nothing is left to play there: its words tell what comes out. */

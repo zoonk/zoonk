@@ -27,7 +27,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.player.drawing.DrawnLessons
+import com.zoonk.android.feature.player.engine.isDrawnBoard
 import com.zoonk.android.feature.player.language.reading
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
@@ -37,6 +40,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
 /** An unfolded book foldable's spread: the screen on the page before the fold, the learner's turn on the page after it. */
 @RunWith(AndroidJUnit4::class)
@@ -92,6 +96,27 @@ class LessonSpreadTest {
 
         rule.unfoldBook(folds)
         assertAfterFold("the placed word", described(PLACED))
+    }
+
+    /** A drawn board's question is on the page before the fold and its endings on the other, and both ask about the same situation. */
+    @Test
+    @Config(qualifiers = BOOK)
+    fun aDrawnBoardsQuestionGoesOnWithItAsTheBookOpensAndCloses() {
+        val lesson = DrawnLessons.lesson(DrawnLessons.GEARS)
+        val step = lesson.steps.first { it.isDrawnBoard }
+        val board = step.content as StepContent.Activity
+        val fields = (board.content as CategorizeContent).value.fields
+        val asks = checkNotNull(board.drawn).content.asks
+        val home = fields.items.first { it.id == asks.first().itemId }.groupId
+        val restoration = StateRestorationTester(rule)
+        harness.play(lesson.copy(steps = listOf(step)), restoration = restoration)
+        rule.unfoldBook(folds)
+
+        rule.onNodeWithText(fields.groups.first { it.id == home }.label).performClick()
+        rule.onNodeWithText(asks[1].ask).assertExists()
+
+        restoration.emulateSavedInstanceStateRestore()
+        rule.onNodeWithText(asks[1].ask).assertExists()
     }
 
     /** A chart the question asks about sits before the fold in a spread and in the one column otherwise: what the learner moved goes with it. */

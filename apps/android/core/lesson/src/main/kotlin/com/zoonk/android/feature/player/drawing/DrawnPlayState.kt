@@ -2,12 +2,14 @@ package com.zoonk.android.feature.player.drawing
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
@@ -25,15 +27,25 @@ import kotlinx.coroutines.delay
 @Stable
 class DrawnPlayState internal constructor(
     initial: DrawnPlay,
+    begun: MutableState<Boolean>,
 ) {
     var play by mutableStateOf(initial)
         internal set
+
+    /** Whether they've touched this screen's drawing or its button, on this visit or before. */
+    var isBegun by begun
+        private set
 
     /** Goes up as they touch a drawing where only the bar's button does something, for the button to say so. */
     var points by mutableIntStateOf(0)
         private set
 
+    fun begin() {
+        isBegun = true
+    }
+
     fun press() {
+        begin()
         play = play.press()
     }
 
@@ -42,6 +54,7 @@ class DrawnPlayState internal constructor(
     }
 
     fun move(place: Int) {
+        begin()
         play = play.move(place)
     }
 
@@ -65,8 +78,10 @@ fun rememberDrawnPlay(
     onWork: (stepId: String, work: DrawnWork) -> Unit,
 ): DrawnPlayState? {
     val screen = step?.drawnPlay ?: return null
-    val held =
-        remember(step.id) { DrawnPlayState(DrawnPlay.of(screen, state?.drawnWork?.get(step.id), step.id in state?.passed.orEmpty())) }
+    val work = state?.drawnWork?.get(step.id)
+    val isPast = step.id in state?.passed.orEmpty()
+    val begun = rememberSaveable(step.id) { mutableStateOf(isPast || work != null) }
+    val held = remember(step.id) { DrawnPlayState(DrawnPlay.of(screen, work, isPast), begun) }
     val still = animationsOff()
     val host = LocalStoryHost.current
     val view = LocalView.current

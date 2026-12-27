@@ -195,7 +195,7 @@ internal data class TryPlay(
         }
 
     override val canReplay get() = isAnswered && screen.drawing.places[place].changes
-    override val canMove get() = !isDone && !screen.isShown && !isBusy
+    override val canMove get() = !isDone && !isBusy && screen.movesAt(place).isNotEmpty()
     override val marks get() = emptyList<String>()
 
     override fun waitMillis(still: Boolean): Long? =

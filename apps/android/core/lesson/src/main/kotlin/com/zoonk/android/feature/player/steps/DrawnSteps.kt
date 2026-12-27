@@ -1,6 +1,9 @@
 package com.zoonk.android.feature.player.steps
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -41,7 +48,6 @@ import com.zoonk.android.feature.player.drawing.DrawnScreen
 import com.zoonk.android.feature.player.drawing.DrawnTitle
 import com.zoonk.android.feature.player.drawing.LocalDrawnPlay
 import com.zoonk.android.feature.player.drawing.NamedIcon
-import com.zoonk.android.feature.player.drawing.id
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.save
@@ -82,6 +88,7 @@ internal enum class DrawnRoom {
     }
 }
 
+/** The panel every tool sits on, so under a drawing it says the learner touches it. */
 @Composable
 internal fun DrawnPanel(
     room: DrawnRoom,
@@ -104,6 +111,23 @@ internal fun DrawnPanel(
     }
 }
 
+/** A drawing that's only looked at is part of the page, like a picture in a book, and the page's dots fade out around it. */
+@Composable
+private fun DrawnPicture(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val page = MaterialTheme.colorScheme.background
+    Box(
+        modifier
+            .fillMaxWidth()
+            .dropShadow(RectangleShape, Shadow(DOTS_FADE, page, spread = DOTS_FADE))
+            .background(page)
+            .padding(vertical = if (DrawnRoom.current() == DrawnRoom.Tight) 0.dp else 8.dp),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
 /** Where the lesson is, on a window tall enough to keep the drawing and its words first. */
 @Composable
 internal fun DrawnStrip(
@@ -122,7 +146,7 @@ internal fun DrawnTitleView(
 ) {
     ReadScene {
         if (part.showsTurn) {
-            ActivityCanvas {
+            DrawnPicture {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     title.pictures.forEach { picture ->
                         Column(
@@ -189,14 +213,15 @@ internal fun DrawnExplanationView(
             ReadScene {
                 if (part.showsScreen) DrawnStrip(step, marking)
                 if (part.showsTurn) {
-                    DrawnPanel(DrawnRoom.current()) {
+                    DrawnPicture {
                         val show = DrawingShow(screen.content.place.toInt())
                         DrawingBoard(
                             screen.drawing,
                             show,
-                            activityCanvasColor(),
+                            MaterialTheme.colorScheme.background,
                             name = spokenItemLine(title ?: screen.content.text),
                             marks = screen.content.marks,
+                            look = screen.content.look,
                         )
                     }
                 }
@@ -257,7 +282,7 @@ private fun UseRows(rows: List<NamedIcon>) {
     }
 }
 
-/** The drawing of a watch or a try. Like a film, a tap on one they only watch plays it. */
+/** The drawing of a watch or a try: on the panel where they move something. Like a film, a tap on one they only watch plays it. */
 @Composable
 private fun PlayedDrawing(
     screen: DrawnScreen.Played,
@@ -265,27 +290,43 @@ private fun PlayedDrawing(
 ) {
     val held = LocalDrawnPlay.current
     val play = held?.play
-    val allowed = (screen as? DrawnScreen.Try)?.content?.moves
-    val touch = if (held == null || play?.canMove == true) Modifier else Modifier.pointerInput(held) { detectTapGestures { held.touch() } }
+    val show = play?.show ?: DrawingShow(screen.start)
+    val task = screen as? DrawnScreen.Try
+    val isTouched = task?.movesAt(screen.start).orEmpty().isNotEmpty()
+    val touch =
+        when {
+            held == null -> {
+                Modifier
+            }
 
-    DrawnPanel(DrawnRoom.current(), touch) {
+            play?.canMove == true -> {
+                Modifier.pointerInput(held) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        held.begin()
+                    }
+                }
+            }
+
+            else -> {
+                Modifier.pointerInput(held) { detectTapGestures { held.touch() } }
+            }
+        }
+    val board = @Composable {
         DrawingBoard(
             screen.drawing,
-            play?.show ?: DrawingShow(screen.start),
-            activityCanvasColor(),
+            show,
+            if (isTouched) activityCanvasColor() else MaterialTheme.colorScheme.background,
             name = name,
+            isTouched = isTouched,
+            showsHand = held?.isBegun == false,
             marks = play?.marks.orEmpty(),
-            moves =
-                if (play?.canMove == true) {
-                    screen.drawing.places[play.show.place]
-                        .moves
-                        .filter { allowed == null || it.id in allowed }
-                } else {
-                    emptyList()
-                },
+            moves = if (play?.canMove == true) task?.movesAt(show.place).orEmpty() else emptyList(),
             onMove = { held?.move(it) },
         )
     }
+
+    if (isTouched) DrawnPanel(DrawnRoom.current(), touch, board) else DrawnPicture(touch, board)
 }
 
 /** What came out, and why, with a way to see it again at the end of its line. */
@@ -339,6 +380,7 @@ private val TIGHT_HEIGHT = 656.dp
 private val SNUG_HEIGHT = 736.dp
 private val STRIP_HEIGHT = 800.dp
 private val NARROW_WIDTH = 376.dp
+private val DOTS_FADE = 12.dp
 private val TITLE_ICON = 64.dp
 private val ROW_ICON = 44.dp
 private val REPLAY_ICON = 20.dp

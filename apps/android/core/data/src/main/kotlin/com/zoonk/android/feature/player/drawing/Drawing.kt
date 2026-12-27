@@ -48,14 +48,17 @@ class Drawing private constructor(
     val shownIcons: List<String> =
         source.shapes.mapNotNull { (it as? DrawingShape.DrawingShapeImageValue)?.value?.icon }.distinct()
 
+    private val touchable = source.places.flatMapTo(HashSet()) { place -> place.moves.map { it.id } }
     private val day = Look(dark = false)
     private val night = Look(dark = true)
     private val spots = source.pictures.map { picture -> picture.spots.associate { it.id to it.toSpot() } }
 
+    /** Without [isTouched] it's only looked at, so nothing on it looks like it answers a finger. */
     fun picture(
         index: Int,
         dark: Boolean,
-    ): List<DrawnShape> = (if (dark) night else day).picture(index)
+        isTouched: Boolean = true,
+    ): List<DrawnShape> = (if (dark) night else day).run { if (isTouched) picture(index) else plainPicture(index) }
 
     fun spots(picture: Int): Map<String, Spot> = spots[picture]
 
@@ -68,6 +71,7 @@ class Drawing private constructor(
     ) {
         private val shapes = arrayOfNulls<DrawnShape>(source.shapes.size)
         private val pictures = arrayOfNulls<List<DrawnShape>>(source.pictures.size)
+        private val plain = arrayOfNulls<List<DrawnShape>>(source.pictures.size)
 
         fun picture(index: Int): List<DrawnShape> =
             pictures[index] ?: source.pictures[index]
@@ -75,8 +79,12 @@ class Drawing private constructor(
                 .map { shape(it.toInt()) }
                 .also { pictures[index] = it }
 
+        fun plainPicture(index: Int): List<DrawnShape> = plain[index] ?: picture(index).toPlain(touchable).also { plain[index] = it }
+
         private fun shape(index: Int): DrawnShape =
-            shapes[index] ?: source.shapes[index].toDrawn { source.colors[it.toInt()].shown(dark) }.also { shapes[index] = it }
+            shapes[index] ?: source.shapes[index]
+                .toDrawn(color = { source.colors[it.toInt()].shown(dark) }, isPage = { source.colors[it.toInt()].isPage })
+                .also { shapes[index] = it }
     }
 
     companion object {
@@ -145,12 +153,20 @@ private fun LessonDrawingColorsInner.shown(dark: Boolean): Color? {
     return Color(((hex and ALPHA) shl COLOR_BITS or (hex shr ALPHA_BITS)).toInt())
 }
 
+/** The page's own color, which by day is white. */
+private val LessonDrawingColorsInner.isPage: Boolean
+    get() = shown(dark = false)?.let { it.alpha == 1f && minOf(it.red, it.green, it.blue) >= WHITE } == true
+
+private const val WHITE = 250 / 255f
 private const val HEX = 16
 private const val ALPHA = 0xFFL
 private const val ALPHA_BITS = 8
 private const val COLOR_BITS = 24
 
-private fun DrawingShape.toDrawn(color: (Long) -> Color?): DrawnShape =
+private fun DrawingShape.toDrawn(
+    color: (Long) -> Color?,
+    isPage: (Long) -> Boolean,
+): DrawnShape =
     when (this) {
         is DrawingShape.DrawingShapeBoxValue -> {
             val area = areaOf(value.x, value.y, value.width, value.height)
@@ -169,6 +185,7 @@ private fun DrawingShape.toDrawn(color: (Long) -> Color?): DrawnShape =
                         value.cap?.let { if (it == DrawingShapeBox.Cap.ROUND) LineCap.Round else LineCap.Square },
                         value.join?.let { if (it == DrawingShapeBox.Join.ROUND) LineJoin.Round else LineJoin.Bevel },
                     ),
+                isPage = value.fill?.let(isPage) == true,
             )
         }
 

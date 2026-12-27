@@ -32,8 +32,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
@@ -62,6 +65,7 @@ import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.animationsOff
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.DrawingArea
 import com.zoonk.api.models.DrawingMove
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -74,9 +78,10 @@ private data class Held(
 
 /**
  * A lesson's drawing at [show], sliding into each new place and playing its film. [moves] are what a finger can do to it now:
- * something tapped is a button, and something dragged goes along its stops and settles on the nearest one. [marks] are the ids of
- * the words to highlight on it, and [panel] is the color it's drawn over. [name] is what the screen says of it, for TalkBack while the
- * drawing's own words would tell what comes out.
+ * something tapped is a button, and something dragged goes along its stops and settles on the nearest one, and with [showsHand] a hand
+ * does it first. Without [isTouched] it's only looked at, so nothing on it looks like it answers a finger. [marks] are the ids of the
+ * words to highlight on it, [look] is the part this screen is about, and [panel] is the color it's drawn over. [name] is what the screen
+ * says of it, for TalkBack while the drawing's own words would tell what comes out.
  */
 @Composable
 fun DrawingBoard(
@@ -85,7 +90,10 @@ fun DrawingBoard(
     panel: Color,
     name: String,
     modifier: Modifier = Modifier,
+    isTouched: Boolean = false,
+    showsHand: Boolean = false,
     marks: List<String> = emptyList(),
+    look: DrawingArea? = null,
     moves: List<DrawingMove> = emptyList(),
     onMove: (place: Int) -> Unit = {},
 ) {
@@ -93,7 +101,7 @@ fun DrawingBoard(
     val still = animationsOff()
     val ink = rememberDrawingInk(drawing)
     val tone = rememberDrawingTone()
-    val motion = remember(drawing) { DrawingMotion(drawing.picture(drawing.settled(show), dark)) }
+    val motion = remember(drawing) { DrawingMotion(drawing.picture(drawing.settled(show), dark, isTouched)) }
     var held by remember(drawing) { mutableStateOf<Held?>(null) }
     var isShown by remember(drawing) { mutableStateOf(false) }
 
@@ -104,11 +112,11 @@ fun DrawingBoard(
         val place = drawing.places[show.place]
         val hasFilm = place.film.isNotEmpty()
         val plays = show.run == DrawingRun.Running && hasFilm
-        val steps = drawing.steps(show, dark)
+        val steps = drawing.steps(show, dark, isTouched)
         if (still || (opens && !plays) || (show.run == DrawingRun.Done && hasFilm)) {
             motion.show(steps.last().shapes)
         } else {
-            motion.play(steps, if (plays) drawing.picture(place.picture.toInt(), dark) else motion.shapes, tone)
+            motion.play(steps, if (plays) drawing.picture(place.picture.toInt(), dark, isTouched) else motion.shapes, tone)
         }
     }
 
@@ -137,6 +145,14 @@ fun DrawingBoard(
                 )
             }
         }
+    val hand =
+        if (showsHand && held == null && show.run == DrawingRun.Idle) {
+            drags.firstOrNull()?.let { dragHand(drawing.wayOf(it), drawing.placeOf(it, show, spots), dragged.first().grip) }
+                ?: tapHand(taps.mapNotNull { spots[it.id]?.area?.center }, still)
+        } else {
+            null
+        }
+    val faded = remember(drawing, look) { look?.let { fadedAround(it.toRect(), drawing.size) } }
     val accent = MaterialTheme.zoonk.vizAccent
     val arrow = MaterialTheme.colorScheme.background
     val highlight = MaterialTheme.zoonk.warning.copy(alpha = HIGHLIGHT)
@@ -162,11 +178,13 @@ fun DrawingBoard(
                     val clear = (shape as DrawnShape.Words).copy(halo = shape.halo ?: DrawnLine(panel, WORDS_CLEARANCE))
                     with(ink) { draw(clear) }
                 }
+                faded?.let { drawPath(it, panel, FADED) }
                 dragged.forEach { hint ->
                     with(hint) { draw(accent, panel, arrow, ARROW_GOES * pulseAt(nudge() - ARROW_WAITS, ARROW_NOD)) }
                 }
             }
         }
+        if (hand != null) DrawingHand(hand, drawing.size, still)
         taps.forEach { move ->
             key(move.id) {
                 TapTarget(move as DrawingMove.DrawingMoveTapValue, spots[move.id], drawing.size) {
@@ -251,6 +269,16 @@ private fun Drawing.touchSpots(show: DrawingShow): Map<String, Spot> {
     val ended = spots(ending(show.place))
     val usesEnd = show.run == DrawingRun.Done && place.moves.all { it.id in ended }
     return if (usesEnd) ended else spots(place.picture.toInt())
+}
+
+/** All of the drawing but [look], for a screen about that part: lines on the drawing's edge spill a little past it. */
+private fun fadedAround(
+    look: Rect,
+    drawing: Size,
+) = Path().apply {
+    fillType = PathFillType.EvenOdd
+    addRect(Rect(Offset.Zero, drawing).inflate(SPILL))
+    addRoundRect(RoundRect(look, CornerRadius(LOOK_ROUND)))
 }
 
 private fun DrawScope.drawHighlight(
@@ -421,6 +449,9 @@ private const val HIGHLIGHT_BESIDE = 4f
 private const val HIGHLIGHT_ABOVE = 1.06f
 private const val HIGHLIGHT_HEIGHT = 1.4f
 private const val WORDS_CLEARANCE = 3f
+private const val FADED = 0.8f
+private const val SPILL = 8f
+private const val LOOK_ROUND = 14f
 private const val NANOS = 1_000_000f
 private const val NUDGE_ENDS = 2_200f
 private const val RING_WAITS = 350f
