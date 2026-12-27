@@ -9,7 +9,9 @@ export const societyMoneyRenderers: ActivityRendererMap<"mapExplorer" | "timelin
       fields.target && answer?.kind === "revealed" ? answer : undefined,
     explain: {
       load: () => import("./map-explorer/region-practice").then((module) => module.RegionExplain),
-      when: ({ content }) => Boolean(content.fields.target),
+      when: ({ content, isCorrect }) =>
+        content.fields.target !== undefined &&
+        (!isCorrect || content.fields.target.legend !== undefined),
     },
     load: () =>
       import("./map-explorer/map-explorer-activity").then((module) => module.MapExplorerActivity),
@@ -19,7 +21,7 @@ export const societyMoneyRenderers: ActivityRendererMap<"mapExplorer" | "timelin
   timeline: defineActivityRenderer({
     explain: {
       load: () => import("./timeline/timeline-explain").then((module) => module.TimelineExplain),
-      when: () => true,
+      when: ({ isCorrect }) => !isCorrect,
     },
     load: () => import("./timeline/timeline-activity").then((module) => module.TimelineActivity),
     template: "timeline",

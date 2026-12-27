@@ -6,21 +6,22 @@ import { useLessonPlayer } from "./lesson-player-context";
 
 /**
  * For a screen whose last move is its answer, such as a match board's last pair: the returned
- * function asks for a check, which runs once the answer has reached the lesson (`answered`), since
- * the lesson checks the answer it holds, and then hands focus to the screen's main action.
+ * function asks for a check, which runs once that answer has reached the lesson, since the lesson
+ * checks the one it holds, and then hands focus to the screen's main action. `answer` is what the
+ * lesson holds, or nothing while it isn't one to check.
  */
-export function useCheckWhenAnswered(answered: boolean): () => void {
+export function useCheckWhenAnswered(answer: unknown): () => void {
   const { actions } = useLessonPlayer();
   const check = useEffectEvent(actions.check);
   const asked = useRef(false);
 
   useEffect(() => {
-    if (asked.current && answered) {
+    if (asked.current && answer) {
       asked.current = false;
       check();
       focusLessonAfterTurn();
     }
-  }, [answered]);
+  }, [answer]);
 
   return () => {
     asked.current = true;

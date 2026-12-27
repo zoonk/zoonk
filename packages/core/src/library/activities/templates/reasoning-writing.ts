@@ -237,7 +237,7 @@ export const findErrorTemplate = defineActivityTemplate({
   id: "findError",
   needsData: false,
   presentation: {
-    exercise: "Problem and ordered steps with no selection.",
+    exercise: "The problem over the ordered steps. Tapping a step answers.",
     result: "Error location, why and correction.",
   },
   verify: (fields) => findErrorIssues(fields),

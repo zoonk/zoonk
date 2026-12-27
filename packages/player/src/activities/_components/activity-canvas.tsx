@@ -28,6 +28,9 @@ export const ACTIVITY_FIELD_CLASS = cn(
   "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
 );
 
+/** A place still to fill: the same 1px line, dashed. */
+export const ACTIVITY_EMPTY_CLASS = "border-dashed bg-transparent";
+
 /**
  * A box's 2px line: the one the learner is working in, and the right and wrong ones once checked,
  * with the dashed one for a right answer the learner didn't give. It is drawn inside the box, so

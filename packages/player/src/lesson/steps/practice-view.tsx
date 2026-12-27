@@ -3,12 +3,14 @@
 import { useExtracted } from "next-intl";
 import { HintNote } from "../../activities/_sandbox/hint-surface";
 import { PracticeHintsContext, usePracticeHints } from "../../activities/_sandbox/practice-hints";
+import { getProblem } from "../../activities/_utils/hands-on-tools";
 import { PracticeWorkContext } from "../../activities/_utils/use-practice-state";
 import { activityRenderers } from "../../activities/activity-registry";
 import { type ActivityStepProps } from "../../activities/activity-renderer";
 import { ActivityStep } from "../../activities/activity-step";
 import { LessonBody, LessonContext } from "../_components/lesson-step-text";
 import { exerciseDraft } from "../_utils/lesson-place";
+import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer } from "../lesson-player-context";
 
 type Props = ActivityStepProps & { stepId: string };
@@ -36,17 +38,26 @@ function Debrief({
   return feedback ? feedback(body) : body;
 }
 
-function usePracticeTitle({ answer, content, phase }: Props, fallback: Props["title"]) {
+/** Why the option they tried isn't it, or the next thing to look at. */
+function getMissLine(content: Props["content"], answer: Props["answer"]) {
+  const { check, practice } = content;
+
+  const tried =
+    check.kind === "choice" && answer?.kind === "choice"
+      ? check.options.find(({ id }) => id === answer.optionId)
+      : null;
+
+  return tried?.reason ?? practice?.hints.at(-1)?.text;
+}
+
+function usePracticeTitle({ answer, phase }: Props, fallback: Props["title"]) {
   const t = useExtracted();
 
   if (phase === "checked" && answer?.kind === "revealed") {
     return t("Solution");
   }
 
-  return content.check.kind === "numeric" &&
-    activityRenderers[content.template].numericQuestionAsTitle(content)
-    ? content.check.question
-    : fallback;
+  return fallback;
 }
 
 function usePracticeWork(stepId: string, checked: boolean) {
@@ -58,6 +69,17 @@ function usePracticeWork(stepId: string, checked: boolean) {
         edit: (key: string, value: string) => actions.editPractice?.(stepId, key, value),
         work: exerciseDraft(state, stepId)?.work,
       };
+}
+
+/** Whether the try on this screen just didn't work. */
+function useMissed(stepId: string): boolean {
+  const { screen, state } = useLessonPlayer();
+  return screen.step?.id === stepId && state.missedTry !== null;
+}
+
+/** The notebook brings a practice back days later, so it tells its problem again. */
+function PracticeProblem({ content }: Pick<Props, "content">) {
+  return <LessonContext>{getProblem(content) ?? content.practice?.bridge.text}</LessonContext>;
 }
 
 export function PracticeView(props: Props) {
@@ -81,15 +103,13 @@ export function PracticeView(props: Props) {
   const readings = grade?.readings;
   const result = showsDebrief ? practice.result(readings) : undefined;
 
-  const after = showsDebrief ? (
-    <Debrief {...props} feedback={result?.feedback} />
-  ) : (
-    !checked &&
-    !renderer.sandbox && (
-      <HintNote practice action={hints.button} checked={false} hint={hints.hint} problem={null} />
-    )
+  const help = !checked && !renderer.sandbox && hints.isStuck && (
+    <HintNote practice action={hints.button} checked={false} hint={hints.hint} problem={null} />
   );
 
+  const after = showsDebrief ? <Debrief {...props} feedback={result?.feedback} /> : help;
+
+  const missed = useMissed(stepId);
   const work = usePracticeWork(stepId, checked);
   const title = usePracticeTitle(props, result?.title);
 
@@ -102,13 +122,14 @@ export function PracticeView(props: Props) {
           readings={readings}
           showsDebrief={showsDebrief}
           restored={screen.notebook && checked && renderer.restoreOnServer}
+          missed={missed}
           title={title}
           before={
-            screen.notebook &&
-            !showsDebrief && <LessonContext>{content.practice?.bridge.text}</LessonContext>
+            screen.notebook && !showsDebrief ? <PracticeProblem content={content} /> : undefined
           }
           after={after}
         />
+        {missed && !renderer.saysMiss && <TryResult line={getMissLine(content, answer)} />}
       </PracticeHintsContext>
     </PracticeWorkContext>
   );

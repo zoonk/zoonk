@@ -1,26 +1,31 @@
 "use client";
 
 import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import {
   MAX_PROGRAM_OUTPUT_LENGTH,
   PROGRAM_TIME_LIMIT_MS,
 } from "@zoonk/core/library/activities/programs/program-limits";
-import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { playSound } from "@zoonk/ui/lib/sounds";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
-import {
-  ActivityCanvas,
-  ActivityCanvasLabel,
-  ActivityTextAlternative,
-} from "../_components/activity-canvas";
+import { TryResult } from "../../lesson/feedback/try-result";
+import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
+import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityCodeEditor } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type QueryRun, runQuery } from "../_sandbox/run-query";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
-import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
+import {
+  SandboxRunAction,
+  SandboxRunButton,
+  useRunProblem,
+  useRunStatus,
+} from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 import { expectedInteraction } from "../_utils/activity-expected";
@@ -38,48 +43,37 @@ type QueryState = QueryRun | null;
 
 const RUNTIME_NAME = "SQLite";
 
-function initialQuery({ answer, content, phase }: SqlPlaygroundProps) {
-  if (phase === "explore") {
-    return content.fields.solution;
-  }
-
-  return answer?.kind === "rows" ? (answer.query ?? "") : "";
-}
-
 function stateFromAnswer(answer: SqlPlaygroundProps["answer"]): QueryState {
   return answer?.kind === "rows"
     ? { result: { columns: answer.columns, rows: answer.rows }, status: "done" }
     : null;
 }
 
-/** The engine's own error in the code's font; SQLite not loading is ours, not the query's. */
-function QueryFailure({ run }: { run: Exclude<QueryRun, { status: "done" }> }) {
+/** Why a query gave no table, in the engine's own words where they say more than ours. */
+function useFailureText(run: QueryState): React.ReactNode {
   const t = useExtracted();
 
-  if (run.status === "unavailable") {
-    return (
-      <RunFailure role="status" tone="neutral">
-        {t("SQLite didn’t load. Check your connection and try again.")}
-      </RunFailure>
-    );
+  if (run?.status === "error") {
+    return <RunText>{run.message}</RunText>;
   }
 
-  return (
-    <RunFailure role="status" tone="error">
-      {run.status === "error" && <RunText>{run.message}</RunText>}
-      {run.status === "tooManyRows" &&
-        t("The query returned too many rows. Is a join missing its condition?")}
-      {run.status === "tooWide" && t("Select fewer columns or give them shorter names.")}
-      {run.status === "timeout" &&
-        t("The query took more than {seconds} seconds and was stopped.", {
-          seconds: String(PROGRAM_TIME_LIMIT_MS.sql / MS_PER_SECOND),
-        })}
-    </RunFailure>
-  );
+  if (run?.status === "tooManyRows") {
+    return t("The query returned too many rows. Is a join missing its condition?");
+  }
+
+  if (run?.status === "tooWide") {
+    return t("Select fewer columns or give them shorter names.");
+  }
+
+  return run?.status === "timeout"
+    ? t("The query took more than {seconds} seconds and was stopped.", {
+        seconds: String(PROGRAM_TIME_LIMIT_MS.sql / MS_PER_SECOND),
+      })
+    : null;
 }
 
-function queryWork(run: QueryState, isStale: boolean) {
-  if (!run || isStale) {
+function queryWork(run: QueryState) {
+  if (!run) {
     return null;
   }
 
@@ -90,26 +84,81 @@ function queryWork(run: QueryState, isStale: boolean) {
   return { columns: [], error: run.status === "error" ? run.message : run.status, rows: [] };
 }
 
-function QueryOutput({
-  expected,
-  isChecked,
-  isRunning,
-  isStale,
-  runtime,
-  showsSolution,
-  state,
-}: {
-  expected: SqlPlaygroundProps["expected"];
-  isChecked: boolean;
-  isRunning: boolean;
-  isStale: boolean;
-  runtime: ReturnType<typeof useSandboxRuntime>;
-  showsSolution: boolean;
-  state: QueryState;
-}) {
-  const expectedRows = expectedInteraction(expected, "rows");
-  const result = state?.status === "done" ? state.result : null;
+function useQueryRun({ answer, content, onAnswerChange, phase }: SqlPlaygroundProps) {
+  const { fields } = content;
+  const { soundsEnabled } = useLessonPlayerConfig();
+  const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
 
+  const editorRun = useEditorRun({ isChecked: phase === "checked", onAnswerChange });
+
+  const check = useCheckWhenAnswered(answer);
+
+  async function run(query: string, onMiss: (error: boolean) => void) {
+    const started = editorRun.start();
+
+    if (started === null) {
+      return;
+    }
+
+    const result = await runQuery({ query, tables: fields.tables });
+
+    if (!editorRun.finish(started)) {
+      return;
+    }
+
+    setState(result);
+
+    const rows =
+      result.status === "done"
+        ? {
+            ...result.result,
+            kind: "rows" as const,
+            ...(query.length <= MAX_PROGRAM_OUTPUT_LENGTH && { query }),
+          }
+        : null;
+
+    const isRight = rows !== null && checkActivityAnswer(content, rows);
+
+    if (!editorRun.show(query, isRight && phase !== "explore" ? rows : null)) {
+      return;
+    }
+
+    if (isRight) {
+      check();
+    } else if (result.status !== "unavailable" && phase !== "explore") {
+      playSound("miss", { silent: !soundsEnabled });
+      onMiss(result.status !== "done");
+    }
+  }
+
+  const shown = editorRun.isStale || editorRun.isRunning ? null : state;
+
+  return {
+    edit: editorRun.edit,
+    isRight:
+      shown?.status === "done" && checkActivityAnswer(content, { ...shown.result, kind: "rows" }),
+    isRunning: editorRun.isRunning,
+    run,
+    shown,
+  };
+}
+
+/** What came back from the database, or what kept it from answering. */
+function QueryOutcome({
+  content,
+  failure,
+  isRunning,
+  phase,
+  revealed,
+  runtime,
+  shown,
+}: Pick<SqlPlaygroundProps, "content" | "phase"> & {
+  failure: React.ReactNode;
+  isRunning: boolean;
+  revealed: boolean;
+  runtime: ReturnType<typeof useSandboxRuntime>;
+  shown: QueryState;
+}) {
   const problem = useRunProblem({
     problem: null,
     runtimeName: RUNTIME_NAME,
@@ -117,18 +166,23 @@ function QueryOutput({
   });
 
   const status = useRunStatus({ isRunning, runtimeStatus: runtime.status });
+  const expected = expectedInteraction(getActivityExpected(content), "rows");
 
-  if (showsSolution) {
-    return result && expectedRows ? <ExpectedSqlResult expected={expectedRows} /> : null;
+  if (revealed) {
+    return expected && <ExpectedSqlResult expected={expected} />;
   }
-
-  const failure = state && state.status !== "done" && !isStale ? state : null;
 
   return (
     <>
-      <ActivityCanvasLabel className="font-medium empty:hidden" role="status">
-        {!result && status}
-      </ActivityCanvasLabel>
+      {status && (
+        <p className="text-muted-foreground text-sm" role="status">
+          {status}
+        </p>
+      )}
+
+      {shown?.status === "done" && (
+        <SqlResult expected={phase === "answering" ? expected : null} result={shown.result} />
+      )}
 
       {problem && (
         <RunFailure role="alert" tone={problem.tone}>
@@ -136,47 +190,33 @@ function QueryOutput({
         </RunFailure>
       )}
 
-      {failure && !status && !problem && <QueryFailure run={failure} />}
-
-      {result && (
-        <SqlResult
-          expected={isChecked ? expectedRows : null}
-          isStale={isStale}
-          result={result}
-          status={status}
-        />
+      {failure && (
+        <RunFailure role="status" tone="error">
+          {failure}
+        </RunFailure>
       )}
     </>
   );
 }
 
+/** Tables to ask, a query to write, and what the database answers. */
 export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
-  if (props.preview) {
-    return props.content.fields.tables.map((table) => (
-      <SqlTableViewer key={table.name} table={table} />
-    ));
-  }
-
-  return <Exercise {...props} />;
-}
-
-function Exercise(props: SqlPlaygroundProps) {
-  const { answer, content, expected, labelId, onAnswerChange, phase } = props;
+  const { answer, content, labelId, onAnswerChange, phase } = props;
   const t = useExtracted();
-  const editorId = useId();
   const { fields } = content;
   const isChecked = phase === "checked";
-  const opensToAnswer = useFirstValue(!isChecked);
-  const runtime = useSandboxRuntime("sql");
-  const [query, setQuery] = usePracticeState("query", querySchema, () => initialQuery(props));
-  const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
-  const editorRun = useEditorRun({ isChecked, onAnswerChange });
-  const { isRunning, isStale } = editorRun;
-  const snippets = sqlSnippets(fields.tables);
-  const [toggled, setToggled] = useState(false);
+  const isExploring = phase === "explore";
   const revealed = answer?.kind === "revealed";
-  const canCompare = isChecked && answer && !checkActivityAnswer(content, answer);
-  const showsSolution = isChecked && revealed !== toggled;
+  const runtime = useSandboxRuntime("sql");
+  const { edit, isRight, isRunning, run, shown } = useQueryRun(props);
+
+  const [query, setQuery] = usePracticeState("query", querySchema, () => {
+    if (isExploring) {
+      return fields.solution;
+    }
+
+    return answer?.kind === "rows" ? (answer.query ?? "") : "";
+  });
 
   const hints = useSandboxHints({
     answer,
@@ -184,143 +224,104 @@ function Exercise(props: SqlPlaygroundProps) {
     onAnswerChange,
     phase,
     template: "sqlPlayground",
-    work: () => ({ kind: "sql", query, run: queryWork(state, isStale) }),
+    work: () => ({ kind: "sql", query, run: queryWork(shown) }),
   });
+
+  const failure = useFailureText(shown);
+
+  const isMissed =
+    phase === "answering" && shown !== null && shown.status !== "unavailable" && !isRight;
 
   function change(next: string) {
     hints.change("edit");
     setQuery(next);
-    editorRun.edit(next);
+    edit(next);
   }
 
-  const { fieldRef, insert } = useInsertSnippet({ onChange: change, value: query });
-
-  async function handleRun() {
-    if (isChecked || isRunning || !query.trim()) {
-      return;
-    }
-
-    const started = editorRun.start();
-
-    if (started === null) {
+  function handleRun() {
+    if (isChecked || !query.trim()) {
       return;
     }
 
     hints.change("run");
-    const run = await runQuery({ query, tables: fields.tables });
-
-    if (!editorRun.finish(started)) {
-      return;
-    }
-
-    if (
-      !content.practice ||
-      run.status !== "done" ||
-      !checkActivityAnswer(content, { ...run.result, kind: "rows" })
-    ) {
-      hints.finish({ error: run.status !== "done", matches: [] });
-    }
-
-    if (run.status === "done") {
-      setState(run);
-
-      editorRun.show(query, {
-        ...run.result,
-        kind: "rows",
-        ...(query.length <= MAX_PROGRAM_OUTPUT_LENGTH && { query }),
-      });
-
-      return;
-    }
-
-    setState(run);
-    editorRun.show(query, null);
+    void run(query, (error) => hints.finish({ error, matches: [] }));
   }
 
+  const { fieldRef, insert } = useInsertSnippet({ onChange: change, value: query });
+
   return (
-    <ActivityCanvas className="gap-2" labelId={labelId}>
-      <div className="flex flex-col gap-2">
+    <>
+      <ActivityCanvas className="gap-3" labelId={labelId}>
         {fields.tables.map((table) => (
           <SqlTableViewer key={table.name} table={table} />
         ))}
-      </div>
 
-      {(opensToAnswer || query || revealed) && (
-        <div className="flex flex-col gap-2">
-          <label className="text-muted-foreground text-xs font-medium" htmlFor={editorId}>
-            {t("Query")}
-          </label>
-
+        {/* An answer saved before queries were kept has only its rows to show. */}
+        <div className="flex flex-col gap-2" hidden={isChecked && !revealed && query === ""}>
           <ActivityCodeEditor
+            aria-label={t("Query")}
             editorRef={fieldRef}
-            id={editorId}
             label={t("Query")}
             language="sql"
             onChange={change}
-            onSubmit={() => void handleRun()}
-            placeholder="SELECT"
+            onSubmit={handleRun}
+            placeholder="SELECT … FROM …"
             readOnly={isChecked}
-            value={showsSolution ? fields.solution : query}
+            value={isChecked && revealed ? fields.solution : query}
           />
 
           <ActivitySnippetBar
-            disabled={isChecked}
+            isDone={isChecked}
             label={t("SQL words, tables and columns")}
             onInsert={insert}
-            snippets={snippets}
-          />
-
-          <SandboxRunBar
-            solution={
-              hints.available || revealed
-                ? {
-                    available: Boolean(canCompare),
-                    onToggle: () => setToggled(!toggled),
-                    showsSolution,
-                  }
-                : undefined
-            }
-            onReset={
-              query || state
-                ? () => {
-                    hints.change("edit");
-                    setQuery("");
-                    setState(null);
-                    editorRun.reset();
-                  }
-                : undefined
-            }
-            canRun={query.trim() !== ""}
-            isLocked={isChecked}
-            hasRun={state !== null}
-            isRunning={isRunning}
-            isExploring={phase === "explore"}
-            onRetry={runtime.retry}
-            onRun={() => void handleRun()}
-            runtimeStatus={runtime.status}
+            snippets={sqlSnippets(fields)}
           />
         </div>
-      )}
 
-      <QueryOutput
-        showsSolution={showsSolution}
-        expected={expected}
-        isChecked={isChecked && !revealed}
-        isRunning={isRunning}
-        isStale={isStale}
-        runtime={runtime}
-        state={state}
-      />
+        {isExploring && (
+          <SandboxRunButton
+            hasRun={shown !== null}
+            isRunning={isRunning}
+            onRetry={runtime.retry}
+            onRun={handleRun}
+            runtimeStatus={runtime.status}
+          />
+        )}
+
+        <QueryOutcome
+          content={content}
+          failure={isExploring ? failure : null}
+          isRunning={isRunning}
+          phase={phase}
+          revealed={revealed}
+          runtime={runtime}
+          shown={shown}
+        />
+
+        {isMissed && <TryResult line={failure ?? content.practice?.hints.at(-1)?.text} />}
+
+        {phase === "answering" && (
+          <SandboxRunAction
+            canRun={query.trim() !== ""}
+            isRunning={isRunning}
+            onRetry={runtime.retry}
+            onRun={handleRun}
+            runtimeStatus={runtime.status}
+          />
+        )}
+
+        <ActivityTextAlternative>
+          {t("Tables to query: {tables}. Write a SQL query, run it, and read the result.", {
+            tables: fields.tables
+              .map(
+                (table) =>
+                  `${table.name} (${table.columns.map((column) => column.name).join(", ")})`,
+              )
+              .join("; "),
+          })}
+        </ActivityTextAlternative>
+      </ActivityCanvas>
       {hints.note}
-      <ActivityTextAlternative>
-        {t("Tables to query: {tables}. Write a SQL query, run it, and read the result.", {
-          tables: fields.tables
-            .map(
-              (table) => `${table.name} (${table.columns.map((column) => column.name).join(", ")})`,
-            )
-            .join("; "),
-        })}
-      </ActivityTextAlternative>
-    </ActivityCanvas>
+    </>
   );
 }

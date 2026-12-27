@@ -34,12 +34,6 @@ export const activityRenderers: {
     template: "codeRunner",
   }),
   codeTracer: defineActivityRenderer({
-    badge: "stepThrough",
-    explain: {
-      load: () =>
-        import("./code-tracer/code-tracer-explain").then((module) => module.CodeTracerExplain),
-      when: ({ isCorrect }) => !isCorrect,
-    },
     load: () =>
       import("./code-tracer/code-tracer-activity").then((module) => module.CodeTracerActivity),
     template: "codeTracer",
@@ -60,8 +54,6 @@ export const activityRenderers: {
       import("./formula-model/formula-model-activity").then(
         (module) => module.FormulaModelActivity,
       ),
-    numericQuestionAsTitle: ({ fields }) =>
-      fields.variables.some(({ control }) => control === "answer"),
     restoreOnServer: true,
     template: "formulaModel",
   }),
@@ -99,7 +91,8 @@ export const activityRenderers: {
       import("./short-writing/short-writing-activity").then(
         (module) => module.ShortWritingActivity,
       ),
-    practice: () => import("./short-writing/writing-result").then((module) => module.practice),
+    practice: () =>
+      import("./short-writing/short-writing-practice").then((module) => module.practice),
     template: "shortWriting",
   }),
   sketch: defineActivityRenderer({
@@ -110,7 +103,7 @@ export const activityRenderers: {
   }),
   speak: defineActivityRenderer({
     answersOnCanvas: true,
-    load: () => import("./speak/speak-panes").then((module) => module.SpeakPreview),
+    load: () => import("./speak/speak-canvas").then((module) => module.SpeakCanvas),
     template: "speak",
   }),
   sqlPlayground: defineActivityRenderer({
@@ -119,7 +112,7 @@ export const activityRenderers: {
         import("./sql-playground/sql-playground-explain").then(
           (module) => module.SqlPlaygroundExplain,
         ),
-      when: () => true,
+      when: ({ isCorrect }) => !isCorrect,
     },
     load: () =>
       import("./sql-playground/sql-playground-activity").then(

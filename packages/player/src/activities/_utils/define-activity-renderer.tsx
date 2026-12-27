@@ -6,7 +6,6 @@ import {
 } from "@zoonk/core/library/activities/activity-templates";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { type ComponentType } from "react";
-import { type ActivityBadgeKind } from "../_components/activity-badge";
 import {
   type ActivityCheckedProps,
   type ActivityRenderer,
@@ -18,7 +17,7 @@ import {
 type Answer = ActivityStepProps["answer"];
 
 type ResultPresentation = {
-  title: (id: string) => React.ReactNode;
+  title?: (id: string) => React.ReactNode;
   feedback?: (explanation: React.ReactNode) => React.ReactNode;
 };
 
@@ -34,18 +33,17 @@ export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   answersOnCanvas: boolean;
   sandbox: boolean;
   restoreOnServer: boolean;
+  saysMiss: boolean;
   usePractice: (content: ActivityStepContent) => {
     distance: (answer: Answer) => number | undefined;
     result: (readings?: ActivityReadings) => ResultPresentation | undefined;
   };
   loadPractice: () => void;
-  numericQuestionAsTitle: (content: ActivityStepContent) => boolean;
   canvasAnswer: (
     content: ActivityStepContent,
     answer: Answer,
     shownAnswer: Answer,
   ) => Answer | undefined;
-  badge: (content: ActivityStepContent) => ActivityBadgeKind | null;
   Canvas: (props: AnyActivityRendererProps) => React.ReactNode;
   Explain: (props: AnyActivityCheckedProps) => React.ReactNode;
   explains: (checked: AnyActivityCheckedProps) => boolean;
@@ -67,12 +65,11 @@ function isTemplate<TId extends ActivityTemplateId>(
 }
 
 /**
- * `badge` is the chip over the title, for an activity whose title can't say what it names: how the
- * screen is worked, or what comes first. A chip that only names the task repeats the title, which
- * says what to do, so most activities have none.
- *
  * `answersOnCanvas` is for a canvas whose own control is the whole answer (a text, a drawing): the
  * step then draws no field under it and its feedback repeats no numbers.
+ *
+ * `saysMiss` is for a canvas that says itself what came out of a try that didn't work (`TryResult`).
+ * The others say the practice's last hint.
  *
  * `explain` is what a check has to say in words beyond the bar's one reason (each step's why, a
  * worked solution, what was mixed up), for Explain's panel `when` there is any. A canvas draws its
@@ -82,10 +79,9 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas = false,
   sandbox = false,
   restoreOnServer = false,
-  numericQuestionAsTitle,
+  saysMiss = false,
   practice,
   canvasAnswer,
-  badge,
   explain,
   load,
   template,
@@ -93,14 +89,13 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas?: boolean;
   sandbox?: boolean;
   restoreOnServer?: boolean;
-  numericQuestionAsTitle?: (content: ActivityContentFor<TId>) => boolean;
+  saysMiss?: boolean;
   practice?: () => Promise<ActivityPractice<TId>>;
   canvasAnswer?: (
     content: ActivityContentFor<TId>,
     answer: Answer,
     shownAnswer: Answer,
   ) => Answer | undefined;
-  badge?: ActivityBadgeKind | ((content: ActivityContentFor<TId>) => ActivityBadgeKind | null);
   explain?: {
     load: () => Promise<ComponentType<ActivityCheckedProps<TId>>>;
     when: (checked: ActivityCheckedProps<TId>) => boolean;
@@ -153,29 +148,19 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     return <Piece {...checked} content={content} />;
   }
 
-  function badgeFor(content: ActivityStepContent): ActivityBadgeKind | null {
-    if (typeof badge !== "function") {
-      return badge ?? null;
-    }
-
-    return isTemplate(content, template) ? badge(content) : null;
-  }
-
   return {
     Canvas,
     Explain,
     answersOnCanvas,
-    badge: badgeFor,
     canvasAnswer: (content, answer, shownAnswer) =>
       isTemplate(content, template) ? canvasAnswer?.(content, answer, shownAnswer) : undefined,
     explains,
     load: renderer.load,
     loadExplain: () => void explainPiece?.load(),
     loadPractice: () => void practicePiece?.load(),
-    numericQuestionAsTitle: (content) =>
-      isTemplate(content, template) && numericQuestionAsTitle?.(content) === true,
     restoreOnServer,
     sandbox,
+    saysMiss,
     template,
     usePractice,
   };

@@ -110,7 +110,9 @@ function LessonContent() {
 
   if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
     return (
-      <SpeakScreen key={screen.step.id} stepId={screen.step.id} content={screen.step.content} />
+      <ScreenBarSlots key={screen.step.id}>
+        <SpeakScreen stepId={screen.step.id} content={screen.step.content} />
+      </ScreenBarSlots>
     );
   }
 
@@ -226,12 +228,14 @@ export function LessonPlayerShell() {
             </Suspense>
           ) : (
             <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <SpeakScreen
-                content={step.content}
-                stepId={step.id}
-                reopened={deferred.runId}
-                dismiss={deferred.dismiss}
-              />
+              <ScreenBarSlots>
+                <SpeakScreen
+                  content={step.content}
+                  stepId={step.id}
+                  reopened={deferred.runId}
+                  dismiss={deferred.dismiss}
+                />
+              </ScreenBarSlots>
             </main>
           )}
           <BuddyAside />

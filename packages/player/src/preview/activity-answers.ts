@@ -2,6 +2,7 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
+import { mapRegions } from "@zoonk/core/library/activities/map-regions";
 
 const PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 
@@ -111,6 +112,12 @@ function missedInteraction(
 
 /** A template whose answer is one pick has no part to drop: its miss is another pick. */
 function missedPick(content: ActivityStepContent): ActivityAnswer | null {
+  if (content.template === "mapExplorer" && content.fields.target) {
+    const { baseMapId, target } = content.fields;
+    const other = mapRegions(baseMapId).find(({ id }) => !target.ids.includes(id));
+    return other ? { ids: [other.id, ...target.ids.slice(1)], kind: "selection" } : null;
+  }
+
   if (content.template === "codeTracer") {
     const right = activityAnswer(content);
     const taken = right?.kind === "assignment" ? right.pairs["0"] : null;

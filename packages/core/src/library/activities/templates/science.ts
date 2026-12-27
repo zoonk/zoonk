@@ -36,7 +36,8 @@ export const processOrderTemplate = defineActivityTemplate({
   id: "processOrder",
   needsData: false,
   presentation: {
-    exercise: "Shuffled pieces with text and icons.",
+    exercise:
+      "Shuffled steps. The learner taps what comes next. One tapped too early shows its why, so each why says what has to be there first.",
     result: "Correct sequence and comparison with submitted order.",
   },
   verify: (fields) =>

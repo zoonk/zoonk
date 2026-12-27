@@ -6,17 +6,17 @@ import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId, useState } from "react";
+import { ActivityBarAction } from "../../activities/_components/activity-bar-action";
 import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { type DrawingRun } from "../../drawings/use-drawing-run";
 import { isDrawnDone } from "../_utils/drawn-steps";
+import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
 import { DrawnFigure, DrawnPicture } from "./drawn-figure";
 import { getPlace, movePicture, playPlace, slowDown } from "./drawn-frames";
-import { DrawnPlayAction } from "./drawn-play-action";
-import { DrawnResult } from "./drawn-result";
 import { DrawnTask } from "./drawn-task";
 import {
   type Attempt,
@@ -131,7 +131,7 @@ export function DrawnTry({
       </InteractiveStepLayout>
 
       {isSaid && answer && (
-        <DrawnResult
+        <TryResult
           isReplaying={stage === "replaying"}
           line={answer.line}
           onReplay={film.some((frame) => frame.picture !== picture) ? replay : undefined}
@@ -141,9 +141,9 @@ export function DrawnTry({
       )}
 
       {!isDone && (
-        <DrawnPlayAction disabled={isFilmOn} onPress={tryIt}>
+        <ActivityBarAction plays disabled={isFilmOn} onPress={tryIt}>
           {press}
-        </DrawnPlayAction>
+        </ActivityBarAction>
       )}
     </>
   );

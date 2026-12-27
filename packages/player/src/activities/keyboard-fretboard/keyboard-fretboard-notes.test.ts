@@ -2,17 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   answeringMarks,
   checkedMarks,
-  keyboardHeading,
+  fillSlot,
   pitchesToNotes,
+  pressPitch,
   targetPitches,
   targetSound,
-  togglePitch,
   voicingFor,
   voicingPitches,
 } from "./keyboard-fretboard-notes";
 
 const cMinor = { kind: "chord", quality: "minor", root: "C" } as const;
-const cMajor = { kind: "chord", quality: "major", root: "C" } as const;
 
 describe("keyboard notes", () => {
   it("reads chord and note targets as pitch classes", () => {
@@ -31,18 +30,33 @@ describe("keyboard notes", () => {
     expect(targetSound(target).map((event) => event.midi)).toStrictEqual([67, 60, 60, 52, 50]);
   });
 
-  it("toggles keys and names the answer for grading", () => {
-    expect(togglePitch([0, 4, 7], 4)).toStrictEqual([0, 7]);
-    expect(togglePitch([0, 7], 3)).toStrictEqual([0, 3, 7]);
+  it("changes only the asked note, whichever keys were tried before", () => {
+    const change = { start: [0, 4, 7], target: [0, 3, 7] };
+
+    expect(pressPitch({ ...change, pitch: 2, pitches: [0, 4, 7] })).toHaveLength(3);
+    expect(pressPitch({ ...change, pitch: 3, pitches: [2, 4, 7] })).toStrictEqual([0, 3, 7]);
+    expect(pressPitch({ ...change, pitch: 4, pitches: [0, 4, 7] })).toStrictEqual([0, 7]);
+    expect(pressPitch({ ...change, pitch: 3, pitches: [0, 7] })).toStrictEqual([0, 3, 7]);
+  });
+
+  it("never leaves a chord with more keys than it has", () => {
+    expect(
+      pressPitch({ pitch: 11, pitches: [0, 4, 7], start: [], target: [7, 11, 2] }),
+    ).toStrictEqual([4, 7, 11]);
+  });
+
+  it("puts a note where another was taken out of the tune", () => {
+    expect(fillSlot([0, null, 7], 4)).toStrictEqual([0, 4, 7]);
     expect(pitchesToNotes([0, 3, 7])).toStrictEqual(["C4", "D#4", "G4"]);
   });
 
-  it("marks kept, new and removed notes, then right, wrong and missing ones", () => {
-    expect(answeringMarks({ pressed: [0, 3, 7], start: [0, 4, 7] })).toStrictEqual(
+  it("marks only what a try got wrong, then right, wrong and missing ones", () => {
+    expect(
+      answeringMarks({ missed: true, pressed: [0, 2, 7], start: [0, 4, 7], target: [0, 3, 7] }),
+    ).toStrictEqual(
       new Map([
-        [64, "removed"],
         [60, "kept"],
-        [63, "new"],
+        [62, "wrong"],
         [67, "kept"],
       ]),
     );
@@ -65,27 +79,5 @@ describe("guitar shapes for the keys", () => {
     expect(shape).toStrictEqual([null, 3, 1, 0, 1, 3]);
     expect(voicingPitches(shape ?? [])).toStrictEqual([0, 3, 7]);
     expect(voicingFor([])).toBeNull();
-  });
-});
-
-describe(keyboardHeading, () => {
-  const change = {
-    check: { kind: "interaction" },
-    fields: { start: cMajor, target: cMinor },
-  } as const;
-
-  it("never names the target while the learner builds it, even once the keys match it", () => {
-    expect(keyboardHeading({ content: change, phase: "answering", shown: [0, 3, 7] })).toBe(
-      "yours",
-    );
-
-    expect(keyboardHeading({ content: change, phase: "answering", shown: [0, 7] })).toBe("yours");
-  });
-
-  it("keeps a sound heard by ear unnamed until it's revealed", () => {
-    const byEar = { check: { kind: "choice" }, fields: { byEar: true, target: cMinor } } as const;
-
-    expect(keyboardHeading({ content: byEar, phase: "answering", shown: [] })).toBe("byEar");
-    expect(keyboardHeading({ content: byEar, phase: "checked", shown: [0, 3, 7] })).toBe("target");
   });
 });

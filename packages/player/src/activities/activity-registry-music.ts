@@ -10,7 +10,6 @@ export const musicRenderers: ActivityRendererMap<
   "keyboardFretboard" | "notationPlayer" | "play" | "rhythmTapper"
 > = {
   keyboardFretboard: defineActivityRenderer({
-    badge: ({ fields }) => (fields.byEar ? "earTraining" : null),
     explain: {
       load: () =>
         import("./keyboard-fretboard/keyboard-fretboard-explain").then(
@@ -26,6 +25,7 @@ export const musicRenderers: ActivityRendererMap<
       import("./keyboard-fretboard/keyboard-fretboard-activity").then(
         (module) => module.KeyboardFretboardActivity,
       ),
+    saysMiss: true,
     template: "keyboardFretboard",
   }),
   notationPlayer: defineActivityRenderer({
@@ -52,11 +52,11 @@ export const musicRenderers: ActivityRendererMap<
     template: "play",
   }),
   rhythmTapper: defineActivityRenderer({
-    badge: "tapAlong",
     load: () =>
       import("./rhythm-tapper/rhythm-tapper-activity").then(
         (module) => module.RhythmTapperActivity,
       ),
+    saysMiss: true,
     template: "rhythmTapper",
   }),
 };

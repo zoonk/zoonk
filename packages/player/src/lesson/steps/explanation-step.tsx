@@ -7,9 +7,8 @@ import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Suspense, use, useId } from "react";
-import { ActivityBadge } from "../../activities/_components/activity-badge";
 import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
-import { ActivityExplore, exploreBadge } from "../../activities/activity-explore";
+import { ActivityExplore } from "../../activities/activity-explore";
 import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
@@ -41,7 +40,6 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
   const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
   const explored = !applied && content.explore ? content.explore : null;
-  const badge = explored ? exploreBadge(explored) : null;
 
   return (
     <PlayerReadScene className="gap-5 sm:gap-6">
@@ -50,11 +48,6 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
-            {badge && (
-              <div className="mb-3 empty:hidden">
-                <ActivityBadge kind={badge} over={[content.title ?? "", content.text]} />
-              </div>
-            )}
             {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
             {content.tip ? (
               <GrammarTipSteps tip={content.tip} />

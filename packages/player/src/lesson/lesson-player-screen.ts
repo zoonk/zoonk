@@ -1,6 +1,7 @@
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
+import { answersOnTouch, isHandsOn, isShownFirst } from "../activities/_utils/hands-on-tools";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { partSegments, readPlayWork } from "../activities/play/play-progress";
 import { awaitsDrawnPlay, getFirstTaps, isDrawnBoard } from "./_utils/drawn-steps";
@@ -71,6 +72,9 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
   return "continue";
 }
 
+/** Tools whose last move is the answer. */
+const SELF_CHECKING: ReadonlySet<string> = new Set(["codeRunner", "codeTracer", "processOrder"]);
+
 /** A reply is sent; a board checked pair by pair or code the learner runs checks itself, so its action waits as Continue. */
 function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   if (step.kind === "activity" && step.content.check.kind === "explore") {
@@ -84,7 +88,8 @@ function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   const selfChecks =
     checksEachPair(step) ||
     isDrawnBoard(step) ||
-    (step.kind === "activity" && step.content.template === "codeRunner");
+    (step.kind === "activity" &&
+      (SELF_CHECKING.has(step.content.template) || answersOnTouch(step.content)));
 
   return selfChecks ? "continue" : "check";
 }
@@ -98,7 +103,8 @@ const CONTINUE: LessonPrimaryAction = {
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
   if (practicePlace(state, step)?.view === "bridge") {
-    return { action: "startPractice", busy: false, disabled: false, label: "start" };
+    const label = step.kind === "activity" && isHandsOn(step.content) ? "continue" : "start";
+    return { action: "startPractice", busy: false, disabled: false, label };
   }
 
   const answer = state.answers[step.id];
@@ -144,6 +150,11 @@ function getPrimaryAction(
 
   if (state.phase === "feedback") {
     return CONTINUE;
+  }
+
+  // Where touching is the answer, touching again is the next try: there's nothing to press first.
+  if (state.missedTry && step.kind === "activity" && answersOnTouch(step.content)) {
+    return { ...CONTINUE, action: "check", disabled: true };
   }
 
   if (state.missedTry) {
@@ -250,7 +261,7 @@ export function getSegments(state: LessonPlayerState): TaskSegment[] {
   return endsOnMap(state) ? [...screens, getMapSegment(state)] : screens;
 }
 
-/** A practice's exercise is one segment, and a set played on an instrument one for each of its parts. */
+/** The work is one segment and its result lands on it, and a set played on an instrument one for each of its parts. */
 function exerciseSegments(
   state: LessonPlayerState,
   step: Extract<PlayableLibraryStep, { kind: "activity" }>,
@@ -290,17 +301,17 @@ export function getHeaderSegments(
 
     const exercise = exerciseSegments(state, step, segment);
 
+    if (!isShownFirst(step.content)) {
+      return exercise;
+    }
+
     if (segment === "ahead") {
-      return ["ahead", ...exercise, "ahead"];
+      return ["ahead", ...exercise];
     }
 
-    if (segment === "current") {
-      return practicePlace(state, step)?.view === "bridge"
-        ? ["current", ...exercise.map(() => "ahead" as const), "ahead"]
-        : ["done", ...exercise, "ahead"];
-    }
-
-    return ["done", ...exercise, index === state.position && !isAtEnd(state) ? "current" : "done"];
+    return segment === "current" && practicePlace(state, step)?.view === "bridge"
+      ? ["current", ...exercise.map(() => "ahead" as const)]
+      : ["done", ...exercise];
   });
 }
 

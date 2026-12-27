@@ -3,15 +3,8 @@
 import { getExploreExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
-import { type ActivityBadgeKind } from "./_components/activity-badge";
 import { noAnswer, toCanvasContent } from "./_utils/explore-canvas";
-import { activityRenderers } from "./activity-registry";
 import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
-
-/** The chip an activity carries as a question, for the screen that explores it to show over its heading. */
-export function exploreBadge(content: ExploreActivityContent): ActivityBadgeKind | null {
-  return activityRenderers[content.template].badge(toCanvasContent(content));
-}
 
 /** The panel's tint is see-through, so on a reading screen's dotted paper it gets a plain ground. */
 export function ActivityExplore({

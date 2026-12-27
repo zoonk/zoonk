@@ -6,14 +6,15 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { getHourFormatter } from "@zoonk/utils/date-format";
 import { niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
+import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import {
   ActivityPlot,
   ActivityPlotBand,
-  ActivityPlotDot,
   ActivityPlotGridY,
-  ActivityPlotLabel,
   ActivityPlotLine,
 } from "../_components/activity-plot";
 import { ActivityPlotAxisX } from "../_components/activity-plot-axis";
@@ -22,6 +23,7 @@ import { computeActivityValue } from "../_utils/compute-activity-value";
 import { hidesAskedTotal } from "../_utils/hides-asked-total";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { SpanMarks } from "./span-marks";
 
 const selectedSchema = z.array(z.string());
 
@@ -29,8 +31,6 @@ type ChartReaderProps = ActivityRendererProps<"chartReader">;
 type Fields = ChartReaderProps["content"]["fields"];
 
 const PLOT_HEIGHT = 184;
-const ENDPOINT_RADIUS = 4.5;
-const DELTA_OFFSET = -12;
 const PLAIN_NUMBER_LIMIT = 10_000;
 
 function isPlainAxis(values: readonly number[]): boolean {
@@ -81,18 +81,53 @@ function pointAt(fields: Fields, x: number): number {
   return fields.points.find((point) => point.x === x)?.y ?? 0;
 }
 
+/** The spans a screen marks on the line, and the ones whose change it also says. */
+function spansOf({
+  content,
+  isShown,
+  phase,
+  selected,
+}: Pick<ChartReaderProps, "content" | "phase"> & {
+  /** The learner pressed to see a span measured, before their own. */
+  isShown: boolean;
+  selected: readonly string[];
+}) {
+  const { fields } = content;
+  const targetId = askedSpan(content);
+
+  if (isShown) {
+    const example = fields.spans.find(({ id }) => id !== targetId);
+    return { measured: example ? [example] : [], shown: example ? [example] : [] };
+  }
+
+  // With one span asked about, it's already marked: finding it was never the work.
+  if (phase !== "explore" && targetId !== null) {
+    const asked = fields.spans.filter(({ id }) => id === targetId);
+    return { measured: phase === "checked" ? asked : [], shown: asked };
+  }
+
+  const shown = fields.spans.filter(({ id }) => selected.includes(id));
+  return { measured: hidesAskedTotal({ check: content.check, phase }) ? [] : shown, shown };
+}
+
 /**
- * Measuring a span marks it and its two readings; the learner works out the change, so the
- * measure itself waits for the check, whether the question is typed or chosen. Checked, only the
- * asked span is measured; exploring, every span the learner picks is.
+ * A line chart. Before the question the learner watches one of its spans measured (`preview`).
+ * Then the span asked about is marked with what the line reads at each end, and working out the
+ * change is theirs, so the measure waits for the check.
  */
-export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProps) {
+export function ChartReaderActivity({
+  content,
+  labelId,
+  phase,
+  preview = false,
+}: ChartReaderProps) {
   const t = useExtracted();
   const format = useFormatNumber();
   const formatMeasure = useFormatMeasure(content);
   const space = useSentenceSpace();
   const { fields } = content;
   const [selected, setSelected] = usePracticeState<string[]>("selected", selectedSchema, []);
+  const [isMeasured, setIsMeasured] = useState(false);
   const isChecked = phase === "checked";
   const xs = fields.points.map((point) => point.x);
   const xDomain = [Math.min(...xs), Math.max(...xs)] as const;
@@ -121,13 +156,10 @@ export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProp
     );
   }
 
-  const shownSpans = fields.spans.filter(
-    (span) => selected.includes(span.id) || (isChecked && span.id === targetId),
-  );
-
-  const measuredSpans = hidesAskedTotal({ check: content.check, phase })
-    ? []
-    : shownSpans.filter((span) => !isChecked || targetId === null || span.id === targetId);
+  const { measured: measuredSpans, shown: shownSpans } =
+    preview && !isMeasured
+      ? { measured: [], shown: [] }
+      : spansOf({ content, isShown: preview, phase, selected });
 
   const measuredIds = new Set(measuredSpans.map((span) => span.id));
 
@@ -171,53 +203,57 @@ export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProp
           const value = measuredIds.has(span.id) ? measure(span.id) : null;
 
           return (
-            <g key={span.id}>
-              <ActivityPlotDot
-                className="fill-viz-secondary"
-                radius={ENDPOINT_RADIUS}
-                x={span.from}
-                y={pointAt(fields, span.from)}
-              />
-              <ActivityPlotDot
-                className="fill-viz-secondary"
-                radius={ENDPOINT_RADIUS}
-                x={span.to}
-                y={pointAt(fields, span.to)}
-              />
-              {value !== null && (
-                <ActivityPlotLabel
-                  anchor="middle"
-                  className="fill-viz-secondary text-xs"
-                  dy={DELTA_OFFSET}
-                  x={(span.from + span.to) / 2}
-                  y={Math.max(pointAt(fields, span.from), pointAt(fields, span.to))}
-                >
-                  {formatMeasure(value)}
-                </ActivityPlotLabel>
-              )}
-            </g>
+            <SpanMarks
+              change={value === null ? null : formatMeasure(value)}
+              key={span.id}
+              reading={reading}
+              span={span}
+              yAt={(x) => pointAt(fields, x)}
+            />
           );
         })}
       </ActivityPlot>
 
-      <ActivitySelectGrid label={t("Parts of the chart to measure")}>
-        {fields.spans.map((span) => (
-          <ActivitySelectGridItem
-            className="items-end"
-            disabled={isChecked}
-            isSelected={selected.includes(span.id)}
-            key={span.id}
-            onToggle={() => handleToggle(span.id)}
-          >
-            {span.label}
-            <span className="text-muted-foreground mt-1 block text-xs">
-              {reading(span.from)}
-              {" → "}
-              {reading(span.to)}
-            </span>
-          </ActivitySelectGridItem>
+      {!preview && (phase === "explore" || targetId === null) && (
+        <ActivitySelectGrid label={t("Parts of the chart to measure")}>
+          {fields.spans.map((span) => (
+            <ActivitySelectGridItem
+              className="items-end"
+              disabled={isChecked}
+              isSelected={selected.includes(span.id)}
+              key={span.id}
+              onToggle={() => handleToggle(span.id)}
+            >
+              {span.label}
+              <span className="text-muted-foreground mt-1 block text-xs">
+                {reading(span.from)}
+                {" → "}
+                {reading(span.to)}
+              </span>
+            </ActivitySelectGridItem>
+          ))}
+        </ActivitySelectGrid>
+      )}
+
+      {preview && !isMeasured && (
+        <ActivityBarAction onPress={() => setIsMeasured(true)} plays>
+          {t({
+            description:
+              "Shows how something is measured on a chart, before the learner does the next one.",
+            message: "Show me",
+          })}
+        </ActivityBarAction>
+      )}
+
+      {preview &&
+        measuredSpans.map(({ from, id, label, to }) => (
+          <TryResult
+            key={id}
+            line={`${reading(from)} → ${reading(to)}`}
+            tone="neutral"
+            word={`${label}: ${formatMeasure(measure(id) ?? 0)}`}
+          />
         ))}
-      </ActivitySelectGrid>
 
       <ActivityTextAlternative>
         {t("A line chart of {y} by {x}, from {start} at {firstX} to {end} at {lastX}.", {

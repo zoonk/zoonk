@@ -2,7 +2,7 @@ import { act } from "@testing-library/react";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { openActivity, pressOnPage } from "../_test-utils/activity-player";
+import { expectVerdict, openActivity, pressOnPage } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { RetainedLesson } from "../_test-utils/retained-lesson";
 import { runInSandbox } from "../activities/_sandbox/sandbox-host";
@@ -14,12 +14,8 @@ vi.mock("../activities/_sandbox/sandbox-host", () => ({
   warmUpSandbox: vi.fn(async () => true),
 }));
 
-function submitButton(template: "codeRunner" | "sqlPlayground") {
-  return page.getByRole("button", {
-    exact: true,
-    name: template === "codeRunner" ? "Continue" : "Check",
-  });
-}
+/** What a run printed or returned, on the screen or in the result's table. */
+const printed = (text: string) => page.getByText(text, { exact: true });
 
 describe("output belongs to the editor revision that ran", () => {
   beforeEach(() => vi.mocked(runInSandbox).mockReset());
@@ -86,7 +82,7 @@ describe("output belongs to the editor revision that ran", () => {
       await expect.element(run).toHaveAttribute("aria-busy", "true");
       await expect.element(run).toBeDisabled();
 
-      await expect.element(submitButton(template)).toBeDisabled();
+      expect(printed("old").query()).toBeNull();
 
       await act(async () => {
         vi.mocked(runInSandbox).mock.calls[1]?.[0].onMessage({
@@ -100,12 +96,12 @@ describe("output belongs to the editor revision that ran", () => {
         await current.promise;
       });
 
-      await expect.element(submitButton(template)).toBeEnabled();
+      await expect.element(printed("new")).toBeVisible();
     },
   );
 
   it.each(["codeRunner", "sqlPlayground"] as const)(
-    "a departed %s run cannot clear a new answer after returning",
+    "a departed %s run cannot replace a new result after returning",
     async (template) => {
       const pending = Promise.withResolvers<Awaited<ReturnType<typeof runInSandbox>>>();
 
@@ -149,18 +145,19 @@ describe("output belongs to the editor revision that ran", () => {
 
       await page.getByRole("button", { exact: true, name: "Run" }).click();
 
-      await expect.element(submitButton(template)).toBeEnabled();
+      await expect.element(printed("new")).toBeVisible();
 
       await act(async () => {
         pending.resolve({ status: "done", table: { columns: ["name"], rows: [["old"]] } });
         await pending.promise;
       });
 
-      await expect.element(submitButton(template)).toBeEnabled();
+      await expect.element(printed("new")).toBeVisible();
+      expect(printed("old").query()).toBeNull();
     },
   );
 
-  it("editing pending code leaves its late output stale until the current code runs", async () => {
+  it("code edited while it runs never gets the old run's output or verdict", async () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<typeof runInSandbox>>>();
 
     vi.mocked(runInSandbox)
@@ -198,27 +195,17 @@ describe("output belongs to the editor revision that ran", () => {
       await pending.promise;
     });
 
-    await expect
-      .element(page.getByText("You changed the code. Run it again to see the new output."))
-      .toBeVisible();
-
-    const line = page.getByRole("textbox", { name: "Line 1, yours to edit" });
-    await line.fill('console.log("old");');
-
-    await expect
-      .element(page.getByRole("button", { exact: true, name: "Continue" }))
-      .toBeDisabled();
-
-    await line.fill('console.log("new");');
+    await expect.element(page.getByRole("button", { exact: true, name: "Run" })).toBeEnabled();
+    expect(page.getByText("Correct!").query()).toBeNull();
 
     await page.getByRole("button", { exact: true, name: "Run" }).click();
+    await expectVerdict("Correct!");
 
-    await expect.element(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
     expect(vi.mocked(runInSandbox).mock.calls[1]?.[0].payload.code).toBe('console.log("new");');
   });
 
   it.each(["typing", "snippet"] as const)(
-    "%s during a pending query keeps its late rows stale",
+    "%s during a pending query keeps its late rows off the screen",
     async (edit) => {
       const pending = Promise.withResolvers<Awaited<ReturnType<typeof runInSandbox>>>();
 
@@ -242,15 +229,14 @@ describe("output belongs to the editor revision that ran", () => {
         await pending.promise;
       });
 
-      await expect
-        .element(page.getByText("You changed the query. Run it again to see the new result."))
-        .toBeVisible();
+      const run = page.getByRole("button", { exact: true, name: "Run" });
 
-      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+      await expect.element(run).toBeEnabled();
+      expect(printed("old").query()).toBeNull();
 
-      await page.getByRole("button", { exact: true, name: "Run" }).click();
+      await run.click();
 
-      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
+      await expect.element(printed("new")).toBeVisible();
     },
   );
 });

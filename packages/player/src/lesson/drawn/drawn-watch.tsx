@@ -2,16 +2,16 @@
 
 import { type DrawnExplanationOf } from "@zoonk/core/library/drawings/drawn-contract";
 import { useId, useState } from "react";
+import { ActivityBarAction } from "../../activities/_components/activity-bar-action";
 import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { getEndPicture } from "../../drawings/_utils/painted-shapes";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { isDrawnDone } from "../_utils/drawn-steps";
+import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
 import { DrawnPicture } from "./drawn-figure";
 import { getPlace, movePicture, playWatch } from "./drawn-frames";
-import { DrawnPlayAction } from "./drawn-play-action";
-import { DrawnResult } from "./drawn-result";
 import { DrawnTelling } from "./drawn-telling";
 import { useLessonDrawing } from "./use-lesson-drawing";
 
@@ -78,7 +78,7 @@ export function DrawnWatch({
       </DrawnTelling>
 
       {isDone ? (
-        <DrawnResult
+        <TryResult
           isReplaying={isPlaying}
           line={after}
           onReplay={play}
@@ -86,9 +86,9 @@ export function DrawnWatch({
           word={word}
         />
       ) : (
-        <DrawnPlayAction disabled={isPlaying} onPress={play}>
+        <ActivityBarAction plays disabled={isPlaying} onPress={play}>
           {press}
-        </DrawnPlayAction>
+        </ActivityBarAction>
       )}
     </>
   );

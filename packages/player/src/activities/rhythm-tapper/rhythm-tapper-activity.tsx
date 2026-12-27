@@ -5,83 +5,144 @@ import {
   rhythmStepMs,
   rhythmTapTimes,
 } from "@zoonk/core/library/activities/templates/_utils/music";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
+import { TryResult } from "../../lesson/feedback/try-result";
+import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { expectedInteraction } from "../_utils/activity-expected";
+import { ListenAction, ListenAgain } from "../_components/listen-action";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { RhythmControls, RhythmStatus } from "./rhythm-controls";
-import { RhythmDelayCalibration } from "./rhythm-delay-calibration";
-import { RhythmFeedback } from "./rhythm-feedback";
 import { RhythmGrid } from "./rhythm-grid";
-import { rhythmResults } from "./rhythm-results";
+import { type HitResult, rhythmResults, worstHit } from "./rhythm-results";
 import { RhythmTapPad } from "./rhythm-tap-pad";
-import { useDeviceDelay } from "./use-device-delay";
 import { useRhythmRun } from "./use-rhythm-run";
 import { useSpaceToTap } from "./use-space-to-tap";
 
 type RhythmTapperProps = ActivityRendererProps<"rhythmTapper">;
 
-function tapResults({
-  deviceDelayMs,
-  expected,
-  fields,
-  taps,
-}: {
-  deviceDelayMs?: number;
-  expected: RhythmTapperProps["expected"];
-  fields: RhythmTapperProps["content"]["fields"];
-  taps: readonly number[];
-}) {
-  const expectedMs = expectedInteraction(expected, "rhythm")?.tapTimesMs ?? rhythmTapTimes(fields);
-
-  return rhythmResults({
-    beatMs: rhythmStepMs(fields) * fields.stepsPerBeat,
-    deviceDelayMs,
-    expectedMs,
-    tapsMs: taps,
-    toleranceMs: fields.toleranceMs,
-  });
+function nothing() {
+  return null;
 }
 
-function RhythmTapperRun({
-  deviceDelayMs,
-  onCalibrate,
-  props,
-}: {
-  deviceDelayMs?: number;
-  onCalibrate: () => void;
-  props: RhythmTapperProps;
-}) {
+/** What the taps did, in words: how many were on the beat, and the one furthest from it. */
+function useTryWords(hits: readonly HitResult[]) {
   const t = useExtracted();
-  const { answer, content, expected, labelId, onAnswerChange, phase } = props;
+  const onTime = hits.filter((hit) => hit.status === "onTime").length;
+  const worst = worstHit(hits);
+  const tap = String((worst?.index ?? 0) + 1);
+
+  const lines = {
+    early: t({
+      description: "A tap is one beat the learner taps in a rhythm activity.",
+      message: "Tap {tap} came early. Wait a little longer before it.",
+      values: { tap },
+    }),
+    late: t({
+      description: "A tap is one beat the learner taps in a rhythm activity.",
+      message: "Tap {tap} came late. Go a little sooner.",
+      values: { tap },
+    }),
+    missed: t({
+      description: "A tap is one beat the learner taps in a rhythm activity.",
+      message: "Tap {tap} was missed.",
+      values: { tap },
+    }),
+    onTime: null,
+  };
+
+  return {
+    line: worst && lines[worst.hit.status],
+    word: t({
+      description: "A tap is one beat the learner taps in a rhythm activity.",
+      message: "{onTime} of {total, plural, =0 {# taps} one {# tap} other {# taps}} on time.",
+      values: { onTime: String(onTime), total: hits.length },
+    }),
+  };
+}
+
+/** The rhythm to hear, each of its hits lighting as it sounds. */
+function ShownRhythm({ content: { fields }, labelId }: RhythmTapperProps) {
+  const t = useExtracted();
+  const [hasHeard, setHasHeard] = useState(false);
+  const run = useRhythmRun({ fields, onFinish: nothing });
+  const isListening = run.phase === "listening";
+  const isDone = hasHeard && !isListening;
+
+  async function listen() {
+    await run.start("listen");
+    setHasHeard(true);
+  }
+
+  return (
+    <ActivityCanvas labelId={labelId}>
+      <RhythmGrid
+        pattern={fields.pattern}
+        position={run.position}
+        results={null}
+        rounds={1}
+        stepsPerBeat={fields.stepsPerBeat}
+      />
+      {isDone ? (
+        <TryResult
+          onReplay={() => void listen()}
+          tone="neutral"
+          word={t({
+            description: "How many times a rhythm is tapped, once the learner has heard it.",
+            message: "{count, plural, one {# tap} other {# taps}}",
+            values: { count: rhythmHitSteps(fields.pattern).length },
+          })}
+        />
+      ) : (
+        <ListenAction busy={isListening} onPress={() => void listen()} />
+      )}
+    </ActivityCanvas>
+  );
+}
+
+/**
+ * A rhythm to tap over a click. A round starts from the bar, and when it ends each tap lands on the
+ * grid where it was heard, so the learner sees which came early or late.
+ */
+function TappedRhythm({
+  answer,
+  content,
+  labelId,
+  missed = false,
+  onAnswerChange,
+  phase,
+}: RhythmTapperProps) {
+  const t = useExtracted();
   const { fields } = content;
   const isChecked = phase === "checked";
   const padRef = useRef<HTMLButtonElement>(null);
+  const check = useCheckWhenAnswered(answer);
 
   const run = useRhythmRun({
     fields,
-    onFinish: (taps) =>
-      onAnswerChange(
-        taps.length > 0
-          ? {
-              kind: "rhythm",
-              tapTimesMs: taps,
-              ...(deviceDelayMs === undefined ? {} : { deviceDelayMs }),
-            }
-          : null,
-      ),
+    onFinish: (taps) => {
+      if (taps.length > 0) {
+        onAnswerChange({ kind: "rhythm", tapTimesMs: taps });
+        check();
+      }
+    },
   });
 
   const isRunning = run.phase === "countIn" || run.phase === "tapping";
   const isBusy = isRunning || run.phase === "listening";
-  const saved = (run.phase === "idle" || run.phase === "done") && answer?.kind === "rhythm";
 
-  const results = saved
-    ? tapResults({ deviceDelayMs: answer.deviceDelayMs, expected, fields, taps: answer.tapTimesMs })
-    : null;
+  const results =
+    !isBusy && answer?.kind === "rhythm"
+      ? rhythmResults({
+          beatMs: rhythmStepMs(fields) * fields.stepsPerBeat,
+          deviceDelayMs: answer.deviceDelayMs,
+          expectedMs: rhythmTapTimes(fields),
+          tapsMs: answer.tapTimesMs,
+          toleranceMs: fields.toleranceMs,
+        })
+      : null;
+
+  const words = useTryWords(results?.hits ?? []);
 
   useSpaceToTap({ enabled: isRunning && !isChecked, onTap: run.tap });
 
@@ -91,16 +152,8 @@ function RhythmTapperRun({
     padRef.current?.focus();
   }
 
-  const hits = rhythmHitSteps(fields.pattern).map((step) => String(step + 1));
-
   return (
     <ActivityCanvas className="gap-4" labelId={labelId}>
-      <RhythmStatus
-        round={run.phase === "tapping" && run.position ? run.position.round + 1 : null}
-        rounds={fields.rounds}
-        tempo={fields.tempo}
-      />
-
       <RhythmGrid
         pattern={fields.pattern}
         position={run.position}
@@ -109,40 +162,31 @@ function RhythmTapperRun({
         stepsPerBeat={fields.stepsPerBeat}
       />
 
-      <div className="min-h-10">
-        {results && <RhythmFeedback extraTaps={results.extraTaps} hits={results.hits} />}
-      </div>
+      <RhythmTapPad
+        isActive={isRunning && !isChecked}
+        isCountingIn={run.phase === "countIn"}
+        onTap={run.tap}
+        ref={padRef}
+      />
 
-      {/* Checked, the pad and what's under it keep their room, so the count above them holds still. */}
-      <div className={cn("flex flex-col gap-4", isChecked && "invisible")} inert={isChecked}>
-        <RhythmTapPad
-          isActive={isRunning}
-          isCountingIn={run.phase === "countIn"}
-          onTap={run.tap}
-          ref={padRef}
-        />
-
-        <div className={cn(isBusy && "invisible")} inert={isBusy}>
-          <RhythmControls
-            hasTried={saved}
-            onCalibrate={onCalibrate}
-            onListen={() => void run.start("listen")}
-            onStart={() => void startTapping()}
-          />
-        </div>
-      </div>
-
-      {!isChecked && answer === null && (
-        <ActivityBarAction disabled={isBusy} onPress={() => void startTapping()}>
-          {t("Start tapping")}
-        </ActivityBarAction>
+      {!isChecked && (
+        <>
+          {!isBusy && <ListenAgain onPress={() => void run.start("listen")} />}
+          <ActivityBarAction disabled={isBusy} onPress={() => void startTapping()} plays>
+            {t("Start tapping")}
+          </ActivityBarAction>
+        </>
       )}
+
+      {missed && results && <TryResult line={words.line} word={words.word} />}
 
       <ActivityTextAlternative>
         {t(
           "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat.",
           {
-            hits: hits.join(", "),
+            hits: rhythmHitSteps(fields.pattern)
+              .map((step) => String(step + 1))
+              .join(", "),
             length: String(fields.pattern.length),
             perBeat: String(fields.stepsPerBeat),
           },
@@ -153,54 +197,5 @@ function RhythmTapperRun({
 }
 
 export function RhythmTapperActivity(props: RhythmTapperProps) {
-  if (props.preview) {
-    const { pattern, rounds, stepsPerBeat } = props.content.fields;
-
-    return (
-      <RhythmGrid
-        pattern={pattern}
-        position={null}
-        results={null}
-        rounds={rounds}
-        stepsPerBeat={stepsPerBeat}
-      />
-    );
-  }
-
-  return <RhythmExercise {...props} />;
-}
-
-function RhythmExercise(props: RhythmTapperProps) {
-  const device = useDeviceDelay();
-  const [isCalibrating, setIsCalibrating] = useState(false);
-  const isChecked = props.phase === "checked";
-  const needsFirstCalibration = device.delay.status === "unset" && props.answer?.kind !== "rhythm";
-
-  if (!isChecked && (isCalibrating || needsFirstCalibration)) {
-    return (
-      <ActivityCanvas className="gap-4" labelId={props.labelId}>
-        <RhythmDelayCalibration
-          onDone={(delayMs) => {
-            device.save(delayMs);
-            setIsCalibrating(false);
-          }}
-          onSkip={() => {
-            device.skip();
-            setIsCalibrating(false);
-          }}
-        />
-      </ActivityCanvas>
-    );
-  }
-
-  return (
-    <RhythmTapperRun
-      deviceDelayMs={device.delay.status === "set" ? device.delay.delayMs : undefined}
-      onCalibrate={() => {
-        props.onAnswerChange(null);
-        setIsCalibrating(true);
-      }}
-      props={props}
-    />
-  );
+  return props.preview ? <ShownRhythm {...props} /> : <TappedRhythm {...props} />;
 }

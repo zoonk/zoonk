@@ -7,10 +7,11 @@ import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
 import { Suspense, useId, useLayoutEffect } from "react";
 import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
+import { isHandsOn } from "../../activities/_utils/hands-on-tools";
 import { ActivityStep } from "../../activities/activity-step";
 import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
 import { InteractiveStepLayout } from "../../components/step-layouts";
-import { PlayerInteractionContext } from "../../player-context";
+import { PlayerInteractionContext, usePlayerInteractionState } from "../../player-context";
 import {
   LessonStepPicture,
   useHasStepPicture,
@@ -26,6 +27,10 @@ export const practiceView = createOnDemand(() => import("./practice-view"));
 
 type Props = React.ComponentProps<typeof PracticeView>;
 
+/** A tool that's only watched is part of the page: the panel says hands go there. */
+const WATCHED_CLASS =
+  "*:data-[slot=activity-canvas]:rounded-none *:data-[slot=activity-canvas]:bg-transparent *:data-[slot=activity-canvas]:p-0";
+
 function PracticeBridge({
   content,
   picture,
@@ -34,11 +39,14 @@ function PracticeBridge({
 }: Pick<Props, "content" | "picture" | "recap" | "score">) {
   const t = useExtracted();
   const labelId = useId();
+  const interaction = usePlayerInteractionState();
   const bridge = content.practice?.bridge;
 
   if (!bridge) {
     return null;
   }
+
+  const isWatched = isHandsOn(content);
 
   return (
     <InteractiveStepLayout>
@@ -46,7 +54,7 @@ function PracticeBridge({
         support={
           <>
             <div className="flex flex-col gap-2">
-              <Eyebrow>{t("In practice")}</Eyebrow>
+              {!isWatched && <Eyebrow>{t("In practice")}</Eyebrow>}
               <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
             </div>
             <LessonBody>{bridge.text}</LessonBody>
@@ -55,8 +63,8 @@ function PracticeBridge({
         }
       >
         {picture}
-        <PlayerInteractionContext value="paused">
-          <div inert>
+        <PlayerInteractionContext value={isWatched ? interaction : "paused"}>
+          <div className={isWatched ? WATCHED_CLASS : undefined} inert={!isWatched}>
             <CanvasBoundary>
               <BrowserCanvas
                 preview

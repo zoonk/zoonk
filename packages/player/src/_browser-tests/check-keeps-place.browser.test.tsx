@@ -45,23 +45,6 @@ const MOVES_ON_PURPOSE: readonly {
     reason: "a wrong ending stays in its cell, struck through, with the right form under it",
     within: "tbody td:last-child",
   },
-  {
-    entries: /^activity-processOrder$/u,
-    reason: "the steps slide into the right order, in a list that keeps its size",
-    within: "[data-slides]",
-  },
-  {
-    entries: /^activity-timeline$/u,
-    reason: "the events land on their real dates on the line, which keeps its size",
-    within: "[data-slot=timeline-track]",
-  },
-  {
-    appends: '[aria-label="Your predictions"]',
-    entries: /^activity-codeTracer/u,
-    reason:
-      "predictions the learner made but never stepped past are listed under the code, so the check shows what they said",
-    within: '[aria-label="Your predictions"]',
-  },
 ];
 
 const BOARD = "[data-slot=activity-canvas]";
@@ -275,11 +258,14 @@ function isJudged() {
   return verdict !== null || mainAction()?.textContent.startsWith("Try again") === true;
 }
 
+/** A chord or a short tune sounds to its end before it's judged. */
+const RING_LIMIT_MS = 6000;
+
 /** A board judged pair by pair has no Check: with its pairs made, its action waits as Continue. */
 async function check() {
-  await press(/^(?:Check|Continue|See answer|Send)/u);
+  await press(/^(?:Check|Continue|Play it|See answer|See result|Send|Test it)/u);
 
-  await expect.poll(isJudged, { interval: 10 }).toBe(true);
+  await expect.poll(isJudged, { interval: 10, timeout: RING_LIMIT_MS }).toBe(true);
 
   return settledPlaces();
 }
@@ -368,7 +354,9 @@ async function checkHeldAnswer({ entry, missed }: { entry: PreviewEntry; missed:
 
   await press(/^Try again/u);
 
-  await expect.poll(() => mainAction()?.textContent, { interval: 10 }).toMatch(/^(?:Check|Send)/u);
+  await expect
+    .poll(() => mainAction()?.textContent, { interval: 10 })
+    .toMatch(/^(?:Check|Play it|Send)/u);
 
   return [...moved, ...(await checkOnce(entry))];
 }
@@ -380,8 +368,15 @@ const SAME_CHECK_AS_ANOTHER = new Set([
   "language-listening-sound",
 ]);
 
+/**
+ * Tools answered by using them (a line run, a step tapped, a rhythm played), so no answer held from
+ * outside can be checked. Their own tests play them.
+ */
+const ANSWERED_BY_USE =
+  /^(?:activity|tool)-(?:codeRunner|codeTracer|processOrder|rhythmTapper|sqlPlayground|timeline)|^tool-matchPairs$|byEar(?:Choice)?$|ByEar$/u;
+
 function casesFor(entry: PreviewEntry) {
-  if (SAME_CHECK_AS_ANOTHER.has(entry.id)) {
+  if (SAME_CHECK_AS_ANOTHER.has(entry.id) || ANSWERED_BY_USE.test(entry.id)) {
     return [];
   }
 
@@ -395,18 +390,12 @@ function casesFor(entry: PreviewEntry) {
     .map((item) => ({ ...item, entry, id: entry.id }));
 }
 
-/** A rhythm is tapped after the sound's set-up, which a learner who skipped it never sees again. */
-const DEVICE_DELAY_KEY = "zoonk:rhythm-device-delay";
-
 describe("what's on a question's screen when its answer is checked", () => {
   beforeAll(async () => {
     await commands.emulateMedia({ reducedMotion: "reduce" });
   });
 
-  beforeEach(() => localStorage.setItem(DEVICE_DELAY_KEY, "skipped"));
-
   afterEach(() => {
-    localStorage.removeItem(DEVICE_DELAY_KEY);
     vi.restoreAllMocks();
   });
 

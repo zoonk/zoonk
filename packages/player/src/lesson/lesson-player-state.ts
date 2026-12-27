@@ -82,7 +82,8 @@ export type LessonPlayerState = {
   resumedPlace?: LessonPlace;
   /**
    * The first miss on a question the learner fixes themselves, while its verdict shows: its tiles
-   * are marked and the answer stays hidden until "Try again".
+   * are marked and the answer stays hidden until "Try again". Also each try on a tool that didn't
+   * work, which nothing else remembers.
    */
   missedTry: LessonStepResult | null;
   misses: { skillId: string | null; stepId: string }[];
@@ -130,7 +131,14 @@ export type LessonPlayerAction =
       type: "practiceRetried";
     }
   | { answer: LessonPlayerAnswer | null; stepId: string; type: "selectAnswer" }
-  | { counts: boolean; result: LessonStepResult; stepId: string; type: "checkResolved" }
+  | {
+      counts: boolean;
+      /** A try on a tool that didn't work: it stays there, and nothing is sent or scored. */
+      isTry?: boolean;
+      result: LessonStepResult;
+      stepId: string;
+      type: "checkResolved";
+    }
   | {
       attemptId: string;
       refused?: boolean;

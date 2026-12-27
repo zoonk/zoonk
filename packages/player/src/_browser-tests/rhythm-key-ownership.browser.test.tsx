@@ -23,18 +23,18 @@ function openRhythm() {
 }
 
 describe("rhythm key ownership", () => {
-  it("lets the learner type spaces in the buddy during the sound check", async () => {
+  it("lets the learner type spaces in the buddy while the rhythm runs", async () => {
     openRhythm();
-    await page.getByRole("button", { exact: true, name: "Start the beat" }).click();
+    await page.getByRole("button", { name: "Start tapping" }).click();
+
+    await expect
+      .element(page.getByRole("button", { name: /Get ready…|Tap here/u }))
+      .toHaveAttribute("aria-disabled", "false");
+
     const buddy = page.getByRole("textbox", { name: "Buddy question" });
     await focusOn(buddy);
     await userEvent.keyboard("two words");
 
     await expect.element(buddy).toHaveValue("two words");
-
-    const space = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: " " });
-    globalThis.dispatchEvent(space);
-
-    expect(space.defaultPrevented).toBe(false);
   });
 });

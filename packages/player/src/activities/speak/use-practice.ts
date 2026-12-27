@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { fromServerCheck } from "../../lesson/_utils/lesson-results";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type PlayableLibraryLesson } from "../../lesson/lesson-player-types";
+import { useHintOffer } from "../_sandbox/use-hint-offer";
 import { type Speak, type Status, type Take } from "./speak-panes";
 
 export type Props = { stepId: string; content: Speak; reopened?: string; dismiss?: () => void };
@@ -44,7 +45,6 @@ export function usePractice({ stepId, reopened }: Props) {
   const result = retry ? undefined : previous;
   const runId = reopened ?? (state.run.status === "started" ? state.run.runId : null);
   const returning = Boolean(reopened && !opened);
-  const bridge = !reopened && !retry && screen.practice?.view === "bridge";
 
   function settleAdmission(
     admission: NonNullable<LessonStepCheckResult["practiceStatus"]>,
@@ -158,15 +158,18 @@ export function usePractice({ stepId, reopened }: Props) {
   const silence = status === "noSpeech";
   const failed = status === "failed";
 
-  const canDefer = !busy && !result && !live && !bridge && !returning && !unavailable;
+  const canDefer = !busy && !result && !live && !returning && !unavailable;
+
+  const { offered } = useHintOffer({ enabled: canDefer, isRunning: false });
 
   return {
     actions,
-    bridge,
     busy,
     canDefer,
     failed,
-    hint,
+    hint: Math.max(hint, offered ? 1 : 0),
+    /** They stopped before saying anything, or nothing was heard: help shows only then. */
+    isStuck: canDefer && (offered || silence || hint > 0),
     live,
     recorder,
     result,

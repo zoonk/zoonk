@@ -73,24 +73,25 @@ export function blockingPause<TPause extends Pause>({
   return pause ? { index, pause } : null;
 }
 
-export function upcomingPause<TPause extends Pause>({
-  pauses,
-  predictions,
-  step,
-}: {
-  pauses: readonly TPause[];
-  predictions: Readonly<Record<string, string>>;
+type Prediction = {
+  options: readonly { id: string; text: string }[];
   step: number;
-}): { index: number; pause: TPause } | null {
-  const blocking = blockingPause({ pauses, predictions, step });
+  variable: string;
+};
 
-  if (blocking) {
-    return blocking;
-  }
-
-  const index = pauses.findIndex((pause) => pause.step === step + 1);
-  const pause = pauses[index];
-  return pause ? { index, pause } : null;
+/** Whether an option of a prediction is the value the run gives. */
+export function isRightOption({
+  fields,
+  optionId,
+  pause,
+}: {
+  fields: { trace: readonly TraceStep[] };
+  optionId: string;
+  pause: Prediction;
+}): boolean {
+  const traced = fields.trace[pause.step]?.values.find(({ name }) => name === pause.variable);
+  const option = pause.options.find(({ id }) => id === optionId);
+  return traced !== undefined && option?.text.trim() === String(traced.value);
 }
 
 export function tracerAnswer(
