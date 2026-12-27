@@ -3,6 +3,7 @@ import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { exploreActivitySchema } from "../../activities/explore-activity-schema";
+import { drawnExplanationSchema, drawnOpeningSchema } from "../../drawings/drawn-contract";
 import {
   choiceOptionSchema,
   choiceOptionsSchema,
@@ -38,6 +39,7 @@ export const hookContentSchema = z.discriminatedUnion("variant", [
     .strict(),
   z
     .object({
+      drawn: drawnOpeningSchema.optional(),
       image: stepImageRequestSchema.optional(),
       text: richTextSchema,
       variant: z.literal("text"),
@@ -62,6 +64,7 @@ const exampleLineSlotSchema = z
  */
 export const explanationContentSchema = z
   .object({
+    drawn: drawnExplanationSchema.optional(),
     exampleLineSlot: exampleLineSlotSchema.optional(),
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),

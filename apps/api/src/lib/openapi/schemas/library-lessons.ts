@@ -5,6 +5,7 @@ import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contra
 import { appliedFigureSchema } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
+import { lessonDrawingSchema } from "@zoonk/core/library/drawings/lesson-drawing";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
 import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-contract";
@@ -210,6 +211,7 @@ export const playableLessonSchema = z.object({
     .object({ runId: z.string(), stepId: z.string() })
     .optional()
     .describe("A practice left open on a completed lesson. Its run accepts only that practice."),
+  drawing: lessonDrawingSchema.optional(),
   level: z.enum(CourseLevel),
   pendingChangeId: uuidSchema().optional(),
   skills: z.array(lessonSkillSchema),

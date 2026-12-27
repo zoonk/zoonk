@@ -23,6 +23,7 @@ import {
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
+import { loadLessonDrawing } from "../library/drawings/load-lesson-drawing";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { getLearnerSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
@@ -113,12 +114,15 @@ async function toLoadedPlayableLesson(
 
   const endsOnItsOwn = playable.some((step) => step.kind === "summary");
 
-  const { steps, summary } = await withLessonMarks({
-    rows: lesson.steps,
-    steps: playable,
-    summary: endsOnItsOwn || replaced ? null : lesson.summary,
-    targetLanguage: lesson.targetLanguage,
-  });
+  const [{ steps, summary }, drawing] = await Promise.all([
+    withLessonMarks({
+      rows: lesson.steps,
+      steps: playable,
+      summary: endsOnItsOwn || replaced ? null : lesson.summary,
+      targetLanguage: lesson.targetLanguage,
+    }),
+    loadLessonDrawing(playable),
+  ]);
 
   return {
     access,
@@ -127,6 +131,7 @@ async function toLoadedPlayableLesson(
         ...outline,
         canDo: lesson.canDo,
         chapter: lesson.homeChapter,
+        ...(drawing && { drawing }),
         level: lesson.level,
         skills: lesson.skills.map((item) => item.skill),
         steps,

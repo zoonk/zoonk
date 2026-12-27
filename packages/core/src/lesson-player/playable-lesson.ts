@@ -3,6 +3,7 @@ import { type AppliedFigure } from "../lesson-questions/teaching-change-contract
 import { type ActivityRoundedAnswer } from "../library/activities/activity-answers";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type ActivityTolerance } from "../library/activities/activity-schemas";
+import { type LessonDrawing } from "../library/drawings/lesson-drawing";
 import { type PlayScore } from "../library/instruments/play-score-contract";
 import { type LessonMap } from "../library/lessons/lesson-map";
 import { type StepMarks } from "../library/marks/step-marks-contract";
@@ -111,6 +112,8 @@ export type PlayableLibraryLesson = {
   canDo: string | null;
   chapter: { id: string; title: string } | null;
   description: string;
+  /** What the screens with `drawn` are drawn from. */
+  drawing?: LessonDrawing;
   id: string;
   language: string;
   level: CourseLevel;

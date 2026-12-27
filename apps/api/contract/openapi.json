@@ -41170,6 +41170,46 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "cases": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "description": "What was done to get it",
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "part": {
+                        "$ref": "#/components/schemas/DrawingArea"
+                      },
+                      "place": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "An index into the drawing's `places`"
+                      },
+                      "realName": {
+                        "description": "What it's called, when it has a name",
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "word": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "What came out, in everyday words"
+                      }
+                    },
+                    "required": [
+                      "part",
+                      "place",
+                      "word"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The lesson's cases, on the idea that's about them: `part` of the drawing at `place`, once its film has run"
+                },
                 "icon": {
                   "allOf": [
                     {
@@ -41201,6 +41241,11 @@
               "nested"
             ],
             "description": "`nested`: each idea is a level inside the next, smallest first. `hub`: ideas under the lesson's title"
+          },
+          "what": {
+            "description": "What the lesson's idea is, in one line, to go under its title",
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -41209,6 +41254,31 @@
         ],
         "additionalProperties": false,
         "description": "A small map of what the lesson teaches: its ideas, each in one complete sentence"
+      },
+      "DrawingArea": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "height",
+          "width",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "A part of the drawing, in its own units"
       },
       "LessonIcon": {
         "nullable": true,
@@ -56896,6 +56966,13 @@
                     ],
                     "additionalProperties": false
                   },
+                  "drawing": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/LessonDrawing"
+                      }
+                    ]
+                  },
                   "level": {
                     "type": "string",
                     "enum": [
@@ -61186,6 +61263,821 @@
             "required": [
               "kind",
               "notes"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
+      },
+      "LessonDrawing": {
+        "type": "object",
+        "properties": {
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "nullable": true,
+                  "type": "string",
+                  "pattern": "^#[\\da-f]{8}$"
+                },
+                "night": {
+                  "nullable": true,
+                  "type": "string",
+                  "pattern": "^#[\\da-f]{8}$"
+                }
+              },
+              "required": [
+                "day",
+                "night"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "height": {
+            "type": "number"
+          },
+          "pictures": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shapes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "description": "Indexes into the drawing's `shapes`, from the back to the front"
+                },
+                "spots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "height": {
+                        "type": "number"
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "round": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "height",
+                      "width",
+                      "x",
+                      "y",
+                      "id",
+                      "round"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Where each thing a finger can touch is, by its move's id"
+                }
+              },
+              "required": [
+                "shapes",
+                "spots"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "places": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "film": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ms": {
+                        "type": "number",
+                        "description": "How long the change into `picture` takes"
+                      },
+                      "picture": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "sound": {
+                        "description": "Played as it starts",
+                        "type": "string",
+                        "enum": [
+                          "click",
+                          "ding",
+                          "dong",
+                          "pop",
+                          "thud"
+                        ]
+                      },
+                      "steady": {
+                        "description": "At one speed, instead of starting and ending slowly",
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ms",
+                      "picture"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "What the button plays from here. Empty when there's nothing to press"
+                },
+                "half": {
+                  "description": "The try is only half made here, so nothing answers it yet",
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What the drawing shows, for a screen reader"
+                },
+                "moves": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DrawingMove"
+                  }
+                },
+                "picture": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "film",
+                "label",
+                "moves",
+                "picture"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "shapes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrawingShape"
+            }
+          },
+          "width": {
+            "type": "number"
+          },
+          "icons": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LessonIcon"
+            },
+            "description": "Every icon the drawing and its screens name. Null while it isn't drawn: leave its room empty"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "colors",
+          "height",
+          "pictures",
+          "places",
+          "shapes",
+          "width",
+          "icons",
+          "id"
+        ],
+        "additionalProperties": false,
+        "description": "The drawing a lesson teaches on: every picture it can show, and which touch leads where. The screens with `drawn` say when each is shown"
+      },
+      "DrawingMove": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "description": "What it does, for a screen reader"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "tap"
+                ]
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `places`"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "kind",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "description": "What it does, for a screen reader"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "drag"
+                ]
+              },
+              "stops": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "An index into the drawing's `places`"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Every place it can be let go at, in order along its way"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "kind",
+              "stops"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
+      },
+      "DrawingShape": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "clip": {
+                "description": "Only what falls inside this rounded box is drawn",
+                "type": "object",
+                "properties": {
+                  "height": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "round": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "height",
+                  "width",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "detail": {
+                "description": "Left out when the drawing is shown small, as on the map",
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "id": {
+                "type": "string",
+                "description": "The same id in two pictures is the same thing, which moves, grows and changes color from one to the other. The part before `/` names what a move touches"
+              },
+              "opacity": {
+                "type": "number"
+              },
+              "pivot": {
+                "description": "What it turns around, when not its middle",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "turn": {
+                "description": "Degrees, clockwise",
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "cap": {
+                "type": "string",
+                "enum": [
+                  "round",
+                  "square"
+                ]
+              },
+              "dash": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "fill": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `colors`"
+              },
+              "join": {
+                "type": "string",
+                "enum": [
+                  "bevel",
+                  "round"
+                ]
+              },
+              "stroke": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `colors`"
+              },
+              "strokeWidth": {
+                "type": "number"
+              },
+              "corners": {
+                "description": "Each corner's radius from the top left, clockwise, when they differ; otherwise `round`",
+                "minItems": 4,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "box"
+                ]
+              },
+              "round": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "height",
+              "width",
+              "x",
+              "y",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "clip": {
+                "description": "Only what falls inside this rounded box is drawn",
+                "type": "object",
+                "properties": {
+                  "height": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "round": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "height",
+                  "width",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "detail": {
+                "description": "Left out when the drawing is shown small, as on the map",
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "id": {
+                "type": "string",
+                "description": "The same id in two pictures is the same thing, which moves, grows and changes color from one to the other. The part before `/` names what a move touches"
+              },
+              "opacity": {
+                "type": "number"
+              },
+              "pivot": {
+                "description": "What it turns around, when not its middle",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "turn": {
+                "description": "Degrees, clockwise",
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "gray": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "icon": {
+                "type": "string",
+                "description": "A name in the drawing's `icons`"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "height",
+              "width",
+              "x",
+              "y",
+              "icon",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "clip": {
+                "description": "Only what falls inside this rounded box is drawn",
+                "type": "object",
+                "properties": {
+                  "height": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "round": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "height",
+                  "width",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "detail": {
+                "description": "Left out when the drawing is shown small, as on the map",
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "id": {
+                "type": "string",
+                "description": "The same id in two pictures is the same thing, which moves, grows and changes color from one to the other. The part before `/` names what a move touches"
+              },
+              "opacity": {
+                "type": "number"
+              },
+              "pivot": {
+                "description": "What it turns around, when not its middle",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "turn": {
+                "description": "Degrees, clockwise",
+                "type": "number"
+              },
+              "cap": {
+                "type": "string",
+                "enum": [
+                  "round",
+                  "square"
+                ]
+              },
+              "dash": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "fill": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `colors`"
+              },
+              "join": {
+                "type": "string",
+                "enum": [
+                  "bevel",
+                  "round"
+                ]
+              },
+              "stroke": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `colors`"
+              },
+              "strokeWidth": {
+                "type": "number"
+              },
+              "outline": {
+                "type": "string",
+                "pattern": "^(?:[MLC](?:-?\\d+(?:\\.\\d+)?(?: |(?=[MLCZ])|$))+|Z)+$",
+                "description": "An SVG path of absolute `M`, `L`, `C` and `Z` steps only"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "path"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "outline",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "clip": {
+                "description": "Only what falls inside this rounded box is drawn",
+                "type": "object",
+                "properties": {
+                  "height": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "round": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "height",
+                  "width",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "detail": {
+                "description": "Left out when the drawing is shown small, as on the map",
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "id": {
+                "type": "string",
+                "description": "The same id in two pictures is the same thing, which moves, grows and changes color from one to the other. The part before `/` names what a move touches"
+              },
+              "opacity": {
+                "type": "number"
+              },
+              "pivot": {
+                "description": "What it turns around, when not its middle",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "turn": {
+                "description": "Degrees, clockwise",
+                "type": "number"
+              },
+              "anchor": {
+                "type": "string",
+                "enum": [
+                  "end",
+                  "middle"
+                ]
+              },
+              "color": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `colors`"
+              },
+              "font": {
+                "type": "string",
+                "enum": [
+                  "mono",
+                  "serif"
+                ]
+              },
+              "halo": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "An index into the drawing's `colors`"
+                  },
+                  "width": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "color",
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              },
+              "size": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              },
+              "underline": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "width": {
+                "type": "number",
+                "description": "Its width as measured on the server. A font that draws it wider is squeezed into it"
+              },
+              "x": {
+                "type": "number",
+                "description": "Its left edge, whatever its `anchor`"
+              },
+              "y": {
+                "type": "number",
+                "description": "Its baseline"
+              }
+            },
+            "required": [
+              "id",
+              "color",
+              "kind",
+              "size",
+              "text",
+              "weight",
+              "width",
+              "x",
+              "y"
             ],
             "additionalProperties": false
           }
@@ -66739,6 +67631,13 @@
                       "fields": {
                         "type": "object",
                         "properties": {
+                          "drawn": {
+                            "allOf": [
+                              {
+                                "$ref": "#/components/schemas/DrawnBoard"
+                              }
+                            ]
+                          },
                           "excerpt": {
                             "type": "string",
                             "minLength": 1,
@@ -69627,6 +70526,13 @@
               "content": {
                 "type": "object",
                 "properties": {
+                  "drawn": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/DrawnExplanation"
+                      }
+                    ]
+                  },
                   "exampleLineSlot": {
                     "type": "object",
                     "properties": {
@@ -74974,6 +75880,13 @@
                   {
                     "type": "object",
                     "properties": {
+                      "drawn": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/DrawnOpening"
+                          }
+                        ]
+                      },
                       "image": {
                         "type": "object",
                         "properties": {
@@ -78375,6 +79288,91 @@
         ],
         "additionalProperties": false
       },
+      "DrawnBoard": {
+        "type": "object",
+        "properties": {
+          "drawing": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The id of the lesson's `drawing` it's drawn from"
+          },
+          "asks": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ask": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 240 characters or fewer."
+                },
+                "icon": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A name in the drawing's `icons`"
+                },
+                "itemId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "ask",
+                "icon",
+                "itemId"
+              ],
+              "additionalProperties": false,
+              "description": "How one of the board's items is asked about"
+            }
+          },
+          "endings": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "groupId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "part": {
+                  "$ref": "#/components/schemas/DrawingArea"
+                },
+                "place": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "An index into the drawing's `places`"
+                }
+              },
+              "required": [
+                "groupId",
+                "part",
+                "place"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What each of the board's groups looks like: `part` of the drawing at `place`, once its film has run"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "endings"
+            ]
+          }
+        },
+        "required": [
+          "drawing",
+          "asks",
+          "endings",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "BoardPlacement": {
         "type": "object",
         "properties": {
@@ -79592,6 +80590,373 @@
         "required": [
           "places",
           "value"
+        ],
+        "additionalProperties": false
+      },
+      "DrawnExplanation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "drawing": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "The id of the lesson's `drawing` it's drawn from"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "still"
+                ]
+              },
+              "marks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The ids of the drawing's words that this screen's text sets in bold, to highlight on the drawing as in the text"
+              },
+              "place": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `places`"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              }
+            },
+            "required": [
+              "drawing",
+              "kind",
+              "marks",
+              "place",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "drawing": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "The id of the lesson's `drawing` it's drawn from"
+              },
+              "ask": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What to do and what to get"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "try"
+                ]
+              },
+              "misses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "line": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "word": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "places": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "An index into the drawing's `places`"
+                      },
+                      "description": "The drawing's places this answer is for"
+                    }
+                  },
+                  "required": [
+                    "line",
+                    "word",
+                    "places"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "moves": {
+                "description": "The only moves allowed here, by id. All of them when absent",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "other": {
+                "description": "For a place no other answer is for",
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  }
+                },
+                "required": [
+                  "line",
+                  "word"
+                ],
+                "additionalProperties": false
+              },
+              "press": {
+                "nullable": true,
+                "description": "The button that tries it. Null where touching the drawing is the try",
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "An index into the drawing's `places`"
+              },
+              "surprise": {
+                "description": "What comes out is the lesson's surprise, nobody's hit or miss. With a `press`, the move is already made and there's only the button",
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "works": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  },
+                  "places": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "An index into the drawing's `places`"
+                    },
+                    "description": "The drawing's places this answer is for"
+                  }
+                },
+                "required": [
+                  "line",
+                  "word",
+                  "places"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "drawing",
+              "ask",
+              "kind",
+              "misses",
+              "press",
+              "start",
+              "works"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "uses"
+                ]
+              },
+              "rows": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "does": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    },
+                    "icon": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "A name in the drawing's `icons`"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "does",
+                    "icon",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              }
+            },
+            "required": [
+              "kind",
+              "rows",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "drawing": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "The id of the lesson's `drawing` it's drawn from"
+              },
+              "after": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What came out and why, once it has stopped"
+              },
+              "afterMarks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The ids of the drawing's words that this screen's text sets in bold, to highlight on the drawing as in the text"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "watch"
+                ]
+              },
+              "marks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The ids of the drawing's words that this screen's text sets in bold, to highlight on the drawing as in the text"
+              },
+              "place": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Where the press goes first, then its film runs"
+              },
+              "press": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The button that makes it happen"
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "What's drawn before the press"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What's there, what's about to happen and where to look"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What came out, in a few words"
+              }
+            },
+            "required": [
+              "drawing",
+              "after",
+              "afterMarks",
+              "kind",
+              "marks",
+              "place",
+              "press",
+              "start",
+              "text",
+              "word"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
+      },
+      "DrawnOpening": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pictures"
+            ]
+          },
+          "pictures": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "icon": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A name in the drawing's `icons`"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 40 characters or fewer."
+                }
+              },
+              "required": [
+                "icon",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "pictures"
         ],
         "additionalProperties": false
       },
@@ -102896,6 +104261,13 @@
                   "stepId"
                 ],
                 "additionalProperties": false
+              },
+              "drawing": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LessonDrawing"
+                  }
+                ]
               },
               "level": {
                 "type": "string",

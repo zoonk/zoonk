@@ -92,6 +92,7 @@ const MODEL_NAMES = {
   learningEvents: "LearningEvent",
   lessonActivityDrafts: "LessonActivityDraft",
   lessonDataTables: "LessonDataTable",
+  lessonDrawings: "LessonDrawing",
   lessonIcons: "LessonIcon",
   lessonQualityDecisions: "LessonQualityDecision",
   lessonQuestionThreads: "LessonQuestionThread",

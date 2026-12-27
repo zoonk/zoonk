@@ -117,7 +117,7 @@ export function privateActivity(content: ActivityStepContent) {
   return (
     content.template === "scene" ||
     content.template === "fillTable" ||
-    content.template === "categorize" ||
+    (content.template === "categorize" && !content.fields.drawn) ||
     (content.template === "formulaModel" && Boolean(content.fields.setup))
   );
 }
@@ -195,7 +195,7 @@ export function showAssignment(
     return { ...content, check: hidden, fields };
   }
 
-  if (content.template === "categorize") {
+  if (content.template === "categorize" && !content.fields.drawn) {
     const { fields } = content;
 
     return {

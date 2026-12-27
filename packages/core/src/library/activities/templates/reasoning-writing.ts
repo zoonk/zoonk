@@ -1,4 +1,6 @@
+import { isSameList } from "@zoonk/utils/same-list";
 import { z } from "zod";
+import { drawnBoardSchema } from "../../drawings/drawn-contract";
 import {
   explanationSchema,
   idSchema,
@@ -19,6 +21,8 @@ const STEPS_TARGET = 6;
 
 const categorizeFields = z
   .object({
+    /** With it, each item is answered at once, one tap at a time, so nothing about it is private. */
+    drawn: drawnBoardSchema.optional(),
     excerpt: promptSchema.regex(/\S/u).optional(),
     groups: uniqueIdsSchema(
       z.object({ id: idSchema, label: labelSchema, rule: explanationSchema }).strict(),
@@ -32,6 +36,28 @@ const categorizeFields = z
     ).describe(aimForItems(ITEMS_TARGET)),
   })
   .strict();
+
+/** A drawn lesson's board is filled by core, so no writer is offered its drawing. */
+const writtenCategorizeFields: z.ZodType<z.output<typeof categorizeFields>> = categorizeFields.omit(
+  { drawn: true },
+);
+
+function drawsWholeBoard({
+  drawn,
+  groups,
+  items,
+}: Required<Pick<z.output<typeof categorizeFields>, "drawn" | "groups" | "items">>): boolean {
+  return (
+    isSameList(
+      groups.map(({ id }) => id),
+      drawn.endings.map(({ groupId }) => groupId),
+    ) &&
+    isSameList(
+      items.map(({ id }) => id),
+      drawn.asks.map(({ itemId }) => itemId),
+    )
+  );
+}
 
 export const categorizeTemplate = defineActivityTemplate({
   checks: ["interaction"],
@@ -69,8 +95,16 @@ export const categorizeTemplate = defineActivityTemplate({
         issue("inconsistentFields", "fields.items", "An item points to a group that doesn't exist"),
       fields.groups.some((group) => !used.has(group.id)) &&
         issue("inconsistentFields", "fields.groups", "Every group needs at least one item"),
-    ].filter((item) => item !== false);
+      fields.drawn &&
+        !drawsWholeBoard({ ...fields, drawn: fields.drawn }) &&
+        issue(
+          "inconsistentFields",
+          "fields.drawn",
+          "Every group and item is drawn, and only those",
+        ),
+    ].filter((item) => item !== false && item !== undefined);
   },
+  writtenFields: writtenCategorizeFields,
 });
 
 const matchPairsFields = z
