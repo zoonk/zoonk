@@ -17,14 +17,14 @@ const toDay = (date: Date) => parseIsoDay(getIsoDay({ now: date, timeZone: "UTC"
 
 async function readSpent(
   { since, where: { payer, subscriptionId } }: ContentLimit,
-  client: TransactionClient,
+  { client, now }: { client: TransactionClient; now: Date },
 ): Promise<number> {
   const [row] = await client
     .select({ usd: sum(tables.schoolAiDays.costUsd).mapWith(Number) })
     .from(tables.schoolAiDays)
     .where(
       matching.schoolAiDays({
-        ...(since && { day: { gte: since } }),
+        day: { ...(since && { gte: since }), lte: toDay(now) },
         ...(payer && { payer }),
         ...(subscriptionId && { planId: subscriptionId }),
       }),
@@ -45,7 +45,7 @@ export type AiPayment = {
 /** Everybody who spends from one pot takes its lock, so two never take the last of it. */
 async function listFull(
   tx: TransactionClient,
-  { limits, payer }: Pick<AiPayment, "limits" | "payer">,
+  { limits, now, payer }: Pick<AiPayment, "limits" | "payer"> & { now: Date },
 ): Promise<ContentLimit[]> {
   if (limits.length === 0) {
     return [];
@@ -59,7 +59,7 @@ async function listFull(
 
   for (const limit of limits) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    if ((await readSpent(limit, tx)) >= limit.limitUsd) {
+    if ((await readSpent(limit, { client: tx, now })) >= limit.limitUsd) {
       full.push(limit);
     }
   }
@@ -86,7 +86,7 @@ export function countSchoolAi({
   payment: AiPayment;
 }): Promise<{ dayId: string | null; full: ContentLimit[] }> {
   return db.transaction(async (tx) => {
-    const full = await listFull(tx, { limits, payer });
+    const full = await listFull(tx, { limits, now, payer });
 
     if (full.length > 0 && !goesOn) {
       return { dayId: null, full };

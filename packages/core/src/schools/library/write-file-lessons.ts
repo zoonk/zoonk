@@ -131,8 +131,8 @@ export async function writeOwnLessons(
   const lessons = asked.flat();
   const kept = await changeSchool(keepOwnLessons, { classSubjectId, gradeKey, lessons, mayUse });
 
-  // Asking again for what's already there, or for what was refused, costs nobody anything.
-  if (kept.status !== "ready" || kept.data.added === 0) {
+  // Asking again for what's already there costs nobody anything. One that's refused left rows, so it counts.
+  if (kept.status === "ready" && kept.data.added === 0) {
     await returnTry(taken);
   }
 

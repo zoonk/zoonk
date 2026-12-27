@@ -13,7 +13,7 @@ export type OpenSchool = { id: string; keepsRecords: boolean } & { [opened]: tru
 
 export type SchoolFacts = OpenSchool &
   Pick<School, "color" | "crestUrl" | "kind" | "name" | "parentId" | "place" | "timeZone"> & {
-    /** Set once a trial has no AI left this month. Always null for a plan that's paid. */
+    /** Set once a trial has no AI left, and once a plan is over. Null for one that's paid and running. */
     aiStop: AiStop | null;
     /**
      * What it decided for itself, whatever its plan has. Only a look for a student in danger asks this, since that's in

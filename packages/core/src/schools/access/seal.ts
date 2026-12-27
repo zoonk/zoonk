@@ -5,6 +5,7 @@ import { getAuthSecret } from "@zoonk/auth/auth-secret";
 const ALGORITHM = "aes-256-gcm";
 const IV_BYTES = 12;
 const KEY_BYTES = 32;
+const TAG_BYTES = 16;
 /** Names the key in every sealed text, so what an older one closed can be told apart. */
 const VERSION = "1";
 
@@ -41,7 +42,9 @@ export function unseal(sealed: string): string {
     throw new Error("This isn't something we sealed.");
   }
 
-  const decipher = createDecipheriv(ALGORITHM, getKey(), Buffer.from(iv, "base64url"));
+  const decipher = createDecipheriv(ALGORITHM, getKey(), Buffer.from(iv, "base64url"), {
+    authTagLength: TAG_BYTES,
+  });
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
 
   return Buffer.concat([

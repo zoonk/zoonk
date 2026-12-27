@@ -2,8 +2,10 @@ import { meterAiCost } from "@zoonk/ai/ai-lock";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { endPlan } from "../_test-utils/plan-end";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
+import { isAiToolOn } from "./ai-tools";
 import { askForSchool } from "./ask-for-school";
 
 /** What a trial has for a month. */
@@ -130,7 +132,25 @@ describe(askForSchool, () => {
       await ask(await makeOneSchool({ contract: TRIAL }), TRIAL_USD);
     }
 
-    await expect(ask(await makeOneSchool({ contract: TRIAL }), 0.1)).resolves.toBeNull();
+    const last = await makeOneSchool({ contract: TRIAL });
+    await expect(ask(last, 0.1)).resolves.toBeNull();
+
+    // It used nothing of its own, so it isn't left without any for the month.
+    await expect(readSchoolFacts(last.schoolId)).resolves.toMatchObject({
+      aiStop: { until: new Date("2031-09-11T00:00:00Z") },
+    });
+  });
+
+  it("asks nothing new for a school that paid once and left, and still looks for danger", async () => {
+    const school = await makeOneSchool({ contract: CONTRACT });
+    await endPlan([school.schoolId], 40);
+
+    await expect(ask(school, 0.1)).resolves.toBeNull();
+    await expect(ask(school, 0.1, { startedAt: new Date() })).resolves.toBe("said");
+    await expect(ask(school, 0.1, { isSafety: true })).resolves.toBe("said");
+
+    const facts = foundRow([await readSchoolFacts(school.schoolId)].filter((one) => one !== null));
+    expect(isAiToolOn(facts, "plansAndTests")).toBe(false);
   });
 
   it("holds a school with no plan like a trial, in the same pot", async () => {

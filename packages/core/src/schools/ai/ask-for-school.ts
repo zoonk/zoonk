@@ -35,18 +35,26 @@ async function count({
 
   const { aiStop } = school;
 
+  if (!isSafety && !hasAiLeft({ aiStop, now, startedAt })) {
+    return null;
+  }
+
   const { dayId, full } = await countSchoolAi({
     forecastUsd,
     // Before anything stopped it, whatever has begun goes on.
-    goesOn: isSafety || (startedAt !== null && hasAiLeft({ aiStop, now, startedAt })),
+    goesOn: isSafety || startedAt !== null,
     now,
     organizationId: schoolId,
     payment: await findAiPayment({ now, school }),
   });
 
   if (full.length > 0 && !aiStop) {
-    // Every amount is a calendar month's.
-    const until = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+    // Its own amount is a calendar month's. The one trials share may have room again by tomorrow.
+    const isItsOwn = full.some(({ where }) => where.subscriptionId);
+    const [year, month, day] = [now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()];
+    const until = new Date(
+      isItsOwn ? Date.UTC(year, month + 1, 1) : Date.UTC(year, month, day + 1),
+    );
     await stopAi({ now, school, until });
   }
 
@@ -55,8 +63,8 @@ async function count({
 
 /**
  * The one way out to a model for a school, so what it costs is always counted. Null for a trial with
- * nothing left this month, which every caller treats like the tool being off. A plan that's paid is never
- * refused.
+ * nothing left and for a plan that's over, which every caller treats like the tool being off. A plan that's paid is
+ * never refused.
  */
 export async function askForSchool<Result>({
   allows,

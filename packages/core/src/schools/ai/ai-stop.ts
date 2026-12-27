@@ -16,7 +16,13 @@ export function isPaid({ isTrial, name }: Pick<SchoolPlan, "isTrial" | "name">):
   return name !== null && !isTrial;
 }
 
-/** Null for a plan that's paid, which never stops, and for a trial with something left this month. */
+/** Nothing new changes in a school whose plan is over, so all that goes on is what somebody had begun. */
+const IS_OVER: ReadonlySet<SchoolPlan["state"]> = new Set(["closed", "readOnly"]);
+
+/**
+ * Null while a plan that's paid runs, which never stops, and for a trial with something left. One that's over has
+ * none, whoever paid.
+ */
 export function readAiStop({
   now,
   plan,
@@ -26,6 +32,10 @@ export function readAiStop({
   plan: SchoolPlan;
   stored: unknown;
 }): AiStop | null {
+  if (IS_OVER.has(plan.state)) {
+    return { at: now, trialId: plan.subscriptionId, until: new Date(now.getTime() + MS_PER_DAY) };
+  }
+
   const stop = storedSchema.nullable().parse(stored);
   const isSame = !isPaid(plan) && stop?.trialId === plan.subscriptionId;
   return stop && isSame && stop.until > now ? stop : null;
