@@ -102,6 +102,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/images/lesson-diagram": { generateLessonDiagram: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-image": { generateLessonImage: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-map": { generateLessonMap: vi.fn() },
+  "@zoonk/ai/tasks/images/lesson-map-check": { checkLessonMap: vi.fn() },
   "@zoonk/ai/tasks/items/work-field": { classifyWorkField: vi.fn() },
   "@zoonk/ai/tasks/items/write-writing-prompt": { writeWritingPrompt: vi.fn() },
   "@zoonk/ai/tasks/language/alphabet-lesson": {

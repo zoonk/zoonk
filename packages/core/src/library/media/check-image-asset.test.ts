@@ -15,10 +15,13 @@ import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getScreenPictures } from "../../lesson-player/_utils/screen-pictures";
 import { createStepImage } from "./_test-utils/create-step-image";
 import {
+  TEST_MAP,
   drawTestImage,
   mockDrawnImages,
   mockImageChecks,
   mockImageScene,
+  mockLessonMap,
+  mockMapCheck,
   testScene,
 } from "./_test-utils/image-mocks";
 import {
@@ -139,6 +142,35 @@ describe(checkImageAsset, () => {
     );
 
     await expect(owedCheckOf(asset.id)).resolves.toStrictEqual(asset.checkOwedAt);
+  });
+});
+
+describe("a map's check", () => {
+  it("reads the places the map names, even once it's stored, never its picture", async () => {
+    const { asset } = await shownPicture();
+    storeBlobUploads();
+    mockLessonMap(TEST_MAP);
+
+    const redraw = usable(
+      await redrawImageAsset({
+        assetId: asset.id,
+        corrections: [],
+        scene: testScene({ focalObject: `a ${randomUUID()} map`, kind: "map" }),
+      }),
+    );
+
+    await replaceImageAsset({ assetId: asset.id, redraw });
+    serveStoredFile({ data: new Uint8Array(await drawTestImage()), mediaType: "image/webp" });
+    const check = mockMapCheck(["Latvia is highlighted, not Estonia"]);
+    const pictureCheck = mockImageChecks([]);
+
+    await expect(checkImageAsset({ assetId: asset.id })).resolves.toStrictEqual({
+      findings: ["Latvia is highlighted, not Estonia"],
+      status: "rejected",
+    });
+
+    expect(check).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ alt, map: TEST_MAP }));
+    expect(pictureCheck).not.toHaveBeenCalled();
   });
 });
 

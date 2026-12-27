@@ -189,7 +189,7 @@ export async function redrawImageAsset({
       key: `image:replanned:${assetId}`,
       ownerId: getPrivateReaderId(readers),
     }),
-    scene,
+    scene: drawn.scene,
   };
 }
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lessonMapSchema } from "./lesson-map-schema";
 
 const IMAGE_SCENE_LIMITS = { maxLabels: 12, maxSupportingObjects: 2 } as const;
 
@@ -26,6 +27,8 @@ export const imageSceneSchema = z.object({
   kind: imageKindSchema.optional(),
   labels: z.array(imageLabelSchema),
   layout: z.enum(IMAGE_SCENE_LAYOUTS),
+  /** What a drawn map shows. */
+  map: lessonMapSchema.optional(),
   motion: z.string().nullable(),
   relation: z.string().nullable(),
   supportingObjects: z.array(z.string()),
@@ -36,7 +39,7 @@ export type ImageScene = z.infer<typeof imageSceneSchema>;
 /** A picture that can't carry text is never asked for labels, and who draws it is decided last, from the planned scene. */
 export function imageSceneAnswerSchema(textAllowed: boolean) {
   return imageSceneSchema
-    .omit({ kind: true, ...(!textAllowed && { labels: true }) })
+    .omit({ kind: true, map: true, ...(!textAllowed && { labels: true }) })
     .extend({ kind: imageKindSchema });
 }
 /** Scene fields are joined into sentences, so their own trailing periods are dropped. */
