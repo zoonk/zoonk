@@ -12,6 +12,7 @@ import {
 import usStates10m from "us-atlas/states-10m.json" with { type: "json" };
 import countries50m from "world-atlas/countries-50m.json" with { type: "json" };
 import countries110m from "world-atlas/countries-110m.json" with { type: "json" };
+import { withUkraineWhole } from "../../src/geography/ukraine-borders";
 
 /**
  * The datasets maps are drawn from: Natural Earth (public domain, through world-atlas and
@@ -44,11 +45,13 @@ function readTopology(source: SourceName, detail: number): SourceTopology {
     return cached;
   }
 
-  const value: unknown = SOURCES[source];
+  const data: unknown = SOURCES[source];
 
-  if (!isTopology(value)) {
+  if (!isTopology(data)) {
     throw new TypeError(`${source} isn't a TopoJSON topology`);
   }
+
+  const value = withUkraineWhole(data);
 
   const topology = detail > 0 ? simplify(presimplify(value, sphericalTriangleArea), detail) : value;
   topologies.set(key, topology);
