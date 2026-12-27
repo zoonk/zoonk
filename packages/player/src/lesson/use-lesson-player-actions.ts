@@ -244,6 +244,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     },
     dontKnow: (stepId) => {
       writeExampleLines();
+      ungraded.drop(stepId);
 
       void ensureRun();
 

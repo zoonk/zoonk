@@ -1031,13 +1031,14 @@ class LessonStartTest {
             assertEquals("completion records the held answer once", listOf("quiz"), api.checks.map { it.first })
         }
 
-    /** The learner answers while the start is on its way, it fails and they leave. */
+    /** The learner answers and writes while the start is on its way, it fails and they leave. */
     @Test fun answersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() =
         runTest(dispatcher) {
             val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val written = LessonAnswer.Typed("Warm air rises")
             api.startGate = CompletableDeferred()
             api.startFailures = 1
-            lesson = playable(listOf(checkStep(ONE), explanationStep(TWO), explanationStep(LAST)))
+            lesson = playable(listOf(checkStep(ONE), typedAnswerStep(TWO), explanationStep(LAST)))
             api.load = LessonLoad.Ready(lesson)
             val left = player(tapped = true, draftStore = drafts)
             left.open(lesson)
@@ -1046,29 +1047,39 @@ class LessonStartTest {
             left.select(LessonAnswer.Check("right"))
             left.check()
             left.dispatch(LessonAction.Continue)
+            left.select(written)
+            left.check()
             advanceUntilIdle()
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             assertTrue("start failed", left.state.value?.run is LessonRun.Refused)
             left.viewModelScope.cancel()
 
-            val opened = player(tapped = false, draftStore = drafts)
+            api.startGate = CompletableDeferred()
+            val opened = player(tapped = true, draftStore = drafts)
             opened.open(lesson)
-            advanceUntilIdle()
+            settle { opened.shown.currentStep?.id == TWO }
 
             assertEquals(true, opened.shown.results[ONE]?.isCorrect)
-            assertEquals(TWO, opened.shown.currentStep?.id)
+            assertEquals(written, opened.shown.answers[TWO])
             assertTrue(api.checks.isEmpty())
 
-            opened.dispatch(LessonAction.Continue)
-            while (opened.state.value?.run !is LessonRun.Started || api.checks.isEmpty()) {
-                runCurrent()
-                kotlinx.coroutines.yield()
-            }
+            api.startGate!!.complete(Unit)
+            settle { api.checks.isNotEmpty() && opened.shown.run is LessonRun.Started }
 
-            assertEquals(listOf(ONE to UUID.fromString(RUN_ID)), api.checks.map { it.first to it.second.runId })
-            assertEquals(LAST, opened.shown.currentStep?.id)
+            val (stepId, sent) = api.checks.single()
+            assertEquals(ONE to UUID.fromString(RUN_ID), stepId to sent.runId)
+            assertNotNull("the server judges it by when it was given", sent.answeredAt)
+            assertEquals(TWO, opened.shown.currentStep?.id)
+            assertEquals(written, opened.shown.answers[TWO])
         }
+
+    private suspend fun TestScope.settle(isDone: () -> Boolean) {
+        while (!isDone()) {
+            runCurrent()
+            kotlinx.coroutines.yield()
+        }
+    }
 
     private companion object {
         const val FIRST = "00000000-0000-4000-8000-000000000201"
