@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -53,6 +55,8 @@ import com.zoonk.android.feature.player.language.ListenMenuOption
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepImage
+import com.zoonk.android.ui.components.MissingPicture
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
@@ -61,6 +65,8 @@ import kotlinx.coroutines.delay
 
 /** The sound of a verdict comes first, and what it means after it. */
 private const val AFTER_VERDICT_MS = 550L
+
+private const val TRY_AGAIN_MS = 4000L
 
 private const val OPENING = "opening"
 private const val EAR_ICON_SHARE = 0.45f
@@ -147,14 +153,11 @@ internal fun HeardView(
 
     val picture: @Composable (Modifier) -> Unit = { modifier ->
         step.image?.let {
-            PrivatePicture(
-                it.url,
-                it.alt,
-                it.width,
-                it.height,
+            HeardPicture(
+                it,
                 if (check == null) PictureFrame.Hero else PictureFrame.Question,
-                modifier.heightIn(max = if (check == null) ALONE_HEIGHT else ASKED_HEIGHT),
                 PictureShape.Landscape,
+                modifier.heightIn(max = if (check == null) ALONE_HEIGHT else ASKED_HEIGHT),
             )
         }
     }
@@ -202,6 +205,41 @@ internal fun HeardView(
             picture(Modifier.fillMaxWidth())
             rest()
         }
+    }
+}
+
+/**
+ * A child can't ask for a picture that didn't come, so it's asked for again by itself. Until it's here, an answer says
+ * in its place what the voice calls it.
+ */
+@Composable
+private fun HeardPicture(
+    image: StepImage,
+    frame: PictureFrame,
+    shape: PictureShape,
+    modifier: Modifier,
+    alt: String? = image.alt,
+    word: String? = null,
+) {
+    var missing by remember(image.url) { mutableStateOf(false) }
+
+    if (missing) {
+        LaunchedEffect(Unit) {
+            delay(TRY_AGAIN_MS)
+            missing = false
+        }
+        MissingPicture(frame, modifier, shape) {
+            word?.let {
+                Text(
+                    it,
+                    Modifier.padding(8.dp).clearAndSetSemantics {},
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    } else {
+        PrivatePicture(image.url, alt, image.width, image.height, frame, modifier, shape, onFail = { missing = true })
     }
 }
 
@@ -332,7 +370,14 @@ private fun HeardAnswerCard(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             step.optionPictures[answer.id]?.let {
-                PrivatePicture(it.url, null, it.width, it.height, PictureFrame.Question, Modifier.fillMaxWidth(), PictureShape.Square)
+                HeardPicture(
+                    it,
+                    PictureFrame.Question,
+                    PictureShape.Square,
+                    Modifier.fillMaxWidth(),
+                    alt = null,
+                    word = answer.name.takeUnless { showsNames },
+                )
             }
             if (showsNames) Text(answer.name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         }

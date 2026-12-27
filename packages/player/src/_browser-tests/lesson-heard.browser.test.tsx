@@ -100,6 +100,31 @@ describe("a lesson for a child who doesn't read yet", () => {
     await expect.poll(() => heard.filter((name) => name === "reason-b")).toHaveLength(2);
   });
 
+  it("names an answer whose picture didn't come, and asks for it again by itself", async () => {
+    listen();
+    const step = questionStep();
+    const failed = vi.fn<(event: Event) => void>();
+    document.addEventListener("error", failed, true);
+
+    const [lost, came] = OPTIONS.map(({ id, name }) => ({
+      id,
+      image: inlineImage({ alt: name, kind: "option" }),
+    }));
+
+    const optionPictures = {
+      ...(lost && { [lost.id]: { ...lost.image, url: "/lost.png" } }),
+      ...(came && { [came.id]: came.image }),
+    };
+
+    renderLessonPlayer({ lesson: buildLesson([{ ...step, optionPictures }]) });
+
+    await expect.element(answer("a chair").getByText("a chair").first()).toBeVisible();
+    await expect.element(answer("a duck").getByText("a duck")).toHaveClass("sr-only");
+    await expect.poll(() => failed.mock.calls.length, { timeout: 8000 }).toBeGreaterThan(1);
+
+    document.removeEventListener("error", failed, true);
+  });
+
   it("shows nothing to read, and all of it when nobody can listen", async () => {
     await atViewport({ height: 640, width: 360 }, async () => {
       listen();

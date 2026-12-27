@@ -191,7 +191,10 @@ private struct HeardAnswer: View {
     Button(action: pick) {
       VStack(spacing: 4) {
         if let picture {
-          HeardPictureView(picture: picture, maxHeight: maxHeight, cornerRadius: Radius.sm)
+          HeardPictureView(
+            picture: picture, maxHeight: maxHeight, cornerRadius: Radius.sm,
+            word: showsName ? nil : option.text
+          )
             .accessibilityHidden(true)
         }
 
@@ -298,20 +301,27 @@ extension ImageLoader {
   }
 }
 
+/// A child can't ask for a picture that didn't come, so it's asked for again by itself. Until it's
+/// here, an answer says in its place what the voice calls it.
 private struct HeardPictureView: View {
+  private static let tryAgain = Duration.seconds(4)
+
   @Environment(\.imageLoader) private var images
   @State private var loaded: UIImage?
+  @State private var isMissing = false
 
   let picture: HeardPicture
   let maxHeight: CGFloat
   var cornerRadius = Radius.xl
+  var word: String?
 
   var body: some View {
     Group {
       if let image = loaded ?? images?.kept(picture) {
         Image(uiImage: image).resizable().scaledToFit()
       } else {
-        LessonPicturePlaceholder(alt: nil, isDrawing: false)
+        LessonPicturePlaceholder(
+          alt: isMissing ? word.map(LessonRichText.spoken) : nil, isDrawing: false)
       }
     }
     .pictureFrame(
@@ -320,6 +330,14 @@ private struct HeardPictureView: View {
     .accessibilityElement()
     .accessibilityLabel(Text(verbatim: picture.alt ?? ""))
     .accessibilityAddTraits(.isImage)
-    .task(id: picture) { loaded = await images?.keep(picture) }
+    .task(id: picture) {
+      loaded = await images?.keep(picture)
+
+      while loaded == nil {
+        isMissing = true
+        guard (try? await Task.sleep(for: Self.tryAgain)) != nil else { return }
+        loaded = await images?.keep(picture)
+      }
+    }
   }
 }

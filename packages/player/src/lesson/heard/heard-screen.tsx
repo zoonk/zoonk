@@ -10,8 +10,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, Volume2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerContentFrame } from "../../components/step-layouts";
-import { LessonStepImage } from "../_components/lesson-step-image";
 import { type PlayableStepImage } from "../lesson-player-types";
+import { HeardPicture } from "./heard-picture";
 import { type HeardStep } from "./heard-step";
 import { type HeardVoice } from "./use-heard-voice";
 
@@ -169,11 +169,12 @@ function HeardOptions({
             result={result}
           >
             {image && (
-              <LessonStepImage
+              <HeardPicture
                 className={cn("mx-auto rounded-sm bg-transparent", ANSWER)}
                 image={{ ...image, alt: "" }}
                 kind="option"
                 loading="eager"
+                word={showsNames ? undefined : option.text}
               />
             )}
             <span
@@ -245,7 +246,7 @@ export function HeardScreen({
       data-slot="heard-screen"
     >
       {image && (
-        <LessonStepImage
+        <HeardPicture
           className={cn(options.length > 0 ? ASKED_ABOUT : ALONE, PICTURE_SIDEWAYS)}
           image={image}
           loading="eager"
