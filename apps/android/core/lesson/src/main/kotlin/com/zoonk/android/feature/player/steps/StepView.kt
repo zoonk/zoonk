@@ -151,6 +151,11 @@ fun StepView(
     // Language lessons keep their look; a knowledge lesson's screens read the map its strip and opening draw.
     val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map)
 
+    if (step.isHeard) {
+        if (part.showsScreen) HeardView(step, state, locked, actions, language)
+        return
+    }
+
     val checked = state.phase == LessonPhase.Feedback
     CompositionLocalProvider(
         LocalStepChecked provides (checked && step.practice == null),
@@ -257,6 +262,10 @@ val LessonStep.hasPassage: Boolean
  */
 val LessonStep.fillsPage: Boolean
     get() =
+        !isHeard && lookedAt
+
+private val LessonStep.lookedAt: Boolean
+    get() =
         image != null || isOwnPictureDrawing ||
             when (val part = content) {
                 is StepContent.Guess -> {
@@ -301,11 +310,15 @@ val LessonStep.fillsPage: Boolean
 /** A check without a stimulus reads as one question, with its choices just below it. */
 val LessonStep.standaloneCheck: Boolean
     get() {
+        if (isHeard) return true
         val check = (content as? StepContent.Check)?.content ?: return false
         return image == null && picture == null && check.context.isNullOrBlank() && check.visual == null
     }
 
 val LessonStep.drawsTurn: Boolean
+    get() = !isHeard && hasTurn
+
+private val LessonStep.hasTurn: Boolean
     get() =
         when (val content = content) {
             is StepContent.Summary, is StepContent.Map, is StepContent.Unsupported -> {

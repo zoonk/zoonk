@@ -83,7 +83,7 @@ fun LessonPlayerState.shownStep(
 val LessonStep.hasWordBank: Boolean get() = isLanguageStep && kind in WORD_BANK_KINDS
 
 fun LessonStep.canSelfCorrect(answer: LessonAnswer?): Boolean =
-    hasWordBank || (answer is LessonAnswer.Listening && (content as? StepContent.SpokenAnswer)?.listening != null)
+    hasWordBank || isHeard || (answer is LessonAnswer.Listening && (content as? StepContent.SpokenAnswer)?.listening != null)
 
 val LessonStep.isRetryStep: Boolean get() = kind in RETRY_KINDS
 
