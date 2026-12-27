@@ -37,10 +37,10 @@ export function SquareReadout({
 }
 
 /**
- * A town's, with what moved. What it was isn't said: a change comes from the questions two tests both asked, and the
- * number from all of them.
+ * A town's, with what moved if anything did. What it was isn't said: a change comes from the questions two tests
+ * both asked, and the number from all of them.
  */
 export function TownReadout({ change, share }: { change: number | null; share: number | null }) {
   const toChange = useChangeText();
-  return share !== null && <Readout share={share} under={toChange(change)} />;
+  return share !== null && <Readout share={share} under={change === 0 ? "" : toChange(change)} />;
 }
