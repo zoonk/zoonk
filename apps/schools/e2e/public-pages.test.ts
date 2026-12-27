@@ -82,10 +82,8 @@ test("a visitor writes to us from the footer without leaving the site", async ({
   await page.goto("/pricing");
   await page.getByRole("link", { name: "Write to us" }).click();
 
-
   // The page it leaves has a form with the same boxes.
   await expect(page).toHaveURL(/\/contact$/u);
-
 
   await page.getByRole("textbox", { name: "Your name" }).fill("Ana Prado");
   await page.getByRole("textbox", { name: "Email" }).fill("ana@zoonk.test");
