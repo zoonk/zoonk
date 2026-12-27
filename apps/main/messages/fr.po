@@ -4647,7 +4647,7 @@ msgstr "Objets du quotidien"
 #: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.0jVms6"
 msgid "Why it’s night there and day here"
-msgstr "Pourquoi il fait nuit là-bas et jour ici"
+msgstr "Pourquoi il fait nuit là-bas"
 
 #. The subject of a lesson.
 #: src/components/marketing/pages/hands-on-tools.tsx

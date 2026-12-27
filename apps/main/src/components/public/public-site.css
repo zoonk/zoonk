@@ -462,6 +462,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
+  /* The longest step in any language, so no press moves the card. */
+  min-height: 306px;
   padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)) calc(36 * var(--u));
   font-size: 18px;
   line-height: 27px;
@@ -475,7 +477,7 @@
   }
 
   @media (width < 64rem) {
-    min-height: 262px;
+    min-height: 268px;
     padding: 16px 8px 8px;
     font-size: 17px;
     line-height: 25px;
@@ -483,6 +485,10 @@
     & .st-button {
       width: 100%;
     }
+  }
+
+  @media (width < 22rem) {
+    min-height: 292px;
   }
 }
 
