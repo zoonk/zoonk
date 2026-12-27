@@ -8371,9 +8371,9 @@ msgid "Got it"
 msgstr "확인"
 
 #: src/components/plan/not-written.tsx
-msgctxt "Ev1V86"
-msgid "It takes a few minutes, and shows up here by itself."
-msgstr "몇 분 걸려요. 다 되면 여기에 저절로 나타나요."
+msgctxt "x1dmaw"
+msgid "It takes about 10 minutes, and shows up here by itself."
+msgstr "10분 정도 걸려요. 다 되면 여기에 저절로 나타나요."
 
 #: src/components/plan/not-written.tsx
 msgctxt "b6kh3N"
@@ -8402,14 +8402,14 @@ msgid "We write it once your school picks a plan. You can still plan it."
 msgstr "학교에서 요금제를 고르면 만들어요. 그래도 계획할 수 있어요."
 
 #: src/components/plan/not-written.tsx
-msgctxt "YsH2wg"
-msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr "Zoonk가 수업 계획안, 활동, 학습지, 글쓰기 과제를 만들어요. 몇 분 걸려요."
+msgctxt "PCaJDF"
+msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes about 10 minutes."
+msgstr "Zoonk가 수업 계획안, 활동, 학습지, 글쓰기 과제를 만들어요. 10분 정도 걸려요."
 
 #: src/components/plan/not-written.tsx
-msgctxt "EN8EYz"
-msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr "Zoonk가 수업 계획안, 활동, 학습지를 만들어요. 몇 분 걸려요."
+msgctxt "iizl1L"
+msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes."
+msgstr "Zoonk가 수업 계획안, 활동, 학습지를 만들어요. 10분 정도 걸려요."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.

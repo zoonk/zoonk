@@ -8371,9 +8371,9 @@ msgid "Got it"
 msgstr "Got it"
 
 #: src/components/plan/not-written.tsx
-msgctxt "Ev1V86"
-msgid "It takes a few minutes, and shows up here by itself."
-msgstr "It takes a few minutes, and shows up here by itself."
+msgctxt "x1dmaw"
+msgid "It takes about 10 minutes, and shows up here by itself."
+msgstr "It takes about 10 minutes, and shows up here by itself."
 
 #: src/components/plan/not-written.tsx
 msgctxt "b6kh3N"
@@ -8402,14 +8402,14 @@ msgid "We write it once your school picks a plan. You can still plan it."
 msgstr "We write it once your school picks a plan. You can still plan it."
 
 #: src/components/plan/not-written.tsx
-msgctxt "YsH2wg"
-msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
+msgctxt "PCaJDF"
+msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes about 10 minutes."
+msgstr "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes about 10 minutes."
 
 #: src/components/plan/not-written.tsx
-msgctxt "EN8EYz"
-msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
+msgctxt "iizl1L"
+msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes."
+msgstr "Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.

@@ -109,7 +109,7 @@ export function NewSchool({
   function open(chosen: ChosenSchool, { apart = false, key: pressed = key } = {}) {
     startTransition(async () => {
       if (!signedIn) {
-        keepPending(pressed);
+        keepPending({ chosen, key: pressed });
 
         // The sign-in pages are another app's.
         globalThis.location.assign(
@@ -137,7 +137,7 @@ export function NewSchool({
   }
 
   const goOn = useEffectEvent(() => {
-    const pressed = first && signedIn ? takePending() : null;
+    const pressed = first && signedIn ? takePending(first) : null;
 
     if (first && pressed) {
       setKey(pressed);
@@ -198,10 +198,11 @@ export function NewSchool({
     default:
       return (
         <NameStep
-          country={here}
-          found={found}
+          country={country}
+          found={country === here ? found : null}
           foundFor={typed}
           name={name}
+          onCountry={setCountry}
           onNext={(next) => {
             setName(next);
             setStep({ at: "kind" });

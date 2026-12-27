@@ -16,6 +16,7 @@ import { SchoolIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type ChosenSchool } from "./chosen-school";
+import { CountryRow } from "./country-row";
 import { StepPage } from "./step-page";
 import { type FoundSchool, useOfficialSchools } from "./use-official-schools";
 
@@ -27,15 +28,17 @@ export function NameStep({
   found,
   foundFor,
   name,
+  onCountry,
   onNext,
   onPick,
   opening,
 }: {
   country: string;
-  /** What the list had for `foundFor` when the page was drawn. */
-  found: FoundSchool[];
+  /** What the list had for `foundFor` when the page was drawn. Null once the country is another one. */
+  found: FoundSchool[] | null;
   foundFor: string;
   name: string;
+  onCountry: (code: string) => void;
   onNext: (name: string) => void;
   onPick: (chosen: ChosenSchool) => void;
   opening: boolean;
@@ -121,6 +124,9 @@ export function NameStep({
           </ListGroup>
         )}
       </form>
+      <ListGroup>
+        <CountryRow country={country} disabled={opening} onCountry={onCountry} />
+      </ListGroup>
     </StepPage>
   );
 }

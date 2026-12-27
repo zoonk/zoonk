@@ -23,14 +23,14 @@ export function useOfficialSchools({
   typed,
 }: {
   country: string;
-  /** What they had for `foundFor`, so the page draws it at once. */
-  found: FoundSchool[];
+  /** What they had for `foundFor`, so the page draws it at once. Null once it's about another country. */
+  found: FoundSchool[] | null;
   foundFor: string;
   typed: string;
 }): FoundSchool[] {
-  const [schools, setSchools] = useState<FoundSchool[]>(found);
+  const [schools, setSchools] = useState<FoundSchool[]>(found ?? []);
   const query = typed.trim();
-  const isFirst = query === foundFor.trim();
+  const isFirst = found !== null && query === foundFor.trim();
 
   useEffect(() => {
     if (isFirst || query.length < SHORTEST) {
