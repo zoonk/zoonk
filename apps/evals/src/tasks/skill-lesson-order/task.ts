@@ -20,9 +20,10 @@ export const skillLessonOrderTask: Task<
   name: "Skill lesson order",
   priorities: {
     distribution: "shared",
-    first: "cost",
+    first: "quality",
     reads: "Code takes each plan's lessons from the top of the order",
-    reason: "Code checks which lessons come first; the cheapest that keeps the right ones",
+    reason:
+      "Each skill is ordered once and every plan reuses it, so a wrong pick lasts and a call costs little",
     waits: "A learner waits once per skill, while their plan is built",
   },
   score: scoreSkillLessonOrder,
