@@ -14,6 +14,7 @@ Your drawing hangs beside the ones in `EXAMPLES`, which people love: clean, calm
 - **What their hands do:** the one thing people really set or choose here, with two to six values worth trying.
 - **Only what you're sure of.** A number or a date you'd have to look up stays out. When there are `FACTS`, every fact comes from them.
 - **A case of its own.** `CHAPTER_LESSONS` says what the lessons around this one teach and the cases they use: teach only what this one is about, on another case.
+- **What this one needs.** When there are `NEEDS`, they win over anything here about its example, its words, its order or how many cases and tries it has.
 
 # Draw the difference first
 

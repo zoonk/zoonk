@@ -176,6 +176,9 @@ export const typedAnswerContentSchema = z
     context: richTextSchema.optional(),
     keyPoints: z.array(explanationSchema).min(1),
     question: promptSchema,
+    reason: explanationSchema
+      .optional()
+      .meta({ description: "Why it's the answer, when nobody has to write that too" }),
     sampleAnswer: richTextSchema,
     visual: visualSchema,
   })

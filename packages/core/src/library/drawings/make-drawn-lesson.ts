@@ -1,6 +1,7 @@
 import "server-only";
 import { changeProgram, changeWords } from "@zoonk/ai/tasks/drawn-lesson/answer-blocks";
 import { type DrawingParts, cropEndings } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
+import { endingOf } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { readDrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/read-drawn-lesson";
@@ -30,7 +31,12 @@ import {
 import { SMALL_CARD_WIDTH, onRuler, smallCard } from "./small-drawing";
 
 /** What the run knows about the lesson beyond its brief. */
-export type WritingRun = DrawingRun & { sources?: string; usedSituations?: string[] };
+export type WritingRun = DrawingRun & {
+  /** The learner's own pages, when the lesson is built from them. */
+  material?: string;
+  sources?: string;
+  usedSituations?: string[];
+};
 
 export type WrittenWords = {
   /** The answer as it is, for its repair. */
@@ -57,16 +63,17 @@ export async function checkWords({
     return { lesson: null, problems: { broken: parsed.problems, weak: [] } };
   }
 
-  const isExam = (brief.exams?.length ?? 0) > 0;
-  const { question, questions, ...words } = parsed.lesson;
+  const ending = endingOf(brief);
+  const { question, questions, written, ...words } = parsed.lesson;
+  const endings = { choices: { questions }, endings: { question }, written: { written } };
   // A lesson ends one way, whatever else the answer brought.
-  const lesson: DrawnLesson = { ...words, ...(isExam ? { questions } : { question }) };
+  const lesson: DrawnLesson = { ...words, ...endings[ending] };
   const drawing = await recordDrawing(program, statesOf(lesson));
 
   const { broken, weak } = checkDrawnLesson({
     drawing,
+    ending,
     icons: new Set([...LIBRARY_PICTURES, ...Object.keys(drawing.wanted)]),
-    isExam,
     language: brief.language,
     lesson,
   });
@@ -169,7 +176,6 @@ export async function readLesson({
     lesson,
     program: drawing.program,
     sheet,
-    sources: run.sources,
   });
 
   const answer = changeWords(lesson, changes.words);

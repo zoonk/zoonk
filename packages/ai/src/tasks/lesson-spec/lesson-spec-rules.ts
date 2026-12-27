@@ -1,4 +1,3 @@
-import { normalizeIdentityText } from "@zoonk/utils/identity-key";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type LessonVisualKind } from "./lesson-visuals";
 
@@ -66,13 +65,11 @@ export type LessonSpec = {
   }[];
   /** Computed from the screen plan, never written by a model. */
   estimatedMinutes: number;
-  /** A second take's opening wrong answer: its number in the list the plan was given, from 1. */
-  opensOn?: number;
   /**
    * What a lesson taught on a drawing starts from, in place of `screens`: whoever draws it decides
-   * those.
+   * those. `needs` is what this lesson does that an ordinary one doesn't.
    */
-  drawn?: { facts: string[]; goal: string; learner: string };
+  drawn?: { facts: string[]; goal: string; learner: string; needs?: string[] };
 };
 
 /** Watching the cases, trying them and placing the last question's situations. */
@@ -218,16 +215,4 @@ function getSkillIssues(spec: LessonSpec): LessonSpecIssue[] {
  */
 export function getLessonSpecIssues(spec: LessonSpec): LessonSpecIssue[] {
   return [...getShapeIssues(spec), ...getSkillIssues(spec)];
-}
-
-export function getDeepeningTitleProblem({
-  anchorTitle,
-  title,
-}: {
-  anchorTitle: string;
-  title: string;
-}) {
-  return normalizeIdentityText(anchorTitle) === normalizeIdentityText(title)
-    ? "The follow-up lesson needs a title distinct from its anchor."
-    : null;
 }

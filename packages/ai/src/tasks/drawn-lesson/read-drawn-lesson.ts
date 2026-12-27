@@ -1,5 +1,5 @@
 import "server-only";
-import { formatUntrustedInput } from "../../evaluate/untrusted-input";
+import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { readJson, readProgramChanges, readWordsChanges, toBulletList } from "./answer-blocks";
 import { type DrawnLessonBrief, fillDrawnPrompt, formatBrief } from "./drawn-lesson-prompt";
 import { type DrawnLesson } from "./drawn-lesson-schema";
@@ -21,6 +21,7 @@ export async function readDrawnLesson({
   found,
   labels,
   lesson,
+  material,
   program,
   sheet,
   sources,
@@ -32,6 +33,8 @@ export async function readDrawnLesson({
   /** What each picture on the sheet is, in order. */
   labels: readonly string[];
   lesson: DrawnLesson;
+  /** The learner's own pages, when the lesson is built from them. */
+  material?: string;
   program: string;
   sheet: Uint8Array;
   /** The official documents its facts come from. */
@@ -49,13 +52,13 @@ export async function readDrawnLesson({
     fallbackModels,
     model: defaultModel,
     reasoning: "low",
-    systemPrompt: fillDrawnPrompt({ brief, template: promptTemplate }),
+    systemPrompt: fillDrawnPrompt({ brief, material: Boolean(material), template: promptTemplate }),
     task: "read-drawn-lesson",
     turns: [
       {
         images: [sheet],
         role: "user",
-        text: `${formatBrief(brief)}${sources ? `\n\n${formatUntrustedInput({ SOURCES: sources })}` : ""}\n\nThe lesson:\n\n${JSON.stringify(lesson)}\n\nIts drawing's program:\n\n\`\`\`tsx\n${program}\n\`\`\`\n\nThe sheet shows: ${said}.${measured}`,
+        text: `${formatBrief(brief)}\n${formatLessonDocuments({ material, sources })}\nThe lesson:\n\n${JSON.stringify(lesson)}\n\nIts drawing's program:\n\n\`\`\`tsx\n${program}\n\`\`\`\n\nThe sheet shows: ${said}.${measured}`,
       },
     ],
   });

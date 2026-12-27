@@ -1,6 +1,11 @@
-import { type DrawnTry, drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
+import {
+  type DrawnLesson,
+  type DrawnTry,
+  drawnLessonSchema,
+} from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { describe, expect, it } from "vitest";
-import { recordDrawing } from "./program/record-drawing";
+import { safeParseStepContent } from "../steps/contract/step-contract";
+import { type RecordedDrawing, recordDrawing } from "./program/record-drawing";
 import { toDrawnScreens } from "./to-drawn-screens";
 
 /** Two cups, each empty, half or full. */
@@ -42,14 +47,11 @@ function lessonWith(practice: Partial<DrawnTry>) {
   });
 }
 
-async function playTry(practice: Partial<DrawnTry>) {
-  const drawing = await recordDrawing(CUPS);
-  const states = Object.values(drawing.places).map(({ state }) => state);
-
-  const screens = toDrawnScreens({
+function toScreens(drawing: RecordedDrawing, lesson: DrawnLesson) {
+  return toDrawnScreens({
     drawing,
     drawingId: "drawing",
-    lesson: lessonWith(practice),
+    lesson,
     looks: [],
     packed: {
       book: { colors: [], height: 1, pictures: [], places: [], shapes: [], width: 1 },
@@ -59,6 +61,12 @@ async function playTry(practice: Partial<DrawnTry>) {
     },
     parts: {},
   });
+}
+
+async function playTry(practice: Partial<DrawnTry>) {
+  const drawing = await recordDrawing(CUPS);
+  const states = Object.values(drawing.places).map(({ state }) => state);
+  const screens = toScreens(drawing, lessonWith(practice));
 
   const drawn = screens.flatMap((screen) =>
     screen.kind === "explanation" && screen.content.drawn?.kind === "try"
@@ -92,6 +100,27 @@ describe(toDrawnScreens, () => {
         ["Too much", ["1 2"]],
       ],
       works: ["0 2", "1 1", "2 0"],
+    });
+  });
+
+  it("asks a written question that takes the answer itself, and says why with its verdict", async () => {
+    const question = {
+      accepted: ["3 mols"],
+      answer: "3 mol",
+      ask: "How much is left?",
+      text: "4 rounds use 4 of 7 mol.",
+      why: "7 − 4 = 3.",
+    };
+
+    const drawing = await recordDrawing(CUPS);
+    const asked = toScreens(drawing, { ...lessonWith({}), written: [question] }).at(-1);
+
+    expect(asked?.kind).toBe("typedAnswer");
+
+    expect(safeParseStepContent("typedAnswer", asked?.content).data).toMatchObject({
+      acceptedAnswers: ["3 mol", "3 mols"],
+      reason: question.why,
+      sampleAnswer: "3 mol",
     });
   });
 

@@ -10,8 +10,11 @@ First, **is it true?** Go claim by claim, the ones on the drawing included: ever
 
 - False, or true only sometimes and said as if it always were.
 - A reason that isn't the real one, even when the result is right.
-- When there are `FACTS`, whatever says something else than they do.
+- When there are `FACTS`{{#material}}, or the learner's own pages in `MATERIAL`{{/material}}, whatever says something else than they do.
 - A question that has two right answers, or whose right answer isn't the one that's marked.
+{{#written}}
+- A written answer somebody who understood would type and that `accepted` doesn't have, or one it has that isn't right.
+{{/written}}
 
 Then, **would somebody new get lost?**
 

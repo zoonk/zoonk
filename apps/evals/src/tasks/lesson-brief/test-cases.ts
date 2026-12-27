@@ -1,17 +1,9 @@
-import { type OptionalCountry, type TestCase } from "@/lib/types";
-import { type LessonBriefParams } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
-
-export type LessonBriefExpected = {
-  made: "drawing" | "tool";
-  /** How many lessons its idea takes. Any number when absent. */
-  lessons?: number;
-};
-
-type LessonBriefInput = OptionalCountry<
-  Omit<LessonBriefParams, "analytics" | "libraryInput" | "model" | "reasoning" | "useFallback">
->;
-
-type LessonBriefCase = TestCase<LessonBriefExpected, LessonBriefInput>;
+import {
+  type LessonBriefCase,
+  type LessonBriefExpected,
+  type LessonBriefInput,
+} from "./brief-case";
+import { KIND_CASES } from "./kind-cases";
 
 function lesson(
   id: string,
@@ -110,4 +102,5 @@ export const TEST_CASES: LessonBriefCase[] = [
       skills: ["Escrever uma carta de apresentação pra uma vaga"],
     },
   ),
+  ...KIND_CASES,
 ];

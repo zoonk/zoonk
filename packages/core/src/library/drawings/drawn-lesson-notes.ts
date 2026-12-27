@@ -14,6 +14,7 @@ import {
 const ROOM = {
   about: 110,
   after: 195,
+  answer: 40,
   ask: 80,
   case: 175,
   does: 62,

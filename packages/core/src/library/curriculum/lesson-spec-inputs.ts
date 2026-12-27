@@ -1,17 +1,14 @@
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
 import { db, sameAs } from "@zoonk/db";
-import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
-import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { getContentOwner } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
-import { loadLessonDataTables } from "../data-tables/load-data-tables";
-import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
-import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesson-exams";
+import { loadChapterLessons, loadLessonExamples } from "../lessons/_utils/chapter-lessons";
 import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
-import { getTeamName, loadLessonDocuments } from "../lessons/_utils/lesson-sources";
+import { getTeamName } from "../lessons/_utils/lesson-sources";
+import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
 import { readLessonMapSentences } from "../lessons/lesson-map";
 import { toPrivateTo } from "../private-to";
@@ -23,8 +20,8 @@ import {
 import { getSecondTakeSkillId } from "../second-takes/second-take-identity";
 import { findSecondTakeSource } from "../second-takes/second-take-source";
 import { loadSecondTakeWrongAnswers } from "../second-takes/second-take-wrong-answers";
-import { formatMaterialPages } from "../sources/material-pages";
 import { type CurriculumScope } from "./curriculum-scope";
+import { loadLessonSurroundings, outsideChapters } from "./lesson-surroundings";
 
 type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback">;
 
@@ -42,6 +39,7 @@ async function loadSecondTakeSpecInputs({
   skillId,
 }: {
   lesson: Parameters<typeof getContentOwner>[0] & {
+    id: string;
     language: string;
     targetLanguage: string | null;
   };
@@ -58,6 +56,7 @@ async function loadSecondTakeSpecInputs({
   const source = await findSecondTakeSource({
     contentOwner: getContentOwner(lesson),
     language,
+    orUnwritten: true,
     ownerId,
     skillId,
   });
@@ -70,12 +69,27 @@ async function loadSecondTakeSpecInputs({
   const place = { course: chapter?.homeCourse, skill };
   const country = getLessonCountry(place);
   const audience = getLessonAudience(place);
-  const wrongAnswers = await loadSecondTakeWrongAnswers({ lessonId: source.id, skillId });
+
+  const [examples, surroundings, wrongAnswers] = await Promise.all([
+    loadLessonExamples(source.id),
+    loadLessonSurroundings({
+      documentsOf: {
+        chapterId: source.homeChapterId,
+        courseId: chapter?.homeCourse?.id ?? null,
+        lessonId: source.id,
+      },
+      goalsOf: outsideChapters(lesson.id),
+      lesson,
+      query: [source.title, source.description, source.canDo, skill.name].join(" "),
+    }),
+    loadSecondTakeWrongAnswers({ lessonId: source.id, skillId }),
+  ]);
 
   return {
     forCompany: getContentOwner(lesson).organizationId !== null,
     homeChapterId: null,
     prompt: {
+      ...surroundings,
       activityTemplates: listPlannerTemplates(),
       chapterTitle: chapter?.title ?? source.title,
       country,
@@ -87,9 +101,16 @@ async function loadSecondTakeSpecInputs({
       lessonTitle: source.title,
       level: source.level,
       practitioner: audience === "practitioner",
-      secondTake: { firstLessonMap: source.map, wrongAnswers },
+      product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
+      secondTake: {
+        examples,
+        facts: parseStoredLessonSpec(source.spec)?.drawn?.facts ?? [],
+        firstLessonMap: source.map,
+        wrongAnswers,
+      },
       skills: [skill.name],
       targetLanguage,
+      team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },
     scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage, teamId },
   };
@@ -148,7 +169,12 @@ async function loadDeepeningSpecInputs({
     with: {
       homeChapter: {
         columns: { title: true },
-        with: { homeCourse: { columns: { audience: true, country: true, title: true } } },
+        with: {
+          homeCourse: {
+            columns: { audience: true, country: true, title: true },
+            with: { ...COURSE_PRODUCT_SELECT.with },
+          },
+        },
       },
     },
   });
@@ -163,10 +189,20 @@ async function loadDeepeningSpecInputs({
   const country = getLessonCountry(place);
   const audience = getLessonAudience(place);
 
+  const [examples, surroundings] = await Promise.all([
+    loadLessonExamples(anchorId),
+    loadLessonSurroundings({
+      goalsOf: outsideChapters(lesson.id),
+      lesson,
+      query: [lesson.description, anchor.title, ...skills].join(" "),
+    }),
+  ]);
+
   return {
     forCompany: getContentOwner(lesson).organizationId !== null,
     homeChapterId: null,
     prompt: {
+      ...surroundings,
       activityTemplates: listPlannerTemplates(),
       chapterTitle: chapter?.title ?? skills.join(", "),
       country,
@@ -175,6 +211,7 @@ async function loadDeepeningSpecInputs({
         anchor: {
           canDo: anchor.canDo ?? undefined,
           description: anchor.description,
+          examples,
           ideas: readLessonMapSentences(anchor.summary),
           title: anchor.title,
         },
@@ -186,6 +223,7 @@ async function loadDeepeningSpecInputs({
       lessonTitle: anchor.title,
       level: lesson.level,
       practitioner: audience === "practitioner",
+      product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       skills,
       targetLanguage,
     },
@@ -237,44 +275,33 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     lessonId,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers, lens, data, readersKnow] =
-    await Promise.all([
-      loadLessonDocuments({
-        ...goalsOf,
-        query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
-      }),
-      loadChapterLessons({
-        chapterId: getSiblingsChapterId(lesson),
-        lessonId,
-        readers: toPrivateTo(lesson),
-      }),
-      loadLessonExams({ ...goalsOf, language: lesson.language }),
-      loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
-      loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
-      loadLessonDataTables(lessonId),
-      loadCourseReadersKnow(goalsOf.courseId),
-    ]);
+  const [chapterLessons, surroundings] = await Promise.all([
+    loadChapterLessons({
+      chapterId: getSiblingsChapterId(lesson),
+      lessonId,
+      readers: toPrivateTo(lesson),
+    }),
+    loadLessonSurroundings({
+      goalsOf,
+      lesson,
+      query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
+    }),
+  ]);
 
   return {
     forCompany: getContentOwner(lesson).organizationId !== null,
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,
+      ...surroundings,
       activityTemplates: listPlannerTemplates(),
       chapterLessons,
       chapterTitle: prompt.chapterTitle ?? lesson.title,
       country,
-      data: data.length > 0 ? data : undefined,
-      exams: material.length > 0 ? [] : exams,
-      lens,
       level: lesson.level,
-      material: material.length > 0 ? formatMaterialPages(material) : undefined,
       practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
-      readersKnow,
-      shortAnswers,
-      sources: sources.length > 0 ? formatMaterialPages(sources) : undefined,
       targetLanguage: lesson.targetLanguage,
       team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },

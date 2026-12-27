@@ -139,6 +139,7 @@ describe(generateLessonSpec, () => {
         deepening: {
           anchor: {
             description: "Read a thermometer.",
+            examples: [],
             ideas: ["Zero separates two ranges."],
             title: anchor,
           },
@@ -296,7 +297,6 @@ describe(generateLessonSpec, () => {
         ],
         title: "Below zero, another way",
       }),
-      opensOn: 1,
     };
 
     vi.mocked(generateText).mockResolvedValueOnce(
@@ -313,6 +313,8 @@ describe(generateLessonSpec, () => {
       lessonTitle: "Reading a thermometer",
       level: "intermediate",
       secondTake: {
+        examples: ["A freezer at -18"],
+        facts: ["Below zero, a bigger digit is colder."],
         firstLessonMap: {
           ideas: [{ label: "Below zero", text: "Colder than freezing." }],
           shape: "hub",
@@ -330,56 +332,11 @@ describe(generateLessonSpec, () => {
 
     expect(generateText).toHaveBeenCalledOnce();
 
-    expect(userPrompt).toContain("FIRST_LESSON_MAP:\n- Below zero: Colder than freezing.");
-
-    expect(userPrompt).toContain(
-      "WRONG_ANSWERS:\n1. Question: Which is colder, -2 or -8?\n   Wrong answer: -2\n   Why it's wrong: A bigger digit is colder.",
-    );
-
-    expect(data.lessons.map((spec) => [spec.title, spec.opensOn])).toStrictEqual([
-      ["Below zero, another way", 1],
-    ]);
-  });
-
-  it("plans a second take again when its guess doesn't open it, and keeps the better plan", async () => {
-    const late = {
-      ...oneSkillLesson({
-        kinds: ["hook", "explanation", "guess", "explanation", "check", "application"],
-        title: "Late guess",
-      }),
-      opensOn: 1,
-    };
-
-    const opening = {
-      ...oneSkillLesson({
-        kinds: ["hook", "guess", "explanation", "explanation", "check", "application"],
-        title: "Opening guess",
-      }),
-      opensOn: 1,
-    };
-
-    vi.mocked(generateText)
-      .mockResolvedValueOnce(createGenerateTextResult({ lessons: [late] }))
-      .mockResolvedValueOnce(createGenerateTextResult({ lessons: [opening] }));
-
-    const { data } = await generateLessonSpec({
-      activityTemplates: [],
-      chapterTitle: "Weather",
-      country: null,
-      courseTitle: "Science",
-      language: "en",
-      lessonDescription: "Temperatures below zero.",
-      lessonTitle: "Reading a thermometer",
-      level: "intermediate",
-      secondTake: {
-        firstLessonMap: { ideas: [{ text: "Colder than freezing." }], shape: "hub" },
-        wrongAnswers: [{ answer: "-2", question: "Which is colder?", reason: "Bigger digit." }],
-      },
-      skills: ["Read a temperature below zero"],
-    });
-
-    expect(generateText).toHaveBeenCalledTimes(2);
-    expect(data.lessons.map((spec) => spec.title)).toStrictEqual(["Opening guess"]);
+    expect(userPrompt).toContain("Below zero: Colder than freezing.");
+    expect(userPrompt).toContain("A freezer at -18");
+    expect(userPrompt).toContain("Below zero, a bigger digit is colder.");
+    expect(userPrompt).toContain("Which is colder, -2 or -8?");
+    expect(data.lessons.map((spec) => spec.title)).toStrictEqual(["Below zero, another way"]);
   });
 
   it("sets a language lesson where its language is spoken, never in its reader's country", async () => {

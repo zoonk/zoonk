@@ -26,7 +26,12 @@ const storedLessonSpecSchema: z.ZodType<LessonSpec> = z
     canDo: z.string(),
     description: z.string(),
     drawn: z
-      .object({ facts: z.array(z.string()), goal: z.string(), learner: z.string() })
+      .object({
+        facts: z.array(z.string()),
+        goal: z.string(),
+        learner: z.string(),
+        needs: z.array(z.string()).optional(),
+      })
       .optional(),
     estimatedMinutes: z.number(),
     screens: z.array(

@@ -1,6 +1,6 @@
 # A lesson on one drawing
 
-Most lessons teach one idea on one moving drawing made for them. The learner looks, presses and watches it happen, reads why, then does it. The owner approved this by playing it (27 December 2026), and it replaced a different tool on every screen. Lessons that need hearing, speaking, writing, code or a real program's screens keep those tools ([practice](practice.md)), and so do a company's lessons, quick answers and languages.
+Most lessons teach one idea on one moving drawing made for them. The learner looks, presses and watches it happen, reads why, then does it. The owner approved this by playing it (27 December 2026), and it replaced a different tool on every screen. Lessons that need hearing, speaking, writing, code or a real program's screens keep those tools ([practice](practice.md)), and so do a company's lessons, a product's, those on an official data table and languages.
 
 - **What it is, what it's for, how it works, then your turn.** In that order: a familiar scene that gives the idea its name, where the learner meets it, what each part of the drawing is, two to four cases to watch, two to four tries, one last question, the map.
 - **One thing per screen.** A new word, a new part of the drawing or a new case, never two at once, and no screen says again what another said.
@@ -15,4 +15,5 @@ Most lessons teach one idea on one moving drawing made for them. The learner loo
 - **Nothing under an explanation but its button.** "I didn't get this" is gone from every lesson: the buddy's button is always there.
 - **Seeing it again is a replay icon**, with no words beside it. The second time runs slower.
 - **The map's title is part of the page**, never a box somebody could take for a button. The cases on the map are drawn, not only named.
-- **For an exam**, the last question is questions like the exam's, and everything before it stays the same. What an exam needs never reaches a lesson for everybody else.
+- **A shorter, second or further lesson is the same lesson, and so is one from a learner's own world or pages.** A quick one has fewer cases and tries. A second take is built on what people got wrong the first time, on another example and another drawing. One that goes further starts where the last one ended. One for a learner's world takes its example and words from there. One from their pages keeps the pages' terms, numbers and order.
+- **For an exam**, the last question is questions like the exam's, typed when its answers are written, and everything before it stays the same. What an exam needs never reaches a lesson for everybody else.

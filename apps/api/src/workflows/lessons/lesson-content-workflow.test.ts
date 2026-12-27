@@ -187,6 +187,8 @@ describe(lessonContentWorkflow, () => {
       status: "ready",
     });
 
+    expect(briefLesson).not.toHaveBeenCalled();
+
     const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
     const held = expect.objectContaining({ holdId: hold.id });
 
@@ -540,6 +542,8 @@ describe(lessonContentWorkflow, () => {
       lessonId,
       status: "ready",
     });
+
+    expect(briefLesson).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ quick: true }));
 
     expect(generateLessonSpec).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({

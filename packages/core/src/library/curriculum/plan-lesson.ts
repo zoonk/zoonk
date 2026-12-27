@@ -8,6 +8,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { recordPracticeLosses } from "../quality/lesson-quality-decision";
+import { QUICK_LESSON_MINUTES } from "../quick-lessons/quick-lesson-identity";
 import { getLessonSpecModels } from "./curriculum-scope";
 import { type PlannedPicture, listPlannedPictures } from "./lesson-pictures";
 import { type LessonSpecInputs, loadLessonSpecInputs } from "./lesson-spec-inputs";
@@ -40,30 +41,21 @@ export type PlanResult =
   | ({ status: "planned" } & PlannedLessonSpecs);
 
 /**
- * A drawing teaches one idea to somebody who learns it from the library. What's written for a
- * company, from a learner's own material or a data table, as a second look at a skill, as a quick
- * answer or for an exam that takes written answers keeps the planner made for it.
+ * A company changes its lessons line by line, a language is heard and said, a product is used on its
+ * own screens and a data table is read as it is, so those are planned screen by screen.
  */
 function canBeDrawn({ forCompany, prompt }: LessonSpecInputs): boolean {
-  return !(
-    forCompany ||
-    prompt.targetLanguage ||
-    prompt.material ||
-    prompt.product ||
-    prompt.data ||
-    prompt.shortAnswers ||
-    prompt.quick ||
-    prompt.secondTake ||
-    prompt.deepening ||
-    prompt.lens?.length
-  );
+  return !(forCompany || prompt.targetLanguage || prompt.product || prompt.data);
 }
 
-function toDrawnSpec({ facts, goal, learner, ...lesson }: BriefedLesson): LessonSpec {
+function toDrawnSpec(
+  { facts, goal, learner, needs, ...lesson }: BriefedLesson,
+  quick?: boolean,
+): LessonSpec {
   return {
     ...lesson,
-    drawn: { facts, goal, learner },
-    estimatedMinutes: DRAWN_LESSON_MINUTES,
+    drawn: { facts, goal, learner, needs },
+    estimatedMinutes: quick ? QUICK_LESSON_MINUTES : DRAWN_LESSON_MINUTES,
     screens: [],
   };
 }
@@ -102,7 +94,7 @@ export async function planDrawnLesson({
         pictures: [],
         provenance,
         scope: inputs.scope,
-        specs: data.lessons.map((lesson) => toDrawnSpec(lesson)),
+        specs: data.lessons.map((lesson) => toDrawnSpec(lesson, inputs.prompt.quick)),
         status: "planned",
         workflowRunId,
       }

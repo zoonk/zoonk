@@ -47,7 +47,7 @@ export async function loadDrawnRun({
 
   const { inputs } = state;
   const { chapterLessons, country, courseTitle, exams, language, level, ownerId, spec } = inputs;
-  const { sources, usedSituations } = toWritingContext(inputs);
+  const { material, sources, usedSituations } = toWritingContext(inputs);
 
   return {
     analytics: { contentScope: "shared", traceId: workflowRunId, ...analytics },
@@ -61,9 +61,11 @@ export async function loadDrawnRun({
       level,
       ownPictures: ownerId === null,
       title: spec.title,
+      writtenAnswers: inputs.shortAnswers,
     },
     libraryInput: ownerId === null,
     serviceTier,
+    ...(material && { material }),
     ...(sources && { sources }),
     ...(usedSituations && { usedSituations: [...usedSituations] }),
   };

@@ -6,6 +6,9 @@ import { safeParseStepContent } from "../steps/contract/step-contract";
 
 const MAX_WRONG_ANSWERS = 12;
 
+/** The screens a drawn lesson asks something on; any other screen of these kinds holds nothing here. */
+const DRAWN_KINDS: ("activity" | "explanation")[] = ["activity", "explanation"];
+
 type SourceQuestion = {
   content: unknown;
   item: { content: unknown; format: string; skillId: string } | null;
@@ -20,6 +23,34 @@ function getWrongLanguageOptions(content: unknown) {
     ? exercise.options
         .filter((option) => !option.isCorrect)
         .map(({ feedback, text }) => ({ answer: text, question, reason: feedback }))
+    : [];
+}
+
+/** Somebody can put a situation on any of the lesson's other endings, and one reason answers them all. */
+function getWrongEndings(content: unknown) {
+  const board = safeParseStepContent("activity", content).data;
+
+  if (board?.template !== "categorize" || !board.fields.drawn) {
+    return [];
+  }
+
+  const { drawn, groups, items } = board.fields;
+
+  return items.map((item) => ({
+    answer: groups
+      .filter(({ id }) => id !== item.groupId)
+      .map(({ label }) => label)
+      .join(" / "),
+    question: `${drawn.asks.find(({ itemId }) => itemId === item.id)?.ask ?? board.prompt} ${item.text}`,
+    reason: item.why,
+  }));
+}
+
+function getWrongTries(content: unknown) {
+  const drawn = safeParseStepContent("explanation", content).data?.drawn;
+
+  return drawn?.kind === "try"
+    ? drawn.misses.map(({ line, word }) => ({ answer: word, question: drawn.ask, reason: line }))
     : [];
 }
 
@@ -40,6 +71,14 @@ function getWrongAnswers({ item, content, kind }: SourceQuestion, skillId: strin
 
   if (kind === "multipleChoice") {
     return getWrongLanguageOptions(content);
+  }
+
+  if (kind === "activity") {
+    return getWrongEndings(content);
+  }
+
+  if (kind === "explanation") {
+    return getWrongTries(content);
   }
 
   const check = kind === "check" ? safeParseStepContent("check", content).data : null;
@@ -64,10 +103,11 @@ export async function loadSecondTakeWrongAnswers({
     where: {
       ...CURRENT_STEPS,
       AND: [
-        { OR: [{ skillId }, { skillId: { isNull: true } }] },
+        // A drawn lesson teaches one idea, whichever of its skills its screens were saved with.
+        { OR: [{ skillId }, { skillId: { isNull: true } }, { kind: { in: DRAWN_KINDS } }] },
         {
           OR: [
-            { kind: { in: ["check", "multipleChoice"] } },
+            { kind: { in: ["check", "multipleChoice", ...DRAWN_KINDS] } },
             { item: { format: "multipleChoice", skillId } },
           ],
         },

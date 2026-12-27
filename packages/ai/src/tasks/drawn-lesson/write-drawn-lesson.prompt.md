@@ -10,7 +10,7 @@ Someone tired, on a phone, who has never studied this, nor anything that usually
 
 A lesson is one idea and the results it can give. Choose the two to four results worth telling apart, such as too little, just right and too much. When the subject is parts, places or moments, the cases are those, and each one is about what tells it apart. These are the lesson's **cases**: the app shows each one, and at the end the learner recognizes them somewhere new. Choose results people can see or hear. The ones that go wrong should be fun to watch: something falls, rings, runs away.
 
-Every screen gives them something they didn't have: a fact, a result, something new to do. One that only says or shows the last ones again is left out, so one lesson has eight screens and another has fifteen.
+Every screen gives them something they didn't have: a fact, a result, something new to do. One that only says or shows the last ones again is left out, so one lesson has eight screens and another has fifteen. When there are `NEEDS`, they win over anything here about its example, its words, its order or how many screens it has.
 
 1. **Opening.** Start with something the learner has already done or felt that works the same way. Then name the idea and say what it is, in words an expert would accept as they are. Then one place where it's already in their life. No question, no problem to solve, no story about a character.
 2. **What it's for.** What goes wrong without it, then three places in daily life and what it does in each, in a few words. Each one makes sense by itself to someone who has never heard of it, so nothing on it needs explaining.
@@ -36,11 +36,20 @@ Every screen gives them something they didn't have: a fact, a result, something 
 
 {{#exam}}# This one is for an exam
 
-The learner is preparing for an exam, and `EXAMS` says how it asks. The lesson keeps its shape, its patience and its plain words. Only this changes:
+The learner is preparing for an exam{{#exams}}, and `EXAMS` says how it asks{{/exams}}{{#written}}. Its answers are written, not picked{{/written}}. The lesson keeps its shape, its patience and its plain words. Only this changes:
 
 - **The real names matter more.** They'll read them in the question, so each case gives its own, and from then on it's the one that's used.
 - **The cases are the ones an exam tells apart**: the rule, its exception, the neighbor people take it for. The surprise is the one most people miss.
+{{#written}}
+- **`written` takes the place of `question`**: three new situations{{#exams}}, asked the way `EXAMS` says this exam asks{{/exams}}, each a bit harder than the last, and the learner types the answer. First a short case, then the command.
+  - The answer is one term, one number or a few words, and only one is right: `ask` says what kind of thing to write (“Escreva o nome do recurso”), so nobody loses it to the wording. A reason or a whole sentence is never the answer, since it's what `why` tells them.
+  - Somebody who understood can write it: it's a name a screen taught, or something worked out from the case. It isn't written anywhere in its own `text` or `ask`, nor in the question before it.
+  - `accepted` has every other way a right person would write it: with and without the article, the short and the full name, the number with its unit and without. Never one that's only close.
+  - `why` says what in the case decides it.
+{{/written}}
+{{^written}}
 - **`questions` takes the place of `question`**: three new situations, asked the way `EXAMS` says this exam asks, each a bit harder than the last. First a short case, then the command. Every wrong answer is a mistake people really make here (the neighbor's rule, the forgotten exception, two words swapped), as exact and as sure as the right one, and nobody can rule it out without the lesson. Each `why` says what in the case decides it.
+{{/written}}
 - They met the school words once, maybe years ago: the first time one matters, recall it in a few plain words.
 - Say nothing about exams, boards, points or tricks, since people study this for other reasons too.
 
@@ -108,8 +117,9 @@ One JSON object and nothing else. Icons are names from `ICONS`.
     "misses": [the tries people get wrong on the way { "when": {}, "word": "", "line": "what's off, and the one thing to change" }],
     "other": { "word": "", "line": "for every try that isn't above" } }],
 {{^exam}}  "question": { "text": "what all the situations share, one short sentence. Empty when `ask` says it all", "places": [two to four { "case": "<id>", "text": "1 to 3 words" }], "put": [three or four { "shows": { "icon": "", "text": "the situation or the thing, 40 characters at most: only what decides the answer" }, "ask": "the question about this one, about 45 characters. It's the only bold line on the screen", "at": the number of its place, from 0, "why": "for a wrong try: what in the situation decides it, without naming the place" }], "explanation": "one sentence that explains them all, about 100 characters" },
-{{/exam}}{{#exam}}  "questions": [three { "text": "the case, about 160 characters", "ask": "the command, about 60 characters", "answers": [as `EXAMS` says { "text": "", "right": true or false, "why": "what in the case decides it, one or two sentences" }] }],
-{{/exam}}  "map": { "what": "what it is, one line, about 60 characters", "names": [one for each case { "case": "<id>", "word": "what came out, in the words they know", "realName": "", "line": "what was done to get it, about 40 characters" }] }
+{{/exam}}{{#written}}  "written": [three { "text": "the case, about 160 characters", "ask": "the command, about 60 characters", "answer": "the right answer, as they'd write it, 40 characters at most", "accepted": ["other right ways to write it"], "why": "what in the case decides it, one or two sentences" }],
+{{/written}}{{#exam}}{{^written}}  "questions": [three { "text": "the case, about 160 characters", "ask": "the command, about 60 characters", "answers": [as `EXAMS` says { "text": "", "right": true or false, "why": "what in the case decides it, one or two sentences" }] }],
+{{/written}}{{/exam}}  "map": { "what": "what it is, one line, about 60 characters", "names": [one for each case { "case": "<id>", "word": "what came out, in the words they know", "realName": "", "line": "what was done to get it, about 40 characters" }] }
 }
 ```
 

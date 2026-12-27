@@ -1,9 +1,22 @@
 import { scoreCheckShare } from "@/lib/score";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type LessonBriefParams, briefLesson } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
-import { type LessonBriefExpected, TEST_CASES } from "./test-cases";
+import { type LessonBriefExpected } from "./brief-case";
+import { TEST_CASES } from "./test-cases";
 
 type LessonBriefOutput = Awaited<ReturnType<typeof briefLesson>>["data"];
+
+function hasRightCount(count: number, expected: LessonBriefExpected["lessons"]): boolean {
+  if (expected === undefined) {
+    return true;
+  }
+
+  return typeof expected === "number" ? count === expected : count >= expected.atLeast;
+}
+
+function says(text: string, words: string): boolean {
+  return text.toLowerCase().includes(words.toLowerCase());
+}
 
 export const lessonBriefTask: Task<
   OptionalCountry<Omit<LessonBriefParams, "analytics" | "libraryInput">>,
@@ -23,16 +36,33 @@ export const lessonBriefTask: Task<
     reason: "Everything the lesson teaches starts from its facts",
     waits: "A learner may be waiting for the lesson",
   },
-  score: ({ output, testCase }) => {
+  score: ({ output, testCase: { expected, userInput } }) => {
     const { lessons, made } = JSON.parse(output) as LessonBriefOutput;
-    const { expected } = testCase;
+    const facts = lessons.flatMap((lesson) => lesson.facts).join("\n");
+    const isAgain = Boolean(userInput.deepening ?? userInput.secondTake);
 
     return scoreCheckShare([
       { label: `made is ${made}`, passed: made === expected?.made },
       {
         label: `${String(lessons.length)} lessons`,
-        passed: !expected?.lessons || lessons.length === expected.lessons,
+        passed: hasRightCount(lessons.length, expected?.lessons),
       },
+      ...(expected?.facts ?? []).map((words) => ({
+        label: `no fact says ${words}`,
+        passed: says(facts, words),
+      })),
+      ...(expected?.never ?? []).map((words) => ({
+        label: `it says ${words}`,
+        passed: !says(output, words),
+      })),
+      ...(isAgain
+        ? [
+            {
+              label: "it has the first lesson's title",
+              passed: lessons.every(({ title }) => title !== userInput.lessonTitle),
+            },
+          ]
+        : []),
     ]);
   },
   testCases: TEST_CASES,

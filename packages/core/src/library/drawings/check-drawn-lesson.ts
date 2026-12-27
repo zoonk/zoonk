@@ -1,5 +1,7 @@
 import "server-only";
+import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
+import { says } from "../_utils/option-checks";
 import { checkTry } from "./check-drawn-try";
 import {
   type DrawnLessonProblems,
@@ -181,6 +183,46 @@ function checkExamQuestions({ questions = [] }: DrawnLesson, { note }: Notes): v
   }
 }
 
+function checkWrittenQuestions({ written = [] }: DrawnLesson, { fits, hint, note }: Notes): void {
+  if (written.length === 0) {
+    note("written", "is missing");
+  }
+
+  for (const [index, { answer, ask, text, why }] of written.entries()) {
+    const where = `written[${String(index)}]`;
+    fits(`${where}.answer`, answer, "answer");
+    fits(`${where}.ask`, ask, "ask");
+    fits(`${where}.why`, why, "why");
+
+    if (!answer.trim()) {
+      note(`${where}.answer`, "is empty");
+    }
+
+    if (says({ accepted: answer, sample: `${text} ${ask}` })) {
+      hint(where, `“${answer}” is already written in its own case or command`);
+    }
+  }
+}
+
+function checkEnding(
+  lesson: DrawnLesson,
+  { drawing, ending, notes }: { drawing: RecordedDrawing; ending: LessonEnding; notes: Notes },
+): void {
+  switch (ending) {
+    case "choices":
+      checkExamQuestions(lesson, notes);
+      break;
+    case "endings":
+      checkQuestion(lesson, { drawing, notes });
+      break;
+    case "written":
+      checkWrittenQuestions(lesson, notes);
+      break;
+    default:
+      ending satisfies never;
+  }
+}
+
 function checkMap({ cases, map }: DrawnLesson, { fits, note }: Notes): void {
   fits("map.what", map.what, "what");
 
@@ -218,13 +260,13 @@ export function statesOf({ cases, first, practice }: DrawnLesson): DrawingState[
 export function checkDrawnLesson({
   drawing,
   icons,
-  isExam,
+  ending,
   language,
   lesson,
 }: {
   drawing: RecordedDrawing;
   icons: ReadonlySet<string>;
-  isExam: boolean;
+  ending: LessonEnding;
   language: string;
   lesson: DrawnLesson;
 }): DrawnLessonProblems {
@@ -246,11 +288,7 @@ export function checkDrawnLesson({
     checkTry({ drawing, index, one, total: lesson.practice.length }, notes);
   }
 
-  if (isExam) {
-    checkExamQuestions(lesson, notes);
-  } else {
-    checkQuestion(lesson, { drawing, notes });
-  }
+  checkEnding(lesson, { drawing, ending, notes });
 
   checkMap(lesson, notes);
 

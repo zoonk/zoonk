@@ -1,13 +1,13 @@
 import "server-only";
 import { type DrawnLesson, type DrawnTry } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type StepKind } from "@zoonk/db";
-import { getOptionId, shuffleAnswerOptions } from "../_utils/answer-options";
 import { type SavedLessonMap } from "../lessons/lesson-map";
 import { type StepContentByKind } from "../steps/contract/step-contract";
 import { boldWords, plainWord } from "./bold-words";
 import { type DrawingArea } from "./drawing-contract";
 import { fitsRule, placesFrom } from "./drawing-rules";
 import { type DrawnExplanation } from "./drawn-contract";
+import { toExamQuestions, toWrittenQuestions } from "./drawn-questions";
 import { type PackedDrawing } from "./pack-drawing";
 import {
   type DrawingState,
@@ -20,13 +20,13 @@ import {
 import { wordsOfDrawn } from "./words-of-drawn";
 
 export type DrawnScreenToSave = {
-  [Kind in "activity" | "check" | "explanation" | "hook"]: {
+  [Kind in "activity" | "check" | "explanation" | "hook" | "typedAnswer"]: {
     content: StepContentByKind[Kind];
     /** The map's idea the screen teaches. Null on a question, whose idea would answer it. */
     ideaIndex: number | null;
     kind: Kind & StepKind;
   };
-}["activity" | "check" | "explanation" | "hook"];
+}["activity" | "check" | "explanation" | "hook" | "typedAnswer"];
 
 export type LessonParts = {
   drawing: RecordedDrawing;
@@ -205,25 +205,6 @@ function toBoard({
   ];
 }
 
-function toExamQuestions({ questions = [] }: DrawnLesson): DrawnScreenToSave[] {
-  return questions.map(({ answers, ask, text }) => ({
-    content: {
-      basis: null,
-      context: text,
-      options: shuffleAnswerOptions(
-        answers.map((answer) => ({
-          isCorrect: answer.right,
-          reason: answer.why,
-          text: answer.text,
-        })),
-      ).map((option, index) => ({ ...option, id: getOptionId(index) })),
-      question: ask,
-    },
-    ideaIndex: null,
-    kind: "check",
-  }));
-}
-
 /**
  * A written lesson on its drawing, as the screens a lesson saves. Both passed their checks, so what
  * doesn't fit here is a fault of ours and throws.
@@ -291,6 +272,7 @@ export function toDrawnScreens(input: LessonParts): DrawnScreenToSave[] {
     ),
     ...toBoard({ ...input, reader }),
     ...toExamQuestions(lesson),
+    ...toWrittenQuestions(lesson),
   ];
 }
 

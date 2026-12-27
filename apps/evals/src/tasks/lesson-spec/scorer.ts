@@ -5,11 +5,9 @@ import {
   type LessonScreen,
   type LessonScreenKind,
   type LessonSpec,
-  getDeepeningTitleProblem,
   getLessonSpecIssues,
   isPlannedActivity,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { getSecondTakeIssues } from "@zoonk/ai/tasks/lesson-spec/second-take-rules";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
 function showsPicture(screen: LessonScreen) {
@@ -258,21 +256,13 @@ export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ outp
   const { expected } = testCase;
   const { lessons } = JSON.parse(output) as { lessons: LessonSpec[] };
 
-  const { anchorTitle, secondTake } = expected ?? {};
   const blockingProblems = lessons.length === 0 ? ["The output has no valid lesson specs."] : [];
-
-  if (anchorTitle) {
-    blockingProblems.push(
-      ...lessons.flatMap(({ title }) => getDeepeningTitleProblem({ anchorTitle, title }) ?? []),
-    );
-  }
 
   const results = lessons.map((lesson, index) => ({
     lesson,
-    problems: [
-      ...getLessonSpecIssues(lesson),
-      ...(secondTake ? getSecondTakeIssues({ secondTake, spec: lesson }) : []),
-    ].map((issue) => `Lesson ${index + 1} ("${lesson.title}"): ${issue.detail}`),
+    problems: getLessonSpecIssues(lesson).map(
+      (issue) => `Lesson ${index + 1} ("${lesson.title}"): ${issue.detail}`,
+    ),
   }));
 
   const passing = results.filter((result) => result.problems.length === 0);

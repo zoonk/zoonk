@@ -18,10 +18,28 @@ export type DrawnLessonBrief = {
   language: string;
   learner: string;
   level: CourseLevel;
+  /** What this lesson does that an ordinary one doesn't. */
+  needs?: readonly string[];
   /** Whether it may ask for pictures the library lacks: they join the library everyone shares. */
   ownPictures: boolean;
   title: string;
+  /** Whether the exams it's for take short written answers. */
+  writtenAnswers?: boolean;
 };
+
+/** The last screens: situations put on the drawing's endings, or an exam's own kind of question. */
+export type LessonEnding = "choices" | "endings" | "written";
+
+export function endingOf({
+  exams = [],
+  writtenAnswers,
+}: Pick<DrawnLessonBrief, "exams" | "writtenAnswers">): LessonEnding {
+  if (writtenAnswers) {
+    return "written";
+  }
+
+  return exams.length > 0 ? "choices" : "endings";
+}
 
 export function formatBrief({
   chapterLessons,
@@ -33,6 +51,7 @@ export function formatBrief({
   language,
   learner,
   level,
+  needs = [],
   title,
 }: DrawnLessonBrief): string {
   return [
@@ -43,6 +62,7 @@ export function formatBrief({
     `LEARNER: ${learner}`,
     `GOAL: ${goal}`,
     `FACTS:\n${toBulletList(facts, MOST_FACTS)}`,
+    ...(needs.length > 0 ? [`NEEDS:\n${toBulletList(needs, needs.length)}`] : []),
     `CHAPTER_LESSONS: ${formatChapterLessons([...(chapterLessons ?? [])])}`,
     ...(exams.length > 0 ? [formatLessonExams(exams)] : []),
   ].join("\n");
@@ -51,10 +71,13 @@ export function formatBrief({
 /** Fills a prompt for one lesson. Everything in it but its variants and language is the same for all. */
 export function fillDrawnPrompt({
   brief,
+  material = false,
   parts = {},
   template,
 }: {
   brief: DrawnLessonBrief;
+  /** Whether the call reads the learner's own pages. */
+  material?: boolean;
   parts?: Readonly<Record<string, string>>;
   template: string;
 }): string {
@@ -63,12 +86,20 @@ export function fillDrawnPrompt({
     template,
   );
 
+  const ending = endingOf(brief);
+
   return fillPromptLanguages({
     learnerLanguage: brief.language,
     learnerRegion: brief.country,
     template: selectPromptVariants({
       template: whole,
-      variants: { exam: (brief.exams?.length ?? 0) > 0, ownPictures: brief.ownPictures },
+      variants: {
+        exam: ending !== "endings",
+        exams: (brief.exams?.length ?? 0) > 0,
+        material,
+        ownPictures: brief.ownPictures,
+        written: ending === "written",
+      },
     }),
   });
 }

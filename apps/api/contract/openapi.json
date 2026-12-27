@@ -76931,6 +76931,11 @@
                     "minLength": 1,
                     "description": "Aim for 240 characters or fewer."
                   },
+                  "reason": {
+                    "description": "Why it's the answer, when nobody has to write that too",
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "sampleAnswer": {
                     "type": "string",
                     "minLength": 1,

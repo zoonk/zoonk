@@ -687,5 +687,438 @@
       "Two speakers play the same steady note. At one spot, each crest from one speaker arrives together with a trough from the other. What do you hear there?",
       "Where two waves cancel each other out, their energy is destroyed."
     ]
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "BR",
+      "courseTitle": "Biologia",
+      "exams": [],
+      "facts": [
+        "A protein is a chain of amino acids whose sequence influences how it folds in a given environment.",
+        "Folding brings amino acids into spatial arrangements that give the protein its functional shape.",
+        "A binding site recognizes a target through compatible shape and chemical properties, not shape alone.",
+        "A sequence change that alters a binding site can reduce or prevent binding to the same target; not every sequence change has this effect."
+      ],
+      "goal": "Explain why a change in a protein's binding site can change what it recognizes.",
+      "language": "pt",
+      "learner": "Knows that cells contain proteins but has not connected their amino acid chains to what they do.",
+      "level": "intermediate",
+      "needs": [
+        "It's a quick lesson: two cases, or three when its idea has three results, and no surprise. One try, or two when the second needs something new. At most one screen between what it's for and the first case."
+      ],
+      "ownPictures": true,
+      "title": "Aula rápida: Relacionar estrutura proteica e função"
+    },
+    "id": "pt-quick-proteinas",
+    "plan": {
+      "difference": "O que decide é a peça que fica no fundo do sítio depois que a cadeia dobra: se a carga dela combina com a da molécula, a molécula encaixa e fica; se não combina, é solta, mesmo tendo o formato certo. O desenho mostra a mesma cadeia se dobrando, com essa peça em cor no fundo da cavidade, e a molécula entrando ou indo embora.",
+      "idea": "A protein recognizes a target through the shape and chemistry of its binding site, so changing an amino acid there can change what binds, while some changes elsewhere leave binding intact.",
+      "facts": [
+        "A protein is a chain of amino acids, and their sequence influences how the chain folds in a given environment.",
+        "Folding brings amino acids into spatial positions that form the functional shape, including the binding site.",
+        "A binding site recognizes a target through compatible shape and compatible chemical properties, such as opposite electric charges attracting.",
+        "Changing an amino acid in the binding site can reduce or prevent binding to the same target, even if the shape looks about the same.",
+        "Not every sequence change affects binding; in this example a change far from the site leaves it working.",
+        "The drawing is a simplified model: real proteins are much longer, fold in three dimensions, and binding usually depends on several amino acids."
+      ],
+      "names": [
+        "aminoácidos: as peças ligadas em fila que formam a proteína",
+        "sítio de ligação: a região da proteína dobrada onde a molécula certa se encaixa"
+      ],
+      "cases": [
+        {
+          "what": "Original chain, with a negative amino acid that ends up in the binding site, and a molecule with a positive tip.",
+          "ends": "The chain folds, the molecule fits into the pocket and stays.",
+          "why": "Folding forms a pocket with the right shape, and the negative piece at its bottom attracts the positive tip."
+        },
+        {
+          "what": "Same molecule. Only the amino acid in the binding site is swapped for one with no charge.",
+          "ends": "The chain folds, but the molecule does not stay.",
+          "why": "The pocket looks about the same, but the chemical match that held the molecule is gone."
+        },
+        {
+          "what": "The binding site has its original negative amino acid again. A different amino acid, far from the site, is swapped.",
+          "ends": "The molecule still binds.",
+          "why": "In this example the change does not alter the pocket's shape or chemistry. Not every change affects binding."
+        }
+      ],
+      "tries": [
+        {
+          "get": "Toque na peça certa pra proteína reconhecer esta outra molécula, de ponta negativa",
+          "right": "{liga:true}"
+        }
+      ]
+    },
+    "program": "const FOLD = [[118,180],[100,164],[94,142],[100,120],[120,110],[130,130],[150,142],[170,130],[180,110],[200,120],[206,142],[200,164],[182,180]];\nconst SITE = 6, FAR = 1, R = 12;\nconst spot = (i, folded) =>\n  folded ? [164.5 + (FOLD[i][0] - 150) * 1.2, 168 + (FOLD[i][1] - 180) * 1.1] : [14.5 + i * 25, 140];\nconst FILL = { neg: \"fill-viz-accent\", pos: \"fill-viz-secondary\", zero: \"fill-muted-foreground\" };\nconst SIGN = { neg: \"−\", pos: \"+\", zero: \"0\" };\nconst NAME = { neg: \"negativa\", zero: \"sem carga\", pos: \"positiva\" };\nconst binds = (s) => (s.target === \"plus\" ? s.site === \"neg\" : s.site === \"pos\");\n\ntool({\n  start: { site: \"neg\", far: false, target: \"plus\", step: 0 },\n  cases: [\n    { site: \"neg\", far: false, target: \"plus\", step: 0 },\n    { site: \"zero\", far: false, target: \"plus\", step: 0 },\n    { site: \"neg\", far: true, target: \"plus\", step: 0 },\n  ],\n  tries: [{ site: \"neg\", far: false, target: \"minus\", step: 0 }],\n  moves: (s) =>\n    [\"neg\", \"zero\", \"pos\"]\n      .filter((k) => k !== s.site)\n      .map((k) => ({\n        id: `pick-${k}`,\n        says: `Pôr no sítio uma peça ${NAME[k]}`,\n        to: { ...s, site: k, step: 0 },\n      })),\n  act: {\n    label: \"Dobrar e testar\",\n    film: (s) => [\n      { ms: 1200, step: 1, sound: \"click\" },\n      { ms: 900, step: 2, sound: \"pop\" },\n      { ms: 700, step: 3, sound: binds(s) ? \"ding\" : \"dong\" },\n    ],\n  },\n  result: (s) => ({ liga: s.step === 3 ? binds(s) : \"?\" }),\n  says: (s) => {\n    const what = `Peça ${NAME[s.site]} no sítio, molécula de ponta ${s.target === \"plus\" ? \"positiva\" : \"negativa\"}${s.far ? \", e uma peça trocada longe do sítio\" : \"\"}.`;\n    if (s.step < 3) return `${what} A proteína ainda não foi testada.`;\n    return `${what} A cadeia dobrou e a molécula ${binds(s) ? \"encaixou no sítio\" : \"não ficou presa\"}.`;\n  },\n  draw: (s) => {\n    const folded = s.step > 0;\n    const ok = binds(s);\n    const done = s.step === 3;\n    const [mx, my] =\n      s.step < 2 ? [164.5, 26] : ok ? [164.5, 94] : s.step === 2 ? [164.5, 66] : [252, 36];\n    const tip = s.target === \"plus\" ? \"pos\" : \"neg\";\n    const points = FOLD.map((_, i) => spot(i, folded));\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        {points.slice(1).map(([x, y], i) => (\n          <path\n            key={i}\n            id={`link-${i}`}\n            className=\"stroke-muted-foreground\"\n            d={`M${points[i][0]} ${points[i][1]} L${x} ${y}`}\n            strokeWidth={4}\n            strokeLinecap=\"round\"\n          />\n        ))}\n        {points.map(([x, y], i) => {\n          const site = i === SITE;\n          const changed = i === FAR && s.far;\n          return (\n            <g id={`bead-${i}`} key={i} transform={`translate(${x} ${y})`}>\n              <circle\n                className={cn(\n                  \"stroke-muted-foreground\",\n                  site ? FILL[s.site] : changed ? \"fill-viz-highlight\" : \"fill-background\",\n                )}\n                r={R}\n                strokeWidth={site || changed ? 0 : 2}\n              />\n              {site && (\n                <text className=\"fill-background text-base font-bold\" textAnchor=\"middle\" y={5.5}>\n                  {SIGN[s.site]}\n                </text>\n              )}\n            </g>\n          );\n        })}\n        {folded && !(done && ok) && (s.step < 2 || !ok) && (\n          <circle\n            id=\"place\"\n            className=\"stroke-muted-foreground fill-none\"\n            cx={164.5}\n            cy={94}\n            r={17}\n            strokeDasharray=\"3 4\"\n            strokeWidth={1.5}\n          />\n        )}\n        <g id=\"molecule\" transform={`translate(${mx} ${my})`}>\n          <circle className=\"fill-background stroke-foreground\" r={18} strokeWidth={3} />\n          <circle className={FILL[tip]} cy={7} r={9} />\n          <text className=\"fill-background text-sm font-bold\" textAnchor=\"middle\" y={12}>\n            {SIGN[tip]}\n          </text>\n        </g>\n        {s.step < 2 && (\n          <text id=\"mol-name\" className=\"fill-muted-foreground text-[13px]\" x={190} y={31}>\n            molécula\n          </text>\n        )}\n        {!folded && (\n          <g id=\"chain-name\" className=\"fill-muted-foreground text-[13px]\" textAnchor=\"middle\">\n            <text x={164.5} y={116}>cadeia de aminoácidos</text>\n          </g>\n        )}\n        {folded && (\n          <g id=\"site-name\" className=\"fill-foreground text-[13px] font-semibold\">\n            <text x={254} y={102}>sítio de</text>\n            <text x={254} y={118}>ligação</text>\n          </g>\n        )}\n        {s.far && (\n          <text\n            id=\"far-name\"\n            className=\"fill-viz-highlight-text text-[13px] font-semibold\"\n            textAnchor=\"middle\"\n            x={folded ? 58 : 40}\n            y={folded ? 155 : 168}\n          >\n            trocada\n          </text>\n        )}\n        {done && (\n          <StampAt id=\"ends\" x={62} y={40} tone={ok ? \"accent\" : \"highlight\"}>\n            {ok ? \"liga\" : \"não liga\"}\n          </StampAt>\n        )}\n        {[\"neg\", \"zero\", \"pos\"].map((k, i) => {\n          const on = s.site === k;\n          const x = 14 + i * 103;\n          return (\n            <g id={`pick-${k}`} key={k}>\n              <rect\n                className={cn(\"fill-background\", on ? \"stroke-foreground\" : \"stroke-border\")}\n                x={x}\n                y={185}\n                width={95}\n                height={44}\n                rx={12}\n                strokeWidth={on ? 2 : 1.5}\n              />\n              <circle className={FILL[k]} cx={x + 15} cy={207} r={8} />\n              <text className=\"fill-background text-[13px] font-bold\" textAnchor=\"middle\" x={x + 15} y={211.5}>\n                {SIGN[k]}\n              </text>\n              <text\n                className={cn(\"text-[13px]\", on ? \"fill-foreground font-semibold\" : \"fill-muted-foreground\")}\n                textAnchor=\"middle\"\n                x={x + 58}\n                y={212}\n              >\n                {NAME[k]}\n              </text>\n            </g>\n          );\n        })}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "MX",
+      "courseTitle": "Ciencias naturales",
+      "exams": [],
+      "facts": [
+        "A hemisphere is one half of Earth: north or south of the equator.",
+        "Earth's axis is the imaginary line through its poles; its tilt keeps nearly the same direction as Earth travels around the Sun.",
+        "That tilt changes the angle of incoming sunlight and the hours of daylight each hemisphere receives during the year.",
+        "More direct sunlight concentrates energy on a smaller surface; longer daylight also allows more energy to arrive during a day.",
+        "In August, Oslo in Norway has summer while Christchurch in New Zealand has winter; in February, these seasons are reversed.",
+        "Earth's changing distance from the Sun affects both hemispheres together, so it does not explain their opposite seasons.",
+        "The Sun does not become substantially more powerful for one hemisphere's summer; the seasonal difference comes from how its light reaches Earth."
+      ],
+      "goal": "Explain opposite seasons using Earth's tilt rather than changes in distance or the Sun's power.",
+      "language": "es",
+      "learner": "Has seen an explanation of Earth's tilt but still attributes summer to a closer or stronger Sun.",
+      "level": "beginner",
+      "needs": [
+        "Use seasonal daylight records for Oslo and Christchurch in August and February. The learner chooses which proposed cause can explain both places at once; the records concern seasonal sunlight, not a guarantee of daily weather.",
+        "Start with 'Earth is closer, so it is summer': both places share Earth's distance from the Sun, yet have opposite seasons. Then test 'the Sun becomes stronger': a stronger Sun would not explain one hemisphere receiving less seasonal sunlight while the other receives more.",
+        "Contrast 'both places have summer together' with their actual opposite seasons. Connect the reversal to Earth's maintained tilt, which changes sunlight angle and daylight duration; hemisphere means the half north or south of the equator.",
+        "The first lesson used a tilted globe orbiting a lamp, June and December, Mexico and Argentina, the numerical tilt, and January's closest approach. Keep those examples and extra details out; use the paired seasonal records instead."
+      ],
+      "ownPictures": true,
+      "title": "Un mismo Sol, estaciones opuestas"
+    },
+    "id": "es-second-take-seasons",
+    "plan": {
+      "difference": "La cercanía o la fuerza del Sol les darían lo mismo a Oslo y a Christchurch; el eje inclinado deja una ciudad con más luz y la otra con menos. El dibujo pone ambas en el mismo globo, con su tramo iluminado, y compara lo que predice cada causa con el registro de cada ciudad.",
+      "idea": "Opposite seasons happen because Earth's maintained tilt gives the two hemispheres different sunlight angles and daylight hours at the same time.",
+      "facts": [
+        "In August, Oslo (north of the equator) has summer while Christchurch (south) has winter; in February the seasons are reversed.",
+        "Both cities are on the same Earth, so a change in distance from the Sun affects them together and cannot explain opposite seasons.",
+        "A stronger Sun would not explain one hemisphere getting less seasonal sunlight while the other gets more.",
+        "Earth's axis is tilted and keeps nearly the same direction as Earth travels around the Sun.",
+        "The tilt changes the angle of sunlight and the hours of daylight each hemisphere receives.",
+        "More direct sunlight concentrates energy on a smaller surface, and longer days let more energy arrive.",
+        "These records describe seasonal sunlight, not the weather of any particular day."
+      ],
+      "names": [
+        "hemisferio: la mitad de la Tierra al norte o al sur del ecuador",
+        "eje: la línea imaginaria que pasa por los polos"
+      ],
+      "cases": [
+        {
+          "what": "August records, testing 'Earth is closer, so it is summer'.",
+          "ends": "The idea predicts summer in both cities. Oslo matches, Christchurch does not.",
+          "why": "Both cities share Earth's distance from the Sun."
+        },
+        {
+          "what": "Same August records, testing 'the Sun is stronger'.",
+          "ends": "The idea predicts more light in both. Christchurch does not match.",
+          "why": "A stronger Sun would not give one hemisphere less seasonal sunlight."
+        },
+        {
+          "what": "Same August records, testing the tilted axis.",
+          "ends": "Both records match. Oslo gets more direct light and longer days, Christchurch the opposite.",
+          "why": "The north is tilted toward the Sun and the south away from it."
+        },
+        {
+          "what": "February records, with the axis pointing the same way and Earth now on the other side of the Sun.",
+          "ends": "Oslo now has winter and Christchurch summer, and the tilt still explains both.",
+          "why": "The axis did not flip. Sunlight now arrives from the other side, so the south is the half tilted toward the Sun.",
+          "surprise": true
+        }
+      ],
+      "tries": [
+        {
+          "get": "Elige la causa que explica los dos registros de febrero y compáralos",
+          "right": "cause: tilt"
+        },
+        {
+          "get": "Toca el lugar del Sol que explica los registros de agosto y compáralos",
+          "right": "side: L"
+        }
+      ]
+    },
+    "program": "const CX = 164, CY = 56, R = 44;\nconst TILT = (23.4 * Math.PI) / 180;\nconst PLACES = [\n  { key: \"oslo\", name: \"Oslo\", half: \"norte\", lat: 60, x: 6 },\n  { key: \"chch\", name: \"Christchurch\", half: \"sur\", lat: -43.5, x: 168 },\n];\nconst CAUSES = [\n  [\"near\", \"más cerca\"],\n  [\"strong\", \"Sol más fuerte\"],\n  [\"tilt\", \"eje inclinado\"],\n];\nconst summer = (key, month) => (key === \"oslo\") === (month === \"aug\");\nconst lightSummer = (key, side) => (key === \"oslo\") === (side === \"L\");\nconst fits = (s, key) => {\n  if (s.cause === \"tilt\") return lightSummer(key, s.side) === summer(key, s.month);\n  return summer(key, s.month);\n};\nconst predicts = (s, key) => {\n  if (s.cause === \"near\") return \"verano\";\n  if (s.cause === \"strong\") return \"más luz\";\n  return lightSummer(key, s.side) ? \"más luz\" : \"menos luz\";\n};\nconst explains = (s) => s.cause !== \"\" && fits(s, \"oslo\") && fits(s, \"chch\");\nconst parallel = (lat) => {\n  const f = (lat * Math.PI) / 180;\n  const x = CX - Math.sin(TILT) * R * Math.sin(f);\n  const y = CY - Math.cos(TILT) * R * Math.sin(f);\n  const a = R * Math.cos(f);\n  const at = (l) => [x + l * a * Math.cos(TILT), y - l * a * Math.sin(TILT)];\n  return { x, y, at, edge: Math.tan(f) * Math.tan(TILT) };\n};\nconst line = (a, b) => `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;\n\ntool({\n  start: { mode: \"cause\", month: \"aug\", side: \"L\", cause: \"near\", shown: 1, step: 0 },\n  cases: [\n    { month: \"aug\", side: \"L\", cause: \"near\", shown: 1 },\n    { month: \"aug\", side: \"L\", cause: \"strong\", shown: 2 },\n    { month: \"aug\", side: \"L\", cause: \"tilt\", shown: 3 },\n    { month: \"feb\", side: \"R\", cause: \"tilt\", shown: 3 },\n  ],\n  tries: [\n    { mode: \"cause\", month: \"feb\", side: \"R\", cause: \"\", shown: 3, step: 0 },\n    { mode: \"sun\", month: \"aug\", side: \"R\", cause: \"tilt\", shown: 3, step: 0 },\n  ],\n  moves: (s) => {\n    if (s.mode === \"sun\") {\n      const other = s.side === \"L\" ? \"R\" : \"L\";\n      return [{ id: \"empty\", says: \"Mover el Sol al otro lado\", to: { ...s, side: other, step: 0 } }];\n    }\n    return CAUSES.slice(0, s.shown)\n      .filter(([c]) => c !== s.cause)\n      .map(([c, name]) => ({ id: `cause-${c}`, says: `Probar: ${name}`, to: { ...s, cause: c, step: 0 } }));\n  },\n  act: {\n    label: \"Comparar registros\",\n    film: (s) =>\n      s.cause === \"\"\n        ? [{ ms: 300, step: 0 }]\n        : [\n            { ms: 900, step: 1, sound: \"click\" },\n            { ms: 900, step: 2, sound: explains(s) ? \"ding\" : \"dong\" },\n          ],\n  },\n  result: (s) => ({ explica: s.step === 2 ? (explains(s) ? \"los dos\" : \"no\") : \"?\" }),\n  says: (s) => {\n    const month = s.month === \"aug\" ? \"Agosto\" : \"Febrero\";\n    const record = `${month}: Oslo tiene ${summer(\"oslo\", s.month) ? \"verano\" : \"invierno\"} y Christchurch ${summer(\"chch\", s.month) ? \"verano\" : \"invierno\"}. El Sol está a la ${s.side === \"L\" ? \"izquierda\" : \"derecha\"} del dibujo.`;\n    if (s.step < 2) return record;\n    return `${record} ${explains(s) ? \"La causa explica los dos registros.\" : \"La causa no explica los dos registros.\"}`;\n  },\n  draw: (s) => {\n    const left = s.side === \"L\";\n    const sunX = left ? 36 : 293;\n    const sideX = left ? 58 : 271;\n    const otherX = left ? 293 : 36;\n    const tilt = s.cause === \"tilt\";\n    const strong = s.cause === \"strong\";\n    const done = s.step === 2;\n    const from = left ? 62 : 267;\n    const to = left ? CX - R - 6 : CX + R + 6;\n    const tip = left ? -6 : 6;\n    const north = [CX - Math.sin(TILT) * (R + 10), CY - Math.cos(TILT) * (R + 10)];\n    const south = [CX + Math.sin(TILT) * (R + 10), CY + Math.cos(TILT) * (R + 10)];\n    const eq = parallel(0);\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <text className=\"fill-foreground text-sm font-bold\" textAnchor=\"middle\" x={sideX} y={12}>\n          {s.month === \"aug\" ? \"agosto\" : \"febrero\"}\n        </text>\n        {(s.cause === \"near\" || strong) && (\n          <text className=\"fill-muted-foreground text-[13px]\" id=\"reason\" textAnchor=\"middle\" x={sideX} y={29}>\n            {strong ? \"¿más potente?\" : \"misma distancia\"}\n          </text>\n        )}\n        {[38, 56, 74].map((y, i) => (\n          <path\n            className=\"stroke-viz-highlight fill-none\"\n            d={`M${from} ${y} H${to} M${to + tip} ${y - 4} L${to} ${y} L${to + tip} ${y + 4}`}\n            id={`ray-${i}`}\n            key={i}\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n            strokeWidth={strong ? 5 : 2}\n          />\n        ))}\n        {s.mode === \"sun\" && (\n          <g id=\"empty\">\n            <rect fill=\"transparent\" height={48} width={48} x={otherX - 24} y={32} />\n            <circle\n              className=\"stroke-muted-foreground fill-none\"\n              cx={otherX}\n              cy={56}\n              r={18}\n              strokeDasharray=\"4 4\"\n              strokeWidth={1.5}\n            />\n          </g>\n        )}\n        <g id=\"sun\">\n          <Picture name=\"sun\" size={strong ? 52 : 40} x={sunX} y={56} />\n        </g>\n\n        <circle className=\"fill-background\" cx={CX} cy={CY} r={R} />\n        <path\n          className=\"fill-muted-foreground/30\"\n          d={`M${CX} ${CY - R} A${R} ${R} 0 0 ${left ? 1 : 0} ${CX} ${CY + R} Z`}\n          id=\"night\"\n        />\n        <circle className=\"stroke-foreground fill-none\" cx={CX} cy={CY} r={R} strokeWidth={2} />\n        {tilt && (\n          <g id=\"axis\">\n            <path className=\"stroke-foreground\" d={line(north, south)} strokeLinecap=\"round\" strokeWidth={3} />\n            <path className=\"stroke-muted-foreground\" d={line(eq.at(-1), eq.at(1))} strokeWidth={1} />\n            <text className=\"fill-muted-foreground text-xs\" textAnchor=\"end\" x={north[0] - 5} y={11}>\n              eje\n            </text>\n          </g>\n        )}\n        {PLACES.map((p) => {\n          const q = parallel(p.lat);\n          const lit = left ? [q.at(-1), q.at(q.edge)] : [q.at(q.edge), q.at(1)];\n          return (\n            <g id={`place-${p.key}`} key={p.key}>\n              {tilt && (\n                <path className=\"stroke-muted-foreground\" d={line(q.at(-1), q.at(1))} strokeDasharray=\"3 3\" strokeWidth={2} />\n              )}\n              {tilt && s.step > 0 && (\n                <path className=\"stroke-viz-highlight\" d={line(lit[0], lit[1])} strokeLinecap=\"round\" strokeWidth={5} />\n              )}\n              <circle className=\"fill-foreground stroke-background\" cx={q.x} cy={q.y} r={4} strokeWidth={1.5} />\n              <text\n                className=\"fill-foreground text-[13px] font-semibold\"\n                textAnchor={left ? \"start\" : \"end\"}\n                x={left ? CX + R + 8 : CX - R - 8}\n                y={q.y + 4}\n              >\n                {p.name}\n              </text>\n            </g>\n          );\n        })}\n        {done && (\n          <StampAt tone={explains(s) ? \"accent\" : \"highlight\"} x={sideX} y={92}>\n            {explains(s) ? \"explica ambos\" : \"no explica\"}\n          </StampAt>\n        )}\n\n        {PLACES.map((p) => {\n          const hot = summer(p.key, s.month);\n          const direct = lightSummer(p.key, s.side);\n          const ok = s.cause !== \"\" && fits(s, p.key);\n          const x = p.x;\n          return (\n            <g id={`record-${p.key}`} key={p.key}>\n              <rect className=\"fill-background stroke-border\" height={72} rx={10} strokeWidth={1.5} width={155} x={x} y={108} />\n              <text className=\"fill-foreground text-[13px] font-bold\" x={x + 8} y={123}>\n                {p.name}, {p.half}\n              </text>\n              <text className=\"fill-foreground text-[13px]\" x={x + 8} y={139}>\n                {hot ? \"verano: más luz\" : \"invierno: menos luz\"}\n              </text>\n              {done && (\n                <g id={`guess-${p.key}`}>\n                  <text className=\"fill-muted-foreground text-xs\" x={x + 8} y={155}>\n                    idea: {predicts(s, p.key)}\n                  </text>\n                  <circle className={ok ? \"fill-viz-accent\" : \"fill-viz-highlight\"} cx={x + 141} cy={151} r={8} />\n                  <path\n                    className=\"stroke-background fill-none\"\n                    d={ok ? `M${x + 137} 151 l3 3 l5 -6` : `M${x + 138} 148 l6 6 m0 -6 l-6 6`}\n                    strokeLinecap=\"round\"\n                    strokeWidth={2}\n                  />\n                </g>\n              )}\n              {tilt && s.step > 0 && (\n                <g id={`angle-${p.key}`}>\n                  <path\n                    className=\"stroke-viz-highlight fill-none\"\n                    d={direct ? `M${x + 14} 160 v13 M${x + 28} 160 v13` : `M${x + 8} 162 l16 11 M${x + 28} 162 l16 11`}\n                    strokeWidth={2}\n                  />\n                  <path\n                    className=\"stroke-viz-highlight\"\n                    d={direct ? `M${x + 14} 174 h14` : `M${x + 24} 174 h20`}\n                    strokeLinecap=\"round\"\n                    strokeWidth={5}\n                  />\n                  <text className=\"fill-muted-foreground text-xs\" x={x + 52} y={174}>\n                    {direct ? \"luz directa\" : \"luz extendida\"}\n                  </text>\n                </g>\n              )}\n            </g>\n          );\n        })}\n\n        {s.mode === \"cause\" &&\n          CAUSES.slice(0, s.shown).map(([c, name], i) => {\n            const on = s.cause === c;\n            const x = 6 + i * 108;\n            return (\n              <g id={`cause-${c}`} key={c}>\n                <rect\n                  className={on ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-background stroke-border\"}\n                  height={44}\n                  rx={12}\n                  strokeWidth={on ? 2 : 1.5}\n                  width={101}\n                  x={x}\n                  y={184}\n                />\n                <text\n                  className={cn(\"text-[13px] font-semibold\", on ? \"fill-viz-accent-text\" : \"fill-foreground\")}\n                  textAnchor=\"middle\"\n                  x={x + 50.5}\n                  y={211}\n                >\n                  {name}\n                </text>\n              </g>\n            );\n          })}\n        {s.mode === \"sun\" && (\n          <text className=\"fill-muted-foreground text-[13px]\" textAnchor=\"middle\" x={CX} y={204}>\n            el eje no cambia de dirección\n          </text>\n        )}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "BR",
+      "courseTitle": "Biologia",
+      "exams": [],
+      "facts": [
+        "Many desert cacti use CAM photosynthesis, which separates carbon dioxide uptake at night from its use in photosynthesis during the day.",
+        "Stomata are adjustable pores in the plant surface; opening them allows gas exchange but also lets water vapor escape.",
+        "Desert nights are generally cooler than days, so opening stomata at night usually causes less water loss than opening them during the hot daytime.",
+        "At night, these cacti open their stomata and store incoming carbon dioxide in the form of organic acids.",
+        "During the day, their stomata generally remain closed, and the stored acids release carbon dioxide inside the plant for photosynthesis using light.",
+        "This timing reduces water loss; it does not eliminate water loss or the plant's need for water."
+      ],
+      "goal": "Explain how taking in carbon dioxide at night lets a desert cactus keep its pores closed during the hot day.",
+      "language": "pt",
+      "learner": "Knows the basic inputs and outputs of photosynthesis but does not know how a desert cactus limits water loss.",
+      "level": "beginner",
+      "needs": [
+        "The learner already knows the inputs and outputs of photosynthesis and that oxygen and carbon dioxide pass through the same openings; do not reteach these ideas or reuse the window-versus-cupboard example.",
+        "Focus on one linked night–day cycle in a desert cactus that uses CAM; introduce stomata as the name of its adjustable surface pores.",
+        "Contrast the water-loss consequences of opening pores on a hot day versus a cooler night; the deciding variable is when the pores open.",
+        "Explain that carbon dioxide entering at night is temporarily stored in organic acids and released inside the cactus by day; do not introduce reaction pathways, spine adaptations, or water-storage anatomy."
+      ],
+      "ownPictures": false,
+      "title": "Fotossíntese CAM nos cactos"
+    },
+    "id": "pt-deepening-fotossintese",
+    "plan": {
+      "difference": "O que muda o fim é quando o estômato abre: no dia quente escapam muitas gotas, na noite fresca escapam poucas. O desenho mostra um corte da pele do cacto com noite e dia lado a lado, e o gás que entra à noite fica guardado por dentro até o sol chegar.",
+      "idea": "A desert cactus with CAM takes in carbon dioxide on the cooler night, stores it as acid, and uses it by day with its pores closed, so it loses less water.",
+      "facts": [
+        "Stomata are adjustable pores in the cactus surface; when open, gas can get in but water vapor also escapes.",
+        "Desert days are hot and nights are generally cooler, so an open pore usually loses much less water at night than by day.",
+        "Many desert cacti use CAM: they open their stomata at night and store the incoming carbon dioxide in organic acids.",
+        "By day their stomata generally stay closed, and the stored acids release carbon dioxide inside the plant.",
+        "Photosynthesis uses that released carbon dioxide during the day, because it needs light.",
+        "This timing reduces water loss but does not eliminate it, and the cactus still needs water."
+      ],
+      "names": [
+        "estômatos: poros da superfície da planta que abrem e fecham",
+        "fotossíntese CAM: pegar gás carbônico à noite para usar de dia",
+        "ácidos orgânicos: a forma em que o gás fica guardado até o dia"
+      ],
+      "cases": [
+        {
+          "what": "The pore is closed at night and open during the hot day.",
+          "ends": "Carbon dioxide gets in and sugar is made, but a lot of water escapes.",
+          "why": "The open pore lets gas in, but in the heat it also lets much water vapor out."
+        },
+        {
+          "what": "Only the day changes: the pore is now closed at night and by day.",
+          "ends": "Very little water is lost, but no new carbon dioxide gets in and no sugar is made from outside gas.",
+          "why": "The closed pore holds water in and also keeps carbon dioxide out, and nothing was stored."
+        },
+        {
+          "what": "Only the night changes: the pore opens at night and stays closed by day.",
+          "ends": "Sugar is made during the day with the pore closed, and only a little water is lost.",
+          "why": "Carbon dioxide came in on the cool night and was stored in organic acids; by day the acids release it inside the cactus, where light is available.",
+          "surprise": true
+        }
+      ],
+      "tries": [
+        {
+          "get": "Toque nos estômatos pro cacto fazer açúcar perdendo pouca água",
+          "right": "{sugar:fez açúcar,water:pouca}"
+        },
+        {
+          "get": "Toque nos estômatos pra guardar gás e usar quando o sol chegar",
+          "right": "{sugar:fez açúcar,water:pouca}"
+        }
+      ]
+    },
+    "program": "// One slice of cactus skin, night on the left and day on the right. The pore's timing decides the drops.\nconst NIGHT = 72,\n  DAY = 256,\n  SKIN = 112,\n  STORE = 130,\n  SUGAR = 232,\n  INSIDE = 166;\nconst OFFSETS = [-22, 0, 22];\nconst NIGHT_DROPS = [\n  [-44, 58],\n  [44, 78],\n];\nconst DAY_DROPS = [\n  [-44, 50],\n  [44, 50],\n  [-52, 74],\n  [52, 74],\n  [-44, 98],\n  [44, 98],\n];\nconst waterOf = (s) => (s.day ? \"muita\" : s.night ? \"pouca\" : \"quase nada\");\n\nconst Pore = ({ id, x, open }) => {\n  const half = open ? 15 : 6;\n  return (\n    <g id={id}>\n      <rect fill=\"transparent\" x={x - 32} y={SKIN - 22} width={64} height={44} />\n      <rect\n        className=\"fill-background\"\n        id={`${id}-hole`}\n        x={x - half}\n        y={SKIN - 3}\n        width={half * 2}\n        height={14}\n      />\n      {[-1, 1].map((side) => (\n        <rect\n          className=\"fill-viz-accent\"\n          id={`${id}-lip-${side}`}\n          key={side}\n          x={x + (open ? side * 17 : side * 6) - 6}\n          y={SKIN - 11}\n          width={12}\n          height={22}\n          rx={6}\n        />\n      ))}\n    </g>\n  );\n};\n\ntool({\n  start: { night: false, day: true, step: 0 },\n  cases: [\n    { night: false, day: true, step: 0 },\n    { night: false, day: false, step: 0 },\n    { night: true, day: false, step: 0 },\n  ],\n  tries: [\n    { night: true, day: true, step: 0 },\n    { night: false, day: true, step: 0 },\n  ],\n  moves: (s) => [\n    {\n      id: \"pore-night\",\n      says: s.night ? \"Fechar o estômato à noite\" : \"Abrir o estômato à noite\",\n      to: { ...s, night: !s.night, step: 0 },\n    },\n    {\n      id: \"pore-day\",\n      says: s.day ? \"Fechar o estômato de dia\" : \"Abrir o estômato de dia\",\n      to: { ...s, day: !s.day, step: 0 },\n    },\n  ],\n  act: {\n    label: \"Passar noite e dia\",\n    film: (s) => [\n      { ms: 200, step: 0 },\n      { ms: 1500, step: 1, sound: \"pop\" },\n      { ms: 900, step: 1 },\n      { ms: 1500, step: 2, sound: s.night || s.day ? \"ding\" : \"thud\" },\n    ],\n  },\n  result: (s) => ({\n    sugar: s.step === 2 ? (s.night || s.day ? \"fez açúcar\" : \"sem açúcar\") : \"?\",\n    water: s.step === 2 ? waterOf(s) : \"?\",\n  }),\n  says: (s) => {\n    const set = `Estômato ${s.night ? \"aberto\" : \"fechado\"} na noite fresca e ${s.day ? \"aberto\" : \"fechado\"} no dia quente.`;\n    return s.step === 2\n      ? `${set} O cacto ${s.night || s.day ? \"fez açúcar\" : \"não fez açúcar\"} e perdeu ${waterOf(s) === \"quase nada\" ? \"quase nada de água\" : waterOf(s) + \" água\"}.`\n      : set;\n  },\n  draw: (s) => {\n    const made = s.step === 2 && (s.night || s.day);\n    const done = s.step === 2;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <Picture name=\"crescent moon\" size={24} x={30} y={16} />\n        <text className=\"fill-foreground text-sm font-semibold\" x={48} y={21}>\n          noite fresca\n        </text>\n        <Picture name=\"sun\" size={28} x={218} y={16} />\n        <text className=\"fill-foreground text-sm font-semibold\" x={236} y={21}>\n          dia quente\n        </text>\n        <path\n          className=\"stroke-border\"\n          d={`M164 6 V${SKIN - 8}`}\n          strokeWidth={2}\n          strokeLinecap=\"round\"\n        />\n\n        <rect\n          className=\"fill-muted-foreground/15\"\n          x={6}\n          y={SKIN}\n          width={317}\n          height={88}\n          rx={10}\n        />\n        <path\n          className=\"stroke-muted-foreground\"\n          d={`M8 ${SKIN} H321`}\n          strokeWidth={3}\n          strokeLinecap=\"round\"\n        />\n        <Pore id=\"pore-night\" x={NIGHT} open={s.night} />\n        <Pore id=\"pore-day\" x={DAY} open={s.day} />\n        {[\n          [NIGHT, s.night],\n          [DAY, s.day],\n        ].map(([x, open], i) => (\n          <text\n            className=\"fill-viz-accent-text text-[13px] font-semibold\"\n            key={i}\n            textAnchor=\"middle\"\n            x={x}\n            y={SKIN + 27}\n          >\n            {open ? \"aberto\" : \"fechado\"}\n          </text>\n        ))}\n\n        {s.night && (\n          <g id=\"store\">\n            <rect\n              className={\n                s.step === 1\n                  ? \"fill-viz-secondary-soft stroke-viz-secondary\"\n                  : \"stroke-muted-foreground fill-none\"\n              }\n              x={STORE - 36}\n              y={INSIDE - 15}\n              width={72}\n              height={30}\n              rx={15}\n              strokeWidth={2}\n              strokeDasharray={s.step === 1 ? undefined : \"4 4\"}\n            />\n            <text\n              className=\"fill-viz-secondary-text text-[13px] font-semibold\"\n              textAnchor=\"middle\"\n              x={STORE}\n              y={INSIDE + 29}\n            >\n              ácido\n            </text>\n          </g>\n        )}\n\n        {OFFSETS.map((dx, i) => {\n          const inside = s.night && s.step > 0;\n          const used = inside && s.step === 2;\n          const x = used ? SUGAR + dx : inside ? STORE + dx : NIGHT + dx;\n          return (\n            <g\n              id={`night-gas-${i}`}\n              key={i}\n              transform={`translate(${x} ${inside ? INSIDE : 82})`}\n              opacity={used ? 0 : 1}\n            >\n              <Picture name=\"carbon dioxide molecule\" size={20} x={0} y={0} />\n            </g>\n          );\n        })}\n        {OFFSETS.map((dx, i) => {\n          const inside = s.day && s.step === 2;\n          return (\n            <g\n              id={`day-gas-${i}`}\n              key={i}\n              transform={`translate(${(inside ? SUGAR : DAY) + dx} ${inside ? INSIDE : 82})`}\n              opacity={inside ? 0 : 1}\n            >\n              <Picture name=\"carbon dioxide molecule\" size={20} x={0} y={0} />\n            </g>\n          );\n        })}\n        <text className=\"fill-muted-foreground text-[13px]\" textAnchor=\"middle\" x={NIGHT} y={62}>\n          CO₂\n        </text>\n        <text className=\"fill-muted-foreground text-[13px]\" textAnchor=\"middle\" x={DAY} y={62}>\n          CO₂\n        </text>\n\n        {made &&\n          OFFSETS.map((dx, i) => (\n            <Picture id={`sugar-${i}`} key={i} name=\"sugar cube\" size={22} x={SUGAR + dx} y={INSIDE} />\n          ))}\n        {done && (\n          <text\n            className={cn(\n              \"text-sm font-bold\",\n              made ? \"fill-viz-accent-text\" : \"fill-viz-highlight-text\",\n            )}\n            id=\"sugar-word\"\n            textAnchor=\"middle\"\n            x={SUGAR}\n            y={INSIDE + 29}\n          >\n            {made ? \"fez açúcar\" : \"sem açúcar\"}\n          </text>\n        )}\n\n        {s.night &&\n          s.step > 0 &&\n          NIGHT_DROPS.map(([dx, y], i) => (\n            <Picture id={`night-drop-${i}`} key={i} name=\"water drop\" size={18} x={NIGHT + dx} y={y} />\n          ))}\n        {s.day &&\n          done &&\n          DAY_DROPS.map(([dx, y], i) => (\n            <Picture id={`day-drop-${i}`} key={i} name=\"water drop\" size={20} x={DAY + dx} y={y} />\n          ))}\n\n        {done && (\n          <text\n            className={cn(\n              \"text-base font-bold\",\n              s.day ? \"fill-viz-highlight-text\" : \"fill-foreground\",\n            )}\n            id=\"water\"\n            textAnchor=\"middle\"\n            x={164}\n            y={222}\n          >\n            {s.day\n              ? \"perdeu muita água\"\n              : s.night\n                ? \"perdeu pouca água\"\n                : \"quase não perdeu água\"}\n          </text>\n        )}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": null,
+      "courseTitle": "Economics",
+      "exams": [],
+      "facts": [
+        "Price elasticity of demand describes how strongly the quantity buyers demand responds to a price change, comparing percentage changes rather than changes in dollars and units.",
+        "To isolate the effect of price, compare cases where other influences on demand, such as holidays and customer income, stay the same.",
+        "Total revenue is price multiplied by quantity sold; it is money from sales before subtracting costs, not profit.",
+        "With elastic demand, buyers cut back strongly enough that a price increase lowers total revenue.",
+        "With inelastic demand, buyers cut back only a little, so a price increase raises total revenue.",
+        "At $10 per bouquet and 100 bouquets sold per week, revenue is $1,000. After a rise to $12, selling 90 bouquets brings in $1,080, while selling 70 brings in $840."
+      ],
+      "goal": "Tell whether customers' response to a higher price makes weekly sales revenue rise or fall.",
+      "language": "en",
+      "learner": "Runs a small flower shop and understands prices and sales counts but has never studied economics.",
+      "level": "beginner",
+      "needs": [
+        "Use a small flower shop selling one standard bouquet; the relevant quantities are price per bouquet, bouquets sold per week, and weekly sales revenue.",
+        "Both cases begin at $10 and 100 bouquets, then raise the price to $12: sales of 90 produce $1,080, while sales of 70 produce $840.",
+        "The deciding difference is how far weekly bouquet sales fall after the same price increase; let the learner set that sales count and predict whether revenue rises or falls.",
+        "Call the 90-bouquet response inelastic and the 70-bouquet response elastic; keep holidays, bouquet contents, and other demand influences unchanged, and distinguish revenue from profit."
+      ],
+      "ownPictures": false,
+      "title": "Price elasticity of demand"
+    },
+    "id": "en-lens-price-elasticity",
+    "plan": {
+      "difference": "After the same $2 increase, what matters is how many bouquet sales disappear: the extra $2 on each bouquet still sold either outweighs the $10 lost on each missing sale or it doesn't. Ten columns show this, each standing for 10 bouquets, with height for price: teal caps are money added and amber empty columns are money lost.",
+      "idea": "A higher price raises weekly revenue if sales fall only a little, and lowers it if sales fall strongly.",
+      "facts": [
+        "Price elasticity of demand is how strongly the quantity buyers want responds to a price change, comparing percentage changes.",
+        "Weekly sales revenue is price times bouquets sold. It is money taken in before costs, not profit.",
+        "Raising $10 to $12 is a 20% increase. Falling from 100 to 90 sales is a 10% drop, and falling to 70 is a 30% drop.",
+        "At 90 sales, the extra $2 adds $180 and the 10 lost sales take away $100, so revenue rises to $1,080. This demand is inelastic.",
+        "At 70 sales, the extra $2 adds $140 and the 30 lost sales take away $300, so revenue falls to $840. This demand is elastic.",
+        "Holidays, customer income, bouquet contents and other influences stay the same, so only the price changes what buyers do."
+      ],
+      "names": [
+        "price elasticity of demand: how strongly the quantity bought responds to a price change",
+        "inelastic demand: buyers cut back only a little, so a higher price raises revenue",
+        "elastic demand: buyers cut back strongly, so a higher price lowers revenue",
+        "total revenue: price times quantity sold, before costs"
+      ],
+      "cases": [
+        {
+          "what": "The price rises from $10 to $12, and weekly sales fall from 100 bouquets to 90.",
+          "ends": "Revenue rises from $1,000 to $1,080. Demand is inelastic.",
+          "why": "Sales fall 10% while price rises 20%. The $180 added by the higher price is more than the $100 lost with 10 sales."
+        },
+        {
+          "what": "The same shop and the same price rise, but weekly sales fall to 70 bouquets.",
+          "ends": "Revenue falls from $1,000 to $840. Demand is elastic.",
+          "why": "Sales fall 30% while price rises 20%. The $140 added by the higher price is less than the $300 lost with 30 sales."
+        }
+      ],
+      "tries": [
+        {
+          "get": "Keep sales at 80, tap rises or falls, then raise the price",
+          "right": "sales 80, guess falls (revenue $960)"
+        },
+        {
+          "get": "Drag sales so revenue rises, tap your prediction, then raise the price",
+          "right": "sales 90, guess rises (revenue $1,080)"
+        }
+      ]
+    },
+    "program": "// Ten columns, each 10 bouquets: width is sales, height is price, so the colored area is revenue.\nconst X0 = 15,\n  PITCH = 30,\n  WIDE = 27,\n  GROUND = 152,\n  TEN = 80,\n  TWO = 16,\n  FLOWERS = 168,\n  ROW = 206;\nconst STOPS = [60, 70, 80, 90];\nconst money = (n) => (n >= 1000 ? `$1,${String(n - 1000).padStart(3, \"0\")}` : `$${n}`);\nconst endX = (sales) => X0 + (sales / 10) * PITCH - 1.5;\n\ntool({\n  start: { sales: 90, guess: \"\", practice: false, step: 0 },\n  cases: [\n    { sales: 90, guess: \"\", practice: false, step: 0 },\n    { sales: 70, guess: \"\", practice: false, step: 0 },\n  ],\n  tries: [\n    { sales: 80, guess: \"\", practice: true, step: 0 },\n    { sales: 60, guess: \"\", practice: true, step: 0 },\n  ],\n  moves: (s) =>\n    !s.practice\n      ? []\n      : [\n          {\n            id: \"sales\",\n            says: \"Set how many bouquets sell at $12\",\n            stops: STOPS.map((sales) => ({\n              to: { ...s, sales, step: 0 },\n              says: `${sales} bouquets a week`,\n            })),\n          },\n          { id: \"rises\", says: \"Predict revenue rises\", to: { ...s, guess: \"rises\", step: 0 } },\n          { id: \"falls\", says: \"Predict revenue falls\", to: { ...s, guess: \"falls\", step: 0 } },\n        ],\n  act: {\n    label: \"Raise price to $12\",\n    film: (s) => [\n      { ms: 800, step: 1, sound: \"pop\" },\n      { ms: 1100, step: 2, sound: \"click\" },\n      { ms: 800, step: 3, sound: s.sales * 12 > 1000 ? \"ding\" : \"thud\" },\n    ],\n  },\n  result: (s) => {\n    const revenue = s.sales * 12;\n    const change = revenue > 1000 ? \"rises\" : \"falls\";\n    if (s.step < 3) return { revenue: \"?\" };\n    return {\n      revenue: money(revenue),\n      change,\n      demand: revenue > 1000 ? \"inelastic\" : \"elastic\",\n      guess: s.guess,\n      correct: s.guess ? s.guess === change : true,\n    };\n  },\n  says: (s) =>\n    s.step < 3\n      ? `The price is $10 and 100 bouquets sell each week, for $1,000 in revenue.${s.practice ? ` At $12, ${s.sales} will sell.${s.guess ? ` You predict revenue ${s.guess}.` : \"\"}` : \"\"}`\n      : `At $12, ${s.sales} bouquets sell. Weekly revenue ${s.sales * 12 > 1000 ? \"rises\" : \"falls\"} from $1,000 to ${money(s.sales * 12)}.`,\n  draw: (s) => {\n    const raised = s.step >= 1;\n    const left = s.step >= 2;\n    const done = s.step === 3;\n    const n = s.sales / 10;\n    const revenue = s.sales * 12;\n    const up = revenue > 1000;\n    const shown = left ? revenue : raised ? 1200 : 1000;\n    const lostWide = (10 - n) * PITCH - 3;\n    const lostMid = X0 + n * PITCH + lostWide / 2;\n\n    const Guess = ({ id, x }) => {\n      const on = s.guess === id;\n      const ok = id === (up ? \"rises\" : \"falls\");\n      return (\n        <g id={id}>\n          <rect\n            className={on ? \"fill-background stroke-foreground\" : \"fill-background stroke-border\"}\n            height={44}\n            rx={12}\n            strokeWidth={on ? 2.5 : 1.5}\n            width={62}\n            x={x}\n            y={ROW - 22}\n          />\n          <text\n            className=\"fill-foreground text-sm font-semibold\"\n            textAnchor=\"middle\"\n            x={x + 31}\n            y={ROW + 5}\n          >\n            {id}\n          </text>\n          {on && done && (\n            <g>\n              <circle\n                className={ok ? \"fill-viz-accent\" : \"fill-viz-highlight\"}\n                cx={x + 58}\n                cy={ROW - 18}\n                r={9}\n              />\n              <path\n                className=\"stroke-background fill-none\"\n                d={\n                  ok\n                    ? `M${x + 54} ${ROW - 18} l3 3 l5 -6`\n                    : `M${x + 55} ${ROW - 21} l6 6 m0 -6 l-6 6`\n                }\n                strokeLinecap=\"round\"\n                strokeWidth={2}\n              />\n            </g>\n          )}\n        </g>\n      );\n    };\n\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <text className=\"fill-foreground text-[13px] font-semibold\" x={X0} y={16}>\n          {raised ? \"price $12 (+20%)\" : \"price $10\"}\n        </text>\n        <text className=\"fill-foreground text-[13px] font-semibold\" x={138} y={16}>\n          {left ? `sales ${s.sales} (−${100 - s.sales}%)` : \"sales 100\"}\n        </text>\n        {done && (\n          <StampAt id=\"kind\" tone={up ? \"secondary\" : \"plain\"} x={280} y={16}>\n            {up ? \"inelastic\" : \"elastic\"}\n          </StampAt>\n        )}\n        <text className=\"fill-muted-foreground text-[13px]\" x={X0} y={45}>\n          revenue before costs\n        </text>\n        <text\n          className=\"fill-foreground text-lg font-bold tabular-nums\"\n          textAnchor=\"end\"\n          x={313}\n          y={47}\n        >\n          {done ? `$1,000 → ${money(revenue)}` : money(shown)}\n        </text>\n\n        {Array.from({ length: 10 }, (_, i) => {\n          const gone = i >= n;\n          const empty = left && gone;\n          const x = X0 + i * PITCH;\n          return (\n            <g key={i}>\n              <rect\n                className={\n                  empty\n                    ? \"fill-viz-highlight-soft stroke-viz-highlight\"\n                    : \"fill-muted-foreground/30\"\n                }\n                height={TEN}\n                id={`base-${i}`}\n                rx={2}\n                strokeDasharray={empty ? \"4 3\" : undefined}\n                strokeWidth={empty ? 1.5 : 0}\n                width={WIDE}\n                x={x}\n                y={GROUND - TEN}\n              />\n              <rect\n                className=\"fill-viz-accent\"\n                height={raised && !empty ? TWO : 0}\n                id={`cap-${i}`}\n                width={WIDE}\n                x={x}\n                y={raised && !empty ? GROUND - TEN - TWO : GROUND - TEN}\n              />\n              <Picture\n                faded={gone && (left || s.practice)}\n                gray={gone && (left || s.practice)}\n                name=\"pink flower\"\n                size={24}\n                x={x + WIDE / 2}\n                y={FLOWERS}\n              />\n            </g>\n          );\n        })}\n        <path\n          className=\"stroke-muted-foreground\"\n          d={`M${X0 - 4} ${GROUND} H317`}\n          strokeLinecap=\"round\"\n          strokeWidth={2}\n        />\n        {raised && (\n          <text\n            className=\"fill-background text-[13px] font-bold\"\n            id=\"added\"\n            textAnchor=\"middle\"\n            x={left ? (X0 + endX(s.sales)) / 2 : 164}\n            y={GROUND - TEN - 3}\n          >\n            +${left ? s.sales * 2 : 200}\n          </text>\n        )}\n        {left && (\n          <text\n            className=\"fill-viz-highlight-text text-sm font-bold\"\n            id=\"lost\"\n            textAnchor=\"middle\"\n            transform={`rotate(-90 ${lostMid} ${GROUND - TEN / 2})`}\n            x={lostMid}\n            y={GROUND - TEN / 2 + 5}\n          >\n            −${(100 - s.sales) * 10}\n          </text>\n        )}\n\n        {!s.practice && (\n          <text className=\"fill-muted-foreground text-[13px]\" textAnchor=\"middle\" x={164} y={205}>\n            each flower = 10 bouquets\n          </text>\n        )}\n        {s.practice && (\n          <g>\n            <Guess id=\"rises\" x={8} />\n            <Guess id=\"falls\" x={78} />\n            <path\n              className=\"stroke-border\"\n              d={`M${endX(60)} ${ROW - 6} H${endX(90)}`}\n              strokeLinecap=\"round\"\n              strokeWidth={3}\n            />\n            <g id=\"sales\">\n              <rect\n                fill=\"transparent\"\n                height={44}\n                width={44}\n                x={endX(s.sales) - 22}\n                y={ROW - 22}\n              />\n              <circle\n                className=\"fill-viz-accent stroke-background\"\n                cx={endX(s.sales)}\n                cy={ROW - 6}\n                r={11}\n                strokeWidth={2.5}\n              />\n              <text\n                className=\"fill-viz-accent-text text-[13px] font-semibold\"\n                textAnchor=\"middle\"\n                x={endX(s.sales)}\n                y={ROW + 19}\n              >\n                {s.sales} sell\n              </text>\n            </g>\n          </g>\n        )}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": null,
+      "courseTitle": "Geography",
+      "exams": [],
+      "facts": [
+        "The glacier's front is called the terminus.",
+        "For the glacier's budget, gain > loss → the front (terminus) advances.",
+        "For the glacier's budget, loss > gain → it retreats.",
+        "Retreat does not mean that the ice flows back uphill."
+      ],
+      "goal": "Predict advance or retreat from the glacier's budget while keeping ice flow distinct from front movement.",
+      "language": "en",
+      "learner": "Understands that glaciers gain snow and lose ice but has never explained why their fronts change position.",
+      "level": "beginner",
+      "needs": [
+        "Use one glacier side view with a marked front (terminus); compare gain > loss first and loss > gain second, following the page.",
+        "Use the page's memory trick, 'a glacier is a bank account,' to connect gain and loss with the overall budget.",
+        "Let the learner change gain relative to a fixed loss and watch the terminus advance or retreat; keep ice-flow arrows downhill in both cases."
+      ],
+      "ownPictures": false,
+      "title": "Glacier Budget"
+    },
+    "id": "en-material-glaciers",
+    "plan": {
+      "difference": "Whether snow gain is bigger or smaller than ice loss decides which way the terminus moves. One side view shows the front moving past or behind its dashed starting mark, above gain and loss blocks on the same scale, while the ice-flow arrows always point downhill.",
+      "idea": "A glacier is a bank account: if it gains more than it loses, its front advances, and if it loses more than it gains, its front retreats, while the ice still flows downhill.",
+      "facts": [
+        "The glacier's front is called the terminus.",
+        "A glacier is like a bank account: snow gain adds to it and ice loss takes from it.",
+        "If gain is greater than loss, the terminus advances.",
+        "If loss is greater than gain, the terminus retreats.",
+        "Retreat does not mean that the ice flows back uphill; the front's position moves back while the ice flows downhill.",
+        "More gain than before is not enough for an advance if loss is still greater than gain."
+      ],
+      "names": [
+        "terminus: the front end of a glacier",
+        "glacier budget: the balance between what a glacier gains and what it loses"
+      ],
+      "cases": [
+        {
+          "what": "Gain 6, loss 4",
+          "ends": "The terminus advances downhill.",
+          "why": "The glacier gains more than it loses, like a bank account that takes in more than it pays out."
+        },
+        {
+          "what": "Gain 2, loss 4",
+          "ends": "The terminus retreats, while the ice-flow arrows still point downhill.",
+          "why": "Loss is greater than gain. The front's position moves back, but the ice does not flow uphill."
+        },
+        {
+          "what": "Gain 3, loss 4: more gain than the last case",
+          "ends": "The terminus still retreats, but less far in this drawing.",
+          "why": "What matters is gain compared with loss. A gain of 3 is still smaller than a loss of 4.",
+          "surprise": true
+        }
+      ],
+      "tries": [
+        { "get": "Pick a snow gain that makes the terminus advance", "right": "gain 5 or 6" },
+        { "get": "Pick a snow gain that makes the terminus retreat", "right": "gain 2 or 3" }
+      ]
+    },
+    "program": "const START = 200,\n  LOSS = 4,\n  STEP = 22,\n  BLOCK_X = 84,\n  CHIP_TOP = 182;\nconst GAINS = [2, 3, 5, 6];\nconst ground = (x) => 52 + (x - 8) * 0.24;\n\ntool({\n  start: { gain: 6, moved: false },\n  cases: [\n    { gain: 6, moved: false },\n    { gain: 2, moved: false },\n    { gain: 3, moved: false },\n  ],\n  tries: [\n    { gain: 2, moved: false },\n    { gain: 6, moved: false },\n  ],\n  moves: (s) =>\n    GAINS.filter((n) => n !== s.gain).map((n) => ({\n      id: `gain-${n}`,\n      says: `Set snow gain to ${n}`,\n      to: { ...s, gain: n, moved: false },\n    })),\n  act: {\n    label: \"Run the budget\",\n    film: (s) => [{ ms: 1800, moved: true, sound: s.gain > LOSS ? \"ding\" : \"pop\" }],\n  },\n  result: (s) => ({ terminus: s.moved ? (s.gain > LOSS ? \"advances\" : \"retreats\") : \"?\" }),\n  says: (s) =>\n    `Snow gain ${s.gain}, ice loss ${LOSS}. ${s.moved ? `The terminus ${s.gain > LOSS ? \"advances\" : \"retreats\"}, and the ice still flows downhill.` : \"The terminus is at its start.\"}`,\n  draw: (s) => {\n    const front = START + (s.moved ? (s.gain - LOSS) * STEP : 0);\n    const mid = (16 + front) / 2;\n    const up = s.gain > LOSS;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <path\n          className=\"fill-muted-foreground/20\"\n          d={`M8 ${ground(8)} L321 ${ground(321)} V128 L8 ${ground(8) + 16} Z`}\n        />\n        <path\n          className=\"stroke-muted-foreground\"\n          d={`M8 ${ground(8)} L321 ${ground(321)}`}\n          strokeWidth={2}\n          strokeLinecap=\"round\"\n        />\n        <path\n          id=\"ice\"\n          className=\"fill-viz-accent-soft stroke-viz-accent\"\n          d={`M16 ${ground(16)} V${ground(16) - 30} Q${mid} ${ground(mid) - 48} ${front} ${ground(front)} Z`}\n          strokeWidth={3}\n          strokeLinejoin=\"round\"\n        />\n        {[48, 90, 132].map((x) => (\n          <g key={x} transform={`translate(${x} ${ground(x) - 13}) rotate(13.5)`}>\n            <path\n              className=\"stroke-foreground fill-none\"\n              d=\"M0 0 H24 M18 -5 L24 0 L18 5\"\n              strokeWidth={2}\n              strokeLinecap=\"round\"\n              strokeLinejoin=\"round\"\n            />\n          </g>\n        ))}\n        <Picture name=\"snowflake\" size={20} x={24} y={14} />\n        <text className=\"fill-foreground text-[13px]\" x={40} y={19}>\n          ice flows downhill\n        </text>\n        <text className=\"fill-muted-foreground text-[13px]\" textAnchor=\"end\" x={321} y={19}>\n          ice bank account\n        </text>\n\n        <path\n          className=\"stroke-muted-foreground\"\n          d={`M${START} ${ground(START) - 34} V${ground(START)}`}\n          strokeWidth={1.5}\n          strokeDasharray=\"4 4\"\n        />\n        <text\n          className=\"fill-muted-foreground text-[13px]\"\n          textAnchor=\"middle\"\n          x={START}\n          y={ground(START) - 40}\n        >\n          start\n        </text>\n        {s.moved && (\n          <path\n            id=\"change\"\n            className={up ? \"stroke-viz-accent\" : \"stroke-viz-highlight\"}\n            d={`M${START} ${ground(START) + 4} L${front} ${ground(front) + 4}`}\n            strokeWidth={5}\n            strokeLinecap=\"round\"\n          />\n        )}\n        <g id=\"front\" transform={`translate(${front} ${ground(front)})`}>\n          <path className=\"stroke-foreground\" d=\"M0 -16 V9\" strokeWidth={3} strokeLinecap=\"round\" />\n          <circle className=\"fill-foreground\" cx={0} cy={0} r={4} />\n          <text className=\"fill-foreground text-[13px] font-semibold\" textAnchor=\"middle\" x={0} y={22}>\n            terminus\n          </text>\n        </g>\n\n        <text className=\"fill-viz-accent-text text-[13px] font-semibold\" x={8} y={150}>\n          gain {s.gain}\n        </text>\n        <text className=\"fill-viz-highlight-text text-[13px] font-semibold\" x={8} y={170}>\n          loss {LOSS}\n        </text>\n        {Array.from({ length: s.gain }, (_, i) => (\n          <rect\n            key={i}\n            id={`in-${i}`}\n            className=\"fill-viz-accent\"\n            x={BLOCK_X + i * 20}\n            y={139}\n            width={17}\n            height={13}\n            rx={3}\n          />\n        ))}\n        {Array.from({ length: LOSS }, (_, i) => (\n          <rect\n            key={i}\n            className=\"fill-viz-highlight\"\n            x={BLOCK_X + i * 20}\n            y={159}\n            width={17}\n            height={13}\n            rx={3}\n          />\n        ))}\n        {s.moved && (\n          <StampAt id=\"ends\" tone={up ? \"accent\" : \"secondary\"} x={265} y={156}>\n            {up ? \"advances\" : \"retreats\"}\n          </StampAt>\n        )}\n\n        <text className=\"fill-muted-foreground text-[13px]\" x={8} y={CHIP_TOP + 27}>\n          set gain\n        </text>\n        {GAINS.map((n, i) => {\n          const on = n === s.gain;\n          const x = BLOCK_X + i * 56;\n          return (\n            <g id={`gain-${n}`} key={n}>\n              <rect\n                className={on ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-background stroke-border\"}\n                x={x}\n                y={CHIP_TOP}\n                width={46}\n                height={44}\n                rx={12}\n                strokeWidth={on ? 2 : 1.5}\n              />\n              <text\n                className={cn(\"text-base font-bold\", on ? \"fill-viz-accent-text\" : \"fill-muted-foreground\")}\n                textAnchor=\"middle\"\n                x={x + 23}\n                y={CHIP_TOP + 28}\n              >\n                {n}\n              </text>\n            </g>\n          );\n        })}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "BR",
+      "courseTitle": "Química",
+      "exams": [
+        {
+          "name": "FUVEST, 2ª fase",
+          "style": "shortAnswer: Questões discursivas curtas, com itens a) e b). O candidato escreve um valor com unidade ou o nome de uma substância."
+        }
+      ],
+      "facts": [
+        "A balanced chemical equation gives the mole ratio in which reactants are consumed.",
+        "For each reactant, divide its available amount in moles by its coefficient in the balanced equation; the smallest quotient identifies the limiting reactant.",
+        "Comparing the available amounts alone is insufficient: the reaction may consume different numbers of moles of each reactant.",
+        "Assuming the reaction proceeds to completion, the limiting reactant is fully consumed, while a reactant in excess remains.",
+        "For 2 H₂ + O₂ → 2 H₂O, keep the initial amount of O₂ fixed at 3 mol and vary only the initial amount of H₂.",
+        "With 2, 4, and 8 mol of H₂ respectively, the limiting reactants are H₂, H₂, and O₂; the corresponding amounts of H₂O formed are 2, 4, and 6 mol."
+      ],
+      "goal": "Determine which reactant runs out first by comparing available amounts with the balanced reaction ratio.",
+      "language": "pt",
+      "learner": "Can read balanced chemical equations and interpret amounts in moles, but has not compared reactions with both reactant amounts specified.",
+      "level": "intermediate",
+      "ownPictures": true,
+      "title": "Reagente limitante",
+      "writtenAnswers": true
+    },
+    "id": "pt-written-reagente-limitante",
+    "plan": {
+      "difference": "Cada vez que a reação acontece, ela leva juntos 2 H₂ e 1 O₂. O desenho arruma os mols em colunas com essa proporção: o reagente que deixa primeiro um lugar vazio é o que acaba, e o outro fica sobrando nas colunas incompletas.",
+      "idea": "The limiting reactant is the one that completes the fewest rounds of the balanced ratio, not necessarily the one with fewer moles.",
+      "facts": [
+        "In 2 H₂ + O₂ → 2 H₂O, every 1 mol of O₂ consumed needs 2 mol of H₂ and forms 2 mol of water.",
+        "Dividing each available amount by its coefficient tells how many times the reaction, as written, can happen with that reactant.",
+        "The smallest quotient identifies the limiting reactant, which is fully consumed if the reaction goes to completion.",
+        "The other reactant is in excess, and part of it remains.",
+        "Comparing only the moles available is not enough, because the reaction consumes the reactants in different amounts.",
+        "When both quotients are equal, both reactants are fully consumed and nothing is left over."
+      ],
+      "names": [
+        "reagente limitante: o que acaba primeiro e define quanto produto se forma",
+        "reagente em excesso: o que sobra no final",
+        "coeficiente: o número antes da fórmula na equação balanceada, que dá a proporção em mols"
+      ],
+      "cases": [
+        {
+          "what": "2 mol of H₂ and 3 mol of O₂",
+          "ends": "Only one column is complete. H₂ runs out, 2 mol of O₂ remain and 2 mol of water form. Quotients: H₂ 2÷2=1, O₂ 3÷1=3.",
+          "why": "The 2 mol of H₂ allow the reaction to happen only once."
+        },
+        {
+          "what": "Same 3 mol of O₂, H₂ raised to 8 mol",
+          "ends": "Three columns are complete. O₂ runs out, 2 mol of H₂ remain and 6 mol of water form. Quotients: H₂ 8÷2=4, O₂ 3÷1=3.",
+          "why": "There is H₂ for four rounds, but O₂ only for three."
+        },
+        {
+          "what": "Same 3 mol of O₂, H₂ set to 4 mol",
+          "ends": "H₂ runs out even though there are more moles of H₂ (4) than of O₂ (3). 1 mol of O₂ remains and 4 mol of water form. Quotients: H₂ 4÷2=2, O₂ 3÷1=3.",
+          "why": "Each round takes two H₂ but only one O₂, so 4 mol of H₂ give only two rounds.",
+          "surprise": true
+        }
+      ],
+      "tries": [
+        {
+          "get": "Toque numa quantidade de H₂ que não deixe sobrar nada",
+          "right": "{sobraH2:0,sobraO2:0}"
+        },
+        { "get": "Toque numa quantidade de H₂ que faça sobrar 4 mol de H₂", "right": "{sobraH2:4}" }
+      ]
+    },
+    "program": "// Each column is one round of the reaction: two places for H₂ and one for O₂. An empty place shows who ran out.\nconst X0 = 70,\n  PITCH = 54,\n  H_Y = [36, 54],\n  O_Y = 78,\n  W_Y = 110;\nconst AMOUNTS = [2, 4, 6, 8, 10];\nconst CHIP_X = 57,\n  CHIP_Y = 182;\nconst O2 = 3;\n\nconst H2 = ({ id, x, y, used }) => (\n  <g id={id} transform={`translate(${x} ${y})`}>\n    <g className={used ? \"fill-viz-accent opacity-25\" : \"fill-viz-accent\"}>\n      <circle cx={-6.5} r={7} />\n      <circle cx={6.5} r={7} />\n    </g>\n    <path className=\"stroke-background\" d=\"M0 -4 V4\" strokeWidth={1.5} />\n  </g>\n);\nconst Ox = ({ id, x, y, used }) => (\n  <g id={id} transform={`translate(${x} ${y})`}>\n    <g className={used ? \"fill-viz-secondary opacity-25\" : \"fill-viz-secondary\"}>\n      <circle cx={-8} r={9} />\n      <circle cx={8} r={9} />\n    </g>\n    <path className=\"stroke-background\" d=\"M0 -5 V5\" strokeWidth={1.5} />\n  </g>\n);\nconst Water = ({ id, x, y }) => (\n  <g id={id} transform={`translate(${x} ${y})`}>\n    <circle className=\"fill-viz-secondary\" r={7.5} />\n    <circle className=\"fill-viz-accent stroke-background\" cx={-7} cy={6} r={5} strokeWidth={1} />\n    <circle className=\"fill-viz-accent stroke-background\" cx={7} cy={6} r={5} strokeWidth={1} />\n  </g>\n);\nconst Hole = ({ id, x, y, w, on }) => (\n  <rect\n    id={id}\n    className={on ? \"fill-viz-highlight-soft stroke-viz-highlight\" : \"stroke-border fill-none\"}\n    x={x - w / 2}\n    y={y - 8}\n    width={w}\n    height={16}\n    rx={8}\n    strokeDasharray=\"3 3\"\n    strokeWidth={1.5}\n  />\n);\n\ntool({\n  start: { h: 2, step: 0 },\n  cases: [\n    { h: 2, step: 0 },\n    { h: 8, step: 0 },\n    { h: 4, step: 0 },\n  ],\n  tries: [\n    { h: 2, step: 0 },\n    { h: 4, step: 0 },\n  ],\n  moves: (s) =>\n    AMOUNTS.filter((n) => n !== s.h).map((n) => ({\n      id: `h-${n}`,\n      says: `${n} mol de H₂`,\n      to: { h: n, step: 0 },\n    })),\n  act: {\n    label: \"Fazer reagir\",\n    film: () => [\n      { ms: 700, step: 1, sound: \"click\" },\n      { ms: 1000, step: 2, sound: \"pop\" },\n      { ms: 700, step: 3, sound: \"ding\" },\n    ],\n  },\n  result: (s) => {\n    const r = Math.min(s.h / 2, O2);\n    const done = s.step === 3;\n    return {\n      limitante: done ? (s.h < 6 ? \"H₂\" : s.h > 6 ? \"O₂\" : \"os dois\") : \"?\",\n      agua: done ? 2 * r : \"?\",\n      sobraH2: done ? s.h - 2 * r : \"?\",\n      sobraO2: done ? O2 - r : \"?\",\n    };\n  },\n  says: (s) => {\n    const r = Math.min(s.h / 2, O2);\n    const first = `${s.h} mol de H₂ e 3 mol de O₂, em colunas de 2 H₂ para 1 O₂.`;\n    if (s.step < 3) return first;\n    return `${first} Formam-se ${2 * r} mol de água; sobram ${s.h - 2 * r} mol de H₂ e ${O2 - r} mol de O₂.`;\n  },\n  draw: (s) => {\n    const r = Math.min(s.h / 2, O2);\n    const n = Math.max(O2, s.h / 2);\n    const done = s.step === 3;\n    const reacted = s.step >= 2;\n    const qh = s.h / 2;\n    const leftH = s.h - 2 * r,\n      leftO = O2 - r;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <text className=\"fill-foreground text-sm font-semibold\" x={6} y={14}>\n          2 H₂ + O₂ → 2 H₂O\n        </text>\n        <text className=\"fill-muted-foreground text-xs\" textAnchor=\"end\" x={323} y={14}>\n          cada molécula = 1 mol\n        </text>\n        <text className=\"fill-viz-accent-text text-sm font-semibold\" x={6} y={50}>\n          H₂\n        </text>\n        <text className=\"fill-viz-secondary-text text-sm font-semibold\" x={6} y={83}>\n          O₂\n        </text>\n        <text className=\"fill-muted-foreground text-[13px]\" x={6} y={115}>\n          água\n        </text>\n        {Array.from({ length: n }, (_, i) => {\n          const x = X0 + i * PITCH;\n          const full = i < r;\n          const hasH = 2 * i < s.h;\n          const hasO = i < O2;\n          return (\n            <g key={i}>\n              <rect\n                id={`col-${i}`}\n                className={\n                  full && s.step >= 1\n                    ? \"fill-muted-foreground/10 stroke-foreground\"\n                    : \"stroke-border fill-none\"\n                }\n                x={x - 24}\n                y={23}\n                width={48}\n                height={70}\n                rx={10}\n                strokeWidth={1.5}\n              />\n              {H_Y.map((y, k) =>\n                hasH ? (\n                  <H2 key={k} id={`h2-${2 * i + k}`} x={x} y={y} used={full && reacted} />\n                ) : (\n                  <Hole key={k} id={`hole-h-${i}-${k}`} x={x} y={y} w={28} on={s.step >= 1} />\n                ),\n              )}\n              {hasO ? (\n                <Ox id={`o2-${i}`} x={x} y={O_Y} used={full && reacted} />\n              ) : (\n                <Hole id={`hole-o-${i}`} x={x} y={O_Y} w={36} on={s.step >= 1} />\n              )}\n              {full && reacted && (\n                <g>\n                  <Water id={`water-${i}-a`} x={x - 12} y={W_Y} />\n                  <Water id={`water-${i}-b`} x={x + 12} y={W_Y} />\n                </g>\n              )}\n            </g>\n          );\n        })}\n\n        {done && qh <= O2 && (\n          <rect\n            id=\"min-h\"\n            className=\"fill-viz-highlight-soft\"\n            x={4}\n            y={125}\n            width={132}\n            height={22}\n            rx={6}\n          />\n        )}\n        {done && qh >= O2 && (\n          <rect\n            id=\"min-o\"\n            className=\"fill-viz-highlight-soft\"\n            x={193}\n            y={125}\n            width={132}\n            height={22}\n            rx={6}\n          />\n        )}\n        <text className=\"fill-viz-accent-text text-sm font-semibold tabular-nums\" x={10} y={141}>\n          H₂: {s.h} ÷ 2 = {done ? qh : \"?\"}\n        </text>\n        <text\n          className=\"fill-viz-secondary-text text-sm font-semibold tabular-nums\"\n          textAnchor=\"end\"\n          x={319}\n          y={141}\n        >\n          O₂: 3 ÷ 1 = {done ? O2 : \"?\"}\n        </text>\n\n        {done && (\n          <StampAt id=\"ends\" tone=\"plain\" x={78} y={164}>\n            {qh < O2 ? \"acaba o H₂\" : qh > O2 ? \"acaba o O₂\" : \"nada sobra\"}\n          </StampAt>\n        )}\n        {done && (\n          <text\n            id=\"left\"\n            className=\"fill-foreground text-[13px] font-semibold\"\n            textAnchor=\"end\"\n            x={323}\n            y={169}\n          >\n            {leftO > 0 ? `sobra: ${leftO} mol de O₂` : leftH > 0 ? `sobra: ${leftH} mol de H₂` : \"os dois acabam\"}\n          </text>\n        )}\n\n        <text className=\"fill-viz-accent-text text-[13px] font-semibold\" x={6} y={CHIP_Y + 19}>\n          mol de\n        </text>\n        <text className=\"fill-viz-accent-text text-[13px] font-semibold\" x={6} y={CHIP_Y + 35}>\n          H₂\n        </text>\n        {AMOUNTS.map((a, i) => {\n          const on = a === s.h;\n          const x = CHIP_X + i * PITCH;\n          return (\n            <g id={`h-${a}`} key={a}>\n              <rect\n                className={\n                  on ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-background stroke-border\"\n                }\n                x={x}\n                y={CHIP_Y}\n                width={46}\n                height={44}\n                rx={12}\n                strokeWidth={on ? 2 : 1.5}\n              />\n              <text\n                className={cn(\n                  \"text-base font-bold tabular-nums\",\n                  on ? \"fill-viz-accent-text\" : \"fill-muted-foreground\",\n                )}\n                textAnchor=\"middle\"\n                x={x + 23}\n                y={CHIP_Y + 28}\n              >\n                {a}\n              </text>\n            </g>\n          );\n        })}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
   }
 ]

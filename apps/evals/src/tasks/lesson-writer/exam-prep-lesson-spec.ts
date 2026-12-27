@@ -1,6 +1,6 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { OAB_EXAMS } from "../lesson-spec/second-take-test-cases";
+import { OAB_EXAMS } from "../_fixtures/oab-exams";
 import { screen } from "./plan-screen";
 
 export const EXAM_PREP_LESSON: Pick<

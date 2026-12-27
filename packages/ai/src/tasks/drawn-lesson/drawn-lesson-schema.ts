@@ -52,6 +52,14 @@ const examQuestionSchema = z.object({
   text: z.string(),
 });
 
+const writtenQuestionSchema = z.object({
+  accepted: z.array(z.string()).default([]),
+  answer: z.string(),
+  ask: z.string(),
+  text: z.string(),
+  why: z.string(),
+});
+
 const questionSchema = z.object({
   explanation: z.string(),
   places: z
@@ -104,6 +112,7 @@ export const drawnLessonSchema = z.object({
     text: z.string(),
     title: z.string(),
   }),
+  written: z.array(writtenQuestionSchema).optional(),
 });
 
 export type DrawnLesson = z.infer<typeof drawnLessonSchema>;
