@@ -48,7 +48,7 @@ function EarButton({ onPress, voice }: { onPress: () => void; voice: HeardVoice 
       aria-label={t("Listen again")}
       className={cn(
         "size-20 rounded-full transition-colors",
-        voice.isPlaying && "bg-selected-tint text-primary hover:bg-selected-tint",
+        voice.isPlaying && "bg-success/10 text-success-text hover:bg-success/10",
         voice.isWaiting &&
           "bg-primary text-primary-foreground hover:bg-primary/90 starting:bg-secondary starting:text-secondary-foreground delay-1000",
       )}
