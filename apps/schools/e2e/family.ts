@@ -1,4 +1,5 @@
-import { createHmac } from "node:crypto";
+import { createHmac, hkdfSync } from "node:crypto";
+import { getAuthSecret } from "@zoonk/auth/auth-secret";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type FamilyMessage } from "../../../packages/core/scripts/write-family-message";
 import { runInCore } from "./run-in-core";
@@ -17,11 +18,14 @@ export function toLinkPath({ link }: Pick<Copy, "link">, language?: string): str
 }
 
 const KEY_BYTES = 32;
-/** What every machine of ours seals with, where nothing real is. */
-const LOCAL_KEY = Buffer.alloc(KEY_BYTES, "zoonk-schools-local");
+
+/** As core's `seal.ts` makes its key, from the login secret the tests' servers share. */
+const recordsKey = Buffer.from(
+  hkdfSync("sha256", getAuthSecret() ?? "", "", "zoonk-schools-records", KEY_BYTES),
+);
 
 const digestSecret = (secret: string) =>
-  createHmac("sha256", LOCAL_KEY).update(secret).digest("hex");
+  createHmac("sha256", recordsKey).update(secret).digest("hex");
 
 /** Makes `code` the one just sent to somebody who typed this email, which only their mailbox reads. */
 export async function setTypedCode({ code, email }: { code: string; email: string }) {
