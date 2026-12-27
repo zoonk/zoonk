@@ -51,7 +51,8 @@ struct LessonStageView: View {
   private static let verdictRise = 250
 
   private var listenAgain: Bool {
-    state.isSelfCorrecting && store.promptAudio.prompt != nil && store.promptAudio.failed == nil
+    state.isSelfCorrecting && state.currentStep?.isHeard != true
+      && store.promptAudio.prompt != nil && store.promptAudio.failed == nil
   }
 
   private func announce(_ shown: ShownVerdict, step: LessonStep) {
@@ -92,6 +93,11 @@ struct LessonStageView: View {
         content: content, arrives: !state.reviewing, next: store.continueLesson)
     }
     guard let shown else { return nil }
+
+    // The voice says it and the answers show it, so only the bar's color is left to add.
+    if step.isHeard {
+      return BarBand(tone: shown.tone, arrives: !state.reviewing) { Color.clear.frame(height: 0) }
+    }
 
     let save: VerdictSave? =
       shown.result.map { $0.savedMistake && !$0.isCorrect ? .saved : nil } ?? nil
@@ -164,11 +170,11 @@ struct LessonStageView: View {
 
         HStack(spacing: 0) {
           if let pages = spread {
-            LessonPage(store: store) {
+            LessonPage(store: store, centersContent: step.isHeard) {
               LessonNotice(state: state, store: store)
 
               VStack(alignment: .leading, spacing: 20) {
-                LessonIdeaHeader(step: step, map: map)
+                if !step.isHeard { LessonIdeaHeader(step: step, map: map) }
                 LessonStepView(step: step, state: state, store: store, part: .screen)
                 LessonStepNotes(step: step, store: store, isChecked: isChecked)
               }
@@ -179,7 +185,7 @@ struct LessonStageView: View {
               }
 
               // The page the learner reads ends with what the question rests on.
-              if let recap {
+              if let recap, !step.isHeard {
                 recapView(recap, on: step)
               }
             }
@@ -188,14 +194,17 @@ struct LessonStageView: View {
 
           let practicing = step.practice != nil && state.practiceView != .bridge
           ScrollViewReader { scroll in
-            LessonPage(store: store, fillsHeight: bankAtBottom, spacing: practicing ? 4 : 24) {
+            LessonPage(
+              store: store, fillsHeight: bankAtBottom, centersContent: step.isHeard,
+              spacing: practicing ? 4 : 24
+            ) {
               if spread == nil {
                 LessonNotice(state: state, store: store)
               }
 
               VStack(alignment: .leading, spacing: practicing ? 8 : 20) {
                 if spread == nil {
-                  LessonIdeaHeader(step: step, map: map)
+                  if !step.isHeard { LessonIdeaHeader(step: step, map: map) }
                   LessonStepView(step: step, state: state, store: store, part: .screen)
                 }
 
@@ -243,7 +252,7 @@ struct LessonStageView: View {
                 LessonPauseOffer(step: step, store: store)
               }
 
-              if spread == nil, !isChecked, let recap {
+              if spread == nil, !isChecked, !step.isHeard, let recap {
                 recapView(recap, on: step)
               }
             }
@@ -298,7 +307,9 @@ struct LessonStageView: View {
               ?? (shown == nil ? nil : store.spokenDisputes[step.id]?.barNote),
             band: band(shown, step: step, explains: explains)
           ) {
-            LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
+            LessonActionBar(
+              store: store, state: state, step: step,
+              promptAudio: step.isHeard ? nil : prompt.url)
           }
           .transformEnvironment(\.windowWidth) { width in
             if isPanelBeside, let pages { width = pages.primary }
@@ -325,7 +336,7 @@ struct LessonStageView: View {
           }
         }
         .background {
-          if step.isRead, teachesKnowledge, !isUnsupported {
+          if step.isRead, teachesKnowledge, !isUnsupported, !step.isHeard {
             LessonPaper()
           }
         }
@@ -402,11 +413,12 @@ struct LessonStageView: View {
 struct LessonPage<Content: View>: View {
   let store: LessonPlayerStore
   var fillsHeight = false
+  var centersContent = false
   var spacing: CGFloat = 24
   @ViewBuilder let content: Content
 
   var body: some View {
-    FillingScrollView(fillsHeight: fillsHeight) {
+    FillingScrollView(fillsHeight: fillsHeight, centersContent: centersContent) {
       VStack(alignment: .leading, spacing: spacing) {
         content
       }
@@ -443,7 +455,7 @@ private struct LessonStepNotes: View {
       LessonExampleLine(everyday: slot.line, own: store.exampleLines[step.id])
     }
 
-    if let citation = step.citation, !(isChecked && !step.isLanguageStep) {
+    if let citation = step.citation, !step.isHeard, !(isChecked && !step.isLanguageStep) {
       LessonCitationView(citation: citation)
     }
   }
@@ -639,7 +651,13 @@ struct LessonActionBar: View {
         store.tryAgain()
       }
     } label: {
-      TaskActionLabel(title: primary.title)
+      if step?.isHeard == true {
+        Image(systemName: primary.action.mark)
+          .typeStyle(.section)
+          .accessibilityLabel(Text(primary.title))
+      } else {
+        TaskActionLabel(title: primary.title)
+      }
     }
     .disabled(primary.isDisabled)
     .keyboardShortcut(.defaultAction)
@@ -666,6 +684,15 @@ struct LessonActionBar: View {
   enum PrimaryKind: Equatable {
     case advance(ActivityAnswer)
     case check, continueLesson, dontKnow, tryAgain
+
+    /// On a screen that's heard, whose child doesn't read yet.
+    var mark: String {
+      switch self {
+      case .check: "checkmark"
+      case .tryAgain: "arrow.counterclockwise"
+      case .advance, .continueLesson, .dontKnow: "arrow.right"
+      }
+    }
   }
 
   /// Main's `EnterButton`: Return presses it, so its label stands alone.

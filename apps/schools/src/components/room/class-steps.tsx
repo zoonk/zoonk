@@ -8,7 +8,7 @@ import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layo
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
-import { XIcon } from "lucide-react";
+import { Volume2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { OpenBoard } from "./open-board";
@@ -20,6 +20,7 @@ export function ClassSteps({
   at,
   board,
   children,
+  heard,
   className,
   classSubjectId,
   doneHref,
@@ -32,8 +33,16 @@ export function ClassSteps({
   at: number;
   /** What this step shows the class. */
   board: Pick<RoomBoard, "screen" | "step">;
-  /** What the teacher has in hand. */
-  children: React.ReactNode;
+  /** What the teacher has in hand. `turn` is null while a board elsewhere speaks, so two never do. */
+  children: React.ReactNode | ((turn: number | null) => React.ReactNode);
+  /** A screen that's said aloud, with what its two more buttons do. */
+  heard?: {
+    onAgain: () => void;
+    /** Null on a screen that asks nothing, or whose answer is there already. */
+    onAnswer: (() => void) | null;
+    right: number | null;
+    said: number;
+  };
   className: string;
   classSubjectId: string;
   doneHref: Parameters<ReturnType<typeof useRouter>["push"]>[0];
@@ -53,24 +62,27 @@ export function ClassSteps({
   useAwake(true);
   useBoardSender({ classSubjectId, isOpen: code !== null, wish });
 
+  const next = isLast
+    ? t({ description: "[button] Leaves a finished lesson for the Today page.", message: "Done" })
+    : t({
+        description: "[navigation-action] Goes to the next one of a list, a class or a lesson.",
+        message: "Next",
+      });
+
   const actions = (
     <>
+      {heard && (
+        <Button aria-label={t("Listen again")} onClick={heard.onAgain} size="xl" variant="outline">
+          <Volume2Icon aria-hidden="true" className="size-6" />
+        </Button>
+      )}
       <Button disabled={at === 0} onClick={() => onAt(at - 1)} size="xl" variant="outline">
         <TaskActionLabel>{t("Back")}</TaskActionLabel>
       </Button>
-      <EnterButton onClick={() => (isLast ? router.push(doneHref) : onAt(at + 1))}>
-        <TaskActionLabel>
-          {isLast
-            ? t({
-                description: "[button] Leaves a finished lesson for the Today page.",
-                message: "Done",
-              })
-            : t({
-                description:
-                  "[navigation-action] Goes to the next one of a list, a class or a lesson.",
-                message: "Next",
-              })}
-        </TaskActionLabel>
+      <EnterButton
+        onClick={heard?.onAnswer ?? (() => (isLast ? router.push(doneHref) : onAt(at + 1)))}
+      >
+        <TaskActionLabel>{heard?.onAnswer ? t("Show the answer") : next}</TaskActionLabel>
       </EnterButton>
     </>
   );
@@ -81,7 +93,7 @@ export function ClassSteps({
         actions={actions}
         board={{
           ...board,
-          answer: null,
+          answer: heard && heard.right !== null ? { bars: null, right: heard.right } : null,
           answered: 0,
           at,
           className,
@@ -90,7 +102,7 @@ export function ClassSteps({
           of: 0,
           question: null,
           race: null,
-          turn: 0,
+          turn: heard?.said ?? 0,
           until: 0,
         }}
         exit={
@@ -131,7 +143,9 @@ export function ClassSteps({
         value: ((at + 1) / length) * 100,
       }}
     >
-      {children}
+      {typeof children === "function"
+        ? children(code === null ? (heard?.said ?? 0) : null)
+        : children}
     </TaskFrame>
   );
 }

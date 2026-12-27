@@ -1,7 +1,9 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
+import { type CountedThings } from "@zoonk/ai/tasks/images/counted-things";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { type ImageBoard, type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { type LessonImageParams, generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { safeAsync } from "@zoonk/utils/error";
@@ -11,6 +13,7 @@ import { type LibraryProvenance } from "../../_utils/library-rows";
 import { readIconFiles } from "../../icons/icon-pictures";
 import { DiagramFlawError } from "./diagram-shapes";
 import { renderBoard } from "./render-board";
+import { renderCounted } from "./render-counted";
 import { renderDiagram } from "./render-diagram";
 
 type ImageAnalytics = LessonImageParams["analytics"];
@@ -22,6 +25,8 @@ type ImageReview = { usable: boolean; problems: string[] };
 /** Our own code draws it, so no model or prompt is behind it. */
 const BOARD_MODEL = "zoonk/board";
 const BOARD_VERSION = "board-v1";
+const COUNTED_MODEL = "zoonk/counted";
+const COUNTED_VERSION = "counted-v1";
 const BLANK_FRAME = "the image was a blank frame";
 
 export async function isBlank(image: Uint8Array): Promise<boolean> {
@@ -97,9 +102,37 @@ async function drawBoard({
   };
 }
 
+async function drawCounted({
+  canvas,
+  counted,
+}: {
+  canvas: ImageCanvas;
+  counted: CountedThings;
+}): Promise<DrawnImage> {
+  const icon = (await readIconFiles([counted.look])).get(counted.look);
+
+  if (!icon) {
+    throw new Error(`No icon is drawn yet for ${counted.look}.`);
+  }
+
+  return {
+    image: await renderCounted({ canvas, groups: counted.groups, icon }),
+    provenance: {
+      generatedAt: new Date(),
+      model: COUNTED_MODEL,
+      promptVersion: COUNTED_VERSION,
+      runId: COUNTED_MODEL,
+    },
+  };
+}
+
 async function drawScene({ alt, ...input }: DrawImageInput): Promise<DrawnImage> {
   if (input.scene.board) {
     return drawBoard({ accent: input.palette.accent, board: input.scene.board });
+  }
+
+  if (input.scene.counted) {
+    return drawCounted({ canvas: input.canvas ?? "landscape", counted: input.scene.counted });
   }
 
   if (input.scene.kind !== "diagram") {

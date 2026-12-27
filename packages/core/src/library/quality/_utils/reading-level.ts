@@ -25,7 +25,11 @@ const MAX_SENTENCE_WORDS: Readonly<Record<string, number>> = {
 const DEFAULT_MAX_WORDS = 30;
 
 /** A younger reader loses a sentence sooner, in every language alike. */
-const STAGE_SHARE: Readonly<Record<ContentStage, number>> = { children: 0.6, youngTeens: 0.75 };
+const STAGE_SHARE: Readonly<Record<ContentStage, number>> = {
+  children: 0.6,
+  firstReaders: 0.45,
+  youngTeens: 0.75,
+};
 
 const MAX_SENTENCE_CHARACTERS: Readonly<Record<string, number>> = { ja: 80, zh: 60 };
 
@@ -69,7 +73,12 @@ export function findLongSentences({ language, stage, text }: Reading & { text: s
 }
 
 /** A choice or a card is compared with the others beside it, so it's shorter than a sentence. */
-const MAX_CHOICE_WORDS: Readonly<Record<ContentStage, number>> = { children: 12, youngTeens: 18 };
+const MAX_CHOICE_WORDS: Readonly<Record<ContentStage, number>> = {
+  children: 12,
+  firstReaders: 6,
+  youngTeens: 18,
+};
+
 const CHARACTERS_PER_WORD = 2.5;
 
 /** The most words a choice, a card or a label has at this age, when it has more. */

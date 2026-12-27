@@ -193,6 +193,7 @@ final class LessonPromptAudio {
   private(set) var failed: URL?
   private(set) var isSlow = false
   private(set) var prompt: URL?
+  @ObservationIgnored private var followed: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
 
   /// The screen in view, or the prompt it shows, changed: the last prompt stops and this one plays
@@ -201,6 +202,7 @@ final class LessonPromptAudio {
     stop(audio: audio)
     self.prompt = prompt
     failed = nil
+    followed = nil
 
     if let prompt {
       play(prompt, audio: audio, autoplay: true)
@@ -239,6 +241,19 @@ final class LessonPromptAudio {
     }
   }
 
+  /// From its start, whatever was playing.
+  func say(_ url: URL, audio: LessonAudio) {
+    followed = nil
+    play(url, audio: audio, autoplay: false, says: true)
+  }
+
+  /// Once, on its own, after what the learner did: a screen drawn again never repeats it.
+  func follow(with url: URL, audio: LessonAudio) {
+    guard followed != url else { return }
+    followed = url
+    play(url, audio: audio, autoplay: true, says: true)
+  }
+
   func isPlaying(_ url: URL, slow: Bool? = nil) -> Bool {
     playing == url && (slow == nil || slow == isSlow)
   }
@@ -252,7 +267,10 @@ final class LessonPromptAudio {
     audio.stop()
   }
 
-  private func play(_ url: URL, audio: LessonAudio, autoplay: Bool, slow: Bool = false) {
+  /// `says`: a line of a screen that's heard, whose words show once any of them can't play.
+  private func play(
+    _ url: URL, audio: LessonAudio, autoplay: Bool, slow: Bool = false, says: Bool = false
+  ) {
     task?.cancel()
     playing = url
     isSlow = slow
@@ -262,7 +280,7 @@ final class LessonPromptAudio {
 
       if !Task.isCancelled {
         playing = nil
-        if prompt == url { failed = result == .failed ? url : nil }
+        if says || prompt == url { failed = result == .failed ? url : nil }
       }
     }
   }

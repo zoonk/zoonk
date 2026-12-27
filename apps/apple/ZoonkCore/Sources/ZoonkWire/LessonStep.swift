@@ -14,6 +14,8 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
   /// Epoch milliseconds.
   public let pictureWaitStartedAt: Int?
   public let marks: StepMarks?
+  /// A screen that's heard: its recorded voice.
+  public let voice: StepVoice?
   public let content: LessonStepContent
 
   public var kind: LessonStepKind { content.kind }
@@ -23,7 +25,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       listening, marks
     case minTolerance, offersSolution, optionPictures, picture, pictureWaitStartedAt, position,
       roundedAnswer, score
-    case skillId, wordHints
+    case skillId, voice, wordHints
   }
 
   public init(
@@ -37,6 +39,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     optionPictures: [String: LessonStepImage] = [:],
     pictureWaitStartedAt: Int? = nil,
     marks: StepMarks? = nil,
+    voice: StepVoice? = nil,
     content: LessonStepContent
   ) {
     self.id = id
@@ -49,6 +52,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     self.optionPictures = optionPictures
     self.pictureWaitStartedAt = pictureWaitStartedAt
     self.marks = marks
+    self.voice = voice
     self.content = content
   }
 
@@ -79,6 +83,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.decodeIfPresent([String: LessonStepImage].self, forKey: .optionPictures) ?? [:]
     pictureWaitStartedAt = try container.decodeIfPresent(Int.self, forKey: .pictureWaitStartedAt)
     marks = try container.decodeIfPresent(StepMarks.self, forKey: .marks)
+    voice = try container.decodeIfPresent(StepVoice.self, forKey: .voice)
 
     let kind = try container.decode(String.self, forKey: .kind)
 
@@ -239,7 +244,8 @@ extension LessonStep {
       image: fresh.image ?? image, imagePending: fresh.imagePending,
       picture: picture,
       optionPictures: optionPictures.merging(fresh.optionPictures) { _, drawn in drawn },
-      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: content)
+      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, voice: voice,
+      content: content)
   }
 
   /// The same screen as one this build can't play, keeping only its place in the lesson.
@@ -253,14 +259,16 @@ extension LessonStep {
     return LessonStep(
       id: id, position: position, skillId: skillId, citation: citation, image: image,
       imagePending: imagePending, picture: picture, optionPictures: optionPictures,
-      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: .explanation(explanation))
+      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, voice: voice,
+      content: .explanation(explanation))
   }
 
   public var withoutPendingPictures: LessonStep {
     LessonStep(
       id: id, position: position, skillId: skillId, citation: citation, image: image,
       imagePending: false, picture: picture, optionPictures: optionPictures,
-      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: content)
+      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, voice: voice,
+      content: content)
   }
 
   public func isWaitingForPicture(openedAt: Date, now: Date = .now) -> Bool {
@@ -610,6 +618,7 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let exampleLineSlot: ExampleLineSlot?
   /// Drawn in place of `text` when present.
   public let tip: GrammarTip?
+  public let heard: HeardWriting?
 }
 
 /// A grammar tip's steps: each one point in the learner's language with a sentence in `language`.
@@ -671,6 +680,28 @@ public struct CheckContent: Codable, Hashable, Sendable {
   public let options: [Option]
   public let basis: LessonBasis?
   public let visual: LessonVisual?
+  public let heard: HeardWriting?
+}
+
+/// A screen for a child who doesn't read yet: the voice says its text, and this is the little it shows.
+public struct HeardWriting: Codable, Hashable, Sendable {
+  public let words: String?
+}
+
+public struct StepVoice: Codable, Hashable, Sendable {
+  public struct Option: Codable, Hashable, Sendable {
+    public let audioUrl: URL?
+    public let reasonAudioUrl: URL?
+  }
+
+  public let audioUrl: URL?
+  /// By option id.
+  public let options: [String: Option]?
+
+  public var urls: [URL] {
+    ([audioUrl] + (options ?? [:]).values.flatMap { [$0.audioUrl, $0.reasonAudioUrl] })
+      .compactMap(\.self)
+  }
 }
 
 public struct TypedAnswerContent: Codable, Hashable, Sendable {

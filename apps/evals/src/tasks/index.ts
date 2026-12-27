@@ -135,6 +135,7 @@ import { readStudentWritingTask } from "./read-student-writing/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
+import { reviewHeardLessonTask } from "./review-heard-lesson/task";
 import { reviewSchoolClassTask } from "./review-school-class/task";
 import { reviewWritingTaskTask } from "./review-writing-task/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
@@ -167,6 +168,7 @@ import { writeBrandAcademyTask } from "./write-brand-academy/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
 import { writeClassQuestionsTask } from "./write-class-questions/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
+import { writeHeardLessonTask } from "./write-heard-lesson/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
@@ -188,6 +190,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       reviewSchoolClassTask,
       writeWritingTaskTask,
       reviewWritingTaskTask,
+      writeHeardLessonTask,
+      reviewHeardLessonTask,
       writeTestQuestionTask,
       readAsStudentTask,
       readStudentWritingTask,

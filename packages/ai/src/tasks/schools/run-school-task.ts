@@ -8,7 +8,7 @@ import { type TASK_WAITS } from "../../task-waits";
 import { failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type ContentStage, fillStageRules } from "../_utils/stage";
+import { type ContentStage, fillStageRules, isChild } from "../_utils/stage";
 
 /** What every caller of a schools task may choose. */
 export type SchoolTaskOptions = {
@@ -61,7 +61,7 @@ export async function runSchoolTask<Data>({
       stage,
       template: selectPromptVariants({
         template,
-        variants: { ...variants, children: stage === "children", stage: stage !== null },
+        variants: { ...variants, children: isChild(stage), stage: stage !== null },
       }),
     }),
   }).replaceAll("{{CLASS_MINUTES}}", String(minutes));

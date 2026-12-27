@@ -191,6 +191,13 @@ describe(withFileUrls, () => {
         { image: { alt: "A cell", url: picture, width: 640 }, question: "What's this?" },
         { image: null, question: "/not/a/file" },
       ],
+      step: {
+        optionPictures: { a: { alt: "A cell", url: picture } },
+        voice: {
+          audioUrl: recording,
+          options: { a: { audioUrl: null, reasonAudioUrl: recording } },
+        },
+      },
       user: { image: shared },
     };
 
@@ -206,6 +213,13 @@ describe(withFileUrls, () => {
         },
         { image: null, question: "/not/a/file" },
       ],
+      step: {
+        optionPictures: { a: { alt: "A cell", url: `opened:${picture}` } },
+        voice: {
+          audioUrl: `opened:${recording}`,
+          options: { a: { audioUrl: null, reasonAudioUrl: `opened:${recording}` } },
+        },
+      },
       user: { image: `opened:${shared}` },
     });
   });

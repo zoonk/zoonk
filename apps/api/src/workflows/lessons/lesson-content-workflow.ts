@@ -24,6 +24,7 @@ import { readLessonLaws } from "./read-lesson-laws";
 import { startLanguageLessonRuns } from "./start-language-lesson-runs";
 import { admitLessonContentStep, claimLessonContentStep } from "./steps/claim-lesson-content-step";
 import { failLessonContentStep } from "./steps/fail-lesson-content-step";
+import { isHeardLessonStep } from "./steps/heard-lesson-steps";
 import {
   fixLanguageDraftStep,
   holdBackLanguageDraftStep,
@@ -46,6 +47,7 @@ import {
   planLessonSpecStep,
   saveLessonSpecStep,
 } from "./steps/write-lesson-spec-step";
+import { drawAndVoice, writeHeardLesson } from "./write-heard-lesson";
 
 export type LessonContentInput = {
   /** What a school's official curriculum expects of the lesson; its plan keeps it. */
@@ -199,6 +201,26 @@ function writeUntilPublished({ input, workflowRunId }: LessonRun): Promise<Lesso
   });
 }
 
+/** Planned and written in one call, so no plan comes before it. */
+function writeHeardUntilPublished({
+  input: { analytics, curriculum, lessonId },
+  workflowRunId,
+}: LessonRun): Promise<LessonWriteOutcome> {
+  const input = { analytics, curriculum, lessonId, workflowRunId };
+
+  return repeatUntil<LessonWriteOutcome>({
+    done: (outcome) => outcome.status !== "heldBack" || !outcome.redraft,
+    run: async (previous) => {
+      const claim = previous ? await claimLessonContentStep({ lessonId, workflowRunId }) : null;
+
+      return claim && claim.status !== "claimed"
+        ? { redraft: false, status: "heldBack" }
+        : writeHeardLesson(input);
+    },
+    times: MAX_LESSON_DRAFTS,
+  });
+}
+
 /** Whoever follows the run hears of a failure at once. Only for work before the lesson's ready event. */
 async function orEndFailed<T>(
   { input, workflowRunId }: LessonRun,
@@ -232,6 +254,11 @@ async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<Lesson
   const sources = { analytics, lessonId, workflowRunId };
 
   await waitForMaterialReading({ kind: "lesson", lessonId });
+
+  if (await isHeardLessonStep(lessonId)) {
+    return writeHeardUntilPublished({ input, workflowRunId });
+  }
+
   await Promise.all([readLessonLaws(sources), readLessonData({ ...sources, wait })]);
   const spec = await planWhenFree({ input, workflowRunId });
 
@@ -301,9 +328,16 @@ export async function lessonContentWorkflow(
 async function openLesson({
   imageScope,
   input: { analytics, lessonId, wait },
+  isHeard,
   workflowRunId,
-}: LessonRun & { imageScope: ImageScope }): Promise<boolean> {
-  if (imageScope) {
+}: LessonRun & { imageScope: ImageScope; isHeard?: boolean }): Promise<boolean> {
+  if (isHeard) {
+    await drawAndVoice({
+      analytics,
+      imageAnalytics: { ...analytics, contentScope: imageScope ?? "shared" },
+      lessonId,
+    });
+  } else if (imageScope) {
     await markAndDraw({ analytics, imageScope, lessonId, wait });
   }
 
@@ -318,8 +352,8 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
     return finish({ lessonId, status: outcome.status === "heldBack" ? "heldBack" : "missing" });
   }
 
-  const { check, imageScope, isLanguage } = outcome;
-  const opened = await orEndFailed(run, () => openLesson({ ...run, imageScope }));
+  const { check, imageScope, isHeard, isLanguage } = outcome;
+  const opened = await orEndFailed(run, () => openLesson({ ...run, imageScope, isHeard }));
   const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
 
   if (isLanguage) {

@@ -134,7 +134,8 @@ export async function saveLessonContent({
   planGoalId?: string;
   screens: LessonScreenToSave[];
   spec?: LessonSpec;
-  summary: LessonMap;
+  /** Null for a lesson nobody reads a map of. */
+  summary: LessonMap | null;
   workflowRunId: string;
 }): Promise<number | null> {
   return publishVersion(lessonId, async (tx) => {

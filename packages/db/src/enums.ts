@@ -237,6 +237,8 @@ export type ContractPriceUnit = (typeof ContractPriceUnit)[keyof typeof Contract
 export const ContentStage = {
   /** About 8 to 10. */
   children: "children",
+  /** 6 and 7: they barely read, so a voice says what the screens show. */
+  firstReaders: "firstReaders",
   /** About 11 to 14. */
   youngTeens: "youngTeens",
 } as const;

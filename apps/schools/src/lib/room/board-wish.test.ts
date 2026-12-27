@@ -53,4 +53,22 @@ describe("what the class's board is told next", () => {
 
     expect(getNextStep(over, over)).toBeNull();
   });
+
+  it("says a screen again when it's asked to, and shows its answer only after it", () => {
+    const screen = { answer: null, at: 2, lessonId: "lesson", said: 0, version: 1 };
+    const shown = { at: 2, kind: "screen", lessonId: "lesson", version: 1 };
+    const right = { ...screen, answer: { right: 1 } };
+
+    expect(getNextStep(screen, screen)).toBeNull();
+    expect(getNextStep(screen, { ...screen, said: 1 })).toStrictEqual(shown);
+    expect(getNextStep(null, right)).toStrictEqual(shown);
+
+    expect(getNextStep(screen, right)).toStrictEqual({
+      answer: { bars: null, right: 1 },
+      kind: "answer",
+      race: null,
+    });
+
+    expect(getNextStep(right, screen)).toStrictEqual(shown);
+  });
 });

@@ -68,7 +68,7 @@ async function findUnit({ curriculum, from, grade, subject }: SchoolContentReque
     const pieces = [
       "classPlan",
       "lessons",
-      ...(isWriting ? ["writingTask" as const] : []),
+      ...(isWriting && stage !== "firstReaders" ? ["writingTask" as const] : []),
     ] as const;
 
     return pieces.filter((piece) => state.get(id)?.[piece] === "none");

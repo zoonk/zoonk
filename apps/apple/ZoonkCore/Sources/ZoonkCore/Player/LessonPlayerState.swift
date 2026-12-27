@@ -853,7 +853,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       pendingCheck = nil
     }
 
-    if isFirst, isMiss, step.hasWordBank(answer: answers[stepId]), quickCheck == nil {
+    if isFirst, isMiss, step.canSelfCorrect(answer: answers[stepId]), quickCheck == nil {
       recordFirstVerdict(stepId, isCorrect: false, attemptId: result.attemptId)
       checkFailed = false
       missedTry = result
@@ -1546,7 +1546,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     restoreMarks(place)
     if let last = known.last, last.counts, last.result.checked, !last.isCorrect,
-      let answer = last.answer, steps[last.stepId]?.hasWordBank(answer: answer) == true,
+      let answer = last.answer, steps[last.stepId]?.canSelfCorrect(answer: answer) == true,
       counted.count(where: { $0.stepId == last.stepId }) == 1,
       let index = queue.firstIndex(of: last.stepId)
     {
@@ -1770,6 +1770,22 @@ extension LessonStep {
     }
 
     return exercise.kind == .listening && exercise.sentence?.readsItself == true
+  }
+
+  /// It speaks for a child who doesn't read yet.
+  public var isHeard: Bool { heard != nil }
+
+  public var heard: HeardWriting? {
+    switch content {
+    case .check(let check): check.heard
+    case .explanation(let explanation): explanation.heard
+    default: nil
+    }
+  }
+
+  /// A first miss is given back to fix before it settles.
+  func canSelfCorrect(answer: LessonAnswer?) -> Bool {
+    isHeard || hasWordBank(answer: answer)
   }
 
   public func hasWordBank(answer: LessonAnswer?, spokenMode: SpokenAnswerMode? = nil) -> Bool {

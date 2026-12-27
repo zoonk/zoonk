@@ -16,6 +16,7 @@ import { z } from "zod";
 import { activityDetails } from "./activity-details";
 import { checkContentViewSchema } from "./check-content";
 import { serializedStepSchema } from "./language-exercise";
+import { stepVoiceSchema } from "./step-voice";
 
 const stepBaseShape = {
   id: uuidSchema(),
@@ -107,6 +108,7 @@ function teachingStepSchema<TKind extends TeachingStepKind>(kind: TKind) {
           "A question whose options are pictures: each drawn picture by option id. An option without one (still being drawn, or taken out of use) shows its `picture.alt`",
       }),
     picture: screenPictureSchema,
+    ...((kind === "check" || kind === "explanation") && { voice: stepVoiceSchema }),
     pictureWaitStartedAt: z
       .number()
       .int()

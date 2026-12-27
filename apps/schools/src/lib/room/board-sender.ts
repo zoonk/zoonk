@@ -16,6 +16,10 @@ function toSaid(shown: ShowOnBoard["shown"], wish: BoardWish | null): BoardWish 
     return null;
   }
 
+  if (shown.kind === "screen" && "lessonId" in wish) {
+    return { ...wish, answer: null };
+  }
+
   return shown.kind === "question" && "questionId" in wish
     ? { ...wish, answer: null, isOver: false }
     : wish;

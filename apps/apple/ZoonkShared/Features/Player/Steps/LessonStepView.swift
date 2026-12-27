@@ -67,6 +67,8 @@ struct LessonStepView: View {
       HookStepView(
         step: step, content: content, context: context, part: part,
         openingMap: store.lesson?.openingMap)
+    case .explanation where step.isHeard:
+      heard
     case .explanation(let content):
       if let applied = store.appliedFigure(for: step.id) {
         ExplanationStepView(step: step, content: content, part: part, applied: applied)
@@ -78,6 +80,8 @@ struct LessonStepView: View {
     case .workedExample(let content):
       WorkedExampleStepView(
         step: step, content: content, shown: state.revealed[step.id] ?? 1, part: part)
+    case .check where step.isHeard:
+      heard
     case .check, .typedAnswer, .spokenAnswer, .activity, .language:
       LessonQuestionStepView(
         step: step, context: context, part: part,
@@ -104,6 +108,13 @@ struct LessonStepView: View {
         }
       }
     }
+  }
+
+  private var heard: some View {
+    HeardStepView(
+      step: step, context: context, isFixing: state.isSelfCorrecting, isReviewing: state.reviewing,
+      part: part,
+      cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }))
   }
 
   private var context: LessonStepContext {

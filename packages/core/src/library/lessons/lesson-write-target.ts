@@ -1,8 +1,9 @@
 import "server-only";
-import { type LibraryVisibility, db } from "@zoonk/db";
+import { type Lesson, type LibraryVisibility, db } from "@zoonk/db";
 import { type ImageScope, getImageScope } from "./image-scope";
 
-type LessonWriter = "language" | "lesson";
+/** `heard`: for children who don't read yet, by a writer of its own. */
+type LessonWriter = "heard" | "language" | "lesson";
 
 export type LessonWriteTarget = {
   imageScope: ImageScope;
@@ -11,10 +12,21 @@ export type LessonWriteTarget = {
   writer: LessonWriter;
 };
 
+function findWriter({
+  stage,
+  targetLanguage,
+}: Pick<Lesson, "stage" | "targetLanguage">): LessonWriter {
+  if (stage === "firstReaders") {
+    return "heard";
+  }
+
+  return targetLanguage ? "language" : "lesson";
+}
+
 /** Which writer a lesson's content needs, whose it is, and how its pictures are drawn. */
 export async function getLessonWriteTarget(lessonId: string): Promise<LessonWriteTarget | null> {
   const lesson = await db.query.lessons.findFirst({
-    columns: { ownerId: true, targetLanguage: true, visibility: true },
+    columns: { ownerId: true, stage: true, targetLanguage: true, visibility: true },
     where: { id: lessonId },
     with: { owner: { columns: { isAnonymous: true } } },
   });
@@ -27,7 +39,7 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
     imageScope: getImageScope(lesson),
     ownerId: lesson.ownerId,
     visibility: lesson.visibility,
-    writer: lesson.targetLanguage ? "language" : "lesson",
+    writer: findWriter(lesson),
   };
 }
 

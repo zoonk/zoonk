@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type LessonThing } from "../_utils/lesson-curriculum";
+import { type CountedThings, countedThingsSchema, describeCounted } from "./counted-things";
 
 const IMAGE_SCENE_LIMITS = { maxLabels: 12, maxSupportingObjects: 2 } as const;
 
@@ -52,6 +53,8 @@ const imageLabelSchema = z.object({
 export const imageSceneSchema = z.object({
   /** Only with the `board` kind. */
   board: imageBoardSchema.nullish(),
+  /** Drawn by code from one picture of the thing, never planned by a model. */
+  counted: countedThingsSchema.nullish(),
   focalObject: z.string(),
   /** A diagram is calculated and drawn by code, an illustration by an image model, as are scenes without it. */
   kind: imageKindSchema.optional(),
@@ -74,6 +77,7 @@ export function imageSceneAnswerSchema({
 }) {
   const scene = imageSceneSchema.omit({
     board: true,
+    counted: true,
     kind: true,
     ...(!textAllowed && { labels: true }),
   });
@@ -140,7 +144,7 @@ function toOptionalText(value: string | null): string | null {
  * drawn without one is rejected by its check however often it's redrawn.
  */
 export function normalizeImageScene(
-  scene: Omit<ImageScene, "board" | "labels"> &
+  scene: Omit<ImageScene, "board" | "counted" | "labels"> &
     Partial<Pick<ImageScene, "labels">> & { board?: z.infer<typeof imageBoardAnswerSchema> | null },
   things: readonly LessonThing[] = [],
 ): ImageScene {
@@ -166,10 +170,27 @@ export function normalizeImageScene(
   };
 }
 
+/** The scene of things to count, which needs no plan. */
+export function toCountedScene(counted: CountedThings): ImageScene {
+  return {
+    counted,
+    focalObject: counted.look,
+    labels: [],
+    layout: "single",
+    motion: null,
+    relation: null,
+    supportingObjects: [],
+  };
+}
+
 /** The same fields always give the same text, so the same scene gets the same key. */
 export function describeImageScene(scene: ImageScene): string {
   if (scene.board) {
     return describeBoard(scene.board);
+  }
+
+  if (scene.counted) {
+    return `Drawn by code: ${describeCounted(scene.counted)}.`;
   }
 
   const labels = scene.labels.map((label) => `"${label.text}" ${label.target}`);

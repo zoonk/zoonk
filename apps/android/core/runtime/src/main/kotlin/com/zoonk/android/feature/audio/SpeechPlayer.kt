@@ -157,6 +157,21 @@ class SpeechPlayer(
             }
     }
 
+    /** Brings recordings here before they're heard, so losing the signal never makes them silent. One that won't come is asked for again when it's played. */
+    fun keep(recordings: List<String>) {
+        scope.launch {
+            recordings.distinct().forEach { recording ->
+                try {
+                    files.file(recording, session = null)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Played, it's asked for again.
+                }
+            }
+        }
+    }
+
     /** Another owner's sound keeps playing. */
     fun stop(owner: Any) {
         if (current.value?.owner != owner) return

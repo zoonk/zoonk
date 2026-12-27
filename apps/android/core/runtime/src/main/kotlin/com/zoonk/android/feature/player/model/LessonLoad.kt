@@ -25,6 +25,7 @@ import com.zoonk.api.models.PlayableLibraryLessonResponseNotGeneratedLesson
 import com.zoonk.api.models.PlayableLibraryStep
 import com.zoonk.api.models.PlayableLibraryStepActivityImage
 import com.zoonk.api.models.PlayableLibraryStepActivityOptionPicturesValue
+import com.zoonk.api.models.PlayableLibraryStepCheckVoice
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
 import com.zoonk.api.models.PlayableLibraryStepExplanationExploreExpected
 import com.zoonk.api.models.PlayableLibraryStepHookContent
@@ -262,7 +263,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                     picture,
                     position.toInt(),
                     marks,
-                )
+                ).copy(voice = voice?.toStepVoice())
             }
         }
 
@@ -283,7 +284,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                     picture,
                     position.toInt(),
                     marks,
-                )
+                ).copy(voice = voice?.toStepVoice())
             }
         }
 
@@ -400,6 +401,9 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
     }
 
 @Suppress("LongParameterList")
+private fun PlayableLibraryStepCheckVoice.toStepVoice() =
+    StepVoice(audioUrl, options.orEmpty().mapValues { (_, option) -> OptionVoice(option.audioUrl, option.reasonAudioUrl) })
+
 private fun teaching(
     id: String,
     skillId: String?,

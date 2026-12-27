@@ -131,6 +131,14 @@ final class SpeechPlayer {
     }
   }
 
+  /// Downloads a lesson's recordings ahead, so it goes on speaking where the signal is lost.
+  func keep(_ recordings: [URL]) async {
+    for url in recordings {
+      guard !Task.isCancelled else { return }
+      _ = try? await files.file(for: url, token: nil)
+    }
+  }
+
   func playTake(_ data: Data, milliseconds: Range<Int>, owner: AnyHashable) async throws {
     stopCurrent()
     let mine = run

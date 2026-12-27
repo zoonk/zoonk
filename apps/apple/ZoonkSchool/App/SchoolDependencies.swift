@@ -21,6 +21,8 @@ final class SchoolDependencies {
   let waitingKinds: [any SchoolWaitingKind]
   let waysIn: LiveWaysIn
   let images: ImageLoader
+  /// A lesson's recordings. Nothing a student writes is sent to be voiced.
+  let speech: SpeechPlayer
   let clock: SchoolClock
   let today: TodayStore
   let teacher: TeacherStores
@@ -52,6 +54,9 @@ final class SchoolDependencies {
     waiting = WaitingChanges(kinds: waitingKinds, kept: kept, sessions: sessions)
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
+    speech = SpeechPlayer(
+      clips: SpeechClips(token: { nil }, clip: { _, _, _, _ in throw APIError.unavailable }),
+      files: VoiceFileCache(apiURL: client.baseURL))
     self.clock = clock
     today = TodayStore(client: client, cache: cache, kept: kept, clock: clock)
     teacher = TeacherStores(

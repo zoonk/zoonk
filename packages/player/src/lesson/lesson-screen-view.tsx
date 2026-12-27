@@ -3,6 +3,8 @@
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { type PlayerLinkComponent } from "../player-context";
 import { VisitChoicesProvider } from "../preview/visit-choices";
+import { type HeardBoard, HeardBoardScreen } from "./heard/heard-board-screen";
+import { isHeardStep } from "./heard/heard-step";
 import { useLessonPlayer } from "./lesson-player-context";
 import { LessonPlayerProvider } from "./lesson-player-provider";
 import {
@@ -30,16 +32,20 @@ const NOWHERE: LessonPlayerRoutes = {
   signUp: "/",
 };
 
+const SILENT: HeardBoard = { right: null, turn: null };
+
 const NO_VIEWER = { learnerId: null };
 
 function noMisses() {
   return null;
 }
 
-function OnlyScreen() {
+function OnlyScreen({ heard }: { heard: HeardBoard }) {
   const { screen } = useLessonPlayer();
 
-  return (
+  return isHeardStep(screen.step) ? (
+    <HeardBoardScreen {...heard} step={screen.step} />
+  ) : (
     screen.step && <LessonStage isShown onBoardMisses={noMisses} step={screen.step} turn={null} />
   );
 }
@@ -49,9 +55,12 @@ function OnlyScreen() {
  * nothing in it can be pressed.
  */
 export function LessonScreenView({
+  heard = SILENT,
   lesson,
   linkComponent,
 }: {
+  /** For a screen that's heard: when it speaks, and the answer once it's shown. */
+  heard?: HeardBoard;
   lesson: PlayableLibraryLesson;
   linkComponent: PlayerLinkComponent;
 }) {
@@ -68,7 +77,7 @@ export function LessonScreenView({
             showsStreak={false}
             viewer={NO_VIEWER}
           >
-            <OnlyScreen />
+            <OnlyScreen heard={heard} />
           </LessonPlayerProvider>
         </div>
       </SpeechPlayerProvider>

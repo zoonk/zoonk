@@ -1,16 +1,23 @@
 import childrenRules from "./stages/children.prompt.md";
+import firstReadersRules from "./stages/first-readers.prompt.md";
 import youngTeensRules from "./stages/young-teens.prompt.md";
 
 /**
  * The age a text is written for. Without one it's for teens and adults, as every prompt says by
  * default. It says who reads, never how hard the idea is: that's the level.
  */
-export type ContentStage = "children" | "youngTeens";
+export type ContentStage = "children" | "firstReaders" | "youngTeens";
 
 const STAGE_RULES: Readonly<Record<ContentStage, string>> = {
   children: childrenRules,
+  firstReaders: firstReadersRules,
   youngTeens: youngTeensRules,
 };
+
+/** Somebody who learns with their hands, a pencil and a crayon, whatever they can read. */
+export function isChild(stage: ContentStage | null | undefined): boolean {
+  return stage === "children" || stage === "firstReaders";
+}
 
 const SECTIONS = ["READER", "PLAN", "PEOPLE"] as const;
 

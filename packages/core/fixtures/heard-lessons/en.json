@@ -1,0 +1,344 @@
+{
+  "language": "en",
+  "country": "US",
+  "title": "One more, two more",
+  "description": "Put some more things with the ones that are there and find how many there are now.",
+  "canDo": "Find how many there are after adding one or two more",
+  "skill": "Add by putting more things in a group",
+  "asks": null,
+  "code": null,
+  "model": "anthropic/claude-opus-5.6",
+  "promptVersion": "d78f6f67ab81",
+  "runId": "b386b912-4474-4b43-961e-0be0d3439d74",
+  "screens": [
+    {
+      "kind": "see",
+      "says": "Two ducks are swimming, and one more duck comes. Now there are three ducks.",
+      "words": "3",
+      "picture": {
+        "prompt": "Two yellow ducks together and, a little apart, one more yellow duck joining them, on an empty background.",
+        "alt": "Two yellow ducks, and one more yellow duck coming.",
+        "counted": { "groups": [2, 1], "look": "yellow duck" },
+        "file": "en-s1.webp"
+      },
+      "skill": 1,
+      "parts": [1]
+    },
+    {
+      "kind": "see",
+      "says": "Emma has two red balls, and she gets two more. Now she has four red balls.",
+      "words": "4",
+      "picture": {
+        "prompt": "Two red balls together and, a little apart, two more red balls, on an empty background.",
+        "alt": "Two red balls, and two more red balls beside them.",
+        "counted": { "groups": [2, 2], "look": "red ball" },
+        "file": "en-s2.webp"
+      },
+      "skill": 1,
+      "parts": [1]
+    },
+    {
+      "kind": "pick",
+      "says": "Liam has one cookie and gets one more. How many cookies does he have now?",
+      "words": null,
+      "picture": {
+        "prompt": "One round brown cookie and, a little apart, one more round brown cookie, on an empty background.",
+        "alt": "One brown cookie, and one more brown cookie apart from it.",
+        "counted": { "groups": [1, 1], "look": "round brown cookie" },
+        "file": "en-s3.webp"
+      },
+      "options": [
+        {
+          "says": "one cookie",
+          "picture": {
+            "prompt": "One round brown cookie on an empty background.",
+            "alt": "One brown cookie.",
+            "counted": { "groups": [1], "look": "round brown cookie" },
+            "file": "en-s3-1.webp"
+          },
+          "isRight": false,
+          "feedback": "Liam had one cookie at the start. Count the cookie he gets too."
+        },
+        {
+          "says": "two cookies",
+          "picture": {
+            "prompt": "Two round brown cookies together on an empty background.",
+            "alt": "Two brown cookies.",
+            "counted": { "groups": [2], "look": "round brown cookie" },
+            "file": "en-s3-2.webp"
+          },
+          "isRight": true,
+          "feedback": "One cookie and one more make two cookies."
+        },
+        {
+          "says": "three cookies",
+          "picture": {
+            "prompt": "Three round brown cookies together on an empty background.",
+            "alt": "Three brown cookies.",
+            "counted": { "groups": [3], "look": "round brown cookie" },
+            "file": "en-s3-3.webp"
+          },
+          "isRight": false,
+          "feedback": "These are three cookies. Count Liam's cookies again, each one once."
+        }
+      ],
+      "skill": 1,
+      "parts": [1]
+    },
+    {
+      "kind": "pick",
+      "says": "Ava has three strawberries and gets one more. How many strawberries does she have now?",
+      "words": null,
+      "picture": {
+        "prompt": "Three red strawberries together and, a little apart, one more red strawberry, on an empty background.",
+        "alt": "Three red strawberries, and one more red strawberry apart from them.",
+        "counted": { "groups": [3, 1], "look": "red strawberry" },
+        "file": "en-s4.webp"
+      },
+      "options": [
+        {
+          "says": "four strawberries",
+          "picture": {
+            "prompt": "Four red strawberries together on an empty background.",
+            "alt": "Four red strawberries.",
+            "counted": { "groups": [4], "look": "red strawberry" },
+            "file": "en-s4-1.webp"
+          },
+          "isRight": true,
+          "feedback": "Three strawberries and one more make four strawberries."
+        },
+        {
+          "says": "three strawberries",
+          "picture": {
+            "prompt": "Three red strawberries together on an empty background.",
+            "alt": "Three red strawberries.",
+            "counted": { "groups": [3], "look": "red strawberry" },
+            "file": "en-s4-2.webp"
+          },
+          "isRight": false,
+          "feedback": "Ava had three strawberries at the start. Count the new one too."
+        },
+        {
+          "says": "five strawberries",
+          "picture": {
+            "prompt": "Five red strawberries together on an empty background.",
+            "alt": "Five red strawberries.",
+            "counted": { "groups": [5], "look": "red strawberry" },
+            "file": "en-s4-3.webp"
+          },
+          "isRight": false,
+          "feedback": "These are five strawberries. Count Ava's strawberries again, each one once."
+        }
+      ],
+      "skill": 1,
+      "parts": [1]
+    },
+    {
+      "kind": "see",
+      "says": "When we put more things in a group, we add. Eight cars and two more make ten cars.",
+      "words": "10",
+      "picture": {
+        "prompt": "Eight blue toy cars together and, a little apart, two more blue toy cars joining them, on an empty background.",
+        "alt": "Eight blue toy cars, and two more blue toy cars coming.",
+        "counted": { "groups": [8, 2], "look": "blue toy car" },
+        "file": "en-s5.webp"
+      },
+      "skill": 1,
+      "parts": [1]
+    },
+    {
+      "kind": "pick",
+      "says": "Six orange fish are swimming, and two more fish come. How many fish are there now?",
+      "words": null,
+      "picture": {
+        "prompt": "Six orange fish together and, a little apart, two more orange fish joining them, on an empty background.",
+        "alt": "Six orange fish, and two more orange fish coming.",
+        "counted": { "groups": [6, 2], "look": "orange fish" },
+        "file": "en-s6.webp"
+      },
+      "options": [
+        {
+          "says": "six fish",
+          "picture": {
+            "prompt": "Six orange fish together on an empty background.",
+            "alt": "Six orange fish.",
+            "counted": { "groups": [6], "look": "orange fish" },
+            "file": "en-s6-1.webp"
+          },
+          "isRight": false,
+          "feedback": "Six fish were there at the start. Count the fish that came too."
+        },
+        {
+          "says": "seven fish",
+          "picture": {
+            "prompt": "Seven orange fish together on an empty background.",
+            "alt": "Seven orange fish.",
+            "counted": { "groups": [7], "look": "orange fish" },
+            "file": "en-s6-2.webp"
+          },
+          "isRight": false,
+          "feedback": "Seven fish is six fish and one more. Here, two more fish came."
+        },
+        {
+          "says": "eight fish",
+          "picture": {
+            "prompt": "Eight orange fish together on an empty background.",
+            "alt": "Eight orange fish.",
+            "counted": { "groups": [8], "look": "orange fish" },
+            "file": "en-s6-3.webp"
+          },
+          "isRight": true,
+          "feedback": "Six fish and two more make eight fish."
+        }
+      ],
+      "skill": 1,
+      "parts": [1]
+    }
+  ],
+  "voice": [
+    {
+      "file": "en-4ad57848b06c.mp3",
+      "durationMs": 7640,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Two ducks are swimming, and one more duck comes. Now there are three ducks."
+    },
+    {
+      "file": "en-ac70e98708ba.mp3",
+      "durationMs": 6960,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Emma has two red balls, and she gets two more. Now she has four red balls."
+    },
+    {
+      "file": "en-6d326dfac263.mp3",
+      "durationMs": 6960,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Liam has one cookie and gets one more. How many cookies does he have now?"
+    },
+    {
+      "file": "en-6f5862b6c9c2.mp3",
+      "durationMs": 1840,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "one cookie"
+    },
+    {
+      "file": "en-cda3c277708f.mp3",
+      "durationMs": 5800,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Liam had one cookie at the start. Count the cookie he gets too."
+    },
+    {
+      "file": "en-f13bb966b45f.mp3",
+      "durationMs": 1880,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "two cookies"
+    },
+    {
+      "file": "en-f31ef5864eea.mp3",
+      "durationMs": 5160,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "One cookie and one more make two cookies."
+    },
+    {
+      "file": "en-ae95c6c6ced7.mp3",
+      "durationMs": 2000,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "three cookies"
+    },
+    {
+      "file": "en-a49e942d9069.mp3",
+      "durationMs": 7720,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "These are three cookies. Count Liam's cookies again, each one once."
+    },
+    {
+      "file": "en-56b05a36eb4d.mp3",
+      "durationMs": 6720,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Ava has three strawberries and gets one more. How many strawberries does she have now?"
+    },
+    {
+      "file": "en-746e692af531.mp3",
+      "durationMs": 2160,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "four strawberries"
+    },
+    {
+      "file": "en-9f1b2c7799c8.mp3",
+      "durationMs": 5560,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Three strawberries and one more make four strawberries."
+    },
+    {
+      "file": "en-25a0cf0252e4.mp3",
+      "durationMs": 2320,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "three strawberries"
+    },
+    {
+      "file": "en-1fb873be859f.mp3",
+      "durationMs": 5880,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Ava had three strawberries at the start. Count the new one too."
+    },
+    {
+      "file": "en-c950c36cafae.mp3",
+      "durationMs": 2200,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "five strawberries"
+    },
+    {
+      "file": "en-40deb123e140.mp3",
+      "durationMs": 7000,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "These are five strawberries. Count Ava's strawberries again, each one once."
+    },
+    {
+      "file": "en-0aff00f476cc.mp3",
+      "durationMs": 7520,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "When we put more things in a group, we add. Eight cars and two more make ten cars."
+    },
+    {
+      "file": "en-9cb351092c54.mp3",
+      "durationMs": 8040,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Six orange fish are swimming, and two more fish come. How many fish are there now?"
+    },
+    {
+      "file": "en-027fe33e1635.mp3",
+      "durationMs": 1960,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "six fish"
+    },
+    {
+      "file": "en-92ee67dc8a9d.mp3",
+      "durationMs": 5400,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Six fish were there at the start. Count the fish that came too."
+    },
+    {
+      "file": "en-b2c904849591.mp3",
+      "durationMs": 2160,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "seven fish"
+    },
+    {
+      "file": "en-cd20740250db.mp3",
+      "durationMs": 6960,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Seven fish is six fish and one more. Here, two more fish came."
+    },
+    {
+      "file": "en-494ac639e95d.mp3",
+      "durationMs": 1800,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "eight fish"
+    },
+    {
+      "file": "en-d265c744259b.mp3",
+      "durationMs": 5440,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Six fish and two more make eight fish."
+    }
+  ]
+}

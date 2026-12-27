@@ -3,6 +3,7 @@ import {
   hearCandidateEnding,
   hearCandidateReading,
   hearCandidateSounds,
+  isCandidateTranscribed,
   matchCandidateReading,
   planClip,
   voiceClipCandidate,
@@ -36,6 +37,14 @@ export async function hearCandidateSoundsStep(input: Parameters<typeof hearCandi
   "use step";
 
   return hearCandidateSounds(input);
+}
+
+export async function isCandidateTranscribedStep(
+  input: Parameters<typeof isCandidateTranscribed>[0],
+) {
+  "use step";
+
+  return isCandidateTranscribed(input);
 }
 
 export async function matchCandidateReadingStep(

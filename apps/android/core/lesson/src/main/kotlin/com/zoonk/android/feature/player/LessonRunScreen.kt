@@ -245,6 +245,9 @@ fun LessonRunScreen(
     }
     val promptStep = shownStep?.takeIf { viewModel.todayChoicesRead }
     language.prompt?.let { PromptAudioEffect(promptStep, state, viewModel.cantTalk, viewModel.cantListen, it) }
+    LaunchedEffect(lesson.id, language.speech) {
+        language.speech?.keep(lesson.steps.flatMap { it.voice?.urls.orEmpty() })
+    }
     val activity = LocalActivity.current
     rememberOffline {
         viewModel.resendUnsaved()
@@ -527,7 +530,7 @@ fun LessonRunScreen(
                     },
             // A lesson that isn't there has no name or options to show, only the way out; a host's own end
             // heads the screen with the lesson's name itself (main's `completionTitled`).
-            title = { if (!missing && ownEnd == null) LessonTitle(lesson.title) },
+            title = { if (!missing && ownEnd == null && shownStep?.isHeard != true) LessonTitle(lesson.title) },
             reserveActions = true,
             actions = {
                 if (viewModel.hasUnsent) UnsavedAnswers()
@@ -589,7 +592,7 @@ fun LessonRunScreen(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                feedback?.band(askButton, actions::runPrimary) ?: shown?.let { verdict ->
+                feedback?.band(askButton, actions::runPrimary) ?: shown?.takeUnless { it.step.isHeard }?.let { verdict ->
                     {
                         val prompt = language.prompt
                         val exercise = verdict.step.content as? StepContent.Language
@@ -884,7 +887,7 @@ private fun Content(
                     )
                 }
             // A knowledge lesson's reading sits on paper; the message for a screen the app can't show isn't reading.
-            val onPaper = !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported
+            val onPaper = !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported && !step.isHeard
 
             CompositionLocalProvider(
                 LocalScreenWork provides work,
@@ -962,7 +965,7 @@ private fun Content(
                         if (!reading && offer != null && screen.quickCheck == null && language.languages.isLanguageLesson) {
                             StrugglePause(step, state.position, touches) { offer() }
                         }
-                        if (part.showsScreen) recap()
+                        if (part.showsScreen && !step.isHeard) recap()
                         Spacer(Modifier.height(with(LocalDensity.current) { revealPage.extraRoom.toDp() }))
                     }
 
@@ -999,7 +1002,8 @@ private fun PrefetchPictures(state: LessonPlayerState) {
     val ahead =
         state.queue
             .drop(state.position + 1)
-            .take(PICTURES_AHEAD)
+            // A lesson that's heard is short and has nothing but its pictures, so all of them are here if the signal goes.
+            .take(if (state.steps.values.any { it.isHeard }) state.queue.size else PICTURES_AHEAD)
             .mapNotNull { state.steps[it] }
             .flatMap { step -> listOfNotNull(step.image?.url) + step.optionPictures.values.map { it.url } }
 
@@ -1145,6 +1149,16 @@ internal fun LessonStepActions(
     TaskActions(back, ask = ask, content = content)
 }
 
+private val MARK_SIZE = 28.dp
+
+/** A lesson that's heard has nothing to read, so its main action is a mark. */
+private fun PrimaryLabel.mark(): Int =
+    when (this) {
+        PrimaryLabel.Check -> R.drawable.ic_check
+        PrimaryLabel.TryAgain -> R.drawable.ic_replay
+        else -> R.drawable.ic_arrow_forward
+    }
+
 @Composable
 private fun ActionBar(
     state: LessonPlayerState,
@@ -1193,8 +1207,15 @@ private fun ActionBar(
                     onClick = onPrimary,
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
-                    trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
+                    trailingIcon = if (barKeys != null && step?.isHeard != true) enterHint() else null,
+                ) {
+                    val label = stringResource(primary.turn?.label ?: primary.label.actionLabel())
+                    if (step?.isHeard == true) {
+                        Icon(painterResource(primary.label.mark()), contentDescription = label, modifier = Modifier.size(MARK_SIZE))
+                    } else {
+                        Text(label)
+                    }
+                }
             }
         }
     }

@@ -8,6 +8,7 @@
     "./activities/play/tuned-on-device": "./src/activities/play/tuned-on-device.ts",
     "./lesson/_components/marked-text": "./src/lesson/_components/marked-text.tsx",
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
+    "./lesson/heard/heard-step": "./src/lesson/heard/heard-step.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
     "./lesson/lesson-player-shell": "./src/lesson/lesson-player-shell.tsx",

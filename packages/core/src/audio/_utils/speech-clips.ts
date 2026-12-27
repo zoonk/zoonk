@@ -11,6 +11,7 @@ import { deleteStoredFile } from "../../files/delete-stored-file";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { createOrFindByIdentity, toProvenanceData } from "../../library/_utils/library-rows";
 import { CHECK_FAILURES } from "../../library/media/media-checks";
+import { toPrivateColumns } from "../../library/private-to";
 import { type SpeechClip } from "../speech-clip-contract";
 import { uploadAudio } from "../upload-audio";
 import { type ClipCandidate } from "../voice-clip";
@@ -43,17 +44,18 @@ export function uploadSpeechClip({
   audio,
   format,
   language,
-  ownerId,
+  readerId,
 }: {
   audio: Uint8Array;
   format: string;
   language: string;
-  ownerId: string | null;
+  /** Who alone may hear it. Null when everyone shares it. */
+  readerId: string | null;
 }) {
-  const folder = ownerId ? getPrivateAudioFolder(ownerId) : "library/audio/";
+  const folder = readerId ? getPrivateAudioFolder(readerId) : "library/audio/";
 
   return uploadAudio({
-    access: ownerId ? "private" : "public",
+    access: readerId ? "private" : "public",
     audio,
     fileName: `${folder}${language}.${format}`,
   });
@@ -71,6 +73,7 @@ export async function storeSpeechClip({
   owedTo = null,
   ownerId,
   reuseKey,
+  teamId = null,
   text,
 }: {
   candidate: ClipCandidate;
@@ -79,6 +82,7 @@ export async function storeSpeechClip({
   owedTo?: string | null;
   ownerId: string | null;
   reuseKey: string;
+  teamId?: string | null;
   text: string;
 }): Promise<MediaAsset> {
   const { row } = await createOrFindByIdentity({
@@ -93,11 +97,10 @@ export async function storeSpeechClip({
               kind: "audio",
               language,
               mimeType: AUDIO_MIME_TYPE,
-              ownerId,
               prompt: text,
               reuseKey,
               url: candidate.url,
-              visibility: ownerId ? "private" : "public",
+              ...toPrivateColumns({ ownerId, teamId }),
               ...toProvenanceData(candidate.provenance),
             })
             .returning(),
@@ -180,7 +183,7 @@ async function voiceClip({
     audio: voiced.audio,
     format: voiced.format,
     language,
-    ownerId,
+    readerId: ownerId,
   });
 
   if (upload.error) {

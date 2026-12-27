@@ -1,6 +1,7 @@
 import "server-only";
+import { type CountedThings } from "@zoonk/ai/tasks/images/counted-things";
 import { type ImageSceneParams } from "@zoonk/ai/tasks/images/image-scene";
-import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { describeImageScene, toCountedScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { type ContentStage, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
@@ -19,6 +20,8 @@ export type LibraryImageRequest = PrivateTo & {
   request: string;
   alt?: string | null;
   canvas?: ImageCanvas;
+  /** How many of one thing, laid out by code from its icon. */
+  counted?: CountedThings;
   redraw?: string;
   screenText?: string | null;
   context?: string | null;
@@ -40,6 +43,7 @@ export async function prepareLibraryImage({
   analytics,
   canvas = "landscape",
   context,
+  counted,
   language,
   numberedParts,
   ownerId,
@@ -57,18 +61,20 @@ export async function prepareLibraryImage({
     return null;
   }
 
-  const scene = await planLibraryImageScene({
-    alt,
-    analytics,
-    context,
-    language,
-    numberedParts,
-    request,
-    screenText,
-    stage,
-    textAllowed,
-    things,
-  });
+  const scene = counted
+    ? toCountedScene(counted)
+    : await planLibraryImageScene({
+        alt,
+        analytics,
+        context,
+        language,
+        numberedParts,
+        request,
+        screenText,
+        stage,
+        textAllowed,
+        things,
+      });
 
   if (scene.kind === "standardSymbol") {
     return null;
@@ -138,6 +144,8 @@ export async function renderLibraryImage({
     saveImageAsset({
       alt: alt ?? null,
       image: drawn.image,
+      // Code counted them, so nobody has to count them again.
+      isChecked: Boolean(scene.counted),
       language: labelLanguage,
       ownerId,
       palette: palette.key,

@@ -19,6 +19,7 @@ struct SchoolLessonScreen: View {
     LessonPlayerView(store: store, app: LessonAppViews(store: store, signing: signing))
       .environment(\.activityRenderers, .app)
       .signed(signing, words: words)
+      .measuresWindow()
       .onChange(of: student.lessonFacts[work.lesson]?.signing, initial: true) { _, offer in
         signing.take(offer, student)
       }

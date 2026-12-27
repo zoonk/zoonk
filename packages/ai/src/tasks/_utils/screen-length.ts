@@ -45,6 +45,7 @@ function getCharacterTarget({ characters, language }: { characters: number; lang
 /** A child reads a screen as long as a teen's to the end only when it's shorter. */
 const STAGE_CHARACTERS: Readonly<Record<ContentStage, { option: number; screen: number }>> = {
   children: { option: 35, screen: 130 },
+  firstReaders: { option: 20, screen: 100 },
   youngTeens: { option: 45, screen: 190 },
 };
 

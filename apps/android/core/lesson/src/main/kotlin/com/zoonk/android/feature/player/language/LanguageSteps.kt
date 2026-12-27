@@ -301,7 +301,7 @@ fun LanguageStepView(
 }
 
 @Composable
-private fun ListenMenuOption(actions: StepActions) {
+internal fun ListenMenuOption(actions: StepActions) {
     val cantListen = actions.cantListen
     StepMenuOption(
         if (cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,

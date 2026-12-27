@@ -2,6 +2,7 @@ import "server-only";
 import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { listHeardLines } from "../lessons/heard/heard-lines";
 import { getOptionPictureRequests, getStepImageRequest } from "../media/_utils/step-image-request";
 
 const QUESTIONS = new Set(["activity", "check"]);
@@ -36,8 +37,14 @@ export async function reopenLessonPictures(lessonId: string): Promise<number> {
   return count;
 }
 
-/** A child can't answer from a picture's description, so a question without its picture isn't given. */
+/**
+ * A child can't answer from a picture's description, so a question without its picture isn't given, nor any screen
+ * of a lesson for children who don't read yet, which has nothing else to look at.
+ */
 export async function hasUnpicturedQuestion(lessonId: string): Promise<boolean> {
   const steps = await findUnpicturedSteps(lessonId);
-  return steps.some(({ kind }) => QUESTIONS.has(kind));
+
+  return steps.some(
+    ({ content, kind }) => QUESTIONS.has(kind) || listHeardLines(content).length > 0,
+  );
 }

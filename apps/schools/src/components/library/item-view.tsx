@@ -68,6 +68,8 @@ export function ItemView({
   const t = useExtracted();
   const { asksAbout, item, lessons, others, plan, task, track, wait } = page;
   const classes = track ? [track, ...others] : [];
+  // A lesson that's here says for itself that somebody writes for this age.
+  const saysWait = wait && !(wait.kind === "tooYoung" && lessons.length > 0);
   const hasOurs = item.isShared && (plan !== null || task !== null || lessons.length > 0);
 
   const inOrder = classes.toSorted((a, b) =>
@@ -113,7 +115,7 @@ export function ItemView({
           <OfficialText item={item} />
           <ReadyList {...page} />
           {asksAbout.length > 0 && <FoundItems gradeNames={gradeNames} items={asksAbout} />}
-          {wait && <NotWritten isWriting={item.isWriting && !task} wait={wait} />}
+          {saysWait && <NotWritten isWriting={item.isWriting && !task} wait={wait} />}
           <div className="flex flex-col gap-3 empty:hidden">
             {(plan ?? task) && <WrittenWith sources={plan?.content.sources ?? []} />}
             <OfficialCredit item={item} />

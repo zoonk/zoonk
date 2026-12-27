@@ -202,9 +202,35 @@ data class LessonStep(
     val picture: ScreenPicture? = null,
     val position: Int = 0,
     val marks: StepMarks? = null,
+    val voice: StepVoice? = null,
 ) {
     val kind: StepKind get() = content.kind
+
+    /** A screen for a child who doesn't read yet: a voice says it, and its answers are pictures. */
+    val isHeard: Boolean
+        get() =
+            when (val part = content) {
+                is StepContent.Check -> part.content.heard != null
+                is StepContent.Explanation -> part.content.heard != null
+                else -> false
+            }
 }
+
+/** The clips of a screen that's heard. Null for a line that has none yet. */
+@Immutable
+data class StepVoice(
+    val audioUrl: String?,
+    val options: Map<String, OptionVoice> = emptyMap(),
+) {
+    val urls: List<String> get() = listOfNotNull(audioUrl) + options.values.flatMap { listOfNotNull(it.audioUrl, it.reasonAudioUrl) }
+}
+
+/** An answer's name, for when it's touched, and its reason, for after the check. */
+@Immutable
+data class OptionVoice(
+    val audioUrl: String?,
+    val reasonAudioUrl: String?,
+)
 
 /** An explanation's activity to explore (main's `ActivityExplore`): its template's canvas with nothing to answer. */
 @Immutable

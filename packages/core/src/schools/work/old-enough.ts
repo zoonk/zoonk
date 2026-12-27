@@ -1,12 +1,18 @@
 import { type ContentStage } from "@zoonk/db/enums";
 
 /** Oldest readers first. Null is today's, for teens and adults. */
-export const STAGES = [null, "youngTeens", "children"] as const satisfies (ContentStage | null)[];
+export const STAGES = [
+  null,
+  "youngTeens",
+  "children",
+  "firstReaders",
+] as const satisfies (ContentStage | null)[];
 
 /** The youngest reader each stage was written for. Without one, a lesson is today's, for teens and adults. */
 const YOUNGEST: Record<ContentStage | "everyoneElse", number> = {
   children: 8,
   everyoneElse: 15,
+  firstReaders: 6,
   youngTeens: 11,
 };
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { type ContentStage } from "@zoonk/db/enums";
 import { findOwnTrial, findPlanSize } from "../../contracts/find-plans";
 import { type ContentPayment, type ItemPiece } from "../../library/official-units/claim-writing";
 import { type SchoolFacts, listSchoolsOfItsPeople } from "../access/school-facts";
@@ -43,15 +44,16 @@ export async function findPayment({
 
 /**
  * What a school gets of an item. Lessons are for a plan that has them, and something to write is for an item
- * that's about writing, whatever the plan.
+ * that's about writing, whatever the plan, and never for a child who doesn't read yet.
  */
 export function listPieces(
   { plan }: Pick<SchoolFacts, "plan">,
   { isWriting }: { isWriting: boolean },
+  stage?: ContentStage | null,
 ): ItemPiece[] {
   return [
     "classPlan",
     ...(hasLessons(plan) ? (["lessons"] as const) : []),
-    ...(isWriting ? (["writingTask"] as const) : []),
+    ...(isWriting && stage !== "firstReaders" ? (["writingTask"] as const) : []),
   ];
 }

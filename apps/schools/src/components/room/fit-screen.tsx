@@ -9,7 +9,12 @@ import { useLayoutEffect, useRef, useState } from "react";
 const DRAWN_FOR = 640;
 
 /** A lesson's screen as large as the room's screen lets it be, whole and with nothing to scroll. */
-export function FitScreen({ lesson }: { lesson: BoardLesson["lesson"] }) {
+export function FitScreen({
+  heard,
+  lesson,
+}: Pick<React.ComponentProps<typeof LessonScreenView>, "heard"> & {
+  lesson: BoardLesson["lesson"];
+}) {
   const room = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -43,7 +48,7 @@ export function FitScreen({ lesson }: { lesson: BoardLesson["lesson"] }) {
         ref={screen}
         style={{ transform: `scale(${scale})`, width: DRAWN_FOR }}
       >
-        <LessonScreenView lesson={lesson} linkComponent={SchoolLink} />
+        <LessonScreenView heard={heard} lesson={lesson} linkComponent={SchoolLink} />
       </div>
     </div>
   );
