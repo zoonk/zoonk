@@ -62,19 +62,31 @@ export function checkTry(
     }
   }
 
-  const places = placesFrom({ drawing, only: one.only, start: one.start, works: rule });
+  const places = placesFrom({ drawing, only: one.only, start: one.start });
 
-  if (!places.some((place) => fitsRule(rule, place))) {
+  const stuck = places.find(
+    ({ state }) =>
+      !placesFrom({ drawing, only: one.only, start: state }).some((place) => fitsRule(rule, place)),
+  );
+
+  if (stuck === from) {
     note(`${where}.works.when`, `nobody can get to ${short(rule)} from ${short(one.start)}`);
+  } else if (stuck && !one.surprise) {
+    note(
+      where,
+      `whoever gets to ${short(stuck.state)} can't get to ${short(rule)} anymore: open it where every choice can be taken back`,
+    );
   }
 
-  if (drawing.action && fitsRule(rule, from) !== Boolean(one.surprise)) {
-    hint(
+  if (one.surprise && !fitsRule(rule, from)) {
+    note(
       `${where}.start`,
-      one.surprise
-        ? "on the surprise the move is already set up, so `start` has to fit `works`"
-        : "it's already right as it opens",
+      "on the surprise the move is already set up, so `start` has to fit `works`",
     );
+  }
+
+  if (!one.surprise && fitsRule(rule, from)) {
+    hint(`${where}.start`, "it's already right as it opens");
   }
 
   if (one.surprise && index !== total - 2) {

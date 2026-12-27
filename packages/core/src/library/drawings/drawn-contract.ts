@@ -85,18 +85,14 @@ const trySchema = z
       .optional()
       .meta({ description: "The only moves allowed here, by id. All of them when absent" }),
     other: answerSchema.optional().meta({ description: "For a place no other answer is for" }),
-    press: labelSchema
-      .nullable()
-      .meta({
-        description: "The button that tries it. Null where touching the drawing is the try",
-      }),
+    press: labelSchema.meta({ description: "The button that tries it" }),
     start: placeSchema,
     surprise: z
       .literal(true)
       .optional()
       .meta({
         description:
-          "What comes out is the lesson's surprise, nobody's hit or miss. With a `press`, the move is already made and there's only the button",
+          "What comes out is the lesson's surprise, nobody's hit or miss. The move is already made and there's only the button",
       }),
     text: explanationSchema.optional(),
     works: answerSchema.extend({ places: placesSchema }).strict(),

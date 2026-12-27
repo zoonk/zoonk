@@ -1,25 +1,22 @@
-import { type DrawingBook, type DrawingMove } from "@zoonk/core/library/drawings/drawing-contract";
+import { type DrawingMove } from "@zoonk/core/library/drawings/drawing-contract";
 import { type DrawnExplanationOf } from "@zoonk/core/library/drawings/drawn-contract";
 import { type VerdictTone } from "@zoonk/learn/_components/verdict-bar";
 
 type DrawnTryScreen = DrawnExplanationOf<"try">;
 
 /**
- * `open`: nothing tried here yet. `running`: it's happening. `half`: a try that takes more than one
- * touch isn't whole yet. `answered`: what came out has been said, and `replaying` shows it again.
+ * `open`: nothing tried here yet. `running`: it's happening. `answered`: what came out has been said,
+ * and `replaying` shows it again.
  */
 export type Attempt = {
   place: number;
   run: number;
-  stage: "answered" | "half" | "open" | "replaying" | "running";
+  stage: "answered" | "open" | "replaying" | "running";
 };
 
 export type AttemptAction =
-  | { drawing: DrawingBook; drawn: DrawnTryScreen; type: "settled" }
-  | { drawn: DrawnTryScreen; place: number; type: "moved" }
-  | { type: "pressed" }
-  | { type: "replayed" }
-  | { type: "stopped" };
+  | { place: number; type: "moved" }
+  | { type: "pressed" | "replayed" | "settled" };
 
 export type TryAnswer = { isDone: boolean; line: string; tone: VerdictTone; word: string };
 
@@ -35,12 +32,12 @@ export function getTryAnswer(drawn: DrawnTryScreen, place: number): TryAnswer | 
   return miss ? { ...miss, isDone: false, tone: surprise ? "neutral" : "almost" } : null;
 }
 
-/** With a surprise behind a button the move is already made, so there's only the button. */
+/** On a surprise the move is already made, so there's only the button. */
 export function getTryMoves(
-  { moves, press, surprise }: DrawnTryScreen,
+  { moves, surprise }: DrawnTryScreen,
   all: readonly DrawingMove[],
 ): readonly DrawingMove[] {
-  if (surprise && press !== null) {
+  if (surprise) {
     return [];
   }
 
@@ -52,34 +49,13 @@ export function reduceAttempt(attempt: Attempt, action: AttemptAction): Attempt 
 
   switch (action.type) {
     case "moved":
-      return {
-        place: action.place,
-        run: run + 1,
-        stage: action.drawn.press === null ? "running" : "open",
-      };
+      return { place: action.place, run: run + 1, stage: "open" };
     case "pressed":
       return { place, run: run + 1, stage: "running" };
     case "replayed":
       return { place, run: run + 1, stage: "replaying" };
-    case "settled": {
-      if (stage === "replaying") {
-        return { ...attempt, stage: "answered" };
-      }
-
-      if (stage !== "running") {
-        return attempt;
-      }
-
-      const { drawing, drawn } = action;
-      const isHalf = drawn.press === null && drawing.places[place]?.half === true;
-
-      return {
-        ...attempt,
-        stage: isHalf && !drawn.works.places.includes(place) ? "half" : "answered",
-      };
-    }
-    case "stopped":
-      return stage === "half" ? { ...attempt, stage: "answered" } : attempt;
+    case "settled":
+      return stage === "open" ? attempt : { ...attempt, stage: "answered" };
     default:
       return action satisfies never;
   }

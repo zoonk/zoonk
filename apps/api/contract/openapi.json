@@ -61370,6 +61370,7 @@
               "type": "object",
               "properties": {
                 "film": {
+                  "minItems": 1,
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -61408,14 +61409,7 @@
                     ],
                     "additionalProperties": false
                   },
-                  "description": "What the button plays from here. Empty when there's nothing to press"
-                },
-                "half": {
-                  "description": "The try is only half made here, so nothing answers it yet",
-                  "type": "boolean",
-                  "enum": [
-                    true
-                  ]
+                  "description": "What the button plays from here"
                 },
                 "label": {
                   "type": "string",
@@ -80728,10 +80722,9 @@
                 "additionalProperties": false
               },
               "press": {
-                "nullable": true,
-                "description": "The button that tries it. Null where touching the drawing is the try",
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "The button that tries it"
               },
               "start": {
                 "type": "integer",
@@ -80740,7 +80733,7 @@
                 "description": "An index into the drawing's `places`"
               },
               "surprise": {
-                "description": "What comes out is the lesson's surprise, nobody's hit or miss. With a `press`, the move is already made and there's only the button",
+                "description": "What comes out is the lesson's surprise, nobody's hit or miss. The move is already made and there's only the button",
                 "type": "boolean",
                 "enum": [
                   true

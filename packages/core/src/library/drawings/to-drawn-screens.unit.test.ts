@@ -3,12 +3,9 @@ import { describe, expect, it } from "vitest";
 import { recordDrawing } from "./program/record-drawing";
 import { toDrawnScreens } from "./to-drawn-screens";
 
-const ACT = 'act: { label: "Pour", film: () => [{ ms: 100 }] },';
-
 /** Two cups, each empty, half or full. */
-function cupsProgram(act: string): string {
-  return `tool({
-    ${act}
+const CUPS = `tool({
+    act: { label: "Pour", film: () => [{ ms: 100 }] },
     draw: ({ left, right }) => <p>{left} {right}</p>,
     moves: ({ left, right }) => [
       { id: "left", stops: [0, 1, 2].map((n) => ({ says: String(n), to: { left: n, right } })) },
@@ -17,7 +14,6 @@ function cupsProgram(act: string): string {
     result: ({ left, right }) => ({ total: left + right }),
     start: { left: 0, right: 0 },
   });`;
-}
 
 const icon = { does: "", icon: "cup", label: "Cup", name: "Cup" };
 const idea = { about: "", icon: "cup", label: "Cup", text: "" };
@@ -46,8 +42,8 @@ function lessonWith(practice: Partial<DrawnTry>) {
   });
 }
 
-async function playTry({ act = ACT, ...practice }: Partial<DrawnTry> & { act?: string }) {
-  const drawing = await recordDrawing(cupsProgram(act));
+async function playTry(practice: Partial<DrawnTry>) {
+  const drawing = await recordDrawing(CUPS);
   const states = Object.values(drawing.places).map(({ state }) => state);
 
   const screens = toDrawnScreens({
@@ -102,15 +98,6 @@ describe(toDrawnScreens, () => {
     await expect(playTry({ misses: [TOO_MUCH], only: ["right"] })).resolves.toStrictEqual({
       misses: [],
       works: ["0 2"],
-    });
-  });
-
-  it("ends a try without a button at the first place that works", async () => {
-    const works = { line: "", when: { total: [1, 2] }, word: "Enough" };
-
-    await expect(playTry({ act: "", misses: [TOO_MUCH], works })).resolves.toStrictEqual({
-      misses: [],
-      works: ["0 1", "0 2", "1 0", "2 0"],
     });
   });
 });

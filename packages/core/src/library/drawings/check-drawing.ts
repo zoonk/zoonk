@@ -87,6 +87,24 @@ function tryProblems(drawing: RecordedDrawing): string[] {
   });
 }
 
+/** The ring goes around the element with the move's id, so a move without one can't be touched. */
+function untouchable({ pictures, places }: RecordedDrawing): string[] {
+  const isDrawn = (id: string, key: string) =>
+    pictures[places[key]?.picture ?? -1]?.includes(` id="${id}"`) ?? false;
+
+  const lost = Object.entries(places).flatMap(([key, { moves }]) =>
+    moves
+      .filter(({ id, stops = [] }) =>
+        [key, ...stops.map(({ to }) => to)].some((at) => !isDrawn(id, at)),
+      )
+      .map(({ id }) => id),
+  );
+
+  return [...new Set(lost)].map(
+    (id) => `“${id}” can be touched, and nothing drawn there has that \`id\``,
+  );
+}
+
 /** Two choices whose films end alike: what the learner picked is gone from the drawing. */
 function lostChoice(drawing: RecordedDrawing): string[] {
   const endings = new Map<number, string>();
@@ -126,6 +144,7 @@ function brokenIn(drawing: RecordedDrawing, cases: number): string[] {
     ...caseProblems(drawing, cases),
     ...tryProblems(drawing),
     ...lostChoice(drawing),
+    ...untouchable(drawing),
   ];
 }
 

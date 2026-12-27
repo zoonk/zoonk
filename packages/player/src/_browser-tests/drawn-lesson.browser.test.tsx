@@ -120,7 +120,7 @@ describe("a lesson on its drawing", () => {
   });
 
   it("moves with the arrow keys, and says what no other answer is for", async () => {
-    renderLessonPlayer({ lesson: dragLesson({ press: "Let go" }) });
+    renderLessonPlayer({ lesson: dragLesson() });
     const ball = page.getByRole("slider", { name: "Move the ball" });
 
     await button("Let go").click();

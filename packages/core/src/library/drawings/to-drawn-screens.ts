@@ -94,7 +94,11 @@ function toTry({
   one: DrawnTry;
   reader: Reader;
 }): DrawnExplanation {
-  const places = placesFrom({ drawing, only: one.only, start: one.start, works: one.works.when });
+  if (!drawing.action) {
+    throw new Error("The drawing has no button");
+  }
+
+  const places = placesFrom({ drawing, only: one.only, start: one.start });
   const working = places.filter((place) => fitsRule(one.works.when, place));
 
   const misses = one.misses.map(({ line, when, word }, index) => {

@@ -70,14 +70,13 @@ struct DrawnLessonTests {
     while let trying = ways.popLast() {
       guard seen.insert(trying.place).inserted else { continue }
       var tried = trying
-      if tried.press() { tried.finish(isHalf: false) }
+      if tried.press() { tried.finish() }
       if tried.isDone { return true }
 
       for move in book.places[trying.place].moves where trying.allows(move) {
         for place in move.stops?.map(\.to) ?? [move.to].compactMap(\.self) {
           var next = trying
-          if next.move(to: place) { next.finish(isHalf: book.places[place].half == true) }
-          if next.isDone { return true }
+          next.move(to: place)
           ways.append(next)
         }
       }
@@ -172,12 +171,11 @@ struct DrawnLessonTests {
     let isTrying = trying.press()
     #expect(
       isTrying && trying.answer == nil && !trying.canMove, "nothing to read or touch while it runs")
-    trying.finish(isHalf: false)
+    trying.finish()
     #expect(trying.answer?.tone == .almost)
 
     let move = try #require(book.places[trying.place].moves.first { trying.allows($0) })
-    let isTried = trying.move(to: try #require(move.to))
-    #expect(!isTried, "the button tries it")
+    trying.move(to: try #require(move.to))
     #expect(trying.answer == nil)
   }
 
@@ -188,32 +186,9 @@ struct DrawnLessonTests {
 
     #expect(!trying.canMove)
     _ = trying.press()
-    trying.finish(isHalf: false)
+    trying.finish()
     #expect(trying.answer?.tone == .neutral)
     #expect(trying.isDone)
-  }
-
-  @Test func aTouchThatIsHalfATryIsAnsweredOnlyIfTheyStopThere() throws {
-    let attempt = try JSONDecoder().decode(
-      DrawnTry.self,
-      from: Data(
-        #"""
-        {"drawing":"d","start":0,"ask":"Make both","press":null,
-         "works":{"places":[2],"word":"Both","line":"Right."},"misses":[],
-         "other":{"word":"One more","line":"Touch the other too."}}
-        """#.utf8))
-    var trying = DrawnTrying(attempt, isPast: false)
-
-    _ = trying.move(to: 1)
-    trying.finish(isHalf: true)
-    #expect(trying.answer == nil && trying.phase == .half)
-    var stopped = trying
-    stopped.finish(isHalf: true)
-    #expect(stopped.answer?.word == "One more")
-
-    _ = trying.move(to: 2)
-    trying.finish(isHalf: false)
-    #expect(trying.isDone && trying.answer?.tone == .right)
   }
 
   @Test func aScreenDoneOnAnEarlierVisitShowsHowItEnded() throws {

@@ -40,14 +40,20 @@ const drawnTrySchema = z.object({
 });
 
 const examQuestionSchema = z.object({
-  answers: z.array(z.object({ right: z.boolean(), text: z.string(), why: z.string() })).min(2),
+  answers: z
+    .array(z.object({ right: z.boolean(), text: z.string(), why: z.string() }))
+    .min(2)
+    .max(5),
   ask: z.string(),
   text: z.string(),
 });
 
 const questionSchema = z.object({
   explanation: z.string(),
-  places: z.array(z.object({ case: z.string(), text: z.string() })).min(2),
+  places: z
+    .array(z.object({ case: z.string(), text: z.string() }))
+    .min(2)
+    .max(4),
   put: z
     .array(
       z.object({

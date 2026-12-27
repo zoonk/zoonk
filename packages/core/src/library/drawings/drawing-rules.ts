@@ -17,35 +17,35 @@ export function fitsRule(rule: DrawingRule, place: RecordedPlace): boolean {
   );
 }
 
-/**
- * Every place a finger gets to from where a try opens, through the moves it's allowed. Where
- * touching the drawing is the try, one that works ends it.
- */
+function nextPlaces({
+  key,
+  only,
+  places,
+}: {
+  key: string;
+  only?: readonly string[];
+  places: RecordedDrawing["places"];
+}): string[] {
+  return (places[key]?.moves ?? [])
+    .filter(({ id }) => !only || only.includes(id))
+    .flatMap((move) => leadsTo(move));
+}
+
+/** Every place a finger gets to from where a try opens, through the moves it's allowed. */
 export function placesFrom({
   drawing,
   only,
   start,
-  works,
 }: {
   drawing: RecordedDrawing;
   only?: readonly string[];
   start: DrawingState;
-  works: DrawingRule;
 }): RecordedPlace[] {
   const first = stateKey({ ...drawing.start, ...start });
   const seen = new Set(drawing.places[first] ? [first] : []);
 
-  const nextFrom = (key: string): string[] => {
-    const place = drawing.places[key];
-    const isOver = !drawing.action && place && fitsRule(works, place);
-
-    return place && !isOver
-      ? place.moves.filter(({ id }) => !only || only.includes(id)).flatMap((move) => leadsTo(move))
-      : [];
-  };
-
   for (const key of seen) {
-    nextFrom(key).forEach((next) => seen.add(next));
+    nextPlaces({ key, only, places: drawing.places }).forEach((next) => seen.add(next));
   }
 
   return [...seen].flatMap((key) => drawing.places[key] ?? []);

@@ -58,7 +58,7 @@ public struct DrawnTry: Codable, Hashable, Sendable {
   public let start: Int
   public let text: String?
   public let ask: String
-  public let press: String?
+  public let press: String
   /// The only moves allowed here. All of them when nil.
   public let moves: [String]?
   public let works: AnswerAt

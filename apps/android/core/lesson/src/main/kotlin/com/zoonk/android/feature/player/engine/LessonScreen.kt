@@ -84,7 +84,7 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (waitsForDrawing(step)) {
         val press = step.drawnPlay?.press
-        return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue, enabled = press != null, words = press)
+        return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue, words = press)
     }
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 

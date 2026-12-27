@@ -51,8 +51,6 @@ public struct DrawnAnswer: Equatable, Sendable {
 /// Their turn: a finger moves things from place to place, and each try is answered at once.
 public struct DrawnTrying: Equatable, Sendable {
   public enum Phase: Equatable, Sendable {
-    /// Touching the drawing is only half of this try, so nothing answers it unless they stop here.
-    case half
     case resting
     case running
     case seeingAgain
@@ -75,16 +73,14 @@ public struct DrawnTrying: Equatable, Sendable {
   public var isDone: Bool { isPast || answer?.isDone == true }
 
   /// The move is already made and there's only the button.
-  public var isSet: Bool { attempt.surprise == true && attempt.press != nil }
+  public var isSet: Bool { attempt.surprise == true }
 
-  /// A finger can wait for the answer to a touch, but not under a film the button runs.
-  public var canMove: Bool {
-    !isDone && !isSet && (attempt.press == nil || phase == .resting)
-  }
+  /// Nothing is touched under a film the button runs.
+  public var canMove: Bool { !isDone && !isSet && phase == .resting }
 
-  public var isBusy: Bool { attempt.press != nil && phase == .running }
+  public var isBusy: Bool { phase == .running }
 
-  public var canSeeAgain: Bool { attempt.press != nil && !isPast && answer != nil }
+  public var canSeeAgain: Bool { answer != nil }
 
   public var pace: Double { phase == .seeingAgain ? DrawnPace.again : 1 }
 
@@ -92,18 +88,15 @@ public struct DrawnTrying: Equatable, Sendable {
     attempt.moves?.contains(move.id) ?? true
   }
 
-  /// True when the move is itself a try, which runs at once. Otherwise the new place hasn't been
-  /// tried yet, so the last answer leaves the screen.
-  public mutating func move(to place: Int) -> Bool {
-    guard canMove, place != self.place else { return false }
+  /// The new place hasn't been tried yet, so the last answer leaves the screen.
+  public mutating func move(to place: Int) {
+    guard canMove, place != self.place else { return }
     self.place = place
     answer = nil
-    phase = attempt.press == nil ? .running : .resting
-    return phase == .running
   }
 
   public mutating func press() -> Bool {
-    guard attempt.press != nil, !isDone, phase == .resting else { return false }
+    guard !isDone, phase == .resting else { return false }
     answer = nil
     phase = .running
     return true
@@ -115,19 +108,9 @@ public struct DrawnTrying: Equatable, Sendable {
     return true
   }
 
-  /// What was running stopped, or they stayed on half a try long enough to seem lost.
-  public mutating func finish(isHalf: Bool) {
-    switch phase {
-    case .resting:
-      return
-    case .running where isHalf && attempt.press == nil && !attempt.works.places.contains(place):
-      phase = .half
-    case .running, .half:
-      answer = answer(at: place)
-      phase = .resting
-    case .seeingAgain:
-      phase = .resting
-    }
+  public mutating func finish() {
+    if phase == .running { answer = answer(at: place) }
+    phase = .resting
   }
 
   private func answer(at place: Int) -> DrawnAnswer? {
@@ -145,7 +128,7 @@ public struct DrawnTrying: Equatable, Sendable {
     else { return nil }
 
     return DrawnAnswer(
-      word: said.word, line: said.line, tone: isSurprise ? .neutral : .almost, isDone: isSet)
+      word: said.word, line: said.line, tone: isSurprise ? .neutral : .almost, isDone: false)
   }
 }
 

@@ -170,15 +170,7 @@ const frameSchema = z
 
 const placeSchema = z
   .object({
-    film: z
-      .array(frameSchema)
-      .meta({
-        description: "What the button plays from here. Empty when there's nothing to press",
-      }),
-    half: z
-      .literal(true)
-      .optional()
-      .meta({ description: "The try is only half made here, so nothing answers it yet" }),
+    film: z.array(frameSchema).min(1).meta({ description: "What the button plays from here" }),
     label: z.string().meta({ description: "What the drawing shows, for a screen reader" }),
     moves: z.array(drawingMoveSchema),
     picture: indexSchema,

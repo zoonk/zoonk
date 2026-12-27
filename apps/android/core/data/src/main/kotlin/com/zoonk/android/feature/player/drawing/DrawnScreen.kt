@@ -48,8 +48,8 @@ sealed interface DrawnScreen {
         /** Where the drawing is before anything is done. */
         val start: Int
 
-        /** The button that makes it happen; null where touching the drawing does. */
-        val press: String?
+        /** The button that makes it happen. */
+        val press: String
 
         /** Whether being tried or watched at [place] finishes it. */
         fun isDoneAt(place: Int): Boolean
@@ -73,10 +73,10 @@ sealed interface DrawnScreen {
         override val start get() = content.start.toInt()
         override val press get() = content.press
 
-        /** The move is already made, so there's only the button, and whatever comes out is what they came to see. */
-        val isShown get() = content.surprise == true && press != null
+        /** The move is already made, so there's only the button. */
+        val isShown get() = content.surprise == true
 
-        override fun isDoneAt(place: Int) = isShown || place.toLong() in content.works.places
+        override fun isDoneAt(place: Int) = place.toLong() in content.works.places
 
         /** What it says at [place]; null where the lesson has nothing to say. */
         fun answerAt(place: Int): DrawnAnswer? {

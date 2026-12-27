@@ -67,7 +67,7 @@ class DrawnLessonTest {
                 (move as? DrawingMove.DrawingMoveTapValue)?.value?.to in content.works.places
             }
         rule.onNodeWithContentDescription((right as DrawingMove.DrawingMoveTapValue).value.label).performClick()
-        harness.tap(content.press!!)
+        harness.tap(content.press)
         rule.waitUntil(FILM) {
             harness.viewModel.state.value!!
                 .screen()

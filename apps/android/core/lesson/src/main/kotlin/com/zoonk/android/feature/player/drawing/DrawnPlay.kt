@@ -152,7 +152,7 @@ internal data class WatchPlay(
     }
 }
 
-internal enum class TryStage { Setting, Running, HalfMade, Answered, Replaying }
+internal enum class TryStage { Setting, Running, Answered, Replaying }
 
 @Immutable
 internal data class TryPlay(
@@ -162,11 +162,10 @@ internal data class TryPlay(
     private val isDone: Boolean,
     override val turn: Int,
 ) : DrawnPlay {
-    private val press get() = screen.press
     private val filmMillis get() = screen.drawing.places[place].filmMillis
     private val isAnswered get() = stage == TryStage.Answered || stage == TryStage.Replaying
 
-    override val isBusy get() = stage == TryStage.Replaying || (stage == TryStage.Running && press != null)
+    override val isBusy get() = stage == TryStage.Replaying || stage == TryStage.Running
 
     override val show
         get() =
@@ -174,7 +173,7 @@ internal data class TryPlay(
                 place = place,
                 run =
                     when (stage) {
-                        TryStage.Setting, TryStage.HalfMade -> DrawingRun.Idle
+                        TryStage.Setting -> DrawingRun.Idle
                         TryStage.Running, TryStage.Replaying -> DrawingRun.Running
                         TryStage.Answered -> DrawingRun.Done
                     },
@@ -195,7 +194,7 @@ internal data class TryPlay(
             return DrawnResult(answer.word.sentenceStart(), answer.line, tone)
         }
 
-    override val canReplay get() = isAnswered && filmMillis > 0 && press != null
+    override val canReplay get() = isAnswered
     override val canMove get() = !isDone && !screen.isShown && !isBusy
     override val marks get() = emptyList<String>()
 
@@ -203,38 +202,33 @@ internal data class TryPlay(
         when (stage) {
             TryStage.Running -> if (still) AT_ONCE else holdMillis
             TryStage.Replaying -> if (still) AT_ONCE else (holdMillis * SLOWER).roundToLong()
-            TryStage.HalfMade -> LOST
             TryStage.Setting, TryStage.Answered -> null
         }
 
     /** Time to see what came out before reading about it. */
     private val holdMillis: Long
-        get() = (if (filmMillis > 0) filmMillis + FILM_SETTLES else SLIDE_SETTLES) + ANSWER_WAITS
+        get() = filmMillis + FILM_SETTLES + ANSWER_WAITS
 
     override val work get() = DrawnWork(place, isTried = isAnswered)
 
-    override fun press(): DrawnPlay = if (isBusy || isDone || press == null) this else copy(stage = TryStage.Running, turn = turn + 1)
+    override fun press(): DrawnPlay = if (isBusy || isDone) this else copy(stage = TryStage.Running, turn = turn + 1)
 
     override fun replay(): DrawnPlay = if (isBusy || !canReplay) this else copy(stage = TryStage.Replaying, turn = turn + 1)
 
-    /** With a button, a new move hasn't been tried yet, so the last answer leaves with it. */
+    /** A new move hasn't been tried yet, so the last answer leaves with it. */
     override fun move(place: Int): DrawnPlay =
         if (!canMove || place == this.place) {
             this
         } else {
-            copy(place = place, stage = if (press == null) TryStage.Running else TryStage.Setting, turn = turn + 1)
+            copy(place = place, stage = TryStage.Setting, turn = turn + 1)
         }
 
     override fun elapsed(): DrawnPlay =
         when (stage) {
-            TryStage.Running if isHalfMade -> copy(stage = TryStage.HalfMade, turn = turn + 1)
-            TryStage.Running, TryStage.HalfMade -> copy(stage = TryStage.Answered, isDone = screen.isDoneAt(place), turn = turn + 1)
+            TryStage.Running -> copy(stage = TryStage.Answered, isDone = screen.isDoneAt(place), turn = turn + 1)
             TryStage.Replaying -> copy(stage = TryStage.Answered, turn = turn + 1)
             TryStage.Setting, TryStage.Answered -> this
         }
-
-    /** A try of more than one touch says nothing until it's whole, unless they stop half way, when they may be lost. */
-    private val isHalfMade get() = press == null && screen.drawing.places[place].half == true && !screen.isDoneAt(place)
 
     companion object {
         fun of(
@@ -258,7 +252,7 @@ internal data class TryPlay(
         /** Where a try they passed ended, when this device doesn't know what they did. */
         private val DrawnScreen.Try.answered: Int
             get() =
-                if (isShown || start.toLong() in content.works.places) {
+                if (start.toLong() in content.works.places) {
                     start
                 } else {
                     content.works.places
@@ -276,6 +270,4 @@ private const val CHANGE = 480
 private const val REST = 620
 private const val AT_ONCE = 60L
 private const val FILM_SETTLES = 60
-private const val SLIDE_SETTLES = 360
 private const val ANSWER_WAITS = 250L
-private const val LOST = 7_000L

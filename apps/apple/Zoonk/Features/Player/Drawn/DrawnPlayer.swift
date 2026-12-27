@@ -27,9 +27,6 @@ final class DrawnPlayer {
   private static let changing = 0.48
   /// What came out rests on the screen a moment before its words come.
   private static let rest = 0.25
-  /// Nothing moved, so what they're to look at stays alone a little longer.
-  private static let stillRest = 0.62
-  private static let lost = Duration.seconds(7)
 
   let book: DrawingBook
   private(set) var screen: Screen
@@ -71,7 +68,7 @@ final class DrawnPlayer {
     }
   }
 
-  var press: String? {
+  var press: String {
     switch screen {
     case .trying(let trying): trying.attempt.press
     case .watching(let watching): watching.watch.press
@@ -161,7 +158,7 @@ final class DrawnPlayer {
       }
 
       let film = book.film(of: watch.place, pace: watching.pace)
-      run(steps + film, then: film.isEmpty ? Self.stillRest * watching.pace : 0)
+      run(steps + film, then: 0)
     case .trying(var trying):
       guard trying.press() else { return }
       screen = .trying(trying)
@@ -185,24 +182,13 @@ final class DrawnPlayer {
     touched?()
     guard case .trying(var trying) = screen else { return }
 
-    guard place != trying.place else {
-      return run(
-        [.init(resting, seconds: Self.settling)], from: before,
-        then: trying.phase == .resting ? nil : Self.rest)
+    if place != trying.place {
+      trying.move(to: place)
+      screen = .trying(trying)
+      if let label { announcePolitely(label) }
     }
 
-    let isTry = trying.move(to: place)
-    screen = .trying(trying)
-    if let label { announcePolitely(label) }
-
-    if isTry {
-      let film = book.film(of: place, pace: 1)
-      run(
-        [.init(book.start(of: place).shapes, seconds: Self.settling)] + film, from: before,
-        then: Self.rest)
-    } else {
-      run([.init(resting, seconds: Self.settling)], from: before, then: nil)
-    }
+    run([.init(resting, seconds: Self.settling)], from: before, then: nil)
   }
 
   func hold(_ move: DrawingMove, movedBy offset: CGSize) {
@@ -248,8 +234,8 @@ final class DrawnPlayer {
     case .watching(var watching) where watching.isRunning:
       watching.finish()
       screen = .watching(watching)
-    case .trying(var trying) where trying.phase != .half:
-      trying.finish(isHalf: book.places[trying.place].half == true)
+    case .trying(var trying):
+      trying.finish()
       screen = .trying(trying)
     default: break
     }
@@ -307,19 +293,9 @@ final class DrawnPlayer {
       watching.finish()
       screen = .watching(watching)
     case .trying(var trying):
-      let isHalf = book.places[trying.place].half == true
       let isTry = trying.phase != .seeingAgain
-
-      if trying.phase != .half {
-        trying.finish(isHalf: isHalf)
-        screen = .trying(trying)
-      }
-
-      if trying.phase == .half {
-        guard (try? await Task.sleep(for: Self.lost)) != nil else { return }
-        trying.finish(isHalf: isHalf)
-        screen = .trying(trying)
-      }
+      trying.finish()
+      screen = .trying(trying)
 
       if trying.answer?.tone == .right, isTry {
         Sounds.shared.play(.right, silent: !soundsEnabled)

@@ -111,14 +111,10 @@ function checkTold(
     notes.fits(`${where}.name`, one.name, "word");
     checkNewNames(where, `${one.text} ${one.after}`, notes);
 
-    const place = checkState({ drawing, notes, where: `${where}.state` }, one.state);
-    const start = one.start && checkState({ drawing, notes, where: `${where}.start` }, one.start);
+    checkState({ drawing, notes, where: `${where}.state` }, one.state);
 
-    if (place && place.film.length === 0 && (!start || start === place)) {
-      notes.note(
-        `${where}.press`,
-        "nothing happens on the drawing: `start` and `state` are the same place and it has no button",
-      );
+    if (one.start) {
+      checkState({ drawing, notes, where: `${where}.start` }, one.start);
     }
   }
 }

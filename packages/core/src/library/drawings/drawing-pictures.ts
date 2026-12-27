@@ -46,17 +46,20 @@ async function readPicture(url: string): Promise<Buffer> {
   return Buffer.from(await response.arrayBuffer());
 }
 
-/** The library's pictures these names stand for. One that isn't drawn yet, or never was, is left out. */
+/**
+ * The library's pictures these names stand for. One that another lesson is drawing now has its id and
+ * nothing to load yet, and one that couldn't be drawn is left out.
+ */
 export async function findPictures(names: readonly string[]): Promise<FoundPictures> {
   const wanted = [...new Set(names.map((name) => pictureName(name)))];
 
   const rows = await db.query.lessonIcons.findMany({
     columns: { id: true, name: true, url: true },
-    where: { name: { in: wanted }, status: "completed" },
+    where: { name: { in: wanted }, status: { ne: "failed" } },
   });
 
   const drawn = rows.flatMap(({ id, name, url }) => (url ? [{ id, name, url }] : []));
-  const byName = new Map(drawn.map(({ id, name }) => [name, id]));
+  const byName = new Map(rows.map(({ id, name }) => [name, id]));
 
   // Read before any page asks, so one that doesn't answer stops the step instead of going missing.
   const read = new Map(

@@ -172,7 +172,7 @@ export function describeDrawing(program: string, drawing: RecordedDrawing): stri
 ${program.trim()}
 \`\`\`
 
-The button on it: ${drawing.action ? `“${drawing.action}”` : "none, touching it is the try"}.
+The button on it: “${drawing.action}”.
 
 What to set for each of its \`cases\`, in order:
 ${cases.join("\n")}

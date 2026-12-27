@@ -782,8 +782,7 @@ struct LessonActionBar: View {
     }
 
     if let player, !player.isDone {
-      return player.press.map { PrimaryAction(plays: $0, isDisabled: player.isBusy) }
-        ?? PrimaryAction(action: .continueLesson, title: Self.continueTitle, isDisabled: true)
+      return PrimaryAction(plays: player.press, isDisabled: player.isBusy)
     }
 
     if step.isRead {

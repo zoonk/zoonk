@@ -8,11 +8,6 @@ import com.zoonk.android.feature.player.engine.playedSteps
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.components.FeedbackTone
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -145,27 +140,6 @@ class DrawnPlayTest {
         assertTrue(surprise.isDoneAt(surprise.start))
     }
 
-    /** With no button each touch is the try, and a half made one says nothing until they've stopped there for a while. */
-    @Test
-    fun aHalfMadeTryWaitsForTheRest() {
-        val written = DrawnLessons.json(DrawnLessons.GEARS).jsonObject
-        val drawing = written.getValue("drawing").jsonObject
-        val halfMade =
-            drawing.getValue("places").jsonArray.mapIndexed { index, place ->
-                if (index == HALF_MADE) JsonObject(place.jsonObject + ("half" to JsonPrimitive(true))) else place
-            }
-        val lesson =
-            DrawnLessons.lesson(JsonObject(written + ("drawing" to JsonObject(drawing + ("places" to JsonArray(halfMade))))))
-        val screen = lesson.playedSteps.firstNotNullOf { it.drawnPlay as? DrawnScreen.Try }
-        val touched = opened(screen.copy(content = screen.content.copy(press = null))).move(HALF_MADE)
-        val half = touched.wait()
-
-        assertNull(half.result)
-        assertTrue(half.canMove)
-        assertTrue(half.waitMillis(still = true)!! > touched.waitMillis(still = false)!!)
-        assertEquals(FeedbackTone.Almost, half.wait().result?.tone)
-    }
-
     @Test
     fun aTryTheyPassedShowsWhatTheyDidOrWhatWorks() {
         val right =
@@ -210,6 +184,5 @@ class DrawnPlayTest {
     }
 
     private companion object {
-        const val HALF_MADE = 1
     }
 }

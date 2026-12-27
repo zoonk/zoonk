@@ -19,39 +19,33 @@ const MOVE: DrawingMove = {
   stops: STOPS.map(({ label }, to) => ({ label, to })),
 };
 
-/** A ball with three stops. With `takesTwoTouches`, the middle one is only half a try. */
-function ballDrawing({ takesTwoTouches }: { takesTwoTouches: boolean }): DrawingBook {
-  return {
-    colors: [{ day: "#028a7fff", night: "#70e5d3ff" }],
-    height: 100,
-    pictures: STOPS.map(({ x }, index) => ({
-      shapes: [index],
-      spots: [{ ...BALL, id: "ball", round: 8, x }],
-    })),
-    places: STOPS.map(({ label }, index) => ({
-      film: [],
-      ...(takesTwoTouches && index === 1 && { half: true as const }),
-      label,
-      moves: [MOVE],
-      picture: index,
-    })),
-    shapes: STOPS.map(({ x }) => ({ ...BALL, fill: 0, id: "ball/box", kind: "box", round: 8, x })),
-    width: 300,
-  };
-}
+/** A ball with three stops. */
+const BALL_DRAWING: DrawingBook = {
+  colors: [{ day: "#028a7fff", night: "#70e5d3ff" }],
+  height: 100,
+  pictures: STOPS.map(({ x }, index) => ({
+    shapes: [index],
+    spots: [{ ...BALL, id: "ball", round: 8, x }],
+  })),
+  places: STOPS.map(({ label }, index) => ({
+    film: [{ ms: 100, picture: index }],
+    label,
+    moves: [MOVE],
+    picture: index,
+  })),
+  shapes: STOPS.map(({ x }) => ({ ...BALL, fill: 0, id: "ball/box", kind: "box", round: 8, x })),
+  width: 300,
+};
 
-/** One try, whose ball belongs on the right. A null `press` makes each touch the try. */
-export function dragLesson({
-  press = null,
-  takesTwoTouches = false,
-}: { press?: string | null; takesTwoTouches?: boolean } = {}) {
+/** One try, whose ball belongs on the right. */
+export function dragLesson() {
   const drawn: DrawnExplanationOf<"try"> = {
     ask: "Take the ball to the right",
     drawing: DRAWING_ID,
     kind: "try",
     misses: [{ line: "Go on to the end.", places: [1], word: "Half way" }],
     other: { line: "It hasn't moved yet.", word: "Still there" },
-    press,
+    press: "Let go",
     start: 0,
     works: { line: "That's the end.", places: [2], word: "There it is" },
   };
@@ -61,6 +55,6 @@ export function dragLesson({
       explanationStep({ drawn, text: drawn.works.line, title: drawn.works.word }),
       explanationStep({ text: "Every ball stops somewhere.", title: "After the ball" }),
     ],
-    { drawing: { ...ballDrawing({ takesTwoTouches }), icons: {}, id: DRAWING_ID } },
+    { drawing: { ...BALL_DRAWING, icons: {}, id: DRAWING_ID } },
   );
 }

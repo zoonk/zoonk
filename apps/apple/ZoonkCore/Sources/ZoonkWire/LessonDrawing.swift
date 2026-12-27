@@ -119,7 +119,6 @@ public struct DrawingPlace: Codable, Hashable, Sendable {
 
   public let picture: Int
   public let film: [Frame]
-  public let half: Bool?
   public let label: String
   public let moves: [DrawingMove]
 }

@@ -174,7 +174,6 @@ export async function packDrawing({
         ...(sound && { sound }),
         ...(steady && { steady: true }),
       })),
-      ...(place.result.whole === false && { half: true }),
       label: place.label,
       moves: toMoves(place, placeOf),
       picture: place.picture,

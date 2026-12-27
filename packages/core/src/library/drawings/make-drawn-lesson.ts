@@ -50,24 +50,27 @@ export async function checkWords({
   brief: WritingRun["brief"];
   program: string;
 }): Promise<Pick<WrittenWords, "lesson" | "problems">> {
-  const { lesson, problems } = parseDrawnLesson(answer);
+  const parsed = parseDrawnLesson(answer);
 
-  if (!lesson) {
-    return { lesson, problems: { broken: problems, weak: [] } };
+  if (!parsed.lesson) {
+    return { lesson: null, problems: { broken: parsed.problems, weak: [] } };
   }
 
+  const isExam = (brief.exams?.length ?? 0) > 0;
+  const { question, questions, ...words } = parsed.lesson;
+  // A lesson ends one way, whatever else the answer brought.
+  const lesson: DrawnLesson = { ...words, ...(isExam ? { questions } : { question }) };
   const drawing = await recordDrawing(program, statesOf(lesson));
 
-  return {
+  const { broken, weak } = checkDrawnLesson({
+    drawing,
+    icons: new Set([...LIBRARY_PICTURES, ...Object.keys(drawing.wanted)]),
+    isExam,
+    language: brief.language,
     lesson,
-    problems: checkDrawnLesson({
-      drawing,
-      icons: new Set([...LIBRARY_PICTURES, ...Object.keys(drawing.wanted)]),
-      isExam: (brief.exams?.length ?? 0) > 0,
-      language: brief.language,
-      lesson,
-    }),
-  };
+  });
+
+  return { lesson, problems: { broken: [...drawing.problems, ...broken], weak } };
 }
 
 async function toWriting({ drawing, run }: { drawing: MadeDrawing; run: WritingRun }) {

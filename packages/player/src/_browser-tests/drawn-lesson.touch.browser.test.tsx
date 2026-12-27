@@ -21,33 +21,23 @@ describe("a drawn lesson under a finger", () => {
 
   afterEach(() => commands.emulateMedia(DEVICE_DEFAULTS));
 
-  it("follows the finger to the nearest stop, where letting go is the try", async () => {
+  it("follows the finger to the nearest stop", async () => {
     renderLessonPlayer({ lesson: dragLesson() });
 
     await expect.element(ball()).toBeInViewport();
 
     await swipeFrom(ball(), { x: STOP_PX });
 
-    await expect.element(verdictLine("Half way")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await expect.element(ball()).toHaveAttribute("aria-valuetext", "In the middle");
 
     await swipeFrom(ball(), { x: STOP_PX });
+
+    await expect.element(ball()).toHaveAttribute("aria-valuetext", "On the right");
+
+    await page.getByRole("button", { name: "Let go" }).click();
 
     await expect.element(verdictLine("There it is")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Continue" })).toBeEnabled();
-  });
-
-  it("says nothing of a try that's only half made", async () => {
-    renderLessonPlayer({ lesson: dragLesson({ takesTwoTouches: true }) });
-
-    await swipeFrom(ball(), { x: STOP_PX });
-
-    await expect.element(ball()).toHaveAttribute("aria-valuetext", "In the middle");
-    await expect.element(verdictLine("Half way")).not.toBeInTheDocument();
-
-    await swipeFrom(ball(), { x: STOP_PX });
-
-    await expect.element(verdictLine("There it is")).toBeVisible();
   });
 
   it("swipes past a watch only once it was played", async () => {

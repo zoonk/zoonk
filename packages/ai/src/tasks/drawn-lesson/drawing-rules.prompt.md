@@ -27,7 +27,7 @@ tool({
   },
   {{/ownPictures}}
   moves: (s) => Move[],               // what a finger can do from here; leave it out when they only watch
-  act: { label: "Pôr a Lua no lugar", film: (s) => Pose[] },   // only when something happens after they press the button; the label is a verb and what happens, in {{LEARNER_LANGUAGE}}, 19 letters at most
+  act: { label: "Pôr a Lua no lugar", film: (s) => Pose[] },   // what happens after they press the button, and every drawing has one; the label is a verb and what happens, in {{LEARNER_LANGUAGE}}, 19 letters at most
   result: (s) => ({ … }),             // what came out, as plain values
   says: (s) => "",                    // one sentence in {{LEARNER_LANGUAGE}} for someone who can't see it
   draw: (s) => <div>…</div>,          // the picture of a state
@@ -38,7 +38,7 @@ type Pose = Partial<State> & { ms?: number; sound?: "click" | "ding" | "dong" | 
 ```
 
 - **An element's `id` is what makes it move.** Between two pictures, an element with the same `id` slides, grows and changes color by itself. Give one to everything that moves, comes or changes. The film needs only the moments that matter: before, during, after. Six seconds at most, and its last picture explains the result by itself.
-- **The button leaves everything as it was set.** It plays the film from there, and `result` is read at the film's last picture. When they touch something after it, they're back at what was set before the button, with that one thing changed. So a finger only sets fields the film never touches, and nothing can be chosen after the film. When choosing is already the answer, leave `act` out: the touch answers by itself.
+- **The button leaves everything as it was set.** It plays the film from there, and `result` is read at the film's last picture. When they touch something after it, they're back at what was set before the button, with that one thing changed. So a finger only sets fields the film never touches, and nothing can be chosen after the film. When choosing is already the answer, the film shows what the choice does.
 - At most 200 places in all, counting every combination that can be set. Fewer is better: two to five things to set or choose teach more than a hundred. Every case has to be one of them, the surprise included: the lesson shows them one by one.
 - The app draws a ring around what can be touched, and the button under the drawing. Never draw a button, a hand or a hint. What's touched is at least 44 by 44.
 

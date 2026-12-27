@@ -19,11 +19,11 @@ const stage: Stage = {
   shoot: notAsked,
 };
 
-function ballProgram(place: string): string {
+function ballProgram(place: string, id: string): string {
   return `tool({
     act: { label: "Drop", film: () => [{ ms: 100 }] },
     cases: [{ at: 0 }, { at: 1 }],
-    draw: ({ at }) => <svg><circle id="ball" cx={${place}} r={5} /><text>{at}</text></svg>,
+    draw: ({ at }) => <svg><circle id="${id}" cx={${place}} r={5} /><text>{at}</text></svg>,
     moves: () => [{ id: "ball", stops: [0, 1].map((at) => ({ says: "stop " + at, to: { at } })) }],
     result: ({ at }) => ({ at }),
     start: { at: 0 },
@@ -31,8 +31,8 @@ function ballProgram(place: string): string {
   });`;
 }
 
-async function brokenIn(place: string): Promise<string[]> {
-  const drawing = await recordDrawing(ballProgram(place));
+async function brokenIn(place: string, id = "ball"): Promise<string[]> {
+  const drawing = await recordDrawing(ballProgram(place, id));
   const { broken } = await checkDrawing({ cases: 2, drawing, stage });
   return broken;
 }
@@ -44,5 +44,11 @@ describe(checkDrawing, () => {
     ]);
 
     await expect(brokenIn("50 + at * 40")).resolves.toStrictEqual([]);
+  });
+
+  it("refuses a move whose thing isn't on the drawing, since nobody could touch it", async () => {
+    await expect(brokenIn("50 + at * 40", "circle")).resolves.toStrictEqual([
+      expect.stringContaining("“ball” can be touched"),
+    ]);
   });
 });

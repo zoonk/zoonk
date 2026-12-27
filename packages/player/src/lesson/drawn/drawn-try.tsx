@@ -4,11 +4,11 @@ import { type DrawnExplanationOf } from "@zoonk/core/library/drawings/drawn-cont
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { playSound } from "@zoonk/ui/lib/sounds";
-import { useEffect, useEffectEvent, useId, useState } from "react";
+import { useId, useState } from "react";
 import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { DrawingBoard } from "../../drawings/drawing-board";
-import { type DrawingFrame, type DrawingRun } from "../../drawings/use-drawing-run";
+import { type DrawingRun } from "../../drawings/use-drawing-run";
 import { isDrawnDone } from "../_utils/drawn-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
@@ -26,41 +26,16 @@ import {
 } from "./drawn-try-state";
 import { useLessonDrawing } from "./use-lesson-drawing";
 
-/** Someone who stops half way through a try may be lost, so it's answered as it is. */
-const LOST_MS = 7000;
-
-function getFrames({
-  attempt: { place, stage },
-  drawing,
-  touches,
-}: {
-  attempt: Attempt;
-  drawing: LessonDrawing;
-  /** Touching the drawing is the try, so the thing goes to its place first. */
-  touches: boolean;
-}): DrawingFrame[] {
+function toRun({ place, run, stage }: Attempt, drawing: LessonDrawing): DrawingRun {
   const at = getPlace(drawing, place);
+  const id = String(run);
 
   if (stage === "open") {
-    return [movePicture(at.picture)];
+    return { frames: [movePicture(at.picture)], id };
   }
 
-  if (stage === "replaying") {
-    return slowDown(playPlace(at));
-  }
-
-  return touches ? [movePicture(at.picture), ...playPlace(at)] : playPlace(at);
-}
-
-function toRun(input: Parameters<typeof getFrames>[0]): DrawingRun {
-  const { attempt, drawing, touches } = input;
-  const startsOver = attempt.stage !== "open" && (!touches || attempt.stage === "replaying");
-
-  return {
-    frames: getFrames(input),
-    from: startsOver ? getPlace(drawing, attempt.place).picture : undefined,
-    id: String(attempt.run),
-  };
+  const film = playPlace(at);
+  return { frames: stage === "replaying" ? slowDown(film) : film, from: at.picture, id };
 }
 
 export function DrawnTry({
@@ -88,14 +63,14 @@ export function DrawnTry({
 
   const { ask, press, text } = drawn;
   const { place, stage } = attempt;
-  const { film, moves } = getPlace(drawing, place);
+  const { moves } = getPlace(drawing, place);
   const answer = getTryAnswer(drawn, place);
   const isSaid = stage === "answered" || stage === "replaying";
-  const isFilmOn = film.length > 0 && (stage === "running" || stage === "replaying");
+  const isFilmOn = stage === "running" || stage === "replaying";
   const canMove = !isDone && !isFilmOn;
 
   const settle = () => {
-    act({ drawing, drawn, type: "settled" });
+    act({ type: "settled" });
 
     if (stage === "running" && answer?.isDone) {
       actions.finishDrawnPlay(step.id);
@@ -105,15 +80,6 @@ export function DrawnTry({
       }
     }
   };
-
-  const stop = useEffectEvent(() => act({ type: "stopped" }));
-
-  useEffect(() => {
-    if (stage === "half") {
-      const timer = setTimeout(stop, LOST_MS);
-      return () => clearTimeout(timer);
-    }
-  }, [stage]);
 
   const tryIt = () => {
     void startActivityAudio();
@@ -126,7 +92,7 @@ export function DrawnTry({
   };
 
   const allowed = canMove ? getTryMoves(drawn, moves) : [];
-  const onlyPress = press !== null && getTryMoves(drawn, moves).length === 0;
+  const onlyPress = getTryMoves(drawn, moves).length === 0;
 
   const pressDrawing = () => {
     if (!isFilmOn) {
@@ -148,10 +114,10 @@ export function DrawnTry({
               hasPlayed={isSaid}
               hints={!isSaid && !isFilmOn}
               moves={allowed}
-              onMove={(to) => act({ drawn, place: to, type: "moved" })}
+              onMove={(to) => act({ place: to, type: "moved" })}
               onSettled={settle}
               place={place}
-              run={toRun({ attempt, drawing, touches: press === null })}
+              run={toRun(attempt, drawing)}
               soundsEnabled={soundsEnabled}
             />
           </DrawnFigure>
@@ -162,13 +128,13 @@ export function DrawnTry({
         <DrawnResult
           isReplaying={stage === "replaying"}
           line={answer.line}
-          onReplay={film.length > 0 ? replay : undefined}
+          onReplay={replay}
           tone={answer.tone}
           word={answer.word}
         />
       )}
 
-      {press !== null && !isDone && (
+      {!isDone && (
         <DrawnPlayAction disabled={isFilmOn} onPress={tryIt}>
           {press}
         </DrawnPlayAction>
