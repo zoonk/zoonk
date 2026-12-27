@@ -2,7 +2,6 @@ package com.zoonk.android.feature.player.steps
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
@@ -62,18 +61,7 @@ val LocalScreenArrival = compositionLocalOf { false }
 /** How tall a screen's one column shows at once; null where the screen isn't in one column. */
 val LocalStepViewHeight = compositionLocalOf<Dp?> { null }
 
-/**
- * "I didn't get this" on a knowledge lesson's explanation, beside the buddy's face ([look], null
- * until the learner's buddy is known): opens the buddy on the screen, already asking it to explain
- * it more simply; null where the buddy can't be asked.
- */
-@Immutable
-class AskSimpler(
-    val look: BuddyLook?,
-    val ask: () -> Unit,
-)
-
-val LocalAskSimpler = compositionLocalOf<AskSimpler?> { null }
+val LocalBuddyLook = compositionLocalOf<BuddyLook?> { null }
 
 /** What a screen's view can ask the player to do. */
 @Stable

@@ -37,7 +37,7 @@ import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.steps.LocalAskSimpler
+import com.zoonk.android.feature.player.steps.LocalBuddyLook
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.ui.characters.Buddy
@@ -153,7 +153,7 @@ internal fun PracticeHintRow(hint: String) {
         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Buddy(LocalAskSimpler.current?.look ?: BuddyLook(), Modifier.size(22.dp), crop = BuddyCrop.Face)
+        Buddy(LocalBuddyLook.current ?: BuddyLook(), Modifier.size(22.dp), crop = BuddyCrop.Face)
         RichText(hint, style = MaterialTheme.typography.bodyMedium)
     }
 }

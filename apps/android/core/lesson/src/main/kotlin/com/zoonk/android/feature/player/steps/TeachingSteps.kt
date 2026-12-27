@@ -69,7 +69,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -107,8 +106,6 @@ import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.characters.Buddy
-import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
@@ -156,8 +153,6 @@ internal fun QuestionScene(
 }
 
 internal val QUESTION_SPACING = 16.dp
-
-private val BUDDY_FACE = 24.dp
 
 private val QUESTION_PART_SPACING = 12.dp
 
@@ -472,19 +467,7 @@ internal fun ExplanationView(
         explanation.exampleLineSlot?.takeIf { part.showsScreen }?.let { slot ->
             key(step.id) { ExampleLine(everyday = slot.line, own = actions.exampleLine(step.id)) }
         }
-        if (part.showsScreen && marking != null) DidntGetItButton()
     }
-}
-
-@Composable
-private fun DidntGetItButton() {
-    val simpler = LocalAskSimpler.current ?: return
-    GhostAction(
-        label = stringResource(R.string.player_didnt_get_it),
-        onClick = simpler.ask,
-        underline = true,
-        leading = simpler.look?.let { look -> { Buddy(look, Modifier.size(BUDDY_FACE), crop = BuddyCrop.Face) } },
-    )
 }
 
 /**
@@ -600,7 +583,6 @@ internal fun WorkedExampleView(
                     }
                 }
             }
-            if (marking != null) DidntGetItButton()
         }
     }
 }
@@ -1007,33 +989,10 @@ internal fun ExplainFirstButton(
     actions: StepActions,
 ) {
     if (screen.canExplainFirst) {
-        GhostAction(R.drawable.ic_menu_book, stringResource(R.string.player_explain_first), actions::explainFirst)
-    }
-}
-
-/** Main's ghost actions line their icon up with the column's text. */
-@Composable
-internal fun GhostAction(
-    icon: Int,
-    label: String,
-    onClick: () -> Unit,
-) {
-    GhostAction(label, onClick) { Icon(painterResource(icon), contentDescription = null) }
-}
-
-@Composable
-internal fun GhostAction(
-    label: String,
-    onClick: () -> Unit,
-    underline: Boolean = false,
-    leading: (@Composable () -> Unit)?,
-) {
-    TextButton(
-        onClick = onClick,
-        edge = ButtonEdge.Start,
-    ) {
-        leading?.let { Box(Modifier.padding(end = 8.dp)) { it() } }
-        Text(label, textDecoration = if (underline) TextDecoration.Underline else null)
+        TextButton(onClick = actions::explainFirst, edge = ButtonEdge.Start) {
+            Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null, Modifier.padding(end = 8.dp))
+            Text(stringResource(R.string.player_explain_first))
+        }
     }
 }
 

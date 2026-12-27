@@ -122,11 +122,10 @@ import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.steps.AskSimpler
 import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LessonMapView
 import com.zoonk.android.feature.player.steps.LocalAppliedFigures
-import com.zoonk.android.feature.player.steps.LocalAskSimpler
+import com.zoonk.android.feature.player.steps.LocalBuddyLook
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenArrival
@@ -156,7 +155,7 @@ import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.tutor.TutorAskButton
-import com.zoonk.android.feature.tutor.TutorOffer
+import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.thread
 import com.zoonk.android.feature.wait.WaitingGoalRead
 import com.zoonk.android.navigation.AppNavigator
@@ -388,12 +387,12 @@ fun LessonPlayer(
         }
     val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
-    var pending by remember(stepId) { mutableStateOf<TutorOffer?>(null) }
+    var pending by remember(stepId) { mutableStateOf<TutorSuggestion?>(null) }
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
     val simpler = tutor.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
     val nudge = simpler?.takeIf { deferred == null && screen?.struggleOffer != null && stepId !in closedOffers }
-    val ask = { suggestion: TutorOffer? ->
+    val ask = { suggestion: TutorSuggestion? ->
         pending = suggestion.takeIf { tutor.canAsk }
         asking = true
         closeOffer()
@@ -403,7 +402,7 @@ fun LessonPlayer(
         if (simpler == null || stepId in closedOffers) {
             null
         } else {
-            { AskBuddyOffer(tutor.identity, onAsk = { ask(TutorOffer(simpler)) }, onDismiss = closeOffer) }
+            { AskBuddyOffer(tutor.identity, onAsk = { ask(simpler) }, onDismiss = closeOffer) }
         }
     val beside = spoken == null && tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
@@ -436,7 +435,7 @@ fun LessonPlayer(
     val askButton: @Composable () -> Unit = {
         if (context != null && !(beside && spreadShows())) {
             TutorAskButton(context.scope, tutor.identity, nudged = nudge != null) {
-                ask(nudge?.let { TutorOffer(it) })
+                ask(nudge)
             }
         }
     }
@@ -478,9 +477,7 @@ fun LessonPlayer(
             if (docked && context != null) {
                 {
                     key(context.scope.thread) {
-                        val asksSimpler = shownStep.content is StepContent.Explanation && !language.languages.isLanguageLesson
-                        val suggestions = tutor.suggestions.filterNot { asksSimpler && it == simpler }
-                        tutor.conversation(context, suggestions, pending, { pending = null }, null)
+                        tutor.conversation(context, tutor.suggestions, pending, { pending = null }, null)
                     }
                 }
             } else {
@@ -666,8 +663,7 @@ fun LessonPlayer(
                         LocalAppliedFigures provides lesson.appliedFigures.filterNot { it.changeId == deferred },
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
-                        LocalAskSimpler provides
-                            simpler?.takeIf { tutor.canAsk }?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
+                        LocalBuddyLook provides tutor.identity.look,
                         LocalOptionKeys provides true,
                         LocalStepMenuItem provides stepMenuItem,
                         LocalVisibleAnswer provides visibleAnswer,
