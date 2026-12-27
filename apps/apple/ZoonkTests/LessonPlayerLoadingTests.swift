@@ -1628,14 +1628,14 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNotEqual(opened.state?.currentStep?.id, "one")
   }
 
-  /// The learner answers and writes while the start is on its way, it fails and they leave.
+  /// A guest answers and writes while the start is on its way, it fails, they leave and sign up.
   func testAnswersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() async throws {
     let defaults = ownDefaults()
     let transport = HeldAnswersTransport(runAnswers: "[]")
     await transport.failNextStart()
     let left = try checksPlayer(
       steps: ["one", "read", "two"], explanations: ["read"], typed: ["two"], defaults: defaults,
-      transport: transport, activated: false)
+      transport: transport, activated: false, account: .guestTestAccount)
     await left.load()
     left.select(.check(optionId: "right"))
     await left.check()
@@ -1648,7 +1648,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
     let opened = try checksPlayer(
       steps: ["one", "read", "two"], explanations: ["read"], typed: ["two"], defaults: defaults,
-      transport: transport, activated: false)
+      transport: transport, activated: false,
+      guestIds: [CurrentAccount.guestTestAccount.user.id])
     await opened.load()
 
     XCTAssertEqual(opened.state?.results["one"]?.isCorrect, true)
@@ -2038,12 +2039,14 @@ final class LessonPlayerLoadingTests: XCTestCase {
     steps: [String] = ["one", "two", "three"], spoken: Set<String> = [],
     explanations: Set<String> = [], typed: Set<String> = [], defaults: UserDefaults? = nil,
     transport: HeldAnswersTransport, guestRuns: [String: String] = [:],
-    resume: [LessonRunAnswer] = [], activated: Bool = true
+    resume: [LessonRunAnswer] = [], activated: Bool = true,
+    account: CurrentAccount = .planTestAccount, guestIds: [String] = []
   ) throws -> LessonPlayerStore {
-    let cache = AppCache(session: SessionStore.preview(account: .planTestAccount))
+    let cache = AppCache(session: SessionStore.preview(account: account))
     var loaded = try checkLesson(
       steps, spoken: spoken, explanations: explanations, typed: typed)
     loaded.guestRuns = guestRuns
+    loaded.guestIds = guestIds
     loaded.resume = resume
     let lesson = loaded
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
@@ -2105,6 +2108,14 @@ final class LessonPlayerLoadingTests: XCTestCase {
       defaults: defaults ?? ownDefaults(),
       opensStop: opensStop, opensElsewhere: opensElsewhere)
   }
+}
+
+extension CurrentAccount {
+  fileprivate static let guestTestAccount = CurrentAccount(
+    account: AccountAccess(
+      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
+    user: AccountUser(
+      email: "guest@zoonk.test", id: "guest", image: nil, name: "Guest", username: nil))
 }
 
 private func checkLesson(

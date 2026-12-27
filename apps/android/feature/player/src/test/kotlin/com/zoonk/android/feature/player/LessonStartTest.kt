@@ -69,7 +69,7 @@ class LessonStartTest {
     ): LessonPlayerViewModel {
         val cache = AppCache(session, backgroundScope)
         val drafts = draftStore ?: DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-        drafts.follow { DraftsChange("ana") }
+        drafts.follow { DraftsChange(session.current!!.accountId) }
         return LessonPlayerViewModel(
             lessonId = LESSON_ID,
             studySessionId = null,
@@ -1031,11 +1031,13 @@ class LessonStartTest {
             assertEquals("completion records the held answer once", listOf("quiz"), api.checks.map { it.first })
         }
 
-    /** The learner answers and writes while the start is on its way, it fails and they leave. */
+    /** A guest answers and writes while the start is on its way, it fails, they leave and sign up. */
     @Test fun answersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() =
         runTest(dispatcher) {
             val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
             val written = LessonAnswer.Typed("Warm air rises")
+            val account = session.current
+            session.session = AuthenticatedSession("guest", "guest-token", "guest-local")
             api.startGate = CompletableDeferred()
             api.startFailures = 1
             lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), typedAnswerStep(TWO), explanationStep(LAST)))
@@ -1056,6 +1058,10 @@ class LessonStartTest {
             val places = LessonPlaceSaves(api, AppCache(session, backgroundScope))
             settle { places.unstarted(drafts, session.current!!, LESSON_ID)?.stepId.toString() == TWO }
             left.viewModelScope.cancel()
+            session.session = account
+            drafts.follow { DraftsChange("ana", moveFrom = "guest") }
+            lesson = lesson.copy(guestIds = listOf("guest"))
+            api.load = LessonLoad.Ready(lesson)
 
             api.startGate = CompletableDeferred()
             val opened = player(tapped = true, draftStore = drafts)

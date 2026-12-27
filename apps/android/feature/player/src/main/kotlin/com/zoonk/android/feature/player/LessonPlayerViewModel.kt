@@ -1533,7 +1533,7 @@ class LessonPlayerViewModel(
     private suspend fun restoreWork(opened: PlayableLesson) {
         owner?.let {
             keptPlace = store.places.latest(drafts, it, lessonId)
-            unstartedPlace = store.places.unstarted(drafts, it, lessonId)
+            unstartedPlace = store.places.unstarted(drafts, it, lessonId, opened.guestIds)
         }
         val kept =
             unsentAnswers()

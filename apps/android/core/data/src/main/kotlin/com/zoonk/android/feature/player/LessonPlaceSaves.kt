@@ -109,15 +109,28 @@ class LessonPlaceSaves(
             .maxByOrNull { it.draft?.revision ?: 0 }
     }
 
-    /** The place this device kept for a lesson whose start hasn't answered. */
+    /** The place this device kept for a lesson whose start hasn't answered; one a guest left goes on as the account's they became. */
     suspend fun unstarted(
         drafts: DraftStore,
         session: AuthenticatedSession,
         lessonId: String,
-    ): LessonPlace? {
-        val pending = lock.withLock { drafts.places(session).value.first() }
-        return pending?.get("$lessonId/$NO_RUN")?.let { ApiJson.decodeFromJsonElement<LessonPlaceInput>(it).place }
-    }
+        guestIds: List<String> = emptyList(),
+    ): LessonPlace? =
+        lock.withLock {
+            val key = "$lessonId/$NO_RUN"
+            val own = drafts.places(session)
+            guestIds.forEach { guestId ->
+                val guest = drafts.places(session, guestId)
+                val left = guest.value.first().orEmpty()
+                val entry = left[key] ?: return@forEach
+                own.save(JsonObject(mapOf(key to entry) + own.value.first().orEmpty()))
+                guest.save(JsonObject(left - key))
+            }
+            own.value
+                .first()
+                ?.get(key)
+                ?.let { ApiJson.decodeFromJsonElement<LessonPlaceInput>(it).place }
+        }
 
     suspend fun resend(
         drafts: DraftStore,
@@ -164,8 +177,10 @@ class LessonPlaceSaves(
         return true
     }
 
-    private fun DraftStore.places(session: AuthenticatedSession) =
-        open(session, "player.places.${session.accountId}", JsonObject.serializer())
+    private fun DraftStore.places(
+        session: AuthenticatedSession,
+        learnerId: String = session.accountId,
+    ) = open(session, "player.places.$learnerId", JsonObject.serializer())
 
     private companion object {
         /** How long a place that can wait stays only on this device. */

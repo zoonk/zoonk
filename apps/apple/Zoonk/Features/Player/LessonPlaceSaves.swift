@@ -32,7 +32,7 @@ final class LessonPlaceSaves {
 
   init?(
     lessonId: String, identity: AuthenticatedSession, cache: AppCache, api: LessonPlayerAPI,
-    defaults: UserDefaults
+    defaults: UserDefaults, guestIds: [String] = []
   ) {
     guard let learnerId = cache.session.account?.user.id else { return nil }
     self.lessonId = lessonId
@@ -41,15 +41,28 @@ final class LessonPlaceSaves {
     self.api = api
     self.defaults = defaults
     key = "lesson.place.\(learnerId).\(lessonId)"
+    takeIn(guestIds)
+  }
+
+  /// A guest's place without a run goes on as the account's they became.
+  private func takeIn(_ guestIds: [String]) {
+    for guestKey in guestIds.map({ "lesson.place.\($0).\(lessonId)" }) {
+      let unstarted = read(guestKey).filter { $0.input.runId == nil }
+      guard !unstarted.isEmpty else { continue }
+      pending += unstarted
+      defaults.removeObject(forKey: guestKey)
+    }
+  }
+
+  private func read(_ key: String) -> [Pending] {
+    guard let data = defaults.data(forKey: key),
+      let saved = try? JSONDecoder().decode([Pending].self, from: data)
+    else { return [] }
+    return saved.filter { $0.date.timeIntervalSinceNow > -7 * 86400 }
   }
 
   private var pending: [Pending] {
-    get {
-      guard let data = defaults.data(forKey: key),
-        let saved = try? JSONDecoder().decode([Pending].self, from: data)
-      else { return [] }
-      return saved.filter { $0.date.timeIntervalSinceNow > -7 * 86400 }
-    }
+    get { read(key) }
     set {
       if newValue.isEmpty {
         defaults.removeObject(forKey: key)

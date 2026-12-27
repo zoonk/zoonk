@@ -470,7 +470,8 @@ final class LessonPlayerStore {
     let known = lesson.resume.adding(held: unsent).filter { state.steps[$0.stepId] != nil }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(
-        lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults)
+        lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults,
+        guestIds: lesson.guestIds)
     }
     state.resume(
       from: known,
@@ -710,7 +711,8 @@ final class LessonPlayerStore {
     held = keptAnswers(lesson)
     if placeSaves == nil {
       placeSaves = LessonPlaceSaves(
-        lessonId: lesson.id, identity: identity, cache: cache, api: api, defaults: defaults)
+        lessonId: lesson.id, identity: identity, cache: cache, api: api, defaults: defaults,
+        guestIds: lesson.guestIds)
     }
     sendUnsaved()
     await heldAnswersSent()
