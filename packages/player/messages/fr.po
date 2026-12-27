@@ -1812,9 +1812,9 @@ msgid "The query isn’t finished yet."
 msgstr "La requête n’est pas encore terminée."
 
 #: src/activities/sql-playground/use-query-error.tsx
-msgctxt "qvSBLR"
-msgid "Check FROM: the tables it names have no column called {name}."
-msgstr "Vérifie FROM : aucune des tables indiquées ne contient de colonne appelée {name}."
+msgctxt "gcpkz-"
+msgid "The query can’t find a column called {name}. Check its name and FROM."
+msgstr "La requête ne trouve pas de colonne nommée {name}. Vérifie son nom et FROM."
 
 #: src/activities/sql-playground/use-query-error.tsx
 msgctxt "YWey42"

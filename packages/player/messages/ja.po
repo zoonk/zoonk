@@ -1812,9 +1812,9 @@ msgid "The query isn’t finished yet."
 msgstr "クエリはまだ完了していません。"
 
 #: src/activities/sql-playground/use-query-error.tsx
-msgctxt "qvSBLR"
-msgid "Check FROM: the tables it names have no column called {name}."
-msgstr "FROM句を確認してください：指定したテーブルに「{name}」という列はありません。"
+msgctxt "gcpkz-"
+msgid "The query can’t find a column called {name}. Check its name and FROM."
+msgstr "クエリで「{name}」という列が見つかりません。列名とFROM句を確認してください。"
 
 #: src/activities/sql-playground/use-query-error.tsx
 msgctxt "YWey42"

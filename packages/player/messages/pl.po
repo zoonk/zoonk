@@ -1812,9 +1812,9 @@ msgid "The query isn’t finished yet."
 msgstr "Zapytanie nie jest jeszcze gotowe."
 
 #: src/activities/sql-playground/use-query-error.tsx
-msgctxt "qvSBLR"
-msgid "Check FROM: the tables it names have no column called {name}."
-msgstr "Sprawdź FROM: wymienione w nim tabele nie mają kolumny o nazwie {name}."
+msgctxt "gcpkz-"
+msgid "The query can’t find a column called {name}. Check its name and FROM."
+msgstr "Zapytanie nie może znaleźć kolumny o nazwie {name}. Sprawdź jej nazwę i FROM."
 
 #: src/activities/sql-playground/use-query-error.tsx
 msgctxt "YWey42"

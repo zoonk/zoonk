@@ -1812,9 +1812,9 @@ msgid "The query isn’t finished yet."
 msgstr "Sorgu henüz tamamlanmadı."
 
 #: src/activities/sql-playground/use-query-error.tsx
-msgctxt "qvSBLR"
-msgid "Check FROM: the tables it names have no column called {name}."
-msgstr "FROM ifadesini kontrol et: belirttiği tablolarda {name} adlı sütun yok."
+msgctxt "gcpkz-"
+msgid "The query can’t find a column called {name}. Check its name and FROM."
+msgstr "Sorgu, {name} adlı sütunu bulamıyor. Adını ve FROM ifadesini kontrol et."
 
 #: src/activities/sql-playground/use-query-error.tsx
 msgctxt "YWey42"

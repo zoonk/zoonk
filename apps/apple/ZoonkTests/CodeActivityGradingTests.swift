@@ -22,7 +22,9 @@ struct CodeActivityGradingTests {
   @Test func aBeginnersQueryMistakesAreSaidPlainly() {
     func said(_ message: String) -> String { String(QueryError.line(message).characters) }
 
-    #expect(said("no such column: preco") == "No table after FROM has a column called preco.")
+    #expect(
+      said("no such column: preco")
+        == "The query can’t find a column called preco. Check its name and FROM.")
     #expect(said("no such table: venda") == "There’s no table called venda.")
     #expect(said("near \"FORM\": syntax error") == "The query stops making sense at FORM.")
     #expect(said("no such function: MEDIAN") == "no such function: MEDIAN")

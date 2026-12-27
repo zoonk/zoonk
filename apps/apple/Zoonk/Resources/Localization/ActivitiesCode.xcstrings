@@ -74,7 +74,6 @@
     },
     "A query that works" : {},
     "Before the first line" : {},
-    "Check FROM: the tables it names have no column called %@." : {},
     "Compiling…" : {
       "comment" : "In a code exercise's output box while the program is being compiled."
     },
@@ -376,6 +375,7 @@
     "Next line" : {
       "comment" : "Runs the next line of a program the learner follows one line at a time."
     },
+    "The query can’t find a column called %@. Check its name and FROM." : {},
     "The query stops making sense at %@." : {},
     "There’s no table called %@." : {},
     "The query isn’t finished yet." : {}

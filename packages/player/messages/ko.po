@@ -1812,9 +1812,9 @@ msgid "The query isn’t finished yet."
 msgstr "쿼리가 아직 끝나지 않았어요."
 
 #: src/activities/sql-playground/use-query-error.tsx
-msgctxt "qvSBLR"
-msgid "Check FROM: the tables it names have no column called {name}."
-msgstr "FROM 확인: 지정한 테이블에 {name}이라는 열이 없어요."
+msgctxt "gcpkz-"
+msgid "The query can’t find a column called {name}. Check its name and FROM."
+msgstr "쿼리에서 {name} 열을 찾을 수 없어요. 열 이름과 FROM을 확인해 보세요."
 
 #: src/activities/sql-playground/use-query-error.tsx
 msgctxt "YWey42"
