@@ -72,6 +72,7 @@ export function TownToday() {
               testToGive: null,
             })),
           }}
+          uninvitedIds={[]}
         />
       </PlaceRootPage>
     </SchoolApp>

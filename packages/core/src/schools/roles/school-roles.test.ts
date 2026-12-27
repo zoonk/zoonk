@@ -210,6 +210,16 @@ describe("who sees what in a school", () => {
     await expect(
       changeSchool(dropRole, { role: "townOffice", schoolId: townId }),
     ).resolves.toMatchObject({ status: "ready" });
+
+    // Nor does a role somebody makes there bring schools.
+    await expect(
+      changeSchool(saveRole, {
+        access: { schools: "change" },
+        own: { name: "Helper", reach: "school" },
+        role: null,
+        schoolId: townId,
+      }),
+    ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
   });
 
   it("never leaves a school with nobody who can change it", async () => {
