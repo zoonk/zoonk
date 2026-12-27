@@ -11,7 +11,7 @@ import { readStudents } from "../data/read-students";
 import { changeStudentGrade } from "../people/change-grade";
 import { moveStudent } from "../people/enrollments";
 import { type YearRules } from "../places/year-schema";
-import { seeResults } from "../results/see-results";
+import { countMarks } from "../results/count-results";
 import { toJson } from "../work/to-json";
 import { readYear } from "../years/saved-year";
 import { changeClosedMark, closeTerm, shareTerm } from "./close-term";
@@ -510,14 +510,19 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     await expect(readAna("6A")).resolves.toMatchObject({ terms: { 1: { value: 9 } } });
 
-    // The school's picture has it in grade 6: a fifth student in grade 7 would be enough to show.
-    const picture = await ready(
-      askSchool(seeResults, { measure: "marks", schoolId: school.schoolId, termKey: "1" }),
-    );
+    // The school's picture counts it in grade 6, beside the four of grade 7.
+    const counted = await school.within(async (client) => {
+      const [term] = (await readYear(client, school.yearId)).rules.terms;
+      return term ? countMarks(client, { term, yearId: school.yearId }) : [];
+    });
 
     expect(
-      Object.fromEntries(picture.cells.map(({ gradeKey, students }) => [gradeKey, students])),
-    ).toStrictEqual({ 6: null, 7: null });
+      Object.fromEntries(
+        Map.groupBy(counted, ({ gradeKey }) => gradeKey)
+          .entries()
+          .map(([grade, rows]) => [grade, new Set(rows.flatMap(({ people }) => people)).size]),
+      ),
+    ).toStrictEqual({ 6: 2, 7: 4 });
 
     // A mark in a term that's open would turn into another one, so that waits.
     await writeColumns({ ...school, enrollmentId: () => enrollmentId }, [
