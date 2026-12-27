@@ -1,6 +1,6 @@
 package com.zoonk.android.feature.activities.code
 
-import com.zoonk.api.models.TutorActivitySqlPlaygroundFieldsTablesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsTablesInner
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
@@ -100,7 +100,7 @@ enum class ProgramStop {
     Unavailable,
 }
 
-typealias SqlTable = TutorActivitySqlPlaygroundFieldsTablesInner
+typealias SqlTable = PlayableLibraryStepActivityContentSqlPlaygroundFieldsTablesInner
 
 @Serializable
 sealed interface QueryRun {

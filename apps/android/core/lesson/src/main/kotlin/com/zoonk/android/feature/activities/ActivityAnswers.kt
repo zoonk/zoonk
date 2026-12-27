@@ -9,7 +9,6 @@ import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.ActivityNamedValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerAssignment
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerChoice
-import com.zoonk.api.models.LessonStepAnswerActivityAnswerGrid
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerInputs
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinks
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinksLinksInner
@@ -21,7 +20,6 @@ import com.zoonk.api.models.LessonStepAnswerActivityAnswerTimelinePlacementsInne
 import com.zoonk.api.models.TimelineTarget
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerAssignmentValue as AssignmentAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerChoiceValue as ChoiceAnswerValue
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerGridValue as GridAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerInputsValue as InputsValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerLinksValue as LinksAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue as NumericAnswerValue
@@ -34,17 +32,8 @@ fun choiceAnswer(optionId: String): ActivityAnswer =
 
 val ActivityAnswer?.choiceId: String? get() = (this as? ChoiceAnswerValue)?.value?.optionId
 
-fun numericAnswer(
-    value: Double,
-    previous: ActivityAnswer? = null,
-): ActivityAnswer =
-    NumericAnswerValue(
-        LessonStepAnswerActivityAnswerNumeric(
-            LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC,
-            value,
-            operations = (previous as? NumericAnswerValue)?.value?.operations,
-        ),
-    )
+fun numericAnswer(value: Double): ActivityAnswer =
+    NumericAnswerValue(LessonStepAnswerActivityAnswerNumeric(LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC, value))
 
 val ActivityAnswer?.numericValue: Double? get() = (this as? NumericAnswerValue)?.value?.`value`
 
@@ -77,11 +66,6 @@ fun selectionAnswer(ids: List<String>): ActivityAnswer =
 
 val ActivityAnswer?.selectionIds: List<String>? get() = (this as? SelectionAnswerValue)?.value?.ids
 
-fun gridAnswer(cells: List<String>): ActivityAnswer =
-    GridAnswerValue(LessonStepAnswerActivityAnswerGrid(cells, LessonStepAnswerActivityAnswerGrid.Kind.GRID))
-
-val ActivityAnswer?.gridCells: List<String>? get() = (this as? GridAnswerValue)?.value?.cells
-
 fun assignmentAnswer(pairs: Map<String, String>): ActivityAnswer =
     AssignmentAnswerValue(LessonStepAnswerActivityAnswerAssignment(LessonStepAnswerActivityAnswerAssignment.Kind.ASSIGNMENT, pairs))
 
@@ -98,8 +82,6 @@ val ActivityExpected?.selectionIds: List<String>? get() =
     (interaction as? ActivityExpectedAnswer.ActivityExpectedSelectionValue)
         ?.value
         ?.ids
-
-val ActivityExpected?.gridCells: List<String>? get() = (interaction as? ActivityExpectedAnswer.ActivityExpectedGridValue)?.value?.cells
 
 val ActivityAnswer?.assignmentPairs: Map<String, String>? get() = (this as? AssignmentAnswerValue)?.value?.pairs
 

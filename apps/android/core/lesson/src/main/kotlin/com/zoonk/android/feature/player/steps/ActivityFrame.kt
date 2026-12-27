@@ -32,8 +32,6 @@ import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.LocalPracticeWork
 import com.zoonk.android.feature.activities.PracticeHints
 import com.zoonk.android.feature.activities.PracticeWork
-import com.zoonk.android.feature.activities.beforeAfterRenderer
-import com.zoonk.android.feature.activities.boardRenderer
 import com.zoonk.android.feature.activities.chartReaderRenderer
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.activities.choiceId
@@ -42,19 +40,8 @@ import com.zoonk.android.feature.activities.code.codeTracerRenderer
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.code.patternTesterRenderer
 import com.zoonk.android.feature.activities.code.sqlPlaygroundRenderer
-import com.zoonk.android.feature.activities.fillTableRenderer
 import com.zoonk.android.feature.activities.findErrorRenderer
-import com.zoonk.android.feature.activities.geometry.geometryBoardRenderer
-import com.zoonk.android.feature.activities.geometry.lineCrossingRenderer
-import com.zoonk.android.feature.activities.geometry.moleculeBuilderRenderer
-import com.zoonk.android.feature.activities.geometry.unitCircleRenderer
-import com.zoonk.android.feature.activities.guessRevealRenderer
-import com.zoonk.android.feature.activities.math.areaModelRenderer
-import com.zoonk.android.feature.activities.math.balanceRenderer
-import com.zoonk.android.feature.activities.math.distributionExplorerRenderer
 import com.zoonk.android.feature.activities.math.formulaModelRenderer
-import com.zoonk.android.feature.activities.math.numberLineRenderer
-import com.zoonk.android.feature.activities.math.randomSimulationRenderer
 import com.zoonk.android.feature.activities.music.keyboardFretboardRenderer
 import com.zoonk.android.feature.activities.music.notationPlayerRenderer
 import com.zoonk.android.feature.activities.music.rhythmTapperRenderer
@@ -65,22 +52,13 @@ import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.play.PLAY
 import com.zoonk.android.feature.activities.play.canDrawFrom
 import com.zoonk.android.feature.activities.play.playRenderer
-import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
-import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
-import com.zoonk.android.feature.activities.reasoning.markTextRenderer
-import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.rememberPracticeHelp
-import com.zoonk.android.feature.activities.sceneRenderer
-import com.zoonk.android.feature.activities.sheetRenderer
 import com.zoonk.android.feature.activities.shortWritingRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
-import com.zoonk.android.feature.activities.sorting.causeEffectChainRenderer
-import com.zoonk.android.feature.activities.sorting.labeledDiagramRenderer
 import com.zoonk.android.feature.activities.sorting.matchPairsRenderer
 import com.zoonk.android.feature.activities.sorting.processOrderRenderer
 import com.zoonk.android.feature.activities.sorting.timelineRenderer
-import com.zoonk.android.feature.activities.stepSolverRenderer
 import com.zoonk.android.feature.activities.usesControls
 import com.zoonk.android.feature.activities.workedAnswer
 import com.zoonk.android.feature.player.engine.LessonPhase
@@ -97,7 +75,6 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
-import com.zoonk.android.feature.player.model.canvasOwnsAnswer
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerMark
 import com.zoonk.android.feature.questions.NumericAnswerField
@@ -133,44 +110,23 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 /** The one place a template gets its renderer. */
 val activityRenderers: Map<String, ActivityRenderer> =
     mapOf(
-        "areaModel" to areaModelRenderer,
-        "argumentBuilder" to argumentBuilderRenderer,
-        "balance" to balanceRenderer,
-        "beforeAfter" to beforeAfterRenderer,
-        "board" to boardRenderer,
         "categorize" to categorizeRenderer,
-        "causeEffectChain" to causeEffectChainRenderer,
         "chartReader" to chartReaderRenderer,
         "codeRunner" to codeRunnerRenderer,
         "codeTracer" to codeTracerRenderer,
-        "combinationGrid" to combinationGridRenderer,
-        "distributionExplorer" to distributionExplorerRenderer,
         "findError" to findErrorRenderer,
         "formulaModel" to formulaModelRenderer,
-        "geometryBoard" to geometryBoardRenderer,
-        "guessReveal" to guessRevealRenderer,
         "keyboardFretboard" to keyboardFretboardRenderer,
-        "labeledDiagram" to labeledDiagramRenderer,
-        "lineCrossing" to lineCrossingRenderer,
         "mapExplorer" to mapExplorerRenderer,
-        "markText" to markTextRenderer,
         "matchPairs" to matchPairsRenderer,
-        "moleculeBuilder" to moleculeBuilderRenderer,
         "notationPlayer" to notationPlayerRenderer,
-        "numberLine" to numberLineRenderer,
         "patternTable" to patternTableRenderer,
         "patternTester" to patternTesterRenderer,
         PLAY to playRenderer,
         "processOrder" to processOrderRenderer,
-        "randomSimulation" to randomSimulationRenderer,
         "rhythmTapper" to rhythmTapperRenderer,
-        "sourceComparison" to sourceComparisonRenderer,
         "sqlPlayground" to sqlPlaygroundRenderer,
-        "stepSolver" to stepSolverRenderer,
-        "fillTable" to fillTableRenderer,
-        "scene" to sceneRenderer,
         "sketch" to com.zoonk.android.feature.activities.sketchRenderer,
-        "sheet" to sheetRenderer,
         "shortWriting" to shortWritingRenderer,
         "speak" to
             ActivityRenderer(badge = {
@@ -182,7 +138,6 @@ val activityRenderers: Map<String, ActivityRenderer> =
                 )
             }),
         "timeline" to timelineRenderer,
-        "unitCircle" to unitCircleRenderer,
     )
 
 internal val ActivityFrame.renderer: ActivityRenderer?
@@ -194,7 +149,7 @@ val StepContent.Activity.isPlayable: Boolean
 
 /** The question is about what the canvas shows, so the two sit side by side on a spread. */
 internal val ActivityFrame.asksAboutCanvas: Boolean
-    get() = practice == null && check !is InteractionCheckValue && !canvasOwnsAnswer(template)
+    get() = practice == null && check !is InteractionCheckValue
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable
@@ -220,7 +175,7 @@ internal fun ActivityView(
     val help = if (part.showsTurn) rememberPracticeHelp(state, actions) else null
     val locked = preview || state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
-    val ownsAnswer = canvasOwnsAnswer(frame.template) || frame.usesControls
+    val ownsAnswer = frame.usesControls
     val rounded = content.roundedAnswer
     val numericQuestion =
         (frame.check as? NumericCheckValue)?.value?.question?.takeIf {
@@ -335,7 +290,7 @@ internal fun ActivityView(
 
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
-            if (preview && frame.template != "labeledDiagram") {
+            if (preview) {
                 Box(Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }) {
                     canvas()
                     Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
@@ -476,11 +431,11 @@ private fun NumericCheckField(
             enabled = !locked,
             onAnswer = {
                 val typed = (it as? Answer.Numeric)?.value
-                if (typed != value) onAnswerChange(typed?.let { number -> numericAnswer(number, answer) })
+                if (typed != value) onAnswerChange(typed?.let { number -> numericAnswer(number) })
             },
             // An edit's observer runs a dispatch later, so the answer goes to the player again as Done is pressed.
             onSubmit = {
-                (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value, answer)) }
+                (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value)) }
                 onSubmit()
             },
             initialValue = value,

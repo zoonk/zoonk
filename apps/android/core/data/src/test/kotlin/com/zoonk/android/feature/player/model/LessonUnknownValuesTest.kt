@@ -54,7 +54,7 @@ class LessonUnknownValuesTest {
     @Test
     fun aTutorsDrawingWithANewValueIsLeftOut() {
         val drawings = unknownValuesInside("TutorFigureContent")
-        assertTrue("${drawings.size} fields", drawings.size > 30)
+        assertTrue("${drawings.size} fields", drawings.size > 8)
 
         val wrong = drawings.filterNot { lessonDrawing(it.known) != null && lessonDrawing(it.unknown) == null }
 

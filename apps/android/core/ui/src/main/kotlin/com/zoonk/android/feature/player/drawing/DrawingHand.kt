@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -16,11 +17,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.theme.animationsOff
 import kotlin.math.roundToInt
 
 /** Where the hand starts, and the two places it goes through before it's back. */
@@ -93,16 +99,49 @@ internal fun DrawingHand(
 
     Canvas(Modifier.fillMaxSize()) {
         inDrawing(Rect(Offset.Zero, drawing)) {
-            val finger = way.at(share?.value ?: 0f) + BESIDE
-            withTransform({
-                translate(finger.x, finger.y)
-                scale(LARGER, LARGER, Offset.Zero)
-            }) {
-                drawPath(Hand.shape, paper)
-                drawPath(Hand.shape, ink, style = Hand.line)
-                drawPath(Hand.fingers, ink, style = Hand.line)
-            }
+            drawHand(way.at(share?.value ?: 0f), LARGER, paper, ink)
         }
+    }
+}
+
+/**
+ * The same hand over a tool built of controls, its fingertip at this place's top start corner, moving [through] two places
+ * measured from there. Over things to tap ([isChoice]) one of which is the answer, it isn't shown while still, since it would
+ * point at one.
+ */
+@Composable
+fun ToolHand(
+    modifier: Modifier = Modifier,
+    through: Pair<DpOffset, DpOffset> = DpOffset.Zero to DpOffset.Zero,
+    isChoice: Boolean = false,
+) {
+    val still = animationsOff()
+    if (still && isChoice) return
+    val paper = MaterialTheme.colorScheme.background
+    val ink = MaterialTheme.colorScheme.onBackground
+    val share = if (still) null else rememberShare()
+
+    Canvas(modifier.size(0.dp)) {
+        fun DpOffset.px() = Offset(x.toPx(), y.toPx())
+        val way = HandWay(Offset.Zero, through.first.px(), through.second.px())
+        drawHand(way.at(share?.value ?: 0f), LARGER * density, paper, ink)
+    }
+}
+
+private fun DrawScope.drawHand(
+    at: Offset,
+    scale: Float,
+    paper: Color,
+    ink: Color,
+) {
+    val finger = at + BESIDE * (scale / LARGER)
+    withTransform({
+        translate(finger.x, finger.y)
+        scale(scale, scale, Offset.Zero)
+    }) {
+        drawPath(Hand.shape, paper)
+        drawPath(Hand.shape, ink, style = Hand.line)
+        drawPath(Hand.fingers, ink, style = Hand.line)
     }
 }
 

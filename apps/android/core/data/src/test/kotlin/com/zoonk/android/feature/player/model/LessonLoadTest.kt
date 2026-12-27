@@ -14,16 +14,15 @@ import org.junit.Test
 class LessonLoadTest {
     @Test
     fun anExplorationOrANewerCheckLeavesTheRestOfTheLessonPlayable() {
-        val sheet =
+        val speak =
             """
             {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":false,
-             "content":{"template":"sheet","prompt":"Split","check":{"kind":"explore","explanation":"Total"},
-             "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]},
-             "fields":{"rows":[{"id":"rent","label":"Rent","initial":20},
-             {"id":"food","label":"Food","initial":0,"edit":{"min":0,"max":20,"step":1}}],"total":30,"unit":"BRL"}}}
+             "content":{"template":"speak","prompt":"Suggest it","check":{"kind":"explore","explanation":"Clear"},
+             "practice":{"bridge":{"title":"Try","text":"Volunteers"},"hints":[{"text":"A"},{"text":"B"}]},
+             "fields":{"situation":"The pens go missing.","sample":"Shall we try a box?"}}}
             """.trimIndent()
-        assertEquals(StepKind.Activity, ApiJson.decodeFromString<PlayableLibraryStep>(sheet).toLessonStep().kind)
-        assertOpensWithPlaceholder(sheet.replace("explore", "future"))
+        assertEquals(StepKind.Activity, ApiJson.decodeFromString<PlayableLibraryStep>(speak).toLessonStep().kind)
+        assertOpensWithPlaceholder(speak.replace("explore", "future"))
     }
 
     @Test

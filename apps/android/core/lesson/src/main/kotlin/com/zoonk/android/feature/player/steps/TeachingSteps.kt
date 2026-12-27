@@ -90,7 +90,6 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.SpokenMode
-import com.zoonk.android.feature.player.engine.isExploredPictureLost
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.spokenMode
@@ -465,7 +464,7 @@ internal fun ExplanationView(
         }
         if (part.showsTurn && drawing == null) {
             LessonStepVisual(explanation.visual)
-            content.explore?.takeUnless { step.isExploredPictureLost }?.let {
+            content.explore?.let {
                 ExploredActivityCanvas(
                     it,
                     actions.cantListen,

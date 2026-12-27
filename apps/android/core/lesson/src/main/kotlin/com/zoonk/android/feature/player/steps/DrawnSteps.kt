@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.player.steps
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +24,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.SeeAgain
 import com.zoonk.android.feature.activities.activityCanvasColor
 import com.zoonk.android.feature.player.drawing.DrawingBoard
 import com.zoonk.android.feature.player.drawing.DrawingShow
@@ -344,19 +341,6 @@ fun DrawnVerdict(
 }
 
 @Composable
-private fun SeeAgain(
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    Icon(
-        painterResource(R.drawable.ic_replay),
-        contentDescription = stringResource(R.string.player_see_again),
-        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick).size(REPLAY_ICON),
-        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else WAITING),
-    )
-}
-
-@Composable
 private fun DrawnReason(text: String) {
     if (text.isBlank()) return
     RichText(
@@ -383,5 +367,3 @@ private val NARROW_WIDTH = 376.dp
 private val DOTS_FADE = 12.dp
 private val TITLE_ICON = 64.dp
 private val ROW_ICON = 44.dp
-private val REPLAY_ICON = 20.dp
-private const val WAITING = 0.5f

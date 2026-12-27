@@ -27,6 +27,7 @@ import com.zoonk.api.models.PlayScore
 import com.zoonk.api.models.PlayableLibraryLessonResponse
 import com.zoonk.api.models.PlayableLibraryLessonResponseNotGeneratedLesson
 import com.zoonk.api.models.PlayableLibraryStep
+import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments
 import com.zoonk.api.models.PlayableLibraryStepActivityImage
 import com.zoonk.api.models.PlayableLibraryStepActivityOptionPicturesValue
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
@@ -37,7 +38,6 @@ import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.ScriptChoice
 import com.zoonk.api.models.StepMarks
-import com.zoonk.api.models.TutorActivityKeyboardFretboardFields.Instruments
 import com.zoonk.api.models.TutorFigureContentTableFields
 import com.zoonk.api.models.TutorFigureContentWorkedStepsFields
 import kotlinx.serialization.SerializationStrategy
@@ -575,7 +575,7 @@ private fun activityFrame(content: ActivityStepContent): ActivityFrame? {
     if ("check" !in payload) return null
     val frame = ApiJson.decodeFromJsonElement(ActivityFrame.serializer(), payload)
     if (frame.check !is ChoiceCheckValue && frame.check !is NumericCheckValue) return null
-    if (canvasOwnsAnswer(frame.template) || encodeWithKnownEnums(ActivityCheck.serializer(), frame.check) == null) return null
+    if (encodeWithKnownEnums(ActivityCheck.serializer(), frame.check) == null) return null
     return frame.copy(hasSupportedCanvas = false)
 }
 

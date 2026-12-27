@@ -1,7 +1,9 @@
 package com.zoonk.android.feature.activities.sorting
 
-import com.zoonk.android.feature.activities.twoSignificant
 import com.zoonk.android.ui.components.niceTicks
+import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -80,6 +82,9 @@ internal fun spreadLabels(
     return positions.indices.map { byIndex.getValue(it) }
 }
 
+private fun twoSignificant(value: Double): Double = BigDecimal(value).round(TWO_DIGITS).toDouble()
+
+private val TWO_DIGITS = MathContext(2, RoundingMode.HALF_UP)
 private const val POSITIONS = 100
 private const val TICK_COUNT = 5
 private const val ROUND_FROM = 100

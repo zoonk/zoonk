@@ -52,7 +52,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapContent
-import com.zoonk.api.models.TutorActivityMapExplorerFieldsTarget as Target
+import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsTarget as Target
 
 @Serializable
 private enum class Position(

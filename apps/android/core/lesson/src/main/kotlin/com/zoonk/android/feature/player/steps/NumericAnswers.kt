@@ -31,7 +31,7 @@ internal fun NumericCheck.checkedAnswerDigits(
 }
 
 /** Core's `checkActivityAnswer` for a number: within the check's tolerance or the template's, or rounded from the answer. */
-private fun NumericCheck.accepts(
+internal fun NumericCheck.accepts(
     value: Double,
     minTolerance: ActivityTolerance?,
 ): Boolean =

@@ -30,12 +30,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.feature.activities.geometry.LabelSegment
-import com.zoonk.android.feature.activities.geometry.touches
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
 import com.zoonk.android.ui.components.fittingTicks
@@ -267,19 +263,6 @@ fun ActivityPlot(
     }
 }
 
-/** One line no wider than [width], ending in "…" when the text is longer, so it always fits inside. */
-internal fun TextMeasurer.measureLine(
-    text: String,
-    style: TextStyle,
-    width: Float,
-) = measure(
-    text,
-    style,
-    overflow = TextOverflow.Ellipsis,
-    maxLines = 1,
-    constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(0)),
-)
-
 @Composable
 internal fun plotStart(
     labels: List<String>,
@@ -377,9 +360,3 @@ internal fun TextMeasurer.fittedPlotTicks(
         }, gap = gap)
     return selected.map { it to measured.getValue(it) }
 }
-
-internal fun TextMeasurer.axisTitle(
-    text: String,
-    style: TextStyle,
-    width: Float,
-): TextLayoutResult = measure(text, style, constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)))

@@ -51,11 +51,16 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 
 internal val LocalActivityNote = compositionLocalOf<@Composable () -> Unit> { {} }
+
+/** A tool that's only watched is part of the page: the panel says hands go there. */
+internal val LocalIsWatched = compositionLocalOf { false }
+
+/** Whether a tool still shows the hand that says what's touched and how, which the first touch takes away. */
+internal val LocalShowsHand = compositionLocalOf { false }
 
 /**
  * Main's `ActivityCanvas`: the panel a template draws in. [description] says what a drawing shows,
@@ -69,14 +74,18 @@ fun ActivityCanvas(
     padding: PaddingValues = PaddingValues(CANVAS_PADDING),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val panel =
+        if (LocalIsWatched.current) {
+            Modifier
+        } else {
+            Modifier.clip(RoundedCornerShape(ZoonkRadius.xl + CANVAS_PADDING)).background(activityCanvasColor()).padding(padding)
+        }
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(ZoonkRadius.xl + CANVAS_PADDING))
-                .background(activityCanvasColor())
                 .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description })
-                .padding(padding),
+                .then(panel),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         content()
@@ -144,22 +153,6 @@ fun activityReadoutStyle(): TextStyle =
     MaterialTheme.typography.headlineSmall
         .withTabularFigures()
         .copy(fontWeight = FontWeight.Medium)
-
-/**
- * A total the question asks for: [unknown] until the check, then [total], in the room the wider of the two takes all along,
- * so the number lands without moving the line it ends or the board under it. What isn't showing is never drawn.
- */
-@Composable
-fun AskedTotal(
-    hidden: Boolean,
-    total: @Composable () -> Unit,
-    unknown: @Composable () -> Unit,
-) {
-    Box(contentAlignment = Alignment.CenterStart) {
-        Box(if (hidden) Modifier.reservesRoom() else Modifier) { total() }
-        Box(if (hidden) Modifier else Modifier.reservesRoom()) { unknown() }
-    }
-}
 
 @Composable
 fun ActivityCanvasLabel(

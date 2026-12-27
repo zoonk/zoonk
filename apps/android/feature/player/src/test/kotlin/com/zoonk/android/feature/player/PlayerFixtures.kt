@@ -36,8 +36,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import org.junit.rules.TemporaryFolder
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSketchFieldsConstruction as OptionPicture
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
-import com.zoonk.api.models.TutorActivityLabeledDiagramFieldsPicture as OptionPicture
 
 /** The learner's buddy, as every lesson has one: its ask holds the bar's end. */
 val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -> }
@@ -198,8 +198,6 @@ fun stepResult(isCorrect: Boolean) =
 /** A check only the template's own canvas can answer, so a template without a renderer can't be played. */
 const val INTERACTION_ACTIVITY_CHECK = """{"kind":"interaction","explanation":"The lines cross at x = 2."}"""
 
-private const val RENDERERLESS_FIELDS = """{"elements":["C","O","H"],"formula":"CO2"}"""
-
 /** Every real template gets a renderer in time, so the frame names one that never will. */
 private const val RENDERERLESS_TEMPLATE = "notInTheApp"
 
@@ -211,7 +209,8 @@ fun activityStep(
     val content =
         ApiJson.decodeFromString(
             ActivityStepContent.serializer(),
-            """{"template":"moleculeBuilder","prompt":"Compare the two lines.","fields":$RENDERERLESS_FIELDS,"check":$check}""",
+            """{"template":"rhythmTapper","prompt":"Compare the two lines.",
+              "fields":{"pattern":"x...","rounds":1,"stepsPerBeat":1,"tempo":90,"toleranceMs":100},"check":$check}""",
         )
     val frame =
         ActivityFrame(RENDERERLESS_TEMPLATE, "Compare the two lines.", ApiJson.decodeFromString(ActivityCheck.serializer(), check))

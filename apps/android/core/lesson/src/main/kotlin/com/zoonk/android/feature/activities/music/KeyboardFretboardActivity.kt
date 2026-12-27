@@ -50,7 +50,7 @@ import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.TutorActivityKeyboardFretboardFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardFretboardContent
@@ -66,7 +66,7 @@ val keyboardFretboardRenderer =
                 val content = (checked.content as KeyboardFretboardContent).value
                 !checked.isCorrect &&
                     NoteTarget.of(content.fields.target)?.isMelody(content.fields.start?.let(NoteTarget::of)) == false &&
-                    TutorActivityKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
+                    PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
                     (content.check is InteractionCheckValue || content.fields.byEar == true)
             }) { KeyboardFretboardExplain(it) },
     )
@@ -84,8 +84,8 @@ private class Board(
     val start = fields.start?.let(NoteTarget::of)
     val isMelody = target.isMelody(start)
     val byEar = fields.byEar == true
-    val showsGuitar = TutorActivityKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
-    val showsPiano = TutorActivityKeyboardFretboardFields.Instruments.PIANO in fields.instruments
+    val showsGuitar = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
+    val showsPiano = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO in fields.instruments
     val isInteraction = content.check is InteractionCheckValue
     val asksByEar = !props.preview && byEar && !props.isExploring
     val isByEarChoice = asksByEar && content.check is ChoiceCheck

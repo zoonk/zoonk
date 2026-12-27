@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
         <item quantity="one">%1$d of %2$d sorted</item>
@@ -46,22 +45,6 @@
 
     <string name="activities_sorting_cards_to_match">Cards to match</string>
 
-    <string name="activities_sorting_pick_cause">Pick a cause, then pick what it led to.</string>
-    <string name="activities_sorting_cause">Cause</string>
-    <string name="activities_sorting_not_straight">%1$s didn’t lead straight to %2$s here. Try another link.</string>
-    <string name="activities_sorting_removed">Removed: %1$s led to %2$s.</string>
-    <string name="activities_sorting_linked">Linked: %1$s led to %2$s.</string>
-    <string name="activities_sorting_cause_picked">%1$s picked. Now pick what it led to.</string>
-    <string name="activities_sorting_causes_and_effects">Causes and effects</string>
-    <string name="activities_sorting_your_links">Your links</string>
-    <!-- Names the list of an explained cause-and-effect chain's links, which the lesson drew. -->
-    <string name="activities_sorting_how_they_connect">How they connect</string>
-    <string name="activities_sorting_led_to">led to</string>
-    <!-- Marks a cause-and-effect link the learner made that isn't part of the story. -->
-    <string name="activities_sorting_not_a_link">Not a link in this story</string>
-    <string name="activities_sorting_missed_link">Missed link</string>
-    <string name="activities_sorting_remove_link">Remove the link from %1$s to %2$s</string>
-
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">%1$s BCE</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -89,16 +72,4 @@
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">from %1$s (%2$s) to %3$s (%4$s)</string>
     <string name="activities_sorting_timeline_from">A timeline from %1$s to %2$s.</string>
-
-    <string name="activities_sorting_name_on_spot">%1$s on spot %2$s.</string>
-    <string name="activities_sorting_name_taken_off">%1$s taken off.</string>
-    <string name="activities_sorting_names">Names</string>
-    <string name="activities_sorting_names_left_over">Names left over</string>
-    <string name="activities_sorting_put_on_spot">Put %1$s on spot %2$d</string>
-    <string name="activities_sorting_spots_to_label">Spots to label</string>
-    <string name="activities_sorting_what_each_number_shows">What each number shows</string>
-    <string name="activities_sorting_spot_empty">Spot %1$d: empty</string>
-    <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
-    <string name="activities_sorting_spot_named">Spot %1$d: %2$s</string>
-    <string name="activities_sorting_pick_a_name">Pick a name</string>
 </resources>

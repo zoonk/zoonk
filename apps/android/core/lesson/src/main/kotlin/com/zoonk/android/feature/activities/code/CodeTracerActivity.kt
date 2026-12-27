@@ -63,9 +63,9 @@ import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.TutorActivityCodeTracerFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeTracerValue as CodeTracerContent
-import com.zoonk.api.models.TutorActivityCodeTracerFieldsPausesInner as Pause
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPausesInner as Pause
 
 val codeTracerRenderer =
     ActivityRenderer(
@@ -83,7 +83,7 @@ private fun optionColumns(pause: Pause): Int =
         else -> 2
     }
 
-private fun TutorActivityCodeTracerFields.tracedText(pause: Pause): String =
+private fun PlayableLibraryStepActivityContentCodeTracerFields.tracedText(pause: Pause): String =
     trace
         .getOrNull(pause.step.toInt())
         ?.propertyValues
@@ -434,7 +434,7 @@ private fun CodeTracerExplain(checked: ActivityChecked) {
     PredictionLog(predictionResults(fields, checked.answer.assignmentPairs.orEmpty()))
 }
 
-private fun TutorActivityCodeTracerFields.isRightOption(
+private fun PlayableLibraryStepActivityContentCodeTracerFields.isRightOption(
     pause: Pause,
     optionId: String,
 ): Boolean {
@@ -447,7 +447,7 @@ private fun TutorActivityCodeTracerFields.isRightOption(
 }
 
 private fun predictionResults(
-    fields: TutorActivityCodeTracerFields,
+    fields: PlayableLibraryStepActivityContentCodeTracerFields,
     predictions: Map<String, String>,
 ): List<PauseResult> =
     fields.pauses.withIndex().mapNotNull { indexed ->

@@ -237,5 +237,3 @@ data class ActivityFrame(
     val practice: com.zoonk.api.models.ActivityPractice? = null,
     @kotlinx.serialization.Transient val hasSupportedCanvas: Boolean = true,
 )
-
-fun canvasOwnsAnswer(template: String): Boolean = template == "guessReveal"
