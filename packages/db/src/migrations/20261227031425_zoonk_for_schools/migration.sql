@@ -20,6 +20,7 @@ CREATE TYPE "DeliveryState" AS ENUM('waiting', 'sending', 'sent', 'unreached', '
 CREATE TYPE "EnrollmentKind" AS ENUM('main', 'extra');
 CREATE TYPE "PersonNoteArea" AS ENUM('notes', 'health');
 CREATE TYPE "ReceiptOutcome" AS ENUM('done', 'refused', 'held');
+CREATE TYPE "ResultTallyAbout" AS ENUM('whole', 'skill', 'question', 'point');
 CREATE TYPE "SchoolAction" AS ENUM('see', 'change');
 CREATE TYPE "SchoolImportState" AS ENUM('reading', 'asking', 'saved', 'undone');
 CREATE TYPE "SchoolKeyKind" AS ENUM('board', 'classCode', 'card', 'pictures', 'invitation', 'reply');
@@ -137,6 +138,8 @@ CREATE TABLE "assignments" (
 	"due_at" timestamp(3),
 	"rules" jsonb DEFAULT '{}' NOT NULL,
 	"results_at" timestamp(3),
+	"round_test_id" uuid,
+	"round_revision" integer,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
@@ -485,6 +488,36 @@ CREATE TABLE "record_holds" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "record_holds" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "result_tallies" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
+	"grade_key" text NOT NULL,
+	"subject_key" text NOT NULL,
+	"month" date,
+	"round_test_id" uuid,
+	"about" "ResultTallyAbout" NOT NULL,
+	"about_key" text DEFAULT '' NOT NULL,
+	"students" integer NOT NULL,
+	"asked" integer DEFAULT 0 NOT NULL,
+	"right" integer DEFAULT 0 NOT NULL,
+	"levels" integer[] DEFAULT '{}'::integer[] NOT NULL,
+	"up" integer DEFAULT 0 NOT NULL,
+	"down" integer DEFAULT 0 NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+ALTER TABLE "result_tallies" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "round_tests" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
+	"round_id" uuid NOT NULL,
+	"grade_key" text NOT NULL,
+	"subject_key" text NOT NULL,
+	"content" jsonb NOT NULL,
+	"rules" jsonb DEFAULT '{}' NOT NULL,
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+ALTER TABLE "round_tests" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "school_agreements" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -765,6 +798,20 @@ CREATE TABLE "term_results" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "term_results" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "test_rounds" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
+	"title" text NOT NULL,
+	"first_day" date,
+	"last_day" date,
+	"for_school_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+	"before_id" uuid,
+	"given_at" timestamp(3),
+	"revision" integer DEFAULT 0 NOT NULL,
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+ALTER TABLE "test_rounds" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "training_lessons" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -857,6 +904,7 @@ CREATE UNIQUE INDEX "absences_school_id_id_key" ON "absences" ("school_id","id")
 CREATE INDEX "assignments_class_id_created_at_idx" ON "assignments" ("class_id","created_at");
 CREATE INDEX "assignments_class_subject_id_due_at_idx" ON "assignments" ("class_subject_id","due_at");
 CREATE UNIQUE INDEX "assignments_next_lesson_key" ON "assignments" ("class_subject_id","lesson_id") WHERE ((given_by_id IS NULL) AND (lesson_id IS NOT NULL));
+CREATE UNIQUE INDEX "assignments_class_subject_id_round_test_id_key" ON "assignments" ("class_subject_id","round_test_id");
 CREATE UNIQUE INDEX "assignments_school_id_class_id_id_key" ON "assignments" ("school_id","class_id","id");
 CREATE UNIQUE INDEX "assignments_school_id_id_key" ON "assignments" ("school_id","id");
 CREATE INDEX "attendance_marks_enrollment_id_idx" ON "attendance_marks" ("enrollment_id");
@@ -921,6 +969,9 @@ CREATE INDEX "reading_texts_language_level_idx" ON "reading_texts" ("language","
 CREATE UNIQUE INDEX "reading_texts_school_id_key_key" ON "reading_texts" ("school_id","key");
 CREATE INDEX "record_holds_person_id_idx" ON "record_holds" ("person_id");
 CREATE INDEX "record_holds_school_id_until_idx" ON "record_holds" ("school_id","until");
+CREATE INDEX "result_tallies_school_id_month_idx" ON "result_tallies" ("school_id","month");
+CREATE INDEX "result_tallies_school_id_round_test_id_idx" ON "result_tallies" ("school_id","round_test_id");
+CREATE UNIQUE INDEX "round_tests_round_id_grade_key_subject_key_key" ON "round_tests" ("round_id","grade_key","subject_key");
 CREATE UNIQUE INDEX "school_agreements_school_id_version_key" ON "school_agreements" ("school_id","version");
 CREATE INDEX "school_agreements_waiting_idx" ON "school_agreements" ("created_at") WHERE ((checked_at IS NULL) AND (refused_at IS NULL));
 CREATE UNIQUE INDEX "school_classes_school_id_id_key" ON "school_classes" ("school_id","id");
@@ -978,6 +1029,7 @@ CREATE INDEX "teaching_plans_item_ids_idx" ON "teaching_plans" USING gin ("item_
 CREATE UNIQUE INDEX "teaching_plans_version_key" ON "teaching_plans" ("school_id","items_key","stage","language","version") NULLS NOT DISTINCT;
 CREATE INDEX "term_results_class_id_idx" ON "term_results" ("class_id");
 CREATE UNIQUE INDEX "term_results_place_key" ON "term_results" ("enrollment_id","class_subject_id","term_key") NULLS NOT DISTINCT;
+CREATE UNIQUE INDEX "test_rounds_school_id_id_key" ON "test_rounds" ("school_id","id");
 CREATE UNIQUE INDEX "training_lessons_person_id_lesson_id_key" ON "training_lessons" ("person_id","lesson_id");
 CREATE INDEX "training_lessons_school_id_person_id_idx" ON "training_lessons" ("school_id","person_id");
 CREATE INDEX "work_answers_assignment_id_question_key_idx" ON "work_answers" ("assignment_id","question_key");
@@ -1024,6 +1076,7 @@ ALTER TABLE "message_deliveries" ADD CONSTRAINT "message_deliveries_school_id_pe
 ALTER TABLE "person_notes" ADD CONSTRAINT "person_notes_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "record_holds" ADD CONSTRAINT "record_holds_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "record_holds" ADD CONSTRAINT "record_holds_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "round_tests" ADD CONSTRAINT "round_tests_school_id_round_id_fkey" FOREIGN KEY ("school_id","round_id") REFERENCES "test_rounds"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_agreements" ADD CONSTRAINT "school_agreements_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "school_classes" ADD CONSTRAINT "school_classes_school_id_year_id_fkey" FOREIGN KEY ("school_id","year_id") REFERENCES "school_years"("school_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "school_consents" ADD CONSTRAINT "school_consents_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1057,6 +1110,7 @@ ALTER TABLE "schools" ADD CONSTRAINT "schools_official_school_id_fkey" FOREIGN K
 ALTER TABLE "schools" ADD CONSTRAINT "schools_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "term_results" ADD CONSTRAINT "term_results_school_id_class_id_class_subject_id_fkey" FOREIGN KEY ("school_id","class_id","class_subject_id") REFERENCES "class_subjects"("school_id","class_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "term_results" ADD CONSTRAINT "term_results_school_id_class_id_enrollment_id_fkey" FOREIGN KEY ("school_id","class_id","enrollment_id") REFERENCES "enrollments"("school_id","class_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "test_rounds" ADD CONSTRAINT "test_rounds_school_id_before_id_fkey" FOREIGN KEY ("school_id","before_id") REFERENCES "test_rounds"("school_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "training_lessons" ADD CONSTRAINT "training_lessons_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "work_answers" ADD CONSTRAINT "work_answers_school_id_assignment_id_work_id_person_id_fkey" FOREIGN KEY ("school_id","assignment_id","work_id","person_id") REFERENCES "works"("school_id","assignment_id","id","person_id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "works" ADD CONSTRAINT "works_school_id_class_id_assignment_id_fkey" FOREIGN KEY ("school_id","class_id","assignment_id") REFERENCES "assignments"("school_id","class_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -1136,6 +1190,9 @@ SELECT protect_school_table('enrollments');
 SELECT protect_school_table('class_sessions');
 SELECT protect_school_table('own_lessons');
 SELECT protect_school_table('assignments');
+SELECT protect_school_table('test_rounds');
+SELECT protect_school_table('round_tests');
+SELECT protect_school_table('result_tallies');
 SELECT protect_school_table('works');
 SELECT protect_school_table('work_answers');
 SELECT protect_school_table('masteries');

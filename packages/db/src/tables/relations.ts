@@ -1393,6 +1393,16 @@ export const relations = defineRelations(tables, (r) => ({
   restoreKeys: {
     session: r.one.sessions({ from: r.restoreKeys.sessionId, optional: false, to: r.sessions.id }),
   },
+  resultTallies: {
+    school: r.one.schools({ from: r.resultTallies.schoolId, optional: false, to: r.schools.id }),
+  },
+  roundTests: {
+    round: r.one.testRounds({
+      from: [r.roundTests.schoolId, r.roundTests.roundId],
+      optional: false,
+      to: [r.testRounds.schoolId, r.testRounds.id],
+    }),
+  },
   savedLessons: {
     user: r.one.users({ from: r.savedLessons.userId, optional: false, to: r.users.id }),
   },
@@ -1917,6 +1927,17 @@ export const relations = defineRelations(tables, (r) => ({
   testOuts: {
     goal: r.one.goals({ from: r.testOuts.goalId, optional: false, to: r.goals.id }),
     user: r.one.users({ from: r.testOuts.userId, optional: false, to: r.users.id }),
+  },
+  testRounds: {
+    before: r.one.testRounds({
+      from: [r.testRounds.schoolId, r.testRounds.beforeId],
+      to: [r.testRounds.schoolId, r.testRounds.id],
+    }),
+    school: r.one.schools({ from: r.testRounds.schoolId, optional: false, to: r.schools.id }),
+    tests: r.many.roundTests({
+      from: [r.testRounds.schoolId, r.testRounds.id],
+      to: [r.roundTests.schoolId, r.roundTests.roundId],
+    }),
   },
   trainingLessons: {
     person: r.one.schoolPeople({

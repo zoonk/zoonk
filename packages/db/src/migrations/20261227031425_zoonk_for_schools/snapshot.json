@@ -2,8 +2,8 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "1ccfcb12-d5b5-4a0c-a20a-88a76be59d49",
-  "prevIds": ["6c76ed5e-d160-47bf-9324-dda01ff37ee9"],
+  "id": "24aa433c-0dae-4c04-9380-3441474d2214",
+  "prevIds": ["437ab18c-1ae9-4516-b885-a5122c60ccfa"],
   "footprints": [
     {
       "statementType": "create_enum",
@@ -211,6 +211,17 @@
         "n|enum|public.ReceiptOutcome",
         "e|enum|public.ReceiptOutcome",
         "n|type|public.ReceiptOutcome"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "ResultTallyAbout"],
+      "writes": [
+        "s|enum|public.ResultTallyAbout",
+        "n|enum|public.ResultTallyAbout",
+        "e|enum|public.ResultTallyAbout",
+        "n|type|public.ResultTallyAbout"
       ],
       "reads": ["n|sch|public"]
     },
@@ -691,6 +702,32 @@
     },
     {
       "statementType": "create_table",
+      "statementTarget": ["table", "public", "result_tallies"],
+      "writes": [
+        "s|tbl|public.result_tallies",
+        "n|tbl|public.result_tallies",
+        "e|tbl|public.result_tallies",
+        "n|rel|public.result_tallies",
+        "n|type|public.result_tallies",
+        "n|rel|public.result_tallies_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.ResultTallyAbout"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "round_tests"],
+      "writes": [
+        "s|tbl|public.round_tests",
+        "n|tbl|public.round_tests",
+        "e|tbl|public.round_tests",
+        "n|rel|public.round_tests",
+        "n|type|public.round_tests",
+        "n|rel|public.round_tests_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
       "statementTarget": ["table", "public", "school_agreements"],
       "writes": [
         "s|tbl|public.school_agreements",
@@ -920,6 +957,19 @@
         "n|rel|public.term_results",
         "n|type|public.term_results",
         "n|rel|public.term_results_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "test_rounds"],
+      "writes": [
+        "s|tbl|public.test_rounds",
+        "n|tbl|public.test_rounds",
+        "e|tbl|public.test_rounds",
+        "n|rel|public.test_rounds",
+        "n|type|public.test_rounds",
+        "n|rel|public.test_rounds_pkey"
       ],
       "reads": ["n|sch|public"]
     },
@@ -1447,6 +1497,27 @@
         "n|sch|public",
         "n|col|public.assignments.class_subject_id",
         "n|col|public.assignments.lesson_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "assignments",
+        "assignments_class_subject_id_round_test_id_key"
+      ],
+      "writes": [
+        "s|idx|public.assignments_class_subject_id_round_test_id_key",
+        "n|idx|public.assignments_class_subject_id_round_test_id_key",
+        "e|idx|public.assignments_class_subject_id_round_test_id_key",
+        "n|rel|public.assignments_class_subject_id_round_test_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public",
+        "n|col|public.assignments.class_subject_id",
+        "n|col|public.assignments.round_test_id"
       ]
     },
     {
@@ -2567,6 +2638,70 @@
       "statementTarget": [
         "index",
         "public",
+        "result_tallies",
+        "result_tallies_school_id_month_idx"
+      ],
+      "writes": [
+        "s|idx|public.result_tallies_school_id_month_idx",
+        "n|idx|public.result_tallies_school_id_month_idx",
+        "e|idx|public.result_tallies_school_id_month_idx",
+        "n|rel|public.result_tallies_school_id_month_idx"
+      ],
+      "reads": [
+        "n|tbl|public.result_tallies",
+        "n|sch|public",
+        "n|col|public.result_tallies.school_id",
+        "n|col|public.result_tallies.month"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "result_tallies",
+        "result_tallies_school_id_round_test_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.result_tallies_school_id_round_test_id_idx",
+        "n|idx|public.result_tallies_school_id_round_test_id_idx",
+        "e|idx|public.result_tallies_school_id_round_test_id_idx",
+        "n|rel|public.result_tallies_school_id_round_test_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.result_tallies",
+        "n|sch|public",
+        "n|col|public.result_tallies.school_id",
+        "n|col|public.result_tallies.round_test_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "round_tests",
+        "round_tests_round_id_grade_key_subject_key_key"
+      ],
+      "writes": [
+        "s|idx|public.round_tests_round_id_grade_key_subject_key_key",
+        "n|idx|public.round_tests_round_id_grade_key_subject_key_key",
+        "e|idx|public.round_tests_round_id_grade_key_subject_key_key",
+        "n|rel|public.round_tests_round_id_grade_key_subject_key_key"
+      ],
+      "reads": [
+        "n|tbl|public.round_tests",
+        "n|sch|public",
+        "n|col|public.round_tests.round_id",
+        "n|col|public.round_tests.grade_key",
+        "n|col|public.round_tests.subject_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "school_agreements",
         "school_agreements_school_id_version_key"
       ],
@@ -3478,6 +3613,22 @@
         "n|col|public.term_results.enrollment_id",
         "n|col|public.term_results.class_subject_id",
         "n|col|public.term_results.term_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "test_rounds", "test_rounds_school_id_id_key"],
+      "writes": [
+        "s|idx|public.test_rounds_school_id_id_key",
+        "n|idx|public.test_rounds_school_id_id_key",
+        "e|idx|public.test_rounds_school_id_id_key",
+        "n|rel|public.test_rounds_school_id_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.test_rounds",
+        "n|sch|public",
+        "n|col|public.test_rounds.school_id",
+        "n|col|public.test_rounds.id"
       ]
     },
     {
@@ -4460,6 +4611,27 @@
     },
     {
       "statementType": "create_fk",
+      "statementTarget": ["table", "public", "round_tests"],
+      "writes": [
+        "s|fk|public.round_tests.round_tests_school_id_round_id_fkey",
+        "n|fk|public.round_tests.round_tests_school_id_round_id_fkey",
+        "e|fk|public.round_tests.round_tests_school_id_round_id_fkey",
+        "n|con|public.round_tests.round_tests_school_id_round_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.round_tests",
+        "n|sch|public",
+        "n|tbl|public.test_rounds",
+        "n|sch|public",
+        "n|col|public.round_tests.school_id",
+        "n|col|public.round_tests.round_id",
+        "n|col|public.test_rounds.school_id",
+        "n|col|public.test_rounds.id",
+        "e|uniqueness|public.test_rounds.id.school_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
       "statementTarget": ["table", "public", "school_agreements"],
       "writes": [
         "s|fk|public.school_agreements.school_agreements_school_id_fkey",
@@ -5171,6 +5343,27 @@
     },
     {
       "statementType": "create_fk",
+      "statementTarget": ["table", "public", "test_rounds"],
+      "writes": [
+        "s|fk|public.test_rounds.test_rounds_school_id_before_id_fkey",
+        "n|fk|public.test_rounds.test_rounds_school_id_before_id_fkey",
+        "e|fk|public.test_rounds.test_rounds_school_id_before_id_fkey",
+        "n|con|public.test_rounds.test_rounds_school_id_before_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.test_rounds",
+        "n|sch|public",
+        "n|tbl|public.test_rounds",
+        "n|sch|public",
+        "n|col|public.test_rounds.school_id",
+        "n|col|public.test_rounds.before_id",
+        "n|col|public.test_rounds.school_id",
+        "n|col|public.test_rounds.id",
+        "e|uniqueness|public.test_rounds.id.school_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
       "statementTarget": ["table", "public", "training_lessons"],
       "writes": [
         "s|fk|public.training_lessons.training_lessons_school_id_person_id_fkey",
@@ -5516,6 +5709,24 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "name": "result_tallies",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "round_tests",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "name": "school_agreements",
         "isRlsEnabled": true,
         "entityType": "tables"
@@ -5665,6 +5876,15 @@
       "row": {
         "schema": "public",
         "name": "term_results",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "test_rounds",
         "isRlsEnabled": true,
         "entityType": "tables"
       }
@@ -5868,6 +6088,15 @@
         "schema": "public",
         "name": "ReceiptOutcome",
         "values": ["done", "refused", "held"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ResultTallyAbout",
+        "values": ["whole", "skill", "question", "point"],
         "entityType": "enums"
       }
     },
@@ -7566,6 +7795,38 @@
         "table": "assignments",
         "name": "results_at",
         "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "round_test_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "round_revision",
+        "type": "integer",
         "typeSchema": null,
         "notNull": false,
         "dimensions": 0,
@@ -12043,6 +12304,390 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "result_tallies",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "school_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "((current_setting('app.school_id'::text))::uuid)",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "grade_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "subject_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "round_test_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "about",
+        "type": "ResultTallyAbout",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "about_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "students",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "asked",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "right",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "levels",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "up",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "down",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "updated_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "school_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "((current_setting('app.school_id'::text))::uuid)",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "round_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "grade_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "subject_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "rules",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "created_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "updated_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "school_agreements",
         "name": "id",
         "type": "uuid",
@@ -15659,6 +16304,182 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "test_rounds",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "school_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "((current_setting('app.school_id'::text))::uuid)",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "first_day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "last_day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "for_school_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "before_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "given_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "revision",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "created_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "test_rounds",
+        "name": "updated_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "training_lessons",
         "name": "id",
         "type": "uuid",
@@ -17285,6 +18106,36 @@
         ],
         "isUnique": true,
         "where": "((given_by_id IS NULL) AND (lesson_id IS NOT NULL))",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "assignments_class_subject_id_round_test_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "class_subject_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "round_test_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
         "with": "",
         "method": "btree",
         "entityType": "indexes"
@@ -19151,6 +20002,103 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "result_tallies",
+        "name": "result_tallies_school_id_month_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "school_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "month",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "result_tallies",
+        "name": "result_tallies_school_id_round_test_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "school_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "round_test_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "round_tests_round_id_grade_key_subject_key_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "round_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "grade_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "subject_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "school_agreements",
         "name": "school_agreements_school_id_version_key",
         "nameExplicit": true,
@@ -20714,6 +21662,36 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "test_rounds",
+        "name": "test_rounds_school_id_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "school_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "training_lessons",
         "name": "training_lessons_person_id_lesson_id_key",
         "nameExplicit": true,
@@ -21713,6 +22691,22 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "round_tests",
+        "name": "round_tests_school_id_round_id_fkey",
+        "nameExplicit": true,
+        "columns": ["school_id", "round_id"],
+        "schemaTo": "public",
+        "tableTo": "test_rounds",
+        "columnsTo": ["school_id", "id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "school_agreements",
         "name": "school_agreements_school_id_fkey",
         "nameExplicit": true,
@@ -22273,6 +23267,22 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "test_rounds",
+        "name": "test_rounds_school_id_before_id_fkey",
+        "nameExplicit": true,
+        "columns": ["school_id", "before_id"],
+        "schemaTo": "public",
+        "tableTo": "test_rounds",
+        "columnsTo": ["school_id", "id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "training_lessons",
         "name": "training_lessons_school_id_person_id_fkey",
         "nameExplicit": true,
@@ -22645,6 +23655,28 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "result_tallies",
+        "name": "result_tallies_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "round_tests",
+        "name": "round_tests_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "school_agreements",
         "name": "school_agreements_pkey",
         "columns": ["id"],
@@ -22843,6 +23875,17 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "test_rounds",
+        "name": "test_rounds_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "training_lessons",
         "name": "training_lessons_pkey",
         "columns": ["id"],
@@ -22920,6 +23963,7 @@
           "product",
           "organization",
           "mind_map",
+          "lesson_icon",
           "brand_page",
           "brand_document",
           "brand_opening",

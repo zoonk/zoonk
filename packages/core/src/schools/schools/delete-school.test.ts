@@ -219,6 +219,16 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
       .insert(tables.trainingLessons)
       .values({ ...about, courseId: randomUUID(), lessonId: randomUUID(), version: 1 });
 
+    const round = await client
+      .insert(tables.testRounds)
+      .values({ title: "March test" })
+      .returning({ id: tables.testRounds.id })
+      .then(foundRow);
+
+    const subject = { gradeKey: "6", subjectKey: "math" };
+    await client.insert(tables.roundTests).values({ ...subject, content: {}, roundId: round.id });
+    await client.insert(tables.resultTallies).values({ ...subject, about: "whole", students: 5 });
+
     await oweSchoolWork(client, {
       dueAt: new Date("2099-01-01"),
       kind: "tellAbsence",

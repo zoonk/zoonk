@@ -16,6 +16,8 @@ export const RECORD_TABLES = [
   "attendance_rolls",
   "attendance_marks",
   "absences",
+  "test_rounds",
+  "round_tests",
   "assignments",
   "reading_texts",
   "works",
@@ -53,5 +55,5 @@ export const PRIVATE_TABLES = [
   "message_deliveries",
 ] as const satisfies readonly RecordTable[];
 
-/** Not a record: a list on its way in, gone in days, and what a device sent twice. */
-export const NOT_RECORDS = ["school_imports", "school_receipts"] as const;
+/** Not a record: a list on its way in, gone in days, what a device sent twice, and counts of what's here already. */
+export const NOT_RECORDS = ["result_tallies", "school_imports", "school_receipts"] as const;

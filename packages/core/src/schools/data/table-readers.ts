@@ -38,6 +38,7 @@ export const TABLE_READERS: Record<
   person_notes: (db, page) => db.query.personNotes.findMany(page),
   reading_texts: (db, page) => db.query.readingTexts.findMany(page),
   record_holds: (db, page) => db.query.recordHolds.findMany(page),
+  round_tests: (db, page) => db.query.roundTests.findMany(page),
   school_classes: (db, page) => db.query.schoolClasses.findMany(page),
   school_consents: (db, page) => db.query.schoolConsents.findMany(page),
   school_history: (db, page) => db.query.schoolHistories.findMany(page),
@@ -53,6 +54,7 @@ export const TABLE_READERS: Record<
   school_years: (db, page) => db.query.schoolYears.findMany(page),
   teaching_plans: (db, page) => db.query.teachingPlans.findMany(page),
   term_results: (db, page) => db.query.termResults.findMany(page),
+  test_rounds: (db, page) => db.query.testRounds.findMany(page),
   // Whose it is and how long it took. An open lesson's answers are its teacher's alone.
   training_lessons: (db, page) =>
     db.query.trainingLessons.findMany({ ...page, columns: { place: false } }),
