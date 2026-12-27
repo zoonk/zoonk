@@ -41,6 +41,7 @@ final class DrawnPlayer {
   @ObservationIgnored private var task: Task<Void, Never>?
   /// A drag is no tap, so the lesson hears here that the learner acted.
   @ObservationIgnored var touched: (@MainActor () -> Void)?
+  @ObservationIgnored var finished: (@MainActor () -> Void)?
 
   /// Done on an earlier visit.
   let isPast: Bool
@@ -253,6 +254,8 @@ final class DrawnPlayer {
       screen = .trying(trying)
     default: break
     }
+
+    if isDone { finished?() }
   }
 
   private func touch() {
@@ -320,6 +323,8 @@ final class DrawnPlayer {
         Sounds.shared.play(.right, silent: !soundsEnabled)
       }
     }
+
+    if isDone { finished?() }
   }
 }
 

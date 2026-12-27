@@ -9,6 +9,14 @@ extension LessonStep {
     if case .explanation(let content) = content { content.drawn } else { nil }
   }
 
+  /// Something happens on this explanation before the lesson goes on: a drawing or a tool.
+  package var isPlayed: Bool {
+    switch drawnExplanation {
+    case .watch, .attempt, .tool: true
+    case .still, .uses, nil: false
+    }
+  }
+
   public var drawnBoard: DrawnBoard? {
     if case .activity(let content) = content { content.drawn } else { nil }
   }

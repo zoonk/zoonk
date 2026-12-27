@@ -43,7 +43,7 @@ public struct TimelineFields: Decodable, Hashable, Sendable {
   }
 
   /// How far from its date an event may be put, as a part of the whole line.
-  private static let closeShare = 0.08
+  private static let closeShare = 0.05
 
   /// Which way to go from a guess that isn't close enough, nil when it is. On a phone a finger can't
   /// hit a year, so close is right as long as nothing else comes between.

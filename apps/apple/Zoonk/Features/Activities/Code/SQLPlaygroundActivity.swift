@@ -505,7 +505,7 @@ private struct SQLTables: View {
           .frame(width: spare.map { $0 + (needed[index] ?? 0) })
       }
     }
-    .environment(\.sqlCells, tables.count > 1 ? .tight : .roomy)
+    .environment(\.sqlCells, spare != nil ? .inRow : tables.count > 1 ? .tight : .roomy)
     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     .background {
@@ -537,8 +537,11 @@ private struct SQLTables: View {
 private struct SQLCells {
   static let roomy = Self(inset: 12, row: 8, header: 6)
   static let tight = Self(inset: 10, row: 4, header: 4)
+  /// Beside another table they all have their room, so nothing scrolls.
+  static let inRow = Self(inset: 10, row: 4, header: 4, fits: true)
 
   let inset, row, header: CGFloat
+  var fits = false
 }
 
 extension EnvironmentValues {
@@ -621,8 +624,12 @@ private struct SQLRowsTable: View {
   @Environment(\.sqlCells) private var cells
 
   var body: some View {
-    let table = HorizontalScroll(keyboardScroll: true) {
-      grid
+    let table = Group {
+      if cells.fits {
+        grid.frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        HorizontalScroll(keyboardScroll: true) { grid }
+      }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(caption)

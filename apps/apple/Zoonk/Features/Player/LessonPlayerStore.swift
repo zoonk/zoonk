@@ -88,7 +88,6 @@ final class LessonPlayerStore {
   /// What a drawn lesson's screens and map are drawn from.
   private(set) var drawing: DrawingStage?
   @ObservationIgnored private var drawnPlayers: [String: DrawnPlayer] = [:]
-  private var watchedTools: Set<String> = []
   private var placings: [String: DrawnPlacing] = [:]
   private var deferredChange: String?
   private(set) var state: LessonPlayerState? {
@@ -455,7 +454,6 @@ final class LessonPlayerStore {
       drawing = lesson.drawing.map { DrawingStage(DrawingBook($0)) }
     }
     drawnPlayers = [:]
-    watchedTools = []
     placings = [:]
     originalPractice = nil
     heldForRun = []
@@ -823,21 +821,20 @@ final class LessonPlayerStore {
   func drawnPlayer(for step: LessonStep) -> DrawnPlayer? {
     if let kept = drawnPlayers[step.id] { return kept }
     guard let drawing else { return nil }
-    let player = DrawnPlayer(step, isPast: state?.isPassed(step.id) == true, book: drawing.book)
+    let player = DrawnPlayer(step, isPast: state?.hasPlayed(step.id) == true, book: drawing.book)
     player?.touched = { [weak self] in self?.act() }
+    player?.finished = { [weak self] in self?.played(step) }
     drawnPlayers[step.id] = player
     return player
   }
 
-  /// Whether the tool on this screen did its thing, now or on an earlier visit.
-  func hasWatched(_ step: LessonStep) -> Bool {
-    watchedTools.contains(step.id) || state?.isPassed(step.id) == true
-  }
-
-  func watched(_ step: LessonStep) {
-    guard !hasWatched(step) else { return }
+  /// The drawing or the tool on this screen did its thing, and opens as it ended from now on.
+  func played(_ step: LessonStep) {
+    guard state?.hasPlayed(step.id) == false else { return }
     act()
-    watchedTools.insert(step.id)
+    workedHere.insert(step.id)
+    state?.play(step.id)
+    savePlace()
   }
 
   func placing(on step: LessonStep) -> DrawnPlacing? {
@@ -845,7 +842,9 @@ final class LessonPlayerStore {
     guard case .activity(let content) = step.content, let board = content.drawn,
       let fields = try? content.fields(as: CategorizeFields.self)
     else { return nil }
-    return DrawnPlacing(board, fields: fields, isDone: state?.results[step.id] != nil)
+    return DrawnPlacing(
+      board, fields: fields, isDone: state?.results[step.id] != nil,
+      saved: state?.drafts[step.id]?.work[DrawnPlacing.draftKey])
   }
 
   /// The last one in its place answers the board.
@@ -854,17 +853,21 @@ final class LessonPlayerStore {
       let isRight = placing.tap(groupId)
     else { return }
     act()
+    workedHere.insert(step.id)
     placings[step.id] = placing
+    state?.editPractice(work: placing.draft)
     Sounds.shared.play(isRight ? .right : .select, silent: !soundsEnabled)
 
     if let answer = placing.answer {
       state?.select(.activity(answer), for: step.id)
+      savePlace()
       Task { await check() }
     } else {
+      savePlace()
       announcePolitely(
         placing.inHand.map {
           isRight
-            ? "\($0.ask) \($0.text)"
+            ? "\(LessonRichText.spoken($0.ask)) \(LessonRichText.spoken($0.text))"
             : String(localized: "Not quite: \(LessonRichText.spoken($0.why))", table: "Activities")
         } ?? "")
     }

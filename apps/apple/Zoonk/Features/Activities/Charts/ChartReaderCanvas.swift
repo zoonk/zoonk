@@ -295,6 +295,10 @@ struct ChartReaderCanvas: View {
         "A line chart of \(fields.yLabel) by \(fields.xLabel), from \(ActivityNumberFormat.format(first?.y ?? 0, unit: fields.yUnit)) at \(formatX(first?.x ?? 0)) to \(ActivityNumberFormat.format(last?.y ?? 0, unit: fields.yUnit)) at \(formatX(last?.x ?? 0)).",
       table: "ActivitiesCharts")
 
+    let ends = shownSpans.flatMap { span in
+      [span.from, span.to].map { "\(formatX($0)): \(amount(at: $0))." }
+    }
+
     let spans = measuredSpans.compactMap { span in
       measureText(span).map { change in
         String(
@@ -303,7 +307,7 @@ struct ChartReaderCanvas: View {
       }
     }
 
-    return ([line] + spans).joinedSentences()
+    return ([line] + ends + spans).joinedSentences()
   }
 }
 

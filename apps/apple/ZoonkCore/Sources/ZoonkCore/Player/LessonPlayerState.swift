@@ -160,6 +160,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private var enteredPractice: Set<String> = []
   public private(set) var drafts: [String: PracticeDraft] = [:]
   public private(set) var practicingAgain = false
+  /// Explanations whose drawing or tool already did its thing.
+  private var played: Set<String> = []
   private var retry: LessonPlace.Retry?
 
   public mutating func keepRetry(from place: LessonPlace) {
@@ -173,6 +175,20 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       || !showsPracticeFirst(step) ? .exercise : .bridge
   }
 
+  /// The view a place keeps: a drawn lesson's endings keep what was tapped, as a practice does.
+  private var keptView: LessonPlace.PracticeView? {
+    guard let step = currentStep, step.drawnBoard != nil else { return practiceView }
+    return results[step.id] == nil ? .exercise : nil
+  }
+
+  public func hasPlayed(_ stepId: String) -> Bool {
+    played.contains(stepId) || passed.contains(stepId)
+  }
+
+  public mutating func play(_ stepId: String) {
+    played.insert(stepId)
+  }
+
   /// Whether a practice has something to watch or read before the work.
   private func showsPracticeFirst(_ step: LessonStep) -> Bool {
     if case .activity(let content) = step.content {
@@ -183,13 +199,16 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   public mutating func startPractice(draft: PracticeDraft? = nil, now: Date = .now) {
-    guard let step = currentStep, let practice = step.practice, phase == .playing else { return }
+    guard let step = currentStep, step.practice != nil || step.drawnBoard != nil,
+      phase == .playing
+    else { return }
     enteredPractice.insert(step.id)
     stepStartedAt = now
     if let draft {
       drafts[step.id] = draft
-      answers[step.id] = draft.answer.map(LessonAnswer.activity)
-      revealed[step.id] = min(practice.hints.count, draft.shown)
+      answers[step.id] =
+        step.handsOn?.answersOnTouch == true ? nil : draft.answer.map(LessonAnswer.activity)
+      revealed[step.id] = min(step.practice?.hints.count ?? 0, draft.shown)
       if draft.shown > 0 { usedHint(on: step.id) }
     }
   }
@@ -243,7 +262,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   public mutating func editPractice(work: [String: String]? = nil) {
-    guard practiceView == .exercise, phase == .playing, let id = currentStep?.id
+    guard keptView == .exercise, phase == .playing, let id = currentStep?.id
     else { return }
     let prior = drafts[id]
     let answer: ActivityAnswer? = if case .activity(let value) = answers[id] { value } else { nil }
@@ -455,8 +474,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     return queue.firstIndex(of: id) == index
       ? passed.contains(id) : firstAttempts[id] != nil && results[id] != nil
   }
-
-  public func isPassed(_ stepId: String) -> Bool { passed.contains(stepId) }
 
   /// After a refused finish, Continue stops only at what the run still needs, except through
   /// "I know this", whose every check counts.
@@ -1194,6 +1211,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     reviewing = hasAttempt(at: newPosition)
     phase = reviewing ? .feedback : .playing
+    // One touch is the whole answer there and was checked at once, so what's left of it is a miss.
+    if !reviewing, steps[id]?.handsOn?.answersOnTouch == true { answers[id] = nil }
     if quickCheck == nil {
       passed.formUnion(queue.prefix(newPosition))
     }
@@ -1667,9 +1686,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       place.draft = previous.draft
       return place
     }
-    if let practiceView, phase != .map {
+    if let keptView, phase != .map {
       place.round = isSecondTry ? 1 : 0
-      place.view = practicingAgain ? .debrief : practiceView
+      place.view = practicingAgain ? .debrief : keptView
       if place.view == .exercise { place.draft = drafts[id] }
     }
     return place
@@ -1692,6 +1711,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
         if let shown = revealed[id] ?? (currentStep?.id == id ? 1 : nil) {
           place.examples.append(.init(shown: shown, stepId: id))
         }
+      case .explanation where played.contains(id):
+        place.examples.append(.init(shown: 1, stepId: id))
       case .typedAnswer where results[id]?.isSampleAnswer == true:
         place.samples.append(id)
       default: break
@@ -1721,6 +1742,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
     for example in place.examples where !protected.contains(example.stepId) {
       let id = example.stepId
+      if steps[id]?.isPlayed == true { played.insert(id) }
       guard case .workedExample(let content) = steps[id]?.content,
         example.shown > 0
       else { continue }

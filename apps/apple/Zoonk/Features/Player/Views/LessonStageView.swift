@@ -824,7 +824,7 @@ struct LessonActionBar: View {
       return PrimaryAction(plays: player.press, isDisabled: player.isBusy)
     }
 
-    if step.shownTool != nil, !store.hasWatched(step) {
+    if step.shownTool != nil, !state.hasPlayed(step.id) {
       return PrimaryAction(
         action: .continueLesson, title: Self.continueTitle, isDisabled: true)
     }

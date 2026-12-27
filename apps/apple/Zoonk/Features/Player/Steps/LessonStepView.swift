@@ -78,8 +78,8 @@ struct LessonStepView: View {
         DrawnExplanationView(
           drawn: drawn, title: content.title, player: player, part: part,
           soundsEnabled: store.soundsEnabled, explore: content.explore,
-          isWatched: store.hasWatched(step)
-        ) { store.watched(step) }
+          isWatched: state.hasPlayed(step.id)
+        ) { store.played(step) }
       } else if let applied {
         ExplanationStepView(step: step, content: content, part: part, applied: applied)
           .environment(store.work(for: applied.changeId, round: 0))

@@ -32,6 +32,26 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertNil(state.missedTry, "the next touch clears it")
   }
 
+  func testAWrongTouchNeverComesBackAsAPickedAnswer() throws {
+    let json = """
+      [{"kind":"activity","position":0,"id":"tool","content":{"template":"notationPlayer",
+        "prompt":"Listen","fields":{},"check":{"kind":"choice","question":"How do they move?",
+        "options":[{"id":"a","text":"By steps","isCorrect":true,"reason":"Yes"},
+          {"id":"b","text":"By leaps","isCorrect":false,"reason":"A leap skips notes."}]},
+        "practice":{"bridge":{"title":"A tune","text":"Hear it"},"hints":[{"text":"A"},{"text":"B"}]}}}]
+      """
+    let steps = try JSONDecoder().decode([LessonStep].self, from: Data(json.utf8))
+    var state = LessonPlayerState(lessonId: "lesson", steps: steps)
+    state.continueLesson()
+    state.select(.activity(.choice(optionId: "b")), for: "tool")
+    let place = try JSONEncoder().encode(XCTUnwrap(state.place()))
+
+    var reopened = LessonPlayerState(lessonId: "lesson", steps: steps)
+    reopened.resume(from: [], place: try JSONDecoder().decode(LessonPlace.self, from: place))
+    XCTAssertEqual(reopened.practiceView, .exercise)
+    XCTAssertNil(reopened.currentAnswer)
+  }
+
   /// A lesson that already ran the program for the learner opens the try on the work, and offers
   /// nothing to read again before it's made.
   func testATryOpensOnTheWorkOnceTheLessonShowedItsTool() throws {

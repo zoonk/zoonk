@@ -374,7 +374,10 @@
     },
     "Next line" : {
       "comment" : "Runs the next line of a program the learner follows one line at a time."
-    }
+    },
+    "No table after FROM has a column called %@." : {},
+    "The query stops making sense at %@." : {},
+    "There’s no table called %@." : {}
   },
   "version" : "1.1"
 }

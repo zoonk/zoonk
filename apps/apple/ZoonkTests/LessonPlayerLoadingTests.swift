@@ -620,6 +620,43 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(after.count, 1)
   }
 
+  func testADrawnLessonLeftHalfwayOpensOnWhatWasPlayedAndTapped() async throws {
+    let lesson = try drawnLesson()
+    let (watch, board) = (lesson.steps[0], lesson.steps[1])
+    let transport = OpeningStartTransport(holds: false)
+
+    let watching = openingPlayer(lesson, transport: transport)
+    await watching.load()
+    let film = try XCTUnwrap(watching.drawnPlayer(for: watch))
+    XCTAssertFalse(film.isDone)
+    film.press(soundsEnabled: false)
+    film.leave()
+    try await waitForTestCondition { await !transport.places.isEmpty }
+
+    let tapping = openingPlayer(lesson, transport: transport)
+    await tapping.load()
+    XCTAssertEqual(tapping.drawnPlayer(for: watch)?.isDone, true)
+    tapping.continueLesson()
+    let first = try XCTUnwrap(tapping.placing(on: board))
+    let asked = try XCTUnwrap(first.inHand)
+    let wrong = try XCTUnwrap(first.situations.first { $0.groupId != asked.groupId }).groupId
+    tapping.place(on: wrong, in: board)
+    tapping.place(on: asked.groupId, in: board)
+    let left = try XCTUnwrap(tapping.placing(on: board))
+    try await waitForTestCondition {
+      await transport.places.last?.place.draft?.work == left.draft
+    }
+
+    let reopened = openingPlayer(lesson, transport: transport)
+    await reopened.load()
+    XCTAssertEqual(reopened.state?.currentStep?.id, board.id)
+    XCTAssertEqual(reopened.placing(on: board), left)
+    while let situation = reopened.placing(on: board)?.inHand {
+      reopened.place(on: situation.groupId, in: board)
+    }
+    XCTAssertEqual(reopened.placing(on: board)?.answer?.pairs?[asked.id], wrong)
+  }
+
   func testASetSendsItsLatestSoundAsItStopsWithoutARequestForEachOne() async throws {
     let step = try JSONDecoder().decode(LessonStep.self, from: Data(setStep.utf8))
     guard case .activity(let content) = step.content else { return XCTFail("No set") }
@@ -2145,6 +2182,25 @@ private func pictureLesson(isDrawn: Bool) throws -> PlayableLesson {
   return PlayableLesson(
     id: "lesson", title: "A lesson", language: "en", targetLanguage: nil, chapterTitle: nil,
     steps: [step], summary: nil, tutorSuggestions: [])
+}
+
+/// A screen to press and watch, then the endings, from a lesson main's own tests read.
+private func drawnLesson() throws -> PlayableLesson {
+  struct Sent: Decodable {
+    let drawing: LessonDrawing
+    let steps: [LessonStep]
+  }
+
+  let file = testSourceURL().deletingLastPathComponent().appending(
+    path: "../../../packages/core/fixtures/drawn-lessons/marchas-da-bicicleta.json")
+  let sent = try JSONDecoder().decode(Sent.self, from: Data(contentsOf: file))
+  let watch = try XCTUnwrap(
+    sent.steps.first { if case .watch = $0.drawnExplanation { true } else { false } })
+  let board = try XCTUnwrap(sent.steps.last)
+
+  return PlayableLesson(
+    id: "lesson", title: "Gears", language: "pt", targetLanguage: nil, chapterTitle: nil,
+    steps: [watch, board], drawing: sent.drawing, summary: nil, tutorSuggestions: [])
 }
 
 private func markedLesson() throws -> PlayableLesson {
