@@ -31,6 +31,7 @@ export type MapRooms = {
   covered: MapRoom;
   isLand: (place: { latitude: number; longitude: number }) => boolean;
   land: MapRoom;
+  rivers: MapRoom;
   sea: MapRoom;
 };
 
@@ -196,15 +197,20 @@ function spotsAround({ at, size }: { at: Point; size: Size }): Point[] {
 }
 
 function placePointName({ at, ...input }: PlaceOne & { at: Point }): PlacedLabel | null {
-  const { frame, placing, shapes } = input;
+  const { frame, placing, rooms, shapes } = input;
   const taken = [...placing.blocked, ...placing.lines];
 
   const beside = firstFit({
-    find: (size) =>
-      spotsAround({ at, size }).find((spot) => {
+    find: (size) => {
+      const river = (spot: Point) => rooms.rivers(boxAround({ at: spot, size }));
+
+      const clear = spotsAround({ at, size }).filter((spot) => {
         const box = boxAround({ at: spot, size });
         return isInside({ box, within: frame.box }) && isClear({ blocked: taken, box });
-      }) ?? null,
+      });
+
+      return clear.toSorted((first, second) => river(first) - river(second))[0] ?? null;
+    },
     shapes: shapes.pills,
   });
 

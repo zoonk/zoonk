@@ -552,7 +552,7 @@
         { "target": "on the sea in the north", "text": "Mediterranean Sea" }
       ],
       "layout": "single",
-      "motion": null,
+      "motion": "one arrow along the Nile from Khartoum to the Mediterranean Sea",
       "relation": null,
       "supportingObjects": []
     },

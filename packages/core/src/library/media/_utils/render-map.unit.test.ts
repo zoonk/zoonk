@@ -9,6 +9,8 @@ const HIGHLIGHT = "#fbc843";
 
 const INK = "#334155";
 
+const RIVER = "#5b9fd0";
+
 /** How far down the map the peninsula ends. */
 const SOUTH_OF_KOREA = 0.6;
 
@@ -51,6 +53,18 @@ async function readColors(image: Uint8Array) {
     corners: [at(4, 4), at(right, 4), at(4, bottom), at(right, bottom)],
     middle: at(info.width / 2, info.height / 2),
   };
+}
+
+async function countColor({ color, image }: { color: string; image: Uint8Array }) {
+  const { data, info } = await sharp(image)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  return Array.from(
+    { length: info.width * info.height },
+    (_, index) => index * info.channels,
+  ).filter((start) => `#${data.subarray(start, start + 3).toString("hex")}` === color).length;
 }
 
 describe(renderMap, () => {
@@ -118,6 +132,29 @@ describe(renderMap, () => {
     });
 
     await expect(readColors(image)).resolves.toMatchObject({ middle: HIGHLIGHT });
+  });
+
+  it("keeps a city's name off the river it stands on", async () => {
+    const belgrade = { latitude: 44.79, longitude: 20.45 };
+    const danube = { rivers: true, view: { east: 31, north: 50, south: 41, west: 14 } };
+
+    const marked = await render({
+      ...danube,
+      marks: [{ ...belgrade, inInset: false, mark: "dot" }],
+    });
+
+    const named = await render({
+      ...danube,
+      labels: [
+        { inInset: false, place: { ...belgrade, kind: "point", mark: "dot" }, text: "Belgrade" },
+      ],
+    });
+
+    const [seen, whole] = await Promise.all(
+      [named, marked].map((image) => countColor({ color: RIVER, image })),
+    );
+
+    expect(seen).toBe(whole);
   });
 
   it("draws what a picture wider than its view shows beside it", async () => {

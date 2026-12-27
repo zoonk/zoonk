@@ -9,10 +9,10 @@ import systemPrompt from "./lesson-map-check.prompt.md";
 import { type LessonMap } from "./lesson-map-schema";
 
 /**
- * On the eval's 27 right maps and 58 planted mistakes, 2 runs each (27 Dec 2026), Muse Ember 1.1
- * reading the places got every one right for $0.17/1k. The picture check (Terra) stopped 2 of 54
- * right maps and missed 8 of 116 mistakes, all a city moved, for $2.31. Terra reading the places
- * stopped 8 right maps.
+ * On the eval's 27 right maps and 60 planted mistakes, 2 runs each (27 Dec 2026), Muse Ember 1.1
+ * reading the places got every one right for $0.25/1k. On the same maps and 58 of the mistakes, the
+ * picture check (Terra) stopped 2 of 54 right maps and missed 8 of 116 mistakes, all a city moved,
+ * for $2.31. Terra reading the places stopped 8 right maps.
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "low";

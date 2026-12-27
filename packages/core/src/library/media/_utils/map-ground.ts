@@ -201,7 +201,7 @@ export function drawGround({
   ].join("");
 }
 
-/** Stands for the room only a sea route or a sea's name asks for, on a map without one. */
+/** Stands for the room only a sea route, a river or a sea's name asks for, on a map without one. */
 const UNASKED: MapRoom = () => 0;
 
 export async function measureRooms({
@@ -226,16 +226,18 @@ export async function measureRooms({
   const paint = (areas: readonly MapArea[], fill: string) =>
     areas.map(({ geometry }) => `<path d="${frame.draw(geometry)}" fill="${fill}"/>`).join("");
 
-  const streams = rivers
-    .map(
-      (river) => `<path d="${frame.draw(river)}" fill="none" stroke="#000000" stroke-width="12"/>`,
-    )
-    .join("");
+  const paintRivers = (color: string) =>
+    rivers
+      .map(
+        (river) =>
+          `<path d="${frame.draw(river)}" fill="none" stroke="${color}" stroke-width="12"/>`,
+      )
+      .join("");
 
   const paintLakes = (fill: string) =>
     lakes.map((lake) => `<path d="${frame.draw(lake)}" fill="${fill}"/>`).join("");
 
-  const barriers = `${paintLakes("#000000")}${streams}`;
+  const barriers = `${paintLakes("#000000")}${paintRivers("#000000")}`;
 
   const all = [...countries, ...regions];
   const filled = new Set(fills.flatMap(({ codes }) => codes));
@@ -249,14 +251,15 @@ export async function measureRooms({
     )
     .join("");
 
-  const [ashore, covered, land, sea, ...rooms] = await Promise.all([
+  const [ashore, covered, land, streams, sea, ...rooms] = await Promise.all([
     hasSeaRoute ? measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${passages}` }) : UNASKED,
     measureRoom({ canvas, shapes: paint(colored, "#ffffff") }),
     hasSurface ? measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${barriers}` }) : UNASKED,
+    rivers.length > 0 ? measureRoom({ canvas, shapes: paintRivers("#ffffff") }) : UNASKED,
     hasSurface
       ? measureRoom({
           canvas,
-          shapes: `<rect width="100%" height="100%" fill="#ffffff"/>${paint(all, "#000000")}${paintLakes("#ffffff")}${streams}`,
+          shapes: `<rect width="100%" height="100%" fill="#ffffff"/>${paint(all, "#000000")}${paintLakes("#ffffff")}${paintRivers("#000000")}`,
         })
       : UNASKED,
     ...named.map((codes) =>
@@ -285,6 +288,7 @@ export async function measureRooms({
       all.some(({ geometry }) => geoContains(geometry, [longitude, latitude])) &&
       !lakes.some((lake) => geoContains(lake, [longitude, latitude])),
     land,
+    rivers: streams,
     sea,
   };
 }

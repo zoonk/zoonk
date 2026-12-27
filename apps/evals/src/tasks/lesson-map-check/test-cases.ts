@@ -72,6 +72,19 @@ const MISTAKES: Record<string, Mistake> = {
       labels: map.labels.map((label) => (label === moved ? { ...label, place } : label)),
     };
   },
+  "a river traced by a line": (map) => {
+    const [start, end] = map.labels.flatMap(({ inInset, place }) =>
+      !inInset && (place.kind === "point" || place.kind === "surface") ? [place] : [],
+    );
+
+    if (!map.rivers || !start || !end) {
+      return null;
+    }
+
+    const points = [start, end].map(({ latitude, longitude }) => ({ latitude, longitude }));
+    const route = { arrow: true, bySea: false, dashed: false, inInset: false, points };
+    return { ...map, routes: [route] };
+  },
   "a route turned around": (map) =>
     map.routes.some(({ arrow }) => arrow)
       ? {

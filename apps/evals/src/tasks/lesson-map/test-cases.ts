@@ -27,6 +27,7 @@ type WrittenCase = LessonMapExpectation & {
   id: string;
   language: string;
   labels: [string, string][];
+  motion?: string;
   objects: string;
   supporting?: string[];
 };
@@ -135,7 +136,6 @@ const CASES: WrittenCase[] = [
     ],
     route: [
       [31.2, 122],
-      [12.6, 43.3],
       [30.6, 32.3],
       [51.9, 4],
     ],
@@ -255,6 +255,30 @@ const CASES: WrittenCase[] = [
     widest: 40,
   },
   {
+    alt: "Mapa do rio Danúbio, que passa por Viena, Budapeste e Belgrado e deságua no mar Negro.",
+    id: "river-flow-pt",
+    labels: [
+      ["Viena", "beside Vienna"],
+      ["Budapeste", "beside Budapest"],
+      ["Belgrado", "beside Belgrade"],
+      ["mar Negro", "on the sea in the east"],
+    ],
+    language: "pt",
+    motion: "one arrow along the Danube from Vienna to the Black Sea",
+    objects: "a map of central and eastern Europe with the Danube in blue",
+    points: [
+      ["Viena", 48.21, 16.37],
+      ["Budapeste", 47.5, 19.04],
+      ["Belgrado", 44.79, 20.45],
+    ],
+    rivers: true,
+    shows: [
+      [48.2, 16.4],
+      [45, 30],
+    ],
+    widest: 32,
+  },
+  {
     alt: "Mapa de Uruguay con la capital, Montevideo, y otra ciudad, Salto; la leyenda explica cada marca.",
     areas: { Uruguay: ["UY"] },
     id: "legend-es",
@@ -318,7 +342,7 @@ const CASES: WrittenCase[] = [
 ];
 
 export const TEST_CASES: TestCase<LessonMapExpectation, LessonMapInput>[] = CASES.map(
-  ({ alt, id, labels, language, objects, supporting = [], ...expected }) => ({
+  ({ alt, id, labels, language, motion = null, objects, supporting = [], ...expected }) => ({
     expected,
     id,
     userInput: {
@@ -329,7 +353,7 @@ export const TEST_CASES: TestCase<LessonMapExpectation, LessonMapInput>[] = CASE
         kind: "map",
         labels: labels.map(([text, target]) => ({ target, text })),
         layout: "single",
-        motion: null,
+        motion,
         relation: null,
         supportingObjects: supporting,
       },

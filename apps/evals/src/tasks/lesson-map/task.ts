@@ -130,7 +130,12 @@ function checkView({ expected, map }: { expected: LessonMapExpectation; map: Les
           },
         ]
       : []),
-    ...(rivers ? [{ label: "the river isn't drawn", passed: map.rivers }] : []),
+    ...(rivers
+      ? [
+          { label: "the river isn't drawn", passed: map.rivers },
+          { label: "a line is drawn over the river", passed: map.routes.length === 0 },
+        ]
+      : []),
   ];
 }
 
