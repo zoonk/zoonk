@@ -24,7 +24,7 @@ import { readReview } from "./plan-review";
 const MOST_AHEAD = 62;
 
 const rangeSchema = z.discriminatedUnion("kind", [
-  /** From today. */
+  /** From today, or from the first day of a year that hasn't begun. */
   z.strictObject({ days: z.int().min(0).max(MOST_AHEAD), kind: z.literal("ahead") }),
   /** The week a day is in, or today, and the days until it: what comes next follows from them. */
   z.strictObject({
@@ -128,9 +128,32 @@ const teachingSchema = z.object({
 });
 export type Teaching = z.output<typeof teachingSchema>;
 
-function findRange({ asked, today }: { asked: TeachingRange; today: string }) {
+/** So many days from today, or from the first day of a year still to come: schools plan it in the holidays before. */
+export function getDayAhead({
+  days,
+  starts,
+  today,
+}: {
+  days: number;
+  /** The year's first day. */
+  starts: string;
+  today: string;
+}): string {
+  return addIsoDays({ day: starts > today ? starts : today, days });
+}
+
+function findRange({
+  asked,
+  taught,
+  today,
+}: {
+  asked: TeachingRange;
+  taught: readonly TaughtSubject[];
+  today: string;
+}) {
   if (asked.kind === "ahead") {
-    return { from: today, until: addIsoDays({ day: today, days: asked.days }) };
+    const [starts = today] = taught.map(({ rules }) => rules.starts).toSorted();
+    return { from: today, until: getDayAhead({ days: asked.days, starts, today }) };
   }
 
   const day = asked.day ?? today;
@@ -223,7 +246,7 @@ export const listTeaching = defineSchoolList({
     const rulesOf = new Map(taught.map(({ rules, school }) => [school.id, rules]));
 
     const [first] = schools;
-    const range = findRange({ asked, today: todayAt(first?.timeZone ?? "UTC") });
+    const range = findRange({ asked, taught, today: todayAt(first?.timeZone ?? "UTC") });
 
     // A fair on a Saturday is a day of the week too.
     const all = taught.flatMap(({ gradeKeys, rules, yearId }) =>

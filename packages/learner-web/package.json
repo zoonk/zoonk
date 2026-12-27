@@ -116,6 +116,7 @@
     "./lesson/lesson-page": "./src/lesson/lesson-page.tsx",
     "./lesson/lesson-player-skeleton": "./src/lesson/lesson-player-skeleton.tsx",
     "./lesson/start-library-lesson": "./src/lesson/start-library-lesson.ts",
+    "./lib/api/api-proxy": "./src/lib/api/api-proxy.ts",
     "./lib/api/browser-api": "./src/lib/api/browser-api.ts",
     "./lib/auth/auth-change": "./src/lib/auth/auth-change.ts",
     "./lib/auth/login-href": "./src/lib/auth/login-href.ts",

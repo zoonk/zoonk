@@ -33,6 +33,7 @@ export function ListRead() {
   return (
     <SchoolProviders>
       <PeopleFound
+        alone={false}
         importId={toId(1)}
         languages={[language]}
         school={look}

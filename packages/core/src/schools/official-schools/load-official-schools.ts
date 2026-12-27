@@ -1,6 +1,6 @@
 import "server-only";
 import { type Readable } from "node:stream";
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, eq, matching, sql, tables } from "@zoonk/db";
 import { parse } from "csv-parse";
 import { findPlace } from "../places/find-place";
 import { type OfficialSchoolLine } from "./official-school";
@@ -10,12 +10,20 @@ const BATCH = 2000;
 /** A list that lost this much since the last one is a broken file, not schools closing. */
 const FEWEST_KEPT = 0.8;
 
-async function saveLines(authority: string, lines: OfficialSchoolLine[]): Promise<void> {
+async function saveLines({
+  authority,
+  lines,
+  startedAt,
+}: {
+  authority: string;
+  lines: OfficialSchoolLine[];
+  startedAt: Date;
+}): Promise<void> {
   await db.execute(sql`
     INSERT INTO official_schools
       (authority, number, name, search_name, place, town, stages, is_public, email, phone, updated_at)
     SELECT ${authority}, line.number, line.name, line."searchName", line.place, line.town,
-      line.stages, line."isPublic", line.email, line.phone, now()
+      line.stages, line."isPublic", line.email, line.phone, ${startedAt.toISOString()}::timestamp
     FROM jsonb_to_recordset(${JSON.stringify(lines)}::jsonb) AS line(
       number text, name text, "searchName" text, place text, town text, stages text[],
       "isPublic" boolean, email text, phone text)
@@ -82,7 +90,8 @@ export async function loadOfficialSchools({
 }): Promise<{ loaded: number; removed: number }> {
   const list: OfficialList = OFFICIAL_LISTS[name];
   const { authority } = list;
-  const started = foundRow((await db.execute<{ now: Date }>(sql`SELECT now() AS now`)).rows);
+  // Ours and not the database's, whose own clock may be in another time zone than its columns.
+  const startedAt = new Date();
 
   const known = await db.$count(
     tables.officialSchools,
@@ -94,7 +103,7 @@ export async function loadOfficialSchools({
   let loaded = 0;
 
   const flush = async () => {
-    await saveLines(authority, [...waiting.values()]);
+    await saveLines({ authority, lines: [...waiting.values()], startedAt });
     loaded += waiting.size;
     waiting.clear();
   };
@@ -117,7 +126,7 @@ export async function loadOfficialSchools({
 
   const { rowCount } = await db
     .delete(tables.officialSchools)
-    .where(matching.officialSchools({ authority, updatedAt: { lt: started.now } }));
+    .where(matching.officialSchools({ authority, updatedAt: { lt: startedAt } }));
 
   return { loaded, removed: rowCount ?? 0 };
 }

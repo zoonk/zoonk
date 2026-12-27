@@ -69,21 +69,36 @@ const INEP_STAGES = {
   QT_MAT_MED: "medio",
 } as const;
 
-const INEP_SHORT = new Map([
-  ["COL", "COLEGIO"],
+const INEP_WORDS = new Map([
+  ["ANTONIO", "ANTÔNIO"],
+  ["BASICA", "BÁSICA"],
+  ["BASICO", "BÁSICO"],
+  ["COL", "COLÉGIO"],
+  ["COLEGIO", "COLÉGIO"],
+  ["EDUCACAO", "EDUCAÇÃO"],
   ["ENS", "ENSINO"],
   ["ESC", "ESCOLA"],
+  ["EST", "ESTADUAL"],
   ["FUND", "FUNDAMENTAL"],
+  ["INF", "INFANTIL"],
+  ["JOAO", "JOÃO"],
+  ["JOSE", "JOSÉ"],
+  ["MED", "MÉDIO"],
+  ["MEDIO", "MÉDIO"],
+  ["MUL", "MUNICIPAL"],
   ["MUN", "MUNICIPAL"],
   ["PROF", "PROFESSOR"],
   ["PROFA", "PROFESSORA"],
+  ["PROFª", "PROFESSORA"],
+  ["PROFº", "PROFESSOR"],
+  ["SAO", "SÃO"],
 ]);
 
-/** The census shortens words that everyone types whole. */
+/** The census shortens words that everyone types whole, and drops the accents of the ones they read every day. */
 function spellOut(name: string): string {
   return name
     .split(/\s+/u)
-    .map((word) => INEP_SHORT.get(word.replace(/\.$/u, "")) ?? word)
+    .map((word) => INEP_WORDS.get(word.replace(/\.$/u, "")) ?? word)
     .join(" ");
 }
 

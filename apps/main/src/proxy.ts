@@ -1,13 +1,13 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
 import { routing } from "@zoonk/learner-web/i18n/routing";
+import { proxyApiRequest } from "@zoonk/learner-web/lib/api/api-proxy";
 import { MARKDOWN_TYPE, hasMarkdown } from "@zoonk/page-markdown/site";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
-import { proxyApiRequest } from "./lib/api-proxy";
 import { getBillingCurrency } from "./lib/billing-currency";
 import { getCourseCopyPathname } from "./lib/course-copy-path";
 import { MARKDOWN_SITE } from "./lib/public/markdown-site";

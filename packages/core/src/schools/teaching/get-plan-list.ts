@@ -12,7 +12,9 @@ import {
 import { getTeachingAhead } from "./teaching-ahead";
 import { type Suggestion, findFreeTime, listSuggestions } from "./teaching-days";
 
+/** Of each subject, in a class with a few. With more, only its next one, so all of them fit a screen. */
 const MOST_NEXT = 3;
+const FEW_SUBJECTS = 3;
 
 type PlanTrack = Pick<
   TeachingTrack,
@@ -105,6 +107,8 @@ export async function getPlanList({
     ),
   ]);
 
+  const mostNext = tracks.length > FEW_SUBJECTS ? 1 : MOST_NEXT;
+
   const all = tracks.flatMap((track) =>
     track.planned.map((plan) => ({
       plan,
@@ -134,7 +138,7 @@ export async function getPlanList({
 
           return track
             ? listSuggestions({ items: own, track })
-                .slice(0, MOST_NEXT)
+                .slice(0, mostNext)
                 .map((one) => ({ ...one, track }))
             : [];
         })

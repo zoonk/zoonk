@@ -1,6 +1,6 @@
 import "server-only";
 import { foundRow, matching, sameAs, tables } from "@zoonk/db";
-import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -16,6 +16,7 @@ import { nameClassmates } from "../day/shown-name";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
+import { getDayAhead } from "./list-teaching";
 import { type OwnPlan, ownClassSchema, readOwnPlan } from "./own-plan";
 import { aboutPlan, gradeKeySchema, onPlan, placeSchema, readPlannedClass } from "./plan-place";
 import { type PlanReview, readReview } from "./plan-review";
@@ -95,7 +96,7 @@ async function readPlanClass({
 
   const day = getSchoolDay({ now, timeZone: school.timeZone });
   const today = toIsoDay(day);
-  const until = addIsoDays({ day: today, days: DAYS_AHEAD });
+  const until = getDayAhead({ days: DAYS_AHEAD, starts: rules.starts, today });
 
   const planned = await db.query.classSessions.findMany({
     columns: { board: false, ownPlan: false },

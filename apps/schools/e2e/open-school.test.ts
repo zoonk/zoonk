@@ -15,24 +15,19 @@ test("a principal opens a school no list has, brings its people, and takes them 
   page,
 }) => {
   await signInNewPerson({ baseURL, context, name: "Dana Cole" });
-  await page.goto("/new?name=Riverbend");
+  await page.goto("/new?name=Riverbend+Valley+School");
 
-  await page.getByRole("button", { name: "My school isn’t here" }).click();
+  // No list has it, so what they typed on the page before isn't asked again.
+  await page.getByRole("button", { exact: true, name: "A school" }).click();
 
-  await page
-    .getByRole("textbox", { name: "What’s its full name?" })
-    .fill("Riverbend Valley School");
+  await expect(page.getByRole("button", { name: "United States" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "United States" }).click();
   await page.getByRole("textbox", { name: "Which town is it in?" }).fill("Alder, OR");
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByText("Alder, OR")).toBeVisible();
 
   await page.getByRole("button", { name: "Looks right" }).click();
-  await page.getByRole("textbox", { name: "Your job at the school" }).fill("Principal");
-  await page.getByRole("button", { name: "I agree" }).click();
 
   await page.getByRole("textbox", { name: "Names, one on each line" }).fill(LIST);
   await page.getByRole("button", { name: "Use these names" }).click();
@@ -46,6 +41,10 @@ test("a principal opens a school no list has, brings its people, and takes them 
     .selectOption({ label: "Grade 6" });
 
   await add.click();
+
+  await page.getByRole("link", { name: "Say who answers" }).click();
+  await page.getByRole("textbox", { name: "Your job at the school" }).fill("Principal");
+  await page.getByRole("button", { name: "I agree" }).click();
 
   await expect(page.getByText("We’re checking with your school")).toBeVisible();
 

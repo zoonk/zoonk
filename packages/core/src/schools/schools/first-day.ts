@@ -8,7 +8,7 @@ import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
 import { hadNoDays } from "../plans/had-no-days";
-import { type SchoolPlan } from "../plans/school-plan";
+import { type SchoolPlan, hasLessons } from "../plans/school-plan";
 import { liveRole } from "../roles/role-rules";
 import { listHelpers } from "../safety/helpers";
 
@@ -16,6 +16,8 @@ import { listHelpers } from "../safety/helpers";
 const NEW_FOR_DAYS = 60;
 
 const firstDaySchema = z.object({
+  /** A class to plan a first lesson for, while the school has planned none. */
+  classToPlan: z.string().nullable(),
   hasYear: z.boolean(),
   /** Accepted, and our team hasn't said yes yet. */
   isChecking: z.boolean(),
@@ -67,6 +69,24 @@ async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise
   return person ? getFullName(person) : null;
 }
 
+/** Its first class: what a new school looks for is a lesson ready to teach. */
+async function findClassToPlan({ db, plan }: { db: SchoolsDb; plan: SchoolPlan }) {
+  if (!hasLessons(plan)) {
+    return null;
+  }
+
+  const [planned, schoolClass] = await Promise.all([
+    db.query.classSessions.findFirst({ columns: { id: true }, where: { itemIds: { ne: [] } } }),
+    db.query.schoolClasses.findFirst({
+      columns: { id: true },
+      orderBy: { createdAt: "asc" },
+      where: { subjects: true, year: { state: "open" } },
+    }),
+  ]);
+
+  return planned ? null : (schoolClass?.id ?? null);
+}
+
 /** Somebody besides whoever opened it logged in, or was invited to. */
 async function hasTeam({ db, now }: { db: SchoolsDb; now: Date }): Promise<boolean> {
   const people = await db.$count(
@@ -107,6 +127,7 @@ export const seeFirstDay = defineSchoolRead({
       subjectsWithHours,
       isTeam,
       students,
+      classToPlan,
     ] = await Promise.all([
       db.query.schools
         .findFirst({ columns: { confirmedAt: true }, where: { id: school.id } })
@@ -134,6 +155,7 @@ export const seeFirstDay = defineSchoolRead({
       ),
       hasTeam({ db, now }),
       db.$count(tables.enrollments, matching.enrollments(inClassFrom(today))),
+      findClassToPlan({ db, plan: school.plan }),
     ]);
 
     // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
@@ -144,6 +166,7 @@ export const seeFirstDay = defineSchoolRead({
     const isAccepted = agreements > 0;
 
     return {
+      classToPlan: isNew || school.kind === "solo" ? classToPlan : null,
       hasYear: newest !== undefined,
       isChecking: !school.isConfirmed && isAccepted,
       isSolo: school.kind === "solo",

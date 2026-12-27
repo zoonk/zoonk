@@ -47,7 +47,7 @@ function MainAction({
   actions,
   draft,
   onDone,
-  page: { content },
+  page: { content, wait },
   schoolClass,
   seen,
   words,
@@ -64,12 +64,18 @@ function MainAction({
     return (
       time && (
         <EnterButton busy={busyWith === "save"} disabled={busyWith !== null} onClick={actions.save}>
-          {t({
-            description:
-              "[button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.",
-            message: "Save to {when}",
-            values: { when: nameTime(time) },
-          })}
+          {!content && wait?.kind === "notWritten"
+            ? t({
+                description:
+                  "[button] Has a lesson about a topic written, and puts it on the class's calendar.",
+                message: "Create this lesson",
+              })
+            : t({
+                description:
+                  "[button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.",
+                message: "Save to {when}",
+                values: { when: nameTime(time) },
+              })}
         </EnterButton>
       )
     );

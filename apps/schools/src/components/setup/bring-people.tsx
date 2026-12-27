@@ -4,8 +4,10 @@ import { DropFile } from "@/components/app/drop-file";
 import { bringListAction } from "@/lib/setup-actions";
 import { getFoundPath } from "@/lib/setup-paths";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
@@ -45,11 +47,14 @@ function useFailureWords() {
 
 export function BringPeople({
   alone,
+  exampleClass,
   school,
   schoolId,
 }: {
   /** A teacher's own list is a few names, so the box to type them leads. */
   alone: boolean;
+  /** A class of its grades, for whoever only wants to look around first. */
+  exampleClass: string;
   school: StepSchool;
   schoolId: string;
 }) {
@@ -83,6 +88,16 @@ export function BringPeople({
     });
   }
 
+  function bringExample() {
+    const names = t({
+      description:
+        "First names of an invented class, for whoever tries Zoonk before bringing their own students. Common ones where this language is spoken, girls and boys. Keep the commas.",
+      message: "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus",
+    }).split(/[,、]/u);
+
+    bring(["Name\tClass", ...names.map((name) => `${name.trim()}\t${exampleClass}`)].join("\n"));
+  }
+
   const paste = (
     <form
       className="flex flex-col items-start gap-3"
@@ -114,7 +129,32 @@ export function BringPeople({
   );
 
   return (
-    <StepPage school={school} title={alone ? t("Who’s in your class?") : t("Bring your people")}>
+    <StepPage
+      bar={
+        <BottomBar>
+          <BottomBarActions
+            secondary={
+              <LearnLink
+                className={buttonVariants({ size: "xl", variant: "outline" })}
+                href="/today"
+              >
+                {t({
+                  description: "Goes on without bringing the list of students yet.",
+                  message: "Not now",
+                })}
+              </LearnLink>
+            }
+            stackSecondary
+          >
+            <Button disabled={isReading} onClick={bringExample} size="xl" variant="outline">
+              {t("Try it with an example class")}
+            </Button>
+          </BottomBarActions>
+        </BottomBar>
+      }
+      school={school}
+      title={alone ? t("Who’s in your class?") : t("Bring your people")}
+    >
       {alone && paste}
       <DropFile busy={isReading} onDrop={bring}>
         {isReading ? (

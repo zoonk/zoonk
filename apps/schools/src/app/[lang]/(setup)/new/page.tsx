@@ -1,10 +1,14 @@
-import { type ChosenSchool, NewSchool } from "@/components/setup/new-school";
+import { type ChosenSchool } from "@/components/setup/chosen-school";
+import { NewSchool } from "@/components/setup/new-school";
 import { StepPage } from "@/components/setup/step-page";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { getSignedInPerson } from "@/lib/signed-in-person";
+import { findOfficialSchools } from "@zoonk/core/schools/official-schools/find-official-schools";
+import { getRequestCountry } from "@zoonk/utils/locale-request";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 
 type Query = Awaited<PageProps<"/[lang]/new">["searchParams"]>;
@@ -36,12 +40,17 @@ function readChosen({ name, place, school, town, university }: Query): ChosenSch
 }
 
 async function Steps({ searchParams }: Pick<PageProps<"/[lang]/new">, "searchParams">) {
-  const [query, person] = await Promise.all([searchParams, getSignedInPerson()]);
+  const [query, person, sent] = await Promise.all([searchParams, getSignedInPerson(), headers()]);
+  const chosen = readChosen(query);
+  const country = getRequestCountry(sent);
+  const name = typeof query.name === "string" ? query.name.trim() : "";
 
   return (
     <NewSchool
-      chosen={readChosen(query)}
-      name={typeof query.name === "string" ? query.name : ""}
+      chosen={chosen}
+      country={country}
+      found={chosen ? [] : await findOfficialSchools({ country, typed: name })}
+      name={name}
       signedIn={person !== null}
     />
   );

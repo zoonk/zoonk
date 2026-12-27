@@ -1,7 +1,7 @@
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { KeyRoundIcon, type LucideIcon, TicketIcon, UsersRoundIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { isSchoolsApp } from "../../_utils/return-app";
+import { getReturnAppUrl, isOpeningSchool, isSchoolsApp } from "../../_utils/return-app";
 
 function Way({ href, icon: Icon, label }: { href: string; icon: LucideIcon; label: string }) {
   return (
@@ -17,10 +17,11 @@ function Way({ href, icon: Icon, label }: { href: string; icon: LucideIcon; labe
 }
 
 /** For someone who came from the schools app: a child and most families have no account, and an invitation says who it's for. */
-export async function SchoolWays({ appUrl }: { appUrl: Promise<string> }) {
-  const [t, url] = await Promise.all([getExtracted(), appUrl]);
+export async function SchoolWays({ redirectTo }: { redirectTo: Promise<string | null> }) {
+  const [t, address] = await Promise.all([getExtracted(), redirectTo]);
+  const url = getReturnAppUrl(address);
 
-  if (!isSchoolsApp(url)) {
+  if (!isSchoolsApp(url) || isOpeningSchool(address)) {
     return null;
   }
 

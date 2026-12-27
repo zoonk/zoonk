@@ -3,6 +3,8 @@ import { ClassPage } from "@/components/class/class-page";
 import { ListCredits } from "@/components/library/official-text";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
+import { canChangeRules } from "@/lib/can-open";
+import { getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPlanPath, getDiaryPath } from "@/lib/school-paths";
@@ -30,10 +32,11 @@ async function ClassPlans({ params }: Props) {
   const [t, { classId: asked }] = await Promise.all([getExtracted(), params]);
   const classId = readId(asked) ?? notFound();
 
-  const [seen, answer, boards] = await Promise.all([
+  const [seen, answer, boards, current] = await Promise.all([
     getClass({ classId }),
     getPlanList({ classId }),
     getBoardPhotos({ classId }),
+    getCurrentSchool(),
   ]);
 
   if (seen.status === "signedOut") {
@@ -86,9 +89,22 @@ async function ClassPlans({ params }: Props) {
         </PageSection>
       )}
       {isEmpty && schoolClass.hasFamilies && (
-        <p className="text-muted-foreground text-sm">
-          {t("Give this class’s subjects a curriculum, and what comes next shows up here.")}
-        </p>
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-muted-foreground text-sm">
+            {t("Give this class’s subjects a curriculum, and what comes next shows up here.")}
+          </p>
+          {current && canChangeRules(current.areas) && (
+            <LearnLink
+              className={buttonVariants({ variant: "outline" })}
+              href="/settings/grading/curriculum"
+            >
+              {t({
+                description: "Opens the page where a school picks the curriculum of its subjects.",
+                message: "Pick a curriculum",
+              })}
+            </LearnLink>
+          )}
+        </div>
       )}
       <ListCredits items={suggested.map(({ item }) => item)} />
     </ClassPage>

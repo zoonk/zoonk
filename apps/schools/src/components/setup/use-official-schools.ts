@@ -15,13 +15,25 @@ const foundSchema = z.object({
 
 export type FoundSchool = z.infer<typeof foundSchema>["schools"][number];
 
-/** What the lists have for the words typed so far. The last answer stays until the next one is here. */
-export function useOfficialSchools(typed: string): FoundSchool[] {
-  const [schools, setSchools] = useState<FoundSchool[]>([]);
+/** What the country's lists have for the words typed so far. The last answer stays until the next one is here. */
+export function useOfficialSchools({
+  country,
+  found,
+  foundFor,
+  typed,
+}: {
+  country: string;
+  /** What they had for `foundFor`, so the page draws it at once. */
+  found: FoundSchool[];
+  foundFor: string;
+  typed: string;
+}): FoundSchool[] {
+  const [schools, setSchools] = useState<FoundSchool[]>(found);
   const query = typed.trim();
+  const isFirst = query === foundFor.trim();
 
   useEffect(() => {
-    if (query.length < SHORTEST) {
+    if (isFirst || query.length < SHORTEST) {
       return;
     }
 
@@ -29,7 +41,12 @@ export function useOfficialSchools(typed: string): FoundSchool[] {
 
     const timer = setTimeout(async () => {
       const { data } = await safeAsync(async () => {
-        const response = await fetch(`/api/official-schools?q=${encodeURIComponent(query)}`, {
+        const asked = new URLSearchParams([
+          ["country", country],
+          ["q", query],
+        ]);
+
+        const response = await fetch(`/api/official-schools?${asked.toString()}`, {
           signal: request.signal,
         });
 
@@ -45,7 +62,11 @@ export function useOfficialSchools(typed: string): FoundSchool[] {
       clearTimeout(timer);
       request.abort();
     };
-  }, [query]);
+  }, [country, isFirst, query]);
+
+  if (isFirst) {
+    return found;
+  }
 
   return query.length < SHORTEST ? [] : schools;
 }

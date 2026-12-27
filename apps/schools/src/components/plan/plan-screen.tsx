@@ -212,7 +212,8 @@ export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }
 
   const at = seen ?? actions.time;
   const language = shared?.language ?? item.language;
-  const title = at ? `${schoolClass.className}, ${nameTime(at)}` : schoolClass.className;
+  const when = at ? `${schoolClass.className}, ${nameTime(at)}` : schoolClass.className;
+  const isUnwritten = schoolClass.hasLessons && !content;
 
   const name = (localized: Record<string, string>) =>
     readName({ language: locale, languages: schoolClass.languages, name: localized });
@@ -235,7 +236,8 @@ export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }
           </Button>
         )
       }
-      title={title}
+      subtitle={isUnwritten && when}
+      title={isUnwritten ? <ItemLine locale={item.language} text={item.title} /> : when}
     >
       {newer && seen && (
         <NewerNotice
@@ -279,7 +281,7 @@ export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }
             language={language}
             schoolClass={schoolClass}
             starts={at?.starts ?? null}
-            title={title}
+            title={when}
           />
         </PrintNow>
       )}

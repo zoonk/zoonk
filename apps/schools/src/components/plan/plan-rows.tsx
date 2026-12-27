@@ -4,6 +4,7 @@ import { showNearDay } from "@/lib/school-clock";
 import { getNewPlanPath, getPlanPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type BoardPhotos } from "@zoonk/core/schools/day/board-photos";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { type DiaryLine, type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import {
   ListGroup,
@@ -84,6 +85,12 @@ export function ComingPlans({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const tracks = [...coming, ...suggested].map(({ track }) => track);
+  const isMixed = new Set(tracks.map(({ subjectKey }) => subjectKey)).size > 1;
+
+  /** Beside each other, a color alone doesn't say which subject it is. */
+  const nameSubject = ({ subjectName }: (typeof tracks)[number]) =>
+    isMixed ? readName({ language: locale, languages: [], name: subjectName }) : null;
 
   return (
     <>
@@ -98,6 +105,7 @@ export function ComingPlans({
                 day={showNearDay({ day: plan.day, locale, today })}
                 href={getPlanPath(plan.id)}
                 key={plan.id}
+                note={nameSubject(track)}
                 showsClass={showsClass}
                 title={title}
                 track={track}
@@ -126,6 +134,7 @@ export function ComingPlans({
                   subjectId: track.classSubjectId,
                 })}
                 key={`${track.classSubjectId}:${track.gradeKey}:${time.day}:${time.slot}`}
+                note={nameSubject(track)}
                 showsClass={showsClass}
                 title={item.title}
                 track={track}

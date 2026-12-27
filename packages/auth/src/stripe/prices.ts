@@ -32,7 +32,7 @@ function getPricesByCurrency(price: Stripe.Price, currencies: readonly string[])
 
 /** E2E, previews and local runs work without a Stripe key. Production without one fails. */
 export function canListPrices(): boolean {
-  const hasKey = Boolean(process.env.STRIPE_SECRET_KEY || process.env.STRIPE_PRICES_KEY);
+  const hasKey = Boolean(process.env.STRIPE_SECRET_KEY);
   const mayGoWithout = isLocalhostSupported() || process.env.VERCEL_ENV === "preview";
   return getEnvironment() !== "e2e" && (hasKey || !mayGoWithout);
 }

@@ -65,15 +65,19 @@ describe("opening a school", () => {
   it("finds it by its name and town, then fills in what its country's list says", async () => {
     const listed = await listSchool({ name: "Zephyrine Hollow Elementary" });
 
-    await expect(findOfficialSchools("zephyrine alder")).resolves.toMatchObject([
-      { id: listed.id },
-    ]);
+    await expect(
+      findOfficialSchools({ country: "US", typed: "zephyrine alder" }),
+    ).resolves.toMatchObject([{ id: listed.id }]);
 
-    await expect(findOfficialSchools("zephirine holow")).resolves.toMatchObject([
-      { id: listed.id },
-    ]);
+    await expect(
+      findOfficialSchools({ country: "US", typed: "zephirine holow" }),
+    ).resolves.toMatchObject([{ id: listed.id }]);
 
-    await expect(findOfficialSchools("ze")).resolves.toStrictEqual([]);
+    await expect(
+      findOfficialSchools({ country: "BR", typed: "zephyrine alder" }),
+    ).resolves.toStrictEqual([]);
+
+    await expect(findOfficialSchools({ country: "US", typed: "ze" })).resolves.toStrictEqual([]);
 
     const opened = await pick(listed.id);
 

@@ -2,6 +2,7 @@ import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
 import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
 import { routing } from "@zoonk/learner-web/i18n/routing";
+import { proxyApiRequest } from "@zoonk/learner-web/lib/api/api-proxy";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import createMiddleware from "next-intl/middleware";
@@ -48,8 +49,13 @@ function getPricedPathname(resolved: string, request: NextRequest): string | nul
 }
 
 /** It runs in every region ahead of the CDN's cache, far from the database, so it reads only the request. */
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/v1/")) {
+    return proxyApiRequest(request);
+  }
+
   const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
   const response = (explicit ? localizeExplicit : localize)(request);
 
@@ -75,4 +81,6 @@ export default function proxy(request: NextRequest) {
   return rewriteTo({ getPathname: getPricedPathname, request, response }) ?? response;
 }
 
-export const config = { matcher: ["/((?!api|auth/callback|_next|_vercel|.*\\..*).*)"] };
+export const config = {
+  matcher: ["/v1/:path*", "/((?!api|auth/callback|_next|_vercel|.*\\..*).*)"],
+};

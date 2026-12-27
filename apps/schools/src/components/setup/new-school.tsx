@@ -1,28 +1,28 @@
 "use client";
 
+import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { openSchoolAction } from "@/lib/setup-actions";
 import { getSetupPath } from "@/lib/setup-paths";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useState, useTransition } from "react";
-import { CountryStep } from "./country-step";
+import { useExtracted } from "next-intl";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { type ChosenSchool } from "./chosen-school";
+import { KindStep, type SchoolKind } from "./kind-step";
+import { NameStep } from "./name-step";
+import { keepPending, takePending } from "./pending-school";
 import { ReadyStep } from "./ready-step";
-import { SearchStep } from "./search-step";
 import { TakenStep } from "./taken-step";
-import { NameStep, TownStep } from "./text-step";
-
-/** What someone chose. It's in the address while they sign in, so they come back to it. */
-export type ChosenSchool =
-  | { from: "alone"; name: string; place: string }
-  | { from: "list"; id: string; name: string; town: string | null }
-  | { from: "typed"; isUniversity: boolean; name: string; place: string; town: string };
+import { TownStep } from "./town-step";
+import { type FoundSchool } from "./use-official-schools";
 
 type Step =
-  | { at: "name"; isUniversity: boolean; name: string }
+  | { at: "kind" | "name" }
   | { at: "ready"; chosen: ChosenSchool }
-  | { at: "search"; name: string }
   | {
       at: "taken";
       canOpenApart: boolean;
@@ -31,8 +31,7 @@ type Step =
       name: string;
       schoolId: string;
     }
-  | { at: "country"; alone: boolean; isUniversity: boolean; name: string }
-  | { at: "town"; isUniversity: boolean; name: string; place: string };
+  | { at: "town"; isUniversity: boolean };
 
 function toInput(chosen: ChosenSchool, { apart, key }: { apart: boolean; key: string }) {
   const shared = { key, timeZone: getLocalTimeZone() };
@@ -41,45 +40,88 @@ function toInput(chosen: ChosenSchool, { apart, key }: { apart: boolean; key: st
     return { ...shared, apart, from: "list", officialSchoolId: chosen.id } as const;
   }
 
-  return chosen.from === "alone"
-    ? ({ ...shared, from: "alone", name: chosen.name, place: chosen.place } as const)
-    : ({
-        ...shared,
-        from: "typed",
-        isUniversity: chosen.isUniversity,
-        name: chosen.name,
+  return { ...chosen, ...shared };
+}
+
+function toQuery(chosen: ChosenSchool): Record<string, string> {
+  const { from, name } = chosen;
+
+  if (from === "list") {
+    return { name, school: chosen.id, ...(chosen.town && { town: chosen.town }) };
+  }
+
+  return from === "typed"
+    ? {
+        name,
         place: chosen.place,
         town: chosen.town,
-      } as const);
+        ...(chosen.isUniversity && { university: "1" }),
+      }
+    : { name, place: chosen.place };
+}
+
+function findFirstStep({
+  chosen,
+  found,
+  name,
+}: {
+  chosen: ChosenSchool | null;
+  found: FoundSchool[];
+  name: string;
+}): Step {
+  if (chosen) {
+    return { at: "ready", chosen };
+  }
+
+  // They typed it on the page before this one, so it's asked again only when the list may have it.
+  return { at: name && found.length === 0 ? "kind" : "name" };
 }
 
 export function NewSchool({
   chosen: first,
-  name,
+  country: here,
+  found,
+  name: typed,
   signedIn,
 }: {
   chosen: ChosenSchool | null;
+  /** Where they are now. */
+  country: string;
+  /** What the country's official list has for `name`. */
+  found: FoundSchool[];
   name: string;
   signedIn: boolean;
 }) {
+  const t = useExtracted();
   const router = useRouter();
+  const locale = useAppLocale();
   const onFailed = useChangeSaveFailed();
 
-  const [step, setStep] = useState<Step>(
-    first ? { at: "ready", chosen: first } : { at: "search", name },
+  const [step, setStep] = useState<Step>(() =>
+    findFirstStep({ chosen: first, found, name: typed }),
   );
 
+  const [name, setName] = useState(typed);
+  const [country, setCountry] = useState(here);
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [opening, startTransition] = useTransition();
 
-  function open(chosen: ChosenSchool, { apart = false } = {}) {
-    if (!signedIn) {
-      setStep({ at: "ready", chosen });
-      return;
-    }
-
+  function open(chosen: ChosenSchool, { apart = false, key: pressed = key } = {}) {
     startTransition(async () => {
-      const { data } = await safeAsync(() => openSchoolAction(toInput(chosen, { apart, key })));
+      if (!signedIn) {
+        keepPending(pressed);
+
+        // The sign-in pages are another app's.
+        globalThis.location.assign(
+          getLoginPath({ locale, next: { pathname: NEW_SCHOOL_PATH, query: toQuery(chosen) } }),
+        );
+
+        return;
+      }
+
+      const { data } = await safeAsync(() =>
+        openSchoolAction(toInput(chosen, { apart, key: pressed })),
+      );
 
       if (data?.status === "opened") {
         router.push(getSetupPath(data.schoolId, chosen.from === "alone" ? "people" : undefined));
@@ -94,20 +136,42 @@ export function NewSchool({
     });
   }
 
-  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- The search is where everyone starts, so it's the default.
+  const goOn = useEffectEvent(() => {
+    const pressed = first && signedIn ? takePending() : null;
+
+    if (first && pressed) {
+      setKey(pressed);
+      open(first, { key: pressed });
+    }
+  });
+
+  // oxlint-disable-next-line react/set-state-in-effect, zoonk/no-effect-navigation -- Their press came before the login, and this tab remembers it once: a reload or an address alone opens nothing.
+  useEffect(() => goOn(), []);
+
+  function pickKind(kind: SchoolKind) {
+    if (kind === "alone") {
+      open({
+        from: "alone",
+        name: t({
+          description:
+            "The name a teacher alone starts with in place of a school's. They can change it.",
+          message: "My classes",
+        }),
+        place: country,
+      });
+    } else {
+      setStep({ at: "town", isUniversity: kind === "university" });
+    }
+  }
+
+  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- The name is where everyone starts, so it's the default.
   switch (step.at) {
-    case "name":
+    case "kind":
       return (
-        <NameStep
-          name={step.name}
-          onBack={() => setStep({ at: "search", name: step.name })}
-          onNext={(typed) =>
-            setStep({ alone: false, at: "country", isUniversity: step.isUniversity, name: typed })
-          }
-        />
+        <KindStep onBack={() => setStep({ at: "name" })} onPick={pickKind} opening={opening} />
       );
     case "ready":
-      return <ReadyStep chosen={step.chosen} onOpen={open} opening={opening} signedIn={signedIn} />;
+      return <ReadyStep chosen={step.chosen} onOpen={open} opening={opening} />;
     case "taken":
       return (
         <TakenStep
@@ -119,55 +183,29 @@ export function NewSchool({
           schoolId={step.schoolId}
         />
       );
-    case "country":
-      return (
-        <CountryStep
-          onBack={() =>
-            setStep(
-              step.alone
-                ? { at: "search", name: "" }
-                : { at: "name", isUniversity: step.isUniversity, name: step.name },
-            )
-          }
-          onPick={(place) => {
-            if (step.alone) {
-              open({ from: "alone", name: step.name, place });
-            } else {
-              setStep({ at: "town", isUniversity: step.isUniversity, name: step.name, place });
-            }
-          }}
-          opening={opening}
-        />
-      );
     case "town":
       return (
         <TownStep
-          onBack={() =>
-            setStep({
-              alone: false,
-              at: "country",
-              isUniversity: step.isUniversity,
-              name: step.name,
-            })
-          }
+          country={country}
+          onBack={() => setStep({ at: "kind" })}
+          onCountry={setCountry}
           onNext={(town) =>
-            open({
-              from: "typed",
-              isUniversity: step.isUniversity,
-              name: step.name,
-              place: step.place,
-              town,
-            })
+            open({ from: "typed", isUniversity: step.isUniversity, name, place: country, town })
           }
           opening={opening}
         />
       );
     default:
       return (
-        <SearchStep
-          name={step.name}
-          onAlone={(own) => setStep({ alone: true, at: "country", isUniversity: false, name: own })}
-          onMissing={(typed, isUniversity) => setStep({ at: "name", isUniversity, name: typed })}
+        <NameStep
+          country={here}
+          found={found}
+          foundFor={typed}
+          name={name}
+          onNext={(next) => {
+            setName(next);
+            setStep({ at: "kind" });
+          }}
           onPick={open}
           opening={opening}
         />
