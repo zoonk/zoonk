@@ -456,6 +456,10 @@ private struct SQLPlaygroundCanvas: View {
 /// SQLite's own words when it isn't.
 enum QueryError {
   static func line(_ message: String) -> AttributedString {
+    if message == "incomplete input" {
+      return AttributedString(
+        localized: "The query isn’t finished yet.", table: "ActivitiesCode", locale: .appLanguage)
+    }
     if let name = message.firstMatch(of: /^no such column: (.+)$/)?.output.1 {
       return AttributedString(
         localized: "No table after FROM has a column called \(String(name)).",

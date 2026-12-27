@@ -4,6 +4,7 @@ import { RunText } from "../_sandbox/run-failure";
 /** SQLite's own words for what a first query gets wrong. */
 const NO_COLUMN = /^no such column: (?<name>.+)$/u;
 const NO_TABLE = /^no such table: (?<name>.+)$/u;
+const UNFINISHED = "incomplete input";
 const SYNTAX = /^near "(?<word>[^"]+)": syntax error$/u;
 
 function named(pattern: RegExp, message: string): string | undefined {
@@ -15,6 +16,10 @@ export function useQueryError() {
   const t = useExtracted();
 
   function queryError(message: string): React.ReactNode {
+    if (message === UNFINISHED) {
+      return t("The query isn’t finished yet.");
+    }
+
     const column = named(NO_COLUMN, message);
 
     if (column) {

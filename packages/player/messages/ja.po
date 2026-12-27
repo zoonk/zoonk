@@ -1802,6 +1802,11 @@ msgid "Table {name}"
 msgstr "{name}テーブル"
 
 #: src/activities/sql-playground/use-query-error.tsx
+msgctxt "yha7ve"
+msgid "The query isn’t finished yet."
+msgstr "クエリはまだ完了していません。"
+
+#: src/activities/sql-playground/use-query-error.tsx
 msgctxt "xiuG9-"
 msgid "No table after FROM has a column called {name}."
 msgstr "FROM句の後に指定したテーブルに、{name}という列はありません。"

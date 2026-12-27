@@ -1802,6 +1802,11 @@ msgid "Table {name}"
 msgstr "{name} 테이블"
 
 #: src/activities/sql-playground/use-query-error.tsx
+msgctxt "yha7ve"
+msgid "The query isn’t finished yet."
+msgstr "쿼리가 아직 끝나지 않았어요."
+
+#: src/activities/sql-playground/use-query-error.tsx
 msgctxt "xiuG9-"
 msgid "No table after FROM has a column called {name}."
 msgstr "FROM 뒤의 테이블에서 {name} 열을 찾을 수 없어요."

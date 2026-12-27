@@ -441,12 +441,14 @@ private fun failureText(run: QueryRun): AnnotatedString? =
 /** SQLite's own words for what a first query gets wrong. */
 private val NO_COLUMN = Regex("^no such column: (.+)$")
 private val NO_TABLE = Regex("^no such table: (.+)$")
+private const val UNFINISHED = "incomplete input"
 private val SYNTAX = Regex("^near \"([^\"]+)\": syntax error$")
 
 /** Main's `useQueryError`: why a query didn't run, in the learner's language when it's a mistake a beginner makes. */
 @Composable
 private fun queryError(message: String): AnnotatedString {
     fun named(pattern: Regex) = pattern.find(message)?.groupValues?.get(1)
+    if (message == UNFINISHED) return AnnotatedString(stringResource(R.string.activities_code_query_unfinished))
     named(NO_COLUMN)?.let { return AnnotatedString(stringResource(R.string.activities_code_query_no_column, it)) }
     named(NO_TABLE)?.let { return AnnotatedString(stringResource(R.string.activities_code_query_no_table, it)) }
     named(SYNTAX)?.let { return AnnotatedString(stringResource(R.string.activities_code_query_syntax, it)) }

@@ -1802,6 +1802,11 @@ msgid "Table {name}"
 msgstr "Tabela {name}"
 
 #: src/activities/sql-playground/use-query-error.tsx
+msgctxt "yha7ve"
+msgid "The query isn’t finished yet."
+msgstr "A consulta ainda não terminou."
+
+#: src/activities/sql-playground/use-query-error.tsx
 msgctxt "xiuG9-"
 msgid "No table after FROM has a column called {name}."
 msgstr "Nenhuma tabela após FROM tem uma coluna chamada {name}."

@@ -122,6 +122,8 @@
     <string name="activities_code_query_no_table">There’s no table called %1$s.</string>
     <!-- Why a query didn't run: it isn't written the way SQL is. %1$s is the first word of the query that doesn't fit. -->
     <string name="activities_code_query_syntax">The query stops making sense at %1$s.</string>
+    <!-- Why a query didn't run: it ends too soon. -->
+    <string name="activities_code_query_unfinished">The query isn’t finished yet.</string>
     <string name="activities_code_table_named">Table %1$s</string>
     <string name="activities_code_row_extra">not expected</string>
     <string name="activities_code_row_missing">missing from your result</string>
