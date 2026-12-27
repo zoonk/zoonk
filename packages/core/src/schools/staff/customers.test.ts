@@ -23,6 +23,7 @@ import { seededEnrollmentId, seededId, seededPersonId } from "../seed/seeded-ids
 import { writeSchool } from "../seed/write-school";
 import { settleSchoolAgreement } from "./confirm-school";
 import { countSchoolsUse, listSchoolsToCount } from "./count-school-use";
+import { extendTrial } from "./extend-trial";
 import { getContractRequest, getCustomerUse, getSchoolCustomer } from "./get-customer";
 import { giveSchoolPlan } from "./give-school-plan";
 import { inviteSchoolLeaders } from "./invite-leaders";
@@ -98,6 +99,34 @@ describe("a school our team sells to", () => {
       settleSchoolAgreement({ agreementId, approval, isTheirs, note: "Called the school" }),
     );
   }
+
+  it("opens a trial that ended again, until its new last day", async () => {
+    const seedKey = randomUUID();
+    const schoolId = seededId(seedKey, "school");
+
+    await writeSchool({
+      classes: [],
+      confirmed: true,
+      contract: { endsOn: dayFromNow(-3), plan: "schoolAndLessons", startsOn: dayFromNow(-33) },
+      key: seedKey,
+      name: "Escola Farol",
+      place: "BR-SC",
+      staff: [],
+      timeZone: TIME_ZONE,
+      year: 2026,
+    });
+
+    const contractId = seededId(seedKey, "contract");
+    const readState = async () => (await readSchoolFacts(schoolId))?.plan.state;
+
+    const extend = (lastDay: string) =>
+      withApproval(key, (approval) => extendTrial({ approval, contractId, lastDay, schoolId }));
+
+    await expect(readState()).resolves.toBe("readOnly");
+    await expect(extend(dayFromNow(-1))).resolves.toStrictEqual({ status: "invalid" });
+    await expect(extend(dayFromNow(14))).resolves.toStrictEqual({ status: "done" });
+    await expect(readState()).resolves.toBe("active");
+  });
 
   it("goes from asking to talk to 14 open schools, and one that joins later opens too", async () => {
     const town = `Vale ${randomUUID().slice(0, 8)}`;
