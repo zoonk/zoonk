@@ -196,6 +196,7 @@ describe("a lesson from a teacher's own file", () => {
       data: { asked: 1 },
       status: "ready",
     });
+
     await expect(write(classSubjectId, topic)).resolves.toStrictEqual({
       data: { asked: 1 },
       status: "ready",

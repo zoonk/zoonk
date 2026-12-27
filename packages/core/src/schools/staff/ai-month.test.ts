@@ -3,6 +3,7 @@ import { sendEmail } from "@zoonk/mailer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { readSchoolFacts } from "../access/school-facts";
+import { PRICES } from "../billing/prices";
 import { tellCostlySchools } from "./ai-month";
 import { getPaidUsd } from "./paid-usd";
 
@@ -41,8 +42,14 @@ describe("what a school pays in a month", () => {
   it("reads a card's by the students it paid for, in its country's money", () => {
     const card = { contract: null, plan: "schoolAndLessons", provider: "stripe" } as const;
 
-    expect(getPaidUsd({ place: "US-TX", plan: { ...card, seats: 100 } })).toBe(300);
-    expect(getPaidUsd({ place: "CO", plan: { ...card, seats: 100 } })).toBeCloseTo(175, 0);
+    expect(getPaidUsd({ place: "US-TX", plan: { ...card, seats: 100 } })).toBe(
+      PRICES.usd.schoolAndLessons * 100,
+    );
+
+    expect(getPaidUsd({ place: "CO", plan: { ...card, seats: 100 } })).toBeCloseTo(
+      (PRICES.cop.schoolAndLessons * 100) / 3427,
+    );
+
     expect(getPaidUsd({ place: "US-TX", plan: { ...card, seats: 0 } })).toBeNull();
   });
 });
