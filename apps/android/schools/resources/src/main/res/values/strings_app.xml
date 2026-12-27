@@ -7,6 +7,8 @@
     <string name="school_until">Until %1$s</string>
     <!-- A student's school subjects, in the app's bar. -->
     <string name="school_place_subjects">Subjects</string>
+    <!-- A student's own marks. -->
+    <string name="school_place_marks">My grades</string>
     <!-- The groups of students a school teaches. -->
     <string name="school_place_classes">Classes</string>
     <string name="school_place_messages">Messages</string>

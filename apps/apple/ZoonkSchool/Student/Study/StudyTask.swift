@@ -57,15 +57,19 @@ struct StudyMenuItems: View {
 /// A student's own lines in the account's menu.
 struct StudentMenuItems: View {
   @Environment(SchoolRouter.self) private var router
+  @Environment(SchoolSessions.self) private var sessions
 
   var body: some View {
-    Button {
-      router.show(sheet: BuddySheet())
-    } label: {
-      Label {
-        Text("Your buddy", tableName: "Buddy", comment: "Title of the buddy editor")
-      } icon: {
-        Image(systemName: "face.smiling")
+    // A buddy is there to do lessons with.
+    if sessions.here.school?.hasLessons != false {
+      Button {
+        router.show(sheet: BuddySheet())
+      } label: {
+        Label {
+          Text("Your buddy", tableName: "Buddy", comment: "Title of the buddy editor")
+        } icon: {
+          Image(systemName: "face.smiling")
+        }
       }
     }
     TalkItem()

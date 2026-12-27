@@ -92,6 +92,9 @@
     "No internet" : {},
     "Not at school" : {},
     "Not known yet" : {},
+    "Nothing coming up" : {
+      "comment" : "On a student's Today when no test or school event is near."
+    },
     "Nothing to do today" : {},
     "Nothing waiting for you" : {},
     "Open" : {

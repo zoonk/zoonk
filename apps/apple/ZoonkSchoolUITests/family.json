@@ -523,6 +523,7 @@
               "areas": {},
               "color": "#1d4ed8",
               "crestUrl": null,
+              "hasLessons": true,
               "id": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
               "isFamily": true,
               "keepsRecords": true,

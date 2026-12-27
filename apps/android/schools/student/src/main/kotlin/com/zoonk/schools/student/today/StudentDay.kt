@@ -46,14 +46,15 @@ import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRow
 import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.showComingDay
 import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showTestDays
-import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
+import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR
 
 /** A student's Today: one thing to do, what's due, and nothing about what they owe. */
@@ -81,14 +82,28 @@ fun ColumnScope.StudentDay(
     val hasMissed = catchUp.orEmpty().any { it.items.isNotEmpty() }
     val isAwayFirst = hasMissed && !day.isInClass && first?.kind != AssignmentKind.TEST
 
+    // Without lessons there's nothing to do here, only days to know about.
+    val hasLessons = LocalPeopleHere.current.hasLessons
+    val hasNews = listOf(day.events, day.tests, day.replies).any { it.isNotEmpty() }
+
     WithBuddy(hasCard = first != null || catchUp != null) {
         if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener, today)
         if (catchUp != null) {
             val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
             CatchUpCard(days, hasMissed, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
         }
-        if (first == null && catchUp == null) AllDone(stringResource(R.string.school_today_all_done))
-        if (ownBuddy() == null) PickBuddyCard(app)
+        if (first == null && catchUp == null) {
+            if (hasLessons) {
+                AllDone(stringResource(R.string.school_today_all_done))
+            } else if (!hasNews) {
+                Text(
+                    stringResource(R.string.school_today_nothing_coming),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+        if (hasLessons && ownBuddy() == null) PickBuddyCard(app)
     }
 
     if (day.events.isNotEmpty()) {

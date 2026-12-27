@@ -86,12 +86,12 @@ internal fun StudentScreen(
     val state by resource.collectShown()
     val seen = state.value
     val schoolClass = seen?.student?.classes?.firstOrNull()
-    val areas =
+    val here =
         LocalPeopleHere.current.current
             ?.who
             ?.schools
             ?.firstOrNull { it.id == seen?.schoolId }
-            ?.areas
+    val areas = here?.areas
     val writes = areas?.get("messages") == SchoolAreaAction.CHANGE
 
     ResourcePage(
@@ -116,7 +116,7 @@ internal fun StudentScreen(
     ) { shown ->
         PageColumn {
             Name(page.name, shown.student.name.initials)
-            Parts(page, shown.student, app, notes, seesWork = areas?.get("work") != null)
+            Parts(page, shown.student, app, notes, seesWork = here?.hasLessons == true && areas?.get("work") != null)
         }
     }
 }
@@ -138,7 +138,7 @@ private fun Parts(
     student: SeePersonOutputStudent,
     app: SchoolsContainer,
     notes: NoteViewModel,
-    /** Their teachers and whoever leads the school. */
+    /** Their teachers and whoever leads the school, where there are lessons to do. */
     seesWork: Boolean,
 ) {
     val id = page.personId

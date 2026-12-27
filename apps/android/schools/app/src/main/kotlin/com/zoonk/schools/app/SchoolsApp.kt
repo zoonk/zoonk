@@ -195,7 +195,7 @@ private fun PersonApp(
                     actions = {
                         if (isStudent) {
                             AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
-                                StudentMenuItems(navigator, close) { isPickingBuddy = true }
+                                StudentMenuItems(navigator, close, onPickBuddy = { isPickingBuddy = true }.takeIf { signedIn.here.hasLessons })
                             }
                         } else {
                             AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->

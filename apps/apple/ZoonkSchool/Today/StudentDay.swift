@@ -66,6 +66,9 @@ private struct StudentDay: View {
     return max(day.today, now ?? day.today)
   }
 
+  /// Without lessons there's nothing to do here, only days to know about.
+  private var hasLessons: Bool { sessions.here.school?.hasLessons != false }
+
   var body: some View {
     let order = OwnDayOrder(day)
     let buddy = sessions.current?.who.buddy
@@ -77,8 +80,14 @@ private struct StudentDay: View {
       }
     }
 
-    if order.now == nil, day.catchUp == nil { NothingLeft(buddy: buddy) }
-    if buddy == nil { PickBuddyCard() }
+    if order.now == nil, day.catchUp == nil {
+      if hasLessons {
+        NothingLeft(buddy: buddy)
+      } else if day.events.isEmpty, day.tests.isEmpty, day.replies.isEmpty {
+        NothingComing()
+      }
+    }
+    if hasLessons, buddy == nil { PickBuddyCard() }
 
     if !day.events.isEmpty {
       Section {
@@ -221,6 +230,20 @@ private struct AwayCard: View {
       } else {
         start.buttonStyle(.outline)
       }
+    }
+  }
+}
+
+private struct NothingComing: View {
+  var body: some View {
+    Section {
+      Text(
+        "Nothing coming up", tableName: "Today",
+        comment: "On a student's Today when no test or school event is near."
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+      .listBlock()
     }
   }
 }

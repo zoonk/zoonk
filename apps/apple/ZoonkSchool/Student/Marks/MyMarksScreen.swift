@@ -10,7 +10,7 @@ struct MyMarksPage: SchoolPage {
 }
 
 /// Once their teacher shared them: the newest test, then each term by subject.
-private struct MyMarksScreen: View {
+struct MyMarksScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
 
   let name: String

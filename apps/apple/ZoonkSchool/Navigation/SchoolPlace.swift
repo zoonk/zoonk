@@ -2,14 +2,16 @@ import SwiftUI
 
 /// The places somebody finds without looking for them, in the web's order.
 enum SchoolPlace: Hashable, CaseIterable {
-  case today, subjects, classes, messages
+  case today, subjects, marks, classes, messages
 
   /// What this person may open at the school the screens are for: the server's word, never ours.
   static func places(for person: SchoolPerson, at school: SchoolHere?) -> [SchoolPlace] {
     allCases.filter { place in
       switch place {
       case .today: true
-      case .subjects: person.kind == .student
+      case .subjects: person.kind == .student && school?.hasLessons != false
+      // With no lessons there are no subjects to find them in.
+      case .marks: person.kind == .student && school?.hasLessons == false
       case .classes: school?.areas["classes"] != nil
       // A family has them everywhere, and the staff where the school keeps families.
       case .messages:
@@ -22,6 +24,8 @@ enum SchoolPlace: Hashable, CaseIterable {
     switch self {
     case .today: LocalizedStringResource("Today", table: "Places")
     case .subjects: LocalizedStringResource("Subjects", table: "Places")
+    case .marks:
+      LocalizedStringResource("My grades", table: "Places", comment: "A student's own marks.")
     case .classes:
       LocalizedStringResource(
         "Classes", table: "Places", comment: "The groups of students a school teaches.")
@@ -33,6 +37,7 @@ enum SchoolPlace: Hashable, CaseIterable {
     switch self {
     case .today: "sun.max"
     case .subjects: "book"
+    case .marks: "chart.bar"
     case .classes: "person.3"
     case .messages: "bubble"
     }
@@ -42,6 +47,7 @@ enum SchoolPlace: Hashable, CaseIterable {
     switch self {
     case .today: .today
     case .subjects: .subjects
+    case .marks: .marks
     case .classes: .classes
     case .messages: .messages
     }
@@ -51,6 +57,7 @@ enum SchoolPlace: Hashable, CaseIterable {
     switch self {
     case .today: TodayScreen(person: person)
     case .subjects: SubjectsScreen()
+    case .marks: MyMarksScreen(name: String(localized: title))
     case .classes: ClassesScreen()
     case .messages: MessagesScreen(person: person)
     }

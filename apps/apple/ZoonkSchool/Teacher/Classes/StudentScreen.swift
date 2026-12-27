@@ -67,7 +67,11 @@ private struct StudentScreen: View {
   }
 
   private func seesWork(at school: String) -> Bool {
-    sessions.current?.who.schools.first { $0.id == school }?.areas["work"] != nil
+    guard let here = sessions.current?.who.schools.first(where: { $0.id == school }) else {
+      return false
+    }
+
+    return here.hasLessons && here.areas["work"] != nil
   }
 }
 
@@ -87,7 +91,7 @@ private struct StudentParts: View {
   let student: SeenPerson.StudentPayload
   let page: StudentPage
   let notes: NoteWriting
-  /// Their teachers and whoever leads the school.
+  /// Their teachers and whoever leads the school, where there are lessons to do.
   let seesWork: Bool
 
   var body: some View {

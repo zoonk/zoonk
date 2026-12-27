@@ -4,15 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -20,14 +24,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.ResourceContent
+import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.MarkCell
@@ -37,6 +47,8 @@ import com.zoonk.schools.api.models.SharedPart
 import com.zoonk.schools.api.models.SharedSubject
 import com.zoonk.schools.api.models.SharedTest
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.data.OwnMarks
+import com.zoonk.schools.data.StudentStore
 import com.zoonk.schools.data.isMarked
 import com.zoonk.schools.data.show
 import com.zoonk.schools.navigation.OwnMarksPage
@@ -45,10 +57,12 @@ import com.zoonk.schools.navigation.TestResultPage
 import com.zoonk.schools.student.study.ReadPage
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
+import kotlinx.coroutines.launch
 
 /** A student's own marks, once their teacher shared them: the newest test, then each term by subject. */
 @Composable
@@ -57,17 +71,47 @@ internal fun MyMarksScreen(
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) {
-    ReadPage(page.name, app.students.marks, onBack = { navigator.back() }) { marks ->
-        val shared = marks.shared
-        if (shared == null) {
-            Text(
-                stringResource(R.string.school_marks_none),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        } else {
-            Shared(shared, navigator)
+    ReadPage(page.name, app.students.marks, onBack = { navigator.back() }) { Marks(it, navigator) }
+}
+
+/** The same page in the app's bar, for a student with no lessons and so no subjects to open it from. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MarksPlace(
+    store: StudentStore,
+    navigator: SchoolNavigator,
+) {
+    val state by store.marks.collectShown()
+    val isRefreshing by store.marks.isRefreshing.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val refresh: () -> Unit = { scope.launch { store.marks.refresh() } }
+
+    TabRootScaffold { bars ->
+        PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, Modifier.padding(bars).fillMaxSize()) {
+            ResourceContent(state, onRetry = refresh) { marks ->
+                PageColumn {
+                    PageTitleRow(stringResource(R.string.school_place_marks))
+                    Marks(marks, navigator)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun Marks(
+    marks: OwnMarks,
+    navigator: SchoolNavigator,
+) {
+    val shared = marks.shared
+    if (shared == null) {
+        Text(
+            stringResource(R.string.school_marks_none),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    } else {
+        Shared(shared, navigator)
     }
 }
 

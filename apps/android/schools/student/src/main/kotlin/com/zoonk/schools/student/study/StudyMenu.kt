@@ -41,16 +41,19 @@ internal fun TalkItem(
 fun StudentMenuItems(
     navigator: SchoolNavigator,
     close: () -> Unit,
-    onPickBuddy: () -> Unit,
+    /** Null without lessons, which a buddy is there to do. */
+    onPickBuddy: (() -> Unit)?,
 ) {
-    DropdownMenuItem(
-        text = { Text(stringResource(ZoonkR.string.settings_preferences_buddy)) },
-        onClick = {
-            close()
-            onPickBuddy()
-        },
-        leadingIcon = { Icon(painterResource(ZoonkR.drawable.ic_mood), contentDescription = null) },
-    )
+    if (onPickBuddy != null) {
+        DropdownMenuItem(
+            text = { Text(stringResource(ZoonkR.string.settings_preferences_buddy)) },
+            onClick = {
+                close()
+                onPickBuddy()
+            },
+            leadingIcon = { Icon(painterResource(ZoonkR.drawable.ic_mood), contentDescription = null) },
+        )
+    }
     TalkItem(navigator, close)
 }
 

@@ -75,6 +75,8 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
   public let isFamily: Bool
   /// A town's or a group's own office, and none of its schools.
   public let isTown: Bool
+  /// Without our lessons a student has their test days and their marks, and a teacher their own tests.
+  public let hasLessons: Bool
   /// Families, messages and records: a school we haven't confirmed keeps none.
   public let keepsRecords: Bool
   /// Whose country's words, marks and terms it uses.
@@ -85,8 +87,9 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
 
   public init(
     id: String, name: String, personID: String, color: String? = nil, crestURL: URL? = nil,
-    isFamily: Bool = false, isTown: Bool = false, keepsRecords: Bool = true, place: String,
-    roles: [Role] = [], timeZone: String, areas: [String: Access] = [:]
+    isFamily: Bool = false, isTown: Bool = false, hasLessons: Bool = true,
+    keepsRecords: Bool = true, place: String, roles: [Role] = [], timeZone: String,
+    areas: [String: Access] = [:]
   ) {
     self.id = id
     self.name = name
@@ -95,6 +98,7 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
     self.crestURL = crestURL
     self.isFamily = isFamily
     self.isTown = isTown
+    self.hasLessons = hasLessons
     self.keepsRecords = keepsRecords
     self.place = place
     self.roles = roles

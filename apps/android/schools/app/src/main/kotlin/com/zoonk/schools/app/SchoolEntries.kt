@@ -17,6 +17,7 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SentMessagePage
 import com.zoonk.schools.room.roomEntries
 import com.zoonk.schools.student.studentEntries
+import com.zoonk.schools.student.marks.MarksPlace
 import com.zoonk.schools.student.subjects.SubjectsScreen
 import com.zoonk.schools.student.today.StudentDay
 import com.zoonk.schools.tests.testsEntries
@@ -51,6 +52,10 @@ internal fun schoolEntries(
                 Place.Subjects -> {
                     SubjectsScreen(app.students, navigator)
                 }
+
+                Place.Marks -> {
+                    MarksPlace(app.students, navigator)
+                }
             }
         }
         attendanceEntries(app, navigator)
@@ -67,7 +72,7 @@ internal fun schoolEntries(
 internal fun placesOf(here: PeopleHere): List<Place> =
     listOfNotNull(
         Place.Today,
-        Place.Subjects.takeIf { here.current?.kind == WhoAmIOutput.Kind.STUDENT },
+        (if (here.hasLessons) Place.Subjects else Place.Marks).takeIf { here.current?.kind == WhoAmIOutput.Kind.STUDENT },
         Place.Classes.takeIf {
             here.school
                 ?.areas
