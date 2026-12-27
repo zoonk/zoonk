@@ -231,6 +231,17 @@ function readSubscription(subscriptionId: string): Promise<Stripe.Subscription> 
   });
 }
 
+/** For changing one at Stripe while nobody else does, from how it is by then. */
+export function withPlanLocked(
+  subscriptionId: string,
+  change: (subscription: Stripe.Subscription) => Promise<void>,
+): Promise<void> {
+  return db.transaction(async (tx) => {
+    await lockPlan(tx, subscriptionId);
+    await change(await readSubscription(subscriptionId));
+  }, READ_STRIPE);
+}
+
 /**
  * Makes our copy of a school's subscription match Stripe's, as it is now and not as an event saw it. Null for
  * one that isn't a school's.

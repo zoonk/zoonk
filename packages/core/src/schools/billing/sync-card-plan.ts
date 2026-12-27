@@ -5,7 +5,7 @@ import { db, foundRow } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getSubscriptionId } from "../../brands/billing/handle-company-event";
 import { readCardPlan } from "./card-plan";
-import { type SavedCardPlan, saveCardPlan } from "./save-card-plan";
+import { type SavedCardPlan, saveCardPlan, withPlanLocked } from "./save-card-plan";
 import { tendCardPlan } from "./tend-card-plan";
 import type Stripe from "stripe";
 
@@ -19,7 +19,15 @@ function getPaid({ latest_invoice: invoice }: Stripe.Subscription): number {
  * Two checkouts paid at once, or one paid while our team gave a plan: the school had one already, so this
  * one ends at once with its money back.
  */
-async function giveBack({ schoolId, subscription }: SavedCardPlan): Promise<void> {
+async function giveBack({
+  schoolId,
+  subscription,
+}: Pick<SavedCardPlan, "schoolId" | "subscription">): Promise<void> {
+  // Stripe's event and whoever comes back from paying may both be here.
+  if (subscription.ended_at) {
+    return;
+  }
+
   const owed = getPaid(subscription);
 
   if (owed > 0) {
@@ -48,7 +56,10 @@ async function syncCardPlan(subscriptionId: string): Promise<SavedCardPlan | nul
   const saved = await saveCardPlan(subscriptionId);
 
   if (saved?.isExtra) {
-    await giveBack(saved);
+    await withPlanLocked(subscriptionId, (subscription) =>
+      giveBack({ schoolId: saved.schoolId, subscription }),
+    );
+
     return null;
   }
 
