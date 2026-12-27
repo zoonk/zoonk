@@ -5,7 +5,7 @@ import { MASTERY_LEVELS } from "../../library/courses/course-levels";
 import { isWholeCourse } from "../../library/courses/whole-course";
 
 export type RequestedPage = {
-  /** Nothing is left to write: it's listed, its copy is written and no level is missing. */
+  /** Nothing is left to make: it's listed, its copy and art are there and no level is missing. */
   complete: boolean;
   id: string;
   language: string;
@@ -50,6 +50,8 @@ export async function readRequestedPage(courseId: string): Promise<RequestedPage
     complete:
       isListedCourse(course) &&
       course.landingPage !== null &&
+      // A language course shows its flag.
+      (course.imageUrl !== null || course.targetLanguage !== null) &&
       teachesEveryLevel(course, course.courseChapters),
     id: course.id,
     language: course.language,

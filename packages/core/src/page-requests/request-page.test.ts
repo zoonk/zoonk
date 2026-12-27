@@ -33,6 +33,7 @@ async function libraryCourse(name: string, levels = MASTERY_LEVELS) {
   const organization = await aiOrganizationFixture();
 
   const course = await courseFixture({
+    imageUrl: "https://example.com/physics.webp",
     isPublished: true,
     landingPage: { audience: [], outcomes: [], valueProposition: "Explain how things move" },
     language: "pt",
