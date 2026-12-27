@@ -160,6 +160,30 @@ export const setScreensSchema = z.strictObject({
     .optional(),
 });
 
+const partSchema = z.tuple([z.number(), z.number(), z.number(), z.number()]);
+
+/** `[x, y, width, height]` on the drawing, as whoever cropped it says them. */
+export const drawingPartsSchema = z.strictObject({
+  looks: z.array(partSchema),
+  parts: z.record(z.string(), partSchema),
+});
+
+/** What a program and its words may weigh, far past any lesson's. */
+const MOST_PROGRAM = 60_000;
+
+/** The words are read by the lesson's own check, which says what's wrong in the writer's terms. */
+export const drawingFields = {
+  parts: drawingPartsSchema.nullable(),
+  program: z.string().min(1).max(MOST_PROGRAM),
+  words: z.record(z.string(), z.json()),
+};
+
+export const drawingProposalSchema = z.strictObject({
+  id: idSchema,
+  model: z.literal("Lesson"),
+  setDrawing: z.strictObject({ ...drawingFields, version: z.int().positive() }),
+});
+
 const provenance = z
   .object({
     generatedAt: z.iso.datetime(),
@@ -230,6 +254,8 @@ export const storedScreensSchema = z.object({
   changedSentenceIds: z.array(idSchema),
   changedWordIds: z.array(idSchema),
   droppedDrawings: z.array(idSchema).optional(),
+  /** For a lesson drawn again: which screen each new one was, in order, and null for an added one. */
+  from: z.array(idSchema.nullable()).optional(),
   id: idSchema,
   mediaLinks: z.array(mediaLink).optional(),
   model: z.literal("Lesson"),

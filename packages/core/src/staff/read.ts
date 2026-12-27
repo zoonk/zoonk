@@ -1,4 +1,5 @@
 import "server-only";
+import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type TransactionClient, db, sql } from "@zoonk/db";
 import { getErrorCode } from "@zoonk/db/error-code";
 import { type SafeReturn, safeAsync, toError } from "@zoonk/utils/error";
@@ -11,7 +12,7 @@ import { readableFields, readableModels } from "./registry";
 
 /** `error` carries the failure it holds, for the route to report. */
 type ReadFailure =
-  | { status: "unauthorized" | "forbidden" }
+  | { status: "unauthorized" | "forbidden" | "missingScope" }
   | { error?: Error; status: "error" }
   | { status: "invalid" | "timeout" | "notFound"; message: string };
 export type StaffResult<T> = ({ status: "ready" } & T) | ReadFailure;
@@ -32,9 +33,15 @@ type InputRead<T, Input extends object> = {
   input: unknown;
   schema: ZodType<Input>;
   run: (input: Input) => Promise<ReadData<T>>;
+  /** Reading needs no more than a login; what a person does with a lesson needs one that may propose. */
+  proposes?: boolean;
 };
 
-type ActorRead<T> = { call: Call; run: (actor: { userId: string }) => Promise<ReadData<T>> };
+type ActorRead<T> = {
+  call: Call;
+  proposes?: false;
+  run: (actor: { userId: string }) => Promise<ReadData<T>>;
+};
 
 type ReadOptions<T, Input extends object> = InputRead<T, Input> | ActorRead<T>;
 
@@ -104,16 +111,19 @@ export function staffRead<T extends object>(options: ActorRead<T>): Promise<Staf
 export async function staffRead<T extends object, Input extends object>(
   options: ReadOptions<T, Input>,
 ): Promise<StaffResult<T>> {
-  const { call } = options;
+  const { call, proposes } = options;
   const started = performance.now();
-  const { data: actor, error: actorError } = await safeAsync(getStaffActor);
+
+  const { data: actor, error: actorError } = await safeAsync(() =>
+    getStaffActor(proposes ? STAFF_PROPOSE_SCOPE : undefined),
+  );
 
   if (actorError) {
     unstable_rethrow(actorError);
   }
 
   if (actorError || !actor || actor.status !== "ready") {
-    const result = toActorFailure(actor, actorError);
+    const result = toActorFailure(actor, { error: actorError, proposes });
     logCall({ actor: actor ?? undefined, call, result, rows: 0, started });
     return result;
   }
@@ -130,10 +140,14 @@ export async function staffRead<T extends object, Input extends object>(
 
 function toActorFailure(
   actor: Awaited<ReturnType<typeof getStaffActor>> | null,
-  error: Error | null,
+  { error, proposes }: { error: Error | null; proposes?: boolean },
 ): ReadFailure {
   if (!actor) {
     return error ? { error, status: "error" } : { status: "error" };
+  }
+
+  if (proposes && actor.status === "missingScope") {
+    return { status: "missingScope" };
   }
 
   return { status: actor.status === "unauthorized" ? "unauthorized" : "forbidden" };

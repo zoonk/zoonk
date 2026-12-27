@@ -4,9 +4,9 @@ A lesson taught on one drawing: how it's made, kept and sent. How it should feel
 
 ## What's kept
 
-- `lesson_drawings`: the program a model wrote, the book it was packed into, and the library icons it uses. A new version of a lesson brings its own drawing; one no screen names is deleted with the retired screens.
+- `lesson_drawings`: the program a model wrote, the lesson's words as they were written (`words`), which parts of the drawing its small copies show (`parts`), the book it was packed into, and the library icons it uses. A new version of a lesson brings its own drawing; one that no screen and no fix names is deleted with the retired screens. `lookedAt` is when staff last read the lesson for what to fix.
 - **The book** (`drawing-contract.ts`): every picture the drawing can show as plain shapes, with day and night colors, and every place a learner can bring it to. A place says what can be touched there, where that leads, and the film that plays. An app draws, blends and compares numbers; it never runs the program.
-- **The screens** (`drawn-contract.ts`): `drawn` on a step's content names places by index. Their words are derived from it (`words-of-drawn.ts`), so a fix edits `drawn`.
+- **The screens** (`drawn-contract.ts`): `drawn` on a step's content names places by index. Which rule or state led to a place isn't in them, so nothing goes back from the screens to the words: a fix edits `words` and `program`, and the screens are made again.
 
 ## How one is made
 
@@ -27,9 +27,13 @@ A quick lesson, a second take, one that goes further, one in a learner's world a
 - **A learner's own lesson** gives nothing to the library: it only takes pictures that exist (`ownPictures`), and its prompts never count as the library's (`libraryInput`). The last read checks it against the pages, and each screen cites its page as any lesson does.
 - **An exam with written answers** ends on `typedAnswer` steps (`written` in the writer's answer), graded like any other. `reason` is shown with the verdict.
 
+## Fixing one
+
+`remake-drawn-lesson.ts` makes a lesson from an edited program and edited words, past the same checks, with no model call. Staff reach it with `pnpm zoonk staff drawings`, and what they propose is a content fix like any other (`Lesson setDrawing`): the drawing is saved with the proposal, and approving publishes the screens that name it ([how to fix one](../../../../../.agents/skills/zoonk-staff-data/references/fix-a-drawn-lesson.md)). The program is untrusted there too, whoever sent it.
+
 ## Running what a model wrote
 
 - The program runs in QuickJS with a time and memory limit and no access to anything (`program/`). Its markup is read outside that engine against one list of tags and attributes (`find-forbidden.ts`).
 - It's laid out in Chromium with page scripts off, an empty environment, and every request answered by us or refused (`page/`). A page that takes too long loses its browser.
 - On Vercel the browser is `@sparticuz/chromium`, which takes the workflows' function past 250 MB, so deployments ask for a large one (`scripts/deploy/config.mts`). Anywhere else it's Playwright's own: `pnpm exec playwright install chromium-headless-shell`.
-- What it reads from disk is listed in `next-config.ts` for the app that makes lessons.
+- What it reads from disk is listed in `next-config.ts`, and every route that makes or checks a drawing asks for it in its app's `next.config.ts`.

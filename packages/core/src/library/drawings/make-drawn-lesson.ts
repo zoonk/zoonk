@@ -47,20 +47,22 @@ export type WrittenWords = {
   provenance: LibraryProvenance;
 };
 
-/** Reads an answer as a lesson, and says what a check by code finds in it. */
-export async function checkWords({
+type CheckedWords = Pick<WrittenWords, "lesson" | "problems">;
+
+/** Reads an answer as a lesson on its drawing, and says what a check by code finds in it. */
+export async function readWords({
   answer,
   brief,
   program,
 }: {
   answer: unknown;
-  brief: WritingRun["brief"];
+  brief: { exams?: readonly unknown[]; language: string };
   program: string;
-}): Promise<Pick<WrittenWords, "lesson" | "problems">> {
+}): Promise<CheckedWords & { drawing: RecordedDrawing | null }> {
   const parsed = parseDrawnLesson(answer);
 
   if (!parsed.lesson) {
-    return { lesson: null, problems: { broken: parsed.problems, weak: [] } };
+    return { drawing: null, lesson: null, problems: { broken: parsed.problems, weak: [] } };
   }
 
   const ending = endingOf(brief);
@@ -78,7 +80,13 @@ export async function checkWords({
     lesson,
   });
 
-  return { lesson, problems: { broken: [...drawing.problems, ...broken], weak } };
+  return { drawing, lesson, problems: { broken: [...drawing.problems, ...broken], weak } };
+}
+
+/** What a step hands on, without the drawing, whose pictures are too many to keep. */
+export async function checkWords(input: Parameters<typeof readWords>[0]): Promise<CheckedWords> {
+  const { lesson, problems } = await readWords(input);
+  return { lesson, problems };
 }
 
 async function toWriting({ drawing, run }: { drawing: MadeDrawing; run: WritingRun }) {
@@ -207,7 +215,7 @@ export async function readLesson({
   return { drawing, words };
 }
 
-type Endings = {
+export type Endings = {
   book: PackedDrawing["book"];
   ids: string[];
   places: number[];
@@ -237,7 +245,7 @@ async function packEndings({
 }
 
 /** The drawing on each screen that introduces it. Null when none does. */
-async function firstSheet({ book, recorded }: Endings, lesson: DrawnLesson, stage: Stage) {
+export async function firstSheet({ book, recorded }: Endings, lesson: DrawnLesson, stage: Stage) {
   return lesson.first.length === 0
     ? null
     : stage.shoot(
@@ -253,7 +261,7 @@ async function firstSheet({ book, recorded }: Endings, lesson: DrawnLesson, stag
       );
 }
 
-function rulerSheet({ book, ids, recorded }: Endings, lesson: DrawnLesson, stage: Stage) {
+export function rulerSheet({ book, ids, recorded }: Endings, lesson: DrawnLesson, stage: Stage) {
   return stage.shoot(
     lesson.cases.map(({ state }, index) => {
       const place = placeAt(recorded, state);
@@ -268,7 +276,7 @@ function rulerSheet({ book, ids, recorded }: Endings, lesson: DrawnLesson, stage
   );
 }
 
-function cardSheet({
+export function cardSheet({
   endings: { book, ids, places },
   lesson,
   parts,

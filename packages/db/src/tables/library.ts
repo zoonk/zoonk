@@ -377,11 +377,20 @@ export const lessonDrawings = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     lessonId: uuid("lesson_id").notNull(),
+    /** When staff last read the lesson for what to fix. A lesson written again has a new drawing, unread. */
+    lookedAt: timestamp("looked_at", { precision: 3 }),
     model: text().notNull(),
+    /** What each small copy of it shows (`DrawingParts`), as it was said. Null when code chose. */
+    parts: jsonb(),
     /** The code that drew it. It stays on the server, for a fix or another drawing to start from. */
     program: text().notNull(),
     promptVersion: text("prompt_version").notNull(),
     runId: text("run_id").notNull(),
+    /**
+     * The lesson as its writer gave it (`drawnLessonSchema`), each screen tied to the drawing's own
+     * states. The saved screens keep only the places those led to, so a fix starts from this.
+     */
+    words: jsonb().notNull(),
   },
   (t) => [
     foreignKey({

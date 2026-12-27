@@ -1,5 +1,4 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
@@ -17,14 +16,14 @@ import {
 } from "../lessons/_utils/lesson-writing-inputs";
 import { type LessonScreenToSave, saveLessonContent } from "../lessons/_utils/save-lesson-content";
 import { type LessonCheckPlan } from "../lessons/write-lesson-content";
+import { assembleDrawnLesson, namedPictures, screenPictures } from "./assemble-drawn-lesson";
 import { statesOf } from "./check-drawn-lesson";
 import { findPictures, toPictureNeeds } from "./drawing-pictures";
 import { type MadeDrawing } from "./make-drawing";
-import { type WritingRun, type WrittenWords, toParts } from "./make-drawn-lesson";
-import { packDrawing } from "./pack-drawing";
+import { type WritingRun, type WrittenWords } from "./make-drawn-lesson";
 import { withStage } from "./page/open-stage";
-import { recordDrawing, stateKey } from "./program/record-drawing";
-import { type DrawnScreenToSave, toDrawnMap, toDrawnScreens } from "./to-drawn-screens";
+import { recordDrawing } from "./program/record-drawing";
+import { type DrawnScreenToSave } from "./to-drawn-screens";
 
 /** Internal workflow bridge: what a drawn lesson is made from. Null for a lesson that isn't one. */
 export async function loadDrawnRun({
@@ -71,15 +70,6 @@ export async function loadDrawnRun({
   };
 }
 
-function screenIcons({ ideas, opening, question, uses }: DrawnLesson): string[] {
-  return [
-    ...ideas.map(({ icon }) => icon),
-    ...opening.picture.map(({ icon }) => icon),
-    ...uses.rows.map(({ icon }) => icon),
-    ...(question?.put ?? []).map(({ shows }) => shows.icon),
-  ];
-}
-
 /** Internal workflow bridge: every picture the lesson names, for its run to draw what's missing. */
 export async function listLessonPictures({
   drawing: { program },
@@ -89,7 +79,7 @@ export async function listLessonPictures({
   lesson: DrawnLesson;
 }): Promise<IconNeed[]> {
   const { icons, wanted } = await recordDrawing(program);
-  return toPictureNeeds({ names: [...icons, ...screenIcons(lesson)], wanted });
+  return toPictureNeeds({ names: [...icons, ...screenPictures(lesson)], wanted });
 }
 
 /** The lesson's first skill, or the one its try and question are about when it has several. */
@@ -172,36 +162,20 @@ export async function saveDrawnLesson({
   }
 
   const { inputs } = state;
-  const names = [...new Set([...recorded.icons, ...screenIcons(lesson)])];
-  const { ids: icons, load } = await findPictures(names);
+  const { ids: icons, load } = await findPictures(namedPictures({ lesson, recorded }));
 
-  const packed = await withStage(load, (stage) => packDrawing({ drawing: recorded, stage }));
-
-  const drawingId = randomUUID();
-
-  const made = {
-    drawing: recorded,
-    drawingId,
-    lesson,
-    packed,
-    ...toParts({
-      crops,
-      lesson,
-      packed,
-      placeOf: (at) => packed.placeOf.get(stateKey({ ...recorded.start, ...at })),
-    }),
-  };
-
-  const screens = toDrawnScreens(made);
+  const { drawing, screens, summary } = await withStage(load, (stage) =>
+    assembleDrawnLesson({ icons, lesson, parts: crops, program, recorded, stage }),
+  );
 
   const version = await saveLessonContent({
     directGoalId,
-    drawing: { book: packed.book, icons, id: drawingId, program, provenance },
+    drawing: { ...drawing, provenance },
     language: inputs.language,
     lessonId,
     planGoalId,
     screens: toScreensToSave({ inputs, provenance: words.provenance, screens }),
-    summary: toDrawnMap({ ...made, iconIds: icons }),
+    summary,
     workflowRunId,
   });
 
