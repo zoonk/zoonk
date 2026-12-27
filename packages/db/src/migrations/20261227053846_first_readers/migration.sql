@@ -1,1 +1,0 @@
-ALTER TYPE "ContentStage" ADD VALUE 'firstReaders' BEFORE 'youngTeens';

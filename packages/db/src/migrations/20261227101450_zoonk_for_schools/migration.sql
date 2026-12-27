@@ -10,7 +10,7 @@ CREATE TYPE "ClassSessionState" AS ENUM('planned', 'taught', 'skipped');
 CREATE TYPE "ContactChannel" AS ENUM('email', 'text', 'whatsapp', 'call');
 CREATE TYPE "ContentPayer" AS ENUM('contract', 'trial', 'alone', 'zoonk');
 CREATE TYPE "ContentPiece" AS ENUM('classPlan', 'lessons', 'ownLesson', 'writingTask');
-CREATE TYPE "ContentStage" AS ENUM('children', 'youngTeens');
+CREATE TYPE "ContentStage" AS ENUM('children', 'firstReaders', 'youngTeens');
 CREATE TYPE "ContentWritingState" AS ENUM('writing', 'written', 'stopped');
 CREATE TYPE "ContractPriceUnit" AS ENUM('everyone', 'personMonth');
 CREATE TYPE "ContractProduct" AS ENUM('schools');
