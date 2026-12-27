@@ -129,7 +129,12 @@ function EndingTile({
           isOneRow ? "flex-1 flex-col gap-1.5" : "flex-wrap gap-1 ps-1.5 text-start",
         )}
       >
-        <span className="min-w-min text-sm leading-tight font-semibold text-balance">
+        <span
+          className={cn(
+            "min-w-min text-sm leading-tight font-semibold text-balance",
+            !isOneRow && "flex-1 basis-0",
+          )}
+        >
           <LessonRichText text={label} />
         </span>
         <LandedSituations
