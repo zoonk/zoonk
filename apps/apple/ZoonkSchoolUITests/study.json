@@ -896,7 +896,7 @@
           ],
           "tests": [],
           "top": {
-            "dueOn": null,
+            "dueOn": "2026-12-27",
             "hasWords": false,
             "isAgain": false,
             "isMissed": false,
@@ -911,7 +911,8 @@
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
-            "title": "Ratios check"
+            "title": "Ratios check",
+            "opensOn": "2026-12-23"
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -2262,7 +2263,7 @@
           ],
           "tests": [],
           "top": {
-            "dueOn": null,
+            "dueOn": "2026-12-27",
             "hasWords": false,
             "isAgain": false,
             "isMissed": false,
@@ -2277,7 +2278,8 @@
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
-            "title": "Ratios check"
+            "title": "Ratios check",
+            "opensOn": "2026-12-23"
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -2648,7 +2650,7 @@
           ],
           "tests": [],
           "top": {
-            "dueOn": null,
+            "dueOn": "2026-12-27",
             "hasWords": false,
             "isAgain": false,
             "isMissed": false,
@@ -2663,7 +2665,8 @@
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
-            "title": "Ratios check"
+            "title": "Ratios check",
+            "opensOn": "2026-12-23"
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -3047,7 +3050,48 @@
               "assignmentId": "eae596ab-9b36-7490-84c3-2ed31fa426ee",
               "outOf": 25,
               "points": 22,
-              "skills": [],
+              "skills": [
+                {
+                  "outOf": 12,
+                  "points": 10,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000001",
+                    "name": "Find equal ratios"
+                  }
+                },
+                {
+                  "outOf": 4,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000002",
+                    "name": "Scale a recipe"
+                  }
+                },
+                {
+                  "outOf": 3,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000003",
+                    "name": "Multiplication tables"
+                  }
+                },
+                {
+                  "outOf": 3,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000004",
+                    "name": "Part of a whole"
+                  }
+                },
+                {
+                  "outOf": 3,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000005",
+                    "name": "Prices with decimals"
+                  }
+                }
+              ],
               "subjectKey": "math",
               "title": "Ratios test"
             }
@@ -3312,7 +3356,8 @@
               "steps": [],
               "went": "right",
               "why": "Both doubled, so every lemon still gets the same water.",
-              "yours": "4 lemons in 6 cups"
+              "yours": "4 lemons in 6 cups",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3342,7 +3387,8 @@
               "steps": [],
               "went": "right",
               "why": "6 is two times 3, so yellow is two times 5.",
-              "yours": "10 cups"
+              "yours": "10 cups",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3376,7 +3422,8 @@
               "steps": [],
               "went": "right",
               "why": "Both are divided by 4, so each bite is the same.",
-              "yours": "3 cups of oats and 2 of nuts"
+              "yours": "3 cups of oats and 2 of nuts",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3406,7 +3453,8 @@
               "steps": [],
               "went": "right",
               "why": "For 8 cups, A would have 6 spoons, and B has only 5.",
-              "yours": "Drink A"
+              "yours": "Drink A",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3436,7 +3484,8 @@
               "steps": [],
               "went": "right",
               "why": "Three times the notebooks cost three times as much.",
-              "yours": "$24"
+              "yours": "$24",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3466,7 +3515,8 @@
               "steps": [],
               "went": "blank",
               "why": "Both doubled, so there’s the same red for each blue.",
-              "yours": null
+              "yours": null,
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3496,7 +3546,8 @@
               "steps": [],
               "went": "right",
               "why": "Three times the steps take three times as long.",
-              "yours": "9 seconds"
+              "yours": "9 seconds",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3526,7 +3577,8 @@
               "steps": [],
               "went": "right",
               "why": "1 cm is 2.5 km, and 7 of them make 17.5.",
-              "yours": "17.5 km"
+              "yours": "17.5 km",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3556,7 +3608,8 @@
               "steps": [],
               "went": "blank",
               "why": "5 for 7 has more juice in each cup than 3 for 5.",
-              "yours": null
+              "yours": null,
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3586,7 +3639,8 @@
               "steps": [],
               "went": "right",
               "why": "12 boys are 4 groups of 3, so 8 girls, and 20 in all.",
-              "yours": "20"
+              "yours": "20",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3616,7 +3670,8 @@
               "steps": [],
               "went": "right",
               "why": "15 minutes are 6 km, so 60 minutes are 24.",
-              "yours": "24 km"
+              "yours": "24 km",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3651,7 +3706,8 @@
               "steps": [],
               "went": "right",
               "why": "For 20 of milk, it has 15 of mango.",
-              "yours": "3 of mango to 4 of milk"
+              "yours": "3 of mango to 4 of milk",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000001", "name": "Find equal ratios" }
             },
             {
               "asked": {
@@ -3681,7 +3737,8 @@
               "steps": [],
               "went": "right",
               "why": "Twice the people, twice the tomatoes.",
-              "yours": "12 tomatoes"
+              "yours": "12 tomatoes",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000002", "name": "Scale a recipe" }
             },
             {
               "asked": {
@@ -3711,7 +3768,8 @@
               "steps": [],
               "went": "right",
               "why": "Every 2 people take 1 cup, and 6 is three times 2.",
-              "yours": "3 cups"
+              "yours": "3 cups",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000002", "name": "Scale a recipe" }
             },
             {
               "asked": {
@@ -3741,7 +3799,8 @@
               "steps": [],
               "went": "right",
               "why": "10 is five times 2, so it takes five times 3.",
-              "yours": "15 carrots"
+              "yours": "15 carrots",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000002", "name": "Scale a recipe" }
             },
             {
               "asked": {
@@ -3771,7 +3830,8 @@
               "steps": ["12 is three times 4, so it takes three times 3: 9."],
               "went": "blank",
               "why": null,
-              "yours": null
+              "yours": null,
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000002", "name": "Scale a recipe" }
             },
             {
               "asked": {
@@ -3801,7 +3861,11 @@
               "steps": [],
               "went": "right",
               "why": "4 times 6 is 24.",
-              "yours": "24"
+              "yours": "24",
+              "skill": {
+                "id": "0192f8a4-3c2b-7d1e-8f00-000000000003",
+                "name": "Multiplication tables"
+              }
             },
             {
               "asked": {
@@ -3831,7 +3895,11 @@
               "steps": [],
               "went": "right",
               "why": "8 times 7 is 56.",
-              "yours": "7"
+              "yours": "7",
+              "skill": {
+                "id": "0192f8a4-3c2b-7d1e-8f00-000000000003",
+                "name": "Multiplication tables"
+              }
             },
             {
               "asked": {
@@ -3861,7 +3929,11 @@
               "steps": [],
               "went": "right",
               "why": "12 times 9 is 108.",
-              "yours": "12"
+              "yours": "12",
+              "skill": {
+                "id": "0192f8a4-3c2b-7d1e-8f00-000000000003",
+                "name": "Multiplication tables"
+              }
             },
             {
               "asked": {
@@ -3891,7 +3963,8 @@
               "steps": [],
               "went": "right",
               "why": "5 of the 8 slices are left.",
-              "yours": "5/8"
+              "yours": "5/8",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000004", "name": "Part of a whole" }
             },
             {
               "asked": {
@@ -3921,7 +3994,8 @@
               "steps": [],
               "went": "right",
               "why": "24 in 3 equal groups is 8 each.",
-              "yours": "8"
+              "yours": "8",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000004", "name": "Part of a whole" }
             },
             {
               "asked": {
@@ -3951,7 +4025,8 @@
               "steps": [],
               "went": "right",
               "why": "3 quarters are 12, so one is 4 and four are 16.",
-              "yours": "16"
+              "yours": "16",
+              "skill": { "id": "0192f8a4-3c2b-7d1e-8f00-000000000004", "name": "Part of a whole" }
             },
             {
               "asked": {
@@ -3981,7 +4056,11 @@
               "steps": [],
               "went": "right",
               "why": "2 dollars, and 1 dollar and 10 cents more.",
-              "yours": "$3.10"
+              "yours": "$3.10",
+              "skill": {
+                "id": "0192f8a4-3c2b-7d1e-8f00-000000000005",
+                "name": "Prices with decimals"
+              }
             },
             {
               "asked": {
@@ -4011,7 +4090,11 @@
               "steps": [],
               "went": "right",
               "why": "25 cents to $4, and $1 to $5.",
-              "yours": "$1.25"
+              "yours": "$1.25",
+              "skill": {
+                "id": "0192f8a4-3c2b-7d1e-8f00-000000000005",
+                "name": "Prices with decimals"
+              }
             },
             {
               "asked": {
@@ -4041,7 +4124,11 @@
               "steps": [],
               "went": "right",
               "why": "6 times 70 cents is $4.20.",
-              "yours": "$0.70"
+              "yours": "$0.70",
+              "skill": {
+                "id": "0192f8a4-3c2b-7d1e-8f00-000000000005",
+                "name": "Prices with decimals"
+              }
             }
           ],
           "reply": null,
