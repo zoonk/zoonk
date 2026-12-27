@@ -1,0 +1,98 @@
+import { MASTERY_LEVELS } from "@zoonk/core/library/courses/course-levels";
+import { findOrCreateLanguageCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
+import { findNamedLanguage } from "@zoonk/core/page-requests/_utils/named-language";
+import {
+  type RequestedPage,
+  readRequestedPage,
+} from "@zoonk/core/page-requests/_utils/page-course";
+import { findOrCreateExamPage, publishExamPage } from "@zoonk/core/page-requests/exam-page-row";
+import { findPageOpening } from "@zoonk/core/page-requests/find-page-opening";
+import {
+  beginPageRequest,
+  listOwedPageRequests,
+  settlePageRequest,
+} from "@zoonk/core/page-requests/page-request-runs";
+import { type PageRequest } from "@zoonk/db";
+
+type PageProvenance = Parameters<typeof findOrCreateLanguageCourse>[0]["provenance"];
+
+/** Staff's words named the course, so no model did. */
+function toStaffProvenance(runId: string): PageProvenance {
+  return { generatedAt: new Date().toISOString(), model: "staff", promptVersion: "none", runId };
+}
+
+export async function beginPageRequestStep(
+  input: Parameters<typeof beginPageRequest>[0],
+): Promise<PageRequest | null> {
+  "use step";
+  return beginPageRequest(input);
+}
+
+export async function settlePageRequestStep(input: Parameters<typeof settlePageRequest>[0]) {
+  "use step";
+  await settlePageRequest(input);
+}
+
+export async function listOwedPageRequestsStep(): Promise<string[]> {
+  "use step";
+  return listOwedPageRequests();
+}
+
+/** The one course of the language staff named; null when they named anything else. */
+export async function findLanguagePageStep({
+  language,
+  name,
+  runId,
+}: {
+  language: string;
+  name: string;
+  runId: string;
+}): Promise<{ courseId: string; targetLanguage: string } | null> {
+  "use step";
+
+  const targetLanguage = findNamedLanguage({ language, name });
+
+  if (!targetLanguage) {
+    return null;
+  }
+
+  const course = await findOrCreateLanguageCourse({
+    language,
+    provenance: toStaffProvenance(runId),
+    targetLanguage,
+  });
+
+  return { courseId: course.id, targetLanguage };
+}
+
+export async function getStaffProvenanceStep(runId: string): Promise<PageProvenance> {
+  "use step";
+  return toStaffProvenance(runId);
+}
+
+export async function listPageLevelsStep() {
+  "use step";
+  return MASTERY_LEVELS.map((level) => ({ level, skills: [] }));
+}
+
+export async function readRequestedPageStep(courseId: string): Promise<RequestedPage | null> {
+  "use step";
+  return readRequestedPage(courseId);
+}
+
+export async function findOrCreateExamPageStep(
+  input: Parameters<typeof findOrCreateExamPage>[0],
+): Promise<string> {
+  "use step";
+  return findOrCreateExamPage(input);
+}
+
+export async function publishExamPageStep(courseId: string): Promise<void> {
+  "use step";
+  await publishExamPage(courseId);
+}
+
+export async function findPageOpeningStep(courseId: string): Promise<string | null> {
+  "use step";
+  return findPageOpening(courseId);
+}

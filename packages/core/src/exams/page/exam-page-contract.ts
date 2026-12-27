@@ -1,0 +1,69 @@
+import { z } from "zod";
+
+const examPageSubjectSchema = z
+  .object({
+    name: z.string(),
+    onlyFor: z
+      .array(z.string())
+      .meta({
+        description: "The options whose candidates alone sit the subject; empty when everyone does",
+      }),
+    questions: z
+      .int()
+      .positive()
+      .nullable()
+      .meta({ description: "How many questions the notice says it has; null when it doesn't say" }),
+    topics: z
+      .array(z.string())
+      .meta({
+        description:
+          "What the notice says it covers: its headings when it has several, else its topics",
+      }),
+  })
+  .meta({ id: "ExamPageSubject" });
+
+const examPageChoiceSchema = z
+  .object({
+    fewest: z.int().min(0).meta({ description: "The least a candidate takes" }),
+    name: z.string(),
+    options: z.array(examPageSubjectSchema),
+    take: z
+      .int()
+      .positive()
+      .nullable()
+      .meta({
+        description:
+          "The most a candidate takes; null when some options are taken only together, so no number is right for all",
+      }),
+  })
+  .meta({ id: "ExamPageChoice" });
+
+const examPagePartSchema = z
+  .object({
+    choices: z
+      .array(examPageChoiceSchema)
+      .meta({ description: "What candidates pick between: nobody studies every option" }),
+    name: z.string().nullable().meta({ description: "Null when the notice names no parts" }),
+    questions: z.int().positive().nullable(),
+    subjects: z.array(examPageSubjectSchema).meta({ description: "What every candidate sits" }),
+  })
+  .meta({ id: "ExamPagePart" });
+
+export const examPageSchema = z
+  .object({
+    board: z.string().nullable().meta({ description: "Who runs the exam" }),
+    examDate: z.iso
+      .date()
+      .nullable()
+      .meta({
+        description: "The next official exam day; null when none is ahead or only an estimate is",
+      }),
+    noticeUrl: z.string().nullable().meta({ description: "The official notice, on its own site" }),
+    parts: z
+      .array(examPagePartSchema)
+      .meta({ description: "What's on the test, as the notice splits it" }),
+  })
+  .meta({ id: "ExamPage" });
+
+export type ExamPage = z.infer<typeof examPageSchema>;
+export type ExamPageSubject = z.infer<typeof examPageSubjectSchema>;

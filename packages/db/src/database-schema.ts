@@ -125,6 +125,7 @@ const MODEL_NAMES = {
   onboardingDrafts: "OnboardingDraft",
   onboardingMissions: "OnboardingMissions",
   organizations: "Organization",
+  pageRequests: "PageRequest",
   passkeys: "Passkey",
   planChangeSnapshots: "PlanChangeSnapshot",
   planChanges: "PlanChange",

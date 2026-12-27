@@ -2,10 +2,12 @@ import { generateCourseDetails } from "@zoonk/ai/tasks/courses/course-details";
 import { db, foundRow } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
+import { blueprintStructure, subject } from "../exams/_test-utils/exam-structure";
 import { details, outlinedCourse, provenance } from "./_test-utils/course-details";
 import { writeCourseDetails } from "./course-details";
 
@@ -19,6 +21,17 @@ async function readCourse(courseId: string) {
   return db.query.courses
     .findFirst({ where: { id: courseId }, with: { categories: { orderBy: { category: "asc" } } } })
     .then(foundRow);
+}
+
+/** An exam's page, whose copy is written from what its notice lists. */
+async function examCourse(attrs: Parameters<typeof courseFixture>[0]) {
+  const blueprint = await examBlueprintFixture({
+    structure: blueprintStructure({
+      subjects: [subject("Reading", { topics: ["Finding the main idea"] })],
+    }),
+  });
+
+  return courseFixture({ ...attrs, examBlueprintId: blueprint.id, format: "exam" });
 }
 
 describe(writeCourseDetails, () => {
@@ -181,7 +194,7 @@ describe(writeCourseDetails, () => {
 
     const courses = await Promise.all([
       outlinedCourse({ organizationId: brand.id }),
-      outlinedCourse({ format: "exam", organizationId: library.id }),
+      examCourse({ organizationId: library.id }),
     ]);
 
     await Promise.all(courses.map((course) => writeCourseDetails({ courseId: course.id })));
@@ -191,9 +204,8 @@ describe(writeCourseDetails, () => {
   });
 
   it("lists a whole language exam under exams alone, without a model", async () => {
-    const course = await outlinedCourse({
+    const course = await examCourse({
       description: "IELTS, part by part",
-      format: "exam",
       landingPage: storedLandingPage,
       targetLanguage: "en",
       title: "IELTS",

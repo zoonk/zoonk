@@ -23,6 +23,7 @@ import {
   countActiveSourceGoals,
   countNextEditionGoals,
   hasActiveProductGoals,
+  hasExamPage,
 } from "./exam-learners";
 import { readBlueprintContent } from "./save-exam-blueprint";
 
@@ -126,8 +127,12 @@ async function searchNextNotice({
   examDate: Date;
   now: Date;
 }): Promise<FreshnessCheck> {
-  const waiting = await countNextEditionGoals({ after: examDate, examBlueprintId });
-  const nextCheckAt = waiting > 0 ? addDays(now, NEXT_NOTICE_SEARCH_DAYS) : null;
+  const [waiting, hasPage] = await Promise.all([
+    countNextEditionGoals({ after: examDate, examBlueprintId }),
+    hasExamPage(examBlueprintId),
+  ]);
+
+  const nextCheckAt = waiting > 0 || hasPage ? addDays(now, NEXT_NOTICE_SEARCH_DAYS) : null;
 
   foundRow(
     await db
@@ -186,8 +191,13 @@ async function checkExam({
     return searchNextNotice({ examBlueprintId: blueprint.id, examDate: blueprint.examDate, now });
   }
 
-  const learners = await countActiveExamGoals(blueprint.id);
-  const reason = getExamStopReason({ learners, stop: schedule.stop, url: blueprint.source?.url });
+  const [learners, hasPage] = await Promise.all([
+    countActiveExamGoals(blueprint.id),
+    hasExamPage(blueprint.id),
+  ]);
+
+  const inUse = learners > 0 || hasPage;
+  const reason = getExamStopReason({ inUse, stop: schedule.stop, url: blueprint.source?.url });
 
   if (reason || !blueprint.source || !schedule.nextCheckAt) {
     foundRow(

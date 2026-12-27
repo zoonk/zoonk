@@ -1,4 +1,5 @@
 import { coursePlanExampleSchema } from "@zoonk/core/catalog/course-plan-example-contract";
+import { examPageSchema } from "@zoonk/core/exams/page/exam-page-contract";
 import { goalContentCountrySchema } from "@zoonk/core/goals/country-contract";
 import { instrumentChoiceSchema } from "@zoonk/core/goals/instrument-choice-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
@@ -89,12 +90,15 @@ export const courseResourceSchema = z
         description:
           "The course's published editions in every language, itself included; empty for a learner's private course",
       }),
-    examplePlan: coursePlanExampleSchema
+    exam: examPageSchema
       .nullable()
       .meta({
         description:
-          "What the course page shows of an exam course: each chapter's exam subject; null for a learner's private course",
+          "What the page of an exam (`format` `exam`) shows, from its official notice. An exam has no chapters of its own: starting it makes the plan typing its name does. Null for every other course",
       }),
+    examplePlan: coursePlanExampleSchema
+      .nullable()
+      .meta({ deprecated: true, description: "Always null: apps built from v2.13.0 read it." }),
     format: z.enum(CourseFormat),
     generationId: z
       .string()

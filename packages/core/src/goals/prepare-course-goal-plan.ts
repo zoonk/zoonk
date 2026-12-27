@@ -3,10 +3,6 @@ import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { isWholeCourse } from "../library/courses/whole-course";
-import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
-import { findExamSkillGraph } from "../library/curriculum/exam-skill-graph";
-import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
-import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { runPlanSetupTask } from "../plans/plan-setup";
@@ -42,23 +38,12 @@ export async function prepareCourseGoalPlan({
     return;
   }
 
-  const { examBlueprintId, language } = goal;
-
-  const [outline, exam, blueprint] = await Promise.all([
-    loadCourseOutline({ courseId: course.id, userId: goal.userId }),
-    examBlueprintId ? findExamSkillGraph({ examBlueprintId, language }) : null,
-    loadLearnerBlueprint({ examBlueprintId, language }),
-  ]);
-
-  const examGraph = exam ? parsePlanGraph(exam.graph) : null;
+  const outline = await loadCourseOutline({ courseId: course.id, userId: goal.userId });
 
   if (
     !plansFromCourseOutline({
       chapterId: start.chapterId,
       chapters: outline,
-      courseFormat: course.format,
-      courseId: course.id,
-      examGraph,
       isWhole: isWholeCourse(course),
       outlineStatus: course.outlineStatus,
     })
@@ -70,16 +55,11 @@ export async function prepareCourseGoalPlan({
     chapters: outline,
     course,
     endChapterId: start.endChapterId,
-    examGraph,
     startChapterId: start.chapterId,
   });
 
-  if (graph.skills.length > 0 || exam) {
-    const pruned = blueprint
-      ? await prunePlanNoticeGraph({ graph, subjects: toExamOutline(blueprint).subjects })
-      : { graph };
-
-    await createGoalPath({ goalId, graph: pruned.graph, platform });
+  if (graph.skills.length > 0) {
+    await createGoalPath({ goalId, graph, platform });
 
     if (course.instrument) {
       await runPlanSetupTask({ goalId, task: "placement" });

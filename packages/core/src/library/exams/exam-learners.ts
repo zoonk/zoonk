@@ -27,6 +27,16 @@ export function countActiveExamGoals(examBlueprintId: string): Promise<number> {
   return db.$count(tables.goals, matching.goals({ examBlueprintId, status: "active" }));
 }
 
+/** A published page keeps its exam checked for the strangers who open it before anyone starts there. */
+export async function hasExamPage(examBlueprintId: string): Promise<boolean> {
+  const pages = await db.$count(
+    tables.courses,
+    matching.courses({ examBlueprintId, isPublished: true }),
+  );
+
+  return pages > 0;
+}
+
 export function countNextEditionGoals({
   after,
   examBlueprintId,

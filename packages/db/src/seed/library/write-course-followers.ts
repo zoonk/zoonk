@@ -1,22 +1,12 @@
-import {
-  type CourseFormat,
-  type GoalKind,
-  type TransactionClient,
-  foundRow,
-  tables,
-} from "../../index";
+import { type GoalKind, type TransactionClient, foundRow, tables } from "../../index";
 import { seedId } from "../_utils/seed-id";
 import { libraryIds } from "./library-ids";
 import { type SeedCourse } from "./types";
 
 export const COURSE_FOLLOWER_EMAIL = "course-follower@zoonk.test";
 
-function getGoalKind(format: CourseFormat): GoalKind {
-  if (format === "language" || format === "exam") {
-    return format;
-  }
-
-  return "learn";
+function getGoalKind({ format, goalKind }: SeedCourse): GoalKind {
+  return goalKind ?? (format === "language" ? "language" : "learn");
 }
 
 /**
@@ -51,7 +41,7 @@ export async function writeCourseFollowers({
         const data = {
           createdAt: now,
           displayName: title,
-          kind: getGoalKind(course.format),
+          kind: getGoalKind(course),
           language,
           planRevealedAt: now,
           primaryCourseId: libraryIds.course(course.key, language),

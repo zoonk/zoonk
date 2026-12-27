@@ -36,6 +36,7 @@ import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clip
 import { listLessonsOwingClipsStep } from "../lessons/steps/lesson-clips-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
+import { startOwedPageRequests } from "../pages/start-page-request";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
@@ -259,6 +260,7 @@ function sweep() {
     mockSupply: listDueMockGoalsStep().then((goals) =>
       Promise.all(goals.map((goal) => startMockSupply(goal))),
     ),
+    pageRequests: startOwedPageRequests(),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),
     retired: deleteRetiredStepsStep(),

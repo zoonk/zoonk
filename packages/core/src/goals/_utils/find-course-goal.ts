@@ -27,13 +27,29 @@ function findActiveGoals(db: TransactionClient, { organizationId, userId }: Lear
     columns: { details: true, id: true, kind: true, productId: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
-      OR: [{ primaryCourseId: { isNotNull: true } }, { sourceCourseId: { isNotNull: true } }],
+      OR: [
+        { primaryCourseId: { isNotNull: true } },
+        { sourceCourseId: { isNotNull: true } },
+        { examBlueprintId: { isNotNull: true } },
+      ],
       kind: { ne: "explain" },
       organizationId: sameAs(organizationId),
       status: "active",
       userId,
     },
-    with: { primaryCourse: membership, sourceCourse: membership },
+    with: {
+      examBlueprint: {
+        columns: {},
+        with: {
+          pages: {
+            columns: { id: true },
+            with: { family: { columns: {}, with: { courses: { columns: { id: true } } } } },
+          },
+        },
+      },
+      primaryCourse: membership,
+      sourceCourse: membership,
+    },
   });
 }
 
@@ -52,8 +68,8 @@ function listListedEditions({ format, listedAs, targetLanguage }: Membership) {
 
 /**
  * Each course opens the newest active goal that started from or follows any of its editions, or
- * else one on a course the catalog lists as it, or on the one it's listed as. An exam does not
- * follow its subject courses, nor a bounded question its wider public field. A goal started with a
+ * else one on a course the catalog lists as it, or on the one it's listed as. An exam opens from its own
+ * page in any language, whether it started there or was typed, never from a subject course, nor a bounded question its wider public field. A goal started with a
  * company is apart from the learner's own, whatever course both follow.
  */
 export async function getCourseGoalIds(db: TransactionClient, learner: Learner) {
@@ -61,13 +77,20 @@ export async function getCourseGoalIds(db: TransactionClient, learner: Learner) 
 
   const followed = goals.flatMap((goal) =>
     [goal.primaryCourse, goal.sourceCourse].flatMap((course) =>
-      course && (goal.kind !== "exam" || course.format === "exam") && !isWiderField(goal, course)
+      course && goal.kind !== "exam" && !isWiderField(goal, course)
         ? [{ course, goalId: goal.id }]
         : [],
     ),
   );
 
+  const exams = goals.flatMap((goal) =>
+    (goal.examBlueprint?.pages ?? []).flatMap((page) =>
+      (page.family?.courses ?? [page]).map(({ id }) => [id, goal.id] as const),
+    ),
+  );
+
   return new Map([
+    ...exams,
     ...followed.flatMap(({ course, goalId }) =>
       listEditions(course).flatMap(({ listsCourses }) =>
         listsCourses.map(({ id }) => [id, goalId] as const),

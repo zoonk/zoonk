@@ -1,0 +1,124 @@
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getGroupLabel } from "../../library/exams/group-label";
+import { listSubjectParts } from "../../library/exams/subject-membership";
+import { getPartSeats, getStatedSubjectQuestions } from "../../library/exams/subject-questions";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
+import { getExamCalendarDay, getPlanExamDays } from "../_utils/plan-exam-days";
+import { subjectLabels } from "../_utils/subject-labels";
+import { sumKnown } from "../_utils/sum-known";
+import { listChoiceGroups } from "../choices/choice-groups";
+import { type ExamPage, type ExamPageSubject } from "./exam-page-contract";
+
+type Subject = ExamStructure["subjects"][number];
+
+const MIN_HEADINGS = 2;
+
+function listTopics({ topicGroups = [], topics }: Subject): string[] {
+  return topicGroups.length >= MIN_HEADINGS ? topicGroups.map((group) => group.name) : topics;
+}
+
+/** The notice's own numbers only: a count taken from past papers would read as the official one. */
+function countQuestions({ structure, subject }: { structure: ExamStructure; subject: Subject }) {
+  const total = sumKnown(
+    listSubjectParts(subject).map((part) =>
+      getStatedSubjectQuestions({ part, structure, subject }),
+    ),
+  );
+
+  return total || null;
+}
+
+function toPart({
+  label,
+  name,
+  structure,
+  subjects,
+}: {
+  label: (name: string) => string;
+  name: string | null;
+  structure: ExamStructure;
+  subjects: Subject[];
+}): ExamPage["parts"][number] {
+  const toSubject = (subject: Subject): ExamPageSubject => ({
+    name: label(subject.name),
+    onlyFor: (subject.onlyFor ?? []).map((option) => label(option)),
+    questions: countQuestions({ structure, subject }),
+    topics: listTopics(subject),
+  });
+
+  const choices = listChoiceGroups({ choiceGroups: structure.choiceGroups, subjects });
+  const chosen = new Set(choices.map((choice) => choice.name));
+
+  return {
+    choices: choices.map(({ fewest, fixedPicks, name: choice, options, take }) => ({
+      fewest,
+      name: choice,
+      options: options.map((option) => toSubject(option)),
+      take: fixedPicks.length > 0 ? null : take,
+    })),
+    name,
+    questions: (name && getPartSeats({ name, structure })) || null,
+    subjects: subjects
+      .filter((subject) => !(subject.choiceGroup && chosen.has(subject.choiceGroup)))
+      .map((subject) => toSubject(subject)),
+  };
+}
+
+function toPublicUrl(url: string | null): string | null {
+  const parsed = url && URL.canParse(url) ? new URL(url) : null;
+  return parsed?.protocol === "https:" || parsed?.protocol === "http:" ? parsed.href : null;
+}
+
+/** A subject inside another one is part of its topics, so it isn't listed beside it. */
+function listOwnSubjects({ subjects }: ExamStructure): Subject[] {
+  const names = new Set(subjects.map((subject) => subject.name));
+  return subjects.filter((subject) => !(subject.partOf && names.has(subject.partOf)));
+}
+
+export function toExamPage({
+  blueprint,
+  now,
+}: {
+  blueprint: LearnerExamBlueprint;
+  now: Date;
+}): ExamPage {
+  const { edition, structure } = readLearnerExamContent(blueprint);
+  const { today } = getExamCalendarDay({ edition, now });
+
+  const { days, estimated } = getPlanExamDays({
+    blueprint: { edition, structure },
+    details: {},
+    goalDate: null,
+    today,
+  });
+
+  const own = listOwnSubjects(structure);
+  const label = subjectLabels({ areas: [], subjects: structure.subjects });
+  const parts = Map.groupBy(own, (subject) => getGroupLabel({ structure, subject }));
+
+  const order = [...(structure.mock?.scoring.parts ?? []), ...(structure.mock?.sections ?? [])].map(
+    (part) => part.name,
+  );
+
+  const rank = (name: string | null) =>
+    name && order.includes(name) ? order.indexOf(name) : order.length;
+
+  const inOrder = [...parts].toSorted(([first], [second]) => rank(first) - rank(second));
+
+  const listed = inOrder.map(([name, subjects]) => toPart({ label, name, structure, subjects }));
+
+  const [only] = listed;
+
+  return {
+    board: blueprint.board,
+    examDate: estimated ? null : (days[0]?.date ?? null),
+    noticeUrl: toPublicUrl(edition.noticeUrl),
+    parts:
+      only && listed.length === 1
+        ? [{ ...only, questions: only.questions ?? (edition.questionCount || null) }]
+        : listed,
+  };
+}

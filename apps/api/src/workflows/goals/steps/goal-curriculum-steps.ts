@@ -10,6 +10,7 @@ import {
   classifyGoalScope,
 } from "@zoonk/core/library/curriculum/check-goal-graph";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
+import { loadExamCurriculumInputs } from "@zoonk/core/library/curriculum/exam-curriculum-inputs";
 import {
   type GoalCurriculumInputs,
   loadGoalCurriculumInputs,
@@ -42,6 +43,14 @@ export async function loadGoalCurriculumStep(goalId: string): Promise<GoalCurric
   "use step";
 
   return loadGoalCurriculumInputs(goalId);
+}
+
+export async function loadExamCurriculumStep(
+  input: Parameters<typeof loadExamCurriculumInputs>[0],
+) {
+  "use step";
+
+  return loadExamCurriculumInputs(input);
 }
 
 export async function classifyGoalScopeStep(input: RunScope & { inputs: GoalCurriculumInputs }) {

@@ -13,7 +13,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,9 +24,7 @@ import { claimCourseCertificate } from "../certificates/claim-course-certificate
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
-import { examEdition } from "./_test-utils/exam-edition";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
-import { isResearchedCourseStart } from "./goal-research";
 import { findCoursePathStart, startCoursePath } from "./start-course-goal";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
@@ -388,40 +386,29 @@ describe(startCoursePath, () => {
     ]);
   });
 
-  it.each([
-    ["a subject course the exam reuses", "core", false],
-    ["the exam's own course", "exam", true],
-  ] as const)(
-    "gives an exam goal back from its primary course only when that's the exam's own: %s",
-    async (_label, format, givenBack) => {
-      const [course, user, blueprint] = await Promise.all([
-        publicCourse({ format }),
-        userFixture(),
-        examBlueprintFixture(),
-      ]);
+  it("starts a subject course an exam goal reuses as a goal of its own", async () => {
+    const [course, user, blueprint] = await Promise.all([
+      publicCourse(),
+      userFixture(),
+      examBlueprintFixture(),
+    ]);
 
-      const exam = await goalFixture({
-        examBlueprintId: blueprint.id,
-        kind: "exam",
-        primaryCourseId: course.id,
-        userId: user.id,
-      });
+    await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      primaryCourseId: course.id,
+      userId: user.id,
+    });
 
-      mockSession(user.id);
+    mockSession(user.id);
 
-      const found = await findCoursePathStart(course.id);
+    await expect(findCoursePathStart(course.id)).resolves.toBeNull();
 
-      expect(found?.goalId ?? null).toBe(givenBack ? exam.id : null);
-
-      const started = await startCoursePath({ courseId: course.id, input: {} });
-
-      expect(started).toMatchObject(
-        givenBack
-          ? { goal: { id: exam.id }, status: "existing" }
-          : { goal: { kind: "learn", primaryCourseId: course.id }, status: "created" },
-      );
-    },
-  );
+    await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
+      goal: { kind: "learn", primaryCourseId: course.id },
+      status: "created",
+    });
+  });
 
   it("finds the learner's own goal on the course for its start page, and nobody else's", async () => {
     const [{ course }, user, other] = await Promise.all([
@@ -615,129 +602,6 @@ describe(startCoursePath, () => {
     const result = await startCourseWithPlan({ courseId: course.id, input: {} });
 
     expect(result).toMatchObject({ goal: { plan: { ready: false } }, status: "created" });
-  });
-
-  it.each([
-    ["teaches every skill its exam gives it", ["Sensors", "Kinematics"], "course", true],
-    [
-      "misses a skill its exam gives it",
-      ["Sensors", "Kinematics", "Path planning"],
-      "course",
-      false,
-    ],
-    ["misses a skill its exam names for no course", ["Sensors", "Path planning"], "none", false],
-    ["teaches the whole exam its graph gives other courses", ["Sensors"], "other", true],
-    [
-      "misses a skill of the whole exam its graph gives other courses",
-      ["Sensors", "Path planning"],
-      "other",
-      false,
-    ],
-  ] as const)(
-    "plans an exam course from its outline only when it %s",
-    async (_label, examSkills, attribution, ready) => {
-      const [{ course, skills }, user, blueprint] = await Promise.all([
-        outlinedCourse({ format: "exam" }, PARTIAL_ROBOTICS_OUTLINE),
-        userFixture(),
-        examBlueprintFixture({ name: "Robotics exam" }),
-      ]);
-
-      await examSkillGraphFixture({
-        blueprint,
-        generatedAt: NOW,
-        graph: {
-          skills: examSkills.map((name) => ({
-            area: null,
-            ...(attribution === "none"
-              ? {}
-              : { courseIds: [attribution === "course" ? course.id : randomUUID()] }),
-            lessons: 1,
-            name,
-            round: 0,
-            skillId: skills.get(name) ?? "",
-            weight: null,
-          })),
-        },
-        primaryCourseId: course.id,
-      });
-
-      mockSession(user.id);
-
-      const result = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-      expect(result).toMatchObject({
-        goal: { examBlueprintId: blueprint.id, kind: "exam", plan: { ready } },
-        status: "created",
-      });
-    },
-  );
-
-  it("keeps a linked exam course's exam kind in either language and its notice only in the original", async () => {
-    const [course, user, blueprint] = await Promise.all([
-      publicCourse({ format: "exam" }),
-      userFixture(),
-      examBlueprintFixture({ edition: examEdition("2020-11-08") }),
-    ]);
-
-    await examSkillGraphFixture({
-      blueprint,
-      generatedAt: NOW,
-      graph: {},
-      primaryCourseId: course.id,
-    });
-
-    mockSession(user.id);
-
-    const result = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-    expect(result).toMatchObject({
-      goal: { examBlueprintId: blueprint.id, examDate: "2020-11-08", kind: "exam" },
-      status: "created",
-    });
-
-    const goalId = result.status === "created" ? result.goal.id : "";
-
-    await expect(
-      db.query.plans.findFirst({ where: { goalId } }).then(foundRow),
-    ).resolves.toMatchObject({ inputVersion: 1, settings: { noticeDate: "2020-11-08" } });
-
-    await startCourseWithPlan({ courseId: course.id, input: {} });
-
-    await signInLearner();
-    const translated = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
-
-    expect(translated).toMatchObject({
-      goal: {
-        examBlueprintId: null,
-        examDate: null,
-        kind: "exam",
-        language: "pt",
-        primaryCourseId: null,
-      },
-      status: "created",
-    });
-
-    const translatedId = translated.status === "created" ? translated.goal.id : "";
-
-    await expect(loadGoalCurriculumInputs(translatedId)).resolves.toMatchObject({
-      sourceCourse: { format: "exam", id: course.id },
-      startedCourse: null,
-    });
-  });
-
-  it("starts an exam course without a stored exam as an exam goal, which research reads", async () => {
-    const [course, user] = await Promise.all([
-      publicCourse({ format: "exam", title: "OAB" }),
-      userFixture(),
-    ]);
-
-    mockSession(user.id);
-
-    const result = await startCourseWithPlan({ courseId: course.id, input: {} });
-    const goal = result.status === "created" ? result.goal : null;
-
-    expect(goal).toMatchObject({ examBlueprintId: null, kind: "exam", primaryCourseId: course.id });
-    expect(goal && isResearchedCourseStart(goal)).toBe(true);
   });
 
   it("only lets the owner start a private course, and nobody an unlisted one, without writes", async () => {

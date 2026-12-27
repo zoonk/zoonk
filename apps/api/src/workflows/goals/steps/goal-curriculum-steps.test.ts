@@ -201,31 +201,6 @@ describe(decideGoalScopeStep, () => {
 
     expect(scope).toMatchObject({ generalGoal: "Cell biology", ownerId: null });
   });
-
-  it("keeps the exam a started exam course prepares for in its scope", async () => {
-    const [user, course, blueprint] = await Promise.all([
-      userFixture(),
-      courseFixture({ format: "exam", isPublished: true, title: "OAB" }),
-      examBlueprintFixture({ name: "OAB" }),
-    ]);
-
-    const startedGoal = await goalFixture({
-      details: { courseStart: { chapterId: null } },
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      primaryCourseId: course.id,
-      title: "OAB",
-      userId: user.id,
-    });
-
-    const inputs = await loadInputs(startedGoal.id);
-
-    await expect(decideGoalScopeStep({ inputs, workflowRunId: "run" })).resolves.toMatchObject({
-      exams: [expect.objectContaining({ name: "OAB" })],
-      generalGoal: "OAB",
-      ownerId: null,
-    });
-  });
 });
 
 describe(buildGoalSkillGraph, () => {
