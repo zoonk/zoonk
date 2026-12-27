@@ -96,6 +96,26 @@ They're in Stripe and nowhere in our code: two products, each with one monthly p
 
 Schools reads them while its pages are built and after, with the `STRIPE_SECRET_KEY` the API, Main and Admin have. The build asks Stripe and not our API because both apps go live together, and an API that isn't out yet can't answer. A preview without the key shows invented prices.
 
+## Official lists of schools
+
+A new school picks itself from its country's official list, which staff load from a publisher's own file. Until a list is loaded, the search finds nothing and people type their school's name. Load them once the release that brings the command is out, from a checkout of it:
+
+1. Log in with `pnpm zoonk login`.
+2. Download and unzip the newest file of each list into a folder of its own, outside the repository:
+
+   | List   | Schools                | File                                                                                                                                                                | Published        |
+   | ------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+   | `gias` | England and Wales      | "Establishment fields CSV" of all establishment data, from [Get Information about Schools](https://get-information-schools.service.gov.uk/Downloads)                | Every day        |
+   | `inep` | Brazil                 | `Tabela_Escola` and `Tabela_Matricula` of the school census's [microdata](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar) | Once a year      |
+   | `nces` | United States, public  | The school directory (`ccd_sch_029`) of the [Common Core of Data](https://nces.ed.gov/ccd/files.asp)                                                                | Once a year      |
+   | `pss`  | United States, private | The CSV of the [Private School Universe Survey](https://nces.ed.gov/surveys/pss/pssdata.asp)                                                                        | Every other year |
+
+3. See what each would change, which writes nothing: `pnpm zoonk staff load-schools inep <Tabela_Escola.csv> <Tabela_Matricula.csv>`, and `gias`, `nces` and `pss` with their one file.
+4. Run it again with `--apply`.
+5. Search for a school you know in each country at `schools.zoonk.com`.
+
+This computer reads the file and sends only what we keep, in parts. Stopped halfway, run it again. A school that left the list is removed only after the whole file arrived, and never when the file has fewer than 80% of the schools we had. Schools already opened from a list keep everything. A publisher that renames a column needs its reader changed in [`sources.ts`](../packages/core/src/schools/official-schools/sources.ts): the comparison then finds no school, or says that nearly all of them would change.
+
 ## Preview behavior
 
 Previews are on request: `pnpm preview` previews the current branch's PR, and `pnpm preview <number>` any open PR from this repository. Both start the PR Preview workflow from the PR's branch, which deploys the PR's current commit. Pushing to a PR deploys nothing; request a new preview to see later commits.

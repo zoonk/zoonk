@@ -1302,6 +1302,7 @@
     "./schools/notes/note-settings": "./src/schools/notes/note-settings.ts",
     "./schools/notes/person-notes": "./src/schools/notes/person-notes.ts",
     "./schools/official-schools/find-official-schools": "./src/schools/official-schools/find-official-schools.ts",
+    "./schools/official-schools/keep-official-list": "./src/schools/official-schools/keep-official-list.ts",
     "./schools/people/change-grade": "./src/schools/people/change-grade.ts",
     "./schools/people/change-person": "./src/schools/people/change-person.ts",
     "./schools/people/class-choices": "./src/schools/people/class-choices.ts",
@@ -1552,6 +1553,7 @@
     "./staff/lesson-activity-runs": "./src/staff/lesson-activity-runs.ts",
     "./staff/lesson-contract": "./src/staff/lesson-contract.ts",
     "./staff/load-curricula": "./src/staff/load-curricula.ts",
+    "./staff/load-schools": "./src/staff/load-schools.ts",
     "./staff/missing-audio": "./src/staff/missing-audio.ts",
     "./staff/models": "./src/staff/models.ts",
     "./staff/read": "./src/staff/read.ts",
@@ -1654,6 +1656,7 @@
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
     "curricula:bncc": "tsx scripts/build-bncc.ts",
     "schools:official": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/load-official-schools.ts",
+    "schools:read-official": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/read-official-schools.ts",
     "schools:clean-backup": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local --import ../../scripts/dev/register-core-imports.mts scripts/clean-restored-backup.ts",
     "maps:data": "tsx scripts/geography/build-map-data.ts"
   },

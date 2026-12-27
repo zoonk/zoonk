@@ -109,6 +109,7 @@
         "scripts/build-sandbox-bases.ts!",
         "scripts/clean-restored-backup.ts!",
         "scripts/load-official-schools.ts!",
+        "scripts/read-official-schools.ts!",
         "scripts/school-viewer.ts!",
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts",

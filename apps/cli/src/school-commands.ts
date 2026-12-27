@@ -3,6 +3,8 @@ import { usageError } from "./errors.ts";
 import { readJsonObject } from "./fix-arguments.ts";
 import { planNote } from "./notes.ts";
 
+const SCHOOL_LISTS = new Set(["gias", "inep", "nces", "pss"]);
+
 export function findSchools(words: string[]): Command {
   const path =
     words.length > 0
@@ -36,6 +38,18 @@ export function loadCurricula(
       path: "/staff/curricula",
     },
   };
+}
+
+export function loadSchools(args: string[], { apply }: Options): Command {
+  const [list, file, stagesFile, ...rest] = args;
+
+  if (!list || !SCHOOL_LISTS.has(list) || !file || rest.length > 0) {
+    throw usageError(
+      "Name a list (gias, inep, nces or pss) and its unzipped file, then the file of what each school teaches when the list has one: pnpm zoonk staff load-schools inep Tabela_Escola.csv Tabela_Matricula.csv [--apply]",
+    );
+  }
+
+  return { apply: apply === true, file, list, name: "loadSchools", stagesFile };
 }
 
 export function findSchoolContent([itemId = ""]: string[]): Command {
