@@ -293,6 +293,30 @@ export async function finishOutlineChapter({
   return { chapterId, kept, lessonIds: lessons.map((lesson) => lesson.lessonId) };
 }
 
+/** A chapter with no lessons leaves the course it was just added to, so its level is written again. */
+export async function releaseFailedChapter({
+  chapterId,
+  courseId,
+  kept,
+  workflowRunId,
+}: {
+  chapterId: string;
+  courseId: string;
+  kept: boolean;
+  workflowRunId: string;
+}): Promise<void> {
+  const released = await finishLibraryGeneration({
+    id: chapterId,
+    status: "failed",
+    target: "chapterOutline",
+    workflowRunId,
+  });
+
+  if (released && !kept) {
+    await db.delete(tables.courseChapters).where(matching.courseChapters({ chapterId, courseId }));
+  }
+}
+
 export async function saveOutlineChapter(input: ChapterInput): Promise<SavedOutlineChapter> {
   const plan = await planOutlineChapter(input);
   const { keys, workflowRunId } = input;
@@ -314,12 +338,7 @@ export async function saveOutlineChapter(input: ChapterInput): Promise<SavedOutl
 
     return await finishOutlineChapter({ chapterId, kept, lessonIds, plan });
   } catch (error) {
-    await finishLibraryGeneration({
-      id: chapterId,
-      status: "failed",
-      target: "chapterOutline",
-      workflowRunId,
-    });
+    await releaseFailedChapter({ chapterId, courseId: input.courseId, kept, workflowRunId });
 
     throw error;
   }

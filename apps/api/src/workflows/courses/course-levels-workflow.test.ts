@@ -1,6 +1,8 @@
 import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { claimNextCourseLevel } from "@zoonk/core/library/curriculum/owed-course-levels";
+import * as lessonSkills from "@zoonk/core/library/curriculum/resolve-lesson-skills";
 import { type CourseOutline } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -124,5 +126,23 @@ describe(courseLevelsWorkflow, () => {
     await courseLevelsWorkflow({ courseId: course.id });
 
     expect(listAsked()).toHaveLength(1);
+  });
+
+  it("writes a level again when its chapters' lessons couldn't be saved, leaving no empty chapter", async () => {
+    const course = await courseWithIntermediate();
+
+    vi.spyOn(lessonSkills, "storeScopeLessons").mockRejectedValue(
+      new Error("Database unavailable"),
+    );
+
+    await courseLevelsWorkflow({ courseId: course.id });
+
+    await expect(
+      db.query.courseChapters.findMany({ where: { courseId: course.id } }),
+    ).resolves.toHaveLength(5);
+
+    await expect(claimNextCourseLevel(course.id)).resolves.toMatchObject({
+      bands: [{ level: "beginner" }],
+    });
   });
 });

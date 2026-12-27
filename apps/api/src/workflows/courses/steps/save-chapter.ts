@@ -1,9 +1,9 @@
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
-import { finishLibraryGeneration } from "@zoonk/core/library/claims/generation-claim";
 import {
   attachOutlineChapter,
   finishOutlineChapter,
   planOutlineChapter,
+  releaseFailedChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import { resolveIdentity } from "../../_shared/library-identity";
 import { saveLibraryLessons } from "../../_shared/library-lessons";
@@ -25,9 +25,9 @@ async function finishChapterStep(input: Parameters<typeof finishOutlineChapter>[
   return collectCourseContentTags(() => finishOutlineChapter(input));
 }
 
-async function releaseChapterStep(id: string, workflowRunId: string) {
+async function releaseChapterStep(input: Parameters<typeof releaseFailedChapter>[0]) {
   "use step";
-  await finishLibraryGeneration({ id, status: "failed", target: "chapterOutline", workflowRunId });
+  await releaseFailedChapter(input);
 }
 
 export async function saveChapter(input: Chapter) {
@@ -56,7 +56,12 @@ export async function saveChapter(input: Chapter) {
     };
   } catch (error) {
     if (lessons) {
-      await releaseChapterStep(chapterId, input.workflowRunId);
+      await releaseChapterStep({
+        chapterId,
+        courseId: input.courseId,
+        kept,
+        workflowRunId: input.workflowRunId,
+      });
     }
 
     throw error;
