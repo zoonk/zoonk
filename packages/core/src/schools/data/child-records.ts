@@ -159,6 +159,8 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
         .where(matching.recordHolds({ personId: { in: [...ids, ...goneIds] } })),
     whenOld: true,
   },
+  result_tallies: "nobodys",
+  round_tests: "nobodys",
   school_classes: "nobodys",
   school_consents: {
     forget: (db, { ids }) =>
@@ -200,6 +202,7 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
         .set({ commentDraft: null })
         .where(matching.termResults({ enrollment: { personId: { in: ids } } })),
   },
+  test_rounds: "nobodys",
   training_lessons: "nobodys",
   work_answers: "work",
   works: "work",

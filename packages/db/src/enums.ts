@@ -735,6 +735,15 @@ export const AssignmentKind = {
 } as const;
 export type AssignmentKind = (typeof AssignmentKind)[keyof typeof AssignmentKind];
 
+/** What a count of a school's answers is about. */
+export const ResultTallyAbout = {
+  whole: "whole",
+  skill: "skill",
+  question: "question",
+  point: "point",
+} as const;
+export type ResultTallyAbout = (typeof ResultTallyAbout)[keyof typeof ResultTallyAbout];
+
 export const WorkState = {
   started: "started",
   handedIn: "handedIn",

@@ -89,6 +89,7 @@ import {
   ReadingScript,
   ReceiptOutcome,
   ResearchUploadReason,
+  ResultTallyAbout,
   SavedMindMapKind,
   SayingSource,
   SchoolAction,
@@ -325,6 +326,7 @@ export const schoolYearState = pgEnum("SchoolYearState", SchoolYearState);
 export const enrollmentKind = pgEnum("EnrollmentKind", EnrollmentKind);
 export const classSessionState = pgEnum("ClassSessionState", ClassSessionState);
 export const assignmentKind = pgEnum("AssignmentKind", AssignmentKind);
+export const resultTallyAbout = pgEnum("ResultTallyAbout", ResultTallyAbout);
 export const workState = pgEnum("WorkState", WorkState);
 export const answerVia = pgEnum("AnswerVia", AnswerVia);
 export const answerVerdict = pgEnum("AnswerVerdict", AnswerVerdict);

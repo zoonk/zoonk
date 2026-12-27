@@ -34,6 +34,7 @@ import {
   masteryState,
   personNoteArea,
   receiptOutcome,
+  resultTallyAbout,
   schoolAction,
   schoolImportState,
   schoolKeyKind,
@@ -1090,6 +1091,9 @@ export const assignments = pgTable.withRLS(
     rules: jsonb().default({}).notNull(),
     /** When students see how they did. */
     resultsAt: timestamp("results_at", { precision: 3 }),
+    /** The town's or the school's test it's a copy of, by a plain id, and the change it last followed. */
+    roundTestId: uuid("round_test_id"),
+    roundRevision: integer("round_revision"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -1110,11 +1114,144 @@ export const assignments = pgTable.withRLS(
     uniqueIndex("assignments_next_lesson_key")
       .on(t.classSubjectId, t.lessonId)
       .where(sql`((given_by_id IS NULL) AND (lesson_id IS NOT NULL))`),
+    uniqueIndex("assignments_class_subject_id_round_test_id_key").on(
+      t.classSubjectId,
+      t.roundTestId,
+    ),
     uniqueIndex("assignments_school_id_class_id_id_key").on(t.schoolId, t.classId, t.id),
     uniqueIndex("assignments_school_id_id_key").on(t.schoolId, t.id),
   ],
 );
 export type Assignment = typeof assignments.$inferSelect;
+
+/**
+ * A test given to many classes at once, such as a town's in March: when it's on and which schools have it. It
+ * belongs to whoever gives it, a town or one school, and each class gets an ordinary test of its own.
+ */
+export const testRounds = pgTable.withRLS(
+  "test_rounds",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id")
+      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
+      .notNull(),
+    title: text().notNull(),
+    /** Null until it's decided, which giving it needs. */
+    firstDay: date("first_day", { mode: "date" }),
+    lastDay: date("last_day", { mode: "date" }),
+    /** Plain ids of a town's schools. Empty is all of them. */
+    forSchoolIds: uuid("for_school_ids").array().notNull().default([]),
+    /** The one it started from, whose questions it may ask again. */
+    beforeId: uuid("before_id"),
+    givenAt: timestamp("given_at", { precision: 3 }),
+    /** Goes up with every change a class's copy has to follow. */
+    revision: integer().default(0).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.schoolId, t.beforeId],
+      foreignColumns: [t.schoolId, t.id],
+      name: "test_rounds_school_id_before_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    uniqueIndex("test_rounds_school_id_id_key").on(t.schoolId, t.id),
+  ],
+);
+export type TestRound = typeof testRounds.$inferSelect;
+
+/** What one grade is asked in one subject. Its questions never change once the round is given. */
+export const roundTests = pgTable.withRLS(
+  "round_tests",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id")
+      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
+      .notNull(),
+    roundId: uuid("round_id").notNull(),
+    gradeKey: text("grade_key").notNull(),
+    subjectKey: text("subject_key").notNull(),
+    /** The questions and their versions, as a test's `content`. */
+    content: jsonb().notNull(),
+    /** The clock, the versions and the keys put right since. Never anything about a student. */
+    rules: jsonb().default({}).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.schoolId, t.roundId],
+      foreignColumns: [testRounds.schoolId, testRounds.id],
+      name: "round_tests_school_id_round_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("round_tests_round_id_grade_key_subject_key_key").on(
+      t.roundId,
+      t.gradeKey,
+      t.subjectKey,
+    ),
+  ],
+);
+export type RoundTest = typeof roundTests.$inferSelect;
+
+/**
+ * What one grade of a school did in one subject, counted, so a town reads its schools without reading a student.
+ * Its rows are written whole from the answers each time, never added to.
+ */
+export const resultTallies = pgTable.withRLS(
+  "result_tallies",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id")
+      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
+      .notNull(),
+    gradeKey: text("grade_key").notNull(),
+    subjectKey: text("subject_key").notNull(),
+    /** Everyday work counts in the month it was answered, by its first day. Null for a round's test. */
+    month: date("month", { mode: "date" }),
+    /** A plain id, of the school's own or its town's. Null for everyday work. */
+    roundTestId: uuid("round_test_id"),
+    about: resultTallyAbout().notNull(),
+    /** Which skill, question or point of writing. Empty for the whole. */
+    aboutKey: text("about_key").default("").notNull(),
+    /** Different people, so two rows never add up. */
+    students: integer().notNull(),
+    asked: integer().default(0).notNull(),
+    right: integer().default(0).notNull(),
+    /** How many students stand at each level of a point of writing, the first level first. */
+    levels: integer().array().notNull().default([]),
+    /** How many stand higher or lower on it than in their text before. */
+    up: integer().default(0).notNull(),
+    down: integer().default(0).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    index("result_tallies_school_id_month_idx").on(t.schoolId, t.month),
+    index("result_tallies_school_id_round_test_id_idx").on(t.schoolId, t.roundTestId),
+  ],
+);
+export type ResultTally = typeof resultTallies.$inferSelect;
 
 /** One student's try. `personId` is the enrollment's, held to it by the key. */
 export const works = pgTable.withRLS(
