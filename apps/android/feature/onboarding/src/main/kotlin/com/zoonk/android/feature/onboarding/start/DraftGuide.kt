@@ -22,6 +22,7 @@ import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathUnderstoodGoal
 import com.zoonk.api.models.SourceReadStatus
@@ -32,6 +33,15 @@ internal fun PathOnboardingDraft.offersChoice(goals: List<PathUnderstoodGoal>): 
 
 /** A goal whose material couldn't be read opens on its card, where that's said. */
 internal fun PathOnboardingDraft.materialUnread(): Boolean = materialMissing || sources.any { it.readStatus == SourceReadStatus.UNREADABLE }
+
+/** The learner's words name material they have and nothing came with them; anything this build can't read is no offer. */
+internal fun PathOnboardingDraft.offersMaterial(): Boolean =
+    status == PathOnboardingDraft.Status.UNDERSTOOD &&
+        when (val read = understanding) {
+            is PathGoalUnderstanding.PathGoalUnderstandingGoalsValue -> read.value.offersMaterial == true
+            is PathGoalUnderstanding.PathGoalUnderstandingUnclearValue -> read.value.offersMaterial == true
+            else -> false
+        }
 
 /** A first goal picks its buddy here; one saved before (or not read yet) is never asked again, and the setup asks one it doesn't know. */
 internal fun PathOnboardingDraft.asksBuddy(

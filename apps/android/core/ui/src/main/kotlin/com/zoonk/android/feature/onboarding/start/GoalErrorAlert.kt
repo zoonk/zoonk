@@ -90,7 +90,7 @@ fun AccountActions(onAccount: () -> Unit) {
 }
 
 @Composable
-private fun CreateAccountButton(
+fun CreateAccountButton(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
