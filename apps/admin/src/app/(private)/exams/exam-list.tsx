@@ -16,7 +16,7 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Exam date", phone: "fact" },
   { align: "right", label: "Goals", phone: "fact" },
   { align: "right", label: "Next check", phone: "hide", size: "text" },
-  { align: "right", label: "", size: "wide" },
+  { align: "right", label: "", phone: "hide", size: "wide" },
 ];
 
 export async function ExamList({ searchParams }: Pick<PageProps<"/exams">, "searchParams">) {

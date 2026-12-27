@@ -24,7 +24,7 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Chapters", phone: "fact" },
   { align: "right", label: "Lessons written", phone: "hide", size: "wide" },
   { label: "Learners see it", phone: "fact", size: "wide" },
-  { align: "right", label: "", size: "wide" },
+  { align: "right", label: "", phone: "hide", size: "wide" },
 ];
 
 function CourseRow({ course }: { course: ListedCourse }) {
