@@ -8371,9 +8371,9 @@ msgid "Got it"
 msgstr "Tamam"
 
 #: src/components/plan/not-written.tsx
-msgctxt "Ev1V86"
-msgid "It takes a few minutes, and shows up here by itself."
-msgstr "Birkaç dakika sürer ve kendiliğinden burada görünür."
+msgctxt "x1dmaw"
+msgid "It takes about 10 minutes, and shows up here by itself."
+msgstr "Yaklaşık 10 dakika sürer ve kendiliğinden burada görünür."
 
 #: src/components/plan/not-written.tsx
 msgctxt "b6kh3N"
@@ -8402,14 +8402,14 @@ msgid "We write it once your school picks a plan. You can still plan it."
 msgstr "Okulunuz bir paket seçince dersi hazırlarız. Yine de planlayabilirsiniz."
 
 #: src/components/plan/not-written.tsx
-msgctxt "YsH2wg"
-msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr "Zoonk ders planını, etkinliği, çalışma kâğıdını ve sınıf için bir yazma ödevini hazırlar. Birkaç dakika sürer."
+msgctxt "PCaJDF"
+msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes about 10 minutes."
+msgstr "Zoonk ders planını, etkinliği, çalışma kâğıdını ve sınıf için bir yazma ödevini hazırlar. Yaklaşık 10 dakika sürer."
 
 #: src/components/plan/not-written.tsx
-msgctxt "EN8EYz"
-msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr "Zoonk ders planını, etkinliği ve çalışma kâğıdını hazırlar. Birkaç dakika sürer."
+msgctxt "iizl1L"
+msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes."
+msgstr "Zoonk ders planını, etkinliği ve çalışma kâğıdını hazırlar. Yaklaşık 10 dakika sürer."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -11021,6 +11021,16 @@ msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
 msgstr "Bunlar en yaygın olanlar. Okulunuz karar verir."
 
+#: src/components/setup/country-row.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr "Başka bir ülke"
+
+#: src/components/setup/country-row.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "Ülke"
+
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
 msgid "What is {name}?"
@@ -11092,6 +11102,12 @@ msgstr "Zoonk’u kim kullanacak?"
 msgctxt "2Di06q"
 msgid "Your school’s name"
 msgstr "Okulunuzun adı"
+
+#. Under a full list of schools with the name somebody typed, when theirs isn't one of them.
+#: src/components/setup/name-step.tsx
+msgctxt "vSnvKp"
+msgid "Not here? Type the town too."
+msgstr "Burada yok mu? İlçeyi de yazın."
 
 #. The name a teacher alone starts with in place of a school's. They can change it.
 #: src/components/setup/new-school.tsx
@@ -11326,16 +11342,6 @@ msgstr "{school}: burada zaten biri var"
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "Hangi ilçede?"
-
-#: src/components/setup/town-step.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr "Başka bir ülke"
-
-#: src/components/setup/town-step.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "Ülke"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"

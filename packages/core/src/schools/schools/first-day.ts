@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { findFollowed } from "../classes/find-followed";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
 import { isForGrownUps } from "../places/grown-ups";
@@ -16,6 +17,8 @@ import { listHelpers } from "../safety/helpers";
 
 /** How long after it was confirmed Today still leads a school through what it could set up. */
 const NEW_FOR_DAYS = 60;
+/** Enough to find one with topics, in a school that just brought hundreds. */
+const MOST_CLASSES = 60;
 
 const firstDaySchema = z.object({
   /** A class to plan a first lesson for, while the school has planned none. */
@@ -73,41 +76,54 @@ async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise
   return person ? getFullName(person) : null;
 }
 
-/** Its first class: what a new school looks for is a lesson ready to teach. */
-async function findClassToPlan({ db, plan }: { db: SchoolsDb; plan: SchoolPlan }) {
+type FirstTopics = Pick<FirstDay, "classToPlan" | "needsCurriculum">;
+
+const NO_TOPICS: FirstTopics = { classToPlan: null, needsCurriculum: false };
+
+/**
+ * Where a school that planned nothing yet starts, since what it looks for is a lesson ready to teach: its first
+ * class with topics to plan, or else the curriculum they'd come from.
+ */
+async function findFirstTopics({
+  db,
+  plan,
+}: {
+  db: SchoolsDb;
+  plan: SchoolPlan;
+}): Promise<FirstTopics> {
   if (!hasLessons(plan)) {
-    return null;
+    return NO_TOPICS;
   }
 
-  const [planned, schoolClass] = await Promise.all([
+  const [planned, classes] = await Promise.all([
     db.query.classSessions.findFirst({ columns: { id: true }, where: { itemIds: { ne: [] } } }),
-    db.query.schoolClasses.findFirst({
-      columns: { id: true },
+    db.query.schoolClasses.findMany({
+      columns: { gradeKeys: true, id: true },
+      limit: MOST_CLASSES,
       orderBy: { createdAt: "asc" },
       where: { subjects: true, year: { state: "open" } },
+      with: {
+        subjects: { columns: { grades: true, subjectKey: true } },
+        year: { columns: { rules: true } },
+      },
     }),
   ]);
 
-  return planned ? null : (schoolClass?.id ?? null);
-}
-
-/** Where a school that planned nothing yet starts: a class's topics, or the curriculum they'd come from. */
-function leadToTopics({
-  classId,
-  rules,
-}: {
-  classId: string | null;
-  rules: unknown;
-}): Pick<FirstDay, "classToPlan" | "needsCurriculum"> {
-  if (classId === null || rules === undefined) {
-    return { classToPlan: null, needsCurriculum: false };
+  if (planned || classes.length === 0) {
+    return NO_TOPICS;
   }
 
-  const { curricula, stages } = yearRulesSchema.parse(rules);
+  const read = classes.map((one) => ({ ...one, rules: yearRulesSchema.parse(one.year.rules) }));
 
-  return curricula.length > 0
-    ? { classToPlan: classId, needsCurriculum: false }
-    : { classToPlan: null, needsCurriculum: !isForGrownUps({ stages }) };
+  const withTopics = read.find(({ gradeKeys, rules, subjects }) =>
+    subjects.some((subject) =>
+      gradeKeys.some((gradeKey) => findFollowed({ gradeKey, rules, subject }) !== null),
+    ),
+  );
+
+  return withTopics
+    ? { classToPlan: withTopics.id, needsCurriculum: false }
+    : { classToPlan: null, needsCurriculum: !read.some(({ rules }) => isForGrownUps(rules)) };
 }
 
 /** Somebody besides whoever opened it logged in, or was invited to. */
@@ -150,7 +166,7 @@ export const seeFirstDay = defineSchoolRead({
       subjectsWithHours,
       isTeam,
       students,
-      classToPlan,
+      firstTopics,
     ] = await Promise.all([
       db.query.schools
         .findFirst({ columns: { confirmedAt: true }, where: { id: school.id } })
@@ -178,7 +194,7 @@ export const seeFirstDay = defineSchoolRead({
       ),
       hasTeam({ db, now }),
       db.$count(tables.enrollments, matching.enrollments(inClassFrom(today))),
-      findClassToPlan({ db, plan: school.plan }),
+      findFirstTopics({ db, plan: school.plan }),
     ]);
 
     // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
@@ -190,7 +206,7 @@ export const seeFirstDay = defineSchoolRead({
     const isSolo = school.kind === "solo";
 
     return {
-      ...leadToTopics({ classId: isNew || isSolo ? classToPlan : null, rules: newest?.rules }),
+      ...(isNew || isSolo ? firstTopics : NO_TOPICS),
       hasYear: newest !== undefined,
       isChecking: !school.isConfirmed && isAccepted,
       isSolo,

@@ -86,6 +86,18 @@ Official curricula
   staff load-curricula reading-texts --apply
                                            Load our texts to read aloud, each with its level. Free.
 
+Official lists of schools
+  staff load-schools <list> <file> [stages file]
+                                           What a publisher's unzipped file would add, change and
+                                           remove in the list that new schools pick theirs from.
+                                           The lists are gias (England and Wales), inep (Brazil),
+                                           nces (US public schools) and pss (US private ones).
+                                           inep has a second file, of what each school teaches.
+  staff load-schools <list> <file> [stages file] --apply
+                                           Load it, a part at a time, in a minute or two. Stopped
+                                           halfway, run it again. The schools that left the list go
+                                           last, and never when the file looks broken. Free.
+
 Content for schools
   staff school-content <itemId>            What every school gets for one official item: its short
                                            title, its lessons and its newest classes, with the ids

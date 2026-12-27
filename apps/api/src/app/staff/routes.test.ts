@@ -10,6 +10,7 @@ import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
+import { POST as loadSchools } from "./official-schools/route";
 import { POST as countRecords } from "./records/count/route";
 import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
@@ -65,6 +66,13 @@ const routes = [
   {
     call: () => loadCurricula(staffRequest({ body: { source: "bncc" }, path: "/staff/curricula" })),
     path: "/staff/curricula",
+  },
+  {
+    call: () =>
+      loadSchools(
+        staffRequest({ body: { list: "gias", step: "start" }, path: "/staff/official-schools" }),
+      ),
+    path: "/staff/official-schools",
   },
   {
     call: () =>

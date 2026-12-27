@@ -8371,9 +8371,9 @@ msgid "Got it"
 msgstr "Capito"
 
 #: src/components/plan/not-written.tsx
-msgctxt "Ev1V86"
-msgid "It takes a few minutes, and shows up here by itself."
-msgstr "Ci vuole qualche minuto, poi appare qui da solo."
+msgctxt "x1dmaw"
+msgid "It takes about 10 minutes, and shows up here by itself."
+msgstr "Ci vuole circa 10 minuti, poi appare qui da solo."
 
 #: src/components/plan/not-written.tsx
 msgctxt "b6kh3N"
@@ -8402,14 +8402,14 @@ msgid "We write it once your school picks a plan. You can still plan it."
 msgstr "La prepareremo quando la scuola sceglierà una formula. Puoi comunque pianificarla."
 
 #: src/components/plan/not-written.tsx
-msgctxt "YsH2wg"
-msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr "Zoonk prepara il piano della lezione, un’attività, una scheda e un testo da scrivere per la classe. Ci vuole qualche minuto."
+msgctxt "PCaJDF"
+msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes about 10 minutes."
+msgstr "Zoonk prepara il piano della lezione, un’attività, una scheda e un testo da scrivere per la classe. Ci vuole circa 10 minuti."
 
 #: src/components/plan/not-written.tsx
-msgctxt "EN8EYz"
-msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr "Zoonk prepara il piano della lezione, un’attività e una scheda. Ci vuole qualche minuto."
+msgctxt "iizl1L"
+msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes."
+msgstr "Zoonk prepara il piano della lezione, un’attività e una scheda. Ci vuole circa 10 minuti."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -11021,6 +11021,16 @@ msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
 msgstr "Queste sono le più comuni. Decide la tua scuola."
 
+#: src/components/setup/country-row.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr "Un altro Paese"
+
+#: src/components/setup/country-row.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "Paese"
+
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
 msgid "What is {name}?"
@@ -11092,6 +11102,12 @@ msgstr "Chi userà Zoonk?"
 msgctxt "2Di06q"
 msgid "Your school’s name"
 msgstr "Il nome della tua scuola"
+
+#. Under a full list of schools with the name somebody typed, when theirs isn't one of them.
+#: src/components/setup/name-step.tsx
+msgctxt "vSnvKp"
+msgid "Not here? Type the town too."
+msgstr "Non c’è? Scrivi anche il comune."
 
 #. The name a teacher alone starts with in place of a school's. They can change it.
 #: src/components/setup/new-school.tsx
@@ -11326,16 +11342,6 @@ msgstr "Qualcuno di {school} è già qui"
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "In quale comune si trova?"
-
-#: src/components/setup/town-step.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr "Un altro Paese"
-
-#: src/components/setup/town-step.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "Paese"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"

@@ -31,7 +31,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # Schools (schools.zoonk.com)
 
-One app for everyone in a school: teachers, students, families, the office and the principal. Its public pages are static; the rest is signed in.
+Everyone in a school. Its public pages are static; the rest is signed in.
 
 - **Public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)) and `public-site.css`. Only `/codes` and the forms (`SiteForm`) ask our server anything. A new one joins `src/lib/alternates.ts` and `src/lib/markdown-site.ts`.
 - **Pages with the sidebar are `[lang]/(app)`.** Its one layout draws the frame and never remounts. A page the sidebar lists draws `SchoolRootPage` and joins `useSchoolPlaces`; one opened from it draws `PlaceChildPage` from `@zoonk/learn/shell/place-page`.
@@ -45,15 +45,14 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([what it keeps](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
 - **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.
-- **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized (`cqw`) for the back row: no student's name, no score, and no answer before "Show the answer".
+- **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized (`cqw`) for the back row: no name, no score, no answer before "Show the answer".
 - **Children use the signed-in screens,** so nothing in them counts visits or presses. Visit counts live only in `(site)/layout.tsx`.
 - **Every school and person in a drawing or a test is made up,** and comes from several countries.
-- **The icon** is our mark on pencil yellow (`#FFC72C`): web, iOS and Android.
 - **Whose school a page shows** comes from `getCurrentSchool`, for its lists and its menu. A page about something finds its school from that thing, and an action names the school its form was drawn for, never the current one.
 - **A page nobody may open answers as one that isn't there:** `readyOrMissing` on the capability's answer. A menu shows only what `areas` has.
 - **Ways in are `[lang]/(enter)`,** with nothing of anybody around them. What a card's square or an invitation's link holds comes after the address's `#`, so no server writes it down, and leaves the address as soon as it's read.
 - **A child signs in on a device somebody else just used.** The page is replaced and never pushed, the browser's storage is cleared (`leave-device.ts`), and an adult signed in here or on Zoonk itself is asked to log out first.
-- **A new school starts with one question to a page** (`components/setup`), and is asked nothing we can tell: its country is where the visitor is. It gets from its name to a first lesson with no person of ours, no list of students and nothing signed. The seeded schools already have hours, plans and a year that began, which hides what's missing: before a change to the first hour is done, open a school as somebody new, from the home page to a lesson being written, also in the holidays and in a country whose curriculum we don't have.
+- **A new school's first hour** (`components/setup`) asks one question to a page: [open one nobody seeded](../../.agents/guides/local-schools.md#a-school-nobody-seeded).
 - **A labeled box is `TextField`,** a few fields that save together are a `FormSheet`, and a page still being read is `ListPage` or `ReadPage`.
 - **A write goes through `useChange`,** which asks for the second step when it's needed and says why a change was turned down (`run-change.ts`).
 - **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.

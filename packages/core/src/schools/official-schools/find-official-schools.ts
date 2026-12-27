@@ -4,7 +4,10 @@ import { toSchoolSearch } from "./official-school";
 
 const MOST = 6;
 const SHORTEST = 3;
-const LONGEST = 80;
+/** As much as the box takes. */
+const LONGEST = 120;
+/** Thousands match "escola" or "high school", and nobody finds theirs until they type more. So few are put in order. */
+const MOST_ORDERED = 5000;
 
 export type FoundSchool = { id: string; name: string; place: string; town: string | null };
 
@@ -32,8 +35,8 @@ function findNearSpelling({
 }
 
 /**
- * One country's schools whose name and town hold every word typed, the ones that start with it first. With none, the
- * nearest spelling. Public facts from official lists, so it asks nobody who they are.
+ * One country's schools whose name and town hold every word typed, the ones whose name says them together first. With none,
+ * the nearest spelling. Public facts from official lists, so it asks nobody who they are.
  */
 export async function findOfficialSchools({
   country,
@@ -48,14 +51,19 @@ export async function findOfficialSchools({
     return [];
   }
 
-  const words = query.split(" ").map((word) => `%${word}%`);
+  // A condition for each word, since the index can't answer one `LIKE ALL` of them. It knows runs of three letters,
+  // so "st m" and "ps 89" are asked together.
+  const words = query.split(/\s+/u);
+  const asked = words.some((word) => word.length >= SHORTEST) ? words : [query];
+  const holds = asked.map((part) => sql`search_name LIKE ${`%${part}%`}`);
 
   const found = (
     await db.execute<FoundSchool>(sql`
-    SELECT id, name, place, town FROM official_schools
-    WHERE search_name LIKE ALL (${sql.param(words)}::text[]) AND ${isIn(country)}
-    ORDER BY search_name LIKE ${`${query}%`} DESC, search_name LIKE ${`% ${query}%`} DESC,
-      length(search_name), id
+    SELECT id, name, place, town FROM (
+      SELECT id, name, place, town, search_name FROM official_schools
+      WHERE ${sql.join(holds, sql` AND `)} AND ${isIn(country)}
+      LIMIT ${MOST_ORDERED}) found
+    ORDER BY ' ' || left(search_name, length(name)) LIKE ${`% ${query}%`} DESC, length(name), id
     LIMIT ${MOST}`)
   ).rows;
 

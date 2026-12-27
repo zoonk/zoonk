@@ -87,7 +87,8 @@ type NewSchool = {
 };
 
 type Taken = Extract<OpenSchoolAnswer, { status: "taken" }>;
-type Found = NewSchool | Taken | { status: "notFound" };
+type Opened = Extract<OpenSchoolAnswer, { status: "opened" }>;
+type Found = NewSchool | Opened | Taken | { status: "notFound" };
 
 async function findListed({
   apart,
@@ -121,9 +122,17 @@ async function findListed({
     return { status: "notFound" };
   }
 
-  const first = listed.schools.find(({ logins }) =>
-    logins.every((login) => login.userId !== userId),
-  );
+  const isTheirs = ({ logins }: (typeof listed.schools)[number]) =>
+    logins.some((login) => login.userId === userId);
+
+  const own = listed.schools.find((school) => isTheirs(school));
+
+  // Another tab, or another day: it's the school they're in already.
+  if (own && !apart) {
+    return { schoolId: own.id, status: "opened" };
+  }
+
+  const first = listed.schools.find((school) => !isTheirs(school));
 
   const isEmpty = first?.logins.length === 0;
   // A town may have added one that isn't its own, so nobody waits for its office to answer.

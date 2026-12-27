@@ -21,7 +21,7 @@ export function useWaitWords(): (
     switch (wait.kind) {
       case "writing":
         return {
-          more: t("It takes a few minutes, and shows up here by itself."),
+          more: t("It takes about 10 minutes, and shows up here by itself."),
           title: t({ description: "Zoonk is writing this class.", message: "Being written" }),
         };
       case "stopped":
@@ -47,9 +47,11 @@ export function useWaitWords(): (
       case "notWritten": {
         const asSoon = isWriting
           ? t(
-              "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes.",
+              "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes about 10 minutes.",
             )
-          : t("Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes.");
+          : t(
+              "Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes.",
+            );
 
         return { more: asSoon, title: notYet };
       }

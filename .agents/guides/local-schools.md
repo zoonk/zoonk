@@ -21,3 +21,9 @@ The seed's schools and people are invented. An adult's address is their first na
 **Admin's Schools,** as `owner@zoonk.test`, has what our team would find: somebody asking to talk, a late payment, a trial about to end, a school to confirm.
 
 **To time a school's pages,** `pnpm --filter @zoonk/db db:town` fills a database of its own with 50 schools, 20,000 students and a year behind them, and prints its address.
+
+## A school nobody seeded
+
+The seeded schools have hours, plans, a team and a year that began, which hides whatever a new one lacks. After a change to what a school meets in its first hour, be somebody new: type the school's name on the home page and go on, by what the screens say alone, to a lesson being written and a teacher who joined from the invitation. Do it for a school its country's list has and one it hasn't, for a teacher alone, in the holidays before the year (set the dates), and in a country whose curriculum we don't have (Portugal). `x-vercel-ip-country` on the app's own requests says where the visitor is. Official lists load with `pnpm --filter @zoonk/core schools:official`.
+
+A preview has none of the schedules: what a press starts by itself works there, and what waits for the minute's check doesn't. Its lists of schools have to be loaded too.

@@ -18,7 +18,7 @@ import { type Wish, claimWishes } from "./claim-wishes";
 import { findPayment, listPieces } from "./content-payment";
 import { type ItemState, readContentState } from "./content-state";
 import { listFamilyLanguages } from "./family-languages";
-import { findUnits } from "./find-units";
+import { type FoundUnit, findUnits } from "./find-units";
 import { type HomeTranslation, claimHomeTranslations, listHomeTranslations } from "./home-idea";
 import { wishForOwnLesson } from "./own-lesson-work";
 import { type PlacedCourse, findPlacedCourses, placeCourses } from "./place-courses";
@@ -161,6 +161,20 @@ async function answerItem({ now, work }: { now: Date; work: TakenWork }): Promis
   };
 }
 
+/**
+ * Whoever tries it out has each topic they pick written, and nothing around it. A course they added before
+ * picking any starts with its first one.
+ */
+function findTrialUnits({
+  itemIds,
+  startedIds,
+}: {
+  itemIds: readonly string[];
+  startedIds: readonly string[];
+}): FoundUnit[] {
+  return startedIds.length === 0 ? [{ classesBefore: 0, itemIds: itemIds.slice(0, 1) }] : [];
+}
+
 async function wishForTrack({
   now,
   payment,
@@ -174,11 +188,12 @@ async function wishForTrack({
 
   const piecesOf = new Map(items.map((item) => [item.id, listPieces(item, track.stage)]));
 
-  // Whoever tries it out has each topic they pick written, and nothing around it.
+  const all = items.map(({ id }) => id);
+
   const units =
     payment.payer === "trial"
-      ? []
-      : findUnits({ itemIds: items.map(({ id }) => id), startedIds: new Set(track.startedIds) });
+      ? findTrialUnits({ itemIds: all, startedIds: track.startedIds })
+      : findUnits({ itemIds: all, startedIds: new Set(track.startedIds) });
 
   const state = await readContentState({
     itemIds: units.flatMap(({ itemIds }) => itemIds),

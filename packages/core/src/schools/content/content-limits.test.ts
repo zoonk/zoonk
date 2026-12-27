@@ -320,6 +320,19 @@ describe("how much a plan may have written", () => {
     await expect(wait()).resolves.toStrictEqual({ kind: "writing" });
   });
 
+  it("starts a course a trial added with its first topic alone", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: TRIAL });
+    const { curriculum, itemIds } = await makeCurriculum({ items: 8 });
+    const rowId = await followCurriculum(school, { curriculum });
+
+    const { runs } = await claimOwedContent({
+      now: new Date(),
+      owed: [{ kind: "writeCourse", rowId, schoolId: school.schoolId, tries: 1 }],
+    });
+
+    expect(runs.map(({ itemId }) => itemId)).toStrictEqual(itemIds.slice(0, 1));
+  });
+
   it("writes only what a trial's classes planned, the soonest first, and stops at its limit", async () => {
     const school = await makeOneSchool({ classes: [CLASS], contract: TRIAL });
     const { curriculum, itemIds } = await makeCurriculum({ items: 8 });

@@ -16,10 +16,13 @@ import { SchoolIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type ChosenSchool } from "./chosen-school";
+import { CountryRow } from "./country-row";
 import { StepPage } from "./step-page";
 import { type FoundSchool, useOfficialSchools } from "./use-official-schools";
 
 const MAX_LENGTH = 120;
+/** As many as the list shows, so theirs may be past them. */
+const FULL = 6;
 
 /** The school's name. Whoever sees theirs in the official list is done, and any other name goes on just the same. */
 export function NameStep({
@@ -27,15 +30,17 @@ export function NameStep({
   found,
   foundFor,
   name,
+  onCountry,
   onNext,
   onPick,
   opening,
 }: {
   country: string;
-  /** What the list had for `foundFor` when the page was drawn. */
-  found: FoundSchool[];
+  /** What the list had for `foundFor` when the page was drawn. Null once the country is another one. */
+  found: FoundSchool[] | null;
   foundFor: string;
   name: string;
+  onCountry: (code: string) => void;
   onNext: (name: string) => void;
   onPick: (chosen: ChosenSchool) => void;
   opening: boolean;
@@ -120,7 +125,19 @@ export function NameStep({
             ))}
           </ListGroup>
         )}
+        {schools.length === FULL && (
+          <p className="text-muted-foreground text-sm">
+            {t({
+              description:
+                "Under a full list of schools with the name somebody typed, when theirs isn't one of them.",
+              message: "Not here? Type the town too.",
+            })}
+          </p>
+        )}
       </form>
+      <ListGroup>
+        <CountryRow country={country} disabled={opening} onCountry={onCountry} />
+      </ListGroup>
     </StepPage>
   );
 }

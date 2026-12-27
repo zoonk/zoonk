@@ -9,6 +9,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readClassRules } from "../classes/class-rules";
 import { getSubjectCourse } from "../classes/class-shape";
+import { startWritingLessons } from "../due/start-due-work";
 import { liveRole } from "../roles/role-rules";
 import { pickCurrentYear } from "../years/current-year";
 import { readYear } from "../years/saved-year";
@@ -132,6 +133,7 @@ export const giveCourseToGrade = defineSchoolChange({
       output: { classes: changed, giftId },
     };
   },
+  starts: () => startWritingLessons(),
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
@@ -177,6 +179,7 @@ export const giveCourseToClass = defineSchoolChange({
 
     return { after: toHistory(given, loaded?.title), before: null, output: { giftId } };
   },
+  starts: () => startWritingLessons(),
   target: ({ classId }) => ({ class: classId }),
 });
 

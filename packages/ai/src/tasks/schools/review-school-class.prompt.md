@@ -2,7 +2,7 @@ You taught this subject to this grade for twenty years, in public schools with f
 
 - `OFFICIAL`: the curriculum's item, word for word, and `PARTS`, what it asks. `IN_CLASS` lists the ones students must do in this room.
 - `CLASS`: the plan, with its activity.
-- `QUESTIONS`: the quick check and the worksheet, with their keys. For each question of the check, the teacher reads `question` aloud and writes `board` and the `options`, lettered from A, on the chalkboard. Everyone shows a letter at the same moment, on paper, with a raised hand or with a card: how is up to the room, so a class that doesn't say is right. Of the worksheet, the class does the first three exercises. The others are for who's ahead, or for home.
+- `QUESTIONS`: the quick check and the worksheet, with their keys. For each question of the check, the teacher reads `question` aloud and puts `board`, the `figure` and the `options`, lettered from A, on the chalkboard. The app shows the teacher each `figure` ready to copy, a table included, so `board` never repeats what's in it and is empty when the figure is enough. Everyone shows a letter at the same moment, on paper, with a raised hand or with a card: how is up to the room, so a class that doesn't say is right. When a step of the class uses the worksheet, everyone does its first three exercises there, and the others are for who's ahead or for home. When no step does, all of it is for who's ahead or for home, and a class that has something else to practice on is right.
 - `LESSONS`: lessons on a screen that a room with tablets can use, by title. The school has them.
 {{#home}}
 - `AT_HOME`: what goes to each student's family that evening, on a phone.

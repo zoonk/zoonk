@@ -152,7 +152,13 @@ function findRange({
   today: string;
 }) {
   if (asked.kind === "ahead") {
-    const [starts = today] = taught.map(({ rules }) => rules.starts).toSorted();
+    // The last school's year to begin says how far it goes, and each class stops at its own.
+    const starts =
+      taught
+        .map(({ rules }) => rules.starts)
+        .toSorted()
+        .at(-1) ?? today;
+
     return { from: today, until: getDayAhead({ days: asked.days, starts, today }) };
   }
 
@@ -299,8 +305,13 @@ export const listTeaching = defineSchoolList({
         const ownToday = todayAt(school.timeZone);
         const start = range.from < ownToday ? range.from : ownToday;
 
+        const until =
+          asked.kind === "ahead"
+            ? getDayAhead({ days: asked.days, starts: rules.starts, today: ownToday })
+            : range.until;
+
         const times = calendar
-          .filter(({ date }) => date >= start && date <= range.until)
+          .filter(({ date }) => date >= start && date <= until)
           .flatMap(({ date }) =>
             listMeetings({ calendar, date, meets: subject.meets, rules }).map((time, index) => ({
               ...time,
