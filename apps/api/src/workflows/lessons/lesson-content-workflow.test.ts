@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { briefLesson } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
@@ -126,6 +127,47 @@ describe(lessonContentWorkflow, () => {
       }
     },
   );
+
+  it("still writes a lesson whose drawing can't be made", async () => {
+    const lesson = await outlinedLesson();
+
+    const idea = {
+      canDo: "Tell why a vaccine works",
+      description: "What a vaccine teaches the body",
+      facts: ["A vaccine shows the body a harmless part of a germ."],
+      goal: "See the body remember",
+      learner: "Anyone",
+      skills: [
+        {
+          description: "How the body remembers a germ",
+          example: "A flu shot",
+          hard: false,
+          name: "Immunity",
+          topic: "Health",
+          useCase: "Choosing a shot",
+        },
+      ],
+      title: lesson.title,
+    };
+
+    vi.mocked(briefLesson).mockResolvedValueOnce({
+      ...taskResult({ lessons: [idea], made: "drawing" as const }),
+      systemPrompt: "",
+      userPrompt: "",
+    });
+
+    // No model answers in a test, so none of its three drawings comes out.
+    await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const saved = await db.query.lessons
+      .findFirst({ where: { id: lesson.id }, with: { steps: true } })
+      .then(foundRow);
+
+    expect(saved.contentStatus).toBe("completed");
+    expect(saved.steps.length).toBeGreaterThan(0);
+  });
 
   it("puts a company's lesson on its hold, and a rewrite nobody asked for on nobody's", async () => {
     setAiPrice();

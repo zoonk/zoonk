@@ -34,6 +34,10 @@ export const boundaries = {
   },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
   "@zoonk/ai/tasks/audio/voice-clip-with-model": { voiceClipWithModel: vi.fn() },
+  // No drawing teaches a lesson, unless a test says otherwise.
+  "@zoonk/ai/tasks/drawn-lesson/lesson-brief": {
+    briefLesson: vi.fn(async () => ({ data: { lessons: [], made: "tool" as const } })),
+  },
   "@zoonk/ai/tasks/courses/course-details": { generateCourseDetails: vi.fn() },
   "@zoonk/ai/tasks/courses/course-icon": { generateCourseIcon: vi.fn() },
   "@zoonk/ai/tasks/curriculum/course-outline": {

@@ -7,6 +7,8 @@ const REFERENCES = [
   "fields.chips.*.fact",
   "fields.columns.*.header.chip",
   "fields.derived.*.row",
+  "fields.drawn.asks.*.itemId",
+  "fields.drawn.endings.*.groupId",
   "fields.errorStepId",
   "fields.items.*.groupId",
   "fields.links.*.from",

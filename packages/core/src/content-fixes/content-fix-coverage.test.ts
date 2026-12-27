@@ -94,6 +94,8 @@ const NOT_FIXED: Record<string, string> = {
   "Lesson: merging": "Structure fixes rearrange existing rows only.",
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
+  LessonDrawing:
+    "Its screens hold what a lesson says about it (Step set). A wrong drawing takes a new lesson.",
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
   LessonQuestionThread: ONE_LEARNERS,
