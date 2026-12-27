@@ -88,6 +88,17 @@ struct DrawnExplanationView: View {
     }
   }
 
+  private var name: String {
+    let words =
+      switch drawn {
+      case .uses(let uses): title ?? uses.text
+      case .still(let still): title ?? still.text
+      case .watch(let watch): title ?? watch.text
+      case .attempt(let attempt): attempt.ask
+      }
+    return LessonRichText.spoken(words)
+  }
+
   private var isUses: Bool {
     if case .uses = drawn { true } else { false }
   }
@@ -99,20 +110,22 @@ struct DrawnExplanationView: View {
       case .uses(let uses):
         DrawnUsesRows(uses: uses)
       case .still(let still):
-        DrawingView(stage: stage, place: still.place, marks: Set(still.marks))
+        DrawingView(stage: stage, place: still.place, marks: Set(still.marks), name: name)
           .activityPanel()
       case .watch, .attempt:
         if let player {
-          PlayedDrawing(stage: stage, player: player, soundsEnabled: soundsEnabled)
-            .activityPanel()
-            .contentShape(.rect)
-            .onTapGesture {
-              if case .watch = drawn {
-                player.press(soundsEnabled: soundsEnabled)
-              } else {
-                player.pointAtButton()
-              }
+          PlayedDrawing(
+            stage: stage, player: player, name: name, soundsEnabled: soundsEnabled
+          )
+          .activityPanel()
+          .contentShape(.rect)
+          .onTapGesture {
+            if case .watch = drawn {
+              player.press(soundsEnabled: soundsEnabled)
+            } else {
+              player.pointAtButton()
             }
+          }
         }
       }
     }
@@ -213,13 +226,18 @@ extension DrawnPlayer {
     }
   }
 
-  /// What VoiceOver hears as the result comes up.
+  /// What VoiceOver hears as the result comes up: what the film ended on, then the words about it.
   var said: String? {
-    switch screen {
-    case .watching(let watching):
-      watching.isSeen ? "\(watching.watch.word). \(watching.watch.after)" : nil
-    case .trying(let trying):
-      trying.answer.map { "\($0.word). \($0.line)" }
+    let result: [String]? =
+      switch screen {
+      case .watching(let watching):
+        watching.isSeen ? [watching.watch.word, watching.watch.after] : nil
+      case .trying(let trying): trying.answer.map { [$0.word, $0.line] }
+      }
+
+    return result.map { words in
+      ((book.places[place].film.isEmpty ? [] : [label].compactMap(\.self)) + words)
+        .joinedSentences()
     }
   }
 }

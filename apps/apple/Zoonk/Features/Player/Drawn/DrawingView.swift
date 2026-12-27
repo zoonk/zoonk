@@ -9,12 +9,14 @@ struct DrawingView: View {
   let stage: DrawingStage
   let place: Int
   let marks: Set<String>
+  /// What the screen says of it, for VoiceOver while the drawing's own words would tell too much.
+  let name: String
 
   var body: some View {
     let shapes = stage.book.start(of: place).shapes
 
     DrawingCanvas(stage: stage, shapes: { _ in shapes }, marks: marks, hints: nil, isMoving: false)
-      .drawingLabel(stage.book.places[place].label)
+      .drawingLabel(stage.book.label(of: place, hasRun: false) ?? name)
       .drawingFrame(stage.book)
   }
 }
@@ -27,6 +29,7 @@ struct PlayedDrawing: View {
 
   let stage: DrawingStage
   let player: DrawnPlayer
+  let name: String
   let soundsEnabled: Bool
 
   var body: some View {
@@ -38,7 +41,7 @@ struct PlayedDrawing: View {
         stage: stage, shapes: player.shapes, marks: player.marks, hints: hints,
         hintsStart: hintsStart, isMoving: player.isMoving || hintsStart != nil
       )
-      .drawingLabel(stage.book.places[player.place].label)
+      .drawingLabel(player.label ?? name)
 
       DrawingTouches(stage: stage, player: player, soundsEnabled: soundsEnabled)
     }

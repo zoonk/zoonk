@@ -135,6 +135,34 @@ struct DrawnLessonTests {
     #expect(!step.isRetried, "nothing asks it again at the lesson's end")
   }
 
+  @Test func aBoardWithOneMissedFirstTapIsAlmostRightAndCountsTheRest() throws {
+    let lesson = try SentLesson.named("marchas-da-bicicleta")
+    let step = try #require(lesson.steps.first { $0.drawnBoard != nil })
+    guard case .activity(let content) = step.content else { return }
+    var placing = DrawnPlacing(try #require(content.drawn), fields: try content.fields())
+    let first = try #require(placing.inHand)
+    _ = placing.tap(try #require(placing.situations.first { $0.groupId != first.groupId }).groupId)
+    while let situation = placing.inHand { _ = placing.tap(situation.groupId) }
+
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    let answer = LessonAnswer.activity(try #require(placing.answer))
+    state.select(answer, for: step.id)
+    let grade = try #require(LessonGrading.grade(answer, step: step, locale: .current))
+    state.resolve(step.id, result: LessonStepResult(grade), counts: true)
+
+    #expect(state.segments.first == .almost)
+    let score = state.score
+    #expect(score.correct == placing.situations.count - 1)
+    #expect(score.answered == placing.situations.count)
+  }
+
+  @Test func aDrawingTellsWhatComesOutOnlyOnceItHasRun() throws {
+    let book = DrawingBook(try #require(SentLesson.named("marchas-da-bicicleta").drawing))
+
+    #expect(book.label(of: 0, hasRun: false) == nil)
+    #expect(book.label(of: 0, hasRun: true) == book.places[0].label)
+  }
+
   @Test func aNewMoveAfterAMissTakesTheOldAnswerAway() throws {
     let lesson = try SentLesson.named("marchas-da-bicicleta")
     let book = DrawingBook(try #require(lesson.drawing))

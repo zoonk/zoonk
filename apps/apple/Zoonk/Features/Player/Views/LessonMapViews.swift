@@ -158,7 +158,7 @@ private struct LessonMindMap: View {
     ) {
       VStack(spacing: 4) {
         Text(title)
-          .typeStyle(.sheetTitle)
+          .typeStyle(.pageTitle)
           .foregroundStyle(Color(.foreground))
           .balancedLines()
         if let what {
@@ -170,7 +170,9 @@ private struct LessonMindMap: View {
       }
       .multilineTextAlignment(.center)
       .fixedSize(horizontal: false, vertical: true)
-      .padding(.vertical, 8)
+      .padding(.horizontal, 16)
+      .padding(.vertical, 4)
+      .background(Color(.background))
       .accessibilityElement(children: .combine)
       .anchorPreference(key: LessonMindMapAnchors.self, value: .bounds) {
         LessonMindMapAnchors(center: $0)
@@ -195,16 +197,13 @@ private struct LessonMindMap: View {
     .accessibilityElement(children: .contain)
   }
 
+  /// From middle to middle: what's drawn over them hides the rest.
   private static func connectors(from center: CGRect, to ideas: [CGRect]) -> Path {
     var path = Path()
 
     for idea in ideas {
-      let isAbove = idea.maxY <= center.minY
-      let side: CGFloat =
-        abs(idea.midX - center.midX) < 1 ? 0 : idea.midX < center.midX ? -1 : 1
-      let start = CGPoint(
-        x: center.midX + side * center.width / 4, y: isAbove ? center.minY : center.maxY)
-      let end = CGPoint(x: idea.midX, y: isAbove ? idea.maxY : idea.minY)
+      let start = CGPoint(x: center.midX, y: center.midY)
+      let end = CGPoint(x: idea.midX, y: idea.midY)
       let middle = (start.y + end.y) / 2
 
       path.move(to: start)
@@ -227,8 +226,8 @@ private struct LessonMindMapLayout: Layout {
   let cases: Int?
   let minimumColumnWidth: CGFloat
 
-  private let spacing = CGSize(width: 10, height: 18)
-  private let maximumTitleWidth: CGFloat = 300
+  private let spacing = CGSize(width: 12, height: 28)
+  private let maximumTitleWidth: CGFloat = 288
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? 320
@@ -308,7 +307,8 @@ private struct LessonMindMapIdea: View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 8) {
         if let icon = idea.icon {
-          LessonIconImage(icon: icon, size: 32)
+          LessonIconImage(icon: icon, size: 36)
+            .padding(.leading, -4)
         }
 
         VStack(alignment: .leading, spacing: 0) {
@@ -354,7 +354,6 @@ private struct LessonMapCases: View {
       let scale = min(Self.room.width / shown.part.width, Self.room.height / shown.part.height)
       return CGSize(width: shown.part.width * scale, height: shown.part.height * scale)
     }
-    let column = sizes.map(\.width).max() ?? 0
     let layout =
       isStacked
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
@@ -370,7 +369,7 @@ private struct LessonMapCases: View {
           if let stage, stage.book.places.indices.contains(shown.place) {
             SmallDrawing(stage: stage, place: shown.place, part: shown.part)
               .frame(width: size.width, height: size.height)
-              .frame(width: isStacked ? nil : column, alignment: .leading)
+              .frame(width: isStacked ? nil : Self.room.width)
           }
 
           VStack(alignment: .leading, spacing: 0) {
@@ -383,7 +382,7 @@ private struct LessonMapCases: View {
                 .foregroundStyle(Color(.foreground))
             }
             if let line = shown.line {
-              Text(verbatim: line)
+              LessonRichText(line)
                 .typeStyle(.body)
                 .foregroundStyle(.mutedForeground)
             }
@@ -392,7 +391,7 @@ private struct LessonMapCases: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 6)
-        .frame(minHeight: 48)
+        .frame(minHeight: 56)
       }
     }
   }

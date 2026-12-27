@@ -63,6 +63,11 @@ public final class DrawingBook: Sendable {
     pictures[places[place].film.last?.picture ?? places[place].picture]
   }
 
+  /// What the place shows, said only once nothing is left to play there: its words tell what comes out.
+  public func label(of place: Int, hasRun: Bool) -> String? {
+    hasRun || places[place].film.isEmpty ? places[place].label : nil
+  }
+
   public func film(of place: Int, pace: Double) -> [DrawingMotion.Step] {
     places[place].film.map {
       DrawingMotion.Step(

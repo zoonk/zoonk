@@ -97,6 +97,14 @@ final class DrawnPlayer {
     return trying.answer != nil
   }
 
+  /// What the drawing shows, once nothing is left to play.
+  var label: String? {
+    if case .watching(let watching) = screen {
+      return book.label(of: place, hasRun: watching.isSeen)
+    }
+    return book.label(of: place, hasRun: hasRun)
+  }
+
   /// Where each thing is to touch: where the film left it, or where it was when the drawing doesn't
   /// have it there anymore.
   func spot(of move: DrawingMove) -> DrawingBook.Spot? {
@@ -185,7 +193,7 @@ final class DrawnPlayer {
 
     let isTry = trying.move(to: place)
     screen = .trying(trying)
-    announcePolitely(book.places[place].label)
+    if let label { announcePolitely(label) }
 
     if isTry {
       let film = book.film(of: place, pace: 1)

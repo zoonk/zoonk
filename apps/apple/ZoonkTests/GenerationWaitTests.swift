@@ -77,38 +77,38 @@ final class GenerationWaitTests: XCTestCase {
     XCTAssertTrue(wait.isDone)
   }
 
-  func testALessonsMarksAndPicturesEachFinishOnTheirOwnStepInEitherOrder() {
-    for (first, second) in [("markLesson", "drawPictures"), ("drawPictures", "markLesson")] {
-      var wait = GenerationWait(kind: .lesson)
-      wait.apply(GenerationEvent(status: "completed", step: "writeLesson"))
-      wait.apply(GenerationEvent(status: "started", step: first))
-
-      XCTAssertEqual(
-        wait.visiblePhases.map(\.state), [.done, .done, .working, .working],
-        "\(first) starting starts the step beside it too")
-
-      wait.apply(GenerationEvent(status: "started", step: second))
-      wait.apply(GenerationEvent(status: "completed", step: first))
-
-      let (done, running) = first == "markLesson" ? (2, 3) : (3, 2)
-      XCTAssertEqual(wait.visiblePhases[done].state, .done)
-      XCTAssertEqual(wait.visiblePhases[running].state, .working, "\(second) is still running")
-      XCTAssertFalse(wait.isDone)
-
-      wait.apply(GenerationEvent(status: "completed", step: second))
-
-      XCTAssertEqual(wait.visiblePhases.map(\.state), [.done, .done, .done, .done])
-      XCTAssertFalse(wait.isDone, "the lesson opens on lessonReady, after both")
-      let phases = wait.visiblePhases
-      let fills = GenerationWait.phaseFills(
-        share: wait.shownShare(at: .now), weights: phases.map(\.seconds),
-        states: phases.map(\.state))
-      XCTAssertTrue(fills.contains { $0 < 1 })
-
-      wait.apply(GenerationEvent(status: "completed", step: "lessonReady"))
-
-      XCTAssertTrue(wait.isDone)
+  func testALessonShowsOnlyWhatsGoingOnOfItsDrawingAndWriting() {
+    func states(_ wait: GenerationWait) -> [String] {
+      wait.visiblePhases.map { "\($0.id):\($0.state)" }
     }
+
+    var wait = GenerationWait(kind: .lesson)
+    wait.apply(GenerationEvent(status: "completed", step: "planLesson"))
+    XCTAssertEqual(states(wait), ["plan:done", "draw:working", "write:working"])
+
+    var written = wait
+    wait.apply(GenerationEvent(status: "started", step: "drawPictures"))
+    XCTAssertEqual(states(wait), ["plan:done", "draw:working", "write:waiting"])
+    XCTAssertEqual(wait.progress.target, 1, "the bar still counts the writing beside it")
+
+    wait.apply(GenerationEvent(status: "completed", step: "drawPictures"))
+    XCTAssertEqual(states(wait), ["plan:done", "draw:done", "write:waiting"])
+    XCTAssertEqual(wait.progress.runningSeconds, 60)
+
+    wait.apply(GenerationEvent(status: "started", step: "writeLesson"))
+    XCTAssertEqual(states(wait), ["plan:done", "draw:done", "write:working"])
+
+    wait.apply(GenerationEvent(status: "completed", step: "writeLesson"))
+    XCTAssertFalse(wait.isDone, "the lesson opens on lessonReady")
+
+    wait.apply(GenerationEvent(status: "completed", step: "lessonReady"))
+    XCTAssertTrue(wait.isDone)
+
+    written.apply(GenerationEvent(status: "completed", step: "writeLesson"))
+    written.apply(GenerationEvent(status: "started", step: "markLesson"))
+    XCTAssertEqual(
+      states(written), ["plan:done", "draw:waiting", "write:done", "mark:working"],
+      "a lesson that isn't drawn first is marked, which only its own step shows")
   }
 
   func testLessonOneIsReadyOnceTheRunOrTheReadSaysSo() {

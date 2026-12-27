@@ -395,7 +395,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
       return switch verdict {
       case true?: .right
-      case false?: (shown?.score ?? 0) > 0 ? .almost : .wrong
+      case false?:
+        (shown?.score ?? 0) > 0 || (firstTaps(on: id)?.correct ?? 0) > 0 ? .almost : .wrong
       case nil: .done
       }
     }
@@ -473,8 +474,23 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
   }
 
-  public var correctCount: Int { firstVerdicts.values.filter { $0 }.count }
-  public var answeredCount: Int { firstVerdicts.count }
+  /// A drawn board asks about several things on one screen, so each of its first taps counts.
+  public var score: (correct: Int, answered: Int) {
+    firstVerdicts.reduce(into: (correct: 0, answered: 0)) { score, verdict in
+      let taps = firstTaps(on: verdict.key) ?? (correct: verdict.value ? 1 : 0, asked: 1)
+      score.correct += taps.correct
+      score.answered += taps.asked
+    }
+  }
+
+  private func firstTaps(on id: String) -> (correct: Int, asked: Int)? {
+    guard case .activity(let content) = steps[id]?.content, content.drawn != nil,
+      case .activity(let answer) = answers[id], let pairs = answer.pairs,
+      let fields = try? content.fields(as: CategorizeFields.self)
+    else { return nil }
+
+    return (fields.items.filter { pairs[$0.id] == $0.groupId }.count, fields.items.count)
+  }
 
   public var quickCheckProgress: (current: Int, total: Int)? {
     quickCheck.map { _ in (position + 1, queue.count) }

@@ -25,6 +25,27 @@ struct FeedbackLine: View {
   }
 }
 
+/// Main's `MissNote`: why a wrong try was wrong, under a board they go on trying.
+struct MissNote: View {
+  let explanation: String
+
+  var body: some View {
+    Label {
+      FeedbackLine.notQuite(explanation)
+        .fixedSize(horizontal: false, vertical: true)
+    } icon: {
+      Image(systemName: "xmark.circle")
+        .foregroundStyle(.destructiveText)
+    }
+    .typeStyle(.body)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
+    .background(Color.destructive.opacity(0.1), in: .rect(cornerRadius: Radius.xl))
+    .scrollsIntoSightWhenShown()
+  }
+}
+
 extension RichInline {
   var isolated: RichInline {
     RichInline(

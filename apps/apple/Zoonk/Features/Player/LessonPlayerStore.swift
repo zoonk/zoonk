@@ -836,10 +836,10 @@ final class LessonPlayerStore {
   }
 
   /// The last one in its place answers the board.
-  func place(on groupId: String, in step: LessonStep) -> Bool? {
+  func place(on groupId: String, in step: LessonStep) {
     guard state?.phase == .playing, var placing = placing(on: step),
       let isRight = placing.tap(groupId)
-    else { return nil }
+    else { return }
     act()
     placings[step.id] = placing
     Sounds.shared.play(isRight ? .right : .select, silent: !soundsEnabled)
@@ -849,10 +849,12 @@ final class LessonPlayerStore {
       Task { await check() }
     } else {
       announcePolitely(
-        isRight ? placing.inHand.map { "\($0.ask) \($0.text)" } ?? "" : placing.inHand?.why ?? "")
+        placing.inHand.map {
+          isRight
+            ? "\($0.ask) \($0.text)"
+            : String(localized: "Not quite: \(LessonRichText.spoken($0.why))", table: "Activities")
+        } ?? "")
     }
-
-    return isRight
   }
 
   /// A listening sentence that is its own answer can't be read instead without giving the answer

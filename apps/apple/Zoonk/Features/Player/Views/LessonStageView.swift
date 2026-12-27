@@ -101,19 +101,22 @@ struct LessonStageView: View {
       return player.band(arrives: !player.isPast, soundsEnabled: store.soundsEnabled)
     }
     guard let shown else { return nil }
+
+    let save: VerdictSave? =
+      shown.result.map { $0.savedMistake && !$0.isCorrect ? .saved : nil } ?? nil
+
     if step.drawnBoard != nil {
       return BarBand(tone: .right, arrives: !state.reviewing) {
         VerdictBar(tone: .right) {
-          VerdictBarHeader(Text(Self.boardDone))
+          VerdictBarHeader(Text(Self.boardDone)) {
+            if let save { VerdictBarSave(save: save) }
+          }
           if let explanation = shown.result?.feedback {
             VerdictBarReason { LessonRichText(explanation) }
           }
         }
       }
     }
-
-    let save: VerdictSave? =
-      shown.result.map { $0.savedMistake && !$0.isCorrect ? .saved : nil } ?? nil
 
     let dispute = store.spokenDisputes[step.id]
 
@@ -128,9 +131,9 @@ struct LessonStageView: View {
   }
 
   private static let boardDone = LocalizedStringResource(
-    "All in place", table: "Player",
+    "Everything’s in place", table: "Player",
     comment:
-      "What comes up once the learner has tapped every situation onto the drawing it goes with. Not a score: some took more than one tap."
+      "Once the learner has put every situation on the drawing it goes with, whatever they missed along the way."
   )
 
   private func openExplain(_ shown: ShownVerdict, step: LessonStep) {
@@ -288,13 +291,6 @@ struct LessonStageView: View {
               guard said != nil else { return }
               withAnimation(reduceMotion ? nil : .default) {
                 scroll.scrollTo(Self.screenId, anchor: .top)
-              }
-            }
-            .onChange(of: step.drawnBoard == nil ? nil : store.placing(on: step)?.tried.last) {
-              _, missed in
-              guard missed != nil else { return }
-              withAnimation(reduceMotion ? nil : .default) {
-                scroll.scrollTo(DrawnBoardView.whyId)
               }
             }
             .onChange(of: step.kind == .workedExample ? state.revealed[step.id] : nil) {
