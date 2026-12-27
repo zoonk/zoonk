@@ -35,6 +35,9 @@ export function ResultsView({
     getResultsPath({ measure, termKey: next.termKey }),
   );
 
+  const hasTabs = measures.length > 1;
+  const hasTerms = terms.length > 1;
+
   const say = (name: Results["terms"][number]["name"]) =>
     readName({ language: locale, languages, name });
 
@@ -48,30 +51,34 @@ export function ResultsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex min-w-0 items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <PageTabs label={t("Counted by")}>
-            {measures.map((one) => (
-              <PageTab
-                current={one === measure}
-                href={getResultsPath({ measure: one, termKey })}
-                key={one}
-              >
-                {names[one]}
-              </PageTab>
-            ))}
-          </PageTabs>
+      {(hasTabs || hasTerms) && (
+        <div className="flex min-w-0 items-center justify-between gap-4">
+          {hasTabs && (
+            <div className="min-w-0 flex-1">
+              <PageTabs label={t("Counted by")}>
+                {measures.map((one) => (
+                  <PageTab
+                    current={one === measure}
+                    href={getResultsPath({ measure: one, termKey })}
+                    key={one}
+                  >
+                    {names[one]}
+                  </PageTab>
+                ))}
+              </PageTabs>
+            </div>
+          )}
+          {hasTerms && (
+            <TermSelect
+              isOpening={isOpening}
+              label={termLabel}
+              onPick={pick}
+              termKey={picked.termKey}
+              terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
+            />
+          )}
         </div>
-        {terms.length > 1 && (
-          <TermSelect
-            isOpening={isOpening}
-            label={termLabel}
-            onPick={pick}
-            termKey={picked.termKey}
-            terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
-          />
-        )}
-      </div>
+      )}
       {cells.length > 0 ? (
         <ResultsGrid
           cells={cells.map(({ gradeKey, subjectKey, ...cell }) => ({
