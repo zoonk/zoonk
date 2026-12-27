@@ -15,19 +15,21 @@ import { ListenAction, ListenAgain } from "../_components/listen-action";
 import { ShownResult } from "../_components/shown-result";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { RhythmGrid } from "./rhythm-grid";
-import { type HitResult, rhythmResults, worstHit } from "./rhythm-results";
+import { rhythmResults, worstHit } from "./rhythm-results";
 import { RhythmTapPad } from "./rhythm-tap-pad";
 import { useRhythmRun } from "./use-rhythm-run";
 import { useSpaceToTap } from "./use-space-to-tap";
 
 type RhythmTapperProps = ActivityRendererProps<"rhythmTapper">;
 
+const NOTHING_TAPPED: ReturnType<typeof rhythmResults> = { extraTaps: 0, hits: [] };
+
 function nothing() {
   return null;
 }
 
 /** What the taps did, in words: how many were on the beat, and the one furthest from it. */
-function useTryWords(hits: readonly HitResult[]) {
+function useTryWords({ extraTaps, hits }: ReturnType<typeof rhythmResults>) {
   const t = useExtracted();
   const onTime = hits.filter((hit) => hit.status === "onTime").length;
   const worst = worstHit(hits);
@@ -52,8 +54,15 @@ function useTryWords(hits: readonly HitResult[]) {
     onTime: null,
   };
 
+  // With every beat on time, what's wrong is a tap where there was none.
+  const extra = t({
+    description: "Rhythm result: the learner's taps on the screen that matched no beat",
+    message: "{count, plural, one {# extra tap.} other {# extra taps.}}",
+    values: { count: extraTaps },
+  });
+
   return {
-    line: worst && lines[worst.hit.status],
+    line: worst ? lines[worst.hit.status] : extra,
     word: t({
       description: "A tap is one beat the learner taps in a rhythm activity.",
       message: "{onTime} of {total, plural, =0 {# taps} one {# tap} other {# taps}} on time.",
@@ -144,7 +153,7 @@ function TappedRhythm({
         })
       : null;
 
-  const words = useTryWords(results?.hits ?? []);
+  const words = useTryWords(results ?? NOTHING_TAPPED);
 
   useSpaceToTap({ enabled: isRunning && !isChecked, onTap: run.tap });
 

@@ -1567,19 +1567,25 @@ msgstr "ou aperte a barra de espaço"
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "60iv1P"
 msgid "Tap {tap} came early. Wait a little longer before it."
-msgstr "A batida {tap} veio cedo. Espere um pouco mais para dar essa batida."
+msgstr "O toque {tap} veio cedo. Espere um pouco mais antes dele."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "N3cJei"
 msgid "Tap {tap} came late. Go a little sooner."
-msgstr "A batida {tap} veio tarde. Dê essa batida um pouco antes."
+msgstr "O toque {tap} veio tarde. Toque um pouco antes."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "-w7n_f"
 msgid "Tap {tap} was missed."
 msgstr "Faltou o toque {tap}."
+
+#. Rhythm result: the learner's taps on the screen that matched no beat
+#: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
+msgctxt "73IJ_a"
+msgid "{count, plural, one {# extra tap.} other {# extra taps.}}"
+msgstr "{count, plural, one {# toque extra.} other {# toques extras.}}"
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx

@@ -1581,6 +1581,12 @@ msgctxt "-w7n_f"
 msgid "Tap {tap} was missed."
 msgstr "È mancato il colpo {tap}."
 
+#. Rhythm result: the learner's taps on the screen that matched no beat
+#: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
+msgctxt "73IJ_a"
+msgid "{count, plural, one {# extra tap.} other {# extra taps.}}"
+msgstr "{count, plural, one {# colpo in più.} other {# colpi in più.}}"
+
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "DDydNj"
