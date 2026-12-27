@@ -62,7 +62,7 @@ function LeaderHint({
   school: WaitingSchool;
 }) {
   const t = useExtracted();
-  const button = "-ms-2.5 self-start";
+  const button = "mt-1.5 self-start";
 
   if (invited || isAsked) {
     return null;
@@ -77,7 +77,7 @@ function LeaderHint({
         onClick={() => onAsk(openedApart)}
         size="sm"
         type="button"
-        variant="ghost"
+        variant="outline"
       >
         {t({
           description: "[button] A town asks whoever runs a school if it's one of the town's.",
@@ -96,7 +96,7 @@ function LeaderHint({
         onClick={() => onPick({ email: asked.email ?? "", name: asked.name })}
         size="sm"
         type="button"
-        variant="ghost"
+        variant="outline"
       >
         {t({
           description:

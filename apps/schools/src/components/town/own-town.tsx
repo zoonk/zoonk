@@ -80,11 +80,10 @@ function TownAsk({
           {t("Waiting for {town} to let you in", { town: townName })}
         </h2>
         <Button
-          className="-ms-3"
           disabled={pending}
           onClick={() => answer(false)}
           type="button"
-          variant="ghost"
+          variant="outline"
         >
           {t({
             description:
