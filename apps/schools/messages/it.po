@@ -1705,9 +1705,9 @@ msgstr "E se succede qualcosa ai nostri dati?"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "xgtC4q"
-msgid "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "Sì, in qualsiasi giorno, non solo quando andate via. Alla fine del contratto hai 90 giorni per portarli via, poi li eliminiamo."
+msgctxt "aisLe3"
+msgid "Yes, any day, not only when you leave. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it."
+msgstr "Sì, in qualsiasi giorno, non solo quando andate via. Quando il piano finisce hai almeno 90 giorni per portare via i dati, e ti scriviamo due settimane prima di eliminarli."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WziYcB"
@@ -10491,12 +10491,6 @@ msgctxt "VC6WsG"
 msgid "Your trial goes on. The first payment is on {day}."
 msgstr "La prova continua. Il primo pagamento è il {day}."
 
-#. Under the prices, in the last two days of a trial: a plan bought now is paid at once.
-#: src/components/settings/plan-offers.tsx
-msgctxt "cIdQ3k"
-msgid "Your trial ends on {day}, so you pay today."
-msgstr "La prova finisce il {day}, quindi paghi oggi."
-
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/settings/plan-words.ts
 msgctxt "QOVJWy"
@@ -10630,11 +10624,6 @@ msgstr "La scuola ha già una formula o ha già usato la prova."
 msgctxt "UpeyCy"
 msgid "Your plan changed meanwhile. Open this page again."
 msgstr "Nel frattempo la formula è cambiata. Riapri questa pagina."
-
-#: src/components/settings/use-plan-change.ts
-msgctxt "zCpmJJ"
-msgid "We’re still checking your other school. Try this one after that."
-msgstr "Stiamo ancora verificando l’altra tua scuola. Prova con questa più tardi."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "F1wL1Q"
@@ -11695,9 +11684,9 @@ msgstr "Abbiamo già un registro elettronico. Possiamo tenerlo?"
 
 #. Answers “What happens to our data if we leave?” on the prices page.
 #: src/components/site/pricing-page.tsx
-msgctxt "bx4wXL"
-msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "Puoi scaricare tutto in qualsiasi giorno, in file che si aprono con un foglio di calcolo o un lettore PDF. Alla fine del contratto hai 90 giorni per portarteli via, poi li eliminiamo."
+msgctxt "_g3PMW"
+msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it."
+msgstr "Puoi scaricare tutto in qualsiasi giorno, in file che si aprono con un foglio di calcolo o un lettore PDF. Quando il piano finisce hai almeno 90 giorni per portare via i dati, e ti scriviamo due settimane prima di eliminarli."
 
 #: src/components/site/pricing-page.tsx
 msgctxt "skVYPm"

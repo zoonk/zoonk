@@ -177,7 +177,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Can we take our data with us?”",
             message:
-              "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it.",
+              "Yes, any day, not only when you leave. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it.",
           }),
           question: t("Can we take our data with us?"),
         },

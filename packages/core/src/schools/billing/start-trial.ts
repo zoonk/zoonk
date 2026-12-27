@@ -5,6 +5,7 @@ import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { readHeldPlans } from "../../contracts/find-plans";
 import { toMoments } from "../../contracts/plan-days";
 import { findSigner } from "../staff/give-school-plan";
+import { PAYS_BY_CARD } from "./save-card-plan";
 
 /** The day it starts is the first. */
 const TRIAL_DAYS = 30;
@@ -32,7 +33,7 @@ async function findFirstTrial({
   await tx.execute(sql`SELECT 1 FROM users WHERE id = ${person.id}::uuid FOR NO KEY UPDATE`);
 
   const first = await tx.query.organizationContracts.findFirst({
-    columns: { endsOn: true, subscriptionId: true },
+    columns: { endedWhy: true, endsOn: true, startsOn: true, subscriptionId: true },
     orderBy: { createdAt: "asc" },
     where: {
       contactEmail: person.email,
@@ -45,9 +46,17 @@ async function findFirstTrial({
     },
   });
 
-  return first?.endsOn && first.subscriptionId
-    ? { endsOn: toIsoDay(first.endsOn), id: first.subscriptionId }
-    : null;
+  if (!first?.endsOn || !first.startsOn || !first.subscriptionId) {
+    return null;
+  }
+
+  // A card takes the days over, and whoever added it was promised all of them.
+  const endsOn =
+    first.endedWhy === PAYS_BY_CARD
+      ? addIsoDays({ day: toIsoDay(first.startsOn), days: TRIAL_DAYS - 1 })
+      : toIsoDay(first.endsOn);
+
+  return { endsOn, id: first.subscriptionId };
 }
 
 /** Whether another one our team confirmed as the same of an official list had a plan: a school tries once. */

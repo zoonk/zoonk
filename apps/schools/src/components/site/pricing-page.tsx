@@ -127,7 +127,7 @@ async function PriceQuestions() {
           answer: t({
             description: "Answers “What happens to our data if we leave?” on the prices page.",
             message:
-              "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it.",
+              "You can download everything any day, as files a spreadsheet or a PDF reader opens. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it.",
           }),
           question: t("What happens to our data if we leave?"),
         },

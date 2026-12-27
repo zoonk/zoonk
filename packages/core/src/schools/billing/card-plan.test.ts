@@ -3,7 +3,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
 import { stripe } from "../../_test-utils/stripe-client-here";
@@ -12,15 +12,19 @@ import { signInToSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
 import { recordSecondStep } from "../access/second-step";
+import { findAiPayment } from "../ai/ai-payment";
+import { findPayment } from "../content/content-payment";
 import { seeContract } from "../plans/see-contract";
 import { makeNextYear } from "../years/next-year";
 import { openSchoolYear } from "../years/open-and-close";
 import { countBilled } from "./card-plan";
+import { findRunning } from "./change-card-plan";
 import { changeSchoolPlan } from "./change-plan";
 import { readBill } from "./read-bill";
 import { beginTrial } from "./start-trial";
 import { handleSchoolEvent, tendSchoolBill } from "./sync-card-plan";
 import { tellTrialEnding } from "./tell-trial-ending";
+import { tendCardPlan } from "./tend-card-plan";
 import type Stripe from "stripe";
 
 // Stripe is an external service; what we save of it is real.
@@ -70,6 +74,11 @@ type What = Parameters<typeof changeSchoolPlan>[0]["sent"]["what"];
 
 function change(schoolId: string, what: What, plan?: "school" | "schoolAndLessons") {
   return changeSchoolPlan({ language: "en", sent: { plan, schoolId, what } });
+}
+
+/** At the month's price the page showed. */
+function addLessons(schoolId: string, monthly: number) {
+  return changeSchoolPlan({ language: "en", sent: { monthly, schoolId, what: "addLessons" } });
 }
 
 /** What opening it does. */
@@ -284,7 +293,7 @@ describe("a school that pays by card", () => {
     await expect(getPlan(schoolId)).resolves.toMatchObject({ name: "school", state: "active" });
   });
 
-  it("says it charges today when too little of a trial is left to wait for", async () => {
+  it("waits two days for its first payment when less of a trial is left, with everything until then", async () => {
     const { schoolId } = await makeSchool();
     await begin(schoolId);
 
@@ -294,12 +303,80 @@ describe("a school that pays by card", () => {
       .where(eq(tables.subscriptions.referenceId, schoolId));
 
     await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
-      data: { firstChargeOn: await toDay(schoolId, new Date()) },
+      data: { firstChargeOn: await toDay(schoolId, new Date(Date.now() + 49 * MS_PER_HOUR)) },
     });
 
-    await pay(schoolId);
+    await pay(schoolId, "school");
 
-    expect(getCheckout().subscription_data).not.toHaveProperty("trial_end");
+    const { trial_end: until } = getCheckout().subscription_data as { trial_end: number };
+
+    // Stripe takes nothing closer than two days.
+    expect(until).toBeGreaterThan(toSeconds(daysFromNow(2)));
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({
+      isTrial: true,
+      name: "schoolAndLessons",
+    });
+  });
+
+  it("leaves whoever added a card to one school the rest of their trial for the next", async () => {
+    const { schoolId } = await makeSchool();
+
+    const { user } = foundRow(
+      await db.query.schoolLogins.findFirst({ where: { schoolId }, with: { user: true } }),
+    );
+
+    await begin(schoolId, user);
+    const until = (await getPlan(schoolId))?.endsAt;
+    await pay(schoolId, "school");
+
+    const { schoolId: nextId } = await makeSchool();
+    await begin(nextId, user);
+
+    await expect(getPlan(nextId)).resolves.toMatchObject({ endsAt: until, isTrial: true });
+  });
+
+  it("is held to its trial's amounts until its card pays a first month", async () => {
+    const { schoolId } = await makeSchool();
+    await begin(schoolId);
+    const trialId = (await getPlan(schoolId))?.subscriptionId;
+    const subscriptionId = await pay(schoolId);
+
+    const readSpending = async () => {
+      const school = foundRow([await readSchoolFacts(schoolId)].filter((one) => one !== null));
+      const now = new Date();
+
+      const [ai, content] = await Promise.all([
+        findAiPayment({ now, school }),
+        findPayment({ now, school }),
+      ]);
+
+      return { ai, content };
+    };
+
+    const trying = await readSpending();
+
+    expect(trying).toMatchObject({
+      ai: { payer: "trial", planId: trialId },
+      content: { payer: "trial", subscriptionId: trialId },
+    });
+
+    const invoiceId = fake.rows.subscriptions.at(-1)?.latest_invoice as string;
+    fake.set("invoices", invoiceId, { payments: { data: [] }, status: "open" });
+    startMonth(subscriptionId, 1, { status: "past_due" });
+    await hear(subscriptionId);
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({ isTrial: false, isUnpaid: true });
+    await expect(readSpending()).resolves.toStrictEqual(trying);
+
+    fake.set("invoices", invoiceId, { status: "paid" });
+    startMonth(subscriptionId, 1, { status: "active" });
+    await hear(subscriptionId);
+
+    await expect(readSpending()).resolves.toMatchObject({
+      ai: { limits: [], payer: "contract" },
+      content: { payer: "contract" },
+    });
   });
 
   it("has everything until its trial's last day, whatever it picked for after", async () => {
@@ -404,7 +481,7 @@ describe("a school that pays by card", () => {
 
     await expect(seats()).resolves.toBe(0);
     await expect(readBill(schoolId)).resolves.toMatchObject({ running: { upgrade: null } });
-    await expect(change(schoolId, "addLessons")).resolves.toMatchObject({ status: "refused" });
+    await expect(addLessons(schoolId, 1400)).resolves.toMatchObject({ status: "refused" });
 
     fake.set("invoices", bill, { status: "paid" });
     await hear(subscriptionId);
@@ -524,10 +601,40 @@ describe("a school that pays by card", () => {
       running: { amount: 800, upgrade: { dueNow: 2200, monthly: 3000 } },
     });
 
-    await expect(change(schoolId, "addLessons")).resolves.toMatchObject({ status: "ready" });
+    // The price somebody read before it changed is never paid as another.
+    await expect(addLessons(schoolId, 2400)).resolves.toMatchObject({ reason: "notYours" });
+    await expect(readBill(schoolId)).resolves.toMatchObject({ running: { plan: "school" } });
+
+    await expect(addLessons(schoolId, 3000)).resolves.toMatchObject({ status: "ready" });
 
     await expect(readBill(schoolId)).resolves.toMatchObject({
       running: { amount: 3000, currency: "brl", plan: "schoolAndLessons" },
+    });
+  });
+
+  it("keeps the lessons somebody added while its students were being counted", async () => {
+    const school = await makeSchool();
+    const subscriptionId = await pay(school.schoolId, "school");
+
+    await school.within((database) =>
+      database
+        .update(tables.enrollments)
+        .set({ endsOn: daysFromNow(-3) })
+        .where(eq(tables.enrollments.id, school.enrollmentId(STUDENTS[0]))),
+    );
+
+    startMonth(subscriptionId, 29);
+
+    // The count had read the old plan by the time the lessons were added.
+    const old = foundRow([await findRunning(school.schoolId)].filter((one) => one !== null));
+
+    await expect(addLessons(school.schoolId, 1400)).resolves.toMatchObject({ status: "ready" });
+
+    await tendCardPlan(old);
+    await hear(subscriptionId);
+
+    await expect(readBill(school.schoolId)).resolves.toMatchObject({
+      running: { amount: 700, plan: "schoolAndLessons", students: 1 },
     });
   });
 

@@ -8,8 +8,14 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getSchoolsApp } from "../schools-app";
-import { countBilled, toMetadata } from "./card-plan";
-import { type SavedCardPlan, getId, getItem, getStudentPrice } from "./save-card-plan";
+import { countBilled } from "./card-plan";
+import {
+  type SavedCardPlan,
+  getId,
+  getItem,
+  getStudentPrice,
+  withPlanLocked,
+} from "./save-card-plan";
 import type Stripe from "stripe";
 
 /**
@@ -35,16 +41,18 @@ function getFailingSince(subscription: Stripe.Subscription): Date | null {
 /** The next month's bill, for whoever studies there now, at the price it has. It changes nothing that was paid. */
 async function countAgain({ plan, schoolId, subscription }: SavedCardPlan): Promise<boolean> {
   const students = await countBilled(schoolId);
-  const { id, quantity } = getItem(subscription);
 
-  if (quantity === students && plan.students === students) {
+  if (getItem(subscription).quantity === students && plan.students === students) {
     return false;
   }
 
-  await stripeClient.subscriptions.update(subscription.id, {
-    items: [{ id, quantity: students }],
-    metadata: toMetadata({ ...plan, students }),
-    proration_behavior: "none",
+  await withPlanLocked(subscription.id, async (now) => {
+    await stripeClient.subscriptions.update(now.id, {
+      items: [{ id: getItem(now).id, quantity: students }],
+      // Only the count: which plan it is may have changed since it was read.
+      metadata: { students: String(students) },
+      proration_behavior: "none",
+    });
   });
 
   return true;

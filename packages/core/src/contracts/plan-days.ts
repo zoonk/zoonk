@@ -12,6 +12,7 @@ type StoredPlan = Pick<
   | "plan"
   | "provider"
   | "referenceId"
+  | "seats"
   | "status"
 > & { contract: { coveredIds: string[] } | null };
 
@@ -22,6 +23,8 @@ export type HeldPlan = {
   endsAt: Date | null;
   id: string;
   isTrial: boolean;
+  /** Its card hasn't paid a first month yet, which takes Stripe an hour, or two weeks of asking when it's refused. */
+  isUnpaid: boolean;
   plan: string;
   provider: Subscription["provider"];
   /** Who has it: a company, a school or a network. */
@@ -39,6 +42,7 @@ export const HELD_PLAN_FIELDS = {
     plan: true,
     provider: true,
     referenceId: true,
+    seats: true,
     status: true,
   },
 } as const;
@@ -66,6 +70,7 @@ export function toHeldPlan(stored: StoredPlan): HeldPlan | null {
     endsAt: endedAt ?? (stored.provider === "stripe" ? cancelAt : periodEnd),
     id: stored.id,
     isTrial: status === "trialing",
+    isUnpaid: stored.provider === "stripe" && stored.seats === null,
     plan: stored.plan,
     provider: stored.provider,
     referenceId: stored.referenceId,

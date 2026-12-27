@@ -177,7 +177,9 @@ private struct ClassRow: View {
       .map { SchoolSubject.name($0.name.additionalProperties, in: school.languages) }
       .joined(separator: ", ")
 
-    ListRow(one.name, descriptionFacts: [grades, students(one.students)].filter { !$0.isEmpty }) {
+    ListRow(
+      one.name, descriptionFacts: [grades, one.students.map(students) ?? ""].filter { !$0.isEmpty }
+    ) {
     } trailing: {
       if let came = one.here?.value1 { DayDetail(words: came.words) }
     }

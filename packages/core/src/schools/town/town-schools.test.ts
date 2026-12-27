@@ -124,7 +124,7 @@ describe("a town's schools", () => {
     // With 6B shown, whoever takes both from the school's number has 7A's three.
     expect(school.classes).toMatchObject([
       { here: { here: 7, of: 9 }, name: "6A", students: 9 },
-      { here: null, name: "6B", students: 6 },
+      { here: null, name: "6B", students: null },
       { here: null, name: "7A", students: null },
     ]);
 

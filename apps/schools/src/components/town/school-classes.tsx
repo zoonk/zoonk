@@ -76,7 +76,9 @@ export function SchoolClasses({ school }: { school: SeenTownSchool }) {
                 <ListRowContent>
                   <ListRowTitle>{name}</ListRowTitle>
                   <ListRowDescription>
-                    {[nameGrades(gradeKeys), count(students)].filter(Boolean).join(" · ")}
+                    {[nameGrades(gradeKeys), students && count(students)]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </ListRowDescription>
                 </ListRowContent>
                 {here && <CameToday came={here} />}

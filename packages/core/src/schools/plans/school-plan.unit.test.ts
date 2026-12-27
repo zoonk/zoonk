@@ -12,6 +12,7 @@ const HELD: HeldPlan = {
   endsAt: ENDS,
   id: "subscription",
   isTrial: false,
+  isUnpaid: false,
   plan: "schoolAndLessons",
   provider: "zoonk",
   referenceId: "network",

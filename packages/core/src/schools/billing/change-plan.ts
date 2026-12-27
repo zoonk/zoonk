@@ -15,6 +15,8 @@ export const changePlan = defineSchoolChange({
   alsoChanges: ["roles", "settings"],
   area: "money",
   input: z.strictObject({
+    /** What lessons were said to make a month, for `addLessons`. */
+    monthly: z.int().min(0).optional(),
     plan: z.enum(CONTRACT_PLANS.schools).optional(),
     schoolId: uuidSchema(),
     what: z.enum(["addLessons", "cardPage", "checkout", "renewAgain", "stop"]),
@@ -34,7 +36,7 @@ export type PlanChange = z.input<typeof changePlan.input>;
 async function makeChange({
   language,
   email,
-  sent: { plan, schoolId, what },
+  sent: { monthly = 0, plan, schoolId, what },
 }: {
   language: string;
   /** Theirs, for the invoices. */
@@ -52,6 +54,8 @@ async function makeChange({
       });
 
     case "addLessons":
+      return askBill({ ask: "addLessons", monthly, schoolId });
+
     case "cardPage":
     case "renewAgain":
     case "stop":

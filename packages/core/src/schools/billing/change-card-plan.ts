@@ -5,7 +5,7 @@ import { getPortalConfigurationId } from "../../brands/billing/open-portal";
 import { findPlan } from "../../contracts/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
-import { toMetadata } from "./card-plan";
+import { readCardPlan, toMetadata } from "./card-plan";
 import { quoteInStripe } from "./read-prices";
 import {
   type SavedCardPlan,
@@ -13,6 +13,7 @@ import {
   isMonthPaid,
   keepCardPlan,
   saveCardPlan,
+  withPlanLocked,
 } from "./save-card-plan";
 import { findCustomer } from "./sync-card-plan";
 import type Stripe from "stripe";
@@ -59,7 +60,7 @@ export async function renewAgain(schoolId: string): Promise<"done" | "hasPlan" |
  * Lessons for the students already counted. Null for a plan that has them, or whose month isn't paid yet, which takes
  * Stripe about an hour: the difference is on top of what was paid.
  */
-async function toUpgrade({ plan, subscription }: SavedCardPlan) {
+async function toUpgrade({ plan, subscription }: Pick<SavedCardPlan, "plan" | "subscription">) {
   if (plan.plan === EVERY_LESSON || !isMonthPaid(subscription) || isStopping(subscription)) {
     return null;
   }
@@ -102,35 +103,49 @@ export async function previewUpgrade(
   return { dueNow: Math.max(0, invoice.amount_due), monthly: quote.amount };
 }
 
-async function applyUpgrade(schoolId: string, upgrade: Upgrade): Promise<void> {
-  const { quote, subscription } = upgrade;
-
-  await stripeClient.subscriptions.update(subscription.id, {
-    items: toItems(upgrade),
-    metadata: toMetadata({
-      organizationId: schoolId,
-      plan: EVERY_LESSON,
-      students: quote.students,
-    }),
-    // A card that refuses the difference leaves the plan as it was.
-    payment_behavior: "error_if_incomplete",
-    proration_behavior: "always_invoice",
-  });
-
-  await saveCardPlan(subscription.id);
-}
-
-export async function addLessons(schoolId: string): Promise<"cardFailed" | "done" | "notYours"> {
+/**
+ * Adds lessons at the price whoever pays was shown. `monthly` is what their page said a month would be, and nothing
+ * is charged when it's another by now.
+ */
+export async function addLessons({
+  monthly,
+  schoolId,
+}: {
+  monthly: number;
+  schoolId: string;
+}): Promise<"cardFailed" | "done" | "notYours"> {
   const running = await findRunning(schoolId);
-  const upgrade = running && (await toUpgrade(running));
 
-  if (!upgrade) {
+  if (!running) {
     return "notYours";
   }
 
+  const { id } = running.subscription;
+  let isAdded = false;
+
   try {
-    await applyUpgrade(schoolId, upgrade);
-    return "done";
+    await withPlanLocked(id, async (subscription) => {
+      const plan = readCardPlan(subscription);
+      const upgrade = plan && (await toUpgrade({ plan, subscription }));
+
+      if (upgrade?.quote.amount !== monthly) {
+        return;
+      }
+
+      await stripeClient.subscriptions.update(id, {
+        items: toItems(upgrade),
+        metadata: toMetadata({
+          organizationId: schoolId,
+          plan: EVERY_LESSON,
+          students: upgrade.quote.students,
+        }),
+        // A card that refuses the difference leaves the plan as it was.
+        payment_behavior: "error_if_incomplete",
+        proration_behavior: "always_invoice",
+      });
+
+      isAdded = true;
+    });
     // A refused card is the person's to know, and anything else throws again.
   } catch (error) {
     if (error instanceof stripeClient.errors.StripeCardError) {
@@ -139,6 +154,12 @@ export async function addLessons(schoolId: string): Promise<"cardFailed" | "done
 
     throw error;
   }
+
+  if (isAdded) {
+    await saveCardPlan(id);
+  }
+
+  return isAdded ? "done" : "notYours";
 }
 
 /** Stripe's own page for the card, the billing details and who the invoices go to. */

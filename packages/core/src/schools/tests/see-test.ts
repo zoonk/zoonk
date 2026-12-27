@@ -16,7 +16,7 @@ import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { isForCards } from "./for-cards";
-import { readTest } from "./hold-test";
+import { limitDraft, readTest } from "./hold-test";
 import { listAway } from "./list-away";
 import { mayReadResults } from "./may-read-results";
 import { roundDaysSchema, showRound, toDays } from "./show-days";
@@ -170,7 +170,8 @@ export const seeTest = defineSchoolRead({
   name: "seeTest",
   output: testSchema.nullable(),
   run: async ({ actor, db, may, now, school, target, teaches }, { assignmentId }) => {
-    const test = await readTest(db, assignmentId);
+    const held = await readTest(db, assignmentId);
+    const test = held && limitDraft(school, held);
     const { classId, classSubjectId } = target;
 
     if (!test || !classId || !classSubjectId) {

@@ -15,6 +15,9 @@ import { useActionState, useEffect, useId, useState } from "react";
 /** Browsers accept `name@host`; a mail address needs a dot in its domain, as the server's check does. */
 const DOTTED_DOMAIN = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`;
 
+/** As many as the server takes. */
+const MOST_WORDS = 2000;
+
 /** The page's words here are white, and a field is a sheet of its own. */
 const OWN_INK = "text-foreground";
 
@@ -53,7 +56,7 @@ function FormField({
     <Field className={cn("gap-1.5", wide && "sm:col-span-2")}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {kind === "long" ? (
-        <Textarea {...shared} />
+        <Textarea {...shared} maxLength={MOST_WORDS} />
       ) : (
         <Input
           {...shared}

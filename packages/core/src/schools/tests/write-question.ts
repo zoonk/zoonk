@@ -47,7 +47,7 @@ export const askForQuestion = defineSchoolChange({
   needsLessons: true,
   output: askedSchema,
   run: async ({ db, loaded: skill, now, school, target }, { assignmentId, skillId }) => {
-    const { content, row, rules } = await holdDraftTest(db, assignmentId);
+    const { content, row, rules } = await holdDraftTest({ db, school }, assignmentId);
 
     if (!isAiToolOn(school, "plansAndTests")) {
       return refuse("aiOff");

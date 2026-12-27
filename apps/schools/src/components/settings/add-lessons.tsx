@@ -10,6 +10,7 @@ export function AddLessons({
   dueNow,
   has,
   monthly,
+  monthlyAmount,
   name,
   schoolId,
 }: {
@@ -18,6 +19,8 @@ export function AddLessons({
   /** What the other plan adds. */
   has: string;
   monthly: string;
+  /** The same in the currency's smallest unit, so nobody pays another price than the one they read. */
+  monthlyAmount: number;
   /** The other plan's. */
   name: string;
   schoolId: string;
@@ -28,7 +31,7 @@ export function AddLessons({
     <Surface className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
       <OtherPlanWords has={has} monthly={monthly} name={name} />
       <PlanChangeButton
-        change={{ schoolId, what: "addLessons" }}
+        change={{ monthly: monthlyAmount, schoolId, what: "addLessons" }}
         description={
           dueNow
             ? t(

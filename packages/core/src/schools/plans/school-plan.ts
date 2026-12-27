@@ -20,6 +20,8 @@ export type SchoolPlan = {
   /** Paid by card or another way Stripe takes, so it renews by itself. */
   isCard: boolean;
   isTrial: boolean;
+  /** Its trial is over and its card never paid: what costs us is still the trial's. */
+  isUnpaid: boolean;
   /** What it has now. Null for a school that never had one. */
   name: SchoolPlanName | null;
   /** When the first plan agreed for later starts. */
@@ -41,6 +43,7 @@ const NO_PLAN: SchoolPlan = {
   endsAt: null,
   isCard: false,
   isTrial: false,
+  isUnpaid: false,
   name: null,
   nextStartsAt: null,
   signedById: null,
@@ -112,6 +115,7 @@ export function toSchoolPlan({
     endsAt: held.endsAt,
     isCard,
     isTrial: held.isTrial,
+    isUnpaid: held.isUnpaid && !held.isTrial,
     name: held.isTrial ? TRIAL_HAS : held.plan,
     nextStartsAt,
     signedById: held.referenceId,

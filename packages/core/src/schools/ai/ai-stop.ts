@@ -14,8 +14,12 @@ const storedSchema = z.object({
 export type AiStop = z.output<typeof storedSchema>;
 
 /** Only a plan that's paid has no fixed amount. A school without one is held like a trial. */
-export function isPaid({ isTrial, name }: Pick<SchoolPlan, "isTrial" | "name">): boolean {
-  return name !== null && !isTrial;
+export function isPaid({
+  isTrial,
+  isUnpaid,
+  name,
+}: Pick<SchoolPlan, "isTrial" | "isUnpaid" | "name">): boolean {
+  return name !== null && !isTrial && !isUnpaid;
 }
 
 /** The first moment nothing of the school's changes anymore. Null while its plan still works. */

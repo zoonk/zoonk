@@ -28,6 +28,7 @@ const RUNS: HeldPlan = {
   endsAt: null,
   id: "plan",
   isTrial: false,
+  isUnpaid: false,
   plan: "school",
   provider: "zoonk",
   referenceId: "school",

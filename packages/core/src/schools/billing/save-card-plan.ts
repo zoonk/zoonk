@@ -77,8 +77,8 @@ export function isMonthPaid(subscription: Stripe.Subscription): boolean {
 }
 
 /**
- * The students this month's bill was paid for, and none until it is. The count for the next bill is made before
- * this month ends, and nobody has paid for it yet.
+ * The students this month's bill was paid for, and none until it is. Null for a card that never paid a month, trial
+ * or not. The count for the next bill is made before this month ends, and nobody has paid for it yet.
  */
 function countPaid({
   known,
@@ -88,15 +88,26 @@ function countPaid({
   known: Pick<Subscription, "periodStart" | "seats"> | undefined;
   plan: CardPlan;
   subscription: Stripe.Subscription;
-}): number {
+}): number | null {
+  if (subscription.status === "trialing") {
+    return null;
+  }
+
   const start = toDate(getItem(subscription).current_period_start);
 
   if (known?.seats && known.periodStart?.getTime() === start.getTime()) {
     return known.seats;
   }
 
-  return isMonthPaid(subscription) ? plan.students : 0;
+  if (isMonthPaid(subscription)) {
+    return plan.students;
+  }
+
+  return typeof known?.seats === "number" ? 0 : null;
 }
+
+/** Why a trial ended early, which takes no day from it. */
+export const PAYS_BY_CARD = "Pays by card";
 
 /** Paying ends a trial that costs nothing, on the same moment the paid plan starts. */
 async function endTrials({
@@ -121,7 +132,7 @@ async function endTrials({
     .update(tables.organizationContracts)
     .set({
       endedAt: now,
-      endedWhy: "Pays by card",
+      endedWhy: PAYS_BY_CARD,
       endsOn: parseIsoDay(getIsoDay({ now, timeZone })),
     })
     .where(matching.organizationContracts({ subscriptionId: { in: [...ids] } }));

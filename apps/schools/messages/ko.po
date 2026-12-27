@@ -1705,9 +1705,9 @@ msgstr "우리 학교 기록에 문제가 생기면요?"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "xgtC4q"
-msgid "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "네, 그만둘 때만이 아니라 언제든지요. 계약이 끝나면 90일 동안 가져갈 수 있고, 그 뒤에 삭제해요."
+msgctxt "aisLe3"
+msgid "Yes, any day, not only when you leave. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it."
+msgstr "네, 그만둘 때만이 아니라 언제든지요. 요금제가 끝난 뒤에도 90일 이상 가져갈 수 있고, 삭제하기 2주 전에 알려 드려요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WziYcB"
@@ -10491,12 +10491,6 @@ msgctxt "VC6WsG"
 msgid "Your trial goes on. The first payment is on {day}."
 msgstr "무료 체험은 그대로 이어져요. 첫 결제일은 {day}이에요."
 
-#. Under the prices, in the last two days of a trial: a plan bought now is paid at once.
-#: src/components/settings/plan-offers.tsx
-msgctxt "cIdQ3k"
-msgid "Your trial ends on {day}, so you pay today."
-msgstr "무료 체험이 {day}에 끝나서 오늘 결제돼요."
-
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/settings/plan-words.ts
 msgctxt "QOVJWy"
@@ -10630,11 +10624,6 @@ msgstr "이미 요금제를 쓰고 있거나 무료 체험을 썼어요."
 msgctxt "UpeyCy"
 msgid "Your plan changed meanwhile. Open this page again."
 msgstr "그사이 요금제가 바뀌었어요. 이 페이지를 다시 여세요."
-
-#: src/components/settings/use-plan-change.ts
-msgctxt "zCpmJJ"
-msgid "We’re still checking your other school. Try this one after that."
-msgstr "다른 학교를 아직 확인하고 있어요. 그 뒤에 이 학교를 시도해 보세요."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "F1wL1Q"
@@ -11695,9 +11684,9 @@ msgstr "이미 학사 관리 시스템이 있는데, 계속 써도 되나요?"
 
 #. Answers “What happens to our data if we leave?” on the prices page.
 #: src/components/site/pricing-page.tsx
-msgctxt "bx4wXL"
-msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "언제든 모두 다운로드할 수 있고, 스프레드시트나 PDF로 열려요. 계약이 끝나면 90일 동안 가져갈 수 있고, 그 뒤에 삭제해요."
+msgctxt "_g3PMW"
+msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it."
+msgstr "언제든 모두 다운로드할 수 있고, 스프레드시트나 PDF로 열려요. 요금제가 끝난 뒤에도 90일 이상 가져갈 수 있고, 삭제하기 2주 전에 알려 드려요."
 
 #: src/components/site/pricing-page.tsx
 msgctxt "skVYPm"

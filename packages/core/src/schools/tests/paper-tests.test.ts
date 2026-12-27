@@ -15,6 +15,7 @@ import { changeTest } from "./draft-test";
 import { giveTest } from "./give-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
 import { listTestsByNumber } from "./see-pile";
+import { seeTest } from "./see-test";
 import { swapSheets } from "./swap-sheets";
 
 describe("a test on paper", () => {
@@ -294,6 +295,32 @@ describe("a test answered with cards", () => {
         sealed: otherRoom.set?.sealed ?? "",
       }),
     ).resolves.toMatchObject({ reason: "otherQuestions", status: "refused" });
+  });
+
+  it("keeps only a teacher's own questions of a draft, and never screens, once the plan has no lessons", async () => {
+    const own = { kind: "written", sample: "", text: "Say what rolls, and why." } as const;
+
+    const assignmentId = await school.draft([
+      { kind: "way", way: "screens" },
+      { kind: "own", question: own, skillId: null },
+    ]);
+
+    const read = () => ready(askSchool(seeTest, { assignmentId }));
+
+    await expect(read()).resolves.toMatchObject({ way: "screens" });
+
+    await db
+      .update(tables.subscriptions)
+      .set({ plan: "school", status: "active" })
+      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+
+    await ready(changeSchool(giveTest, { assignmentId, when: null }));
+
+    await expect(read()).resolves.toMatchObject({
+      isGiven: true,
+      questions: [{ itemId: null }],
+      way: "paper",
+    });
   });
 
   it("is asked in a school without our lessons, where a room of our own questions isn't there", async () => {

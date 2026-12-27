@@ -135,6 +135,7 @@ export async function CardPlan({
           dueNow={upgrade.dueNow > 0 ? toPrice(upgrade.dueNow) : null}
           has={await getPlanHas("schoolAndLessons")}
           monthly={toPrice(upgrade.monthly)}
+          monthlyAmount={upgrade.monthly}
           name={await getPlanName("schoolAndLessons")}
           schoolId={schoolId}
         />

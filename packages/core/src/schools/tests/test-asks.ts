@@ -8,7 +8,7 @@ import { hasLessons } from "../plans/school-plan";
 import { type GivenQuestion } from "../work/assignment-content";
 import { copyBankQuestions } from "../work/practice-questions";
 import { ownQuestionSchema, toQuestion } from "./own-question";
-import { MOST_MINUTES, MOST_TRIES, MOST_VERSIONS, TEST_WAYS, type TestWay } from "./test-rules";
+import { MOST_MINUTES, MOST_TRIES, MOST_VERSIONS, TEST_WAYS } from "./test-rules";
 
 export const minutesSchema = z.int().min(1).max(MOST_MINUTES).nullable();
 export const triesSchema = z.int().min(1).max(MOST_TRIES);
@@ -45,11 +45,6 @@ export function refuseOurs(school: Pick<SchoolFacts, "plan">, copied: readonly u
   if (copied.length > 0 && !hasLessons(school.plan)) {
     refuse("noQuestions");
   }
-}
-
-/** The way it starts, or paper when that one isn't there for this school. */
-export function pickWay(school: Pick<SchoolFacts, "plan">, way: TestWay): TestWay {
-  return way === "screens" && !hasLessons(school.plan) ? "paper" : way;
 }
 
 /** What the library says of each, read before a school's records open. */

@@ -10,14 +10,13 @@ import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { isOldEnough } from "../work/old-enough";
 import { type copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
-import { holdDraftTest, toDraftContent } from "./hold-test";
+import { holdDraftTest, pickWay, toDraftContent } from "./hold-test";
 import { refuseSecondDraft } from "./only-draft";
 import { toQuestion } from "./own-question";
 import { type LoadedQuestion, QUESTION_CHANGES, loadQuestionChange } from "./question-change";
 import {
   askSchema,
   loadAsks,
-  pickWay,
   refuseOurs,
   testSetupSchema,
   toGivenQuestions,
@@ -250,7 +249,7 @@ export const changeTest = defineSchoolChange({
     { assignmentId, change },
   ) => {
     refuseOurs(school, copied);
-    const { content, row, rules } = await holdDraftTest(db, assignmentId);
+    const { content, row, rules } = await holdDraftTest({ db, school }, assignmentId);
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
     if (rules.round && change.kind !== "fit" && change.kind !== "way") {
@@ -324,8 +323,8 @@ export const dropTest = defineSchoolChange({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "dropTest",
   output: z.object({ classId: uuidSchema() }),
-  run: async ({ db }, { assignmentId }) => {
-    const { row } = await holdDraftTest(db, assignmentId);
+  run: async ({ db, school }, { assignmentId }) => {
+    const { row } = await holdDraftTest({ db, school }, assignmentId);
 
     if (row.roundTestId) {
       return refuse("officeKeeps");

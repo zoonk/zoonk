@@ -176,7 +176,7 @@ private fun ClassRow(
     val grades = school.grades.filter { it.key in one.gradeKeys }.joinToString { it.name.readName(language, school.languages) }
     ListRow(
         headline = { Text(one.name) },
-        supporting = { Text(factsLine(grades, sayStudents(one.students))) },
+        supporting = { Text(factsLine(grades, one.students?.let { sayStudents(it) })) },
         meta = one.here?.let { { CameToday(it) } },
     )
 }

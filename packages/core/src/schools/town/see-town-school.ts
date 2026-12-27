@@ -26,7 +26,7 @@ export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
       here: cameSchema.nullable(),
       id: z.string(),
       name: z.string(),
-      /** Null for fewer than five. */
+      /** Null for a handful of students, and where it would give a small class away. */
       students: z.int().nullable(),
     }),
   ),
@@ -49,6 +49,17 @@ export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
     )
     .nullable(),
 });
+
+/** The classes whose number of students gives nobody away. */
+function listShownIds(students: ReadonlyMap<string, number>): Set<string> {
+  const shown = listShown({
+    count: (rows) => rows.reduce((sum, [, count]) => sum + count, 0),
+    idOf: ([id]) => id,
+    rows: [...students],
+  });
+
+  return new Set(shown.map(([id]) => id));
+}
 
 export type SeenTownSchool = z.output<typeof oneSchoolSchema>;
 
@@ -107,13 +118,9 @@ export const seeTownSchool = defineSchoolList({
 
     const lateAt = came.size === 0 ? await findLateStarts(everyday) : new Map<string, string>();
 
-    const shown = new Set(
-      listShown({
-        count: (rows) => rows.reduce((sum, [, { of }]) => sum + of, 0),
-        idOf: ([id]) => id,
-        rows: [...cameByClass],
-      }).map(([id]) => id),
-    );
+    // The school's own number is shown, so a second small class stays out too.
+    const shown = listShownIds(byClass);
+    const cameShown = listShownIds(new Map([...cameByClass].map(([id, { of }]) => [id, of])));
 
     const place = findSchoolPlace(school);
 
@@ -124,10 +131,10 @@ export const seeTownSchool = defineSchoolList({
         .filter(({ id }) => byClass.has(id))
         .map(({ gradeKeys, id, name }) => ({
           gradeKeys,
-          here: shown.has(id) ? showCame(cameByClass.get(id)) : null,
+          here: shown.has(id) && cameShown.has(id) ? showCame(cameByClass.get(id)) : null,
           id,
           name,
-          students: hideFew(byClass.get(id) ?? 0),
+          students: shown.has(id) ? (byClass.get(id) ?? null) : null,
         }))
         .toSorted((a, b) => byClassName(a.name, b.name)),
       color: school.color,

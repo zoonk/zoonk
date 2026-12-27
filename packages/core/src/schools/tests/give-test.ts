@@ -102,7 +102,7 @@ export const giveTest = defineSchoolChange({
   name: "giveTest",
   output: z.object({}),
   run: async ({ actor, db, now, school, target }, { assignmentId, when }) => {
-    const test = await holdDraftTest(db, assignmentId);
+    const test = await holdDraftTest({ db, school }, assignmentId);
     const { content, row, rules } = test;
     const { today } = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 

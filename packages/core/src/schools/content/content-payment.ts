@@ -16,7 +16,8 @@ type PaidBy = { now: Date; school: Pick<SchoolFacts, "id" | "plan"> };
 
 /** What a school's plan says about new content. Null while it's over, or when its plan has none of ours. */
 export async function findPlanTerms({ school: { id, plan } }: PaidBy): Promise<PlanTerms | null> {
-  const { isTrial, name, state } = plan;
+  const { name, state } = plan;
+  const isTrial = plan.isTrial || plan.isUnpaid;
 
   const subscriptionId = isTrial
     ? await findSpentTrial({ ...plan, organizationId: id, product: "schools" })

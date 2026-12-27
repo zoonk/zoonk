@@ -1705,9 +1705,9 @@ msgstr "記録に問題が起きたら、どうなりますか？"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "xgtC4q"
-msgid "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "はい。やめるときだけでなく、いつでもできます。契約が終わってからも90日間はダウンロードでき、そのあと削除します。"
+msgctxt "aisLe3"
+msgid "Yes, any day, not only when you leave. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it."
+msgstr "はい。やめるときだけでなく、いつでもできます。プランが終わってからも90日以上はダウンロードでき、削除する2週間前にご連絡します。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WziYcB"
@@ -10491,12 +10491,6 @@ msgctxt "VC6WsG"
 msgid "Your trial goes on. The first payment is on {day}."
 msgstr "無料体験はそのまま続きます。最初のお支払いは{day}です。"
 
-#. Under the prices, in the last two days of a trial: a plan bought now is paid at once.
-#: src/components/settings/plan-offers.tsx
-msgctxt "cIdQ3k"
-msgid "Your trial ends on {day}, so you pay today."
-msgstr "無料体験は{day}に終わるため、お支払いは今日です。"
-
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/settings/plan-words.ts
 msgctxt "QOVJWy"
@@ -10630,11 +10624,6 @@ msgstr "すでにプランがあるか、無料体験を利用済みです。"
 msgctxt "UpeyCy"
 msgid "Your plan changed meanwhile. Open this page again."
 msgstr "その間にプランが変わりました。このページをもう一度開いてください。"
-
-#: src/components/settings/use-plan-change.ts
-msgctxt "zCpmJJ"
-msgid "We’re still checking your other school. Try this one after that."
-msgstr "もう1つの学校を確認中です。それが終わってからお試しください。"
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "F1wL1Q"
@@ -11695,9 +11684,9 @@ msgstr "校務システムをもう使っています。そのまま使えます
 
 #. Answers “What happens to our data if we leave?” on the prices page.
 #: src/components/site/pricing-page.tsx
-msgctxt "bx4wXL"
-msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr "すべてのデータをいつでもダウンロードできます。表計算ソフトやPDFで開けるファイルです。契約が終わってからも90日間はダウンロードでき、そのあと削除します。"
+msgctxt "_g3PMW"
+msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After your plan ends you have at least 90 days to take it, and we write to you two weeks before we delete it."
+msgstr "すべてのデータをいつでもダウンロードできます。表計算ソフトやPDFで開けるファイルです。プランが終わってからも90日以上はダウンロードでき、削除する2週間前にご連絡します。"
 
 #: src/components/site/pricing-page.tsx
 msgctxt "skVYPm"

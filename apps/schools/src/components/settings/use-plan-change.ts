@@ -16,7 +16,6 @@ export function usePlanChange() {
     cardFailed: t("The card was refused. Change it and try again."),
     hasPlan: t("Your school already has a plan or had its trial."),
     notYours: t("Your plan changed meanwhile. Open this page again."),
-    otherWaits: t("We’re still checking your other school. Try this one after that."),
   });
 
   function send(sent: Sent, onDone?: () => void) {

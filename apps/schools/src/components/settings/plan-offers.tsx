@@ -107,19 +107,12 @@ export async function PlanOffers({
       </div>
       {firstChargeOn && until && (
         <p className="text-muted-foreground text-sm">
-          {firstChargeOn > until
-            ? t({
-                description:
-                  "Under the prices, during a trial: paying now still leaves the trial whole.",
-                message: "Your trial goes on. The first payment is on {day}.",
-                values: { day: toDate(firstChargeOn) },
-              })
-            : t({
-                description:
-                  "Under the prices, in the last two days of a trial: a plan bought now is paid at once.",
-                message: "Your trial ends on {day}, so you pay today.",
-                values: { day: toDate(until) },
-              })}
+          {t({
+            description:
+              "Under the prices, during a trial: paying now still leaves the trial whole.",
+            message: "Your trial goes on. The first payment is on {day}.",
+            values: { day: toDate(firstChargeOn) },
+          })}
         </p>
       )}
     </PageSection>

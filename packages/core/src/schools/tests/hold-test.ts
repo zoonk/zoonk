@@ -3,6 +3,8 @@ import { randomUUIDv7 } from "node:crypto";
 import { type Assignment, sql } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
+import { hasLessons } from "../plans/school-plan";
 import {
   type AssignmentContent,
   type GivenQuestion,
@@ -11,7 +13,12 @@ import {
 } from "../work/assignment-content";
 import { readAssignment } from "../work/read-assignment";
 import { toJson } from "../work/to-json";
-import { readTestRules } from "./test-rules";
+import { type TestWay, readTestRules } from "./test-rules";
+
+/** The way it starts, or paper when that one isn't there for this school. */
+export function pickWay(school: Pick<SchoolFacts, "plan">, way: TestWay): TestWay {
+  return way === "screens" && !hasLessons(school.plan) ? "paper" : way;
+}
 
 export type TestContent = AssignmentContent<"test">;
 
@@ -53,10 +60,35 @@ export async function holdTest(db: SchoolsDb, assignmentId: string): Promise<Rea
   return (await readTest(db, assignmentId)) ?? refuse("notATest");
 }
 
+/**
+ * A draft begun with our lessons, once the school's plan has none: only its teacher's own questions, and never on
+ * screens. One that was given stays as its class got it, and an office's questions are the office's.
+ */
+export function limitDraft(school: Pick<SchoolFacts, "plan">, test: ReadTest): ReadTest {
+  if (test.isGiven || hasLessons(school.plan)) {
+    return test;
+  }
+
+  const { content, rules } = test;
+
+  const questions = rules.round
+    ? content.questions
+    : content.questions.filter(({ itemId }) => itemId === null);
+
+  return {
+    ...test,
+    content: { ...content, questions },
+    rules: { ...rules, way: pickWay(school, rules.way) },
+  };
+}
+
 /** One nobody has been given yet. After that its questions never change, but for a key that was wrong. */
-export async function holdDraftTest(db: SchoolsDb, assignmentId: string): Promise<ReadTest> {
+export async function holdDraftTest(
+  { db, school }: { db: SchoolsDb; school: Pick<SchoolFacts, "plan"> },
+  assignmentId: string,
+): Promise<ReadTest> {
   const test = await holdTest(db, assignmentId);
-  return test.isGiven ? refuse("given") : test;
+  return test.isGiven ? refuse("given") : limitDraft(school, test);
 }
 
 export function toDraftContent(questions: readonly GivenQuestion[]) {
