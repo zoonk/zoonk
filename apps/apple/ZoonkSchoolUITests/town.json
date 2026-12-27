@@ -57,7 +57,7 @@
       "operation": "openTown",
       "body": {
         "data": {
-          "asOf": "2026-12-27T05:45:07Z",
+          "asOf": "2026-12-27T05:45:07.000Z",
           "keysToCheck": [
             {
               "gradeName": { "en": "Grade 6", "es": "6.º grado" },
@@ -84,7 +84,7 @@
               "crestUrl": null,
               "here": null,
               "id": "5d0c7f0a-6b1e-7c55-9a10-000000000002",
-              "lateAt": "2026-12-27T04:00:00Z",
+              "lateAt": "2026-12-27T04:00:00.000Z",
               "name": "Birch Middle School",
               "start": "ready",
               "students": 184,
@@ -168,7 +168,7 @@
           "lateAt": null,
           "name": "Alder Elementary",
           "students": 212,
-          "asOf": "2026-12-27T05:45:07Z",
+          "asOf": "2026-12-27T05:45:07.000Z",
           "classes": [
             {
               "gradeKeys": ["5"],
