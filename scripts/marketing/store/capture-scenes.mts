@@ -233,24 +233,28 @@ export async function captureScenes({
       }
 
       if (!spreadOnly(name)) {
-        const image = await screenshot({
-          clip: await crop(page, name, height),
-          path: join(out, `${name}.png`),
-        });
+        const clip = await crop(page, name, height);
+        const image = await screenshot({ clip, path: join(out, `${name}.png`) });
 
         if (name === "earth") {
           await saveSection(page, image, out);
         }
 
         if (name === "lesson" && locale === "en") {
+          const keys = await page.locator("[data-slot=piano-keyboard]").boundingBox();
+
+          if (!keys) {
+            throw new Error("No piano");
+          }
+
           await mkdir(join(out, "..", "art"), { recursive: true });
 
           await sharp(image)
             .extract({
-              height: 144 * SCALE,
-              left: 32 * SCALE,
-              top: 284 * SCALE,
-              width: 296 * SCALE,
+              height: Math.round(keys.height * SCALE),
+              left: Math.round((keys.x - clip.x) * SCALE),
+              top: Math.round((keys.y - clip.y) * SCALE),
+              width: Math.round(keys.width * SCALE),
             })
             .toFile(join(out, "..", "art", "keys.png"));
         }
