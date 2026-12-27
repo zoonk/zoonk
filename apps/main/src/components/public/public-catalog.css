@@ -163,6 +163,34 @@
   margin-top: 12px;
 }
 
+/* An exam's day and who runs it, each beside its mark. */
+.st-efacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: calc(26 * var(--u)) 0 0;
+
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  & svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  & dd {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+  }
+}
+
 /* The course's start: a lone button at poster size, white on the deep fields. */
 .st-cstart {
   position: relative;
@@ -750,6 +778,117 @@
   font-size: 15px;
   line-height: 20px;
   color: var(--st-muted);
+}
+
+/* A subject of an exam, which opens to its topics from anywhere on its row. */
+.st-topic {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px;
+  border-top: 1px solid var(--st-line);
+  list-style: none;
+
+  &:is(summary) {
+    cursor: pointer;
+    outline: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      border-radius: 8px;
+      box-shadow: 0 0 0 2px var(--st-accent);
+    }
+  }
+
+  & > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--st-accent);
+    stroke-width: 2.25;
+  }
+
+  & > .st-chapter-count {
+    flex: none;
+  }
+}
+
+.st-topic-name {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  & b {
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+
+    @media (width < 64rem) {
+      font-size: 18px;
+      line-height: 24px;
+    }
+  }
+
+  & > span {
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--st-muted);
+  }
+}
+
+.st-topic-fold {
+  &[open] > summary > svg {
+    rotate: 180deg;
+  }
+
+  & > ul {
+    padding: 0 34px 18px 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  & li {
+    padding-block: 5px;
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.01em;
+    color: var(--st-muted);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* What candidates pick between: a group of its own, so nobody reads every option as theirs. */
+.st-options {
+  margin-block: 20px;
+  padding: 18px 20px 4px;
+  border: 1px solid var(--st-line);
+  border-radius: 18px;
+}
+
+.st-options-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding-bottom: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--st-muted);
+
+  & b {
+    color: var(--st-ink);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 660;
+    letter-spacing: -0.028em;
+  }
 }
 
 .st-outline-more {

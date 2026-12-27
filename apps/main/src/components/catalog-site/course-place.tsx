@@ -1,7 +1,6 @@
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
-import { getCoursePathExample } from "@zoonk/core/catalog/course-plan-example";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -30,11 +29,10 @@ export async function CoursePlace({
     return null;
   }
 
-  const [t, tMarketing, levelLabels, { chapterAreas }] = await Promise.all([
+  const [t, tMarketing, levelLabels] = await Promise.all([
     getExtracted(),
     getExtracted("marketing"),
     getLevelLabels({ audience: course.audience }),
-    getCoursePathExample(course),
   ]);
 
   const level = chapters.find((item) => item.id === chapter.id)?.band;
@@ -57,7 +55,7 @@ export async function CoursePlace({
             <FactSegments
               facts={[
                 t("Chapter {number}", { number: String(number) }),
-                chapterAreas?.get(chapter.id) ?? (level && levelLabels[level]),
+                level && levelLabels[level],
               ]}
             />
           </p>
