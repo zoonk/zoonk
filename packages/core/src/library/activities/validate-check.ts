@@ -169,8 +169,6 @@ function sentLists(expected: ActivityExpectedAnswer): readonly (readonly unknown
   switch (expected.kind) {
     case "timeline":
       return [expected.targets];
-    case "links":
-      return [expected.links];
     case "order":
     case "selection":
       return [expected.ids];

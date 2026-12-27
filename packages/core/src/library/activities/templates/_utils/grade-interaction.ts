@@ -20,10 +20,6 @@ function rowKeys(rows: readonly (readonly (ActivityCell | undefined)[])[]): stri
   return rows.map((row) => JSON.stringify(row));
 }
 
-function linkKeys(links: readonly { from: string; to: string }[]): string[] {
-  return links.map((link) => JSON.stringify([link.from, link.to]));
-}
-
 function gradeAssignment(expected: ExpectedOf<"assignment">, answer: ActivityAnswer): boolean {
   const keys = Object.keys(expected.pairs);
 
@@ -91,10 +87,6 @@ function gradeIds(expected: ExpectedOf<"order" | "selection">, answer: ActivityA
     : sameSet(answer.ids, expected.ids);
 }
 
-function gradeLinks(expected: ExpectedOf<"links">, answer: ActivityAnswer): boolean {
-  return answer.kind === "links" && sameSet(linkKeys(answer.links), linkKeys(expected.links));
-}
-
 function gradeOutput(expected: ExpectedOf<"output">, answer: ActivityAnswer): boolean {
   return answer.kind === "output" && normalizeProgramOutput(answer.output) === expected.output;
 }
@@ -127,8 +119,6 @@ export function matchesExpectedAnswer(
     case "formula":
     case "regex":
       return gradePattern(expected, answer);
-    case "links":
-      return gradeLinks(expected, answer);
     case "order":
     case "selection":
       return gradeIds(expected, answer);

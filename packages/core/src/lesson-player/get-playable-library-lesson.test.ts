@@ -426,6 +426,22 @@ describe(getPlayableLibraryLesson, () => {
     ]);
   });
 
+  it("sends each numeric activity's answer as it's written, so every app writes it alike", async () => {
+    const { lesson } = await playableLessonFixture({
+      steps: [
+        { content: engineModeFixtures.formulaModel.calculator, kind: "activity" },
+        { content: activityContentFixtures.categorize, kind: "activity" },
+      ],
+    });
+
+    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const steps = result?.status === "ready" ? result.lesson.steps : [];
+
+    expect(
+      steps.map((step) => (step.kind === "activity" ? step.roundedAnswer : undefined)),
+    ).toStrictEqual([{ places: 0, value: 252 }, null]);
+  });
+
   it("sends an explanation's explore with its solved end state only when its template checks the end state", async () => {
     const { formulaModel, processOrder } = activityContentFixtures;
 

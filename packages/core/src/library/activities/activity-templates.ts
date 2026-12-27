@@ -8,14 +8,9 @@ import {
 } from "./templates/computing";
 import { fillTableTemplate, visibleTable } from "./templates/fill-table";
 import { formulaModelTemplate } from "./templates/formula-model";
-import {
-  causeEffectChainTemplate,
-  sourceComparisonTemplate,
-  timelineTemplate,
-} from "./templates/history-society";
+import { timelineTemplate } from "./templates/history-society";
 import { patternTableTemplate } from "./templates/languages";
 import { mapExplorerTemplate } from "./templates/map-explorer";
-import { markTextTemplate } from "./templates/mark-text";
 import {
   keyboardFretboardTemplate,
   notationPlayerTemplate,
@@ -25,7 +20,6 @@ import { patternTesterTemplate } from "./templates/pattern-tester";
 import { playTemplate } from "./templates/play";
 import { chartReaderTemplate } from "./templates/probability-data";
 import {
-  argumentBuilderTemplate,
   categorizeTemplate,
   findErrorTemplate,
   matchPairsTemplate,
@@ -51,12 +45,8 @@ export const activityTemplates = [
   patternTableTemplate,
   timelineTemplate,
   mapExplorerTemplate,
-  causeEffectChainTemplate,
-  sourceComparisonTemplate,
-  markTextTemplate,
   categorizeTemplate,
   matchPairsTemplate,
-  argumentBuilderTemplate,
   findErrorTemplate,
   keyboardFretboardTemplate,
   notationPlayerTemplate,

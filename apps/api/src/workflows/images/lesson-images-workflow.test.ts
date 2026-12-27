@@ -6,10 +6,12 @@ import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
-import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import {
+  numberedCheckContent,
+  pictureCheckContent,
+} from "@zoonk/testing/fixtures/playable-step-contents";
 import { taskResult } from "@zoonk/testing/task-result";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
@@ -39,15 +41,14 @@ function markedScreens({ lessonId, prompts }: { lessonId: string; prompts: strin
 }
 
 function numberedScreen({ lessonId }: { lessonId: string }) {
-  const diagram = activityContentFixtures.labeledDiagram;
-  const prompt = `${diagram.fields.picture.prompt} ${randomUUID()}`;
+  const { image } = numberedCheckContent;
 
   return libraryStepFixture({
     content: {
-      ...diagram,
-      fields: { ...diagram.fields, picture: { ...diagram.fields.picture, prompt } },
+      ...numberedCheckContent,
+      image: { ...image, prompt: `${image.prompt} ${randomUUID()}` },
     },
-    kind: "activity",
+    kind: "check",
     lessonId,
   });
 }

@@ -308,28 +308,6 @@ describe(gradeStepAnswer, () => {
     ).toBeNull();
   });
 
-  it("grades a complete set of marks in any order and refuses partial or invented selections", () => {
-    const step = activityStep(activityContentFixtures.markText);
-
-    const grade = (ids: string[]) =>
-      gradeStepAnswer({
-        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
-        language: "en",
-        step,
-      });
-
-    expect(grade(["a"])).toBeNull();
-    expect(grade(["a", "a"])).toBeNull();
-    expect(grade(["a", "missing"])).toBeNull();
-    expect(grade(["a", "c", "d"])).toBeNull();
-    expect(grade(["c", "a"])).toMatchObject({ isCorrect: true });
-
-    expect(grade(["b", "c"])).toMatchObject({
-      isCorrect: false,
-      readings: { found: ["c"], kind: "markText", missed: ["a"], wrong: ["b"] },
-    });
-  });
-
   it("gives the lamp states in words on a miss while keeping the numeric solution", () => {
     const states = [
       { label: "Off", value: 0 },

@@ -420,87 +420,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note} 마이너 세븐스"
 
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6Sj2lN"
-msgid "Claim"
-msgstr "주장"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "R-Q4nL"
-msgid "Take the quote out"
-msgstr "인용문 빼기"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "LyB4NV"
-msgid "Pick or drag the quote that best supports the claim"
-msgstr "주장을 가장 잘 뒷받침하는 인용문을 고르거나 끌어다 놓으세요"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6g7-6N"
-msgid "Evidence"
-msgstr "근거"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "xB8fgK"
-msgid "Take the reasoning out"
-msgstr "논리적 설명 빼기"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "IyaCYo"
-msgid "Pick or drag how the quote proves the claim"
-msgstr "인용문이 주장을 입증하는 이유를 고르거나 끌어다 놓으세요"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "HmrHXg"
-msgid "Next: explain how the quote proves the claim"
-msgstr "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하기"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "Aw3qRf"
-msgid "Reasoning"
-msgstr "논리적 설명"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "Ezea5B"
-msgid "An argument in three parts: the claim, then the evidence, then the reasoning. Pick one quote as evidence, then one line of reasoning."
-msgstr "논증은 주장, 근거, 논리적 설명의 세 부분으로 이루어져요. 근거로 쓸 인용문을 하나 고른 뒤, 논리적 설명을 하나 고르세요."
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "WPG8Nu"
-msgid "Stronger evidence"
-msgstr "더 설득력 있는 근거"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "kvFa7J"
-msgid "Stronger reasoning"
-msgstr "더 설득력 있는 논리적 설명"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "epJ5ty"
-msgid "Quotes"
-msgstr "인용문"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "jrae52"
-msgid "Use as evidence: {quote}, {citation}"
-msgstr "근거로 사용하기: {quote}, {citation}"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "X9GWFv"
-msgid "Use as reasoning: {text}"
-msgstr "논리적 설명으로 사용하기: {text}"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "설득력 있음"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "fx99AL"
-msgid "Weak"
-msgstr "설득력 부족"
-
 #: src/activities/board/board-activity.tsx
 msgctxt "PfW4AI"
 msgid "No limit"
@@ -529,7 +448,6 @@ msgstr "하루 진행하기"
 #: src/activities/board/board-columns.tsx
 #: src/activities/fill-table/table-cell.tsx
 #: src/activities/map-explorer/region-practice.tsx
-#: src/activities/mark-text/mark-text-activity.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
@@ -632,79 +550,6 @@ msgstr "{item} 카드는 {group} 그룹에 있어요. 다음은 {next} 카드예
 msgctxt "2I4Dzf"
 msgid "Took back {item}."
 msgstr "{item} 카드를 되돌렸어요."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "LGYdYn"
-msgid "Cause"
-msgstr "원인"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "P_Jwjz"
-msgid "{cause} didn’t lead straight to {effect} here. Try another link."
-msgstr "여기서는 {cause}에서 {effect}(으)로 바로 이어지지 않았어요. 다른 연결 고리를 만들어 보세요."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "1rwRJa"
-msgid "Removed: {cause} led to {effect}."
-msgstr "{cause}에서 {effect}(으)로 이어지는 연결 고리를 지웠어요."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "jFy9ot"
-msgid "Linked: {cause} led to {effect}."
-msgstr "{cause}에서 {effect}(으)로 이어지는 연결 고리를 만들었어요."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "xCm5pu"
-msgid "{cause} picked. Now pick what it led to."
-msgstr "{cause}을(를) 골랐어요. 이제 그 결과를 고르세요."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "M2FAHj"
-msgid "Pick a cause, then pick what it led to."
-msgstr "원인을 고른 다음 그 결과를 고르세요."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "qbRyCu"
-msgid "Causes and effects"
-msgstr "원인과 결과"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "WHQHly"
-msgid "Causes and effects in time order: {nodes}."
-msgstr "시간순으로 나열한 원인과 결과: {nodes}."
-
-#. Marks a cause-and-effect link the learner made that isn't part of the story.
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ghG6a0"
-msgid "Not a link in this story"
-msgstr "이 이야기에는 없는 연결 고리"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-msgctxt "hqD1Uy"
-msgid "Missed link"
-msgstr "놓친 연결 고리"
-
-#. Names the list of an explained cause-and-effect chain's links, which the lesson drew.
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "zc5N8H"
-msgid "How they connect"
-msgstr "어떻게 이어지는지"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "4jfGCF"
-msgid "Your links"
-msgstr "내 연결 고리"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "RWwSzE"
-msgid "Remove the link from {cause} to {effect}"
-msgstr "{cause}에서 {effect}(으)로 이어지는 연결 고리 삭제하기"
-
-#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "그 결과"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -1439,20 +1284,6 @@ msgstr "왼쪽 위"
 msgctxt "Wcr1kq"
 msgid "Top right"
 msgstr "오른쪽 위"
-
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "잘못 표시한 부분"
-
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "놓친 부분"
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
@@ -2245,31 +2076,6 @@ msgstr "사진을 추가하고 있어요…"
 msgctxt "GIFFBZ"
 msgid "Add photo"
 msgstr "사진 추가"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "Kl2YjL"
-msgid "What to mark: {passages}."
-msgstr "표시할 부분: {passages}."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "C9xd2P"
-msgid "You marked: {passages}."
-msgstr "표시한 부분: {passages}."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "MqYaoW"
-msgid "Nothing marked yet."
-msgstr "아직 표시한 부분이 없어요."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "8bxX7Z"
-msgid "What to mark"
-msgstr "표시할 부분"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "4O8gKs"
-msgid "Two sources to compare: {first} and {second}."
-msgstr "비교할 두 자료: {first}, {second}."
 
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/steps/activity-step-view.tsx

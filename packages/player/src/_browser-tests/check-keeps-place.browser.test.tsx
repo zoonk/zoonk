@@ -5,7 +5,7 @@ import { commands, page } from "vitest/browser";
 import { DEVICE_DEFAULTS } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
-import { type LessonPlayerAdapters, type LessonPlayerAnswer } from "../lesson/lesson-player-types";
+import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { previewAnswer } from "../preview/preview-answers";
 import { previewEntries, previewLesson } from "../preview/preview-catalog";
 import { type PreviewEntry } from "../preview/preview-entry";
@@ -341,18 +341,10 @@ async function checkOnce(entry: PreviewEntry) {
   return movedText({ after, before, entry, growth: appended });
 }
 
-async function checkHeldAnswer({
-  entry,
-  held,
-  missed,
-}: {
-  entry: PreviewEntry;
-  held?: LessonPlayerAnswer;
-  missed: boolean;
-}) {
+async function checkHeldAnswer({ entry, missed }: { entry: PreviewEntry; missed: boolean }) {
   const lesson = previewLesson(entry, missed ? "missed" : "checked");
   const [first] = lesson.steps;
-  const firstAnswer = held ?? (first && previewAnswer({ missed, step: first }));
+  const firstAnswer = first && previewAnswer({ missed, step: first });
 
   const adapters = adaptersFor(lesson, missed);
 
@@ -381,16 +373,6 @@ async function checkHeldAnswer({
   return [...moved, ...(await checkOnce(entry))];
 }
 
-/**
- * Misses that show more than the preview's own: marks that need every entry in the key.
- */
-const MORE_MISSES: Readonly<Record<string, { held: LessonPlayerAnswer; try: string }>> = {
-  "activity-sourceComparison": {
-    held: { answer: { ids: ["p2", "p1b"], kind: "selection" }, kind: "activity" },
-    try: "a miss needing every key entry",
-  },
-};
-
 /** Variants whose check runs through the same code as another entry here. */
 const SAME_CHECK_AS_ANOTHER = new Set([
   "activity-formulaModel-calculator",
@@ -403,17 +385,9 @@ function casesFor(entry: PreviewEntry) {
     return [];
   }
 
-  const more = MORE_MISSES[entry.id];
-
-  const tries: readonly {
-    held?: LessonPlayerAnswer;
-    missed: boolean;
-    state: "checked" | "missed";
-    try: string;
-  }[] = [
+  const tries: readonly { missed: boolean; state: "checked" | "missed"; try: string }[] = [
     { missed: false, state: "checked", try: "a right answer" },
     { missed: true, state: "missed", try: "a miss" },
-    ...(more ? [{ ...more, missed: true, state: "missed" as const }] : []),
   ];
 
   return tries
@@ -449,9 +423,9 @@ describe("what's on a question's screen when its answer is checked", () => {
 
     it.each(previewEntries.flatMap((entry) => casesFor(entry)))(
       "stays where it was: $id, $try",
-      async ({ entry, held, missed }) => {
+      async ({ entry, missed }) => {
         vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-        const moved = await checkHeldAnswer({ entry, held, missed });
+        const moved = await checkHeldAnswer({ entry, missed });
 
         expect(moved).toStrictEqual([]);
       },

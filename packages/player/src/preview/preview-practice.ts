@@ -31,23 +31,6 @@ function sort(
   };
 }
 
-function mark(input: Practice & { lines: [string, string?][] }): ActivityContentFor<"markText"> {
-  return {
-    check: { explanation: input.explanation, kind: "interaction" },
-    fields: {
-      excerpt: input.lines.map(([text]) => text).join(" "),
-      passages: input.lines.map(([text, reason], index) => ({
-        id: `p${index}`,
-        text,
-        ...(reason && { target: { reason } }),
-      })),
-    },
-    practice: instructions(input, "Toque em um trecho para marcá-lo."),
-    prompt: input.prompt,
-    template: "markText",
-  };
-}
-
 const water = sort({
   cards: [
     ["Frasco A · [H H O] [H H O]", true, "Os dois grupos têm dois H e um O."],
@@ -103,40 +86,6 @@ const tickets = sort({
   prompt: "Separe os dados de cada pedido.",
   text: "Cada ingresso custa R$ 24. A família quer saber quanto vai pagar. A turma quer saber quantos ingressos pode comprar.",
   title: "Na bilheteria",
-});
-
-const repair = mark({
-  explanation: "Uma tarefa passa de mão em mão. Na outra, duas pessoas sustentam a mesma peça.",
-  hint: "O que cada pessoa conseguiria fazer sozinha?",
-  lines: [
-    ["Duas pessoas trançam palha, cada uma para sua esteira."],
-    [
-      "Uma entrega um feixe a quem cobre o teto.",
-      "A entrega liga a preparação do material ao trabalho no teto.",
-    ],
-    ["Duas erguem a mesma viga, uma em cada ponta.", "As duas precisam levantar a viga juntas."],
-    ["Outras duas descansam à sombra da casa."],
-  ],
-  prompt: "Marque duas ações coordenadas.",
-  text: "Imagine uma aldeia tupinambá por volta de 1500. Nesta reconstrução, quais ações mostram que as pessoas combinaram o trabalho?",
-  title: "O reparo da casa",
-});
-
-const story = mark({
-  explanation: "O narrador conta os gestos de afeto como se fizessem parte da conta.",
-  hint: "Compare o sentido de cada compra e de cada troca.",
-  lines: [
-    ["Paguei o jantar."],
-    ["Dei um abraço na minha irmã."],
-    ["Comprei mais dez minutos de estacionamento."],
-    ["Comprei mais dez minutos de carinho.", "O carinho vira algo que se compra por minuto."],
-    ["Recebi o troco em moedas."],
-    ["Recebi de troco outro abraço.", "O abraço toma o lugar das moedas."],
-    ["Ela guardou o bilhete com carinho."],
-  ],
-  prompt: "Marque onde afeto vira moeda.",
-  text: "O narrador desconfia do carinho que recebe. Vamos procurar onde ele dá ao afeto um preço.",
-  title: "Depois do jantar",
 });
 
 const poster = sort({
@@ -202,8 +151,6 @@ const notice = sort({
 export const practiceEntries = [
   { content: water, id: "purity", label: "Substâncias químicas" },
   { content: tickets, id: "tickets", label: "Função: entrada e saída" },
-  { content: repair, id: "repair", label: "Os Tupinambá no litoral" },
-  { content: story, id: "narrator", label: "Narrativa literária" },
   { content: poster, id: "poster", label: "Peça gráfica" },
   { content: notice, id: "notice", label: "Ideia central e informações de apoio" },
 ].map(({ id, label, content }) =>

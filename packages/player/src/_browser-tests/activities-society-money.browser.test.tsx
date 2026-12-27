@@ -9,7 +9,6 @@ import {
   checkActivity,
   dragBy,
   dragOnto,
-  expectCount,
   expectVerdict,
   focusOn,
   openActivity,
@@ -28,23 +27,11 @@ import { activityStep, explanationStep } from "../preview/preview-steps";
 
 const fixtures = activityContentFixtures;
 
-function chainNode(name: string) {
-  return page.getByRole("button", { exact: true, name });
-}
-
 const timelineQuestion = {
   ...fixtures.timeline,
   check: choiceCheck("Cleopatra lived closer in time to...", [
     ["The Moon landing", true],
     ["The pyramid builders", false],
-  ]),
-};
-
-const chainQuestion = {
-  ...fixtures.causeEffectChain,
-  check: choiceCheck("Why did the storms get so bad?", [
-    ["Plowing and drought together", true],
-    ["Only the drought", false],
   ]),
 };
 
@@ -183,136 +170,9 @@ describe("money and society activities with a keyboard only", () => {
     await press("Enter");
     await expectVerdict("Correct!");
   });
-
-  it("cause and effect", async () => {
-    openActivity({ template: "causeEffectChain" });
-    const plow = chainNode("1920 Prairie plowed for wheat");
-    const drought = chainNode("1931 Years of drought");
-    const dust = chainNode("1934 Dust storms");
-
-    await focusOn(plow);
-    await press("Enter");
-    await focusOn(dust);
-    await press("Enter");
-    await focusOn(drought);
-    await press("Enter");
-    await press("Escape");
-
-    await expect.element(drought).toHaveAttribute("aria-pressed", "false");
-
-    await press("Enter");
-    await focusOn(dust);
-    await press("Enter");
-
-    await expect
-      .poll(() => page.getByRole("list", { name: "Your links" }).getByRole("listitem").elements())
-      .toHaveLength(2);
-
-    await focusOn(page.getByRole("button", { name: "Check" }));
-    await press("Enter");
-    await expectVerdict("Correct!");
-  });
-
-  it("source comparison", async () => {
-    openActivity({ template: "sourceComparison" });
-    await focusOn(page.getByRole("checkbox", { name: "The regulars fired on us" }));
-    await press("Space");
-    await press("Tab");
-    await press("Tab");
-    await press("Enter");
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "the rebels fired first" }))
-      .toHaveAttribute("aria-checked", "true");
-
-    await focusOn(page.getByRole("button", { name: "Check" }));
-    await press("Enter");
-    await expectVerdict("Correct!");
-  });
 });
 
 describe("money and society activities reopened from their saved answer", () => {
-  it("source comparison with a question: the passages to mark show, and nothing is called missed", async () => {
-    const { reopenSaved } = openActivityToResume({
-      ...fixtures.sourceComparison,
-      check: choiceCheck("Why do they disagree?", [
-        ["Each writer blames the other side", true],
-        ["One of them wasn't there", false],
-      ]),
-    });
-
-    await page.getByRole("checkbox", { name: "The regulars fired on us" }).click();
-    await page.getByRole("radio", { name: /Each writer blames the other side/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "The regulars fired on us" }))
-      .toBeChecked();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "the rebels fired first" }))
-      .toBeChecked();
-
-    await expect.element(page.getByText("What to mark", { exact: true })).toBeInTheDocument();
-    await expect.element(page.getByText("Missed", { exact: true })).not.toBeInTheDocument();
-
-    await expect
-      .element(page.getByText(/What to mark: The regulars fired on us; the rebels fired first\./u))
-      .toBeInTheDocument();
-  });
-
-  it("cause and effect with a question: the whole chain shows as how they connect", async () => {
-    const { reopenSaved } = openActivityToResume(chainQuestion);
-    await chainNode("1920 Prairie plowed for wheat").click();
-    await chainNode("1934 Dust storms").click();
-    await page.getByRole("radio", { name: /Plowing and drought together/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    const chain = page.getByRole("list", { name: "How they connect" });
-
-    await expect.element(chain).toBeVisible();
-
-    await expectCount(chain.getByRole("listitem"), 2);
-  });
-
-  it("source comparison: the marked passages are still marked", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.sourceComparison);
-    await page.getByRole("checkbox", { name: "The regulars fired on us" }).click();
-    await page.getByRole("checkbox", { name: "the rebels fired first" }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "The regulars fired on us" }))
-      .toBeChecked();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "the rebels fired first" }))
-      .toBeChecked();
-
-    await expect.element(page.getByText("Missed", { exact: true })).not.toBeInTheDocument();
-  });
-
-  it("cause and effect: the links made are still there", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.causeEffectChain);
-    await chainNode("1920 Prairie plowed for wheat").click();
-    await chainNode("1934 Dust storms").click();
-    await chainNode("1931 Years of drought").click();
-    await chainNode("1934 Dust storms").click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .poll(() => page.getByRole("list", { name: "Your links" }).getByRole("listitem").elements())
-      .toHaveLength(2);
-  });
-
   it("formula model what-ifs: the checked inputs come back, so the right answer sits on the curve", async () => {
     const { reopenSaved } = openActivityToResume(scenario);
     await page.getByRole("switch", { name: "Rent goes up $500" }).click();

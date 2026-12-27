@@ -253,15 +253,7 @@ describe(validateActivity, () => {
     const flatSlider = structuredClone(fixtures.formulaModel);
     flatSlider.fields.variables = [{ ...flatSlider.fields.variables[0]!, max: 0, min: 0 }];
 
-    const nothingToFind = structuredClone(fixtures.sourceComparison);
-
-    nothingToFind.fields.sources = nothingToFind.fields.sources.map((source) => ({
-      ...source,
-      passages: source.passages.map((passage) => ({ ...passage, isTarget: false })),
-    }));
-
     expect(issueCodes(flatSlider)).toContain("missingInteraction");
-    expect(issueCodes(nothingToFind)).toContain("missingInteraction");
   });
 
   it("rejects a code runner solution the learner can't reach by fixing their lines", () => {
@@ -428,37 +420,7 @@ describe(validateActivity, () => {
     ]);
   });
 
-  it("refuses sources with more passages than a learner's marks can send back", () => {
-    const manyPassages = structuredClone(fixtures.sourceComparison);
-    const [first] = manyPassages.fields.sources;
-    const words = Array.from({ length: 201 }, (_, index) => `z${index}q`);
-
-    manyPassages.fields.sources[0] = {
-      ...first!,
-      excerpt: words.join(" "),
-      passages: words.map((text, index) => ({ id: `p-${index}`, isTarget: index === 0, text })),
-    };
-
-    const result = validateActivity(manyPassages);
-
-    expect(result.ok ? [] : result.issues).toStrictEqual([
-      expect.objectContaining({ code: "inconsistentFields", path: "fields.sources" }),
-    ]);
-  });
-
-  it("refuses a cause chain or SQL tables whose wrong answers couldn't be sent back", () => {
-    const manyNodes = structuredClone(fixtures.causeEffectChain);
-
-    manyNodes.fields.nodes = Array.from({ length: 15 }, (_, index) => ({
-      id: `n${index}`,
-      label: `Event ${index + 1}`,
-      year: 1900 + index,
-    }));
-
-    manyNodes.fields.links = manyNodes.fields.nodes
-      .slice(1)
-      .map((node, index) => ({ from: `n${index}`, to: node.id, why: "One led to the next." }));
-
+  it("refuses SQL tables whose wrong answers couldn't be sent back", () => {
     const wideTables = structuredClone(fixtures.sqlPlayground);
     const columns = Array.from({ length: 199 }, (_, index) => `c${index}`);
 
@@ -468,12 +430,7 @@ describe(validateActivity, () => {
       rows: [columns],
     });
 
-    const chain = validateActivity(manyNodes);
     const sql = validateActivity(wideTables);
-
-    expect(chain.ok ? [] : chain.issues).toContainEqual(
-      expect.objectContaining({ code: "inconsistentFields", path: "fields.nodes" }),
-    );
 
     expect(sql.ok ? [] : sql.issues).toContainEqual(
       expect.objectContaining({ code: "inconsistentFields", path: "fields.tables" }),
@@ -503,9 +460,6 @@ describe(validateActivity, () => {
       { id: "b", label: "Second", year: 1969 },
     ];
 
-    const loop = structuredClone(fixtures.causeEffectChain);
-    loop.fields.links = [...loop.fields.links, { from: "dust", to: "plow", why: "Loops back." }];
-
     const wrongRegex = structuredClone(fixtures.patternTester);
     wrongRegex.fields = { ...fixtures.patternTester.fields, solution: String.raw`^\d{5}` };
 
@@ -513,7 +467,6 @@ describe(validateActivity, () => {
     slowRegex.fields = { ...fixtures.patternTester.fields, solution: String.raw`^(\d+)+$` };
 
     expect(issueCodes(sameYear)).toContain("inconsistentFields");
-    expect(issueCodes(loop)).toContain("inconsistentFields");
     expect(issueCodes(wrongRegex)).toContain("answerMismatch");
     expect(issueCodes(slowRegex)).toContain("inconsistentFields");
   });

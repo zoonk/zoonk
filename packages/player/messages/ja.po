@@ -420,87 +420,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note}マイナーセブンス"
 
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6Sj2lN"
-msgid "Claim"
-msgstr "主張"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "R-Q4nL"
-msgid "Take the quote out"
-msgstr "引用文を外す"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "LyB4NV"
-msgid "Pick or drag the quote that best supports the claim"
-msgstr "主張を最もよく裏付ける引用を選ぶか、ドラッグしてください"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6g7-6N"
-msgid "Evidence"
-msgstr "根拠"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "xB8fgK"
-msgid "Take the reasoning out"
-msgstr "理由づけを外す"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "IyaCYo"
-msgid "Pick or drag how the quote proves the claim"
-msgstr "引用が主張を裏付ける理由を選ぶか、ドラッグしてください"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "HmrHXg"
-msgid "Next: explain how the quote proves the claim"
-msgstr "次は、引用文が主張をどう裏づけるか説明してください"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "Aw3qRf"
-msgid "Reasoning"
-msgstr "理由づけ"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "Ezea5B"
-msgid "An argument in three parts: the claim, then the evidence, then the reasoning. Pick one quote as evidence, then one line of reasoning."
-msgstr "主張、根拠、理由づけの3つを順に組み立てます。根拠となる引用文を1つ、次に理由づけを1つ選んでください。"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "WPG8Nu"
-msgid "Stronger evidence"
-msgstr "より説得力のある根拠"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "kvFa7J"
-msgid "Stronger reasoning"
-msgstr "より説得力のある理由づけ"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "epJ5ty"
-msgid "Quotes"
-msgstr "引用文"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "jrae52"
-msgid "Use as evidence: {quote}, {citation}"
-msgstr "根拠として使う：{quote}、{citation}"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "X9GWFv"
-msgid "Use as reasoning: {text}"
-msgstr "理由づけとして使う：{text}"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "説得力がある"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "fx99AL"
-msgid "Weak"
-msgstr "説得力が弱い"
-
 #: src/activities/board/board-activity.tsx
 msgctxt "PfW4AI"
 msgid "No limit"
@@ -529,7 +448,6 @@ msgstr "1日進める"
 #: src/activities/board/board-columns.tsx
 #: src/activities/fill-table/table-cell.tsx
 #: src/activities/map-explorer/region-practice.tsx
-#: src/activities/mark-text/mark-text-activity.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
@@ -632,79 +550,6 @@ msgstr "{item}を{group}に入れました。次は{next}です。"
 msgctxt "2I4Dzf"
 msgid "Took back {item}."
 msgstr "{item}を戻しました。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "LGYdYn"
-msgid "Cause"
-msgstr "原因"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "P_Jwjz"
-msgid "{cause} didn’t lead straight to {effect} here. Try another link."
-msgstr "ここでは、「{cause}」は「{effect}」に直接つながりません。別のつながりを試してください。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "1rwRJa"
-msgid "Removed: {cause} led to {effect}."
-msgstr "「{cause}」から「{effect}」へのつながりを削除しました。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "jFy9ot"
-msgid "Linked: {cause} led to {effect}."
-msgstr "「{cause}」から「{effect}」へのつながりを追加しました。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "xCm5pu"
-msgid "{cause} picked. Now pick what it led to."
-msgstr "「{cause}」を選びました。次にその結果を選んでください。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "M2FAHj"
-msgid "Pick a cause, then pick what it led to."
-msgstr "原因を選び、次にその結果を選んでください。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "qbRyCu"
-msgid "Causes and effects"
-msgstr "原因と結果"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "WHQHly"
-msgid "Causes and effects in time order: {nodes}."
-msgstr "原因と結果を起きた順に並べると、{nodes}です。"
-
-#. Marks a cause-and-effect link the learner made that isn't part of the story.
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ghG6a0"
-msgid "Not a link in this story"
-msgstr "この話にはないつながり"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-msgctxt "hqD1Uy"
-msgid "Missed link"
-msgstr "見落としたつながり"
-
-#. Names the list of an explained cause-and-effect chain's links, which the lesson drew.
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "zc5N8H"
-msgid "How they connect"
-msgstr "つながり方"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "4jfGCF"
-msgid "Your links"
-msgstr "作ったつながり"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "RWwSzE"
-msgid "Remove the link from {cause} to {effect}"
-msgstr "{cause}から{effect}へのつながりを削除する"
-
-#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "その結果"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -1439,20 +1284,6 @@ msgstr "左上"
 msgctxt "Wcr1kq"
 msgid "Top right"
 msgstr "右上"
-
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "誤って印を付けた箇所"
-
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "見落とし"
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
@@ -2245,31 +2076,6 @@ msgstr "写真を追加しています…"
 msgctxt "GIFFBZ"
 msgid "Add photo"
 msgstr "写真を追加"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "Kl2YjL"
-msgid "What to mark: {passages}."
-msgstr "印を付ける箇所：{passages}。"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "C9xd2P"
-msgid "You marked: {passages}."
-msgstr "印を付けた箇所：{passages}。"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "MqYaoW"
-msgid "Nothing marked yet."
-msgstr "まだ印が付いていません。"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "8bxX7Z"
-msgid "What to mark"
-msgstr "印を付ける箇所"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "4O8gKs"
-msgid "Two sources to compare: {first} and {second}."
-msgstr "{first}と{second}の2つの資料を比べます。"
 
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/steps/activity-step-view.tsx

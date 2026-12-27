@@ -3,23 +3,7 @@ import {
   defineActivityRenderer,
 } from "./_utils/define-activity-renderer";
 
-export const societyMoneyRenderers: ActivityRendererMap<
-  "causeEffectChain" | "mapExplorer" | "sourceComparison" | "timeline"
-> = {
-  causeEffectChain: defineActivityRenderer({
-    explain: {
-      load: () =>
-        import("./cause-effect-chain/cause-effect-chain-explain").then(
-          (module) => module.CauseEffectChainExplain,
-        ),
-      when: ({ content }) => content.check.kind === "interaction",
-    },
-    load: () =>
-      import("./cause-effect-chain/cause-effect-chain-activity").then(
-        (module) => module.CauseEffectChainActivity,
-      ),
-    template: "causeEffectChain",
-  }),
+export const societyMoneyRenderers: ActivityRendererMap<"mapExplorer" | "timeline"> = {
   mapExplorer: defineActivityRenderer({
     canvasAnswer: ({ fields }, answer) =>
       fields.target && answer?.kind === "revealed" ? answer : undefined,
@@ -31,13 +15,6 @@ export const societyMoneyRenderers: ActivityRendererMap<
       import("./map-explorer/map-explorer-activity").then((module) => module.MapExplorerActivity),
     practice: () => import("./map-explorer/region-practice").then((module) => module.practice),
     template: "mapExplorer",
-  }),
-  sourceComparison: defineActivityRenderer({
-    load: () =>
-      import("./source-comparison/source-comparison-activity").then(
-        (module) => module.SourceComparisonActivity,
-      ),
-    template: "sourceComparison",
   }),
   timeline: defineActivityRenderer({
     explain: {

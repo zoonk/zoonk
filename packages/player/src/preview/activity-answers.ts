@@ -25,7 +25,6 @@ function interactionAnswer({
         placements: expected.targets.map(({ id, year }) => ({ id, year })),
       };
     case "assignment":
-    case "links":
     case "order":
     case "output":
     case "selection":
@@ -183,22 +182,6 @@ function missedInteraction(
 
 /** A template whose answer is one pick has no part to drop: its miss is another pick. */
 function missedPick(content: ActivityStepContent): ActivityAnswer | null {
-  if (content.template === "markText") {
-    const other = content.fields.passages.find((item) => !item.target);
-    const right = activityAnswer(content);
-
-    return other && right?.kind === "selection"
-      ? { ids: [other.id, ...right.ids.slice(1)], kind: "selection" }
-      : null;
-  }
-
-  if (content.template === "argumentBuilder") {
-    const weak = content.fields.evidence.find((item) => !item.isStrong);
-    const strong = content.fields.reasoning.find((item) => item.isStrong);
-
-    return weak && strong ? { ids: [weak.id, strong.id], kind: "selection" } : null;
-  }
-
   if (content.template === "codeTracer") {
     const right = activityAnswer(content);
     const taken = right?.kind === "assignment" ? right.pairs["0"] : null;

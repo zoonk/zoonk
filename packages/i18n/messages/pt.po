@@ -11,6 +11,10 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "Raciocínio: {arg1}"
 
+msgctxt "-BxVEJ"
+msgid "Pick or drag how the quote proves the claim"
+msgstr "Escolha ou arraste a explicação de como a citação comprova a afirmação"
+
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -43,6 +47,10 @@ msgstr "passar no concurso do INSS"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Seu plano começa depois do básico dessas matérias. Um teste rápido define por onde você começa nas outras."
+
+msgctxt "-oLc1J"
+msgid "Take the reasoning out"
+msgstr "Remover o raciocínio"
 
 msgctxt "-tFh9P"
 msgid "One correct build"
@@ -485,6 +493,10 @@ msgctxt "67793g"
 msgid "Purchase not completed"
 msgstr "Compra não concluída"
 
+msgctxt "6Av4v8"
+msgid "Pick or drag the quote that best supports the claim"
+msgstr "Escolha ou arraste a citação que melhor sustenta a afirmação"
+
 #. VoiceOver: the program printed what it should
 msgctxt "6GuMBB"
 msgid "Matches the expected output"
@@ -513,6 +525,14 @@ msgctxt "6Y2Jze"
 msgid "{arg1} selected."
 msgstr "{arg1} selecionado."
 
+msgctxt "6Y6zT2"
+msgid "Causes and effects"
+msgstr "Causas e efeitos"
+
+msgctxt "6dP7dZ"
+msgid "Removed: {arg1} led to {arg2}."
+msgstr "A ligação de {arg1} para {arg2} foi removida."
+
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Pergunte para {arg1} sobre este capítulo"
@@ -525,6 +545,14 @@ msgstr "Não corresponde à saída esperada"
 msgctxt "6k3MGS"
 msgid "The pans are level."
 msgstr "Os pratos estão equilibrados."
+
+msgctxt "6m9yIX"
+msgid "Use as reasoning: {arg1}"
+msgstr "Usar como raciocínio: {arg1}"
+
+msgctxt "6n50lF"
+msgid "{arg1} picked. Now pick what it led to."
+msgstr "Você escolheu {arg1}. Agora escolha o que aconteceu como resultado."
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
@@ -828,6 +856,10 @@ msgctxt "AoFz-o"
 msgid "Pick the next move"
 msgstr "Escolha o próximo passo"
 
+msgctxt "AywxIt"
+msgid "Nothing marked yet."
+msgstr "Nada marcado ainda."
+
 #. [android-permission] The microphone permission was denied; the character's name.
 msgctxt "B-EqWd"
 msgid "Allow the microphone in Settings to talk with {arg1}, or do this call by typing."
@@ -911,6 +943,10 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Não é possível criar mais mapas mentais por enquanto."
 
+msgctxt "CEmjT2"
+msgid "Use as evidence: {arg1}, {arg2}"
+msgstr "Usar como evidência: {arg1}, {arg2}"
+
 #. After the learner dismissed Today's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
@@ -935,6 +971,10 @@ msgstr "Carbono"
 msgctxt "Cly1A3"
 msgid "Remove from saved"
 msgstr "Remover dos salvos"
+
+msgctxt "CnvQ7a"
+msgid "Stronger reasoning"
+msgstr "Raciocínio mais sólido"
 
 msgctxt "CpaARF"
 msgid "We couldn’t load this part."
@@ -978,6 +1018,10 @@ msgstr "{arg1}: {arg2} ({arg3}) na lateral e {arg4} ({arg5}) no topo. Cada quadr
 msgctxt "Dlievc"
 msgid "That didn’t load. Try again."
 msgstr "Não deu para carregar. Tente de novo."
+
+msgctxt "DrxucJ"
+msgid "Your links"
+msgstr "Suas ligações"
 
 msgctxt "DzOSw0"
 msgid "About your answer to “{arg1}”"
@@ -1083,6 +1127,11 @@ msgstr "Quadrado {arg1}, {arg2} e {arg3}: {arg4}"
 msgctxt "GVz9UJ"
 msgid "{count, plural, one {The query took more than # second and was stopped.} other {The query took more than # seconds and was stopped.}}"
 msgstr "{count, plural, one {A consulta levou mais de # segundo e foi interrompida.} other {A consulta levou mais de # segundos e foi interrompida.}}"
+
+#. An argument the learner builds from a claim, a quote as evidence and a line of reasoning.
+msgctxt "GYMPqB"
+msgid "Claim"
+msgstr "Afirmação"
 
 msgctxt "Gaz9J_"
 msgid "That link expired. Log in again."
@@ -1207,6 +1256,11 @@ msgctxt "IPlu8L"
 msgid "{count, plural, one {You missed # easy question. Review those first.} other {You missed # easy questions. Review those first.}}"
 msgstr "{count, plural, one {Você errou # questão fácil. Revise essa primeiro.} many {Você errou # questões fáceis. Revise essas primeiro.} other {Você errou # questões fáceis. Revise essas primeiro.}}"
 
+#. Names the list of an explained cause-and-effect chain's links, which the lesson drew.
+msgctxt "IRC3oq"
+msgid "How they connect"
+msgstr "Como se conectam"
+
 #. Title shown when a chapter failed to load
 msgctxt "IRJp18"
 msgid "Couldn’t load this chapter"
@@ -1245,6 +1299,10 @@ msgstr "Gerenciar no Google Play"
 msgctxt "ItVcH2"
 msgid "Upload the official guide"
 msgstr "Enviar o guia oficial"
+
+msgctxt "Iw6u6r"
+msgid "Strong"
+msgstr "Forte"
 
 #. Says several subjects start from their basics
 #. %1$s lists two or more subjects.
@@ -1311,6 +1369,10 @@ msgstr "Gerenciar na App Store"
 msgctxt "Jqowka"
 msgid "{arg1}: {arg2} ({arg3}) down the side, {arg4} ({arg5}) across the top, each square their product."
 msgstr "{arg1}: {arg2} ({arg3}) na lateral e {arg4} ({arg5}) no topo. Cada quadrinho mostra o produto dos valores."
+
+msgctxt "Js7Jvh"
+msgid "Linked: {arg1} led to {arg2}."
+msgstr "Ligação feita: {arg1} levou a {arg2}."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1396,6 +1458,10 @@ msgctxt "KywBn6"
 msgid "Go to {arg1}"
 msgstr "Ir para {arg1}"
 
+msgctxt "L0_Wgy"
+msgid "Quotes"
+msgstr "Citações"
+
 #. Free plan: the study buddy's daily messages
 msgctxt "L92lUb"
 msgid "An AI study buddy: {count, plural, one {# message} other {# messages}} a day"
@@ -1459,6 +1525,10 @@ msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "Ao continuar, você concorda com nossos {arg1} e nossa {arg2}."
 
+msgctxt "M83iY8"
+msgid "led to"
+msgstr "levou a"
+
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
@@ -1493,6 +1563,10 @@ msgstr "{count, plural, one {Acabei de concluir {arg1} no Zoonk: {arg2} e cerca 
 msgctxt "MSs9hE"
 msgid "Add {arg1} bonded to {arg2}"
 msgstr "Adicionar {arg1} ligado a {arg2}"
+
+msgctxt "MWMrkB"
+msgid "What to mark"
+msgstr "O que marcar"
 
 msgctxt "MZD3iY"
 msgid "Google Play couldn’t complete the purchase. Try again."
@@ -1634,6 +1708,10 @@ msgstr "{arg1}, grupo errado"
 msgctxt "OH7Uu_"
 msgid "Move a line"
 msgstr "Mover uma linha"
+
+msgctxt "OHTbvY"
+msgid "Missed link"
+msgstr "Ligação que faltou"
 
 #. [single-topic] Says one topic or subject joined the plan
 #. [single-topic] Says one topic or subject joined the plan. %1$s is its name.
@@ -2197,6 +2275,10 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Para sua segurança, digite o código que enviamos para {arg1}."
 
+msgctxt "W6SxSu"
+msgid "Take the quote out"
+msgstr "Remover a citação"
+
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
@@ -2338,6 +2420,12 @@ msgstr "{arg1} em ~{arg2} dias"
 msgctxt "YZHyjy"
 msgid "Pick a name"
 msgstr "Escolha um nome"
+
+#. [unmarked-passage] Legend: a passage the learner should have marked
+#. [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked.
+msgctxt "YiHe8Y"
+msgid "Missed"
+msgstr "Faltou marcar"
 
 #. A block that moves today's missions
 msgctxt "YimScf"
@@ -2617,6 +2705,10 @@ msgctxt "b48W-W"
 msgid "{arg1}, not expected"
 msgstr "{arg1}, não esperado"
 
+msgctxt "bUAYpj"
+msgid "{arg1} didn’t lead straight to {arg2} here. Try another link."
+msgstr "Aqui, {arg1} não levou diretamente a {arg2}. Tente outra ligação."
+
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Ir até o Pegadinha"
@@ -2786,6 +2878,11 @@ msgctxt "czosRf"
 msgid "Without an account, you can send a few new goals a day. Create a free account to keep going."
 msgstr "Sem uma conta, você pode enviar alguns objetivos novos por dia. Crie uma conta grátis para continuar."
 
+#. Marks the event picked as a cause
+msgctxt "d2HGZN"
+msgid "Cause"
+msgstr "Causa"
+
 #. Tab of lesson maps, with how many open
 msgctxt "d9Om3I"
 msgid "Lesson maps {arg1}"
@@ -2845,6 +2942,10 @@ msgstr "Abrir o mapa mental de {arg1}"
 msgctxt "dwtLfl"
 msgid "Your Zoonk data was deleted, but Apple couldn’t confirm that Zoonk was removed from your Apple ID. Remove Zoonk from Sign in with Apple to finish."
 msgstr "Seus dados do Zoonk foram excluídos, mas a Apple não conseguiu confirmar que o Zoonk foi removido da sua Conta Apple. Para terminar, remova o Zoonk de Iniciar sessão com a Apple."
+
+msgctxt "dynuMO"
+msgid "Pick a cause, then pick what it led to."
+msgstr "Escolha uma causa e depois escolha a consequência dela."
 
 msgctxt "eABUAE"
 msgid "Loading more courses…"
@@ -3359,6 +3460,10 @@ msgctxt "n5mhsY"
 msgid "{count, plural, one {{arg1}. {arg2} of {arg3} input line read.} other {{arg1}. {arg2} of {arg3} input lines read.}}"
 msgstr "{count, plural, one {{arg1}. {arg2} de {arg3} linha de entrada lida.} many {{arg1}. {arg2} de {arg3} linhas de entrada lidas.} other {{arg1}. {arg2} de {arg3} linhas de entrada lidas.}}"
 
+msgctxt "nKZ4uG"
+msgid "Reasoning"
+msgstr "Raciocínio"
+
 msgctxt "nL1d8O"
 msgid "95% of samples land within"
 msgstr "95% das amostras ficam dentro de"
@@ -3513,6 +3618,11 @@ msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
 msgstr "{count, plural, one {{arg1} de {arg2} missões hoje} many {{arg1} de {arg2} missões hoje} other {{arg1} de {arg2} missões hoje}}"
 
+#. Marks a cause-and-effect link the learner made that isn't part of the story.
+msgctxt "qKfk9U"
+msgid "Not a link in this story"
+msgstr "Essa ligação não existe nesta história"
+
 #. While filling, like "5 of 9 squares filled".
 msgctxt "qOgpwd"
 msgid "{count, plural, one {{arg1} of {arg2} square filled} other {{arg1} of {arg2} squares filled}}"
@@ -3582,6 +3692,10 @@ msgctxt "rX1b5w"
 msgid "{count, plural, one {**#** lesson} other {**#** lessons}}"
 msgstr "{count, plural, one {**#** aula} other {**#** aulas}}"
 
+msgctxt "rg1Iba"
+msgid "Weak"
+msgstr "Fraca"
+
 #. VoiceOver action that moves a placed word one place later
 #. Screen reader action that moves a placed word one place later in the answer.
 msgctxt "rhcVj4"
@@ -3591,6 +3705,10 @@ msgstr "Mover para depois"
 msgctxt "rifyG0"
 msgid "Sides: {arg1}."
 msgstr "Lados: {arg1}."
+
+msgctxt "s7Xf3E"
+msgid "You marked: {arg1}."
+msgstr "Você marcou: {arg1}."
 
 #. Said after the title of a lesson that is being made ready
 msgctxt "sFG3YC"
@@ -3611,6 +3729,10 @@ msgstr "{arg1}, faltando no seu resultado"
 msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "Começar por este capítulo"
+
+msgctxt "sVdzc2"
+msgid "Next: explain how the quote proves the claim"
+msgstr "A seguir: explique como a citação comprova a afirmação"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"
@@ -3804,6 +3926,11 @@ msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "Envie o guia oficial para que seu plano siga a prova real."
 
+#. Legend entry: a passage the learner marked by mistake.
+msgctxt "ux3OzJ"
+msgid "Wrong mark"
+msgstr "Marcado por engano"
+
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -3940,6 +4067,10 @@ msgctxt "w_rA9x"
 msgid "A piano keyboard from {arg1} to {arg2}. Nothing pressed."
 msgstr "Um teclado de piano de {arg1} a {arg2}. Nenhuma tecla pressionada."
 
+msgctxt "wc5kpU"
+msgid "What to mark: {arg1}."
+msgstr "O que marcar: {arg1}."
+
 #. Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow.
 msgctxt "wdKot5"
 msgid "tomorrow"
@@ -3994,6 +4125,10 @@ msgctxt "wwye0M"
 msgid "{arg1} and {arg2}: no bond."
 msgstr "{arg1} e {arg2}: sem ligação."
 
+msgctxt "wyaTm2"
+msgid "Remove the link from {arg1} to {arg2}"
+msgstr "Remover a ligação de {arg1} para {arg2}"
+
 #. {size} is how many items each sample has.
 msgctxt "wz8i6M"
 msgid "{arg1} samples of {arg2}"
@@ -4028,6 +4163,10 @@ msgstr "Todas as perguntas foram respondidas"
 msgctxt "xV1VaG"
 msgid "{count, plural, one {{arg1} of {arg2} tap on time.} other {{arg1} of {arg2} taps on time.}}"
 msgstr "{count, plural, one {{arg1} de {arg2} toque no tempo certo.} many {{arg1} de {arg2} toques no tempo certo.} other {{arg1} de {arg2} toques no tempo certo.}}"
+
+msgctxt "xX-jm5"
+msgid "Evidence"
+msgstr "Evidência"
 
 #. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
 msgctxt "xYuMWx"
@@ -4126,6 +4265,10 @@ msgstr "{count, plural, one {{arg1} resposta certa} many {{arg1} respostas certa
 msgctxt "yY7kd8"
 msgid "Names"
 msgstr "Nomes"
+
+msgctxt "ycBUdv"
+msgid "Stronger evidence"
+msgstr "Evidência mais forte"
 
 msgctxt "yiQ_ER"
 msgid "Create an account to have a profile. Your plan and progress come with you."

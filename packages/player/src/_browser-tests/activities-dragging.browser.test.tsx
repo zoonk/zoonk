@@ -30,17 +30,6 @@ async function dragWithMouse({ from, to }: { from: Locator; to: Locator }) {
 }
 
 describe("dragging activity items with a mouse", () => {
-  it("argument builder: a quote dragged onto the evidence is picked", async () => {
-    openActivity({ template: "argumentBuilder" });
-
-    await dragWithMouse({
-      from: page.getByRole("button", { name: /^Use as evidence: It is too rash/u }),
-      to: page.getByRole("region", { name: "Evidence" }),
-    });
-
-    await expect.element(page.getByRole("button", { name: "Take the quote out" })).toBeVisible();
-  });
-
   it("categorize: a sorted card dragged onto another group moves there", async () => {
     openActivity({ template: "categorize" });
     await sortCard({ group: "Same substance", item: "Melting ice" });

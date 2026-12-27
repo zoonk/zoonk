@@ -420,87 +420,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note} menor com sétima"
 
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6Sj2lN"
-msgid "Claim"
-msgstr "Afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "R-Q4nL"
-msgid "Take the quote out"
-msgstr "Remover a citação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "LyB4NV"
-msgid "Pick or drag the quote that best supports the claim"
-msgstr "Escolha ou arraste a citação que melhor sustenta a afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6g7-6N"
-msgid "Evidence"
-msgstr "Evidência"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "xB8fgK"
-msgid "Take the reasoning out"
-msgstr "Remover o raciocínio"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "IyaCYo"
-msgid "Pick or drag how the quote proves the claim"
-msgstr "Escolha ou arraste a explicação de como a citação comprova a afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "HmrHXg"
-msgid "Next: explain how the quote proves the claim"
-msgstr "A seguir: explique como a citação comprova a afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "Aw3qRf"
-msgid "Reasoning"
-msgstr "Raciocínio"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "Ezea5B"
-msgid "An argument in three parts: the claim, then the evidence, then the reasoning. Pick one quote as evidence, then one line of reasoning."
-msgstr "Um argumento em três partes: a afirmação, a evidência e o raciocínio. Escolha uma citação como evidência e depois uma linha de raciocínio."
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "WPG8Nu"
-msgid "Stronger evidence"
-msgstr "Evidência mais forte"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "kvFa7J"
-msgid "Stronger reasoning"
-msgstr "Raciocínio mais sólido"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "epJ5ty"
-msgid "Quotes"
-msgstr "Citações"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "jrae52"
-msgid "Use as evidence: {quote}, {citation}"
-msgstr "Usar como evidência: {quote}, {citation}"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "X9GWFv"
-msgid "Use as reasoning: {text}"
-msgstr "Usar como raciocínio: {text}"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "Forte"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "fx99AL"
-msgid "Weak"
-msgstr "Fraca"
-
 #: src/activities/board/board-activity.tsx
 msgctxt "PfW4AI"
 msgid "No limit"
@@ -529,7 +448,6 @@ msgstr "Avançar um dia"
 #: src/activities/board/board-columns.tsx
 #: src/activities/fill-table/table-cell.tsx
 #: src/activities/map-explorer/region-practice.tsx
-#: src/activities/mark-text/mark-text-activity.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
@@ -632,79 +550,6 @@ msgstr "{item} está em {group}. Próximo: {next}."
 msgctxt "2I4Dzf"
 msgid "Took back {item}."
 msgstr "Você pegou {item} de volta."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "LGYdYn"
-msgid "Cause"
-msgstr "Causa"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "P_Jwjz"
-msgid "{cause} didn’t lead straight to {effect} here. Try another link."
-msgstr "Aqui, {cause} não levou diretamente a {effect}. Tente outra ligação."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "1rwRJa"
-msgid "Removed: {cause} led to {effect}."
-msgstr "A ligação de {cause} para {effect} foi removida."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "jFy9ot"
-msgid "Linked: {cause} led to {effect}."
-msgstr "Ligação feita: {cause} levou a {effect}."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "xCm5pu"
-msgid "{cause} picked. Now pick what it led to."
-msgstr "Você escolheu {cause}. Agora escolha o que aconteceu como resultado."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "M2FAHj"
-msgid "Pick a cause, then pick what it led to."
-msgstr "Escolha uma causa e depois escolha a consequência dela."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "qbRyCu"
-msgid "Causes and effects"
-msgstr "Causas e efeitos"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "WHQHly"
-msgid "Causes and effects in time order: {nodes}."
-msgstr "Causas e efeitos em ordem cronológica: {nodes}."
-
-#. Marks a cause-and-effect link the learner made that isn't part of the story.
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ghG6a0"
-msgid "Not a link in this story"
-msgstr "Essa ligação não existe nesta história"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-msgctxt "hqD1Uy"
-msgid "Missed link"
-msgstr "Ligação que faltou"
-
-#. Names the list of an explained cause-and-effect chain's links, which the lesson drew.
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "zc5N8H"
-msgid "How they connect"
-msgstr "Como se conectam"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "4jfGCF"
-msgid "Your links"
-msgstr "Suas ligações"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "RWwSzE"
-msgid "Remove the link from {cause} to {effect}"
-msgstr "Remover a ligação de {cause} para {effect}"
-
-#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "levou a"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -1439,20 +1284,6 @@ msgstr "No alto, à esquerda"
 msgctxt "Wcr1kq"
 msgid "Top right"
 msgstr "No alto, à direita"
-
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "Marcado por engano"
-
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "Faltou marcar"
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
@@ -2245,31 +2076,6 @@ msgstr "Adicionando foto…"
 msgctxt "GIFFBZ"
 msgid "Add photo"
 msgstr "Adicionar foto"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "Kl2YjL"
-msgid "What to mark: {passages}."
-msgstr "O que marcar: {passages}."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "C9xd2P"
-msgid "You marked: {passages}."
-msgstr "Você marcou: {passages}."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "MqYaoW"
-msgid "Nothing marked yet."
-msgstr "Nada marcado ainda."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "8bxX7Z"
-msgid "What to mark"
-msgstr "O que marcar"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "4O8gKs"
-msgid "Two sources to compare: {first} and {second}."
-msgstr "Duas fontes para comparar: {first} e {second}."
 
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/steps/activity-step-view.tsx

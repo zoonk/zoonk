@@ -36,12 +36,6 @@ const activityExpectedAnswerSchema = z
       .meta({ id: "ActivityExpectedFormula" }),
     z
       .object({
-        kind: z.literal("links"),
-        links: z.array(z.object({ from: z.string(), to: z.string() })),
-      })
-      .meta({ id: "ActivityExpectedLinks" }),
-    z
-      .object({
         ids: z.array(z.string()).meta({ description: "Every item's id, in order" }),
         kind: z.literal("order"),
       })

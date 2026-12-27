@@ -11,20 +11,6 @@ import { societyMoneyRenderers } from "./activity-registry-society-money";
 export const activityRenderers: {
   [TId in ActivityTemplateId]: ActivityRendererEntry<TId>;
 } = {
-  argumentBuilder: defineActivityRenderer({
-    explain: {
-      load: () =>
-        import("./argument-builder/argument-builder-explain").then(
-          (module) => module.ArgumentBuilderExplain,
-        ),
-      when: () => true,
-    },
-    load: () =>
-      import("./argument-builder/argument-builder-activity").then(
-        (module) => module.ArgumentBuilderActivity,
-      ),
-    template: "argumentBuilder",
-  }),
   board: defineActivityRenderer({
     explain: {
       load: () => import("./board/board-activity").then((module) => module.PlacementCorrections),
@@ -94,15 +80,6 @@ export const activityRenderers: {
       fields.variables.some(({ control }) => control === "answer"),
     restoreOnServer: true,
     template: "formulaModel",
-  }),
-  markText: defineActivityRenderer({
-    explain: {
-      load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextResults),
-      when: () => true,
-    },
-    load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextActivity),
-    practice: () => import("./mark-text/mark-text-practice").then((module) => module.practice),
-    template: "markText",
   }),
   matchPairs: defineActivityRenderer({
     explain: {

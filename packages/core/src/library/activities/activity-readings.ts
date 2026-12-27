@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { idSchema } from "../steps/contract/content-schemas";
 import { namedValueSchema } from "./activity-schemas";
 import { sceneReadings } from "./scene-contract";
 import { sketchReadingsSchema } from "./sketch-contract";
@@ -46,12 +45,6 @@ export const activityReadingsSchema = z
         picked: z.array(z.string()),
       })
       .meta({ id: "MapRegionReadings" }),
-    z.strictObject({
-      found: z.array(idSchema),
-      kind: z.literal("markText"),
-      missed: z.array(idSchema),
-      wrong: z.array(idSchema),
-    }),
     z.strictObject({
       amounts: z.array(namedValueSchema),
       derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),

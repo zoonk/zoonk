@@ -5,7 +5,7 @@ import {
   sqlPlaygroundTemplate,
 } from "./templates/computing";
 import { formulaModelTemplate } from "./templates/formula-model";
-import { causeEffectChainTemplate, timelineTemplate } from "./templates/history-society";
+import { timelineTemplate } from "./templates/history-society";
 import { mapExplorerTemplate } from "./templates/map-explorer";
 import { keyboardFretboardTemplate, notationPlayerTemplate } from "./templates/music";
 import { patternTesterTemplate } from "./templates/pattern-tester";
@@ -24,7 +24,6 @@ export const writtenExploreActivitySchema = z.discriminatedUnion("template", [
   patternTesterTemplate.explore,
   timelineTemplate.explore,
   mapExplorerTemplate.explore,
-  causeEffectChainTemplate.explore,
   keyboardFretboardTemplate.explore,
   notationPlayerTemplate.explore,
 ]);

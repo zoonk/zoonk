@@ -1,7 +1,4 @@
-import {
-  activityContentFixtures,
-  engineModeFixtures,
-} from "@zoonk/testing/fixtures/activity-contents";
+import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
@@ -214,32 +211,6 @@ describe("exact lesson mistake practice", () => {
 
     await expect.element(verdict()).toBeVisible();
     expect([waiting, card.element().getBoundingClientRect().top]).toStrictEqual([top, top]);
-  });
-
-  it("keeps the marked words in place and explains each mark after a replay", async () => {
-    const content = activityContentFixtures.markText;
-
-    const answer = vi
-      .fn<Actions["answer"]>()
-      .mockResolvedValue(missedPractice(content.check.explanation));
-
-    openPractice(activityStep({ content }), { answer });
-    const word = page.getByRole("checkbox", { name: "whisper" });
-    await word.click();
-    await page.getByRole("checkbox", { name: "There" }).click();
-    const top = word.element().getBoundingClientRect().top;
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict()).toBeVisible();
-    expect(word.element().getBoundingClientRect().top).toBe(top);
-    await expect.element(page.getByText("Wrong mark")).not.toBeInTheDocument();
-
-    await verdict().getByRole("button", { name: "Explain" }).click();
-    const sheet = page.getByRole("dialog", { name: "Explain" });
-
-    await expect.element(sheet.getByText(/The birds are quiet nearby/u)).toBeVisible();
-    await expect.element(sheet.getByText(/Far away their voices carry/u)).toBeVisible();
-    await expect.element(sheet.getByText("Wrong mark")).toBeVisible();
   });
 
   it("waits on Continue while a lesson's board is played, then names its first wrong try", async () => {

@@ -387,40 +387,6 @@ describe(checkActivityAnswer, () => {
     expect(grade(clave, { kind: "rhythm", tapTimesMs: [120] })).toBe(false);
     expect(grade(clave, { kind: "rhythm", tapTimesMs: [500, 1250] })).toBe(false);
   });
-
-  it("grades cause and effect links", () => {
-    const chain = content("causeEffectChain", {
-      links: [
-        { from: "plow", to: "dust", why: "Bare soil." },
-        { from: "drought", to: "dust", why: "Dry soil." },
-      ],
-      nodes: [
-        { id: "plow", label: "Plowing" },
-        { id: "drought", label: "Drought" },
-        { id: "dust", label: "Dust storms" },
-      ],
-    });
-
-    expect(
-      grade(chain, {
-        kind: "links",
-        links: [
-          { from: "drought", to: "dust" },
-          { from: "plow", to: "dust" },
-        ],
-      }),
-    ).toBe(true);
-
-    expect(
-      grade(chain, {
-        kind: "links",
-        links: [
-          { from: "dust", to: "plow" },
-          { from: "drought", to: "dust" },
-        ],
-      }),
-    ).toBe(false);
-  });
 });
 
 describe(getActivityRoundedAnswer, () => {

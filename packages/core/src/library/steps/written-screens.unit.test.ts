@@ -158,27 +158,18 @@ describe(toStepContent, () => {
     const practice = temperatureActivity.practice;
     const groups = fixtures.categorize.fields;
 
-    const cases = [
-      {
-        ...fixtures.markText,
-        practice: {
-          ...fixtures.markText.practice,
-          hints: [{ text: "Tap one word per line." }, { text: "Start with “here”." }],
-        },
+    const cases = ["A NEW substance forms.", "Burning wood: something new forms!"].map((text) => ({
+      ...fixtures.categorize,
+      fields: {
+        ...groups,
+        items: groups.items.map((item) => ({
+          ...item,
+          text: item.groupId === "chemical" ? text : item.text,
+        })),
       },
-      ...["A NEW substance forms.", "Burning wood: something new forms!"].map((text) => ({
-        ...fixtures.categorize,
-        fields: {
-          ...groups,
-          items: groups.items.map((item) => ({
-            ...item,
-            text: item.groupId === "chemical" ? text : item.text,
-          })),
-        },
-        practice,
-        prompt: "Group the changes.",
-      })),
-    ];
+      practice,
+      prompt: "Group the changes.",
+    }));
 
     for (const content of cases) {
       const activity = drawnScreen({
