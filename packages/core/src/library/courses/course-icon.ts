@@ -37,6 +37,7 @@ export async function drawCourseIcon({
   const { data, provenance } = await generateCourseIcon({
     analytics,
     description: course.description,
+    language: course.language,
     title: course.title,
   });
 
