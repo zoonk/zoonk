@@ -136,10 +136,9 @@ public enum LessonGrading {
         if let controlValue {
           acceptsReading(
             controlValue, expected: expected, tolerance: tolerance,
-            minTolerance: content.minTolerance, places: content.roundedAnswer?.places)
+            places: content.roundedAnswer?.places)
         } else {
-          isNumericAnswerRight(
-            value, expected: expected, tolerance: tolerance, minTolerance: content.minTolerance)
+          isNumericAnswerRight(value, expected: expected, tolerance: tolerance)
         }
       if let readingText {
         return LocalGrade(
@@ -185,25 +184,18 @@ public enum LessonGrading {
 
   public static func acceptsReading(
     _ reading: Double, expected: Double, tolerance: ActivityCheck.Tolerance,
-    minTolerance: ActivityCheck.Tolerance?, places: Int?
+    places: Int?
   ) -> Bool {
-    let value = places.map { roundToPlaces(reading, $0) } ?? reading
-
-    return ([tolerance] + [minTolerance].compactMap { $0 }).contains {
-      isWithin(value, of: expected, tolerance: $0)
-    }
+    isWithin(
+      places.map { roundToPlaces(reading, $0) } ?? reading, of: expected, tolerance: tolerance)
   }
 
-  /// A typed number is right within the check's tolerance, the template's floor the screen
-  /// carries, or rounded to the places the learner typed ("12" for 11.88%), since a check stores no
-  /// precision to hold the learner to.
+  /// A typed number is right within the check's tolerance, or rounded to the places the learner
+  /// typed ("12" for 11.88%), since a check stores no precision to hold the learner to.
   public static func isNumericAnswerRight(
-    _ value: Double, expected: Double, tolerance: ActivityCheck.Tolerance,
-    minTolerance: ActivityCheck.Tolerance?
+    _ value: Double, expected: Double, tolerance: ActivityCheck.Tolerance
   ) -> Bool {
-    let tolerances = [tolerance] + [minTolerance].compactMap { $0 }
-
-    return tolerances.contains { isWithin(value, of: expected, tolerance: $0) }
+    isWithin(value, of: expected, tolerance: tolerance)
       || isRoundedAnswer(value, expected: expected)
   }
 
@@ -221,8 +213,7 @@ public enum LessonGrading {
 
     let keepsGrade = { (places: Int) in
       isNumericAnswerRight(
-        roundToPlaces(value, places), expected: expected, tolerance: tolerance,
-        minTolerance: content.minTolerance) == isCorrect
+        roundToPlaces(value, places), expected: expected, tolerance: tolerance) == isCorrect
     }
 
     if let hint = content.roundedAnswer?.places, keepsGrade(hint) {

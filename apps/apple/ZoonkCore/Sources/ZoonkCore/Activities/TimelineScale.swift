@@ -29,48 +29,32 @@ public struct TimelineFields: Decodable, Hashable, Sendable {
       }
   }
 
-  func hits(_ placements: [TimelineScale.Placement]) -> Set<String> {
-    Set(
-      events.compactMap { event in
-        guard let guess = placements.first(where: { $0.id == event.id })?.year,
-          accepts(guess, for: event)
-        else { return nil }
-        return event.id
-      })
-  }
-
   public static func grade(_ content: ActivityStepContent, answer: ActivityAnswer) -> Bool {
     guard let fields = try? content.fields(as: TimelineFields.self),
       let placements = answer.timelinePlacements, placements.count == fields.events.count
     else { return false }
-    return fields.hits(placements).count == fields.events.count
-  }
-
-  public struct TrackEvent: Identifiable {
-    public let event: Event
-    public let guess: Int
-    public let isRight: Bool?
-
-    public var id: String { event.id }
-    /// An event the learner never placed (or placed on its year) has no guess to compare.
-    public var showsGuess: Bool { guess != event.year }
-  }
-
-  public func trackEvents(
-    placements: [TimelineScale.Placement], answer: ActivityAnswer?, isChecked: Bool
-  ) -> [TrackEvent] {
-    let saved = answer?.timelinePlacements
-    let order = answer?.kind == "order" ? answer?.ids : nil
-    let chronological = events.sorted { $0.year < $1.year }.map(\.id)
-    let marks = saved.map(hits)
-    return events.compactMap { event in
-      let placed = (saved ?? placements).first(where: { $0.id == event.id })?.year
-      guard let guess = placed ?? (isChecked ? event.year : nil) else { return nil }
-      let right =
-        marks?.contains(event.id)
-        ?? order.map { $0.firstIndex(of: event.id) == chronological.firstIndex(of: event.id) }
-      return TrackEvent(event: event, guess: guess, isRight: isChecked ? right : nil)
+    return fields.events.allSatisfy { event in
+      placements.first { $0.id == event.id }.map { fields.accepts($0.year, for: event) } == true
     }
+  }
+
+  public enum Way: Hashable, Sendable {
+    case earlier, later
+  }
+
+  /// How far from its date an event may be put, as a part of the whole line.
+  private static let closeShare = 0.05
+
+  /// Which way to go from a guess that isn't close enough, nil when it is. On a phone a finger can't
+  /// hit a year, so close is right as long as nothing else comes between.
+  public func way(from guess: Int, to event: Event) -> Way? {
+    let others = anchors.map(\.year) + events.filter { $0.id != event.id }.map(\.year)
+    let isBetween = others.contains { $0 > min(guess, event.year) && $0 < max(guess, event.year) }
+    let room = Double(TimelineScale.yearsBetween(start, end)) * Self.closeShare
+    let isClose = Double(TimelineScale.yearsBetween(guess, event.year)) <= room
+
+    if (isClose && !isBetween) || accepts(guess, for: event) { return nil }
+    return guess < event.year ? .later : .earlier
   }
 }
 
@@ -132,9 +116,29 @@ public enum TimelineScale {
     abs(index(second) - index(first))
   }
 
+  /// Where labels go beside a line, each as near its own place as the ones before it allow.
+  public static func spread(_ positions: [Double], gap: Double, top: Double, bottom: Double)
+    -> [Double]
+  {
+    let order = positions.indices.sorted { positions[$0] < positions[$1] }
+    var placed = positions
+    var limit = top
+    for index in order {
+      placed[index] = max(positions[index], limit)
+      limit = placed[index] + gap
+    }
+    limit = bottom
+    for index in order.reversed() {
+      placed[index] = min(placed[index], limit)
+      limit = placed[index] - gap
+    }
+    return placed
+  }
+
   public static func roundedGap(_ gap: Int) -> Int {
     let size = abs(gap)
-    return size < 100 ? size : Int(FactChange.twoDigits(Double(size)))
+    // Two significant digits, as JavaScript's `Number(value.toPrecision(2))`.
+    return size < 100 ? size : Double(String(format: "%.1e", Double(size))).map { Int($0) } ?? size
   }
 
   /// Round year ticks along the axis (main's `yearTicks`). There was no year 0, so the turn of the

@@ -30,49 +30,67 @@ struct RegionPractice: View {
                 if target.ids.contains(region.id) { return .success.opacity(0.4) }
                 if picked.contains(region.id) { return .destructive.opacity(0.2) }
               }
-              return picked.contains(region.id) ? .vizAccent : Color(.foreground).opacity(0.1)
+              guard picked.contains(region.id) else { return Color(.foreground).opacity(0.15) }
+              return isWrong(region.id) ? .destructive.opacity(0.4) : .vizAccent
             }
             for region in geometry.regions {
               let selected = picked.contains(region.id)
               let correct = target.ids.contains(region.id)
               if selected || (context.phase.isChecked && correct) {
                 let color: Color =
-                  context.phase.isChecked ? (correct ? .successText : .destructiveText) : .vizAccent
+                  context.phase.isChecked
+                  ? (correct ? .successText : .destructiveText)
+                  : isWrong(region.id) ? .destructiveText : .vizAccent
                 graphics.stroke(
                   painter.path(region.path), with: .color(color),
                   style: StrokeStyle(lineWidth: 2, lineJoin: .round, dash: selected ? [] : [4, 2]))
               }
             }
           }
-          .accessibilityHidden(true).contentShape(.rect)
+          .contentShape(.rect)
           .onTapGesture { point in
             if let id = BaseMapHit.region(
               at: point, in: geometry, transform: transform, among: Set(labels.keys))
             {
-              change(target.tapping(id, picked: picked))
+              change(target.count == 1 ? [id] : target.tapping(id, picked: picked))
             }
           }.allowsHitTesting(editable)
         }
         .aspectRatio(crop.width / crop.height, contentMode: .fit)
         .frame(
           maxHeight: context.preview
-            ? nil : (context.showsDebrief && target.legend != nil ? 224 : 288)
+            ? nil : (context.showsDebrief && target.legend != nil ? 224 : 384)
         )
         .frame(maxWidth: .infinity)
-        if !context.preview && !context.showsDebrief {
+        // With one area to find, tapping it is the answer, so the list is there for VoiceOver and a
+        // keyboard only.
+        .accessibilityRepresentation {
+          if target.count == 1, !context.showsDebrief {
+            pickers(labels).disabled(!editable)
+          }
+        }
+        if target.count > 1 && !context.preview && !context.showsDebrief {
           pickers(labels).disabled(context.phase.isChecked)
         }
       } else if let resource {
         BaseMapLoad(resource: resource)
       }
-      if context.showsDebrief {
+      if context.showsDebrief, target.legend != nil || Set(picked) != Set(target.ids) {
         RegionResult(baseMapId: baseMapId, target: target, picked: picked)
       }
     }.loads(resource.map { [$0] } ?? [], refreshable: false)
   }
 
+  /// A try that didn't work marks only what isn't it.
+  private func isWrong(_ id: String) -> Bool { context.missed && !target.ids.contains(id) }
+
   private func change(_ ids: [String]) {
-    context.setAnswer(ids.isEmpty ? nil : .selection(ids))
+    let answer = ids.isEmpty ? nil : ActivityAnswer.selection(ids)
+    if context.answersOnTouch, let answer {
+      context.complete(answer)
+    } else {
+      context.setAnswer(answer)
+    }
   }
 
   private func pickers(_ names: [String: String]) -> some View {

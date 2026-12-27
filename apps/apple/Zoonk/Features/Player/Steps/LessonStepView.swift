@@ -77,7 +77,9 @@ struct LessonStepView: View {
       if let drawn = content.drawn, applied == nil {
         DrawnExplanationView(
           drawn: drawn, title: content.title, player: player, part: part,
-          soundsEnabled: store.soundsEnabled)
+          soundsEnabled: store.soundsEnabled, explore: content.explore,
+          isWatched: state.hasPlayed(step.id)
+        ) { store.played(step) }
       } else if let applied {
         ExplanationStepView(step: step, content: content, part: part, applied: applied)
           .environment(store.work(for: applied.changeId, round: 0))
@@ -129,10 +131,13 @@ struct LessonStepView: View {
 
   private var context: LessonStepContext {
     LessonStepContext(
+      problem: step.handsOn?.problem(in: state.steps.values),
       practiceView: state.practiceView,
       lessonId: state.lessonId,
       answer: state.answers[step.id],
-      result: state.results[step.id] ?? (step.id == state.currentStep?.id ? state.missedTry : nil),
+      result: state.results[step.id]
+        ?? (step.id == state.currentStep?.id && step.handsOn == nil ? state.missedTry : nil),
+      missed: step.id == state.currentStep?.id && step.handsOn != nil && state.missedTry != nil,
       isLocked: state.phase != .playing,
       opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
@@ -195,10 +200,14 @@ struct LessonQuestionStepView: View {
 }
 
 struct LessonStepContext {
+  /// What the learner has to know to work on this screen's tool.
+  var problem: String? = nil
   var practiceView: LessonPlace.PracticeView? = nil
   let lessonId: String
   let answer: LessonAnswer?
   let result: LessonStepResult?
+  /// The last try on this screen's tool isn't it, and the learner goes on from it.
+  var missed = false
   let isLocked: Bool
   /// A written answer's field takes focus as its screen opens, unless a notice shows over the
   /// screen: the rising keyboard would scroll it away before the learner reads it.
@@ -322,11 +331,6 @@ struct ExplanationStepView: View {
   let part: LessonStepPart
   var applied: Components.Schemas.AppliedFigure?
 
-  /// A labeled diagram's key means nothing without the picture it labels.
-  private var isExploredPictureLost: Bool {
-    content.explore?.template == "labeledDiagram" && step.image == nil && !step.imagePending
-  }
-
   var body: some View {
     switch part {
     case .screen:
@@ -359,7 +363,7 @@ struct ExplanationStepView: View {
         if isPaneSplit { LessonFigureView(content: applied.content) }
       } else {
         if isPaneSplit { StepMedia(step: step, visual: content.visual, hero: true) }
-        if let explore = content.explore, !isExploredPictureLost {
+        if let explore = content.explore {
           LessonFigureView(content: explore)
         }
       }

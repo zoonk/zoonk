@@ -93,84 +93,22 @@ struct ProgramInputLines: View {
   }
 }
 
-/// A code runner's input, between its code and Run: what the program reads, one line each, which
-/// the learner can change to see what the program does with it.
-struct ProgramInputField: View {
-  @Binding var text: String
-  let isEditable: Bool
-  /// Shown only while the input isn't the activity's; it keeps its room, so nothing moves.
-  let canReset: Bool
-  let isFocused: FocusState<Bool>.Binding
-  let reset: () -> Void
-  let focusedLine: Int?
-
-  @Environment(\.colorSchemeContrast) private var contrast
+/// What somebody using the program types: it's part of the case, so nothing here changes it.
+struct ProgramInputBox: View {
+  let lines: [String]
 
   var body: some View {
     GroupBox {
-      LabeledTextField(text: $text, axis: .vertical) {
-        Text("Input", tableName: "ActivitiesCode", comment: "Label over the lines a program reads")
-      }
-      .focused(isFocused)
-      .typeStyle(.code)
-      .textInputAutocapitalization(.never)
-      .autocorrectionDisabled()
-      .environment(\.layoutDirection, .leftToRight)
-      .disabled(!isEditable)
-      .background(alignment: .topLeading) {
-        VStack(alignment: .leading, spacing: 0) {
-          ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) {
-            index, line in
-            Text(verbatim: line.isEmpty ? " " : line)
-              .typeStyle(.code)
-              .hidden()
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .codeFocus(focusedLine == index + 1)
-          }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-        .allowsHitTesting(false)
-      }
-      .padding(.horizontal, 6)
-      .padding(.vertical, 4)
-      .background(isEditable ? Color.boxBackground : .clear, in: .rect(cornerRadius: Radius.sm))
-      .overlay {
-        if isEditable {
-          RoundedRectangle(cornerRadius: Radius.sm)
-            .strokeBorder(Color.vizAccent.opacity(contrast == .increased ? 1 : 0.4))
+      VStack(alignment: .leading, spacing: 2) {
+        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+          ProgramInputLine(text: line)
+            .typeStyle(.code)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
     } label: {
-      // Reset hangs over the label's row rather than growing it, so the box's label sits where the
-      // code box's does.
       ProgramInputLabel()
-        .accessibilityHidden(true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .trailing) {
-          Button(action: reset) {
-            Label {
-              Text("Reset input", tableName: "ActivitiesCode")
-            } icon: {
-              Image(systemName: "arrow.uturn.backward")
-            }
-          }
-          .buttonStyle(.ghost.endsRow)
-          .controlSize(.small)
-          .opacity(canReset ? 1 : 0)
-          .disabled(!canReset)
-          .accessibilityHidden(!canReset)
-        }
     }
-  }
-}
-
-extension View {
-  func codeFocus(_ active: Bool) -> some View {
-    padding(.horizontal, 6)
-      .background(active ? Color.vizHighlightSoft : .clear, in: .rect(cornerRadius: Radius.sm))
-      .overlay(alignment: .leading) {
-        if active { Rectangle().fill(.vizHighlight).frame(width: 3) }
-      }
-      .padding(.horizontal, -6)
+    .accessibilityElement(children: .combine)
   }
 }

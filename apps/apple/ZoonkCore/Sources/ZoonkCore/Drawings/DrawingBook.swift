@@ -114,5 +114,5 @@ public final class DrawingBook: Sendable {
     }
   }
 
-  private static let leastText = 11.0
+  private static let leastText = 10.0
 }

@@ -51,30 +51,3 @@ extension ActivityExplainLine where Lead == EmptyView {
     self.init(lead: { EmptyView() }, title: title, note: note)
   }
 }
-
-/// A numbered line's number, as main's `w-4` lead.
-struct ActivityExplainNumber: View {
-  let number: Int
-
-  @ScaledMetric(relativeTo: .subheadline) private var width = 16.0
-
-  var body: some View {
-    Text(number, format: .number)
-      .typeStyle(.body.monospacedDigit())
-      .foregroundStyle(.mutedForeground)
-      .frame(minWidth: width, alignment: .leading)
-  }
-}
-
-/// A right or wrong mark before a line.
-struct ActivityExplainMark: View {
-  let isRight: Bool
-
-  var body: some View {
-    Image(systemName: isRight ? "checkmark" : "xmark")
-      .typeStyle(.body.weight(.semibold))
-      .foregroundStyle(isRight ? Color.successText : .destructiveText)
-      .accessibilityLabel(
-        (isRight ? ActivityTileMark.right : .wrong).verdict ?? Text(verbatim: ""))
-  }
-}

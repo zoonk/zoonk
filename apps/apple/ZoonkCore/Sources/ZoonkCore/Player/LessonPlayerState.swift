@@ -126,7 +126,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public private(set) var carriedStepIds: Set<String> = []
   /// A line about the screen in view; it lasts as long as the screen, through its verdict.
   public private(set) var notice: Notice?
-  /// A wrong language answer the learner built stays for one more try, while its verdict shows.
+  /// A wrong language answer the learner built stays for one more try, while its verdict shows. A
+  /// try on a tool that didn't work stays too, as often as it takes, and never counts.
   public private(set) var missedTry: LessonStepResult?
   public var isSelfCorrecting: Bool { missedTry != nil }
   /// After a finish the server refused: each screen it's missing, with why, until it's answered.
@@ -159,6 +160,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private var enteredPractice: Set<String> = []
   public private(set) var drafts: [String: PracticeDraft] = [:]
   public private(set) var practicingAgain = false
+  /// Explanations whose drawing or tool already did its thing.
+  private var played: Set<String> = []
   private var retry: LessonPlace.Retry?
 
   public mutating func keepRetry(from place: LessonPlace) {
@@ -168,17 +171,44 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public var practiceView: LessonPlace.PracticeView? {
     guard let step = currentStep, step.practice != nil else { return nil }
     if phase == .feedback { return .debrief }
-    return practicingAgain || isSecondTry || enteredPractice.contains(step.id) ? .exercise : .bridge
+    return practicingAgain || isSecondTry || enteredPractice.contains(step.id)
+      || !showsPracticeFirst(step) ? .exercise : .bridge
+  }
+
+  /// The view a place keeps: a drawn lesson's endings keep what was tapped, as a practice does.
+  private var keptView: LessonPlace.PracticeView? {
+    guard let step = currentStep, step.drawnBoard != nil else { return practiceView }
+    return results[step.id] == nil ? .exercise : nil
+  }
+
+  public func hasPlayed(_ stepId: String) -> Bool {
+    played.contains(stepId) || passed.contains(stepId)
+  }
+
+  public mutating func play(_ stepId: String) {
+    played.insert(stepId)
+  }
+
+  /// Whether a practice has something to watch or read before the work.
+  private func showsPracticeFirst(_ step: LessonStep) -> Bool {
+    if case .activity(let content) = step.content {
+      content.isShownFirst(in: steps.values)
+    } else {
+      false
+    }
   }
 
   public mutating func startPractice(draft: PracticeDraft? = nil, now: Date = .now) {
-    guard let step = currentStep, let practice = step.practice, phase == .playing else { return }
+    guard let step = currentStep, step.practice != nil || step.drawnBoard != nil,
+      phase == .playing
+    else { return }
     enteredPractice.insert(step.id)
     stepStartedAt = now
     if let draft {
       drafts[step.id] = draft
-      answers[step.id] = draft.answer.map(LessonAnswer.activity)
-      revealed[step.id] = min(practice.hints.count, draft.shown)
+      answers[step.id] =
+        step.handsOn?.answersOnTouch == true ? nil : draft.answer.map(LessonAnswer.activity)
+      revealed[step.id] = min(step.practice?.hints.count ?? 0, draft.shown)
       if draft.shown > 0 { usedHint(on: step.id) }
     }
   }
@@ -189,14 +219,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     if case .activity(let content) = currentStep?.content,
       case .activity(let previous) = showingAttemptInView().currentAnswer
     {
-      if content.template == "fillTable",
-        let expected = showingAttemptInView().currentResult?.expectedPairs,
-        let pairs = previous.pairs
-      {
-        initial = .assignment(pairs.filter { expected[$0.key] == $0.value })
-      } else {
-        initial = content.tool?.retry(previous)
-      }
+      initial = content.tool?.retry(previous)
     }
     practicingAgain = true
     rounds[id] = round
@@ -239,7 +262,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   public mutating func editPractice(work: [String: String]? = nil) {
-    guard practiceView == .exercise, phase == .playing, let id = currentStep?.id
+    guard keptView == .exercise, phase == .playing, let id = currentStep?.id
     else { return }
     let prior = drafts[id]
     let answer: ActivityAnswer? = if case .activity(let value) = answers[id] { value } else { nil }
@@ -328,7 +351,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return false
     }
 
-    if practicingAgain || (practiceView == .exercise && !isSecondTry) { return true }
+    if practicingAgain
+      || (practiceView == .exercise && !isSecondTry && currentStep.map(showsPracticeFirst) == true)
+    {
+      return true
+    }
     return position > 0 && (hasAttempt(at: position - 1) || !isEarlierCopy(position - 1))
   }
 
@@ -405,21 +432,18 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       let id = queue[index]
       guard steps[id]?.practice != nil, queue.firstIndex(of: id) == index else { return [segment] }
       let exercise = exerciseSegments(id, segment)
+      guard steps[id].map(showsPracticeFirst) == true else { return exercise }
       switch segment {
-      case .ahead: return [.ahead] + exercise + [.ahead]
-      case .current:
-        return practiceView == .bridge
-          ? [.current] + exercise.map { _ in .ahead } + [.ahead] : [.done] + exercise + [.ahead]
-      default:
-        return [.done] + exercise
-          + [index == position && phase == .feedback ? .current : .done]
+      case .ahead: return [.ahead] + exercise
+      case .current where practiceView == .bridge: return [.current] + exercise.map { _ in .ahead }
+      default: return [.done] + exercise
       }
     }
     return endsWithMap ? expanded + [mapSegment] : expanded
   }
 
-  /// A practice's exercise is one segment, and a set played on an instrument one for each of its
-  /// parts.
+  /// The work is one segment and its result lands on it, and a set played on an instrument one for
+  /// each of its parts.
   private func exerciseSegments(_ id: String, _ segment: TaskSegment) -> [TaskSegment] {
     guard case .activity(let content) = steps[id]?.content, let score = content.score else {
       return [segment]
@@ -450,8 +474,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     return queue.firstIndex(of: id) == index
       ? passed.contains(id) : firstAttempts[id] != nil && results[id] != nil
   }
-
-  public func isPassed(_ stepId: String) -> Bool { passed.contains(stepId) }
 
   /// After a refused finish, Continue stops only at what the run still needs, except through
   /// "I know this", whose every check counts.
@@ -627,6 +649,13 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     missedTry = nil
   }
 
+  /// The learner is still working on the tool, which says what to change.
+  public mutating func missTry(_ result: LessonStepResult) {
+    guard phase == .playing, currentStep?.handsOn != nil else { return }
+    checkFailed = false
+    missedTry = result
+  }
+
   public var isSecondTry: Bool {
     guard quickCheck == nil, let id = currentStep?.id else { return false }
     return (queue.firstIndex(of: id) ?? position) < position
@@ -666,7 +695,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     notice = nil
     missedTry = nil
-    if practiceView == .exercise && !isSecondTry, let id = currentStep?.id {
+    if practiceView == .exercise && !isSecondTry, currentStep.map(showsPracticeFirst) == true,
+      let id = currentStep?.id
+    {
       enteredPractice.remove(id)
       return
     }
@@ -1180,6 +1211,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     reviewing = hasAttempt(at: newPosition)
     phase = reviewing ? .feedback : .playing
+    // One touch is the whole answer there and was checked at once, so what's left of it is a miss.
+    if !reviewing, steps[id]?.handsOn?.answersOnTouch == true { answers[id] = nil }
     if quickCheck == nil {
       passed.formUnion(queue.prefix(newPosition))
     }
@@ -1653,9 +1686,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       place.draft = previous.draft
       return place
     }
-    if let practiceView, phase != .map {
+    if let keptView, phase != .map {
       place.round = isSecondTry ? 1 : 0
-      place.view = practicingAgain ? .debrief : practiceView
+      place.view = practicingAgain ? .debrief : keptView
       if place.view == .exercise { place.draft = drafts[id] }
     }
     return place
@@ -1678,6 +1711,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
         if let shown = revealed[id] ?? (currentStep?.id == id ? 1 : nil) {
           place.examples.append(.init(shown: shown, stepId: id))
         }
+      case .explanation where played.contains(id):
+        place.examples.append(.init(shown: 1, stepId: id))
       case .typedAnswer where results[id]?.isSampleAnswer == true:
         place.samples.append(id)
       default: break
@@ -1707,6 +1742,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
     for example in place.examples where !protected.contains(example.stepId) {
       let id = example.stepId
+      if steps[id]?.isPlayed == true { played.insert(id) }
       guard case .workedExample(let content) = steps[id]?.content,
         example.shown > 0
       else { continue }

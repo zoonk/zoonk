@@ -9,6 +9,14 @@ public struct DrawingHandWay: Equatable, Sendable {
   /// Several things to tap: standing still over one of them would point at an answer.
   public let isChoice: Bool
 
+  /// From where it stands through two other places of a tool.
+  public init(from first: CGPoint, through second: CGPoint, to last: CGPoint, isChoice: Bool) {
+    self.first = first
+    self.second = second
+    self.last = last
+    self.isChoice = isChoice
+  }
+
   /// A drag both ways from where it stands, where it can go both ways, so neither is the answer.
   /// `handle` is where the hand holds it, which a knob puts away from its middle.
   public init(dragging handle: CGPoint, at place: Double, on track: DrawingTrack) {

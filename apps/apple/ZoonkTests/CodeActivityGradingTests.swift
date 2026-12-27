@@ -19,12 +19,13 @@ struct CodeActivityGradingTests {
     #expect(ActivityRenderer.codeRunner.grade?(content, .output("a  b\n5050")) == false)
   }
 
-  @Test func outputDifferenceMarksTheOriginalSpansInTheFirstChangedLine() {
-    let output = "\n  🧪 First \t\r\n  two!\nOther"
-    let expected = "🧪 First\n  too!\nAnother"
-    let difference = CodeOutputDifference.comparing(output, expected: expected)
-    #expect(difference?.output == 17..<18)
-    #expect(difference?.expected == 11..<12)
+  @Test func aBeginnersQueryMistakesAreSaidPlainly() {
+    func said(_ message: String) -> String { String(QueryError.line(message).characters) }
+
+    #expect(said("no such column: preco") == "No table after FROM has a column called preco.")
+    #expect(said("no such table: venda") == "There’s no table called venda.")
+    #expect(said("near \"FORM\": syntax error") == "The query stops making sense at FORM.")
+    #expect(said("no such function: MEDIAN") == "no such function: MEDIAN")
   }
 
   /// Core compares output byte for byte, so "é" written as one character doesn't match "e" with

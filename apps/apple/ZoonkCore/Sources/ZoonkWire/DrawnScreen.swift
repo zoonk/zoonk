@@ -69,11 +69,25 @@ public struct DrawnTry: Codable, Hashable, Sendable {
   public let surprise: Bool?
 }
 
+/// The tool in the explanation's `explore`, or a rhythm, does its thing by itself, for the learner to
+/// watch or hear.
+public struct ShownTool: Codable, Hashable, Sendable {
+  public struct Rhythm: Codable, Hashable, Sendable {
+    public let pattern: String
+    public let stepsPerBeat, tempo: Int
+  }
+
+  public let text: String
+  public let word, after: String
+  public let rhythm: Rhythm?
+}
+
 /// How an explanation of a drawn lesson is shown and played. A kind this version doesn't know leaves
 /// the screen its own words.
 public enum DrawnExplanation: Codable, Hashable, Sendable {
   case still(DrawnStill)
   case attempt(DrawnTry)
+  case tool(ShownTool)
   case uses(DrawnUses)
   case watch(DrawnWatch)
 
@@ -82,12 +96,13 @@ public enum DrawnExplanation: Codable, Hashable, Sendable {
   }
 
   private enum Kind: String, Codable {
-    case still, `try`, uses, watch
+    case still, tool, `try`, uses, watch
   }
 
   public init(from decoder: any Decoder) throws {
     switch try decoder.container(keyedBy: CodingKeys.self).decode(Kind.self, forKey: .kind) {
     case .still: self = .still(try DrawnStill(from: decoder))
+    case .tool: self = .tool(try ShownTool(from: decoder))
     case .try: self = .attempt(try DrawnTry(from: decoder))
     case .uses: self = .uses(try DrawnUses(from: decoder))
     case .watch: self = .watch(try DrawnWatch(from: decoder))
@@ -101,6 +116,9 @@ public enum DrawnExplanation: Codable, Hashable, Sendable {
     case .still(let still):
       try container.encode(Kind.still, forKey: .kind)
       try still.encode(to: encoder)
+    case .tool(let tool):
+      try container.encode(Kind.tool, forKey: .kind)
+      try tool.encode(to: encoder)
     case .attempt(let attempt):
       try container.encode(Kind.try, forKey: .kind)
       try attempt.encode(to: encoder)

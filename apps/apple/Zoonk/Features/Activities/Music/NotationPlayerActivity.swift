@@ -5,8 +5,8 @@ import SwiftUI
 extension ActivityRenderer {
   static let notationPlayer = ActivityRenderer(
     template: "notationPlayer"
-  ) { _, fields in
-    NotationPlayerCanvas(fields: fields)
+  ) { context, fields in
+    NotationPlayerCanvas(fields: fields, context: context)
   }
 }
 
@@ -30,6 +30,8 @@ final class NotationPlayback {
   }
 
   private(set) var startTime: TimeInterval?
+  /// The tune was heard to its end since it last started.
+  private(set) var isDone = false
   @ObservationIgnored private var events: [Event] = []
   @ObservationIgnored private var finishTask: Task<Void, Never>?
 
@@ -53,6 +55,7 @@ final class NotationPlayback {
     }
 
     let start = soonest + 0.05
+    isDone = false
     audio.play(sounds, on: .piano, from: start)
     self.events = events
     startTime = start
@@ -65,6 +68,7 @@ final class NotationPlayback {
       }
 
       self.startTime = nil
+      self.isDone = true
       self.finishTask = nil
     }
   }
@@ -125,40 +129,41 @@ final class NotationPlayback {
   }
 }
 
+/// A tune written down, its notes lit as they sound. The learner hears it through once and then
+/// answers with it in front of them, hearing it again from the bar.
 private struct NotationPlayerCanvas: View {
-  @ActivityState private var view: NotationPlayerFields.View
-  @ActivityState private var tempo: Int
   @State private var audio = MusicAudio()
   @State private var playback = NotationPlayback()
+  @State private var isHeard = false
 
   let fields: NotationPlayerFields
+  let context: ActivityCanvasContext
   private let tune: ABCTune
 
-  init(fields: NotationPlayerFields) {
+  init(fields: NotationPlayerFields, context: ActivityCanvasContext) {
     self.fields = fields
+    self.context = context
     tune = ABCTune(notation: fields.notation)
-    _view = ActivityState(wrappedValue: fields.view, "view")
-    _tempo = ActivityState(wrappedValue: fields.tempo, "tempo")
+  }
+
+  private var title: String {
+    tune.title ?? String(localized: "Melody", table: "ActivitiesMusic")
   }
 
   var body: some View {
     MusicCanvas(audio: audio) {
-      header
+      if !context.preview {
+        Text(verbatim: [title, tune.composer].compactMap(\.self).joined(separator: " · "))
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
 
       if tune.hasMusic {
-        NotationStaff(tune: tune, showsTab: view == .tab, playback: playback)
+        NotationStaff(tune: tune, showsTab: fields.view == .tab, playback: playback)
           .accessibilityElement()
-          .accessibilityLabel(
-            tune.title
-              ?? String(
-                localized: "Melody", table: "ActivitiesMusic")
-          )
+          .accessibilityLabel(title)
           .accessibilityValue(outlineText)
           .accessibilityAddTraits(.isImage)
-
-        TimelineView(.animation(minimumInterval: 0.1, paused: !playback.isPlaying)) { _ in
-          controls(bar: playback.current(at: CACurrentMediaTime()).map { $0.bar + 1 })
-        }
       } else {
         Text(
           "This music couldn’t be drawn.", tableName: "ActivitiesMusic",
@@ -167,6 +172,27 @@ private struct NotationPlayerCanvas: View {
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
       }
+
+      if context.phase == .explore, tune.hasMusic {
+        MusicSoundButton(
+          title: playback.isPlaying
+            ? Text("Stop", tableName: "ActivitiesMusic")
+            : Text("Play the melody", tableName: "ActivitiesMusic")
+        ) {
+          if playback.isPlaying { playback.stop(audio: audio) } else { play() }
+        }
+      }
+    }
+    .toolShown(
+      context, action: .listen(isBusy: playback.isPlaying),
+      // A tune that can't be drawn has nothing to wait for.
+      isOver: (isHeard && !playback.isPlaying) || !tune.hasMusic,
+      said: tune.hasMusic ? .init(tone: .neutral, word: title, text: tune.composer) : nil,
+      press: play
+    )
+    .toolSound(!context.preview && context.phase == .answering && tune.hasMusic, listen: play)
+    .onChange(of: playback.isDone) { _, isDone in
+      if isDone { isHeard = true }
     }
     .onAppear {
       audio.onInterruption = { playback.stop(audio: audio) }
@@ -177,131 +203,8 @@ private struct NotationPlayerCanvas: View {
     }
   }
 
-  private var header: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .top) {
-        titles
-        Spacer(minLength: 12)
-        viewPicker.fixedSize()
-      }
-
-      VStack(alignment: .leading, spacing: 12) {
-        titles
-        viewPicker
-      }
-    }
-  }
-
-  private var titles: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(
-        tune.title
-          ?? String(
-            localized: "Melody", table: "ActivitiesMusic")
-      )
-      .typeStyle(.body.weight(.semibold))
-
-      if let composer = tune.composer {
-        Text(composer)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-  }
-
-  private var viewPicker: some View {
-    Picker(selection: $view) {
-      Text(
-        "Notes", tableName: "ActivitiesMusic",
-        comment: "Shows the melody as music notes on five lines, rather than numbered guitar frets."
-      )
-      .tag(NotationPlayerFields.View.staff)
-      Text("Guitar frets", tableName: "ActivitiesMusic")
-        .tag(NotationPlayerFields.View.tab)
-    } label: {
-      Text(
-        "Show the music as", tableName: "ActivitiesMusic")
-    }
-    .pickerStyle(.segmented)
-    .onChange(of: view) { playback.stop(audio: audio) }
-  }
-
-  @ViewBuilder
-  private func controls(bar: Int?) -> some View {
-    let bars = tune.outline.count
-
-    let transport = HStack(spacing: 12) {
-      Button {
-        if playback.isPlaying {
-          playback.stop(audio: audio)
-        } else {
-          playback.play(tune, bpm: tempo, audio: audio)
-        }
-      } label: {
-        Label {
-          playback.isPlaying
-            ? Text("Stop", tableName: "ActivitiesMusic")
-            : Text(
-              "Play the melody", tableName: "ActivitiesMusic")
-        } icon: {
-          Image(systemName: playback.isPlaying ? "stop.fill" : "play.fill")
-        }
-        .labelStyle(.iconOnly)
-      }
-      .buttonStyle(.outline.icon)
-      .controlSize(.large)
-
-      VStack(alignment: .leading, spacing: 6) {
-        Meter(value: Double(bar ?? 0), total: Double(max(bars, 1)), fill: .vizSecondary)
-          .accessibilityHidden(true)
-
-        Group {
-          if let bar {
-            Text(
-              "Bar \(bar) of \(bars)", tableName: "ActivitiesMusic")
-          } else {
-            Text(
-              "\(bars) bars", tableName: "ActivitiesMusic", comment: "How many bars the melody has")
-          }
-        }
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-      }
-    }
-
-    let options = Picker(selection: $tempo) {
-      ForEach(ABCTune.practiceTempos(fields.tempo), id: \.self) { option in
-        Text(
-          "\(option) beats/min", tableName: "ActivitiesMusic"
-        )
-        .tag(option)
-      }
-    } label: {
-      Text("Tempo", tableName: "ActivitiesMusic")
-    }
-
-    let tempoPicker = Menu {
-      options.pickerStyle(.inline)
-    } label: {
-      Text("\(tempo) beats/min", tableName: "ActivitiesMusic")
-        .fixedSize(horizontal: false, vertical: true)
-        .disclosureSelect()
-    }
-    .buttonStyle(.outline)
-    .accessibilityRepresentation { options }
-    .onChange(of: tempo) { playback.stop(audio: audio) }
-
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 12) {
-        transport
-        tempoPicker.fixedSize()
-      }
-
-      VStack(alignment: .leading, spacing: 12) {
-        transport
-        tempoPicker
-      }
-    }
+  private func play() {
+    playback.play(tune, bpm: fields.tempo, audio: audio)
   }
 
   private var outlineText: String {

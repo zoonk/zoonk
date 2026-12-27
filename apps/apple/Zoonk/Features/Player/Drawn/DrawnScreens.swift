@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Icons with a word each, over the lesson's first words.
 struct DrawnOpeningPictures: View {
-  @Environment(\.drawingStage) private var stage
+  @Environment(\.lessonIcons) private var icons
 
   let opening: DrawnOpening
 
@@ -10,7 +10,7 @@ struct DrawnOpeningPictures: View {
     HStack(alignment: .top, spacing: 12) {
       ForEach(Array(opening.pictures.enumerated()), id: \.offset) { _, picture in
         VStack(spacing: 8) {
-          DrawnIcon(icon: stage?.book.icons[picture.icon], size: 64)
+          DrawnIcon(icon: icons[picture.icon] ?? nil, size: 64)
           Text(verbatim: picture.label)
             .typeStyle(.body.weight(.semibold))
             .foregroundStyle(Color(.foreground))
@@ -58,7 +58,7 @@ struct DrawnIcon: View {
 }
 
 struct DrawnUsesRows: View {
-  @Environment(\.drawingStage) private var stage
+  @Environment(\.lessonIcons) private var icons
 
   let uses: DrawnUses
 
@@ -66,7 +66,7 @@ struct DrawnUsesRows: View {
     DividedRows {
       ForEach(Array(uses.rows.enumerated()), id: \.offset) { _, row in
         HStack(spacing: 12) {
-          DrawnIcon(icon: stage?.book.icons[row.icon], size: 44)
+          DrawnIcon(icon: icons[row.icon] ?? nil, size: 44)
 
           VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: row.name)
@@ -94,13 +94,17 @@ struct DrawnExplanationView: View {
   let player: DrawnPlayer?
   let part: LessonStepPart
   let soundsEnabled: Bool
+  /// The tool a screen of the lesson's own shows, and whether it did.
+  let explore: ActivityExploreContent?
+  let isWatched: Bool
+  let watched: @MainActor () -> Void
 
   var body: some View {
     switch part {
     case .screen:
-      if !isPaneSplit, !isUses { drawing }
+      if !isPaneSplit, !isUnderWords { drawing }
       words
-      if !isPaneSplit, isUses { drawing }
+      if !isPaneSplit, isUnderWords { drawing }
     case .turn:
       if isPaneSplit { drawing }
     }
@@ -113,41 +117,54 @@ struct DrawnExplanationView: View {
       case .still(let still): title ?? still.text
       case .watch(let watch): title ?? watch.text
       case .attempt(let attempt): attempt.ask
+      case .tool(let tool): title ?? tool.text
       }
     return LessonRichText.spoken(words)
   }
 
-  private var isUses: Bool {
-    if case .uses = drawn { true } else { false }
+  private var isUnderWords: Bool {
+    switch drawn {
+    case .tool, .uses: true
+    case .attempt, .still, .watch: false
+    }
   }
 
   @ViewBuilder
   private var drawing: some View {
-    if let stage {
-      switch drawn {
-      case .uses(let uses):
-        DrawnUsesRows(uses: uses)
-      case .still(let still):
-        DrawingView(
-          stage: stage, place: still.place, marks: Set(still.marks), look: still.look, name: name
+    switch drawn {
+    case .uses(let uses):
+      DrawnUsesRows(uses: uses)
+    case .tool(let tool):
+      ShownToolView(tool: tool, explore: explore, isDone: isWatched, onDone: watched)
+    case .attempt, .still, .watch:
+      if let stage { picture(on: stage) }
+    }
+  }
+
+  @ViewBuilder
+  private func picture(on stage: DrawingStage) -> some View {
+    switch drawn {
+    case .still(let still):
+      DrawingView(
+        stage: stage, place: still.place, marks: Set(still.marks), look: still.look, name: name
+      )
+      .drawnGround(isTouched: false)
+    case .watch, .attempt:
+      if let player {
+        PlayedDrawing(
+          stage: stage, player: player, name: name, soundsEnabled: soundsEnabled
         )
-        .drawnGround(isTouched: false)
-      case .watch, .attempt:
-        if let player {
-          PlayedDrawing(
-            stage: stage, player: player, name: name, soundsEnabled: soundsEnabled
-          )
-          .drawnGround(isTouched: player.isTouched)
-          .contentShape(.rect)
-          .onTapGesture {
-            if case .watch = drawn {
-              player.press(soundsEnabled: soundsEnabled)
-            } else {
-              player.pointAtButton()
-            }
+        .drawnGround(isTouched: player.isTouched)
+        .contentShape(.rect)
+        .onTapGesture {
+          if case .watch = drawn {
+            player.press(soundsEnabled: soundsEnabled)
+          } else {
+            player.pointAtButton()
           }
         }
       }
+    case .tool, .uses: EmptyView()
     }
   }
 
@@ -157,6 +174,7 @@ struct DrawnExplanationView: View {
     case .uses(let uses): told(uses.text)
     case .still(let still): told(still.text)
     case .watch(let watch): told(watch.text)
+    case .tool(let tool): told(tool.text)
     case .attempt(let attempt): DrawnTask(text: attempt.text, ask: attempt.ask)
     }
   }
@@ -164,6 +182,44 @@ struct DrawnExplanationView: View {
   private func told(_ text: String) -> some View {
     LessonScreenText(title: title, text: text, marks: nil)
       .typeStyle(.lessonText)
+  }
+}
+
+/// They read what's about to happen, press, and the tool does it. Why comes only once it's over.
+private struct ShownToolView: View {
+  @Environment(\.activityRenderers) private var renderers
+
+  let tool: ShownTool
+  let explore: ActivityExploreContent?
+  let isDone: Bool
+  let onDone: @MainActor () -> Void
+
+  var body: some View {
+    if let content = tool.rhythm.map(Self.rhythm) ?? explore.map({ ($0.template, $0.payload) }),
+      let renderer = renderers.renderer(for: content.0)
+    {
+      renderer.canvas(
+        ActivityCanvasContext(
+          preview: true,
+          shown: ShownWords(word: tool.word, line: tool.after, isDone: isDone, onDone: onDone),
+          template: content.0, payload: content.1, check: nil, phase: .answering, answer: nil,
+          setAnswer: { _ in }, complete: { _ in }, data: explore?.data,
+          codeLanguage: explore?.codeLanguage))
+    }
+  }
+
+  /// Nobody taps a rhythm that's only heard, so how close a tap has to be says nothing.
+  private static func rhythm(_ heard: ShownTool.Rhythm) -> (String, JSONValue) {
+    (
+      "rhythmTapper",
+      .object([
+        "fields": .object([
+          "pattern": .string(heard.pattern), "rounds": .number(1),
+          "stepsPerBeat": .number(Double(heard.stepsPerBeat)),
+          "tempo": .number(Double(heard.tempo)), "toleranceMs": .number(0),
+        ])
+      ])
+    )
   }
 }
 
@@ -198,21 +254,7 @@ struct DrawnResult: View {
         EmptyView()
       } action: {
         if let seeAgain {
-          Button(action: seeAgain) {
-            Image(systemName: "arrow.counterclockwise")
-              .typeStyle(.reading.weight(.medium).symbol())
-              .foregroundStyle(Color(.foreground))
-              .contentShape(MinimumHitArea())
-          }
-          .buttonStyle(.plain)
-          .disabled(isRunning)
-          .opacity(isRunning ? 0.4 : 1)
-          .accessibilityLabel(
-            Text(
-              "See it again", tableName: "Player",
-              comment:
-                "VoiceOver name of the replay icon beside what came out of a lesson's drawing: it moves once more, slower."
-            ))
+          SeeAgainButton(isRunning: isRunning, action: seeAgain)
         }
       }
 

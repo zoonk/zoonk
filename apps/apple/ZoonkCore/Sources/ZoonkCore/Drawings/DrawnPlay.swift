@@ -150,7 +150,19 @@ public struct DrawnPlacing: Equatable, Sendable {
   public private(set) var tried: [String] = []
   private var firstTaps: [String: String] = [:]
 
-  public init(_ board: DrawnBoard, fields: CategorizeFields, isDone: Bool = false) {
+  /// What a draft keeps of it, as main writes it.
+  private struct Progress: Codable {
+    let firstTaps: [String: String]
+    let landed: Int
+    let tried: [String]
+  }
+
+  public static let draftKey = "board"
+
+  /// `saved`: what was tapped before the learner left halfway, from the draft.
+  public init(
+    _ board: DrawnBoard, fields: CategorizeFields, isDone: Bool = false, saved: String? = nil
+  ) {
     situations = board.asks.compactMap { ask in
       fields.items.first { $0.id == ask.itemId }.map {
         Situation(
@@ -159,6 +171,24 @@ public struct DrawnPlacing: Equatable, Sendable {
       }
     }
     landed = isDone ? situations.count : 0
+
+    if !isDone, let saved,
+      let progress = try? JSONDecoder().decode(Progress.self, from: Data(saved.utf8)),
+      (0...situations.count).contains(progress.landed)
+    {
+      landed = progress.landed
+      tried = progress.tried
+      firstTaps = progress.firstTaps
+    }
+  }
+
+  public var draft: [String: String] {
+    let progress = Progress(firstTaps: firstTaps, landed: landed, tried: tried)
+    // The same taps always read the same, so a place saves only when something changed.
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    guard let data = try? encoder.encode(progress) else { return [:] }
+    return [Self.draftKey: String(decoding: data, as: UTF8.self)]
   }
 
   public var inHand: Situation? {

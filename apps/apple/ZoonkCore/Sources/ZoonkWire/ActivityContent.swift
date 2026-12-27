@@ -21,7 +21,6 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public let payload: JSONValue
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var offersSolution = false
-  public internal(set) var minTolerance: ActivityCheck.Tolerance?
   public internal(set) var roundedAnswer: ActivityRoundedAnswer?
   public internal(set) var baseMap: ActivityBaseMap?
   public internal(set) var codeLanguage: CodeLanguageDescriptor?

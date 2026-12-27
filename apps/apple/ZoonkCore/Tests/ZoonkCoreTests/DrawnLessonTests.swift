@@ -47,7 +47,7 @@ struct DrawnLessonTests {
       case .attempt(let attempt):
         #expect(finish(attempt, on: book), "\(attempt.ask) has no way to its end")
         played.insert("try")
-      case nil: break
+      case .tool, nil: break
       }
 
       if case .activity(let content) = step.content, let board = content.drawn {
@@ -138,6 +138,67 @@ struct DrawnLessonTests {
     #expect(answer.pairs?[first.id] == wrong)
     #expect(isRight(answer, in: step) == false)
     #expect(!step.isRetried, "nothing asks it again at the lesson's end")
+  }
+
+  /// The state after leaving halfway: only what the place says, as the server hands it back.
+  private func reopened(_ state: LessonPlayerState, steps: [LessonStep]) throws
+    -> LessonPlayerState
+  {
+    let place = try JSONEncoder().encode(try #require(state.place()))
+    var reopened = LessonPlayerState(lessonId: "lesson", steps: steps)
+    reopened.resume(from: [], place: try JSONDecoder().decode(LessonPlace.self, from: place))
+    return reopened
+  }
+
+  @Test func aBoardLeftHalfwayKeepsItsFirstTapsAndPlace() throws {
+    let given = try board()
+    let step = given.step
+    var placing = given.placing
+    let first = try #require(placing.inHand)
+    let wrong = try #require(placing.situations.first { $0.groupId != first.groupId }).groupId
+    _ = placing.tap(wrong)
+    _ = placing.tap(first.groupId)
+    let second = try #require(placing.inHand)
+    let alsoWrong = try #require(placing.situations.first { $0.groupId != second.groupId }).groupId
+    _ = placing.tap(alsoWrong)
+
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    state.editPractice(work: placing.draft)
+    let draft = try #require(try reopened(state, steps: [step]).drafts[step.id])
+
+    guard case .activity(let content) = step.content else { return }
+    var again = DrawnPlacing(
+      try #require(content.drawn), fields: try content.fields(),
+      saved: draft.work[DrawnPlacing.draftKey])
+    #expect(again == placing)
+    while let situation = again.inHand { _ = again.tap(situation.groupId) }
+    #expect(again.answer?.pairs?[first.id] == wrong, "the miss still counts")
+    #expect(again.answer?.pairs?[second.id] == alsoWrong)
+  }
+
+  @Test func aBoardReadsWhatWebKept() throws {
+    let given = try board()
+    guard case .activity(let content) = given.step.content else { return }
+    let first = try #require(given.placing.inHand)
+    let web = #"{"firstTaps":{"\#(first.id)":"other"},"landed":1,"tried":[]}"#
+    let board = try #require(content.drawn)
+    let placing = DrawnPlacing(board, fields: try content.fields(), saved: web)
+    #expect(placing.landed == 1)
+    #expect(placing.inHand == given.placing.situations[1])
+
+    let broken = DrawnPlacing(
+      board, fields: try content.fields(), saved: #"{"firstTaps":{},"landed":99,"tried":[]}"#)
+    #expect(broken.landed == 0)
+  }
+
+  @Test func aDrawingPlayedBeforeLeavingOpensFinished() throws {
+    let lesson = try SentLesson.named(SentLesson.names[0])
+    let watch = try #require(
+      lesson.steps.first { if case .watch = $0.drawnExplanation { true } else { false } })
+    var state = LessonPlayerState(lessonId: "lesson", steps: [watch])
+    #expect(!state.hasPlayed(watch.id))
+    state.play(watch.id)
+    #expect(try reopened(state, steps: [watch]).hasPlayed(watch.id))
   }
 
   @Test func aBoardWithOneMissedFirstTapIsAlmostRightAndCountsTheRest() throws {

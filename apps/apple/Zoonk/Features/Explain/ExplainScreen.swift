@@ -77,7 +77,8 @@ private struct ExplanationView: View {
         lessonId: lesson.id,
         host: LessonHost(
           title: explanation.title, steps: lesson.steps,
-          drawing: lesson.drawing?.value1.wrappedValue),
+          drawing: lesson.drawing?.value1.wrappedValue,
+          icons: lesson.icons?.additionalProperties.lessonIcons),
         ending: ending)
     } else {
       NavigationStack {

@@ -101,4 +101,6 @@ final class DrawingStage {
 extension EnvironmentValues {
   /// What the lesson's drawn screens and its map are drawn from. Nil in every other lesson.
   @Entry var drawingStage: DrawingStage?
+  /// The icons the lesson's screens name, its drawing's or its own.
+  @Entry var lessonIcons: [String: LessonIcon?] = [:]
 }

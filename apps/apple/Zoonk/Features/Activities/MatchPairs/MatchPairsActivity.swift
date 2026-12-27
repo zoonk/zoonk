@@ -24,6 +24,8 @@ extension MatchPairs {
       else { return nil }
       return MatchTry(left: left, right: right)
     }
+    // With none, there's nothing for Explain to add to the bar.
+    guard !misses.isEmpty else { return nil }
 
     return MatchMisses(misses) { card in
       let cards = card.side == .left ? columns.left : columns.right
@@ -40,7 +42,7 @@ private struct MatchPairsCanvas: View {
   @ActivityState private var board: MatchPairs.Board
   private var progress: MatchPairs.Progress { board.progress(fields) }
   @ActivityState("picking") private var picking = MatchPicking()
-  @ActivityState("missNote") private var missNote: String? = nil
+  @State private var missNote: ToolInBar.Said?
 
   init(fields: MatchPairsFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -67,14 +69,26 @@ private struct MatchPairsCanvas: View {
       }
       .practiceProgress(progress.matched.count, failed: !progress.misses.isEmpty)
       .matchBoardFeedback(
-        $picking, locked: progress.matched.count, isPlaying: !context.phase.isChecked)
-
-      if !context.phase.isChecked, let missNote {
-        // Each miss's own note, so it comes into sight under a tall board as the verdict does.
-        MissNote(explanation: missNote)
-          .id(picking.missCount)
+        $picking, locked: progress.matched.count, isPlaying: !context.phase.isChecked
+      )
+      .overlay {
+        if showsHand {
+          GeometryReader { box in
+            // One card on the left, then one on the right.
+            ToolHand(
+              through: [.zero, CGPoint(x: box.size.width * 0.52, y: 60)], isChoice: true
+            )
+            .offset(x: box.size.width / 4, y: 32)
+          }
+        }
       }
     }
+    .toolSaid(context.phase == .answering ? missNote : nil)
+  }
+
+  private var showsHand: Bool {
+    context.phase == .answering && progress.matched.isEmpty && progress.misses.isEmpty
+      && picking.selected == nil
   }
 
   private func solvedRows(_ columns: (left: [MatchCard], right: [MatchCard])) -> [MatchTry] {
@@ -138,7 +152,10 @@ private struct MatchPairsCanvas: View {
     let next = MatchPairs.recordTry(progress, left: left, right: right)
     board = MatchPairs.Board(next, fields: fields)
 
-    if let answer = MatchPairs.answer(pairIds: pairIds, progress: next) {
+    // In a practice, a pair tried on the way to the right one is no mistake.
+    let kept = context.isPractice ? MatchPairs.Progress(matched: next.matched) : next
+
+    if let answer = MatchPairs.answer(pairIds: pairIds, progress: kept) {
       context.complete(answer)
     } else {
       context.setAnswer(nil)
@@ -155,7 +172,9 @@ private struct MatchPairsCanvas: View {
     }
 
     let explanation = right.why ?? left.why
-    missNote = explanation
+    var said = ToolInBar.Said(text: explanation ?? context.lastHint)
+    said.attempt = picking.missCount
+    missNote = said
 
     announcePolitely(
       [
