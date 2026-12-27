@@ -7,19 +7,9 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "VN-QMl"
-msgid "Before and after"
-msgstr "Before and after"
-
-#: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
 msgstr "Ear training"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "a2AaWv"
-msgid "Predict first"
-msgstr "Predict first"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "S-w423"
@@ -72,7 +62,6 @@ msgid "Move the slider to guess"
 msgstr "Move the slider to guess"
 
 #: src/activities/_components/activity-guess-scale.tsx
-#: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "09XKt8"
 msgid "Your guess: {value}"
 msgstr "Your guess: {value}"
@@ -342,8 +331,6 @@ msgid "Try again"
 msgstr "Try again"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-#: src/activities/random-simulation/chance-simulation.tsx
-#: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "zG-cZG"
 msgid "Run again"
 msgstr "Run again"
@@ -514,31 +501,6 @@ msgctxt "fx99AL"
 msgid "Weak"
 msgstr "Weak"
 
-#: src/activities/before-after/before-after-activity.tsx
-msgctxt "yZD_N2"
-msgid "Show after: {label}"
-msgstr "Show after: {label}"
-
-#: src/activities/before-after/before-after-activity.tsx
-msgctxt "psZS5m"
-msgid "The after state is hidden until you show it."
-msgstr "The after state is hidden until you show it."
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "bnMqMr"
-msgid "No change"
-msgstr "No change"
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "r8-bX1"
-msgid "{times} times less"
-msgstr "{times} times less"
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "8JMvOf"
-msgid "{times} times more"
-msgstr "{times} times more"
-
 #: src/activities/board/board-activity.tsx
 msgctxt "PfW4AI"
 msgid "No limit"
@@ -642,7 +604,6 @@ msgstr "{sorted} of {total} sorted"
 
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-#: src/activities/molecule-builder/molecule-palette.tsx
 #: src/activities/sketch/sketch-activity.tsx
 #: src/questions/teaching-decision.tsx
 msgctxt "JkS37H"
@@ -1008,97 +969,6 @@ msgctxt "lv9wls"
 msgid "You said {guess}; it was {traced}."
 msgstr "You said {guess}; it was {traced}."
 
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "j4PT7S"
-msgid "A Punnett square for {trait}: {rowParent} ({rowAlleles}) down the side, {columnParent} ({columnAlleles}) across the top."
-msgstr "A Punnett square for {trait}: {rowParent} ({rowAlleles}) down the side, {columnParent} ({columnAlleles}) across the top."
-
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "BcBYIY"
-msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their sum."
-msgstr "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their sum."
-
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "7MYSHq"
-msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their product."
-msgstr "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their product."
-
-#: src/activities/combination-grid/grid-board.tsx
-msgctxt "_RHUYG"
-msgid "Square {number}, {row} and {column}: empty"
-msgstr "Square {number}, {row} and {column}: empty"
-
-#: src/activities/combination-grid/grid-board.tsx
-msgctxt "Sb4hnT"
-msgid "Square {number}, {row} and {column}:"
-msgstr "Square {number}, {row} and {column}:"
-
-#. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "gws3gs"
-msgid "Squares showing {what}: {count} of {total}"
-msgstr "Squares showing {what}: {count} of {total}"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "d2pFBx"
-msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
-msgstr "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "7Pftj-"
-msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
-msgstr "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "hyp4AH"
-msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-msgstr "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "mLazZP"
-msgid "What goes in the highlighted square?"
-msgstr "What goes in the highlighted square?"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "TJEE64"
-msgid "{label} from {from} to {to}"
-msgstr "{label} from {from} to {to}"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "wx9-Xu"
-msgid "{value}. {share} between the handles."
-msgstr "{value}. {share} between the handles."
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "SCf2os"
-msgid "{from} to {to}: {share}"
-msgstr "{from} to {to}: {share}"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "qN0b5S"
-msgid "Lower handle"
-msgstr "Lower handle"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "pxrrIb"
-msgid "Upper handle"
-msgstr "Upper handle"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "9q43yq"
-msgid "A bell curve of {label}, with an average of {mean} and a standard deviation of {sd}."
-msgstr "A bell curve of {label}, with an average of {mean} and a standard deviation of {sd}."
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "S22MUG"
-msgid "A flat distribution of {label}, from {min} to {max}."
-msgstr "A flat distribution of {label}, from {min} to {max}."
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "ev_E2X"
-msgid "{between} of values fall between {from} and {to}, {below} below and {above} above."
-msgstr "{between} of values fall between {from} and {to}, {below} below and {above} above."
-
 #. A worked answer's wrong step, read with its correction once checked.
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "UPlDiJ"
@@ -1303,61 +1173,6 @@ msgstr "Hear your notes"
 msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
 msgstr "The sound plays: {notes}"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "6KJB-Z"
-msgid "Spot {number}: empty"
-msgstr "Spot {number}: empty"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "uAzl00"
-msgid "Spot {number}:"
-msgstr "Spot {number}:"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "uilHxe"
-msgid "Pick a name"
-msgstr "Pick a name"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "vjLo-k"
-msgid "Spots to label"
-msgstr "Spots to label"
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "dD2kns"
-msgid "{name} on spot {number}."
-msgstr "{name} on spot {number}."
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "VD3fTF"
-msgid "{name} taken off."
-msgstr "{name} taken off."
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "0zsZYj"
-msgid "{count, plural, one {# numbered spot} other {# numbered spots}} on the picture to label."
-msgstr "{count, plural, one {# numbered spot} other {# numbered spots}} on the picture to label."
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "iHn5yd"
-msgid "What each number shows"
-msgstr "What each number shows"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "jG0-gv"
-msgid "Put {name} on spot {number}"
-msgstr "Put {name} on spot {number}"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "bBwSdi"
-msgid "Names left over"
-msgstr "Names left over"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "vhw8-j"
-msgid "Names"
-msgstr "Names"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "D4Ki1f"
@@ -1648,195 +1463,6 @@ msgstr "Cards to match"
 msgctxt "jih4mf"
 msgid "Two columns of cards. Pick a card on the left and one on the right to match them. {matched, plural, one {# of {total} pairs matched.} other {# of {total} pairs matched.}}"
 msgstr "Two columns of cards. Pick a card on the left and one on the right to match them. {matched, plural, one {# of {total} pairs matched.} other {# of {total} pairs matched.}}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "G7a_3q"
-msgid "Added {atom}, bonded to {other}."
-msgstr "Added {atom}, bonded to {other}."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "x3mtzT"
-msgid "Added {atom}."
-msgstr "Added {atom}."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "RawBHj"
-msgid "{first} and {second}: {order, select, 0 {no bond} 1 {single bond} 2 {double bond} other {triple bond}}."
-msgstr "{first} and {second}: {order, select, 0 {no bond} 1 {single bond} 2 {double bond} other {triple bond}}."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "3L4fbp"
-msgid "Removed {atom}."
-msgstr "Removed {atom}."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "W-k6u9"
-msgid "Undone."
-msgstr "Undone."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "phXGea"
-msgid "Nothing selected."
-msgstr "Nothing selected."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "ymqUu2"
-msgid "{atom}: {used} of {valence, plural, =0 {# bonds} one {# bond} other {# bonds}}"
-msgstr "{atom}: {used} of {valence, plural, =0 {# bonds} one {# bond} other {# bonds}}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "thePhu"
-msgid "Built: {formula}"
-msgstr "Built: {formula}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "18z35m"
-msgid "Build {formula}."
-msgstr "Build {formula}."
-
-#. A complete sentence before the explanation of how to count chemical bonds.
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "lzIF3c"
-msgid "{count, plural, one {# bond} other {# bonds}} in all."
-msgstr "{count, plural, one {# bond} other {# bonds}} in all."
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "xDfjsm"
-msgid "A double bond counts as two."
-msgstr "A double bond counts as two."
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "zER9kZ"
-msgid "A triple bond counts as three."
-msgstr "A triple bond counts as three."
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "ggyvec"
-msgid "One correct build"
-msgstr "One correct build"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "oSYNbz"
-msgid "Add {element} bonded to {atom}"
-msgstr "Add {element} bonded to {atom}"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "MhVZ12"
-msgid "Add {element}"
-msgstr "Add {element}"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "_J8B0_"
-msgid "{count, plural, one {# bond} other {# bonds}}"
-msgstr "{count, plural, one {# bond} other {# bonds}}"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "MRYE3Y"
-msgid "Remove {atom}"
-msgstr "Remove {atom}"
-
-#. [activity-remove] Button that removes the atom the learner selected from the molecule.
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "removeSelectedAtom"
-msgid "Remove"
-msgstr "Remove"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "zL2gBh"
-msgid "{atom} has more bonds than it can make."
-msgstr "{atom} has more bonds than it can make."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "8TlLXe"
-msgid "{count, plural, one {# atom has open bonds, shown as dots.} other {# atoms have open bonds, shown as dots.}}"
-msgstr "{count, plural, one {# atom has open bonds, shown as dots.} other {# atoms have open bonds, shown as dots.}}"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "htSBqW"
-msgid "Every atom has all its bonds."
-msgstr "Every atom has all its bonds."
-
-#. [joined-parts] Joins an element name and the atom’s number for screen readers.
-#: src/activities/molecule-builder/use-atom-name.ts
-msgctxt "8ALT9p"
-msgid "{element} {number}"
-msgstr "{element} {number}"
-
-#: src/activities/molecule-builder/use-build-description.ts
-msgctxt "pVG8IV"
-msgid "{first} and {second}: {order, select, 1 {single bond} 2 {double bond} other {triple bond}}."
-msgstr "{first} and {second}: {order, select, 1 {single bond} 2 {double bond} other {triple bond}}."
-
-#: src/activities/molecule-builder/use-build-description.ts
-msgctxt "VIEuKo"
-msgid "{atom} has no bonds."
-msgstr "{atom} has no bonds."
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "IyXmna"
-msgid "Boron"
-msgstr "Boron"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "0i6tFd"
-msgid "Bromine"
-msgstr "Bromine"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "oBR6YY"
-msgid "Carbon"
-msgstr "Carbon"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "ule0K-"
-msgid "Chlorine"
-msgstr "Chlorine"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "8zOVxp"
-msgid "Fluorine"
-msgstr "Fluorine"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "cBq_zm"
-msgid "Hydrogen"
-msgstr "Hydrogen"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "MqmSl1"
-msgid "Iodine"
-msgstr "Iodine"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "NY_YEb"
-msgid "Nitrogen"
-msgstr "Nitrogen"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "qq2-hP"
-msgid "Oxygen"
-msgstr "Oxygen"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "lkL2yd"
-msgid "Phosphorus"
-msgstr "Phosphorus"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "vmhThM"
-msgid "Sulfur"
-msgstr "Sulfur"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "iHeHi6"
-msgid "Silicon"
-msgstr "Silicon"
 
 #. Shows the melody as music notes on five lines, rather than numbered guitar frets.
 #: src/activities/notation-player/notation-options.tsx
@@ -2356,99 +1982,6 @@ msgstr "The right order"
 msgctxt "NI6DvQ"
 msgid "You had it at {position}"
 msgstr "You had it at {position}"
-
-#. [chart-label] Chart label for trials in which the event occurred.
-#: src/activities/random-simulation/chance-charts.tsx
-msgctxt "simulationYes"
-msgid "Yes"
-msgstr "Yes"
-
-#. [chart-label] Chart label for trials in which the event did not occur.
-#: src/activities/random-simulation/chance-charts.tsx
-msgctxt "simulationNo"
-msgid "No"
-msgstr "No"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "YuYZWw"
-msgid "{runs} runs of {trial}"
-msgstr "{runs} runs of {trial}"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "k2RxOi"
-msgid "The exact chance is {exact}."
-msgstr "The exact chance is {exact}."
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "b8C_tk"
-msgid "Pick your guess, then check it to run the simulation."
-msgstr "Pick your guess, then check it to run the simulation."
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "0xVUIe"
-msgid "{runs}: {hit} came up in {share} of them."
-msgstr "{runs}: {hit} came up in {share} of them."
-
-#: src/activities/random-simulation/random-simulation-explain.tsx
-msgctxt "FwKyO_"
-msgid "What the math says"
-msgstr "What the math says"
-
-#: src/activities/random-simulation/random-simulation-explain.tsx
-msgctxt "FHcnng"
-msgid "From {smallest} to {largest}, the margin shrinks to {share} of its size."
-msgstr "From {smallest} to {largest}, the margin shrinks to {share} of its size."
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "S9tzzs"
-msgid "Sample size"
-msgstr "Sample size"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "igq63s"
-msgid "{runs} samples of {size} from {population}. The true value is {truth}; 95% of samples landed between {from} and {to}."
-msgstr "{runs} samples of {size} from {population}. The true value is {truth}; 95% of samples landed between {from} and {to}."
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "k4Y2Ej"
-msgid "95% of samples land within"
-msgstr "95% of samples land within"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "tXYVJd"
-msgid "{from} to {to}"
-msgstr "{from} to {to}"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "Dv2Fkx"
-msgid "True value: {value}"
-msgstr "True value: {value}"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "TFz_E5"
-msgid "{size}. 95% of samples within {margin}."
-msgstr "{size}. 95% of samples within {margin}."
-
-#. {size} is how many items each sample has.
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "GvL6oK"
-msgid "{runs} samples of {size}"
-msgstr "{runs} samples of {size}"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "-Dxr5R"
-msgid "Running {count} of {runs}…"
-msgstr "Running {count} of {runs}…"
-
-#: src/activities/random-simulation/use-sampling-format.ts
-msgctxt "vUQRu0"
-msgid "±{value} {count, plural, =0 {points} one {point} other {points}}"
-msgstr "±{value} {count, plural, =0 {points} one {point} other {points}}"
-
-#: src/activities/random-simulation/use-sampling-format.ts
-msgctxt "_dayPZ"
-msgid "±{value}"
-msgstr "±{value}"
 
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 msgctxt "lSvfb0"
@@ -4287,6 +3820,11 @@ msgstr "Worked steps"
 msgctxt "8um09o"
 msgid "I couldn’t draw this example."
 msgstr "I couldn’t draw this example."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "W-k6u9"
+msgid "Undone."
+msgstr "Undone."
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

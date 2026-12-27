@@ -25,7 +25,6 @@ import {
   playableStepContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
 import { escapeHtml } from "@zoonk/utils/escape-html";
-import { isJsonObject } from "@zoonk/utils/json";
 import { drawnScene } from "./preview-scene";
 
 export type ActivityContent = { [field: string]: unknown; template: string };
@@ -94,28 +93,11 @@ export function numberedCheckStep({
   });
 }
 
-export function diagramPicture(content: ActivityContent): PlayableStepImage | null {
-  if (content.template !== "labeledDiagram") {
-    return null;
-  }
-
-  const picture = isJsonObject(content.fields) ? content.fields.picture : null;
-
-  return isJsonObject(picture) && typeof picture.alt === "string"
-    ? inlineImage({ alt: picture.alt })
-    : null;
-}
-
-/** An activity screen, its diagram drawn unless `image` is null. */
 export function activityStep({
   content,
   ...options
 }: StepOptions & { content: ActivityContent }): PlayableActivityStep {
-  const step = contentStep("activity", {
-    content,
-    ...options,
-    image: options.image === undefined ? diagramPicture(content) : options.image,
-  });
+  const step = contentStep("activity", { content, ...options });
 
   return {
     ...step,

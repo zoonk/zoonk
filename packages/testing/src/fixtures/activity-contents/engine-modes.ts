@@ -1,7 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
-import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
+import { explained, numericCheck, reasonedChoice } from "./activity-checks";
 import { boardModes } from "./board-modes";
-import { combinationGridModes } from "./combination-grid-modes";
 import { budget, receipt } from "./fill-table";
 import { patternTesterModes } from "./pattern-tester-modes";
 import { playModes } from "./play";
@@ -10,7 +9,6 @@ import { indicators, response, rods } from "./scene";
 
 export const engineModeFixtures = {
   board: boardModes,
-  combinationGrid: combinationGridModes,
   fillTable: { budget, receipt },
   formulaModel: {
     calculator: {
@@ -163,43 +161,6 @@ export const engineModeFixtures = {
   },
   patternTester: patternTesterModes,
   play: playModes,
-  randomSimulation: {
-    sampling: {
-      check: reasonedChoice("Asking 4 times the people makes the margin of error…", [
-        {
-          isCorrect: true,
-          reason:
-            "The margin shrinks with the square root of the sample: 4 times the people, half the margin.",
-          text: "Half as big",
-          value: 0.5,
-        },
-        {
-          isCorrect: false,
-          reason:
-            "The margin shrinks more slowly than the sample grows: 4 times the people only halves it.",
-          text: "A quarter as big",
-          value: 0.25,
-        },
-        {
-          isCorrect: false,
-          reason: "A bigger sample lands closer to the town's true share, so the margin shrinks.",
-          text: "The same",
-          value: 1,
-        },
-      ]),
-      data: exampleData,
-      fields: {
-        mode: "sampling",
-        population: { kind: "proportion", proportion: 0.5 },
-        populationLabel: "Example town",
-        runs: 200,
-        sampleSizes: [100, 400],
-        sizeLabel: "People per sample",
-      },
-      prompt: "Poll the town 200 times with each sample size and see how far the results spread.",
-      template: "randomSimulation",
-    },
-  },
   scene: {
     indicators,
     response,

@@ -3,10 +3,8 @@ import { isSameList } from "@zoonk/utils/same-list";
 import { type ActivityAnswer } from "../../activity-answer-schema";
 import { type ActivityCell, type ActivityExpectedAnswer } from "../../activity-expected-answer";
 import { columnsByName } from "../../programs/columns-by-name";
-import { isCompleteMolecule } from "./chemistry";
 import { notesPitchClasses, rhythmTapOffsets, sortedUnique } from "./music";
 import { formulaPassesExamples, regexPassesExamples } from "./pattern-checks";
-import { characters } from "./template-helpers";
 import { timelineHits } from "./timeline";
 
 type ExpectedOf<TKind extends ActivityExpectedAnswer["kind"]> = Extract<
@@ -26,11 +24,6 @@ function linkKeys(links: readonly { from: string; to: string }[]): string[] {
   return links.map((link) => JSON.stringify([link.from, link.to]));
 }
 
-function cellKey(cell: string): string {
-  const trimmed = cell.trim();
-  return /^[A-Za-z]+$/u.test(trimmed) ? characters(trimmed).toSorted().join("") : trimmed;
-}
-
 function gradeAssignment(expected: ExpectedOf<"assignment">, answer: ActivityAnswer): boolean {
   const keys = Object.keys(expected.pairs);
 
@@ -38,16 +31,6 @@ function gradeAssignment(expected: ExpectedOf<"assignment">, answer: ActivityAns
     answer.kind === "assignment" &&
     keys.length === Object.keys(answer.pairs).length &&
     keys.every((key) => expected.pairs[key] === answer.pairs[key])
-  );
-}
-
-function gradeGrid(expected: ExpectedOf<"grid">, answer: ActivityAnswer): boolean {
-  return (
-    answer.kind === "grid" &&
-    isSameList(
-      answer.cells.map((cell) => cellKey(cell)),
-      expected.cells.map((cell) => cellKey(cell)),
-    )
   );
 }
 
@@ -112,10 +95,6 @@ function gradeLinks(expected: ExpectedOf<"links">, answer: ActivityAnswer): bool
   return answer.kind === "links" && sameSet(linkKeys(answer.links), linkKeys(expected.links));
 }
 
-function gradeMolecule(expected: ExpectedOf<"molecule">, answer: ActivityAnswer): boolean {
-  return answer.kind === "molecule" && isCompleteMolecule(answer, expected.elements);
-}
-
 function gradeOutput(expected: ExpectedOf<"output">, answer: ActivityAnswer): boolean {
   return answer.kind === "output" && normalizeProgramOutput(answer.output) === expected.output;
 }
@@ -148,12 +127,8 @@ export function matchesExpectedAnswer(
     case "formula":
     case "regex":
       return gradePattern(expected, answer);
-    case "grid":
-      return gradeGrid(expected, answer);
     case "links":
       return gradeLinks(expected, answer);
-    case "molecule":
-      return gradeMolecule(expected, answer);
     case "order":
     case "selection":
       return gradeIds(expected, answer);

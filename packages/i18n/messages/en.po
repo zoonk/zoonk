@@ -44,6 +44,10 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Your plan starts past their basics. A quick test places you in the rest."
 
+msgctxt "-tFh9P"
+msgid "One correct build"
+msgstr "One correct build"
+
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
 msgid "Not yet"
@@ -64,6 +68,10 @@ msgctxt "047lOm"
 msgid "Mark: {arg1}"
 msgstr "Mark: {arg1}"
 
+msgctxt "0Lwcq_"
+msgid "Build {arg1}."
+msgstr "Build {arg1}."
+
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
 msgid "A plan of short lessons, starting at your level"
@@ -78,6 +86,12 @@ msgstr "Sign in to your Apple Account in Settings first."
 msgctxt "0SJ7wA"
 msgid "{count, plural, one {{arg1} lesson to write} other {{arg1} lessons to write}}"
 msgstr "{count, plural, one {{arg1} lesson to write} other {{arg1} lessons to write}}"
+
+#. [chart-label] A run that missed
+#. [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen.
+msgctxt "0UJ-A4"
+msgid "No"
+msgstr "No"
 
 #. Tab of chapter mind maps, with how many open
 msgctxt "0WAs_C"
@@ -178,10 +192,18 @@ msgctxt "1SlIW3"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 msgstr "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 
+msgctxt "1Tfy_A"
+msgid "Chlorine"
+msgstr "Chlorine"
+
 #. Generic email verification code delivery failure
 msgctxt "1_c0VN"
 msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
 msgstr "We couldn’t send the code. Try again or email hello@zoonk.com."
+
+msgctxt "1qh8X2"
+msgid "{arg1} of values fall between {arg2} and {arg3}, {arg4} below and {arg5} above."
+msgstr "{arg1} of values fall between {arg2} and {arg3}, {arg4} below and {arg5} above."
 
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
@@ -228,6 +250,10 @@ msgctxt "2tgdTC"
 msgid "Maps"
 msgstr "Maps"
 
+msgctxt "2u30GI"
+msgid "Running {arg1} of {arg2}…"
+msgstr "Running {arg1} of {arg2}…"
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"
@@ -248,6 +274,10 @@ msgstr "{count, plural, one {# question and a short test} other {# questions and
 msgctxt "3APne6"
 msgid "Couldn’t load this unit"
 msgstr "Couldn’t load this unit"
+
+msgctxt "3Aot7p"
+msgid "Iodine"
+msgstr "Iodine"
 
 #. The system blocks the app's notifications, so push reminders can't show
 #. Android blocks Zoonk's notifications, so the phone can't show reminders.
@@ -283,6 +313,11 @@ msgstr "Mock exam · {arg1}"
 msgctxt "4-mpNS"
 msgid "to add them."
 msgstr "to add them."
+
+#. Atoms that still need bonds
+msgctxt "43ur8X"
+msgid "{count, plural, one {# atom has open bonds, shown as dots.} other {# atoms have open bonds, shown as dots.}}"
+msgstr "{count, plural, one {# atom has open bonds, shown as dots.} other {# atoms have open bonds, shown as dots.}}"
 
 #. A practical part of the exam that the Focus test can't ask about
 msgctxt "47qLFz"
@@ -435,6 +470,10 @@ msgstr "Your payment is pending. Plus starts once Google Play confirms it."
 msgctxt "6-EcLX"
 msgid "Create the mind map of {arg1}"
 msgstr "Create the mind map of {arg1}"
+
+msgctxt "631Jas"
+msgid "Lower handle"
+msgstr "Lower handle"
 
 #. Under the number of About you questions when there's one
 msgctxt "64R33k"
@@ -684,6 +723,10 @@ msgctxt "9V5JiL"
 msgid "Sure: {arg1} of {arg2} right. Not sure: {arg3} of {arg4} right."
 msgstr "Sure: {arg1} of {arg2} right. Not sure: {arg3} of {arg4} right."
 
+msgctxt "9VfIGj"
+msgid "Phosphorus"
+msgstr "Phosphorus"
+
 #. Error shown when profile information is invalid
 msgctxt "9ZYCih"
 msgid "Check the information and try again."
@@ -794,15 +837,28 @@ msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 
+msgctxt "B45II0"
+msgid "Hydrogen"
+msgstr "Hydrogen"
+
 #. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
 msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Get help"
 
+#. Above the values to put in a grid's highlighted square
+msgctxt "BNO6CD"
+msgid "What goes in the highlighted square?"
+msgstr "What goes in the highlighted square?"
+
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
 msgstr "optional questions"
+
+msgctxt "BSjEoq"
+msgid "Added {arg1}."
+msgstr "Added {arg1}."
 
 #. On the Plus card, when the App Store didn't answer with the plans' prices
 msgctxt "BX9qtk"
@@ -869,6 +925,10 @@ msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 
+msgctxt "Chm9Dq"
+msgid "Carbon"
+msgstr "Carbon"
+
 #. Takes a map out of the learner's saved maps
 #. Takes a lesson out of the saved lessons, from its row's menu or swipe
 #. Removes a map from the saved ones, from a row's menu.
@@ -909,6 +969,10 @@ msgstr "Microphone on"
 msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "speak Spanish to live in Mexico City"
+
+msgctxt "Dag01R"
+msgid "{arg1}: {arg2} ({arg3}) down the side, {arg4} ({arg5}) across the top, each square their sum."
+msgstr "{arg1}: {arg2} ({arg3}) down the side, {arg4} ({arg5}) across the top, each square their sum."
 
 #. The list's next page didn't load
 msgctxt "Dlievc"
@@ -1003,6 +1067,11 @@ msgstr "{arg1} (not heard)"
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, one {{arg1} win} other {{arg1} wins}}"
+
+#. A margin of error in percentage points, like "±9.8 points"; the number can have decimals.
+msgctxt "GHpEdM"
+msgid "{count, plural, one {±{arg1} point} other {±{arg1} points}}"
+msgstr "{count, plural, one {±{arg1} point} other {±{arg1} points}}"
 
 #. VoiceOver: a filled square of a grid, its row and column values, then its value
 #. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
@@ -1104,6 +1173,11 @@ msgctxt "HogktL"
 msgid "Zoonk hears you in speaking exercises, calls and music lessons. What you play or sing is never recorded."
 msgstr "Zoonk hears you in speaking exercises, calls and music lessons. What you play or sing is never recorded."
 
+#. VoiceOver: an empty square of a grid, with its row and column values
+msgctxt "HsVOTj"
+msgid "Square {arg1}, {arg2} and {arg3}: empty"
+msgstr "Square {arg1}, {arg2} and {arg3}: empty"
+
 #. A mock exam of half the exam
 msgctxt "I-HsNh"
 msgid "Half the exam"
@@ -1138,10 +1212,23 @@ msgctxt "IRJp18"
 msgid "Couldn’t load this chapter"
 msgstr "Couldn’t load this chapter"
 
+msgctxt "IXHZQj"
+msgid "Oxygen"
+msgstr "Oxygen"
+
 #. Temporary inbox rejection; persistent privacy aliases remain supported
 msgctxt "IZUMxU"
 msgid "Temporary email addresses don’t work here. Use another email."
 msgstr "Temporary email addresses don’t work here. Use another email."
+
+msgctxt "IiX5cv"
+msgid "{arg1} from {arg2} to {arg3}"
+msgstr "{arg1} from {arg2} to {arg3}"
+
+#. After the check: how many squares of a grid the learner filled right
+msgctxt "IjBnNe"
+msgid "{arg1} of {count, plural, one {# square} other {# squares}} right"
+msgstr "{arg1} of {count, plural, one {# square} other {# squares}} right"
 
 #. A passed test-out that skipped nothing new. "It" is what the test covered: a chapter or a level.
 #. Why a test-out has nothing to skip.
@@ -1184,6 +1271,10 @@ msgctxt "JPZF9T"
 msgid "Read the license"
 msgstr "Read the license"
 
+msgctxt "JRtSHM"
+msgid "From {arg1} to {arg2}, the margin shrinks to {arg3} of its size."
+msgstr "From {arg1} to {arg2}, the margin shrinks to {arg3} of its size."
+
 #. One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s).
 msgctxt "JVrc0z"
 msgid "{arg1} {arg2}, {arg3} {arg4}"
@@ -1217,6 +1308,10 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Manage in App Store"
 
+msgctxt "Jqowka"
+msgid "{arg1}: {arg2} ({arg3}) down the side, {arg4} ({arg5}) across the top, each square their product."
+msgstr "{arg1}: {arg2} ({arg3}) down the side, {arg4} ({arg5}) across the top, each square their product."
+
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1245,6 +1340,19 @@ msgstr "Expand"
 msgctxt "KIg-gU"
 msgid "{arg1} by {arg2}. {arg3}"
 msgstr "{arg1} by {arg2}. {arg3}"
+
+msgctxt "KRDJQv"
+msgid "Spot {arg1}: empty"
+msgstr "Spot {arg1}: empty"
+
+msgctxt "KRPR3C"
+msgid "No change"
+msgstr "No change"
+
+#. How to count the triple bonds in the drawing
+msgctxt "KSMQO3"
+msgid "A triple bond counts as three."
+msgstr "A triple bond counts as three."
 
 #. How much of the plan is done, its share drawn large, like "3% done"
 msgctxt "KYWfFz"
@@ -1298,6 +1406,10 @@ msgstr "An AI study buddy: {count, plural, one {# message} other {# messages}} a
 msgctxt "LBx-d9"
 msgid "No more new goals today. More tomorrow."
 msgstr "No more new goals today. More tomorrow."
+
+msgctxt "LEWumy"
+msgid "What the math says"
+msgstr "What the math says"
 
 #. Over a test's first question: getting every answer right takes this many lessons off the learner's plan.
 msgctxt "LGtYzw"
@@ -1378,6 +1490,10 @@ msgctxt "MScT0F"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # hour of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # hours of study.}}"
 msgstr "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # hour of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # hours of study.}}"
 
+msgctxt "MSs9hE"
+msgid "Add {arg1} bonded to {arg2}"
+msgstr "Add {arg1} bonded to {arg2}"
+
 msgctxt "MZD3iY"
 msgid "Google Play couldn’t complete the purchase. Try again."
 msgstr "Google Play couldn’t complete the purchase. Try again."
@@ -1406,6 +1522,10 @@ msgstr "Out of"
 msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "Checking…"
+
+msgctxt "MvhBqu"
+msgid "Sample size"
+msgstr "Sample size"
 
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
@@ -1544,6 +1664,10 @@ msgctxt "OtwWlh"
 msgid "The App Store couldn’t complete the purchase. Try again."
 msgstr "The App Store couldn’t complete the purchase. Try again."
 
+msgctxt "OxJBin"
+msgid "Names left over"
+msgstr "Names left over"
+
 #. Before handing in a mock exam with objective and written questions: how many written answers are blank.
 msgctxt "OxqtT_"
 msgid "The written question is blank."
@@ -1621,6 +1745,12 @@ msgctxt "Q0aJ_u"
 msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 msgstr "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 
+#. A margin of error in a measured unit, like ±2.1 cm
+#. A margin of error around a mean, plus or minus an amount with its unit, like "±3 cm".
+msgctxt "Q9U-Wl"
+msgid "±{arg1}"
+msgstr "±{arg1}"
+
 #. Says one subject starts from its basics
 #. %1$s is one subject.
 msgctxt "QJr9-x"
@@ -1663,6 +1793,10 @@ msgstr "Led to {arg1}"
 msgctxt "QhYiRa"
 msgid "0 errors"
 msgstr "0 errors"
+
+msgctxt "Qid8gM"
+msgid "{arg1} times less"
+msgstr "{arg1} times less"
 
 #. A course page's last call
 msgctxt "QkvI_0"
@@ -1824,6 +1958,10 @@ msgctxt "SyM6_t"
 msgid "I just finished {arg1} on Zoonk: {arg2}."
 msgstr "I just finished {arg1} on Zoonk: {arg2}."
 
+msgctxt "T0hmU4"
+msgid "{arg1} runs of {arg2}"
+msgstr "{arg1} runs of {arg2}"
+
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** of {arg2} left"
@@ -1837,6 +1975,15 @@ msgstr "{count, plural, one {±# point} other {±# points}}"
 msgctxt "TIfRr6"
 msgid "A timeline from {arg1} to {arg2}. {arg3}."
 msgstr "A timeline from {arg1} to {arg2}. {arg3}."
+
+msgctxt "TRaGUy"
+msgid "A bell curve of {arg1}, with an average of {arg2} and a standard deviation of {arg3}."
+msgstr "A bell curve of {arg1}, with an average of {arg2} and a standard deviation of {arg3}."
+
+#. A grid like a Punnett square, where the learner fills each square.
+msgctxt "TdlEtQ"
+msgid "A Punnett square for {arg1}: {arg2} ({arg3}) down the side, {arg4} ({arg5}) across the top."
+msgstr "A Punnett square for {arg1}: {arg2} ({arg3}) down the side, {arg4} ({arg5}) across the top."
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1877,6 +2024,10 @@ msgctxt "U9YY1Y"
 msgid "Tempo: {arg1}"
 msgstr "Tempo: {arg1}"
 
+msgctxt "UAvmr_"
+msgid "{arg1} has no bonds."
+msgstr "{arg1} has no bonds."
+
 msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
 msgstr "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
@@ -1908,6 +2059,11 @@ msgstr "Allow the microphone in Settings to talk with {arg1}, or do this call by
 msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Choose file"
+
+#. An atom with its bonds used out of the bonds it makes, like Carbon 1: 2 of 4 bonds
+msgctxt "UbZ7GA"
+msgid "{arg1}: {arg2} of {count, plural, one {# bond} other {# bonds}}"
+msgstr "{arg1}: {arg2} of {count, plural, one {# bond} other {# bonds}}"
 
 #. A unit's number and its level range
 msgctxt "UdphXu"
@@ -1956,11 +2112,21 @@ msgctxt "UwkIrn"
 msgid "{count, plural, one {All # test} other {All # tests}}"
 msgstr "{count, plural, one {All # test} other {All # tests}}"
 
+#. How many bonds an element makes
+#. How many bonds an element makes, under its symbol.
+msgctxt "V-HHrL"
+msgid "{count, plural, one {# bond} other {# bonds}}"
+msgstr "{count, plural, one {# bond} other {# bonds}}"
+
 #. Title of an error saving the goal or the plan
 #. Title of an error saving a lesson setting
 msgctxt "V2D_O-"
 msgid "Couldn’t save"
 msgstr "Couldn’t save"
+
+msgctxt "V3_AdJ"
+msgid "{arg1}: {arg2} came up in {arg3} of them."
+msgstr "{arg1}: {arg2} came up in {arg3} of them."
 
 msgctxt "V4K50z"
 msgid "Zoonk issues this certificate when a learner finishes every lesson of a course’s plan, by studying it or passing its test, and passes every quiz in it."
@@ -2134,6 +2300,11 @@ msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
 msgstr "Your goals didn’t load. Try again"
 
+#. How many bonds a complete molecule has
+msgctxt "XwYMyR"
+msgid "{count, plural, one {# bond in all.} other {# bonds in all.}}"
+msgstr "{count, plural, one {# bond in all.} other {# bonds in all.}}"
+
 msgctxt "Y3arZF"
 msgid "Ask {arg1} about this module"
 msgstr "Ask {arg1} about this module"
@@ -2164,6 +2335,10 @@ msgctxt "YU4V2Y"
 msgid "{arg1} in ~{arg2} days"
 msgstr "{arg1} in ~{arg2} days"
 
+msgctxt "YZHyjy"
+msgid "Pick a name"
+msgstr "Pick a name"
+
 #. A block that moves today's missions
 msgctxt "YimScf"
 msgid "Counts toward a mission"
@@ -2174,6 +2349,10 @@ msgstr "Counts toward a mission"
 msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, one {# character left} other {# characters left}}"
+
+msgctxt "YtpWfH"
+msgid "Built: {arg1}"
+msgstr "Built: {arg1}"
 
 #. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
 #. Ends the row "Then: Picking dividend payers": how many lessons it has.
@@ -2227,10 +2406,18 @@ msgctxt "ZUzvVt"
 msgid "Speaking practice calls"
 msgstr "Speaking practice calls"
 
+msgctxt "ZV0UM2"
+msgid "Fluorine"
+msgstr "Fluorine"
+
 #. When a melody's notation can't be read
 msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "This music couldn’t be drawn."
+
+msgctxt "ZnhbXB"
+msgid "Boron"
+msgstr "Boron"
 
 #. Title of one certificate's page
 #. The title of the screen showing one certificate.
@@ -2306,6 +2493,14 @@ msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "Unanswered"
 
+msgctxt "_eMLjb"
+msgid "Spots to label"
+msgstr "Spots to label"
+
+msgctxt "_sJ9R4"
+msgid "What each number shows"
+msgstr "What each number shows"
+
 #. Which round of the rhythm is playing
 msgctxt "_v99QC"
 msgid "Round {arg1} of {arg2}"
@@ -2326,6 +2521,10 @@ msgstr "Use email instead"
 msgctxt "a9dDM7"
 msgid "Current goal. Switch goal"
 msgstr "Current goal. Switch goal"
+
+msgctxt "aET3pj"
+msgid "{arg1}. {arg2} between the handles."
+msgstr "{arg1}. {arg2} between the handles."
 
 #. A skill the learner is forgetting
 msgctxt "aFHW3r"
@@ -2523,10 +2722,19 @@ msgctxt "cHjvy4"
 msgid "From your last shorter mock exam"
 msgstr "From your last shorter mock exam"
 
+msgctxt "cWYQEz"
+msgid "Show after: {arg1}"
+msgstr "Show after: {arg1}"
+
 #. About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total.
 msgctxt "cbhIf_"
 msgid "{count, plural, one {{arg1} of {arg2} answered} other {{arg1} of {arg2} answered}}"
 msgstr "{count, plural, one {{arg1} of {arg2} answered} other {{arg1} of {arg2} answered}}"
+
+#. How many squares of a grid the learner filled
+msgctxt "cdlugO"
+msgid "{arg1} of {count, plural, one {# square} other {# squares}} filled"
+msgstr "{arg1} of {count, plural, one {# square} other {# squares}} filled"
 
 #. The lesson's version of a sentence the learner got right in another order.
 #. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
@@ -2554,6 +2762,12 @@ msgstr "Your purchase is safe. Log in, then restore purchases."
 msgctxt "cuKjEw"
 msgid "Choose a step, then its new place."
 msgstr "Choose a step, then its new place."
+
+#. [activity-remove] Button that removes the atom the learner selected from the molecule.
+#. [activity-remove] Screen reader action that takes a placed word back to the word bank.
+msgctxt "cuN7gb"
+msgid "Remove"
+msgstr "Remove"
 
 #. %1$s is a date.
 msgctxt "cvMtSo"
@@ -2738,6 +2952,10 @@ msgctxt "ffOozV"
 msgid "About “{arg1}”"
 msgstr "About “{arg1}”"
 
+msgctxt "fjnkPH"
+msgid "Added {arg1}, bonded to {arg2}."
+msgstr "Added {arg1}, bonded to {arg2}."
+
 msgctxt "flt2fw"
 msgid "An extra mock exam"
 msgstr "An extra mock exam"
@@ -2828,6 +3046,10 @@ msgctxt "h3W5mZ"
 msgid "Take off the right side: {arg1}"
 msgstr "Take off the right side: {arg1}"
 
+msgctxt "h6H38R"
+msgid "Pick your guess, then check it to run the simulation."
+msgstr "Pick your guess, then check it to run the simulation."
+
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
@@ -2842,6 +3064,11 @@ msgstr "{count, plural, one {Take a short break. You can try again in {arg1} min
 msgctxt "hITae9"
 msgid "{count, plural, one {{arg1} of {arg2} pass} other {{arg1} of {arg2} pass}}"
 msgstr "{count, plural, one {{arg1} of {arg2} pass} other {{arg1} of {arg2} pass}}"
+
+#. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
+msgctxt "hIU49E"
+msgid "Squares showing {arg1}: {arg2} of {arg3}"
+msgstr "Squares showing {arg1}: {arg2} of {arg3}"
 
 #. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
 msgctxt "hQgTIk"
@@ -2880,6 +3107,11 @@ msgctxt "i040n-"
 msgid "Purchase couldn’t be verified"
 msgstr "Purchase couldn’t be verified"
 
+#. A badge on an activity where the learner splits a rectangle or a bar into easy parts.
+msgctxt "i15CLh"
+msgid "Predict first"
+msgstr "Predict first"
+
 #. Read by TalkBack on the top bar's goal button; %1$s is the goal's title.
 msgctxt "i8M5cY"
 msgid "{arg1}, current goal. Switch goal"
@@ -2908,6 +3140,10 @@ msgstr "Opens the chat"
 msgctxt "ihMAbH"
 msgid "username"
 msgstr "username"
+
+msgctxt "ipEtvc"
+msgid "Nitrogen"
+msgstr "Nitrogen"
 
 msgctxt "ivoIqs"
 msgid "a straight line"
@@ -2953,6 +3189,10 @@ msgstr "Topics shared with {arg1} count for both exams, so you study them once."
 msgctxt "jg-QYd"
 msgid "**{arg1}** study progress"
 msgstr "**{arg1}** study progress"
+
+msgctxt "jgkBXL"
+msgid "{arg1} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{arg1} is selected. Pick another atom to bond them, or an element to add one bonded to it."
 
 msgctxt "jl1buk"
 msgid "Step by step"
@@ -3023,6 +3263,10 @@ msgctxt "lDCk73"
 msgid "A balance. Left pan: {arg1}. Right pan: {arg2}."
 msgstr "A balance. Left pan: {arg1}. Right pan: {arg2}."
 
+msgctxt "lFdqa4"
+msgid "Silicon"
+msgstr "Silicon"
+
 msgctxt "lO_gUw"
 msgid "Area: {arg1}."
 msgstr "Area: {arg1}."
@@ -3050,6 +3294,10 @@ msgctxt "la6kFY"
 msgid "A number line for {arg1} from {arg2} to {arg3}. It starts at {arg4}, and your dot is at {arg5}."
 msgstr "A number line for {arg1} from {arg2} to {arg3}. It starts at {arg4}, and your dot is at {arg5}."
 
+msgctxt "lfHk3f"
+msgid "Nothing selected."
+msgstr "Nothing selected."
+
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
 msgstr "This map can’t be shown. Continue to the next screen."
@@ -3067,6 +3315,10 @@ msgstr "Study reminder"
 msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "Lessons on the way"
+
+msgctxt "m9Kj3B"
+msgid "Sulfur"
+msgstr "Sulfur"
 
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
@@ -3098,10 +3350,18 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n3YXV1"
+msgid "{arg1} has more bonds than it can make."
+msgstr "{arg1} has more bonds than it can make."
+
 #. For TalkBack as the learner steps through a program: %1$s is the step, like "Step 2 of 3"; then how many of the input lines it has read.
 msgctxt "n5mhsY"
 msgid "{count, plural, one {{arg1}. {arg2} of {arg3} input line read.} other {{arg1}. {arg2} of {arg3} input lines read.}}"
 msgstr "{count, plural, one {{arg1}. {arg2} of {arg3} input line read.} other {{arg1}. {arg2} of {arg3} input lines read.}}"
+
+msgctxt "nL1d8O"
+msgid "95% of samples land within"
+msgstr "95% of samples land within"
 
 #. Under a course page's last call
 msgctxt "nMbkXV"
@@ -3114,6 +3374,10 @@ msgctxt "nPGzZB"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# question} other {# questions}}"
 
+msgctxt "nQLmGq"
+msgid "{arg1} taken off."
+msgstr "{arg1} taken off."
+
 msgctxt "nQxr2A"
 msgid "hide the answer"
 msgstr "hide the answer"
@@ -3122,6 +3386,11 @@ msgstr "hide the answer"
 msgctxt "ndm8NW"
 msgid "We couldn’t save your buddy. Try again."
 msgstr "We couldn’t save your buddy. Try again."
+
+#. How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4".
+msgctxt "neolQE"
+msgid "{arg1}: {arg2} of {arg3} · {arg4}: {arg5} of {arg3}"
+msgstr "{arg1}: {arg2} of {arg3} · {arg4}: {arg5} of {arg3}"
 
 msgctxt "ng8-aS"
 msgid "Based on your last mock exam"
@@ -3161,6 +3430,10 @@ msgstr "Split across the height"
 msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Managed on Google Play"
+
+msgctxt "oghJ7T"
+msgid "Before and after"
+msgstr "Before and after"
 
 msgctxt "ojVHEv"
 msgid "Turn it"
@@ -3230,6 +3503,10 @@ msgstr "{arg1} to send your material with your goal."
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Your certificates and your buddy use this name."
+
+msgctxt "q8FTyP"
+msgid "{arg1} on spot {arg2}."
+msgstr "{arg1} on spot {arg2}."
 
 #. Read by TalkBack after the Buddy tab's name, for the ring of today's missions around the buddy's face: how many of today's missions are done. %1$s is the number done, %2$s the number of today's missions. The noun counts all of today's missions (%2$s), so it stays plural, as in "1 of 3 missions done today".
 msgctxt "qCrLet"
@@ -3344,6 +3621,12 @@ msgctxt "soIdma"
 msgid "Squares on the two shorter sides: {arg1}. Square on the longest side: {arg2}."
 msgstr "Squares on the two shorter sides: {arg1}. Square on the longest side: {arg2}."
 
+#. [chart-label] A run that hit
+#. [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened.
+msgctxt "spdjaT"
+msgid "Yes"
+msgstr "Yes"
+
 msgctxt "spuxYC"
 msgid "Left side"
 msgstr "Left side"
@@ -3365,6 +3648,14 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "You: {arg1}"
 
+msgctxt "t7idEs"
+msgid "Bromine"
+msgstr "Bromine"
+
+msgctxt "tE5xkR"
+msgid "Put {arg1} on spot {arg2}"
+msgstr "Put {arg1} on spot {arg2}"
+
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
@@ -3380,6 +3671,10 @@ msgstr "Your first pick: {arg1}"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Current"
+
+msgctxt "t_SLq0"
+msgid "Removed {arg1}."
+msgstr "Removed {arg1}."
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
@@ -3414,6 +3709,14 @@ msgstr "Press Record and allow the microphone."
 msgctxt "u--EEs"
 msgid "{count, plural, one {{arg1} of {arg2} right} other {{arg1} of {arg2} right}}"
 msgstr "{count, plural, one {{arg1} of {arg2} right} other {{arg1} of {arg2} right}}"
+
+msgctxt "u0Qdnb"
+msgid "{arg1} times more"
+msgstr "{arg1} times more"
+
+msgctxt "u7ncAt"
+msgid "{arg1} to {arg2}: {arg3}"
+msgstr "{arg1} to {arg2}: {arg3}"
 
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
@@ -3457,6 +3760,10 @@ msgstr "Right"
 msgctxt "uQ3XYz"
 msgid "Your plan’s chapters show here once they’re ready, each with its mind map."
 msgstr "Your plan’s chapters show here once they’re ready, each with its mind map."
+
+msgctxt "uSGsWr"
+msgid "Every atom has all its bonds."
+msgstr "Every atom has all its bonds."
 
 #. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
 msgctxt "uVhi0X"
@@ -3562,6 +3869,10 @@ msgctxt "vwiYE-"
 msgid "{arg1} you already know"
 msgstr "{arg1} you already know"
 
+msgctxt "w3t4wp"
+msgid "True value: {arg1}"
+msgstr "True value: {arg1}"
+
 #. The tools the exam allows
 msgctxt "w4VfVK"
 msgid "What you may use: {arg1}"
@@ -3610,6 +3921,10 @@ msgctxt "wVLM-D"
 msgid "Loading statistics"
 msgstr "Loading statistics"
 
+msgctxt "wWqQUs"
+msgid "A flat distribution of {arg1}, from {arg2} to {arg3}."
+msgstr "A flat distribution of {arg1}, from {arg2} to {arg3}."
+
 #. Moves a corner right
 msgctxt "wXR1DW"
 msgid "Move right"
@@ -3650,6 +3965,11 @@ msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1} to −{arg2}"
 
+#. How to count the double bonds in the drawing
+msgctxt "wnYmH8"
+msgid "A double bond counts as two."
+msgstr "A double bond counts as two."
+
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"
 msgstr "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"
@@ -3673,6 +3993,11 @@ msgstr "Ask {arg1}. {arg2} can explain this another way."
 msgctxt "wwye0M"
 msgid "{arg1} and {arg2}: no bond."
 msgstr "{arg1} and {arg2}: no bond."
+
+#. {size} is how many items each sample has.
+msgctxt "wz8i6M"
+msgid "{arg1} samples of {arg2}"
+msgstr "{arg1} samples of {arg2}"
 
 #. The time study reminders go out
 #. The title of the clock that changes the reminder's time.
@@ -3789,10 +4114,18 @@ msgctxt "yRHaSf"
 msgid "get my first 10 customers"
 msgstr "get my first 10 customers"
 
+msgctxt "ySnisE"
+msgid "Upper handle"
+msgstr "Upper handle"
+
 #. A test stopped early: how many of its answers were right.
 msgctxt "yUizJu"
 msgid "{count, plural, one {{arg1} right} other {{arg1} right}}"
 msgstr "{count, plural, one {{arg1} right} other {{arg1} right}}"
+
+msgctxt "yY7kd8"
+msgid "Names"
+msgstr "Names"
 
 msgctxt "yiQ_ER"
 msgid "Create an account to have a profile. Your plan and progress come with you."
@@ -3835,6 +4168,10 @@ msgstr "Your plan keeps your date unless you switch to the closest one."
 msgctxt "z15rKo"
 msgid "Couldn’t load your plan"
 msgstr "Couldn’t load your plan"
+
+msgctxt "zDWIvp"
+msgid "The exact chance is {arg1}."
+msgstr "The exact chance is {arg1}."
 
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"

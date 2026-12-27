@@ -2,7 +2,6 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
-import { findMoleculeStructure } from "@zoonk/core/library/activities/templates/_utils/molecule-structure";
 import { sceneSolution } from "@zoonk/core/library/activities/templates/scene";
 
 const PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
@@ -26,7 +25,6 @@ function interactionAnswer({
         placements: expected.targets.map(({ id, year }) => ({ id, year })),
       };
     case "assignment":
-    case "grid":
     case "links":
     case "order":
     case "output":
@@ -46,10 +44,6 @@ function interactionAnswer({
       return { kind: "rhythm", tapTimesMs: expected.tapTimesMs };
     case "rows":
       return { columns: expected.columns, kind: "rows", rows: expected.rows };
-    case "molecule": {
-      const built = findMoleculeStructure(expected.elements);
-      return built ? { atoms: [...built.atoms], bonds: [...built.bonds], kind: "molecule" } : null;
-    }
     default:
       return null;
   }
@@ -113,12 +107,6 @@ export function activityAnswer(content: ActivityStepContent): ActivityAnswer | n
     : expected;
 }
 
-function weakerMolecule(answer: Extract<ActivityAnswer, { kind: "molecule" }>): ActivityAnswer {
-  const [bond, ...bonds] = answer.bonds;
-  const weaker = bond && bond.order > 1 ? [{ ...bond, order: bond.order - 1 }] : [];
-  return { ...answer, bonds: [...weaker, ...bonds] };
-}
-
 function flip(values: number[]) {
   return values.includes(0) ? values.filter((i) => i !== 0) : [...values, 0];
 }
@@ -166,11 +154,6 @@ function missedInteraction(
         pairs: Object.fromEntries(keys.map((key, index) => [key, turned[index] ?? ""])),
       };
     }
-    case "grid": {
-      const [first, ...rest] = answer.cells;
-      const other = answer.cells.find((cell) => cell !== first);
-      return other ? { cells: [other, ...rest], kind: "grid" } : null;
-    }
     case "links":
       return { kind: "links", links: answer.links.slice(1) };
     case "notes":
@@ -189,8 +172,6 @@ function missedInteraction(
       return { ...answer, rows: answer.rows.slice(1) };
     case "selection":
       return { ids: answer.ids.slice(1), kind: "selection" };
-    case "molecule":
-      return weakerMolecule(answer);
     case "choice":
     case "inputs":
     case "revealed":

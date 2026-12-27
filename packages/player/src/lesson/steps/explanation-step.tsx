@@ -11,11 +11,7 @@ import { ActivityBadge } from "../../activities/_components/activity-badge";
 import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
 import { ActivityExplore, exploreBadge } from "../../activities/activity-explore";
 import { PlayerReadScene } from "../../components/player-read-scene";
-import {
-  LessonStepPicture,
-  useHasStepPicture,
-  useIsExploredPictureLost,
-} from "../_components/lesson-pictures";
+import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
@@ -38,14 +34,13 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
-  const exploredPictureLost = useIsExploredPictureLost(step);
   const hasPicture = useHasStepPicture(step);
   const ideaId = useId();
   const spoken = useSpokenText();
   const highlighter = useTermHighlighter();
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
   const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
-  const explored = !applied && content.explore && !exploredPictureLost ? content.explore : null;
+  const explored = !applied && content.explore ? content.explore : null;
   const badge = explored ? exploreBadge(explored) : null;
 
   return (

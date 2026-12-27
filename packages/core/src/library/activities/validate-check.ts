@@ -169,8 +169,6 @@ function sentLists(expected: ActivityExpectedAnswer): readonly (readonly unknown
   switch (expected.kind) {
     case "timeline":
       return [expected.targets];
-    case "grid":
-      return [expected.cells];
     case "links":
       return [expected.links];
     case "order":
@@ -184,7 +182,6 @@ function sentLists(expected: ActivityExpectedAnswer): readonly (readonly unknown
       return [expected.rows, ...expected.rows];
     case "assignment":
     case "formula":
-    case "molecule":
     case "output":
     case "regex":
       return [];

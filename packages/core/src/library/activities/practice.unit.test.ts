@@ -72,38 +72,6 @@ describe("practice controls", () => {
     expect(validateActivity({ ...content, fields: { ...model.fields, variables } }).ok).toBe(false);
   });
 
-  it("uses the handle steps chosen by the canvas", () => {
-    const distribution = activityContentSchema.parse({
-      ...fixtures.distributionExplorer,
-      practice: sheet.practice,
-    });
-
-    const fields = fixtures.distributionExplorer.fields;
-    const unreachable = { ...fields, target: { from: 70.00001, to: 130 } };
-
-    expect(validateActivity({ ...distribution, fields: unreachable }).ok).toBe(false);
-
-    expect(
-      checkActivityAnswer(distribution, {
-        inputs: [
-          { name: "from", value: 70 },
-          { name: "to", value: 130 },
-        ],
-        kind: "inputs",
-      }),
-    ).toBe(true);
-
-    expect(
-      checkActivityAnswer(distribution, {
-        inputs: [
-          { name: "from", value: 70.00001 },
-          { name: "to", value: 130 },
-        ],
-        kind: "inputs",
-      }),
-    ).toBe(false);
-  });
-
   it("accepts either extreme and computes the projection from the actual split", () => {
     const read = (leisure: number, savings: number) =>
       getActivityTemplate("sheet")?.read(sheet.fields, { leisure, savings });

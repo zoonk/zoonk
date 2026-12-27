@@ -26,28 +26,12 @@ export const activityAnswerSchema = z
       })
       .strict(),
     z.object({ kind: z.literal("choice"), optionId: answerTextSchema }).strict(),
-    z.object({ cells: answerIdsSchema, kind: z.literal("grid") }).strict(),
     z
       .object({
         kind: z.literal("links"),
         links: z
           .array(z.object({ from: answerTextSchema, to: answerTextSchema }).strict())
           .max(MAX_ANSWER_ITEMS),
-      })
-      .strict(),
-    z
-      .object({
-        atoms: z
-          .array(z.object({ element: answerTextSchema, id: answerTextSchema }).strict())
-          .max(MAX_ANSWER_ITEMS),
-        bonds: z
-          .array(
-            z
-              .object({ from: answerTextSchema, order: z.number().int(), to: answerTextSchema })
-              .strict(),
-          )
-          .max(MAX_ANSWER_ITEMS),
-        kind: z.literal("molecule"),
       })
       .strict(),
     z.object({ kind: z.literal("notes"), notes: answerIdsSchema }).strict(),

@@ -303,15 +303,6 @@ describe(validateActivity, () => {
       }),
     ).toContain("answerMismatch");
 
-    const wrongGuess = choiceCheck("How often?", [
-      ["About half the time", true, 0.5],
-      ["About 1 in 4", false, 0.25],
-    ]);
-
-    expect(issueCodes({ ...fixtures.randomSimulation, check: wrongGuess })).toContain(
-      "answerMismatch",
-    );
-
     const wrongTrace = structuredClone(fixtures.codeTracer);
 
     wrongTrace.fields.pauses[0] = {
@@ -328,18 +319,6 @@ describe(validateActivity, () => {
       issueCodes({
         ...fixtures.findError,
         fields: { ...fixtures.findError.fields, errorStepId: "s1" },
-      }),
-    ).toContain("answerMismatch");
-  });
-
-  it("requires every guess option to carry its value when the answer is only a number", () => {
-    expect(
-      issueCodes({
-        ...fixtures.randomSimulation,
-        check: choiceCheck("How often?", [
-          ["Often", true],
-          ["Rarely", false],
-        ]),
       }),
     ).toContain("answerMismatch");
   });
@@ -436,10 +415,6 @@ describe(validateActivity, () => {
 
     expect(issueCodes(cited)).toStrictEqual(["unboundDataSource"]);
     expect(validateActivity({ ...cited, data: { ...cited.data, drawnFrom } }).ok).toBe(true);
-
-    expect(
-      issueCodes({ ...fixtures.distributionExplorer, data: { ...cited.data, drawnFrom } }),
-    ).toStrictEqual(["unboundDataSource"]);
   });
 
   it("keeps a list past its target as written, up to what an answer can send back", () => {
@@ -531,9 +506,6 @@ describe(validateActivity, () => {
     const loop = structuredClone(fixtures.causeEffectChain);
     loop.fields.links = [...loop.fields.links, { from: "dust", to: "plow", why: "Loops back." }];
 
-    const unbuildable = structuredClone(fixtures.moleculeBuilder);
-    unbuildable.fields.formula = "CH2";
-
     const wrongRegex = structuredClone(fixtures.patternTester);
     wrongRegex.fields = { ...fixtures.patternTester.fields, solution: String.raw`^\d{5}` };
 
@@ -542,20 +514,8 @@ describe(validateActivity, () => {
 
     expect(issueCodes(sameYear)).toContain("inconsistentFields");
     expect(issueCodes(loop)).toContain("inconsistentFields");
-    expect(issueCodes(unbuildable)).toContain("inconsistentFields");
     expect(issueCodes(wrongRegex)).toContain("answerMismatch");
     expect(issueCodes(slowRegex)).toContain("inconsistentFields");
-  });
-
-  it("numbers a labeled picture's parts once each, with names it offers", () => {
-    const sameTwice = structuredClone(fixtures.labeledDiagram);
-    sameTwice.fields.parts = [...sameTwice.fields.parts, { label: "Septum", part: "Aorta" }];
-
-    const unknownMixUp = structuredClone(fixtures.labeledDiagram);
-    unknownMixUp.fields.mixUps = [{ feedback: "Why.", labels: ["Aorta", "Vena cava"] }];
-
-    expect(issueCodes(sameTwice)).toContain("inconsistentFields");
-    expect(issueCodes(unknownMixUp)).toContain("inconsistentFields");
   });
 
   it("keeps a process whose step names an icon the player can't draw, with the default icon", () => {
@@ -579,17 +539,6 @@ describe(validateActivity, () => {
     expect(firstIcon(explore)).toBe(DEFAULT_PROCESS_ICON);
   });
 
-  it("rejects molecules that can't be built with at most triple bonds or are too big", () => {
-    const quadrupleBond = structuredClone(fixtures.moleculeBuilder);
-    quadrupleBond.fields = { elements: ["C"], formula: "C2" };
-
-    const glucose = structuredClone(fixtures.moleculeBuilder);
-    glucose.fields = { elements: ["C", "H", "O"], formula: "C6H12O6" };
-
-    expect(issueCodes(quadrupleBond)).toStrictEqual(["inconsistentFields"]);
-    expect(issueCodes(glucose)).toStrictEqual(["inconsistentFields"]);
-  });
-
   it("runs a formula model's what-ifs, plot and comparison past its rules", () => {
     const scenario = engineModeFixtures.formulaModel.scenario;
     const projectile = engineModeFixtures.formulaModel.simulation;
@@ -608,38 +557,6 @@ describe(validateActivity, () => {
     expect(issueCodes(unusedEvent)).toContain("missingInteraction");
     expect(issueCodes(plotOnOutput)).toContain("inconsistentFields");
     expect(issueCodes(farComparison)).toContain("inconsistentFields");
-  });
-
-  it("asks of each engine mode only the checks it can tie to what the learner does", () => {
-    const polls = engineModeFixtures.randomSimulation.sampling;
-    const dice = engineModeFixtures.combinationGrid.dice;
-
-    expect(issueCodes({ ...fixtures.randomSimulation, check: numericCheck(0.25) })).toContain(
-      "checkNotAllowed",
-    );
-
-    expect(issueCodes({ ...polls, check: numericCheck(0.5) })).toStrictEqual([]);
-
-    expect(
-      issueCodes({ ...dice, check: { explanation: "Here is why.", kind: "interaction" } }),
-    ).toContain("checkNotAllowed");
-
-    expect(
-      issueCodes({
-        ...polls,
-        check: choiceCheck("Which poll spreads less?", [
-          ["The bigger one", true],
-          ["The smaller one", false],
-        ]),
-      }),
-    ).toStrictEqual([]);
-  });
-
-  it("keeps one gene's letter across a Punnett grid", () => {
-    const twoGenes = structuredClone(fixtures.combinationGrid);
-    twoGenes.fields.columns = { label: "Other parent", values: ["q", "q"] };
-
-    expect(issueCodes(twoGenes)).toContain("inconsistentFields");
   });
 
   it("accepts a formula-mode pattern tester only when the solution gives every output", () => {

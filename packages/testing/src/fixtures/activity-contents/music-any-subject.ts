@@ -1,30 +1,6 @@
-/* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
-import { numericCheck, reasonedChoice } from "./activity-checks";
+import { reasonedChoice } from "./activity-checks";
 
 export const musicAnySubjectActivities = {
-  beforeAfter: {
-    check: numericCheck(0.12, {
-      explanation: "1.5 hours ÷ 12.5 hours = 0.12.",
-      output: "hours",
-      question: "Divide the 1914 time by the 1912 time. What do you get?",
-    }),
-    data: { source: { title: "Ford Motor Company production records" } },
-    fields: {
-      after: {
-        description: "The moving line.",
-        facts: [{ id: "hours", label: "Hours per car", value: 1.5 }],
-        label: "1914",
-      },
-      before: {
-        description: "Cars built in place.",
-        facts: [{ id: "hours", label: "Hours per car", value: 12.5 }],
-        label: "1912",
-      },
-      change: "The car moved past the workers.",
-    },
-    prompt: "What did the moving line change?",
-    template: "beforeAfter",
-  },
   board: {
     check: {
       explanation:

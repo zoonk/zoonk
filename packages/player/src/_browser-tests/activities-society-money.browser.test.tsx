@@ -332,17 +332,6 @@ describe("money and society activities reopened from their saved answer", () => 
     await expect.element(page.getByText("$1,500 before", { exact: true })).toBeVisible();
   });
 
-  it("distribution explorer: the handles come back where the answer was read", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.distributionExplorer);
-    await pressOnSlider("Lower handle", "ArrowLeft", 4);
-    await pressOnSlider("Upper handle", "ArrowRight", 4);
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect.element(page.getByText("IQ score from 70 to 130", { exact: true })).toBeVisible();
-  });
-
   it("timeline: earlier order-only results have marks without made-up guesses", async () => {
     const lesson = buildLesson([
       activityStep({ content: fixtures.timeline }),

@@ -4,12 +4,10 @@ import {
   expectVerdict,
   openActivity,
   press,
-  readTheQuestion,
   sortCard,
   sortedCard,
 } from "../_test-utils/activity-player";
 import {
-  doubleTap,
   holdAndDrag,
   holdFinger,
   liftFinger,
@@ -32,29 +30,16 @@ async function withPausedTimers(gesture: () => Promise<void>) {
 }
 
 describe("dragging activity items with a finger", () => {
-  it("labeled diagram: a name held and dragged onto a spot labels it", async () => {
-    openActivity({ template: "labeledDiagram" });
+  it("categorize: a quick swipe over a sorted card scrolls instead of dragging", async () => {
+    await page.viewport(375, 480);
+    openActivity({ template: "categorize" });
+    await sortCard({ group: "Same substance", item: "Melting ice" });
+    await sortCard({ group: "Same substance", item: "Rusting iron" });
+    await sortCard({ group: "New substance", item: "Burning wood" });
 
-    await holdAndDrag({
-      from: page.getByRole("button", { name: "Put Right ventricle on spot 1" }),
-      to: page.getByRole("button", { name: "Spot 3: empty" }),
-    });
-
-    await expect
-      .element(page.getByRole("button", { name: "Spot 3: Right ventricle" }))
-      .toBeVisible();
-  });
-
-  it("labeled diagram: a quick swipe over the names scrolls instead of dragging", async () => {
-    // A small phone, so the last spot starts below the fold whatever sits over the title.
-    await page.viewport(375, 667);
-    openActivity({ template: "labeledDiagram" });
-    const lastSpot = page.getByRole("button", { name: "Spot 5: empty" });
-
-    await expect.element(lastSpot).toBeVisible();
-    await expect.element(lastSpot).not.toBeInViewport();
-
+    const card = sortedCard({ group: "Same substance", item: "Rusting iron" });
     const scroller = page.getByRole("main").element();
+    scroller.scrollTo({ behavior: "instant", top: 0 });
 
     // Chrome on Linux drops a tap that stops a coasting scroll, so the next test's first tap would vanish if this one still coasts.
     const settled = new Promise((resolve) => {
@@ -62,48 +47,14 @@ describe("dragging activity items with a finger", () => {
     });
 
     await withPausedTimers(async () => {
-      await swipeUpFrom(page.getByRole("button", { name: "Put Aorta on spot 1" }), SWIPE_PX);
+      await swipeUpFrom(card, SWIPE_PX);
       vi.runOnlyPendingTimers();
     });
 
-    await expect.element(lastSpot).toBeInViewport();
-    await expect.element(page.getByRole("button", { name: "Put Aorta on spot 1" })).toBeVisible();
-
     await settled;
-  });
 
-  it("labeled diagram: tapping a name still puts it on the highlighted spot", async () => {
-    openActivity({ template: "labeledDiagram" });
-
-    await withPausedTimers(() => tap(page.getByRole("button", { name: "Put Aorta on spot 1" })));
-
-    await expect.element(page.getByRole("button", { name: "Spot 1: Aorta" })).toBeVisible();
-  });
-
-  it("Punnett grid: a quick second tap on a value that fills the grid picks no share", async () => {
-    openActivity({ template: "combinationGrid" });
-
-    for (const value of ["Pp Purple", "pp White", "Pp Purple"]) {
-      // oxlint-disable-next-line no-await-in-loop -- The palette fills one square at a time.
-      await tap(page.getByRole("button", { exact: true, name: value }));
-    }
-
-    await doubleTap(page.getByRole("button", { exact: true, name: "pp White" }));
-
-    await expect.element(page.getByRole("radio").first()).toBeVisible();
-    await expect.element(page.getByRole("radio", { checked: true })).not.toBeInTheDocument();
-
-    const share = page.getByRole("radio", { name: /1 in 2/u });
-    await readTheQuestion();
-    await tap(share);
-
-    await expect.element(share).toBeChecked();
-
-    await tap(page.getByRole("button", { name: /^Square 1,/u }));
-    await doubleTap(page.getByRole("button", { exact: true, name: "pp White" }));
-
-    await expect.element(page.getByRole("radio").first()).toBeVisible();
-    await expect.element(share).toBeChecked();
+    expect(scroller.scrollTop).toBeGreaterThan(0);
+    await expect.element(card).toBeVisible();
   });
 
   it("categorize: the card held and dragged onto a group sorts it", async () => {

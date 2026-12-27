@@ -25,12 +25,6 @@ export const activityRenderers: {
       ),
     template: "argumentBuilder",
   }),
-  beforeAfter: defineActivityRenderer({
-    badge: "beforeAfter",
-    load: () =>
-      import("./before-after/before-after-activity").then((module) => module.BeforeAfterActivity),
-    template: "beforeAfter",
-  }),
   board: defineActivityRenderer({
     explain: {
       load: () => import("./board/board-activity").then((module) => module.PlacementCorrections),
@@ -72,13 +66,6 @@ export const activityRenderers: {
     load: () =>
       import("./code-tracer/code-tracer-activity").then((module) => module.CodeTracerActivity),
     template: "codeTracer",
-  }),
-  distributionExplorer: defineActivityRenderer({
-    load: () =>
-      import("./distribution-explorer/distribution-explorer-activity").then(
-        (module) => module.DistributionExplorerActivity,
-      ),
-    template: "distributionExplorer",
   }),
   fillTable: defineActivityRenderer({
     answersOnCanvas: true,
@@ -144,21 +131,6 @@ export const activityRenderers: {
         (module) => module.PatternTesterActivity,
       ),
     template: "patternTester",
-  }),
-  randomSimulation: defineActivityRenderer({
-    badge: ({ fields }) => (fields.mode === "chance" ? "predictFirst" : null),
-    explain: {
-      load: () =>
-        import("./random-simulation/random-simulation-explain").then(
-          (module) => module.RandomSimulationExplain,
-        ),
-      when: ({ content }) => content.fields.mode === "sampling",
-    },
-    load: () =>
-      import("./random-simulation/random-simulation-activity").then(
-        (module) => module.RandomSimulationActivity,
-      ),
-    template: "randomSimulation",
   }),
   scene: defineActivityRenderer({
     load: () => import("./scene/scene-activity").then((module) => module.SceneActivity),

@@ -26,7 +26,6 @@ import {
   type ActivityContent,
   activityStep,
   contentStep,
-  diagramPicture,
   explanationStep,
   inlineImage,
   languageStep,
@@ -50,7 +49,7 @@ function exploreStep({
 
   return explanationStep(
     { explore: { data, fields, template }, text: prompt, title: label },
-    { id, image: diagramPicture(content) },
+    { id },
   );
 }
 

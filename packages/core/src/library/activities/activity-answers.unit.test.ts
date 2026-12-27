@@ -219,63 +219,6 @@ describe(checkActivityAnswer, () => {
     ).toBe(false);
   });
 
-  it("accepts any complete molecule with the formula's atoms and rejects missing bonds", () => {
-    const molecule = content("moleculeBuilder", { elements: ["C", "O"], formula: "CO2" });
-
-    const atoms = [
-      { element: "O", id: "o1" },
-      { element: "C", id: "c" },
-      { element: "O", id: "o2" },
-    ];
-
-    expect(
-      grade(molecule, {
-        atoms,
-        bonds: [
-          { from: "o1", order: 2, to: "c" },
-          { from: "c", order: 2, to: "o2" },
-        ],
-        kind: "molecule",
-      }),
-    ).toBe(true);
-
-    expect(
-      grade(molecule, {
-        atoms,
-        bonds: [
-          { from: "o1", order: 2, to: "c" },
-          { from: "c", order: 1, to: "o2" },
-        ],
-        kind: "molecule",
-      }),
-    ).toBe(false);
-  });
-
-  it("fills a Punnett grid from the alleles, whatever order the learner writes them in", () => {
-    const punnett = content("combinationGrid", {
-      columns: { label: "White", values: ["p", "p"] },
-      rows: { label: "Purple", values: ["P", "p"] },
-      rule: "alleles",
-      title: "Flower color",
-      traits: { dominant: "Purple", recessive: "White" },
-    });
-
-    expect(grade(punnett, { cells: ["Pp", "pP", "pp", "pp"], kind: "grid" })).toBe(true);
-    expect(grade(punnett, { cells: ["Pp", "Pp", "Pp", "pp"], kind: "grid" })).toBe(false);
-  });
-
-  it("fills a number grid by its rule, reading each number as written", () => {
-    const sums = content("combinationGrid", {
-      columns: { label: "Second", values: [1, 11] },
-      rows: { label: "First", values: [1, 10] },
-      rule: "sum",
-      title: "Sums",
-    });
-
-    expect(grade(sums, { cells: ["2", "12", "11", "21"], kind: "grid" })).toBe(true);
-    expect(grade(sums, { cells: ["2", "21", "11", "12"], kind: "grid" })).toBe(false);
-  });
-
   it("runs the learner's pattern against the examples", () => {
     const zip = content("patternTester", {
       hints: [],

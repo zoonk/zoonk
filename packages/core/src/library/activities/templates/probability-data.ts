@@ -3,89 +3,11 @@ import { cellLabelNumbers } from "../../quality/_utils/table-cells";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 import { aimForItems, unitSchema } from "../activity-schemas";
 import { type DrawnCells, defineActivityTemplate } from "../define-activity-template";
-import { canSetInterval } from "../distribution-controls";
-import { normalCdf } from "./_utils/probability";
 import { issue } from "./_utils/template-helpers";
 
 const POINTS_TARGET = 200;
 const SPANS_TARGET = 6;
 const PERCENT = 100;
-
-const intervalSchema = z.object({ from: z.number(), to: z.number() }).strict();
-
-const distributionSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("normal"), mean: z.number(), sd: z.number().positive() }).strict(),
-  z.object({ kind: z.literal("uniform"), max: z.number(), min: z.number() }).strict(),
-]);
-
-export type Distribution = z.output<typeof distributionSchema>;
-export type Interval = z.output<typeof intervalSchema>;
-
-function cumulative(distribution: Distribution, value: number): number {
-  if (distribution.kind === "normal") {
-    return normalCdf({ mean: distribution.mean, sd: distribution.sd, value });
-  }
-
-  const share = (value - distribution.min) / (distribution.max - distribution.min);
-
-  return Math.min(Math.max(share, 0), 1);
-}
-
-function intervalValue(distribution: Distribution, { from, to }: Interval) {
-  return (cumulative(distribution, to) - cumulative(distribution, from)) * PERCENT;
-}
-export const distributionExplorerTemplate = defineActivityTemplate({
-  checks: ["choice", "numeric"],
-  controls: {
-    solution: ({ target }) => [
-      { name: "from", value: target.from },
-      { name: "to", value: target.to },
-    ],
-    submit: (fields, inputs) => {
-      const { from, to } = inputs;
-
-      return Object.keys(inputs).length === 2 &&
-        from !== undefined &&
-        to !== undefined &&
-        canSetInterval(fields, { from, to })
-        ? intervalValue(fields.distribution, { from, to })
-        : null;
-    },
-  },
-  description:
-    "Drag two handles along a distribution and read the percent of values between them, with the tails outside. Code computes the percent (0 to 100) inside `target`; a numeric check's answer is that percent, and the handles start away from the target so the learner moves them there. Fills: the distribution and its parameters, units and source, the starting handles, the target range and the check question.",
-  fields: z
-    .object({
-      distribution: distributionSchema,
-      handles: intervalSchema,
-      target: intervalSchema,
-      unit: unitSchema,
-      valueLabel: labelSchema,
-    })
-    .strict(),
-  id: "distributionExplorer",
-  needsData: true,
-  presentation: {
-    exercise: "Distribution with handles at their starting bounds and live share.",
-    result: "Target interval and share.",
-  },
-  value: ({ distribution, target }) => intervalValue(distribution, target),
-  verify: (fields) =>
-    [
-      fields.handles.from >= fields.handles.to &&
-        issue("inconsistentFields", "fields.handles", "The handles must go from low to high"),
-      !canSetInterval(fields, fields.target) &&
-        issue("answerMismatch", "fields.target", "The handles must reach both ends of the target"),
-      fields.target.from >= fields.target.to &&
-        issue("inconsistentFields", "fields.target", "The target must go from low to high"),
-      fields.distribution.kind === "uniform" &&
-        fields.distribution.min >= fields.distribution.max &&
-        issue("inconsistentFields", "fields.distribution", "The range must go from low to high"),
-      fields.handles.from === fields.target.from &&
-        fields.handles.to === fields.target.to &&
-        issue("missingInteraction", "fields.handles", "The handles already sit on the target"),
-    ].filter((item) => item !== false),
-});
 
 const chartPointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 

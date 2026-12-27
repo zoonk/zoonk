@@ -93,7 +93,6 @@ async function expectRightArrow({ readsOn }: { readsOn: boolean }) {
 
 /** Variants that take the same keys and touches as another entry here. */
 const SAME_INPUT_AS_ANOTHER = new Set([
-  "activity-combinationGrid-timesTable",
   "activity-formulaModel-calculator",
   "activity-formulaModel-simulation",
   "activity-patternTester-spreadsheet",

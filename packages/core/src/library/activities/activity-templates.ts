@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { exploreActivitySchema } from "./explore-activity-schema";
-import { beforeAfterTemplate } from "./templates/any-subject";
 import { boardTemplate } from "./templates/board";
-import { combinationGridTemplate } from "./templates/combination-grid";
 import {
   codeRunnerTemplate,
   codeTracerTemplate,
@@ -15,7 +13,6 @@ import {
   sourceComparisonTemplate,
   timelineTemplate,
 } from "./templates/history-society";
-import { labeledDiagramTemplate } from "./templates/labeled-diagram";
 import { patternTableTemplate } from "./templates/languages";
 import { mapExplorerTemplate } from "./templates/map-explorer";
 import { markTextTemplate } from "./templates/mark-text";
@@ -26,8 +23,7 @@ import {
 } from "./templates/music";
 import { patternTesterTemplate } from "./templates/pattern-tester";
 import { playTemplate } from "./templates/play";
-import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
-import { randomSimulationTemplate } from "./templates/random-simulation";
+import { chartReaderTemplate } from "./templates/probability-data";
 import {
   argumentBuilderTemplate,
   categorizeTemplate,
@@ -36,7 +32,7 @@ import {
 } from "./templates/reasoning-writing";
 import { drawRepotting } from "./templates/repotting";
 import { sceneTemplate } from "./templates/scene";
-import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
+import { processOrderTemplate } from "./templates/science";
 import { sheetTemplate } from "./templates/sheet";
 import { shortWritingTemplate } from "./templates/short-writing";
 import { sketchTemplate } from "./templates/sketch";
@@ -46,13 +42,8 @@ export const activityTemplates = [
   formulaModelTemplate,
   fillTableTemplate,
   sceneTemplate,
-  randomSimulationTemplate,
-  distributionExplorerTemplate,
   chartReaderTemplate,
-  labeledDiagramTemplate,
   processOrderTemplate,
-  moleculeBuilderTemplate,
-  combinationGridTemplate,
   codeRunnerTemplate,
   codeTracerTemplate,
   sqlPlaygroundTemplate,
@@ -70,7 +61,6 @@ export const activityTemplates = [
   keyboardFretboardTemplate,
   notationPlayerTemplate,
   rhythmTapperTemplate,
-  beforeAfterTemplate,
   sheetTemplate,
   shortWritingTemplate,
   sketchTemplate,

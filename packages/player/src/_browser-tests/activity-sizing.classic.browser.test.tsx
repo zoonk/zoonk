@@ -38,13 +38,13 @@ function firstFrame(selector: string) {
 }
 
 describe("lesson drawings with classic scrollbars", () => {
-  it("keeps a tall diagram inside the lesson without a second page scrollbar", async () => {
+  it("keeps a tall board inside the lesson without a second page scrollbar", async () => {
     await page.viewport(390, 844);
     largeText();
-    const first = firstFrame('[aria-label="Spots to label"]');
-    openActivity({ template: "labeledDiagram" });
-    const spots = await first;
-    const lesson = spots.closest("main")!;
+    const first = firstFrame("[data-slot=activity-canvas]");
+    openActivity({ template: "matchPairs" });
+    const board = await first;
+    const lesson = board.closest("main")!;
 
     expect(lesson.scrollHeight).toBeGreaterThan(lesson.clientHeight);
     expect(document.documentElement.scrollHeight).toBe(document.documentElement.clientHeight);
