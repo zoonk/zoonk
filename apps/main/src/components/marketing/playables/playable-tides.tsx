@@ -165,14 +165,14 @@ export function PlayableTides() {
   };
 
   return (
-    <section aria-labelledby={titleId} className="st-lesson" data-markdown="skip">
-      <p className="st-lesson-title" id={titleId}>
+    <section aria-labelledby={titleId} className="st-playable" data-markdown="skip">
+      <p className="st-playable-title" id={titleId}>
         {t({
           description: "The title of a lesson a visitor can try on the home page.",
           message: "Why the tide rises and falls",
         })}
       </p>
-      <div className="st-lesson-drawing" ref={ref}>
+      <div className="st-playable-drawing" ref={ref}>
         {isNear && (
           <TidesBoard
             isPulling={isPulling}
@@ -183,11 +183,11 @@ export function PlayableTides() {
           />
         )}
       </div>
-      <div className="st-lesson-words">
+      <div className="st-playable-words">
         <div aria-live="polite">
-          {word && <p className="st-lesson-word">{word}</p>}
+          {word && <p className="st-playable-word">{word}</p>}
           <p>{line}</p>
-          {ask && <p className="st-lesson-ask">{ask}</p>}
+          {ask && <p className="st-playable-ask">{ask}</p>}
         </div>
         <button
           className={isStill || isPulling ? "st-button" : "st-button st-button-ghost"}

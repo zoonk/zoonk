@@ -383,7 +383,7 @@
 }
 
 /* A piece of a real lesson to play with: its drawing, and beside it (under it on a phone) what to do. */
-.st-lesson {
+.st-playable {
   position: relative;
   z-index: 3;
   display: grid;
@@ -404,7 +404,7 @@
   }
 }
 
-.st-lesson-stage {
+.st-playable-stage {
   padding-block: calc(64 * var(--u)) calc(96 * var(--u));
 
   /* Under a first screen's goal box, with room for who stands on the card. */
@@ -421,7 +421,7 @@
   }
 }
 
-.st-lesson-title {
+.st-playable-title {
   grid-area: title;
   padding: calc(20 * var(--u)) calc(20 * var(--u)) 0 calc(36 * var(--u));
   font-size: max(20px, calc(34 * var(--u)));
@@ -437,7 +437,7 @@
 }
 
 /* Its room is there before the drawing is. */
-.st-lesson-drawing {
+.st-playable-drawing {
   grid-area: drawing;
   display: grid;
   place-items: center;
@@ -455,7 +455,7 @@
   }
 }
 
-.st-lesson-words {
+.st-playable-words {
   grid-area: words;
   display: flex;
   flex-direction: column;
@@ -486,7 +486,7 @@
   }
 }
 
-.st-lesson-word {
+.st-playable-word {
   margin-bottom: 4px;
   font-size: 22px;
   line-height: 28px;
@@ -495,7 +495,7 @@
   color: var(--st-accent);
 }
 
-.st-lesson-ask {
+.st-playable-ask {
   margin-top: 12px;
   font-weight: 620;
   color: var(--st-ink);

@@ -10,7 +10,7 @@ import { CenterIdea } from "./center-idea";
 /** A piece of a real lesson right under the first words, with Zu looking at it from its edge. */
 export function LessonScene() {
   return (
-    <div className="st-wrap st-lesson-stage" data-hero="">
+    <div className="st-wrap st-playable-stage" data-hero="">
       <Scene height={0} phone={0} width={1200}>
         <Cast at={[850, -166, 190, 6]} eager layer={2} name="zu-cheer" phone={[250, -92, 110, 6]} />
       </Scene>

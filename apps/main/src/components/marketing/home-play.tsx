@@ -40,7 +40,7 @@ export async function PlaySection() {
           {names["hands-on-practice"].name}
           <ChevronRightIcon aria-hidden="true" />
         </Link>
-        <div className="st-lesson-stage">
+        <div className="st-playable-stage">
           <PlayableTides />
         </div>
       </div>
