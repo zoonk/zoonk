@@ -180,7 +180,7 @@ private struct EndingRow<Picture: View>: View {
     }
     .padding(8)
     .frame(maxWidth: .infinity, minHeight: size.height, alignment: .leading)
-    .answerSurface(landed.isEmpty ? isTried ? .wrong : .idle : .right)
+    .answerSurface(isTried ? .wrong : landed.isEmpty ? .idle : .right)
     .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))
   }
 }

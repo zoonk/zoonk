@@ -81,6 +81,14 @@ function LandedSituations({ arrives, landed }: { arrives: boolean; landed: reado
   );
 }
 
+function getTone({ hasLanded, isTried }: { hasLanded: boolean; isTried: boolean }) {
+  if (isTried) {
+    return "wrong";
+  }
+
+  return hasLanded ? "right" : "idle";
+}
+
 function EndingRow({
   arrives,
   children,
@@ -106,7 +114,6 @@ function EndingRow({
   why?: string;
 }) {
   const shortcut = isOpen && !isTried ? pickKey(index) : null;
-  const tone = isTried ? "wrong" : "idle";
 
   return (
     <button
@@ -114,7 +121,7 @@ function EndingRow({
       aria-keyshortcuts={isOpen ? shortcutKeys("pick", index) : undefined}
       className={cn(
         "bg-background press focus-visible:outline-ring/50 flex w-full min-w-0 items-center gap-3 rounded-xl p-2 text-start outline-none focus-visible:outline-3 focus-visible:outline-solid",
-        ANSWER_TONE[landed.length > 0 ? "right" : tone],
+        ANSWER_TONE[getTone({ hasLanded: landed.length > 0, isTried })],
         size.row,
         arrives && why && "animate-dip",
       )}
