@@ -103,7 +103,6 @@ function DockSignUp({ buddy }: { buddy: TutorBuddy }) {
   );
 }
 
-/** What the screen's own button asks is left out, since that button sits beside them. */
 function useDockSuggestions(buddy: TutorBuddy): OfferedSuggestion[] {
   const controller = useLessonQuestionController();
 
@@ -112,7 +111,7 @@ function useDockSuggestions(buddy: TutorBuddy): OfferedSuggestion[] {
     lessonSuggestions: controller.suggestions,
     prompts: controller.prompts,
     suggestionsOnly: controller.suggestionsOnly,
-  }).filter(({ suggestion }) => !suggestion || suggestion !== buddy.screenSuggestion);
+  });
 }
 
 function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
