@@ -1,6 +1,8 @@
+import { activityAnswerSchema } from "@zoonk/core/library/activities/activity-answer-schema";
 import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, playedAnswers } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { recordLessonScenarios } from "./_test-utils/lesson-scenarios";
 import {
@@ -179,7 +181,7 @@ describe(lessonPlayerReducer, () => {
       ...checkStep("rate"),
       content: activityContentSchema.parse({
         ...activityContentFixtures.formulaModel,
-        practice: activityContentFixtures.sheet.practice,
+        practice: samplePractice,
       }),
       kind: "activity" as const,
       minTolerance: null,
@@ -286,7 +288,7 @@ describe(lessonPlayerReducer, () => {
   it("resumes the exercise, then its unscored debrief until Continue without assigning a retry", () => {
     const step = {
       ...checkStep("budget"),
-      content: activityContentSchema.parse(activityContentFixtures.sheet),
+      content: activityContentSchema.parse(activityContentFixtures.play),
       kind: "activity" as const,
       minTolerance: null,
       offersSolution: false,
@@ -305,16 +307,7 @@ describe(lessonPlayerReducer, () => {
 
     const saved: LessonRunAnswers[number] = {
       ...runAnswer(step.id, false),
-      answer: {
-        answer: {
-          inputs: [
-            { name: "savings", value: 300 },
-            { name: "leisure", value: 0 },
-          ],
-          kind: "inputs",
-        },
-        kind: "activity",
-      },
+      answer: { answer: activityAnswerSchema.parse(playedAnswers.byEar), kind: "activity" },
       result: { ...stepResult(false), checked: false },
     };
 

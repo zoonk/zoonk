@@ -153,7 +153,7 @@ export async function TutorSection() {
           </p>
         </div>
         <Scene height={840} phone={620}>
-          <Piece at={[-100, 140, 460, -9]} name="molecule" phone={[-30, 60, 280, -9]} />
+          <Piece at={[-100, 140, 460, -9]} name="drawingMolecule" phone={[-30, 60, 280, -9]} />
           <Cast at={[270, 70, 380, 8]} layer={3} name="zu-kind" phone={[180, -20, 210, 8]} />
           <Piece
             alt={t("A chat with the tutor about why a molecule’s lines are doubled.")}

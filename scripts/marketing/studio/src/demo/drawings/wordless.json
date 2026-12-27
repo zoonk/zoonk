@@ -127,7 +127,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 204, "width": 337, "x": -4, "y": 30 }
   },
@@ -232,7 +232,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 184, "width": 320, "x": 0, "y": 46 }
   },
@@ -476,7 +476,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 196, "width": 337, "x": -4, "y": 0 }
   },
@@ -949,7 +949,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 104, "width": 266, "x": 4, "y": 22 }
   },
@@ -1330,7 +1330,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 176, "width": 282, "x": 12, "y": 26 }
   },
@@ -1523,7 +1523,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 172, "width": 212, "x": 52, "y": 0 }
   },
@@ -1840,7 +1840,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 196, "width": 337, "x": -4, "y": -4 }
   },
@@ -4188,7 +4188,7 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 132, "width": 337, "x": -4, "y": 28 }
   },
@@ -4313,8 +4313,126 @@
         }
       ],
       "width": 329,
-      "places": [{ "film": [], "label": "", "moves": [], "picture": 0 }]
+      "places": [{ "film": [{ "ms": 0, "picture": 0 }], "label": "", "moves": [], "picture": 0 }]
     },
     "part": { "height": 176, "width": 216, "x": -6, "y": 8 }
+  },
+  "molecule": {
+    "drawing": {
+      "colors": [
+        { "day": "#64646bff", "night": "#8f8f99ff" },
+        { "day": "#a941b0ff", "night": "#e8a0ecff" },
+        { "day": "#028a7fff", "night": "#70e5d3ff" },
+        { "day": "#ffffffff", "night": "#0a0a0bff" }
+      ],
+      "height": 150,
+      "icons": {},
+      "pictures": [{ "shapes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "spots": [] }],
+      "shapes": [
+        {
+          "id": "bond-0",
+          "cap": "round",
+          "stroke": 0,
+          "strokeWidth": 5,
+          "outline": "M64 66L164 66",
+          "kind": "path"
+        },
+        {
+          "id": "bond-1",
+          "cap": "round",
+          "stroke": 0,
+          "strokeWidth": 5,
+          "outline": "M64 84L164 84",
+          "kind": "path"
+        },
+        {
+          "id": "bond-2",
+          "cap": "round",
+          "stroke": 0,
+          "strokeWidth": 5,
+          "outline": "M165 66L265 66",
+          "kind": "path"
+        },
+        {
+          "id": "bond-3",
+          "cap": "round",
+          "stroke": 0,
+          "strokeWidth": 5,
+          "outline": "M165 84L265 84",
+          "kind": "path"
+        },
+        {
+          "id": "atom-0",
+          "height": 72,
+          "width": 72,
+          "x": 28,
+          "y": 39,
+          "fill": 1,
+          "kind": "box",
+          "round": 36
+        },
+        {
+          "id": "atom-1",
+          "height": 84,
+          "width": 84,
+          "x": 122.5,
+          "y": 33,
+          "fill": 2,
+          "kind": "box",
+          "round": 42
+        },
+        {
+          "id": "atom-2",
+          "height": 72,
+          "width": 72,
+          "x": 229,
+          "y": 39,
+          "fill": 1,
+          "kind": "box",
+          "round": 36
+        },
+        {
+          "id": "name-0",
+          "anchor": "middle",
+          "color": 3,
+          "kind": "text",
+          "size": 30,
+          "text": "O",
+          "weight": 700,
+          "width": 23.5,
+          "x": 52.25,
+          "y": 86
+        },
+        {
+          "id": "name-1",
+          "anchor": "middle",
+          "color": 3,
+          "kind": "text",
+          "size": 30,
+          "text": "C",
+          "weight": 700,
+          "width": 21.7,
+          "x": 153.65,
+          "y": 86
+        },
+        {
+          "id": "name-2",
+          "anchor": "middle",
+          "color": 3,
+          "kind": "text",
+          "size": 30,
+          "text": "O",
+          "weight": 700,
+          "width": 23.5,
+          "x": 253.25,
+          "y": 86
+        }
+      ],
+      "width": 329,
+      "places": [
+        { "film": [{ "ms": 0, "picture": 0 }], "label": "molecule", "moves": [], "picture": 0 }
+      ]
+    },
+    "part": { "height": 130, "width": 329, "x": 0, "y": 10 }
   }
 }

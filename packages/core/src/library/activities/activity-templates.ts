@@ -1,75 +1,37 @@
 import { z } from "zod";
 import { exploreActivitySchema } from "./explore-activity-schema";
-import { beforeAfterTemplate } from "./templates/any-subject";
-import { balanceTemplate } from "./templates/balance";
-import { boardTemplate } from "./templates/board";
-import { combinationGridTemplate } from "./templates/combination-grid";
 import {
   codeRunnerTemplate,
   codeTracerTemplate,
   sqlPlaygroundTemplate,
 } from "./templates/computing";
-import { fillTableTemplate, visibleTable } from "./templates/fill-table";
 import { formulaModelTemplate } from "./templates/formula-model";
-import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry";
-import { guessRevealTemplate } from "./templates/guess-reveal";
-import {
-  causeEffectChainTemplate,
-  sourceComparisonTemplate,
-  timelineTemplate,
-} from "./templates/history-society";
-import { labeledDiagramTemplate } from "./templates/labeled-diagram";
+import { timelineTemplate } from "./templates/history-society";
 import { patternTableTemplate } from "./templates/languages";
-import { lineCrossingTemplate } from "./templates/line-crossing";
 import { mapExplorerTemplate } from "./templates/map-explorer";
-import { markTextTemplate } from "./templates/mark-text";
 import {
   keyboardFretboardTemplate,
   notationPlayerTemplate,
   rhythmTapperTemplate,
 } from "./templates/music";
-import {
-  areaModelTemplate,
-  numberLineTemplate,
-  stepSolverTemplate,
-} from "./templates/numbers-algebra";
 import { patternTesterTemplate } from "./templates/pattern-tester";
 import { playTemplate } from "./templates/play";
-import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
-import { randomSimulationTemplate } from "./templates/random-simulation";
+import { chartReaderTemplate } from "./templates/probability-data";
 import {
-  argumentBuilderTemplate,
   categorizeTemplate,
   findErrorTemplate,
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
 import { drawRepotting } from "./templates/repotting";
-import { sceneTemplate } from "./templates/scene";
-import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
-import { sheetTemplate } from "./templates/sheet";
+import { processOrderTemplate } from "./templates/science";
 import { shortWritingTemplate } from "./templates/short-writing";
 import { sketchTemplate } from "./templates/sketch";
 import { speakTemplate } from "./templates/speak";
 
 export const activityTemplates = [
   formulaModelTemplate,
-  fillTableTemplate,
-  sceneTemplate,
-  numberLineTemplate,
-  areaModelTemplate,
-  balanceTemplate,
-  stepSolverTemplate,
-  guessRevealTemplate,
-  geometryBoardTemplate,
-  unitCircleTemplate,
-  randomSimulationTemplate,
-  distributionExplorerTemplate,
   chartReaderTemplate,
-  labeledDiagramTemplate,
   processOrderTemplate,
-  moleculeBuilderTemplate,
-  combinationGridTemplate,
-  lineCrossingTemplate,
   codeRunnerTemplate,
   codeTracerTemplate,
   sqlPlaygroundTemplate,
@@ -77,22 +39,15 @@ export const activityTemplates = [
   patternTableTemplate,
   timelineTemplate,
   mapExplorerTemplate,
-  causeEffectChainTemplate,
-  sourceComparisonTemplate,
-  markTextTemplate,
   categorizeTemplate,
   matchPairsTemplate,
-  argumentBuilderTemplate,
   findErrorTemplate,
   keyboardFretboardTemplate,
   notationPlayerTemplate,
   rhythmTapperTemplate,
-  beforeAfterTemplate,
-  sheetTemplate,
   shortWritingTemplate,
   sketchTemplate,
   speakTemplate,
-  boardTemplate,
   playTemplate,
 ] as const;
 
@@ -115,8 +70,6 @@ export type ActivityStepContent = z.infer<typeof activityContentSchema>;
 
 export function privateActivity(content: ActivityStepContent) {
   return (
-    content.template === "scene" ||
-    content.template === "fillTable" ||
     (content.template === "categorize" && !content.fields.drawn) ||
     (content.template === "formulaModel" && Boolean(content.fields.setup))
   );
@@ -158,10 +111,7 @@ export function getActivityTemplate(id: string): ActivityTemplate | null {
   return templatesById.get(id) ?? null;
 }
 
-export function showAssignment(
-  content: ActivityStepContent,
-  language: string,
-): ActivityStepContent {
+export function showAssignment(content: ActivityStepContent): ActivityStepContent {
   if (
     content.template === "formulaModel" &&
     content.fields.setup &&
@@ -183,24 +133,12 @@ export function showAssignment(
     };
   }
 
-  const hidden = { explanation: " ", kind: "interaction" as const };
-
-  if (content.template === "fillTable") {
-    const fields = visibleTable(content.fields, language);
-
-    if (!fields) {
-      throw new Error("Invalid published table");
-    }
-
-    return { ...content, check: hidden, fields };
-  }
-
   if (content.template === "categorize" && !content.fields.drawn) {
     const { fields } = content;
 
     return {
       ...content,
-      check: hidden,
+      check: { explanation: " ", kind: "interaction" },
       fields: {
         ...fields,
         groups: fields.groups.map(({ id, label }) => ({ id, label, rule: " " })),

@@ -14,7 +14,7 @@ import { getAverageLesson, getWavesLesson } from "./demo-drawn-lessons";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
 import { getGuitarHoldLesson, getGuitarLesson } from "./demo-guitar-story";
-import { getRodsLesson, getSketchLesson, getSpeechLesson, getStoryLesson } from "./demo-hands-on";
+import { getSketchLesson, getSpeechLesson, getStoryLesson } from "./demo-hands-on";
 import { getDiscountLesson } from "./demo-lesson-practice";
 import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
 import { getMindMapsStory } from "./demo-mind-maps-story";
@@ -53,12 +53,7 @@ export type DemoStory =
   | { kind: "certificate"; facts: CertificateFacts }
   | { kind: "criterion"; card: DemoCriterionCard }
   | { kind: "duel"; duel: DemoDuelStory }
-  | {
-      kind: "lesson";
-      answered: boolean | "selected";
-      lesson: DemoLessonStory;
-      tutor: DemoLessonTutor;
-    }
+  | { kind: "lesson"; answered: boolean; lesson: DemoLessonStory; tutor: DemoLessonTutor }
   | { kind: "level"; level: DemoLevelStory }
   | { kind: "mockReview"; review: DemoReviewStory }
   | { aboutYou: DemoAboutYou; kind: "memory" }
@@ -82,7 +77,7 @@ async function getMaterialPlanStory(): Promise<DemoStory> {
 
 async function lessonStory(
   lesson: DemoLessonStory,
-  { answered = false }: { answered?: boolean | "selected" } = {},
+  { answered = false }: { answered?: boolean } = {},
 ): Promise<DemoStory> {
   return { answered, kind: "lesson", lesson, tutor: await getLessonTutor(lesson.tutor) };
 }
@@ -131,7 +126,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-guitar": async () => lessonStory(await getGuitarLesson()),
   "lesson-guitar-hold": async () => lessonStory(await getGuitarHoldLesson()),
   "lesson-light": async () => lessonStory(await getLightLesson()),
-  "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
   "lesson-sketch": async () => lessonStory(await getSketchLesson()),
   "lesson-speech": async () => lessonStory(await getSpeechLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),

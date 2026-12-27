@@ -9,14 +9,12 @@ import {
   checkActivity,
   dragBy,
   dragOnto,
-  expectCount,
   expectVerdict,
   focusOn,
   openActivity,
   openActivityToResume,
   press,
   pressOnSlider,
-  valueInput,
 } from "../_test-utils/activity-player";
 import {
   buildAdapters,
@@ -29,10 +27,6 @@ import { activityStep, explanationStep } from "../preview/preview-steps";
 
 const fixtures = activityContentFixtures;
 
-function chainNode(name: string) {
-  return page.getByRole("button", { exact: true, name });
-}
-
 const timelineQuestion = {
   ...fixtures.timeline,
   check: choiceCheck("Cleopatra lived closer in time to...", [
@@ -41,42 +35,13 @@ const timelineQuestion = {
   ]),
 };
 
-const chainQuestion = {
-  ...fixtures.causeEffectChain,
-  check: choiceCheck("Why did the storms get so bad?", [
-    ["Plowing and drought together", true],
-    ["Only the drought", false],
-  ]),
-};
-
 const { scenario } = engineModeFixtures.formulaModel;
-const { breakEven } = engineModeFixtures.lineCrossing;
 
 function timelineMarks(result: "check" | "x") {
   return document.querySelectorAll(`[data-slot="timeline-event"] .lucide-${result}`);
 }
 
 describe("money and society activities", () => {
-  it("line crossing: moving the cost line up gives the new break-even", async () => {
-    openActivity({ content: breakEven, template: "lineCrossing" });
-
-    await expect.element(page.getByRole("slider", { name: "Move the line Cost" })).toBeVisible();
-
-    const plot = document.querySelector('[data-slot="activity-plot"]');
-
-    expect(
-      [...(plot?.querySelectorAll("text") ?? [])].map((text) => text.textContent),
-    ).toStrictEqual(expect.arrayContaining(["0", "100", "200", "300", "2,000", "4,000"]));
-
-    await pressOnSlider("Move the line Cost", "ArrowUp", 4);
-
-    await expect.element(page.getByText("Lamps sold: up", { exact: true })).toBeVisible();
-    await expect.element(valueInput()).toHaveValue("250");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
   it("timeline: with a question, the real dates show before answering", async () => {
     openActivity({ content: timelineQuestion, template: "timeline" });
     await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
@@ -145,16 +110,6 @@ describe("money and society activities by dragging", () => {
     await expect.element(placed).toBeVisible();
     await expect.element(placed).toHaveAttribute("aria-valuetext", expect.stringMatching(/BCE/u));
   });
-
-  it("line crossing: dragging the supply handle left raises the price", async () => {
-    openActivity({ template: "lineCrossing" });
-    await dragBy(page.getByRole("slider", { name: "Move the line Supply" }), { x: -60, y: 0 });
-
-    await expect.element(page.getByText("Price per dozen: up", { exact: true })).toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
 });
 
 describe("money and society activities with a keyboard only", () => {
@@ -215,148 +170,9 @@ describe("money and society activities with a keyboard only", () => {
     await press("Enter");
     await expectVerdict("Correct!");
   });
-
-  it("cause and effect", async () => {
-    openActivity({ template: "causeEffectChain" });
-    const plow = chainNode("1920 Prairie plowed for wheat");
-    const drought = chainNode("1931 Years of drought");
-    const dust = chainNode("1934 Dust storms");
-
-    await focusOn(plow);
-    await press("Enter");
-    await focusOn(dust);
-    await press("Enter");
-    await focusOn(drought);
-    await press("Enter");
-    await press("Escape");
-
-    await expect.element(drought).toHaveAttribute("aria-pressed", "false");
-
-    await press("Enter");
-    await focusOn(dust);
-    await press("Enter");
-
-    await expect
-      .poll(() => page.getByRole("list", { name: "Your links" }).getByRole("listitem").elements())
-      .toHaveLength(2);
-
-    await focusOn(page.getByRole("button", { name: "Check" }));
-    await press("Enter");
-    await expectVerdict("Correct!");
-  });
-
-  it("source comparison", async () => {
-    openActivity({ template: "sourceComparison" });
-    await focusOn(page.getByRole("checkbox", { name: "The regulars fired on us" }));
-    await press("Space");
-    await press("Tab");
-    await press("Tab");
-    await press("Enter");
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "the rebels fired first" }))
-      .toHaveAttribute("aria-checked", "true");
-
-    await focusOn(page.getByRole("button", { name: "Check" }));
-    await press("Enter");
-    await expectVerdict("Correct!");
-  });
 });
 
 describe("money and society activities reopened from their saved answer", () => {
-  it("source comparison with a question: the passages to mark show, and nothing is called missed", async () => {
-    const { reopenSaved } = openActivityToResume({
-      ...fixtures.sourceComparison,
-      check: choiceCheck("Why do they disagree?", [
-        ["Each writer blames the other side", true],
-        ["One of them wasn't there", false],
-      ]),
-    });
-
-    await page.getByRole("checkbox", { name: "The regulars fired on us" }).click();
-    await page.getByRole("radio", { name: /Each writer blames the other side/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "The regulars fired on us" }))
-      .toBeChecked();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "the rebels fired first" }))
-      .toBeChecked();
-
-    await expect.element(page.getByText("What to mark", { exact: true })).toBeInTheDocument();
-    await expect.element(page.getByText("Missed", { exact: true })).not.toBeInTheDocument();
-
-    await expect
-      .element(page.getByText(/What to mark: The regulars fired on us; the rebels fired first\./u))
-      .toBeInTheDocument();
-  });
-
-  it("cause and effect with a question: the whole chain shows as how they connect", async () => {
-    const { reopenSaved } = openActivityToResume(chainQuestion);
-    await chainNode("1920 Prairie plowed for wheat").click();
-    await chainNode("1934 Dust storms").click();
-    await page.getByRole("radio", { name: /Plowing and drought together/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    const chain = page.getByRole("list", { name: "How they connect" });
-
-    await expect.element(chain).toBeVisible();
-
-    await expectCount(chain.getByRole("listitem"), 2);
-  });
-
-  it("source comparison: the marked passages are still marked", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.sourceComparison);
-    await page.getByRole("checkbox", { name: "The regulars fired on us" }).click();
-    await page.getByRole("checkbox", { name: "the rebels fired first" }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "The regulars fired on us" }))
-      .toBeChecked();
-
-    await expect
-      .element(page.getByRole("checkbox", { name: "the rebels fired first" }))
-      .toBeChecked();
-
-    await expect.element(page.getByText("Missed", { exact: true })).not.toBeInTheDocument();
-  });
-
-  it("cause and effect: the links made are still there", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.causeEffectChain);
-    await chainNode("1920 Prairie plowed for wheat").click();
-    await chainNode("1934 Dust storms").click();
-    await chainNode("1931 Years of drought").click();
-    await chainNode("1934 Dust storms").click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .poll(() => page.getByRole("list", { name: "Your links" }).getByRole("listitem").elements())
-      .toHaveLength(2);
-  });
-
-  it("unit circle: the wheel comes back at the angle it was checked at", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.unitCircle);
-    await pressOnSlider("Point on the circle", "ArrowRight", 6);
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .element(page.getByRole("slider", { name: "Point on the circle" }))
-      .toHaveAttribute("aria-valuetext", expect.stringContaining("30°"));
-  });
-
   it("formula model what-ifs: the checked inputs come back, so the right answer sits on the curve", async () => {
     const { reopenSaved } = openActivityToResume(scenario);
     await page.getByRole("switch", { name: "Rent goes up $500" }).click();
@@ -374,17 +190,6 @@ describe("money and society activities reopened from their saved answer", () => 
       .toHaveAttribute("aria-valuenow", "4");
 
     await expect.element(page.getByText("$1,500 before", { exact: true })).toBeVisible();
-  });
-
-  it("distribution explorer: the handles come back where the answer was read", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.distributionExplorer);
-    await pressOnSlider("Lower handle", "ArrowLeft", 4);
-    await pressOnSlider("Upper handle", "ArrowRight", 4);
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect.element(page.getByText("IQ score from 70 to 130", { exact: true })).toBeVisible();
   });
 
   it("timeline: earlier order-only results have marks without made-up guesses", async () => {

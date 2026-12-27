@@ -17,7 +17,7 @@ export const pt: StoreSample = {
   },
   earth: {
     goal: "estudar a Terra",
-    labels: ["Crosta", "Manto", "Núcleo", "Atmosfera"],
+    labels: ["Crosta", "Manto", "Núcleo"],
     prompt: "Identifique as camadas da Terra.",
     title: "Por dentro da Terra",
   },

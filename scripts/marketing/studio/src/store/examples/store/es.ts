@@ -17,7 +17,7 @@ export const es: StoreSample = {
   },
   earth: {
     goal: "estudiar la Tierra",
-    labels: ["Corteza", "Manto", "Núcleo", "Atmósfera"],
+    labels: ["Corteza", "Manto", "Núcleo"],
     prompt: "Identifica las capas de la Tierra.",
     title: "El interior de la Tierra",
   },

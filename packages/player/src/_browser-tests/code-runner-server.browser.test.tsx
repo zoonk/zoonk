@@ -4,6 +4,7 @@ import { type CodeRunResult } from "@zoonk/core/library/activities/programs/sand
 import { gluedIndent } from "@zoonk/learn/code/code-listing";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { expectVerdict } from "../_test-utils/activity-player";
@@ -184,7 +185,7 @@ describe("a code runner in a language our servers run", () => {
   });
 
   it("shows the submitted source when a different program printed the target", async () => {
-    const content = { ...javaRunner, practice: activityContentFixtures.sheet.practice };
+    const content = { ...javaRunner, practice: samplePractice };
     const step = activityStep({ content });
     const source = javaRunner.fields.solution.replace("println", "print");
 

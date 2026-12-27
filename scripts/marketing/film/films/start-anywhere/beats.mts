@@ -15,7 +15,7 @@ export const BEATS = {
   out: 3.4,
   path: 21,
   plan: 29.2,
-  scale: { close: 44.4, land: 37.4, open: 36, right: 43.3, split: 42.7, taps: [39.2, 40.5] },
+  scale: { close: 44.4, land: 37.4, open: 36, right: 43.3, taps: [39.2, 40.5] },
   sky: 12,
   start: 34.2,
   talk: {

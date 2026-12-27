@@ -6,7 +6,6 @@ import { type AnswerDiffPart, AnswerDiffParts } from "@zoonk/learn/_components/a
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useEffect, useState } from "react";
-import { diagramMixUps } from "../../activities/labeled-diagram/labeled-diagram-model";
 import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { isDrawnBoard } from "../_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
@@ -80,12 +79,6 @@ function getActivityReason(shown: ShownVerdict) {
 
   if (result.isCorrect || answer?.kind !== "activity") {
     return null;
-  }
-
-  if (step.content.template === "labeledDiagram") {
-    const [miss] = diagramMixUps({ answer: answer.answer, fields: step.content.fields });
-    // With no note for this pair, the first sentence may explain a different spot.
-    return { more: false, reason: miss?.feedback ?? result.feedback };
   }
 
   if (

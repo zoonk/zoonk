@@ -2,7 +2,6 @@ import { type CourseLevel } from "@zoonk/db";
 import { type AppliedFigure } from "../lesson-questions/teaching-change-contract";
 import { type ActivityRoundedAnswer } from "../library/activities/activity-answers";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
-import { type ActivityTolerance } from "../library/activities/activity-schemas";
 import { type LessonDrawing } from "../library/drawings/lesson-drawing";
 import { type PlayScore } from "../library/instruments/play-score-contract";
 import { type LessonMap } from "../library/lessons/lesson-map";
@@ -62,9 +61,9 @@ export type PlayableSpokenAnswerStep = PlayableTeachingStepOf<"spokenAnswer"> & 
   listening: SerializedStep | null;
 };
 
-/** `minTolerance` is the template's floor for a `numeric` answer, so apps grade as core does; `roundedAnswer` is that answer as every app writes it. */
+/** `roundedAnswer` is a `numeric` answer as every app writes it. Installed apps read `minTolerance`, which nothing sets. */
 export type PlayableActivityStep = PlayableTeachingStepOf<"activity"> & {
-  minTolerance: ActivityTolerance | null;
+  minTolerance: null;
   offersSolution: boolean;
   roundedAnswer: ActivityRoundedAnswer | null;
   score?: PlayScore;

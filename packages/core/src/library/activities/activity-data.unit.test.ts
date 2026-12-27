@@ -85,9 +85,9 @@ describe(drawActivityData, () => {
       tables,
     });
 
-    const distribution = drawActivityData({
+    const model = drawActivityData({
       content: {
-        ...activityContentFixtures.distributionExplorer,
+        ...activityContentFixtures.formulaModel,
         data: { observations, table: decades.id },
       },
       tables,
@@ -95,7 +95,7 @@ describe(drawActivityData, () => {
 
     expect(short.problems).toStrictEqual([expect.stringContaining("shows 4 values but names 2")]);
     expect(misplaced.problems).toContainEqual(expect.stringContaining("sits at x 1960"));
-    expect(distribution.problems).toStrictEqual([expect.stringContaining("can't show a table's")]);
+    expect(model.problems).toStrictEqual([expect.stringContaining("can't show a table's")]);
   });
 
   it("checks a stored activity against its table again", () => {

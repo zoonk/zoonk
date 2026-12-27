@@ -17,7 +17,7 @@ export const tr: StoreSample = {
   },
   earth: {
     goal: "Dünya’nın içini öğrenmek",
-    labels: ["Kabuk", "Manto", "Çekirdek", "Atmosfer"],
+    labels: ["Kabuk", "Manto", "Çekirdek"],
     prompt: "Dünya’nın katmanlarını adlandır.",
     title: "Dünya’nın içi",
   },

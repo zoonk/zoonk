@@ -137,7 +137,7 @@ const activityStepSchema = teachingStepSchema("activity").extend({
     .nullable()
     .meta({
       description:
-        "How far a `numeric` answer may always be from the right one on this template, when the check's own tolerance is tighter (a guess on a slider can't land closer than its steps): right within either. Null when the template has none",
+        "Always null: a `numeric` answer is right within its check's own tolerance. Kept for installed apps",
     }),
   offersSolution: z
     .boolean()

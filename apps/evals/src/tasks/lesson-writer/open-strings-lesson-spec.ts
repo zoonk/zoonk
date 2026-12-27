@@ -91,12 +91,13 @@ export const OPEN_STRINGS_LESSON: Pick<
         visualKind: "picture",
       }),
       screen({
-        activityTemplate: "labeledDiagram",
         brief:
-          "The second-thinnest string is B, immediately before the highest E. Show an explorable six-string diagram labeled, from thickest to thinnest, E (lowest sound), A, D, G, B, E (highest sound).",
+          "The second-thinnest string is B, immediately before the highest E. From thickest to thinnest, the six are E (lowest sound), A, D, G, B, E (highest sound).",
         kind: "explanation",
         skills: [0],
-        visualKind: "template",
+        visual:
+          "A front-facing guitar neck with six strings decreasing in thickness from left to right, labeled “E — lowest sound,” “A,” “D,” “G,” “B” and “E — highest sound.”",
+        visualKind: "picture",
       }),
       screen({
         brief:
@@ -108,9 +109,9 @@ export const OPEN_STRINGS_LESSON: Pick<
         visualKind: "picture",
       }),
       {
-        activityTemplate: "labeledDiagram",
+        activityTemplate: "matchPairs",
         brief:
-          "Have the learner label all six strings: E (lowest sound), A, D, G, B, E (highest sound), from thickest to thinnest. Feedback addresses reversing the sequence or swapping the two E labels.",
+          "Have the learner match the number of each of the six strings to its name: E (lowest sound), A, D, G, B, E (highest sound). Feedback addresses reversing the sequence or swapping the two E names.",
         kind: "activity",
         skills: [0],
         visual:

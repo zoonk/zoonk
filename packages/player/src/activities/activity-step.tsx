@@ -8,7 +8,6 @@ import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type PressGuard, usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -22,7 +21,6 @@ import { useEffect, useId, useState } from "react";
 import { InteractiveStepLayout } from "../components/step-layouts";
 import { LessonQuestion } from "../lesson/_components/lesson-step-text";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
-import { PlayerInteractionContext, usePlayerInteractionState } from "../player-context";
 import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityBoard } from "./_components/activity-board";
 import { ActivityCanvasSkeleton } from "./_components/activity-canvas";
@@ -108,31 +106,6 @@ function ActivityCheckArea({
   return null;
 }
 
-/**
- * Stops the step's question from answering number keys the canvas is using, its key badges hidden in
- * place. When the canvas lets them go (the grid's values leave), the question takes the values' place,
- * so `guard` drops a quick second press meant for them.
- */
-function QuestionKeys({
-  children,
-  guard,
-  paused,
-}: {
-  children: React.ReactNode;
-  guard: PressGuard;
-  paused: boolean;
-}) {
-  const interactionState = usePlayerInteractionState();
-
-  return (
-    <PlayerInteractionContext value={paused ? "paused" : interactionState}>
-      <div className={cn("contents", paused && "**:data-[slot=kbd]:invisible")} {...guard}>
-        {children}
-      </div>
-    </PlayerInteractionContext>
-  );
-}
-
 function numericValue(answer: ActivityStepProps["answer"]): number | undefined {
   return answer?.kind === "numeric" ? answer.value : undefined;
 }
@@ -165,10 +138,7 @@ const CHART_PARTS = [
 ].join(", ");
 
 function chartArrives(content: ActivityStepProps["content"]) {
-  return (
-    !content.practice &&
-    (content.template === "lineCrossing" || content.template === "formulaModel")
-  );
+  return !content.practice && content.template === "formulaModel";
 }
 
 function ActivityTitle({
@@ -215,9 +185,6 @@ export function ActivityStep({
     }
   }, [loadExplain, phase]);
 
-  const [canvasAsks, setCanvasAsks] = useState(false);
-  const [canvasHasKeys, setCanvasHasKeys] = useState(false);
-  const questionGuard = usePressGuard(String(canvasHasKeys), { arrives: true });
   const [typedValue, setTypedValue] = useState<number>();
   const value = numericValue(answer);
   const { check } = content;
@@ -259,12 +226,7 @@ export function ActivityStep({
   const reveal = arrives && phase === "checked";
 
   const board = (
-    <ActivityBoard
-      arrives={reveal}
-      isLocked={Boolean(isLocked)}
-      setCanvasAsks={setCanvasAsks}
-      setCanvasHasKeys={setCanvasHasKeys}
-    >
+    <ActivityBoard arrives={reveal} isLocked={Boolean(isLocked)}>
       <BrowserCanvas
         key={canvasKey(content, answer)}
         readings={readings}
@@ -311,19 +273,17 @@ export function ActivityStep({
     );
   }
 
-  const turn = separateCheck && !canvasAsks && (
-    <QuestionKeys guard={questionGuard} paused={canvasHasKeys}>
-      <ActivityCheckArea
-        isCorrect={isCorrect}
-        answer={answer}
-        className="pt-2"
-        content={content}
-        maximumFractionDigits={maximumFractionDigits}
-        onAnswerChange={changeFieldAnswer}
-        phase={phase}
-        places={places}
-      />
-    </QuestionKeys>
+  const turn = separateCheck && (
+    <ActivityCheckArea
+      isCorrect={isCorrect}
+      answer={answer}
+      className="pt-2"
+      content={content}
+      maximumFractionDigits={maximumFractionDigits}
+      onAnswerChange={changeFieldAnswer}
+      phase={phase}
+      places={places}
+    />
   );
 
   return (

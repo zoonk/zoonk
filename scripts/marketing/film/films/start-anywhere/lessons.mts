@@ -4,7 +4,7 @@ import { type Lang, type Layer, type Moment } from "../../stage.mts";
 import { clamp, mix, ramp } from "../../start-anywhere/camera.mts";
 import { type Lens, type Spot, panel, piece } from "../../start-anywhere/lens.mts";
 import { BEATS } from "./beats.mts";
-import { SLIDE, SWING } from "./moves.mts";
+import { SLIDE } from "./moves.mts";
 
 type Box = { height: number; width: number; x: number; y: number };
 type Put = Box & { id: string; name: string };
@@ -73,19 +73,14 @@ function verdict(
   ];
 }
 
-function swing(beat: number) {
+function weighed(beat: number) {
   const [tip, level] = BEATS.scale.taps;
-  const step = (from: number) => Math.min(SWING.steps, Math.floor((beat - from) * SWING.steps));
-
-  if (beat >= BEATS.scale.split) {
-    return "scale-solved";
-  }
 
   if (beat >= level) {
-    return `scale-level-${step(level)}`;
+    return "level";
   }
 
-  return beat >= tip ? `scale-tip-${step(tip)}` : "scale-start";
+  return beat >= tip ? "tip" : "start";
 }
 
 const SIZE = [2.85, 2.6] as const;
@@ -93,48 +88,25 @@ const SIZE = [2.85, 2.6] as const;
 const scale: Lesson = {
   ...BEATS.scale,
   layers(now, lens) {
-    const { beat, lang, pick } = now;
+    const { beat, pick } = now;
     const size = pick(...SIZE);
     const put = set(now, lens, size);
-    const [tip, level] = BEATS.scale.taps;
-
-    const controls = () => {
-      if (beat >= BEATS.scale.split) {
-        return [];
-      }
-
-      if (beat < level + 0.55) {
-        const keys = beat < level ? "keys-tip" : "keys-level";
-        const name = beat < tip ? "keys-start" : keys;
-        return [put.show({ height: 67, id: "keys", name, width: 296, x: -148, y: 116 })];
-      }
-
-      const [width, height] = { en: [279, 45] as const, pt: [296, 59] as const }[lang];
-      return [put.show({ height, id: "split", name: "split", width, x: width / -2, y: 120 })];
-    };
+    const step = weighed(beat);
 
     return [
       put.back(APP),
-      put.show({
-        height: 54,
-        id: "scale-title",
-        name: "scale-title",
-        width: 328,
-        x: -164,
-        y: -172,
-      }),
+      put.show({ height: 27, id: "scale-title", name: "scale-title", width: 328, x: -96, y: -146 }),
       put.block("scale-card", { height: 300, width: 328, x: -164, y: -110 }, CARD, 18),
-      put.show({ height: 217, id: "scale", name: swing(beat), width: 308, x: -154, y: -106 }),
-      ...controls(),
+      put.show({ height: 219, id: "scale", name: `scale-${step}`, width: 256, x: -128, y: -106 }),
+      put.show({ height: 80, id: "keys", name: `keys-${step}`, width: 276, x: -138, y: 108 }),
       ...verdict(now, lens, { at: BEATS.scale.right, name: "scale-verdict", size, top: 116 }),
     ];
   },
   rest: { x: 38, y: 172 },
   size: SIZE,
   touches: () => [
-    { at: BEATS.scale.taps[0], x: -26, y: 172 },
-    { at: BEATS.scale.taps[1], x: 128, y: 172 },
-    { at: BEATS.scale.split, x: 112, y: 150 },
+    { at: BEATS.scale.taps[0], x: -62, y: 146 },
+    { at: BEATS.scale.taps[1], x: 2, y: 146 },
   ],
 };
 

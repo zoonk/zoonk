@@ -1,8 +1,8 @@
 /* oxlint-disable no-magic-numbers -- Vector artwork in the model's 320 by 200 canvas. */
 import { z } from "zod";
 import { explanationSchema } from "../../steps/contract/content-schemas";
+import { layer } from "../vector-layer";
 import { type FormulaModelFields as Fields } from "./formula-model";
-import { layer } from "./scene-kit";
 
 export const repottingSchema = z.strictObject({
   above: z

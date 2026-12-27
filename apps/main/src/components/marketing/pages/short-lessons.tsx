@@ -28,7 +28,7 @@ async function LessonStrip() {
         phone={[-196, 90, 250]}
       />
       <Piece
-        alt={t("A lesson on the layers of Earth, with names to place on a diagram.")}
+        alt={t("A lesson on the layers of Earth: match each number on the picture to its name.")}
         at={[570, 60, 300]}
         eager
         name="earth"
@@ -69,7 +69,7 @@ async function ToolsSection() {
       tone="violet"
     >
       <Scene height={720} phone={640} width={1440}>
-        <Piece at={[90, 60, 430, -7]} name="balance" phone={[-40, 30, 260, -7]} />
+        <Piece at={[90, 60, 430, -7]} name="drawingAverage" phone={[-40, 30, 260, -7]} />
         <Piece at={[180, 330, 380, 5]} name="curve" phone={null} />
         <Piece
           alt={t("A slider changes the discount and shows the bike’s new price.")}
@@ -78,7 +78,7 @@ async function ToolsSection() {
           name="lessonTry"
           phone={[50, 170, 290, 0]}
         />
-        <Piece at={[960, 50, 330, 7]} name="triangle" phone={[215, 30, 200, 8]} />
+        <Piece at={[960, 50, 330, 7]} name="drawingPerspective" phone={[215, 30, 200, 8]} />
         <Piece at={[880, 380, 430, -5]} name="notation" phone={[-30, 460, 250, -6]} />
         <Cast at={[1190, 410, 250, 8]} layer={5} name="zu-wow" phone={[225, 420, 165, 8]} />
       </Scene>

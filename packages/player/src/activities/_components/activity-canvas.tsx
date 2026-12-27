@@ -28,9 +28,6 @@ export const ACTIVITY_FIELD_CLASS = cn(
   "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
 );
 
-/** A place still to fill: the same 1px line, dashed. */
-export const ACTIVITY_EMPTY_CLASS = "border-dashed bg-transparent";
-
 /**
  * A box's 2px line: the one the learner is working in, and the right and wrong ones once checked,
  * with the dashed one for a right answer the learner didn't give. It is drawn inside the box, so
@@ -98,51 +95,6 @@ export function ActivityReadout({ className, ...props }: React.ComponentProps<"p
       data-slot="activity-readout"
       {...props}
     />
-  );
-}
-
-export const SUM_PLUS = "+";
-export const SUM_EQUALS = "=";
-const UNKNOWN = "?";
-
-/**
- * A total the question asks for: "?" until the check, then `total`, in the room the wider of
- * the two takes all along, so the number lands without moving the line it ends or the board under
- * it. The one not shown holds its room with its words drawn by CSS, so nothing reads them.
- */
-export function AskedTotal({
-  isHidden,
-  total,
-  totalClassName,
-  unknownClassName,
-}: {
-  isHidden: boolean;
-  total: string;
-  totalClassName?: string;
-  unknownClassName?: string;
-}) {
-  const sides = [
-    { className: totalClassName, isShown: !isHidden, side: "total", text: total },
-    { className: unknownClassName, isShown: isHidden, side: "unknown", text: UNKNOWN },
-  ];
-
-  return (
-    <span className="inline-grid items-center justify-items-start *:col-start-1 *:row-start-1">
-      {sides.map(({ className, isShown, side, text }) =>
-        isShown ? (
-          <span className={className} key={side}>
-            {text}
-          </span>
-        ) : (
-          <span
-            aria-hidden="true"
-            className={cn(className, "invisible before:content-[attr(data-label)]")}
-            data-label={text}
-            key={side}
-          />
-        ),
-      )}
-    </span>
   );
 }
 

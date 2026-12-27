@@ -7,40 +7,9 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "VN-QMl"
-msgid "Before and after"
-msgstr "変化の前後"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "RYBVb_"
-msgid "Move a corner"
-msgstr "角を動かす"
-
-#: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
 msgstr "耳のトレーニング"
-
-#. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
-#: src/activities/_components/activity-badge.tsx
-msgctxt "rI0jil"
-msgid "Your guess counts"
-msgstr "予想も採点対象"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "s80KEd"
-msgid "Move a line"
-msgstr "線を動かす"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "a2AaWv"
-msgid "Predict first"
-msgstr "まず予想する"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "kUkIDR"
-msgid "Step by step"
-msgstr "順を追って解く"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "S-w423"
@@ -51,68 +20,6 @@ msgstr "手順をたどる"
 msgctxt "4M_1qG"
 msgid "Tap along"
 msgstr "リズムに合わせてタップする"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "82b3Fd"
-msgid "Turn it"
-msgstr "回す"
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "iNWAkL"
-msgid "Your guess is close to the real value."
-msgstr "予想は実際の値に近いです。"
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "PHGIKA"
-msgid "Your guess is off by {difference}."
-msgstr "予想は実際の値と{difference}ずれています。"
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "8W-avc"
-msgid "Your guess is about {times} times too big."
-msgstr "予想した値は実際の値の約{times}倍です。"
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "um3isI"
-msgid "Your guess is about {times} times too small."
-msgstr "予想した値は実際の値の約{times}分の1です。"
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "U7UHyC"
-msgid "A scale from {min} to {max}."
-msgstr "{min}から{max}までの目盛りです。"
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "Aoorg3"
-msgid "A scale from {min} to {max}. The real value is {actual}."
-msgstr "{min}から{max}までの目盛りです。実際の値は{actual}です。"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "y4KrGY"
-msgid "Real value: {value}"
-msgstr "実際の値：{value}"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "sZ6Tmg"
-msgid "Move the slider to guess"
-msgstr "予想するにはスライダーを動かす"
-
-#: src/activities/_components/activity-guess-scale.tsx
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "09XKt8"
-msgid "Your guess: {value}"
-msgstr "予想：{value}"
-
-#. [slider-label] Names the control the learner uses to enter a numerical estimate.
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "numericalGuessLabel"
-msgid "Your guess"
-msgstr "予想"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "8RsqoE"
-msgid "No guess yet"
-msgstr "まだ予想していません"
 
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
@@ -148,12 +55,6 @@ msgstr "{label}を減らす"
 msgctxt "6G5ylH"
 msgid "Increase {label}"
 msgstr "{label}を増やす"
-
-#. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
-#: src/activities/_components/guess-format.ts
-msgctxt "da0cNH"
-msgid "Unit: {unit}"
-msgstr "単位：{unit}"
 
 #: src/activities/_components/guitar-fretboard.tsx
 msgctxt "MgBNC_"
@@ -368,8 +269,6 @@ msgid "Try again"
 msgstr "もう一度試す"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-#: src/activities/random-simulation/chance-simulation.tsx
-#: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "zG-cZG"
 msgid "Run again"
 msgstr "もう一度実行する"
@@ -459,267 +358,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note}マイナーセブンス"
 
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "hL2YKx"
-msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
-msgstr "{count, plural, other {#個の部分に分かれています}}：{parts}。"
-
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "zXtGVv"
-msgid "Together they make {total}."
-msgstr "合わせると{total}です。"
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "TU390E"
-msgid "Split across the width"
-msgstr "幅の分割位置"
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "SsDv5j"
-msgid "Split across the height"
-msgstr "高さの分割位置"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6Sj2lN"
-msgid "Claim"
-msgstr "主張"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "R-Q4nL"
-msgid "Take the quote out"
-msgstr "引用文を外す"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "LyB4NV"
-msgid "Pick or drag the quote that best supports the claim"
-msgstr "主張を最もよく裏付ける引用を選ぶか、ドラッグしてください"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6g7-6N"
-msgid "Evidence"
-msgstr "根拠"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "xB8fgK"
-msgid "Take the reasoning out"
-msgstr "理由づけを外す"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "IyaCYo"
-msgid "Pick or drag how the quote proves the claim"
-msgstr "引用が主張を裏付ける理由を選ぶか、ドラッグしてください"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "HmrHXg"
-msgid "Next: explain how the quote proves the claim"
-msgstr "次は、引用文が主張をどう裏づけるか説明してください"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "Aw3qRf"
-msgid "Reasoning"
-msgstr "理由づけ"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "Ezea5B"
-msgid "An argument in three parts: the claim, then the evidence, then the reasoning. Pick one quote as evidence, then one line of reasoning."
-msgstr "主張、根拠、理由づけの3つを順に組み立てます。根拠となる引用文を1つ、次に理由づけを1つ選んでください。"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "WPG8Nu"
-msgid "Stronger evidence"
-msgstr "より説得力のある根拠"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "kvFa7J"
-msgid "Stronger reasoning"
-msgstr "より説得力のある理由づけ"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "epJ5ty"
-msgid "Quotes"
-msgstr "引用文"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "jrae52"
-msgid "Use as evidence: {quote}, {citation}"
-msgstr "根拠として使う：{quote}、{citation}"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "X9GWFv"
-msgid "Use as reasoning: {text}"
-msgstr "理由づけとして使う：{text}"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "説得力がある"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "fx99AL"
-msgid "Weak"
-msgstr "説得力が弱い"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "zgPGAm"
-msgid "Heavier"
-msgstr "重いほう"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "p3Hw_t"
-msgid "A balance. Left pan: {left}. Right pan: {right}."
-msgstr "てんびんです。左の皿は{left}、右の皿は{right}です。"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "CE_wwX"
-msgid "The pans are level."
-msgstr "左右の皿がつり合っています。"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "rThoLk"
-msgid "The right pan is heavier."
-msgstr "右の皿のほうが重いです。"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "W-KN6c"
-msgid "The left pan is heavier."
-msgstr "左の皿のほうが重いです。"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "pRG68u"
-msgid "Take off the left side: {object}"
-msgstr "左の皿から{object}を取り除く"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "25Rxqx"
-msgid "Take off the right side: {object}"
-msgstr "右の皿から{object}を取り除く"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "USdP8A"
-msgid "Left side"
-msgstr "左側"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "GJJVI4"
-msgid "Right side"
-msgstr "右の皿"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "YYdpRM"
-msgid "Split both sides into {count} equal groups"
-msgstr "両側をそれぞれ{count}等分する"
-
-#: src/activities/balance/balance-controls.tsx
-#: src/activities/categorize/categorize-sorting.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-#: src/activities/molecule-builder/molecule-palette.tsx
-#: src/activities/sketch/sketch-activity.tsx
-#: src/questions/teaching-decision.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "元に戻す"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "B2kJuH"
-msgid "Solution steps"
-msgstr "解く手順"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "32MJKA"
-msgid "Done:"
-msgstr "完了："
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "SDH7T9"
-msgid "Next:"
-msgstr "次："
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "kmBasd"
-msgid "{move}: {equation}"
-msgstr "{move}：{equation}"
-
-#: src/activities/balance/balance-symbolic.tsx
-msgctxt "pkx25K"
-msgid "Pick the next move"
-msgstr "次の操作を選ぶ"
-
-#: src/activities/before-after/before-after-activity.tsx
-msgctxt "yZD_N2"
-msgid "Show after: {label}"
-msgstr "変化後を表示する：{label}"
-
-#: src/activities/before-after/before-after-activity.tsx
-msgctxt "psZS5m"
-msgid "The after state is hidden until you show it."
-msgstr "変化後の状態は、表示するまで隠れています。"
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "bnMqMr"
-msgid "No change"
-msgstr "変化なし"
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "r8-bX1"
-msgid "{times} times less"
-msgstr "{times}分の1"
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "8JMvOf"
-msgid "{times} times more"
-msgstr "{times}倍"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "PfW4AI"
-msgid "No limit"
-msgstr "上限なし"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "zu7dh5"
-msgid "Limit of {count}"
-msgstr "上限 {count}"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "oqurXX"
-msgid "Day {day} of {days}"
-msgstr "{days}日中{day}日目"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "vILjId"
-msgid "Limit in “{column}”"
-msgstr "「{column}」の上限"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "cLnYrE"
-msgid "Advance one day"
-msgstr "1日進める"
-
-#: src/activities/board/board-columns.tsx
-#: src/activities/fill-table/table-cell.tsx
-#: src/activities/map-explorer/region-practice.tsx
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/short-writing/short-writing-activity.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "正解"
-
-#: src/activities/board/board-columns.tsx
-#: src/activities/fill-table/table-cell.tsx
-#: src/activities/short-writing/short-writing-activity.tsx
-#: src/activities/timeline/timeline-event-card.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "不正解"
-
-#: src/activities/board/board-result.tsx
-msgctxt "FBHA1h"
-msgid "Finished in {days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, other {#日間で完了した作業}}"
-
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
 msgid "Sort {total, plural, one {# card} other {# cards}} into {groups}, one at a time."
@@ -771,6 +409,14 @@ msgctxt "6BdpHo"
 msgid "{sorted} of {total} sorted"
 msgstr "{sorted}/{total}枚を分類済み"
 
+#: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+#: src/activities/sketch/sketch-activity.tsx
+#: src/questions/teaching-decision.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "元に戻す"
+
 #. Under the card being sorted, above the groups to choose from.
 #: src/activities/categorize/categorize-sorting.tsx
 msgctxt "c5muiH"
@@ -793,79 +439,6 @@ msgstr "{item}を{group}に入れました。次は{next}です。"
 msgctxt "2I4Dzf"
 msgid "Took back {item}."
 msgstr "{item}を戻しました。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "LGYdYn"
-msgid "Cause"
-msgstr "原因"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "P_Jwjz"
-msgid "{cause} didn’t lead straight to {effect} here. Try another link."
-msgstr "ここでは、「{cause}」は「{effect}」に直接つながりません。別のつながりを試してください。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "1rwRJa"
-msgid "Removed: {cause} led to {effect}."
-msgstr "「{cause}」から「{effect}」へのつながりを削除しました。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "jFy9ot"
-msgid "Linked: {cause} led to {effect}."
-msgstr "「{cause}」から「{effect}」へのつながりを追加しました。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "xCm5pu"
-msgid "{cause} picked. Now pick what it led to."
-msgstr "「{cause}」を選びました。次にその結果を選んでください。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "M2FAHj"
-msgid "Pick a cause, then pick what it led to."
-msgstr "原因を選び、次にその結果を選んでください。"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "qbRyCu"
-msgid "Causes and effects"
-msgstr "原因と結果"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "WHQHly"
-msgid "Causes and effects in time order: {nodes}."
-msgstr "原因と結果を起きた順に並べると、{nodes}です。"
-
-#. Marks a cause-and-effect link the learner made that isn't part of the story.
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ghG6a0"
-msgid "Not a link in this story"
-msgstr "この話にはないつながり"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-msgctxt "hqD1Uy"
-msgid "Missed link"
-msgstr "見落としたつながり"
-
-#. Names the list of an explained cause-and-effect chain's links, which the lesson drew.
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "zc5N8H"
-msgid "How they connect"
-msgstr "つながり方"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "4jfGCF"
-msgid "Your links"
-msgstr "作ったつながり"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "RWwSzE"
-msgid "Remove the link from {cause} to {effect}"
-msgstr "{cause}から{effect}へのつながりを削除する"
-
-#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "その結果"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -1130,97 +703,6 @@ msgctxt "lv9wls"
 msgid "You said {guess}; it was {traced}."
 msgstr "{guess}と予想しましたが、結果は{traced}でした。"
 
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "j4PT7S"
-msgid "A Punnett square for {trait}: {rowParent} ({rowAlleles}) down the side, {columnParent} ({columnAlleles}) across the top."
-msgstr "{trait}のパネットの方形：左側に{rowParent}（{rowAlleles}）、上側に{columnParent}（{columnAlleles}）が並んでいます。"
-
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "BcBYIY"
-msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their sum."
-msgstr "{title}：左側に{rowLabel}（{rowValues}）、上側に{columnLabel}（{columnValues}）が並び、各マスには対応する2つの数を足した値が入ります。"
-
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "7MYSHq"
-msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their product."
-msgstr "{title}：左側に{rowLabel}（{rowValues}）、上側に{columnLabel}（{columnValues}）が並び、各マスには対応する2つの数を掛けた値が入ります。"
-
-#: src/activities/combination-grid/grid-board.tsx
-msgctxt "_RHUYG"
-msgid "Square {number}, {row} and {column}: empty"
-msgstr "{number}番のマス、{row}と{column}：空欄"
-
-#: src/activities/combination-grid/grid-board.tsx
-msgctxt "Sb4hnT"
-msgid "Square {number}, {row} and {column}:"
-msgstr "マス{number}、{row}と{column}："
-
-#. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "gws3gs"
-msgid "Squares showing {what}: {count} of {total}"
-msgstr "「{what}」を示すマス：{total}マス中{count}マス"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "d2pFBx"
-msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
-msgstr "{total, plural, =0 {全#マス中} other {全#マス中}}{count}マス正解"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "7Pftj-"
-msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
-msgstr "{total, plural, =0 {全#マス中} other {全#マス中}}{count}マス入力済み"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "hyp4AH"
-msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-msgstr "{dominant}：{dominantCount}マス（全{total}マス） · {recessive}：{recessiveCount}マス（全{total}マス）"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "mLazZP"
-msgid "What goes in the highlighted square?"
-msgstr "強調表示されたマスには何が入りますか？"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "TJEE64"
-msgid "{label} from {from} to {to}"
-msgstr "{label}：{from}〜{to}"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "wx9-Xu"
-msgid "{value}. {share} between the handles."
-msgstr "{value}です。つまみの間にある値の割合は{share}です。"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "SCf2os"
-msgid "{from} to {to}: {share}"
-msgstr "{from}〜{to}：{share}"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "qN0b5S"
-msgid "Lower handle"
-msgstr "下限のつまみ"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "pxrrIb"
-msgid "Upper handle"
-msgstr "上限のつまみ"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "9q43yq"
-msgid "A bell curve of {label}, with an average of {mean} and a standard deviation of {sd}."
-msgstr "{label}は釣り鐘型に分布しています。平均は{mean}、標準偏差は{sd}です。"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "S22MUG"
-msgid "A flat distribution of {label}, from {min} to {max}."
-msgstr "{label}は{min}から{max}まで均等に分布しています。"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "ev_E2X"
-msgid "{between} of values fall between {from} and {to}, {below} below and {above} above."
-msgstr "全体の{between}が{from}から{to}の間にあり、その範囲より下に{below}、上に{above}あります。"
-
 #. A worked answer's wrong step, read with its correction once checked.
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "UPlDiJ"
@@ -1309,7 +791,6 @@ msgid "Now"
 msgstr "現在"
 
 #: src/activities/formula-model/formula-model-events.tsx
-#: src/activities/line-crossing/line-crossing-chart.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 msgctxt "VWGEKN"
 msgid "Before"
@@ -1324,91 +805,6 @@ msgstr "開始時"
 msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "変更前は{value}"
-
-#: src/activities/geometry-board/board-corner.tsx
-msgctxt "TNTtw-"
-msgid "movable corner"
-msgstr "動かせる頂点"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "PK1K3a"
-msgid "Tear off the corners and put them side by side"
-msgstr "角を切り取って横に並べる"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "EcZVnZ"
-msgid "a straight line"
-msgstr "一直線"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "HvHccD"
-msgid "a full turn"
-msgstr "1回転"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "8o8Qs2"
-msgid "Area"
-msgstr "面積"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "DOQwme"
-msgid "Corner {name}"
-msgstr "頂点{name}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "ai7p3b"
-msgid "At {x}, {y}. {summary}"
-msgstr "座標は{x}、{y}です。{summary}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "RB6TJL"
-msgid "Drag it, or use the arrow keys to move it one grid step."
-msgstr "ドラッグするか、矢印キーで1マスずつ動かせます。"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "OyUBP2"
-msgid "Back to the start"
-msgstr "最初の位置に戻す"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "dur2gx"
-msgid "A shape with {count} corners on a grid. {movable, plural, one {# corner moves} other {# corners move}}."
-msgstr "マス目の上にある、頂点が{count}個の図形です。{movable, plural, other {#個の頂点を動かせます}}。"
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "YMzgTd"
-msgid "Angles: {parts}."
-msgstr "各角の大きさは{parts}です。"
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "8Y7R49"
-msgid "Angles: {parts}, adding up to {total}."
-msgstr "各角の大きさは{parts}で、合計は{total}です。"
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "Oohq36"
-msgid "Sides: {parts}."
-msgstr "各辺の長さは{parts}です。"
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "gz7lgF"
-msgid "Sides: {parts}, adding up to a perimeter of {total}."
-msgstr "各辺の長さは{parts}で、周りの長さは{total}です。"
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "NiayTH"
-msgid "Area: {total}."
-msgstr "面積は{total}です。"
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "_BW9WR"
-msgid "Squares on the two shorter sides: {parts}."
-msgstr "短い2辺をそれぞれ1辺とする正方形の面積は{parts}です。"
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "R7SakI"
-msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
-msgstr "短い2辺をそれぞれ1辺とする正方形の面積は{parts}です。最も長い辺を1辺とする正方形の面積は{total}です。"
 
 #: src/activities/keyboard-fretboard/by-ear-choice.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
@@ -1512,130 +908,6 @@ msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
 msgstr "再生される音：{notes}"
 
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "6KJB-Z"
-msgid "Spot {number}: empty"
-msgstr "{number}番：空欄"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "uAzl00"
-msgid "Spot {number}:"
-msgstr "{number}番："
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "uilHxe"
-msgid "Pick a name"
-msgstr "名前を選ぶ"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "vjLo-k"
-msgid "Spots to label"
-msgstr "名前を付ける場所"
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "dD2kns"
-msgid "{name} on spot {number}."
-msgstr "{name}を{number}番に置きました。"
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "VD3fTF"
-msgid "{name} taken off."
-msgstr "{name}を外しました。"
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "0zsZYj"
-msgid "{count, plural, one {# numbered spot} other {# numbered spots}} on the picture to label."
-msgstr "{count, plural, other {図には、名前を付ける番号付きの場所が#か所あります}}。"
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "iHn5yd"
-msgid "What each number shows"
-msgstr "それぞれの番号が示すもの"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "jG0-gv"
-msgid "Put {name} on spot {number}"
-msgstr "{name}を{number}番に置く"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "bBwSdi"
-msgid "Names left over"
-msgstr "余った名前"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "vhw8-j"
-msgid "Names"
-msgstr "名前"
-
-#. [chart-label] Actual path.
-#: src/activities/line-crossing/line-crossing-chart.tsx
-#: src/lesson/drawn/drawn-result.tsx
-msgctxt "Xup5P8"
-msgid "What happened"
-msgstr "実際の動き"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "IHxN7y"
-msgid "{axis}: down"
-msgstr "{axis}：下がる"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "wEr5qf"
-msgid "{axis}: no change"
-msgstr "{axis}：変化なし"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "cwnIuM"
-msgid "{axis}: up"
-msgstr "{axis}：上がる"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "m3ASYj"
-msgid "Move the line {line}"
-msgstr "{line}の線を動かす"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "M-HS9V"
-msgid "{line} hasn’t moved."
-msgstr "{line}は移動していません。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "uEOFW8"
-msgid "{line} moved right."
-msgstr "{line}は右に移動しました。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "48N5WA"
-msgid "{line} moved left."
-msgstr "{line}は左に移動しました。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "y7wEbI"
-msgid "{line} moved up."
-msgstr "{line}は上に移動しました。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Vw4Ib6"
-msgid "{line} moved down."
-msgstr "{line}は下に移動しました。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "QqIq-i"
-msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
-msgstr "{first}と{second}の2本の線を示すグラフです。縦軸は{y}、横軸は{x}です。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "1eICpE"
-msgid "Neither line has moved yet."
-msgstr "どちらの線もまだ動いていません。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "dSVAFh"
-msgid "The new crossing is at {value}."
-msgstr "新しい交点は{value}です。"
-
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "D4Ki1f"
 msgid "{count} of {total} clues found"
@@ -1665,6 +937,13 @@ msgstr "インターネット接続を確認して、もう一度試してくだ
 msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "答え"
+
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "正解"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -1902,20 +1181,6 @@ msgctxt "Wcr1kq"
 msgid "Top right"
 msgstr "右上"
 
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "誤って印を付けた箇所"
-
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "見落とし"
-
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
 msgid "Cards to match"
@@ -1925,195 +1190,6 @@ msgstr "ペアにするカード"
 msgctxt "jih4mf"
 msgid "Two columns of cards. Pick a card on the left and one on the right to match them. {matched, plural, one {# of {total} pairs matched.} other {# of {total} pairs matched.}}"
 msgstr "カードが2列に並んでいます。左右の列から1枚ずつ選んで、ペアにします。{matched, plural, other {#組のペアができました（全{total}組）。}}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom}を選択中です。別の原子を選ぶと結合できます。元素を選ぶと、新しい原子が結合した状態で追加されます。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "G7a_3q"
-msgid "Added {atom}, bonded to {other}."
-msgstr "{atom}を追加し、{other}と結合しました。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "x3mtzT"
-msgid "Added {atom}."
-msgstr "{atom}を追加しました。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "RawBHj"
-msgid "{first} and {second}: {order, select, 0 {no bond} 1 {single bond} 2 {double bond} other {triple bond}}."
-msgstr "{first}と{second}：{order, select, 0 {結合していません} 1 {単結合です} 2 {二重結合です} other {三重結合です}}。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "3L4fbp"
-msgid "Removed {atom}."
-msgstr "{atom}を取り除きました。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "W-k6u9"
-msgid "Undone."
-msgstr "元に戻しました。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "phXGea"
-msgid "Nothing selected."
-msgstr "何も選択されていません。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "ymqUu2"
-msgid "{atom}: {used} of {valence, plural, =0 {# bonds} one {# bond} other {# bonds}}"
-msgstr "{atom}：結合{used}本（{valence, plural, =0 {上限#本} other {上限#本}}）"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "thePhu"
-msgid "Built: {formula}"
-msgstr "作った分子：{formula}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "18z35m"
-msgid "Build {formula}."
-msgstr "{formula}を作ってください。"
-
-#. A complete sentence before the explanation of how to count chemical bonds.
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "lzIF3c"
-msgid "{count, plural, one {# bond} other {# bonds}} in all."
-msgstr "{count, plural, other {結合は全部で#本です。}}"
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "xDfjsm"
-msgid "A double bond counts as two."
-msgstr "二重結合は結合2本分として数えます。"
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "zER9kZ"
-msgid "A triple bond counts as three."
-msgstr "三重結合は結合3本分として数えます。"
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "ggyvec"
-msgid "One correct build"
-msgstr "正解の一例"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "oSYNbz"
-msgid "Add {element} bonded to {atom}"
-msgstr "{element}を追加し、{atom}と結合させる"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "MhVZ12"
-msgid "Add {element}"
-msgstr "{element}を追加する"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "_J8B0_"
-msgid "{count, plural, one {# bond} other {# bonds}}"
-msgstr "{count, plural, other {#本の結合}}"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "MRYE3Y"
-msgid "Remove {atom}"
-msgstr "{atom}を取り除く"
-
-#. [activity-remove] Button that removes the atom the learner selected from the molecule.
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "removeSelectedAtom"
-msgid "Remove"
-msgstr "外す"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "zL2gBh"
-msgid "{atom} has more bonds than it can make."
-msgstr "{atom}の結合の数が上限を超えています。"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "8TlLXe"
-msgid "{count, plural, one {# atom has open bonds, shown as dots.} other {# atoms have open bonds, shown as dots.}}"
-msgstr "{count, plural, other {#個の原子に、点で示された未結合の箇所があります。}}"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "htSBqW"
-msgid "Every atom has all its bonds."
-msgstr "すべての原子が必要な数だけ結合しています。"
-
-#. [joined-parts] Joins an element name and the atom’s number for screen readers.
-#: src/activities/molecule-builder/use-atom-name.ts
-msgctxt "8ALT9p"
-msgid "{element} {number}"
-msgstr "{element} {number}"
-
-#: src/activities/molecule-builder/use-build-description.ts
-msgctxt "pVG8IV"
-msgid "{first} and {second}: {order, select, 1 {single bond} 2 {double bond} other {triple bond}}."
-msgstr "{first}と{second}：{order, select, 1 {単結合} 2 {二重結合} other {三重結合}}。"
-
-#: src/activities/molecule-builder/use-build-description.ts
-msgctxt "VIEuKo"
-msgid "{atom} has no bonds."
-msgstr "{atom}には結合がありません。"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "IyXmna"
-msgid "Boron"
-msgstr "ホウ素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "0i6tFd"
-msgid "Bromine"
-msgstr "臭素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "oBR6YY"
-msgid "Carbon"
-msgstr "炭素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "ule0K-"
-msgid "Chlorine"
-msgstr "塩素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "8zOVxp"
-msgid "Fluorine"
-msgstr "フッ素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "cBq_zm"
-msgid "Hydrogen"
-msgstr "水素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "MqmSl1"
-msgid "Iodine"
-msgstr "ヨウ素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "NY_YEb"
-msgid "Nitrogen"
-msgstr "窒素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "qq2-hP"
-msgid "Oxygen"
-msgstr "酸素"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "lkL2yd"
-msgid "Phosphorus"
-msgstr "リン"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "vmhThM"
-msgid "Sulfur"
-msgstr "硫黄"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "iHeHi6"
-msgid "Silicon"
-msgstr "ケイ素"
 
 #. Shows the melody as music notes on five lines, rather than numbered guitar frets.
 #: src/activities/notation-player/notation-options.tsx
@@ -2176,31 +1252,6 @@ msgstr "{bars, plural, other {#小節}}"
 msgctxt "VA8KqT"
 msgid "Bar {bar}: {notes}."
 msgstr "{bar}小節目：{notes}。"
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "6EheS7"
-msgid "{label} ({unit})"
-msgstr "{label}（{unit}）"
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "BDKQJ4"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}."
-msgstr "{label}を表す数直線で、範囲は{min}から{max}です。開始位置は{start}です。"
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "iidOXi"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}, and your dot is at {position}."
-msgstr "{label}を表す数直線で、範囲は{min}から{max}です。開始位置は{start}で、置いた点は{position}にあります。"
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "dzkrMe"
-msgid "The jumps go {jumps} and land at {landing}."
-msgstr "{jumps}の順に移動し、{landing}に着きます。"
-
-#: src/activities/number-line/number-line-drawing.tsx
-msgctxt "r-rNo2"
-msgid "Your answer on the number line"
-msgstr "数直線上の答え"
 
 #: src/activities/pattern-table/pattern-row.tsx
 msgctxt "mgXw7n"
@@ -2659,99 +1710,6 @@ msgctxt "NI6DvQ"
 msgid "You had it at {position}"
 msgstr "回答では{position}番目"
 
-#. [chart-label] Chart label for trials in which the event occurred.
-#: src/activities/random-simulation/chance-charts.tsx
-msgctxt "simulationYes"
-msgid "Yes"
-msgstr "起きた"
-
-#. [chart-label] Chart label for trials in which the event did not occur.
-#: src/activities/random-simulation/chance-charts.tsx
-msgctxt "simulationNo"
-msgid "No"
-msgstr "起きなかった"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "YuYZWw"
-msgid "{runs} runs of {trial}"
-msgstr "{runs}回の試行（1回あたり{trial}）"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "k2RxOi"
-msgid "The exact chance is {exact}."
-msgstr "正確な確率は{exact}です。"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "b8C_tk"
-msgid "Pick your guess, then check it to run the simulation."
-msgstr "予想を選んでから答え合わせをすると、シミュレーションが始まります。"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "0xVUIe"
-msgid "{runs}: {hit} came up in {share} of them."
-msgstr "{runs}：{hit}となったのは全体の{share}でした。"
-
-#: src/activities/random-simulation/random-simulation-explain.tsx
-msgctxt "FwKyO_"
-msgid "What the math says"
-msgstr "計算でわかること"
-
-#: src/activities/random-simulation/random-simulation-explain.tsx
-msgctxt "FHcnng"
-msgid "From {smallest} to {largest}, the margin shrinks to {share} of its size."
-msgstr "サンプルサイズを{smallest}から{largest}に増やすと、誤差の幅は元の{share}に縮まります。"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "S9tzzs"
-msgid "Sample size"
-msgstr "サンプルサイズ"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "igq63s"
-msgid "{runs} samples of {size} from {population}. The true value is {truth}; 95% of samples landed between {from} and {to}."
-msgstr "{runs}組のサンプル（各{size}）を{population}から抽出しました。真の値は{truth}で、サンプルの95%が{from}から{to}の範囲に収まりました。"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "k4Y2Ej"
-msgid "95% of samples land within"
-msgstr "サンプルの95%が収まる範囲"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "tXYVJd"
-msgid "{from} to {to}"
-msgstr "{from}から{to}まで"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "Dv2Fkx"
-msgid "True value: {value}"
-msgstr "真の値：{value}"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "TFz_E5"
-msgid "{size}. 95% of samples within {margin}."
-msgstr "{size}。サンプルの95%が{margin}以内に収まります。"
-
-#. {size} is how many items each sample has.
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "GvL6oK"
-msgid "{runs} samples of {size}"
-msgstr "{runs}組のサンプル（サイズ：{size}）"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "-Dxr5R"
-msgid "Running {count} of {runs}…"
-msgstr "サンプルを抽出しています（{count}/{runs}）…"
-
-#: src/activities/random-simulation/use-sampling-format.ts
-msgctxt "vUQRu0"
-msgid "±{value} {count, plural, =0 {points} one {point} other {points}}"
-msgstr "±{value}{count, plural, =0 {ポイント} other {ポイント}}"
-
-#: src/activities/random-simulation/use-sampling-format.ts
-msgctxt "_dayPZ"
-msgid "±{value}"
-msgstr "±{value}"
-
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 msgctxt "lSvfb0"
 msgid "{tempo} beats a minute · Round {round} of {rounds}"
@@ -2882,36 +1840,13 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "全{length}ステップのリズムで、{perBeat}ステップが1拍です。拍ごとのクリック音を聞きながら、ステップ{hits}でタップしてください。"
 
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "PTTmrC"
-msgid "{used} of {total} allocated"
-msgstr "{total}のうち{used}を配分済み"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "giB_R7"
-msgid "You’re {amount} over the total."
-msgstr "合計を{amount}超えています。"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "3rHLKj"
-msgid "{amount} left to allocate."
-msgstr "あと{amount}を振り分けましょう。"
-
-#: src/activities/sheet/sheet-activity.tsx
-#: src/activities/sheet/sheet-result.tsx
-msgctxt "0_RRxd"
-msgid "You’ve allocated the full amount."
-msgstr "すべて振り分けました。"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "MJ2jZQ"
-msgid "Total"
-msgstr "合計"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "l17CED"
-msgid "Left to allocate"
-msgstr "残り"
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "不正解"
 
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/lesson/steps/typed-answer-step.tsx
@@ -3014,31 +1949,6 @@ msgstr "写真を追加しています…"
 msgctxt "GIFFBZ"
 msgid "Add photo"
 msgstr "写真を追加"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "Kl2YjL"
-msgid "What to mark: {passages}."
-msgstr "印を付ける箇所：{passages}。"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "C9xd2P"
-msgid "You marked: {passages}."
-msgstr "印を付けた箇所：{passages}。"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "MqYaoW"
-msgid "Nothing marked yet."
-msgstr "まだ印が付いていません。"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "8bxX7Z"
-msgid "What to mark"
-msgstr "印を付ける箇所"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "4O8gKs"
-msgid "Two sources to compare: {first} and {second}."
-msgstr "{first}と{second}の2つの資料を比べます。"
 
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/steps/activity-step-view.tsx
@@ -3182,23 +2092,6 @@ msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "{name}テーブル"
 
-#: src/activities/step-solver/step-solver-activity.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "手順"
-
-#: src/activities/step-solver/step-solver-activity.tsx
-msgctxt "VVjt1M"
-msgid "Step {current} of {total}."
-msgstr "{current}ステップ目です（全{total}ステップ）。"
-
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "LjV93h"
-msgid "Your first pick: <choice></choice>"
-msgstr "最初に選んだ答え：<choice></choice>"
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -3287,57 +2180,6 @@ msgstr "紀元前{year}年"
 msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "西暦{year}年"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "Btkcyy"
-msgid "Point on the circle"
-msgstr "円周上の点"
-
-#. [text-pair] Joins an angle and its trigonometric values for screen readers.
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "AviZe3"
-msgid "{angle}. {values}"
-msgstr "{angle}。{values}"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "fo4EKZ"
-msgid "A circle of radius 1 with a point at {angle}. Its height is the sine and its sideways distance from the center is the cosine: {values}."
-msgstr "半径1の円周上に点があり、角度は{angle}です。点の高さがサイン、中心からの横方向の距離がコサインです。値は{values}です。"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "4zcuoK"
-msgid "The question asks about {angle}, where {name} = {value}."
-msgstr "問題の角度は{angle}です。このとき、{name} = {value}です。"
-
-#: src/activities/unit-circle/unit-circle-wave.tsx
-msgctxt "eakClH"
-msgid "As the point turns"
-msgstr "点が回ると"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "dNr7Av"
-msgid "cos"
-msgstr "cos"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "PIW04E"
-msgid "sin"
-msgstr "sin"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "tsyVyN"
-msgid "tan"
-msgstr "tan"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "sJUY8u"
-msgid "{value} rad"
-msgstr "{value}ラジアン"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "FqMy6J"
-msgid "undefined"
-msgstr "未定義"
 
 #: src/components/alphabet-step.tsx
 msgctxt "V08Uj0"
@@ -3721,6 +2563,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "OK"
 
+#. [result-label] Names the bar with a try's result, for screen readers.
+#: src/lesson/drawn/drawn-result.tsx
+msgctxt "Xup5P8"
+msgid "What happened"
+msgstr "実際の動き"
+
 #: src/lesson/drawn/drawn-result.tsx
 msgctxt "Gtv9C1"
 msgid "See it again"
@@ -3768,7 +2616,7 @@ msgctxt "pxTzWR"
 msgid "This question was already checked a few times today, so this answer doesn’t count."
 msgstr "今日はこの問題の答え合わせがすでに何度か行われているため、この答えはカウントされません。"
 
-#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#. Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "UYup71"
 msgid "First try"
@@ -3825,6 +2673,12 @@ msgstr "もう一度送信する"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "答えを変えて、もう一度答え合わせをしてください。"
+
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "手順"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx
@@ -4646,6 +3500,11 @@ msgstr "手順を追った解説"
 msgctxt "8um09o"
 msgid "I couldn’t draw this example."
 msgstr "この例は図にできませんでした。"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "W-k6u9"
+msgid "Undone."
+msgstr "元に戻しました。"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

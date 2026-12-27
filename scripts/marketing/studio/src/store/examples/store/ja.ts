@@ -17,7 +17,7 @@ export const ja: StoreSample = {
   },
   earth: {
     goal: "地球の内部を知りたい",
-    labels: ["地殻", "マントル", "核", "大気"],
+    labels: ["地殻", "マントル", "核"],
     prompt: "地球の層の名前を選ぼう。",
     title: "地球の内部",
   },

@@ -13,7 +13,7 @@ import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
 import { gradeDrawnBoard } from "./_utils/drawn-board";
 import { gradeNumericActivity } from "./_utils/grade-numeric-activity";
-import { gradeExploration, interactionFeedback, revealPractice } from "./_utils/grade-practice";
+import { gradeExploration, revealPractice } from "./_utils/grade-practice";
 import { type LessonStepAnswer } from "./contract";
 import {
   type PlayableLanguageStep,
@@ -113,7 +113,7 @@ function gradeInteraction({
         ? target.notes.map((note) => displayNoteName(note, language)).join(", ")
         : null,
     expected,
-    feedback: interactionFeedback(content, answer.answer, expected, language),
+    feedback: content.check.explanation,
     isCorrect,
     ...(state && { readings: state.readings }),
     ...(credit && { score: credit.score }),
@@ -135,10 +135,6 @@ function gradeActivity({
     step.content.fields.setup &&
     (check.kind !== "numeric" || !check.inputs)
   ) {
-    return null;
-  }
-
-  if (step.content.template === "scene" && answer.answer.kind !== "scene") {
     return null;
   }
 

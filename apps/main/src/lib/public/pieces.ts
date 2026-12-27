@@ -54,7 +54,6 @@ export const SCREEN_PIECES = {
   lessonLight: stage("lesson-light"),
   lessonMistake: stage("mistake"),
   lessonReview: stage("review-question"),
-  lessonRods: stage("lesson-rods"),
   lessonSketch: stage("lesson-sketch"),
   lessonSpeech: { screen: "lesson-speech", through: "[data-slot=interactive-step-layout]" },
   lessonSql: stage("lesson-sql"),
@@ -119,12 +118,9 @@ export const SCENE_PIECES = {
  * @lintignore
  */
 export const TOOL_PIECES = {
-  balance: "balance",
   curve: "curve",
   keys: "keys",
-  molecule: "moleculeBuilder",
   notation: "notationPlayer",
-  triangle: "geometryBoard",
 } as const satisfies Record<string, string>;
 
 /**
@@ -136,6 +132,7 @@ export const DRAWING_PIECES = {
   drawingBread: "bread",
   drawingDrain: "drain",
   drawingLock: "lock",
+  drawingMolecule: "molecule",
   drawingOffside: "offside",
   drawingPerspective: "perspective",
   drawingTimeZones: "timeZones",

@@ -8,7 +8,6 @@ import { z } from "zod";
 import { DARK_PIECE_SURFACE, type Theme, blurFocus, loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
-import { pick } from "./capture-demos.mts";
 import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
 
 const samples = [
@@ -61,8 +60,11 @@ export async function nameTwoLayers(page: Page) {
     .length(2)
     .parse(JSON.parse(layers ?? "[]"));
 
-  for (const label of labels) {
-    await pick(page, label);
+  const card = (name: string) => page.getByRole("button", { exact: true, name });
+
+  for (const [index, label] of labels.entries()) {
+    await card(String(index + 1)).click();
+    await card(label).click();
   }
 }
 
@@ -145,13 +147,16 @@ async function saveSection(page: Page, image: Buffer, out: string) {
   const box = await page.locator("[data-slot=activity-canvas]").boundingBox();
 
   if (!box) {
-    throw new Error("Missing diagram labels");
+    throw new Error("Missing layer names");
   }
 
-  const top = Math.floor(box.y + box.height - 168);
-
   await sharp(image)
-    .extract({ height: SCALE * 155, left: SCALE * 28, top: top * SCALE, width: SCALE * 304 })
+    .extract({
+      height: Math.floor(box.height) * SCALE,
+      left: Math.ceil(box.x) * SCALE,
+      top: Math.ceil(box.y) * SCALE,
+      width: Math.floor(box.width) * SCALE,
+    })
     .toFile(join(out, "layers.png"));
 }
 export async function captureScenes({

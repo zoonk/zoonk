@@ -55,24 +55,22 @@ function PracticeBridge({
         }
       >
         {picture}
-        {content.template !== "labeledDiagram" && (
-          <PlayerInteractionContext value="paused">
-            <div inert>
-              <CanvasBoundary>
-                <BrowserCanvas
-                  preview
-                  labelId={labelId}
-                  answer={null}
-                  expected={null}
-                  content={content}
-                  phase="answering"
-                  onAnswerChange={() => null}
-                  score={score}
-                />
-              </CanvasBoundary>
-            </div>
-          </PlayerInteractionContext>
-        )}
+        <PlayerInteractionContext value="paused">
+          <div inert>
+            <CanvasBoundary>
+              <BrowserCanvas
+                preview
+                labelId={labelId}
+                answer={null}
+                expected={null}
+                content={content}
+                phase="answering"
+                onAnswerChange={() => null}
+                score={score}
+              />
+            </CanvasBoundary>
+          </div>
+        </PlayerInteractionContext>
       </QuestionPages>
     </InteractiveStepLayout>
   );

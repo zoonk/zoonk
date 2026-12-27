@@ -95,18 +95,24 @@ const upTo = (lines: number) => async (page: Page) => {
   }, lines);
 };
 
-const take = (sides: readonly number[]) => async (page: Page) => {
-  for (const side of sides) {
-    await page.getByRole("button", { name: /1/u }).nth(side).click();
-    await page.waitForTimeout(VERDICT_MS);
+/** Moves the scale's weight up to the one that levels it. */
+const weigh = (kilos: number) => async (page: Page) => {
+  const weight = page.getByRole("slider").first();
+  await weight.focus();
+
+  for (let step = 1; step < kilos; step += 1) {
+    await page.keyboard.press("ArrowRight");
   }
+
+  await weight.blur();
+  await page.waitForTimeout(VERDICT_MS);
 };
 
 const screens: Screen[] = [
   { act: start, name: "start", view: (lang) => `store#goal.${PLAN[lang]}` },
   { name: "ready", view: () => "store#ready.languagePlan" },
-  { act: take([0]), name: "balance-0", view: () => "store#balance" },
-  { act: take([0, 1]), name: "balance-1", view: () => "store#balance" },
+  { act: weigh(2), name: "balance-0", view: () => "store#balance" },
+  { act: weigh(3), name: "balance-1", view: () => "store#balance" },
   ...[1, 2].map((lines) => ({
     act: upTo(lines),
     name: `call-${lines}`,

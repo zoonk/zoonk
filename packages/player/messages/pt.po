@@ -7,40 +7,9 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "VN-QMl"
-msgid "Before and after"
-msgstr "Antes e depois"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "RYBVb_"
-msgid "Move a corner"
-msgstr "Mova um canto"
-
-#: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
 msgstr "Treino auditivo"
-
-#. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
-#: src/activities/_components/activity-badge.tsx
-msgctxt "rI0jil"
-msgid "Your guess counts"
-msgstr "Seu palpite conta"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "s80KEd"
-msgid "Move a line"
-msgstr "Mover uma linha"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "a2AaWv"
-msgid "Predict first"
-msgstr "Dê seu palpite primeiro"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "kUkIDR"
-msgid "Step by step"
-msgstr "Siga passo a passo"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "S-w423"
@@ -51,68 +20,6 @@ msgstr "Acompanhar passo a passo"
 msgctxt "4M_1qG"
 msgid "Tap along"
 msgstr "Toque no ritmo"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "82b3Fd"
-msgid "Turn it"
-msgstr "Gire"
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "iNWAkL"
-msgid "Your guess is close to the real value."
-msgstr "Seu palpite está perto do valor real."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "PHGIKA"
-msgid "Your guess is off by {difference}."
-msgstr "Seu palpite está a {difference} do valor real."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "8W-avc"
-msgid "Your guess is about {times} times too big."
-msgstr "Seu palpite é cerca de {times} vezes maior que o valor real."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "um3isI"
-msgid "Your guess is about {times} times too small."
-msgstr "Seu palpite é cerca de {times} vezes menor que o valor real."
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "U7UHyC"
-msgid "A scale from {min} to {max}."
-msgstr "Uma escala de {min} a {max}."
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "Aoorg3"
-msgid "A scale from {min} to {max}. The real value is {actual}."
-msgstr "Uma escala de {min} a {max}. O valor real é {actual}."
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "y4KrGY"
-msgid "Real value: {value}"
-msgstr "Valor real: {value}"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "sZ6Tmg"
-msgid "Move the slider to guess"
-msgstr "Use o controle para dar um palpite"
-
-#: src/activities/_components/activity-guess-scale.tsx
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "09XKt8"
-msgid "Your guess: {value}"
-msgstr "Seu palpite: {value}"
-
-#. [slider-label] Names the control the learner uses to enter a numerical estimate.
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "numericalGuessLabel"
-msgid "Your guess"
-msgstr "Seu palpite"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "8RsqoE"
-msgid "No guess yet"
-msgstr "Ainda sem palpite"
 
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
@@ -148,12 +55,6 @@ msgstr "Diminuir {label}"
 msgctxt "6G5ylH"
 msgid "Increase {label}"
 msgstr "Aumentar {label}"
-
-#. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
-#: src/activities/_components/guess-format.ts
-msgctxt "da0cNH"
-msgid "Unit: {unit}"
-msgstr "Unidade: {unit}"
 
 #: src/activities/_components/guitar-fretboard.tsx
 msgctxt "MgBNC_"
@@ -368,8 +269,6 @@ msgid "Try again"
 msgstr "Tentar de novo"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-#: src/activities/random-simulation/chance-simulation.tsx
-#: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "zG-cZG"
 msgid "Run again"
 msgstr "Executar de novo"
@@ -459,267 +358,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note} menor com sétima"
 
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "hL2YKx"
-msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
-msgstr "Dividido em {count, plural, one {# parte} other {# partes}}: {parts}."
-
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "zXtGVv"
-msgid "Together they make {total}."
-msgstr "Juntas, as partes somam {total}."
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "TU390E"
-msgid "Split across the width"
-msgstr "Dividir na largura"
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "SsDv5j"
-msgid "Split across the height"
-msgstr "Dividir na altura"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6Sj2lN"
-msgid "Claim"
-msgstr "Afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "R-Q4nL"
-msgid "Take the quote out"
-msgstr "Remover a citação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "LyB4NV"
-msgid "Pick or drag the quote that best supports the claim"
-msgstr "Escolha ou arraste a citação que melhor sustenta a afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6g7-6N"
-msgid "Evidence"
-msgstr "Evidência"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "xB8fgK"
-msgid "Take the reasoning out"
-msgstr "Remover o raciocínio"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "IyaCYo"
-msgid "Pick or drag how the quote proves the claim"
-msgstr "Escolha ou arraste a explicação de como a citação comprova a afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "HmrHXg"
-msgid "Next: explain how the quote proves the claim"
-msgstr "A seguir: explique como a citação comprova a afirmação"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "Aw3qRf"
-msgid "Reasoning"
-msgstr "Raciocínio"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "Ezea5B"
-msgid "An argument in three parts: the claim, then the evidence, then the reasoning. Pick one quote as evidence, then one line of reasoning."
-msgstr "Um argumento em três partes: a afirmação, a evidência e o raciocínio. Escolha uma citação como evidência e depois uma linha de raciocínio."
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "WPG8Nu"
-msgid "Stronger evidence"
-msgstr "Evidência mais forte"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "kvFa7J"
-msgid "Stronger reasoning"
-msgstr "Raciocínio mais sólido"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "epJ5ty"
-msgid "Quotes"
-msgstr "Citações"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "jrae52"
-msgid "Use as evidence: {quote}, {citation}"
-msgstr "Usar como evidência: {quote}, {citation}"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "X9GWFv"
-msgid "Use as reasoning: {text}"
-msgstr "Usar como raciocínio: {text}"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "Forte"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "fx99AL"
-msgid "Weak"
-msgstr "Fraca"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "zgPGAm"
-msgid "Heavier"
-msgstr "Mais pesado"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "p3Hw_t"
-msgid "A balance. Left pan: {left}. Right pan: {right}."
-msgstr "Uma balança. Prato esquerdo: {left}. Prato direito: {right}."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "CE_wwX"
-msgid "The pans are level."
-msgstr "Os pratos estão equilibrados."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "rThoLk"
-msgid "The right pan is heavier."
-msgstr "O prato direito está mais pesado."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "W-KN6c"
-msgid "The left pan is heavier."
-msgstr "O prato esquerdo está mais pesado."
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "pRG68u"
-msgid "Take off the left side: {object}"
-msgstr "Tirar do lado esquerdo: {object}"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "25Rxqx"
-msgid "Take off the right side: {object}"
-msgstr "Tirar do lado direito: {object}"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "USdP8A"
-msgid "Left side"
-msgstr "Lado esquerdo"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "GJJVI4"
-msgid "Right side"
-msgstr "Lado direito"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "YYdpRM"
-msgid "Split both sides into {count} equal groups"
-msgstr "Dividir os dois lados em {count} grupos iguais"
-
-#: src/activities/balance/balance-controls.tsx
-#: src/activities/categorize/categorize-sorting.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-#: src/activities/molecule-builder/molecule-palette.tsx
-#: src/activities/sketch/sketch-activity.tsx
-#: src/questions/teaching-decision.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "Desfazer"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "B2kJuH"
-msgid "Solution steps"
-msgstr "Passos da solução"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "32MJKA"
-msgid "Done:"
-msgstr "Feito:"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "SDH7T9"
-msgid "Next:"
-msgstr "Próximo:"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "kmBasd"
-msgid "{move}: {equation}"
-msgstr "{move}: {equation}"
-
-#: src/activities/balance/balance-symbolic.tsx
-msgctxt "pkx25K"
-msgid "Pick the next move"
-msgstr "Escolha o próximo passo"
-
-#: src/activities/before-after/before-after-activity.tsx
-msgctxt "yZD_N2"
-msgid "Show after: {label}"
-msgstr "Mostrar o depois: {label}"
-
-#: src/activities/before-after/before-after-activity.tsx
-msgctxt "psZS5m"
-msgid "The after state is hidden until you show it."
-msgstr "O resultado só aparece quando você pede para ver."
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "bnMqMr"
-msgid "No change"
-msgstr "Sem mudança"
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "r8-bX1"
-msgid "{times} times less"
-msgstr "{times} vezes menos"
-
-#: src/activities/before-after/before-after-state.tsx
-msgctxt "8JMvOf"
-msgid "{times} times more"
-msgstr "{times} vezes mais"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "PfW4AI"
-msgid "No limit"
-msgstr "Sem limite"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "zu7dh5"
-msgid "Limit of {count}"
-msgstr "Limite de {count}"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "oqurXX"
-msgid "Day {day} of {days}"
-msgstr "Dia {day} de {days}"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "vILjId"
-msgid "Limit in “{column}”"
-msgstr "Limite em “{column}”"
-
-#: src/activities/board/board-activity.tsx
-msgctxt "cLnYrE"
-msgid "Advance one day"
-msgstr "Avançar um dia"
-
-#: src/activities/board/board-columns.tsx
-#: src/activities/fill-table/table-cell.tsx
-#: src/activities/map-explorer/region-practice.tsx
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/short-writing/short-writing-activity.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Resposta correta"
-
-#: src/activities/board/board-columns.tsx
-#: src/activities/fill-table/table-cell.tsx
-#: src/activities/short-writing/short-writing-activity.tsx
-#: src/activities/timeline/timeline-event-card.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "Incorreto"
-
-#: src/activities/board/board-result.tsx
-msgctxt "FBHA1h"
-msgid "Finished in {days, plural, one {# day} other {# days}}"
-msgstr "Concluído em {days, plural, one {# dia} other {# dias}}"
-
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
 msgid "Sort {total, plural, one {# card} other {# cards}} into {groups}, one at a time."
@@ -771,6 +409,14 @@ msgctxt "6BdpHo"
 msgid "{sorted} of {total} sorted"
 msgstr "{sorted} de {total} separados"
 
+#: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+#: src/activities/sketch/sketch-activity.tsx
+#: src/questions/teaching-decision.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Desfazer"
+
 #. Under the card being sorted, above the groups to choose from.
 #: src/activities/categorize/categorize-sorting.tsx
 msgctxt "c5muiH"
@@ -793,79 +439,6 @@ msgstr "{item} está em {group}. Próximo: {next}."
 msgctxt "2I4Dzf"
 msgid "Took back {item}."
 msgstr "Você pegou {item} de volta."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "LGYdYn"
-msgid "Cause"
-msgstr "Causa"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "P_Jwjz"
-msgid "{cause} didn’t lead straight to {effect} here. Try another link."
-msgstr "Aqui, {cause} não levou diretamente a {effect}. Tente outra ligação."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "1rwRJa"
-msgid "Removed: {cause} led to {effect}."
-msgstr "A ligação de {cause} para {effect} foi removida."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "jFy9ot"
-msgid "Linked: {cause} led to {effect}."
-msgstr "Ligação feita: {cause} levou a {effect}."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "xCm5pu"
-msgid "{cause} picked. Now pick what it led to."
-msgstr "Você escolheu {cause}. Agora escolha o que aconteceu como resultado."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "M2FAHj"
-msgid "Pick a cause, then pick what it led to."
-msgstr "Escolha uma causa e depois escolha a consequência dela."
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "qbRyCu"
-msgid "Causes and effects"
-msgstr "Causas e efeitos"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "WHQHly"
-msgid "Causes and effects in time order: {nodes}."
-msgstr "Causas e efeitos em ordem cronológica: {nodes}."
-
-#. Marks a cause-and-effect link the learner made that isn't part of the story.
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ghG6a0"
-msgid "Not a link in this story"
-msgstr "Essa ligação não existe nesta história"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-msgctxt "hqD1Uy"
-msgid "Missed link"
-msgstr "Ligação que faltou"
-
-#. Names the list of an explained cause-and-effect chain's links, which the lesson drew.
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "zc5N8H"
-msgid "How they connect"
-msgstr "Como se conectam"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "4jfGCF"
-msgid "Your links"
-msgstr "Suas ligações"
-
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "RWwSzE"
-msgid "Remove the link from {cause} to {effect}"
-msgstr "Remover a ligação de {cause} para {effect}"
-
-#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "levou a"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -1130,97 +703,6 @@ msgctxt "lv9wls"
 msgid "You said {guess}; it was {traced}."
 msgstr "Você disse {guess}, mas era {traced}."
 
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "j4PT7S"
-msgid "A Punnett square for {trait}: {rowParent} ({rowAlleles}) down the side, {columnParent} ({columnAlleles}) across the top."
-msgstr "Um quadro de Punnett para {trait}: {rowParent} ({rowAlleles}) na lateral e {columnParent} ({columnAlleles}) no topo."
-
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "BcBYIY"
-msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their sum."
-msgstr "{title}: {rowLabel} ({rowValues}) na lateral e {columnLabel} ({columnValues}) no topo. Cada quadrinho mostra a soma dos valores."
-
-#: src/activities/combination-grid/combination-grid-activity.tsx
-msgctxt "7MYSHq"
-msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their product."
-msgstr "{title}: {rowLabel} ({rowValues}) na lateral e {columnLabel} ({columnValues}) no topo. Cada quadrinho mostra o produto dos valores."
-
-#: src/activities/combination-grid/grid-board.tsx
-msgctxt "_RHUYG"
-msgid "Square {number}, {row} and {column}: empty"
-msgstr "Quadrado {number}, {row} e {column}: vazio"
-
-#: src/activities/combination-grid/grid-board.tsx
-msgctxt "Sb4hnT"
-msgid "Square {number}, {row} and {column}:"
-msgstr "Quadrado {number}, {row} e {column}:"
-
-#. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "gws3gs"
-msgid "Squares showing {what}: {count} of {total}"
-msgstr "Quadrados com {what}: {count} de {total}"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "d2pFBx"
-msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
-msgstr "{count} de {total, plural, =0 {# quadrados corretos} one {# quadrado correto} other {# quadrados corretos}}"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "7Pftj-"
-msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
-msgstr "{count} de {total, plural, =0 {# quadrados preenchidos} one {# quadrado preenchido} other {# quadrados preenchidos}}"
-
-#: src/activities/combination-grid/grid-counts.tsx
-msgctxt "hyp4AH"
-msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-msgstr "{dominant}: {dominantCount} de {total} · {recessive}: {recessiveCount} de {total}"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "mLazZP"
-msgid "What goes in the highlighted square?"
-msgstr "O que vai no quadrado em destaque?"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "TJEE64"
-msgid "{label} from {from} to {to}"
-msgstr "{label} de {from} a {to}"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "wx9-Xu"
-msgid "{value}. {share} between the handles."
-msgstr "{value}. {share} entre os marcadores."
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "SCf2os"
-msgid "{from} to {to}: {share}"
-msgstr "{from} a {to}: {share}"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "qN0b5S"
-msgid "Lower handle"
-msgstr "Marcador inferior"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "pxrrIb"
-msgid "Upper handle"
-msgstr "Marcador superior"
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "9q43yq"
-msgid "A bell curve of {label}, with an average of {mean} and a standard deviation of {sd}."
-msgstr "Uma curva em forma de sino de {label}, com média de {mean} e desvio padrão de {sd}."
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "S22MUG"
-msgid "A flat distribution of {label}, from {min} to {max}."
-msgstr "Uma distribuição uniforme de {label}, de {min} a {max}."
-
-#: src/activities/distribution-explorer/distribution-explorer-activity.tsx
-msgctxt "ev_E2X"
-msgid "{between} of values fall between {from} and {to}, {below} below and {above} above."
-msgstr "{between} dos valores ficam entre {from} e {to}, {below} abaixo e {above} acima."
-
 #. A worked answer's wrong step, read with its correction once checked.
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "UPlDiJ"
@@ -1309,7 +791,6 @@ msgid "Now"
 msgstr "Agora"
 
 #: src/activities/formula-model/formula-model-events.tsx
-#: src/activities/line-crossing/line-crossing-chart.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 msgctxt "VWGEKN"
 msgid "Before"
@@ -1324,91 +805,6 @@ msgstr "No início"
 msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "{value} antes"
-
-#: src/activities/geometry-board/board-corner.tsx
-msgctxt "TNTtw-"
-msgid "movable corner"
-msgstr "vértice móvel"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "PK1K3a"
-msgid "Tear off the corners and put them side by side"
-msgstr "Recorte os cantos e coloque um ao lado do outro"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "EcZVnZ"
-msgid "a straight line"
-msgstr "uma linha reta"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "HvHccD"
-msgid "a full turn"
-msgstr "uma volta completa"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "8o8Qs2"
-msgid "Area"
-msgstr "Área"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "DOQwme"
-msgid "Corner {name}"
-msgstr "Vértice {name}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "ai7p3b"
-msgid "At {x}, {y}. {summary}"
-msgstr "Em {x}, {y}. {summary}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "RB6TJL"
-msgid "Drag it, or use the arrow keys to move it one grid step."
-msgstr "Arraste o vértice ou use as teclas de seta para movê-lo uma posição na grade."
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "OyUBP2"
-msgid "Back to the start"
-msgstr "Voltar ao início"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "dur2gx"
-msgid "A shape with {count} corners on a grid. {movable, plural, one {# corner moves} other {# corners move}}."
-msgstr "Uma forma com {count} vértices em uma grade. {movable, plural, one {# vértice pode ser movido} other {# vértices podem ser movidos}}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "YMzgTd"
-msgid "Angles: {parts}."
-msgstr "Ângulos: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "8Y7R49"
-msgid "Angles: {parts}, adding up to {total}."
-msgstr "Ângulos: {parts}, somando {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "Oohq36"
-msgid "Sides: {parts}."
-msgstr "Lados: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "gz7lgF"
-msgid "Sides: {parts}, adding up to a perimeter of {total}."
-msgstr "Lados: {parts}, que somam um perímetro de {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "NiayTH"
-msgid "Area: {total}."
-msgstr "Área: {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "_BW9WR"
-msgid "Squares on the two shorter sides: {parts}."
-msgstr "Quadrados sobre os dois lados menores: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "R7SakI"
-msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
-msgstr "Quadrados sobre os dois lados menores: {parts}. Quadrado sobre o lado maior: {total}."
 
 #: src/activities/keyboard-fretboard/by-ear-choice.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
@@ -1512,130 +908,6 @@ msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
 msgstr "O som tem estas notas: {notes}"
 
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "6KJB-Z"
-msgid "Spot {number}: empty"
-msgstr "Ponto {number}: vazio"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "uAzl00"
-msgid "Spot {number}:"
-msgstr "Ponto {number}:"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "uilHxe"
-msgid "Pick a name"
-msgstr "Escolha um nome"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-msgctxt "vjLo-k"
-msgid "Spots to label"
-msgstr "Pontos para identificar"
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "dD2kns"
-msgid "{name} on spot {number}."
-msgstr "{name} no ponto {number}."
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "VD3fTF"
-msgid "{name} taken off."
-msgstr "Nome removido: {name}."
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "0zsZYj"
-msgid "{count, plural, one {# numbered spot} other {# numbered spots}} on the picture to label."
-msgstr "{count, plural, one {# ponto numerado} other {# pontos numerados}} na imagem para identificar."
-
-#: src/activities/labeled-diagram/labeled-diagram-activity.tsx
-msgctxt "iHn5yd"
-msgid "What each number shows"
-msgstr "O que cada número indica"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "jG0-gv"
-msgid "Put {name} on spot {number}"
-msgstr "Colocar {name} no ponto {number}"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "bBwSdi"
-msgid "Names left over"
-msgstr "Nomes que sobraram"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "vhw8-j"
-msgid "Names"
-msgstr "Nomes"
-
-#. [chart-label] Actual path.
-#: src/activities/line-crossing/line-crossing-chart.tsx
-#: src/lesson/drawn/drawn-result.tsx
-msgctxt "Xup5P8"
-msgid "What happened"
-msgstr "O que aconteceu"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "IHxN7y"
-msgid "{axis}: down"
-msgstr "{axis}: diminuiu"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "wEr5qf"
-msgid "{axis}: no change"
-msgstr "{axis}: sem mudança"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "cwnIuM"
-msgid "{axis}: up"
-msgstr "{axis}: aumentou"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "m3ASYj"
-msgid "Move the line {line}"
-msgstr "Mover a linha {line}"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "M-HS9V"
-msgid "{line} hasn’t moved."
-msgstr "{line} não se moveu."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "uEOFW8"
-msgid "{line} moved right."
-msgstr "{line} se moveu para a direita."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "48N5WA"
-msgid "{line} moved left."
-msgstr "{line} se moveu para a esquerda."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "y7wEbI"
-msgid "{line} moved up."
-msgstr "{line} se moveu para cima."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Vw4Ib6"
-msgid "{line} moved down."
-msgstr "{line} se moveu para baixo."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "QqIq-i"
-msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
-msgstr "Um gráfico com duas linhas, {first} e {second}, mostrando {y} em função de {x}."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "1eICpE"
-msgid "Neither line has moved yet."
-msgstr "Nenhuma das linhas se moveu ainda."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "dSVAFh"
-msgid "The new crossing is at {value}."
-msgstr "O novo cruzamento está em {value}."
-
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "D4Ki1f"
 msgid "{count} of {total} clues found"
@@ -1665,6 +937,13 @@ msgstr "Confira sua conexão e tente de novo."
 msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "Sua resposta"
+
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Resposta correta"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -1902,20 +1181,6 @@ msgctxt "Wcr1kq"
 msgid "Top right"
 msgstr "No alto, à direita"
 
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "Marcado por engano"
-
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "Faltou marcar"
-
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
 msgid "Cards to match"
@@ -1925,195 +1190,6 @@ msgstr "Cartões para formar pares"
 msgctxt "jih4mf"
 msgid "Two columns of cards. Pick a card on the left and one on the right to match them. {matched, plural, one {# of {total} pairs matched.} other {# of {total} pairs matched.}}"
 msgstr "Duas colunas de cartões. Escolha um cartão à esquerda e outro à direita para formar um par. {matched, plural, other {# de {total} pares formados.}}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "Você selecionou {atom}. Escolha outro átomo para ligar os dois ou um elemento para adicionar um átomo ligado ao que você selecionou."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "G7a_3q"
-msgid "Added {atom}, bonded to {other}."
-msgstr "{atom} adicionado, ligado a {other}."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "x3mtzT"
-msgid "Added {atom}."
-msgstr "{atom} adicionado."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "RawBHj"
-msgid "{first} and {second}: {order, select, 0 {no bond} 1 {single bond} 2 {double bond} other {triple bond}}."
-msgstr "{first} e {second}: {order, select, 0 {sem ligação} 1 {ligação simples} 2 {ligação dupla} other {ligação tripla}}."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "3L4fbp"
-msgid "Removed {atom}."
-msgstr "{atom} foi removido."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "W-k6u9"
-msgid "Undone."
-msgstr "Ação desfeita."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "phXGea"
-msgid "Nothing selected."
-msgstr "Nada selecionado."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "ymqUu2"
-msgid "{atom}: {used} of {valence, plural, =0 {# bonds} one {# bond} other {# bonds}}"
-msgstr "{atom}: {used} de {valence, plural, =0 {# ligações} one {# ligação} other {# ligações}}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "thePhu"
-msgid "Built: {formula}"
-msgstr "Montado: {formula}"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "18z35m"
-msgid "Build {formula}."
-msgstr "Monte {formula}."
-
-#. A complete sentence before the explanation of how to count chemical bonds.
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "lzIF3c"
-msgid "{count, plural, one {# bond} other {# bonds}} in all."
-msgstr "Ao todo, {count, plural, one {# ligação} other {# ligações}}."
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "xDfjsm"
-msgid "A double bond counts as two."
-msgstr "Uma ligação dupla conta como duas."
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "zER9kZ"
-msgid "A triple bond counts as three."
-msgstr "Uma ligação tripla conta como três."
-
-#: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "ggyvec"
-msgid "One correct build"
-msgstr "Uma montagem correta"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "oSYNbz"
-msgid "Add {element} bonded to {atom}"
-msgstr "Adicionar {element} ligado a {atom}"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "MhVZ12"
-msgid "Add {element}"
-msgstr "Adicionar {element}"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "_J8B0_"
-msgid "{count, plural, one {# bond} other {# bonds}}"
-msgstr "{count, plural, one {# ligação} other {# ligações}}"
-
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "MRYE3Y"
-msgid "Remove {atom}"
-msgstr "Remover {atom}"
-
-#. [activity-remove] Button that removes the atom the learner selected from the molecule.
-#: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "removeSelectedAtom"
-msgid "Remove"
-msgstr "Remover"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "zL2gBh"
-msgid "{atom} has more bonds than it can make."
-msgstr "{atom} tem mais ligações do que pode formar."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "8TlLXe"
-msgid "{count, plural, one {# atom has open bonds, shown as dots.} other {# atoms have open bonds, shown as dots.}}"
-msgstr "{count, plural, one {# átomo tem ligações disponíveis, mostradas como pontos.} other {# átomos têm ligações disponíveis, mostradas como pontos.}}"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "htSBqW"
-msgid "Every atom has all its bonds."
-msgstr "Todos os átomos têm todas as suas ligações."
-
-#. [joined-parts] Joins an element name and the atom’s number for screen readers.
-#: src/activities/molecule-builder/use-atom-name.ts
-msgctxt "8ALT9p"
-msgid "{element} {number}"
-msgstr "{element} {number}"
-
-#: src/activities/molecule-builder/use-build-description.ts
-msgctxt "pVG8IV"
-msgid "{first} and {second}: {order, select, 1 {single bond} 2 {double bond} other {triple bond}}."
-msgstr "{first} e {second}: {order, select, 1 {ligação simples} 2 {ligação dupla} other {ligação tripla}}."
-
-#: src/activities/molecule-builder/use-build-description.ts
-msgctxt "VIEuKo"
-msgid "{atom} has no bonds."
-msgstr "{atom} não tem ligações."
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "IyXmna"
-msgid "Boron"
-msgstr "Boro"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "0i6tFd"
-msgid "Bromine"
-msgstr "Bromo"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "oBR6YY"
-msgid "Carbon"
-msgstr "Carbono"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "ule0K-"
-msgid "Chlorine"
-msgstr "Cloro"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "8zOVxp"
-msgid "Fluorine"
-msgstr "Flúor"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "cBq_zm"
-msgid "Hydrogen"
-msgstr "Hidrogênio"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "MqmSl1"
-msgid "Iodine"
-msgstr "Iodo"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "NY_YEb"
-msgid "Nitrogen"
-msgstr "Nitrogênio"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "qq2-hP"
-msgid "Oxygen"
-msgstr "Oxigênio"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "lkL2yd"
-msgid "Phosphorus"
-msgstr "Fósforo"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "vmhThM"
-msgid "Sulfur"
-msgstr "Enxofre"
-
-#: src/activities/molecule-builder/use-element-name.ts
-msgctxt "iHeHi6"
-msgid "Silicon"
-msgstr "Silício"
 
 #. Shows the melody as music notes on five lines, rather than numbered guitar frets.
 #: src/activities/notation-player/notation-options.tsx
@@ -2176,31 +1252,6 @@ msgstr "{bars, plural, one {# compasso} other {# compassos}}"
 msgctxt "VA8KqT"
 msgid "Bar {bar}: {notes}."
 msgstr "Compasso {bar}: {notes}."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "6EheS7"
-msgid "{label} ({unit})"
-msgstr "{label} ({unit})"
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "BDKQJ4"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}."
-msgstr "Uma reta numérica para {label}, de {min} a {max}. Ela começa em {start}."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "iidOXi"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}, and your dot is at {position}."
-msgstr "Uma reta numérica para {label}, de {min} a {max}. Ela começa em {start}, e seu ponto está em {position}."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "dzkrMe"
-msgid "The jumps go {jumps} and land at {landing}."
-msgstr "Os saltos são {jumps} e chegam a {landing}."
-
-#: src/activities/number-line/number-line-drawing.tsx
-msgctxt "r-rNo2"
-msgid "Your answer on the number line"
-msgstr "Sua resposta na reta numérica"
 
 #: src/activities/pattern-table/pattern-row.tsx
 msgctxt "mgXw7n"
@@ -2659,99 +1710,6 @@ msgctxt "NI6DvQ"
 msgid "You had it at {position}"
 msgstr "Você colocou na posição {position}"
 
-#. [chart-label] Chart label for trials in which the event occurred.
-#: src/activities/random-simulation/chance-charts.tsx
-msgctxt "simulationYes"
-msgid "Yes"
-msgstr "Sim"
-
-#. [chart-label] Chart label for trials in which the event did not occur.
-#: src/activities/random-simulation/chance-charts.tsx
-msgctxt "simulationNo"
-msgid "No"
-msgstr "Não"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "YuYZWw"
-msgid "{runs} runs of {trial}"
-msgstr "{runs} simulações de {trial}"
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "k2RxOi"
-msgid "The exact chance is {exact}."
-msgstr "A chance exata é {exact}."
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "b8C_tk"
-msgid "Pick your guess, then check it to run the simulation."
-msgstr "Escolha seu palpite e confira para iniciar a simulação."
-
-#: src/activities/random-simulation/chance-simulation.tsx
-msgctxt "0xVUIe"
-msgid "{runs}: {hit} came up in {share} of them."
-msgstr "{runs}: {hit} ocorreu em {share} delas."
-
-#: src/activities/random-simulation/random-simulation-explain.tsx
-msgctxt "FwKyO_"
-msgid "What the math says"
-msgstr "O que a matemática diz"
-
-#: src/activities/random-simulation/random-simulation-explain.tsx
-msgctxt "FHcnng"
-msgid "From {smallest} to {largest}, the margin shrinks to {share} of its size."
-msgstr "De {smallest} para {largest}, a margem diminui para {share} do tamanho inicial."
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "S9tzzs"
-msgid "Sample size"
-msgstr "Tamanho da amostra"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "igq63s"
-msgid "{runs} samples of {size} from {population}. The true value is {truth}; 95% of samples landed between {from} and {to}."
-msgstr "{runs} amostras de {size} de {population}. O valor real é {truth}; 95% das amostras ficaram entre {from} e {to}."
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "k4Y2Ej"
-msgid "95% of samples land within"
-msgstr "95% das amostras ficam dentro de"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "tXYVJd"
-msgid "{from} to {to}"
-msgstr "{from} a {to}"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "Dv2Fkx"
-msgid "True value: {value}"
-msgstr "Valor real: {value}"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "TFz_E5"
-msgid "{size}. 95% of samples within {margin}."
-msgstr "{size}. 95% das amostras dentro de {margin}."
-
-#. {size} is how many items each sample has.
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "GvL6oK"
-msgid "{runs} samples of {size}"
-msgstr "{runs} amostras de {size}"
-
-#: src/activities/random-simulation/sampling-simulation.tsx
-msgctxt "-Dxr5R"
-msgid "Running {count} of {runs}…"
-msgstr "Simulando {count} de {runs}…"
-
-#: src/activities/random-simulation/use-sampling-format.ts
-msgctxt "vUQRu0"
-msgid "±{value} {count, plural, =0 {points} one {point} other {points}}"
-msgstr "±{value} {count, plural, =0 {pontos} one {ponto} other {pontos}}"
-
-#: src/activities/random-simulation/use-sampling-format.ts
-msgctxt "_dayPZ"
-msgid "±{value}"
-msgstr "±{value}"
-
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 msgctxt "lSvfb0"
 msgid "{tempo} beats a minute · Round {round} of {rounds}"
@@ -2882,36 +1840,13 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "Um ritmo de {length} passos, com uma batida a cada {perBeat} passos. Toque nos passos {hits}, acompanhando o clique de cada batida."
 
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "PTTmrC"
-msgid "{used} of {total} allocated"
-msgstr "{used} de {total} já têm destino"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "giB_R7"
-msgid "You’re {amount} over the total."
-msgstr "Você passou {amount} do total."
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "3rHLKj"
-msgid "{amount} left to allocate."
-msgstr "Falta dar destino a {amount}."
-
-#: src/activities/sheet/sheet-activity.tsx
-#: src/activities/sheet/sheet-result.tsx
-msgctxt "0_RRxd"
-msgid "You’ve allocated the full amount."
-msgstr "Você deu um destino a todo o valor."
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "MJ2jZQ"
-msgid "Total"
-msgstr "Total"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "l17CED"
-msgid "Left to allocate"
-msgstr "Falta distribuir"
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "Incorreto"
 
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/lesson/steps/typed-answer-step.tsx
@@ -3014,31 +1949,6 @@ msgstr "Adicionando foto…"
 msgctxt "GIFFBZ"
 msgid "Add photo"
 msgstr "Adicionar foto"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "Kl2YjL"
-msgid "What to mark: {passages}."
-msgstr "O que marcar: {passages}."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "C9xd2P"
-msgid "You marked: {passages}."
-msgstr "Você marcou: {passages}."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "MqYaoW"
-msgid "Nothing marked yet."
-msgstr "Nada marcado ainda."
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "8bxX7Z"
-msgid "What to mark"
-msgstr "O que marcar"
-
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "4O8gKs"
-msgid "Two sources to compare: {first} and {second}."
-msgstr "Duas fontes para comparar: {first} e {second}."
 
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/steps/activity-step-view.tsx
@@ -3182,23 +2092,6 @@ msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "Tabela {name}"
 
-#: src/activities/step-solver/step-solver-activity.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "Passos"
-
-#: src/activities/step-solver/step-solver-activity.tsx
-msgctxt "VVjt1M"
-msgid "Step {current} of {total}."
-msgstr "Passo {current} de {total}."
-
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "LjV93h"
-msgid "Your first pick: <choice></choice>"
-msgstr "Sua primeira escolha: <choice></choice>"
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -3287,57 +2180,6 @@ msgstr "{year} a.C."
 msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "{year} d.C."
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "Btkcyy"
-msgid "Point on the circle"
-msgstr "Ponto no círculo"
-
-#. [text-pair] Joins an angle and its trigonometric values for screen readers.
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "AviZe3"
-msgid "{angle}. {values}"
-msgstr "{angle}. {values}"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "fo4EKZ"
-msgid "A circle of radius 1 with a point at {angle}. Its height is the sine and its sideways distance from the center is the cosine: {values}."
-msgstr "Um círculo de raio 1 com um ponto no ângulo {angle}. A altura do ponto é o seno e sua distância horizontal em relação ao centro é o cosseno: {values}."
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "4zcuoK"
-msgid "The question asks about {angle}, where {name} = {value}."
-msgstr "A pergunta é sobre {angle}, em que {name} = {value}."
-
-#: src/activities/unit-circle/unit-circle-wave.tsx
-msgctxt "eakClH"
-msgid "As the point turns"
-msgstr "Conforme o ponto gira"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "dNr7Av"
-msgid "cos"
-msgstr "cos"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "PIW04E"
-msgid "sin"
-msgstr "sen"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "tsyVyN"
-msgid "tan"
-msgstr "tg"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "sJUY8u"
-msgid "{value} rad"
-msgstr "{value} rad"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "FqMy6J"
-msgid "undefined"
-msgstr "indefinida"
 
 #: src/components/alphabet-step.tsx
 msgctxt "V08Uj0"
@@ -3721,6 +2563,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Entendi"
 
+#. [result-label] Names the bar with a try's result, for screen readers.
+#: src/lesson/drawn/drawn-result.tsx
+msgctxt "Xup5P8"
+msgid "What happened"
+msgstr "O que aconteceu"
+
 #: src/lesson/drawn/drawn-result.tsx
 msgctxt "Gtv9C1"
 msgid "See it again"
@@ -3768,7 +2616,7 @@ msgctxt "pxTzWR"
 msgid "This question was already checked a few times today, so this answer doesn’t count."
 msgstr "Essa pergunta já foi conferida algumas vezes hoje, então esta resposta não conta."
 
-#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#. Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "UYup71"
 msgid "First try"
@@ -3825,6 +2673,12 @@ msgstr "Tentar enviar de novo"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Altere sua resposta e confira de novo."
+
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "Passos"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx
@@ -4646,6 +3500,11 @@ msgstr "Resolução passo a passo"
 msgctxt "8um09o"
 msgid "I couldn’t draw this example."
 msgstr "Não consegui desenhar esse exemplo."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "W-k6u9"
+msgid "Undone."
+msgstr "Ação desfeita."
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

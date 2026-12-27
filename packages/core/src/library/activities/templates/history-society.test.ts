@@ -30,29 +30,3 @@ describe("map explorer rules", () => {
     ]);
   });
 });
-
-describe("source comparison rules", () => {
-  it("rejects passages that share words", () => {
-    const content = structuredClone(activityContentFixtures.sourceComparison);
-    const [first, second] = content.fields.sources;
-
-    if (!first || !second) {
-      throw new Error("The fixture has two sources");
-    }
-
-    content.fields.sources = [
-      {
-        ...first,
-        passages: [
-          { id: "p1", isTarget: true, text: "The regulars fired on us" },
-          { id: "p3", isTarget: false, text: "fired on us without" },
-        ],
-      },
-      second,
-    ];
-
-    expect(issues(content)).toStrictEqual([
-      expect.objectContaining({ code: "inconsistentFields", path: "fields.sources" }),
-    ]);
-  });
-});

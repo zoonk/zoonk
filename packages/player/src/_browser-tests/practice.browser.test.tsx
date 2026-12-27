@@ -1,11 +1,8 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
-import {
-  activityContentFixtures,
-  engineModeFixtures,
-  regionPractice,
-} from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -14,7 +11,6 @@ import {
   openExplain,
   pressOnSlider,
   sortCard,
-  valueInput,
 } from "../_test-utils/activity-player";
 import {
   buildAdapters,
@@ -23,7 +19,6 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
-import { shownPreviewStep } from "../preview/preview-answers";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, teachingStep } from "../preview/preview-steps";
 
@@ -65,100 +60,6 @@ function savedSpeech(
 }
 
 describe("Hands-on practice", () => {
-  it("checks a private table, releases the wrong amount and keeps the other cells", async () => {
-    const lesson = buildLesson([activityStep({ content: engineModeFixtures.fillTable.budget })]);
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson),
-      lesson: { ...lesson, steps: lesson.steps.map(shownPreviewStep) },
-    });
-
-    await button(/^Start/u).click();
-    await button("R$ 1.200").click();
-    await button("R$ 250").click();
-    await button("R$ 650").click();
-    const input = page.getByRole("textbox", { name: /Sobra/u });
-
-    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
-
-    await input.fill("950,00");
-    await button(/^Check/u).click();
-
-    await expect.element(page.getByRole("textbox", { name: /Sobra.*Incorrect/u })).toBeVisible();
-    await expect.element(button(/Moradia.*Correct answer/u)).toBeVisible();
-
-    await button("Try again").click();
-
-    await expect.element(input).toHaveValue("");
-    await expect.element(button(/Moradia.*1.200/u)).toBeVisible();
-
-    await input.fill("1.900,00");
-
-    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "false");
-
-    await input.fill("900");
-    await button(/^Check/u).click();
-    await expectVerdict("Correct!");
-  });
-
-  it("keeps predictions private until every case has a decision", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson([activityStep({ content: activityContentFixtures.scene })]),
-    });
-
-    await button(/^Start/u).click();
-    await button("Sol").first().click();
-
-    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
-
-    await button("Sol").last().click();
-    await button("Lua").last().click();
-    await button(/^Check/u).click();
-    await expectVerdict("Correct!");
-  });
-
-  it("keeps the first person's mark when the second person is checked", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson([activityStep({ content: engineModeFixtures.scene.response })]),
-    });
-
-    await button(/^Start/u).click();
-
-    await button(/Chamar/u)
-      .first()
-      .click();
-
-    await button("Respondeu").click();
-
-    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
-
-    await button(/Chamar/u).click();
-    await button("Sem resposta").last().click();
-    await button(/^Check/u).click();
-    await expectVerdict("Correct!");
-  });
-
-  it("clears the rod or explicit none on evidence changes and grades the second variant", async () => {
-    renderLessonPlayer({
-      lesson: buildLesson([activityStep({ content: engineModeFixtures.scene.rodsB })]),
-    });
-
-    await button(/^Start/u).click();
-    await button("Bastão A").click();
-    await button("Desligado").click();
-
-    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
-
-    await button("Nenhum").click();
-    await button(/Perto/u).click();
-
-    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
-
-    await button("Bastão B").click();
-    await button(/^Check/u).click();
-    await expectVerdict("Correct!");
-  });
-
   it("resumes a sketch with undoable strokes and gates completion on the ink left", async () => {
     const step = activityStep({ content: activityContentFixtures.sketch });
     const lesson = buildLesson([step]);
@@ -383,7 +284,7 @@ describe("Hands-on practice", () => {
         outputs: [{ formula: "6/R", id: "i", label: "Current", unit: "A" }],
         variables: [{ initial: 14, label: "Resistance", max: 30, min: 10, name: "R", step: 1 }],
       },
-      practice: activityContentFixtures.sheet.practice,
+      practice: samplePractice,
     });
 
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
@@ -398,40 +299,6 @@ describe("Hands-on practice", () => {
 
     await button(/^Check/u).click();
     await expectVerdict("Correct!");
-  });
-
-  it("shows how much of each active job is finished as the days advance", async () => {
-    const content = activityContentSchema.parse(activityContentFixtures.board);
-    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-    await button(/^Start/u).click();
-    await button(/^Advance one day/u).click();
-
-    const progress = page.getByRole("progressbar", { name: "Invitations" });
-
-    await expect.element(progress).toBeVisible();
-    await expect.element(progress).toHaveAttribute("aria-valuenow", "0.25");
-  });
-
-  it("lets the learner move a placed card even after filling the board", async () => {
-    const content = activityContentSchema.parse(engineModeFixtures.board.place);
-    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-    await button(/^Start/u).click();
-    await button(/^Posters/u).click();
-    await button(/^Done/u).click();
-
-    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
-
-    await button(/^Badges/u).click();
-    await button(/^Done/u).click();
-    await button(/^Invitations/u).click();
-    await button(/^To do/u).click();
-    await button(/^Posters/u).click();
-    await button(/^Doing/u).click();
-    await button(/^Check/u).click();
-
-    await expect
-      .poll(() => page.getByText("Correct answer", { exact: true }).elements())
-      .toHaveLength(3);
   });
 
   it("grades the selected position and typed measurement only after both are supplied", async () => {
@@ -503,7 +370,7 @@ describe("Hands-on practice", () => {
           },
         ],
       },
-      practice: activityContentFixtures.sheet.practice,
+      practice: samplePractice,
       prompt: "Measure the exposed strip",
       template: "formulaModel" as const,
     };
@@ -715,79 +582,6 @@ describe("Hands-on practice", () => {
     expect(update.mock.lastCall?.[0].place.retry?.draft).toBeUndefined();
   });
 
-  it("reopens the last complete allocation without giving a grade", async () => {
-    const sheet = activityContentFixtures.sheet;
-
-    const rows = sheet.fields.rows.map((row) =>
-      "edit" in row && row.edit ? { ...row, edit: { ...row.edit, step: 300 } } : row,
-    );
-
-    const content = { ...sheet, fields: { ...sheet.fields, rows } };
-    const lesson = buildLesson([activityStep({ content }), teachingStep("check")]);
-    const adapters = buildAdapters(lesson);
-    const first = renderLessonPlayer({ adapters, lesson });
-    await button(/^Start/u).click();
-    const result = button(/^See result/u);
-
-    await expect.element(result).toHaveAttribute("aria-disabled", "true");
-
-    await button("Hint").click();
-    const add = button("Increase Savings");
-    await add.click();
-    await add.click();
-
-    await expect.element(result).toHaveAttribute("aria-disabled", "true");
-    expect(adapters.checkStep).not.toHaveBeenCalled();
-
-    await button("Decrease Savings").click();
-    await result.click();
-
-    await expect.element(page.getByText("Savings after six months")).toBeVisible();
-    expect(page.getByLabelText("Answer feedback").query()).toBeNull();
-
-    expect(adapters.checkStep).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ usedHelp: true }),
-    );
-
-    await button(/^Continue/u).click();
-    await button("Previous screen").click();
-    await button("Try again").click();
-    await button("Increase Leisure").click();
-    await result.click();
-
-    await expect.element(page.getByText("Savings after six months")).toBeVisible();
-
-    first.unmount();
-    localStorage.clear();
-    const submitted = vi.mocked(adapters.checkStep).mock.calls.at(-1)?.[0];
-
-    if (!submitted) {
-      throw new Error("No allocation was submitted");
-    }
-
-    const checked = await vi.mocked(adapters.checkStep).mock.results.at(-1)?.value;
-
-    if (checked?.status !== "checked") {
-      throw new Error("No allocation result");
-    }
-
-    const saved = runAnswer({ ...submitted, isCorrect: false });
-
-    renderLessonPlayer({
-      adapters,
-      lesson,
-      resume: [{ ...saved, result: { ...saved.result, ...checked.result } }],
-    });
-
-    await expect.element(page.getByText("Savings after six months")).toBeVisible();
-
-    expect(
-      page.getByText("Savings after six months").element().nextElementSibling?.textContent,
-    ).toBe("R$0");
-
-    expect(submitted.retryRound).toBe(0);
-  });
-
   it("resumes unfinished sorting from the last sync on another device", async () => {
     const content = {
       ...activityContentFixtures.categorize,
@@ -795,7 +589,7 @@ describe("Hands-on practice", () => {
         ...activityContentFixtures.categorize.fields,
         excerpt: "| Before | After |\n| --- | --- |\n| Ice | Liquid water |",
       },
-      practice: activityContentFixtures.sheet.practice,
+      practice: samplePractice,
     };
 
     const lesson = buildLesson([activityStep({ content })]);
@@ -814,27 +608,26 @@ describe("Hands-on practice", () => {
 
     await expect.element(page.getByText("1 of 3 sorted", { exact: true })).toBeVisible();
 
-    await expect
-      .element(page.getByText("Use plus and minus to adjust either amount."))
-      .toBeVisible();
+    await expect.element(page.getByText("Start with the part you know.")).toBeVisible();
 
     await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("keeps the resumed allocation when reviewing a previous result and continuing", async () => {
+  it("keeps the resumed draft when reviewing a previous result and continuing", async () => {
     const check = teachingStep("check");
-    const sheet = activityStep({ content: activityContentFixtures.sheet });
-    const lesson = buildLesson([check, sheet]);
+    const writing = activityStep({ content: activityContentFixtures.shortWriting });
+    const lesson = buildLesson([check, writing]);
     const resume = [runAnswer({ answer: { kind: "check", optionId: "likely" }, stepId: check.id })];
+    const message = "Sam, could you";
 
     const place = lessonPlace({
       draft: {
-        answer: { inputs: [{ name: "savings", value: 100 }], kind: "inputs" },
+        answer: { kind: "assignment", pairs: { message } },
         revision: 3,
         shown: 0,
         work: {},
       },
-      stepId: sheet.id,
+      stepId: writing.id,
       view: "exercise",
     });
 
@@ -844,54 +637,18 @@ describe("Hands-on practice", () => {
     });
 
     renderLessonPlayer({ adapters, lesson, place, resume });
+    const field = page.getByRole("textbox", { name: "Team message" });
 
-    await expect.element(page.getByText("R$200 left to allocate.")).toBeVisible();
+    await expect.element(field).toHaveValue(message);
 
     await button("Previous screen").click();
     await button(/^Continue/u).click();
 
-    await expect.element(page.getByText("R$200 left to allocate.")).toBeVisible();
+    await expect.element(field).toHaveValue(message);
   });
 
-  it("grades a typed number without crediting skipped operations or replacing the entry", async () => {
-    const content = {
-      ...activityContentFixtures.stepSolver,
-      check: {
-        ...activityContentFixtures.balance.check,
-        answer: 3.6,
-        question: "How much tax?",
-        unit: "$",
-      },
-      practice: activityContentFixtures.sheet.practice,
-    };
-
-    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-    await button(/^Start/u).click();
-    await valueInput().fill("3.6");
-    await button("Add the tax").click();
-
-    await expect.element(valueInput()).toHaveValue("$3.6");
-
-    await button(/^Check/u).click();
-
-    await expect.element(button(/^Continue/u)).toBeVisible();
-    expect(page.getByText("Tax is charged on the sale price.").query()).toBeNull();
-
-    await button("Try again").click();
-    await button("Take 25% off").click();
-    await button("$45").click();
-
-    await expect.element(valueInput()).toHaveValue("");
-    expect(page.getByText(/8% of .45 =/u).query()).toBeNull();
-
-    await valueInput().fill("3.6");
-    await button(/^Check/u).click();
-
-    await expect.element(page.getByText("Tax is charged on the sale price.")).toBeVisible();
-  });
-
-  it("reopens the same allocation and hint without starting another visit on load", async () => {
-    const step = activityStep({ content: activityContentFixtures.sheet });
+  it("reopens the same draft and hint without starting another visit on load", async () => {
+    const step = activityStep({ content: activityContentFixtures.shortWriting });
     const lesson = buildLesson([step]);
 
     const first = renderLessonPlayer({
@@ -899,8 +656,9 @@ describe("Hands-on practice", () => {
       lesson,
     });
 
+    const field = page.getByRole("textbox", { name: "Team message" });
     await button(/^Start/u).click();
-    await button("Increase Savings").click();
+    await field.fill("Sam, could you");
     await button("Hint").click();
     first.unmount();
     const adapters = buildAdapters(lesson, { updateLessonPlace });
@@ -911,37 +669,30 @@ describe("Hands-on practice", () => {
       place: lessonPlace({ stepId: step.id, view: "exercise" }),
     });
 
-    await expect
-      .element(page.getByText("Use plus and minus to adjust either amount."))
-      .toBeVisible();
-
-    await expect.element(button("Decrease Savings")).toBeEnabled();
+    await expect.element(page.getByText("Write a new message in the box.")).toBeVisible();
+    await expect.element(field).toHaveValue("Sam, could you");
     expect(adapters.startLesson).not.toHaveBeenCalled();
   });
 
-  it("shows the first authored hint after active time without a new best allocation", async () => {
+  it("shows the first authored hint after active time without a new best try", async () => {
     await page.viewport(390, 650);
 
-    const content = {
-      ...activityContentFixtures.sheet,
-      prompt:
-        "Rent and food are already covered. You still have R$300 for the month. Choose how much to set aside for later and how much to spend on leisure. Can you split the money so that every real has a job?",
-    };
-
+    const content = { ...activityContentFixtures.formulaModel, practice: samplePractice };
     vi.useFakeTimers({ shouldAdvanceTime: true });
 
     try {
       renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
       await button(/^Start/u).click();
-      const cue = page.getByText("Use plus and minus to adjust either amount.");
+      const cue = page.getByText("Start with the part you know.");
+      const slider = page.getByRole("slider", { name: "Rate per year" });
       await vi.advanceTimersByTimeAsync(60_000);
-      await button("Increase Savings").click();
+      await pressOnSlider("Rate per year", "ArrowRight", 1);
       await vi.advanceTimersByTimeAsync(60_000);
-      await button("Decrease Savings").click();
+      await pressOnSlider("Rate per year", "ArrowLeft", 1);
 
       expect(cue.query()).toBeNull();
 
-      const top = button("Increase Savings").element().getBoundingClientRect().top;
+      const top = slider.element().getBoundingClientRect().top;
       const hint = button("Hint").element().getBoundingClientRect();
       await vi.advanceTimersByTimeAsync(31_000);
 
@@ -949,7 +700,7 @@ describe("Hands-on practice", () => {
 
       await vi.advanceTimersByTimeAsync(1000);
 
-      expect(button("Increase Savings").element().getBoundingClientRect().top).toBe(top);
+      expect(slider.element().getBoundingClientRect().top).toBe(top);
 
       expect(button("Hint").element().getBoundingClientRect().top).toBe(hint.top);
     } finally {
