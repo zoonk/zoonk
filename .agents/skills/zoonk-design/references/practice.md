@@ -1,6 +1,6 @@
 # Practice in a lesson
 
-A lesson is a story: it explains first, then the learner does what it taught.
+A lesson is a story: it explains first, then the learner does what it taught. This is for lessons that practice with a tool; most teach [on one drawing](drawn-lesson.md).
 
 - **The bridge** comes after the explanations and sounds like a person talking to a colleague: what we are about to try, on which case, why, and what to expect ("there is no single right answer" when that is true). It shows the object the learner will work on and never the answer.
 - **The exercise** is the skill itself on the field's real object (a budget, a board, a text, a circuit, a map), under one short instruction with a verb. The case's facts live in the bridge and in the tool, never in a five-line title.
