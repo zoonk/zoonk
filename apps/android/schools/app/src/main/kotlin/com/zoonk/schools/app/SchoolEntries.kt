@@ -17,8 +17,8 @@ import com.zoonk.schools.navigation.PlaceRoot
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SentMessagePage
 import com.zoonk.schools.room.roomEntries
-import com.zoonk.schools.student.studentEntries
 import com.zoonk.schools.student.marks.MarksPlace
+import com.zoonk.schools.student.studentEntries
 import com.zoonk.schools.student.subjects.SubjectsScreen
 import com.zoonk.schools.student.today.StudentDay
 import com.zoonk.schools.tests.testsEntries
