@@ -48,10 +48,16 @@ extension RawRepresentable where Self: Decodable, RawValue == String {
   }
 }
 
+extension KeyedDecodingContainer {
+  func decode<Value>(_ type: IfKnown<Value>.Type, forKey key: Key) throws -> IfKnown<Value> {
+    try decodeIfPresent(type, forKey: key) ?? IfKnown(wrappedValue: nil)
+  }
+}
+
 /// A detail its screen goes on without: nil when it's a value this version doesn't know.
 @propertyWrapper
 public struct IfKnown<Value: Codable & Hashable & Sendable>: Codable, Hashable, Sendable {
-  public let wrappedValue: Value?
+  public var wrappedValue: Value?
 
   public init(wrappedValue: Value?) {
     self.wrappedValue = wrappedValue

@@ -94,6 +94,11 @@ public enum LessonGrading {
     readingText: (answer: String?, correct: String?)?,
     gradeInteraction: ((ActivityStepContent, ActivityAnswer) -> Bool)?
   ) -> LocalGrade? {
+    if content.drawn != nil, let fields = try? content.fields(as: CategorizeFields.self) {
+      return LocalGrade(
+        isCorrect: DrawnPlacing.isRight(answer, fields: fields), answerText: nil,
+        correctAnswer: nil, feedback: content.check.explanation)
+    }
     if content.template == "formulaModel",
       (try? content.fields(as: FormulaModelFields.self))?.setup != nil
     {

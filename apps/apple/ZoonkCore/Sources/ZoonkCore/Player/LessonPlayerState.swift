@@ -450,6 +450,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       ? passed.contains(id) : firstAttempts[id] != nil && results[id] != nil
   }
 
+  public func isPassed(_ stepId: String) -> Bool { passed.contains(stepId) }
+
   /// After a refused finish, Continue stops only at what the run still needs, except through
   /// "I know this", whose every check counts.
   private func continueStopsAt(_ index: Int) -> Bool {
@@ -1740,9 +1742,10 @@ extension LessonStep {
     !isRead && kind != .hook
   }
 
-  /// Missed checks and activities come back once at the end of the lesson.
+  /// Missed checks and activities come back once at the end of the lesson. On a drawn board the
+  /// learner already put each one right.
   public var isRetried: Bool {
-    kind == .check || kind == .activity
+    kind == .check || (kind == .activity && drawnBoard == nil)
   }
 
   public var isExplaining: Bool {

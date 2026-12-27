@@ -256,6 +256,28 @@ extension LessonStep {
       pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: .explanation(explanation))
   }
 
+  public var withoutDrawn: LessonStep {
+    var content = content
+
+    switch content {
+    case .hook(var hook):
+      hook.drawn = nil
+      content = .hook(hook)
+    case .explanation(var explanation):
+      explanation.drawn = nil
+      content = .explanation(explanation)
+    case .activity(var activity):
+      activity.drawn = nil
+      content = .activity(activity)
+    default: return self
+    }
+
+    return LessonStep(
+      id: id, position: position, skillId: skillId, citation: citation, image: image,
+      imagePending: imagePending, picture: picture, optionPictures: optionPictures,
+      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: content)
+  }
+
   public var withoutPendingPictures: LessonStep {
     LessonStep(
       id: id, position: position, skillId: skillId, citation: citation, image: image,
@@ -594,6 +616,7 @@ public struct HookContent: Codable, Hashable, Sendable {
   public let options: [Option]?
   public let reveal: String?
   public internal(set) var visual: LessonVisual?
+  @IfKnown public package(set) var drawn: DrawnOpening?
 }
 
 public struct ExplanationContent: Codable, Hashable, Sendable {
@@ -610,6 +633,7 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let exampleLineSlot: ExampleLineSlot?
   /// Drawn in place of `text` when present.
   public let tip: GrammarTip?
+  @IfKnown public package(set) var drawn: DrawnExplanation?
 }
 
 /// A grammar tip's steps: each one point in the learner's language with a sentence in `language`.
