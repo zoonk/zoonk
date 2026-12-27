@@ -101,7 +101,7 @@ test("a school that never had a plan starts its trial from Today, and what a pla
   await page.getByRole("button", { name: "Start today" }).click();
 
   await expect(page.getByText(/^left in your trial, until/u)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pay for a year" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay by card" })).toHaveCount(2);
 
   await page.getByRole("link", { name: "Today" }).click();
 
@@ -116,7 +116,7 @@ test("a town that wants to talk waits for our team, with what it said", async ({
   await page.getByLabel("Town, district or network").fill(network);
   await page.getByLabel("Your name").fill("Rosa Teixeira");
   await page.getByLabel("Email").fill(`${uniqueTag()}@zoonk.test`);
-  await page.getByLabel("Your schools (optional)").fill("9 schools, about 1,900 students.");
+  await page.getByLabel("What you need (optional)").fill("9 schools, about 1,900 students.");
   await page.getByRole("button", { name: "Send" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: "Thank you" })).toBeVisible();

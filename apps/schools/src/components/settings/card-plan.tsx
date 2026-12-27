@@ -79,7 +79,7 @@ async function NextInvoice({ running }: { running: Running }) {
   );
 }
 
-/** A plan that renews by itself: its year's price, what it's for, and the next time it's paid. */
+/** A plan that renews by itself: its month's price, what it's for, and the next time it's paid. */
 export async function CardPlan({
   payUrl,
   running,
@@ -108,9 +108,9 @@ export async function CardPlan({
         <BigQuantity>{toPrice(amount)}</BigQuantity>
         <span className="text-muted-foreground text-sm">
           {t({
-            description: "Under a price: it's for one year, for this many students.",
+            description: "Under a price: it's for one month, for this many students.",
             message:
-              "{count, plural, =0 {a year} one {a year, for {amount} student} other {a year, for {amount} students}}",
+              "{count, plural, =0 {a month} one {a month, for {amount} student} other {a month, for {amount} students}}",
             values: { amount: toCount(students), count: students },
           })}
         </span>
@@ -118,13 +118,11 @@ export async function CardPlan({
       <ListGroup>
         <PlanRow plan={plan}>
           <ListRowTrailing>
-            {perStudent === null
-              ? t({ description: "The least a school pays in a year.", message: "Smallest bill" })
-              : t({
-                  description: "What a year of the plan costs for one student.",
-                  message: "{price} a student",
-                  values: { price: toPrice(perStudent) },
-                })}
+            {t({
+              description: "What a month of the plan costs for one student.",
+              message: "{price} a student",
+              values: { price: toPrice(perStudent) },
+            })}
           </ListRowTrailing>
           <ListRowChevronSpace />
         </PlanRow>
@@ -134,8 +132,8 @@ export async function CardPlan({
       {upgrade && (
         <AddLessons
           dueNow={upgrade.dueNow > 0 ? toPrice(upgrade.dueNow) : null}
+          monthly={toPrice(upgrade.monthly)}
           schoolId={schoolId}
-          yearly={toPrice(upgrade.yearly)}
         />
       )}
     </>

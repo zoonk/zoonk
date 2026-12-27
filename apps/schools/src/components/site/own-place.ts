@@ -1,8 +1,9 @@
-import { getFirstPlace } from "@/lib/first-price-place";
 import { type PieceName } from "@/lib/pieces";
 import { findPlace } from "@zoonk/core/schools/places/find-place";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { DEFAULT_LOCALE, getFormattingLocale } from "@zoonk/utils/locale";
+import { DEFAULT_LOCALE, type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
+
+const OWN_COUNTRY: Partial<Record<SupportedLocale, string>> = { [DEFAULT_LOCALE]: "US", pt: "BR" };
 
 /**
  * The country a page is mostly read in, from its language and never from who is reading. Null for a language
@@ -11,11 +12,8 @@ import { DEFAULT_LOCALE, getFormattingLocale } from "@zoonk/utils/locale";
 async function getOwnPlace() {
   const locale = await getAppLocale();
 
-  if (getFirstPlace(locale).startsWith("br-")) {
-    return findPlace({ code: "BR" });
-  }
-
-  return locale === DEFAULT_LOCALE ? findPlace({ code: "US" }) : null;
+  const code = OWN_COUNTRY[locale];
+  return code ? findPlace({ code }) : null;
 }
 
 /** A code of the reader's own curriculum, where it's one we have. */

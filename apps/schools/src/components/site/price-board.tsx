@@ -1,36 +1,26 @@
 "use client";
 
-import {
-  LARGE_SCHOOL,
-  PRICES,
-  type PricePlace,
-  getYearPrice,
-} from "@zoonk/core/schools/billing/prices";
+import { type PriceCurrency, getMonthPrice } from "@zoonk/core/schools/billing/prices";
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { PlanLines, PlanPrice } from "@zoonk/ui/components/site-prices";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { formatPlacePrice } from "./place-price";
+import { formatPriceUnits } from "./format-price-units";
 
-/** Sizes a slider can reach from a small school to a town, each a round number. */
-const SIZES = [50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
+/** Sizes a slider can reach, from one class to a town, each a round number. */
+const SIZES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
 const FIRST_SIZE = 300;
 
-type Year = ReturnType<typeof getYearPrice>;
-
-/** Writes the place's own amounts, in the page's language. */
-function usePlacePrice(place: PricePlace) {
+/** Writes the currency's own amounts, in the page's language. */
+function usePriceUnits(currency: PriceCurrency) {
   const locale = useAppLocale();
-  const { currency } = PRICES[place];
-
-  return (amount: number) => formatPlacePrice({ amount, currency, locale });
+  return (amount: number) => formatPriceUnits({ amount, currency, locale });
 }
 
-/** One plan's price for a student, and its year for the school's size. */
+/** One plan's price for a student, and its month for the school's size. */
 function PlanCard({
   children,
   go,
@@ -40,7 +30,7 @@ function PlanCard({
   name,
   price,
 }: {
-  /** The year's bill. */
+  /** The month's bill. */
   children: React.ReactNode;
   go: string;
   href: string;
@@ -62,50 +52,24 @@ function PlanCard({
   );
 }
 
-function YearBill({ place, year }: { place: PricePlace; year: Year }) {
-  const t = useExtracted("prices");
-  const price = usePlacePrice(place);
-  const bill = price(year.bill);
-
-  if (year.isSmallest) {
-    return t({
-      description: "On a price card, for a small school: the least a school pays.",
-      message: "{bill} a year, the smallest bill",
-      values: { bill },
-    });
-  }
-
-  return year.large
-    ? t({
-        description: "On a price card: a year for a large school, already with its discount.",
-        message: "{bill} a year, with a third off",
-        values: { bill },
-      })
-    : t({
-        description: "On a price card: a year for the number of students chosen above.",
-        message: "{bill} a year",
-        values: { bill },
-      });
-}
-
 function PaidCard({
   href,
   lines,
   name,
-  place,
+  currency,
   plan,
   students,
 }: {
   href: string;
   lines: readonly string[];
   name: string;
-  place: PricePlace;
+  currency: PriceCurrency;
   plan: SchoolPlanName;
   students: number;
 }) {
   const t = useExtracted("prices");
-  const price = usePlacePrice(place);
-  const year = getYearPrice({ place, plan, students });
+  const price = usePriceUnits(currency);
+  const month = getMonthPrice({ currency, plan, students });
 
   return (
     <PlanCard
@@ -119,15 +83,19 @@ function PaidCard({
       name={name}
       price={
         <PlanPrice
-          amount={price(year.student)}
+          amount={price(month.student)}
           per={t({
-            description: "Beside a price: what it pays for, one student for one year.",
-            message: "a student, a year",
+            description: "Beside a price: what it pays for, one student for one month.",
+            message: "a student, a month",
           })}
         />
       }
     >
-      <YearBill place={place} year={year} />
+      {t({
+        description: "On a price card: a month for the number of students chosen above.",
+        message: "{bill} a month",
+        values: { bill: price(month.bill) },
+      })}
     </PlanCard>
   );
 }
@@ -170,73 +138,22 @@ function SizeSlider({
   );
 }
 
-/** What the bill does at each end, said once under the cards. */
-function BillNotes({ place }: { place: PricePlace }) {
-  const t = useExtracted("prices");
-  const price = usePlacePrice(place);
-  const locale = useAppLocale();
-  const { smallestBill } = PRICES[place];
-
-  return (
-    <div className="st-note schools-bill-notes">
-      <p>
-        {t({
-          description: "Under the prices: the least a school pays in a year.",
-          message: "The smallest bill is {bill} a year.",
-          values: { bill: price(smallestBill) },
-        })}
-      </p>
-      {!("sizeIncluded" in PRICES[place]) && (
-        <p>
-          {t({
-            description: "Under the prices: a plan costs less for large schools and networks.",
-            message: "From {count} students, School and lessons is a third off.",
-            values: {
-              count: new Intl.NumberFormat(getFormattingLocale(locale)).format(LARGE_SCHOOL),
-            },
-          })}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** The plans, for the place and the size a visitor picks. Nothing about the visitor is looked up. */
+/** The plans, for the size a visitor picks. */
 export function PriceBoard({
-  first,
   href,
-  places,
+  currency,
 }: {
-  first: PricePlace;
   /** Where a school is set up. */
   href: string;
-  /** What the menu offers, in its order. */
-  places: readonly { name: string; place: PricePlace }[];
+  currency: PriceCurrency;
 }) {
-  const [place, setPlace] = useState(first);
   const [students, setStudents] = useState(FIRST_SIZE);
   const t = useExtracted("prices");
-  const price = usePlacePrice(place);
+  const price = usePriceUnits(currency);
 
   return (
     <>
-      <div className="schools-choose">
-        <SizeSlider onChange={setStudents} students={students} />
-        <NativeSelect
-          aria-label={t("Country")}
-          onChange={(event) => {
-            const picked = places.find((item) => item.place === event.target.value);
-            setPlace(picked?.place ?? first);
-          }}
-          value={place}
-        >
-          {places.map((item) => (
-            <NativeSelectOption key={item.place} value={item.place}>
-              {item.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
+      <SizeSlider onChange={setStudents} students={students} />
       <div className="schools-plans">
         <PlanCard
           go={t({
@@ -269,7 +186,7 @@ export function PriceBoard({
             description: "The name of the plan that runs a school, without lessons for students.",
             message: "School",
           })}
-          place={place}
+          currency={currency}
           plan="school"
           students={students}
         />
@@ -285,12 +202,17 @@ export function PriceBoard({
             description: "The name of the plan that runs a school and teaches every student.",
             message: "School and lessons",
           })}
-          place={place}
+          currency={currency}
           plan="schoolAndLessons"
           students={students}
         />
       </div>
-      <BillNotes place={place} />
+      <p className="st-note schools-bill-note">
+        {t({
+          description: "Under the schools' prices: no contract holds a school.",
+          message: "Stop any month.",
+        })}
+      </p>
     </>
   );
 }

@@ -50,7 +50,7 @@ import {
   getWritingStory,
 } from "./demo-writing-story";
 import { getTargetLanguageCard } from "./demo-writing-target-story";
-import { getPaintLesson } from "./school-lesson-story";
+import { getCookieLesson, getPaintLesson } from "./school-lesson-story";
 import { type DemoScreen } from "./screens";
 
 export type DemoStory =
@@ -195,6 +195,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
   "review-question": async () => lessonStory(await getReviewLesson()),
   "school-lesson": async () => lessonStory(await getPaintLesson()),
+  "school-lesson-heard": async () => lessonStory(await getCookieLesson(), { answered: "selected" }),
   "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),
   "tutor-another": async () => ({ kind: "tutor", tutor: await getTutorStory("another") }),
   "tutor-customers": async () => ({ kind: "tutor", tutor: await getTutorStory("customers") }),

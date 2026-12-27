@@ -20,7 +20,7 @@ function findPot(full: readonly ContentLimit[]): "alone" | "trials" | null {
 /**
  * Our team hears that a plan, or the pot of all trials or of all teachers alone, has nothing left, before a
  * teacher notices: once a day for each, by id and never by a school's name. A trial or a teacher that used up
- * their own part is only that.
+ * their own part is only that, and so is a plan that used up a month's: it has more at its next bill.
  */
 export async function tellNothingLeft({
   full,
@@ -30,7 +30,8 @@ export async function tellNothingLeft({
   payment: ContentPayment;
 }): Promise<void> {
   const pot = findPot(full);
-  const plan = payer === "contract" ? subscriptionId : null;
+  const isOver = full.some(({ opensAt }) => opensAt === null);
+  const plan = payer === "contract" && isOver ? subscriptionId : null;
   const whose = pot ?? plan;
 
   if (!whose || !(await takeTry({ key: `school-content-full:${whose}`, limit: 1 }))) {

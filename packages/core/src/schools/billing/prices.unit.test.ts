@@ -1,40 +1,35 @@
+import { BILLING_CURRENCIES } from "@zoonk/utils/currency";
 import { describe, expect, it } from "vitest";
-import { getPricePlace, getYearPrice } from "./prices";
+import { PRICES, getMonthPrice, getPriceCurrency } from "./prices";
 
-describe(getYearPrice, () => {
+describe(getMonthPrice, () => {
   it.each([
-    { bill: 10_800, place: "us", plan: "schoolAndLessons", student: 36, students: 300 },
-    { bill: 120_000, place: "us", plan: "schoolAndLessons", student: 24, students: 5000 },
-    { bill: 40_000, place: "us", plan: "school", student: 8, students: 5000 },
-    { bill: 54_000, place: "br-private", plan: "schoolAndLessons", student: 180, students: 300 },
-    { bill: 450_000, place: "br-public", plan: "schoolAndLessons", student: 90, students: 5000 },
-    { bill: 180_000, place: "br-public", plan: "school", student: 36, students: 5000 },
+    { bill: 3, currency: "usd", plan: "school", students: 3 },
+    { bill: 900, currency: "usd", plan: "schoolAndLessons", students: 300 },
+    { bill: 75_000, currency: "brl", plan: "schoolAndLessons", students: 5000 },
   ] as const)(
-    "bills $students students in $place $bill a year for $plan",
-    ({ bill, place, plan, student, students }) => {
-      expect(getYearPrice({ place, plan, students })).toMatchObject({
-        bill,
-        isSmallest: false,
-        student,
-      });
+    "bills $students students in $currency $bill a month for $plan, whatever the size",
+    ({ bill, currency, plan, students }) => {
+      expect(getMonthPrice({ currency, plan, students }).bill).toBe(bill);
     },
   );
 
-  it("never quotes a small school under the smallest bill", () => {
-    expect(getYearPrice({ place: "us", plan: "school", students: 50 })).toMatchObject({
-      bill: 1200,
-      isSmallest: true,
-    });
+  // Without one, a school there would pay in dollars what a learner pays in their own money.
+  it("has a price in every currency a learner pays in", () => {
+    expect(BILLING_CURRENCIES.filter((currency) => !Object.hasOwn(PRICES, currency))).toStrictEqual(
+      [],
+    );
   });
 });
 
-describe(getPricePlace, () => {
+describe(getPriceCurrency, () => {
   it.each([
-    { isPublic: true, place: "US-OR", priced: "us" },
-    { isPublic: true, place: "BR-SC", priced: "br-public" },
-    { isPublic: null, place: "BR", priced: "br-private" },
-    { isPublic: false, place: "ZZ", priced: "other" },
-  ])("prices a school in $place as $priced", ({ isPublic, place, priced }) => {
-    expect(getPricePlace({ isPublic, place })).toBe(priced);
+    { currency: "usd", place: "US-OR" },
+    { currency: "brl", place: "BR-SC" },
+    { currency: "eur", place: "PT" },
+    { currency: "cop", place: "CO" },
+    { currency: "usd", place: "ZZ" },
+  ])("prices a school in $place in $currency", ({ currency, place }) => {
+    expect(getPriceCurrency(place)).toBe(currency);
   });
 });

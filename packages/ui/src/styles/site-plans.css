@@ -83,6 +83,7 @@
     line-height: 1.2;
     font-weight: 500;
     letter-spacing: -0.02em;
+    text-wrap: balance;
     color: var(--st-muted);
   }
 }

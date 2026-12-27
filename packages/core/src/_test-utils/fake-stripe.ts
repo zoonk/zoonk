@@ -5,7 +5,6 @@ type Row = Record<string, unknown> & { id: string; metadata: Record<string, stri
 type Options = { idempotencyKey?: string };
 
 const MONTH = 2_592_000;
-const YEAR = 31_536_000;
 
 const COMPANY_PRICE = {
   currency: "usd",
@@ -115,7 +114,7 @@ function readPaid(row: Row) {
       items: {
         data: [
           {
-            current_period_end: data.trial_end ?? start + YEAR,
+            current_period_end: data.trial_end ?? start + MONTH,
             current_period_start: start,
             id: `si_${randomUUID()}`,
             price,

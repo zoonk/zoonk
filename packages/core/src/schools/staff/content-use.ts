@@ -153,7 +153,7 @@ export async function getContentUse(id: string) {
 
   const limit = getPlanLimit({
     now,
-    terms: { contentUsd, isTrial, name, students, subscriptionId },
+    terms: { cardMonth: null, contentUsd, isTrial, name, students, subscriptionId },
   });
 
   const [rows, spentUsd] = await Promise.all([

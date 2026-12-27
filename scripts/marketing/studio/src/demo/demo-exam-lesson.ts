@@ -25,6 +25,14 @@ export type DemoStep =
       readings?: DemoReadings;
     }
   | { kind: "check"; question: DemoQuestion }
+  | {
+      kind: "heard";
+      content: object;
+      image: PlayableStepImage;
+      optionPictures: Record<string, PlayableStepImage>;
+      /** What asks it, waiting for a first touch as in any browser. */
+      voice: string;
+    }
   | { kind: "explanation"; content: object; image?: PlayableStepImage }
   | { kind: "reply"; conversation: ReplyConversation; turn: number }
   | { kind: "workedExample"; content: object };

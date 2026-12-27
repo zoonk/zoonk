@@ -74,7 +74,6 @@ type OpenSchoolAnswer =
   | { status: "invalid" | "notFound" | "signedOut" };
 
 type NewSchool = {
-  isPublic: boolean | null;
   kind: "school" | "solo";
   name: string;
   officialNumber: string | null;
@@ -133,7 +132,6 @@ async function findListed({
   const { stages } = findPlace({ code: listed.place });
 
   return {
-    isPublic: listed.isPublic,
     kind: "school",
     name: listed.name,
     officialNumber: listed.number,
@@ -158,7 +156,6 @@ async function findNew({
   }
 
   return {
-    isPublic: null,
     kind: input.from === "alone" ? "solo" : "school",
     name: input.name,
     officialNumber: null,

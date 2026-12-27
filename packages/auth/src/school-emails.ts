@@ -107,8 +107,8 @@ function toDay(date: Date, language: string): string {
   return new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" }).format(date);
 }
 
-/** A month before a school's card is charged for another year, with what it would be today. */
-export async function sendSchoolRenewal({
+/** Before a school's trial ends and its card pays for the first time, with what that would be today. */
+export async function sendSchoolFirstPayment({
   amount,
   currency,
   email,
@@ -129,9 +129,9 @@ export async function sendSchoolRenewal({
   await sendLetter({
     action: { label: t.schoolBillAction, url },
     email,
-    intro: t.schoolRenewalIntro,
-    note: t.schoolRenewalCount,
-    subject: t.schoolRenewalSubject,
+    intro: t.schoolFirstPaymentIntro,
+    note: t.schoolFirstPaymentCount,
+    subject: t.schoolFirstPaymentSubject,
     values: {
       amount: formatPrice(amount, currency, language),
       day: toDay(on, language),

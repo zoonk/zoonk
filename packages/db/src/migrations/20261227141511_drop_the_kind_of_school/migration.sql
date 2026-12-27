@@ -1,0 +1,1 @@
+ALTER TABLE "schools" DROP COLUMN "is_public";

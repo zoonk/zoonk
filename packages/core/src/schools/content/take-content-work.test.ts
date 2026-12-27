@@ -327,6 +327,25 @@ describe("content schools need", () => {
     });
   });
 
+  it("writes what's planned, one at a time, for a plan that never holds a whole unit", async () => {
+    const { classSubjectId, itemIds, school } = await openClass();
+    const [first = ""] = itemIds;
+
+    await db
+      .update(tables.organizationContracts)
+      .set({ contentUsd: 10 })
+      .where(eq(tables.organizationContracts.organizationId, school.schoolId));
+
+    await planOn(school, { classSubjectId, day: "2026-10-01", itemId: first });
+
+    const owed = [
+      await owe(school, { kind: "writeCourse", rowId: classSubjectId }),
+      await owe(school, { kind: "writeItem", rowId: first }),
+    ];
+
+    await expect(claimRuns({ now: NOW, owed })).resolves.toMatchObject([{ itemId: first }]);
+  });
+
   it("writes a teacher with no plan the one class they planned, and no lessons", async () => {
     const { classSubjectId, itemIds, school } = await openClass({ contract: null });
     const [, second = ""] = itemIds;
