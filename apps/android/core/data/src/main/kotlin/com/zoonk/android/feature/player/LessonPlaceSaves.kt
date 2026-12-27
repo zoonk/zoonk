@@ -24,6 +24,9 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
+/** What work done before the lesson's start answered is kept under, until the start gives it a run. It's never sent. */
+val NO_RUN = UUID(0, 0)
+
 /** A lesson's latest place per run, kept across navigation until the server takes it or retires the run. */
 class LessonPlaceSaves(
     private val api: LessonPlayerApi,
@@ -63,8 +66,9 @@ class LessonPlaceSaves(
             val entry = ApiJson.encodeToJsonElement(input)
             lock.withLock {
                 val pending = drafts.places(session)
-                pending.save(JsonObject(pending.value.first().orEmpty() + (key to entry)))
+                pending.save(JsonObject(pending.value.first().orEmpty() - "$lessonId/$NO_RUN" + (key to entry)))
             }
+            if (input.runId == NO_RUN) return@launch
             val rest = sentAt?.takeIf { waits }?.let { WAIT - it.elapsedNow() }
             if (rest == null || !rest.isPositive()) {
                 send(drafts, session, lessonId, input)
@@ -105,6 +109,16 @@ class LessonPlaceSaves(
             .maxByOrNull { it.draft?.revision ?: 0 }
     }
 
+    /** The place this device kept for a lesson whose start hasn't answered. */
+    suspend fun unstarted(
+        drafts: DraftStore,
+        session: AuthenticatedSession,
+        lessonId: String,
+    ): LessonPlace? {
+        val pending = lock.withLock { drafts.places(session).value.first() }
+        return pending?.get("$lessonId/$NO_RUN")?.let { ApiJson.decodeFromJsonElement<LessonPlaceInput>(it).place }
+    }
+
     suspend fun resend(
         drafts: DraftStore,
         session: AuthenticatedSession,
@@ -116,6 +130,7 @@ class LessonPlaceSaves(
             val lesson = key.substringBefore('/')
             if (lessonId == null || lessonId == lesson) {
                 val input = ApiJson.decodeFromJsonElement<LessonPlaceInput>(entry)
+                if (input.runId == NO_RUN) return@forEach
                 if (!send(drafts, session, lesson, input)) {
                     unsent[input.runId] = input.place
                 } else if (lessonId == null) {

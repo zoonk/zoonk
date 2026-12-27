@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -26,6 +27,7 @@ import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -42,6 +44,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
 @org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
@@ -1026,6 +1029,45 @@ class LessonStartTest {
             advanceUntilIdle()
             assertEquals(LessonPhase.Completed, vm.state.value?.phase)
             assertEquals("completion records the held answer once", listOf("quiz"), api.checks.map { it.first })
+        }
+
+    /** The learner answers while the start is on its way, it fails and they leave. */
+    @Test fun answersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() =
+        runTest(dispatcher) {
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            api.startGate = CompletableDeferred()
+            api.startFailures = 1
+            lesson = playable(listOf(checkStep(ONE), explanationStep(TWO), explanationStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val left = player(tapped = true, draftStore = drafts)
+            left.open(lesson)
+            runCurrent()
+            left.act()
+            left.select(LessonAnswer.Check("right"))
+            left.check()
+            left.dispatch(LessonAction.Continue)
+            advanceUntilIdle()
+            api.startGate!!.complete(Unit)
+            advanceUntilIdle()
+            assertTrue("start failed", left.state.value?.run is LessonRun.Refused)
+            left.viewModelScope.cancel()
+
+            val opened = player(tapped = false, draftStore = drafts)
+            opened.open(lesson)
+            advanceUntilIdle()
+
+            assertEquals(true, opened.shown.results[ONE]?.isCorrect)
+            assertEquals(TWO, opened.shown.currentStep?.id)
+            assertTrue(api.checks.isEmpty())
+
+            opened.dispatch(LessonAction.Continue)
+            while (opened.state.value?.run !is LessonRun.Started || api.checks.isEmpty()) {
+                runCurrent()
+                kotlinx.coroutines.yield()
+            }
+
+            assertEquals(listOf(ONE to UUID.fromString(RUN_ID)), api.checks.map { it.first to it.second.runId })
+            assertEquals(LAST, opened.shown.currentStep?.id)
         }
 
     private companion object {

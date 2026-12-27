@@ -191,6 +191,22 @@ internal fun LessonPlace?.withPendingPractice(
     return place?.copy(retry = latest)
 }
 
+/** [other] is a place the server never heard of: the furthest screen of the two, with what each saw. */
+internal fun LessonPlace?.adding(
+    other: LessonPlace?,
+    steps: List<String>,
+): LessonPlace? {
+    if (other == null || other.stepId.toString() !in steps) return this
+    if (this == null) return other
+    val reached = compareBy<LessonPlace>({ it.atMap }, { it.round ?: 0 }, { steps.indexOf(it.stepId.toString()) })
+    val (ahead, behind) = if (reached.compare(other, this) > 0) other to this else this to other
+    return ahead.copy(
+        examples = (ahead.examples + behind.examples).distinctBy { it.stepId },
+        guesses = (ahead.guesses + behind.guesses).distinctBy { it.stepId },
+        samples = (ahead.samples + behind.samples).distinct(),
+    )
+}
+
 private fun LessonPlace?.withPendingExercise(
     pending: LessonPlace?,
     steps: List<String>,

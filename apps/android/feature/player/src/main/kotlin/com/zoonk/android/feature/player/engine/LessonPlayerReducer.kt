@@ -389,7 +389,7 @@ private fun LessonPlayerState.startRun(
  * The server's answers, then the device's held ones in turn. One the server has too was saved and only its reply was lost, and
  * the server records nothing on a screen after its right answer.
  */
-private fun withHeld(
+internal fun withHeld(
     answers: List<RunAnswer>,
     held: List<RunAnswer>,
 ): List<RunAnswer> =
