@@ -305,13 +305,8 @@ private struct ClassCard: View {
 extension RoundTest {
   /// The days a class can still take it on.
   fileprivate var days: String {
-    let last = SchoolDay.coming(lastDay, today: today)
-    guard firstDay > today else {
-      return String(
-        localized: "Until \(last)", table: "Today",
-        comment: "How long a test stays open. The value is a weekday or a date.")
-    }
-    return "\(SchoolDay.coming(firstDay, today: today)) – \(last)"
+    SchoolDay.test(
+      SchoolDay.near(lastDay, today: today), on: lastDay, opensOn: firstDay, today: today)
   }
 }
 

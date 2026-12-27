@@ -75,6 +75,9 @@
     "Hurt someone" : {},
     "Left the room" : {},
     "On the phone" : {},
+    "Until %@" : {
+      "comment" : "How long a test stays open. The placeholder is a weekday or a date."
+    },
     "Worked hard" : {},
     "Good to know" : {
       "comment" : "A kind of note about a student: something that helps whoever teaches them."

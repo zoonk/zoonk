@@ -74,9 +74,6 @@
     "To do" : {},
     "Tomorrow" : {},
     "Try again" : {},
-    "Until %@" : {
-      "comment" : "How long a test stays open. The value is a weekday or a date."
-    },
     "Waiting for you" : {},
     "We corrected a question in “%@”, %@" : {
       "localizations" : {

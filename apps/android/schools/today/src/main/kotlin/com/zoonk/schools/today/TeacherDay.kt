@@ -66,6 +66,8 @@ import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.showClockTime
 import com.zoonk.schools.ui.showComingDay
+import com.zoonk.schools.ui.showNearDay
+import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.Instant
 import java.time.LocalDate
@@ -231,15 +233,9 @@ private fun ToCheck(
 /** The days a class can still take it on. */
 @Composable
 private fun showDays(test: RoundTestToGive): String {
-    val locale = currentLocale()
     val today = test.today.toJavaLocalDate()
-    val first = test.firstDay.toJavaLocalDate()
-    val last = showComingDay(test.lastDay.toJavaLocalDate(), today, locale)
-    return if (first > today) {
-        "${showComingDay(first, today, locale)} – $last"
-    } else {
-        stringResource(R.string.school_today_test_until, last)
-    }
+    val last = test.lastDay.toJavaLocalDate()
+    return showTestDays(showNearDay(last, today), last, test.firstDay.toJavaLocalDate(), today)
 }
 
 /** A test many classes take: its days, its class, and the page where its teacher says how. */

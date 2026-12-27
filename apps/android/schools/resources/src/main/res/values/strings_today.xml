@@ -7,8 +7,6 @@
     <string name="school_today_take_attendance">Take attendance</string>
     <!-- Opens the class's own page. -->
     <string name="school_today_open_class">Open the class</string>
-    <!-- How long a test stays open. %1$s is a weekday or a date. -->
-    <string name="school_today_test_until">Until %1$s</string>
     <!-- [button] Opens a test somebody else made, for a teacher to pick paper or screens and a day. -->
     <string name="school_today_test_choose">Choose how</string>
     <string name="school_today_no_internet">No internet</string>
