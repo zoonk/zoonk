@@ -360,6 +360,7 @@ describe("a model hearing about a student", () => {
         .where(eq(tables.subscriptions.referenceId, world.townId));
 
     await setPlan("school");
+
     onTestFinished(async () => {
       await setPlan("schoolAndLessons");
     });
