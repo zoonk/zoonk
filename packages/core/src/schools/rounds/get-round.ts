@@ -97,6 +97,24 @@ export async function getRoundTest(
   return askSchool(seeRoundTest, { roundTestId });
 }
 
+/** What a town's schools are taking now, each with how far it is. Null when there's nothing. */
+export async function getRoundsUnderWay(
+  schoolId: string,
+): Promise<{ pages: RoundPage[]; rounds: RunningRounds } | null> {
+  const answer = await getRunningRounds(schoolId);
+
+  if (answer.status !== "ready" || answer.data.running.length === 0) {
+    return null;
+  }
+
+  const seen = await Promise.all(answer.data.running.map(({ id }) => getRound(id)));
+
+  return {
+    pages: seen.flatMap((one) => (one.status === "ready" && one.data ? [one.data] : [])),
+    rounds: answer.data,
+  };
+}
+
 export async function getRunningRounds(schoolId: string): Promise<SchoolAnswer<RunningRounds>> {
   "use cache: private";
 

@@ -9,10 +9,12 @@ import { NewDay } from "@/components/today/new-day";
 import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
 import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
+import { TownTests } from "@/components/today/town-tests";
 import { canSeeContract } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
+import { getRoundsUnderWay } from "@zoonk/core/schools/rounds/get-round";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
@@ -46,6 +48,13 @@ async function readFirstDay(current: CurrentSchool | null) {
   const { areas, school } = current;
   const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
   return answer?.status === "ready" ? answer.data : null;
+}
+
+/** The tests a town's schools are taking. Whoever leads one school has theirs in Results, beside a full day. */
+async function readTownTests(current: CurrentSchool | null) {
+  return current?.school.kind === "network" && current.areas.rounds
+    ? getRoundsUnderWay(current.school.id)
+    : null;
 }
 
 /** Only someone with classes has a week to look at. */
@@ -102,9 +111,10 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   // Which school it is takes no trip of its own, so all that's read here leaves at once.
   const current = await getCurrentSchool();
 
-  const [{ answer, news, nextPlans }, facts, waiting] = await Promise.all([
+  const [{ answer, news, nextPlans }, facts, tests, waiting] = await Promise.all([
     readTeacher(),
     readFirstDay(current),
+    readTownTests(current),
     mine && readWaiting(mine),
   ]);
 
@@ -133,6 +143,7 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   const own = { news, nextPlans, schools, today: answer.data };
 
   const isNew = firstDay !== null && !answer.data.hasClasses;
+  const hasMore = isNew || steps.length > 0 || tests !== null;
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
@@ -140,8 +151,9 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
       <LeftSchool />
       {/* What's kept shows at once, and what never is joins it a moment later. */}
       <Suspense fallback={<TeacherDay hasMore {...own} />}>
-        <TeacherDay counts={counts} hasMore={isNew || steps.length > 0} {...own} />
+        <TeacherDay counts={counts} hasMore={hasMore} {...own} />
       </Suspense>
+      {tests && <TownTests {...tests} />}
       <MySteps steps={steps} />
       {firstDay && <FirstDay facts={firstDay} paysFor={paysFor} schoolId={current.school.id} />}
       {day && <SchoolPicture day={day} />}

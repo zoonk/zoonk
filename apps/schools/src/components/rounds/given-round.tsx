@@ -18,6 +18,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { useTestDays } from "../tests/use-test-days";
 import { GivenRoundMenu } from "./round-menu";
+import { useClassesDone } from "./use-classes-done";
 import { WrongKeys } from "./wrong-keys";
 
 type Progress = NonNullable<RoundPage["progress"]>;
@@ -70,6 +71,7 @@ export function GivenRound({
 }) {
   const t = useExtracted();
   const showDays = useTestDays();
+  const sayDone = useClassesDone();
 
   const {
     progress: { done, of, rows },
@@ -84,13 +86,7 @@ export function GivenRound({
       title={title}
     >
       <div className="flex flex-col gap-3">
-        <BigQuantity>
-          {t({
-            description: "How many classes finished a test, of all that have it.",
-            message: "{done, number} of {of, plural, one {# class} other {# classes}}",
-            values: { done, of },
-          })}
-        </BigQuantity>
+        <BigQuantity>{sayDone({ done, of })}</BigQuantity>
         <Meter>
           <MeterFill className="bg-success" share={of > 0 ? done / of : 0} />
         </Meter>
