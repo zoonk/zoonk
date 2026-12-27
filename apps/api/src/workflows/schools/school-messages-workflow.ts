@@ -8,6 +8,7 @@ import {
   releaseSchoolMessageStep,
   sendSchoolAlarmStep,
   sendSchoolWordsStep,
+  sendStudentWayInStep,
   takeDueMessagesStep,
   tellNewContactStep,
   tellSchoolAbsenceStep,
@@ -116,6 +117,13 @@ export async function schoolMessagesWorkflow({ at }: { at?: string } = {}): Prom
   await settle(
     "tellNewContact",
     contacts.map((contact) => tellNewContactStep(contact)),
+  );
+
+  const waysIn = await takeDueMessagesStep("waysIn");
+
+  await settle(
+    "sendStudentWayIn",
+    waysIn.map((email) => sendStudentWayInStep(email)),
   );
 
   const reports = await takeDueMessagesStep("reports");

@@ -5,8 +5,10 @@ import {
   signInWithCard,
   signInWithNumber,
 } from "@zoonk/core/schools/keys/sign-in-student";
+import { studentCodeSchema } from "@zoonk/core/schools/keys/sign-in-tasks";
+import { type StudentCodeAnswer, passStudentDoor } from "@zoonk/core/schools/keys/student-door";
 import { z } from "zod";
-import { isDeviceOf, rememberClass } from "../device-classes";
+import { hasDeviceClasses, isDeviceOf, rememberClass } from "../device-classes";
 import { keepSession } from "./keep-session";
 
 const MAX_GIVEN = 60;
@@ -83,4 +85,27 @@ export async function enterWithCard(sent: unknown): Promise<Entered> {
   }
 
   return enter(session);
+}
+
+export type SentStudentCode = z.input<typeof studentCodeSchema>;
+
+export async function enterWithEmail(
+  sent: unknown,
+): Promise<Exclude<StudentCodeAnswer, { status: "ready" }> | { status: "ready" }> {
+  const parsed = studentCodeSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return { status: "wrong" };
+  }
+
+  // A tablet classes share doesn't ask whose it is.
+  const isSharedDevice = parsed.data.isSharedDevice ?? ((await hasDeviceClasses()) || null);
+  const answer = await passStudentDoor({ ...parsed.data, isSharedDevice });
+
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  await keepSession(answer);
+  return { status: "ready" };
 }

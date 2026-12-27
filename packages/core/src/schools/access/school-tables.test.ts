@@ -162,6 +162,7 @@ describe("a school's tables", () => {
       { commands: ["INSERT", "UPDATE"], table: "school_keys" },
       { commands: ["INSERT", "UPDATE"], table: "school_people" },
       { commands: ["INSERT"], table: "school_sessions" },
+      { commands: ["INSERT"], table: "student_emails" },
     ]);
   });
 

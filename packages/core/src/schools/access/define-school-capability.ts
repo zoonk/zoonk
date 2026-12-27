@@ -159,11 +159,15 @@ type RunOne<Result> = (given: AboutOne) => Promise<Result>;
 type Complete = (answer: unknown) => Promise<unknown>;
 
 type AboutMany = {
+  /** Whether they may see this of one of these schools too, for what a list adds from another area. */
+  maySee: (area: SchoolArea, schoolId: string) => boolean;
   now: Date;
   /** The ids this person goes by at these schools, for what's theirs and not only within their reach. */
   personIds: readonly string[];
   reach: SchoolReach;
   schools: readonly SchoolFacts[];
+  /** Of these schools, the ones this person has all of. Whoever works at a town and not at its office has only the town. */
+  wholeIds: readonly string[];
 };
 
 type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {

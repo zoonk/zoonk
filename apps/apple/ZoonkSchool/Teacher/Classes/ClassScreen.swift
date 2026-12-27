@@ -167,7 +167,8 @@ private struct SeenClassPage: View {
                 notes.start(
                   .init(
                     personID: student.personId, name: student.name.full,
-                    kinds: seen.noteKinds.map(NoteKind.init)))
+                    kinds: seen.noteKinds.map(NoteKind.init),
+                    hasFamilies: seen.hasFamilies))
               })
         }
       }

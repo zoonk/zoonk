@@ -36,7 +36,7 @@ export async function SchoolBox({ id }: { id: string }) {
       <p className="st-note text-balance">
         {t({
           description: "Under the box where a visitor types their school's name.",
-          message: "Try it for 60 days with your whole school. No card needed.",
+          message: "Try it for 30 days with your whole school. No card needed.",
         })}
       </p>
     </div>

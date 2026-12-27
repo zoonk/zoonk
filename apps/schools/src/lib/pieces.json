@@ -854,128 +854,6 @@
         }
       }
     },
-    "contract": {
-      "de": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/de-dark-5735e438.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/de-light-af422cab.webp",
-          "width": 1080
-        }
-      },
-      "en": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/en-dark-ddb1a927.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/en-light-785f2b88.webp",
-          "width": 1080
-        }
-      },
-      "es": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/es-dark-649519f8.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/es-light-f2c21d38.webp",
-          "width": 1080
-        }
-      },
-      "fr": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/fr-dark-19b17c6b.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/fr-light-28cf0676.webp",
-          "width": 1080
-        }
-      },
-      "it": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/it-dark-8190c40d.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/it-light-2dd5cb7d.webp",
-          "width": 1080
-        }
-      },
-      "ja": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/ja-dark-fa7ae068.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/ja-light-cb724169.webp",
-          "width": 1080
-        }
-      },
-      "ko": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/ko-dark-1e48134d.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/ko-light-af4d6c69.webp",
-          "width": 1080
-        }
-      },
-      "pl": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/pl-dark-9a508034.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/pl-light-1f84c961.webp",
-          "width": 1080
-        }
-      },
-      "pt": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/pt-dark-f454cfae.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/pt-light-e8e0ea9a.webp",
-          "width": 1080
-        }
-      },
-      "tr": {
-        "dark": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/tr-dark-b3958d93.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 2340,
-          "src": "/marketing/stills/contract/tr-light-c6c056b4.webp",
-          "width": 1080
-        }
-      }
-    },
     "diary": {
       "de": {
         "dark": {
@@ -3124,6 +3002,32 @@
         "light": {
           "height": 2340,
           "src": "/marketing/stills/talk/tr-light-a69ed30e.webp",
+          "width": 1080
+        }
+      }
+    },
+    "town": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/town/en-dark-8a694ed7.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/town/en-light-4be130c4.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/town/pt-dark-0da2a652.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/town/pt-light-47d809e8.webp",
           "width": 1080
         }
       }

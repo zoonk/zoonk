@@ -8,6 +8,7 @@ import { type Grant, HELPER_ROLE } from "../access/grants";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 import { toClassTarget } from "../access/targets";
+import { isForGrownUps } from "../places/grown-ups";
 import { getSchoolRole } from "../roles/role-list";
 
 /** Which school's lists someone sees first. Never who may see them, and never what a change is for. */
@@ -16,7 +17,10 @@ export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
 export type MySchool = Pick<
   SchoolFacts,
   "color" | "crestUrl" | "id" | "keepsRecords" | "kind" | "name" | "place" | "timeZone"
->;
+> & {
+  /** False at a university, whose students are grown-ups. */
+  hasFamilies: boolean;
+};
 
 /** What someone is at a school, for the menu that goes from one to another. */
 type MyPlace = { isFamily: boolean; roles: { name: string | null; role: string }[] };
@@ -38,9 +42,20 @@ function toMySchool({
   kind,
   name,
   place,
+  settings,
   timeZone,
 }: SchoolFacts): MySchool {
-  return { color, crestUrl, id, keepsRecords, kind, name, place, timeZone };
+  return {
+    color,
+    crestUrl,
+    hasFamilies: !isForGrownUps(settings.place),
+    id,
+    keepsRecords,
+    kind,
+    name,
+    place,
+    timeZone,
+  };
 }
 
 function toMyPlace(school: SchoolFacts, grants: readonly Grant[]): MyPlace {

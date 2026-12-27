@@ -322,6 +322,62 @@ describe("bringing a school's people", () => {
     });
   });
 
+  it("brings what each student logs in with, never one that's taken, and takes it back", async () => {
+    const readEmails = () =>
+      inSchools({ read: [schoolId] }, async (client) => {
+        const rows = await client.query.studentEmails.findMany({
+          columns: { address: true },
+          orderBy: { address: "asc" },
+          with: { person: { columns: { givenName: true } } },
+        });
+
+        return rows.map(({ address, person }) => `${person.givenName} ${address}`);
+      });
+
+    const first = await bring(
+      schoolId,
+      "Matrícula,Nome,Turma,Email do aluno,Nome da mãe,Email da mãe\n1077,Ana Lima,9A,ana@uni.example,Rosa Lima,rosa@mail.example\n1078,Bia Reis,9A,,,",
+    );
+
+    await changeSchool(saveImport, { importId: first, schoolId });
+
+    await expect(readEmails()).resolves.toStrictEqual(["Ana ana@uni.example"]);
+
+    // Ana's is hers, her mother's never opens Ana's page, and Bia gets her own.
+    const second = await bring(
+      schoolId,
+      "Matrícula,Nome,Turma,Email do aluno\n1077,Ana Lima,9A,rosa@mail.example\n1078,Bia Reis,9A,bia@uni.example\n1079,Caio Dias,9A,ana@uni.example",
+    );
+
+    await changeSchool(saveImport, { importId: second, schoolId });
+
+    await expect(readEmails()).resolves.toStrictEqual([
+      "Ana ana@uni.example",
+      "Bia bia@uni.example",
+    ]);
+
+    await changeSchool(undoImport, { importId: second, schoolId });
+
+    await expect(readEmails()).resolves.toStrictEqual(["Ana ana@uni.example"]);
+
+    // A later list has a father with what Ana logs in with, so he gets everything but that.
+    const third = await bring(
+      schoolId,
+      "Matrícula,Nome,Turma,Nome do pai,Email do pai,Telefone do pai\n1077,Ana Lima,9A,Davi Lima,ana@uni.example,(11) 98765-4321",
+    );
+
+    await changeSchool(saveImport, { importId: third, schoolId });
+
+    const father = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.contacts.findMany({
+        columns: { address: true },
+        where: { person: { givenName: "Davi" } },
+      }),
+    );
+
+    expect(father).toStrictEqual([{ address: "+5511987654321" }]);
+  });
+
   it("keeps whoever something was added to since, with their class and their family", async () => {
     const importId = await bring(schoolId, BRAZIL);
     await changeSchool(answerImport, { answers: FIXED, importId, schoolId });

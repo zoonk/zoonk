@@ -18,7 +18,7 @@ export async function getPricingMetadata(currency: PriceCurrency): Promise<Metad
     description: t({
       description: "The schools' prices page in search results.",
       message:
-        "A teacher pays nothing. A school pays {school} a student a month, or {lessons} with lessons for every student. Stop any month.",
+        "{school} a student a month, or {lessons} with lessons and AI included. Try it for 30 days, and stop any month.",
       values: {
         lessons: formatPriceUnits({ amount: schoolAndLessons, currency, locale }),
         school: formatPriceUnits({ amount: school, currency, locale }),
@@ -55,6 +55,14 @@ async function PriceQuestions() {
         },
         {
           answer: t({
+            description: "Answers “Is AI extra?” on the prices page.",
+            message:
+              "No. It’s all in School and lessons, with no limit to watch and nothing to add later. School has no AI but the one that translates messages.",
+          }),
+          question: t("Is AI extra?"),
+        },
+        {
+          answer: t({
             description: "Answers “Do we pay for teachers and families?” on the prices page.",
             message:
               "No. You pay only for students. Teachers, staff and families have no price, however many they are.",
@@ -80,7 +88,7 @@ async function PriceQuestions() {
         {
           answer: t({
             description: "Answers “Can we try it first?” on the prices page.",
-            message: "Yes, for 60 days, with your whole school.",
+            message: "Yes, for 30 days, with everything and your whole school. No card needed.",
           }),
           question: t("Can we try it first?"),
         },
@@ -91,6 +99,14 @@ async function PriceQuestions() {
               "They cost nothing until the next month’s bill, which counts who studies with you that day.",
           }),
           question: t("What if students arrive or leave?"),
+        },
+        {
+          answer: t({
+            description: "Answers “Can a university use it?” on the prices page.",
+            message:
+              "Yes, and so can a college. You name your own subjects, there are no grade levels or families to set up, and students log in with their email.",
+          }),
+          question: t("Can a university use it?"),
         },
         {
           answer: t({

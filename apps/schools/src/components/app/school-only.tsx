@@ -12,7 +12,7 @@ export async function SchoolOnly({
   children,
   next,
 }: {
-  can: (areas: CurrentSchool["areas"]) => boolean;
+  can: (areas: CurrentSchool["areas"], school: CurrentSchool["school"]) => boolean;
   children: (current: CurrentSchool) => React.ReactNode;
   next: AppHref;
 }) {
@@ -22,5 +22,5 @@ export async function SchoolOnly({
     return <SignInGate next={next} />;
   }
 
-  return current && can(current.areas) ? children(current) : notFound();
+  return current && can(current.areas, current.school) ? children(current) : notFound();
 }

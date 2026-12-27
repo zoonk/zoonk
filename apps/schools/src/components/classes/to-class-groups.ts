@@ -76,7 +76,8 @@ export function toClassGroups({
   const byGrade = [...Map.groupBy(others, ({ gradeKeys }) => gradeKeys.join(" "))]
     .map(([key, inGrade]) => ({
       key,
-      name: grades
+      // A university has one, which tells no class from another.
+      name: (grades.length > 1 ? grades : [])
         .filter((grade) => inGrade[0]?.gradeKeys.includes(grade.key))
         .map(({ name }) => readName({ language, languages, name }))
         .join(" · "),

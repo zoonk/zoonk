@@ -25,12 +25,12 @@ struct TodayScreen: View {
     case .adult where worksHere:
       // A teacher's own children come under their day, from whichever school they go to.
       let others: [any CachedResource] =
-        (person.followsTownTests ? [store.town] : []) + (person.hasFamily ? [store.family] : [])
+        (person.hasTown ? [store.town] : []) + (person.hasFamily ? [store.family] : [])
       DayPage(store.teacher, beside: others) { day in
         TeacherDay(
           read: day, isOffline: store.teacher.lastReadFailed,
-          hasMore: person.followsTownTests && store.mayHaveTownTests)
-        if person.followsTownTests { TownDay(read: store.town) }
+          hasMore: person.hasTown && store.mayHaveTown)
+        if person.hasTown { TownDay(read: store.town) }
         if person.hasFamily { FamilyUnderDay(schools: person.schools) }
       }
     // A kind of person newer than this build has no day here to show either.

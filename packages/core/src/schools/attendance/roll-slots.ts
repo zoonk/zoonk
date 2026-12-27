@@ -44,7 +44,10 @@ export function listRollSlots({
   grade,
   rules,
   subjects,
-}: { date: string } & Pick<ClassDays, "calendar" | "grade" | "rules" | "subjects">): RollSlot[] {
+}: Pick<ClassDays, "calendar" | "grade" | "rules"> & {
+  date: string;
+  subjects: readonly Pick<ClassDays["subjects"][number], "id" | "meets" | "subjectKey">[];
+}): RollSlot[] {
   if (!calendar.some((day) => day.date === date && hasClasses(day))) {
     return [];
   }

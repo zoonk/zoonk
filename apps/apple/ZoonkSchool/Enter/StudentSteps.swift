@@ -13,8 +13,49 @@ struct ClassCodeStep: View {
 
       WayRows {
         CardWay(flow: flow)
+        WayRow(
+          symbol: "envelope", title: LocalizedStringResource("Use my email", table: "Enter")
+        ) { flow.go(.studentEmail) }
         AdultWay(flow: flow)
       }
+    }
+  }
+}
+
+/// An older student's own email. Whether a school has it is never said.
+struct StudentEmailStep: View {
+  @Bindable var flow: EnterFlow
+
+  var body: some View {
+    AddressStep(
+      title: LocalizedStringResource("What’s your email?", table: "Enter"),
+      address: $flow.studentEmail, flow: flow, send: flow.sendStudentCode)
+  }
+}
+
+/// For somebody who studies at more than one, once their code was right.
+struct PickSchoolStep: View {
+  let schools: [StudentsSchool]
+  let flow: EnterFlow
+
+  var body: some View {
+    StepPage(LocalizedStringResource("Which school?", table: "Enter")) {
+      if let problem = flow.problem { ProblemLine(problem: problem) }
+
+      WayRows {
+        ForEach(schools, id: \.id) { one in
+          Button {
+            flow.pick(schoolId: one.id)
+          } label: {
+            ListRow(one.school.name) { SchoolCrest(one.school) }
+              .disclosureChevron()
+              .frame(maxWidth: .infinity, minHeight: minimumRowHeight, alignment: .leading)
+              .contentShape(.rect)
+          }
+          .buttonStyle(.plain)
+        }
+      }
+      .disabled(flow.isBusy)
     }
   }
 }

@@ -1,10 +1,11 @@
 import "server-only";
 import { db, foundRow, tables } from "@zoonk/db";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-rules";
 import { seedClassLesson } from "./seed-class-lesson";
 import { seedClassTest } from "./seed-class-test";
-import { seedClassWork } from "./seed-class-work";
+import { seedClassWork, seedPractice } from "./seed-class-work";
 import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
@@ -13,10 +14,12 @@ import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedGradedTexts } from "./seed-graded-texts";
 import { seedHeardLessons } from "./seed-heard-lessons";
+import { type SeededTalk, seedHistory, seedTalks } from "./seed-office";
 import { type SeededRound, seedRound } from "./seed-rounds";
 import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
+import { LARKFIELD, seedUniversity } from "./seed-university";
 import { seedWritingTasks } from "./seed-writing-tasks";
 import { seededId } from "./seeded-ids";
 import {
@@ -150,6 +153,18 @@ const RIVERBEND: SeededSchool = {
       name: ["Tariq", "Saleh"],
       phone: "+15035550143",
       relation: "grandfather",
+    },
+    {
+      children: [{ maySee: true, name: ["Tara", "Bloom"] }],
+      name: ["Nell", "Bloom"],
+      phone: "+15035550144",
+      relation: "mother",
+    },
+    {
+      children: [{ maySee: true, name: ["Kofi", "Mensah"] }],
+      name: ["Abena", "Mensah"],
+      phone: "+15035550145",
+      relation: "mother",
     },
   ],
   help: { "6": "on", "7": "on" },
@@ -291,6 +306,12 @@ const JARDIM: SeededSchool = {
       name: ["Nilza", "Esteves"],
       relation: "mother",
     },
+    {
+      children: [{ maySee: true, name: ["Clara", "Duarte"] }],
+      name: ["Rui", "Duarte"],
+      phone: "+5511955550141",
+      relation: "father",
+    },
   ],
   key: "seed-jardim",
   life: [
@@ -334,8 +355,33 @@ const JARDIM: SeededSchool = {
   year: SPRING_YEAR,
 };
 
+const today = getIsoDay({ now: new Date(), timeZone: "America/Sao_Paulo" });
+const inDays = (days: number) => addIsoDays({ day: today, days });
+
+/** How many days to come have a class and its attendance, for a copy opened after the day it was made. */
+const DAYS_AHEAD = 14;
+
+/**
+ * A town is opened to see how its schools are today, so its year is on whatever day this runs, a Sunday or a
+ * holiday too: nobody asks anything of a school on a day without classes.
+ */
+const TOWN_YEAR = {
+  dates: { ends: inDays(75), starts: inDays(-240) },
+  makeUpDays: Array.from({ length: DAYS_AHEAD + 1 }, (_, index) => inDays(index)),
+} as const;
+
+/** Classes with an ordinary attendance every day, today's too. */
+const everyDay = (...classNames: string[]) =>
+  classNames.map((className) => ({
+    ahead: DAYS_AHEAD,
+    className,
+    hasMarks: false as const,
+    subject: "math",
+  }));
+
 const TOWN: SeededSchool = {
   classes: [],
+  color: "#b45309",
   confirmed: true,
   contract: runningYear({
     contactName: "Nair Bastos",
@@ -358,27 +404,75 @@ const TOWN: SeededSchool = {
 /** Schools of the town, each with a class in every grade the town gives its tests to. */
 const TOWN_SCHOOLS = (
   [
-    { name: "Escola Boa Vista", principal: ["Célia", "Prado"], sizes: [11, 12, 10] },
-    { name: "Escola Monte Alto", principal: ["Ivo", "Santana"], sizes: [9, 10, 9] },
-    { name: "Escola Porto Novo", principal: ["Rosana", "Teles"], sizes: [12, 9, 11] },
+    {
+      color: "#0f766e",
+      name: "Escola Boa Vista",
+      principal: { email: at("prado"), name: ["Célia", "Prado"], phone: "+554835550161" },
+      sizes: [21, 24, 19],
+      takes: ["5º A", "6º A", "7º A"],
+    },
+    {
+      color: "#7c3aed",
+      name: "Escola Monte Alto",
+      principal: { email: at("santana"), name: ["Ivo", "Santana"], phone: "+554835550162" },
+      sizes: [9, 10, 9],
+      takes: ["5º A", "6º A"],
+    },
+    {
+      // Nobody there takes attendance, so its town's office always has one school to ask.
+      color: "#be123c",
+      name: "Escola Porto Novo",
+      principal: { email: at("teles"), name: ["Rosana", "Teles"], phone: "+554835550163" },
+      sizes: [16, 14, 18],
+      takes: [],
+    },
   ] as const
-).map(({ name, principal, sizes }): SeededSchool => {
+).map(({ color, name, principal, sizes, takes }): SeededSchool => {
   const key = `seed-${name.toLowerCase().replaceAll(" ", "-")}`;
+  const classes = listTownClasses(key, sizes);
+  const students = classes.flatMap((one) => one.students);
 
   return {
-    classes: listTownClasses(key, sizes),
+    ...TOWN_YEAR,
+    classes,
+    color,
     confirmed: true,
+    families: students
+      .slice(0, 1)
+      .map((child) => ({
+        children: [{ maySee: true, name: child }],
+        name: ["Neusa", child[1]],
+        phone: "+554895555015",
+        relation: "mother",
+      })),
     key,
+    life: everyDay(...takes),
     name,
     parentKey: TOWN.key,
     place: "BR",
-    staff: [{ name: principal, role: "principal" }],
+    staff: [{ ...principal, role: "principal" }],
     timeZone: "America/Sao_Paulo",
     year: SPRING_YEAR,
   };
 });
 
+/** Its principal was invited and never came in, and nobody brought its students. */
+const LINHA_NOVA: SeededSchool = {
+  ...TOWN_YEAR,
+  classes: [],
+  color: "#475569",
+  confirmed: true,
+  key: "seed-linha-nova",
+  name: "Escola Linha Nova",
+  parentKey: TOWN.key,
+  place: "BR",
+  staff: [{ name: ["Dirce", "Fagundes"], phone: "+554835550164", role: "principal" }],
+  timeZone: "America/Sao_Paulo",
+  year: SPRING_YEAR,
+};
+
 const IPE: SeededSchool = {
+  ...TOWN_YEAR,
   classes: [
     {
       grade: "7",
@@ -421,13 +515,23 @@ const IPE: SeededSchool = {
       subjects: ["math"],
     },
   ],
+  color: "#ca8a04",
   confirmed: false,
+  families: [
+    {
+      children: [{ maySee: true, name: ["Miguel", "Arantes"] }],
+      name: ["Edna", "Arantes"],
+      phone: "+5548955550142",
+      relation: "mother",
+    },
+  ],
   key: "seed-ipe",
+  life: everyDay("1º B", "6º A", "7º B"),
   name: "Escola Ipê Amarelo",
   parentKey: TOWN.key,
   place: "BR",
   staff: [
-    { email: at("beto"), name: ["Beto", "Lacerda"], role: "principal" },
+    { email: at("beto"), name: ["Beto", "Lacerda"], phone: "+554835550165", role: "principal" },
     {
       email: at("marina"),
       name: ["Marina", "Alves"],
@@ -440,6 +544,7 @@ const IPE: SeededSchool = {
 };
 
 const RIO_MANSO: SeededSchool = {
+  ...TOWN_YEAR,
   classes: [
     {
       grade: "3",
@@ -495,6 +600,7 @@ const RIO_MANSO: SeededSchool = {
       subjects: ["math"],
     },
   ],
+  color: "#0369a1",
   confirmed: false,
   families: [
     {
@@ -503,13 +609,21 @@ const RIO_MANSO: SeededSchool = {
       name: ["Marina", "Alves"],
       relation: "mother",
     },
+    {
+      children: [{ maySee: true, name: ["Dandara", "Reis"] }],
+      name: ["Jussara", "Reis"],
+      phone: "+5548955550143",
+      relation: "mother",
+    },
   ],
   key: "seed-rio-manso",
+  // The first grade's is its teacher's to take, who signs in to do it.
+  life: everyDay("3º A", "6º A", "7º A"),
   name: "Escola Rio Manso",
   parentKey: TOWN.key,
   place: "BR",
   staff: [
-    { email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" },
+    { email: at("zilda"), name: ["Zilda", "Coutinho"], phone: "+554835550166", role: "principal" },
     { name: ["Rosana", "Lins"], role: "counselor" },
     { email: at("lara"), name: ["Lara", "Brito"], place: { inClass: "1º A" }, role: "teacher" },
   ],
@@ -527,6 +641,10 @@ const ACACIAS: SeededSchool = {
         ["Ximena", ""],
         ["Yael", ""],
         ["Emiliano", ""],
+        ["Regina", ""],
+        ["Matías", ""],
+        ["Valeria", ""],
+        ["Tadeo", ""],
       ],
       subjects: ["math"],
     },
@@ -550,6 +668,11 @@ const ACACIAS: SeededSchool = {
     price: price(16_800_000, { currency: "MXN" }),
   }),
   key: "seed-acacias",
+  life: [
+    { ahead: DAYS_AHEAD, className: "6.º A", subject: "math" },
+    { ahead: DAYS_AHEAD, className: "1.º A", hasMarks: false, subject: "science" },
+  ],
+  makeUpDays: TOWN_YEAR.makeUpDays,
   name: "Colegio Las Acacias",
   place: "MX",
   staff: [
@@ -581,6 +704,9 @@ const OAKFIELD: SeededSchool = {
         ["Imogen", ""],
         ["Rafi", ""],
         ["Wren", ""],
+        ["Osian", ""],
+        ["Beatrix", ""],
+        ["Kwame", ""],
       ],
       subjects: ["math"],
     },
@@ -588,6 +714,8 @@ const OAKFIELD: SeededSchool = {
   confirmed: true,
   contract: ENDING_TRIAL,
   key: "seed-oakfield",
+  life: [{ ahead: DAYS_AHEAD, className: "5 Elm", subject: "math" }],
+  makeUpDays: TOWN_YEAR.makeUpDays,
   name: "Oakfield Primary",
   place: "GB-ENG",
   staff: [
@@ -633,6 +761,9 @@ const HARBOR: SeededSchool = {
         ["Ode", ""],
         ["Runa", ""],
         ["Tam", ""],
+        ["Ilse", ""],
+        ["Joss", ""],
+        ["Pell", ""],
       ],
       subjects: ["sea", "sky"],
     },
@@ -697,10 +828,12 @@ export const SCHOOLS: SeededSchool[] = [
   IPE,
   RIO_MANSO,
   ...TOWN_SCHOOLS,
+  LINHA_NOVA,
   ACACIAS,
   OAKFIELD,
   ORRIN,
   HARBOR,
+  LARKFIELD,
 ];
 
 const ROUNDS: readonly SeededRound[] = [
@@ -711,8 +844,9 @@ const ROUNDS: readonly SeededRound[] = [
     schools: [
       { done: ["6º A"], givenBy: ["Beto", "Lacerda"], school: IPE },
       { done: ["6º A"], givenBy: ["Zilda", "Coutinho"], school: RIO_MANSO },
+      // The first is done, the second never began and the third is halfway.
       ...TOWN_SCHOOLS.map((school, place) => ({
-        done: ["6º A", "7º A"].slice(place),
+        done: [["6º A", "7º A"], [], ["7º A"]][place] ?? [],
         givenBy: school.staff[0]?.name ?? (["", ""] as const),
         school,
       })),
@@ -726,6 +860,158 @@ const ROUNDS: readonly SeededRound[] = [
     schools: [{ done: ["6A"], givenBy: ["Grace", "Lin"], school: RIVERBEND }],
     title: "Ratios across the school",
   },
+];
+
+const AVA = ["Ava", "Moss"] as const;
+const JILL = ["Jill", "Moss"] as const;
+
+/** Somebody wrote to everyone who reads messages, and not everybody was answered. */
+const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] = [
+  {
+    school: RIVERBEND,
+    talks: [
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "Yes, both of them can come. The library is open until 5.",
+        language: "en",
+        staff: ["Dana", "Cole"],
+        words: "Can Ava and Max wait in the library after school this week?",
+      },
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "It’s on the 14th, at 9. I’ll send the page home with her.",
+        language: "en",
+        staff: ["Cora", "Bell"],
+        words: "When is the reading test?",
+      },
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "Thank you. I changed it in her record.",
+        language: "en",
+        staff: ["Rita", "Alvarez"],
+        words: "We have a new phone number from Monday.",
+      },
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "Of course. I’ll look for her at lunch tomorrow.",
+        language: "en",
+        staff: ["Nadia", "Yoon"],
+        words: "Ava is a little nervous about the science fair. Could you talk with her?",
+      },
+      {
+        about: ["Tara", "Bloom"],
+        adult: ["Nell", "Bloom"],
+        answer: "The even ones on page 48. She has until Thursday.",
+        language: "en",
+        staff: ["Theo", "Park"],
+        words: "Which exercises did Tara miss on Monday?",
+      },
+      {
+        about: ["Kofi", "Mensah"],
+        adult: ["Abena", "Mensah"],
+        answer: "He did. He counted all the way to 60!",
+        language: "en",
+        staff: ["June", "Abbott"],
+        words: "Did Kofi show you his counting game?",
+      },
+      {
+        about: ["Max", "Moss"],
+        adult: JILL,
+        answer: "Any book he likes is fine, ten minutes a night.",
+        language: "en",
+        staff: ["Hope", "Adler"],
+        words: "What should Max read at home?",
+      },
+    ],
+  },
+  {
+    school: JARDIM,
+    talks: [
+      {
+        about: ["Davi", "Esteves"],
+        adult: ["Nilza", "Esteves"],
+        answer: "Pode sim. A secretaria abre às 7h30.",
+        language: "pt",
+        staff: ["Sandra", "Prado"],
+        words: "Posso buscar o boletim do Davi na segunda?",
+      },
+      {
+        about: ["Lia", "Fontes"],
+        adult: ["Célia", "Fontes"],
+        answer: null,
+        language: "pt",
+        staff: ["Ivo", "Sampaio"],
+        words: "A Lia anda dormindo mal. O senhor pode conversar com ela?",
+      },
+      {
+        about: ["Davi", "Esteves"],
+        adult: ["Nilza", "Esteves"],
+        answer: "Frações equivalentes. Mandei uma lista curta pela agenda.",
+        language: "pt",
+        staff: ["Marina", "Alves"],
+        words: "O que o Davi precisa rever para a recuperação?",
+      },
+      {
+        about: ["Clara", "Duarte"],
+        adult: ["Rui", "Duarte"],
+        answer: "Foi muito bem. Ela ajudou o grupo todo.",
+        language: "pt",
+        staff: ["Caetano", "Mello"],
+        words: "Como a Clara foi na apresentação?",
+      },
+    ],
+  },
+  {
+    school: IPE,
+    talks: [
+      {
+        about: ["Miguel", "Arantes"],
+        adult: ["Edna", "Arantes"],
+        answer: "Volta na quinta, no horário de sempre.",
+        language: "pt",
+        staff: ["Beto", "Lacerda"],
+        words: "O ônibus da linha 3 volta quando?",
+      },
+    ],
+  },
+  {
+    school: RIO_MANSO,
+    talks: [
+      {
+        about: ["Sofia", "Alves"],
+        adult: ["Marina", "Alves"],
+        answer: "Sim, das 8h às 11h, com lanche.",
+        language: "pt",
+        staff: ["Zilda", "Coutinho"],
+        words: "Tem aula no sábado?",
+      },
+      {
+        about: ["Dandara", "Reis"],
+        adult: ["Jussara", "Reis"],
+        answer: "Que alegria! Hoje ela leu para a turma.",
+        language: "pt",
+        staff: ["Lara", "Brito"],
+        words: "A Dandara leu o nome do mercado sozinha!",
+      },
+    ],
+  },
+  ...TOWN_SCHOOLS.map((school) => ({
+    school,
+    talks: (school.families ?? []).flatMap(({ children, name }) =>
+      children.map(({ name: about }) => ({
+        about,
+        adult: name,
+        answer: "Na sexta, às 19h, na quadra.",
+        language: "pt",
+        staff: school.staff[0]?.name ?? (["", ""] as const),
+        words: "Quando é a reunião de famílias?",
+      })),
+    ),
+  })),
 ];
 
 async function payByCard({ key }: SeededSchool): Promise<void> {
@@ -750,7 +1036,7 @@ function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | Seed
 }
 
 /**
- * Invented schools in five countries, one of them a town with five. Marina works in two of them and has a
+ * Invented schools in five countries, one of them a town with six. Marina works in two of them and has a
  * daughter in a third. The sign-ins are in the local app guide.
  */
 export async function seedSchools(): Promise<void> {
@@ -862,7 +1148,20 @@ export async function seedSchools(): Promise<void> {
     },
   ]);
 
+  await seedUniversity();
   await seedClassYear(YEAR_AT_JARDIM);
+  await seedClassYear({ className: "6.º A", school: ACACIAS });
+  await seedClassYear({ className: "Ring 4 East", school: HARBOR });
+
+  await seedPractice({
+    ...practice,
+    className: "5 Elm",
+    daysAgo: 20,
+    school: OAKFIELD,
+    subject: "math",
+    teacher: ["Alun", "Rees"],
+  });
+
   await seedExam({ className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] });
 
   await seedFamilies({
@@ -891,10 +1190,12 @@ export async function seedSchools(): Promise<void> {
     await seedRound(round, practice);
   }
 
+  await Promise.all(TALKS.map(({ school, talks }) => seedTalks(school, talks)));
+  await Promise.all(SCHOOLS.map((school) => seedHistory(school)));
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
   await tallySeeded([RIVERBEND, RIO_MANSO]);
   await payByCard(RIVERBEND);
-  await seedCustomers();
+  await seedCustomers(practice);
 
   // The counts our team sees, from the students above.
   const now = new Date();

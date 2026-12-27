@@ -13,6 +13,9 @@
     <string name="school_enter_code_if_known">If your school has %1$s, a code is on its way there.</string>
     <string name="school_enter_not_student">I’m not a student</string>
     <string name="school_enter_use_card">Use my card</string>
+    <string name="school_enter_use_email">Use my email</string>
+    <string name="school_enter_student_email_title">What’s your email?</string>
+    <string name="school_enter_pick_school">Which school?</string>
     <string name="school_enter_use_class_code">Use my class’s code</string>
     <string name="school_enter_another_class">Another class</string>
     <string name="school_enter_class_code_title">What’s your class’s code?</string>

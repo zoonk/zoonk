@@ -85,7 +85,7 @@ async function ClassPlans({ params }: Props) {
           )}
         </PageSection>
       )}
-      {isEmpty && (
+      {isEmpty && schoolClass.hasFamilies && (
         <p className="text-muted-foreground text-sm">
           {t("Give this class’s subjects a curriculum, and what comes next shows up here.")}
         </p>

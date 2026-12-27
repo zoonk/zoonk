@@ -21,6 +21,7 @@ import { shareTest } from "../tests/share-test";
 import { handInTest } from "../tests/take-test";
 import { tellOffice } from "../tests/tell-office";
 import { readTestRules } from "../tests/test-rules";
+import { openTown } from "../town/town-tasks";
 import { keepRoundKey } from "./correct-round";
 import { changeRoundTest, draftRound } from "./draft-round";
 import { getRound } from "./get-round";
@@ -29,13 +30,12 @@ import { listRoundCopies } from "./list-copies";
 import { listRoundRooms } from "./list-rooms";
 import { readProgress } from "./round-progress";
 import { seeRound, seeRoundTest } from "./see-round";
-import { openTownTests } from "./town-tests";
 
 const SIXTH = { grade: "6", name: "6A", students: [ANA, BO], subjects: ["math"] } as const;
 const WHEN = { day: ROUND_DAY, ends: null, starts: null };
 
 async function openOnPhone() {
-  const answer = await openTownTests.run({}, { files: [] });
+  const answer = await openTown.run({}, { files: [] });
   return answer.status === "ready" ? answer.data : null;
 }
 
@@ -176,7 +176,9 @@ describe("what a town's test shows, and to whom", () => {
       done: 1,
       hasStarted: true,
       of: 1,
-      rows: [{ assignmentIds: [], done: 1, id: school.schoolId, name: "Riverside", of: 1 }],
+      rows: [
+        { assignmentIds: [], done: 1, given: 1, id: school.schoolId, name: "Riverside", of: 1 },
+      ],
     });
   });
 
@@ -211,7 +213,7 @@ describe("what a town's test shows, and to whom", () => {
     const questionId = questions[0]?.id ?? "";
     await ready(changeSchool(tellOffice, { assignmentId, questionId, right: 0 }));
 
-    await expect(openOnPhone()).resolves.toStrictEqual({ keysToCheck: [], tests: [] });
+    await expect(openOnPhone()).resolves.toMatchObject({ keysToCheck: [], tests: [] });
 
     await town.signIn();
 
@@ -222,7 +224,7 @@ describe("what a town's test shows, and to whom", () => {
 
     vi.setSystemTime(new Date("2026-09-19T15:00:00Z"));
 
-    await expect(openOnPhone()).resolves.toStrictEqual({ keysToCheck: [], tests: [] });
+    await expect(openOnPhone()).resolves.toMatchObject({ keysToCheck: [], tests: [] });
   });
 
   it("never lets a class or a student go on past the last day, when its answers are out", async () => {

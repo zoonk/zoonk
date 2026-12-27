@@ -65,6 +65,9 @@
   "schoolLessonsPlanName": "学校とレッスン",
   "schoolPlanBilled": "学校向けZoonkの月額プランです。請求のたびにその日の生徒数を数え、新しい生徒は次の請求まで無料です。",
   "schoolPlanName": "学校",
+  "schoolWayInAction": "ログイン",
+  "schoolWayInIntro": "{school}でZoonkを使えます。このメールアドレスでログインすると、コードをお送りします。",
+  "schoolWayInSubject": "{school}：Zoonkにログイン",
   "schoolWordsAction": "読む",
   "schoolWordsIntro": "{school}：今日学校に来ていない生徒について、ご家庭から連絡がありました。",
   "schoolWordsSubject": "欠席についてご家庭から連絡がありました"

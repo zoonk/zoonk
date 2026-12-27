@@ -244,7 +244,7 @@ export const schoolChangesSchema = z
     rollOrder: z.enum(["first-name", "last-name", "number"]),
     scales: z.array(scaleSchema).min(1),
     stages: z.array(stageSchema).min(1),
-    subjects: z.array(subjectSchema).min(1),
+    subjects: z.array(subjectSchema),
     terms: z
       .array(termChoiceSchema)
       .min(1)

@@ -1,7 +1,7 @@
 import "server-only";
 import { foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
@@ -320,6 +320,61 @@ export async function seedClassWork({
       ...given,
       assignmentId: id("practice"),
       students: here.slice(1, -DAYS_AWAY),
+      timeZone: school.timeZone,
+    });
+  });
+}
+
+/** One piece of practice a class did a while ago, which is enough for its school's results to say something. */
+export async function seedPractice({
+  className,
+  daysAgo,
+  itemIds,
+  school: { classes, key },
+  subject,
+  teacher,
+}: {
+  className: string;
+  daysAgo: number;
+  itemIds: readonly string[];
+  school: SeededSchool;
+  subject: string;
+  teacher: SeededName;
+}): Promise<void> {
+  const copied = await copyBankQuestions(itemIds);
+  const questions = copied.map(({ question }) => question);
+  const assignmentId = seededId(key, "practice", className, subject);
+  const classId = seededClassId(key, className);
+  const answeredAt = new Date(Date.now() - daysAgo * MS_PER_DAY);
+  const teacherId = seededPersonId(key, teacher);
+  const letter = FIRST_VERSION;
+
+  await workInSchool(seededId(key, "school"), async ({ db, school }) => {
+    await db
+      .insert(tables.assignments)
+      .values({
+        classId,
+        classSubjectId: seededSubjectId(key, { name: className, subject }),
+        content: toJson({
+          questions,
+          versions: { [letter]: makeVersion({ assignmentId, letter, questions }) },
+        }),
+        createdAt: answeredAt,
+        givenById: teacherId,
+        id: assignmentId,
+        kind: "practice",
+        title: "Practice",
+      })
+      .onConflictDoNothing();
+
+    await answerPractice({
+      answeredAt,
+      assignmentId,
+      classId,
+      db,
+      key,
+      students: classes.find(({ name }) => name === className)?.students ?? [],
+      teacherId,
       timeZone: school.timeZone,
     });
   });

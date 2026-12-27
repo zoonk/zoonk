@@ -2,6 +2,8 @@ package com.zoonk.schools.enter
 
 import androidx.compose.runtime.saveable.Saver
 import com.zoonk.schools.data.FamilyProof
+import com.zoonk.schools.data.StudentEmail
+import com.zoonk.schools.data.StudentsSchool
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -42,6 +44,22 @@ sealed interface EnterStep {
     @Serializable
     data class Card(
         val link: String,
+    ) : EnterStep
+
+    /** An older student's own email, which their school wrote for them. */
+    @Serializable
+    data object StudentAddress : EnterStep
+
+    @Serializable
+    data class StudentCode(
+        val email: StudentEmail,
+    ) : EnterStep
+
+    /** Their code was right at more than one. */
+    @Serializable
+    data class PickSchool(
+        val email: StudentEmail,
+        val schools: List<StudentsSchool>,
     ) : EnterStep
 
     /** What was right on a device nobody said whose it is. */

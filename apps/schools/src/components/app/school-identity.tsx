@@ -50,6 +50,7 @@ async function CurrentSchool() {
     <SchoolMenu
       current={{ color: school.color, crestUrl: school.crestUrl, id: school.id, name: school.name }}
       hasAccount={hasAccount}
+      isTown={school.kind === "network"}
       schools={mine.schools.map(({ color, crestUrl, id, isFamily, name, place, roles }) => ({
         color,
         crestUrl,

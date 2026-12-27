@@ -12,7 +12,7 @@ import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear } from "../years/saved-year";
 import { classNameSchema } from "./class-shape";
 import { readStudentNames } from "./read-student-names";
-import { hasGrade, listSubjectKeys } from "./subject-keys";
+import { hasGrade, listFirstSubjects, listSubjectKeys } from "./subject-keys";
 
 const MOST_WORDS = 10_000;
 
@@ -138,11 +138,11 @@ export const makeClass = defineSchoolChange({
       }),
     );
 
-    const every = listSubjectKeys({ gradeKeys, rules });
-
-    const rows = every
-      .filter((subjectKey) => subjectKeys?.includes(subjectKey) ?? true)
-      .map((subjectKey) => ({ classId, subjectKey }));
+    const rows = (
+      subjectKeys
+        ? listSubjectKeys({ gradeKeys, rules }).filter((key) => subjectKeys.includes(key))
+        : listFirstSubjects({ gradeKeys, rules })
+    ).map((subjectKey) => ({ classId, subjectKey }));
 
     if (rows.length > 0) {
       await db.insert(tables.classSubjects).values(rows);

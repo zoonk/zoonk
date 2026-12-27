@@ -4,7 +4,6 @@ import SwiftUI
 /// whether a school has it.
 struct FamilyAddressStep: View {
   @Bindable var flow: EnterFlow
-  @FocusState private var isFocused: Bool
 
   private var title: LocalizedStringResource {
     flow.takesPhones
@@ -14,27 +13,42 @@ struct FamilyAddressStep: View {
   }
 
   var body: some View {
+    AddressStep(
+      title: title, address: $flow.address,
+      problemWords: flow.problem == .invalidAddress && flow.takesPhones
+        ? LocalizedStringResource(
+          "Write an email address, or a phone with its area code.", table: "Enter") : nil,
+      flow: flow, send: flow.sendFamilyCode
+    )
+    .task { await flow.readFamilyDoor() }
+  }
+}
+
+/// What a school wrote for somebody, and a code sent there.
+struct AddressStep: View {
+  let title: LocalizedStringResource
+  @Binding var address: String
+  var problemWords: LocalizedStringResource?
+  let flow: EnterFlow
+  let send: () -> Void
+  @FocusState private var isFocused: Bool
+
+  var body: some View {
     StepPage(title) {
       VStack(alignment: .leading, spacing: 12) {
         AddressField(
-          text: $flow.address, title: title, showsTitle: false, isWrong: flow.problem != nil,
-          keyboard: .emailAddress, content: .emailAddress, isFocused: $isFocused,
-          submit: flow.sendFamilyCode)
-        ProblemLine(
-          problem: flow.problem,
-          words: flow.problem == .invalidAddress && flow.takesPhones
-            ? LocalizedStringResource(
-              "Write an email address, or a phone with its area code.", table: "Enter") : nil)
+          text: $address, title: title, showsTitle: false, isWrong: flow.problem != nil,
+          keyboard: .emailAddress, content: .emailAddress, isFocused: $isFocused, submit: send)
+        ProblemLine(problem: flow.problem, words: problemWords)
       }
     }
     .bottomBar {
-      BusyButton(isBusy: flow.isBusy, action: flow.sendFamilyCode) {
+      BusyButton(isBusy: flow.isBusy, action: send) {
         Text("Send me a code", tableName: "Enter")
       }
       .buttonStyle(.mainAction)
-      .disabled(flow.address.isEmpty)
+      .disabled(address.isEmpty)
     }
-    .task { await flow.readFamilyDoor() }
     .onAppear { isFocused = true }
   }
 }
@@ -71,15 +85,25 @@ struct FamilyCodeStep: View {
         title: LocalizedStringResource("Type the code we sent to \(sentTo ?? "")", table: "Enter"),
         flow: flow)
     case .typed(let typed, _):
-      StepPage(LocalizedStringResource("Type your code", table: "Enter")) {
-        if flow.problem?.takesAnother != false {
-          Text("If your school has \(typed), a code is on its way there.", tableName: "Enter")
-            .typeStyle(.body)
-        }
+      TypedCodeStep(address: typed, flow: flow)
+    }
+  }
+}
 
-        CodeEntry(
-          label: LocalizedStringResource("Your code", table: "Enter"), sendsAgain: true, flow: flow)
+/// The code sent to an address somebody typed, which is never said to be anybody's.
+struct TypedCodeStep: View {
+  let address: String
+  let flow: EnterFlow
+
+  var body: some View {
+    StepPage(LocalizedStringResource("Type your code", table: "Enter")) {
+      if flow.problem?.takesAnother != false {
+        Text("If your school has \(address), a code is on its way there.", tableName: "Enter")
+          .typeStyle(.body)
       }
+
+      CodeEntry(
+        label: LocalizedStringResource("Your code", table: "Enter"), sendsAgain: true, flow: flow)
     }
   }
 }

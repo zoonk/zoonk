@@ -2,6 +2,7 @@ import "server-only";
 import { eq, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { type JoinedFamily, joinProvenPerson } from "../invitations/join-person";
+import { isChildsEmail } from "../people/student-emails";
 import {
   type ProvenContact,
   type StartedSchoolSession,
@@ -31,6 +32,36 @@ async function joinAccount(proven: readonly ProvenPerson[]): Promise<JoinedFamil
   );
 }
 
+/**
+ * The ones that are the adult's alone. Every way to a family's page ends here, so an address their child logs in with
+ * opens none of them, whoever wrote it and when.
+ */
+async function listTheirs(proven: readonly ProvenPerson[]): Promise<ProvenPerson[]> {
+  const checked = await Promise.all(
+    proven.map((one) =>
+      workInSchool(one.schoolId, async ({ db }) => {
+        const contact = await db.query.contacts.findFirst({ where: { id: one.contactId } });
+
+        if (
+          !contact ||
+          (await isChildsEmail(db, { address: contact.address, adultId: one.personId }))
+        ) {
+          return null;
+        }
+
+        await db
+          .update(tables.contacts)
+          .set({ verifiedAt: new Date() })
+          .where(eq(tables.contacts.id, contact.id));
+
+        return one;
+      }),
+    ),
+  );
+
+  return checked.flatMap((one) => one ?? []);
+}
+
 /** For whoever proved a phone or address is theirs: their children, on this device or in their own account. */
 export async function openFamilyPage({
   joinsAccount,
@@ -39,24 +70,15 @@ export async function openFamilyPage({
   joinsAccount: boolean;
   proven: readonly ProvenPerson[];
 }): Promise<FamilyCodeAnswer> {
-  await Promise.all(
-    proven.map(({ contactId, schoolId }) =>
-      workInSchool(schoolId, ({ db }) =>
-        db
-          .update(tables.contacts)
-          .set({ verifiedAt: new Date() })
-          .where(eq(tables.contacts.id, contactId)),
-      ),
-    ),
-  );
+  const theirs = await listTheirs(proven);
 
   // Someone signed in as a teacher elsewhere stays signed in, and finds their children beside their classes.
-  const joined = joinsAccount ? await joinAccount(proven) : null;
+  const joined = joinsAccount ? await joinAccount(theirs) : null;
 
   if (joined) {
     return joined;
   }
 
-  const started = await startFamilySession(proven);
+  const started = await startFamilySession(theirs);
   return started.status === "ready" ? started : { status: "notFound" };
 }

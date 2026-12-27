@@ -4,9 +4,9 @@ import { PRICES, getMonthPrice, getPriceCurrency } from "./prices";
 
 describe(getMonthPrice, () => {
   it.each([
-    { bill: 3, currency: "usd", plan: "school", students: 3 },
-    { bill: 900, currency: "usd", plan: "schoolAndLessons", students: 300 },
-    { bill: 75_000, currency: "brl", plan: "schoolAndLessons", students: 5000 },
+    { bill: 6, currency: "usd", plan: "school", students: 3 },
+    { bill: 1800, currency: "usd", plan: "schoolAndLessons", students: 300 },
+    { bill: 150_000, currency: "brl", plan: "schoolAndLessons", students: 5000 },
   ] as const)(
     "bills $students students in $currency $bill a month for $plan, whatever the size",
     ({ bill, currency, plan, students }) => {

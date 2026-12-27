@@ -1,11 +1,7 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
-import { after } from "next/server";
+import { type TypedAddress, askAtDoor, returnToDoor, tryAtDoor } from "../access/address-door";
 import { getMyAccount } from "../access/my-account";
 import { findSchoolsWithAddress, listSchoolPlaces } from "../access/school-facts";
-import { digestSecret } from "../access/seal";
-import { type CodeFor, returnCode, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { type ListContact } from "../imports/list-contract";
 import { readEmails, readPhones } from "../imports/read-contacts";
@@ -16,22 +12,7 @@ import { pickLanguage } from "../messages/read-message";
 import { sendFamilyCode } from "./family-code";
 import { type FamilyCodeAnswer, openFamilyPage } from "./open-family-page";
 
-/**
- * A family with no message at hand types the phone or email their school has. Nobody may learn from this which
- * addresses a school has, so what's answered is worked out before anything is looked up: every address gets a code
- * of its own to guess at, the same count of tries, and the same words. Whose it is is read after the answer left.
- */
-type Typed = {
-  address: string;
-  /** One for each time somebody starts, so whoever else types this address never uses up their code. */
-  attemptId: string;
-};
-
-const codeFor = ({ address, attemptId }: Typed): CodeFor => ({
-  opens: attemptId,
-  owner: digestSecret(`family-door:${address}`),
-  what: "family-door",
-});
+const DOOR = "family-door";
 
 /**
  * An email, or the phone it is in each country that has a school: "11 98765-4321" says none. Only the country's
@@ -121,8 +102,11 @@ export function takesPhones(): boolean {
 
 export type AskedAtDoor = { status: "cantReach" | "sent" | "tooMany" | "unreadable" };
 
-/** `sent` says only that whoever has this address at a school gets a code. */
-export async function askAtFamilyDoor({ address: typed, attemptId }: Typed): Promise<AskedAtDoor> {
+/** For a family with no message at hand, by the phone or email their school has. */
+export async function askAtFamilyDoor({
+  address: typed,
+  attemptId,
+}: TypedAddress): Promise<AskedAtDoor> {
   const read = await readTyped(typed);
 
   if (read.length === 0) {
@@ -138,21 +122,12 @@ export async function askAtFamilyDoor({ address: typed, attemptId }: Typed): Pro
     return { status: "cantReach" };
   }
 
-  const asked = await Promise.all(
-    reachable.map(({ address }) =>
-      sendCode(codeFor({ address, attemptId }), async (code) => {
-        after(async () => {
-          const { error } = await safeAsync(() => sendToWhoeverHasIt({ address, code }));
-
-          if (error) {
-            reportFailure("A family's code never left", { error, key: "familyDoor" });
-          }
-        });
-      }),
-    ),
-  );
-
-  return { status: asked.includes(true) ? "sent" : "tooMany" };
+  return askAtDoor({
+    addresses: reachable.map(({ address }) => address),
+    attemptId,
+    door: DOOR,
+    send: sendToWhoeverHasIt,
+  });
 }
 
 /** The right code opens the page of everyone this address is at its schools, with every child they may see. */
@@ -161,7 +136,7 @@ export async function passFamilyDoor({
   attemptId,
   code,
   joinsAccount,
-}: Typed & {
+}: TypedAddress & {
   code: string;
   /** They said the account signed in here is theirs. */
   joinsAccount: boolean;
@@ -174,20 +149,19 @@ export async function passFamilyDoor({
 
   const read = await readTyped(typed);
 
-  const tried = await Promise.all(
-    read.map(async ({ address }) => ({
-      address,
-      status: await tryCode(codeFor({ address, attemptId }), code),
-    })),
-  );
+  const tried = await tryAtDoor({
+    addresses: read.map(({ address }) => address),
+    attemptId,
+    code,
+    door: DOOR,
+  });
 
-  const right = tried.find(({ status }) => status === "right");
-
-  if (!right) {
-    return { status: tried.some(({ status }) => status === "wrong") ? "wrong" : "gone" };
+  if (tried.status !== "right") {
+    return tried;
   }
 
-  const people = await listPeopleAt(right.address);
+  const { address } = tried;
+  const people = await listPeopleAt(address);
 
   const opened = await openFamilyPage({
     joinsAccount,
@@ -199,7 +173,7 @@ export async function passFamilyDoor({
   });
 
   if (opened.status === "otherPerson") {
-    await returnCode(codeFor({ address: right.address, attemptId }), code);
+    await returnToDoor({ address, attemptId, code, door: DOOR });
   }
 
   // Only a guess at an address nobody has comes here, and it hears what any other late code does.

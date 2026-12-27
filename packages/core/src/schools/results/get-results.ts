@@ -52,10 +52,17 @@ export async function getStuckStudents(asked: AskedSquare & { skillId: string })
 /** `source` is a test the town gave, or `days`. */
 export type AskedTown = { schoolId: string; source: string | null };
 
-export async function getTownResults({ schoolId, source }: AskedTown) {
+export async function getTownResults({
+  insideId = null,
+  schoolId,
+  source,
+}: AskedTown & {
+  /** One of its schools, by itself. */
+  insideId?: string | null;
+}) {
   "use cache: private";
 
-  return askSchool(seeTownResults, { schoolId, source });
+  return askSchool(seeTownResults, { insideId, schoolId, source });
 }
 
 export type AskedTownSquare = AskedTown & {

@@ -26,6 +26,8 @@ type SchoolDueKind =
   | "sendDelivery"
   /** The same for a child who isn't at school, which no other message may hold up. */
   | "sendUrgent"
+  /** A student's own email, to tell them where to log in with it. */
+  | "sendWayIn"
   /** A phone or address a family added, to tell the ones they had. */
   | "tellNewContact"
   /** A class's subject whose answers moved, to count its grades again for whoever reads the school from above. */

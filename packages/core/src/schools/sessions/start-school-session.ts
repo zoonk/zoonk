@@ -31,16 +31,21 @@ function makeToken(): string {
   return randomBytes(TOKEN_BYTES).toString("base64url");
 }
 
-/** For whoever checked the student's card, or their number and pictures. Nothing is checked again here. */
+/** What let a student in, which ends their session when it's taken back. */
+type StudentOpener = { emailId: string } | { keyId: string };
+
+/**
+ * For whoever checked the student's card, their number and pictures, or a code sent to their own email. Nothing is
+ * checked again here.
+ */
 export async function startStudentSession({
   isSharedDevice,
-  keyId,
   personId,
   schoolId,
-}: {
+  ...opener
+}: StudentOpener & {
   /** On a shared one it ends with the school's day. */
   isSharedDevice: boolean;
-  keyId: string;
   personId: string;
   schoolId: string;
 }): Promise<StartedSchoolSession> {
@@ -54,7 +59,7 @@ export async function startStudentSession({
   const id = randomUUID();
 
   const started = await workInSchool(schoolId, async ({ db, school }) => {
-    const caller = { kind: "student" as const, places: [{ keyId, personId, schoolId }] };
+    const caller = { kind: "student" as const, places: [{ ...opener, personId, schoolId }] };
     const grants = await listGrants({ caller, db, now, schools: [school] });
 
     if (grants.length === 0) {
@@ -69,7 +74,14 @@ export async function startStudentSession({
 
     await db
       .insert(tables.schoolSessions)
-      .values({ endsAt, id, keyId, kind: "student", personId, tokenDigest: digestToken(token) });
+      .values({
+        ...opener,
+        endsAt,
+        id,
+        kind: "student",
+        personId,
+        tokenDigest: digestToken(token),
+      });
 
     return { endsAt, status: "ready" as const, token };
   });

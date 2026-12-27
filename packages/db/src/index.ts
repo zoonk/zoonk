@@ -118,6 +118,7 @@ export type {
   Step,
   StepExampleLine,
   StepOptionPicture,
+  StudentEmail,
   StudyReminder,
   StudySession,
   StudySessionBlock,

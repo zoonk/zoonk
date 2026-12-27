@@ -328,6 +328,8 @@ export const schoolSessions = pgTable.withRLS(
     keyId: uuid("key_id"),
     /** The phone or address a family proved, so taking it out ends the session. */
     contactId: uuid("contact_id"),
+    /** The same for a student who signed in with their own email. */
+    emailId: uuid("email_id"),
     endsAt: timestamp("ends_at", { precision: 3 }).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
@@ -341,6 +343,13 @@ export const schoolSessions = pgTable.withRLS(
       columns: [t.schoolId, t.contactId],
       foreignColumns: [contacts.schoolId, contacts.id],
       name: "school_sessions_school_id_contact_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.schoolId, t.emailId],
+      foreignColumns: [studentEmails.schoolId, studentEmails.id],
+      name: "school_sessions_school_id_email_id_fkey",
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
@@ -366,6 +375,7 @@ export const schoolSessions = pgTable.withRLS(
       .onUpdate("cascade")
       .onDelete("cascade"),
     index("school_sessions_contact_id_idx").on(t.contactId),
+    index("school_sessions_email_id_idx").on(t.emailId),
     index("school_sessions_ends_at_idx").on(t.endsAt),
     index("school_sessions_key_id_idx").on(t.keyId),
     index("school_sessions_person_id_idx").on(t.personId),
@@ -641,6 +651,44 @@ export const contacts = pgTable.withRLS(
   ],
 );
 export type Contact = typeof contacts.$inferSelect;
+
+/**
+ * An email the school wrote as a student's own, which lets them in. Never in `contacts`, where a row may be a
+ * family's: nothing that writes to families or opens their page reads this one.
+ */
+export const studentEmails = pgTable.withRLS(
+  "student_emails",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id")
+      .default(sql`((current_setting('app.school_id'::text))::uuid)`)
+      .notNull(),
+    personId: uuid("person_id").notNull(),
+    /** In lowercase. One student's at each school, so it never opens two. */
+    address: text().notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.schoolId, t.personId],
+      foreignColumns: [schoolPeople.schoolId, schoolPeople.id],
+      name: "student_emails_school_id_person_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("student_emails_address_school_id_key").on(t.address, t.schoolId),
+    index("student_emails_person_id_idx").on(t.personId),
+    uniqueIndex("student_emails_school_id_id_key").on(t.schoolId, t.id),
+  ],
+);
+export type StudentEmail = typeof studentEmails.$inferSelect;
 
 /** Today's answer for one purpose. The earlier ones are in the history. */
 export const schoolConsents = pgTable.withRLS(

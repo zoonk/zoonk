@@ -197,6 +197,7 @@ export const MODEL_NAMES = {
   stepOptionPictures: "StepOptionPicture",
   stepSources: "StepSource",
   steps: "Step",
+  studentEmails: "StudentEmail",
   studyReminders: "StudyReminder",
   studySessionBlocks: "StudySessionBlock",
   studySessions: "StudySession",

@@ -10,6 +10,7 @@ import { whyNotForget } from "../data/may-forget";
 import { readAlerts } from "../day/read-alerts";
 import { shownNameSchema } from "../day/see-class";
 import { NAME_PARTS, nameClassmates } from "../day/shown-name";
+import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { ROLE_CLASS, getClassName } from "../roles/role-class";
@@ -45,6 +46,8 @@ const personSchema = z.object({
   enrollments: z.array(enrollmentSchema),
   familyName: z.string().nullable(),
   givenName: z.string(),
+  /** False at a university, whose students are grown-ups and have nobody answer for them. */
+  hasFamilies: z.boolean(),
   /** They studied here and don't anymore, today or in a year to come, so a family may ask to forget them. */
   hasLeft: z.boolean(),
   id: z.string(),
@@ -99,6 +102,7 @@ export const seePerson = defineSchoolRead({
   output: personSchema.extend({ student: studentSchema }),
   run: async ({ db, may, now, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
+    const hasFamilies = !isForGrownUps(school.settings.place);
 
     // None needs another, so they share a trip.
     const [person, enrollments, alerts, why] = await Promise.all([
@@ -157,6 +161,7 @@ export const seePerson = defineSchoolRead({
       })),
       familyName: person.familyName,
       givenName: person.givenName,
+      hasFamilies,
       hasLeft: why === null || why === "held",
       id: person.id,
       isJoinedTo: person.mergedIntoId,
@@ -182,7 +187,7 @@ export const seePerson = defineSchoolRead({
         ).map(({ schoolClass }) => schoolClass),
         may: {
           seeAttendance: may("see", "attendance"),
-          seeFamily: may("see", "contacts"),
+          seeFamily: hasFamilies && may("see", "contacts"),
           seeLearning: may("see", "learning"),
           seeNotes: may("see", "notes"),
           writeNotes: may("change", "notes"),

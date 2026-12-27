@@ -5,12 +5,14 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.schools.api.models.AskForCodeByAddressInput
 import com.zoonk.schools.api.models.AskForFamilyCodeInput
+import com.zoonk.schools.api.models.AskForStudentCodeInput
 import com.zoonk.schools.api.models.EmailCodeSessionRequest
 import com.zoonk.schools.api.models.EmailSignInCodeRequest
 import com.zoonk.schools.api.models.FindClassInput
 import com.zoonk.schools.api.models.FindClassOutput
 import com.zoonk.schools.api.models.SignInFamilyByAddressInput
 import com.zoonk.schools.api.models.SignInFamilyInput
+import com.zoonk.schools.api.models.SignInStudentByEmailInput
 import com.zoonk.schools.api.models.SignInWithPicturesInput
 import com.zoonk.schools.api.models.SignInWithScanInput
 import kotlinx.serialization.Serializable
@@ -31,6 +33,33 @@ sealed interface FamilyProof {
         val address: String,
         val attemptId: String = UUID.randomUUID().toString(),
     ) : FamilyProof
+}
+
+/** The email an older student typed. Each time somebody starts has an id of its own, as a family's does. */
+@Serializable
+data class StudentEmail(
+    val address: String,
+    val attemptId: String = UUID.randomUUID().toString(),
+)
+
+@Serializable
+data class StudentsSchool(
+    val id: String,
+    val name: String,
+    val color: String?,
+    val crestUrl: String?,
+)
+
+/** What a right code sent to a student's own email leads to. */
+sealed interface StudentAnswer {
+    data class In(
+        val session: NewSession,
+    ) : StudentAnswer
+
+    /** They study at more than one. The same code goes again with the one they pick. */
+    data class PickSchool(
+        val schools: List<StudentsSchool>,
+    ) : StudentAnswer
 }
 
 /**
@@ -60,6 +89,17 @@ interface WaysIn {
         link: String,
         isShared: Boolean?,
     ): NewSession
+
+    /** Nobody hears whether a school has it. */
+    suspend fun studentCode(email: StudentEmail)
+
+    /** Null [isShared] asks, and [schoolId] is the one they picked. */
+    suspend fun student(
+        email: StudentEmail,
+        code: String,
+        isShared: Boolean?,
+        schoolId: String?,
+    ): StudentAnswer
 
     /** Whether a family's code can go to a phone, or only to an email. */
     suspend fun takesPhones(): Boolean
@@ -113,6 +153,30 @@ class LiveWaysIn(
     ): NewSession {
         val session = api.ask(null) { tasks.signInWithScan(SignInWithScanInput(isSharedDevice = isShared, link = link)) }.data
         return school(session.token, session.endsAt, session.classCode?.takeIf { isShared != false })
+    }
+
+    override suspend fun studentCode(email: StudentEmail) {
+        val sent = AskForStudentCodeInput(address = email.address, attemptId = UUID.fromString(email.attemptId))
+        api.ask(null) { tasks.askForStudentCode(sent) }
+    }
+
+    override suspend fun student(
+        email: StudentEmail,
+        code: String,
+        isShared: Boolean?,
+        schoolId: String?,
+    ): StudentAnswer {
+        val sent =
+            SignInStudentByEmailInput(
+                address = email.address,
+                attemptId = UUID.fromString(email.attemptId),
+                code = code,
+                isSharedDevice = isShared,
+                schoolId = schoolId?.let(UUID::fromString),
+            )
+        val answer = api.ask(null) { tasks.signInStudentByEmail(sent) }.data
+        return answer.session?.let { StudentAnswer.In(school(it.token, it.endsAt, sharedByClass = null)) }
+            ?: StudentAnswer.PickSchool(answer.schools.map { StudentsSchool(it.id, it.name, it.color, it.crestUrl) })
     }
 
     override suspend fun takesPhones(): Boolean = api.ask(null) { tasks.seeFamilyDoor(NOTHING_SENT) }.data.takesPhones

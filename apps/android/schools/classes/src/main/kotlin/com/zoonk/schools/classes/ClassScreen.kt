@@ -135,7 +135,7 @@ internal fun ClassScreen(
     val about = seen?.students?.firstOrNull { it.personId == aboutId }?.let { About(it.personId, it.name.full) }
     if (about != null) {
         key(about.personId) {
-            QuickNote(about.personId, about.name, seen.noteKinds, notes, onClose = {
+            QuickNote(about.personId, about.name, seen.noteKinds, seen.hasFamilies, notes, onClose = {
                 aboutId = null
                 notes.open()
             })

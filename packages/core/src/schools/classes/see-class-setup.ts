@@ -9,6 +9,7 @@ import { curriculumCountSchema } from "../curricula/curriculum-count";
 import { listFrameworks } from "../curricula/shared-curricula";
 import { classMeetsSchema } from "../day/class-meets";
 import { findCurriculum } from "../places/curricula-for";
+import { isForGrownUps } from "../places/grown-ups";
 import { cycleSchema, localizedSchema } from "../places/place-schema";
 import { liveRole } from "../roles/role-rules";
 import { readYear } from "../years/saved-year";
@@ -67,6 +68,8 @@ export const seeClassSetup = defineSchoolRead({
     isAlone: z.boolean(),
     languages: z.array(z.string()),
     name: z.string(),
+    /** A university writes its own subjects, and any other school picks from its place's. */
+    namesSubjects: z.boolean(),
     /** Whoever has the whole class with its teacher. */
     others: z.array(teacherSchema),
     /** The school's own curricula. */
@@ -165,6 +168,7 @@ export const seeClassSetup = defineSchoolRead({
       isAlone: school.kind === "solo",
       languages: rules.languages,
       name: row.name,
+      namesSubjects: isForGrownUps(rules),
       own: await listFrameworks(db, { schoolId: school.id }),
       place: school.place,
       room: roomSchema.parse(row.room),

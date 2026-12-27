@@ -92,7 +92,7 @@ export function StudentKeysSheet({
   const t = useExtracted();
   const { change, pending } = useChange();
   const [pictures, setPictures] = useState<KeyPicture[] | null>(null);
-  const { enrollmentId, name, way } = student;
+  const { emails, enrollmentId, name, way } = student;
 
   const openPictures = (isNew: boolean) =>
     change(() => openStudentPicturesAction({ enrollmentId, isNew }), {
@@ -111,6 +111,9 @@ export function StudentKeysSheet({
           <DrawerTitle>{name}</DrawerTitle>
         </DrawerHeader>
         <DrawerContent className="flex flex-col gap-5 pt-2">
+          {emails.length > 0 && (
+            <p className="text-muted-foreground wrap-anywhere">{emails.join(", ")}</p>
+          )}
           {way === "pictures" && (
             <Pictures onOpen={() => openPictures(false)} pictures={pictures} />
           )}

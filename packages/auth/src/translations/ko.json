@@ -65,6 +65,9 @@
   "schoolLessonsPlanName": "학교와 레슨",
   "schoolPlanBilled": "학교용 Zoonk 월 이용권이에요. 청구할 때마다 그날의 학생 수를 세고, 새로 온 학생은 다음 청구까지 무료예요.",
   "schoolPlanName": "학교",
+  "schoolWayInAction": "로그인",
+  "schoolWayInIntro": "{school}에서 Zoonk를 사용할 수 있어요. 이 이메일로 로그인하면 코드를 보내 드려요.",
+  "schoolWayInSubject": "{school}: Zoonk 로그인",
   "schoolWordsAction": "읽기",
   "schoolWordsIntro": "{school}: 오늘 학교에 오지 않은 학생에 대해 보호자가 글을 남겼어요.",
   "schoolWordsSubject": "결석에 대해 보호자가 글을 남겼어요"

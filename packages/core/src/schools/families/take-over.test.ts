@@ -127,6 +127,20 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
       await expect(listContacts()).resolves.toMatchObject([{ address: old }]);
 
+      // Their child reads the inbox of their own email, and would open this page with it.
+      const childs = "ava@uni.example";
+
+      await world.within((client) =>
+        client.insert(tables.studentEmails).values({ address: childs, personId: childId }),
+      );
+
+      await asMother(() => askNewContact({ ...to(), address: childs }));
+
+      await expect(pass({ address: childs, code: codeAt(childs) })).resolves.toMatchObject({
+        reason: "studentEmail",
+        status: "refused",
+      });
+
       await expect(pass({})).resolves.toMatchObject({ status: "ready" });
 
       await expect(listContacts()).resolves.toMatchObject([

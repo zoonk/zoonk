@@ -29,6 +29,8 @@ export type SeededAdult = {
   email?: string;
   endedAt?: Date;
   name: SeededName;
+  /** Where the school writes to them. For the staff, their address is kept with it. */
+  phone?: string;
   place?: RolePlace;
   role?: ReadyRole;
   /** Where students find them. */
@@ -36,8 +38,6 @@ export type SeededAdult = {
 };
 
 export type SeededFamily = SeededAdult & {
-  /** Where the school writes to them. */
-  phone?: string;
   children: readonly { maySee: boolean; name: SeededName }[];
   relation: string;
 };
@@ -48,12 +48,16 @@ export type SeededSchool = {
   confirmed: boolean;
   /** Everything there is, when it's left out. A network's schools have its plan instead. */
   contract?: SeededContract | null;
+  /** Its year, for one that has classes whatever day it's seeded. Its place's own when it's left out. */
+  dates?: { ends: string; starts: string };
   families?: readonly SeededFamily[];
   /** Makes every id below it, so writing it twice writes it once. */
   key: string;
   kind?: SchoolKind;
   /** Classes with ordinary days behind them. */
   life?: readonly ClassLife[];
+  /** Days it has classes on that its place gives no class, as a school makes up for a lost one. */
+  makeUpDays?: readonly string[];
   name: string;
   parentKey?: string;
   place: string;
@@ -201,13 +205,19 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
     });
   }
 
-  const opened = openYear({ changes: seeded.rules, code: seeded.place, year: seeded.year });
+  const opened = openYear({
+    changes: seeded.rules,
+    code: seeded.place,
+    dates: seeded.dates,
+    year: seeded.year,
+  });
 
   if (!opened.ok) {
     throw new Error(`${seeded.name}'s year doesn't open: ${opened.issues.join(", ")}`);
   }
 
-  const { rules } = opened;
+  const days = (seeded.makeUpDays ?? []).map((date) => ({ date, kind: "make-up" as const }));
+  const rules = { ...opened.rules, days };
 
   await workInSchool(id, async ({ db: client, school }) => {
     const students = classes.flatMap(({ students: names }) => names);
@@ -305,7 +315,9 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
         await client.insert(tables.guardians).values(guardians).onConflictDoNothing();
       }
 
-      const contacts = families.flatMap(({ email, name, phone }) =>
+      const reached = [...families, ...staff.filter(({ phone }) => phone)];
+
+      const contacts = reached.flatMap(({ email, name, phone }) =>
         [
           email && { address: email, channel: "email" as const },
           phone && { address: phone, channel: "text" as const },
@@ -317,13 +329,13 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
       if (contacts.length > 0) {
         await client.insert(tables.contacts).values(contacts).onConflictDoNothing();
       }
+    }
 
-      const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
+    const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
 
-      for (const life of seeded.life ?? []) {
-        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await writeClassLife({ classes, db: client, key, life, rules, today });
-      }
+    for (const life of seeded.life ?? []) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await writeClassLife({ classes, db: client, key, life, rules, today });
     }
   });
 

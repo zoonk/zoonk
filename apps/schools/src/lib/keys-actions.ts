@@ -7,6 +7,7 @@ import {
   openStudentCard,
   openStudentPictures,
 } from "@zoonk/core/schools/keys/class-keys";
+import { emailClass } from "@zoonk/core/schools/keys/email-class";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
 import { runChange } from "./run-change";
@@ -35,4 +36,8 @@ export async function openStudentPicturesAction(
   sent: Unchecked<z.input<typeof openStudentPictures.input>>,
 ) {
   return runChange(openStudentPictures, sent);
+}
+
+export async function emailClassAction(sent: Unchecked<z.input<typeof emailClass.input>>) {
+  return runChange(emailClass, sent);
 }

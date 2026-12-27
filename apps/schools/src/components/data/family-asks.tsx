@@ -30,11 +30,14 @@ import { TakeRecordsRow } from "./take-records-row";
 
 /** What a school does with one student's records: gives them, keeps them for a case, or deletes them. */
 export function FamilyAsks({
+  hasFamily,
   hasLeft,
   name,
   personId,
   schoolId,
 }: {
+  /** False for a grown-up, who asks for themselves. */
+  hasFamily: boolean;
   /** Only then can anything be deleted. */
   hasLeft: boolean;
   name: string;
@@ -61,8 +64,13 @@ export function FamilyAsks({
     <PageSection>
       <PageSectionTitle>{t("Their records")}</PageSectionTitle>
       <ListGroup>
-        <TakeRecordsRow title={t("Download for the family")} whose={{ personId }}>
-          {t("Grades, absences, work, and the notes the family can read.")}
+        <TakeRecordsRow
+          title={hasFamily ? t("Download for the family") : t("Download for the student")}
+          whose={{ personId }}
+        >
+          {hasFamily
+            ? t("Grades, absences, work, and the notes the family can read.")
+            : t("Grades, absences and work.")}
         </TakeRecordsRow>
         <ListRowButton onClick={() => setAsking("hold")}>
           <ListRowIcon>
@@ -80,7 +88,9 @@ export function FamilyAsks({
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{t("Delete")}</ListRowTitle>
-              <ListRowDescription>{t("When the family asks.")}</ListRowDescription>
+              <ListRowDescription>
+                {hasFamily ? t("When the family asks.") : t("When the student asks.")}
+              </ListRowDescription>
             </ListRowContent>
           </ListRowButton>
         )}

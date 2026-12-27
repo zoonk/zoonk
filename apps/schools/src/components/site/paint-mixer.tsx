@@ -20,7 +20,6 @@ function Cups({ color, count }: { color: "blue" | "yellow"; count: number }) {
   return (
     <span aria-hidden="true" className="schools-cups" data-color={color}>
       {Array.from({ length: count }, (_, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- Cups have nothing but their place.
         <i key={index} />
       ))}
     </span>

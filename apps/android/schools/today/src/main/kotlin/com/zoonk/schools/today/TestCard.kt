@@ -13,7 +13,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.Meter
 import com.zoonk.schools.R
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
@@ -37,8 +36,6 @@ internal fun TestCard(
     action: String,
     page: String,
     school: ShownSchool? = null,
-    /** How far it is, from 0 to 1, which [about] says too. */
-    share: Float? = null,
 ) {
     val openSchoolPage = rememberOpenSchoolPage()
     TopCard {
@@ -53,7 +50,6 @@ internal fun TestCard(
         }
         Text(title, style = MaterialTheme.typography.headlineSmall)
         Text(about, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-        share?.let { Meter(it) }
         Button(
             { openSchoolPage(page) },
             Modifier.fillMaxWidth(),

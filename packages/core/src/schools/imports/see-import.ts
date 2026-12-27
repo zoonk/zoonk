@@ -50,6 +50,8 @@ const nameDoubtSchema = z.object({ gradeKeys: z.array(z.string()), name: z.strin
 
 const doubtsSchema = z.object({
   classes: z.array(classSchema),
+  /** One of the emails nobody said whose they are: the students' own or their family's. */
+  emails: z.string().nullable(),
   /** Classes of several grades, with the children nobody said the grade of. */
   grades: z.array(gradeDoubtSchema),
   noClass: count,
@@ -133,6 +135,7 @@ export const seeImport = defineSchoolRead({
       },
       doubts: {
         classes: list.doubts.classes,
+        emails: list.doubts.emails,
         grades: list.doubts.grades,
         noClass: list.doubts.noClass,
         pair: list.doubts.pair,

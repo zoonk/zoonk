@@ -94,6 +94,7 @@ export const instant = {
         test: null,
         text: null,
         town: null,
+        university: null,
         welcome: null,
         year: null,
       },

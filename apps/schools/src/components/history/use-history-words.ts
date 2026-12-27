@@ -67,6 +67,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     dropDraftYear: t("Next year’s plan deleted"),
     dropRole: t("Role put back or deleted"),
     dropTest: t("Test deleted"),
+    emailClass: t("Class emailed how to log in"),
     endRole: t("Role taken away"),
     exportHistory: t("List of who did what downloaded"),
     fixKey: t("Answer key of a test corrected"),
@@ -120,6 +121,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     }),
     saveSheet: t("Paper test read"),
     saveStage: t("How a child writes"),
+    saveStudentEmails: t("Student’s email changed"),
     sayHowItWent: t("How a lesson went"),
     sayWeTalked: t({
       description:

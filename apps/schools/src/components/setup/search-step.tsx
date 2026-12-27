@@ -11,7 +11,7 @@ import {
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { PlusIcon, SchoolIcon, SearchIcon, UserIcon } from "lucide-react";
+import { GraduationCapIcon, PlusIcon, SchoolIcon, SearchIcon, UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type ChosenSchool } from "./new-school";
@@ -36,7 +36,7 @@ export function SearchStep({
 }: {
   name: string;
   onAlone: (name: string) => void;
-  onMissing: (typed: string) => void;
+  onMissing: (typed: string, isUniversity: boolean) => void;
   onPick: (chosen: ChosenSchool) => void;
   opening: boolean;
 }) {
@@ -102,12 +102,20 @@ export function SearchStep({
               </ListRowContent>
             </ListRowButton>
           ))}
-          <ListRowButton disabled={opening} onClick={() => onMissing(typed.trim())}>
+          <ListRowButton disabled={opening} onClick={() => onMissing(typed.trim(), false)}>
             <ListRowIcon>
               <PlusIcon aria-hidden="true" />
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{t("My school isn’t here")}</ListRowTitle>
+            </ListRowContent>
+          </ListRowButton>
+          <ListRowButton disabled={opening} onClick={() => onMissing(typed.trim(), true)}>
+            <ListRowIcon>
+              <GraduationCapIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{t("It’s a university or a college")}</ListRowTitle>
             </ListRowContent>
           </ListRowButton>
           <ListRowButton

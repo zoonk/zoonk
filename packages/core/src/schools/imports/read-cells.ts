@@ -24,14 +24,23 @@ export type ReadContext = {
   usualOrder: DayOrder;
 };
 
-export type Reader = (key: { nth?: number; of: HeadingPerson; what: HeadingMeaning }) => string[];
+export type Reader = (key: {
+  /** Only from columns whose heading names the person, or only from those that don't. */
+  isNamed?: boolean;
+  nth?: number;
+  of: HeadingPerson;
+  what: HeadingMeaning;
+}) => string[];
 
 export function toReader({ row, table }: { row: TableRow; table: SettledTable }): Reader {
-  return ({ nth, of, what }) =>
+  return ({ isNamed, nth, of, what }) =>
     table.columns
       .filter(
         ({ meaning }) =>
-          meaning?.of === of && meaning.what === what && (nth === undefined || meaning.nth === nth),
+          meaning?.of === of &&
+          meaning.what === what &&
+          (nth === undefined || meaning.nth === nth) &&
+          (isNamed === undefined || Boolean(meaning.isNamed) === isNamed),
       )
       .map(({ index }) => row.cells[index] ?? "")
       .filter((text) => !isBlank(text));
@@ -74,11 +83,14 @@ export function readNameCells({
 
 export function readContactCells({
   context,
+  isNamed,
   nth,
   of,
   read,
 }: {
   context: ReadContext;
+  /** Of the emails alone: `false` leaves out those of a column that says whose they are. */
+  isNamed?: false;
   nth?: number;
   of: HeadingPerson;
   read: Reader;
@@ -87,7 +99,10 @@ export function readContactCells({
     readPhones({ place: context.place, text }),
   );
 
-  const emails = [...read({ nth, of, what: "email" }), ...read({ nth, of, what: "phone" })];
+  const emails = [
+    ...read({ isNamed, nth, of, what: "email" }),
+    ...read({ nth, of, what: "phone" }),
+  ];
 
   return {
     contacts: [

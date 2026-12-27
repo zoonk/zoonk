@@ -22,48 +22,17 @@ function usePriceUnits(currency: PriceCurrency) {
 
 /** One plan's price for a student, and its month for the school's size. */
 function PlanCard({
-  children,
-  go,
-  href,
-  lines,
-  main = false,
-  name,
-  price,
-}: {
-  /** The month's bill. */
-  children: React.ReactNode;
-  go: string;
-  href: string;
-  lines: readonly string[];
-  main?: boolean;
-  name: string;
-  price: React.ReactNode;
-}) {
-  return (
-    <div className="st-card st-plan flex flex-col">
-      <h2 className="schools-plan-name">{name}</h2>
-      {price}
-      <p className="schools-year">{children}</p>
-      <a className={cn("st-button", !main && "st-button-ghost")} href={href}>
-        {go}
-      </a>
-      <PlanLines lines={lines} />
-    </div>
-  );
-}
-
-function PaidCard({
-  href,
-  lines,
-  name,
   currency,
+  href,
+  lines,
+  name,
   plan,
   students,
 }: {
+  currency: PriceCurrency;
   href: string;
   lines: readonly string[];
   name: string;
-  currency: PriceCurrency;
   plan: SchoolPlanName;
   students: number;
 }) {
@@ -72,31 +41,31 @@ function PaidCard({
   const month = getMonthPrice({ currency, plan, students });
 
   return (
-    <PlanCard
-      go={t({
-        description: "The button that starts setting up a school.",
-        message: "Open my school",
-      })}
-      href={href}
-      lines={lines}
-      main={plan === "schoolAndLessons"}
-      name={name}
-      price={
-        <PlanPrice
-          amount={price(month.student)}
-          per={t({
-            description: "Beside a price: what it pays for, one student for one month.",
-            message: "a student, a month",
-          })}
-        />
-      }
-    >
-      {t({
-        description: "On a price card: a month for the number of students chosen above.",
-        message: "{bill} a month",
-        values: { bill: price(month.bill) },
-      })}
-    </PlanCard>
+    <div className="st-card st-plan flex flex-col">
+      <h2 className="schools-plan-name">{name}</h2>
+      <PlanPrice
+        amount={price(month.student)}
+        per={t({
+          description: "Beside a price: what it pays for, one student for one month.",
+          message: "a student, a month",
+        })}
+      />
+      <p className="schools-month">
+        {t({
+          description: "On a price card: a month for the number of students chosen above.",
+          message: "{bill} a month",
+          values: { bill: price(month.bill) },
+        })}
+      </p>
+      <a className={cn("st-button", plan === "school" && "st-button-ghost")} href={href}>
+        {t({
+          description:
+            "The button on each plan of the schools' prices: opens a school with a trial.",
+          message: "Try it for 30 days",
+        })}
+      </a>
+      <PlanLines lines={lines} />
+    </div>
   );
 }
 
@@ -149,38 +118,18 @@ export function PriceBoard({
 }) {
   const [students, setStudents] = useState(FIRST_SIZE);
   const t = useExtracted("prices");
-  const price = usePriceUnits(currency);
 
   return (
     <>
       <SizeSlider onChange={setStudents} students={students} />
       <div className="schools-plans">
         <PlanCard
-          go={t({
-            description: "[start-button] On the plan for one teacher alone: opens it.",
-            message: "Start",
-          })}
-          href={href}
-          lines={[
-            t("Lessons and plans for your curriculum, from age 6"),
-            t("Worksheets and tests on paper"),
-            t("Your own classes"),
-          ]}
-          name={t({
-            description: "The name of the plan for a teacher on their own.",
-            message: "One teacher",
-          })}
-          price={<PlanPrice amount={price(0)} />}
-        >
-          {t("Nothing to pay")}
-        </PlanCard>
-        <PaidCard
           href={href}
           lines={[
             t("Attendance, grades, report cards and class records"),
             t("Messages to families, in their language"),
             t("Results for the whole school"),
-            t("Everything a teacher alone has"),
+            t("Your own tests on paper, graded by phone"),
           ]}
           name={t({
             description: "The name of the plan that runs a school, without lessons for students.",
@@ -190,13 +139,17 @@ export function PriceBoard({
           plan="school"
           students={students}
         />
-        <PaidCard
+        <PlanCard
           href={href}
           lines={[
             t("Everything in School"),
-            t("Lessons each student does on their own"),
-            t("Homework and writing they hand in on a screen"),
-            t("Practice on what your students still get wrong"),
+            t("Classes, worksheets and tests ready for your curriculum"),
+            t("Lessons and practice each student does on their own"),
+            t({
+              description:
+                "On the plan with lessons: AI marks answers and writing, explains mistakes and helps teachers, at no other cost.",
+              message: "AI that grades, explains and helps, all included",
+            }),
           ]}
           name={t({
             description: "The name of the plan that runs a school and teaches every student.",

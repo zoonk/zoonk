@@ -1,11 +1,12 @@
 import { endSession, endSessionsEverywhere } from "@/lib/enter/end-session";
 import { enterFamily } from "@/lib/enter/enter-family";
-import { enterWithCard, enterWithNumber } from "@/lib/enter/enter-student";
+import { enterWithCard, enterWithEmail, enterWithNumber } from "@/lib/enter/enter-student";
 import { joinInvited } from "@/lib/enter/join-invited";
 import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
 
 const WAYS = new Map<string, (sent: unknown) => Promise<{ status: string }>>([
   ["card", enterWithCard],
+  ["email", enterWithEmail],
   ["family", enterFamily],
   ["join", joinInvited],
   ["leave", endSession],

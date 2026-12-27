@@ -51,9 +51,10 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
 
   await expect(main.getByText("$4,800").first()).toBeVisible();
   await expect(main.getByText("1 of 400")).toBeVisible();
-  await expect(main.getByText("Overdue")).toBeVisible();
 
-  // Settings, hidden under this page, has the same line after the plan's name.
+  // Settings, hidden under this page, has these same lines beside the plan's name.
+  await expect(main.getByText("Overdue").filter({ visible: true })).toBeVisible();
+
   await expect(
     main.getByText("Lessons students do on their own aren’t in it.", { exact: true }),
   ).toBeVisible();
