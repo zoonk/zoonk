@@ -10,6 +10,7 @@ const MAX_LESSONS = 6;
 export type ExamPageLesson = {
   brandSlug: string;
   chapterSlug: string;
+  chapterTitle: string;
   courseSlug: string;
   id: string;
   minutes: number;
@@ -43,7 +44,7 @@ export async function listSubjectLessons(courseIds: readonly string[]): Promise<
         where: { chapter: { lessons: { lesson: { visibility: "public" } }, visibility: "public" } },
         with: {
           chapter: {
-            columns: { slug: true },
+            columns: { slug: true, title: true },
             with: {
               lessons: {
                 columns: {},
@@ -71,6 +72,7 @@ export async function listSubjectLessons(courseIds: readonly string[]): Promise<
             {
               brandSlug: course.organization.slug,
               chapterSlug: chapter.slug,
+              chapterTitle: chapter.title,
               courseSlug: course.slug,
               id: lesson.id,
               minutes: getDefaultLessonMinutes(lesson),

@@ -27,19 +27,40 @@ function makePage({ request, workflowRunId }: { request: PageRequest; workflowRu
     : makeCoursePage({ context, request });
 }
 
-/** The page's first lesson, so its picture is a real question; the page is up without it. */
+/** The page's first lesson, so its picture is a real question; whether nothing is left to write. */
 async function writeOpening({ courseId, forExam }: { courseId: string; forExam: boolean }) {
   const lessonId = await findPageOpeningStep(courseId);
 
-  if (lessonId) {
-    await waitForRun(
+  return (
+    !lessonId ||
+    waitForRun(
       await startOnce(
         lessonContentWorkflow,
         [{ forExam, lessonId, wait: "later" }],
         getLessonContentHookToken(lessonId),
       ),
-    );
+    )
+  );
+}
+
+/** The page is up without its first lesson, so it stays owed to the daily sweep until that's written. */
+async function finishPage({
+  courseId,
+  forExam,
+  settled,
+}: {
+  courseId: string;
+  forExam: boolean;
+  settled: { requestId: string; runId: string };
+}): Promise<PageRequestOutcome> {
+  await settlePageRequestStep({ ...settled, courseId, owes: true, state: "ready" });
+  const [opening] = await settle("pageOpening", [writeOpening({ courseId, forExam })]);
+
+  if (opening.status === "fulfilled" && opening.value) {
+    await settlePageRequestStep({ ...settled, courseId, state: "ready" });
   }
+
+  return { courseId, status: "ready" };
 }
 
 export async function pageRequestWorkflow({
@@ -61,10 +82,7 @@ export async function pageRequestWorkflow({
 
   // The page is up and an earlier run died writing its first lesson.
   if (request.state === "ready" && request.courseId) {
-    const { courseId } = request;
-    await settle("pageOpening", [writeOpening({ courseId, forExam })]);
-    await settlePageRequestStep({ ...settled, state: "ready" });
-    return { courseId, status: "ready" };
+    return finishPage({ courseId: request.courseId, forExam, settled });
   }
 
   try {
@@ -81,11 +99,7 @@ export async function pageRequestWorkflow({
       throw new Error(`The page of course ${courseId} is missing something after its run`);
     }
 
-    await settlePageRequestStep({ ...settled, courseId: page.id, owes: true, state: "ready" });
-    await settle("pageOpening", [writeOpening({ courseId, forExam })]);
-    await settlePageRequestStep({ ...settled, courseId: page.id, state: "ready" });
-
-    return { courseId: page.id, status: "ready" };
+    return await finishPage({ courseId: page.id, forExam, settled });
   } catch (error) {
     await settlePageRequestStep({ ...settled, state: "failed" });
     throw error;
