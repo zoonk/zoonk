@@ -2,10 +2,12 @@
 
 import { LabeledField } from "@/components/contracts/labeled-field";
 import { listTimeZones } from "@/lib/contracts/time-zones";
+import { Checkbox } from "@zoonk/ui/components/checkbox";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { getCountryChoices } from "@zoonk/utils/countries";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export function TimeZoneField({
   country,
@@ -78,6 +80,8 @@ export function TypedSchoolFields({
   onCountry: (country: string) => void;
   onName: (name: string) => void;
 }) {
+  const networkId = useId();
+
   return (
     <>
       <SchoolNameField label="Name" name={name} onName={onName} />
@@ -100,6 +104,10 @@ export function TypedSchoolFields({
           </NativeSelect>
         )}
       </LabeledField>
+      <Field orientation="horizontal">
+        <Checkbox id={networkId} name="isNetwork" />
+        <FieldLabel htmlFor={networkId}>A town or a network, which adds its own schools</FieldLabel>
+      </Field>
     </>
   );
 }
