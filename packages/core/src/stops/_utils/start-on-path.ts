@@ -17,6 +17,7 @@ import { type MissionDocument } from "../../sessions/missions/catalog";
 import { withTurn } from "./dated-mocks";
 import { appendBlock, ensureDayRecord } from "./day-record";
 import { type PathFacts, countStudied, loadPathFacts } from "./path-facts";
+import { hasReturned } from "./returning-lesson";
 import {
   type MistakesInputs,
   findStageMistakes,
@@ -163,6 +164,13 @@ export async function startPathStop(
     target.kind === "mistakes" ||
     target.kind === "review" ||
     target.kind === "turn"
+  ) {
+    return { status: "changed" };
+  }
+
+  if (
+    target.kind === "returning" &&
+    (await hasReturned({ client: tx, returning: target.returning, userId: start.goal.userId }))
   ) {
     return { status: "changed" };
   }
