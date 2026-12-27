@@ -114,9 +114,11 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
         href="/settings/contract"
         icon={SparklesIcon}
         label={
-          facts.needsPlan === "trial"
-            ? t("Your trial ended. Everything is still here.")
-            : t("Your plan ended. Everything is still here.")
+          {
+            plan: t("Your plan ended. Everything is still here."),
+            trial: t("Your trial ended. Everything is still here."),
+            tried: t("You already tried Zoonk. Pick a plan to start."),
+          }[facts.needsPlan]
         }
       />
     );

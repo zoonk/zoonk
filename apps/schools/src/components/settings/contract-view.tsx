@@ -145,7 +145,16 @@ async function LastDays({
 /** What happens while no plan runs. Said here and nowhere else. */
 async function Between({ contract }: { contract: SchoolContract }) {
   const t = await getExtracted();
-  const { ends, isTrial, nextOn, state } = contract;
+  const { ends, hadNoDays, isTrial, nextOn, state } = contract;
+
+  // There's nothing in it yet to take out.
+  if (hadNoDays && ends) {
+    return (
+      <p className="text-reading">
+        {t("You already tried Zoonk. Pick a plan to start, or talk to us if you need more days.")}
+      </p>
+    );
+  }
 
   return (
     <div className="flex flex-col items-start gap-5">

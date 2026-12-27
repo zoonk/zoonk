@@ -10,6 +10,7 @@ import { getFirstCharge } from "../billing/first-charge";
 import { findPriceTable } from "../billing/get-prices";
 import { type PriceTable, findPrices, getPriceCurrency, quoteMonth } from "../billing/prices";
 import { countStudents } from "../people/count-students";
+import { isWithoutDays } from "./had-no-days";
 import { readPlanSurroundings } from "./plan-lender";
 import { getLastDays } from "./school-plan";
 
@@ -53,6 +54,8 @@ const outputSchema = z.object({
   ends: z.object({ endedOn: day, readUntil: day, worksUntil: day }).nullable(),
   /** The first day a card pays when it's bought today, during its own trial. */
   firstChargeOn: day.nullable(),
+  /** Its trial was over from the start: whoever opened it had their days with another school. */
+  hadNoDays: z.boolean(),
   /** Paid by card, so its price and invoices are Stripe's to say. */
   isCard: z.boolean(),
   /** What it has, or had, is its days to try. */
@@ -261,6 +264,7 @@ export const seeContract = defineSchoolRead({
       firstChargeOn: isOwnTrial(school)
         ? getFirstCharge({ now, timeZone, trialEndsAt: plan.endsAt }).on
         : null,
+      hadNoDays: plan.isTrial && Boolean(row && isWithoutDays(row)),
       isCard: plan.isCard,
       isTrial: plan.isTrial,
       lentBy: isLent ? networkName : null,

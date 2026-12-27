@@ -1,6 +1,6 @@
 import "server-only";
 import { type AiPayment } from "../../ai-calls/school-ai-days";
-import { findOwnTrial } from "../../contracts/find-plans";
+import { findSpentTrial } from "../../contracts/find-plans";
 import { getPot } from "../../library/official-units/claim-writing";
 import { type SchoolFacts } from "../access/school-facts";
 import { isPaid } from "./ai-stop";
@@ -20,9 +20,8 @@ export async function findAiPayment({
     return { limits: [], payer: "contract", planId: plan.subscriptionId ?? id };
   }
 
-  // A card added to a trial goes on with the same amount.
-  const trialId = plan.isCard ? await findOwnTrial(id, "schools") : null;
-  const subscriptionId = trialId ?? plan.subscriptionId ?? id;
+  const trialId = await findSpentTrial({ ...plan, organizationId: id, product: "schools" });
+  const subscriptionId = trialId ?? id;
   const pot = getPot({ limitUsd: TRIALS_MONTH_USD, now, payer: "trial" });
 
   return {

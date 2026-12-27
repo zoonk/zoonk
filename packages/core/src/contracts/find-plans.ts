@@ -124,23 +124,35 @@ export async function findPlan({
   return plans.get(holder.id) ?? NO_PLANS;
 }
 
-/** The trial somebody signed for before they added a card. */
-export async function findOwnTrial(
-  organizationId: string,
-  product: ContractProduct,
-): Promise<string | null> {
+/**
+ * The trial whose amount somebody on a trial spends: the one they have, also once a card was added to it, or the
+ * first of whoever started both.
+ */
+export async function findSpentTrial({
+  isCard,
+  organizationId,
+  product,
+  subscriptionId,
+}: {
+  isCard: boolean;
+  organizationId: string;
+  product: ContractProduct;
+  /** The plan it has now. */
+  subscriptionId: string | null;
+}): Promise<string | null> {
+  if (!subscriptionId) {
+    return null;
+  }
+
   const trial = await db.query.organizationContracts.findFirst({
-    columns: { subscriptionId: true },
+    columns: { spendsFromId: true, subscriptionId: true },
     orderBy: { startsOn: "desc" },
-    where: {
-      organizationId,
-      price: { isNull: true },
-      product,
-      subscriptionId: { isNotNull: true },
-    },
+    where: isCard
+      ? { organizationId, price: { isNull: true }, product, subscriptionId: { isNotNull: true } }
+      : { subscriptionId },
   });
 
-  return trial?.subscriptionId ?? null;
+  return trial?.spendsFromId ?? trial?.subscriptionId ?? subscriptionId;
 }
 
 /** How many people a plan is for: what its contract agreed, or whom this month's card payment was for. */

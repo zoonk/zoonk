@@ -1,6 +1,6 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
-import { findOwnTrial, findPlanSize } from "../../contracts/find-plans";
+import { findPlanSize, findSpentTrial } from "../../contracts/find-plans";
 import { type ContentPayment, type ItemPiece } from "../../library/official-units/claim-writing";
 import { type SchoolFacts } from "../access/school-facts";
 import { hasLessons } from "../plans/school-plan";
@@ -17,9 +17,10 @@ type PaidBy = { now: Date; school: Pick<SchoolFacts, "id" | "plan"> };
 /** What a school's plan says about new content. Null while it's over, or when its plan has none of ours. */
 export async function findPlanTerms({ school: { id, plan } }: PaidBy): Promise<PlanTerms | null> {
   const { isTrial, name, state } = plan;
-  // A school has one trial in its life, so adding a card to it goes on with the same amount.
-  const trialId = isTrial && plan.isCard ? await findOwnTrial(id, "schools") : null;
-  const subscriptionId = trialId ?? plan.subscriptionId;
+
+  const subscriptionId = isTrial
+    ? await findSpentTrial({ ...plan, organizationId: id, product: "schools" })
+    : plan.subscriptionId;
 
   if (name === null || !hasLessons(plan) || state !== "active" || !subscriptionId) {
     return null;

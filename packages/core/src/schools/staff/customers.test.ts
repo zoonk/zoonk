@@ -15,6 +15,7 @@ import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
+import { findAiPayment } from "../ai/ai-payment";
 import { joinSchool } from "../invitations/join-school";
 import { askToJoin } from "../schools/ask-to-join";
 import { getMySchools } from "../schools/my-schools";
@@ -122,10 +123,22 @@ describe("a school our team sells to", () => {
     const extend = (lastDay: string) =>
       withApproval(key, (approval) => extendTrial({ approval, contractId, lastDay, schoolId }));
 
+    // Whoever opened it had their own trial with another school.
+    await db
+      .update(tables.organizationContracts)
+      .set({ spendsFromId: randomUUID() })
+      .where(eq(tables.organizationContracts.id, contractId));
+
     await expect(readState()).resolves.toBe("readOnly");
     await expect(extend(dayFromNow(-1))).resolves.toStrictEqual({ status: "invalid" });
     await expect(extend(dayFromNow(14))).resolves.toStrictEqual({ status: "done" });
     await expect(readState()).resolves.toBe("active");
+
+    const school = foundRow(await readSchoolFacts(schoolId));
+
+    await expect(findAiPayment({ now: new Date(), school })).resolves.toMatchObject({
+      planId: school.plan.subscriptionId,
+    });
   });
 
   it("goes from asking to talk to 14 open schools, and one that joins later opens too", async () => {

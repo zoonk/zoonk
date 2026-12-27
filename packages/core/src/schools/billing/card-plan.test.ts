@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
@@ -77,9 +77,6 @@ async function begin(schoolId: string, person?: { email: string; id: string; nam
   const opener = person ?? (await userFixture());
   await db.transaction((tx) => beginTrial(tx, { person: opener, schoolId }));
 }
-
-const setConfirmed = (schoolId: string, confirmedAt: Date | null) =>
-  db.update(tables.schools).set({ confirmedAt }).where(eq(tables.schools.id, schoolId));
 
 /** A trial with five days left. */
 const aboutEnding = (schoolId: string) => ({
@@ -205,34 +202,6 @@ describe("a school that pays by card", () => {
     await expect(getPlan(again.schoolId)).resolves.toMatchObject({ state: "readOnly" });
     // It can still pick a plan the same day, before it has any students.
     await expect(change(again.schoolId, "checkout")).resolves.toMatchObject({ status: "ready" });
-  });
-
-  it("gives whatever a person opens next the days of their first, while nobody confirmed that one", async () => {
-    const [one, two, three] = [await makeSchool(), await makeSchool(), await makeSchool()];
-    const person = await userFixture();
-
-    await setConfirmed(one.schoolId, null);
-    await begin(one.schoolId, person);
-
-    await db
-      .update(tables.organizationContracts)
-      .set({ endsOn: parseIsoDay(getIsoDay({ now: daysFromNow(5), timeZone: "UTC" })) })
-      .where(eq(tables.organizationContracts.organizationId, one.schoolId));
-
-    await begin(two.schoolId, person);
-
-    const left = Number((await getPlan(two.schoolId))?.endsAt) - Date.now();
-
-    expect(left / MS_PER_DAY).toBeGreaterThan(4);
-    expect(left / MS_PER_DAY).toBeLessThan(7);
-
-    // The second one is confirmed already, as every school here is made.
-    await setConfirmed(one.schoolId, new Date());
-    await begin(three.schoolId, person);
-
-    expect(Number((await getPlan(three.schoolId))?.endsAt)).toBeGreaterThan(
-      Number(daysFromNow(TRIAL_DAYS - 1)),
-    );
   });
 
   it("says once, in its last week, what each plan costs, and nothing to whoever picked one", async () => {

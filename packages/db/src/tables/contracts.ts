@@ -59,6 +59,8 @@ export const organizationContracts = pgTable.withRLS(
     fileName: text("file_name"),
     notes: text(),
     subscriptionId: uuid("subscription_id"),
+    /** The first trial (`subscriptionId`) of whoever started this one too, whose amount it spends. Null for its own. */
+    spendsFromId: uuid("spends_from_id"),
     /** The staff accounts that gave it, and that ended it before its last day. */
     givenById: uuid("given_by_id"),
     givenAt: timestamp("given_at", { precision: 3 }),

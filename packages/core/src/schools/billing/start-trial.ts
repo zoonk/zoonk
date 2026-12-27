@@ -15,10 +15,10 @@ type Person = { email: string; id: string; name: string };
 type Days = { endsOn: string; startsOn: string };
 
 /**
- * The days this person tried another school our team hasn't confirmed, or a class of their own. Whatever they open
- * next is in the same days, so opening schools that don't exist gives one trial and not many.
+ * The first trial this person started. Whatever they open next has what's left of its days and spends its amount, so
+ * opening many schools gives one trial and not many. Our team gives another to whoever really has two.
  */
-async function findOwnDays({
+async function findFirstTrial({
   person,
   schoolId,
   tx,
@@ -26,33 +26,28 @@ async function findOwnDays({
   person: Person;
   schoolId: string;
   tx: TransactionClient;
-}): Promise<string | null> {
-  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${person.id}::uuid FOR UPDATE`);
+}): Promise<{ endsOn: string; id: string } | null> {
+  // Two opened at once take turns here, so the second one finds the first. Each wrote their login by now, which
+  // holds this row in a way that only this lock goes with.
+  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${person.id}::uuid FOR NO KEY UPDATE`);
 
-  const started = await tx.query.organizationContracts.findMany({
-    columns: { endsOn: true, organizationId: true },
-    orderBy: { startsOn: "desc" },
+  const first = await tx.query.organizationContracts.findFirst({
+    columns: { endsOn: true, subscriptionId: true },
+    orderBy: { createdAt: "asc" },
     where: {
       contactEmail: person.email,
       givenById: { isNull: true },
       organizationId: { ne: schoolId },
       price: { isNull: true },
       product: "schools",
+      spendsFromId: { isNull: true },
       subscriptionId: { isNotNull: true },
     },
   });
 
-  const unconfirmed = await tx.query.schools.findMany({
-    columns: { id: true },
-    where: {
-      confirmedAt: { isNull: true },
-      id: { in: started.flatMap(({ organizationId }) => organizationId ?? []) },
-    },
-  });
-
-  const ids = new Set(unconfirmed.map(({ id }) => id));
-  const last = started.find(({ organizationId }) => organizationId && ids.has(organizationId));
-  return last?.endsOn ? toIsoDay(last.endsOn) : null;
+  return first?.endsOn && first.subscriptionId
+    ? { endsOn: toIsoDay(first.endsOn), id: first.subscriptionId }
+    : null;
 }
 
 /** Whether another one our team confirmed as the same of an official list had a plan: a school tries once. */
@@ -111,9 +106,11 @@ export async function beginTrial(
   const { timeZone } = family;
   const today = getIsoDay({ now: new Date(), timeZone });
 
+  const first = await findFirstTrial({ person, schoolId, tx });
+
   const ownEnd = (await hadPlanBefore(tx, schoolId))
     ? addIsoDays({ day: today, days: -1 })
-    : await findOwnDays({ person, schoolId, tx });
+    : (first?.endsOn ?? null);
 
   const { endsOn, startsOn } = pickDays({ ownEnd, today });
   const { endsAt, startsAt } = toMoments({ endsOn, startsOn, timeZone });
@@ -154,6 +151,7 @@ export async function beginTrial(
       givenAt: new Date(),
       organizationId: schoolId,
       product: "schools",
+      spendsFromId: first?.id,
       startsOn: parseIsoDay(startsOn),
       state: "agreed",
       subscriptionId,

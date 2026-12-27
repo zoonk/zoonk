@@ -106,6 +106,8 @@ export async function extendTrial({
           endedById: null,
           endedWhy: null,
           endsOn: parseIsoDay(lastDay),
+          // Our team knows it's another school, so it has an amount of its own from here on.
+          spendsFromId: null,
         })
         .where(eq(tables.organizationContracts.id, contractId))
         .returning({ id: tables.organizationContracts.id }),
