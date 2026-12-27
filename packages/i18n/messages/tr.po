@@ -2955,6 +2955,11 @@ msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Henüz çalışmadıysan Zoonk günde bir hatırlatma gönderir."
 
+#. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
+msgctxt "oBsrgC"
+msgid "I didn’t get this"
+msgstr "Anlamadım"
+
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
 msgstr "{arg1} ile bu konuşma deneme sınavı hakkında konuş"

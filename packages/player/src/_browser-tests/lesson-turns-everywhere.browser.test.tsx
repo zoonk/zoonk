@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { pressOnPage } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { getDrawnPlay } from "../lesson/_utils/drawn-steps";
 import { isReadStep } from "../lesson/_utils/lesson-steps";
 import { previewEntries } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
@@ -100,6 +101,8 @@ const SAME_INPUT_AS_ANOTHER = new Set([
   "activity-guessReveal-moneyMillions",
   "activity-lineCrossing-breakEven",
   "activity-patternTester-spreadsheet",
+  "drawn-crase",
+  "drawn-surprise",
   "explanation-limits",
   "explanation-wide-names",
   "language-listening",
@@ -123,7 +126,9 @@ describe("turning every screen", () => {
     const screen = entry.screen(state);
 
     renderLessonPlayer({
-      lesson: buildLesson([explanationStep(BEFORE), screen, explanationStep(AFTER)]),
+      lesson: buildLesson([explanationStep(BEFORE), screen, explanationStep(AFTER)], {
+        drawing: entry.lesson?.drawing,
+      }),
     });
 
     await expect.element(heading(BEFORE.title)).toBeVisible();
@@ -137,7 +142,7 @@ describe("turning every screen", () => {
 
     await expect.element(heading(BEFORE.title)).not.toBeInTheDocument();
 
-    await expectRightArrow({ readsOn: isReadStep(screen) });
+    await expectRightArrow({ readsOn: isReadStep(screen) && !getDrawnPlay(screen) });
     await pressOnPage("ArrowLeft");
 
     await expect.element(heading(BEFORE.title)).toBeVisible();

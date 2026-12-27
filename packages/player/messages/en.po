@@ -1569,6 +1569,7 @@ msgstr "Names"
 
 #. [chart-label] Actual path.
 #: src/activities/line-crossing/line-crossing-chart.tsx
+#: src/lesson/drawn/drawn-result.tsx
 msgctxt "Xup5P8"
 msgid "What happened"
 msgstr "What happened"
@@ -3700,12 +3701,6 @@ msgctxt "c-JYNI"
 msgid "No thanks"
 msgstr "No thanks"
 
-#. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
-#: src/lesson/controls/didnt-get-it-button.tsx
-msgctxt "qxNLfl"
-msgid "I didn’t get this"
-msgstr "I didn’t get this"
-
 #. Button the learner taps to see the lesson's explanation before answering this question.
 #: src/lesson/controls/explain-first-button.tsx
 msgctxt "cd_q95"
@@ -3725,6 +3720,11 @@ msgstr "Lesson map"
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Got it"
+
+#: src/lesson/drawn/drawn-result.tsx
+msgctxt "Gtv9C1"
+msgid "See it again"
+msgstr "See it again"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"

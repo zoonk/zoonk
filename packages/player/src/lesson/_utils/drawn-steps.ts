@@ -23,7 +23,8 @@ export function isDrawnBoard(step: PlayableLibraryStep | undefined): step is Dra
   );
 }
 
-function getDrawnPlay(
+/** @internal The test that turns every screen asks which ones wait. */
+export function getDrawnPlay(
   step: PlayableLibraryStep | undefined,
 ): DrawnExplanationOf<"try" | "watch"> | null {
   const drawn = step?.kind === "explanation" ? step.content.drawn : null;
