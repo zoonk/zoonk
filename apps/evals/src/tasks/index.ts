@@ -33,6 +33,7 @@ import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { describeBrandTask } from "./describe-brand/task";
 import { drawFigureTask } from "./draw-figure/task";
+import { drawLessonTask } from "./draw-lesson/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
 import { examSpeakingCardTask } from "./exam-speaking-card/task";
 import { exampleLinesTask } from "./example-lines/task";
@@ -82,6 +83,7 @@ import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
 import { lessonActivitiesTask } from "./lesson-activities/task";
 import { lessonActivityPlanTask } from "./lesson-activity-plan/task";
+import { lessonBriefTask } from "./lesson-brief/task";
 import { lessonDiagramTask } from "./lesson-diagram/task";
 import { lessonFixTask } from "./lesson-fix/task";
 import { lessonIconTask } from "./lesson-icon/task";
@@ -153,6 +155,7 @@ import { workFieldTask } from "./work-field/task";
 import { writeAcademyLessonsTask } from "./write-academy-lessons/task";
 import { writeBrandAcademyTask } from "./write-brand-academy/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
+import { writeDrawnLessonTask } from "./write-drawn-lesson/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
@@ -245,6 +248,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       courseOutlineTask,
       courseDetailsTask,
       teachingChaptersTask,
+      lessonBriefTask,
+      drawLessonTask,
+      writeDrawnLessonTask,
       lessonSpecTask,
       pictureNeedTask,
       lessonWriterTask,

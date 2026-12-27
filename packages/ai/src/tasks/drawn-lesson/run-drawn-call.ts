@@ -22,7 +22,11 @@ export type DrawnCallContext = {
   analytics?: AiGenerationContext;
   /** The lesson is shared, so its prompt holds only the library's own content and public documents. */
   libraryInput: boolean;
+  /** An eval tries other models at the same call; a lesson takes each task's own. */
+  model?: string;
+  reasoning?: Reasoning;
   serviceTier?: ServiceTier;
+  useFallback?: boolean;
 };
 
 function toMessage({ images = [], role, text }: DrawnTurn): ModelMessage {
@@ -50,6 +54,7 @@ export async function runDrawnCall({
   systemPrompt,
   task,
   turns,
+  useFallback = fallbackModels.length > 0,
 }: DrawnCallContext & {
   fallbackModels?: readonly FallbackModel[];
   model: string;
@@ -63,7 +68,7 @@ export async function runDrawnCall({
     model,
     reasoning,
     serviceTier,
-    useFallback: fallbackModels.length > 0,
+    useFallback,
   });
 
   const { provenance, result } = await runTaskGeneration({
@@ -85,5 +90,11 @@ export async function runDrawnCall({
 
   failFilteredAnswer(result);
 
-  return { provenance, text: result.text };
+  return {
+    provenance,
+    systemPrompt,
+    text: result.text,
+    usage: result.usage,
+    userPrompt: turns.map(({ text }) => text).join("\n\n"),
+  };
 }

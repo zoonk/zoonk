@@ -40,27 +40,25 @@ export type WrittenWords = {
   provenance: LibraryProvenance;
 };
 
-async function checkWords({
+/** Reads an answer as a lesson, and says what a check by code finds in it. */
+export async function checkWords({
   answer,
+  brief,
   program,
-  provenance,
-  run: { brief },
 }: {
   answer: unknown;
+  brief: WritingRun["brief"];
   program: string;
-  provenance: LibraryProvenance;
-  run: WritingRun;
-}): Promise<WrittenWords> {
+}): Promise<Pick<WrittenWords, "lesson" | "problems">> {
   const { lesson, problems } = parseDrawnLesson(answer);
 
   if (!lesson) {
-    return { answer, lesson, problems: { broken: problems, weak: [] }, provenance };
+    return { lesson, problems: { broken: problems, weak: [] } };
   }
 
   const drawing = await recordDrawing(program, statesOf(lesson));
 
   return {
-    answer,
     lesson,
     problems: checkDrawnLesson({
       drawing,
@@ -69,7 +67,6 @@ async function checkWords({
       language: brief.language,
       lesson,
     }),
-    provenance,
   };
 }
 
@@ -86,12 +83,13 @@ export async function writeWords(input: {
 }): Promise<WrittenWords> {
   const { provenance, written } = await writeDrawnLesson(await toWriting(input));
 
-  return checkWords({
+  const checked = await checkWords({
     answer: written,
+    brief: input.run.brief,
     program: input.drawing.program,
-    provenance,
-    run: input.run,
   });
+
+  return { ...checked, answer: written, provenance };
 }
 
 function countProblems({ problems: { broken, weak } }: WrittenWords): number {
@@ -120,12 +118,9 @@ export async function repairWords({
     written: words.answer,
   });
 
-  const repaired = await checkWords({
-    answer: changeWords(words.answer, changes),
-    program: drawing.program,
-    provenance: words.provenance,
-    run,
-  });
+  const answer = changeWords(words.answer, changes);
+  const checked = await checkWords({ answer, brief: run.brief, program: drawing.program });
+  const repaired = { ...checked, answer, provenance: words.provenance };
 
   return isBetter(repaired, words) ? repaired : words;
 }
@@ -190,7 +185,8 @@ export async function readLesson({
 
   for (const next of isWhole ? [redrawn, drawing] : [drawing]) {
     // oxlint-disable-next-line no-await-in-loop -- The second is tried only when the first fails.
-    const corrected = await checkWords({ answer, program: next.program, provenance, run });
+    const checked = await checkWords({ answer, brief: run.brief, program: next.program });
+    const corrected = { ...checked, answer, provenance };
 
     if (corrected.problems.broken.length <= words.problems.broken.length) {
       return { drawing: next, words: corrected };

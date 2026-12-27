@@ -43,9 +43,9 @@ function systemPromptFor(brief: DrawnLessonBrief): string {
 /** One drawing of the lesson, with its plan. The caller runs it, checks it and has it repaired. */
 export function drawLesson({ brief, ...context }: DrawLessonParams) {
   return runDrawnCall({
-    ...context,
     model: DRAWING_MODEL,
     reasoning: "none",
+    ...context,
     systemPrompt: systemPromptFor(brief),
     task: "draw-lesson",
     turns: [{ role: "user", text: `${formatBrief(brief)}\n\n${NOW}` }],
@@ -55,9 +55,9 @@ export function drawLesson({ brief, ...context }: DrawLessonParams) {
 /** Changes only the lines that don't work, in the same conversation it was drawn in. */
 export function repairDrawing({ brief, draft, problems, ...context }: RepairDrawingParams) {
   return runDrawnCall({
-    ...context,
     model: DRAWING_MODEL,
     reasoning: "none",
+    ...context,
     systemPrompt: systemPromptFor(brief),
     task: "draw-lesson",
     turns: [

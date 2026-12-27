@@ -15,8 +15,7 @@ import promptTemplate from "./write-drawn-lesson.prompt.md";
  * The words are where the dearer model is worth it: blind, Sonnet lost to Opus 0 to 20, taught with
  * finished lessons too (3 to 17), and Gemini Flash lost to Sonnet 0 to 24. Taught Opus at `low`,
  * told to answer right away, wrote as well as Opus thinking first, in a third of the time (27 Dec
- * 2026). GPT-6.2 Sol
- * came closest of the others (11 to 13), so it's the one that steps in.
+ * 2026). GPT-6.2 Sol came closest of the others (11 to 13), so it's the one that steps in.
  */
 const defaultModel = "anthropic/claude-opus-5.6";
 const fallbackModels = [{ model: "openai/gpt-6.2-sol", reasoning: "low" }] as const;
@@ -84,15 +83,13 @@ function ask({
   params: WriteDrawnLessonParams;
   turns: readonly DrawnTurn[];
 }): ReturnType<typeof runDrawnCall> {
-  const { analytics, brief, libraryInput, serviceTier } = params;
+  const { brief, drawing: _drawing, plan: _plan, usedSituations: _used, ...context } = params;
 
   return runDrawnCall({
-    analytics,
     fallbackModels,
-    libraryInput,
     model: defaultModel,
     reasoning: "low",
-    serviceTier,
+    ...context,
     systemPrompt: fillDrawnPrompt({
       brief,
       parts: { EXAMPLES: examples, PICTURES: pictures, SHAPE: shape },
@@ -121,8 +118,8 @@ export function parseDrawnLesson(
 
 /** The whole lesson's words, as the answer's JSON: the caller checks it and has it repaired. */
 export async function writeDrawnLesson(params: WriteDrawnLessonParams) {
-  const { provenance, text } = await ask({ params, turns: [firstTurn(params)] });
-  return { provenance, written: readJson(text) };
+  const { text, ...call } = await ask({ params, turns: [firstTurn(params)] });
+  return { ...call, written: readJson(text) };
 }
 
 /** Returns what changes, never the whole lesson again. */

@@ -1,0 +1,691 @@
+[
+  {
+    "id": "pt-water-expands",
+    "brief": {
+      "chapterLessons": [
+        {
+          "canDo": "Comparar a energia necessária para aquecer objetos diferentes",
+          "order": "before",
+          "title": "Capacidade térmica e calor específico",
+          "examples": [
+            "Uma peça pode ter C = 750 J/°C, enquanto seu material tem c = 500 J/(kg·°C).",
+            "Para 2 kg com c = 500 J/(kg·°C) e aumento de 10 °C, são necessários 10.000 J.",
+            "Kauã quer elevar em 10 °C a temperatura de dois recipientes com água, um com 200 mL e outro com 500 mL, ambos na mesma temperatura inicial. Pergunte qual exige mais energia; ofereça como opções 200 mL, 500 mL, a mesma energia, o de menor temperatura final e 'não dá para saber sem a potência do aquecedor'. Revele imediatamente: 500 mL.",
+            "Tainá fornece 1.000 J a duas amostras de 1 kg de materiais diferentes. Mostre uma tabela: amostra A, aumento de 2 °C; amostra B, aumento de 5 °C. Pergunte qual exigiria mais energia para subir 1 °C; resposta A, com B como alternativa tentadora por ter aquecido mais.",
+            "Marília lê duas especificações: 'peça inteira: 750 J/°C' e 'material da peça: 500 J/(kg·°C)'. Peça que identifique qual valor descreve a peça inteira e qual descreve o material; inclua como erro tentador trocar os dois porque ambos envolvem energia e temperatura.",
+            "Edson aquece 2 kg de um material com c = 500 J/(kg·°C), de 20 °C para 30 °C. Resolva passo a passo: ΔT = 10 °C, C = 2·500 = 1.000 J/°C e Q = 1.000·10 = 10.000 J."
+          ],
+          "ideas": [
+            "A capacidade térmica $C$ mede a energia necessária para elevar em 1 °C a temperatura de um objeto inteiro, em J/°C.",
+            "O calor específico $c$ mede a energia necessária para elevar em 1 °C a temperatura de 1 kg de um material, em J/(kg·°C).",
+            "A capacidade térmica de um objeto é $C=m\\cdot c$, em que $m$ é sua massa em kg.",
+            "Para um aumento $\\Delta T$, a energia necessária é $Q=m\\cdot c\\cdot\\Delta T$, com $\\Delta T$ igual à temperatura final menos a inicial."
+          ]
+        },
+        {
+          "canDo": "Estimar a temperatura final de uma mistura isolada",
+          "order": "before",
+          "title": "Temperatura final de uma mistura",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer quando o recipiente altera a troca calculada",
+          "order": "before",
+          "title": "Participação do recipiente na troca de calor",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Interpretar trechos inclinados e horizontais de uma curva",
+          "order": "before",
+          "title": "Curvas de aquecimento",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Estimar o calor total em um aquecimento com fusão",
+          "order": "before",
+          "title": "Energia em aquecimentos com mudança de estado",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Explicar a ebulição da água em diferentes altitudes",
+          "order": "before",
+          "title": "Pressão e temperatura de ebulição",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Explicar por que a evaporação pode resfriar uma superfície",
+          "order": "before",
+          "title": "Resfriamento por evaporação",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Prever o efeito do aquecimento no comprimento de uma peça",
+          "order": "before",
+          "title": "Dilatação linear de sólidos",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Comparar o isolamento oferecido por diferentes camadas",
+          "order": "after",
+          "title": "Resistência térmica de materiais",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "country": null,
+      "courseTitle": "Ciências da Natureza",
+      "exams": [],
+      "facts": [
+        "Consider pure liquid water at ordinary atmospheric pressure, with the same mass in every comparison.",
+        "Liquid water has its maximum density and minimum volume at approximately 4 °C.",
+        "Cooling liquid water from 8 °C to 4 °C decreases its volume and increases its density.",
+        "Cooling liquid water from 4 °C to 0 °C increases its volume and decreases its density, before freezing occurs.",
+        "Density is mass divided by volume, so a larger volume means a lower density when mass stays constant.",
+        "Near freezing, hydrogen bonding increasingly favors more open molecular arrangements; below approximately 4 °C, this effect outweighs ordinary thermal contraction."
+      ],
+      "goal": "Predict whether a fixed amount of liquid water expands or contracts when its temperature changes near 4 °C.",
+      "learner": "Knows that heating often makes materials expand, but has never studied water’s unusual behavior near freezing.",
+      "language": "pt",
+      "level": "intermediate",
+      "ownPictures": true,
+      "title": "Dilatação anômala da água"
+    },
+    "plan": {
+      "cases": [
+        {
+          "ends": "The level drops: it contracted",
+          "what": "Cool the water from 8 °C to 4 °C",
+          "why": "The molecules move less and stay closer together."
+        },
+        {
+          "ends": "The level rises: it expanded",
+          "what": "Keep cooling, from 4 °C to 0 °C, still liquid",
+          "why": "Open arrangements become more favored and take up more room, which outweighs the ordinary contraction."
+        },
+        {
+          "ends": "The level drops: heating made it contract",
+          "what": "Heat from 0 °C to 4 °C",
+          "why": "Heating undoes part of the open arrangements, so the molecules fit closer together."
+        },
+        {
+          "ends": "The level falls, then rises again, ending almost where it began",
+          "surprise": true,
+          "what": "Cool from 8 °C all the way to 0 °C",
+          "why": "Down to 4 °C the water contracts, and below 4 °C it expands, nearly cancelling the first change."
+        }
+      ],
+      "difference": "A mudança de temperatura acontece de um lado ou do outro de 4 °C. Acima disso, esfriar junta as moléculas; abaixo, surgem arranjos abertos que ocupam mais espaço. Um frasco de gargalo fino mostra o nível antes e depois, e um zoom mostra as moléculas juntas, espalhadas ou em rodas com um vazio no meio.",
+      "facts": [
+        "With the same mass of pure liquid water at ordinary pressure, volume is smallest and density greatest at about 4 °C.",
+        "Cooling from 8 °C to 4 °C makes the water contract.",
+        "Cooling from 4 °C to 0 °C, still liquid, makes it expand, so heating from 0 °C to 4 °C makes it contract.",
+        "Density is mass divided by volume: with the same mass, more volume means lower density.",
+        "Near freezing, hydrogen bonds increasingly favor more open arrangements; below about 4 °C this outweighs ordinary thermal contraction.",
+        "The level changes are very small and are greatly enlarged in the drawing. The molecule view is a simplified sketch."
+      ],
+      "idea": "A fixed mass of liquid water has its smallest volume near 4 °C, so moving toward 4 °C makes it contract and moving away from it makes it expand.",
+      "names": [
+        "dilatação anômala da água: entre 0 °C e 4 °C, a água líquida contrai ao ser aquecida",
+        "ligações de hidrogênio: atrações entre moléculas de água que favorecem arranjos abertos",
+        "densidade: massa dividida pelo volume; a da água é máxima perto de 4 °C"
+      ],
+      "tries": [
+        {
+          "get": "Arraste a bolinha e faça a água expandir ao esfriar, partindo de 2 °C",
+          "right": "to = 0"
+        },
+        { "get": "Aqueça a água de 0 °C até o menor volume possível", "right": "to = 4" },
+        {
+          "get": "Saia de 6 °C e termine com quase o mesmo volume em outra temperatura",
+          "right": "to = 2"
+        }
+      ]
+    },
+    "program": "const TEMPS = [0, 2, 4, 6, 8];\n// height of the level above the minimum, greatly enlarged\nconst HIGH = { 0: 56, 2: 22, 4: 0, 6: 22, 8: 50 };\nconst NECK = 62, LOW = 88, BULB = 122;\nconst ZX = 232, ZY = 84;\nconst SCALE = 208;\nconst tx = (t) => 45 + t * 30;\nconst level = (t) => LOW - HIGH[t];\n\nconst grid = (step) =>\n  Array.from({ length: 12 }, (_, i) => [ZX + ((i % 4) - 1.5) * step, ZY + (Math.floor(i / 4) - 1) * step]);\nconst ring = (cx) =>\n  Array.from({ length: 6 }, (_, i) => [cx + 27 * Math.cos((i * Math.PI) / 3), ZY + 27 * Math.sin((i * Math.PI) / 3)]);\nconst PLACES = {\n  8: grid(34),\n  6: grid(29),\n  4: grid(22),\n  2: [...ring(208), ...[0, 1, 2, 3, 4, 5].map((i) => [252 + (i % 2) * 22, ZY - 22 + Math.floor(i / 2) * 22])],\n  0: [...ring(196), ...ring(268)],\n};\nconst RINGS = { 8: [], 6: [], 4: [], 2: [208], 0: [196, 268] };\n\nconst verdict = (s) => {\n  const d = HIGH[s.to] - HIGH[s.from];\n  if (s.from === s.to) return \"?\";\n  if (Math.abs(d) <= 6) return \"quase igual\";\n  return d < 0 ? \"contraiu\" : \"expandiu\";\n};\nconst path = (s) => {\n  const step = s.to > s.from ? 2 : -2;\n  return Array.from({ length: Math.abs(s.to - s.from) / 2 }, (_, i) => s.from + (i + 1) * step);\n};\n\ntool({\n  start: { from: 8, to: 4, t: 8 },\n  cases: [\n    { from: 8, to: 4, t: 8 },\n    { from: 4, to: 0, t: 4 },\n    { from: 0, to: 4, t: 0 },\n    { from: 8, to: 0, t: 8 },\n  ],\n  tries: [\n    { from: 2, to: 2, t: 2 },\n    { from: 0, to: 0, t: 0 },\n    { from: 6, to: 6, t: 6 },\n  ],\n  moves: (s) => [\n    {\n      id: \"goal\",\n      says: \"Escolher a temperatura final\",\n      stops: TEMPS.map((to) => ({ to: { ...s, to, t: s.from }, says: `Ir até ${to} °C` })),\n    },\n  ],\n  act: {\n    label: \"Mudar temperatura\",\n    film: (s) => {\n      const steps = path(s);\n      if (!steps.length) return [{ ms: 300, t: s.to }];\n      return steps.map((t, i) => ({\n        ms: 800,\n        t,\n        sound: i === steps.length - 1 ? \"ding\" : \"pop\",\n      }));\n    },\n  },\n  result: (s) => ({ ends: s.t === s.to ? verdict(s) : \"?\", from: s.from, to: s.to }),\n  says: (s) =>\n    s.t === s.to && s.from !== s.to\n      ? `De ${s.from} °C para ${s.to} °C, o volume da água: ${verdict(s)}.`\n      : `Água líquida a ${s.from} °C. A temperatura final escolhida é ${s.to} °C.`,\n  draw: (s) => {\n    const done = s.t === s.to && s.from !== s.to;\n    const moved = s.t !== s.from;\n    const passed4 = (s.from - 4) * (s.t - 4) < 0;\n    const y = level(s.t);\n    const open = RINGS[s.t].length > 0;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <text className=\"fill-muted-foreground text-xs\" textAnchor=\"middle\" x={NECK} y={13}>\n          nível ampliado\n        </text>\n\n        <circle className=\"fill-viz-accent-soft\" cx={NECK} cy={BULB} r={28} />\n        <rect className=\"fill-viz-accent-soft\" height={BULB - 22 - y} id=\"water\" width={14} x={NECK - 7} y={y} />\n        <path\n          className=\"stroke-muted-foreground fill-none\"\n          d={`M${NECK - 8} 22 V${BULB - 27} A28 28 0 1 0 ${NECK + 8} ${BULB - 27} V22`}\n          strokeLinecap=\"round\"\n          strokeWidth={2}\n        />\n        <path\n          className=\"stroke-viz-accent\"\n          d={`M${NECK - 7} ${y} h14`}\n          id=\"top\"\n          strokeWidth={4}\n        />\n        <path\n          className=\"stroke-foreground\"\n          d={`M${NECK - 22} ${level(s.from)} h36`}\n          strokeDasharray=\"4 3\"\n          strokeWidth={1.5}\n        />\n        <text className=\"fill-muted-foreground text-[13px]\" textAnchor=\"end\" x={NECK - 25} y={level(s.from) + 4}>\n          antes\n        </text>\n        {moved && (\n          <g id=\"now\">\n            {Math.abs(y - level(s.from)) > 10 && (\n              <path\n                className=\"stroke-viz-accent fill-none\"\n                d={`M${NECK + 15} ${level(s.from)} V${y} M${NECK + 11} ${y + (y > level(s.from) ? -5 : 5)} L${NECK + 15} ${y} L${NECK + 19} ${y + (y > level(s.from) ? -5 : 5)}`}\n                strokeWidth={3}\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n              />\n            )}\n            <text className=\"fill-viz-accent-text text-[13px] font-semibold\" x={NECK + 23} y={y + 4}>\n              agora\n            </text>\n          </g>\n        )}\n        {passed4 && s.t !== 4 && (\n          <g id=\"lowest\">\n            <path className=\"stroke-muted-foreground\" d={`M${NECK + 8} ${LOW} h10`} strokeWidth={1.5} />\n            <text className=\"fill-muted-foreground text-xs\" x={NECK + 21} y={LOW + 4}>\n              4 °C\n            </text>\n          </g>\n        )}\n\n        <circle className=\"fill-background stroke-border\" cx={ZX} cy={ZY} r={81} strokeWidth={2} />\n        <path className=\"stroke-border\" d={`M${NECK + 30} ${BULB - 10} L${ZX - 76} ${ZY + 28}`} strokeDasharray=\"3 4\" strokeWidth={1.5} />\n        {RINGS[s.t].map((cx, i) => (\n          <g id={`ring-${i}`} key={i}>\n            <path\n              className=\"stroke-viz-secondary fill-none\"\n              d={`M${ring(cx).map((p) => p.join(\" \")).join(\" L\")} Z`}\n              strokeWidth={3}\n            />\n            <circle className=\"fill-viz-secondary-soft stroke-viz-secondary\" cx={cx} cy={ZY} r={13} strokeDasharray=\"3 3\" strokeWidth={1.5} />\n          </g>\n        ))}\n        {PLACES[s.t].map(([x, py], i) => (\n          <g id={`mol-${i}`} key={i} transform={`translate(${x} ${py})`}>\n            <circle className=\"fill-viz-accent\" cx={-6} cy={5} r={3.5} />\n            <circle className=\"fill-viz-accent\" cx={6} cy={5} r={3.5} />\n            <circle className=\"fill-viz-accent stroke-background\" cx={0} cy={0} r={7} strokeWidth={1} />\n            {s.t > 4 && (\n              <path\n                className=\"stroke-muted-foreground fill-none\"\n                d={s.t === 8 ? \"M-10 -6 Q-13 0 -10 5 M10 -6 Q13 0 10 5 M-14 -7 Q-18 0 -14 6\" : \"M-10 -5 Q-12 0 -10 4\"}\n                strokeLinecap=\"round\"\n                strokeWidth={1.5}\n              />\n            )}\n          </g>\n        ))}\n        <text\n          className={cn(\"text-[13px] font-semibold\", open ? \"fill-viz-secondary-text\" : \"fill-foreground\")}\n          textAnchor=\"middle\"\n          x={ZX}\n          y={178}\n        >\n          {open ? \"arranjos abertos\" : s.t === 4 ? \"moléculas juntas\" : \"moléculas agitadas\"}\n        </text>\n\n        {done && (\n          <StampAt id=\"ends\" tone={verdict(s) === \"expandiu\" ? \"secondary\" : \"plain\"} x={72} y={172}>\n            {verdict(s)}\n          </StampAt>\n        )}\n\n        <path className=\"stroke-border\" d={`M${tx(0)} ${SCALE} H${tx(8)}`} strokeLinecap=\"round\" strokeWidth={3} />\n        <path className=\"stroke-viz-accent\" d={`M${tx(s.from)} ${SCALE} L${tx(s.t)} ${SCALE}`} id=\"trail\" strokeLinecap=\"round\" strokeWidth={5} />\n        {TEMPS.map((t) => (\n          <g key={t}>\n            <circle className=\"fill-muted-foreground\" cx={tx(t)} cy={SCALE} r={3} />\n            <text\n              className={cn(\"text-[13px] tabular-nums\", t === s.t ? \"fill-foreground font-bold\" : \"fill-muted-foreground\")}\n              textAnchor=\"middle\"\n              x={tx(t)}\n              y={228}\n            >\n              {t} °C\n            </text>\n          </g>\n        ))}\n        <circle className=\"fill-background stroke-foreground\" cx={tx(s.from)} cy={SCALE} r={6} strokeWidth={2} />\n        <g id=\"goal\">\n          <rect fill=\"transparent\" height={44} width={44} x={tx(s.to) - 22} y={SCALE - 22} />\n          <circle className=\"stroke-viz-accent fill-none\" cx={tx(s.to)} cy={SCALE} r={11} strokeWidth={3} />\n        </g>\n        <circle className=\"fill-viz-accent\" cx={tx(s.t)} cy={SCALE} id=\"heat\" r={6} />\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "id": "pt-arithmetic-mean",
+    "brief": {
+      "chapterLessons": [
+        {
+          "canDo": "Calcular e interpretar uma média ponderada",
+          "order": "before",
+          "title": "Média ponderada",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Encontrar o valor central sem deixar um extremo distorcê-lo",
+          "order": "after",
+          "title": "Mediana",
+          "examples": [
+            "Em salários de R$ 2 mil, R$ 3 mil, R$ 4 mil, R$ 5 mil e R$ 26 mil, a mediana é R$ 4 mil."
+          ],
+          "ideas": [
+            "Localizar o meio dos valores ordenados e interpretar por que ele pode resistir a mudanças nos extremos."
+          ]
+        },
+        {
+          "canDo": "Identificar a opção que mais aparece nas respostas",
+          "order": "after",
+          "title": "Moda",
+          "examples": [
+            "Se azul recebe 8 votos, verde recebe 5 e vermelho recebe 2, a moda é azul."
+          ],
+          "ideas": [
+            "Comparar as contagens para identificar o valor ou a categoria que mais se repete."
+          ]
+        },
+        {
+          "canDo": "Comparar dispersões usando amplitude",
+          "order": "after",
+          "title": "Amplitude dos dados",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Interpretar o desvio padrão de dois conjuntos",
+          "order": "after",
+          "title": "Desvio padrão e variabilidade",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Comparar grupos com médias iguais e dispersões diferentes",
+          "order": "after",
+          "title": "Mesmo centro, dispersões diferentes",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "country": null,
+      "courseTitle": "Matemática",
+      "exams": [],
+      "facts": [
+        "The arithmetic mean equals the sum of the values divided by the number of values.",
+        "For equal-sized groups, equal totals imply equal arithmetic means.",
+        "The values 4, 6, and 8 have a total of 18 and a mean of 6.",
+        "Replacing 8 with 20 raises the total to 30 and the mean to 10.",
+        "The mean answers how much each observation would have if the total were shared equally; it need not be an observed value."
+      ],
+      "goal": "Recognize when an equal share of the total answers the question being asked.",
+      "learner": "Knows how to calculate a weighted average but has not considered what an ordinary average represents.",
+      "language": "pt",
+      "level": "intermediate",
+      "ownPictures": true,
+      "title": "Média aritmética"
+    },
+    "plan": {
+      "cases": [
+        {
+          "ends": "6 each.",
+          "what": "Ana has 4 stickers, Bia 6, Caio 8. They share them equally.",
+          "why": "18 stickers split among 3 people."
+        },
+        {
+          "ends": "10 each.",
+          "what": "Only Caio changes: 20 instead of 8.",
+          "why": "The total rises to 30, and Caio's extra stickers are shared by all three."
+        },
+        {
+          "ends": "6 each, the same as the first case, although nobody had 6.",
+          "surprise": true,
+          "what": "Ana has 1, Bia 2, Caio 15.",
+          "why": "The total is 18 again. Equal sharing depends on the total and the number of people, not on who held what."
+        }
+      ],
+      "difference": "O que decide a média é o total repartido em partes iguais. As figurinhas saem das pilhas altas e completam as baixas até todas ficarem na mesma altura, e o lugar de onde saíram fica tracejado. Com o mesmo total, pilhas muito diferentes chegam à mesma altura.",
+      "facts": [
+        "The arithmetic mean is the sum of the values divided by how many values there are.",
+        "Values 4, 6 and 8 total 18, so each equal share is 6.",
+        "Replacing 8 with 20 raises the total to 30 and the mean to 10, because the extra amount is shared by all three.",
+        "Groups of the same size with equal totals have equal means, however the values are spread.",
+        "The mean need not be a value anyone actually had: 1, 2 and 15 give 6."
+      ],
+      "idea": "The arithmetic mean is what each one would have if the whole total were shared equally.",
+      "names": [
+        "média aritmética: quanto cada um teria se o total fosse repartido igualmente",
+        "total: a soma de todos os valores, que não muda ao repartir"
+      ],
+      "tries": [
+        { "get": "Arraste a pilha do Caio pra cada um ficar com 8", "right": "Caio = 14" },
+        { "get": "Arraste a pilha do Caio pra média ser 5", "right": "Caio = 3" }
+      ]
+    },
+    "program": "const GROUND = 188,\n  UNIT = 7.8,\n  WIDE = 56;\nconst XS = [56, 140, 224];\nconst NAMES = [\"Ana\", \"Bia\", \"Caio\"];\nconst SETS = {\n  a: { base: [4, 6], options: [2, 8, 14, 20] },\n  b: { base: [1, 2], options: [3, 9, 15, 18] },\n  c: { base: [3, 9], options: [3, 9, 15, 18] },\n};\nconst valuesOf = (s) => [...SETS[s.set].base, s.c];\nconst totalOf = (s) => valuesOf(s).reduce((a, b) => a + b, 0);\nconst meanOf = (s) => totalOf(s) / 3;\nconst yOf = (k) => GROUND - (k + 1) * UNIT;\n\ntool({\n  start: { set: \"a\", c: 8, step: 0 },\n  cases: [\n    { set: \"a\", c: 8, step: 0 },\n    { set: \"a\", c: 20, step: 0 },\n    { set: \"b\", c: 15, step: 0 },\n  ],\n  tries: [\n    { set: \"a\", c: 2, step: 0 },\n    { set: \"c\", c: 15, step: 0 },\n  ],\n  moves: (s) => [\n    {\n      id: \"third\",\n      says: \"Quantas figurinhas o Caio tem\",\n      stops: SETS[s.set].options.map((c) => ({\n        to: { ...s, c, step: 0 },\n        says: `Caio com ${c}`,\n      })),\n    },\n  ],\n  act: {\n    label: \"Repartir igual\",\n    film: () => [{ ms: 1400, step: 1, sound: \"ding\" }],\n  },\n  result: (s) => ({ total: totalOf(s), cada: s.step ? meanOf(s) : \"?\" }),\n  says: (s) => {\n    const [a, b, c] = valuesOf(s);\n    const first = `Ana tinha ${a} figurinhas, Bia ${b} e Caio ${c}, total ${totalOf(s)}.`;\n    return s.step ? `${first} Repartindo igual, cada um fica com ${meanOf(s)}.` : first;\n  },\n  draw: (s) => {\n    const values = valuesOf(s);\n    const mean = meanOf(s);\n    const gaps = [];\n    values.forEach((v, i) => {\n      for (let k = v; k < mean; k++) gaps.push([i, k]);\n    });\n    let next = 0;\n    const blocks = [];\n    values.forEach((v, i) => {\n      for (let k = 0; k < v; k++) {\n        const moves = k >= mean;\n        const to = moves ? gaps[next++] : [i, k];\n        blocks.push({ id: `b-${i}-${k}`, from: [i, k], to, moves });\n      }\n    });\n    const handle = GROUND - s.c * UNIT;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <text className=\"fill-foreground text-base font-bold tabular-nums\" x={8} y={18}>\n          {totalOf(s)} figurinhas\n        </text>\n        {s.step > 0 && (\n          <text className=\"fill-viz-accent-text text-base font-bold tabular-nums\" id=\"share\" x={136} y={18}>\n            ÷ 3 = {mean} cada\n          </text>\n        )}\n        {s.step > 0 &&\n          blocks\n            .filter((b) => b.moves)\n            .map((b) => (\n              <rect\n                className=\"stroke-muted-foreground/60 fill-none\"\n                height={UNIT - 2}\n                id={`ghost-${b.id}`}\n                key={b.id}\n                rx={2}\n                strokeDasharray=\"3 3\"\n                strokeWidth={1}\n                width={WIDE}\n                x={XS[b.from[0]] - WIDE / 2}\n                y={yOf(b.from[1]) + 1}\n              />\n            ))}\n        {blocks.map((b) => {\n          const [i, k] = s.step ? b.to : b.from;\n          return (\n            <rect\n              className={s.step && b.moves ? \"fill-viz-accent\" : \"fill-muted-foreground/45\"}\n              height={UNIT - 1.5}\n              id={b.id}\n              key={b.id}\n              rx={2}\n              width={WIDE}\n              x={XS[i] - WIDE / 2}\n              y={yOf(k) + 0.75}\n            />\n          );\n        })}\n        <path\n          className=\"stroke-muted-foreground\"\n          d={`M20 ${GROUND} H264`}\n          strokeLinecap=\"round\"\n          strokeWidth={2}\n        />\n        {s.step > 0 && (\n          <g id=\"level\">\n            <path\n              className=\"stroke-viz-highlight\"\n              d={`M20 ${GROUND - mean * UNIT} H266`}\n              strokeDasharray=\"5 4\"\n              strokeWidth={3}\n            />\n            <text className=\"fill-viz-highlight-text text-sm font-bold\" x={274} y={GROUND - mean * UNIT + 5}>\n              média\n            </text>\n          </g>\n        )}\n        {values.map((v, i) => (\n          <g key={i}>\n            <text\n              className=\"fill-foreground text-[13px] font-semibold\"\n              textAnchor=\"middle\"\n              x={XS[i]}\n              y={GROUND + 18}\n            >\n              {NAMES[i]}\n            </text>\n            <text\n              className=\"fill-muted-foreground text-[13px] tabular-nums\"\n              textAnchor=\"middle\"\n              x={XS[i]}\n              y={GROUND + 36}\n            >\n              {s.step ? \"tinha\" : \"tem\"} {v}\n            </text>\n          </g>\n        ))}\n        <g id=\"third\">\n          <rect fill=\"transparent\" height={44} width={WIDE} x={XS[2] - WIDE / 2} y={Math.min(handle - 22, GROUND - 44)} />\n          <path\n            className=\"stroke-viz-accent\"\n            d={`M${XS[2] - WIDE / 2} ${handle} h${WIDE}`}\n            strokeLinecap=\"round\"\n            strokeWidth={4}\n          />\n          <circle\n            className=\"fill-viz-accent stroke-background\"\n            cx={XS[2] + WIDE / 2 + 8}\n            cy={handle}\n            r={9}\n            strokeWidth={2}\n          />\n        </g>\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "id": "pt-narrator",
+    "brief": {
+      "chapterLessons": [
+        {
+          "canDo": "Reconhecer limites da versão de um narrador",
+          "order": "after",
+          "title": "Narrador não confiável",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Distinguir eu lírico de autor",
+          "order": "after",
+          "title": "Eu lírico e autor",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Relacionar a forma do poema ao sentido",
+          "order": "after",
+          "title": "Versos, pausas e repetição no poema",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Explicar como o tempo reorganiza a narrativa",
+          "order": "after",
+          "title": "Tempo da história e ordem do relato",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "country": null,
+      "courseTitle": "Linguagens",
+      "exams": [],
+      "facts": [
+        "The narrator is the voice that tells the story, not necessarily the person who wrote it.",
+        "A participating narrator is a character in the story and usually refers to themselves in the first person.",
+        "An external narrator does not participate as a character and usually refers to characters in the third person.",
+        "Participation and access to information are different: an external narrator may report only observable actions or also reveal characters' thoughts and feelings.",
+        "A participating narrator can directly report their own thoughts; knowing another character's motives requires a basis beyond simply witnessing their actions.",
+        "Compare three versions of one scene: a participant sees a friend leave and wonders why; an external voice reports the departure without explaining it; an external voice reveals that the friend leaves because of fear.",
+        "Keeping the event unchanged while changing the information available can make the same departure seem unexplained or understandable; interpretations should be supported by what each version reveals."
+      ],
+      "goal": "Explain how the information available through a narrator changes the interpretation of the same event.",
+      "learner": "Reads short stories and follows their events, but has not studied how the voice telling them controls access to information.",
+      "language": "pt",
+      "level": "intermediate",
+      "ownPictures": true,
+      "title": "Narrador e ponto de vista"
+    },
+    "plan": {
+      "cases": [
+        {
+          "ends": "The balloon over Bia stays empty with a “?”: the doubt remains.",
+          "what": "Lia, a character, narrates: “Vi Bia sair. Por que ela foi embora?”",
+          "why": "Lia sees the action and knows her own doubt, but seeing does not show Bia's motive."
+        },
+        {
+          "ends": "Only the departure: no motive and nobody asking about it in the text.",
+          "what": "An outside voice narrates only what is seen: “Lia viu Bia sair da sala.”",
+          "why": "Being outside the story does not mean knowing everything; this voice reports only the action."
+        },
+        {
+          "ends": "A thought balloon shows fear inside Bia: the departure is understandable.",
+          "what": "The outside voice now reveals the feeling: “Bia saiu porque sentiu medo.”",
+          "why": "This voice has access to what Bia feels and tells the reader."
+        },
+        {
+          "ends": "A speech balloon from Bia: a character narrator now has the motive, as Bia said it.",
+          "surprise": true,
+          "what": "Lia narrates again, but Bia told her: “Tenho medo”.",
+          "why": "Lia cannot see inside Bia, but what she heard gives her a basis."
+        }
+      ],
+      "difference": "A saída é a mesma; o que muda é se o texto dá ao leitor uma base para saber o motivo. O balão sobre quem sai fica vazio, com “?”, ou mostra o medo, visto por dentro (pensamento) ou dito a quem narra (fala).",
+      "facts": [
+        "The narrator is the voice that tells the story, not necessarily the author.",
+        "A participating narrator is a character and usually says 'I'; an external narrator is not a character and usually uses the third person.",
+        "A participating narrator can report their own thoughts, but watching someone leave does not reveal that person's motive.",
+        "An external narrator may report only what can be observed, or may also reveal characters' thoughts and feelings.",
+        "A participating narrator can know another's motive when there is a basis for it, such as being told.",
+        "An interpretation should rest on what the version reveals."
+      ],
+      "idea": "The same departure reads as unexplained or understandable depending on what the narrating voice gives the reader, not only on whether the narrator is a character.",
+      "names": [
+        "narrador personagem: participa da história e costuma dizer “eu”",
+        "narrador externo: conta de fora, sem ser personagem",
+        "ponto de vista: de onde se conta e o que se pode saber dali"
+      ],
+      "tries": [
+        {
+          "get": "Faça o leitor saber do medo sem nenhum personagem narrar",
+          "right": "who: fora, info: sabe"
+        },
+        { "get": "Faça Téo narrar sem saber por que Rafa saiu", "right": "who: eu, info: ve" },
+        {
+          "get": "Faça o próprio Téo narrar e ter como saber do medo",
+          "right": "who: eu, info: sabe"
+        }
+      ]
+    },
+    "program": "const SCENES = {\n  bia: { teller: \"Lia\", goer: \"Bia\", stay: \"teal girl\", go: \"purple girl\", pro: \"ela\" },\n  rafa: { teller: \"Téo\", goer: \"Rafa\", stay: \"teal boy\", go: \"purple boy\", pro: \"ele\" },\n};\nconst linesOf = (s) => {\n  const c = SCENES[s.scene];\n  if (s.who === \"eu\")\n    return s.info === \"ve\"\n      ? [`“Vi ${c.goer} sair.`, `Por que ${c.pro} foi embora?”`]\n      : [`“${c.goer} me disse: ‘Tenho medo’.`, `E vi ${c.goer} sair.”`];\n  return s.info === \"ve\"\n    ? [`“${c.teller} viu ${c.goer} sair da sala.”`]\n    : [`“${c.goer} saiu porque sentiu medo.”`];\n};\nconst ENDS = {\n  \"eu-ve\": [\"fica a dúvida\", \"plain\"],\n  \"fora-ve\": [\"só a saída\", \"plain\"],\n  \"fora-sabe\": [\"medo revelado\", \"accent\"],\n  \"eu-sabe\": [\"medo contado\", \"secondary\"],\n};\nconst CHIPS = [\n  { key: \"who\", value: \"eu\", x: 8, words: null },\n  { key: \"who\", value: \"fora\", x: 84, words: [\"voz de\", \"fora\"] },\n  { key: \"info\", value: \"ve\", x: 173, words: [\"só o que\", \"se vê\"] },\n  { key: \"info\", value: \"sabe\", x: 249, words: [\"sabe o\", \"motivo\"] },\n];\n\ntool({\n  start: { scene: \"bia\", who: \"eu\", info: \"ve\", read: false },\n  act: { label: \"Ler o trecho\", film: () => [{ ms: 600, read: true, sound: \"pop\" }] },\n  cases: [\n    { scene: \"bia\", who: \"eu\", info: \"ve\" },\n    { scene: \"bia\", who: \"fora\", info: \"ve\" },\n    { scene: \"bia\", who: \"fora\", info: \"sabe\" },\n    { scene: \"bia\", who: \"eu\", info: \"sabe\" },\n  ],\n  tries: [\n    { scene: \"rafa\", who: \"eu\", info: \"ve\" },\n    { scene: \"rafa\", who: \"fora\", info: \"sabe\" },\n    { scene: \"rafa\", who: \"fora\", info: \"ve\" },\n  ],\n  pictures: {\n    \"teal girl\": \"girl in teal shirt, standing, facing right, full body\",\n    \"purple girl\": \"girl in purple shirt, walking right, full body\",\n    \"teal boy\": \"boy in teal shirt, standing, facing right, full body\",\n    \"purple boy\": \"boy in purple shirt, walking right, full body\",\n  },\n  moves: (s) =>\n    CHIPS.filter((c) => s[c.key] !== c.value).map((c) => ({\n      id: `${c.key}-${c.value}`,\n      says: c.words ? c.words.join(\" \") : `${SCENES[s.scene].teller} narra`,\n      to: { ...s, [c.key]: c.value },\n    })),\n  result: (s) => ({ ends: s.read ? ENDS[`${s.who}-${s.info}`][0] : \"?\" }),\n  says: (s) =>\n    `${s.who === \"eu\" ? `${SCENES[s.scene].teller} narra` : \"Uma voz de fora narra\"}: ${linesOf(s).join(\" \")} ${s.read ? `Resultado: ${ENDS[`${s.who}-${s.info}`][0]}.` : \"\"}`,\n  draw: (s) => {\n    const c = SCENES[s.scene];\n    const eu = s.who === \"eu\";\n    const knows = s.info === \"sabe\";\n    const lines = linesOf(s);\n    const [word, tone] = ENDS[`${s.who}-${s.info}`];\n    const fill = !knows\n      ? \"fill-background stroke-muted-foreground\"\n      : eu\n        ? \"fill-viz-secondary-soft stroke-viz-secondary\"\n        : \"fill-viz-accent-soft stroke-viz-accent\";\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <rect\n          className={eu ? \"fill-background stroke-viz-accent\" : \"fill-background stroke-foreground\"}\n          id=\"text\"\n          x={4}\n          y={2}\n          width={321}\n          height={42}\n          rx={12}\n          strokeWidth={2}\n        />\n        {lines.map((line, i) => (\n          <text\n            key={i}\n            className=\"fill-foreground text-sm font-semibold\"\n            textAnchor=\"middle\"\n            x={164}\n            y={(lines.length === 1 ? 28 : 19) + i * 18}\n          >\n            {line}\n          </text>\n        ))}\n        {eu && (\n          <path\n            className=\"stroke-viz-accent fill-none\"\n            id=\"voice\"\n            d=\"M48 44 V80\"\n            strokeWidth={3}\n            strokeLinecap=\"round\"\n          />\n        )}\n\n        <path className=\"stroke-muted-foreground\" d=\"M8 156 H321\" strokeWidth={2} strokeLinecap=\"round\" />\n        <Picture name=\"open door\" size={72} x={285} y={120} />\n        <Picture name={c.stay} size={72} x={48} y={119} />\n        <Picture name={c.go} size={72} x={228} y={119} />\n        <text\n          className={cn(\"text-[13px] font-semibold\", eu ? \"fill-viz-accent-text\" : \"fill-muted-foreground\")}\n          textAnchor=\"middle\"\n          x={48}\n          y={171}\n        >\n          {eu ? `${c.teller} narra` : c.teller}\n        </text>\n        <text className=\"fill-muted-foreground text-[13px]\" textAnchor=\"middle\" x={228} y={171}>\n          {c.goer}\n        </text>\n\n        {s.read && knows && eu && (\n          <path id=\"told\" className=\"stroke-viz-secondary fill-none\" d=\"M178 64 Q92 58 68 88 M77 85 L68 88 L69 78\" strokeWidth={3} strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n        )}\n        {s.read && <g id=\"bubble\" transform=\"translate(46 0)\">\n          <rect\n            className={fill}\n            x={134}\n            y={50}\n            width={96}\n            height={28}\n            rx={14}\n            strokeWidth={2}\n            strokeDasharray={knows ? undefined : \"4 4\"}\n          />\n          <text className=\"fill-foreground text-base font-bold\" textAnchor=\"middle\" x={182} y={70}>\n            {knows ? (eu ? \"“medo”\" : \"medo\") : \"?\"}\n          </text>\n          {knows && eu ? (\n            <path className=\"fill-viz-secondary\" d=\"M170 77 L181 88 L188 77 Z\" />\n          ) : (\n            <g className={fill}>\n              <circle cx={182} cy={83} r={3} strokeWidth={1.5} />\n            </g>\n          )}\n        </g>}\n        {s.read && (\n          <StampAt id=\"ends\" tone={tone} x={137} y={118}>\n            {word}\n          </StampAt>\n        )}\n\n        {CHIPS.map((chip) => {\n          const on = s[chip.key] === chip.value;\n          const words = chip.words ?? [c.teller, \"narra\"];\n          return (\n            <g id={`${chip.key}-${chip.value}`} key={`${chip.key}-${chip.value}`}>\n              <rect\n                className={on ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-background stroke-border\"}\n                x={chip.x}\n                y={180}\n                width={72}\n                height={44}\n                rx={12}\n                strokeWidth={on ? 2 : 1.5}\n              />\n              {words.map((w, i) => (\n                <text\n                  key={i}\n                  className={cn(\"text-[13px] font-semibold\", on ? \"fill-viz-accent-text\" : \"fill-muted-foreground\")}\n                  textAnchor=\"middle\"\n                  x={chip.x + 36}\n                  y={199 + i * 16}\n                >\n                  {w}\n                </text>\n              ))}\n            </g>\n          );\n        })}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "id": "pt-just-cause-dismissal",
+    "brief": {
+      "chapterLessons": [
+        {
+          "canDo": "Distinguir dispensa sem justa causa de pedido de demissão",
+          "order": "before",
+          "title": "Dispensa sem justa causa e pedido de demissão",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer falta grave do empregador",
+          "order": "after",
+          "title": "Rescisão indireta",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Distinguir acordo de dispensa unilateral",
+          "order": "after",
+          "title": "Extinção do contrato por acordo",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Identificar como o aviso-prévio afeta o término",
+          "order": "after",
+          "title": "Aviso-prévio",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer o efeito do término de um contrato a prazo",
+          "order": "after",
+          "title": "Término do contrato por prazo determinado",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "country": null,
+      "courseTitle": "Direito do Trabalho",
+      "exams": [],
+      "facts": [
+        "Under CLT Article 482, just cause is a ground for the employer to terminate the employment contract based on the employee's conduct.",
+        "CLT Article 482(a) lists 'ato de improbidade' as a ground for just cause.",
+        "CLT Article 482(h) lists 'ato de indisciplina ou de insubordinação' as a ground for just cause.",
+        "CLT Article 482(m) covers loss of the qualification or legally established requirements for practising the profession when it results from the employee's intentional conduct ('conduta dolosa').",
+        "For Article 482(m), loss of a professional qualification alone does not establish the listed ground: the loss must result from the employee's intentional conduct."
+      ],
+      "goal": "Distinguish a legally specified ground for dismissal from a situation that does not meet that ground's requirements.",
+      "learner": "Someone starting to learn employment law who does not know which employee conduct can justify dismissal for cause.",
+      "language": "pt",
+      "level": "beginner",
+      "ownPictures": true,
+      "title": "Dispensa por justa causa"
+    },
+    "plan": {
+      "cases": [
+        {
+          "ends": "All three marks are ticks: just cause fits under 482(m).",
+          "what": "A truck driver deliberately takes part in an illegal street race and loses the CNH because of it.",
+          "why": "The job requires the CNH, it was lost, and the loss came from something done on purpose."
+        },
+        {
+          "ends": "Ground (m) does not apply.",
+          "what": "The same driver takes part in the race but keeps a valid CNH.",
+          "why": "There was no loss of the qualification. This says nothing about other grounds."
+        },
+        {
+          "ends": "Ground (m) does not apply.",
+          "what": "The same driver loses the CNH after failing an eyesight exam.",
+          "why": "The CNH was lost, but not through intentional conduct."
+        },
+        {
+          "ends": "Ground (m) does not apply, even though the loss was intentional conduct's result.",
+          "surprise": true,
+          "what": "An office assistant deliberately takes part in the race and loses the CNH.",
+          "why": "This job does not require a CNH."
+        }
+      ],
+      "difference": "A justa causa da alínea m só se completa quando três respostas são sim: a profissão exige a habilitação, ela foi perdida e a perda veio de um ato intencional. O desenho mostra o trabalhador, o que aconteceu e a CNH, com as três perguntas embaixo, cada uma marcada com certo ou errado.",
+      "facts": [
+        "Just cause lets the employer end the employment contract because of the employee's conduct (CLT Article 482).",
+        "Article 482(m) covers losing the qualification or legal requirements to practise the profession, as a result of the employee's intentional conduct ('conduta dolosa').",
+        "Losing the qualification alone is not enough: the loss must result from intentional conduct.",
+        "Intentional conduct without any loss of the qualification does not meet ground (m).",
+        "The qualification must be one the profession requires: a driver needs a CNH, an office assistant's job in these examples does not.",
+        "Failing this ground does not decide whether another ground of Article 482 applies, such as improbity (a) or indiscipline and insubordination (h)."
+      ],
+      "idea": "A legal ground for just cause applies only when all its requirements are met: for CLT 482(m), losing a licence the job requires, because of the employee's intentional conduct.",
+      "names": [
+        "justa causa: dispensa motivada por uma conduta do empregado prevista em lei",
+        "artigo 482 da CLT: onde estão listados motivos de justa causa",
+        "dolo: intenção de praticar o ato",
+        "alínea m: perda da habilitação da profissão por conduta dolosa"
+      ],
+      "tries": [
+        {
+          "get": "Toque em “cabe” ou “não cabe” para a motorista de ônibus e confira",
+          "right": "{chosen:cabe}"
+        },
+        {
+          "get": "Toque em “cabe” ou “não cabe” para o motoboy e confira",
+          "right": "{chosen:não cabe}"
+        },
+        {
+          "get": "Toque em “cabe” ou “não cabe” para a recepção e confira",
+          "right": "{chosen:não cabe}"
+        }
+      ]
+    },
+    "program": "const PEOPLE = {\n  driver: { name: \"motorista\", pic: \"teal truck driver\", needs: true },\n  office: { name: \"auxiliar de escritório\", pic: \"teal office worker\", needs: false },\n  bus: { name: \"motorista de ônibus\", pic: \"teal bus driver\", needs: true },\n  moto: { name: \"motoboy\", pic: \"teal motorcycle courier\", needs: true },\n  reception: { name: \"recepção\", pic: \"teal office worker\", needs: false },\n};\nconst EVENTS = {\n  race: { name: \"fez um racha\", pic: \"car\", lost: true, intent: true },\n  kept: { name: \"fez um racha\", pic: \"car\", lost: false, intent: true },\n  exam: { name: \"problema de vista\", pic: \"eyeglasses\", lost: true, intent: false },\n};\nconst fits = (s) => PEOPLE[s.who].needs && EVENTS[s.event].lost && EVENTS[s.event].intent;\nconst answer = (s) => (fits(s) ? \"cabe\" : \"não cabe\");\nconst ROWS = [104, 132, 160];\nconst LOW = 205;\n\ntool({\n  start: { who: \"driver\", event: \"race\", ask: false, pick: \"\", step: 0 },\n  cases: [\n    { who: \"driver\", event: \"race\" },\n    { who: \"driver\", event: \"kept\" },\n    { who: \"driver\", event: \"exam\" },\n    { who: \"office\", event: \"race\" },\n  ],\n  tries: [\n    { who: \"bus\", event: \"race\", ask: true },\n    { who: \"moto\", event: \"exam\", ask: true },\n    { who: \"reception\", event: \"race\", ask: true },\n  ],\n  pictures: {\n    \"teal truck driver\": \"truck driver, teal shirt, cap, standing, front view\",\n    \"teal office worker\": \"office worker, teal shirt, holding folder, standing\",\n    \"teal bus driver\": \"woman bus driver, teal uniform, standing, front view\",\n    \"teal motorcycle courier\": \"motorcycle courier, teal jacket, helmet, standing\",\n  },\n  moves: (s) =>\n    s.ask\n      ? [\n          { id: \"yes\", says: \"Escolher que cabe\", to: { ...s, pick: \"cabe\", step: 0 } },\n          { id: \"no\", says: \"Escolher que não cabe\", to: { ...s, pick: \"não cabe\", step: 0 } },\n        ]\n      : [],\n  act: {\n    label: \"Conferir a lei\",\n    film: (s) =>\n      s.ask && !s.pick\n        ? [{ ms: 300, step: 0 }]\n        : [\n            { ms: 700, step: 1, sound: \"click\" },\n            { ms: 800, step: 2, sound: \"click\" },\n            { ms: 800, step: 3, sound: \"click\" },\n            { ms: 700, step: 4, sound: fits(s) ? \"ding\" : \"pop\" },\n          ],\n  },\n  result: (s) => ({\n    fits: s.step === 4 ? answer(s) : \"?\",\n    chosen: s.pick,\n    correct: s.pick ? s.pick === answer(s) : true,\n  }),\n  says: (s) => {\n    const p = PEOPLE[s.who],\n      e = EVENTS[s.event];\n    const base = `${p.name}: ${e.name}, CNH ${e.lost ? \"perdida\" : \"válida\"}.`;\n    return s.step === 4\n      ? `${base} Pela alínea m, ${answer(s)} justa causa.${s.pick ? (s.pick === answer(s) ? \" Você acertou.\" : \" Sua escolha não confere.\") : \"\"}`\n      : base;\n  },\n  draw: (s) => {\n    const p = PEOPLE[s.who],\n      e = EVENTS[s.event];\n    const rows = [\n      { q: \"O trabalho exige CNH?\", ok: p.needs },\n      { q: \"Perdeu a CNH?\", ok: e.lost },\n      { q: \"A perda foi de propósito (dolo)?\", ok: e.lost ? e.intent : null },\n    ];\n    const done = s.step === 4;\n    const Button = ({ id, x, word }) => {\n      const on = s.pick === word;\n      return (\n        <g id={id}>\n          <rect\n            className={on ? \"fill-background stroke-foreground\" : \"fill-background stroke-border\"}\n            height={44}\n            rx={12}\n            strokeWidth={on ? 2.5 : 1.5}\n            width={112}\n            x={x}\n            y={LOW - 24}\n          />\n          <text\n            className=\"fill-foreground text-sm font-semibold\"\n            textAnchor=\"middle\"\n            x={x + 56}\n            y={LOW + 3}\n          >\n            {word}\n          </text>\n          {on && done && (\n            <g id=\"mark\">\n              <circle className={word === answer(s) ? \"fill-viz-accent\" : \"fill-viz-highlight\"} cx={x + 108} cy={LOW - 20} r={10} />\n              <path\n                className=\"stroke-background fill-none\"\n                d={word === answer(s) ? `M${x + 103} ${LOW - 20} l4 4 l6 -7` : `M${x + 104} ${LOW - 24} l8 8 m0 -8 l-8 8`}\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n                strokeWidth={2.5}\n              />\n            </g>\n          )}\n        </g>\n      );\n    };\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <Picture name={p.pic} size={64} x={68} y={34} />\n        <text\n          className=\"fill-foreground text-[13px] font-semibold\"\n          textAnchor=\"middle\"\n          x={68}\n          y={79}\n        >\n          {p.name}\n        </text>\n        <Picture name={e.pic} size={48} x={176} y={36} />\n        <path\n          className=\"stroke-muted-foreground fill-none\"\n          d=\"M214 34 H238 M232 28 L238 34 L232 40\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          strokeWidth={2}\n        />\n        <text className=\"fill-foreground text-[13px]\" textAnchor=\"middle\" x={176} y={79}>\n          {e.name}\n        </text>\n        <Picture faded={e.lost} gray={e.lost} name=\"identity card\" size={48} x={280} y={34} />\n        {e.lost && (\n          <g id=\"lost\">\n            <rect\n              className=\"stroke-viz-highlight fill-none\"\n              height={46}\n              rx={8}\n              strokeDasharray=\"4 4\"\n              strokeWidth={2}\n              width={58}\n              x={251}\n              y={11}\n            />\n          </g>\n        )}\n        <text\n          className={cn(\n            \"text-[13px] font-semibold\",\n            e.lost ? \"fill-viz-highlight-text\" : \"fill-foreground\",\n          )}\n          textAnchor=\"middle\"\n          x={280}\n          y={79}\n        >\n          {e.lost ? \"CNH perdida\" : \"CNH válida\"}\n        </text>\n\n        {rows.map((row, i) => {\n          const y = ROWS[i];\n          const seen = s.step > i;\n          return (\n            <g id={`row-${i}`} key={i}>\n              <path className=\"stroke-border\" d={`M16 ${y - 14} H313`} strokeWidth={1} />\n              {seen && row.ok === false && (\n                <rect className=\"fill-viz-highlight-soft stroke-viz-highlight\" height={26} rx={13} strokeWidth={2} width={301} x={16} y={y - 13} />\n              )}\n              <circle\n                className={\n                  !seen || row.ok === null\n                    ? \"fill-muted-foreground/20\"\n                    : row.ok\n                      ? \"fill-viz-accent\"\n                      : \"fill-viz-highlight\"\n                }\n                cx={30}\n                cy={y}\n                r={10}\n              />\n              {seen && row.ok !== null ? (\n                <path\n                  className=\"stroke-background fill-none\"\n                  d={row.ok ? `M25 ${y} l4 4 l7 -8` : `M26 ${y - 4} l8 8 m0 -8 l-8 8`}\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                  strokeWidth={2.5}\n                />\n              ) : (\n                <text\n                  className=\"fill-muted-foreground text-[13px] font-bold\"\n                  textAnchor=\"middle\"\n                  x={30}\n                  y={y + 5}\n                >\n                  {seen ? \"–\" : \"?\"}\n                </text>\n              )}\n              <text className=\"fill-foreground text-[13px]\" x={50} y={y + 5}>\n                {row.q}\n              </text>\n            </g>\n          );\n        })}\n\n        {s.ask && (\n          <g>\n            <Button id=\"yes\" x={44} word=\"cabe\" />\n            <Button id=\"no\" x={173} word=\"não cabe\" />\n          </g>\n        )}\n        {!s.ask && done && (\n          <StampAt id=\"ends\" tone={fits(s) ? \"accent\" : \"plain\"} x={164} y={LOW}>\n            {fits(s) ? \"cabe justa causa\" : \"não pela alínea m\"}\n          </StampAt>\n        )}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "id": "pt-collective-action",
+    "brief": {
+      "chapterLessons": [
+        {
+          "canDo": "Identificar organizações da sociedade civil",
+          "order": "before",
+          "title": "Sociedade civil organizada",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Distinguir movimento social de protesto isolado",
+          "order": "after",
+          "title": "Movimentos sociais",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Explicar como um tema ganha atenção pública",
+          "order": "after",
+          "title": "Meios de comunicação e agenda pública",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Julgar o alcance de uma pesquisa de opinião",
+          "order": "after",
+          "title": "Pesquisas de opinião pública",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Verificar uma afirmação política antes de divulgá-la",
+          "order": "after",
+          "title": "Desinformação no debate político",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "country": null,
+      "courseTitle": "Ciência Política",
+      "exams": [],
+      "facts": [
+        "A collective action problem can arise when achieving a shared benefit requires individual contributions of time, effort, or money.",
+        "When people can receive the benefit without contributing, each person has an incentive to let others bear the cost.",
+        "Wanting the shared benefit does not necessarily mean being willing to contribute to producing it.",
+        "Consider four neighbors who each choose whether to contribute one hour to clearing a shared drain; at least three contributions are needed, and a cleared drain benefits all four.",
+        "If all four contribute, the drain is cleared; if three contribute, it is still cleared and the fourth benefits without contributing.",
+        "If only two contribute, the drain is not cleared under the example's rule, even though all four want it cleared.",
+        "The problem is a tension between individual incentives and a shared outcome, not necessarily disagreement about the goal."
+      ],
+      "goal": "Recognize when relying on other people's contributions puts a shared benefit at risk.",
+      "learner": "Has seen neighbors want the same improvement but has never studied why shared efforts can fail.",
+      "language": "pt",
+      "level": "beginner",
+      "ownPictures": true,
+      "title": "Problema da ação coletiva"
+    },
+    "plan": {
+      "cases": [
+        {
+          "ends": "The drain is cleared and all four houses stay dry",
+          "what": "All four neighbors go; three hours are needed",
+          "why": "Four hours arrive, more than the three needed."
+        },
+        {
+          "ends": "The drain is still cleared, and the one who stayed is dry too",
+          "what": "One neighbor stays home",
+          "why": "Three hours are enough, and the clear drain serves every house. That makes staying home tempting."
+        },
+        {
+          "ends": "One blockage remains and all four houses flood, including those who worked",
+          "what": "Two neighbors stay home",
+          "why": "Only two of the three needed hours arrive."
+        },
+        {
+          "ends": "Nothing is cleared and all four houses flood",
+          "surprise": true,
+          "what": "All four want it cleared, but each counts on the other three and stays home",
+          "why": "Staying home seemed harmless if the others went, but everyone reasoned the same way. Wanting the result produced no hours."
+        }
+      ],
+      "difference": "O que muda o final é quantas horas chegam ao ralo, contra as três necessárias. Cada vizinho que vai tira um dos três entupimentos; se sobrar um, a água da chuva volta e alcança as quatro casas, e se não sobrar nenhum, ela passa e todas ficam secas, inclusive a de quem não foi.",
+      "facts": [
+        "Four neighbors each choose whether to give one hour to clearing a shared drain, and all four want it cleared.",
+        "In this example at least three hours of contribution are needed to clear it.",
+        "A cleared drain benefits all four, including anyone who did not contribute.",
+        "Because the benefit reaches non-contributors, each person has an incentive to let others bear the cost.",
+        "Wanting the benefit is not the same as being willing to contribute to it.",
+        "The problem is a tension between individual incentives and a shared outcome, not necessarily disagreement about the goal."
+      ],
+      "idea": "A shared benefit that depends on individual effort is at risk when people who would enjoy it anyway count on others to do the work.",
+      "names": [
+        "problema da ação coletiva: todos querem o resultado, mas cada um pode preferir que os outros paguem o custo",
+        "carona: aproveitar o benefício sem contribuir"
+      ],
+      "tries": [
+        {
+          "get": "Agora o ralo pede 2 horas: limpe com o mínimo de vizinhos",
+          "right": "exactly two neighbors go"
+        },
+        {
+          "get": "Agora o ralo pede 4 horas: escolha quem vai para não alagar",
+          "right": "all four go"
+        },
+        {
+          "get": "O ralo pede 3 horas: deixe o máximo de gente em casa sem alagar",
+          "right": "exactly one neighbor stays"
+        }
+      ]
+    },
+    "program": "const KEYS = [\"a\", \"b\", \"c\", \"d\"];\nconst XS = [47, 125, 203, 281];\nconst FLOOR = 176;\nconst hoursOf = (s) => KEYS.filter((k) => s[k]).length;\nconst wordOf = (s) => {\n  const h = hoursOf(s);\n  if (h >= s.need) return h === 4 ? \"todas secas\" : `${4 - h} de carona`;\n  return h === 0 ? \"ninguém foi\" : \"alagou as 4\";\n};\n\ntool({\n  start: { a: true, b: true, c: true, d: true, need: 3, step: 0 },\n  cases: [\n    { a: true, b: true, c: true, d: true, need: 3, step: 0 },\n    { a: true, b: true, c: true, d: false, need: 3, step: 0 },\n    { a: true, b: true, c: false, d: false, need: 3, step: 0 },\n    { a: false, b: false, c: false, d: false, need: 3, step: 0 },\n  ],\n  tries: [\n    { a: false, b: false, c: false, d: false, need: 2, step: 0 },\n    { a: true, b: true, c: false, d: false, need: 4, step: 0 },\n    { a: true, b: true, c: true, d: true, need: 3, step: 0 },\n  ],\n  moves: (s) =>\n    KEYS.map((k, i) => ({\n      id: `n-${k}`,\n      says: `Vizinho ${i + 1}: ${s[k] ? \"ficar em casa\" : \"dar 1 hora\"}`,\n      to: { ...s, [k]: !s[k], step: 0 },\n    })),\n  act: {\n    label: \"Limpar e chover\",\n    film: (s) => [\n      ...(s.step ? [{ ms: 200, step: 0 }] : []),\n      { ms: 900, step: 1, sound: \"pop\" },\n      { ms: 1300, step: 2, sound: hoursOf(s) >= s.need ? \"ding\" : \"thud\" },\n    ],\n  },\n  result: (s) => ({\n    hours: hoursOf(s),\n    clear: s.step === 2 ? hoursOf(s) >= s.need : \"?\",\n    ends: s.step === 2 ? wordOf(s) : \"?\",\n  }),\n  says: (s) => {\n    const h = hoursOf(s);\n    const base = `${h} de 4 vizinhos dão uma hora; o ralo precisa de ${s.need}.`;\n    if (s.step < 2) return base;\n    return `${base} ${h >= s.need ? \"O ralo fica limpo e as quatro casas ficam secas.\" : \"O ralo segue entupido e as quatro casas alagam.\"}`;\n  },\n  draw: (s) => {\n    const h = hoursOf(s);\n    const clear = h >= s.need;\n    const rained = s.step === 2;\n    const flood = rained && !clear;\n    const flow = rained && clear;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        {KEYS.map((k, i) => (\n          <g id={`n-${k}`} key={k}>\n            <rect\n              className={\n                s[k] ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-background stroke-border\"\n              }\n              height={72}\n              rx={12}\n              strokeWidth={s[k] ? 2 : 1.5}\n              width={66}\n              x={XS[i] - 33}\n              y={6}\n            />\n            <Picture gray={!s[k]} name=\"person\" size={30} x={XS[i]} y={24} />\n            {s[k] && s.step > 0 && (\n              <rect\n                className=\"stroke-viz-accent fill-none\"\n                height={18}\n                rx={9}\n                strokeDasharray=\"3 3\"\n                strokeWidth={1.5}\n                width={40}\n                x={XS[i] - 20}\n                y={56}\n              />\n            )}\n            <text\n              className={cn(\n                \"text-[13px] font-semibold\",\n                s[k] ? \"fill-viz-accent-text\" : \"fill-muted-foreground\",\n              )}\n              textAnchor=\"middle\"\n              x={XS[i]}\n              y={51}\n            >\n              {s[k] ? \"vai\" : \"fica\"}\n            </text>\n          </g>\n        ))}\n        {XS.map((x) => (\n          <Picture key={x} name=\"house\" size={44} x={x} y={101} />\n        ))}\n        <path\n          className=\"stroke-muted-foreground fill-none\"\n          d={`M8 124 H321 M8 134 V${FLOOR} H321 V134`}\n          strokeLinecap=\"round\"\n          strokeWidth={2}\n        />\n        <rect\n          className={flood ? \"fill-viz-highlight/35\" : \"fill-viz-accent/45\"}\n          height={flood ? FLOOR - 105 : flow ? 16 : 0}\n          id=\"water\"\n          width={311}\n          x={9}\n          y={flood ? 104 : FLOOR - 17}\n        />\n        {flow && (\n          <path\n            className=\"stroke-viz-accent fill-none\"\n            d=\"M270 168 H308 M300 162 L308 168 L300 174\"\n            id=\"flow\"\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n            strokeWidth={3}\n          />\n        )}\n        {Array.from({ length: s.need }, (_, i) => {\n          const x = 164 + (i - (s.need - 1) / 2) * 60;\n          const gone = s.step > 0 && i < h;\n          return gone ? (\n            <g id={`clog-${i}`} key={i}>\n              <path\n                className=\"stroke-muted-foreground fill-none\"\n                d={`M${x - 22} ${FLOOR - 1} Q${x - 22} 154 ${x - 9} 154 Q${x} 136 ${x + 10} 152 Q${x + 22} 152 ${x + 22} ${FLOOR - 1}`}\n                strokeDasharray=\"4 4\"\n                strokeWidth={1.5}\n              />\n            </g>\n          ) : (\n            <g id={`clog-${i}`} key={i}>\n              <path\n                className=\"fill-viz-highlight\"\n                d={`M${x - 22} ${FLOOR - 1} Q${x - 22} 154 ${x - 9} 154 Q${x} 136 ${x + 10} 152 Q${x + 22} 152 ${x + 22} ${FLOOR - 1} Z`}\n              />\n              <Picture name=\"leaf\" size={24} x={x} y={159} />\n            </g>\n          );\n        })}\n        <text\n          className=\"fill-foreground text-sm font-semibold\"\n          textAnchor=\"middle\"\n          x={s.step === 2 ? 84 : 164}\n          y={208}\n        >\n          precisa de {s.need} horas\n        </text>\n        <text className=\"fill-muted-foreground text-[13px]\" x={16} y={150}>\n          ralo\n        </text>\n        {rained &&\n          [86, 164, 242].map((x) => (\n            <path\n              className=\"stroke-muted-foreground fill-none\"\n              d={`M${x + 3} 86 l-3 9 M${x - 3} 102 l-3 9`}\n              id={`rain-${x}`}\n              key={x}\n              strokeLinecap=\"round\"\n              strokeWidth={2}\n            />\n          ))}\n        {KEYS.map((k, i) => {\n          const order = KEYS.slice(0, i).filter((j) => s[j]).length;\n          const moved = s[k] && s.step > 0 && order < s.need;\n          const px = moved ? 164 + (order - (s.need - 1) / 2) * 60 : XS[i];\n          const py = moved ? 163 : 65;\n          return (\n            <g\n              className=\"pointer-events-none\"\n              id={`hour-${k}`}\n              key={k}\n              transform={`translate(${px} ${py})`}\n            >\n              <rect\n                className={s[k] ? \"fill-viz-accent\" : \"fill-muted-foreground/20\"}\n                height={18}\n                rx={9}\n                width={40}\n                x={-20}\n                y={-9}\n              />\n              <text\n                className={cn(\n                  \"text-[13px] font-bold\",\n                  s[k] ? \"fill-background\" : \"fill-muted-foreground\",\n                )}\n                textAnchor=\"middle\"\n                y={4.5}\n              >\n                1 h\n              </text>\n            </g>\n          );\n        })}\n        {rained && (\n          <StampAt id=\"ends\" tone={clear ? \"accent\" : \"highlight\"} x={244} y={204}>\n            {wordOf(s)}\n          </StampAt>\n        )}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": []
+  },
+  {
+    "id": "en-wave-interference",
+    "brief": {
+      "chapterLessons": [
+        {
+          "order": "before",
+          "title": "Wavelength, frequency and speed",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "country": null,
+      "courseTitle": "Quantum physics from scratch",
+      "exams": [],
+      "facts": [
+        "Interference is the combined effect of waves overlapping in the same place.",
+        "For sound, a wave represents pressure changes above and below the surrounding air pressure; these changes can be positive or negative.",
+        "At each place and instant, add the signed pressure changes of the overlapping sound waves to find the resulting pressure change.",
+        "For two waves with the same frequency, aligned peaks and aligned troughs reinforce each other; equal amplitudes produce a resulting wave with twice either amplitude.",
+        "For two waves with the same frequency, peaks aligned with troughs oppose each other; equal amplitudes cancel ideally, while unequal amplitudes leave a smaller wave.",
+        "Noise-canceling headphones produce sound designed to oppose incoming noise at the ear. Cancellation is imperfect because matching the noise there is difficult, especially when it changes rapidly."
+      ],
+      "goal": "Tell whether two overlapping sound waves reinforce each other, cancel, or leave a smaller sound.",
+      "learner": "Knows wavelength, frequency, and wave speed but has not learned how overlapping waves combine.",
+      "language": "en",
+      "level": "intermediate",
+      "ownPictures": true,
+      "title": "When waves meet"
+    },
+    "plan": {
+      "cases": [
+        {
+          "ends": "The sum is twice as big as A alone",
+          "what": "A and B have the same frequency and size, with peaks on peaks",
+          "why": "At every place both pressure changes have the same sign and size, so they build on each other."
+        },
+        {
+          "ends": "The sum is a flat line: ideal cancellation",
+          "what": "Only B's position changes: half a wavelength later",
+          "why": "Every positive change meets an equal negative one, and they add to zero."
+        },
+        {
+          "ends": "A smaller wave is left, half the size of A",
+          "what": "Still half a wavelength later, but B is now half the size",
+          "why": "B takes away only half of each of A's pressure changes."
+        },
+        {
+          "ends": "The sum is twice as big again",
+          "surprise": true,
+          "what": "B at full size, slid even farther: one whole wavelength later",
+          "why": "One whole wavelength brings B's peaks back onto A's peaks. What matters is how they line up, not how far B was slid."
+        }
+      ],
+      "difference": "Whether B pushes the same way as A or the opposite way at the same place and instant. A dashed probe line crosses both waves, and their signed arrows are stacked tip to tail on the sum, so they either build up or take each other back.",
+      "facts": [
+        "A sound wave is pressure going above (positive) and below (negative) the surrounding air pressure.",
+        "Where sound waves overlap, their signed pressure changes add at each place and instant.",
+        "With the same frequency, peaks on peaks and troughs on troughs reinforce; equal sizes give twice the size.",
+        "Peaks on troughs oppose: equal sizes cancel ideally, and unequal sizes leave a smaller wave.",
+        "Sliding a steady wave by one whole wavelength puts its peaks back on peaks.",
+        "Noise-canceling headphones make sound that opposes noise at the ear, but the match is imperfect, especially when the noise changes quickly."
+      ],
+      "idea": "Overlapping sound waves add their pressure changes, sign included, point by point, so they can reinforce, cancel or leave a smaller wave.",
+      "names": [
+        "interference: the combined effect of waves overlapping in the same place",
+        "constructive interference: waves reinforcing each other",
+        "destructive interference: waves opposing each other"
+      ],
+      "tries": [
+        {
+          "get": "Slide wave B to cancel the sound",
+          "right": "half a wavelength later, full size"
+        },
+        {
+          "get": "Slide wave B to leave a sound smaller than A",
+          "right": "half a wavelength later, half size"
+        },
+        {
+          "get": "Slide wave B to make the biggest sound this small B can",
+          "right": "in step or one wavelength later, half size"
+        }
+      ]
+    },
+    "program": "const X0 = 68,\n  X1 = 260,\n  W = 92,\n  PX = 136,\n  UNIT = 18;\nconst AY = 26,\n  BY = 82,\n  SY = 142;\nconst SHIFTS = [0, 1, 2, 3, 4];\nconst LATER = [\"in step\", \"¼ wave later\", \"½ wave later\", \"¾ wave later\", \"1 wave later\"];\nconst sizeOf = (s) => (s.half ? 0.5 : 1);\nconst waveA = (x) => Math.cos((2 * Math.PI * (x - PX)) / W);\nconst waveB = (s, x) => sizeOf(s) * Math.cos((2 * Math.PI * (x - PX)) / W - (s.shift * Math.PI) / 2);\nconst path = (y, f) =>\n  Array.from({ length: 49 }, (_, i) => {\n    const x = X0 + i * 4;\n    return `${i ? \"L\" : \"M\"}${x} ${(y - f(x) * UNIT).toFixed(1)}`;\n  }).join(\" \");\nconst total = (s) => {\n  const b = sizeOf(s);\n  const r = Math.sqrt(Math.max(0, 1 + b * b + 2 * b * Math.cos((s.shift * Math.PI) / 2)));\n  return Math.round(r * 10) / 10;\n};\nconst wordOf = (s) => {\n  const r = total(s);\n  if (r === 0) return \"cancel\";\n  if (r < 1) return \"smaller sound\";\n  return s.shift % 4 === 0 ? \"reinforce\" : \"partly add\";\n};\n\nconst Arrow = ({ id, x, from, to, color }) => {\n  const d = to < from ? 1 : -1;\n  const flat = Math.abs(to - from) < 2;\n  const line = flat\n    ? `M${x - 4} ${from} H${x + 4}`\n    : `M${x} ${from} V${to} M${x - 4} ${to + 5 * d} L${x} ${to} L${x + 4} ${to + 5 * d}`;\n  return (\n    <g>\n      <path id={`${id}-halo`} className=\"fill-none stroke-background\" d={line} strokeWidth={7} strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n      <path id={id} className={cn(\"fill-none\", color)} d={line} strokeWidth={3.5} strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n    </g>\n  );\n};\n\ntool({\n  start: { shift: 0, half: false, step: 0 },\n  cases: [\n    { shift: 0, half: false, step: 0 },\n    { shift: 2, half: false, step: 0 },\n    { shift: 2, half: true, step: 0 },\n    { shift: 4, half: false, step: 0 },\n  ],\n  tries: [\n    { shift: 0, half: false, step: 0 },\n    { shift: 0, half: true, step: 0 },\n    { shift: 2, half: true, step: 0 },\n  ],\n  moves: (s) => [\n    {\n      id: \"slide\",\n      says: \"Slide wave B\",\n      stops: SHIFTS.map((shift) => ({ to: { ...s, shift, step: 0 }, says: LATER[shift] })),\n    },\n    {\n      id: \"size\",\n      says: s.half ? \"Make B full size\" : \"Make B half size\",\n      to: { ...s, half: !s.half, step: 0 },\n    },\n  ],\n  act: {\n    label: \"Add the waves\",\n    film: (s) => [\n      { ms: 900, step: 1, sound: \"click\" },\n      { ms: 1100, step: 2, sound: total(s) === 0 ? \"pop\" : \"ding\" },\n    ],\n  },\n  result: (s) => ({\n    size: s.step === 2 ? total(s) : \"?\",\n    outcome: s.step === 2 ? wordOf(s) : \"?\",\n  }),\n  says: (s) =>\n    `Sound A and sound B, ${s.half ? \"half\" : \"the same\"} size, B ${LATER[s.shift]}.${s.step === 2 ? ` Together: ${total(s)} times the size of A, ${wordOf(s)}.` : \"\"}`,\n  draw: (s) => {\n    const b = sizeOf(s);\n    const a = waveA(PX);\n    const bp = waveB(s, PX);\n    const crest = PX + (s.shift * W) / 4;\n    const aTip = SY - a * UNIT;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        {(s.step > 0 ? [AY, BY, SY] : [AY, BY]).map((y) => (\n          <path key={y} className=\"stroke-border\" d={`M${X0} ${y} H${X1}`} strokeWidth={1} />\n        ))}\n        <path\n          className=\"stroke-muted-foreground\"\n          d={`M${PX} 4 V180`}\n          strokeDasharray=\"3 4\"\n          strokeWidth={1.5}\n        />\n        <path\n          id=\"wave-a\"\n          className=\"stroke-viz-accent fill-none\"\n          d={path(AY, waveA)}\n          strokeWidth={3}\n          strokeLinecap=\"round\"\n        />\n        <path\n          id=\"wave-b\"\n          className=\"stroke-viz-secondary fill-none\"\n          d={path(BY, (x) => waveB(s, x))}\n          strokeWidth={3}\n          strokeLinecap=\"round\"\n        />\n        <Arrow id=\"a-top\" x={PX} from={AY} to={AY - a * UNIT} color=\"stroke-viz-accent\" />\n        <Arrow id=\"b-top\" x={PX} from={BY} to={BY - bp * UNIT} color=\"stroke-viz-secondary\" />\n\n        <text className=\"fill-viz-accent-text text-[13px] font-semibold\" x={4} y={AY + 5}>\n          sound A\n        </text>\n        <text className=\"fill-viz-secondary-text text-[13px] font-semibold\" x={4} y={BY + 5}>\n          sound B\n        </text>\n        <text className=\"fill-foreground text-[13px] font-semibold\" x={4} y={SY + 5}>\n          together\n        </text>\n\n        {s.shift > 0 && (\n          <path\n            id=\"moved\"\n            className=\"stroke-viz-secondary fill-none\"\n            d={`M${PX} 55 H${crest} M${PX} 51 v8 M${crest} 51 v8`}\n            strokeWidth={1.5}\n          />\n        )}\n        <text\n          className=\"fill-viz-secondary-text text-[13px]\"\n          textAnchor=\"end\"\n          x={327}\n          y={54}\n        >\n          {LATER[s.shift]}\n        </text>\n        <g id=\"slide\">\n          <rect fill=\"transparent\" x={crest - 22} y={BY - b * UNIT - 22} width={44} height={44} />\n          <circle\n            className=\"fill-transparent stroke-viz-secondary\"\n            cx={crest}\n            cy={BY - b * UNIT}\n            r={9}\n            strokeWidth={2.5}\n          />\n        </g>\n\n        <path\n          className=\"stroke-viz-accent fill-none\"\n          d={`M${X0} ${SY - UNIT} H${X1} M${X0} ${SY + UNIT} H${X1}`}\n          strokeDasharray=\"2 5\"\n          strokeWidth={1.5}\n        />\n        <text className=\"fill-viz-accent-text text-xs\" textAnchor=\"end\" x={327} y={SY - UNIT + 4}>\n          A size\n        </text>\n        {s.step === 2 ? (\n          <path\n            id=\"sum\"\n            className=\"stroke-foreground fill-none\"\n            d={path(SY, (x) => waveA(x) + waveB(s, x))}\n            strokeWidth={4}\n            strokeLinecap=\"round\"\n          />\n        ) : (\n          s.step === 0 && (\n            <text className=\"fill-muted-foreground text-xl font-bold\" textAnchor=\"middle\" x={200} y={SY + 7}>\n              ?\n            </text>\n          )\n        )}\n        {s.step > 0 && (\n          <g id=\"stack\">\n            <Arrow id=\"a-sum\" x={PX - 4} from={SY} to={aTip} color=\"stroke-viz-accent\" />\n            <Arrow id=\"b-sum\" x={PX + 5} from={aTip} to={aTip - bp * UNIT} color=\"stroke-viz-secondary\" />\n          </g>\n        )}\n        {s.step === 2 && (\n          <text id=\"times\" className=\"fill-foreground text-lg font-bold\" textAnchor=\"middle\" x={306} y={SY + 14}>\n            {total(s) === 0 ? \"0\" : `${total(s)}×`}\n          </text>\n        )}\n\n        <g id=\"size\">\n          <rect className=\"fill-background stroke-border\" x={6} y={182} width={104} height={44} rx={12} strokeWidth={1.5} />\n          <text className=\"fill-viz-secondary-text text-[13px] font-semibold\" textAnchor=\"middle\" x={58} y={209}>\n            B: {s.half ? \"half size\" : \"full size\"}\n          </text>\n        </g>\n        {s.step === 2 && (\n          <StampAt id=\"ends\" tone={wordOf(s) === \"reinforce\" ? \"accent\" : \"plain\"} x={222} y={205}>\n            {wordOf(s)}\n          </StampAt>\n        )}\n      </svg>\n    );\n  },\n});",
+    "usedSituations": [
+      "Two speakers play the same steady note. At one spot, each crest from one speaker arrives together with a trough from the other. What do you hear there?",
+      "Where two waves cancel each other out, their energy is destroyed."
+    ]
+  }
+]
