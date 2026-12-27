@@ -92,6 +92,10 @@ function openGoal({
     );
 }
 
+function useStartState(initial: Parameters<typeof getInitialState>[0]) {
+  return useState<StartState>(() => getInitialState(initial));
+}
+
 type GoalStartFlowProps = {
   actions: OnboardingActions;
   /** `null` is the resolved default buddy; `undefined` isn't known yet. */
@@ -158,8 +162,7 @@ function GoalStartFlow({
 }: GoalStartFlowProps) {
   const creation = useGoalCreation();
 
-  const initial = { defaultGoal, initialDraft, takesHandedOffGoal };
-  const [state, setState] = useState<StartState>(() => getInitialState(initial));
+  const [state, setState] = useStartState({ defaultGoal, initialDraft, takesHandedOffGoal });
 
   const material = useStartMaterial({
     restore: state.kind === "entry",
@@ -294,6 +297,7 @@ function GoalStartFlow({
             editing={editing}
             goalLimit={goalLimit}
             hasAccount={canAttach}
+            materialOffer={card.materialOffer}
             onBack={() => editDraft(state.draft)}
             turn={state.turn}
             onClarify={(answer) => card.clarify(answer, submission.send)}

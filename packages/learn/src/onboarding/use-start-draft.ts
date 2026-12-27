@@ -6,7 +6,7 @@ import { type useGoalCreation } from "./entry/use-goal-creation";
 import { type useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
 import { type OnboardingNavigation } from "./onboarding-actions";
-import { type StartState, toDraftState } from "./start-state";
+import { type StartState, asksMaterial, toDraftState } from "./start-state";
 
 export function useStartDraft({
   confirmed,
@@ -62,5 +62,12 @@ export function useStartDraft({
     void send({ answering: { answer, draftId: draft.id, turn }, goal: draft.prompt, material: {} });
   }
 
-  return { clarify, draft: shown, restoreCard, showDraft };
+  const materialOffer = asksMaterial(state)
+    ? () =>
+        setState((current) =>
+          current.kind === "draft" ? { ...current, withoutMaterial: true } : current,
+        )
+    : null;
+
+  return { clarify, draft: shown, materialOffer, restoreCard, showDraft };
 }

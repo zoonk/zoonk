@@ -331,6 +331,7 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -3454,6 +3455,7 @@ msgstr "Zachowaj oficjalny termin"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
@@ -8912,6 +8914,7 @@ msgid "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "Nie możemy odczytać tego pliku. Spróbuj przesłać plik PDF, zdjęcie, dokument Word, prezentację PowerPoint lub plik tekstowy."
 
 #: src/onboarding/entry/attach-notices.tsx
+#: src/onboarding/entry/own-material-step.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "Załóż konto, aby dodać własne materiały."
@@ -9246,10 +9249,23 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Zapytaj"
 
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/entry/paperclip.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "Dodaj plik lub zdjęcie"
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "hGbX1p"
+msgid "Add your notes, slides or book"
+msgstr ""
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "ul-B3E"
+msgid "Your plan and lessons will follow them."
+msgstr ""
 
 #. [material] On the sheet that shows a pasted text: takes it out of the goal's material.
 #: src/onboarding/entry/pasted-text-sheet.tsx
