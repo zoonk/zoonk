@@ -4,9 +4,11 @@ import { type ResearchResult } from "../research-result";
 export async function recordResearchOutcomeStep({
   goalId,
   result,
+  runId,
 }: {
   goalId: string;
   result: ResearchResult;
+  runId: string;
 }): Promise<void> {
   "use step";
 
@@ -16,6 +18,7 @@ export async function recordResearchOutcomeStep({
 
   await recordGoalResearchOutcome({
     goalId,
+    runId,
     uploadReason: result.status === "needsUpload" ? result.reason : null,
   });
 }

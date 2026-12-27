@@ -321,7 +321,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         draft: found.draft,
         hasMaterial: sourceIds.length > 0,
         planShown: record.sourcePlanId !== undefined,
-        researchUploadReason: found.researchUploadReason,
+        researchUploadReason: sourceIds.length > 0 ? null : found.researchUploadReason,
         sourcePlanId,
       });
 

@@ -571,7 +571,7 @@ describe(createPathGoals, () => {
 
     mockSession(user.id);
     const [goalId = ""] = await confirm([cardGoal(card.id)]);
-    await recordGoalResearchOutcome({ goalId, uploadReason: null });
+    await recordGoalResearchOutcome({ goalId, runId: "run", uploadReason: null });
 
     await expect(
       db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),

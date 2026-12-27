@@ -5,7 +5,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import instructions from "./own-material.prompt.md";
 
 /**
- * On 62 goals in 11 languages, 3 runs each (27 Dec 2026), Jev 1.16.0 and Flash Lite got all 186
+ * On 62 goals in 10 languages, 3 runs each (27 Dec 2026), Jev 1.16.0 and Flash Lite got all 186
  * right, at $0.0157 and $0.3365 per 1k and 0.26 s and 1.09 s p50. Luna offered to add notes the
  * learner only wants to file away (4 misses), and Decider Flash V1.3 missed 12.
  */

@@ -204,7 +204,6 @@ export async function isUnsafeGoal(draft: UnderstandingRunDraft): Promise<boolea
   return isUnsafePrompt({ prompt: composeGoalWords(draft), userId: draft.userId });
 }
 
-/** Whether the words name material the learner has and didn't attach. */
 export async function lacksOwnMaterial(draft: UnderstandingRunDraft): Promise<boolean> {
   if (hasMaterial(draft)) {
     return false;
@@ -219,17 +218,21 @@ export async function lacksOwnMaterial(draft: UnderstandingRunDraft): Promise<bo
 }
 
 /**
- * Offered only where the plan would follow it: a language's course is shared, and a public exam is
- * planned from its notice.
+ * Offered only where the plan would follow it: a language's course is shared, a public exam is
+ * planned from its notice, and nothing says which of several goals the material is for.
  */
 function withMaterialOffer(result: GoalUnderstanding): GoalUnderstanding {
   if (result.route === "unclear") {
     return { ...result, offersMaterial: true };
   }
 
-  const main = result.route === "goals" ? result.goals[0] : null;
-  const follows = main?.kind === "learn" || (main?.kind === "exam" && !main.examName);
-  return follows && result.route === "goals" ? { ...result, offersMaterial: true } : result;
+  if (result.route !== "goals" || result.goals.length > 1) {
+    return result;
+  }
+
+  const [goal] = result.goals;
+  const follows = goal?.kind === "learn" || (goal?.kind === "exam" && !goal.examName);
+  return follows ? { ...result, offersMaterial: true } : result;
 }
 
 function decideReading({
