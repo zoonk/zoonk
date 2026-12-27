@@ -149,8 +149,10 @@ export function OwnMaterialStep({
     >
       <OnboardingHeading>
         <OnboardingTitle>{t("Add your notes, slides or book")}</OnboardingTitle>
-        <OnboardingDescription>
-          {t("Your plan and lessons will follow them.")}
+        <OnboardingDescription role={material.asksAccount ? "status" : undefined}>
+          {material.asksAccount
+            ? t("Create an account to add your own material.")
+            : t("Your plan and lessons will follow them.")}
         </OnboardingDescription>
       </OnboardingHeading>
 

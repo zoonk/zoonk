@@ -8914,6 +8914,7 @@ msgid "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "이 파일은 읽을 수 없어요. PDF, 사진, Word, PowerPoint 또는 텍스트 파일로 다시 시도해 보세요."
 
 #: src/onboarding/entry/attach-notices.tsx
+#: src/onboarding/entry/own-material-step.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "내 자료를 추가하려면 계정을 만드세요."
