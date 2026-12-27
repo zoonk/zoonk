@@ -25,6 +25,8 @@ export function useTestReasons(): Partial<Record<string, string>> {
     nothingLate: t("It counts already"),
     onScreen: t("One of them answered on a screen, so those answers are theirs"),
     otherVersion: t("Their sheet is another version of the test"),
+    sharedAlready: t("Its results went out, so it stays closed"),
+    stillOpen: t("Some students can still take it"),
     tooMany: t("That’s as many questions as a test takes"),
     tooOldForThem: t("This is for older students"),
     yearClosed: t("This year is closed"),

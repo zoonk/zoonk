@@ -6,6 +6,7 @@ import { type Scale } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
 import { isSameScale } from "../places/scale-values";
 import { type YearRules } from "../places/year-schema";
+import { readTestRules } from "../tests/test-rules";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
 import { type Cell, type ColumnKind, toCell } from "./cell";
 import { type Contribution } from "./closed-term";
@@ -107,7 +108,7 @@ function readHomeworkCell({
     ...shared,
     hasOthers: false,
     isOwed: outOf > 0,
-    says: { is: "scored", outOf, points },
+    says: { is: "scored", outOf, points, workId: null },
   });
 }
 
@@ -146,8 +147,11 @@ function readCell({
     });
   }
 
-  // A test is asked on its day, which may be long after its questions were written.
-  const askedOn = toDayHere(assignment?.opensAt ?? assignment?.createdAt ?? createdAt);
+  // A test is asked on its day, which may be long after its questions were written, and on the last of several
+  // for whoever came in between.
+  const isOverDays = assignment?.kind === "test" && readTestRules(assignment.rules).isOverDays;
+  const askedAt = isOverDays ? assignment.dueAt : assignment?.opensAt;
+  const askedOn = toDayHere(askedAt ?? assignment?.createdAt ?? createdAt);
   const isOwed = (says !== null || assignment === null) && isOpenOnDay(place, askedOn);
   return toCell({ hasOthers, isAsked: assignment !== null, isOwed, mark, says, scale });
 }

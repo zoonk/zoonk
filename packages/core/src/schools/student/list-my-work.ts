@@ -10,6 +10,7 @@ import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
+import { findOpensOn } from "../tests/opens-on";
 import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
@@ -85,6 +86,8 @@ export const myWorkSchema = z.object({
       isStarted: z.boolean(),
       kind: assignmentKindSchema,
       lessonId: z.string().nullable(),
+      /** The day it opens, for a test that stays open until `dueOn`. Null for anything else. */
+      opensOn: z.iso.date().nullable(),
       /** When the teacher last wrote back about it. */
       repliedAt: z.iso.datetime().nullable(),
       title: z.string().nullable(),
@@ -330,6 +333,7 @@ export const listMyWork = defineSchoolList({
           isStarted: latest?.state === "started",
           kind: row.kind,
           lessonId: row.lessonId,
+          opensOn: findOpensOn(row, timeZone),
           repliedAt: (seesReply && findLatestTry(replied)?.sentAt?.toISOString()) || null,
           title: row.title,
         };

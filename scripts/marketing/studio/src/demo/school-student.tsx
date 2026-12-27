@@ -53,6 +53,7 @@ export function StudentToday() {
       key: item.title,
       minutes: null,
       opens: { assignmentId: toId(1) },
+      opensOn: null,
       subject: { id: toId(1), key: subject?.key ?? "", name: subject?.name ?? {} },
       ...item,
     };

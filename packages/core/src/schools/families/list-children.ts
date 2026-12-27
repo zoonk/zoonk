@@ -17,6 +17,8 @@ import { getPastDay, pickLanguage } from "../messages/read-message";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { yearRulesSchema } from "../places/year-schema";
+import { findOpensOn } from "../tests/opens-on";
+import { toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { comingSchema, listSchoolDays } from "./school-days";
 
@@ -46,6 +48,11 @@ const childSchema = z.object({
   }),
 });
 export type FamilyChild = z.output<typeof childSchema>;
+
+/** Where it goes among what's coming: the day it opens, and once it's open the day it ends. */
+function comesOn({ day, opensOn }: z.output<typeof comingSchema>, today: string): string {
+  return opensOn && opensOn > today ? opensOn : day;
+}
 
 type Said = Parameters<typeof readLooks>[0][number];
 
@@ -123,10 +130,17 @@ export const listChildren = defineSchoolList({
         enrollmentIds: true,
         kind: true,
         lessonId: true,
+        opensAt: true,
+        rules: true,
         title: true,
       },
       orderBy: { dueAt: "asc" },
-      where: { dueAt: { gte: now, lte: until }, givenById: { isNotNull: true } },
+      // A test may open this week and close in another.
+      where: {
+        OR: [{ dueAt: { lte: until } }, { opensAt: { lte: until } }],
+        dueAt: { gte: now },
+        givenById: { isNotNull: true },
+      },
     });
 
     const children: FamilyChild[] = [];
@@ -182,11 +196,12 @@ export const listChildren = defineSchoolList({
               one.classId === classId &&
               (one.enrollmentIds.length === 0 || one.enrollmentIds.includes(id)),
           )
-          .map(({ dueAt, kind, lessonId, title }) => ({
-            day: toIsoDay(getSchoolDay({ now: dueAt ?? now, timeZone: school.timeZone })),
+          .map(({ dueAt, kind, lessonId, opensAt, rules: asked, title }) => ({
+            day: toSchoolDay(dueAt ?? now, school.timeZone),
             kind: kind === "test" ? ("test" as const) : ("work" as const),
             lessonId,
             name: null,
+            opensOn: findOpensOn({ kind, opensAt, rules: asked }, school.timeZone),
             title,
           }));
 
@@ -204,7 +219,7 @@ export const listChildren = defineSchoolList({
         children.push({
           className: schoolClass.name,
           coming: [...listSchoolDays({ calendar, last, today }), ...work]
-            .toSorted((a, b) => a.day.localeCompare(b.day))
+            .toSorted((a, b) => comesOn(a, today).localeCompare(comesOn(b, today)))
             .slice(0, MOST_COMING),
           id: person.id,
           initials: getInitials(person),

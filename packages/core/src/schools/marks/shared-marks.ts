@@ -1,12 +1,14 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
 import { readPlacesNow } from "../people/place-now";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { skillPointsSchema, withSkillNames } from "../tests/by-skill";
 import { COLUMN_KINDS } from "./cell";
 import { cellSchema } from "./cell-schema";
 import { type PaperFacts, paperFactsSchema } from "./paper-facts";
@@ -58,6 +60,8 @@ export const sharedSchema = z.object({
         assignmentId: z.string(),
         outOf: z.number(),
         points: z.number(),
+        /** The same points by what its questions ask for, in the test's own order. */
+        skills: z.array(skillPointsSchema),
         subjectKey: z.string(),
         title: z.string(),
       })
@@ -142,16 +146,23 @@ export const seeSharedMarks = defineSchoolRead({
       return null;
     }
 
-    const { paper, terms, ...shared } = seen;
+    const { paper, terms, tests, ...shared } = seen;
+    const asked = tests.flatMap(({ skills }) => skills.map(({ skill }) => skill?.id));
 
-    const [subjects, named] = await Promise.all([
+    const [names, subjects, named] = await Promise.all([
+      getSkillNameRows(toIdKey(asked)),
       nameCourses(paper.subjects),
       Promise.all(
         terms.map(async (term) => ({ ...term, subjects: await nameCourses(term.subjects) })),
       ),
     ]);
 
-    return { ...shared, paper: { ...paper, subjects }, terms: named };
+    return {
+      ...shared,
+      paper: { ...paper, subjects },
+      terms: named,
+      tests: tests.map((test) => ({ ...test, skills: withSkillNames(test.skills, names) })),
+    };
   },
   input: z.strictObject({ personId: uuidSchema() }),
   isOnPhone: true,

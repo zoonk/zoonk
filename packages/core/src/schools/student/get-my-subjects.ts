@@ -152,6 +152,7 @@ export async function getMySubject({
         kind: given.kind,
         minutes: null,
         opens: { assignmentId: given.id },
+        opensOn: given.opensOn,
         subject,
         title: given.title ?? (given.lessonId && library.lessons.get(given.lessonId)?.title) ?? "",
       })),

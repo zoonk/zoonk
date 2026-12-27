@@ -1,9 +1,25 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { listMeetings } from "../day/class-meets";
+import { toInstant } from "../day/school-time";
 import { buildCalendar } from "../places/calendar";
 import { type ClassToGive } from "../work/given-to";
 import { type ReadTest } from "./hold-test";
+
+const DAY_ENDS = "23:59";
+
+/** When a test closes on its last day: at its hour, or once the day is over. */
+export function toClosing({
+  day,
+  ends,
+  timeZone,
+}: {
+  day: string;
+  ends: string | null;
+  timeZone: string;
+}): Date {
+  return toInstant({ day, time: ends ?? DAY_ENDS, timeZone });
+}
 
 /**
  * The days a test could be on: the first is today, or when whoever takes it alone comes, and the next is when

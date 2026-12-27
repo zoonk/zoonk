@@ -9,6 +9,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addMarkColumn } from "../marks/columns";
 import { seeGrades } from "../marks/see-grades";
 import { seeOwnTest } from "../marks/see-own-test";
+import { seeSharedMarks } from "../marks/shared-marks";
 import { fixKey } from "./fix-key";
 import { giveTest } from "./give-test";
 import { seeTestToTake } from "./own-test";
@@ -105,6 +106,15 @@ describe("sharing what a test gave", () => {
 
     await expect(see(ANA)).resolves.toMatchObject({ data: { outOf: 3, points: left?.got } });
     await expect(see(BO)).resolves.toMatchObject({ data: { outOf: 3, points: handedIn?.got } });
+
+    // By what each question asks, too, which comes to the same points.
+    const shared = await school.asStudent(ANA, () =>
+      ready(askSchool(seeSharedMarks, { personId: school.personId(ANA) })),
+    );
+
+    expect(shared.tests).toMatchObject([
+      { skills: [{ outOf: 3, points: left?.got, skill: { id: school.skillId } }] },
+    ]);
 
     await expect(changeSchool(takeBackTest, { assignmentId })).resolves.toMatchObject({
       reason: "alreadySeen",

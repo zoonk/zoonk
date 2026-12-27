@@ -10,6 +10,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { useTestDays } from "../tests/use-test-days";
 import { CardFrame } from "../today/card-frame";
 import { StartItem } from "./start-item";
 
@@ -39,14 +40,28 @@ function Card({
 }
 
 /** The one thing to do now. */
-export function TopCard({ item, languages }: { item: DayItem; languages: string[] }) {
+export function TopCard({
+  item,
+  languages,
+  today,
+}: {
+  item: DayItem;
+  languages: string[];
+  today: string;
+}) {
   const t = useExtracted();
+  const showDays = useTestDays();
   const language = useAppLocale();
+
+  const { dueOn, minutes, opensOn } = item;
+
+  // How long there still is matters only for a test they don't have to take today.
+  const days = opensOn && dueOn && dueOn > today && showDays({ day: dueOn, opensOn, today });
 
   return (
     <Card
       action={<StartItem className="shrink-0" item={item} size="lg" />}
-      detail={item.minutes ? t("{minutes, number} min", { minutes: item.minutes }) : null}
+      detail={minutes ? t("{minutes, number} min", { minutes }) : days}
       title={item.title}
     >
       <SubjectLabel subject={getSchoolSubject(item.subject.key)}>

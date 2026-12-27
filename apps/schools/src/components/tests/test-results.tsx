@@ -1,30 +1,40 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
-import { showComingDay } from "@/lib/school-clock";
 import { getClassWorkPath, getScanPath } from "@/lib/school-paths";
+import { endTestAction } from "@/lib/tests/test-actions";
+import { useChange } from "@/lib/use-change";
 import { type ClassForTest, type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { CalendarDaysIcon, ClockPlusIcon, CopyIcon, PrinterIcon, ScanLineIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  CircleStopIcon,
+  ClockPlusIcon,
+  CopyIcon,
+  PrinterIcon,
+  ScanLineIcon,
+} from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { BySkill } from "./by-skill";
 import { FirstResults } from "./first-results";
 import { GiveAgain } from "./give-again";
+import { KeepOpen } from "./keep-open";
 import { MoreTime } from "./more-time";
 import { QuestionTally } from "./question-tally";
 import { TestDay } from "./test-day";
 import { TestQuestions } from "./test-questions";
 import { TestSteps, isPileUnread } from "./test-steps";
 import { TestStudents } from "./test-students";
+import { useTestDays } from "./use-test-days";
 import { useTestLength } from "./use-test-length";
+import { useTestReasons } from "./use-test-reasons";
 
 /** The class's part of all the points, once somebody has some. */
 function getShare({ students }: TestPage): { count: number; share: number } | null {
@@ -68,18 +78,25 @@ type ResultsProps = {
   test: TestPage;
 };
 
-/** Another day while nobody took it yet, and another class for whoever gave it. */
+/**
+ * Another day while nobody took it yet, on screens a later one to close or the end of it now, and another class
+ * for whoever gave it.
+ */
 function GivenMenu({
   assignmentId,
   classes,
   test,
 }: Pick<ResultsProps, "assignmentId" | "classes" | "test">) {
   const t = useExtracted();
-  const [open, setOpen] = useState<"class" | "day" | null>(null);
+  const { change, pending } = useChange(useTestReasons());
+  const [open, setOpen] = useState<"class" | "day" | "until" | null>(null);
   const close = () => setOpen(null);
-  const canMove = test.mayChange && test.way !== "screens" && isPileUnread(test);
+  const { mayChange, shown, way } = test;
+  const canMove = mayChange && way !== "screens" && isPileUnread(test);
+  const canKeepOpen = mayChange && way === "screens" && test.day !== null && !shown;
+  const canEnd = mayChange && test.isOpen;
 
-  if (!canMove && classes.length === 0) {
+  if (!canMove && !canKeepOpen && !canEnd && classes.length === 0) {
     return null;
   }
 
@@ -92,6 +109,25 @@ function GivenMenu({
             {t("Another day")}
           </DropdownMenuItem>
         )}
+        {canKeepOpen && (
+          <DropdownMenuItem onClick={() => setOpen("until")}>
+            <CalendarDaysIcon aria-hidden="true" />
+            {t("Keep it open")}
+          </DropdownMenuItem>
+        )}
+        {canEnd && (
+          <DropdownMenuItem
+            disabled={pending}
+            onClick={() => change(() => endTestAction({ assignmentId }))}
+          >
+            <CircleStopIcon aria-hidden="true" />
+            {t({
+              description:
+                "[button] Closes a test for the class, with what each student said so far.",
+              message: "End the test",
+            })}
+          </DropdownMenuItem>
+        )}
         {classes.length > 0 && (
           <DropdownMenuItem onClick={() => setOpen("class")}>
             <CopyIcon aria-hidden="true" />
@@ -100,6 +136,7 @@ function GivenMenu({
         )}
       </TaskHeaderMenu>
       {open === "day" && <TestDay assignmentId={assignmentId} onClose={close} test={test} />}
+      {open === "until" && <KeepOpen assignmentId={assignmentId} onClose={close} test={test} />}
       {open === "class" && (
         <GiveAgain assignmentId={assignmentId} classes={classes} onClose={close} />
       )}
@@ -165,7 +202,7 @@ function TestActions({ assignmentId, classes, isPrinting, onPrint, test }: Resul
 /** A given test: what's left to read, what the class missed, and what to do about it. */
 export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }: ResultsProps) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const showDays = useTestDays();
   const format = useFormatter();
   const showLength = useTestLength();
 
@@ -175,6 +212,7 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
     day,
     exam,
     isFirst,
+    lastDay,
     lists,
     mayChange,
     minutes,
@@ -218,7 +256,9 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
       subtitle={
         !hasAnswers &&
         [
-          day && day >= today && showComingDay({ day, locale, today }),
+          day &&
+            (lastDay ?? day) >= today &&
+            showDays({ day: lastDay ?? day, opensOn: lastDay && day, today }),
           showLength({ of: exam?.questions, questions: questions.length }),
           minutes && t("{minutes, number} min", { minutes }),
         ]
@@ -238,6 +278,7 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
       <TestStudents
         assignmentId={assignmentId}
         isFirst={isFirst}
+        keepsResults={test.keepsResults}
         mayChange={mayChange}
         mayCountLate={test.mayCountLate}
         students={students}

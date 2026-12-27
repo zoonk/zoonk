@@ -9,6 +9,7 @@ import { endTest } from "@zoonk/core/schools/tests/end-test";
 import { draftFirstTest } from "@zoonk/core/schools/tests/first-test-for";
 import { fixKey } from "@zoonk/core/schools/tests/fix-key";
 import { changeTestDay, giveMoreTime, giveTest } from "@zoonk/core/schools/tests/give-test";
+import { keepTestOpen } from "@zoonk/core/schools/tests/keep-open";
 import {
   type TestBank,
   copyOwnTest,
@@ -107,6 +108,12 @@ export async function changeTestDayAction(
   input: Unchecked<z.input<typeof changeTestDay.input>>,
 ): Promise<ChangeAnswer<unknown>> {
   return runChange(changeTestDay, input);
+}
+
+export async function keepTestOpenAction(
+  input: Unchecked<z.input<typeof keepTestOpen.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(keepTestOpen, input);
 }
 
 export async function giveMoreTimeAction(

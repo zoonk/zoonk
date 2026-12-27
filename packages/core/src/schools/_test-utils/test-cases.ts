@@ -70,6 +70,10 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   giveTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId, when: null }) },
   handInTest: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
+  keepTestOpen: {
+    ...MAKES,
+    input: ({ given: { assignmentId } }) => ({ assignmentId, day: "2030-01-01", ends: null }),
+  },
   listOwnTests: { ...GAVE_IT, input: () => ({}), shows: getOwnTestId },
   listTestsByNumber: {
     can: SEES_WORK,
