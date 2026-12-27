@@ -2,7 +2,7 @@ import "server-only";
 import { type MultiLineString, type MultiPolygon, type Position } from "geojson";
 
 /** In degrees. `east` counts on past 180 across that meridian. */
-type Edges = { east: number; north: number; south: number; west: number };
+export type Edges = { east: number; north: number; south: number; west: number };
 
 /** An outline as `maps:data` packs it: text, a tenth of the memory of its coordinates. */
 export type PackedShape = { edges: Edges; lines: string };

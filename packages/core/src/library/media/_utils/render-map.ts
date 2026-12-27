@@ -5,6 +5,7 @@ import { getCanvasSize } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import sharp from "sharp";
 import { loadBundledFonts } from "../../../images/text-fonts";
+import { DiagramFlawError } from "./diagram-shapes";
 import { type MapFrame, createMapFrame } from "./map-frame";
 import { cornerBox, drawMark, placeDirection, placeLegend } from "./map-furniture";
 import { FILLS, LAND, drawGround, measureRooms, readFills, readGeography } from "./map-ground";
@@ -25,6 +26,9 @@ type Size = { height: number; width: number };
 const PADDING = 24;
 const INSET_SHARE = { height: 0.58, width: 0.44 } as const;
 const LOCATOR_SIZE = 44;
+/** A place smaller than this, in pixels, can't be told by its color. */
+const SMALLEST_PLACE = 10;
+
 const FRAME = { color: "#334155", width: 5 } as const;
 
 function readMarks({
@@ -58,7 +62,8 @@ function readMarks({
   );
 }
 
-type Drawn = { labels: PlacedLabel[]; shapes: string };
+/** `seen` is the codes of the places large enough to see on it. */
+type Drawn = { labels: PlacedLabel[]; seen: string[]; shapes: string };
 
 async function drawMap({
   blocked = [],
@@ -125,6 +130,9 @@ async function drawMap({
 
   return {
     labels: [...furniture.flatMap((piece) => piece.labels), ...names],
+    seen: [...geography.countries, ...geography.regions]
+      .filter(({ geometry }) => frame.sizeOf(geometry) >= SMALLEST_PLACE)
+      .map(({ code }) => code),
     shapes: [
       drawGround({ everyCountry: map.everyCountry, fills, frame, geography }),
       ...routes.map((route) => drawRoute({ marks: marks.map(({ at }) => at), route })),
@@ -263,6 +271,24 @@ function keepOnMap(map: LessonMap): LessonMap {
   };
 }
 
+/** A place singled out by a color has to show it, unless its name points at it. */
+function assertColorsSeen({ map, seen }: { map: LessonMap; seen: ReadonlySet<string> }) {
+  const named = new Set(map.labels.flatMap(({ place }) => ("codes" in place ? place.codes : [])));
+
+  const hidden = map.areas.find(
+    ({ codes, color }) =>
+      color !== null &&
+      codes.length > 0 &&
+      !codes.some((code) => seen.has(code) || named.has(code)),
+  );
+
+  if (hidden) {
+    throw new DiagramFlawError(
+      `the color on ${hidden.codes.join(", ")} can't be seen: show it closer or in an enlarged part, and if a country's code has no place of its own, use its code as a state ("FR-GF")`,
+    );
+  }
+}
+
 /**
  * Draws what a model chose to show from real map data, so coasts and borders are true, and finds
  * room for every name itself. Throws a `DiagramFlawError` on a map it can't draw.
@@ -297,6 +323,8 @@ export async function renderMap({
     }),
     inset && drawMap({ canvas: size, frame: inset, isInset: true, map }),
   ]);
+
+  assertColorsSeen({ map, seen: new Set([...wide.seen, ...(close?.seen ?? [])]) });
 
   const labels = [...wide.labels, ...(close?.labels ?? [])];
 

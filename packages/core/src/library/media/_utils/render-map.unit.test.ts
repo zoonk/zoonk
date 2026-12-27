@@ -120,6 +120,50 @@ describe(renderMap, () => {
     await expect(readColors(image)).resolves.toMatchObject({ middle: HIGHLIGHT });
   });
 
+  it("draws what a picture wider than its view shows beside it", async () => {
+    const image = await render({
+      areas: [{ codes: ["DE"], color: "highlight" }],
+      view: { east: 25, north: 60, south: 52, west: 24 },
+    });
+
+    const { corners } = await readColors(image);
+
+    expect(corners).toContain(HIGHLIGHT);
+  });
+
+  it.each([
+    {
+      flaw: "color on GF",
+      map: { areas: [{ codes: ["GF"], color: "highlight" as const }] },
+      view: { east: -49, north: 8, south: 0, west: -61 },
+    },
+    {
+      flaw: "color on VA",
+      map: { areas: [{ codes: ["VA"], color: "highlight" as const }] },
+      view: { east: 30, north: 56, south: 36, west: -5 },
+    },
+    {
+      flaw: "too short",
+      map: {
+        routes: [
+          {
+            arrow: true,
+            bySea: false,
+            dashed: false,
+            inInset: false,
+            points: [
+              { latitude: 51.13, longitude: 1.32 },
+              { latitude: 50.96, longitude: 1.85 },
+            ],
+          },
+        ],
+      },
+      view: { east: 30, north: 65, south: 35, west: -15 },
+    },
+  ])("asks for another map when nobody could see its $flaw", async ({ flaw, map, view }) => {
+    await expect(render({ ...map, view })).rejects.toThrow(flaw);
+  });
+
   it("says which code it has no place for, so the next drawing can name another", async () => {
     const drawing = render({
       labels: [{ inInset: false, place: { codes: ["PE", "XQ"], kind: "area" }, text: "Peru" }],

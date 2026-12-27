@@ -30,6 +30,10 @@ function grow({ by, view }: { by: number; view: MapView }): MapView {
 }
 
 async function readPlaces(codes: readonly string[]): Promise<PackedArea[]> {
+  if (codes.length === 0) {
+    return [];
+  }
+
   const [countries, regions] = await Promise.all([
     loadCountries({ isWide: false }),
     codes.some((code) => isRegionCode(code)) ? loadRegions() : [],

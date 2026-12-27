@@ -15,7 +15,7 @@ import {
 } from "../../../geography/map-areas";
 import seaPassages from "../../../geography/sea-passages.json" with { type: "json" };
 import { DiagramFlawError } from "./diagram-shapes";
-import { type MapFrame, isNearView } from "./map-frame";
+import { type MapFrame } from "./map-frame";
 import { BORDER } from "./map-furniture";
 import { type MapRooms, roomKey } from "./map-labels";
 import { type MapRoom, measureRoom } from "./map-room";
@@ -128,8 +128,6 @@ export async function readGeography({
   named: readonly string[];
   rivers: boolean;
 }): Promise<Geography> {
-  const { view } = frame;
-
   const countriesWithRegions = new Set(
     codes.filter((code) => isRegionCode(code)).map((code) => code.slice(0, 2)),
   );
@@ -150,7 +148,7 @@ export async function readGeography({
     );
   }
 
-  const isNear = (shape: PackedShape) => isNearView({ shape, view });
+  const isNear = ({ edges }: PackedShape) => frame.reaches(edges);
 
   return {
     countries: countries

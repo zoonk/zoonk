@@ -1,7 +1,7 @@
 import "server-only";
 import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
-import { type GeoPermissibleObjects, geoPath } from "d3-geo";
-import { type MapArea, type PackedShape } from "../../../geography/map-areas";
+import { type GeoPermissibleObjects, type GeoProjection, geoPath } from "d3-geo";
+import { type Edges, type MapArea } from "../../../geography/map-areas";
 import { createBaseMapProjection } from "../../activities/base-maps/base-map-projection";
 import { type Box } from "./picture-labels";
 
@@ -17,11 +17,16 @@ export type MapFrame = {
   /** The nearest spot on the map to a place, itself when the map shows it. */
   near: (place: Place) => Point;
   place: (place: Place) => Point | null;
+  /** Whether any of it may show, so far places are never unpacked. */
+  reaches: (edges: Edges) => boolean;
+  /** How long the part of a shape on the map is, in pixels. */
+  sizeOf: (shape: GeoPermissibleObjects) => number;
   view: MapView;
 };
 
 const FULL_TURN = 360;
 const HALF_TURN = 180;
+const POLE = 90;
 const EDGE_SAMPLES = 24;
 
 /** From here on a view shows most of the world, which one side of the globe can't hold. */
@@ -64,6 +69,54 @@ function outlineOf({ north, south, ...sides }: MapView): GeoPermissibleObjects {
   };
 }
 
+/** Everything the box shows, which is more than the view when their proportions differ. */
+function readShown({
+  box,
+  middle,
+  projection,
+}: {
+  box: Box;
+  middle: number;
+  projection: GeoProjection;
+}): Edges {
+  const [left, right] = [box.x - BLEED, box.x + box.width + BLEED];
+  const [top, bottom] = [box.y - BLEED, box.y + box.height + BLEED];
+
+  const border = [
+    ...between(left, right).flatMap((x) => [[x, top] as const, [x, bottom] as const]),
+    ...between(top, bottom).flatMap((y) => [[left, y] as const, [right, y] as const]),
+  ];
+
+  const spots = border.flatMap(([x, y]) => {
+    const spot = projection.invert?.([x, y]);
+    return spot?.every((degrees) => Number.isFinite(degrees)) ? [spot] : [];
+  });
+
+  const isInside = ([x, y]: [number, number]) => x > left && x < right && y > top && y < bottom;
+
+  const showsPole = [POLE, -POLE].some((pole) => {
+    const at = projection([middle, pole]);
+    return at !== null && isInside(at);
+  });
+
+  if (spots.length < border.length || showsPole) {
+    return { east: middle + HALF_TURN, north: POLE, south: -POLE, west: middle - HALF_TURN };
+  }
+
+  const longitudes = spots.map(
+    ([longitude]) => longitude + Math.round((middle - longitude) / FULL_TURN) * FULL_TURN,
+  );
+
+  const latitudes = spots.map(([, latitude]) => latitude);
+
+  return {
+    east: Math.max(...longitudes),
+    north: Math.max(...latitudes),
+    south: Math.min(...latitudes),
+    west: Math.min(...longitudes),
+  };
+}
+
 export function createMapFrame({
   box,
   fit = box,
@@ -96,6 +149,7 @@ export function createMapFrame({
     [box.x + box.width + BLEED, box.y + box.height + BLEED],
   ]);
 
+  const shown = readShown({ box, middle: longitude, projection });
   const path = geoPath(projection).digits(1);
   const drawn = new Map<GeoPermissibleObjects, string>();
 
@@ -139,28 +193,18 @@ export function createMapFrame({
       };
     },
     place,
+    reaches: ({ east, north, south, west }) =>
+      south <= shown.north &&
+      north >= shown.south &&
+      [-FULL_TURN, 0, FULL_TURN].some(
+        (turn) => west + turn <= shown.east && east + turn >= shown.west,
+      ),
+    sizeOf: (shape) => {
+      const [[left, top], [right, bottom]] = path.bounds(shape);
+      const width = Math.min(right, box.x + box.width) - Math.max(left, box.x);
+      const height = Math.min(bottom, box.y + box.height) - Math.max(top, box.y);
+      return width > 0 && height > 0 ? Math.max(width, height) : 0;
+    },
     view,
   };
-}
-
-/** Whether any of the shape is near the view, so far ones are never unpacked. */
-export function isNearView({
-  shape: { edges },
-  view,
-}: {
-  shape: PackedShape;
-  view: MapView;
-}): boolean {
-  const width = view.east - view.west;
-  const height = view.north - view.south;
-
-  const isAcross = [-FULL_TURN, 0, FULL_TURN].some(
-    (turn) => edges.west + turn <= view.east + width && edges.east + turn >= view.west - width,
-  );
-
-  return (
-    edges.south <= view.north + height &&
-    edges.north >= view.south - height &&
-    (isAcross || width > HALF_TURN)
-  );
 }

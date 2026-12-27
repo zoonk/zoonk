@@ -17,6 +17,12 @@ type Route = LessonMap["routes"][number];
 export type LaidRoute = Pick<Route, "arrow" | "dashed"> & { line: string; points: Point[] };
 
 const ARROW_SIZE = 40;
+
+/** A head smaller than this no longer says which way it points. */
+const SMALLEST_ARROW = 20;
+
+/** On a short way the head leaves some of the line in sight. */
+const ARROW_SHARE = 0.7;
 const ROUTE_SAMPLES = 16;
 
 function followGlobe({ frame, points }: { frame: MapFrame; points: Route["points"] }): Point[] {
@@ -78,20 +84,32 @@ function stopAtMark({ from, marks, tip }: { from: Point; marks: readonly Point[]
 
 export function drawRoute({
   marks,
-  route: { arrow, dashed, line, points },
+  route: { arrow, dashed, line: path, points },
 }: {
   marks: readonly Point[];
   route: LaidRoute;
 }): string {
-  const tip = points.at(-1);
+  const line = `<path d="${path}" ${lineStyle({ dashed })}/>`;
+  const end = points.at(-1);
+
+  if (!arrow || !end) {
+    return line;
+  }
+
+  const distance = ({ x, y }: Point) => Math.hypot(end.x - x, end.y - y);
+  const farthest = points.reduce((far, point) => (distance(point) > distance(far) ? point : far));
 
   // The head points the way the line comes in, which its last few pixels may not show.
-  const from = tip && points.findLast(({ x, y }) => Math.hypot(tip.x - x, tip.y - y) >= ARROW_SIZE);
+  const from = points.findLast((point) => distance(point) >= ARROW_SIZE) ?? farthest;
+  const tip = stopAtMark({ from, marks, tip: end });
+  const length = Math.hypot(tip.x - farthest.x, tip.y - farthest.y);
+  const size = Math.min(ARROW_SIZE, length * ARROW_SHARE);
 
-  const head =
-    arrow && from && tip
-      ? drawArrowhead({ from, size: ARROW_SIZE, tip: stopAtMark({ from, marks, tip }) })
-      : "";
+  if (size < SMALLEST_ARROW) {
+    throw new DiagramFlawError(
+      "a route is too short to show which way it goes: show it closer, or in an enlarged part",
+    );
+  }
 
-  return `<path d="${line}" ${lineStyle({ dashed })}/>${head}`;
+  return `${line}${drawArrowhead({ from, size, tip })}`;
 }
