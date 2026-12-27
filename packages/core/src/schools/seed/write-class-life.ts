@@ -24,33 +24,50 @@ const OWES_EVERY = 13;
 const LOWEST_SHARE = 0.55;
 const SHARES = 9;
 
-/** The last class days up to today, or up to the end of a year that's over. */
-function listLastDays({ rules, today }: { rules: YearRules; today: string }): string[] {
-  const last = today < rules.ends ? today : rules.ends;
+/** The last class days up to one, or up to the end of a year that's over. */
+function listLastDays({
+  count,
+  rules,
+  upTo,
+}: {
+  count: number;
+  rules: YearRules;
+  upTo: string;
+}): string[] {
+  const last = upTo < rules.ends ? upTo : rules.ends;
   const off = new Set(rules.holidays.map(({ date }) => date));
+  const madeUp = new Set(
+    rules.days.flatMap(({ date, kind }) => (kind === "make-up" ? [date] : [])),
+  );
 
-  return Array.from({ length: DAYS * 3 }, (_, index) => addIsoDays({ day: last, days: -index }))
-    .filter((day) => day >= rules.starts && !off.has(day))
-    .filter((day) => rules.week.includes(getWeekday(day)))
-    .slice(0, DAYS);
+  return Array.from({ length: count * 3 }, (_, index) => addIsoDays({ day: last, days: -index }))
+    .filter((day) => day >= rules.starts)
+    .filter((day) => madeUp.has(day) || (!off.has(day) && rules.week.includes(getWeekday(day))))
+    .slice(0, count);
 }
 
 async function writeAttendance({
+  ahead = 0,
   db,
   key,
   name,
   rules,
   students,
   today,
-}: Pick<SeededClass, "name" | "students"> & {
-  db: SchoolsDb;
-  key: string;
-  rules: YearRules;
-  today: string;
-}) {
+}: Pick<ClassLife, "ahead"> &
+  Pick<SeededClass, "name" | "students"> & {
+    db: SchoolsDb;
+    key: string;
+    rules: YearRules;
+    today: string;
+  }) {
   const classId = seededClassId(key, name);
   const expected = students.map((student) => seededEnrollmentId(key, student));
-  const days = listLastDays({ rules, today });
+  const days = listLastDays({
+    count: DAYS + ahead,
+    rules,
+    upTo: addIsoDays({ day: today, days: ahead }),
+  });
   const rollId = (day: string) => seededId(key, "roll", name, day);
 
   const codeFor = (meaning: string) =>
@@ -160,6 +177,8 @@ async function writeMarks({
 }
 
 export type ClassLife = {
+  /** Days to come that have their attendance already, so a copy opened next week still has that day's. */
+  ahead?: number;
   /** What everyone with this child must know. */
   alert?: { kind: string; name: SeededName; words: string };
   className: string;
@@ -173,7 +192,7 @@ export async function writeClassLife({
   classes,
   db,
   key,
-  life: { alert, className, hasMarks, subject },
+  life: { ahead, alert, className, hasMarks, subject },
   rules,
   today,
 }: {
@@ -191,7 +210,7 @@ export async function writeClassLife({
   }
 
   const { name, students } = found;
-  await writeAttendance({ db, key, name, rules, students, today });
+  await writeAttendance({ ahead, db, key, name, rules, students, today });
 
   if (hasMarks !== false) {
     await writeMarks({ db, key, name, rules, students, subject, today });

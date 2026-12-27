@@ -12,7 +12,7 @@ export function CameToday({ came: { here, of } }: { came: Came }) {
 
   return (
     <>
-      <Meter as="span" className="w-14 shrink-0 self-center sm:w-48">
+      <Meter as="span" className="hidden w-48 shrink-0 self-center sm:block">
         <MeterFill as="span" className="bg-success" share={here / of} />
       </Meter>
       <ListRowTrailing className="w-20 shrink-0 justify-end">

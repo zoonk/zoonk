@@ -15,9 +15,9 @@ import { answerPractice } from "./seed-class-work";
 import { type SeededName, seededClassId, seededId, seededPersonId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
-/** Classes have it since a few days ago, and for a week more. */
-const DAYS_SINCE = 4;
-const DAYS_LEFT = 8;
+/** Half of its days are gone, so whoever hasn't begun it is asked to. */
+const DAYS_SINCE = 7;
+const DAYS_LEFT = 6;
 const NOON = 12;
 
 type RoundSchool = {

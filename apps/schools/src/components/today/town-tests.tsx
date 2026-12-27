@@ -38,7 +38,7 @@ export function TestRows({ tests }: Pick<Town, "tests">) {
           <Meter as="span" className="hidden w-48 shrink-0 self-center sm:block">
             <MeterFill as="span" className="bg-success" share={of > 0 ? done / of : 0} />
           </Meter>
-          <ListRowTrailing className="min-w-20 shrink-0 justify-end">
+          <ListRowTrailing className="min-w-20 shrink-0 justify-end font-sans">
             {sayDone({ done, of })}
           </ListRowTrailing>
         </ListRowLink>

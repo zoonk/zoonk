@@ -9,7 +9,6 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { CircleAlertIcon, MailIcon, PhoneIcon } from "lucide-react";
@@ -30,6 +29,7 @@ export function Need({ children }: { children: React.ReactNode }) {
 
 function LeaderRow({ leader: { email, isIn, name, phone } }: { leader: Leader }) {
   const t = useExtracted();
+  const nameRole = useRoleName();
   const reach = buttonVariants({ size: "icon", variant: "outline" });
 
   return (
@@ -39,9 +39,13 @@ function LeaderRow({ leader: { email, isIn, name, phone } }: { leader: Leader })
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
-        {(email ?? phone) && (
-          <ListRowDescription className="wrap-anywhere">{email ?? phone}</ListRowDescription>
-        )}
+        <ListRowDescription className="wrap-anywhere">
+          {nameRole("principal")}
+          {/* A phone calls and writes with the buttons. */}
+          <span className="max-sm:hidden">
+            {[email, phone].flatMap((address) => (address ? [` · ${address}`] : []))}
+          </span>
+        </ListRowDescription>
         {!isIn && (
           <Need>
             {t({
@@ -65,23 +69,22 @@ function LeaderRow({ leader: { email, isIn, name, phone } }: { leader: Leader })
   );
 }
 
-/** Who runs a school and how to reach them. */
+/** Who runs a school and how to reach them, first on its page: what its town can't see there, it asks them. */
 export function SchoolLeaders({ leaders }: { leaders: readonly Leader[] }) {
   const t = useExtracted();
-  const nameRole = useRoleName();
 
-  return (
-    <PageSection>
-      <PageSectionTitle>{nameRole("principal")}</PageSectionTitle>
-      {leaders.length > 0 ? (
-        <ListGroup>
-          {leaders.map((leader) => (
-            <LeaderRow key={leader.id} leader={leader} />
-          ))}
-        </ListGroup>
-      ) : (
-        <Need>{t("Nobody yet")}</Need>
-      )}
-    </PageSection>
+  return leaders.length > 0 ? (
+    <ListGroup>
+      {leaders.map((leader) => (
+        <LeaderRow key={leader.id} leader={leader} />
+      ))}
+    </ListGroup>
+  ) : (
+    <Need>
+      {t({
+        description: "A school whose town never invited who runs it.",
+        message: "No principal yet",
+      })}
+    </Need>
   );
 }

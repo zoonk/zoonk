@@ -1,5 +1,6 @@
 import "server-only";
 import { db, foundRow, tables } from "@zoonk/db";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-rules";
 import { seedClassLesson } from "./seed-class-lesson";
@@ -334,8 +335,33 @@ const JARDIM: SeededSchool = {
   year: SPRING_YEAR,
 };
 
+const today = getIsoDay({ now: new Date(), timeZone: "America/Sao_Paulo" });
+const inDays = (days: number) => addIsoDays({ day: today, days });
+
+/** How many days to come have a class and its attendance, for a copy opened after the day it was made. */
+const DAYS_AHEAD = 14;
+
+/**
+ * A town is opened to see how its schools are today, so its year is on whatever day this runs, a Sunday or a
+ * holiday too: nobody asks anything of a school on a day without classes.
+ */
+const TOWN_YEAR = {
+  dates: { ends: inDays(75), starts: inDays(-240) },
+  makeUpDays: Array.from({ length: DAYS_AHEAD + 1 }, (_, index) => inDays(index)),
+} as const;
+
+/** Classes with an ordinary attendance every day, today's too. */
+const everyDay = (...classNames: string[]) =>
+  classNames.map((className) => ({
+    ahead: DAYS_AHEAD,
+    className,
+    hasMarks: false as const,
+    subject: "math",
+  }));
+
 const TOWN: SeededSchool = {
   classes: [],
+  color: "#b45309",
   confirmed: true,
   contract: runningYear({
     contactName: "Nair Bastos",
@@ -358,27 +384,65 @@ const TOWN: SeededSchool = {
 /** Schools of the town, each with a class in every grade the town gives its tests to. */
 const TOWN_SCHOOLS = (
   [
-    { name: "Escola Boa Vista", principal: ["Célia", "Prado"], sizes: [11, 12, 10] },
-    { name: "Escola Monte Alto", principal: ["Ivo", "Santana"], sizes: [9, 10, 9] },
-    { name: "Escola Porto Novo", principal: ["Rosana", "Teles"], sizes: [12, 9, 11] },
+    {
+      color: "#0f766e",
+      name: "Escola Boa Vista",
+      principal: { email: at("prado"), name: ["Célia", "Prado"], phone: "+554835550161" },
+      sizes: [21, 24, 19],
+      takes: ["5º A", "6º A", "7º A"],
+    },
+    {
+      color: "#7c3aed",
+      name: "Escola Monte Alto",
+      principal: { email: at("santana"), name: ["Ivo", "Santana"], phone: "+554835550162" },
+      sizes: [9, 10, 9],
+      takes: ["5º A", "6º A"],
+    },
+    {
+      // Nobody there takes attendance, so its town's office always has one school to ask.
+      color: "#be123c",
+      name: "Escola Porto Novo",
+      principal: { email: at("teles"), name: ["Rosana", "Teles"], phone: "+554835550163" },
+      sizes: [16, 14, 18],
+      takes: [],
+    },
   ] as const
-).map(({ name, principal, sizes }): SeededSchool => {
+).map(({ color, name, principal, sizes, takes }): SeededSchool => {
   const key = `seed-${name.toLowerCase().replaceAll(" ", "-")}`;
 
   return {
+    ...TOWN_YEAR,
     classes: listTownClasses(key, sizes),
+    color,
     confirmed: true,
     key,
+    life: everyDay(...takes),
     name,
     parentKey: TOWN.key,
     place: "BR",
-    staff: [{ name: principal, role: "principal" }],
+    staff: [{ ...principal, role: "principal" }],
     timeZone: "America/Sao_Paulo",
     year: SPRING_YEAR,
   };
 });
 
+/** Its principal was invited and never came in, and nobody brought its students. */
+const LINHA_NOVA: SeededSchool = {
+  ...TOWN_YEAR,
+  classes: [],
+  color: "#475569",
+  confirmed: true,
+  key: "seed-linha-nova",
+  name: "Escola Linha Nova",
+  parentKey: TOWN.key,
+  place: "BR",
+  staff: [{ name: ["Dirce", "Fagundes"], phone: "+554835550164", role: "principal" }],
+  timeZone: "America/Sao_Paulo",
+  year: SPRING_YEAR,
+};
+
 const IPE: SeededSchool = {
+  ...TOWN_YEAR,
   classes: [
     {
       grade: "7",
@@ -421,13 +485,15 @@ const IPE: SeededSchool = {
       subjects: ["math"],
     },
   ],
+  color: "#ca8a04",
   confirmed: false,
   key: "seed-ipe",
+  life: everyDay("1º B", "6º A", "7º B"),
   name: "Escola Ipê Amarelo",
   parentKey: TOWN.key,
   place: "BR",
   staff: [
-    { email: at("beto"), name: ["Beto", "Lacerda"], role: "principal" },
+    { email: at("beto"), name: ["Beto", "Lacerda"], phone: "+554835550165", role: "principal" },
     {
       email: at("marina"),
       name: ["Marina", "Alves"],
@@ -440,6 +506,7 @@ const IPE: SeededSchool = {
 };
 
 const RIO_MANSO: SeededSchool = {
+  ...TOWN_YEAR,
   classes: [
     {
       grade: "3",
@@ -495,6 +562,7 @@ const RIO_MANSO: SeededSchool = {
       subjects: ["math"],
     },
   ],
+  color: "#0369a1",
   confirmed: false,
   families: [
     {
@@ -505,11 +573,13 @@ const RIO_MANSO: SeededSchool = {
     },
   ],
   key: "seed-rio-manso",
+  // The first grade's is its teacher's to take, who signs in to do it.
+  life: everyDay("3º A", "6º A", "7º A"),
   name: "Escola Rio Manso",
   parentKey: TOWN.key,
   place: "BR",
   staff: [
-    { email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" },
+    { email: at("zilda"), name: ["Zilda", "Coutinho"], phone: "+554835550166", role: "principal" },
     { name: ["Rosana", "Lins"], role: "counselor" },
     { email: at("lara"), name: ["Lara", "Brito"], place: { inClass: "1º A" }, role: "teacher" },
   ],
@@ -697,6 +767,7 @@ export const SCHOOLS: SeededSchool[] = [
   IPE,
   RIO_MANSO,
   ...TOWN_SCHOOLS,
+  LINHA_NOVA,
   ACACIAS,
   OAKFIELD,
   ORRIN,
@@ -711,8 +782,9 @@ const ROUNDS: readonly SeededRound[] = [
     schools: [
       { done: ["6º A"], givenBy: ["Beto", "Lacerda"], school: IPE },
       { done: ["6º A"], givenBy: ["Zilda", "Coutinho"], school: RIO_MANSO },
+      // The first is done, the second never began and the third is halfway.
       ...TOWN_SCHOOLS.map((school, place) => ({
-        done: ["6º A", "7º A"].slice(place),
+        done: [["6º A", "7º A"], [], ["7º A"]][place] ?? [],
         givenBy: school.staff[0]?.name ?? (["", ""] as const),
         school,
       })),
@@ -750,7 +822,7 @@ function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | Seed
 }
 
 /**
- * Invented schools in five countries, one of them a town with five. Marina works in two of them and has a
+ * Invented schools in five countries, one of them a town with six. Marina works in two of them and has a
  * daughter in a third. The sign-ins are in the local app guide.
  */
 export async function seedSchools(): Promise<void> {

@@ -45,11 +45,13 @@ async function Tests({ insideId, townId }: Of) {
 /** What its students know, as the town's own picture, and nothing of another school's. */
 async function Results({ insideId, searchParams, townId }: Of & Pick<Props, "searchParams">) {
   const [title, search] = await Promise.all([getResultsTitle(), searchParams]);
-  const answer = await getTownResults({ insideId, schoolId: townId, source: readSource(search) });
+  const source = readSource(search);
+  const answer = await getTownResults({ insideId, schoolId: townId, source });
 
+  // One that answered nothing has no picture. Whoever picked a test keeps the tabs to pick another.
   return (
     answer.status === "ready" &&
-    (answer.data.cells.length > 0 || answer.data.rounds.length > 0) && (
+    (answer.data.cells.length > 0 || source !== null) && (
       <PageSection>
         <PageSectionTitle>{title}</PageSectionTitle>
         <TownView insideId={insideId} results={answer.data} schoolId={townId} />
@@ -72,8 +74,10 @@ async function School({ params, searchParams }: Props) {
   return (
     <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={school.name}>
       <div className="flex flex-col gap-12">
-        <SchoolClasses school={school} />
-        {school.leaders && <SchoolLeaders leaders={school.leaders} />}
+        <div className="flex flex-col gap-8">
+          {school.leaders && <SchoolLeaders leaders={school.leaders} />}
+          <SchoolClasses school={school} />
+        </div>
         <Suspense fallback={null}>
           <Tests {...of} />
         </Suspense>
