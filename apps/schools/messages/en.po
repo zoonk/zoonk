@@ -2226,21 +2226,25 @@ msgstr "Take {name} off {child}?"
 
 #. [pass-option] An answer to a question on the screen.
 #. [pass-option] No, this school isn't one of the town's.
+#. [pass-option] No, this person doesn't run that school.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/setup/same-person-doubts.tsx
 #: src/components/town/own-town.tsx
+#: src/components/town/said-yes.tsx
 msgctxt "oUWADl"
 msgid "No"
 msgstr "No"
 
 #. [pass-option] An answer to a question on the screen.
 #. [pass-option] Yes, this school is one of the town's.
+#. [pass-option] Yes, this person runs that school, so it joins the town.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/family/account-here.tsx
 #: src/components/setup/same-person-doubts.tsx
 #: src/components/town/own-town.tsx
+#: src/components/town/said-yes.tsx
 msgctxt "a5msuh"
 msgid "Yes"
 msgstr "Yes"
@@ -5851,10 +5855,11 @@ msgctxt "PUM8kM"
 msgid "Left the town"
 msgstr "Left the town"
 
+#. [history] A town's office said whether a school that said yes is one of its own.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "MF1Nsk"
-msgid "School joined"
-msgstr "School joined"
+msgctxt "jEhHYO"
+msgid "School answered"
+msgstr "School answered"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "pe6pia"
@@ -5866,6 +5871,11 @@ msgctxt "zblpk6"
 msgid "School said no"
 msgstr "School said no"
 
+#: src/components/history/use-leader-history-words.ts
+msgctxt "CbPnwA"
+msgid "School said yes"
+msgstr "School said yes"
+
 #. [history] The letter the law asks for about a student's absences.
 #: src/components/history/use-leader-history-words.ts
 msgctxt "Zw4kB1"
@@ -5876,6 +5886,16 @@ msgstr "Notice of absences"
 msgctxt "-N7i5G"
 msgid "Let go by the town"
 msgstr "Let go by the town"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "lvl_Zh"
+msgid "Let in by the town"
+msgstr "Let in by the town"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "ntR2uo"
+msgid "Turned down by the town"
+msgstr "Turned down by the town"
 
 #. [history] A column of marks.
 #: src/components/history/use-marks-history-words.ts
@@ -13092,6 +13112,12 @@ msgctxt "eNlpZL"
 msgid "Asked on {day}"
 msgstr "Asked on {day}"
 
+#. After somebody pasted principals from a spreadsheet: these lines are of no school on this page.
+#: src/components/town/invite-leaders.tsx
+msgctxt "bu212g"
+msgid "{count, plural, one {We couldn’t tell which school this is for: {lines}} other {We couldn’t tell which schools these # are for: {lines}}}"
+msgstr "{count, plural, one {We couldn’t tell which school this is for: {lines}} other {We couldn’t tell which schools these # are for: {lines}}}"
+
 #: src/components/town/invite-leaders.tsx
 #: src/components/town/pick-schools.tsx
 msgctxt "TZBgo6"
@@ -13119,6 +13145,18 @@ msgid "{count, plural, =0 {Invite} one {Invite # person} other {Invite # people}
 msgstr "{count, plural, =0 {Invite} one {Invite # person} other {Invite # people}}"
 
 #: src/components/town/leader-row.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "tadPwW"
+msgid "The email didn’t go"
+msgstr "The email didn’t go"
+
+#: src/components/town/leader-row.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "j3PosR"
+msgid "Someone opened this school on their own. We asked them."
+msgstr "Someone opened this school on their own. We asked them."
+
+#: src/components/town/leader-row.tsx
 msgctxt "0w7UBi"
 msgid "Someone opened this school on their own."
 msgstr "Someone opened this school on their own."
@@ -13135,6 +13173,17 @@ msgid "Ask them"
 msgstr "Ask them"
 
 #: src/components/town/leader-row.tsx
+msgctxt "_N8jlP"
+msgid "{name} runs {school}"
+msgstr "{name} runs {school}"
+
+#. [button] Beside somebody who says they work at a school: the town's office says this person runs it.
+#: src/components/town/leader-row.tsx
+msgctxt "uTtbUg"
+msgid "They run it"
+msgstr "They run it"
+
+#: src/components/town/leader-row.tsx
 msgctxt "Ec7hh6"
 msgid "Who runs {school}"
 msgstr "Who runs {school}"
@@ -13148,6 +13197,12 @@ msgstr "Principal’s name"
 msgctxt "_UhXo1"
 msgid "Email of who runs {school}"
 msgstr "Email of who runs {school}"
+
+#: src/components/town/let-go-button.tsx
+#: src/components/town/said-yes.tsx
+msgctxt "PTJ8B7"
+msgid "Only someone who runs your town’s office for good can do this."
+msgstr "Only someone who runs your town’s office for good can do this."
 
 #: src/components/town/let-go-button.tsx
 msgctxt "yNTdGD"
@@ -13217,20 +13272,31 @@ msgid "Only someone who runs the school for good can answer."
 msgstr "Only someone who runs the school for good can answer."
 
 #: src/components/town/own-town.tsx
-msgctxt "LsM8e6"
-msgid "Your school is with {town} now"
-msgstr "Your school is with {town} now"
+msgctxt "XLAJ4B"
+msgid "We told {town}"
+msgstr "We told {town}"
+
+#: src/components/town/own-town.tsx
+msgctxt "qWyK8h"
+msgid "Waiting for {town} to let you in"
+msgstr "Waiting for {town} to let you in"
+
+#. [button] A school that said yes to a town changes its answer to no before the town let it in.
+#: src/components/town/own-town.tsx
+msgctxt "UVNJVS"
+msgid "We’re not one of theirs"
+msgstr "We’re not one of theirs"
 
 #: src/components/town/own-town.tsx
 msgctxt "Hbor3-"
 msgid "{town} doesn’t see your school and can’t ask again."
 msgstr "{town} doesn’t see your school and can’t ask again."
 
-#. [button] A school that said no to its town lets it in after all.
+#. [button] A school that said no to its town says yes after all.
 #: src/components/town/own-town.tsx
-msgctxt "nT-aUe"
-msgid "Let them in"
-msgstr "Let them in"
+msgctxt "h7dR1g"
+msgid "Say yes"
+msgstr "Say yes"
 
 #. Under a town's question to a school: who in its office sent it.
 #: src/components/town/own-town.tsx
@@ -13260,6 +13326,11 @@ msgid "You have 30 days to pick your own plan."
 msgstr "You have 30 days to pick your own plan."
 
 #: src/components/town/own-town.tsx
+msgctxt "fE3Al1"
+msgid "Your classes stop until you pick your own plan."
+msgstr "Your classes stop until you pick your own plan."
+
+#: src/components/town/own-town.tsx
 msgctxt "wY7rgx"
 msgid "Your students can’t log in until you sign for their records and we check."
 msgstr "Your students can’t log in until you sign for their records and we check."
@@ -13281,11 +13352,16 @@ msgctxt "FV20a8"
 msgid "Leave this town"
 msgstr "Leave this town"
 
-#. After a town's office added schools: these ones were opened by somebody already, so each has to say yes.
 #: src/components/town/pick-schools.tsx
-msgctxt "dGME_C"
-msgid "{count, plural, one {We asked # school. It joins when it says yes.} other {We asked # schools. Each joins when it says yes.}}"
-msgstr "{count, plural, one {We asked # school. It joins when it says yes.} other {We asked # schools. Each joins when it says yes.}}"
+msgctxt "v-zxhg"
+msgid "{school} is on the list already"
+msgstr "{school} is on the list already"
+
+#. After a town's office added schools: these ones were opened by somebody already, so each is asked first.
+#: src/components/town/pick-schools.tsx
+msgctxt "nBqyXE"
+msgid "{count, plural, one {We asked # school. When somebody says yes, you say if they run it.} other {We asked # schools. When somebody says yes, you say if they run it.}}"
+msgstr "{count, plural, one {We asked # school. When somebody says yes, you say if they run it.} other {We asked # schools. When somebody says yes, you say if they run it.}}"
 
 #: src/components/town/pick-schools.tsx
 msgctxt "GbLhFU"
@@ -13307,6 +13383,51 @@ msgstr "No school by that name"
 msgctxt "AJ4Bsi"
 msgid "{count, plural, =0 {Add schools} one {Add # school} other {Add # schools}}"
 msgstr "{count, plural, =0 {Add schools} one {Add # school} other {Add # schools}}"
+
+#: src/components/town/said-yes.tsx
+msgctxt "uZ0B4R"
+msgid "Somebody already runs {school} on your list. Take that one off first."
+msgstr "Somebody already runs {school} on your list. Take that one off first."
+
+#: src/components/town/said-yes.tsx
+msgctxt "9g5OAg"
+msgid "They aren’t waiting anymore."
+msgstr "They aren’t waiting anymore."
+
+#: src/components/town/said-yes.tsx
+msgctxt "8AE7jA"
+msgid "Somebody else answers for {school} now. Look again."
+msgstr "Somebody else answers for {school} now. Look again."
+
+#: src/components/town/said-yes.tsx
+msgctxt "5GA7H_"
+msgid "{school} is with another town now."
+msgstr "{school} is with another town now."
+
+#: src/components/town/said-yes.tsx
+msgctxt "M7DZi4"
+msgid "{school} is with you now"
+msgstr "{school} is with you now"
+
+#: src/components/town/said-yes.tsx
+msgctxt "ZkyF_w"
+msgid "Somebody already runs this school on your list"
+msgstr "Somebody already runs this school on your list"
+
+#: src/components/town/said-yes.tsx
+msgctxt "ZnH-pP"
+msgid "Yes, they run {school}"
+msgstr "Yes, they run {school}"
+
+#: src/components/town/said-yes.tsx
+msgctxt "Jpztzs"
+msgid "No, they don’t run {school}"
+msgstr "No, they don’t run {school}"
+
+#: src/components/town/said-yes.tsx
+msgctxt "wQLhLW"
+msgid "{count, plural, one {Do they run this school?} other {Do they run these schools?}}"
+msgstr "{count, plural, one {Do they run this school?} other {Do they run these schools?}}"
 
 #. [town-school] This school is in another town or group's list.
 #: src/components/town/school-choice.tsx
@@ -14518,3 +14639,8 @@ msgstr "Test"
 msgctxt "vOCAcb"
 msgid "Only whoever leads the school can change this now."
 msgstr "Only whoever leads the school can change this now."
+
+#: src/lib/use-change.ts
+msgctxt "HGDRYF"
+msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
+msgstr "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."

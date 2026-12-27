@@ -8,10 +8,24 @@ type ToSchool = { email: string; language: string; school: string; url: string }
 const LONGEST_NAME = 60;
 const letters = new Intl.Segmenter();
 
-/** A name its owner typed. */
-function shortenName(name: string): string {
-  const [end] = [...letters.segment(name)].slice(LONGEST_NAME);
-  return end ? `${name.slice(0, end.index)}…` : name;
+/** Between two letters it makes a web address, in any script's own dot. */
+const DOT_INSIDE = /[.\u3002\uFF0E\uFF61]+(?=\S)/gu;
+
+/**
+ * A name somebody typed, of a person or a school, for an email that may reach whoever never heard of either. Mail
+ * apps turn an address into a link by themselves, so none is left in it: "St.Mary" reads "St. Mary".
+ */
+function showTyped(name: string): string {
+  const plain = name.replaceAll(/\s+/gu, " ").replaceAll("://", " ").replaceAll(DOT_INSIDE, "$& ");
+  const [end] = [...letters.segment(plain)].slice(LONGEST_NAME);
+  return end ? `${plain.slice(0, end.index)}…` : plain;
+}
+
+export type Inviter = { email: string; name: string };
+
+/** An account's address is checked, so it's shown as it is where its owner typed no name. */
+function showPerson({ email, name }: Inviter): string {
+  return name && name !== email ? showTyped(name) : email;
 }
 
 /** To whoever decides who works at a school, from someone who says they do. Replies go to that person. */
@@ -31,18 +45,25 @@ export async function sendSchoolJoinRequest({
     note: t.schoolJoinIgnore,
     replyTo: personEmail,
     subject: t.schoolJoinSubject,
-    values: { email: personEmail, person: shortenName(person), school },
+    values: {
+      email: personEmail,
+      person: showPerson({ email: personEmail, name: person }),
+      school: showTyped(school),
+    },
   });
 }
 
-/** In the inviter's language, since the person invited may have no account yet, unless the caller knows theirs. */
+/**
+ * In the inviter's language, since the person invited may have no account yet, unless the caller knows theirs. It may
+ * reach anybody, so nothing in it was typed for them: only who invites and the school's name.
+ */
 export async function sendSchoolInvitation({
+  by,
   email,
   language,
-  person,
   school,
   url,
-}: Omit<ToSchool, "language"> & { language?: string; person: string }): Promise<void> {
+}: Omit<ToSchool, "language"> & { by: Inviter; language?: string }): Promise<void> {
   const t = await (language ? getTranslation(language) : getRequestTranslation());
 
   await sendLetter({
@@ -51,7 +72,7 @@ export async function sendSchoolInvitation({
     intro: t.schoolInvitationIntro,
     note: t.schoolInvitationExpiry,
     subject: t.schoolInvitationSubject,
-    values: { person, school },
+    values: { person: showPerson(by), school: showTyped(school) },
   });
 }
 
@@ -72,12 +93,12 @@ export async function sendSchoolTownAsk({
     intro: t.schoolTownAskIntro,
     note: t.schoolTownAskNote,
     subject: t.schoolTownAskSubject,
-    values: { person: shortenName(person), school, town },
+    values: { person: showTyped(person), school: showTyped(school), town },
   });
 }
 
-/** To a town's office, with who said yes for the school: only the office knows if that's who runs it. */
-export async function sendSchoolTownJoined({
+/** To a town's office, with who said yes for the school: only the office knows if that's who runs it, and lets it in. */
+export async function sendSchoolSaidYes({
   email,
   language,
   person,
@@ -88,12 +109,35 @@ export async function sendSchoolTownJoined({
   const t = await getTranslation(language);
 
   await sendLetter({
-    action: { label: t.schoolTownJoinedAction, url },
+    action: { label: t.schoolSaidYesAction, url },
     email,
-    intro: t.schoolTownJoinedIntro,
-    note: t.schoolTownJoinedNote,
-    subject: t.schoolTownJoinedSubject,
-    values: { email: personEmail, person: shortenName(person), school },
+    intro: t.schoolSaidYesIntro,
+    note: t.schoolSaidYesNote,
+    subject: t.schoolSaidYesSubject,
+    values: {
+      email: personEmail,
+      person: showPerson({ email: personEmail, name: person }),
+      school: showTyped(school),
+    },
+  });
+}
+
+/** To whoever leads a school, once the office of the town they said yes to let it in. */
+export async function sendSchoolLetIn({
+  email,
+  language,
+  school,
+  town,
+  url,
+}: ToSchool & { town: string }): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolLetInAction, url },
+    email,
+    intro: t.schoolLetInIntro,
+    subject: t.schoolLetInSubject,
+    values: { school, town },
   });
 }
 
@@ -112,7 +156,7 @@ export async function sendSchoolTownEnded({
     email,
     intro: t.schoolTownEndedIntro,
     subject: t.schoolTownEndedSubject,
-    values: { school, town },
+    values: { school: showTyped(school), town },
   });
 }
 

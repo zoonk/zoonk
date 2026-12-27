@@ -132,7 +132,13 @@ async function findListed({
     return { schoolId: own.id, status: "opened" };
   }
 
-  const first = listed.schools.find((school) => !isTheirs(school));
+  const others = listed.schools.filter((school) => !isTheirs(school));
+
+  // Whoever answers for it, then the one its town holds for its principal, before whoever came first.
+  const first =
+    others.find(({ confirmedAt }) => confirmedAt) ??
+    others.find(({ parentId }) => parentId) ??
+    others[0];
 
   const isEmpty = first?.logins.length === 0;
   // A town may have added one that isn't its own, so nobody waits for its office to answer.

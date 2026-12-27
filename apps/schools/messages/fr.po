@@ -2226,21 +2226,25 @@ msgstr "{child} : retirer {name} de ses adultes ?"
 
 #. [pass-option] An answer to a question on the screen.
 #. [pass-option] No, this school isn't one of the town's.
+#. [pass-option] No, this person doesn't run that school.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/setup/same-person-doubts.tsx
 #: src/components/town/own-town.tsx
+#: src/components/town/said-yes.tsx
 msgctxt "oUWADl"
 msgid "No"
 msgstr "Non"
 
 #. [pass-option] An answer to a question on the screen.
 #. [pass-option] Yes, this school is one of the town's.
+#. [pass-option] Yes, this person runs that school, so it joins the town.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/family/account-here.tsx
 #: src/components/setup/same-person-doubts.tsx
 #: src/components/town/own-town.tsx
+#: src/components/town/said-yes.tsx
 msgctxt "a5msuh"
 msgid "Yes"
 msgstr "Oui"
@@ -5851,10 +5855,11 @@ msgctxt "PUM8kM"
 msgid "Left the town"
 msgstr "A quitté la commune"
 
+#. [history] A town's office said whether a school that said yes is one of its own.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "MF1Nsk"
-msgid "School joined"
-msgstr "École rattachée à la commune"
+msgctxt "jEhHYO"
+msgid "School answered"
+msgstr "Réponse de l’école"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "pe6pia"
@@ -5866,6 +5871,11 @@ msgctxt "zblpk6"
 msgid "School said no"
 msgstr "Refus de l’école"
 
+#: src/components/history/use-leader-history-words.ts
+msgctxt "CbPnwA"
+msgid "School said yes"
+msgstr "L’école a répondu oui"
+
 #. [history] The letter the law asks for about a student's absences.
 #: src/components/history/use-leader-history-words.ts
 msgctxt "Zw4kB1"
@@ -5876,6 +5886,16 @@ msgstr "Lettre d’absences"
 msgctxt "-N7i5G"
 msgid "Let go by the town"
 msgstr "Retirée par la commune"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "lvl_Zh"
+msgid "Let in by the town"
+msgstr "Acceptée par la commune"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "ntR2uo"
+msgid "Turned down by the town"
+msgstr "Refusée par la commune"
 
 #. [history] A column of marks.
 #: src/components/history/use-marks-history-words.ts
@@ -13092,6 +13112,12 @@ msgctxt "eNlpZL"
 msgid "Asked on {day}"
 msgstr "Demande envoyée le {day}"
 
+#. After somebody pasted principals from a spreadsheet: these lines are of no school on this page.
+#: src/components/town/invite-leaders.tsx
+msgctxt "bu212g"
+msgid "{count, plural, one {We couldn’t tell which school this is for: {lines}} other {We couldn’t tell which schools these # are for: {lines}}}"
+msgstr "{count, plural, =1 {Impossible de savoir de quelle école relève cette ligne : {lines}} one {Impossible de savoir à quelle école correspondent ces # lignes : {lines}} many {Impossible de savoir à quelles écoles correspondent ces # lignes : {lines}} other {Impossible de savoir à quelles écoles correspondent ces # lignes : {lines}}}"
+
 #: src/components/town/invite-leaders.tsx
 #: src/components/town/pick-schools.tsx
 msgctxt "TZBgo6"
@@ -13119,6 +13145,18 @@ msgid "{count, plural, =0 {Invite} one {Invite # person} other {Invite # people}
 msgstr "{count, plural, =0 {Inviter} one {Inviter # personne} other {Inviter # personnes}}"
 
 #: src/components/town/leader-row.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "tadPwW"
+msgid "The email didn’t go"
+msgstr "L’e-mail n’a pas été envoyé"
+
+#: src/components/town/leader-row.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "j3PosR"
+msgid "Someone opened this school on their own. We asked them."
+msgstr "Quelqu’un a ouvert cette école de son côté. On lui a posé la question."
+
+#: src/components/town/leader-row.tsx
 msgctxt "0w7UBi"
 msgid "Someone opened this school on their own."
 msgstr "Quelqu’un a ouvert cette école sur Zoonk de son côté."
@@ -13135,6 +13173,17 @@ msgid "Ask them"
 msgstr "Leur demander"
 
 #: src/components/town/leader-row.tsx
+msgctxt "_N8jlP"
+msgid "{name} runs {school}"
+msgstr "{name} dirige {school}"
+
+#. [button] Beside somebody who says they work at a school: the town's office says this person runs it.
+#: src/components/town/leader-row.tsx
+msgctxt "uTtbUg"
+msgid "They run it"
+msgstr "Cette personne dirige l’école"
+
+#: src/components/town/leader-row.tsx
 msgctxt "Ec7hh6"
 msgid "Who runs {school}"
 msgstr "Qui dirige {school}"
@@ -13148,6 +13197,12 @@ msgstr "Nom de la personne qui dirige"
 msgctxt "_UhXo1"
 msgid "Email of who runs {school}"
 msgstr "Adresse e-mail de la personne qui dirige {school}"
+
+#: src/components/town/let-go-button.tsx
+#: src/components/town/said-yes.tsx
+msgctxt "PTJ8B7"
+msgid "Only someone who runs your town’s office for good can do this."
+msgstr "Seule la personne qui dirige à titre permanent l’administration de ta commune peut faire ça."
 
 #: src/components/town/let-go-button.tsx
 msgctxt "yNTdGD"
@@ -13217,20 +13272,31 @@ msgid "Only someone who runs the school for good can answer."
 msgstr "Seule une personne qui dirige officiellement l’école peut répondre."
 
 #: src/components/town/own-town.tsx
-msgctxt "LsM8e6"
-msgid "Your school is with {town} now"
-msgstr "Votre école est maintenant rattachée à {town}"
+msgctxt "XLAJ4B"
+msgid "We told {town}"
+msgstr "On a prévenu {town}"
+
+#: src/components/town/own-town.tsx
+msgctxt "qWyK8h"
+msgid "Waiting for {town} to let you in"
+msgstr "En attente que {town} t’accepte"
+
+#. [button] A school that said yes to a town changes its answer to no before the town let it in.
+#: src/components/town/own-town.tsx
+msgctxt "UVNJVS"
+msgid "We’re not one of theirs"
+msgstr "Nous ne faisons pas partie de leurs écoles"
 
 #: src/components/town/own-town.tsx
 msgctxt "Hbor3-"
 msgid "{town} doesn’t see your school and can’t ask again."
 msgstr "{town} ne voit pas votre école et ne peut plus lui faire de demande."
 
-#. [button] A school that said no to its town lets it in after all.
+#. [button] A school that said no to its town says yes after all.
 #: src/components/town/own-town.tsx
-msgctxt "nT-aUe"
-msgid "Let them in"
-msgstr "Autoriser l’accès"
+msgctxt "h7dR1g"
+msgid "Say yes"
+msgstr "Répondre oui"
 
 #. Under a town's question to a school: who in its office sent it.
 #: src/components/town/own-town.tsx
@@ -13260,6 +13326,11 @@ msgid "You have 30 days to pick your own plan."
 msgstr "Vous avez 30 jours pour choisir votre propre formule."
 
 #: src/components/town/own-town.tsx
+msgctxt "fE3Al1"
+msgid "Your classes stop until you pick your own plan."
+msgstr "Tes cours s’arrêtent jusqu’à ce que tu choisisses ta propre formule."
+
+#: src/components/town/own-town.tsx
 msgctxt "wY7rgx"
 msgid "Your students can’t log in until you sign for their records and we check."
 msgstr "Vos élèves ne pourront pas se connecter tant que vous n’aurez pas signé pour leurs dossiers et que nous n’aurons pas vérifié."
@@ -13281,11 +13352,16 @@ msgctxt "FV20a8"
 msgid "Leave this town"
 msgstr "Quitter la commune"
 
-#. After a town's office added schools: these ones were opened by somebody already, so each has to say yes.
 #: src/components/town/pick-schools.tsx
-msgctxt "dGME_C"
-msgid "{count, plural, one {We asked # school. It joins when it says yes.} other {We asked # schools. Each joins when it says yes.}}"
-msgstr "{count, plural, one {Nous avons demandé à # école. Elle rejoint la commune si elle accepte.} other {Nous avons demandé à # écoles. Elles rejoignent la commune si elles acceptent.}}"
+msgctxt "v-zxhg"
+msgid "{school} is on the list already"
+msgstr "{school} figure déjà sur la liste"
+
+#. After a town's office added schools: these ones were opened by somebody already, so each is asked first.
+#: src/components/town/pick-schools.tsx
+msgctxt "nBqyXE"
+msgid "{count, plural, one {We asked # school. When somebody says yes, you say if they run it.} other {We asked # schools. When somebody says yes, you say if they run it.}}"
+msgstr "{count, plural, one {On a demandé # école. Si quelqu’un répond oui, tu indiques si cette personne la dirige.} other {On a demandé # écoles. Si quelqu’un répond oui, tu indiques si cette personne les dirige.}}"
 
 #: src/components/town/pick-schools.tsx
 msgctxt "GbLhFU"
@@ -13307,6 +13383,51 @@ msgstr "Aucune école ne porte ce nom"
 msgctxt "AJ4Bsi"
 msgid "{count, plural, =0 {Add schools} one {Add # school} other {Add # schools}}"
 msgstr "{count, plural, =0 {Ajouter des écoles} one {Ajouter # école} other {Ajouter # écoles}}"
+
+#: src/components/town/said-yes.tsx
+msgctxt "uZ0B4R"
+msgid "Somebody already runs {school} on your list. Take that one off first."
+msgstr "Quelqu’un dirige déjà {school} dans ta liste. Retire d’abord cette école."
+
+#: src/components/town/said-yes.tsx
+msgctxt "9g5OAg"
+msgid "They aren’t waiting anymore."
+msgstr "Cette personne n’attend plus."
+
+#: src/components/town/said-yes.tsx
+msgctxt "8AE7jA"
+msgid "Somebody else answers for {school} now. Look again."
+msgstr "Quelqu’un d’autre répond maintenant pour {school}. Vérifie à nouveau."
+
+#: src/components/town/said-yes.tsx
+msgctxt "5GA7H_"
+msgid "{school} is with another town now."
+msgstr "{school} dépend maintenant d’une autre commune."
+
+#: src/components/town/said-yes.tsx
+msgctxt "M7DZi4"
+msgid "{school} is with you now"
+msgstr "{school} est maintenant avec toi"
+
+#: src/components/town/said-yes.tsx
+msgctxt "ZkyF_w"
+msgid "Somebody already runs this school on your list"
+msgstr "Quelqu’un dirige déjà cette école dans ta liste"
+
+#: src/components/town/said-yes.tsx
+msgctxt "ZnH-pP"
+msgid "Yes, they run {school}"
+msgstr "Oui, cette personne dirige {school}"
+
+#: src/components/town/said-yes.tsx
+msgctxt "Jpztzs"
+msgid "No, they don’t run {school}"
+msgstr "Non, cette personne ne dirige pas {school}"
+
+#: src/components/town/said-yes.tsx
+msgctxt "wQLhLW"
+msgid "{count, plural, one {Do they run this school?} other {Do they run these schools?}}"
+msgstr "{count, plural, one {Cette personne dirige cette école ?} other {Cette personne dirige ces écoles ?}}"
 
 #. [town-school] This school is in another town or group's list.
 #: src/components/town/school-choice.tsx
@@ -14518,3 +14639,8 @@ msgstr "Contrôle"
 msgctxt "vOCAcb"
 msgid "Only whoever leads the school can change this now."
 msgstr "Seule la direction peut encore le changer."
+
+#: src/lib/use-change.ts
+msgctxt "HGDRYF"
+msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
+msgstr "Tu peux envoyer un e-mail à 200 personnes en attendant qu’on vérifie qui dirige ton école. Imprime les codes pour les autres."

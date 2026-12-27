@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { readPlaceNames } from "./around-town";
+import { AFTER_TOWN, readAfterTown } from "./town-plan";
 
 const outputSchema = z.object({
   /** Towns that want this school, and the ones it said no to or left. */
@@ -10,6 +11,8 @@ const outputSchema = z.object({
       /** Empty for one it left. */
       askedByName: z.string(),
       saidNo: z.boolean(),
+      /** Somebody here said yes, and it waits for the town's office to let them in. */
+      saidYes: z.boolean(),
       townId: z.string(),
       townName: z.string(),
     }),
@@ -18,7 +21,13 @@ const outputSchema = z.object({
   paysByCard: z.boolean(),
   /** The one it's in, with what the school has only through it. */
   town: z
-    .object({ confirms: z.boolean(), id: z.string(), lendsPlan: z.boolean(), name: z.string() })
+    .object({
+      /** What the school has if it leaves. */
+      afterwards: z.enum(AFTER_TOWN),
+      confirms: z.boolean(),
+      id: z.string(),
+      name: z.string(),
+    })
     .nullable(),
 });
 
@@ -45,15 +54,25 @@ export const seeTown = defineSchoolRead({
         orderBy: { askedAt: "asc" },
         where: { schoolId: school.id },
       }),
-      db.query.schools.findFirst({ columns: { confirmedAt: true }, where: { id: school.id } }),
+      db.query.schools.findFirst({
+        columns: { confirmedAt: true, daysAfterTownAt: true },
+        where: { id: school.id },
+      }),
     ]);
+
+    // An account that's gone said nothing that still counts.
+    const saidYes = await db.query.schoolLogins.findMany({
+      columns: { userId: true },
+      where: { userId: { in: asks.flatMap(({ acceptedById }) => acceptedById ?? []) } },
+    });
 
     const { networkName, parentId, plan } = school;
 
     return {
-      asks: asks.map(({ askedByName, refusedAt, townId }) => ({
+      asks: asks.map(({ acceptedById, askedByName, refusedAt, townId }) => ({
         askedByName,
         saidNo: refusedAt !== null,
+        saidYes: saidYes.some(({ userId }) => userId === acceptedById),
         townId,
         townName: "",
       })),
@@ -61,9 +80,13 @@ export const seeTown = defineSchoolRead({
       town:
         parentId && networkName
           ? {
+              afterwards: readAfterTown({
+                daysAfterTownAt: own?.daysAfterTownAt ?? null,
+                plan,
+                townId: parentId,
+              }),
               confirms: school.isConfirmed && !own?.confirmedAt,
               id: parentId,
-              lendsPlan: plan.signedById === parentId && plan.state !== "closed",
               name: networkName,
             }
           : null,

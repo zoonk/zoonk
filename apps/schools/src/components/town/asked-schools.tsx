@@ -1,5 +1,6 @@
 "use client";
 
+import { getTownSchoolPath } from "@/lib/town-paths";
 import { type TownStart } from "@zoonk/core/schools/town/town-start";
 import {
   ListGroup,
@@ -7,13 +8,14 @@ import {
   ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 
-/** Schools somebody else opened, which the town reads nothing of until they say yes. */
+/** Schools somebody else opened, which didn't answer yet or said no. The town's own one is still there to invite to. */
 export function AskedSchools({ asks }: { asks: TownStart["asks"] }) {
   const t = useExtracted();
   const formatDay = useFormatMomentDate();
@@ -27,8 +29,8 @@ export function AskedSchools({ asks }: { asks: TownStart["asks"] }) {
         })}
       </PageSectionTitle>
       <ListGroup>
-        {asks.map(({ askedAt, id, name, saidNo }) => (
-          <ListRow key={id}>
+        {asks.map(({ askedAt, id, name, ownId, saidNo }) => {
+          const words = (
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
               <ListRowDescription>
@@ -41,9 +43,19 @@ export function AskedSchools({ asks }: { asks: TownStart["asks"] }) {
                   : t("Asked on {day}", { day: formatDay(askedAt) })}
               </ListRowDescription>
             </ListRowContent>
-            <ListRowChevronSpace />
-          </ListRow>
-        ))}
+          );
+
+          return ownId ? (
+            <ListRowLink href={getTownSchoolPath(ownId)} key={id}>
+              {words}
+            </ListRowLink>
+          ) : (
+            <ListRow key={id}>
+              {words}
+              <ListRowChevronSpace />
+            </ListRow>
+          );
+        })}
       </ListGroup>
     </PageSection>
   );

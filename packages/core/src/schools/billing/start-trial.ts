@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, foundRow, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { readHeldPlans } from "../../contracts/find-plans";
@@ -57,6 +57,26 @@ async function findFirstTrial({
       : toIsoDay(first.endsOn);
 
   return { endsOn, id: first.subscriptionId };
+}
+
+/** Whose amount the days after a town spend: the school's own trial, or else the first of whoever is in it. */
+async function findTrialToSpend(asked: {
+  person: Person;
+  schoolId: string;
+  tx: TransactionClient;
+}): Promise<string | undefined> {
+  const own = await asked.tx.query.organizationContracts.findFirst({
+    columns: { spendsFromId: true, subscriptionId: true },
+    orderBy: { createdAt: "asc" },
+    where: {
+      organizationId: asked.schoolId,
+      price: { isNull: true },
+      product: "schools",
+      subscriptionId: { isNotNull: true },
+    },
+  });
+
+  return own?.spendsFromId ?? own?.subscriptionId ?? (await findFirstTrial(asked))?.id;
 }
 
 /** Whether another one our team confirmed as the same of an official list had a plan: a school tries once. */
@@ -192,7 +212,8 @@ async function writeTrial(
 
 /**
  * A school that just left a town whose plan it had. Its classes go on for thirty days, while it picks a plan of its
- * own, also when it tried once before it was the town's: what it had ends without its principal choosing the day.
+ * own, also when it tried once before it was the town's: what it had ends without its principal choosing the day. It
+ * gets them once, and they add nothing to what its trial may cost.
  */
 export async function giveDaysAfterTown(tx: TransactionClient, schoolId: string): Promise<void> {
   const family = foundRow(await findSigner(schoolId, tx));
@@ -212,7 +233,7 @@ export async function giveDaysAfterTown(tx: TransactionClient, schoolId: string)
   const today = getIsoDay({ now: new Date(), timeZone });
   const days = pickDays({ ownEnd: null, today });
   const { endsAt, startsAt } = toMoments({ ...days, timeZone });
-  const first = await findFirstTrial({ person: login.user, schoolId, tx });
+  const spendsFromId = await findTrialToSpend({ person: login.user, schoolId, tx });
 
   const onThoseDays = await claimPlanDays({
     asked: { coveredIds: [], endsAt, referenceId: schoolId, startsAt },
@@ -222,14 +243,12 @@ export async function giveDaysAfterTown(tx: TransactionClient, schoolId: string)
   });
 
   if (onThoseDays.length === 0) {
-    await writeTrial(tx, {
-      ...days,
-      endsAt,
-      person: login.user,
-      schoolId,
-      spendsFromId: first?.id,
-      startsAt,
-    });
+    await writeTrial(tx, { ...days, endsAt, person: login.user, schoolId, spendsFromId, startsAt });
+
+    await tx
+      .update(tables.schools)
+      .set({ daysAfterTownAt: new Date() })
+      .where(eq(tables.schools.id, schoolId));
   }
 }
 

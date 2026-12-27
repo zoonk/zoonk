@@ -15,6 +15,7 @@ import { type InvitedLeader, type MadeLeader, sendLeader } from "../invitations/
 import { getSchoolsApp } from "../schools-app";
 
 const MOST_AT_ONCE = 400;
+const OUR_TEAM = { email: "", name: "Zoonk" };
 
 const inviteLeadersSchema = z
   .array(leaderSchema.extend({ schoolId: uuidSchema() }))
@@ -103,8 +104,9 @@ export async function inviteSchoolLeaders({
     const made = await makeLeader(leader);
 
     if (made) {
+      const { email } = leader;
       // oxlint-disable-next-line no-await-in-loop -- An email follows its own school's save.
-      invited.push(await sendLeader({ app: getSchoolsApp(), email: leader.email, made }));
+      invited.push(await sendLeader({ app: getSchoolsApp(), by: OUR_TEAM, email, made }));
     } else {
       skipped.push(leader.schoolId);
     }

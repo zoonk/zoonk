@@ -9,6 +9,7 @@ import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { ROLE_CLASS, getClassName } from "../roles/role-class";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
+import { claimEmails } from "./claim-emails";
 import { invitedSchema, listOpenInvitations, makeInvitations } from "./make-invitations";
 import { listHandedOver } from "./may-go-home";
 
@@ -109,17 +110,27 @@ function mustHaveTheirRoles({
   );
 }
 
-/** One code each for people the school already lists, to send or to print. */
+/** One code each for people the school already lists, to email or to print. */
 export const inviteStaff = defineSchoolChange({
   area: "roles",
-  input: z.strictObject({ isNew: z.boolean(), personIds: personIdsSchema, schoolId: uuidSchema() }),
+  input: z.strictObject({
+    isNew: z.boolean(),
+    personIds: personIdsSchema,
+    schoolId: uuidSchema(),
+    /** They go by email next, which a school nobody confirmed does only so often. */
+    toEmail: z.boolean().default(false),
+  }),
   name: "inviteStaff",
   output: z.object({ invited: z.array(invitedSchema) }),
-  run: async ({ db, may, now, school }, { isNew, personIds }) => {
+  run: async ({ actor, db, may, now, school }, { isNew, personIds, toEmail }) => {
     const people = await listStaffNotIn({ db, now, personIds });
 
     // Whoever holds the code gets everything that person's roles open.
     mustHaveTheirRoles({ may, people, school });
+
+    if (toEmail && !school.isConfirmed) {
+      await claimEmails(db, { count: people.length, personId: actor.personId });
+    }
 
     const invited = await makeInvitations({
       db,

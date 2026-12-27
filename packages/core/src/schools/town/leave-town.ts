@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findPlans } from "../../contracts/find-plans";
@@ -8,8 +8,11 @@ import { readActorName } from "../access/find-allowed";
 import { besideSchools, setUpNewSchool } from "../access/in-schools";
 import { giveDaysAfterTown } from "../billing/start-trial";
 import { writeElsewhere } from "../history/write-elsewhere";
+import { toSchoolPlan } from "../plans/school-plan";
 import { deleteUnopenedSchool } from "../schools/delete-school";
 import { holdTownOf } from "./hold-school";
+import { OWN_TRIAL } from "./own-trial";
+import { readAfterTown } from "./town-plan";
 
 type Pair = { schoolId: string; townId: string };
 
@@ -18,32 +21,49 @@ type Pair = { schoolId: string; townId: string };
  * they are. One that lived on the town's plan has days to pick its own.
  */
 async function letGo(tx: TransactionClient, { schoolId, townId }: Pair): Promise<void> {
+  const now = new Date();
   const holders = [{ id: schoolId, lenderId: townId }];
-  const plans = await findPlans({ db: tx, holders, now: new Date(), product: "schools" });
+  const plans = await findPlans({ db: tx, holders, now, product: "schools" });
+
+  const { daysAfterTownAt, timeZone } = foundRow(
+    await tx.query.schools.findFirst({
+      columns: { daysAfterTownAt: true, timeZone: true },
+      where: { id: schoolId },
+    }),
+  );
+
+  const plan = toSchoolPlan({ now, plan: plans.get(schoolId), timeZone });
 
   await tx
     .update(tables.schools)
     .set({ parentId: null })
     .where(matching.schools({ id: schoolId, parentId: townId }));
 
-  if (plans.get(schoolId)?.current?.referenceId === townId) {
+  if (readAfterTown({ daysAfterTownAt, plan, townId }) === "days") {
     await giveDaysAfterTown(tx, schoolId);
   }
 }
 
 /**
- * Whether nobody was ever in a school. Its invitations are held first, so somebody who is coming in right now is
- * either in already or finds nothing to join.
+ * Whether somebody was ever in a school, even when their account is gone since. Its invitations are held first, so
+ * somebody who is coming in right now is either in already or finds nothing to join.
  */
-export async function isUnopened(tx: TransactionClient, schoolId: string): Promise<boolean> {
-  let years = 0;
+export async function wasEverIn(tx: TransactionClient, schoolId: string): Promise<boolean> {
+  let records = 0;
 
   await setUpNewSchool({ id: schoolId, tx }, async (client) => {
     await client.execute(
       sql`SELECT 1 FROM school_keys WHERE school_id = ${schoolId}::uuid ORDER BY id FOR UPDATE`,
     );
 
-    years = await client.$count(tables.schoolYears);
+    const years = await client.$count(tables.schoolYears);
+
+    const used = await client.$count(
+      tables.schoolKeys,
+      matching.schoolKeys({ kind: "invitation", usedAt: { isNotNull: true } }),
+    );
+
+    records = years + used;
   });
 
   const logins = await tx.$count(tables.schoolLogins, eq(tables.schoolLogins.schoolId, schoolId));
@@ -53,12 +73,26 @@ export async function isUnopened(tx: TransactionClient, schoolId: string): Promi
     eq(tables.schoolAgreements.schoolId, schoolId),
   );
 
+  const trials = await tx.$count(
+    tables.organizationContracts,
+    matching.organizationContracts({ ...OWN_TRIAL, organizationId: schoolId }),
+  );
+
+  return records + logins + agreements + trials > 0;
+}
+
+/** Whether nothing would be lost with it: nobody was ever in, and it has no plan of its own. */
+export async function isUnopened(tx: TransactionClient, schoolId: string): Promise<boolean> {
+  if (await wasEverIn(tx, schoolId)) {
+    return false;
+  }
+
   const contracts = await tx.$count(
     tables.organizationContracts,
     eq(tables.organizationContracts.organizationId, schoolId),
   );
 
-  return years + logins + agreements + contracts === 0;
+  return contracts === 0;
 }
 
 /** Whoever leads a school takes it out of its town. The town can't ask for it again, and the school can say yes to it. */
@@ -112,7 +146,12 @@ export const endTownSchool = defineSchoolChange({
   input: z.strictObject({ insideId: uuidSchema(), schoolId: uuidSchema().describe("The town's") }),
   name: "endTownSchool",
   output: z.object({ isGone: z.boolean(), name: z.string() }),
-  run: async ({ actor, db, school: town }, { insideId }) => {
+  run: async ({ actor, db, mayUntil, school: town }, { insideId }) => {
+    // Whoever is only in the office for a while doesn't decide what lasts.
+    if (!mayUntil(null)("change", "schools")) {
+      return refuse("notYours");
+    }
+
     const actorName = await readActorName({ db, personId: actor.personId });
 
     const ended = await besideSchools(db, async (tx) => {
@@ -121,7 +160,7 @@ export const endTownSchool = defineSchoolChange({
       }
 
       const inside = await tx.query.schools.findFirst({
-        columns: { name: true },
+        columns: { name: true, officialSchoolId: true },
         where: { id: insideId },
       });
 
@@ -129,6 +168,17 @@ export const endTownSchool = defineSchoolChange({
 
       if (isGone) {
         await deleteUnopenedSchool(tx, insideId);
+
+        // It isn't one of the town's, so whoever opened it on their own isn't asked anymore.
+        await tx
+          .delete(tables.schoolTownAsks)
+          .where(
+            matching.schoolTownAsks({
+              refusedAt: { isNull: true },
+              school: { officialSchoolId: inside?.officialSchoolId ?? { in: [] } },
+              townId: town.id,
+            }),
+          );
       } else {
         await letGo(tx, { schoolId: insideId, townId: town.id });
 

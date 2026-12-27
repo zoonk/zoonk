@@ -22,14 +22,17 @@ import { type TypedLeader, readPastedLeaders } from "./pasted-leaders";
 /** As many as the server takes in a few seconds, so a town of hundreds sees them go. */
 const AT_ONCE = 20;
 
+/** As many lines as a short message holds. */
+const MOST_NAMED = 3;
+
 const NOBODY: TypedLeader = { email: "", name: "" };
 
-function toKnown({ asked, invited }: WaitingSchool): TypedLeader {
-  const known = invited ?? asked;
-  return known ? { email: known.email ?? "", name: known.name } : NOBODY;
+/** Who the office chose already. Somebody who only says they work there is theirs to choose. */
+function toKnown({ invited }: WaitingSchool): TypedLeader {
+  return invited ? { email: invited.email ?? "", name: invited.name } : NOBODY;
 }
 
-type Sending = { email: string | null; name: string; schoolId: string };
+type Sending = { email: string | null; isAgain?: boolean; name: string; schoolId: string };
 
 /** The ones to send now: filled in, and not only what was already sent. */
 function toSend({
@@ -37,7 +40,7 @@ function toSend({
   leader: { email, name },
   school,
 }: {
-  /** Even when nothing changed, for one whose email never came. */
+  /** Even when nothing changed, for one that somebody says never came. */
   again: boolean;
   leader: TypedLeader;
   school: WaitingSchool;
@@ -47,9 +50,9 @@ function toSend({
   const isSame = known.name === name.trim() && known.email === address;
   const isSent = Boolean(school.invited?.until) && isSame && !again;
 
-  return school.openedApart || !name.trim() || isSent || (address && !EMAIL.test(address))
+  return !name.trim() || isSent || (address && !EMAIL.test(address))
     ? []
-    : [{ email: address || null, name: name.trim(), schoolId: school.id }];
+    : [{ email: address || null, isAgain: again, name: name.trim(), schoolId: school.id }];
 }
 
 /** Whoever was invited with no address has only their code. Asked for again, it's the same one. */
@@ -59,7 +62,7 @@ function toPrint({ id, invited }: WaitingSchool): Sending[] {
     : [];
 }
 
-/** A few at a time. What was sent stays sent when a later one fails, and sending them all again changes nothing. */
+/** A few at a time. What was sent stays sent when a later one fails, and sending them all again emails only the rest. */
 async function sendInTurns({
   onSent,
   people,
@@ -87,6 +90,31 @@ async function sendInTurns({
   return { data: { invited, skipped }, status: "ready" as const };
 }
 
+/** Says which pasted lines are of no school here, for the office to type in. */
+function useSayUnplaced() {
+  const t = useExtracted();
+
+  return (unplaced: readonly string[]) => {
+    if (unplaced.length > 0) {
+      showErrorToast(
+        t({
+          description:
+            "After somebody pasted principals from a spreadsheet: these lines are of no school on this page.",
+          message:
+            "{count, plural, one {We couldn’t tell which school this is for: {lines}} other {We couldn’t tell which schools these # are for: {lines}}}",
+          values: {
+            count: unplaced.length,
+            lines: [
+              ...unplaced.slice(0, MOST_NAMED),
+              ...(unplaced.length > MOST_NAMED ? ["…"] : []),
+            ].join(" · "),
+          },
+        }),
+      );
+    }
+  };
+}
+
 /**
  * Who runs each school nobody is in yet, filled in one by one or pasted from a spreadsheet, and invited all at once.
  * The rest of each school is its principal's to bring.
@@ -105,11 +133,10 @@ export function InviteLeaders({
 }) {
   const t = useExtracted();
   const router = useRouter();
+  const sayUnplaced = useSayUnplaced();
   const [typed, setTyped] = useState<ReadonlyMap<string, TypedLeader>>(new Map());
   const [sentSoFar, setSentSoFar] = useState(0);
   const [printing, setPrinting] = useState<readonly TownInvited[] | null>(null);
-  /** Schools whose email didn't go, so the same one can be sent again. */
-  const [failedIds, setFailedIds] = useState<ReadonlySet<string>>(new Set());
 
   const { change, pending } = useChange({
     notConfirmed: t("We’re still checking who answers for your town."),
@@ -120,11 +147,7 @@ export function InviteLeaders({
   const onPaper = shown.flatMap((school) => toPrint(school));
 
   const ready = shown.flatMap((school) =>
-    toSend({
-      again: only !== undefined || failedIds.has(school.id),
-      leader: leaderOf(school),
-      school,
-    }),
+    toSend({ again: only !== undefined, leader: leaderOf(school), school }),
   );
 
   const sendAll = (people: readonly Sending[]) => sendInTurns({ onSent: setSentSoFar, people });
@@ -134,7 +157,6 @@ export function InviteLeaders({
       onDone: ({ invited, skipped }) => {
         const emailed = invited.filter(({ sent }) => sent === "emailed").length;
         const failed = invited.filter(({ sent }) => sent === "failed");
-        setFailedIds(new Set(failed.map(({ school }) => school.id)));
 
         if (failed.length > 0) {
           showErrorToast(
@@ -174,11 +196,15 @@ export function InviteLeaders({
   function paste(from: string, text: string): boolean {
     const pasted = readPastedLeaders({ from, schools: shown, text });
 
-    if (pasted) {
-      setTyped(new Map([...typed, ...pasted]));
+    if (!pasted) {
+      return false;
     }
 
-    return pasted !== null;
+    const { leaders, unplaced } = pasted;
+    setTyped(new Map([...typed, ...leaders]));
+
+    sayUnplaced(unplaced);
+    return true;
   }
 
   return (

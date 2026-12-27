@@ -644,6 +644,7 @@ CREATE TABLE "school_keys" (
 	"stopped_at" timestamp(3),
 	"ends_at" timestamp(3),
 	"used_at" timestamp(3),
+	"emailed_at" timestamp(3),
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
@@ -748,6 +749,7 @@ CREATE TABLE "school_town_asks" (
 	"asked_at" timestamp(3) DEFAULT now() NOT NULL,
 	"asked_by_name" text NOT NULL,
 	"refused_at" timestamp(3),
+	"accepted_by_id" uuid,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
@@ -780,6 +782,8 @@ CREATE TABLE "schools" (
 	"confirmed_at" timestamp(3),
 	"join_asked_at" timestamp(3),
 	"join_asked_by_id" uuid,
+	"days_after_town_at" timestamp(3),
+	"invites_emailed" integer DEFAULT 0 NOT NULL,
 	"monthly_use" jsonb DEFAULT '[]' NOT NULL,
 	"ai_stop" jsonb,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
@@ -1397,21 +1401,21 @@ GRANT EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) TO SESSION_USER;
 RESET ROLE;
 
 -- The school and the town see an ask. Only a town our team confirmed asks, and only for itself. What becomes of it is
--- the school's: the town can't delete one to ask again.
+-- the school's: the town can't delete one to ask again, nor write one that says yes.
 CREATE POLICY school_read ON school_town_asks FOR SELECT TO zoonk_schools
   USING (school_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[])
     OR town_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
 CREATE POLICY school_insert ON school_town_asks FOR INSERT TO zoonk_schools
-  WITH CHECK ((town_id = (SELECT current_setting('app.school_id')::uuid) AND refused_at IS NULL
+  WITH CHECK (accepted_by_id IS NULL AND ((town_id = (SELECT current_setting('app.school_id')::uuid) AND refused_at IS NULL
       AND EXISTS (SELECT 1 FROM schools town
         WHERE town.id = town_id AND town.kind = 'network' AND town.confirmed_at IS NOT NULL))
-    OR (school_id = (SELECT current_setting('app.school_id')::uuid) AND refused_at IS NOT NULL));
+    OR (school_id = (SELECT current_setting('app.school_id')::uuid) AND refused_at IS NOT NULL)));
 CREATE POLICY school_update ON school_town_asks FOR UPDATE TO zoonk_schools
   USING (school_id = (SELECT current_setting('app.school_id')::uuid))
   WITH CHECK (school_id = (SELECT current_setting('app.school_id')::uuid));
 CREATE POLICY school_delete ON school_town_asks FOR DELETE TO zoonk_schools
   USING (school_id = (SELECT current_setting('app.school_id')::uuid));
-GRANT SELECT, INSERT, DELETE, UPDATE (refused_at, updated_at) ON school_town_asks TO zoonk_schools;
+GRANT SELECT, INSERT, DELETE, UPDATE (accepted_by_id, refused_at, updated_at) ON school_town_asks TO zoonk_schools;
 
 -- Everything that touches a table that was already here comes last, since each stays locked until this ends, and it
 -- goes to the database in one piece. `ai_calls` is first: its index reads every row, and the others would wait for it.

@@ -92,15 +92,17 @@ export function toLastDay({ endsAt, timeZone }: { endsAt: Date; timeZone: string
   return getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone });
 }
 
-/** Whether somebody who signs in can change roles here. */
+/** Whether somebody who signs in, or this very account, can change roles here. */
 export async function canSomeoneGiveRoles({
   db,
   isLasting = false,
   now,
   school,
+  userId,
 }: Asked & {
   /** Not counting whoever has a last day, since nobody could after it. */
   isLasting?: boolean;
+  userId?: string;
 }): Promise<boolean> {
   const held = await db
     .selectDistinctOn([tables.schoolRoles.role], { role: tables.schoolRoles.role })
@@ -109,7 +111,7 @@ export async function canSomeoneGiveRoles({
       matching.schoolRoles({
         ...liveRole(now),
         ...(isLasting && { endsAt: { isNull: true } }),
-        person: { logins: true },
+        person: { logins: userId ? { userId } : true },
         reach: "school",
       }),
     );

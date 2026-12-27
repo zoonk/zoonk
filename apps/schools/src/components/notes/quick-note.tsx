@@ -1,5 +1,6 @@
 "use client";
 
+import { useSentKey } from "@/lib/use-sent-key";
 import { type NoteKind } from "@zoonk/core/schools/notes/note-kinds";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
@@ -16,7 +17,7 @@ import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Choices } from "../app/choices";
 import { removeNoteAction, saveNoteAction } from "./note-actions";
 import { useNoteKindName } from "./note-kind-name";
@@ -36,7 +37,7 @@ function NoteForm({
 }) {
   const t = useExtracted();
   const nameOf = useNoteKindName();
-  const sent = useRef<{ key: string; words: string } | null>(null);
+  const keyOf = useSentKey();
   const [kind, setKind] = useState<string | null>(null);
   const [words, setWords] = useState("");
   const [familySees, setFamilySees] = useState(false);
@@ -57,10 +58,7 @@ function NoteForm({
       return;
     }
 
-    // The same words sent again after a lost answer are the same note, and other words are another.
-    const said = JSON.stringify([familySees, kind, words]);
-    const key = sent.current?.words === said ? sent.current.key : crypto.randomUUID();
-    sent.current = { key, words: said };
+    const key = keyOf([familySees, kind, words]);
 
     startSaving(async () => {
       setFailed(false);

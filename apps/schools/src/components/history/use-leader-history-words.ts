@@ -36,11 +36,16 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
     exportTownResults: t("Results downloaded"),
     inviteTownLeader: t("Invited by the town"),
     leaveTown: t("Left the town"),
+    letSchoolIn: t({
+      description:
+        "[history] A town's office said whether a school that said yes is one of its own.",
+      message: "School answered",
+    }),
     planTalk: talk,
     sayItHelped: talk,
-    schoolJoinedTown: t("School joined"),
     schoolLeftTown: t("School left"),
     schoolSaidNo: t("School said no"),
+    schoolSaidYes: t("School said yes"),
     seeAbsenceNotice: t({
       description: "[history] The letter the law asks for about a student's absences.",
       message: "Notice of absences",
@@ -49,5 +54,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
     takeInWhoAsked: t("Role given"),
     tickTalk: talk,
     townLetGo: t("Let go by the town"),
+    townLetIn: t("Let in by the town"),
+    townTurnedDown: t("Turned down by the town"),
   };
 }

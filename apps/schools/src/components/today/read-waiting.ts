@@ -43,7 +43,7 @@ async function readTownAsks(schoolId: string): Promise<WaitingSchool["townAsks"]
   const answer = await getSeenTown(schoolId);
 
   return answer.status === "ready" && !answer.data.town
-    ? answer.data.asks.filter(({ saidNo }) => !saidNo)
+    ? answer.data.asks.filter(({ saidNo, saidYes }) => !saidNo && !saidYes)
     : [];
 }
 
