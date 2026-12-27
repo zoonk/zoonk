@@ -43,13 +43,23 @@ struct TeacherDay: View {
     let today = today
     let now = dependencies.clock.now
     let day = DayNow(today.meetings, at: now, times: \.times)
+    // A test an office gave them comes first, unless a class is on. Choosing how is the web's own page.
+    let roundTests = isOffline ? [] : today.roundTests
+    let isOn = day.current.contains { $0.times.hasBegun(at: now) }
+    let firstTest = isOn ? nil : roundTests.first
+    let waitingTests = Array(roundTests.dropFirst(firstTest == nil ? 0 : 1))
     let toCheck =
       day.untaken.count + today.newcomers.count + today.fixedTests.count + today.toCheck.count
+      + waitingTests.count
 
     if dependencies.teacher.attendance.onDevice.contains(where: \.wasTried) {
       Section { SavedOnDevice().listBlock() }
     } else if isOffline {
       Section { NoInternet().listBlock() }
+    }
+
+    if let firstTest {
+      RoundTestCard(test: firstTest, school: school(firstTest.schoolId))
     }
 
     ForEach(day.current.indices, id: \.self) { index in
@@ -85,7 +95,9 @@ struct TeacherDay: View {
         className: next.className, plans: next.plans.compactMap(\.title), taken: nil)
     }
 
-    if day.current.isEmpty, today.next == nil, day.later.isEmpty, toCheck == 0 {
+    if day.current.isEmpty, today.next == nil, day.later.isEmpty, toCheck == 0,
+      firstTest == nil
+    {
       Section {
         Text(
           today.hasClasses
@@ -117,7 +129,9 @@ struct TeacherDay: View {
     }
 
     if toCheck > 0 {
-      ToCheck(today: today, untaken: day.untaken, takeAttendance: takeAttendance)
+      ToCheck(
+        today: today, untaken: day.untaken, roundTests: waitingTests,
+        takeAttendance: takeAttendance)
     }
   }
 
@@ -288,6 +302,58 @@ private struct ClassCard: View {
   }
 }
 
+/// A test many classes take: its days, its class, and the page where its teacher says how.
+private struct RoundTestCard: View {
+  let test: RoundTest
+  let school: ClassCard.School?
+
+  private var days: String {
+    let last = SchoolDay.coming(test.lastDay, today: test.today)
+    guard test.firstDay > test.today else {
+      return String(
+        localized: "Until \(last)", table: "Today",
+        comment: "How long a test stays open. The value is a weekday or a date.")
+    }
+    return "\(SchoolDay.coming(test.firstDay, today: test.today)) – \(last)"
+  }
+
+  private var about: String {
+    let subject = test.subjectName.map {
+      SchoolSubject.name($0.additionalProperties, in: test.languages)
+    }
+    return [test.className, subject].compactMap(\.self).joinedFacts()
+  }
+
+  var body: some View {
+    TopCard {
+      FlowLayout(spacing: 10) {
+        Label {
+          Text(verbatim: days).foregroundStyle(.mutedForeground)
+        } icon: {
+          Image(systemName: "list.clipboard")
+        }
+        .typeStyle(.body)
+        if let school {
+          SchoolCrest(
+            name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
+        }
+      }
+      Text(verbatim: test.title).typeStyle(.heroTitle)
+      Text(verbatim: about).typeStyle(.body).foregroundStyle(.mutedForeground)
+      WebPageButton(
+        words: Text(
+          "Choose how", tableName: "Today",
+          comment:
+            "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
+        ), page: WebAddress.school("tests/\(test.assignmentId)")
+      )
+      .buttonStyle(.mainAction)
+      .controlSize(.large)
+      .buttonSizing(.flexible)
+    }
+  }
+}
+
 private struct NoInternet: View {
   var body: some View {
     HStack(spacing: 8) {
@@ -303,10 +369,16 @@ private struct NoInternet: View {
 private struct ToCheck: View {
   let today: TeacherToday
   let untaken: [TeacherMeeting]
+  let roundTests: [RoundTest]
   let takeAttendance: (TeacherMeeting) -> Void
 
   var body: some View {
     Section {
+      ForEach(roundTests, id: \.assignmentId) { test in
+        WebPageRow(
+          words: Text(verbatim: test.title), symbol: "list.clipboard", detail: test.className,
+          page: WebAddress.school("tests/\(test.assignmentId)"))
+      }
       ForEach(untaken.indices, id: \.self) { index in
         SheetRow(
           title: Text("Attendance not taken, \(untaken[index].className)", tableName: "Today")

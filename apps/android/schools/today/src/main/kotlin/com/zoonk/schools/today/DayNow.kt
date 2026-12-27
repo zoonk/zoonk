@@ -33,6 +33,9 @@ internal fun overlaps(
     return start < (other.end ?: return false) && (other.start ?: return false) < end
 }
 
+/** Its room is filling up, or it has no time to wait for. */
+internal fun ListTodayOutputMeetingsInner.hasBegun(now: Instant): Boolean = start?.let { it.minus(EARLY) <= now } ?: true
+
 /** A class nobody gave a time comes after the ones that have one, and may be on all day. */
 internal fun pickNow(
     meetings: List<ListTodayOutputMeetingsInner>,
@@ -40,7 +43,7 @@ internal fun pickNow(
 ): DayNow {
     val (timed, untimed) = meetings.partition { it.start != null }
     val (over, ahead) = timed.partition { meeting -> meeting.end?.let { it <= now } ?: false }
-    val on = ahead.filter { it.start!!.minus(EARLY) <= now }
+    val on = ahead.filter { it.hasBegun(now) }
     // While one class ends, the next one's ten minutes have begun: the one still on comes first.
     val started = on.filter { it.start!! <= now }
     val first = started.ifEmpty { on }.firstOrNull() ?: ahead.firstOrNull() ?: untimed.firstOrNull { it.isUntaken } ?: untimed.firstOrNull()

@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
@@ -45,6 +46,7 @@ import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.ListTodayOutputNext
 import com.zoonk.schools.api.models.ListTodayOutputSchoolsInner
+import com.zoonk.schools.api.models.RoundTestToGive
 import com.zoonk.schools.data.RollOnPhone
 import com.zoonk.schools.data.Waiting
 import com.zoonk.schools.data.at
@@ -95,7 +97,12 @@ internal fun TeacherDay(
             ?.shown
     }
     val clocks = clockNames(today.schools, now)
-    val toCheck = day.untaken.size + today.newcomers.size + today.fixedTests.size + today.toCheck.size
+    // A test an office gave them comes first, unless a class is on. Choosing how is the web's own page.
+    val roundTests = today.roundTests.takeUnless { isOffline }.orEmpty()
+    val firstTest = roundTests.firstOrNull().takeUnless { day.current.any { it.hasBegun(now) } }
+    val waitingTests = roundTests.filter { it !== firstTest }
+    val toCheck =
+        day.untaken.size + today.newcomers.size + today.fixedTests.size + today.toCheck.size + waitingTests.size
     val next = today.next
 
     val openClass = { meeting: ListTodayOutputMeetingsInner ->
@@ -107,6 +114,8 @@ internal fun TeacherDay(
     } else if (isOffline) {
         NoInternet()
     }
+
+    firstTest?.let { RoundTestCard(it, schoolOf(it.schoolId)) }
 
     day.current.forEach { meeting ->
         ClassCard(
@@ -130,7 +139,7 @@ internal fun TeacherDay(
         NextClassCard(next, schoolOf(next.schoolId), now.atZone(ZoneId.of(zone)).toLocalDate())
     }
 
-    if (day.current.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0) {
+    if (day.current.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0 && firstTest == null) {
         Text(
             stringResource(if (today.hasClasses) R.string.school_today_no_classes else R.string.school_today_nothing_waiting),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -148,7 +157,7 @@ internal fun TeacherDay(
         )
     }
 
-    ToCheck(today, day.untaken, takeAttendance)
+    ToCheck(today, day.untaken, waitingTests, takeAttendance)
 }
 
 /** Attendance is taken here. The rest is read on the web's own pages. */
@@ -156,20 +165,32 @@ internal fun TeacherDay(
 private fun ToCheck(
     today: ListTodayOutput,
     untaken: List<ListTodayOutputMeetingsInner>,
+    roundTests: List<RoundTestToGive>,
     onAttendance: (ListTodayOutputMeetingsInner) -> Unit,
 ) {
     val locale = currentLocale()
     val openSchoolPage = rememberOpenSchoolPage()
     val rows: List<@Composable () -> Unit> =
-        untaken.map<_, @Composable () -> Unit> {
+        roundTests.map<_, @Composable () -> Unit> {
             {
                 DayRow(
-                    stringResource(R.string.school_today_attendance_missing, it.className),
+                    it.title,
                     R.drawable.ic_assignment,
-                    onOpen = { onAttendance(it) },
+                    it.className,
+                    inBrowser = true,
+                    onOpen = { openSchoolPage("tests/${it.assignmentId}") },
                 )
             }
         } +
+            untaken.map {
+                {
+                    DayRow(
+                        stringResource(R.string.school_today_attendance_missing, it.className),
+                        R.drawable.ic_assignment,
+                        onOpen = { onAttendance(it) },
+                    )
+                }
+            } +
             today.toCheck.map {
                 {
                     DayRow(
@@ -205,6 +226,45 @@ private fun ToCheck(
                 }
             }
     DaySection(stringResource(R.string.school_today_waiting), rows) { it() }
+}
+
+/** A test many classes take: its days, its class, and the page where its teacher says how. */
+@Composable
+private fun RoundTestCard(
+    test: RoundTestToGive,
+    school: ShownSchool?,
+) {
+    val locale = currentLocale()
+    val today = test.today.toJavaLocalDate()
+    val first = test.firstDay.toJavaLocalDate()
+    val last = showComingDay(test.lastDay.toJavaLocalDate(), today, locale)
+    val days = if (first > today) "${showComingDay(first, today, locale)} – $last" else stringResource(R.string.school_today_test_until, last)
+    val openSchoolPage = rememberOpenSchoolPage()
+    TopCard {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            MarkIcon(R.drawable.ic_assignment)
+            Text(days, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
+        }
+        Text(test.title, style = MaterialTheme.typography.headlineSmall)
+        Text(
+            factsLine(test.className, test.subjectName?.readName(locale.language, test.languages)),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Button(
+            { openSchoolPage("tests/${test.assignmentId}") },
+            Modifier.fillMaxWidth(),
+            trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
+            size = ButtonSize.Large,
+        ) {
+            Text(stringResource(R.string.school_today_test_choose))
+        }
+    }
 }
 
 @Composable

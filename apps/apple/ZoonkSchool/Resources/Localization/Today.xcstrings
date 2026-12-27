@@ -40,6 +40,9 @@
     "Attendance" : {},
     "Attendance not taken, %@" : {},
     "Came in late" : {},
+    "Choose how" : {
+      "comment" : "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
+    },
     "For next class" : {},
     "From your teacher" : {},
     "Getting ready…" : {},
@@ -54,6 +57,10 @@
     "Not at school" : {},
     "Not known yet" : {},
     "Nothing to do today" : {},
+    "Nothing waiting for you" : {},
+    "Open" : {
+      "comment" : "[open-action] Opens what waits for someone."
+    },
     "Open the class" : {
       "comment" : "Opens the class's own page."
     },
@@ -63,9 +70,13 @@
     "Take attendance" : {},
     "Tests" : {},
     "That didn’t save. Try again." : {},
+    "That photo can’t be used. Take it again." : {},
     "To do" : {},
     "Tomorrow" : {},
     "Try again" : {},
+    "Until %@" : {
+      "comment" : "How long a test stays open. The value is a weekday or a date."
+    },
     "Waiting for you" : {},
     "We corrected a question in “%@”, %@" : {
       "localizations" : {
@@ -82,12 +93,7 @@
     },
     "We had class" : {},
     "With your teacher" : {},
-    "You’re not in a school yet" : {},
-    "Nothing waiting for you" : {},
-    "Open" : {
-      "comment" : "[open-action] Opens what waits for someone."
-    },
-    "That photo can’t be used. Take it again." : {}
+    "You’re not in a school yet" : {}
   },
   "version" : "1.0"
 }

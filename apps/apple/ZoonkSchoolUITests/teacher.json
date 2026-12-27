@@ -65,6 +65,7 @@
         "data": {
           "asOf": "2026-12-24T20:35:30.262Z",
           "fixedTests": [],
+          "roundTests": [],
           "hasClasses": true,
           "meetings": [
             {
@@ -199,6 +200,7 @@
         "data": {
           "asOf": "2026-12-24T20:35:27.289Z",
           "fixedTests": [],
+          "roundTests": [],
           "hasClasses": true,
           "meetings": [
             {
@@ -711,6 +713,7 @@
           "today": {
             "asOf": "2026-12-24T20:35:27.361Z",
             "fixedTests": [],
+            "roundTests": [],
             "hasClasses": true,
             "meetings": [
               {
