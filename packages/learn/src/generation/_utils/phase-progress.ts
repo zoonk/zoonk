@@ -90,7 +90,7 @@ function getActiveIndex<TPhase extends string>({
 }
 
 /**
- * A phase running alongside others is done once its own steps are, while they go on. A failed run
+ * A phase running alongside others starts and ends with its own steps, while they go on. A failed run
  * marks where it stopped only on a phase it reported starting: the API never names the phase that
  * failed, so a run read as failed with nothing reported marks none. A run that never started
  * stopped at its first phase.
@@ -100,12 +100,14 @@ function getStatus({
   index,
   isDoneAlongside,
   isReportedPhase,
+  isStageReported,
   run,
 }: {
   activeIndex: number;
   index: number;
   isDoneAlongside: boolean;
   isReportedPhase: boolean;
+  isStageReported: boolean;
   run: RunState;
 }): PhaseStatus {
   if (index !== activeIndex) {
@@ -120,7 +122,11 @@ function getStatus({
     return isReportedPhase ? "failed" : "pending";
   }
 
-  return run.failure === "notStarted" ? "failed" : "active";
+  if (run.failure === "notStarted") {
+    return "failed";
+  }
+
+  return isStageReported && !isReportedPhase ? "pending" : "active";
 }
 
 function toPercent(value: number, total: number): number {
@@ -175,22 +181,27 @@ export function getPhaseProgress<TPhase extends string>({
         ? null
         : Math.max(...(running.length > 0 ? running : active).map((phase) => phase.seconds)) * 1000,
     activeSince: started.length > 0 ? Math.min(...started) + (run.clockOffsetMs ?? 0) : null,
-    phases: stages.flatMap((stage, index) =>
-      stage.map((phase) => ({
-        id: phase.id,
-        seconds: phase.seconds,
+    phases: stages.flatMap((stage, index) => {
+      const reported = new Set(
+        stage
+          .filter(({ id }) => getPhaseSteps(definition, id).some((step) => isReported(run, step)))
+          .map(({ id }) => id),
+      );
+
+      return stage.map(({ id, seconds }) => ({
+        id,
+        seconds,
         status: getStatus({
           activeIndex,
           index,
           isDoneAlongside:
-            stage.length > 1 && getFinishedShare({ definition, phase: phase.id, run }) === 1,
-          isReportedPhase: getPhaseSteps(definition, phase.id).some((step) =>
-            isReported(run, step),
-          ),
+            stage.length > 1 && getFinishedShare({ definition, phase: id, run }) === 1,
+          isReportedPhase: reported.has(id),
+          isStageReported: reported.size > 0,
           run,
         }),
-      })),
-    ),
+      }));
+    }),
     progress: Math.min(
       UNCONFIRMED_LIMIT,
       toPercent(finished + sumOf(active.map((phase) => phase.share * phase.seconds)), total),

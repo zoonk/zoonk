@@ -49,6 +49,22 @@ describe(getPhaseProgress, () => {
     ).toBe(100);
   });
 
+  it("shows only what's going on of the phases that can run together", () => {
+    const steps = { planLesson: "completed", writeLesson: "started" } as const;
+
+    expect(statusesOf("lesson", { steps })).toStrictEqual([
+      "plan:completed",
+      "draw:pending",
+      "write:active",
+    ]);
+
+    expect(statusesOf("lesson", { steps: { ...steps, drawPictures: "completed" } })).toStrictEqual([
+      "plan:completed",
+      "draw:completed",
+      "write:active",
+    ]);
+  });
+
   it("marks where a failed run stopped", () => {
     expect(
       statusesOf("explanation", {
