@@ -31,15 +31,18 @@ struct WritingRoadView: View {
         chart(checks, open: open)
           .frame(height: rowHeight * CGFloat(rows.count))
       }
+      .listRowSeparator(.hidden)
       .listBlock()
 
       if let open {
         Text(verbatim: PlanDate.text(open.day, today: road.today))
           .typeStyle(.rowTitle)
+          .listRowSeparator(.hidden)
           .listBlock()
 
         if let photo = open.photo?.value1 {
           StagePhoto(name: photo.name, workID: photo.workId)
+            .listRowSeparator(.hidden)
             .listBlock()
         }
 

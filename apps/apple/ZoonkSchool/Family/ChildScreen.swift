@@ -204,6 +204,7 @@ private struct ChildDetailRows: View {
       Section {
         if let photo = writing.photo?.value1 {
           StagePhoto(name: photo.name, workID: photo.workId)
+            .listRowSeparator(.hidden)
             .listBlock()
         }
 
@@ -213,6 +214,7 @@ private struct ChildDetailRows: View {
             .frame(maxWidth: .infinity, alignment: .leading)
           ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words])
         }
+        .listRowSeparator(.hidden)
         .listBlock()
       } header: {
         SectionTitle(
