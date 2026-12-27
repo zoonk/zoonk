@@ -21,6 +21,12 @@
     </plurals>
     <string name="school_student_good_to_know">Good to know</string>
     <string name="school_student_knows">What they know</string>
+    <!-- Over how one child has learned to write so far. -->
+    <string name="school_student_writing">Writing</string>
+    <!-- For TalkBack: a photo of the page a child wrote on. -->
+    <string name="school_student_page_written">The page they wrote</string>
+    <!-- A switch: whether a child's family can see the page they wrote, with what they can do now. -->
+    <string name="school_student_family_sees">Their family can see it</string>
     <string name="school_student_days">Days at school</string>
     <!-- A student's days this term. -->
     <plurals name="school_student_days_away">

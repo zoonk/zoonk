@@ -26,6 +26,8 @@ import com.zoonk.schools.api.models.SeeFamilyInput
 import com.zoonk.schools.api.models.SeeFamilyOutput
 import com.zoonk.schools.api.models.SeeNotesInput
 import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
+import com.zoonk.schools.api.models.SeeShownWritingInput
+import com.zoonk.schools.api.models.SeeShownWritingOutput
 import com.zoonk.schools.api.models.SeeStudentDaysInput
 import com.zoonk.schools.api.models.SeeStudentDaysOutput
 import com.zoonk.schools.api.models.SeeTeachersInput
@@ -45,6 +47,8 @@ data class ChildDetails(
     val teachers: List<SeeTeachersOutputInner>,
     /** What the school shared about how they're doing. Null before anything was. */
     val report: OpenReportOutput?,
+    /** The last page they wrote that their teacher showed, while they learn to. Null before one was. */
+    val writing: SeeShownWritingOutput? = null,
 )
 
 /** What a family keeps about itself for one child, and its yes or no to AI. */
@@ -143,7 +147,8 @@ class LiveFamilyApi(
             val written = async { api.ask(session) { notes.seeNotes(SeeNotesInput(childId)) }.data.notes }
             val taughtBy = async { api.ask(session) { messages.seeTeachers(SeeTeachersInput(childId)) }.data }
             val shared = async { api.ask(session) { tasks.openReport(OpenReportInput(childId)) }.data }
-            ChildDetails(days.await(), written.await(), taughtBy.await(), shared.await())
+            val writing = async { api.ask(session) { learning.seeShownWriting(SeeShownWritingInput(childId)) }.data }
+            ChildDetails(days.await(), written.await(), taughtBy.await(), shared.await(), writing.await())
         }
 
     override suspend fun reportCard(

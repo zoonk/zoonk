@@ -86,13 +86,13 @@ internal fun StudentScreen(
     val state by resource.collectShown()
     val seen = state.value
     val schoolClass = seen?.student?.classes?.firstOrNull()
-    val writes =
+    val areas =
         LocalPeopleHere.current.current
             ?.who
             ?.schools
             ?.firstOrNull { it.id == seen?.schoolId }
             ?.areas
-            ?.get("messages") == SchoolAreaAction.CHANGE
+    val writes = areas?.get("messages") == SchoolAreaAction.CHANGE
 
     ResourcePage(
         page.name,
@@ -116,7 +116,7 @@ internal fun StudentScreen(
     ) { shown ->
         PageColumn {
             Name(page.name, shown.student.name.initials)
-            Parts(page, shown.student, app, notes)
+            Parts(page, shown.student, app, notes, seesWork = areas?.get("work") != null)
         }
     }
 }
@@ -138,6 +138,8 @@ private fun Parts(
     student: SeePersonOutputStudent,
     app: SchoolsContainer,
     notes: NoteViewModel,
+    /** Their teachers and whoever leads the school. */
+    seesWork: Boolean,
 ) {
     val id = page.personId
     val may = student.may
@@ -152,14 +154,16 @@ private fun Parts(
         }
     }
     val learning = remember(id, may) { app.classes.knows(id).takeIf { may.seeLearning } }
+    val road = remember(id, seesWork) { app.classes.road(id).takeIf { seesWork } }
     val days = remember(id, may) { app.classes.days(id).takeIf { may.seeAttendance } }
     val said = remember(id, may) { app.classes.notes(id).takeIf { may.seeNotes } }
     val family = remember(id, may) { app.classes.family(id).takeIf { may.seeFamily } }
     Loaded(learning) { if (it.subjects.isNotEmpty()) Knows(it) }
+    Loaded(road) { shown -> shown.road?.let { Part(stringResource(R.string.school_student_writing)) { WritingRoad(it, app) } } }
     Loaded(days) { DaysAtSchool(it) }
     Loaded(said) { Notes(it, page, may.writeNotes, app, notes) }
     Loaded(family) { if (it.isNotEmpty()) Family(it) }
-    WhatDidNotLoad(listOfNotNull(learning, days, said, family))
+    WhatDidNotLoad(listOfNotNull(learning, road, days, said, family))
 }
 
 /** One part of the page, there once it's read. */

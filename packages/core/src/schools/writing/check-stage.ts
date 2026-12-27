@@ -237,6 +237,7 @@ export const showStages = defineSchoolChange({
     isShown: z.boolean(),
     workIds: z.array(uuidSchema()).min(1).max(MOST_SHOWN),
   }),
+  isOnPhone: true,
   name: "showStages",
   output: z.object({ workIds: z.array(uuidSchema()) }),
   run: async ({ db, now, school }, { classSubjectId, isShown, workIds }) => {

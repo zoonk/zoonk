@@ -152,7 +152,10 @@
     "Day" : {
       "comment" : "The day a child comes in late to school."
     },
-    "The school already knows about that day." : {}
+    "The school already knows about that day." : {},
+    "Writing" : {
+      "comment" : "Over how one child has learned to write so far."
+    }
   },
   "version" : "1.0"
 }

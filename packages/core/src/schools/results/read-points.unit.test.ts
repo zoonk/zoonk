@@ -22,9 +22,12 @@ describe(toWritingPoints, () => {
   ];
 
   it("never shows a handful of students, or the school that would give them away", () => {
-    expect(toWritingPoints(rows, { schoolId: "small" })).toStrictEqual([]);
-    expect(toWritingPoints(rows, { schoolId: "next" })).toStrictEqual([]);
-    expect(toWritingPoints(rows, { schoolId: "large" })).toMatchObject([{ levels: [0, 50, 50, 0] }]);
+    const [small, next, large] = ["small", "next", "large"].map((schoolId) =>
+      toWritingPoints(rows, { schoolId }),
+    );
+
+    expect([small, next]).toStrictEqual([[], []]);
+    expect(large).toMatchObject([{ levels: [0, 50, 50, 0] }]);
     expect(toWritingPoints([row("small", [3, 0, 0, 0])])).toStrictEqual([]);
   });
 

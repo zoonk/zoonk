@@ -8,10 +8,13 @@ import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -77,6 +80,21 @@ fun PhotoTile(
         contentScale = ContentScale.Crop,
     )
     if (isOpen) WholePicture(request, label, pictures.images.loader, onClose = { isOpen = false })
+}
+
+private const val PAPER = 3f / 4f
+
+/** The page a child wrote on, while they learn to write. */
+@Composable
+fun StagePhoto(url: String) {
+    Box(
+        Modifier
+            .widthIn(max = 160.dp)
+            .fillMaxWidth()
+            .aspectRatio(PAPER)
+            .clip(BOARD_TILE)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) { PhotoTile(url, stringResource(R.string.school_student_page_written)) }
 }
 
 /** As large as the screen, and closer with two fingers. */

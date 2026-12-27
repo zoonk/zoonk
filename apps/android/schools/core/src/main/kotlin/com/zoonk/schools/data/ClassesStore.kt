@@ -24,6 +24,9 @@ import com.zoonk.schools.api.models.SeeStudentFamilyInput
 import com.zoonk.schools.api.models.SeeStudentFamilyOutputInner
 import com.zoonk.schools.api.models.SeeStudentLearningInput
 import com.zoonk.schools.api.models.SeeStudentLearningOutput
+import com.zoonk.schools.api.models.SeeWritingRoadInput
+import com.zoonk.schools.api.models.SeeWritingRoadOutput
+import com.zoonk.schools.api.models.ShowStagesInput
 import retrofit2.Response
 import java.util.UUID
 
@@ -52,6 +55,10 @@ class ClassesStore(
         cache.keyed<String, SeeStudentLearningOutput>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
             read(session) { learning.seeStudentLearning(SeeStudentLearningInput(personId.id())) }.data
         }
+    private val roads =
+        cache.keyed<String, ChildRoad>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
+            ChildRoad(read(session) { work.seeWritingRoad(SeeWritingRoadInput(personId.id())) }.data)
+        }
     private val days =
         cache.keyed<String, SeeStudentDaysOutput>(Audience.SignedIn, setOf(SchoolDomain.Attendance)) { session, personId ->
             read(session) { attendance.seeStudentDays(SeeStudentDaysInput(personId.id())) }.data
@@ -76,6 +83,8 @@ class ClassesStore(
 
     fun knows(personId: String): Resource<SeeStudentLearningOutput> = knows[personId]
 
+    fun road(personId: String): Resource<ChildRoad> = roads[personId]
+
     fun days(personId: String): Resource<SeeStudentDaysOutput> = days[personId]
 
     fun notes(personId: String): Resource<SeeNotesOutput> = notes[personId]
@@ -90,6 +99,16 @@ class ClassesStore(
         cache.mutate(setOf(SchoolDomain.Students)) { session ->
             val sent = SaveNoteInput(familySees = note.familySees, kind = note.kind, personId = note.personId.id(), words = note.words)
             read(session) { notes.saveNote(sent, key.id()) }.data.id
+        }
+
+    /** Lets a child's own family see the page they wrote, or stops it. */
+    suspend fun showWriting(
+        workId: UUID,
+        classSubjectId: UUID,
+        isShown: Boolean,
+    ): MutationResult<*> =
+        cache.mutate(setOf(SchoolDomain.Students)) { session ->
+            read(session) { work.showStages(ShowStagesInput(classSubjectId, isShown, listOf(workId)), UUID.randomUUID()) }
         }
 
     suspend fun removeNote(
@@ -107,6 +126,11 @@ class ClassesStore(
 
     private fun String.id(): UUID = UUID.fromString(this)
 }
+
+/** How a child came to write, while they learn to. [road] is null before their first check. */
+data class ChildRoad(
+    val road: SeeWritingRoadOutput?,
+)
 
 /** Something that just happened with a student, for whoever teaches them and, if [familySees], for their family. */
 data class NewNote(

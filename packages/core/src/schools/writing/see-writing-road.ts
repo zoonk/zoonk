@@ -85,6 +85,7 @@ const roadSchema = z.object({
   mayShow: z.boolean(),
   /** First to last. */
   stages: z.array(writingStageSchema),
+  today: z.iso.date(),
 });
 export type WritingRoad = z.output<typeof roadSchema>;
 
@@ -92,6 +93,7 @@ export type WritingRoad = z.output<typeof roadSchema>;
 export const seeWritingRoad = defineSchoolRead({
   area: "work",
   input: ofChild,
+  isOnPhone: true,
   name: "seeWritingRoad",
   output: roadSchema.nullable(),
   run: async ({ actor, db, may, now, school }, { personId }) => {
@@ -127,6 +129,7 @@ export const seeWritingRoad = defineSchoolRead({
       classSubjectId: round.classSubjectId,
       mayShow: may("change", "work") && school.keepsRecords,
       stages,
+      today: toSchoolDay(now, school.timeZone),
     };
   },
   target: ({ personId }) => ({ person: personId }),
@@ -144,6 +147,7 @@ export const seeShownWriting = defineSchoolRead({
   area: "learning",
   audiences: ["family"],
   input: ofChild,
+  isOnPhone: true,
   name: "seeShownWriting",
   output: shownSchema.nullable(),
   run: async ({ db, school }, { personId }) => {

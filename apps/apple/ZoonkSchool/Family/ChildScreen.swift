@@ -198,6 +198,30 @@ private struct ChildDetailRows: View {
   var body: some View {
     DaysAtSchool(read: details.days)
 
+    if let writing = details.writing {
+      let words = SchoolSubject.name(writing.about.additionalProperties, in: child.languages)
+
+      Section {
+        if let photo = writing.photo {
+          StagePhoto(name: photo.name, workID: photo.workId)
+            .listBlock()
+        }
+
+        HStack(alignment: .top, spacing: 16) {
+          Text(verbatim: words)
+            .typeStyle(.lead)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words])
+        }
+        .listBlock()
+      } header: {
+        SectionTitle(
+          Text(
+            "Writing", tableName: "Family",
+            comment: "Over how one child has learned to write so far."))
+      }
+    }
+
     if !details.notes.isEmpty {
       Section {
         ForEach(details.notes, id: \.id) { note in
