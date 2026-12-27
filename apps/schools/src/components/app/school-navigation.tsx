@@ -87,7 +87,8 @@ export function useSchoolPlaces({
           href: "/results",
           icon: ChartColumnIcon,
           label: t({ description: "How the whole school is doing.", message: "Results" }),
-          tab: false,
+          // A town's office has no messages, so there's room for what it comes for.
+          tab: !hasMessages,
         }
       : undefined,
   ];
