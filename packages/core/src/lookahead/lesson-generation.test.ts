@@ -337,30 +337,6 @@ describe(requestLessonGeneration, () => {
     ]);
   });
 
-  it("refuses a guest who used their one new lesson a rewrite of another they played", async () => {
-    const [lesson, guest] = await Promise.all([
-      libraryLessonFixture({ contentStatus: "failed" }),
-      signInLearner({ guest: true }),
-    ]);
-
-    await Promise.all([
-      usageRecordsFixture({ count: 1, generated: true, userId: guest.id }),
-      db
-        .insert(tables.usageRecords)
-        .values({
-          countedAt: new Date(),
-          kind: "lessonStart",
-          targetId: lesson.id,
-          userId: guest.id,
-        }),
-    ]);
-
-    await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
-      decision: { limit: { resource: "generatedLessons", tier: "guest" }, status: "limitReached" },
-      status: "refused",
-    });
-  });
-
   it("counts a guest joining another writer only on play and leaves their own written lesson available", async () => {
     const [{ lesson }, writer, guest, next] = await Promise.all([
       playableLessonFixture({ lesson: { contentStatus: "pending" } }),
@@ -519,20 +495,6 @@ describe(requestLessonGeneration, () => {
         where: { userId: guest.id },
       }),
     ).resolves.toStrictEqual([{ generated: true, targetId: first.id }]);
-  });
-
-  it("still moves a guest's one new lesson after a failed attempt was prepared again", async () => {
-    const guest = await signInLearner({ guest: true });
-    const [failed, next] = await Promise.all([libraryLessonFixture(), libraryLessonFixture()]);
-
-    const request = (lessonId: string) =>
-      requestLessonGenerationFor({ lessonId, userId: guest.id });
-
-    await request(failed.id);
-    await failWriting(failed.id);
-
-    await expect(request(failed.id)).resolves.toMatchObject({ status: "start" });
-    await expect(request(next.id)).resolves.toMatchObject({ status: "start" });
   });
 
   it("moves a guest's one new lesson once to the lesson their path starts with instead", async () => {

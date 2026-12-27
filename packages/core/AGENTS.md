@@ -18,7 +18,7 @@
 
 ## Admission
 
-- Before a model call, download, parse or paid research, the capability claims its cost by unique key or by counting and inserting under the learner's lock ([claimUsage](src/entitlements/claim-usage.ts)). Commit before the work. The winner runs it; others replay or follow. A run after a failed one spends again, without another slot. Return a slot only for that attempt's server-confirmed empty outcome, preserving spend and partial results. Unregistered uploads hold a slot until token expiry.
+- Before a model call, download, parse or paid research, the capability claims its cost by unique key or by counting and inserting under the learner's lock ([claimUsage](src/entitlements/claim-usage.ts)). Commit first. The winner runs it; others replay or follow. A run after a failed one spends again, without another slot. Return a slot only for that attempt's server-confirmed empty outcome, preserving spend and partial results. Unregistered uploads hold a slot until token expiry.
 - What decides a charge, a share, a replacement or "already done" lives in a column only core writes, never in a field clients send or edit (a reported length or count).
 - What a client sends or can later edit (an id it picks, a goal's `details`, a file's own metadata) and text a model or a web page wrote are claims. A decision that spends, publishes, grants, cancels or limits reads facts the server wrote or measured, and acts only on what its check saw: the whole file, not its first pages or its title.
 

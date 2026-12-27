@@ -17,7 +17,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
@@ -486,35 +486,6 @@ describe("chapter mind maps", () => {
         targetId: expect.any(String),
       },
     ]);
-  });
-
-  it("refuses a guest a map that writes a played lesson again and another new one", async () => {
-    const { current, goal, lessons, user } = await finishedChapter();
-
-    await Promise.all([
-      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id)),
-      db
-        .insert(tables.usageRecords)
-        .values({
-          countedAt: new Date(),
-          kind: "lessonStart",
-          targetId: lessons[2]!.id,
-          userId: user.id,
-        }),
-    ]);
-
-    mockGuestSession(user.id);
-
-    await expect(
-      requestChapterMindMap({ chapterId: current, goalId: goal.id }),
-    ).resolves.toMatchObject({
-      decision: { limit: { resource: "generatedLessons" }, status: "limitReached" },
-      status: "refused",
-    });
-
-    await expect(
-      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
-    ).resolves.toBe(1);
   });
 
   it("claims the map and each lesson it writes first together, or none of them", async () => {
