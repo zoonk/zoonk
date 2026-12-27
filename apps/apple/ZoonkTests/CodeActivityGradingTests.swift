@@ -183,6 +183,37 @@ struct CodeActivityGradingTests {
     #expect(expected.difference(from: other) == nil)
   }
 
+  @Test func columnsCountInAnyOrderEachWithItsOwnValues() {
+    let expected = SQLPlaygroundFields.Expected(
+      columns: ["item", "quantity"], orderMatters: true,
+      rows: [[.string("Notebook"), .number(8)], [.string("Folder"), .number(15)]])
+    let swapped: [[JSONValue]] = [
+      [.number(8), .string("Notebook")], [.number(15), .string("Folder")],
+    ]
+
+    #expect(expected.matches(SQLResult(columns: ["Quantity", "item"], rows: swapped)))
+    #expect(!expected.matches(SQLResult(columns: ["item", "quantity"], rows: swapped)))
+    #expect(!expected.matches(SQLResult(columns: ["price", "item"], rows: swapped)))
+    #expect(
+      !expected.matches(SQLResult(columns: ["quantity", "item"], rows: Array(swapped.reversed()))))
+
+    let partly = expected.difference(
+      from: SQLResult(
+        columns: ["quantity", "item"], rows: [swapped[1], [.number(3), .string("Pen")]]))
+    #expect(partly?.extra == IndexSet(integer: 1))
+    #expect(partly?.missing == IndexSet(integer: 0))
+  }
+
+  @Test func columnsThatShareAHeadingKeepTheirOrder() {
+    let expected = SQLPlaygroundFields.Expected(
+      columns: ["name", "name"], orderMatters: false, rows: [[.string("Ana"), .string("Rui")]])
+
+    #expect(expected.matches(SQLResult(columns: ["name", "name"], rows: expected.rows)))
+    #expect(
+      !expected.matches(
+        SQLResult(columns: ["name", "name"], rows: [[.string("Rui"), .string("Ana")]])))
+  }
+
   @Test func rowsCompareColumnsWithoutCaseAndRowsAsAMultiset() throws {
     let content = try content(
       #"""

@@ -294,7 +294,7 @@ function sqlIssues(fields: z.output<typeof sqlFields>) {
 export const sqlPlaygroundTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Query small tables with real SQLite in the browser, like filtering countries by continent and population. The learner's result must equal the expected rows (in order when `orderMatters`). Code runs the reference `solution` before publishing and the player runs it too, so its result must equal the expected rows exactly: the same column names, the same values (no rounding the query doesn't do) and, when `orderMatters`, the same order. Fills: the schema and rows (cited or labeled as an example), the question, the expected result and feedback for likely mistakes.",
+    "Query small tables with real SQLite in the browser, like filtering countries by continent and population. The learner's result must equal the expected rows (in order when `orderMatters`), with the columns in any order, so never ask for a column order; name in the question any heading that isn't a table's column, such as an alias. Code runs the reference `solution` before publishing and the player runs it too, so its result must equal the expected rows exactly: the same column names, the same values (no rounding the query doesn't do) and, when `orderMatters`, the same order. Fills: the schema and rows (cited or labeled as an example), the question, the expected result and feedback for likely mistakes.",
   expected: (fields) => ({
     columns: fields.expected.columns,
     kind: "rows",

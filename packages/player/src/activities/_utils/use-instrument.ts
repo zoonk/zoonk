@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePlayerInteractionState } from "../../player-context";
-import { startActivityAudio } from "./activity-audio";
 import { type InstrumentName, type Voice, getVoice } from "./instrument-voice";
 import { type SoundEvent } from "./sound-events";
+import { useActivityAudio } from "./use-activity-audio";
 
 const DEFAULT_DURATION = 1.2;
 const SCHEDULE_AHEAD = 0.03;
@@ -16,6 +16,7 @@ export function useInstrument(name: InstrumentName) {
   const [status, setStatus] = useState<InstrumentStatus>("loading");
   const plays = useRef(0);
   const playing = useRef<Voice | null>(null);
+  const startAudio = useActivityAudio();
   const stopId = useId();
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function useInstrument(name: InstrumentName) {
     async (events: readonly SoundEvent[], duration = DEFAULT_DURATION) => {
       const played = plays.current;
 
-      const [context, voice] = await Promise.all([startActivityAudio(), getVoice(name)]).catch(
+      const [context, voice] = await Promise.all([startAudio(), getVoice(name)]).catch(
         () => [null, null] as const,
       );
 
@@ -75,7 +76,7 @@ export function useInstrument(name: InstrumentName) {
         });
       }
     },
-    [name, stopId],
+    [name, startAudio, stopId],
   );
 
   return { play, status, stop };

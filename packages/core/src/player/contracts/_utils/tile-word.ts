@@ -12,6 +12,15 @@ function tileSpelling(word: string): string {
   );
 }
 
+/**
+ * Some saved orders copy their tiles ("the room? Where is"), so the sentence's opening word keeps its
+ * capital wherever it lands. Only an order that capitalized its own first word shows a real name.
+ */
+function hasOwnCapitals({ order, words }: { order: string[]; words: string[] }): boolean {
+  const [opening = ""] = order;
+  return /^\p{Lu}/u.test(opening) && !words.includes(opening);
+}
+
 function openingSpelling({
   exercise,
   language,
@@ -38,10 +47,16 @@ function openingSpelling({
   const reading = exercise.kind !== "listening";
   const orders = reading ? sentence.otherSentenceOrders : sentence.otherTranslationOrders;
 
+  const orderWords = orders.flatMap((order) =>
+    order
+      .slice(1)
+      .filter((word) => tileSpelling(word) !== first || hasOwnCapitals({ order, words })),
+  );
+
   const spellings = new Set(
     [
       ...words.slice(1),
-      ...orders.flatMap((order) => order.slice(1)),
+      ...orderWords,
       ...exercise.vocabularyOptions.flatMap((option) =>
         segmentWords(reading ? option.word : option.translation),
       ),

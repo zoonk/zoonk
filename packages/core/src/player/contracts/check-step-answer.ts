@@ -77,10 +77,12 @@ function checkSentenceStep(step: CheckableStep, answer: SelectedAnswer): AnswerR
 
   const isListening = answer.kind === "listening";
   const text = isListening ? translation : sentence;
+  const otherOrders = isListening ? otherTranslationOrders : otherSentenceOrders;
 
   const acceptedWords = buildAcceptedArrangeWordSequences({
     kind: answer.kind,
-    otherOrders: isListening ? otherTranslationOrders : otherSentenceOrders,
+    // Replies saved in the mistakes notebook before they listed none still carry the sentence's.
+    otherOrders: answer.kind === "reply" ? [] : otherOrders,
     text,
   });
 
