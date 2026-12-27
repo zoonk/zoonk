@@ -592,12 +592,15 @@ describe("saving answers", () => {
     const failing = Promise.withResolvers<{ reason: "failed" }>();
 
     const offline = buildAdapters(lesson, {
-      startLesson: () => failing.promise,
+      startLesson: (_input, options) => {
+        options?.onGuest?.("guest");
+        return failing.promise;
+      },
       updateLessonPlace,
     });
 
-    const guest = { isGuest: true, learnerId: "guest" };
-    const left = renderLessonPlayer({ adapters: offline, lesson, viewer: guest });
+    const visitor = { learnerId: null };
+    const left = renderLessonPlayer({ adapters: offline, lesson, viewer: visitor });
 
     await page.getByRole("button", { name: /^Continue/u }).click();
     await field.fill(typed);

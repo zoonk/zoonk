@@ -2,6 +2,7 @@
 
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type Dispatch, useRef } from "react";
+import { moveVisitorWork } from "./_utils/device-owner";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters, type LessonViewer } from "./lesson-player-types";
 import {
@@ -20,7 +21,7 @@ export function useLessonRun({
   dispatch,
   lesson,
   state,
-  viewer,
+  viewer: pageViewer,
 }: {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
@@ -28,6 +29,8 @@ export function useLessonRun({
   state: LessonPlayerState;
   viewer: LessonViewer;
 }) {
+  const madeGuest = useRef<string | null>(null);
+  const viewer = { ...pageViewer, madeGuest };
   const runRef = useRef<Promise<StartedRun | null> | null>(null);
   const beforeStartRef = useRef<(() => Promise<boolean>) | null>(null);
   const pendingRef = useRef(new Set<Promise<unknown>>());
@@ -45,7 +48,9 @@ export function useLessonRun({
   });
 
   const startRun = async (input?: { runId: string }) => {
-    const outcome = await adapters.startLesson(input);
+    const outcome = await adapters.startLesson(input, {
+      onGuest: (guestId) => moveVisitorWork({ guestId, lessonId: lesson.id, viewer }),
+    });
 
     if (outcome.reason === "started") {
       runClock(outcome);
@@ -184,5 +189,6 @@ export function useLessonRun({
     replayPlaces,
     resendUnsaved,
     startRun,
+    viewer,
   };
 }

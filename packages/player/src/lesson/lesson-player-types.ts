@@ -170,6 +170,8 @@ export type LessonViewer = {
   isGuest?: boolean;
   /** Null for a visitor, whose first action makes a guest. */
   learnerId: string | null;
+  /** The guest a visitor became on this visit. */
+  madeGuest?: { current: string | null };
 };
 
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
@@ -230,7 +232,11 @@ export type LessonPlayerAdapters = {
    */
   setReadingScript?: (script: ReadingScript) => Promise<boolean>;
   updateLessonPlace?: (input: LessonPlaceInput) => Promise<LessonPlaceOutcome | null>;
-  startLesson: (input?: { runId: string }) => Promise<LessonStartOutcome>;
+  /** `onGuest`: a visitor's start made a guest, told at once since the start itself can still fail. */
+  startLesson: (
+    input?: { runId: string },
+    options?: { onGuest?: (guestId: string) => void },
+  ) => Promise<LessonStartOutcome>;
   /**
    * Must outlive the page, since a pause goes out as it hides. Resolves `null` when the
    * transition didn't get through, so it's sent again under the same sequence.

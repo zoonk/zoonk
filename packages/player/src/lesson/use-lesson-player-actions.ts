@@ -144,7 +144,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
   const { adapters, dispatch, lesson, state, track, viewer, writeExampleLines } = options;
   const lessonRun = useLessonRun({ adapters, dispatch, lesson, state, viewer });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
-  const ungraded = ungradedAnswers({ lesson, viewer });
+  const ungraded = ungradedAnswers({ lesson, viewer: lessonRun.viewer });
 
   const { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
