@@ -5815,8 +5815,8 @@ msgstr "학교 추가"
 
 #. [history] A school's answer to the town that asked for it.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "rlyi_k"
-msgid "Town answered"
+msgctxt "CNJzjE"
+msgid "Answer to the town"
 msgstr "지역에 답변함"
 
 #: src/components/history/use-leader-history-words.ts
@@ -5857,9 +5857,9 @@ msgstr "지역을 떠남"
 
 #. [history] A town's office said whether a school that said yes is one of its own.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "jEhHYO"
-msgid "School answered"
-msgstr "학교 답변"
+msgctxt "vFoEYZ"
+msgid "Answer to the school"
+msgstr "학교에 답변함"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "pe6pia"
@@ -5874,7 +5874,7 @@ msgstr "학교가 거절함"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "CbPnwA"
 msgid "School said yes"
-msgstr "학교에서 승낙"
+msgstr "학교가 수락함"
 
 #. [history] The letter the law asks for about a student's absences.
 #: src/components/history/use-leader-history-words.ts
@@ -5890,12 +5890,12 @@ msgstr "지역에서 제외됨"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "lvl_Zh"
 msgid "Let in by the town"
-msgstr "지역에서 승인"
+msgstr "지역에서 승인함"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "ntR2uo"
 msgid "Turned down by the town"
-msgstr "지역에서 거절"
+msgstr "지역에서 거절함"
 
 #. [history] A column of marks.
 #: src/components/history/use-marks-history-words.ts
@@ -13116,7 +13116,7 @@ msgstr "{day}에 요청함"
 #: src/components/town/invite-leaders.tsx
 msgctxt "bu212g"
 msgid "{count, plural, one {We couldn’t tell which school this is for: {lines}} other {We couldn’t tell which schools these # are for: {lines}}}"
-msgstr "{count, plural, =1 {이 줄이 어느 학교에 해당하는지 확인할 수 없어요: {lines}} other {이 #개 줄이 어느 학교에 해당하는지 확인할 수 없어요: {lines}}}"
+msgstr "{count, plural, =1 {이 줄이 어느 학교에 해당하는지 확인할 수 없어요: {lines}} other {이 #줄이 어느 학교에 해당하는지 확인할 수 없어요: {lines}}}"
 
 #: src/components/town/invite-leaders.tsx
 #: src/components/town/pick-schools.tsx
@@ -13154,7 +13154,7 @@ msgstr "이메일이 전송되지 않았어요"
 #: src/components/town/unopened-school.tsx
 msgctxt "j3PosR"
 msgid "Someone opened this school on their own. We asked them."
-msgstr "누군가 직접 이 학교를 등록했어요. 그분께 문의했어요."
+msgstr "누군가 이 학교를 Zoonk에 따로 등록했어요. 그분께 확인을 요청했어요."
 
 #: src/components/town/leader-row.tsx
 msgctxt "0w7UBi"
@@ -13175,13 +13175,13 @@ msgstr "소속 여부 묻기"
 #: src/components/town/leader-row.tsx
 msgctxt "_N8jlP"
 msgid "{name} runs {school}"
-msgstr "{name}님이 {school}을(를) 운영해요"
+msgstr "{name}님이 {school} 책임자예요"
 
 #. [button] Beside somebody who says they work at a school: the town's office says this person runs it.
 #: src/components/town/leader-row.tsx
 msgctxt "uTtbUg"
 msgid "They run it"
-msgstr "운영자로 확인"
+msgstr "이분이 책임자예요"
 
 #: src/components/town/leader-row.tsx
 msgctxt "Ec7hh6"
@@ -13202,7 +13202,7 @@ msgstr "{school} 책임자 이메일"
 #: src/components/town/said-yes.tsx
 msgctxt "PTJ8B7"
 msgid "Only someone who runs your town’s office for good can do this."
-msgstr "이 작업은 지역 행정실을 계속 맡는 사람만 할 수 있어요."
+msgstr "교육청을 정식으로 맡고 있는 책임자만 할 수 있어요."
 
 #: src/components/town/let-go-button.tsx
 msgctxt "yNTdGD"
@@ -13296,7 +13296,7 @@ msgstr "{town}에서 학교를 볼 수 없고 다시 요청할 수도 없어요.
 #: src/components/town/own-town.tsx
 msgctxt "h7dR1g"
 msgid "Say yes"
-msgstr "승낙하기"
+msgstr "수락하기"
 
 #. Under a town's question to a school: who in its office sent it.
 #: src/components/town/own-town.tsx
@@ -13328,7 +13328,7 @@ msgstr "30일 안에 학교 요금제를 직접 골라야 해요."
 #: src/components/town/own-town.tsx
 msgctxt "fE3Al1"
 msgid "Your classes stop until you pick your own plan."
-msgstr "내 계획을 선택할 때까지 반 운영이 중단돼요."
+msgstr "학교 요금제를 직접 고를 때까지 수업이 중단돼요."
 
 #: src/components/town/own-town.tsx
 msgctxt "wY7rgx"
@@ -13355,13 +13355,13 @@ msgstr "이 지역에서 나가기"
 #: src/components/town/pick-schools.tsx
 msgctxt "v-zxhg"
 msgid "{school} is on the list already"
-msgstr "{school}은 이미 목록에 있어요"
+msgstr "{school}은(는) 이미 목록에 있어요"
 
 #. After a town's office added schools: these ones were opened by somebody already, so each is asked first.
 #: src/components/town/pick-schools.tsx
 msgctxt "nBqyXE"
 msgid "{count, plural, one {We asked # school. When somebody says yes, you say if they run it.} other {We asked # schools. When somebody says yes, you say if they run it.}}"
-msgstr "{count, plural, other {학교 #곳에 문의했어요. 누군가 승낙하면, 그분이 학교 운영자인지 알려 주세요.}}"
+msgstr "{count, plural, other {학교 #곳에 확인을 요청했어요. 누군가 수락하면, 그분이 학교 책임자인지 알려 주세요.}}"
 
 #: src/components/town/pick-schools.tsx
 msgctxt "GbLhFU"
@@ -13387,22 +13387,22 @@ msgstr "{count, plural, =0 {학교 추가} other {학교 #곳 추가}}"
 #: src/components/town/said-yes.tsx
 msgctxt "uZ0B4R"
 msgid "Somebody already runs {school} on your list. Take that one off first."
-msgstr "이미 누군가 {school}을(를) 운영하고 있어요. 먼저 목록에서 빼 주세요."
+msgstr "목록에 있는 {school}에는 이미 책임자가 있어요. 먼저 그 학교를 목록에서 빼 주세요."
 
 #: src/components/town/said-yes.tsx
 msgctxt "9g5OAg"
 msgid "They aren’t waiting anymore."
-msgstr "더는 기다리지 않아도 돼요."
+msgstr "이분은 더 이상 승인을 기다리지 않아요."
 
 #: src/components/town/said-yes.tsx
 msgctxt "8AE7jA"
 msgid "Somebody else answers for {school} now. Look again."
-msgstr "이제 다른 사람이 {school}에 답변해요. 다시 확인해 주세요."
+msgstr "이제 {school} 책임자가 다른 분이에요. 다시 확인해 주세요."
 
 #: src/components/town/said-yes.tsx
 msgctxt "5GA7H_"
 msgid "{school} is with another town now."
-msgstr "이제 {school}은 다른 지역에 속해 있어요."
+msgstr "이제 {school}은(는) 다른 지역에 속해 있어요."
 
 #: src/components/town/said-yes.tsx
 msgctxt "M7DZi4"
@@ -13412,22 +13412,22 @@ msgstr "이제 {school}이(가) 우리 지역에 속해 있어요"
 #: src/components/town/said-yes.tsx
 msgctxt "ZkyF_w"
 msgid "Somebody already runs this school on your list"
-msgstr "이미 누군가 이 학교를 운영하고 있어요"
+msgstr "목록에 있는 이 학교에는 이미 책임자가 있어요"
 
 #: src/components/town/said-yes.tsx
 msgctxt "ZnH-pP"
 msgid "Yes, they run {school}"
-msgstr "네, {school}을(를) 운영해요"
+msgstr "네, {school} 책임자예요"
 
 #: src/components/town/said-yes.tsx
 msgctxt "Jpztzs"
 msgid "No, they don’t run {school}"
-msgstr "아니요, {school}을(를) 운영하지 않아요"
+msgstr "아니요, {school} 책임자가 아니에요"
 
 #: src/components/town/said-yes.tsx
 msgctxt "wQLhLW"
 msgid "{count, plural, one {Do they run this school?} other {Do they run these schools?}}"
-msgstr "{count, plural, other {이 학교를 운영하나요?}}"
+msgstr "{count, plural, other {이분이 이 학교 책임자인가요?}}"
 
 #. [town-school] This school is in another town or group's list.
 #: src/components/town/school-choice.tsx
@@ -14643,4 +14643,4 @@ msgstr "지금은 학교 책임자만 바꿀 수 있어요."
 #: src/lib/use-change.ts
 msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
-msgstr "학교 운영자를 확인할 때까지 200명에게 이메일을 보낼 수 있어요. 나머지 사람에게는 코드를 출력해 주세요."
+msgstr "학교 책임자를 확인할 때까지 200명에게만 이메일을 보낼 수 있어요. 나머지 분들에게는 코드를 인쇄해 주세요."

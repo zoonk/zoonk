@@ -4,6 +4,7 @@ import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetMail } from "../_test-utils/reset-mail";
 import { asAccount } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import {
@@ -75,10 +76,7 @@ const endPlansOf = (referenceId: string, daysAgo: number) =>
     .where(matching.subscriptions({ referenceId }));
 
 describe("what a town never holds of a school, nor a school of a town", () => {
-  beforeEach(() => {
-    vi.mocked(sendEmail).mockReset();
-    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
-  });
+  beforeEach(() => resetMail());
 
   it("names nobody to run a school somebody was ever in, and our team hears who asks to", async () => {
     const office = await makeOffice();

@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readSpent } from "../../library/official-units/claim-writing";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { resetMail } from "../_test-utils/reset-mail";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
@@ -175,8 +176,7 @@ const listTold = () =>
 describe("how much a plan may have written", () => {
   beforeEach(() => {
     vi.mocked(reportFailure).mockReset();
-    vi.mocked(sendEmail).mockReset();
-    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
+    resetMail();
   });
 
   it("goes on for a plan that pays, whatever it had written, and only our team hears of it", async () => {

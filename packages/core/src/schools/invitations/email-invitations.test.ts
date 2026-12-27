@@ -3,6 +3,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetMail } from "../_test-utils/reset-mail";
 import { type Account, asAccount } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
@@ -59,10 +60,7 @@ const sentBefore = (schoolId: string, invitesEmailed: number) =>
 const mails = () => vi.mocked(sendEmail).mock.calls.map(([mail]) => mail);
 
 describe("invitations by email", () => {
-  beforeEach(() => {
-    vi.mocked(sendEmail).mockReset();
-    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
-  });
+  beforeEach(() => resetMail());
 
   it("stops a school nobody confirmed after a large staff, counting all its sender opened", async () => {
     const account = await userFixture({ name: "Rosa Lira" });

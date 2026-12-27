@@ -5815,8 +5815,8 @@ msgstr "学校を追加"
 
 #. [history] A school's answer to the town that asked for it.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "rlyi_k"
-msgid "Town answered"
+msgctxt "CNJzjE"
+msgid "Answer to the town"
 msgstr "市区町村に回答"
 
 #: src/components/history/use-leader-history-words.ts
@@ -5857,9 +5857,9 @@ msgstr "市区町村から脱退"
 
 #. [history] A town's office said whether a school that said yes is one of its own.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "jEhHYO"
-msgid "School answered"
-msgstr "学校側の回答"
+msgctxt "vFoEYZ"
+msgid "Answer to the school"
+msgstr "学校に回答"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "pe6pia"
@@ -5874,7 +5874,7 @@ msgstr "学校が辞退"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "CbPnwA"
 msgid "School said yes"
-msgstr "学校が「はい」と回答"
+msgstr "学校が承諾"
 
 #. [history] The letter the law asks for about a student's absences.
 #: src/components/history/use-leader-history-words.ts
@@ -5890,12 +5890,12 @@ msgstr "市区町村による解除"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "lvl_Zh"
 msgid "Let in by the town"
-msgstr "自治体に受け入れられた"
+msgstr "市区町村が承認"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "ntR2uo"
 msgid "Turned down by the town"
-msgstr "自治体に断られた"
+msgstr "市区町村が不承認"
 
 #. [history] A column of marks.
 #: src/components/history/use-marks-history-words.ts
@@ -13154,7 +13154,7 @@ msgstr "メールを送信できませんでした"
 #: src/components/town/unopened-school.tsx
 msgctxt "j3PosR"
 msgid "Someone opened this school on their own. We asked them."
-msgstr "この学校は誰かが自分で登録していました。その人に確認をお願いしました。"
+msgstr "だれかがこの学校を自分でZoonkに登録しました。その人に確認を依頼しました。"
 
 #: src/components/town/leader-row.tsx
 msgctxt "0w7UBi"
@@ -13175,13 +13175,13 @@ msgstr "学校に確認する"
 #: src/components/town/leader-row.tsx
 msgctxt "_N8jlP"
 msgid "{name} runs {school}"
-msgstr "{name}さんが{school}を運営"
+msgstr "{name}さんが{school}の校長"
 
 #. [button] Beside somebody who says they work at a school: the town's office says this person runs it.
 #: src/components/town/leader-row.tsx
 msgctxt "uTtbUg"
 msgid "They run it"
-msgstr "この人が運営"
+msgstr "この人が校長"
 
 #: src/components/town/leader-row.tsx
 msgctxt "Ec7hh6"
@@ -13202,7 +13202,7 @@ msgstr "{school}の校長のメールアドレス"
 #: src/components/town/said-yes.tsx
 msgctxt "PTJ8B7"
 msgid "Only someone who runs your town’s office for good can do this."
-msgstr "自治体の事務を正式に担当している人だけがこれを行えます。"
+msgstr "教育委員会の正式な責任者だけが行えます。"
 
 #: src/components/town/let-go-button.tsx
 msgctxt "yNTdGD"
@@ -13279,13 +13279,13 @@ msgstr "{town}に伝えました"
 #: src/components/town/own-town.tsx
 msgctxt "qWyK8h"
 msgid "Waiting for {town} to let you in"
-msgstr "{town}に受け入れてもらえるのを待っています"
+msgstr "{town}の承認を待っています"
 
 #. [button] A school that said yes to a town changes its answer to no before the town let it in.
 #: src/components/town/own-town.tsx
 msgctxt "UVNJVS"
 msgid "We’re not one of theirs"
-msgstr "自治体の学校ではありません"
+msgstr "市区町村の学校ではありません"
 
 #: src/components/town/own-town.tsx
 msgctxt "Hbor3-"
@@ -13296,7 +13296,7 @@ msgstr "{town}に学校は表示されません。再度問い合わせること
 #: src/components/town/own-town.tsx
 msgctxt "h7dR1g"
 msgid "Say yes"
-msgstr "はいと答える"
+msgstr "「はい」と答える"
 
 #. Under a town's question to a school: who in its office sent it.
 #: src/components/town/own-town.tsx
@@ -13328,7 +13328,7 @@ msgstr "30日以内に、学校のプランを選んでください。"
 #: src/components/town/own-town.tsx
 msgctxt "fE3Al1"
 msgid "Your classes stop until you pick your own plan."
-msgstr "自分のプランを選ぶまで、授業は停止します。"
+msgstr "学校のプランを選ぶまで、授業は止まります。"
 
 #: src/components/town/own-town.tsx
 msgctxt "wY7rgx"
@@ -13355,13 +13355,13 @@ msgstr "市区町村から離れる"
 #: src/components/town/pick-schools.tsx
 msgctxt "v-zxhg"
 msgid "{school} is on the list already"
-msgstr "{school}はすでにリストにあります"
+msgstr "{school}はすでに一覧にあります"
 
 #. After a town's office added schools: these ones were opened by somebody already, so each is asked first.
 #: src/components/town/pick-schools.tsx
 msgctxt "nBqyXE"
 msgid "{count, plural, one {We asked # school. When somebody says yes, you say if they run it.} other {We asked # schools. When somebody says yes, you say if they run it.}}"
-msgstr "{count, plural, other {#校に確認をお願いしました。誰かが「はい」と答えたら、その人が運営しているかどうかを回答してください。}}"
+msgstr "{count, plural, other {#校に確認を依頼しました。だれかが「はい」と答えたら、その人が校長かどうかを回答してください。}}"
 
 #: src/components/town/pick-schools.tsx
 msgctxt "GbLhFU"
@@ -13387,47 +13387,47 @@ msgstr "{count, plural, =0 {学校を追加} other {学校を#校追加}}"
 #: src/components/town/said-yes.tsx
 msgctxt "uZ0B4R"
 msgid "Somebody already runs {school} on your list. Take that one off first."
-msgstr "{school}はすでにリストにあり、誰かが運営しています。先にその学校をリストから外してください。"
+msgstr "一覧にある{school}には、すでに校長がいます。先にその学校を一覧から外してください。"
 
 #: src/components/town/said-yes.tsx
 msgctxt "9g5OAg"
 msgid "They aren’t waiting anymore."
-msgstr "もう返事を待っていません。"
+msgstr "この人はもう承認を待っていません。"
 
 #: src/components/town/said-yes.tsx
 msgctxt "8AE7jA"
 msgid "Somebody else answers for {school} now. Look again."
-msgstr "{school}について別の人が回答しました。もう一度確認してください。"
+msgstr "{school}の責任者が別の人に変わりました。もう一度確認してください。"
 
 #: src/components/town/said-yes.tsx
 msgctxt "5GA7H_"
 msgid "{school} is with another town now."
-msgstr "{school}は現在、別の自治体に属しています。"
+msgstr "{school}は現在、別の市区町村に所属しています。"
 
 #: src/components/town/said-yes.tsx
 msgctxt "M7DZi4"
 msgid "{school} is with you now"
-msgstr "{school}が自治体に加わりました"
+msgstr "{school}が市区町村に参加しました"
 
 #: src/components/town/said-yes.tsx
 msgctxt "ZkyF_w"
 msgid "Somebody already runs this school on your list"
-msgstr "この学校はすでにリストにあり、誰かが運営しています"
+msgstr "一覧にあるこの学校には、すでに校長がいます"
 
 #: src/components/town/said-yes.tsx
 msgctxt "ZnH-pP"
 msgid "Yes, they run {school}"
-msgstr "はい、この人が{school}を運営しています"
+msgstr "はい、この人が{school}の校長です"
 
 #: src/components/town/said-yes.tsx
 msgctxt "Jpztzs"
 msgid "No, they don’t run {school}"
-msgstr "いいえ、この人は{school}を運営していません"
+msgstr "いいえ、この人は{school}の校長ではありません"
 
 #: src/components/town/said-yes.tsx
 msgctxt "wQLhLW"
 msgid "{count, plural, one {Do they run this school?} other {Do they run these schools?}}"
-msgstr "{count, plural, other {この人はこの学校を運営していますか？}}"
+msgstr "{count, plural, other {この人はこの学校の校長ですか？}}"
 
 #. [town-school] This school is in another town or group's list.
 #: src/components/town/school-choice.tsx
@@ -14643,4 +14643,4 @@ msgstr "現在、変更できるのは学校の責任者だけです。"
 #: src/lib/use-change.ts
 msgctxt "HGDRYF"
 msgid "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest."
-msgstr "学校を運営している人を確認するまで、200人にメールを送れます。残りの人にはコードを印刷してください。"
+msgstr "学校の責任者の確認が終わるまで、メールを送れるのは200人までです。残りの人にはコードを印刷してください。"

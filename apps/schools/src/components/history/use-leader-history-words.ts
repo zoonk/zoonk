@@ -11,7 +11,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
 
   const town = t({
     description: "[history] A school's answer to the town that asked for it.",
-    message: "Town answered",
+    message: "Answer to the town",
   });
 
   return {
@@ -39,7 +39,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
     letSchoolIn: t({
       description:
         "[history] A town's office said whether a school that said yes is one of its own.",
-      message: "School answered",
+      message: "Answer to the school",
     }),
     planTalk: talk,
     sayItHelped: talk,

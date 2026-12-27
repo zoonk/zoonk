@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { resetMail } from "../_test-utils/reset-mail";
 import { asAccount, signInToSchool } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import {
@@ -34,10 +34,7 @@ const seenAs = ({ email, name }: { email: string; name: string }) => ({ email, n
 const refused = (reason: string) => ({ reason, status: "refused" });
 
 describe("a town brings its own schools", () => {
-  beforeEach(() => {
-    vi.mocked(sendEmail).mockReset();
-    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
-  });
+  beforeEach(() => resetMail());
 
   it("adds a list's schools and typed ones once, however many times and at once it's sent", async () => {
     const { ids } = await addList(12);

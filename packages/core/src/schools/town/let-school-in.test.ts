@@ -1,7 +1,7 @@
 import { db, tables } from "@zoonk/db";
-import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { resetMail } from "../_test-utils/reset-mail";
 import { asAccount } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import {
@@ -35,10 +35,7 @@ async function makeStranger() {
 }
 
 describe("a town's office lets a school in", () => {
-  beforeEach(() => {
-    vi.mocked(sendEmail).mockReset();
-    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
-  });
+  beforeEach(() => resetMail());
 
   it("gives a stranger's yes nothing, and keeps the way in of whoever really runs the school", async () => {
     const { empty, office, principal, stranger } = await makeStranger();

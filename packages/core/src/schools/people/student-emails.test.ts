@@ -3,6 +3,7 @@ import { foundRow } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
+import { resetMail } from "../_test-utils/reset-mail";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { takeDueSchoolWork } from "../due/school-due";
@@ -31,8 +32,7 @@ describe("a student's own email", { timeout: 60_000 }, () => {
   beforeEach(async () => {
     world = await makeSchoolWorld();
     email = `ava-${randomUUID()}@uni.example`;
-    vi.mocked(sendEmail).mockReset();
-    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
+    resetMail();
     runDeferredWork();
   }, 60_000);
 

@@ -5815,9 +5815,9 @@ msgstr "Schools added"
 
 #. [history] A school's answer to the town that asked for it.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "rlyi_k"
-msgid "Town answered"
-msgstr "Town answered"
+msgctxt "CNJzjE"
+msgid "Answer to the town"
+msgstr "Answer to the town"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "LVGVbI"
@@ -5857,9 +5857,9 @@ msgstr "Left the town"
 
 #. [history] A town's office said whether a school that said yes is one of its own.
 #: src/components/history/use-leader-history-words.ts
-msgctxt "jEhHYO"
-msgid "School answered"
-msgstr "School answered"
+msgctxt "vFoEYZ"
+msgid "Answer to the school"
+msgstr "Answer to the school"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "pe6pia"
