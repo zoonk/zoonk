@@ -285,7 +285,9 @@ function freePath(path: string, at: ToPanel): string {
     before = kind;
   }
 
-  return out.join("");
+  // A browser draws a path up to the first number it lacks.
+  const broken = out.findIndex((each) => each.includes("NaN"));
+  return out.slice(0, broken === -1 ? undefined : broken).join("");
 }
 
 export function outlineOf(element: SVGGraphicsElement, at: ToPanel): string | null {

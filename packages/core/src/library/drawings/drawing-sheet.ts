@@ -1,5 +1,6 @@
 import "server-only";
-import { type Shown, type Stage } from "./page/open-stage";
+import { type Stage } from "./page/open-stage";
+import { type Shown } from "./page/sheet";
 import {
   type RecordedDrawing,
   type RecordedPlace,

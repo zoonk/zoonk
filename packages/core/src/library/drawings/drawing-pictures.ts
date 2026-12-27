@@ -1,7 +1,7 @@
 import "server-only";
 import { type IconNeed, normalizeIconName, toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { db } from "@zoonk/db";
-import { type LoadPicture } from "./page/open-stage";
+import { type LoadPicture } from "./page/sheet";
 import { type RecordedDrawing } from "./program/record-drawing";
 
 const FETCH_TIMEOUT_MS = 10_000;
@@ -55,26 +55,21 @@ export async function findPictures(names: readonly string[]): Promise<FoundPictu
     where: { name: { in: wanted }, status: "completed" },
   });
 
-  const byName = new Map(rows.map((row) => [row.name, row]));
-  const read = new Map<string, Promise<Buffer>>();
+  const drawn = rows.flatMap(({ id, name, url }) => (url ? [{ id, name, url }] : []));
+  const byName = new Map(drawn.map(({ id, name }) => [name, id]));
+
+  // Read before any page asks, so one that doesn't answer stops the step instead of going missing.
+  const read = new Map(
+    await Promise.all(drawn.map(async ({ name, url }) => [name, await readPicture(url)] as const)),
+  );
 
   return {
     ids: Object.fromEntries(
       names.flatMap((name) => {
-        const row = byName.get(pictureName(name));
-        return row ? [[name, row.id]] : [];
+        const id = byName.get(pictureName(name));
+        return id ? [[name, id]] : [];
       }),
     ),
-    load: async (name) => {
-      const url = byName.get(pictureName(name))?.url;
-
-      if (!url) {
-        return null;
-      }
-
-      const bytes = read.get(url) ?? readPicture(url);
-      read.set(url, bytes);
-      return bytes;
-    },
+    load: (name) => Promise.resolve(read.get(pictureName(name)) ?? null),
   };
 }

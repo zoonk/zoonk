@@ -100,7 +100,8 @@
       "entry": [
         "scripts/build-sandbox-bases.ts!",
         "scripts/prune-sandbox-bases.ts!",
-        "scripts/base-maps/build-base-maps.ts"
+        "scripts/base-maps/build-base-maps.ts",
+        "src/library/drawings/page/scripts/*.ts!"
       ],
       "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },
