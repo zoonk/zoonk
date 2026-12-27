@@ -95,7 +95,7 @@ export function OwnMaterialStep({
   const t = useExtracted();
   const formId = useId();
   const draft = useMaterialDraft({ attach, canAttach, language: useAppLocale(), retained: [] });
-  const { items, material, send, sending, setItems, words } = draft;
+  const { canSend, items, material, send, sending, setItems, words } = draft;
 
   const left = useRef(false);
 
@@ -133,15 +133,7 @@ export function OwnMaterialStep({
   return (
     <OnboardingColumn
       bar={
-        <OnboardingActions
-          note={
-            material.asksAccount && (
-              <p className="text-muted-foreground text-sm" role="status">
-                {t("Create an account to add your own material.")}
-              </p>
-            )
-          }
-        >
+        <OnboardingActions>
           <OnboardingSecondaryButton disabled={sending} onClick={onSkip}>
             {t("Not now")}
           </OnboardingSecondaryButton>
@@ -173,7 +165,7 @@ export function OwnMaterialStep({
           }
         }}
       >
-        {items.length > 0 && !material.capped && (
+        {(canSend || items.length > 0) && !material.capped && (
           <Paperclip
             canAttach={canAttach}
             edge="start"

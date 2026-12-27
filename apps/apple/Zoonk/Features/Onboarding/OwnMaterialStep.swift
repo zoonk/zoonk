@@ -16,11 +16,20 @@ struct OwnMaterialStep: View {
     MaterialBoxNotes.showsSignUp(composer, learner: learner)
   }
 
+  /// Why the box can't go yet, in place of what adding to it does.
+  private var accountLine: LocalizedStringResource? {
+    asksAccount ? MaterialComposer.message(for: OnboardingError.signUpRequired) : nil
+  }
+
   var body: some View {
     // Over the page: the bar's button gives way to Continue as soon as something is picked.
     MaterialPicker(composer: composer, language: nil) { picker in
       ZoonkList {
-        StepHeader(title: Text(OwnMaterialCopy.title), description: Text(OwnMaterialCopy.line))
+        StepHeader(
+          title: Text(OwnMaterialCopy.title),
+          description: accountLine.map { Text($0) } ?? Text(OwnMaterialCopy.line)
+        )
+        .announcesStatus(accountLine.map { String(localized: $0) })
 
         Section {
           VStack(alignment: .leading, spacing: 12) {
@@ -39,12 +48,7 @@ struct OwnMaterialStep: View {
           .listBlock()
         }
       }
-      .bottomBar(
-        note: asksAccount
-          ? BarNote(
-            MaterialComposer.message(for: OnboardingError.signUpRequired), tone: .status,
-            reports: nil) : nil
-      ) {
+      .bottomBar {
         Button(action: onSkip) {
           Text(
             "Not now", tableName: "Onboarding",

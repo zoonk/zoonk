@@ -8914,7 +8914,6 @@ msgid "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "Non riusciamo a leggere questo file. Prova con un PDF, una foto, Word, PowerPoint o del testo."
 
 #: src/onboarding/entry/attach-notices.tsx
-#: src/onboarding/entry/own-material-step.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "Crea un account per aggiungere il tuo materiale."

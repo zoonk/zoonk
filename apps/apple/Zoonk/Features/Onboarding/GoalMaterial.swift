@@ -218,7 +218,7 @@ struct MaterialBox<Send: View>: View {
 
   /// Main's empty words are 48pt tall, which a row of controls under them makes up for elsewhere.
   private var hasControls: Bool {
-    !(attachesFromBar && composer?.items.isEmpty != false)
+    !attachesFromBar || composer?.items.isEmpty == false || composer?.canSendMaterial == true
   }
 
   /// The words give way to the one piece a box with room for one holds.

@@ -17,9 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
@@ -63,7 +60,11 @@ internal fun ColumnScope.OwnMaterialStep(
         }
     }
 
-    OnboardingHeading(stringResource(R.string.own_material_title), stringResource(R.string.own_material_body))
+    OnboardingHeading(
+        stringResource(R.string.own_material_title),
+        stringResource(if (asksAccount) R.string.onboarding_attach_sign_in else R.string.own_material_body),
+        announceDescription = asksAccount,
+    )
     DraftMaterialBox(
         vm = vm,
         store = store,
@@ -73,13 +74,13 @@ internal fun ColumnScope.OwnMaterialStep(
         uploads = shownUploads,
         canUpload = canUpload,
         canSubmitEmpty = composer.chips.isNotEmpty(),
-        attaches = composer.chips.isNotEmpty(),
+        attaches = ready || composer.chips.isNotEmpty(),
         onSubmit = send,
         onSignUp = { asked = true },
         actions = actions,
     )
 
-    OnboardingActions(note = if (asksAccount) ({ AccountNote() }) else null) {
+    OnboardingActions {
         TaskActions { main ->
             QuietAction(onClick = { vm.goOnWithoutMaterial(draft) }, enabled = !vm.sendsMaterial) {
                 Text(stringResource(R.string.onboarding_not_now))
@@ -110,16 +111,6 @@ internal fun ColumnScope.OwnMaterialStep(
             }
         }
     }
-}
-
-@Composable
-private fun AccountNote() {
-    Text(
-        stringResource(R.string.onboarding_attach_sign_in),
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
 }
 
 /** The material a draft was read with, to change from its card. */
