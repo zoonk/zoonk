@@ -1,4 +1,4 @@
-const PALEST = 12;
+const PALEST = 24;
 const DEEPEST = 85;
 
 /** From pale to deep, the first step first, however many there are. */
