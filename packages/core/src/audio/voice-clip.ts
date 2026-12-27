@@ -1,13 +1,14 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
-import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
+import { type ClipReadingCheck, checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
 import { type ClipVoicingPlan, type LookAlike } from "@zoonk/ai/tasks/audio/clip-voicing-plan";
 import { type SpeechProvenance } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { type ClipEnding, hearClipEnding } from "@zoonk/ai/tasks/audio/hear-clip-ending";
 import { hearClipReading } from "@zoonk/ai/tasks/audio/hear-clip-reading";
 import { type ClipReading } from "@zoonk/ai/tasks/audio/judge-clip";
 import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
+import { matchClipReading } from "@zoonk/ai/tasks/audio/match-clip-reading";
 import { planClipVoicing } from "@zoonk/ai/tasks/audio/plan-clip-voicing";
 import { type SpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
 import {
@@ -108,6 +109,7 @@ export async function voiceClipCandidate({
   analytics,
   lookAlike,
   model,
+  readingClearly,
   requestedModel,
   usage,
   ...clip
@@ -115,6 +117,7 @@ export async function voiceClipCandidate({
   analytics: ClipAnalytics;
   lookAlike: LookAlike | null;
   model: SpeechModelName;
+  readingClearly?: boolean;
   requestedModel: SpeechModelName;
   usage?: LanguageAudioUsage;
 }): Promise<
@@ -127,6 +130,7 @@ export async function voiceClipCandidate({
     lookAlike,
     model,
     reading: clip.reading,
+    readingClearly,
     requestedModel,
     text: clip.text,
     ...(usage ? { usage } : {}),
@@ -181,35 +185,18 @@ export async function hearCandidateEnding({
     : hearClipEnding(input);
 }
 
-/** Internal workflow bridge: one paid call, one listen for the requested reading. */
+/** Internal workflow bridge: one paid call, one listen for a word English spells the same. */
 export async function hearCandidateReading({
   analytics,
   lookAlike,
   url,
   ...clip
-}: ClipText & {
+}: Omit<ClipText, "reading"> & {
   analytics: ClipAnalytics;
-  lookAlike: LookAlike | null;
+  lookAlike: LookAlike;
   url: string;
 }): Promise<ClipReading> {
   const { data: audio } = await readStoredFile({ url });
-
-  if (clip.reading) {
-    const { data } = await checkClipReading({
-      analytics: toContext({ analytics, destination: clip.destination }),
-      audio,
-      language: clip.language,
-      mediaType: AUDIO_MIME_TYPE,
-      reading: clip.reading,
-      text: clip.text,
-    });
-
-    return data.reading === "right" && data.heard ? "native" : "nonNative";
-  }
-
-  if (!lookAlike) {
-    throw new Error("Missing reading for a pronunciation check");
-  }
 
   return hearClipReading({
     analytics: toContext({ analytics, destination: clip.destination }),
@@ -218,6 +205,56 @@ export async function hearCandidateReading({
     lookAlike,
     text: clip.text,
   });
+}
+
+/**
+ * Internal workflow bridge: one paid call, what a listener who isn't told the wanted reading hears.
+ * Told it, Gemini heard the other stress in 16 of 24 listens to right "overhead" clips, which left
+ * the word silent; untold, in 2 of 24 (26 Dec 2026).
+ */
+export async function hearCandidateSounds({
+  analytics,
+  url,
+  ...clip
+}: Omit<ClipText, "reading"> & {
+  analytics: ClipAnalytics;
+  url: string;
+}): Promise<ClipReadingCheck> {
+  const { data: audio } = await readStoredFile({ url });
+
+  const { data } = await checkClipReading({
+    analytics: toContext({ analytics, destination: clip.destination }),
+    audio,
+    language: clip.language,
+    mediaType: AUDIO_MIME_TYPE,
+    text: clip.text,
+  });
+
+  return data;
+}
+
+/** Internal workflow bridge: one paid call, whether what was heard is the reading the word needs. */
+export async function matchCandidateReading({
+  analytics,
+  destination,
+  heard,
+  language,
+  reading,
+  text,
+}: ClipText & {
+  analytics: ClipAnalytics;
+  heard: string;
+  reading: WordReading;
+}): Promise<ClipReading> {
+  const { data } = await matchClipReading({
+    analytics: toContext({ analytics, destination }),
+    heard,
+    language,
+    reading,
+    text,
+  });
+
+  return data.matches ? "native" : "nonNative";
 }
 
 /** Internal workflow bridge: deletes voicings no caller saved. */

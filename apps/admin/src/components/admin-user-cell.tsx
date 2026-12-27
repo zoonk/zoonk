@@ -1,21 +1,7 @@
 import { AdminTableRowLink } from "@/components/admin-table-row";
 import { Link } from "@/components/link";
+import { type NamedPerson, getPersonName } from "@/lib/learner-label";
 import { TableCell } from "@zoonk/ui/components/table";
-
-type Person = {
-  email: string;
-  isAnonymous?: boolean | null;
-  name?: string | null;
-  username?: string | null;
-};
-
-function personName(user: Person | null | undefined): string {
-  if (!user) {
-    return "Deleted user";
-  }
-
-  return user.isAnonymous ? "Guest" : user.name || user.username || "No name";
-}
 
 /**
  * A person in a table: their name over their email, opening their page. In a table about people
@@ -30,7 +16,7 @@ export function AdminUserCell({
   /** A state staff must not miss, after the name: "Banned". */
   note?: string | null | false;
   opensRow?: boolean;
-  user: Person | null | undefined;
+  user: NamedPerson | null | undefined;
   userId: string;
 }) {
   const UserLink = opensRow ? AdminTableRowLink : Link;
@@ -39,7 +25,7 @@ export function AdminUserCell({
     <TableCell>
       <UserLink className="block" href={`/users/${userId}`}>
         <span className="block truncate font-medium">
-          {personName(user)}
+          {getPersonName(user)}
           {note ? (
             <span className="text-destructive-text text-xs font-normal"> · {note}</span>
           ) : null}

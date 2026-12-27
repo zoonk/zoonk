@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/audio/clip-voicing-plan";
 import {
   type ClipHearing,
+  type ClipReading,
   PRONUNCIATION_LISTENS,
   judgeClip,
   pickFallbackClip,
@@ -22,6 +23,8 @@ import {
   discardClipCandidatesStep,
   hearCandidateEndingStep,
   hearCandidateReadingStep,
+  hearCandidateSoundsStep,
+  matchCandidateReadingStep,
   planClipStep,
   voiceClipCandidateStep,
 } from "./steps/voice-clip-steps";
@@ -79,27 +82,65 @@ type Context = Pick<VoiceClipInput, "strictEnding" | "usage"> & {
  */
 type Walk = {
   kept: ClipCandidate | null;
+  /** How the next try asks for a word's reading: the other way from the try before it. */
+  readingClearly: boolean;
   unkept: readonly Heard[];
   unreachable: boolean;
   voiced: ClipCandidate[];
 };
 
+/**
+ * A listener writes down what a word's clip says, then that is matched to the wanted reading. Its
+ * `otherSounds` doesn't decide: untold which reading is wanted, it calls a rarer one, like 好 read
+ * hào, wrong.
+ */
+async function hearWantedReading({
+  clip,
+  reading,
+  url,
+}: {
+  clip: Clip;
+  reading: WordReading;
+  url: string;
+}): Promise<ClipReading> {
+  const { heard, reading: said } = await hearCandidateSoundsStep({ ...clip, url });
+
+  return said === "otherWords" || !heard
+    ? "nonNative"
+    : matchCandidateReadingStep({ ...clip, heard, reading });
+}
+
+function hearReadings({
+  clip,
+  lookAlike,
+  url,
+}: {
+  clip: Clip;
+  lookAlike: ClipVoicingPlan["lookAlike"];
+  url: string;
+}): Promise<ClipReading>[] {
+  if (clip.reading) {
+    return [hearWantedReading({ clip, reading: clip.reading, url })];
+  }
+
+  return lookAlike
+    ? Array.from({ length: PRONUNCIATION_LISTENS }, () =>
+        hearCandidateReadingStep({ ...clip, lookAlike, url }),
+      )
+    : [];
+}
+
 async function hear(
   { clip, plan, strictEnding = false }: Context,
   candidate: ClipCandidate,
 ): Promise<Heard> {
-  const { lookAlike } = plan;
   const { url } = candidate;
-
-  const listens = lookAlike ? PRONUNCIATION_LISTENS : 0;
 
   const [ending, ...readings] = await Promise.all([
     plan.owesEndingCheck
       ? hearCandidateEndingStep({ ...clip, strict: strictEnding, url })
       : ("clean" as const),
-    ...Array.from({ length: clip.reading ? 1 : listens }, () =>
-      hearCandidateReadingStep({ ...clip, lookAlike, url }),
-    ),
+    ...hearReadings({ clip, lookAlike: plan.lookAlike, url }),
   ]);
 
   return { clip: candidate, ending, readings, verdict: judgeClip({ ending, readings }) };
@@ -122,13 +163,16 @@ async function walkModels(
     ...clip,
     lookAlike: plan.lookAlike,
     model,
+    readingClearly: walk.readingClearly,
     requestedModel,
     ...(usage ? { usage } : {}),
   });
 
+  const readingClearly = !walk.readingClearly;
+
   if (voicing.status !== "voiced") {
     const unreachable = walk.unreachable || voicing.status === "unavailable";
-    return walkModels(context, rest, { ...walk, unreachable });
+    return walkModels(context, rest, { ...walk, readingClearly, unreachable });
   }
 
   walk.voiced.push(voicing.candidate);
@@ -143,6 +187,7 @@ async function walkModels(
 
   return walkModels(context, rest, {
     ...walk,
+    readingClearly,
     unkept: beatsNone ? [...walk.unkept, heard] : walk.unkept,
   });
 }
@@ -206,7 +251,7 @@ export async function voiceClip({
 
   const context = { clip, plan, strictEnding, usage };
   const voiced: ClipCandidate[] = [];
-  const start = { kept: null, unkept: [], unreachable: false, voiced };
+  const start = { kept: null, readingClearly: false, unkept: [], unreachable: false, voiced };
 
   const walk = await walkModels(context, plan.models.slice(0, maxVoicings), start).catch(
     async (error: unknown) => {

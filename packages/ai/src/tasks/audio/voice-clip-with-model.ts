@@ -58,6 +58,7 @@ export async function voiceClipWithModel({
   model,
   requestedModel,
   reading,
+  readingClearly,
   text,
   usage,
 }: {
@@ -67,6 +68,7 @@ export async function voiceClipWithModel({
   model: SpeechModelName;
   requestedModel: SpeechModelName;
   reading?: WordReading;
+  readingClearly?: boolean;
   text: string;
   usage?: LanguageAudioUsage;
 }): Promise<ClipVoicing> {
@@ -77,6 +79,7 @@ export async function voiceClipWithModel({
     language,
     model,
     reading,
+    readingClearly,
     usagePrompt: usage ? usagePrompts[usage] : "",
   });
 

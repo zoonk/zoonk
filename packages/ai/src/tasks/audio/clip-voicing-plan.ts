@@ -99,6 +99,9 @@ export function owesWordIpa({ language, reading, text, usage }: ClipVoicingInput
   );
 }
 
+/** Two tries at each way of asking for a reading, since each gets some words wrong most of the time. */
+const READING_VOICINGS = 4;
+
 export function buildClipVoicingPlan({
   checkEnding = true,
   language,
@@ -115,7 +118,7 @@ export function buildClipVoicingPlan({
     // Without the meaning or IPA it gets identical requests for both readings, so leave the clip owed during an outage.
     return {
       lookAlike: null,
-      models: [speechModels.geminiFlash, speechModels.geminiFlash],
+      models: Array.from({ length: READING_VOICINGS }, () => speechModels.geminiFlash),
       owesEndingCheck,
     };
   }

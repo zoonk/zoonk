@@ -101,6 +101,7 @@ import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
+import { matchClipReadingTask } from "./match-clip-reading/task";
 import { matchListColumnsTask } from "./match-list-columns/task";
 import { matchSpokenAnswerTask } from "./match-spoken-answer/task";
 import { memberCoverageTask } from "./member-coverage/task";
@@ -396,6 +397,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkWordPronunciationTask,
       checkClipEndingTask,
       checkClipReadingTask,
+      matchClipReadingTask,
       conversationScenarioTask,
       speakingMockScenarioTask,
       examSpeakingCardTask,
