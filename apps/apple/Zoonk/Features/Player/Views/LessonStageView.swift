@@ -930,7 +930,8 @@ extension LessonStep {
 
 /// Leaving a drawing for later is off the way to the work, so it waits in the screen's menu.
 private struct LeavesSketch: ViewModifier {
-  @State private var failed = false
+  /// Whether leaving it for later couldn't be saved.
+  @State private var leaving = VisitRequest<Bool>()
 
   let store: LessonPlayerStore
   let state: LessonPlayerState
@@ -950,13 +951,15 @@ private struct LeavesSketch: ViewModifier {
             store.goBack()
             return
           }
-          Task {
-            failed = await store.submitPractice(._defer, stepId: step.id, reopened: nil) == nil
+          leaving.run {
+            await store.submitPractice(._defer, stepId: step.id, reopened: nil) == nil
           }
         }
       }
       .alert(
-        Text("Something went wrong. Try again.", tableName: "Player"), isPresented: $failed
+        Text("Something went wrong. Try again.", tableName: "Player"),
+        isPresented: Binding(
+          get: { leaving.outcome == true }, set: { if !$0 { leaving.outcome = nil } })
       ) {}
   }
 }

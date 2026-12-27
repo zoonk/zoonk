@@ -41,7 +41,6 @@ public final class ActivityWork {
   private func field(_ key: String) -> String {
     switch (template, key) {
     case ("categorize", "sorting"): "state"
-    case ("patternTester", "hintsShown"): "shown"
     default: key
     }
   }
