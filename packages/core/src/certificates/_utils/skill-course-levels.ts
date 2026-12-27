@@ -21,7 +21,7 @@ function placeSkills({
   heldChapters: ReadonlyMap<string, string | null>;
   scope: PlanScope;
 }): Map<string, readonly CourseLevel[]> {
-  const placements = scope.lessons.flatMap((lesson) => {
+  const placements = scope.courseLessons.flatMap((lesson) => {
     const chapterId = heldChapters.get(lesson.lessonId) ?? lesson.chapterId;
     const level = chapterLevels.get(chapterId ?? "");
     return level ? lesson.skillIds.map((skillId) => ({ level, skillId })) : [];

@@ -21,6 +21,7 @@ import {
   getGoalConnectionsToken,
   goalConnectionsWorkflow,
 } from "../plans/goal-connections-workflow";
+import { fitPlanTopics } from "../plans/topic-lessons";
 import { updateCoursesBehind } from "../products/product-releases";
 import { isBuiltBeforeResearch } from "./goal-content-inputs";
 import { type BuiltGraph } from "./goal-graph";
@@ -94,6 +95,9 @@ async function createPlanAndOutlines({
   }
 
   await setUpPlan({ goalId, tasks: setupTasks });
+
+  // Before the learner first sees the plan, so a topic with too many lessons shows the right ones.
+  await fitPlanTopics({ analytics: context.analytics, goalId, wait: "learner" });
 
   await goalProgressStep({ entityId: goalId, status: "completed", step: "createPlan" });
 

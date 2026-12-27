@@ -36,7 +36,12 @@ function getDeepenSkill({
   context: PlanContext;
   preferred?: string | null;
 }) {
-  const taught = new Set(anchor.skills.map(({ skill }) => skill.id));
+  // A chapter teaches its plan topic through lessons tagged only with narrower skills.
+  const taught = new Set([
+    ...anchor.skills.map(({ skill }) => skill.id),
+    ...anchor.chapters.flatMap(({ chapter }) => chapter.goalSkills.map((tag) => tag.skillId)),
+  ]);
+
   const skills = context.state.graph.skills.filter((skill) => taught.has(skill.skillId));
   return skills.find((skill) => skill.skillId === preferred) ?? skills[0];
 }
