@@ -4676,7 +4676,7 @@ msgstr "Od piłki nożnej <em>po fizykę.</em>"
 #: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.A5ypM6"
 msgid "In a lesson, each idea has its own drawing for you to press and move."
-msgstr "Na lekcji każde zagadnienie ma własną ilustrację, którą możesz naciskać i przesuwać."
+msgstr "Na lekcji każde zagadnienie ma własną ilustrację, którą możesz naciskać i przesuwać."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx
