@@ -25,6 +25,7 @@ import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.LocalToolBar
 import com.zoonk.android.feature.activities.ToolBar
 import com.zoonk.android.feature.activities.ToolButton
+import com.zoonk.android.feature.activities.ToolVerdict
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
@@ -233,6 +234,7 @@ internal fun MistakeLessonQuestion(
     val notSure = state.lessonGrade?.lessonResult?.checked == false && state.lessonGrade.answerId != null && !disputed
     val drillNotes = !disputed && hasDrillAnswerNotes(task.drill, notSure, state.lessonGrade?.trap)
     val mistakeNote = graded?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
+    val tried = toolBar.result.takeIf { !checked }
     val verdict =
         practiceVerdict(
             shown,
@@ -338,7 +340,7 @@ internal fun MistakeLessonQuestion(
                 }
             }
         },
-        verdict = verdict,
+        verdict = verdict ?: tried?.let { RunVerdict(it.tone, arrives = true, isCorrect = null) { ToolVerdict(it) } },
     ) { part, _, _ ->
         CompositionLocalProvider(
             LocalLessonSpeech provides app.speech,

@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Dp
@@ -50,7 +51,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
-import com.zoonk.android.feature.activities.NotQuite
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.player.drawing.Drawing
@@ -61,12 +61,14 @@ import com.zoonk.android.feature.player.drawing.NamedIcon
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.missDip
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -386,3 +388,12 @@ private val LANDED_OVER = 12.dp
 private const val LANDED_ICON = 0.67f
 private const val FADED = 0.4f
 private const val ARRIVE_MILLIS = 400
+
+@Composable
+private fun NotQuite(reason: String) =
+    FeedbackLine(
+        R.string.activities_solver_not_quite,
+        itemLine(reason),
+        label = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold),
+        style = MaterialTheme.typography.bodyMedium,
+    )

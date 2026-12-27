@@ -61,13 +61,7 @@ internal fun firstStep(
     return if (asksFirst || readsFirst) -1 else 0
 }
 
-/** The pause stepping forward from [step] reaches, by its index: the first one there still without a prediction. */
-internal fun upcomingPause(
-    pauses: List<Pause>,
-    predictions: Map<String, String>,
-    step: Int,
-): IndexedValue<Pause>? = blockingPause(pauses, predictions, step) ?: pauses.withIndex().firstOrNull { it.value.step == step + 1L }
-
+/** The question the line after [step] waits for, by its index. */
 internal fun blockingPause(
     pauses: List<Pause>,
     predictions: Map<String, String>,

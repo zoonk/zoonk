@@ -176,6 +176,40 @@ class Plot internal constructor(
         drawText(measured, topLeft = topLeft, drawStyle = Fill)
     }
 
+    /** Text that ends just before a point, beside the line that climbs to it. */
+    fun labelBefore(
+        text: String,
+        x: Double,
+        y: Double,
+        color: Color,
+        halo: Color,
+    ) = with(scope) {
+        val measured = measurer.measure(text, style.copy(color = color, fontWeight = FontWeight.SemiBold))
+        val point = at(x, y)
+        val left = max(0f, point.x - BESIDE.toPx() - measured.size.width)
+        val top = (point.y - BESIDE.toPx() / 2 - measured.size.height * ASCENT).coerceIn(0f, max(0f, size.height - measured.size.height))
+        drawText(measured, halo, Offset(left, top), drawStyle = Stroke(HALO_WIDTH.toPx(), join = StrokeJoin.Round))
+        drawText(measured, topLeft = Offset(left, top), drawStyle = Fill)
+    }
+
+    /** The value to reach, as a dashed line across the plot with its [text] over the line's start. */
+    fun goal(
+        text: String,
+        y: Double,
+        color: Color,
+        textColor: Color,
+        halo: Color,
+    ) = with(scope) {
+        val (left, right) = this@Plot.x.range
+        val at = this@Plot.y.toPixel(y)
+        val dash = PathEffect.dashPathEffect(floatArrayOf(GOAL_DASH.toPx(), GOAL_GAP.toPx()))
+        drawLine(color, Offset(left, at), Offset(right, at), GOAL_WIDTH.toPx(), pathEffect = dash)
+        val measured = measurer.measure(text, style.copy(color = textColor, fontWeight = FontWeight.SemiBold))
+        val topLeft = Offset(left + MARK_GAP.toPx(), max(0f, at - MARK_GAP.toPx() - measured.size.height))
+        drawText(measured, halo, topLeft, drawStyle = Stroke(HALO_WIDTH.toPx(), join = StrokeJoin.Round))
+        drawText(measured, topLeft = topLeft, drawStyle = Fill)
+    }
+
     /** A bar from the plot's bottom up to [y], [width] pixels wide and centered on [x]. */
     fun bar(
         x: Double,
@@ -360,3 +394,9 @@ internal fun TextMeasurer.fittedPlotTicks(
         }, gap = gap)
     return selected.map { it to measured.getValue(it) }
 }
+
+private val BESIDE = 10.dp
+private const val ASCENT = 0.8f
+private val GOAL_DASH = 6.dp
+private val GOAL_GAP = 4.dp
+private val GOAL_WIDTH = 2.dp

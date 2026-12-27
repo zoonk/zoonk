@@ -91,6 +91,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.activities.LocalCanvasQuestion
+import com.zoonk.android.feature.activities.LocalSketchUpload
 import com.zoonk.android.feature.activities.LocalToolBar
 import com.zoonk.android.feature.activities.ToolBar
 import com.zoonk.android.feature.activities.ToolButton
@@ -721,6 +722,11 @@ fun LessonPlayer(
                         LocalBuddyLook provides tutor.identity.look,
                         LocalDrawnPlay provides drawnPlay.value,
                         LocalToolBar provides toolBar,
+                        LocalSketchUpload provides
+                            screen.step
+                                ?.id
+                                ?.takeIf { sketch != null }
+                                ?.let { id -> { file -> actions.uploadSketch(file, id) } },
                         LocalOptionKeys provides true,
                         LocalStepMenuItem provides stepMenuItem,
                         LocalVisibleAnswer provides visibleAnswer,
@@ -1266,19 +1272,6 @@ private fun ActionBar(
         LessonStepActions(onBack, backEnabled, ask) { width ->
             if (step?.triesAgain == true && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
-            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
-                val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
-                SketchPhotoButton(chosen, state.phase == LessonPhase.Playing, { actions.uploadSketch(it, step.id) }) { answer ->
-                    actions.select(
-                        answer?.let {
-                            com.zoonk.android.feature.player.model.LessonAnswer
-                                .Activity(it)
-                        },
-                    )
-                }
-                OutlinedButton(enabled = state.phase == LessonPhase.Playing, onClick = {
-                    actions.deferPractice(step.id)
-                }) { Text(stringResource(R.string.player_not_now_action)) }
             } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
             }

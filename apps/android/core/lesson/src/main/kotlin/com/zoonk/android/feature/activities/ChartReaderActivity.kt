@@ -8,12 +8,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.drawing.id
+import com.zoonk.android.ui.characters.label
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.niceDomain
 import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.format.currentLocale
@@ -23,8 +28,10 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.fractionDigitsFor
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReader
 import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields.Statistic
+import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFieldsSpansInner
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -35,16 +42,54 @@ import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCh
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentChartReaderValue as ChartReaderContent
 
 private typealias ChartFields = PlayableLibraryStepActivityContentChartReaderFields
+private typealias Span = PlayableLibraryStepActivityContentChartReaderFieldsSpansInner
 
 val chartReaderRenderer =
     ActivityRenderer(
         canvas = { ChartReaderActivity(it) },
     )
 
+/** Core's target: the span the check names, or the first when a number is asked of none. */
+private fun askedSpan(content: PlayableLibraryStepActivityContentChartReader): String? =
+    when (val check = content.check) {
+        is NumericCheckValue -> {
+            check.value.output ?: content.fields.spans
+                .firstOrNull()
+                ?.id
+        }
+
+        is ChoiceCheckValue -> {
+            check.value.output ?: content.fields.spans
+                .firstOrNull()
+                ?.id
+                .takeIf { check.value.options.any { it.`value` != null } }
+        }
+
+        else -> {
+            null
+        }
+    }
+
+/** What a screen marks on the line: a span the learner is shown measured, the one asked about, or those they picked. */
+private fun shownSpans(
+    fields: ChartFields,
+    targetId: String?,
+    props: ActivityProps,
+    selected: List<String>,
+    isMeasured: Boolean,
+): List<Span> =
+    when {
+        props.preview -> listOfNotNull(fields.spans.firstOrNull { it.id != targetId }).filter { isMeasured }
+
+        // With one span asked about, it's already marked: finding it was never the work.
+        !props.isExploring && targetId != null -> fields.spans.filter { it.id == targetId }
+
+        else -> fields.spans.filter { it.id in selected }
+    }
+
 /**
- * Measuring a span marks it and its two readings; the learner works out the change, so the measure
- * itself waits for the check, whether the question is typed or chosen. Checked, only the asked span
- * is measured; exploring, every span the learner picks is.
+ * A line chart. Before the question the learner watches one of its spans measured. Then the span asked about is marked with what the
+ * line reads at each end, and working out the change is theirs, so the measure waits for the check.
  */
 @Composable
 private fun ChartReaderActivity(props: ActivityProps) {
@@ -52,25 +97,9 @@ private fun ChartReaderActivity(props: ActivityProps) {
     val fields = content.fields
     val locale = currentLocale()
     var selected by rememberWork("selected") { mutableStateOf(emptyList<String>()) }
+    var isMeasured by rememberSaveable(props.preview) { mutableStateOf(false) }
     val numeric = content.check as? NumericCheckValue
-    val targetId =
-        when (val check = content.check) {
-            is NumericCheckValue -> {
-                check.value.output ?: fields.spans.firstOrNull()?.id
-            }
-
-            is ChoiceCheckValue -> {
-                check.value.output
-                    ?: fields.spans
-                        .firstOrNull()
-                        ?.id
-                        .takeIf { check.value.options.any { it.`value` != null } }
-            }
-
-            else -> {
-                null
-            }
-        }
+    val targetId = askedSpan(content)
     val xs = fields.points.map { it.x }
     val xDomain = xs.min()..xs.max()
     val yDomain = niceDomain(fields.points.map { it.y }, includeZero = false)
@@ -86,16 +115,15 @@ private fun ChartReaderActivity(props: ActivityProps) {
             formatNumber(value, locale, fractionDigitsFor(value), grouping = !plainX)
         }
     }
-    val shown = fields.spans.filter { it.id in selected || (props.isChecked && it.id == targetId) }
+    val shown = shownSpans(fields, targetId, props, selected, isMeasured)
     val rateUnit = numeric?.value?.unit
+    val asksIt = !props.preview && !props.isExploring && targetId != null
+    val holdsBack = if (asksIt) !props.isChecked else !props.preview && hidesAskedTotal(content.check, props.phase)
     val measures =
-        shown
-            .takeUnless { hidesAskedTotal(content.check, props.phase) }
-            .orEmpty()
-            .filter { !props.isChecked || targetId == null || it.id == targetId }
-            .mapNotNull { span ->
-                measureSpan(fields, span.id)?.let { span to formatMeasure(fields, it, locale, rateUnit) }
-            }
+        shown.takeUnless { holdsBack }.orEmpty().mapNotNull { span ->
+            measureSpan(fields, span.id)?.let { span to formatMeasure(fields, it, locale, rateUnit) }
+        }
+    val readingAt = { x: Double -> reading(pointAt(fields, x), locale, fields.yUnit) }
     val accent = MaterialTheme.zoonk.vizSecondary
     val bandColor = MaterialTheme.zoonk.vizSecondarySoft
     val description =
@@ -132,6 +160,12 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 dot(span.from, pointAt(fields, span.from), accent, ring, radius = ENDPOINT_RADIUS)
                 dot(span.to, pointAt(fields, span.to), accent, ring, radius = ENDPOINT_RADIUS)
             }
+            if (measures.isEmpty()) {
+                shown.forEach { span ->
+                    labelBefore(readingAt(span.from), span.from, pointAt(fields, span.from), ink, halo = background)
+                    label(readingAt(span.to), span.to, pointAt(fields, span.to), ink, halo = background)
+                }
+            }
             measures.forEach { (span, measure) ->
                 label(
                     measure,
@@ -142,26 +176,38 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 )
             }
         }
-        ActivitySelectGrid(fields.spans, label = stringResource(R.string.activities_chart_spans)) { span ->
-            ActivityTile(
-                picked = span.id in selected,
-                result = null,
-                enabled = !props.isLocked,
-                onClick = { selected = if (span.id in selected) selected - span.id else selected + span.id },
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(span.label, textAlign = TextAlign.Center)
-                    Text(
-                        reading(pointAt(fields, span.from), locale, fields.yUnit) + " → " +
-                            reading(pointAt(fields, span.to), locale, fields.yUnit),
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        if (!props.preview && (props.isExploring || targetId == null)) {
+            ActivitySelectGrid(fields.spans, label = stringResource(R.string.activities_chart_spans)) { span ->
+                ActivityTile(
+                    picked = span.id in selected,
+                    result = null,
+                    enabled = !props.isLocked,
+                    onClick = { selected = if (span.id in selected) selected - span.id else selected + span.id },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(span.label, textAlign = TextAlign.Center)
+                        Text(
+                            readingAt(span.from) + " → " + readingAt(span.to),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
     }
+    if (!props.preview) return
+    measures.forEach { (span, measure) ->
+        BarResult(
+            ToolResult(
+                stringResource(R.string.activities_chart_measured, span.label, measure),
+                AnnotatedString(readingAt(span.from) + " → " + readingAt(span.to)),
+                FeedbackTone.Neutral,
+            ),
+        )
+    }
+    if (!isMeasured) BarAction(stringResource(R.string.activities_chart_show_me), onPress = { isMeasured = true }, plays = true)
 }
 
 /** A reading with the decimals it was written with, so 10.01 → 10.04 doesn't read 10 → 10. */

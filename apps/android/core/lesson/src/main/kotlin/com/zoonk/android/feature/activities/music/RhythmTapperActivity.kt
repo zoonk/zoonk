@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities.music
 
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -43,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -290,7 +292,7 @@ private fun RowScope.StepCell(
     result: TapStatus?,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(ZoonkRadius.sm)
+    val shape = RoundedCornerShape(STEP_CORNER)
 
     Column(
         Modifier.weight(1f).padding(start = STEP_GAP),
@@ -338,6 +340,9 @@ internal fun RhythmTapPad(
     val active by rememberUpdatedState(isActive)
     val tap by rememberUpdatedState(onTap)
     val source = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    val border =
+        if (isActive) BorderStroke(2.dp, MaterialTheme.zoonk.vizAccent) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     val label = stringResource(if (isCountingIn) R.string.activities_music_get_ready else R.string.activities_music_tap_here)
     val configuration = LocalConfiguration.current
     val hasKeyboard =
@@ -347,8 +352,9 @@ internal fun RhythmTapPad(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 128.dp)
-            .clip(RoundedCornerShape(ZoonkRadius.xl))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clip(shape)
+            .background(if (isActive) MaterialTheme.colorScheme.surface else Color.Transparent)
+            .border(border, shape)
             .indication(source, ripple())
             .focusRequester(focus)
             .focusable()
@@ -402,6 +408,7 @@ private const val INACTIVE_ALPHA = 0.6f
 private val STEP_GAP = 2.dp
 private val BEAT_GAP = 6.dp
 private val STEP_HEIGHT = 32.dp
+private val STEP_CORNER = 3.dp
 private val TAP_DOT = 10.dp
 private val TAP_SHIFT = 9.dp
 private const val REST_ALPHA = 0.1f

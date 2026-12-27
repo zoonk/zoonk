@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,7 @@ import com.zoonk.android.feature.activities.LocalIsWatched
 import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.LocalPracticeWork
 import com.zoonk.android.feature.activities.LocalShowsHand
+import com.zoonk.android.feature.activities.LocalToolBar
 import com.zoonk.android.feature.activities.PracticeHints
 import com.zoonk.android.feature.activities.PracticeWork
 import com.zoonk.android.feature.activities.answersOnTouch
@@ -258,10 +260,18 @@ internal fun ActivityView(
             checksOnTouch = checksOnTouch,
         )
 
+    // Leaving a drawing for later is off the way to the work, so it waits in the screen's menu.
+    if (part.showsTurn && !preview && !state.notebook && frame.template == "sketch" && phase == ActivityPhase.Answering) {
+        StepMenuOption(R.drawable.ic_schedule, stringResource(R.string.player_not_now_action)) { actions.deferPractice(step.id) }
+    }
+
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
     val canvasOnScreen = part != StepPart.Whole && frame.asksAboutCanvas
     var touched by rememberSaveable(step.id, state.round(step.id), preview) { mutableStateOf(false) }
+    // A try made from the bar is a touch too.
+    val hasTried = LocalToolBar.current?.result != null
+    LaunchedEffect(hasTried) { if (hasTried) touched = true }
     val showsHand =
         frame.isHandsOn && !preview && !touched && !locked && phase == ActivityPhase.Answering && activityAnswer == null &&
             state.practiceWork.isEmpty()
@@ -352,9 +362,7 @@ internal fun ActivityView(
                 if (result == null) {
                     if (help != null && !help.personal && help.isStuck) PracticeHints(state, actions, help)
                 } else if (showsDebrief) {
-                    PracticeDebrief(frame.check, result) { explanation ->
-                        renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
-                    }
+                    PracticeDebrief(frame.check, result)
                 }
             }
         }
@@ -366,7 +374,6 @@ internal fun ActivityView(
 private fun PracticeDebrief(
     check: ActivityCheck,
     result: StepResult,
-    feedback: @Composable (@Composable () -> Unit) -> Unit,
 ) {
     val why =
         when (check) {
@@ -393,7 +400,7 @@ private fun PracticeDebrief(
             }
         }
     if (!why.isNullOrBlank() && (!result.checked || result.feedback != why)) {
-        feedback { RichText(why, style = MaterialTheme.typography.bodyLarge) }
+        RichText(why, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

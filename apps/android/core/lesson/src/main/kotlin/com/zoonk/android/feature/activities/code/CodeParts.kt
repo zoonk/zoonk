@@ -484,5 +484,4 @@ internal fun tableHeaderColor(): Color = MaterialTheme.colorScheme.secondaryCont
 
 internal const val SOFT_ALPHA = 0.12f
 private const val TABLE_HEADER_ALPHA = 0.6f
-internal const val STALE_ALPHA = 0.6f
 private val EDITOR_PADDING = 12.dp

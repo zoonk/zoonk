@@ -2,9 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A grid like a Punnett square, where the learner fills each square. -->
 
-    <!-- A map the learner explores by tapping its numbered places. -->
-    <!-- A map has at least two places. The second number is the total, never one. -->
-    <string name="activities_reasoning_map_clues" tools:ignore="PluralsCandidate">%1$d of %2$d clues found</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->

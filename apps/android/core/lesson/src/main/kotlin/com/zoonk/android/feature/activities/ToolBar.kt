@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -27,6 +29,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -172,3 +176,13 @@ fun SeeAgain(
 
 private val REPLAY_ICON = 20.dp
 private const val WAITING = 0.5f
+
+/** The lesson's own sound for a miss, for a tool that knows of one before any answer is graded. */
+@Composable
+internal fun rememberMissSound(): () -> Unit {
+    val host = LocalStoryHost.current
+    val view = LocalView.current
+    val silent = !host.soundsOn()
+    LaunchedEffect(host.sounds) { host.sounds?.preload(listOf(SoundCue.Miss)) }
+    return { host.sounds?.play(SoundCue.Miss, view, silent) }
+}

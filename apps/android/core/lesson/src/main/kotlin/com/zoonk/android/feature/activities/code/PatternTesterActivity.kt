@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +76,7 @@ import com.zoonk.android.feature.activities.LocalShowsHand
 import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ToolResult
+import com.zoonk.android.feature.activities.rememberMissSound
 import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.ui.components.AnswerResult
@@ -205,6 +207,8 @@ private fun PatternTesterActivity(props: ActivityProps) {
     // What's already written shows what it does: an explanation's pattern, or a checked one.
     LaunchedEffect(pattern, isAnswering) { if (!isAnswering && pattern.isNotEmpty()) tested = test(pattern) }
 
+    val missSound by rememberUpdatedState(rememberMissSound())
+
     fun testNow() {
         if (props.isLocked || isTesting || pattern.jsTrim().isEmpty()) return
         isTesting = true
@@ -212,7 +216,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
             val next = test(pattern)
             isTesting = false
             tested = next
-            if (next.isRight) props.onComplete(patternAnswer(pattern))
+            if (next.isRight) props.onComplete(patternAnswer(pattern)) else missSound()
         }
     }
     val miss = shown?.takeIf { isAnswering && !it.isRight }

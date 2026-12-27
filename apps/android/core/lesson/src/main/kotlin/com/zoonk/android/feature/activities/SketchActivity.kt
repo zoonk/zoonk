@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.activities
 
+import android.graphics.BitmapFactory
+import android.util.Base64
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,13 +10,19 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -34,19 +43,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.drawing.ToolHand
+import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
-import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.ActivityReadings.SketchReadingsValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue
 import com.zoonk.api.models.SketchAnswer
 import com.zoonk.api.models.SketchPoint
+import com.zoonk.api.models.SketchReadings
 import kotlin.math.hypot
 import kotlin.math.round
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSketchValue as SketchContent
@@ -89,85 +104,76 @@ val sketchRenderer =
                 props.step,
                 fields.reference.alt,
                 fields.construction.alt,
-                props.preview,
-                props.isChecked,
-                reading?.strokes ?: (props.answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
-                props.isLocked,
-                (props.answer as? SketchPhotoAnswerValue)?.value?.pathname,
-                reading?.thumbnail,
-            ) { strokes ->
-                props.onAnswerChange(if (strokes.isEmpty()) null else sketchAnswer(strokes))
-            }
+                props.answer,
+                reading,
+                result = props.isChecked,
+                locked = props.isLocked,
+                edit = props.onAnswerChange,
+            )
         },
     )
 
+/** Enough to compare: a photo, or a little ink. */
+fun isDrawn(answer: ActivityAnswer?): Boolean = answer is SketchPhotoAnswerValue || inkRemaining(answer.strokes) == 0.0
+
+private val ActivityAnswer?.strokes: Strokes get() = (this as? SketchAnswerValue)?.value?.strokes.orEmpty()
+
+/** The object to draw over one large pad, or once checked, the learner's drawing beside the lesson's. */
 @Composable
 fun SketchCanvas(
     step: LessonStep?,
     reference: String,
     construction: String,
-    preview: Boolean,
+    answer: ActivityAnswer?,
+    reading: SketchReadings?,
     result: Boolean,
-    strokes: Strokes,
     locked: Boolean,
-    photo: String?,
-    thumbnail: String?,
-    edit: (Strokes) -> Unit,
+    edit: (ActivityAnswer?) -> Unit,
 ) {
     ActivityCanvas {
         if (result) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Compared(stringResource(R.string.player_sketch_yours)) {
                     val image =
-                        remember(thumbnail) {
-                            thumbnail
-                                ?.let {
-                                    android.util.Base64.decode(it, 0)
-                                }?.let {
-                                    android.graphics.BitmapFactory
-                                        .decodeByteArray(it, 0, it.size)
-                                        ?.asImageBitmap()
-                                }
+                        remember(reading?.thumbnail) {
+                            reading?.thumbnail?.let { Base64.decode(it, 0) }?.let {
+                                BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap()
+                            }
                         }
-                    if (image != null) Image(image, null, Modifier.size(96.dp)) else Ink(strokes, Modifier.size(96.dp))
-                    Text(
-                        stringResource(R.string.player_sketch_yours),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Picture(step, "construction", construction, 96)
-                    Text(
-                        stringResource(R.string.player_sample_recording),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-        } else {
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Picture(step, "reference", reference, if (preview) 160 else 128)
-                if (!preview) {
-                    if (photo == null) {
-                        Pad(strokes, locked, edit)
+                    if (image != null) {
+                        Image(image, null, Modifier.size(COMPARED))
                     } else {
-                        LocalPrivatePictures.current?.images?.fileUrl(photo)?.let { url ->
-                            PrivatePicture(
-                                url,
-                                stringResource(R.string.player_sketch_yours),
-                                null,
-                                null,
-                                PictureFrame.Question,
-                                Modifier.size(240.dp),
-                                PictureShape.Square,
-                            )
-                        }
+                        Ink(reading?.strokes ?: answer.strokes, Modifier.size(COMPARED))
                     }
+                }
+                Compared(stringResource(R.string.player_sample_recording)) { Picture(step, "construction", construction, COMPARED) }
+            }
+            return@ActivityCanvas
+        }
+        Box(Modifier.fillMaxWidth().heightIn(min = REFERENCE), contentAlignment = Alignment.Center) {
+            Picture(step, "reference", reference, REFERENCE)
+        }
+        Box(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 320.dp).fillMaxWidth()) {
+            val photo = (answer as? SketchPhotoAnswerValue)?.value?.pathname
+            if (photo == null) {
+                Pad(answer.strokes, locked) { strokes -> edit(if (strokes.isEmpty()) null else sketchAnswer(strokes)) }
+                LocalSketchUpload.current?.let { upload ->
+                    SketchPhotoButton(enabled = !locked, upload, Modifier.align(Alignment.BottomStart)) { edit(it) }
+                }
+            } else {
+                LocalPrivatePictures.current?.images?.fileUrl(photo)?.let { url ->
+                    PrivatePicture(
+                        url,
+                        stringResource(R.string.player_sketch_yours),
+                        null,
+                        null,
+                        PictureFrame.Question,
+                        Modifier.fillMaxWidth().aspectRatio(1f),
+                        PictureShape.Square,
+                    )
+                }
+                OutlinedIconButton(onClick = { edit(null) }, modifier = Modifier.align(Alignment.BottomEnd), enabled = !locked) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.player_sketch_remove))
                 }
             }
         }
@@ -175,15 +181,41 @@ fun SketchCanvas(
 }
 
 @Composable
+private fun RowScope.Compared(
+    label: String,
+    drawing: @Composable () -> Unit,
+) {
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = REFERENCE)
+                .background(MaterialTheme.colorScheme.surface, shape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                .padding(8.dp),
+            contentAlignment = Alignment.Center,
+        ) { drawing() }
+        Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+private val COMPARED = 96.dp
+private val REFERENCE = 112.dp
+
+/** A stroke around, as a pencil goes. */
+private val HAND_WAY = DpOffset(90.dp, 20.dp) to DpOffset(60.dp, 90.dp)
+
+@Composable
 private fun Picture(
     step: LessonStep?,
     key: String,
     alt: String,
-    side: Int,
+    side: Dp,
 ) {
     val image = step?.optionPictures?.get(key)
     if (image != null) {
-        PrivatePicture(image.url, image.alt, image.width, image.height, PictureFrame.Question, Modifier.size(side.dp), PictureShape.Square)
+        PrivatePicture(image.url, image.alt, image.width, image.height, PictureFrame.Question, Modifier.size(side), PictureShape.Square)
     } else {
         Text(
             if (step?.imagePending ==
@@ -194,6 +226,7 @@ private fun Picture(
                 alt
             },
             style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -204,13 +237,7 @@ private fun Ink(
     modifier: Modifier,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
-    Canvas(
-        modifier
-            .background(
-                MaterialTheme.colorScheme.surface,
-                MaterialTheme.shapes.medium,
-            ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium),
-    ) {
+    Canvas(modifier) {
         for (stroke in strokes) {
             for ((a, b) in stroke.zipWithNext()) {
                 drawLine(
@@ -239,11 +266,13 @@ private fun Pad(
     val label = stringResource(R.string.player_sketch_pad)
     val room = minOf(512, 1600 - strokes.sumOf { it.size })
     val full = room < 2 || strokes.size >= 64
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val modifier =
         Modifier
-            .widthIn(max = 256.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
+            .background(MaterialTheme.colorScheme.surface, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .semantics { contentDescription = label }
             .pointerInput(strokes, locked) {
                 if (locked || full) return@pointerInput
@@ -266,12 +295,20 @@ private fun Pad(
                     line = emptyList()
                 }
             }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Ink(strokes + listOf(line), modifier)
-        TextButton(enabled = strokes.isNotEmpty() && !locked && line.isEmpty(), onClick = { edit(strokes.dropLast(1)) }) {
-            Icon(painterResource(R.drawable.ic_undo), contentDescription = null)
-            Text(stringResource(R.string.practice_undo))
+    Column {
+        Box {
+            Ink(strokes + listOf(line), modifier)
+            if (LocalShowsHand.current) ToolHand(Modifier.align(HAND_PLACE), HAND_WAY)
+            if (strokes.isNotEmpty()) {
+                IconButton(
+                    onClick = { edit(strokes.dropLast(1)) },
+                    modifier = Modifier.align(Alignment.BottomEnd),
+                    enabled = !locked && line.isEmpty(),
+                ) { Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.practice_undo)) }
+            }
         }
-        if (full) Text(stringResource(R.string.player_sketch_full))
+        if (full) Text(stringResource(R.string.player_sketch_full), style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+private val HAND_PLACE = BiasAlignment(-0.33f, -0.33f)

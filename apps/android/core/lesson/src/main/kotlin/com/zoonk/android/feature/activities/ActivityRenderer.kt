@@ -3,10 +3,13 @@ package com.zoonk.android.feature.activities
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.semantics.text
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
+import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.StepContent
@@ -71,6 +74,17 @@ data class ActivityProps(
     val isChecked: Boolean get() = phase == ActivityPhase.Checked
     val isExploring: Boolean get() = phase == ActivityPhase.Explore
 
+    /** Whether a try on this tool counts for nothing. */
+    val isHandsOn: Boolean get() = (step?.content as? StepContent.Activity)?.frame?.isHandsOn == true
+
+    /** What a miss says when the tool knows no reason of its own. */
+    val lastHint: String? get() =
+        step
+            ?.practice
+            ?.hints
+            ?.lastOrNull()
+            ?.text
+
     /** Takes one thing touched: the whole answer where touching is one ([checksOnTouch]), otherwise a pick a second touch takes back. */
     fun choose(next: ActivityAnswer) =
         when {
@@ -89,6 +103,13 @@ val LocalCanvasQuestion = staticCompositionLocalOf<MutableState<CanvasQuestion>?
 
 @Composable
 fun rememberCanvasQuestion(screen: Any) = remember(screen) { mutableStateOf(CanvasQuestion.Waiting) }
+
+/** Holds the step's question back while the canvas still [asks] something of its own, so the screen asks one thing at a time. */
+@Composable
+internal fun CanvasAsks(asks: Boolean) {
+    val question = LocalCanvasQuestion.current ?: return
+    SideEffect { question.value = if (asks) CanvasQuestion.Waiting else CanvasQuestion.Ready }
+}
 
 /** A checked board as Explain reads it: the answer the server checked and the end state it expected. */
 data class ActivityChecked(
@@ -130,7 +151,6 @@ class PracticeTool(
     val retry: (ActivityStepContent, ActivityAnswer) -> ActivityAnswer? = { _, _ -> null },
     val numeric: ((ActivityStepContent, Map<String, Double>, String?) -> Double?)? = null,
     val title: @Composable (ActivityProps) -> String? = { null },
-    val feedback: (@Composable (ActivityProps, @Composable () -> Unit) -> Unit)? = null,
 )
 
 data class PracticeReading(

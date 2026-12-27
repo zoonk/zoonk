@@ -25,9 +25,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityResultMark
-import com.zoonk.android.feature.activities.sorting.dashedOutline
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
@@ -58,7 +58,7 @@ internal fun NoteSlots(
             val place = Modifier.defaultMinSize(52.dp, 48.dp)
             if (note == null) {
                 val empty = stringResource(R.string.activities_music_empty)
-                Box(place.dashedOutline(colors.outline).semantics { contentDescription = empty })
+                Box(place.dashedBorder(1.dp, colors.outline, shape).semantics { contentDescription = empty })
                 return@forEachIndexed
             }
             val result = resultOf(index)

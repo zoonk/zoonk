@@ -76,6 +76,7 @@ import com.zoonk.android.feature.activities.LocalShowsHand
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ToolResult
 import com.zoonk.android.feature.activities.jsonSaver
+import com.zoonk.android.feature.activities.rememberMissSound
 import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.ui.code.CodeListing
@@ -159,6 +160,8 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             .jsTrim()
             .isNotEmpty()
 
+    val missSound by rememberUpdatedState(rememberMissSound())
+
     fun runQuery() {
         val text = query.text.toString()
         if (isLocked || text.jsTrim().isEmpty() || !editorRun.start()) return
@@ -173,6 +176,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             if (rows != null && fields.isAnsweredBy(rows)) {
                 onComplete(rowsAnswer(rows, text))
             } else {
+                missSound()
                 practice?.progress?.invoke(0, true)
                 currentHints?.finish(error = rows == null, matches = emptySet())
             }

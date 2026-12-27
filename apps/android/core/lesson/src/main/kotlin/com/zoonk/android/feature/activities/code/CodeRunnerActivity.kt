@@ -45,6 +45,7 @@ import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.ToolResult
 import com.zoonk.android.feature.activities.jsonSaver
+import com.zoonk.android.feature.activities.rememberMissSound
 import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.navigation.AppNavigator
@@ -151,6 +152,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val hints =
         rememberSandboxHints(props.stepId, ExerciseTemplate.CodeRunner, isWatched, props.isChecked, props.isCorrect, isRunning)
     val practice by rememberUpdatedState(LocalPracticeHelp.current)
+    val missSound by rememberUpdatedState(rememberMissSound())
     val currentHints by rememberUpdatedState(hints)
     val shownRun = run.takeUnless { revealed || (editorRun.isStale && !isPrinting) }
 
@@ -172,6 +174,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             onComplete(outputAnswer(result.output, result.runId, readSource().code))
             return
         }
+        missSound()
         practice?.progress?.invoke(0, true)
         currentHints?.finish(error = !done, matches = if (done) matchingLines(expected, result.output) else emptySet())
     }
