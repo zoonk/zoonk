@@ -84,26 +84,24 @@ fun ColumnScope.StudentDay(
 
     // Without lessons there's nothing to do here, only days to know about.
     val hasLessons = LocalPeopleHere.current.hasLessons
-    val hasNews = listOf(day.events, day.tests, day.replies).any { it.isNotEmpty() }
+    val hasCard = first != null || catchUp != null
 
-    WithBuddy(hasCard = first != null || catchUp != null) {
-        if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener, today)
-        if (catchUp != null) {
-            val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
-            CatchUpCard(days, hasMissed, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
-        }
-        if (first == null && catchUp == null) {
-            if (hasLessons) {
-                AllDone(stringResource(R.string.school_today_all_done))
-            } else if (!hasNews) {
-                Text(
-                    stringResource(R.string.school_today_nothing_coming),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+    if (hasLessons || hasCard) {
+        WithBuddy(hasCard) {
+            if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener, today)
+            if (catchUp != null) {
+                val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
+                CatchUpCard(days, hasMissed, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
             }
+            if (!hasCard) AllDone(stringResource(R.string.school_today_all_done))
+            if (hasLessons && ownBuddy() == null) PickBuddyCard(app)
         }
-        if (hasLessons && ownBuddy() == null) PickBuddyCard(app)
+    } else if (listOf(day.events, day.tests, day.replies).all { it.isEmpty() }) {
+        Text(
+            stringResource(R.string.school_today_nothing_coming),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
 
     if (day.events.isNotEmpty()) {
