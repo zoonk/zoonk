@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
+import { getLatestInvoice, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import {
   type Subscription,
   type TransactionClient,
@@ -27,7 +27,7 @@ export function getId(object: string | { id: string } | null | undefined): strin
   return typeof object === "string" ? object : (object?.id ?? null);
 }
 
-/** The one line a school's subscription has: students, or the smallest bill. */
+/** The one line a school's subscription has: its students. */
 export function getItem(subscription: Stripe.Subscription): Stripe.SubscriptionItem {
   const [item] = subscription.items.data;
 
@@ -42,7 +42,7 @@ function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
   const { current_period_end: end, current_period_start: start } = getItem(subscription);
 
   return {
-    billingInterval: "year",
+    billingInterval: "month",
     cancelAt: subscription.cancel_at ? toDate(subscription.cancel_at) : null,
     cancelAtPeriodEnd: subscription.cancel_at_period_end,
     canceledAt: subscription.canceled_at ? toDate(subscription.canceled_at) : null,
@@ -50,10 +50,36 @@ function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
     periodEnd: toDate(end),
     periodStart: toDate(start),
     plan: plan.plan,
-    seats: plan.students,
     status: subscription.status,
     stripeCustomerId: getId(subscription.customer),
   };
+}
+
+/** Its last invoice is this month's, or lessons added to a month that was paid. */
+export function isMonthPaid(subscription: Stripe.Subscription): boolean {
+  return getLatestInvoice(subscription)?.status === "paid";
+}
+
+/**
+ * The students this month's bill was paid for, and none until it is. The count for the next bill is made before
+ * this month ends, and nobody has paid for it yet.
+ */
+function countPaid({
+  known,
+  plan,
+  subscription,
+}: {
+  known: Pick<Subscription, "periodStart" | "seats"> | undefined;
+  plan: CardPlan;
+  subscription: Stripe.Subscription;
+}): number {
+  const start = toDate(getItem(subscription).current_period_start);
+
+  if (known?.seats && known.periodStart?.getTime() === start.getTime()) {
+    return known.seats;
+  }
+
+  return isMonthPaid(subscription) ? plan.students : 0;
 }
 
 /** Paying ends a trial that costs nothing, on the same moment the paid plan starts. */
@@ -148,7 +174,11 @@ async function saveRead(
     return null;
   }
 
-  const row = toRow(subscription, plan);
+  const known = await tx.query.subscriptions.findFirst({
+    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
+  });
+
+  const row = { ...toRow(subscription, plan), seats: countPaid({ known, plan, subscription }) };
 
   // Metadata is only a claim. The customer is the one we made for this school.
   const owner = await tx.query.organizations.findFirst({
@@ -167,10 +197,6 @@ async function saveRead(
 
   const schoolId = owner.id;
   const saved = { plan, schoolId, subscription };
-
-  const known = await tx.query.subscriptions.findFirst({
-    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
-  });
 
   const becomesPlan = isPlan(row) && !row.endedAt && !(known && isPlan(known));
 
@@ -203,6 +229,17 @@ function readSubscription(subscriptionId: string): Promise<Stripe.Subscription> 
   return stripeClient.subscriptions.retrieve(subscriptionId, {
     expand: ["latest_invoice.payments"],
   });
+}
+
+/** For changing one at Stripe while nobody else does, from how it is by then. */
+export function withPlanLocked(
+  subscriptionId: string,
+  change: (subscription: Stripe.Subscription) => Promise<void>,
+): Promise<void> {
+  return db.transaction(async (tx) => {
+    await lockPlan(tx, subscriptionId);
+    await change(await readSubscription(subscriptionId));
+  }, READ_STRIPE);
 }
 
 /**

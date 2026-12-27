@@ -14,7 +14,7 @@ export async function getPageMetadata({
 
   const alt = t({
     description: "Describes the picture a shared link to the schools' site shows.",
-    message: "Teach every class. Know every student.",
+    message: "Lessons ready. Tests graded.",
   });
 
   return {

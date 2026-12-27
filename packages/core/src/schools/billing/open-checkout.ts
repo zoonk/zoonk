@@ -10,7 +10,6 @@ import { getSchoolsApp } from "../schools-app";
 import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
 import { getFirstCharge } from "./first-charge";
 import { syncSchoolBill } from "./sync-card-plan";
-import { dropWaiting } from "./waiting-plan";
 import type Stripe from "stripe";
 
 function getPlanPage(): URL {
@@ -46,8 +45,9 @@ function getFirstBill(
 }
 
 /**
- * Stripe's page for a year of this plan. The price is worked out here, from the school's own place and
- * students, and which ways to pay it offers is Stripe's, by country.
+ * Stripe's page for this plan by the month. The price is worked out here, from the school's own place and
+ * students. Only a card pays it: a boleto would wait for somebody to pay it by hand every month, with the plan
+ * unpaid until then.
  */
 export async function openCheckout({
   email,
@@ -90,19 +90,24 @@ export async function openCheckout({
     quoteSchool({ plan, schoolId }),
   ]);
 
+  // Nobody to pay for yet.
+  if (quote.students === 0) {
+    return { problem: "notYours" };
+  }
+
   const { price, quantity } = toLine(quote);
   const metadata = toMetadata({ organizationId: schoolId, plan, students: quote.students });
 
   const [product, latest] = await Promise.all([
     makePlanProduct({ customer, language, plan }),
     closeOpenCheckouts(customer),
-    dropWaiting(customer),
   ]);
 
   const session = await stripeClient.checkout.sessions.create(
     {
       // The price is this country's already, so nobody converts it again.
       adaptive_pricing: { enabled: false },
+      allowed_payment_method_types: ["card"],
       cancel_url: getPlanPage().toString(),
       customer,
       customer_update: { address: "auto", name: "auto" },

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type ContentPayer, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { reportFailure } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listFullLimits, readSpent } from "../../library/official-units/claim-writing";
@@ -139,6 +140,26 @@ async function askForItem(school: School) {
   };
 }
 
+/** Its bill counted so many students, and its month is half over. */
+async function payByCard({ schoolId }: School, { seats }: { seats: number }) {
+  const { id: subscriptionId } = foundRow(
+    await db
+      .insert(tables.subscriptions)
+      .values({
+        periodEnd: new Date(Date.now() + 15 * MS_PER_DAY),
+        periodStart: new Date(Date.now() - 15 * MS_PER_DAY),
+        plan: "schoolAndLessons",
+        provider: "stripe",
+        referenceId: schoolId,
+        seats,
+        status: "active",
+      })
+      .returning(),
+  );
+
+  return { subscriptionId };
+}
+
 const addMonths = (date: Date, months: number) =>
   new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, date.getUTCDate()));
 
@@ -148,18 +169,18 @@ describe("how much a plan may have written", () => {
   });
 
   it.each([
-    { limitUsd: 100, name: "schoolAndLessons", students: 4 },
+    { limitUsd: 36, name: "schoolAndLessons", students: 3 },
     { limitUsd: 3000, name: "schoolAndLessons", students: 300 },
     { limitUsd: 5000, name: "schoolAndLessons", students: 20_000 },
-    { limitUsd: 100, name: "school", students: 40 },
-    { limitUsd: 600, name: "school", students: 300 },
+    { limitUsd: 900, name: "school", students: 300 },
     { isTrial: true, limitUsd: 30, name: "schoolAndLessons", students: 300 },
     { contentUsd: 0, limitUsd: 0, name: "schoolAndLessons", students: 300 },
     { contentUsd: 7000, limitUsd: 7000, name: "school", students: 300 },
   ] as const)(
-    "is $limitUsd for $students students of $name",
+    "is $limitUsd a year for $students students of $name",
     ({ limitUsd, name, students, ...rest }) => {
       const terms = {
+        cardMonth: null,
         contentUsd: null,
         isTrial: false,
         name,
@@ -217,25 +238,39 @@ describe("how much a plan may have written", () => {
     await expect(own && readSpent(own)).resolves.toBeCloseTo(1.8);
   });
 
-  it("gives a plan paid by card what its bill's students come to", async () => {
+  it("gives a plan paid by card a month's part until its next bill, and our team hears nothing of it", async () => {
     const school = await makeOneSchool({ classes: [CLASS], contract: null });
+    const { subscriptionId } = await payByCard(school, { seats: 300 });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: addMonths(new Date(), 6),
-        periodStart: addMonths(new Date(), -6),
-        plan: "schoolAndLessons",
-        provider: "stripe",
-        referenceId: school.schoolId,
-        seats: 420,
-        status: "active",
-      });
+    const { limits, ...payment } = await readPayment(school);
+    const [year, month] = limits;
 
-    await expect(readPayment(school)).resolves.toMatchObject({
-      limits: [{ limitUsd: 4200 }],
-      payer: "contract",
+    expect(payment).toMatchObject({ payer: "contract", subscriptionId });
+    expect([year?.limitUsd, month?.limitUsd]).toStrictEqual([3000, 420]);
+
+    const { claim, wait } = await askForItem(school);
+    const before = { costUsd: 420, payer: "contract", subscriptionId } as const;
+    await spend({ ...before, createdAt: addMonths(new Date(), -2) });
+
+    await expect(wait()).resolves.toStrictEqual({ kind: "writing" });
+
+    await spend(before);
+
+    await expect(wait()).resolves.toStrictEqual({
+      kind: "notWritten",
+      opensOn: month?.opensAt?.toISOString().slice(0, 10),
     });
+
+    await claim();
+
+    expect(reportFailure).not.toHaveBeenCalled();
+  });
+
+  it("gives a school that pays for two students what a teacher with no plan has", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: null });
+    await payByCard(school, { seats: 2 });
+
+    await expect(readPayment(school)).resolves.toMatchObject({ payer: "alone" });
   });
 
   it("goes on with what a trial spent once a card is added to it", async () => {

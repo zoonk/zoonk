@@ -4,7 +4,23 @@ import { findOwnTrial, findPlanSize } from "../../contracts/find-plans";
 import { type ContentPayment, type ItemPiece } from "../../library/official-units/claim-writing";
 import { type SchoolFacts, listSchoolsOfItsPeople } from "../access/school-facts";
 import { hasLessons } from "../plans/school-plan";
-import { getAloneLimits, getPlanLimit, getTrialsPot, isInTrialsPot } from "./content-limits";
+import {
+  getAloneLimits,
+  getCardMonthLimits,
+  getPlanLimit,
+  getTrialsPot,
+  getsLessThanAlone,
+  isInTrialsPot,
+} from "./content-limits";
+
+async function payAlone({ id, now }: { id: string; now: Date }): Promise<ContentPayment> {
+  return {
+    limits: getAloneLimits({ now, organizationIds: await listSchoolsOfItsPeople(id) }),
+    organizationId: id,
+    payer: "alone",
+    subscriptionId: null,
+  };
+}
 
 /** Null while its plan is over: what's owed waits for the next one. */
 export async function findPayment({
@@ -21,25 +37,38 @@ export async function findPayment({
   const subscriptionId = trialId ?? plan.subscriptionId;
 
   if (name === null) {
-    return {
-      limits: getAloneLimits({ now, organizationIds: await listSchoolsOfItsPeople(id) }),
-      organizationId: id,
-      payer: "alone",
-      subscriptionId: null,
-    };
+    return payAlone({ id, now });
   }
 
   if (state !== "active" || !subscriptionId) {
     return null;
   }
 
-  const { contentUsd, students } = await findPlanSize(subscriptionId);
-  const terms = { contentUsd, isTrial, name, students, subscriptionId };
+  const { cardMonth, contentUsd, students } = await findPlanSize(subscriptionId);
+
+  const terms = {
+    cardMonth: isTrial ? null : cardMonth,
+    contentUsd,
+    isTrial,
+    name,
+    students,
+    subscriptionId,
+  };
+
+  if (getsLessThanAlone(terms)) {
+    return payAlone({ id, now });
+  }
+
   const own = getPlanLimit({ now, terms });
 
   return isInTrialsPot(terms)
     ? { limits: [own, getTrialsPot(now)], organizationId: id, payer: "trial", subscriptionId }
-    : { limits: [own], organizationId: id, payer: "contract", subscriptionId };
+    : {
+        limits: [own, ...getCardMonthLimits(terms)],
+        organizationId: id,
+        payer: "contract",
+        subscriptionId,
+      };
 }
 
 /**

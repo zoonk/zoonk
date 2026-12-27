@@ -17,9 +17,8 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { ClockIcon, DownloadIcon, FileTextIcon, UsersIcon } from "lucide-react";
+import { DownloadIcon, FileTextIcon, UsersIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { BillToPay } from "./bill-to-pay";
 import { CardInvoices } from "./card-invoices";
 import { CardPlan } from "./card-plan";
 import { ContractPayments } from "./contract-payments";
@@ -243,16 +242,10 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
 
   return (
     <div className="flex flex-col gap-8">
-      {bill?.waiting && (
-        <BillToPay icon={<ClockIcon aria-hidden="true" />} url={bill.waiting.url}>
-          {t("Your plan starts once we get your payment. It can take up to 3 days.")}
-        </BillToPay>
-      )}
       <PlanNow bill={bill} contract={contract} schoolId={schoolId} />
       {contract.offers && !bill?.running && (
         <PlanOffers
           firstChargeOn={contract.firstChargeOn}
-          isWaiting={Boolean(bill?.waiting)}
           offers={contract.offers}
           schoolId={schoolId}
           state={contract.state}

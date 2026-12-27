@@ -1,8 +1,9 @@
 import "server-only";
-import { sendSchoolPaymentFailed, sendSchoolRenewal } from "@zoonk/auth/school-emails";
+import { sendSchoolFirstPayment, sendSchoolPaymentFailed } from "@zoonk/auth/school-emails";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid, stopSubscription, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { db, foundRow } from "@zoonk/db";
+import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -12,13 +13,15 @@ import { type SavedCardPlan, getId, getItem } from "./save-card-plan";
 import type Stripe from "stripe";
 
 /**
- * A card that fails this long ends the plan, which then ends like any other. Stripe may give up sooner, by the
- * account's own setting for every plan, so nobody is told a day.
+ * A card that fails this long ends the plan, which then ends like any other. It's well under a month, since the
+ * next bill would start the count again. Stripe may give up sooner, by the account's own setting for every plan,
+ * so nobody is told a day.
  */
-const FAILING_DAYS = 30;
+const FAILING_DAYS = 14;
 /** Students are counted again each of the last days, so the last one before the bill is the count. */
 const COUNTING_DAYS = 2;
-const NOTICE_DAYS = 30;
+/** Before a trial's card pays for the first time, as card networks ask: a week, and no more. */
+const NOTICE_DAYS = 7;
 
 function daysUntil(seconds: number, now: Date): number {
   return (toDate(seconds).getTime() - now.getTime()) / MS_PER_DAY;
@@ -29,7 +32,7 @@ function getFailingSince(subscription: Stripe.Subscription): Date | null {
   return isUnpaid(subscription) ? toDate(getItem(subscription).current_period_start) : null;
 }
 
-/** The next year's bill, for whoever studies there now. It changes nothing that was paid. */
+/** The next month's bill, for whoever studies there now. It changes nothing that was paid. */
 async function countAgain({ plan, schoolId, subscription }: SavedCardPlan): Promise<boolean> {
   const quote = await quoteSchool({ plan: plan.plan, schoolId });
   const { price, quantity } = toLine(quote);
@@ -55,7 +58,7 @@ async function countAgain({ plan, schoolId, subscription }: SavedCardPlan): Prom
   return true;
 }
 
-type Notice = "failed" | "renewal";
+type Notice = "failed" | "firstPayment";
 
 /** Each notice once for each bill. Stripe keeps which went out, written before it's sent. */
 async function claimNotice({
@@ -91,8 +94,11 @@ async function sendNotice({
   }
 
   // Paying puts the name on the card there, so the school's own is ours to say.
-  const { name: school } = foundRow(
-    await db.query.organizations.findFirst({ columns: { name: true }, where: { id: schoolId } }),
+  const { name: school, timeZone } = foundRow(
+    await db.query.schools.findFirst({
+      columns: { name: true, timeZone: true },
+      where: { id: schoolId },
+    }),
   );
 
   const [language = "en"] = customer.preferred_locales ?? [];
@@ -112,11 +118,11 @@ async function sendNotice({
 
   const { amount, currency, students } = await quoteSchool({ plan: plan.plan, schoolId });
 
-  await sendSchoolRenewal({
+  await sendSchoolFirstPayment({
     ...about,
     amount,
     currency,
-    on: toDate(getItem(subscription).current_period_end),
+    on: parseIsoDay(getIsoDay({ now: toDate(getItem(subscription).current_period_end), timeZone })),
     students,
   });
 }
@@ -138,7 +144,7 @@ async function tell(notice: Notice, saved: SavedCardPlan): Promise<void> {
   }
 }
 
-/** What a running plan needs today: an end when nobody pays, a word before a bill, and the count for it. */
+/** What a running plan needs today: an end when nobody pays, a word before the first bill, and the count for each. */
 export async function tendCardPlan(saved: SavedCardPlan): Promise<"changed" | "same"> {
   const { subscription } = saved;
   const now = new Date();
@@ -146,7 +152,7 @@ export async function tendCardPlan(saved: SavedCardPlan): Promise<"changed" | "s
 
   if (failingSince) {
     if (now.getTime() - failingSince.getTime() >= FAILING_DAYS * MS_PER_DAY) {
-      await stopSubscription({ reason: "Its card failed for 30 days", subscription });
+      await stopSubscription({ reason: "Its card failed for two weeks", subscription });
       return "changed";
     }
 
@@ -157,8 +163,9 @@ export async function tendCardPlan(saved: SavedCardPlan): Promise<"changed" | "s
   const isStopping = subscription.cancel_at_period_end || subscription.cancel_at !== null;
   const days = daysUntil(getItem(subscription).current_period_end, now);
 
-  if (days <= NOTICE_DAYS && !isStopping) {
-    await tell("renewal", saved);
+  // A word before every month's bill would be noise: its invoice says it.
+  if (subscription.status === "trialing" && days <= NOTICE_DAYS && !isStopping) {
+    await tell("firstPayment", saved);
   }
 
   // Counted even when it's stopping: someone who keeps it in the last hours pays for today's students.

@@ -31,7 +31,10 @@ export function RenewSwitch({
         size="lg"
         type="button"
       >
-        {t({ description: "Takes back stopping a plan, so it renews.", message: "Keep our plan" })}
+        {t({
+          description: "Takes back stopping a plan, so it's paid again.",
+          message: "Keep our plan",
+        })}
       </Button>
     );
   }
@@ -47,7 +50,7 @@ export function RenewSwitch({
     >
       {t({
         description: "Stops a plan from being paid again. It goes on until its last day.",
-        message: "Stop renewing",
+        message: "Stop the plan",
       })}
     </PlanChangeButton>
   );

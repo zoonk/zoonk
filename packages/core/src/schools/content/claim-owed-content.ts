@@ -9,6 +9,7 @@ import {
   type ItemPiece,
   type WantedItem,
   type WritingKey,
+  forecastItems,
 } from "../../library/official-units/claim-writing";
 import { type SchoolFacts } from "../access/school-facts";
 import { readSharedLibrary } from "../access/shared-library";
@@ -19,7 +20,7 @@ import { type Wish, claimWishes } from "./claim-wishes";
 import { findPayment, listPieces } from "./content-payment";
 import { type ItemState, readContentState } from "./content-state";
 import { listFamilyLanguages } from "./family-languages";
-import { findUnits } from "./find-units";
+import { UNIT_ITEMS, findUnits } from "./find-units";
 import { type HomeTranslation, claimHomeTranslations, listHomeTranslations } from "./home-idea";
 import { wishForOwnLesson } from "./own-lesson-work";
 import { type PlacedCourse, findPlacedCourses, placeCourses } from "./place-courses";
@@ -206,6 +207,14 @@ async function wishForTrack({
   };
 }
 
+/** A small school's plan never has enough for a whole unit, so it has one item at a time written, when it's planned. */
+function holdsUnit({ payment, school }: { payment: ContentPayment; school: SchoolFacts }): boolean {
+  const unitUsd =
+    UNIT_ITEMS * forecastItems([{ pieces: listPieces(school, { isWriting: false }) }]);
+
+  return payment.limits.every(({ limitUsd }) => limitUsd >= unitUsd);
+}
+
 /** A class's course: the unit it's in and the one after. */
 async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
   const found = await workInSchool(work.schoolId, async ({ db, school }) => ({
@@ -241,7 +250,10 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
     tracks.map((track) => wishForTrack({ now, payment, school: found.school, track })),
   );
 
-  const wishes = answers.flatMap((answer) => answer.wishes);
+  const wishes = holdsUnit({ payment, school: found.school })
+    ? answers.flatMap((answer) => answer.wishes)
+    : [];
+
   const isBeingWritten = answers.some((answer) => answer.isBeingWritten);
 
   const home = await Promise.all(

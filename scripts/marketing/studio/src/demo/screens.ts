@@ -44,6 +44,7 @@ const screens = [
   "reminders",
   "review-question",
   "school-lesson",
+  "school-lesson-heard",
   "test-out",
   "tutor-another",
   "tutor-customers",

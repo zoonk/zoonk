@@ -80,6 +80,16 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
       return toCheck({ id, position, question: step.question });
     case "explanation":
       return contentStep("explanation", { content: step.content, id, image: step.image });
+    case "heard":
+      return {
+        ...contentStep("check", {
+          content: step.content,
+          id,
+          image: step.image,
+          optionPictures: step.optionPictures,
+        }),
+        voice: { audioUrl: step.voice, options: {} },
+      };
     case "reply":
       return replyTurn({ conversation: step.conversation, id, index: step.turn });
     case "workedExample":

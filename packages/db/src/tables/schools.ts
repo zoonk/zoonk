@@ -98,7 +98,6 @@ export const schools = pgTable.withRLS(
     town: text(),
     officialSchoolId: uuid("official_school_id"),
     officialNumber: text("official_number"),
-    isPublic: boolean("is_public"),
     timeZone: text("time_zone").notNull(),
     settings: jsonb().default({}).notNull(),
     /** When our team confirmed who answers for its records. A network's covers its schools. */

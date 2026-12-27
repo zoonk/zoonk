@@ -1,8 +1,11 @@
+import { getSetupPath } from "@/lib/setup-paths";
 import { type SchoolContract } from "@zoonk/core/schools/plans/see-contract";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Surface } from "@zoonk/learn/_components/surface";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
@@ -14,7 +17,7 @@ type Offer = NonNullable<SchoolContract["offers"]>[number];
 
 async function OfferCard({
   isFirst,
-  offer: { amount, currency, perStudent, plan },
+  offer: { amount, currency, perStudent, plan, students },
   schoolId,
 }: {
   /** The one we'd pick, while no trial is offered over it. */
@@ -34,28 +37,33 @@ async function OfferCard({
       <div className="flex flex-1 flex-col gap-3">
         <h3 className="text-sm font-medium">{name}</h3>
         <div className="flex flex-col gap-1">
-          <BigQuantity className="text-3xl">{formatPrice(amount, currency, locale)}</BigQuantity>
+          <BigQuantity className="text-3xl">
+            {formatPrice(students > 0 ? amount : perStudent, currency, locale)}
+          </BigQuantity>
           <span className="text-muted-foreground text-sm">
-            {perStudent === null
+            {students > 0
               ? t({
-                  description: "Under a year's price, for a small school: the least a school pays.",
-                  message: "a year, the smallest bill",
+                  description:
+                    "Under a month's price for the whole school: what one student costs.",
+                  message: "a month, {price} a student",
+                  values: { price: formatPrice(perStudent, currency, locale) },
                 })
               : t({
-                  description: "Under a year's price for the whole school: what one student costs.",
-                  message: "a year, {price} a student",
-                  values: { price: formatPrice(perStudent, currency, locale) },
+                  description: "Beside a price: what it pays for, one student for one month.",
+                  message: "a student, a month",
                 })}
           </span>
         </div>
         {leftOut && <p className="text-muted-foreground text-sm">{leftOut}</p>}
       </div>
-      <PlanButton
-        sent={{ plan, schoolId, what: "checkout" }}
-        variant={isFirst ? "default" : "outline"}
-      >
-        {t({ description: "Opens the page to pay a plan for a year.", message: "Pay for a year" })}
-      </PlanButton>
+      {students > 0 && (
+        <PlanButton
+          sent={{ plan, schoolId, what: "checkout" }}
+          variant={isFirst ? "default" : "outline"}
+        >
+          {t({ description: "Opens the page to pay a plan by card.", message: "Pay by card" })}
+        </PlanButton>
+      )}
     </Surface>
   );
 }
@@ -82,10 +90,9 @@ async function TrialCard({ schoolId }: { schoolId: string }) {
   );
 }
 
-/** What a school can pay for, each at its own year's price, and the trial while it never had one. */
+/** What a school can pay for, each at its own month's price, and the trial while it never had one. */
 export async function PlanOffers({
   firstChargeOn,
-  isWaiting,
   offers,
   schoolId,
   state,
@@ -93,8 +100,6 @@ export async function PlanOffers({
 }: {
   /** The day a card pays first, during a trial. */
   firstChargeOn: SchoolContract["firstChargeOn"];
-  /** It bought one already, and its bill waits. */
-  isWaiting: boolean;
   offers: readonly Offer[];
   schoolId: string;
   state: SchoolContract["state"];
@@ -107,10 +112,8 @@ export async function PlanOffers({
   const toDate = (isoDate: string) =>
     formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 
-  const canTry = state === "none" && !isWaiting;
+  const canTry = state === "none";
   const most = offers.at(-1);
-  // A small school pays the smallest bill either way, so the plan with less in it isn't worth a choice.
-  const shown = offers.filter((offer) => offer === most || offer.amount !== most?.amount);
 
   return (
     <>
@@ -130,16 +133,24 @@ export async function PlanOffers({
             : t({ description: "Over the two plans a school can pay for.", message: "Plans" })}
         </PageSectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
-          {shown.toReversed().map((offer) => (
+          {offers.toReversed().map((offer) => (
             <OfferCard
-              isFirst={offer === most && !canTry && !isWaiting}
+              isFirst={offer === most && !canTry}
               key={offer.plan}
               offer={offer}
               schoolId={schoolId}
             />
           ))}
         </div>
-        {firstChargeOn && until && (
+        {students === 0 && (
+          <LearnLink
+            className={buttonVariants({ className: "self-start", variant: "outline" })}
+            href={getSetupPath(schoolId, "people")}
+          >
+            {t("Add your students")}
+          </LearnLink>
+        )}
+        {students > 0 && firstChargeOn && until && (
           <p className="text-muted-foreground text-sm">
             {firstChargeOn > until
               ? t({

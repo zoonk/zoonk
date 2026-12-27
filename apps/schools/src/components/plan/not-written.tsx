@@ -42,9 +42,7 @@ export function useWaitWords(): (
         };
       case "noneLeft":
         return {
-          more: t(
-            "Your school has used this year’s new lesson plans. You can still plan this one.",
-          ),
+          more: t("Your school has no new lesson plans left. You can still plan this one."),
           title: notYet,
         };
       case "notWritten": {

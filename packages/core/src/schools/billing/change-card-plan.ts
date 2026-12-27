@@ -1,13 +1,19 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { db } from "@zoonk/db";
 import { getPortalConfigurationId } from "../../brands/billing/open-portal";
 import { findPlan } from "../../contracts/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
 import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
-import { type SavedCardPlan, getId, getItem, keepCardPlan, saveCardPlan } from "./save-card-plan";
+import {
+  type SavedCardPlan,
+  getId,
+  getItem,
+  isMonthPaid,
+  keepCardPlan,
+  saveCardPlan,
+} from "./save-card-plan";
 import { findCustomer } from "./sync-card-plan";
 import type Stripe from "stripe";
 
@@ -27,7 +33,7 @@ function isStopping({ cancel_at, cancel_at_period_end }: Stripe.Subscription): b
   return cancel_at_period_end || cancel_at !== null;
 }
 
-/** What was paid stays: the plan goes on to the end of its year, or of its trial, and isn't charged again. */
+/** What was paid stays: the plan goes on to the end of its month, or of its trial, and isn't charged again. */
 export async function stopRenewing(schoolId: string): Promise<boolean> {
   const running = await findRunning(schoolId);
 
@@ -49,9 +55,12 @@ export async function renewAgain(schoolId: string): Promise<"done" | "hasPlan" |
     : "notYours";
 }
 
-/** Lessons for the students already counted. Null for a plan that has them, or whose bill waits. */
+/**
+ * Lessons for the students already counted. Null for a plan that has them, or whose month isn't paid yet, which takes
+ * Stripe about an hour: the difference is on top of what was paid.
+ */
 async function toUpgrade({ plan, schoolId, subscription }: SavedCardPlan) {
-  if (plan.plan === EVERY_LESSON || isUnpaid(subscription) || isStopping(subscription)) {
+  if (plan.plan === EVERY_LESSON || !isMonthPaid(subscription) || isStopping(subscription)) {
     return null;
   }
 
@@ -66,10 +75,10 @@ function getProduct(item: Stripe.SubscriptionItem): string {
   return typeof product === "string" ? product : product.id;
 }
 
-/** What lessons cost: the difference for the rest of this year now, and each year after. */
+/** What lessons cost: the difference for the rest of this month now, and each month after. */
 export async function previewUpgrade(
   running: SavedCardPlan,
-): Promise<{ dueNow: number; yearly: number } | null> {
+): Promise<{ dueNow: number; monthly: number } | null> {
   const upgrade = await toUpgrade(running);
 
   if (!upgrade) {
@@ -81,7 +90,7 @@ export async function previewUpgrade(
   const { price, quantity } = toLine(quote);
 
   if (subscription.status === "trialing") {
-    return { dueNow: 0, yearly: quote.amount };
+    return { dueNow: 0, monthly: quote.amount };
   }
 
   const invoice = await stripeClient.invoices.createPreview({
@@ -92,7 +101,7 @@ export async function previewUpgrade(
     },
   });
 
-  return { dueNow: Math.max(0, invoice.amount_due), yearly: quote.amount };
+  return { dueNow: Math.max(0, invoice.amount_due), monthly: quote.amount };
 }
 
 async function applyUpgrade({

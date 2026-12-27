@@ -8,7 +8,7 @@ import { z } from "zod";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { countStudentsNow } from "../people/count-students";
 import { type SchoolPlanName } from "../plans/school-plan";
-import { type Quote, quoteYear } from "./quote";
+import { type Quote, quoteMonth } from "./quote";
 import type Stripe from "stripe";
 
 /** What Stripe keeps of a school's plan. Whose it is, is still read from the customer. */
@@ -16,7 +16,7 @@ const metadataSchema = z.object({
   kind: z.literal(SCHOOL_KIND),
   organizationId: uuidSchema(),
   plan: z.enum(CONTRACT_PLANS.schools),
-  /** Counted on the day the year started. New ones are free until the next. */
+  /** Counted on the day the month started. New ones are free until the next. */
   students: z.coerce.number().int().min(0),
 });
 
@@ -45,36 +45,24 @@ export async function quoteSchool({
   schoolId: string;
   students?: number;
 }): Promise<Quote> {
-  const { isPublic, place } = foundRow(
-    await db.query.schools.findFirst({
-      columns: { isPublic: true, place: true },
-      where: { id: schoolId },
-    }),
+  const { place } = foundRow(
+    await db.query.schools.findFirst({ columns: { place: true }, where: { id: schoolId } }),
   );
 
-  return quoteYear({
-    isPublic,
-    place,
-    plan,
-    students: students ?? (await countStudentsNow(schoolId)),
-  });
+  return quoteMonth({ place, plan, students: students ?? (await countStudentsNow(schoolId)) });
 }
 
-/** One line on the invoice: students times one number, or the smallest bill. */
-export function toLine({ amount, currency, perStudent, students }: Quote) {
+/** One line on the invoice: students times one number. */
+export function toLine({ currency, perStudent, students }: Quote) {
   return {
-    price: {
-      currency,
-      recurring: { interval: "year" as const },
-      unit_amount: perStudent ?? amount,
-    },
-    quantity: perStudent === null ? 1 : students,
+    price: { currency, recurring: { interval: "month" as const }, unit_amount: perStudent },
+    quantity: students,
   };
 }
 
 /**
  * What the invoice calls the plan, in the language it's bought in. Ours and not Checkout's own, which Stripe
- * archives once it's paid, so the same line can be counted again every year.
+ * archives once it's paid, so the same line can be counted again every month.
  */
 export async function makePlanProduct({
   customer,

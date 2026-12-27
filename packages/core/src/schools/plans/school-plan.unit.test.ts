@@ -52,6 +52,16 @@ describe("what a plan opens", () => {
     ]);
   });
 
+  it("goes on for the last day a card paid and no other, since paying every second month would do", () => {
+    const states = [-1, 0.9, 1, 89.9, 91].map((days) => {
+      const now = new Date(ENDS.getTime() + (days - 1) * DAY_MS);
+      const last = { ...HELD, provider: "stripe" as const };
+      return toSchoolPlan({ now, plan: { current: null, last, next: null }, timeZone }).state;
+    });
+
+    expect(states).toStrictEqual(["notice", "notice", "readOnly", "readOnly", "closed"]);
+  });
+
   it("counts whole days of the school's own clock, where it moves by half an hour too", () => {
     const lordHowe = "Australia/Lord_Howe";
     const last = { ...HELD, endsAt: new Date("2027-03-31T13:00:00Z") };
