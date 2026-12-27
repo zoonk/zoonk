@@ -1,4 +1,5 @@
 import bikeGears from "@zoonk/core/fixtures/drawn-lessons/marchas-da-bicicleta.json";
+import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { pressOnPage } from "../_test-utils/activity-player";
@@ -185,5 +186,56 @@ describe("a lesson on its drawing", () => {
     expect(completion).toHaveBeenLastCalledWith(
       expect.objectContaining({ correctCount: 3, incorrectCount: 1 }),
     );
+  });
+
+  it("opens on the same situation after leaving halfway, with the first miss still counted", async () => {
+    const lesson = gearsFrom(BOARD);
+    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
+
+    const updateLessonPlace = vi.fn(async (_input: LessonPlaceInput) => ({
+      status: "updated" as const,
+    }));
+
+    const adapters = buildAdapters(lesson, { checkStep, updateLessonPlace });
+    const first = renderLessonPlayer({ adapters, lesson });
+
+    await ending("Subida pesada").click();
+    await ending("Rende").click();
+    await ending("Subida pesada").click();
+    first.unmount();
+    localStorage.clear();
+
+    renderLessonPlayer({ adapters, lesson, place: updateLessonPlace.mock.lastCall?.[0].place });
+
+    await ending("Gira muito").click();
+    await ending("Subida leve").click();
+
+    await expect.poll(() => checkStep.mock.calls.length).toBe(1);
+
+    expect(checkStep.mock.calls[0]?.[0].answer).toMatchObject({
+      answer: { pairs: { "situation-1": "ending-1", "situation-4": "ending-2" } },
+    });
+  });
+
+  it("opens a watch that was played as finished, though nobody went on yet", async () => {
+    const lesson = gearsFrom(WATCH);
+
+    const updateLessonPlace = vi.fn(async (_input: LessonPlaceInput) => ({
+      status: "updated" as const,
+    }));
+
+    const adapters = buildAdapters(lesson, { updateLessonPlace });
+    const first = renderLessonPlayer({ adapters, lesson });
+    await pedal().click();
+
+    await expect.element(verdictLine("Subida pesada")).toBeVisible();
+
+    first.unmount();
+    localStorage.clear();
+
+    renderLessonPlayer({ adapters, lesson, place: updateLessonPlace.mock.lastCall?.[0].place });
+
+    await expect.element(verdictLine("Subida pesada")).toBeVisible();
+    await expect.element(button("Continue")).toBeEnabled();
   });
 });

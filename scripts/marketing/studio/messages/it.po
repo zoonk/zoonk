@@ -1048,6 +1048,7 @@ msgstr "Trascina la pila di Carla finché ognuno ne ha 8"
 
 #. The title of a math lesson, on a public page.
 #: src/demo/demo-drawn-lessons.ts
+#: src/demo/demo-exam-lesson.ts
 msgctxt "marketing.uogCSb"
 msgid "What an average is"
 msgstr "Che cos’è una media"
@@ -1339,6 +1340,30 @@ msgstr "Un prezzo aumenta di {up}, poi diminuisce di {down}. A quanto arriva?"
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Variazione percentuale"
+
+#. Why an answer to an exam question on averages is right, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eHnqt7"
+msgid "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+msgstr "Esatto: 3 numeri da 7 fanno 21, e 5 + 6 fa 11. Restano 10."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.iBbK-s"
+msgid "7 is the average. The other two are below it, so the third is above."
+msgstr "7 è la media. Gli altri due numeri sono più bassi, quindi il terzo è più alto."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.Xo-don"
+msgid "5, 6 and 8 make 19, and an average of 7 needs 21."
+msgstr "5, 6 e 8 fanno 19, mentre una media di 7 richiede 21."
+
+#. An example exam question on averages, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.F1M9RR"
+msgid "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
+msgstr "La media di tre numeri è 7. Due sono 5 e 6. Quanto fa il terzo?"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"

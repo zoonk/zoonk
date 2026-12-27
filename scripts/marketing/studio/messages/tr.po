@@ -1048,6 +1048,7 @@ msgstr "Herkese 8 düşene kadar Carla’nın yığınını sürükle"
 
 #. The title of a math lesson, on a public page.
 #: src/demo/demo-drawn-lessons.ts
+#: src/demo/demo-exam-lesson.ts
 msgctxt "marketing.uogCSb"
 msgid "What an average is"
 msgstr "Ortalama nedir"
@@ -1339,6 +1340,30 @@ msgstr "Bir ürünün fiyatı önce {up} artıyor, sonra {down} düşüyor. Son 
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Yüzde değişimi"
+
+#. Why an answer to an exam question on averages is right, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eHnqt7"
+msgid "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+msgstr "Doğru: 7’den 3 tane 21 eder, 5 + 6 ise 11. Geriye 10 kalır."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.iBbK-s"
+msgid "7 is the average. The other two are below it, so the third is above."
+msgstr "Ortalama 7. Diğer iki sayı 7’den küçük, dolayısıyla üçüncü sayı daha büyük."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.Xo-don"
+msgid "5, 6 and 8 make 19, and an average of 7 needs 21."
+msgstr "5, 6 ve 8 toplam 19 eder; ortalamanın 7 olması için toplamın 21 olması gerekir."
+
+#. An example exam question on averages, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.F1M9RR"
+msgid "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
+msgstr "Üç sayının ortalaması 7. İkisi 5 ve 6. Üçüncü sayı kaç?"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"

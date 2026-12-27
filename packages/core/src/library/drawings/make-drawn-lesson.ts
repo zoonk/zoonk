@@ -117,6 +117,11 @@ export async function repairWords({
   run: LessonRun;
   words: WrittenWords;
 }): Promise<WrittenWords> {
+  // There's nothing to change in an answer that couldn't be read.
+  if (words.answer === null) {
+    return writeWords({ drawing, run });
+  }
+
   const { changes } = await repairDrawnLesson({
     ...(await toWriting({ drawing, run })),
     problems: [...words.problems.broken, ...words.problems.weak],

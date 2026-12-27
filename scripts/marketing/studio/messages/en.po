@@ -1048,6 +1048,7 @@ msgstr "Drag Carla’s pile until everyone gets 8"
 
 #. The title of a math lesson, on a public page.
 #: src/demo/demo-drawn-lessons.ts
+#: src/demo/demo-exam-lesson.ts
 msgctxt "marketing.uogCSb"
 msgid "What an average is"
 msgstr "What an average is"
@@ -1339,6 +1340,30 @@ msgstr "A price goes up {up}, then down {down}. Where does it end?"
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Percent change"
+
+#. Why an answer to an exam question on averages is right, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eHnqt7"
+msgid "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+msgstr "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.iBbK-s"
+msgid "7 is the average. The other two are below it, so the third is above."
+msgstr "7 is the average. The other two are below it, so the third is above."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.Xo-don"
+msgid "5, 6 and 8 make 19, and an average of 7 needs 21."
+msgstr "5, 6 and 8 make 19, and an average of 7 needs 21."
+
+#. An example exam question on averages, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.F1M9RR"
+msgid "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
+msgstr "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"

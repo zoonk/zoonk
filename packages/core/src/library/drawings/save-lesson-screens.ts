@@ -43,6 +43,41 @@ function toScreensToSave({
   }));
 }
 
+/** Everything a screen says, for the citation run to find its source by. */
+function saidOn({ content, kind }: DrawnScreenToSave, lesson: LessonWords): string {
+  switch (kind) {
+    case "explanation":
+      return content.text;
+    case "hook":
+      return lesson.opening.text;
+    case "check": {
+      const answers = content.options.map(({ reason, text }) => [text, reason]);
+      return [content.context, content.question, ...answers.flat()].filter(Boolean).join("\n");
+    }
+    case "typedAnswer":
+      return [content.context, content.question, content.sampleAnswer, content.reason]
+        .filter(Boolean)
+        .join("\n");
+    case "activity": {
+      const items =
+        content.template === "categorize"
+          ? content.fields.items.map(({ text, why }) => [text, why])
+          : [];
+
+      return [
+        content.practice?.bridge.text,
+        content.prompt,
+        "explanation" in content.check && content.check.explanation,
+        ...items.flat(),
+      ]
+        .filter(Boolean)
+        .join("\n");
+    }
+    default:
+      return kind satisfies never;
+  }
+}
+
 /** The screens as the citation run reads them, which asks only what each one says. */
 function toCitedLesson(screens: readonly DrawnScreenToSave[], lesson: LessonWords): WrittenLesson {
   return {
@@ -57,12 +92,7 @@ function toCitedLesson(screens: readonly DrawnScreenToSave[], lesson: LessonWord
             title: screen.content.title ?? "",
             visual: null,
           }
-        : {
-            image: null,
-            kind: "hookText",
-            text: screen.kind === "hook" ? lesson.opening.text : "",
-            visual: null,
-          },
+        : { image: null, kind: "hookText", text: saidOn(screen, lesson), visual: null },
     ),
     summary: { ideas: lesson.ideas.map(({ label, text }) => ({ label, text })), shape: "hub" },
   };

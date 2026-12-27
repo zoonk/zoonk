@@ -2,14 +2,13 @@ import "server-only";
 import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { uniqueBy } from "@zoonk/utils/unique-by";
-import { validateActivity } from "../activities/validate-activity";
-import { safeParseStepContent } from "../steps/contract/step-contract";
 import { type AssembledLesson, assembleDrawnLesson, namedPictures } from "./assemble-drawn-lesson";
 import { checkDrawing } from "./check-drawing";
 import { findPictures } from "./drawing-pictures";
 import { type LessonPicture, photographLesson } from "./lesson-pictures";
 import { readWords } from "./make-drawn-lesson";
 import { withStage } from "./page/open-stage";
+import { screenProblems } from "./screen-problems";
 
 export type RemadeProblems = {
   /** It can't go out like this. */
@@ -26,25 +25,6 @@ export type RemadeLesson = {
   pictures: LessonPicture[];
   problems: RemadeProblems;
 };
-
-type Screen = AssembledLesson["screens"][number];
-
-function unfitIn({ content, kind }: Screen): { message: string; path: string }[] {
-  if (kind === "activity") {
-    const checked = validateActivity(content);
-    return checked.ok ? [] : checked.issues;
-  }
-
-  const issues = safeParseStepContent(kind, content).error?.issues ?? [];
-  return issues.map(({ message, path }) => ({ message, path: path.map(String).join(".") }));
-}
-
-/** A word too long for its place would leave a screen no app can read. */
-function screenProblems(screens: readonly Screen[]): string[] {
-  return screens.flatMap((screen, index) =>
-    unfitIn(screen).map(({ message, path }) => `screen ${String(index + 1)}, ${path}: ${message}`),
-  );
-}
 
 /** Where on the drawing a program failed, before what's wrong with it. */
 const WHERE = /^at \{[^}]*\}(?:, picture \d+ of the film)?: /u;

@@ -1048,6 +1048,7 @@ msgstr "모두 8장씩 갖도록 카를라의 더미를 끌어 보세요"
 
 #. The title of a math lesson, on a public page.
 #: src/demo/demo-drawn-lessons.ts
+#: src/demo/demo-exam-lesson.ts
 msgctxt "marketing.uogCSb"
 msgid "What an average is"
 msgstr "평균이란"
@@ -1339,6 +1340,30 @@ msgstr "가격이 {up} 오른 뒤 {down} 내렸어요. 얼마가 됐을까요?"
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "퍼센트 변화"
+
+#. Why an answer to an exam question on averages is right, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eHnqt7"
+msgid "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+msgstr "맞아요. 7을 3번 더하면 21이고, 5와 6을 더하면 11이에요. 그러면 남는 수는 10이에요."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.iBbK-s"
+msgid "7 is the average. The other two are below it, so the third is above."
+msgstr "평균은 7이에요. 나머지 두 수는 평균보다 작으니, 세 번째 수는 평균보다 커요."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.Xo-don"
+msgid "5, 6 and 8 make 19, and an average of 7 needs 21."
+msgstr "5, 6, 8을 더하면 19이고, 평균이 7이 되려면 합이 21이어야 해요."
+
+#. An example exam question on averages, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.F1M9RR"
+msgid "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
+msgstr "세 수의 평균은 7이에요. 그중 두 수는 5와 6이에요. 나머지 수는 얼마일까요?"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"

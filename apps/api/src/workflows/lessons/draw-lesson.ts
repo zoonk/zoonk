@@ -150,7 +150,7 @@ async function crop(
 
 /**
  * Draws the lesson, writes the words on its drawing, and has somebody who knows the subject read it
- * last. Null when no drawing or no words came out whole, so the same brief is taught on a tool.
+ * last. Null when no drawing, no words or no screens came out whole, so the same brief is taught on a tool.
  */
 export async function drawAndWriteLesson(
   lesson: Omit<Making, "asked">,
@@ -185,11 +185,16 @@ export async function drawAndWriteLesson(
     await listLessonPicturesStep({ drawing: read.drawing, lesson: written }),
   );
 
-  return saveDrawnLessonStep({
-    crops,
-    drawing: read.drawing,
-    input: making.input,
-    lesson: written,
-    words: read.words,
-  });
+  try {
+    return await saveDrawnLessonStep({
+      crops,
+      drawing: read.drawing,
+      input: making.input,
+      lesson: written,
+      words: read.words,
+    });
+  } catch (error) {
+    await reportFromWorkflow("A drawn lesson couldn't be saved", { error });
+    return null;
+  }
 }

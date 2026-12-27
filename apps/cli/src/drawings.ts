@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { CliError, EXIT_CODES, usageError } from "./errors.ts";
@@ -28,10 +28,13 @@ function toJsonText(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-/** Writes a check's pictures in a folder of their own, in place of the last ones. */
+/** Writes a check's pictures in a folder of their own, in place of the last ones and nothing else. */
 function writePictures(folder: string, pictures: unknown): string[] {
-  rmSync(folder, { force: true, recursive: true });
   mkdirSync(folder, { recursive: true });
+
+  readdirSync(folder)
+    .filter((name) => name.endsWith(".png"))
+    .forEach((name) => rmSync(join(folder, name)));
 
   return (Array.isArray(pictures) ? pictures : []).map((picture: unknown) => {
     if (
@@ -89,8 +92,8 @@ async function getDrawing({
   out: string;
   send: SendRequest;
 }) {
-  if (existsSync(join(out, FILES.lesson))) {
-    throw usageError(`${out} already holds a lesson's files. Name another folder.`);
+  if (existsSync(out) && readdirSync(out).length > 0) {
+    throw usageError(`${out} already holds files. Name a new or empty folder.`);
   }
 
   const body = await send({ method: "GET", path: `${PATH}/${encodeURIComponent(lessonId)}` });

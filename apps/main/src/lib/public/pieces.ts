@@ -45,6 +45,7 @@ export const SCREEN_PIECES = {
   duel: { screen: "duel", through: "[data-slot=checkpoint-question]" },
   duelWon: { part: RESULT, screen: "duel-won" },
   lessonAverage: drawn("lesson-average"),
+  lessonAverageQuestion: stage("lesson-average-question"),
   lessonAverageTry: { height: 560, screen: "lesson-average-try" },
   lessonChart: stage("lesson-chart"),
   lessonCustomers: stage("lesson-customers"),

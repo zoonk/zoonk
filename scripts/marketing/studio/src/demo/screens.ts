@@ -9,6 +9,7 @@ const screens = [
   "duel-won",
   "exam-question",
   "lesson-average",
+  "lesson-average-question",
   "lesson-average-try",
   "lesson-chart",
   "lesson-customers",

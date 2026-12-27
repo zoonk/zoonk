@@ -1,6 +1,7 @@
 "use client";
 
 import { type ActivityTemplateId } from "@zoonk/core/library/activities/activity-templates";
+import { useHasPlacedMainAction } from "@zoonk/learn/_components/main-action-slot";
 import { useEnterKey, useHeldEnterOnce, useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { useLessonPrimary, useRunPrimary } from "./lesson-action-bar";
@@ -17,10 +18,13 @@ export function useLessonKeyboard() {
   const { isPaused } = useLessonInteraction();
   const buddy = useTutorBuddy();
   const turns = useScreenTurns({ keepFocus: true });
+  // The screen put its own action in the bar, and Enter is that button's.
+  const hasOwnAction = useHasPlacedMainAction();
 
   useEnterKey(() => {
     if (
       (screen.step?.kind === "activity" && OWN_ENTER_TEMPLATES.has(screen.step.content.template)) ||
+      hasOwnAction ||
       isPaused ||
       state.phase === "completed"
     ) {

@@ -265,6 +265,10 @@ export function ChartReaderActivity({
           y: fields.yLabel,
         })}
         {space}
+        {shownSpans
+          .map(({ from, to }) => [from, to].map((x) => `${formatX(x)}: ${reading(x)}.`).join(space))
+          .join(space)}
+        {space}
         {measuredSpans
           .map((span) => {
             const value = measure(span.id);

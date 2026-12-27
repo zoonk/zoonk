@@ -6378,9 +6378,9 @@ msgid "A lesson on averages: drag a pile of stickers until everyone gets 8."
 msgstr "A lesson on averages: drag a pile of stickers until everyone gets 8."
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.BjXoao"
-msgid "A question on percent change, with an answer picked."
-msgstr "A question on percent change, with an answer picked."
+msgctxt "marketing.CC0usC"
+msgid "An exam question on averages, answered right."
+msgstr "An exam question on averages, answered right."
 
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx

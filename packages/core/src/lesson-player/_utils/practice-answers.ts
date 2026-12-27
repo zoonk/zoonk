@@ -23,8 +23,9 @@ export type PracticeAnswer = z.infer<typeof completion>;
 
 export function practiceAnswers(runs: readonly Pick<LearningEvent, "contentIds">[]) {
   return runs.flatMap(({ contentIds }) =>
-    isJsonObject(contentIds)
-      ? (z.array(completion).safeParse(contentIds.practiceAnswers).data ?? [])
+    isJsonObject(contentIds) && Array.isArray(contentIds.practiceAnswers)
+      ? // One on a tool that's gone never takes the others with it.
+        contentIds.practiceAnswers.flatMap((answer) => completion.safeParse(answer).data ?? [])
       : [],
   );
 }

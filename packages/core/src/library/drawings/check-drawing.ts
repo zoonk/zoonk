@@ -23,7 +23,8 @@ export type DrawingProblems = {
 
 export function leadsTo({ stops, to }: RecordedMove): string[] {
   if (stops) {
-    return stops.map((stop) => stop.to);
+    // With one stop there's nowhere to drag to, and no app shows a handle for it.
+    return stops.length > 1 ? stops.map((stop) => stop.to) : [];
   }
 
   return to ? [to] : [];

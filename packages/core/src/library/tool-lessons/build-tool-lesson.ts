@@ -13,6 +13,7 @@ import {
 } from "../drawings/check-lesson-words";
 import { type DrawnLessonProblems, type Notes, createNotes } from "../drawings/drawn-lesson-notes";
 import { toExamQuestions, toWrittenQuestions } from "../drawings/drawn-questions";
+import { screenProblems } from "../drawings/screen-problems";
 import {
   type DrawnScreenToSave,
   toExplanation,
@@ -246,6 +247,11 @@ export async function buildToolLesson({
     ...buildQuestionTries(building),
     ...buildEnding(building, ending),
   ];
+
+  // Each try went through its activity's own validator already.
+  screenProblems(screens.filter(({ kind }) => kind !== "activity")).forEach((problem) =>
+    notes.note("the lesson", problem),
+  );
 
   return { problems: notes.problems, screens };
 }
