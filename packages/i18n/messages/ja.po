@@ -1382,6 +1382,12 @@ msgctxt "N37KRv"
 msgid "Continue with email"
 msgstr "メールアドレスで続ける"
 
+#. For VoiceOver: a photo of the page a child wrote on.
+#. For TalkBack: a photo of the page a child wrote on.
+msgctxt "N3LV_k"
+msgid "The page they wrote"
+msgstr "子どもが書いたページ"
+
 #. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour.
 msgctxt "N6RGzd"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # minute of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # minutes of study.}}"
@@ -1904,6 +1910,11 @@ msgstr "未克服 {arg1}"
 msgctxt "VAexMN"
 msgid "Loading chapter"
 msgstr "章を読み込んでいます"
+
+#. How many classes finished a test, of all that have it.
+msgctxt "VJYmWZ"
+msgid "{count, plural, one {{arg1} of {arg2} class} other {{arg1} of {arg2} classes}}"
+msgstr "{count, plural, other {{arg2}クラス中{arg1}クラス}}"
 
 #. Eyebrow of the Plan while the goal's plan is being built
 msgctxt "VOMed5"

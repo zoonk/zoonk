@@ -360,6 +360,7 @@ msgstr "Mostrar código funcional"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2525,6 +2526,7 @@ msgstr "Microfone desligado"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -3444,6 +3446,7 @@ msgid "Match the pairs."
 msgstr "Combine os pares."
 
 #: src/components/player-choice-scene.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
 msgstr "Alternativas de resposta"
@@ -3786,9 +3789,10 @@ msgid "Answer feedback"
 msgstr "Feedback da resposta"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "s0oKCO"
 msgid "Listen again"
-msgstr "Ouça de novo"
+msgstr "Ouvir de novo"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "yiuZKW"
@@ -3815,6 +3819,21 @@ msgstr "O desenho não parece com o da tarefa."
 msgctxt "-hANpG"
 msgid "You say:"
 msgstr "Você fala:"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "RDZVQL"
+msgid "Check"
+msgstr "Conferir"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "xmF49T"
+msgid "Correct!"
+msgstr "Correto!"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "--l7ni"
+msgid "Not quite"
+msgstr "Não é bem isso"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"

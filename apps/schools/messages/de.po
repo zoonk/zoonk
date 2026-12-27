@@ -331,14 +331,14 @@ msgstr "Aufgaben"
 #: src/components/writing/stage-check.tsx
 msgctxt "kQtTrI"
 msgid "How they write"
-msgstr ""
+msgstr "Schreibstand"
 
 #. [button] A teacher goes through what each child of a class wrote, to say how each one writes.
 #: src/app/[lang]/(app)/classes/[classId]/writing/check/page.tsx
 #: src/components/writing/class-stages.tsx
 msgctxt "FvGHI5"
 msgid "Check their writing"
-msgstr ""
+msgstr "Schreiben prüfen"
 
 #: src/app/[lang]/(app)/classes/new/page.tsx
 #: src/app/[lang]/(app)/classes/page.tsx
@@ -423,7 +423,7 @@ msgstr "An {name} geben"
 #: src/components/library/ready-list.tsx
 msgctxt "PPALgQ"
 msgid "Questions for a test"
-msgstr ""
+msgstr "Fragen für einen Test"
 
 #. Questions a teacher asked the whole class at once.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -472,7 +472,7 @@ msgstr "Kurs hinzufügen"
 #: src/components/search/use-page-tasks.ts
 msgctxt "FwF-DW"
 msgid "Question bank"
-msgstr ""
+msgstr "Fragenbank"
 
 #: src/app/[lang]/(app)/library/tests/page.tsx
 #: src/components/family/child-report.tsx
@@ -1439,7 +1439,7 @@ msgstr "Handy auf den Stapel. <em>Sehen, was nicht sitzt.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "zoHbUs"
 msgid "Make a test from what you taught, or pick questions by code. Your phone reads each sheet and stops only when a mark isn’t clear."
-msgstr ""
+msgstr "Erstellen Sie einen Test aus Ihren Unterrichtsinhalten oder wählen Sie Fragen per Code aus. Ihr Smartphone liest jeden Antwortbogen ein und hält nur an, wenn eine Markierung unklar ist."
 
 #. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1451,7 +1451,7 @@ msgstr "Eine Schreibaufgabe. <em>Fertig zum Austeilen.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "Am9YUq"
 msgid "A story, a letter, news or a poem: what to ask, what to read first and a sheet to print."
-msgstr ""
+msgstr "Eine Geschichte, ein Brief, ein Zeitungsartikel oder ein Gedicht: mit Aufgabenstellung, Lesetext zum Einstieg und Arbeitsblatt zum Ausdrucken."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1889,7 +1889,7 @@ msgstr "Geht es auch um Anmeldung, Schulessen und Schulbus?"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "GaVKCX"
 msgid "Yes. Give every school the same test, and see how each grade is doing in each subject, school by school. Never a student."
-msgstr ""
+msgstr "Ja. Geben Sie allen Schulen denselben Test und sehen Sie, wie die einzelnen Klassenstufen in jedem Fach abschneiden, Schule für Schule. Nie einzelne Schülerinnen oder Schüler."
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "keDYg7"
@@ -4541,7 +4541,7 @@ msgstr "Die Datei ist nicht angekommen. Bitte noch einmal versuchen."
 #: src/components/student/student-writing.tsx
 msgctxt "GoReDj"
 msgid "Writing"
-msgstr ""
+msgstr "Schreiben"
 
 #. The day a child comes in late to school.
 #. Over a column of dates.
@@ -5588,7 +5588,7 @@ msgstr "Neu an der Schule"
 #: src/components/history/use-history-words.ts
 msgctxt "-3Izo6"
 msgid "Test kept open longer"
-msgstr ""
+msgstr "Test länger offen gehalten"
 
 #: src/components/history/use-history-words.ts
 #: src/components/search/search-row.tsx
@@ -5703,7 +5703,7 @@ msgstr "Test auf Papier eingelesen"
 #: src/components/history/use-history-words.ts
 msgctxt "Hd9y38"
 msgid "How a child writes"
-msgstr ""
+msgstr "Wie ein Kind schreibt"
 
 #: src/components/history/use-history-words.ts
 msgctxt "LrenIM"
@@ -5724,7 +5724,7 @@ msgstr "Neues Kind einer Klasse zugeteilt"
 #: src/components/history/use-history-words.ts
 msgctxt "3zqEty"
 msgid "Photo of what a child wrote"
-msgstr ""
+msgstr "Foto eines Textes von einem Kind"
 
 #. The class's screen at the front of the room.
 #: src/components/history/use-history-words.ts
@@ -5735,7 +5735,7 @@ msgstr "Auf dem großen Bildschirm gezeigt"
 #: src/components/history/use-history-words.ts
 msgctxt "tBOtvq"
 msgid "A child’s writing shown to their family"
-msgstr ""
+msgstr "Text eines Kindes für die Familie freigegeben"
 
 #: src/components/history/use-history-words.ts
 msgctxt "vl-neI"
@@ -5992,32 +5992,32 @@ msgstr "Alles heruntergeladen, auch vertrauliche Daten"
 #: src/components/history/use-round-history-words.ts
 msgctxt "wSLmPK"
 msgid "Test for many classes being made"
-msgstr ""
+msgstr "Test für mehrere Klassen in Arbeit"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "TxwBMI"
 msgid "Test for many classes deleted"
-msgstr ""
+msgstr "Test für mehrere Klassen gelöscht"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "tn2yC1"
 msgid "Test given to many classes"
-msgstr ""
+msgstr "Test an mehrere Klassen ausgegeben"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "t70avq"
 msgid "Last day of a test moved"
-msgstr ""
+msgstr "Letzter Testtag verschoben"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "uSesWV"
 msgid "Test for many classes taken back"
-msgstr ""
+msgstr "Test für mehrere Klassen zurückgezogen"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "yug-H1"
 msgid "Answer key of a test reported"
-msgstr ""
+msgstr "Lösungsschlüssel eines Tests als falsch gemeldet"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "B1O7Jx"
@@ -6368,7 +6368,7 @@ msgstr "{knows, number} von {tried, number}"
 #: src/components/library/item-questions.tsx
 msgctxt "G72ruz"
 msgid "In the test"
-msgstr ""
+msgstr "Schon im Test"
 
 #: src/components/library/item-questions.tsx
 #: src/components/tests/add-question.tsx
@@ -6387,7 +6387,7 @@ msgstr "{subject}-Test"
 #: src/components/library/item-questions.tsx
 msgctxt "X1BDgP"
 msgid "Open {name}"
-msgstr ""
+msgstr "{name} öffnen"
 
 #. [button] Opens the plan a class already has. {name} is the class.
 #: src/components/library/item-view.tsx
@@ -6441,7 +6441,7 @@ msgstr "Wird erstellt"
 #: src/components/library/question-shelf.tsx
 msgctxt "z4ShuL"
 msgid "No questions here yet"
-msgstr ""
+msgstr "Hier gibt es noch keine Fragen"
 
 #. [assessment-count] How many questions a test has.
 #: src/components/library/question-shelf.tsx
@@ -8744,13 +8744,13 @@ msgstr "{share} vorher"
 #: src/components/rounds/round-schools.tsx
 msgctxt "ofuGfT"
 msgid "Schools"
-msgstr ""
+msgstr "Schulen"
 
 #. What a town's students answer in ordinary lessons, beside the tests it gave.
 #: src/components/results/town-view.tsx
 msgctxt "1ooK0d"
 msgid "Every day"
-msgstr ""
+msgstr "Jeden Tag"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
@@ -8762,13 +8762,13 @@ msgstr "{share}, vorher {before}"
 #: src/components/results/writing-points.tsx
 msgctxt "sL7k3w"
 msgid "Learning to write"
-msgstr ""
+msgstr "Schreiben lernen"
 
 #. One part of a bar: what share of a grade's students write at this step, the first one the lowest.
 #: src/components/results/writing-points.tsx
 msgctxt "pgm8ni"
 msgid "Step {step, number} of {all, number}: {share}"
-msgstr ""
+msgstr "Schritt {step, number} von {all, number}: {share}"
 
 #: src/components/roles/find-person.tsx
 msgctxt "UPIXEb"
@@ -8963,7 +8963,7 @@ msgstr "Notizen der Lehrkräfte"
 #: src/components/roles/use-area-names.ts
 msgctxt "NOXIm6"
 msgid "Tests for many classes"
-msgstr ""
+msgstr "Tests für viele Klassen"
 
 #. What students are given to do.
 #: src/components/roles/use-area-names.ts
@@ -9037,6 +9037,18 @@ msgstr "Diesen Code auf dem Handy eingeben"
 msgctxt "3HHTur"
 msgid "That code isn’t right, or it’s from another day."
 msgstr "Der Code stimmt nicht oder ist von einem anderen Tag."
+
+#: src/components/room/class-steps.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "Noch einmal anhören"
+
+#: src/components/room/class-steps.tsx
+#: src/components/room/room-cards-screen.tsx
+#: src/components/room/room-screen.tsx
+msgctxt "yvhcdb"
+msgid "Show the answer"
+msgstr "Antwort zeigen"
 
 #: src/components/room/class-steps.tsx
 #: src/components/room/room-screen.tsx
@@ -9146,12 +9158,6 @@ msgctxt "dwXxfI"
 msgid "Save the answers"
 msgstr "Antworten speichern"
 
-#: src/components/room/room-cards-screen.tsx
-#: src/components/room/room-screen.tsx
-msgctxt "yvhcdb"
-msgid "Show the answer"
-msgstr "Antwort zeigen"
-
 #. [button] Asks a class more questions.
 #: src/components/room/room-end.tsx
 msgctxt "Lt527-"
@@ -9238,20 +9244,20 @@ msgstr "Wer schon geantwortet hat"
 #: src/components/rounds/draft-round.tsx
 msgctxt "fC3O43"
 msgid "Add a test"
-msgstr ""
+msgstr "Test hinzufügen"
 
 #. [button] Gives a test to every class of the grades it's for.
 #: src/components/rounds/draft-round.tsx
 msgctxt "xQr81T"
 msgid "{count, plural, one {Give to # class} other {Give to # classes}}"
-msgstr ""
+msgstr "{count, plural, one {An # Klasse ausgeben} other {An # Klassen ausgeben}}"
 
 #. [button] Picks a test's first and last day.
 #: src/components/rounds/draft-round.tsx
 #: src/components/rounds/round-days.tsx
 msgctxt "d8EqQY"
 msgid "Days"
-msgstr ""
+msgstr "Tage"
 
 #: src/components/rounds/draft-round.tsx
 #: src/components/settings/contract-view.tsx
@@ -9264,13 +9270,13 @@ msgstr "{count, plural, one {# Schule} other {# Schulen}}"
 #: src/components/rounds/given-round.tsx
 msgctxt "7WAf__"
 msgid "{done, number} of {of, number}"
-msgstr ""
+msgstr "{done, number} von {of, number}"
 
 #. What a test for many classes is called at first. {month} is a whole month's name.
 #: src/components/rounds/new-round.tsx
 msgctxt "E2LwH9"
 msgid "{month} test"
-msgstr ""
+msgstr "{month}-Test"
 
 #. [button] Starts a test for many classes at once.
 #: src/components/rounds/new-round.tsx
@@ -9283,24 +9289,24 @@ msgstr "Neuer Test"
 #: src/components/rounds/round-menu.tsx
 msgctxt "vijdjx"
 msgid "Move the last day"
-msgstr ""
+msgstr "Letzten Tag verschieben"
 
 #. [button] Takes out every question a test got from the one before it, to pick new ones.
 #: src/components/rounds/round-menu.tsx
 msgctxt "IUgdMO"
 msgid "Start empty"
-msgstr ""
+msgstr "Leer beginnen"
 
 #. Every school of a town.
 #: src/components/rounds/round-schools.tsx
 msgctxt "oYqwXs"
 msgid "All schools"
-msgstr ""
+msgstr "Alle Schulen"
 
 #: src/components/rounds/round-test.tsx
 msgctxt "y0zaf-"
 msgid "Time limit"
-msgstr ""
+msgstr "Zeitlimit"
 
 #: src/components/rounds/round-test.tsx
 #: src/components/tests/more-time.tsx
@@ -9320,12 +9326,12 @@ msgstr "Ohne Uhr"
 #: src/components/rounds/round-test.tsx
 msgctxt "GejLha"
 msgid "Also in the last test"
-msgstr ""
+msgstr "Auch im letzten Test"
 
 #: src/components/rounds/round-test.tsx
 msgctxt "6I40bL"
 msgid "{count, plural, one {# class says} other {# classes say}} the answer key is wrong"
-msgstr ""
+msgstr "{count, plural, one {# Klasse sagt, dass der Lösungsschlüssel falsch ist} other {# Klassen sagen, dass der Lösungsschlüssel falsch ist}}"
 
 #: src/components/rounds/round-test.tsx
 #: src/components/tests/test-questions.tsx
@@ -9342,49 +9348,49 @@ msgstr "Allen den Punkt geben"
 #: src/components/rounds/round-tests-list.tsx
 msgctxt "UrL78k"
 msgid "A teacher says one of its answer keys is wrong"
-msgstr ""
+msgstr "Eine Lehrkraft sagt, dass einer der Lösungsschlüssel falsch ist"
 
 #. How many classes finished a test, of all that have it.
 #: src/components/rounds/use-classes-done.ts
 msgctxt "5mCECb"
 msgid "{done, number} of {of, plural, one {# class} other {# classes}}"
-msgstr ""
+msgstr "{done, number} von {of, plural, one {# Klasse} other {# Klassen}}"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "Jm_-Ye"
 msgid "It was given already"
-msgstr ""
+msgstr "Wurde bereits ausgegeben"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "Te0kv_"
 msgid "Pick its days first"
-msgstr ""
+msgstr "Wählen Sie zuerst die Tage aus"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "3sgnBr"
 msgid "One of its tests has no questions yet"
-msgstr ""
+msgstr "Einer der Tests enthält noch keine Fragen"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "OgpwBK"
 msgid "You’re already making another one. Finish or delete it first."
-msgstr ""
+msgstr "Sie erstellen bereits einen anderen Test. Schließen Sie ihn zuerst ab oder löschen Sie ihn."
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "-dJbu7"
 msgid "Its last day has passed"
-msgstr ""
+msgstr "Der letzte Tag ist bereits vorbei"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "6bp8wa"
 msgid "A class already has it"
-msgstr ""
+msgstr "Eine Klasse hat ihn bereits"
 
 #. To whoever made a test: a teacher says the answer key of one of its questions is wrong.
 #: src/components/rounds/wrong-keys.tsx
 msgctxt "frcnb6"
 msgid "Answer key to check"
-msgstr ""
+msgstr "Lösungsschlüssel prüfen"
 
 #: src/components/safety/asks.tsx
 msgctxt "khXBwN"
@@ -9739,13 +9745,13 @@ msgstr "Unterrichtsentwürfe, Unterrichtsplanung, Stundenentwürfe, Planungen, m
 #: src/components/search/use-page-tasks.ts
 msgctxt "mzWUz4"
 msgid "tests, my tests, exams, quizzes, old tests"
-msgstr ""
+msgstr "Tests, meine Tests, Prüfungen, Quizze, alte Tests"
 
 #. [search-words] What teachers type to find the questions they can put in a test, by grade, subject and official code. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "EBKCLP"
 msgid "question bank, questions, test bank, item bank, exam questions"
-msgstr ""
+msgstr "Fragenbank, Fragen, Testfragen, Prüfungsfragen, Aufgabenbank"
 
 #. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -11448,9 +11454,9 @@ msgid "Start"
 msgstr "Starten"
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.04QFy0"
-msgid "Lessons and plans for your curriculum, from age 8"
-msgstr "Lektionen und Pläne zu Ihrem Lehrplan, ab 8 Jahren"
+msgctxt "prices.2axlTa"
+msgid "Lessons and plans for your curriculum, from age 6"
+msgstr "Lektionen und Pläne zu Ihrem Lehrplan, ab 6 Jahren"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"
@@ -11907,13 +11913,13 @@ msgstr "Größere Schrift"
 #: src/components/tests/fix-key.tsx
 msgctxt "3EPBQX"
 msgid "Tell them"
-msgstr ""
+msgstr "Mitteilen"
 
 #. [button] Goes back to the first questions.
 #: src/components/tests/found-topics.tsx
 msgctxt "_GCoTA"
 msgid "Clear"
-msgstr ""
+msgstr "Zurücksetzen"
 
 #: src/components/tests/give-again.tsx
 #: src/components/tests/test-results.tsx
@@ -11931,7 +11937,7 @@ msgstr "Was {name} schon kann"
 #: src/components/tests/test-results.tsx
 msgctxt "2RTdum"
 msgid "Keep it open"
-msgstr ""
+msgstr "Offen halten"
 
 #: src/components/tests/key-sheet.tsx
 msgctxt "fuUo0s"
@@ -12049,7 +12055,7 @@ msgstr "{title}: Lösungen"
 #: src/components/tests/skill-heading.tsx
 msgctxt "BHcX0A"
 msgid "Other questions"
-msgstr ""
+msgstr "Andere Fragen"
 
 #. An answer that isn't right.
 #: src/components/tests/student-test.tsx
@@ -12097,7 +12103,7 @@ msgstr "Der Lösungsschlüssel war falsch. Alle haben den Punkt bekommen."
 #: src/components/tests/test-questions.tsx
 msgctxt "Z3uBMr"
 msgid "You said its answer key is wrong."
-msgstr ""
+msgstr "Sie haben gesagt, dass der Lösungsschlüssel falsch ist."
 
 #: src/components/tests/test-questions.tsx
 msgctxt "HwTPfT"
@@ -12216,7 +12222,7 @@ msgstr "Öffnet"
 #: src/components/tests/test-when.tsx
 msgctxt "r_2_W1"
 msgid "Only one day"
-msgstr ""
+msgstr "Nur ein Tag"
 
 #. The time a test closes.
 #: src/components/tests/test-when.tsx
@@ -12228,7 +12234,7 @@ msgstr "Schließt"
 #: src/components/tests/test-when.tsx
 msgctxt "3oVBWO"
 msgid "Several days"
-msgstr ""
+msgstr "Mehrere Tage"
 
 #: src/components/tests/test-when.tsx
 #: src/components/work/give-choices.tsx
@@ -12286,7 +12292,7 @@ msgstr "Karten gehen für Fragen mit bis zu 4 Antworten, höchstens {most, numbe
 #: src/components/tests/use-test-reasons.ts
 msgctxt "CkJgVC"
 msgid "Some students can still take it"
-msgstr ""
+msgstr "Einige Schülerinnen und Schüler können den Test noch machen"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "f0YH1R"
@@ -12307,7 +12313,7 @@ msgstr "Es zählt schon"
 #: src/components/tests/use-test-reasons.ts
 msgctxt "iroDZI"
 msgid "Only whoever made this test can change it"
-msgstr ""
+msgstr "Nur wer diesen Test erstellt hat, kann ihn ändern"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "jRrxDu"
@@ -12322,12 +12328,12 @@ msgstr "Dieses Blatt gehört zu einer anderen Version des Tests"
 #: src/components/tests/use-test-reasons.ts
 msgctxt "XXq1jU"
 msgid "Pick a day within the test’s dates"
-msgstr ""
+msgstr "Wählen Sie einen Tag innerhalb des Testzeitraums"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "amlTQU"
 msgid "Its results went out, so it stays closed"
-msgstr ""
+msgstr "Die Ergebnisse wurden freigegeben, deshalb bleibt der Test geschlossen"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "ibHFK8"
@@ -12630,7 +12636,7 @@ msgstr "Nach dem letzten Tag von {name} gesendet"
 #: src/components/today/use-round-test-lines.ts
 msgctxt "pJa5zf"
 msgid "Choose how"
-msgstr ""
+msgstr "Auswählen, wie"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "L6O_xy"
@@ -13008,25 +13014,25 @@ msgstr "Diese Art von Datei geht hier nicht"
 #: src/components/writing/class-levels.tsx
 msgctxt "pyNSUt"
 msgid "{count, plural, one {# student} other {# students}}: {step}"
-msgstr ""
+msgstr "{count, plural, one {# Schülerin oder Schüler} other {# Schülerinnen und Schüler}}: {step}"
 
 #. Each family can now see the page their own child wrote.
 #: src/components/writing/class-stages.tsx
 msgctxt "Bds0Q3"
 msgid "Their families can see it"
-msgstr ""
+msgstr "Ihre Familien können es sehen"
 
 #. [button] Lets each child's own family see the page they wrote, with what they can do now.
 #: src/components/writing/class-stages.tsx
 msgctxt "_i8wsn"
 msgid "Let families see it"
-msgstr ""
+msgstr "Für Familien freigeben"
 
 #. Beside the children whose writing nobody checked so far.
 #: src/components/writing/class-stages.tsx
 msgctxt "cELc_F"
 msgid "Not checked yet"
-msgstr ""
+msgstr "Noch nicht geprüft"
 
 #. Beside a point of a rubric the teacher left out, when they try to send a text graded on the others.
 #: src/components/writing/level-bars.tsx
@@ -13061,7 +13067,7 @@ msgstr "Lies alles durch und verbessere, was beim Foto falsch erkannt wurde"
 #: src/components/writing/point-heading.tsx
 msgctxt "Wa-4-X"
 msgid "{count, plural, one {# moved up} other {# moved up}}"
-msgstr ""
+msgstr "{count, plural, one {# hat sich verbessert} other {# haben sich verbessert}}"
 
 #. Why a text got what it got for one point, in words its student reads.
 #: src/components/writing/point-row.tsx
@@ -13135,19 +13141,19 @@ msgstr "Kriterium hinzufügen"
 #: src/components/writing/stage-check.tsx
 msgctxt "tbEVhU"
 msgid "Most like"
-msgstr ""
+msgstr "Am ähnlichsten"
 
 #. Over the faces of a class: the teacher taps whose page is in front of them.
 #: src/components/writing/stage-check.tsx
 msgctxt "X6IXjC"
 msgid "Whose page?"
-msgstr ""
+msgstr "Wessen Seite?"
 
 #. [button] A teacher takes a photo of the page a child wrote.
 #: src/components/writing/stage-check.tsx
 msgctxt "moLw6e"
 msgid "Photo of the page"
-msgstr ""
+msgstr "Foto der Seite"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx
@@ -13190,13 +13196,13 @@ msgstr "{title} ändern"
 #: src/components/writing/use-kind-names.ts
 msgctxt "95E6Nl"
 msgid "Letter"
-msgstr ""
+msgstr "Brief"
 
 #. [noun] A piece of news a student writes, such as for the school's paper.
 #: src/components/writing/use-kind-names.ts
 msgctxt "NZyhSX"
 msgid "News"
-msgstr ""
+msgstr "Zeitungsartikel"
 
 #. [noun] A text that argues for something.
 #: src/components/writing/use-kind-names.ts
@@ -13208,7 +13214,7 @@ msgstr "Meinungstext"
 #: src/components/writing/use-kind-names.ts
 msgctxt "5zPxTm"
 msgid "Poem"
-msgstr ""
+msgstr "Gedicht"
 
 #. [noun] A text that explains something, such as a lab report.
 #: src/components/writing/use-kind-names.ts
@@ -13226,25 +13232,25 @@ msgstr "Geschichte"
 #: src/components/writing/use-stage-check.ts
 msgctxt "ofO2jy"
 msgid "{name}’s photo wasn’t saved. Take it again."
-msgstr ""
+msgstr "Das Foto von {name} wurde nicht gespeichert. Nehmen Sie es noch einmal auf."
 
 #. A student whose writing went further since the last time.
 #: src/components/writing/writer-face.tsx
 msgctxt "BBDm9K"
 msgid "{name}, moved up"
-msgstr ""
+msgstr "{name} hat Fortschritte gemacht"
 
 #. A switch: whether a child's family can see the page they wrote, with what they can do now.
 #: src/components/writing/writing-road.tsx
 msgctxt "NDVcw3"
 msgid "Their family can see it"
-msgstr ""
+msgstr "Die Familie kann den Text sehen"
 
 #. One check of how a child writes: its day and the stage.
 #: src/components/writing/writing-road.tsx
 msgctxt "ZudMPW"
 msgid "{day}: {stage}"
-msgstr ""
+msgstr "{day}: {stage}"
 
 #. A fact about a student's text: a long piece was pasted at {time}.
 #: src/components/writing/writing-to-read.tsx

@@ -360,6 +360,7 @@ msgstr "動作するコードを表示"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2525,6 +2526,7 @@ msgstr "マイクはオフです"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -3444,6 +3446,7 @@ msgid "Match the pairs."
 msgstr "ペアになるものを組み合わせてください。"
 
 #: src/components/player-choice-scene.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
 msgstr "選択肢"
@@ -3786,6 +3789,7 @@ msgid "Answer feedback"
 msgstr "回答へのフィードバック"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "s0oKCO"
 msgid "Listen again"
 msgstr "もう一度聞く"
@@ -3815,6 +3819,21 @@ msgstr "課題の絵とは違うようです。"
 msgctxt "-hANpG"
 msgid "You say:"
 msgstr "自分はこう言います："
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "RDZVQL"
+msgid "Check"
+msgstr "答え合わせ"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "xmF49T"
+msgid "Correct!"
+msgstr "正解です！"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "--l7ni"
+msgid "Not quite"
+msgstr "少し違います"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"

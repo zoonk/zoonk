@@ -1911,6 +1911,11 @@ msgctxt "VAexMN"
 msgid "Loading chapter"
 msgstr "Loading chapter"
 
+#. How many classes finished a test, of all that have it.
+msgctxt "VJYmWZ"
+msgid "{count, plural, one {{arg1} of {arg2} class} other {{arg1} of {arg2} classes}}"
+msgstr "{count, plural, one {{arg1} of {arg2} class} other {{arg1} of {arg2} classes}}"
+
 #. Eyebrow of the Plan while the goal's plan is being built
 msgctxt "VOMed5"
 msgid "{arg1} · Building your plan"

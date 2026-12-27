@@ -9039,6 +9039,18 @@ msgid "That code isn’t right, or it’s from another day."
 msgstr "That code isn’t right, or it’s from another day."
 
 #: src/components/room/class-steps.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "Listen again"
+
+#: src/components/room/class-steps.tsx
+#: src/components/room/room-cards-screen.tsx
+#: src/components/room/room-screen.tsx
+msgctxt "yvhcdb"
+msgid "Show the answer"
+msgstr "Show the answer"
+
+#: src/components/room/class-steps.tsx
 #: src/components/room/room-screen.tsx
 msgctxt "fGb8JG"
 msgid "Leave the big screen"
@@ -9145,12 +9157,6 @@ msgstr "Tap a student"
 msgctxt "dwXxfI"
 msgid "Save the answers"
 msgstr "Save the answers"
-
-#: src/components/room/room-cards-screen.tsx
-#: src/components/room/room-screen.tsx
-msgctxt "yvhcdb"
-msgid "Show the answer"
-msgstr "Show the answer"
 
 #. [button] Asks a class more questions.
 #: src/components/room/room-end.tsx
@@ -11448,9 +11454,9 @@ msgid "Start"
 msgstr "Start"
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.04QFy0"
-msgid "Lessons and plans for your curriculum, from age 8"
-msgstr "Lessons and plans for your curriculum, from age 8"
+msgctxt "prices.2axlTa"
+msgid "Lessons and plans for your curriculum, from age 6"
+msgstr "Lessons and plans for your curriculum, from age 6"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"

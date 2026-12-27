@@ -331,14 +331,14 @@ msgstr "과제"
 #: src/components/writing/stage-check.tsx
 msgctxt "kQtTrI"
 msgid "How they write"
-msgstr ""
+msgstr "글쓰기 단계"
 
 #. [button] A teacher goes through what each child of a class wrote, to say how each one writes.
 #: src/app/[lang]/(app)/classes/[classId]/writing/check/page.tsx
 #: src/components/writing/class-stages.tsx
 msgctxt "FvGHI5"
 msgid "Check their writing"
-msgstr ""
+msgstr "글쓰기 확인하기"
 
 #: src/app/[lang]/(app)/classes/new/page.tsx
 #: src/app/[lang]/(app)/classes/page.tsx
@@ -423,7 +423,7 @@ msgstr "{name}에게 내기"
 #: src/components/library/ready-list.tsx
 msgctxt "PPALgQ"
 msgid "Questions for a test"
-msgstr ""
+msgstr "시험 문제"
 
 #. Questions a teacher asked the whole class at once.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -472,7 +472,7 @@ msgstr "코스 추가"
 #: src/components/search/use-page-tasks.ts
 msgctxt "FwF-DW"
 msgid "Question bank"
-msgstr ""
+msgstr "문제 은행"
 
 #: src/app/[lang]/(app)/library/tests/page.tsx
 #: src/components/family/child-report.tsx
@@ -1439,7 +1439,7 @@ msgstr "쌓인 답안지를 비추면 <em>다시 가르칠 내용이 보여요.<
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "zoHbUs"
 msgid "Make a test from what you taught, or pick questions by code. Your phone reads each sheet and stops only when a mark isn’t clear."
-msgstr ""
+msgstr "가르친 내용으로 시험을 만들거나 코드로 문제를 골라 보세요. 휴대폰이 답안지를 읽고 표시가 불분명한 곳만 멈춰서 확인해요."
 
 #. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1451,7 +1451,7 @@ msgstr "글쓰기 과제도 <em>바로 낼 수 있어요.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "Am9YUq"
 msgid "A story, a letter, news or a poem: what to ask, what to read first and a sheet to print."
-msgstr ""
+msgstr "이야기, 편지, 뉴스, 시 중에서 쓸 것을 정하고, 먼저 읽을 자료와 출력할 학습지를 준비해요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1889,7 +1889,7 @@ msgstr "입학, 급식, 통학도 관리하나요?"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "GaVKCX"
 msgid "Yes. Give every school the same test, and see how each grade is doing in each subject, school by school. Never a student."
-msgstr ""
+msgstr "네. 모든 학교에 같은 시험을 내고, 학생별 결과는 보지 않고 학교별로 각 학년과 과목의 결과를 확인할 수 있어요."
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "keDYg7"
@@ -4541,7 +4541,7 @@ msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
 #: src/components/student/student-writing.tsx
 msgctxt "GoReDj"
 msgid "Writing"
-msgstr ""
+msgstr "쓰기"
 
 #. The day a child comes in late to school.
 #. Over a column of dates.
@@ -5588,7 +5588,7 @@ msgstr "학교에 들어옴"
 #: src/components/history/use-history-words.ts
 msgctxt "-3Izo6"
 msgid "Test kept open longer"
-msgstr ""
+msgstr "시험 기간 연장"
 
 #: src/components/history/use-history-words.ts
 #: src/components/search/search-row.tsx
@@ -5703,7 +5703,7 @@ msgstr "종이 시험 읽음"
 #: src/components/history/use-history-words.ts
 msgctxt "Hd9y38"
 msgid "How a child writes"
-msgstr ""
+msgstr "아이의 글쓰기 단계"
 
 #: src/components/history/use-history-words.ts
 msgctxt "LrenIM"
@@ -5724,7 +5724,7 @@ msgstr "새 학생 반 배정"
 #: src/components/history/use-history-words.ts
 msgctxt "3zqEty"
 msgid "Photo of what a child wrote"
-msgstr ""
+msgstr "아이가 쓴 글 사진"
 
 #. The class's screen at the front of the room.
 #: src/components/history/use-history-words.ts
@@ -5735,7 +5735,7 @@ msgstr "큰 화면에 표시"
 #: src/components/history/use-history-words.ts
 msgctxt "tBOtvq"
 msgid "A child’s writing shown to their family"
-msgstr ""
+msgstr "가정에 공개된 아이의 글"
 
 #: src/components/history/use-history-words.ts
 msgctxt "vl-neI"
@@ -5992,32 +5992,32 @@ msgstr "비공개 기록까지 모두 다운로드"
 #: src/components/history/use-round-history-words.ts
 msgctxt "wSLmPK"
 msgid "Test for many classes being made"
-msgstr ""
+msgstr "여러 반 시험 만드는 중"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "TxwBMI"
 msgid "Test for many classes deleted"
-msgstr ""
+msgstr "여러 반 시험 삭제"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "tn2yC1"
 msgid "Test given to many classes"
-msgstr ""
+msgstr "여러 반에 시험 배부"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "t70avq"
 msgid "Last day of a test moved"
-msgstr ""
+msgstr "시험 마지막 날 변경"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "uSesWV"
 msgid "Test for many classes taken back"
-msgstr ""
+msgstr "여러 반 시험 회수"
 
 #: src/components/history/use-round-history-words.ts
 msgctxt "yug-H1"
 msgid "Answer key of a test reported"
-msgstr ""
+msgstr "시험 정답 신고"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "B1O7Jx"
@@ -6368,7 +6368,7 @@ msgstr "{knows, number}/{tried, number}"
 #: src/components/library/item-questions.tsx
 msgctxt "G72ruz"
 msgid "In the test"
-msgstr ""
+msgstr "시험에 포함됨"
 
 #: src/components/library/item-questions.tsx
 #: src/components/tests/add-question.tsx
@@ -6387,7 +6387,7 @@ msgstr "{subject} 시험"
 #: src/components/library/item-questions.tsx
 msgctxt "X1BDgP"
 msgid "Open {name}"
-msgstr ""
+msgstr "{name} 열기"
 
 #. [button] Opens the plan a class already has. {name} is the class.
 #: src/components/library/item-view.tsx
@@ -6441,7 +6441,7 @@ msgstr "작성 중"
 #: src/components/library/question-shelf.tsx
 msgctxt "z4ShuL"
 msgid "No questions here yet"
-msgstr ""
+msgstr "아직 문제가 없어요"
 
 #. [assessment-count] How many questions a test has.
 #: src/components/library/question-shelf.tsx
@@ -8744,13 +8744,13 @@ msgstr "이전 {share}"
 #: src/components/rounds/round-schools.tsx
 msgctxt "ofuGfT"
 msgid "Schools"
-msgstr ""
+msgstr "학교"
 
 #. What a town's students answer in ordinary lessons, beside the tests it gave.
 #: src/components/results/town-view.tsx
 msgctxt "1ooK0d"
 msgid "Every day"
-msgstr ""
+msgstr "매일"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
@@ -8762,13 +8762,13 @@ msgstr "{share}(이전 {before})"
 #: src/components/results/writing-points.tsx
 msgctxt "sL7k3w"
 msgid "Learning to write"
-msgstr ""
+msgstr "글쓰기 학습 단계"
 
 #. One part of a bar: what share of a grade's students write at this step, the first one the lowest.
 #: src/components/results/writing-points.tsx
 msgctxt "pgm8ni"
 msgid "Step {step, number} of {all, number}: {share}"
-msgstr ""
+msgstr "{all, number}단계 중 {step, number}단계: {share}"
 
 #: src/components/roles/find-person.tsx
 msgctxt "UPIXEb"
@@ -8963,7 +8963,7 @@ msgstr "선생님의 메모"
 #: src/components/roles/use-area-names.ts
 msgctxt "NOXIm6"
 msgid "Tests for many classes"
-msgstr ""
+msgstr "여러 반 시험"
 
 #. What students are given to do.
 #: src/components/roles/use-area-names.ts
@@ -9037,6 +9037,18 @@ msgstr "휴대전화에 이 코드를 입력하세요"
 msgctxt "3HHTur"
 msgid "That code isn’t right, or it’s from another day."
 msgstr "코드가 틀렸거나 다른 날의 코드예요."
+
+#: src/components/room/class-steps.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "다시 듣기"
+
+#: src/components/room/class-steps.tsx
+#: src/components/room/room-cards-screen.tsx
+#: src/components/room/room-screen.tsx
+msgctxt "yvhcdb"
+msgid "Show the answer"
+msgstr "정답 보여 주기"
 
 #: src/components/room/class-steps.tsx
 #: src/components/room/room-screen.tsx
@@ -9146,12 +9158,6 @@ msgctxt "dwXxfI"
 msgid "Save the answers"
 msgstr "답 저장하기"
 
-#: src/components/room/room-cards-screen.tsx
-#: src/components/room/room-screen.tsx
-msgctxt "yvhcdb"
-msgid "Show the answer"
-msgstr "정답 보여 주기"
-
 #. [button] Asks a class more questions.
 #: src/components/room/room-end.tsx
 msgctxt "Lt527-"
@@ -9238,20 +9244,20 @@ msgstr "답한 학생"
 #: src/components/rounds/draft-round.tsx
 msgctxt "fC3O43"
 msgid "Add a test"
-msgstr ""
+msgstr "시험 추가"
 
 #. [button] Gives a test to every class of the grades it's for.
 #: src/components/rounds/draft-round.tsx
 msgctxt "xQr81T"
 msgid "{count, plural, one {Give to # class} other {Give to # classes}}"
-msgstr ""
+msgstr "{count, plural, other {#개 반에 시험 배부}}"
 
 #. [button] Picks a test's first and last day.
 #: src/components/rounds/draft-round.tsx
 #: src/components/rounds/round-days.tsx
 msgctxt "d8EqQY"
 msgid "Days"
-msgstr ""
+msgstr "날짜"
 
 #: src/components/rounds/draft-round.tsx
 #: src/components/settings/contract-view.tsx
@@ -9264,13 +9270,13 @@ msgstr "{count, plural, other {학교 #곳}}"
 #: src/components/rounds/given-round.tsx
 msgctxt "7WAf__"
 msgid "{done, number} of {of, number}"
-msgstr ""
+msgstr "{done, number}/{of, number}"
 
 #. What a test for many classes is called at first. {month} is a whole month's name.
 #: src/components/rounds/new-round.tsx
 msgctxt "E2LwH9"
 msgid "{month} test"
-msgstr ""
+msgstr "{month} 시험"
 
 #. [button] Starts a test for many classes at once.
 #: src/components/rounds/new-round.tsx
@@ -9283,24 +9289,24 @@ msgstr "새 시험"
 #: src/components/rounds/round-menu.tsx
 msgctxt "vijdjx"
 msgid "Move the last day"
-msgstr ""
+msgstr "마지막 날 변경"
 
 #. [button] Takes out every question a test got from the one before it, to pick new ones.
 #: src/components/rounds/round-menu.tsx
 msgctxt "IUgdMO"
 msgid "Start empty"
-msgstr ""
+msgstr "빈 시험으로 시작"
 
 #. Every school of a town.
 #: src/components/rounds/round-schools.tsx
 msgctxt "oYqwXs"
 msgid "All schools"
-msgstr ""
+msgstr "모든 학교"
 
 #: src/components/rounds/round-test.tsx
 msgctxt "y0zaf-"
 msgid "Time limit"
-msgstr ""
+msgstr "시간 제한"
 
 #: src/components/rounds/round-test.tsx
 #: src/components/tests/more-time.tsx
@@ -9320,12 +9326,12 @@ msgstr "시간제한 없음"
 #: src/components/rounds/round-test.tsx
 msgctxt "GejLha"
 msgid "Also in the last test"
-msgstr ""
+msgstr "이전 시험에도 나온 문제"
 
 #: src/components/rounds/round-test.tsx
 msgctxt "6I40bL"
 msgid "{count, plural, one {# class says} other {# classes say}} the answer key is wrong"
-msgstr ""
+msgstr "{count, plural, other {#개 반에서 정답이 잘못됐다고 해요}}"
 
 #: src/components/rounds/round-test.tsx
 #: src/components/tests/test-questions.tsx
@@ -9342,49 +9348,49 @@ msgstr "모두에게 점수 주기"
 #: src/components/rounds/round-tests-list.tsx
 msgctxt "UrL78k"
 msgid "A teacher says one of its answer keys is wrong"
-msgstr ""
+msgstr "선생님이 정답 오류를 알려 왔어요"
 
 #. How many classes finished a test, of all that have it.
 #: src/components/rounds/use-classes-done.ts
 msgctxt "5mCECb"
 msgid "{done, number} of {of, plural, one {# class} other {# classes}}"
-msgstr ""
+msgstr "{done, number}개 반 / 전체 {of, plural, other {#개 반}}"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "Jm_-Ye"
 msgid "It was given already"
-msgstr ""
+msgstr "이미 배부했어요"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "Te0kv_"
 msgid "Pick its days first"
-msgstr ""
+msgstr "먼저 날짜를 정해 주세요"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "3sgnBr"
 msgid "One of its tests has no questions yet"
-msgstr ""
+msgstr "시험 중 아직 문제가 없는 게 있어요"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "OgpwBK"
 msgid "You’re already making another one. Finish or delete it first."
-msgstr ""
+msgstr "이미 다른 시험을 만들고 있어요. 먼저 완료하거나 삭제해 주세요."
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "-dJbu7"
 msgid "Its last day has passed"
-msgstr ""
+msgstr "마지막 날짜가 지났어요"
 
 #: src/components/rounds/use-round-reasons.ts
 msgctxt "6bp8wa"
 msgid "A class already has it"
-msgstr ""
+msgstr "이미 배부된 반이 있어요"
 
 #. To whoever made a test: a teacher says the answer key of one of its questions is wrong.
 #: src/components/rounds/wrong-keys.tsx
 msgctxt "frcnb6"
 msgid "Answer key to check"
-msgstr ""
+msgstr "확인할 정답"
 
 #: src/components/safety/asks.tsx
 msgctxt "khXBwN"
@@ -9739,13 +9745,13 @@ msgstr "수업 계획안, 수업 계획, 지도안, 교안, 내 계획안, 계�
 #: src/components/search/use-page-tasks.ts
 msgctxt "mzWUz4"
 msgid "tests, my tests, exams, quizzes, old tests"
-msgstr ""
+msgstr "시험, 내가 낸 시험, 시험지, 퀴즈, 지난 시험"
 
 #. [search-words] What teachers type to find the questions they can put in a test, by grade, subject and official code. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "EBKCLP"
 msgid "question bank, questions, test bank, item bank, exam questions"
-msgstr ""
+msgstr "문제 은행, 문제, 시험 문제 은행, 문항 은행, 시험 문제"
 
 #. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -11448,9 +11454,9 @@ msgid "Start"
 msgstr "시작"
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.04QFy0"
-msgid "Lessons and plans for your curriculum, from age 8"
-msgstr "교육과정에 맞춘 레슨과 수업 계획안(만 8세부터)"
+msgctxt "prices.2axlTa"
+msgid "Lessons and plans for your curriculum, from age 6"
+msgstr "교육과정에 맞춘 레슨과 수업 계획안(만 6세부터)"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"
@@ -11907,13 +11913,13 @@ msgstr "큰 글씨"
 #: src/components/tests/fix-key.tsx
 msgctxt "3EPBQX"
 msgid "Tell them"
-msgstr ""
+msgstr "정답 알려 주기"
 
 #. [button] Goes back to the first questions.
 #: src/components/tests/found-topics.tsx
 msgctxt "_GCoTA"
 msgid "Clear"
-msgstr ""
+msgstr "초기화"
 
 #: src/components/tests/give-again.tsx
 #: src/components/tests/test-results.tsx
@@ -11931,7 +11937,7 @@ msgstr "{name} 학생들이 이미 아는 내용"
 #: src/components/tests/test-results.tsx
 msgctxt "2RTdum"
 msgid "Keep it open"
-msgstr ""
+msgstr "계속 열어 두기"
 
 #: src/components/tests/key-sheet.tsx
 msgctxt "fuUo0s"
@@ -12049,7 +12055,7 @@ msgstr "{title}: 정답"
 #: src/components/tests/skill-heading.tsx
 msgctxt "BHcX0A"
 msgid "Other questions"
-msgstr ""
+msgstr "기타 문제"
 
 #. An answer that isn't right.
 #: src/components/tests/student-test.tsx
@@ -12097,7 +12103,7 @@ msgstr "정답이 잘못되어 모두 점수를 받았어요."
 #: src/components/tests/test-questions.tsx
 msgctxt "Z3uBMr"
 msgid "You said its answer key is wrong."
-msgstr ""
+msgstr "정답이 잘못됐다고 알려 주셨어요."
 
 #: src/components/tests/test-questions.tsx
 msgctxt "HwTPfT"
@@ -12216,7 +12222,7 @@ msgstr "열림"
 #: src/components/tests/test-when.tsx
 msgctxt "r_2_W1"
 msgid "Only one day"
-msgstr ""
+msgstr "하루만"
 
 #. The time a test closes.
 #: src/components/tests/test-when.tsx
@@ -12228,7 +12234,7 @@ msgstr "닫힘"
 #: src/components/tests/test-when.tsx
 msgctxt "3oVBWO"
 msgid "Several days"
-msgstr ""
+msgstr "며칠 동안"
 
 #: src/components/tests/test-when.tsx
 #: src/components/work/give-choices.tsx
@@ -12286,7 +12292,7 @@ msgstr "카드는 선택지가 4개 이하인 문제에, 최대 {most, number}�
 #: src/components/tests/use-test-reasons.ts
 msgctxt "CkJgVC"
 msgid "Some students can still take it"
-msgstr ""
+msgstr "아직 응시할 수 있는 학생이 있어요"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "f0YH1R"
@@ -12307,7 +12313,7 @@ msgstr "이미 반영됐어요"
 #: src/components/tests/use-test-reasons.ts
 msgctxt "iroDZI"
 msgid "Only whoever made this test can change it"
-msgstr ""
+msgstr "이 시험을 만든 사람만 변경할 수 있어요"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "jRrxDu"
@@ -12322,12 +12328,12 @@ msgstr "다른 유형의 시험 답안지예요"
 #: src/components/tests/use-test-reasons.ts
 msgctxt "XXq1jU"
 msgid "Pick a day within the test’s dates"
-msgstr ""
+msgstr "시험 기간에 해당하는 날짜를 선택해 주세요"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "amlTQU"
 msgid "Its results went out, so it stays closed"
-msgstr ""
+msgstr "결과가 공개되어 계속 닫혀 있어요"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "ibHFK8"
@@ -12630,7 +12636,7 @@ msgstr "{name}님의 마지막 날 뒤에 들어왔어요"
 #: src/components/today/use-round-test-lines.ts
 msgctxt "pJa5zf"
 msgid "Choose how"
-msgstr ""
+msgstr "방법 선택"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "L6O_xy"
@@ -13008,25 +13014,25 @@ msgstr "이런 파일은 제출할 수 없어요"
 #: src/components/writing/class-levels.tsx
 msgctxt "pyNSUt"
 msgid "{count, plural, one {# student} other {# students}}: {step}"
-msgstr ""
+msgstr "{count, plural, other {#명 학생}}: {step}"
 
 #. Each family can now see the page their own child wrote.
 #: src/components/writing/class-stages.tsx
 msgctxt "Bds0Q3"
 msgid "Their families can see it"
-msgstr ""
+msgstr "가정에서 볼 수 있어요"
 
 #. [button] Lets each child's own family see the page they wrote, with what they can do now.
 #: src/components/writing/class-stages.tsx
 msgctxt "_i8wsn"
 msgid "Let families see it"
-msgstr ""
+msgstr "가정에 공개하기"
 
 #. Beside the children whose writing nobody checked so far.
 #: src/components/writing/class-stages.tsx
 msgctxt "cELc_F"
 msgid "Not checked yet"
-msgstr ""
+msgstr "아직 확인하지 않음"
 
 #. Beside a point of a rubric the teacher left out, when they try to send a text graded on the others.
 #: src/components/writing/level-bars.tsx
@@ -13061,7 +13067,7 @@ msgstr "다시 읽어 보고, 사진에서 잘못 읽은 부분을 고치세요"
 #: src/components/writing/point-heading.tsx
 msgctxt "Wa-4-X"
 msgid "{count, plural, one {# moved up} other {# moved up}}"
-msgstr ""
+msgstr "{count, plural, other {#명 향상}}"
 
 #. Why a text got what it got for one point, in words its student reads.
 #: src/components/writing/point-row.tsx
@@ -13135,19 +13141,19 @@ msgstr "평가 항목 추가"
 #: src/components/writing/stage-check.tsx
 msgctxt "tbEVhU"
 msgid "Most like"
-msgstr ""
+msgstr "가장 비슷한 모습"
 
 #. Over the faces of a class: the teacher taps whose page is in front of them.
 #: src/components/writing/stage-check.tsx
 msgctxt "X6IXjC"
 msgid "Whose page?"
-msgstr ""
+msgstr "누구의 글인가요?"
 
 #. [button] A teacher takes a photo of the page a child wrote.
 #: src/components/writing/stage-check.tsx
 msgctxt "moLw6e"
 msgid "Photo of the page"
-msgstr ""
+msgstr "글 사진 찍기"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx
@@ -13190,13 +13196,13 @@ msgstr "{title} 바꾸기"
 #: src/components/writing/use-kind-names.ts
 msgctxt "95E6Nl"
 msgid "Letter"
-msgstr ""
+msgstr "편지"
 
 #. [noun] A piece of news a student writes, such as for the school's paper.
 #: src/components/writing/use-kind-names.ts
 msgctxt "NZyhSX"
 msgid "News"
-msgstr ""
+msgstr "기사"
 
 #. [noun] A text that argues for something.
 #: src/components/writing/use-kind-names.ts
@@ -13208,7 +13214,7 @@ msgstr "주장하는 글"
 #: src/components/writing/use-kind-names.ts
 msgctxt "5zPxTm"
 msgid "Poem"
-msgstr ""
+msgstr "시"
 
 #. [noun] A text that explains something, such as a lab report.
 #: src/components/writing/use-kind-names.ts
@@ -13226,25 +13232,25 @@ msgstr "이야기"
 #: src/components/writing/use-stage-check.ts
 msgctxt "ofO2jy"
 msgid "{name}’s photo wasn’t saved. Take it again."
-msgstr ""
+msgstr "{name} 학생의 사진이 저장되지 않았어요. 다시 찍어 주세요."
 
 #. A student whose writing went further since the last time.
 #: src/components/writing/writer-face.tsx
 msgctxt "BBDm9K"
 msgid "{name}, moved up"
-msgstr ""
+msgstr "{name} 학생, 향상됨"
 
 #. A switch: whether a child's family can see the page they wrote, with what they can do now.
 #: src/components/writing/writing-road.tsx
 msgctxt "NDVcw3"
 msgid "Their family can see it"
-msgstr ""
+msgstr "가정에서 볼 수 있어요"
 
 #. One check of how a child writes: its day and the stage.
 #: src/components/writing/writing-road.tsx
 msgctxt "ZudMPW"
 msgid "{day}: {stage}"
-msgstr ""
+msgstr "{day}: {stage}"
 
 #. A fact about a student's text: a long piece was pasted at {time}.
 #: src/components/writing/writing-to-read.tsx
