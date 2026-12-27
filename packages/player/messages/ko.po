@@ -769,6 +769,11 @@ msgctxt "s0_POV"
 msgid "These notes don’t fit in one hand shape on the guitar."
 msgstr "이 음들은 기타에서 한 번에 짚을 수 없어요."
 
+#: src/activities/keyboard-fretboard/heard-sound.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "소리 재생하기"
+
 #: src/activities/keyboard-fretboard/keyboard-fretboard-explain.tsx
 msgctxt "Mvul-E"
 msgid "One way to play the answer"
@@ -805,12 +810,6 @@ msgstr "피아노 건반"
 msgctxt "Pofn38"
 msgid "Play it"
 msgstr "연주하기"
-
-#: src/activities/keyboard-fretboard/shown-guitar.tsx
-#: src/activities/keyboard-fretboard/shown-piano.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "소리 재생하기"
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"

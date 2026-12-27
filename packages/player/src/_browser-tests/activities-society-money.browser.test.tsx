@@ -12,6 +12,7 @@ import {
   focusOn,
   openActivity,
   openActivityToResume,
+  placeTimelineEvents,
   press,
   pressOnSlider,
 } from "../_test-utils/activity-player";
@@ -45,16 +46,10 @@ function timelineMarks(result: "check" | "x") {
 describe("money and society activities", () => {
   it("timeline: with a question, every event goes to its date before the question", async () => {
     openActivity({ content: timelineQuestion, template: "timeline" });
-    const event = page.getByRole("slider", { name: "Moon landing" });
 
     await expect.element(page.getByText("Cleopatra lived closer")).not.toBeInTheDocument();
 
-    await focusOn(event);
-    await press("End");
-    await putItHere().click();
-    await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
-    await press("ArrowDown", 9);
-    await putItHere().click();
+    await placeTimelineEvents(() => putItHere().click());
 
     await page.getByRole("radio", { name: /The Moon landing/u }).click();
     await checkActivity();
@@ -132,13 +127,7 @@ describe("money and society activities with a keyboard only", () => {
 
   it("timeline", async () => {
     openActivity({ template: "timeline" });
-    await focusOn(page.getByRole("slider", { name: "Moon landing" }));
-    await press("End");
-    await press("Enter");
-
-    await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
-    await press("ArrowDown", 9);
-    await press("Enter");
+    await placeTimelineEvents(() => press("Enter"));
     await expectVerdict("Correct!");
   });
 
@@ -219,12 +208,7 @@ describe("money and society activities reopened from their saved answer", () => 
 
   it("timeline: every event is at its date on return", async () => {
     const { reopenSaved } = openActivityToResume(fixtures.timeline);
-    await focusOn(page.getByRole("slider", { name: "Moon landing" }));
-    await press("End");
-    await putItHere().click();
-    await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
-    await press("ArrowDown", 9);
-    await putItHere().click();
+    await placeTimelineEvents(() => putItHere().click());
     await expectVerdict("Correct!");
     await reopenSaved();
 

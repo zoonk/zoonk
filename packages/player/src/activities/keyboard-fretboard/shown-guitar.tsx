@@ -2,17 +2,15 @@
 
 import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useExtracted } from "next-intl";
-import { TryResult } from "../../lesson/feedback/try-result";
-import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { ActivitySoundButton, ActivitySoundNote } from "../_components/activity-sound-button";
+import { ActivityCanvas } from "../_components/activity-canvas";
 import { FRETBOARD_SPAN, GuitarFretboard } from "../_components/guitar-fretboard";
-import { ListenAction, ListenAgain } from "../_components/listen-action";
 import { type GuitarVoicing } from "../_utils/guitar-voicing";
 import { type SoundEvent, oneByOne } from "../_utils/sound-events";
 import { useFretboardLabels } from "../_utils/use-fretboard-labels";
 import { useHeardNotes } from "../_utils/use-heard-notes";
 import { useInstrument } from "../_utils/use-instrument";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { HeardSound } from "./heard-sound";
 import {
   NO_STRINGS,
   fretOf,
@@ -95,25 +93,16 @@ export function ShownGuitar({ content: { fields }, labelId, phase, preview = fal
         voicing={shapeNow({ heard, isPreview: preview, isTune, sound, voicing })}
       />
 
-      {phase === "explore" && (
-        <ActivitySoundButton onPlay={listen}>{t("Play the sound")}</ActivitySoundButton>
-      )}
-
-      <ActivitySoundNote status={guitar.status} />
-      <ActivityTextAlternative>
-        {t("A guitar neck. Playing: {notes}.", { notes })}
-      </ActivityTextAlternative>
-
-      {preview && heard.isDone && (
-        <TryResult
-          line={name === notes ? null : notes}
-          onReplay={listen}
-          tone="neutral"
-          word={name}
-        />
-      )}
-      {preview && !heard.isDone && <ListenAction busy={heard.isPlaying} onPress={listen} />}
-      {!preview && phase === "answering" && <ListenAgain onPress={listen} />}
+      <HeardSound
+        heard={heard}
+        listen={listen}
+        name={name}
+        notes={notes}
+        phase={phase}
+        preview={preview}
+        shown={t("A guitar neck. Playing: {notes}.", { notes })}
+        status={guitar.status}
+      />
     </ActivityCanvas>
   );
 }

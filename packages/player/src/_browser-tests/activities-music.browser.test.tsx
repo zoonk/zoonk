@@ -15,6 +15,7 @@ import {
   openActivity,
   openActivityToResume,
   press,
+  startTapping,
 } from "../_test-utils/activity-player";
 import { chooseScreenOption } from "../_test-utils/screen-options";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
@@ -291,11 +292,7 @@ describe("music activities", () => {
 
   it("rhythm: tapping on the beats is right", { timeout: REAL_TIME_TEST_TIMEOUT_MS }, async () => {
     openActivities({ contents: [QUICK_RHYTHM] });
-    await page.getByRole("button", { name: "Start tapping" }).click();
-
-    await expect
-      .element(page.getByRole("button", { name: /Get ready…|Tap here/u }))
-      .toHaveAttribute("aria-disabled", "false");
+    await startTapping();
 
     tapRhythm();
 

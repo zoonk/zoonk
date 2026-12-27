@@ -769,6 +769,11 @@ msgctxt "s0_POV"
 msgid "These notes don’t fit in one hand shape on the guitar."
 msgstr "Diese Töne lassen sich auf der Gitarre nicht mit einem einzigen Griff spielen."
 
+#: src/activities/keyboard-fretboard/heard-sound.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "Ton abspielen"
+
 #: src/activities/keyboard-fretboard/keyboard-fretboard-explain.tsx
 msgctxt "Mvul-E"
 msgid "One way to play the answer"
@@ -805,12 +810,6 @@ msgstr "Klaviertasten"
 msgctxt "Pofn38"
 msgid "Play it"
 msgstr "Abspielen"
-
-#: src/activities/keyboard-fretboard/shown-guitar.tsx
-#: src/activities/keyboard-fretboard/shown-piano.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "Ton abspielen"
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
