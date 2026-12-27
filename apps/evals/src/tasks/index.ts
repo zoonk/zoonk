@@ -61,6 +61,7 @@ import { goalConnectionsTask } from "./goal-connections/task";
 import { goalOpeningTask } from "./goal-opening/task";
 import { goalSpecificityTask } from "./goal-specificity/task";
 import { goalTutorNewGoalTask } from "./goal-tutor-new-goal/task";
+import { goalTutorSearchWordsTask } from "./goal-tutor-search-words/task";
 import { goalTutorSearchTask } from "./goal-tutor-search/task";
 import { goalTutorTask } from "./goal-tutor/task";
 import { gradeEssayTask } from "./grade-essay/task";
@@ -99,6 +100,7 @@ import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
+import { matchClipReadingTask } from "./match-clip-reading/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -313,6 +315,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       questionGeneralityTask,
       goalTutorTask,
       goalTutorSearchTask,
+      goalTutorSearchWordsTask,
       goalTutorNewGoalTask,
     ],
   },
@@ -357,6 +360,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkWordPronunciationTask,
       checkClipEndingTask,
       checkClipReadingTask,
+      matchClipReadingTask,
       conversationScenarioTask,
       speakingMockScenarioTask,
       examSpeakingCardTask,

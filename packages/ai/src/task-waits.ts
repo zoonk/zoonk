@@ -68,6 +68,7 @@ export const TASK_WAITS = {
   "goal-tutor": "learner",
   "goal-tutor-new-goal": "learner",
   "goal-tutor-search": "learner",
+  "goal-tutor-search-words": "learner",
   "grade-essay": "learner",
   "grade-reply": "learner",
   "grade-typed-answer": "learner",
@@ -106,6 +107,7 @@ export const TASK_WAITS = {
   "live-conversation": "learner",
   /** `understand-brand-need` and the library judge, matching one request after another. */
   "match-brand-problems": "learner",
+  "match-clip-reading": "soon",
   "member-coverage": "learner",
   "memory-extraction": "soon",
   "memory-gate": "later",

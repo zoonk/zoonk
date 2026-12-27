@@ -138,7 +138,7 @@ export async function listLessonSilentAudio({
     db.query.words.findMany({
       columns: { ...select.columns, ...readingSelect.columns, word: true },
       where: { ...voiceable, id: { in: [...wordIds] } },
-      with: { ...select.with, ...readingSelect.with },
+      with: select.with,
     }),
     db.query.sentences.findMany({
       columns: { ...select.columns, sentence: true },
@@ -160,7 +160,7 @@ export async function findSilentAudio({ id, kind }: SilentAudio): Promise<Silent
           .findFirst({
             columns: { ...select.columns, ...readingSelect.columns, word: true },
             where,
-            with: { ...select.with, ...readingSelect.with },
+            with: select.with,
           })
           .then((word) => (word ? toWordRow(word) : null))
       : await db.query.sentences

@@ -1,6 +1,6 @@
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { logWarning } from "@zoonk/utils/logger";
-import { StreamProviderError, streamText, tool } from "ai";
+import { StreamProviderError, simulateReadableStream, streamText, tool } from "ai";
 import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -74,8 +74,8 @@ function overloaded() {
   };
 }
 
-function modelOverloadedOnce() {
-  const answered = {
+function answered() {
+  return {
     stream: convertArrayToReadableStream([
       { id: "answer", type: "text-start" as const },
       { delta: "Hello", id: "answer", type: "text-delta" as const },
@@ -87,8 +87,32 @@ function modelOverloadedOnce() {
       },
     ]),
   };
+}
 
-  return new MockLanguageModelV4({ doStream: [overloaded(), answered] });
+/** OpenAI's false flag, sent after the response has started. */
+function flagged(words = "") {
+  return {
+    stream: simulateReadableStream({
+      chunkDelayInMs: 10,
+      chunks: [
+        ...(words
+          ? [
+              { id: "answer", type: "text-start" as const },
+              { delta: words, id: "answer", type: "text-delta" as const },
+            ]
+          : []),
+        {
+          error: { code: "invalid_prompt", message: "Your prompt was flagged", status: 400 },
+          type: "error" as const,
+        },
+        {
+          finishReason: { raw: undefined, unified: "error" as const },
+          type: "finish" as const,
+          usage: USAGE,
+        },
+      ],
+    }),
+  };
 }
 
 async function readToEnd(stream: { fullStream: AsyncIterable<{ type: string }> }) {
@@ -128,13 +152,39 @@ describe(createAnswerStream, () => {
     vi.useFakeTimers();
     const reports = recordFailureReports();
     const answer = createAnswerStream({ task: "goal-tutor" });
-    const stream = streamText({ ...answer.options, model: modelOverloadedOnce(), prompt: "Hi" });
-    const text = stream.text;
+    const model = new MockLanguageModelV4({ doStream: [overloaded(), answered()] });
+    const text = streamText({ ...answer.options, model, prompt: "Hi" }).text;
 
     await vi.runAllTimersAsync();
 
     await expect(text).resolves.toBe("Hello");
     expect(reports).toStrictEqual([]);
+  });
+
+  it("answers a question the provider wrongly flagged before its first word", async () => {
+    vi.useFakeTimers();
+    const model = new MockLanguageModelV4({ doStream: [flagged(), answered()] });
+    const answer = createAnswerStream({ task: "goal-tutor" });
+    const text = streamText({ ...answer.options, model, prompt: "Hi" }).text;
+
+    await vi.runAllTimersAsync();
+
+    await expect(text).resolves.toBe("Hello");
+  });
+
+  it.each([
+    { calls: 2, name: "a question flagged twice", streams: [flagged(), flagged(), answered()] },
+    { calls: 1, name: "an answer whose words already show", streams: [flagged("Hel"), answered()] },
+  ])("doesn't ask again after $name", async ({ calls, streams }) => {
+    vi.useFakeTimers();
+    const model = new MockLanguageModelV4({ doStream: streams });
+    const answer = createAnswerStream({ task: "goal-tutor" });
+    const parts = readToEnd(streamText({ ...answer.options, model, prompt: "Hi" }));
+
+    await vi.runAllTimersAsync();
+    await parts;
+
+    expect(model.doStreamCalls).toHaveLength(calls);
   });
 
   it("stops asking an overloaded provider after the SDK's own retries", async () => {

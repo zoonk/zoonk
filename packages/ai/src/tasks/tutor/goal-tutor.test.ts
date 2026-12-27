@@ -34,6 +34,7 @@ vi.mock("./goal-tutor-mock.prompt.md", () => ({ default: "Read the mock's result
 vi.mock("./goal-tutor-subject.prompt.md", () => ({ default: "Read the subject." }));
 vi.mock("./goal-tutor-item.prompt.md", () => ({ default: "Read the question." }));
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
+vi.mock("./goal-tutor-search-words.prompt.md", () => ({ default: "Is {{WORD}} personal?" }));
 
 vi.mock("./goal-tutor-search", () => ({
   decideFirstStep: vi.fn(async () => ({ newGoal: false, search: false })),

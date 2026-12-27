@@ -922,6 +922,7 @@
     "./milestones/milestone-rules": "./src/milestones/milestone-rules.ts",
     "./mind-maps/change-own-mind-maps": "./src/mind-maps/change-own-mind-maps.ts",
     "./mind-maps/chapter-mind-map-generation": "./src/mind-maps/chapter-mind-map-generation.ts",
+    "./mind-maps/example-mind-map": "./src/mind-maps/example-mind-map.ts",
     "./mind-maps/get-chapter-mind-map": "./src/mind-maps/get-chapter-mind-map.ts",
     "./mind-maps/get-chapter-mind-map-status": "./src/mind-maps/get-chapter-mind-map-status.ts",
     "./mind-maps/lesson-maps-contract": "./src/mind-maps/lesson-maps-contract.ts",
