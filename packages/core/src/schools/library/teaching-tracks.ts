@@ -47,6 +47,12 @@ export function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
   );
 }
 
+/** The classes somebody plans for at one school, each grade of one on its own. */
+export async function readTracks(schoolId: string): Promise<SchoolAnswer<TeachingTrack[]>> {
+  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId });
+  return answer.status === "ready" ? { data: answer.data.tracks, status: "ready" } : answer;
+}
+
 /** What a class's curriculum asks of it, in order. */
 export async function listTrackItems(track: TeachingTrack): Promise<ListedItem[]> {
   const { curriculum, gradeKey, schoolId, subjectKey } = track;

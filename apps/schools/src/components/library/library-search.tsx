@@ -2,11 +2,8 @@
 
 import { getLibraryPath } from "@/lib/school-paths";
 import { useTypedQuery } from "@/lib/use-typed-query";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { Spinner } from "@zoonk/ui/components/spinner";
-import { SearchIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { useRef } from "react";
+import { TopicBox } from "./topic-box";
 
 const PAUSE_MS = 150;
 
@@ -19,7 +16,6 @@ function listFound(area: HTMLElement): HTMLElement[] {
  * Enter opens the first one, and the words stay in the address so going back finds them.
  */
 export function LibrarySearch({ children, find }: { children: React.ReactNode; find: string }) {
-  const t = useExtracted();
   const area = useRef<HTMLDivElement>(null);
 
   const { isPending, type, typed } = useTypedQuery({
@@ -27,8 +23,6 @@ export function LibrarySearch({ children, find }: { children: React.ReactNode; f
     pauseMs: PAUSE_MS,
     query: find,
   });
-
-  const label = t("Type a code or a topic");
 
   const move = (event: React.KeyboardEvent, by: -1 | 1) => {
     const found = area.current ? listFound(area.current) : [];
@@ -60,34 +54,19 @@ export function LibrarySearch({ children, find }: { children: React.ReactNode; f
       }}
       ref={area}
     >
-      <InputGroup className="bg-card h-14 rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] sm:h-16">
-        <InputGroupAddon className="ps-4 sm:ps-5">
-          {isPending ? (
-            <Spinner aria-hidden="true" className="size-5" />
-          ) : (
-            <SearchIcon aria-hidden="true" className="size-5" />
-          )}
-        </InputGroupAddon>
-        <InputGroupInput
-          aria-label={label}
-          autoCapitalize="none"
-          autoComplete="off"
-          autoCorrect="off"
-          className="text-lg sm:text-xl"
-          enterKeyHint="search"
-          onChange={(event) => type(event.target.value)}
-          onKeyDown={(event) => {
-            // What's listed answers the words that are there, never the ones before them.
-            if (event.key === "Enter" && !isPending && typed.trim() === find && area.current) {
-              listFound(area.current)[0]?.click();
-            }
-          }}
-          placeholder={t("Type a code or a topic…")}
-          spellCheck={false}
-          type="search"
-          value={typed}
-        />
-      </InputGroup>
+      <TopicBox
+        className="bg-card h-14 rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] sm:h-16"
+        inputClassName="text-lg sm:text-xl"
+        isPending={isPending}
+        onEnter={() => {
+          // What's listed answers the words that are there, never the ones before them.
+          if (!isPending && typed.trim() === find && area.current) {
+            listFound(area.current)[0]?.click();
+          }
+        }}
+        onType={type}
+        typed={typed}
+      />
       <div aria-busy={isPending} data-found="">
         {children}
       </div>

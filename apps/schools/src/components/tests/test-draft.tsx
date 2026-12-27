@@ -146,7 +146,6 @@ export function TestDraft({
     exam,
     isFirst,
     isForAll,
-    languages,
     minutes,
     offersCards,
     questions,
@@ -160,8 +159,6 @@ export function TestDraft({
 
   const isReady =
     questions.length > 0 && isGoodWhen({ hasHours: isOnScreens, today: test.firstDay, when });
-
-  const language = questions[0]?.language ?? languages[0] ?? "en";
 
   const give = () =>
     change(() => giveTestAction({ assignmentId, when: toSentWhen(when) }), {
@@ -236,13 +233,7 @@ export function TestDraft({
           )}
         </div>
       </div>
-      {isAdding && (
-        <AddQuestion
-          assignmentId={assignmentId}
-          language={language}
-          onClose={() => setIsAdding(false)}
-        />
-      )}
+      {isAdding && <AddQuestion assignmentId={assignmentId} onClose={() => setIsAdding(false)} />}
     </PlaceChildPage>
   );
 }
