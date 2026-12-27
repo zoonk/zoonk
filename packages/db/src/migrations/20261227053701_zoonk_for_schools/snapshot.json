@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "24aa433c-0dae-4c04-9380-3441474d2214",
+  "id": "14168095-2a92-4857-a943-6a0000e3451e",
   "prevIds": ["437ab18c-1ae9-4516-b885-a5122c60ccfa"],
   "footprints": [
     {
@@ -7735,6 +7735,22 @@
         "notNull": true,
         "dimensions": 1,
         "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "grade_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
         "generated": null,
         "identity": null,
         "entityType": "columns"
