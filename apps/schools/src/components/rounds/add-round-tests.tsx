@@ -63,7 +63,7 @@ export function AddRoundTests({
 
   return (
     <FormSheet
-      action={t({ description: "[button] Puts tests in a list.", message: "Add" })}
+      action={t("Add")}
       busy={pending}
       canSave={gradeKeys.length > 0}
       onClose={onClose}
