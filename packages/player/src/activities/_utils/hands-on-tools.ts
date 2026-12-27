@@ -5,6 +5,9 @@ import {
   type ActivityTemplateId,
 } from "@zoonk/core/library/activities/activity-templates";
 
+/** The lesson's screens, by id. */
+type LessonSteps = Readonly<Record<string, PlayableLibraryStep>>;
+
 /**
  * The tools a lesson outside languages practices with. Nothing a learner tries on one counts
  * against them: a try that doesn't work stays on the tool, says what to change and is never sent.
@@ -40,13 +43,34 @@ const SHOWN_FIRST: ReadonlySet<ActivityTemplateId> = new Set<ActivityTemplateId>
   "rhythmTapper",
 ]);
 
+/** A tune or a rhythm is another one on each try, so hearing the lesson's own isn't hearing it. */
+const NEW_EACH_TIME: ReadonlySet<ActivityTemplateId> = new Set<ActivityTemplateId>([
+  "notationPlayer",
+  "rhythmTapper",
+]);
+
+/** Whether a screen of the lesson's own already has this tool do its thing for the learner to watch. */
+function isShownByLesson(template: ActivityTemplateId, steps: LessonSteps): boolean {
+  return Object.values(steps).some(
+    (step) =>
+      step.kind === "explanation" &&
+      step.content.drawn?.kind === "tool" &&
+      step.content.explore?.template === template,
+  );
+}
+
 /**
  * Whether the learner first watches or hears the tool do something (a program run, a chord sound).
- * With nothing to show, a screen before the work would only say the same thing twice.
+ * With nothing to show, or once the lesson showed it, a screen before the work would only say the
+ * same thing twice.
  */
-export function isShownFirst(content: ActivityStepContent): boolean {
+export function isShownFirst(content: ActivityStepContent, steps: LessonSteps): boolean {
   if (!isHandsOn(content)) {
     return content.practice !== undefined;
+  }
+
+  if (!NEW_EACH_TIME.has(content.template) && isShownByLesson(content.template, steps)) {
+    return false;
   }
 
   if (content.template === "chartReader") {
@@ -82,7 +106,7 @@ export function asksItsQuestion(content: ActivityStepContent): boolean {
 }
 
 /** What the learner has to know to do the work, over the line that asks for it. */
-export function getProblem(content: ActivityStepContent): string | undefined {
+export function getProblem(content: ActivityStepContent, steps: LessonSteps): string | undefined {
   if (content.template === "findError") {
     return content.fields.problem;
   }
@@ -95,7 +119,7 @@ export function getProblem(content: ActivityStepContent): string | undefined {
     return content.fields.situation;
   }
 
-  return isShownFirst(content) ? undefined : content.practice?.bridge.text;
+  return isShownFirst(content, steps) ? undefined : content.practice?.bridge.text;
 }
 
 /**

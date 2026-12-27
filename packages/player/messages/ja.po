@@ -1723,6 +1723,12 @@ msgctxt "jgONWf"
 msgid "Recording is unavailable right now."
 msgstr "現在、録音できません。"
 
+#: src/activities/sql-playground/shown-query.tsx
+#: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "qj71j1"
+msgid "Query"
+msgstr "クエリ"
+
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
@@ -1737,11 +1743,6 @@ msgstr "列を減らすか、列名を短くしてください。"
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "クエリの実行時間が{seconds}秒を超えたため停止しました。"
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "qj71j1"
-msgid "Query"
-msgstr "クエリ"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "fv34i9"

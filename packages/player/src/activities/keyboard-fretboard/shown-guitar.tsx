@@ -58,7 +58,13 @@ function shapeNow({
 }
 
 /** The strings of a shape one after another, each showing as it sounds: to watch, or to answer about. */
-export function ShownGuitar({ content: { fields }, labelId, phase, preview = false }: Props) {
+export function ShownGuitar({
+  content: { fields },
+  labelId,
+  phase,
+  preview = false,
+  shown: words,
+}: Props) {
   const t = useExtracted();
   const guitar = useInstrument("guitar");
   const shown = preview ? (fields.start ?? fields.target) : fields.target;
@@ -100,7 +106,8 @@ export function ShownGuitar({ content: { fields }, labelId, phase, preview = fal
         notes={notes}
         phase={phase}
         preview={preview}
-        shown={t("A guitar neck. Playing: {notes}.", { notes })}
+        alternative={t("A guitar neck. Playing: {notes}.", { notes })}
+        shown={words}
         status={guitar.status}
       />
     </ActivityCanvas>

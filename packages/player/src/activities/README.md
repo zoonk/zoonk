@@ -38,7 +38,7 @@ The player keys each screen by its step and round (`use-kept-screens.ts`), so a 
 
 The tools the learner works with their hands (`isHandsOn` in `_utils/hands-on-tools.ts`) have their own rhythm inside a practice:
 
-- **Watch, then do.** `isShownFirst` says which have something to show: the canvas draws once with `preview`, plays it from the bar and says what happened with `TryResult`. The others open on the work, with the problem (`getProblem`) over the bold line.
+- **Watch, then do.** `isShownFirst` says which have something to show: the canvas draws once with `preview`, plays it from the bar and says what happened with `TryResult`. The others open on the work, with the problem (`getProblem`) over the bold line, and so does a tool a screen of the lesson already showed (`drawn.kind` `tool`), except a tune or a rhythm, which is new each time. On that screen the canvas gets `shown`: the lesson's own words for the bar, said once it has finished (`ShownResult`).
 - **The canvas owns the bar.** `ActivityBarAction` puts the tool's action where Check would be (Run, "Play it"), `ListenAction` and `ListenAgain` its sound, and `useCheckWhenAnswered` sends the answer once it's whole. `answersOnTouch` tools have no action: one touch answers.
 - **A miss is a try** (`isMissedTry`): the lesson stays in `answering` and gives the canvas `missed`, and nothing is sent or scored. A tool that finds the miss itself (a run, a step tapped too early) never hands it to the lesson. Either way `TryResult` says why and what to change; a renderer whose own words say it registers `saysMiss`.
 - `ToolHand` shows once, before the first touch, what is touched and how. It never rests on the answer.

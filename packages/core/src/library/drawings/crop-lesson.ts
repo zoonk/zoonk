@@ -5,8 +5,8 @@ import { statesOf } from "./check-drawn-lesson";
 import { toLook, toPart } from "./crop-drawing";
 import { type DrawingArea } from "./drawing-contract";
 import { findPictures } from "./drawing-pictures";
+import { type LessonRun } from "./lesson-run";
 import { type MadeDrawing } from "./make-drawing";
-import { type WritingRun } from "./make-drawn-lesson";
 import { type PackedDrawing, packDrawing } from "./pack-drawing";
 import { type Stage, withStage } from "./page/open-stage";
 import {
@@ -120,7 +120,7 @@ export async function cropLesson({
   before?: DrawingParts | null;
   drawing: MadeDrawing;
   lesson: DrawnLesson;
-  run: WritingRun;
+  run: LessonRun;
 }): Promise<DrawingParts | null> {
   const { icons } = await recordDrawing(program);
   const { load } = await findPictures(icons);

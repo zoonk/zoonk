@@ -131,16 +131,23 @@ export const notationPlayerTemplate = defineActivityTemplate({
         ],
 });
 
+/** A rhythm as it sounds, whether it's tapped or only heard. */
+const heardRhythm = {
+  pattern: z
+    .string()
+    .min(MIN_PATTERN_STEPS)
+    .max(MAX_PATTERN_STEPS)
+    .regex(/^[.x]+$/u),
+  stepsPerBeat: z.number().int().min(1).max(MAX_STEPS_PER_BEAT),
+  tempo: z.number().int().min(MIN_TEMPO).max(MAX_TEMPO),
+};
+
+export const heardRhythmSchema = z.object(heardRhythm).strict();
+
 const rhythmFields = z
   .object({
-    pattern: z
-      .string()
-      .min(MIN_PATTERN_STEPS)
-      .max(MAX_PATTERN_STEPS)
-      .regex(/^[.x]+$/u),
+    ...heardRhythm,
     rounds: z.number().int().min(1).max(MAX_ROUNDS),
-    stepsPerBeat: z.number().int().min(1).max(MAX_STEPS_PER_BEAT),
-    tempo: z.number().int().min(MIN_TEMPO).max(MAX_TEMPO),
     toleranceMs: z.number().int().min(MIN_TOLERANCE_MS).max(MAX_TOLERANCE_MS),
   })
   .strict();

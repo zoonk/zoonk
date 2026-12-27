@@ -22,8 +22,8 @@ export function OrientationStrip({ step }: { step: PlayableLibraryStep }) {
   }
 
   return (
-    <PlayerContentFrame // In a phone's browser a lesson's drawing and its words come first.
-      className={cn("pt-4", lesson.drawing && "[@media(height<50rem)]:hidden")}
+    <PlayerContentFrame // In a phone's browser what a lesson draws or runs and its words come first.
+      className={cn("pt-4", (lesson.drawing ?? lesson.icons) && "[@media(height<50rem)]:hidden")}
     >
       <div
         className="border-border @container/strip flex items-center gap-3 border-b pb-3"

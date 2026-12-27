@@ -23,7 +23,13 @@ const NO_MARKS: ReadonlyMap<number, NoteMarkKind> = new Map();
 type Props = ActivityRendererProps<"keyboardFretboard">;
 
 /** A sound to hear while its keys light one by one: to watch, to answer about or to explain. */
-export function ShownPiano({ content: { fields }, labelId, phase, preview = false }: Props) {
+export function ShownPiano({
+  content: { fields },
+  labelId,
+  phase,
+  preview = false,
+  shown: words,
+}: Props) {
   const t = useExtracted();
   const piano = useInstrument("piano");
   const shown = preview ? (fields.start ?? fields.target) : fields.target;
@@ -46,7 +52,7 @@ export function ShownPiano({ content: { fields }, labelId, phase, preview = fals
     heard.start();
   }
 
-  const isBefore = preview && !heard.isPlaying && !heard.isDone;
+  const isBefore = preview && !heard.isPlaying && !heard.isDone && !words?.isDone;
   const name = nameOf(pitches);
   const notes = listNotes(pitches);
 
@@ -61,7 +67,8 @@ export function ShownPiano({ content: { fields }, labelId, phase, preview = fals
         notes={notes}
         phase={phase}
         preview={preview}
-        shown={t("A piano keyboard from C to B. Pressed: {notes}.", { notes })}
+        alternative={t("A piano keyboard from C to B. Pressed: {notes}.", { notes })}
+        shown={words}
         status={piano.status}
       />
     </ActivityCanvas>

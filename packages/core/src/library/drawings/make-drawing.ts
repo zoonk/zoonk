@@ -6,7 +6,7 @@ import {
 } from "@zoonk/ai/tasks/drawn-lesson/answer-blocks";
 import { drawLesson, repairDrawing } from "@zoonk/ai/tasks/drawn-lesson/draw-lesson";
 import { type DrawingDraft, readDraft } from "@zoonk/ai/tasks/drawn-lesson/drawing-plan";
-import { type DrawnLessonBrief } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
+import { type LessonBrief } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type DrawnCallContext } from "@zoonk/ai/tasks/drawn-lesson/run-drawn-call";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { type LibraryProvenance } from "../_utils/library-rows";
@@ -15,7 +15,7 @@ import { findPictures, toPictureNeeds } from "./drawing-pictures";
 import { withStage } from "./page/open-stage";
 import { recordDrawing } from "./program/record-drawing";
 
-export type DrawingRun = DrawnCallContext & { brief: DrawnLessonBrief };
+export type DrawingRun = DrawnCallContext & { brief: LessonBrief };
 
 export type MadeDrawing = DrawingDraft & {
   problems: DrawingProblems;

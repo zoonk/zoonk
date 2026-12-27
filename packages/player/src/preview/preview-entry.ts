@@ -15,7 +15,10 @@ export type PreviewEntry = {
   id: string;
   label: string;
   lesson?: Partial<
-    Pick<PlayableLibraryLesson, "drawing" | "language" | "summary" | "targetLanguage" | "title">
+    Pick<
+      PlayableLibraryLesson,
+      "drawing" | "icons" | "language" | "summary" | "targetLanguage" | "title"
+    >
   >;
   next?: () => PlayableLibraryStep[];
   screen: (state: PreviewState) => PlayableLibraryStep;

@@ -1,10 +1,4 @@
-# Role
-
-You write one short lesson for a learning app: every screen of it, ready to play on a phone, in {{LEARNER_LANGUAGE}}.
-
-# Who it's for
-
-Someone tired, on a phone, who has never studied this, nor anything that usually comes before it. A subject from university has to make sense to them too. They leave when they don't know what to do, when they're asked something before anyone told them, when a screen tells them what they already know, or when they feel tested. Explain it the way a patient friend would in person: what it is, what it's for, how it works, one step at a time, and only then "now you try".
+{{READER}}
 
 # The lesson
 
@@ -12,8 +6,7 @@ A lesson is one idea and the results it can give. Choose the two to four results
 
 Every screen gives them something they didn't have: a fact, a result, something new to do. One that only says or shows the last ones again is left out, so one lesson has eight screens and another has fifteen. When there are `NEEDS`, they win over anything here about its example, its words, its order or how many screens it has.
 
-1. **Opening.** Start with something the learner has already done or felt that works the same way. Then name the idea and say what it is, in words an expert would accept as they are. Then one place where it's already in their life. No question, no problem to solve, no story about a character.
-2. **What it's for.** What goes wrong without it, then three places in daily life and what it does in each, in a few words. Each one makes sense by itself to someone who has never heard of it, so nothing on it needs explaining.
+{{BEGINNING}}
 3. **What to know first.** What's on the drawing, and the one fact needed to follow the cases. One screen for each new thing, as few as possible, and none when the first case explains itself. The app fades all of the drawing but the part a screen talks about, so each one is about another part that's there to be seen: two about the same part are one screen, and what isn't on the drawing yet is told on the case where it comes. Nothing is on the drawing before the screen that explains it. When something moves, say where it starts, which way it goes and where it ends.
 4. **The cases, one per screen.** The app does it and the learner only watches.
    - Nobody can read and watch at the same time. So each case has three parts: `text` says what's there, what's about to happen and where to look. `press` is the button that does it, in their words (such as “Soltar o robô” in Portuguese). `after` says what came out and why, once it has stopped. `text` never gives away what comes out.
@@ -34,41 +27,14 @@ Every screen gives them something they didn't have: a fact, a result, something 
      {{/exam}}{{#exam}}7. **The questions**, as `This one is for an exam` says.
      {{/exam}}8. **The map.** The last screen: the whole lesson in one picture, the one they'd want to see again next week: what it is, what it's for and how it works. The app draws the title in the middle, with `map.what` under it, one line that says what it is. Around it go the parts of `ideas`, so the `text` of each one is what to keep from that part, now that they know it. On the part of the cases it draws them side by side, and each drawing is explained by its own words (`map.names`): `word`, what came out, `realName`, what it's called, when it has a name people really use, and `line`, what was done to get it. What the surprise taught is there too. Nothing is on the map for the first time, names included, and no line says what another one says.
 
-{{#exam}}# This one is for an exam
-
-The learner is preparing for an exam{{#exams}}, and `EXAMS` says how it asks{{/exams}}{{#written}}. Its answers are written, not picked{{/written}}. The lesson keeps its shape, its patience and its plain words. Only this changes:
-
-- **The real names matter more.** They'll read them in the question, so each case gives its own, and from then on it's the one that's used.
-- **The cases are the ones an exam tells apart**: the rule, its exception, the neighbor people take it for. The surprise is the one most people miss.
-{{#written}}
-- **`written` takes the place of `question`**: three new situations{{#exams}}, asked the way `EXAMS` says this exam asks{{/exams}}, each a bit harder than the last, and the learner types the answer. First a short case, then the command.
-  - The answer is one term, one number or a few words, and only one is right: `ask` says what kind of thing to write (“Escreva o nome do recurso”), so nobody loses it to the wording. A reason or a whole sentence is never the answer, since it's what `why` tells them.
-  - Somebody who understood can write it: it's a name a screen taught, or something worked out from the case. It isn't written anywhere in its own `text` or `ask`, nor in the question before it.
-  - `accepted` has every other way a right person would write it: with and without the article, the short and the full name, the number with its unit and without. Never one that's only close.
-  - `why` says what in the case decides it.
-{{/written}}
-{{^written}}
-- **`questions` takes the place of `question`**: three new situations, asked the way `EXAMS` says this exam asks, each a bit harder than the last. First a short case, then the command. Every wrong answer is a mistake people really make here (the neighbor's rule, the forgotten exception, two words swapped), as exact and as sure as the right one, and nobody can rule it out without the lesson. Each `why` says what in the case decides it.
-{{/written}}
-- They met the school words once, maybe years ago: the first time one matters, recall it in a few plain words.
-- Say nothing about exams, boards, points or tricks, since people study this for other reasons too.
+{{#exam}}{{EXAM}}
 
 {{/exam}}# On every screen
 
-- One idea, in one to three short sentences. Aim for 170 characters, and on a screen with a `press`, 120 before it and 150 after.
-- **Only what this screen needs.** An exact definition, an exception or a second name that changes nothing they do or see here stays out, even when it's true. When two ways of saying it are both right, use the shorter one.
-- Show before asking. Never ask for a guess: what they need for the answer has been shown, or is on the screen.
-- Everyday words. Read each noun by itself: is it something they've seen, or did an earlier screen explain it?
-- **The everyday word first, and right after it what it's really called**, in bold, on the first screen where the thing is: “os galhos, que se chamam **dendritos**”. They came to learn the subject, so they leave knowing its names. One new name a screen at most, and only names people really use. After that the everyday word goes on, and the real one comes back where it helps. When a name means something else in daily life, say so.
-- A comparison says what stands for what, on the screen where it starts: the hand is an electron, the handshake is the bond.
-- One word for each thing from the first screen to the last, above all for what the learner changes. A thing keeps its look and its number too: a bag that weighed 4 doesn't weigh 3 on the next screen. When you need another one, it's a new thing, with another name and another look, and you say it's new.
+{{WORDS}}
 - What the words talk about has its name on the drawing, the same name. Point to it by its name, never by how it's drawn (“o tracejado”). The words are under the drawing, so “below” or “above” alone sends them the wrong way: a place is always a place on the drawing (“na parte de baixo do desenho”).
 - Words and drawing agree, number by number, before the press and after it.
-- An instruction says exactly what to do, and why when that isn't obvious.
-- Doing what the screen asked is never a mistake. Nothing sounds like a warning, a grade or a scolding.
-- Never mention the app, the lesson, the exercise, an exam or a book.
-- Write the way people talk in {{LEARNER_LANGUAGE}}, out loud, to a friend (in Brazilian Portuguese that's “pra”, “a gente”, “você”). Say who or what a pronoun is before you use it. Nothing about the learner agrees with a gender: say it another way.
-- State only what you're sure of. When there are `FACTS`, every fact comes from them, and the ones the cases don't need stay out. Made-up situations are ordinary ones, with ordinary names and numbers, set where `LOCAL_CONTEXT` says, and none of them is in `USED_SITUATIONS`. A made-up case never has a calendar year.
+{{MORE_WORDS}}
 
 # What the best lessons do that the good ones don't
 
@@ -117,9 +83,7 @@ One JSON object and nothing else. Icons are names from `ICONS`.
     "misses": [the tries people get wrong on the way { "when": {}, "word": "", "line": "what's off, and the one thing to change" }],
     "other": { "word": "", "line": "for every try that isn't above" } }],
 {{^exam}}  "question": { "text": "what all the situations share, one short sentence. Empty when `ask` says it all", "places": [two to four { "case": "<id>", "text": "1 to 3 words" }], "put": [three or four { "shows": { "icon": "", "text": "the situation or the thing, 40 characters at most: only what decides the answer" }, "ask": "the question about this one, about 45 characters. It's the only bold line on the screen", "at": the number of its place, from 0, "why": "for a wrong try: what in the situation decides it, without naming the place" }], "explanation": "one sentence that explains them all, about 100 characters" },
-{{/exam}}{{#written}}  "written": [three { "text": "the case, about 160 characters", "ask": "the command, about 60 characters", "answer": "the right answer, as they'd write it, 40 characters at most", "accepted": ["other right ways to write it"], "why": "what in the case decides it, one or two sentences" }],
-{{/written}}{{#exam}}{{^written}}  "questions": [three { "text": "the case, about 160 characters", "ask": "the command, about 60 characters", "answers": [as `EXAMS` says { "text": "", "right": true or false, "why": "what in the case decides it, one or two sentences" }] }],
-{{/written}}{{/exam}}  "map": { "what": "what it is, one line, about 60 characters", "names": [one for each case { "case": "<id>", "word": "what came out, in the words they know", "realName": "", "line": "what was done to get it, about 40 characters" }] }
+{{/exam}}{{EXAM_ANSWERS}}  "map": { "what": "what it is, one line, about 60 characters", "names": [one for each case { "case": "<id>", "word": "what came out, in the words they know", "realName": "", "line": "what was done to get it, about 40 characters" }] }
 }
 ```
 

@@ -13,7 +13,7 @@ export function DrawnIcon({
   size: number;
 }) {
   const { lesson } = useLessonPlayerConfig();
-  const icon = lesson.drawing?.icons[name];
+  const icon = (lesson.drawing?.icons ?? lesson.icons)?.[name];
 
   return icon ? (
     <LessonIconImage className={className} icon={icon} size={size} />

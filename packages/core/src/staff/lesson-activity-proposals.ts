@@ -59,10 +59,7 @@ function toChanges(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>
     return [{ id, model: "Step", set: { content } }];
   }
 
-  return [
-    ...(lesson.setPlan ? [{ id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan }] : []),
-    { id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens },
-  ];
+  return [{ id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens }];
 }
 
 function toFix(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>) {

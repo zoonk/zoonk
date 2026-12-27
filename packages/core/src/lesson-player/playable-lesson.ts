@@ -113,6 +113,8 @@ export type PlayableLibraryLesson = {
   description: string;
   /** What the screens with `drawn` are drawn from. */
   drawing?: LessonDrawing;
+  /** What its screens name by name, when it has no drawing to keep them. */
+  icons?: LessonDrawing["icons"];
   id: string;
   language: string;
   level: CourseLevel;

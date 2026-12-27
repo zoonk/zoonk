@@ -2,7 +2,7 @@ import "server-only";
 import { REPAIR_FORMAT, toBulletList } from "./answer-blocks";
 import promptTemplate from "./draw-lesson.prompt.md";
 import { type DrawingDraft, writeDraft } from "./drawing-plan";
-import { type DrawnLessonBrief, fillDrawnPrompt, formatBrief } from "./drawn-lesson-prompt";
+import { type LessonBrief, fillLessonPrompt, formatBrief } from "./drawn-lesson-prompt";
 import examples from "./examples/drawings.prompt.md";
 import pictures from "./pictures.prompt.md";
 import { type DrawnCallContext, runDrawnCall } from "./run-drawn-call";
@@ -20,7 +20,7 @@ const MOST_PROBLEMS = 16;
 const NOW =
   "Answer right away, without thinking it over first: `difference` is where you decide the view, and the program follows from it.";
 
-export type DrawLessonParams = DrawnCallContext & { brief: DrawnLessonBrief };
+export type DrawLessonParams = DrawnCallContext & { brief: LessonBrief };
 
 export type RepairDrawingParams = DrawLessonParams & {
   draft: DrawingDraft;
@@ -31,8 +31,8 @@ function formatRepair(problems: readonly string[]): string {
   return `Code found this:\n${toBulletList(problems, MOST_PROBLEMS)}\n\nSolve it by changing as few lines as you can. ${REPAIR_FORMAT}`;
 }
 
-function systemPromptFor(brief: DrawnLessonBrief): string {
-  return fillDrawnPrompt({
+function systemPromptFor(brief: LessonBrief): string {
+  return fillLessonPrompt({
     brief,
     parts: { EXAMPLES: examples, PICTURES: pictures },
     template: promptTemplate,

@@ -1,6 +1,7 @@
 import { scoreCheckShare } from "@/lib/score";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type LessonBriefParams, briefLesson } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
+import { listLessonTools } from "@zoonk/core/library/tool-lessons/lesson-tools";
 import { type LessonBriefExpected } from "./brief-case";
 import { TEST_CASES } from "./test-cases";
 
@@ -19,14 +20,19 @@ function says(text: string, words: string): boolean {
 }
 
 export const lessonBriefTask: Task<
-  OptionalCountry<Omit<LessonBriefParams, "analytics" | "libraryInput">>,
+  OptionalCountry<Omit<LessonBriefParams, "analytics" | "libraryInput" | "tools">>,
   LessonBriefOutput,
   LessonBriefExpected
 > = {
   description:
-    "Decide a lesson's one idea, what's true about it, and whether a drawing can teach it",
+    "Decide a lesson's one idea, what's true about it, and whether a drawing or which tool teaches it",
   generate: (input) =>
-    briefLesson({ ...input, country: input.country ?? null, libraryInput: true }),
+    briefLesson({
+      ...input,
+      country: input.country ?? null,
+      libraryInput: true,
+      tools: listLessonTools(),
+    }),
   id: "lesson-brief",
   name: "Lesson brief",
   priorities: {
@@ -55,6 +61,14 @@ export const lessonBriefTask: Task<
         label: `it says ${words}`,
         passed: !says(output, words),
       })),
+      ...(expected?.tool === undefined
+        ? []
+        : [
+            {
+              label: `it's practiced on ${lessons.map(({ practice }) => String(practice.tool)).join(", ")}`,
+              passed: lessons.every(({ practice }) => practice.tool === expected.tool),
+            },
+          ]),
       ...(isAgain
         ? [
             {

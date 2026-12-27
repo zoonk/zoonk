@@ -8,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { Suspense, useId, useLayoutEffect } from "react";
 import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
 import { isHandsOn } from "../../activities/_utils/hands-on-tools";
+import { WATCHED_CLASS } from "../../activities/_utils/watched-class";
 import { ActivityStep } from "../../activities/activity-step";
 import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
 import { InteractiveStepLayout } from "../../components/step-layouts";
@@ -26,10 +27,6 @@ import { type PracticeView } from "./practice-view";
 export const practiceView = createOnDemand(() => import("./practice-view"));
 
 type Props = React.ComponentProps<typeof PracticeView>;
-
-/** A tool that's only watched is part of the page: the panel says hands go there. */
-const WATCHED_CLASS =
-  "*:data-[slot=activity-canvas]:rounded-none *:data-[slot=activity-canvas]:bg-transparent *:data-[slot=activity-canvas]:p-0";
 
 function PracticeBridge({
   content,
