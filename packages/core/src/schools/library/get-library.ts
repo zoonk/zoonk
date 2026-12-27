@@ -31,7 +31,7 @@ import {
   type WrittenLesson,
 } from "./library-contract";
 import { readMoreToCome } from "./more-to-come";
-import { listOwnLessons } from "./own-lessons";
+import { listOwnLessons, toLessonId } from "./own-lessons";
 import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listItemTasks } from "./shared-tasks";
 import { followsItem, listTrackItems, readLibraryItem } from "./teaching-tracks";
@@ -42,9 +42,14 @@ const AHEAD = { days: DAYS_AHEAD, kind: "ahead" } as const;
 
 export type NextForClass = Suggestion & { track: TeachingTrack };
 
-/** A lesson from a teacher's file, with a class of theirs that could have it. */
+/** What a teacher asked for from their file, with a class of theirs that could have it. */
 export type OwnLibraryLesson = {
   id: string;
+  /** False for one only their school sees. */
+  isShared: boolean;
+  /** The official item whose lessons they are, when it's no lesson by itself. */
+  itemId: string | null;
+  lessonId: string | null;
   /** `stopped`: it failed, and they can ask again. `noneLeft`: the school's plan has nothing left for new ones. */
   state: "noneLeft" | "ready" | "stopped" | "writing";
   title: string;
@@ -62,8 +67,11 @@ async function readOwnLessons({
   const lessons = answer.status === "ready" ? answer.data.lessons : [];
   const states = await listOwnLessonStates({ lessons, schoolId });
 
-  return lessons.map(({ gradeKey, id, subjectKey, title }) => ({
+  return lessons.map(({ gradeKey, id, isShared, itemId, lessonId, subjectKey, title }) => ({
     id,
+    isShared,
+    itemId,
+    lessonId: toLessonId({ id, isShared, lessonId }),
     state: states.get(id) ?? "stopped",
     title,
     track:
@@ -261,7 +269,9 @@ export async function getLibraryPage({
 
   const own = await listWrittenLessons(
     made.status === "ready"
-      ? made.data.lessons.filter((lesson) => lesson.itemId === itemId).map(({ id }) => id)
+      ? made.data.lessons
+          .filter((lesson) => lesson.itemId === itemId)
+          .flatMap((lesson) => toLessonId(lesson) ?? [])
       : [],
   );
 

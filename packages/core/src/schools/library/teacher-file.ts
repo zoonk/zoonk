@@ -2,85 +2,61 @@ import "server-only";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { isQuoted } from "@zoonk/ai/tasks/schools/file-topic-checks";
 import { findFileTopics } from "@zoonk/ai/tasks/schools/find-file-topics";
-import { type ContentStage } from "@zoonk/db/enums";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { normalizeString } from "@zoonk/utils/string";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
-import { keepFileLessons } from "../../library/lessons/keep-file-lessons";
 import { withPageReadings } from "../../library/sources/_utils/page-readings";
 import { parseDocument } from "../../library/sources/parse-document";
 import { renderPdfPage } from "../../library/sources/render-pdf-page";
 import { renderPhotoPage } from "../../library/sources/render-photo-page";
 import { MAX_PASTED_TEXT_LENGTH, PDF_CONTENT_TYPE } from "../../library/sources/source-limits";
 import { hasWords } from "../../library/sources/source-read-status";
+import { getSession } from "../../users/get-session";
 import { returnTry, takeTry } from "../access/daily-tries";
-import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { askAboutContent } from "../ai/ask-about-content";
 import { readName } from "../places/read-name";
-import { type TeachingTrack } from "../teaching/list-teaching";
-import { seeClassToPlan } from "../teaching/see-plan";
-import { getTeachingLanguage } from "../teaching/teaching-days";
-import { pickStage } from "../work/old-enough";
+import { type ForClass, type Refused, type Room, forClass, openRoom, refused } from "./file-room";
 import { type NamedItem } from "./library-contract";
-import { MOST_TOPICS, keepOwnLessons } from "./own-lessons";
-import { listTrackItems, readTrackNow } from "./teaching-tracks";
+import { MOST_TOPICS } from "./own-lessons";
+import { sealFile } from "./sealed-file";
+import { sortFileTopics } from "./sort-file-topics";
+import { listTrackItems } from "./teaching-tracks";
 
 /** More than a chapter, and enough to say what a file is about. */
 const MOST_READ = 60_000;
 /** Handwritten pages or a scan. A whole scanned book isn't somebody's own notes. */
 const MOST_PAGES = 8;
-/** For one class in one day, whoever teaches it. */
-const MOST_A_DAY = 15;
-/** Each asks for up to five lessons, and somebody pays for every one. */
-const MOST_ASKED_A_DAY = 4;
+/** Files one teacher brings in a day, for all of their classes: a stop for a page that keeps sending. */
+const MOST_A_DAY = 20;
+/** What a long one costs to read, about. */
+const FILE_USD = 0.04;
 const MAX_TITLE = 120;
 const MAX_LINE = 300;
 
-const forClass = z.strictObject({ classSubjectId: uuidSchema(), gradeKey: z.string() });
-
-type ForClass = z.output<typeof forClass>;
 type TeacherFile = { bytes: Uint8Array; contentType: string };
 
-type Reason = "failed" | "noWords" | "tooLong" | "tooMany" | "tooYoung";
-type Refused = { reason: Reason; status: "refused" } | { status: "notFound" | "signedOut" };
-
-export type FileTopic = { canDo: string; item: NamedItem | null; title: string };
+export type FileTopic = {
+  canDo: string;
+  /** `ready` opens now, `shared` is written for everyone, and `own` only for this school. */
+  is: "own" | "ready" | "shared";
+  item: NamedItem | null;
+  lessons: { id: string; title: string }[];
+  title: string;
+};
 
 export type ReadTeacherFile =
-  | { data: { text: string; title: string; topics: FileTopic[] }; status: "ready" }
+  | {
+      data: {
+        classId: string;
+        /** What `writeOwnLessons` takes back, so nobody else decides what everyone's lesson is about. */
+        sealed: string;
+        text: string;
+        title: string;
+        topics: FileTopic[];
+      };
+      status: "ready";
+    }
   | Refused;
-
-const refused = (reason: Reason) => ({ reason, status: "refused" }) as const;
-
-type Room = { language: string; stage: ContentStage | null; track: TeachingTrack };
-
-/** The class it's for, when whoever asks teaches it, their school lets them, and somebody writes for that age. */
-async function openRoom({
-  classSubjectId,
-  gradeKey,
-}: ForClass): Promise<Refused | (Room & { status: "ready" })> {
-  const [seen, track] = await Promise.all([
-    askSchoolNow(seeClassToPlan, { classSubjectId, gradeKey }),
-    readTrackNow({ classSubjectId, gradeKey }),
-  ]);
-
-  if (seen.status === "signedOut") {
-    return { status: "signedOut" };
-  }
-
-  if (seen.status !== "ready" || !seen.data.writesFromFiles || !track) {
-    return { status: "notFound" };
-  }
-
-  const { age } = track;
-  const stage = age === null ? undefined : pickStage(age);
-
-  return stage === undefined
-    ? refused("tooYoung")
-    : { language: getTeachingLanguage(seen.data.languages), stage, status: "ready", track };
-}
 
 async function readPage({
   file: { bytes, contentType },
@@ -125,63 +101,94 @@ async function readWords({
   return { status: "read", text: all.replaceAll("\u0000", "").slice(0, MAX_PASTED_TEXT_LENGTH) };
 }
 
-async function findTopics({ language, text, track }: Omit<Room, "stage"> & { text: string }) {
+async function findTopics({ language, stage, text, track }: Room & { text: string }) {
+  const { classId, classSubjectId, gradeKey, schoolId } = track;
   const items = await listTrackItems(track);
   const file = text.slice(0, MOST_READ);
 
   const read = (name: Record<string, string>) =>
     readName({ language, languages: [language], name });
 
-  const { data } = await askAboutContent({
+  const [grade, subject] = [read(track.gradeName), read(track.subjectName)];
+
+  const answer = await askAboutContent({
     ask: () =>
       findFileTopics({
-        analytics: { contentScope: "personal", schoolId: track.schoolId },
+        analytics: { contentScope: "personal", schoolId },
         file,
-        grade: read(track.gradeName),
+        grade,
         items: items.map(({ code, title }) => (code ? `${code} ${title}` : title)),
         language,
-        subject: read(track.subjectName),
+        subject,
       }),
-    schoolId: track.schoolId,
+    forecastUsd: FILE_USD,
+    schoolId,
   });
 
+  if (!answer) {
+    return null;
+  }
+
+  const { data } = answer;
   const byTitle = new Map(data.topics.map((topic) => [normalizeString(topic.title), topic]));
 
-  return {
-    title: data.title.trim().slice(0, MAX_TITLE),
+  const topics = await sortFileTopics({
+    file,
+    room: { grade, language, schoolId, stage, subject },
     // Only what the file really says: a topic whose words aren't in it was made up.
     topics: [...byTitle.values()]
       .filter(({ quote }) => isQuoted({ file, quote }))
       .slice(0, MOST_TOPICS)
-      .map(({ canDo, item: at, title }) => {
-        const item = at === null ? undefined : items[at - 1];
+      .map((topic) => ({
+        ...topic,
+        canDo: topic.canDo.slice(0, MAX_LINE),
+        itemId: topic.item === null ? null : (items[topic.item - 1]?.id ?? null),
+        title: topic.title.slice(0, MAX_TITLE),
+      })),
+  });
 
-        return {
-          canDo: canDo.slice(0, MAX_LINE),
-          item: item ? { code: item.code, id: item.id, title: item.title } : null,
-          title: title.slice(0, MAX_TITLE),
-        };
-      }),
+  const title = data.title.trim().slice(0, MAX_TITLE);
+
+  return {
+    classId,
+    sealed: sealFile({
+      classSubjectId,
+      gradeKey,
+      title,
+      topics: topics.map(({ lessons: _lessons, ...topic }) => topic),
+    }),
+    title,
+    topics: topics.map(({ canDo, itemId, kind, lessons, title: name }): FileTopic => {
+      const item = items.find(({ id }) => id === itemId);
+
+      return {
+        canDo,
+        is: kind === "item" || kind === "topic" ? "shared" : kind,
+        item: item ? { code: item.code, id: item.id, title: item.title } : null,
+        lessons,
+        title: name,
+      };
+    }),
   };
 }
 
 /**
- * What a teacher's own file could teach their class. Nothing is kept: the words go back to the page they
- * came from, and only `writeOwnLessons` saves them, once the teacher says they may use the file.
+ * What a teacher's own file could teach their class, and which lessons already do. Nothing is kept: the words go
+ * back to the page they came from, and only `writeOwnLessons` saves them, once the teacher says they may use the
+ * file.
  */
 export async function readTeacherFile({
   file,
   ...sent
 }: ForClass & { file: TeacherFile }): Promise<ReadTeacherFile> {
-  const room = await openRoom(forClass.parse(sent));
+  const [room, session] = await Promise.all([openRoom(forClass.parse(sent)), getSession()]);
 
-  if (room.status !== "ready") {
-    return room;
+  if (room.status !== "ready" || !session) {
+    return room.status === "ready" ? { status: "signedOut" } : room;
   }
 
-  // Counted by the ids we found, never as they were sent.
-  const { classSubjectId, schoolId } = room.track;
-  const taken = await takeTry({ key: `school-file:${classSubjectId}`, limit: MOST_A_DAY });
+  const { schoolId } = room.track;
+  const taken = await takeTry({ key: `school-file:${session.user.id}`, limit: MOST_A_DAY });
 
   if (!taken) {
     return refused("tooMany");
@@ -199,7 +206,11 @@ export async function readTeacherFile({
     }
 
     const found = await findTopics({ ...room, text: words.text });
-    return { data: { ...found, text: words.text }, status: "ready" as const };
+
+    // A trial with nothing left this month is like a school whose AI is off.
+    return found
+      ? { data: { ...found, text: words.text }, status: "ready" as const }
+      : { status: "notFound" as const };
   });
 
   if (error) {
@@ -210,85 +221,4 @@ export async function readTeacherFile({
   }
 
   return data;
-}
-
-const writeSchema = forClass.extend({
-  mayUse: z.literal(true),
-  text: z.string().min(1).max(MAX_PASTED_TEXT_LENGTH),
-  title: z.string().trim().min(1).max(MAX_TITLE),
-  topics: z
-    .array(
-      z.strictObject({
-        canDo: z.string().max(MAX_LINE),
-        itemId: uuidSchema().nullable(),
-        title: z.string().trim().min(1).max(MAX_TITLE),
-      }),
-    )
-    .min(1)
-    .max(MOST_TOPICS),
-});
-export type OwnLessonsToWrite = z.input<typeof writeSchema>;
-
-/**
- * Asks for lessons from a teacher's own file, which only their school sees. The same lesson writer writes
- * them, from the file alone. The rows are made first and mean nothing until the school's own records name
- * them, in the change that also owes the writing.
- */
-export async function writeOwnLessons(
-  sent: unknown,
-): Promise<Refused | { data: { lessonIds: string[] }; status: "ready" }> {
-  const parsed = writeSchema.safeParse(sent);
-
-  if (!parsed.success) {
-    return { status: "notFound" };
-  }
-
-  const { classSubjectId, gradeKey, mayUse, text, title, topics } = parsed.data;
-  const room = await openRoom({ classSubjectId, gradeKey });
-
-  if (room.status !== "ready") {
-    return room;
-  }
-
-  const { language, stage, track } = room;
-  const { schoolId } = track;
-
-  const taken = await takeTry({
-    key: `school-file-lessons:${track.classSubjectId}`,
-    limit: MOST_ASKED_A_DAY,
-  });
-
-  if (!taken) {
-    return refused("tooMany");
-  }
-
-  const items = await listTrackItems(track);
-
-  const ids = await keepFileLessons({
-    language,
-    organizationId: schoolId,
-    stage,
-    text,
-    title,
-    topics,
-  });
-
-  const lessons = topics.flatMap((topic, index) => {
-    const id = ids[index];
-    const itemId = items.find((item) => item.id === topic.itemId)?.id ?? null;
-    return id ? [{ id, itemId, title: topic.title }] : [];
-  });
-
-  const kept = await changeSchool(keepOwnLessons, { classSubjectId, gradeKey, lessons, mayUse });
-
-  // Asking again for what's already there, or for what was refused, costs nobody anything.
-  if (kept.status !== "ready" || kept.data.added === 0) {
-    await returnTry(taken);
-  }
-
-  if (kept.status === "ready") {
-    return { data: { lessonIds: ids }, status: "ready" };
-  }
-
-  return kept.status === "signedOut" ? { status: "signedOut" } : { status: "notFound" };
 }

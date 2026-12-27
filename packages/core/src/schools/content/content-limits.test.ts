@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listFullLimits, readSpent } from "../../library/official-units/claim-writing";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { oweSchoolWork } from "../due/school-due";
@@ -23,24 +24,6 @@ vi.mock("@zoonk/utils/logger", async (original) => ({
 const CLASS = { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] } as const;
 /** What one item is forecast at, its class and its lessons. */
 const ITEM_USD = 2.65;
-
-const TRIAL = {
-  endsOn: "2099-12-31",
-  people: 300,
-  plan: "schoolAndLessons",
-  startsOn: "2020-01-01",
-} as const;
-
-const CONTRACT = {
-  ...TRIAL,
-  price: {
-    amount: 100_000,
-    currency: "USD",
-    payEveryMonths: null,
-    payHow: "check",
-    unit: "everyone",
-  },
-} as const;
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;
 
@@ -73,11 +56,13 @@ async function spend({
   costUsd,
   createdAt = new Date(),
   payer,
+  piece = "classPlan",
   subscriptionId = null,
 }: {
   costUsd: number;
   createdAt?: Date;
   payer: ContentPayer;
+  piece?: "classPlan" | "ownLesson";
   subscriptionId?: string | null;
 }) {
   const { itemIds } = await makeCurriculum({ items: 1 });
@@ -93,7 +78,7 @@ async function spend({
         language: "en",
         minutes: 50,
         payer,
-        piece: "classPlan",
+        piece,
         state: "written",
         subjectKey: "math",
         subscriptionId,
@@ -264,6 +249,30 @@ describe("how much a plan may have written", () => {
     await claim();
 
     expect(reportFailure).not.toHaveBeenCalled();
+  });
+
+  it("keeps private lessons to a quarter of a month, beside everything else a plan may have written", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: null });
+    const { subscriptionId } = await payByCard(school, { seats: 10 });
+    const facts = foundRow(await readSchoolFacts(school.schoolId));
+
+    const listFull = async (piece: "lessons" | "ownLesson") => {
+      const payment = await findPayment({
+        now: new Date(),
+        piece: piece === "ownLesson" ? piece : undefined,
+        school: facts,
+      });
+
+      return payment && listFullLimits({ payment, pieces: [piece] });
+    };
+
+    await expect(listFull("ownLesson")).resolves.toStrictEqual([]);
+
+    await spend({ costUsd: 3, payer: "contract", piece: "ownLesson", subscriptionId });
+
+    // Ten students have $14 a month, and $3.50 of it for these.
+    await expect(listFull("ownLesson")).resolves.toMatchObject([{ limitUsd: 3.5 }]);
+    await expect(listFull("lessons")).resolves.toStrictEqual([]);
   });
 
   it("gives a school that pays for two students what a teacher with no plan has", async () => {

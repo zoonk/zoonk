@@ -111,6 +111,7 @@ export const TASK_WAITS = {
   /** `understand-brand-need` and the library judge, matching one request after another. */
   "match-brand-problems": "learner",
   "match-clip-reading": "soon",
+  "match-file-lessons": "learner",
   "match-list-columns": "learner",
   "match-spoken-answer": "learner",
   "member-coverage": "learner",

@@ -7,6 +7,7 @@ import { hasLessons } from "../plans/school-plan";
 import {
   getAloneLimits,
   getCardMonthLimits,
+  getOwnLessonsLimit,
   getPlanLimit,
   getTrialsPot,
   getsLessThanAlone,
@@ -25,9 +26,12 @@ async function payAlone({ id, now }: { id: string; now: Date }): Promise<Content
 /** Null while its plan is over: what's owed waits for the next one. */
 export async function findPayment({
   now,
+  piece,
   school,
 }: {
   now: Date;
+  /** A private lesson has a limit of its own besides. */
+  piece?: "ownLesson";
   school: Pick<SchoolFacts, "id" | "plan">;
 }): Promise<ContentPayment | null> {
   const { id, plan } = school;
@@ -59,12 +63,15 @@ export async function findPayment({
     return payAlone({ id, now });
   }
 
-  const own = getPlanLimit({ now, terms });
+  const own = [
+    getPlanLimit({ now, terms }),
+    ...(piece === "ownLesson" ? [getOwnLessonsLimit({ now, terms })] : []),
+  ];
 
   return isInTrialsPot(terms)
-    ? { limits: [own, getTrialsPot(now)], organizationId: id, payer: "trial", subscriptionId }
+    ? { limits: [...own, getTrialsPot(now)], organizationId: id, payer: "trial", subscriptionId }
     : {
-        limits: [own, ...getCardMonthLimits(terms)],
+        limits: [...own, ...getCardMonthLimits(terms)],
         organizationId: id,
         payer: "contract",
         subscriptionId,

@@ -10,7 +10,8 @@ import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { claimOwedContent } from "@zoonk/core/schools/content/claim-owed-content";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
 import { askOwnLessonAgain } from "@zoonk/core/schools/library/own-lessons";
-import { readTeacherFile, writeOwnLessons } from "@zoonk/core/schools/library/teacher-file";
+import { readTeacherFile } from "@zoonk/core/schools/library/teacher-file";
+import { writeOwnLessons } from "@zoonk/core/schools/library/write-file-lessons";
 import { giveWork } from "@zoonk/core/schools/work/give-work";
 import { startLesson } from "@zoonk/core/schools/work/play-lesson";
 import { db, eq, tables } from "@zoonk/db";
@@ -36,12 +37,49 @@ vi.mock("@zoonk/ai/tasks/schools/read-as-student", { spy: true });
 
 const NOTES = `Why a vaccine works
 
-A vaccine shows the body a harmless piece of a germ. The body learns to know it, and answers faster next time.`;
+A vaccine shows the body a harmless piece of a germ. The body learns to know it, and answers faster next time. Zorvanel said so.`;
 
 const TOPIC = { canDo: "Say how a vaccine prepares the body.", title: "How a vaccine works" };
 
 const draft = recordedOutput<Awaited<ReturnType<typeof writeLessonDraft>>["data"]>("lesson-draft");
 const spec = recordedOutput<Awaited<ReturnType<typeof generateLessonSpec>>["data"]>("lesson-spec");
+
+async function makeTeacher() {
+  const teacher = await makeMathTeacher();
+  const { schoolId } = teacher.school;
+
+  // An amount of its own, so what other tests spent of the trials' together can't stop it.
+  await db
+    .update(tables.organizationContracts)
+    .set({ contentUsd: 10 })
+    .where(eq(tables.organizationContracts.organizationId, schoolId));
+
+  return { ...teacher, schoolId };
+}
+
+const bringFile = (classSubjectId: string) =>
+  readTeacherFile({
+    classSubjectId,
+    file: { bytes: new TextEncoder().encode(NOTES), contentType: "text/plain" },
+    gradeKey: "6",
+  });
+
+/** What the sweep does, and the run it starts. */
+async function writeOwed({ rowId, schoolId }: { rowId: string; schoolId: string }) {
+  const { runs } = await claimOwedContent({
+    now: new Date(),
+    owed: [{ kind: "writeOwnLesson", rowId, schoolId, tries: 1 }],
+  });
+
+  await Promise.all(
+    runs.map(async (key) => {
+      const { returnValue } = await start(writeContentWorkflow, [key]);
+      await returnValue;
+    }),
+  );
+
+  return runs.length;
+}
 
 describe("a lesson from a teacher's own file, the whole way", () => {
   beforeEach(() => {
@@ -53,7 +91,15 @@ describe("a lesson from a teacher's own file, the whole way", () => {
       .mockResolvedValue(
         taskResult({
           title: "Why a vaccine works",
-          topics: [{ ...TOPIC, item: null, quote: "a harmless piece of a germ" }],
+          topics: [
+            {
+              ...TOPIC,
+              item: null,
+              name: "Vaccines",
+              onlyHere: "a harmless piece of a germ",
+              quote: "a harmless piece of a germ",
+            },
+          ],
         }) as never,
       );
 
@@ -89,50 +135,26 @@ describe("a lesson from a teacher's own file, the whole way", () => {
   });
 
   it("goes from the file to a lesson its class does", async () => {
-    const { classSubjectId, school } = await makeMathTeacher();
-    const { schoolId } = school;
+    const { classSubjectId, school, schoolId } = await makeTeacher();
 
-    // An amount of its own, so what other tests spent of the trials' together can't stop it.
-    await db
-      .update(tables.organizationContracts)
-      .set({ contentUsd: 10 })
-      .where(eq(tables.organizationContracts.organizationId, schoolId));
-
-    const read = await readTeacherFile({
-      classSubjectId,
-      file: { bytes: new TextEncoder().encode(NOTES), contentType: "text/plain" },
-      gradeKey: "6",
-    });
+    const read = await bringFile(classSubjectId);
 
     expect(read).toMatchObject({ data: { topics: [TOPIC] }, status: "ready" });
 
-    const asked = await writeOwnLessons({
-      classSubjectId,
-      gradeKey: "6",
-      mayUse: true,
-      text: NOTES,
-      title: "Why a vaccine works",
-      topics: [{ ...TOPIC, itemId: null }],
-    });
+    if (read.status !== "ready") {
+      throw new Error("Expected the file to be read");
+    }
 
-    const [lessonId = ""] = asked.status === "ready" ? asked.data.lessonIds : [];
+    const { sealed, text } = read.data;
 
-    /** What the sweep does, and the run it starts. */
-    const write = async () => {
-      const { runs } = await claimOwedContent({
-        now: new Date(),
-        owed: [{ kind: "writeOwnLesson", rowId: lessonId, schoolId, tries: 1 }],
-      });
+    await expect(
+      writeOwnLessons({ mayUse: true, picked: [0], sealed, text }),
+    ).resolves.toStrictEqual({ status: "ready" });
 
-      await Promise.all(
-        runs.map(async (key) => {
-          const { returnValue } = await start(writeContentWorkflow, [key]);
-          await returnValue;
-        }),
-      );
+    const [own] = await school.within((client) => client.query.ownLessons.findMany());
+    const lessonId = own?.id ?? "";
 
-      return runs.length;
-    };
+    const write = () => writeOwed({ rowId: lessonId, schoolId });
 
     const readState = async () => {
       const home = await getLibraryHome({ schoolId });
@@ -175,5 +197,54 @@ describe("a lesson from a teacher's own file, the whole way", () => {
     await expect(
       changeSchool(startLesson, { assignmentId, lessonId, version: 1 }),
     ).resolves.toMatchObject({ status: "ready" });
+  }, 90_000);
+
+  it("writes everyone's lesson from the topic's name, and its writers never see the file", async () => {
+    const { classSubjectId, school, schoolId } = await makeTeacher();
+    // Digits would read as a phone, which no shared lesson may have.
+    const name = `Vaccines ${schoolId.replaceAll(/[\d-]/gu, "")}`;
+
+    vi.mocked(findFileTopics).mockResolvedValue(
+      taskResult({
+        title: "Why a vaccine works",
+        topics: [
+          {
+            canDo: "Say what Zorvanel's vaccine did.",
+            item: null,
+            name,
+            onlyHere: null,
+            quote: "a harmless piece of a germ",
+            title: "Zorvanel's vaccine",
+          },
+        ],
+      }) as never,
+    );
+
+    const read = await bringFile(classSubjectId);
+
+    if (read.status !== "ready") {
+      throw new Error("Expected the file to be read");
+    }
+
+    const { sealed, text } = read.data;
+    await writeOwnLessons({ mayUse: false, picked: [0], sealed, text });
+    const [own] = await school.within((client) => client.query.ownLessons.findMany());
+
+    await writeOwed({ rowId: own?.id ?? "", schoolId });
+
+    await expect(getLibraryHome({ schoolId })).resolves.toMatchObject({
+      data: { own: [{ isShared: true, lessonId: own?.lessonId, state: "ready" }] },
+    });
+
+    const told = JSON.stringify([
+      vi.mocked(generateLessonSpec).mock.calls,
+      vi.mocked(writeLessonDraft).mock.calls,
+      vi.mocked(generateLessonLaws).mock.calls,
+      vi.mocked(checkLessonQuality).mock.calls,
+    ]);
+
+    expect(told).toContain(name);
+    expect(told).not.toContain("Zorvanel");
+    expect(told).not.toContain("harmless piece of a germ");
   }, 90_000);
 });

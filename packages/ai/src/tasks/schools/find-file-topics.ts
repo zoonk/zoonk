@@ -19,6 +19,8 @@ const schema = z.object({
       title: z.string(),
       canDo: z.string(),
       item: z.number().int().nullable(),
+      name: z.string(),
+      onlyHere: z.string().nullable(),
       quote: z.string(),
     }),
   ),

@@ -99,6 +99,25 @@ export function getCardMonthLimits({
     : [];
 }
 
+/** A lesson from one teacher's file is nobody else's, so it takes only this part of what's for new ones. */
+const OWN_LESSONS_SHARE = 0.25;
+
+/** What the private lessons of one plan may cost: in a month, or in all the days of a trial. */
+export function getOwnLessonsLimit({ now, terms }: { now: Date; terms: PlanTerms }): ContentLimit {
+  const { cardMonth, contentUsd, isTrial, subscriptionId } = terms;
+  const month = getPot({ limitUsd: 0, now, payer: "contract" });
+  const usualUsd = isTrial ? TRIAL_USD : getMonthUsd(terms);
+  // An amount our team set is for a trial's days, or for 12 months.
+  const setUsd = contentUsd === null ? null : contentUsd / (isTrial ? 1 : MONTHS_A_YEAR);
+
+  return {
+    limitUsd: (setUsd ?? usualUsd) * OWN_LESSONS_SHARE,
+    opensAt: isTrial ? null : (cardMonth?.endsAt ?? month.opensAt),
+    since: isTrial ? null : (cardMonth?.startsAt ?? month.since),
+    where: { piece: "ownLesson", subscriptionId },
+  };
+}
+
 export function getTrialsPot(now: Date): ContentLimit {
   return getPot({ limitUsd: TRIALS_MONTH_USD, now, payer: "trial" });
 }

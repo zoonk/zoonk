@@ -4,33 +4,19 @@ import { DropFile } from "@/components/app/drop-file";
 import { fitFile } from "@/lib/fit-file";
 import { readTeacherFileAction, writeOwnLessonsAction } from "@/lib/teacher-file-actions";
 import { useChange } from "@/lib/use-change";
-import { type FileTopic, type ReadTeacherFile } from "@zoonk/core/schools/library/teacher-file";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  LIST_ROW_INTERACTIVE_CLASS,
-  ListGroup,
-  ListRowBody,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
-import { Checkbox } from "@zoonk/ui/components/checkbox";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { FileTextIcon, UploadIcon, XIcon } from "lucide-react";
+import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { ItemCode } from "./item-code";
+import { type Found, FoundTopics, hasOwn } from "./found-topics";
 
 const ACCEPT = ".pdf,.docx,.pptx,.txt,.md,image/jpeg,image/png,image/webp";
 
@@ -40,8 +26,6 @@ export type FileClass = {
   /** "6A", or "6A, Science" for someone who teaches it more than one subject. */
   name: string;
 };
-
-type Found = Extract<ReadTeacherFile, { status: "ready" }>["data"] & { fileName: string };
 
 /** Why a file gave nothing, in words that say what works instead. */
 function useFileReasons() {
@@ -85,101 +69,7 @@ function PickFile({ busy, onPick }: { busy: boolean; onPick: (file: File) => voi
   );
 }
 
-function TopicRow({
-  isOn,
-  onChange,
-  topic: { canDo, item, title },
-}: {
-  isOn: boolean;
-  onChange: (isOn: boolean) => void;
-  topic: FileTopic;
-}) {
-  return (
-    <li>
-      <label className={cn(LIST_ROW_INTERACTIVE_CLASS, "cursor-pointer")}>
-        <ListRowBody>
-          <ListRowContent>
-            <ListRowTitle>{title}</ListRowTitle>
-            <ListRowDescription>{canDo}</ListRowDescription>
-          </ListRowContent>
-          {item?.code && (
-            <ListRowTrailing>
-              <ItemCode>{item.code}</ItemCode>
-            </ListRowTrailing>
-          )}
-        </ListRowBody>
-        <Checkbox checked={isOn} className="self-center" onCheckedChange={onChange} />
-      </label>
-    </li>
-  );
-}
-
-/** What the file can teach, for its teacher to pick from and to say it's theirs to use. */
-function FoundTopics({
-  found: { fileName, topics },
-  mayUse,
-  onDrop,
-  onMayUse,
-  onPick,
-  picked,
-}: {
-  found: Found;
-  mayUse: boolean;
-  onDrop: () => void;
-  onMayUse: (mayUse: boolean) => void;
-  onPick: (picked: string[]) => void;
-  picked: readonly string[];
-}) {
-  const t = useExtracted();
-
-  return (
-    <div className="flex max-w-162 flex-col gap-9">
-      <div className="bg-muted/60 flex items-center gap-2.5 self-start rounded-xl py-1.5 ps-4 pe-1.5 text-sm">
-        <FileTextIcon aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 truncate">{fileName}</span>
-        <Button
-          aria-label={t("Take this file out")}
-          onClick={onDrop}
-          size="icon-sm"
-          variant="ghost"
-        >
-          <XIcon aria-hidden="true" />
-        </Button>
-      </div>
-      {topics.length > 0 ? (
-        <>
-          <PageSection>
-            <PageSectionTitle>{t("What it can teach")}</PageSectionTitle>
-            <ListGroup as="ul">
-              {topics.map((topic) => (
-                <TopicRow
-                  isOn={picked.includes(topic.title)}
-                  key={topic.title}
-                  onChange={(isOn) =>
-                    onPick(
-                      isOn
-                        ? [...picked, topic.title]
-                        : picked.filter((title) => title !== topic.title),
-                    )
-                  }
-                  topic={topic}
-                />
-              ))}
-            </ListGroup>
-          </PageSection>
-          <label className="flex min-h-11 items-start gap-2.5 text-sm leading-6">
-            <Checkbox checked={mayUse} className="mt-1" onCheckedChange={onMayUse} />
-            {t("I wrote this or I’m allowed to use it. Only my school will see the lesson.")}
-          </label>
-        </>
-      ) : (
-        <p role="status">{t("We didn’t find anything to teach in this file.")}</p>
-      )}
-    </div>
-  );
-}
-
-/** From a teacher's own notes to a lesson only their school has. */
+/** From a teacher's own notes to lessons on them: those there are, and those to be written. */
 export function TeacherFile({ classes }: { classes: readonly [FileClass, ...FileClass[]] }) {
   const t = useExtracted();
   const router = useRouter();
@@ -188,7 +78,7 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
   const [reading, startReading] = useTransition();
   const [chosen, setChosen] = useState<FileClass>(classes[0]);
   const [found, setFound] = useState<Found | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<number[]>([]);
   const [mayUse, setMayUse] = useState(false);
   const { classSubjectId, gradeKey } = chosen;
 
@@ -207,9 +97,11 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
         return;
       }
 
-      const matched = data.data.topics.filter(({ item }) => item !== null);
+      const { topics } = data.data;
       setFound({ ...data.data, fileName: given.name });
-      setPicked((matched.length > 0 ? matched : data.data.topics).map(({ title }) => title));
+      // What only their school would have waits for them to pick it, unless there's nothing else.
+      const first = topics.some(({ is }) => is === "shared") ? "shared" : "own";
+      setPicked(topics.flatMap(({ is }, index) => (is === first ? [index] : [])));
       setMayUse(false);
     });
   };
@@ -220,17 +112,7 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
     }
 
     change(
-      () =>
-        writeOwnLessonsAction({
-          classSubjectId,
-          gradeKey,
-          mayUse: true,
-          text: found.text,
-          title: found.title,
-          topics: found.topics
-            .filter(({ title }) => picked.includes(title))
-            .map(({ canDo, item, title }) => ({ canDo, itemId: item?.id ?? null, title })),
-        }),
+      () => writeOwnLessonsAction({ mayUse, picked, sealed: found.sealed, text: found.text }),
       { onDone: () => router.push("/library") },
     );
   };
@@ -242,11 +124,14 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
         label: t({ description: "A school's official topics.", message: "Library" }),
       }}
       bar={
-        found &&
-        found.topics.length > 0 && (
+        found?.topics.some(({ is }) => is !== "ready") && (
           <BottomBar>
             <BottomBarActions>
-              <EnterButton busy={pending} disabled={!mayUse || picked.length === 0} onClick={write}>
+              <EnterButton
+                busy={pending}
+                disabled={picked.length === 0 || (hasOwn({ ...found, picked }) && !mayUse)}
+                onClick={write}
+              >
                 {t({
                   description: "[button] Asks for the lessons a teacher picked from their file.",
                   message: "{count, plural, one {Write the lesson} other {Write # lessons}}",
@@ -288,6 +173,7 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
             onMayUse={setMayUse}
             onPick={setPicked}
             picked={picked}
+            subjectId={classSubjectId}
           />
         ) : (
           <PickFile busy={reading} onPick={read} />

@@ -20,11 +20,17 @@ const score: TaskScorer<FileTopicsExpected> = ({ output, testCase }) => {
   const {
     absent = [],
     items,
+    onlyHere: [leastOwn, mostOwn] = [0, 0],
     topics: [least, most],
   } = testCase.expected ?? { items: [], topics: [0, 0] };
 
   const said = topics.flatMap(({ item }) => item ?? []);
-  const words = JSON.stringify(topics.map(({ canDo, title }) => [title, canDo])).toLowerCase();
+
+  const words = JSON.stringify(
+    topics.map(({ canDo, name, title }) => [title, name, canDo]),
+  ).toLowerCase();
+
+  const own = topics.filter(({ onlyHere }) => onlyHere && isQuoted({ file, quote: onlyHere }));
   const missing = items.filter((item) => !said.includes(item));
 
   const wrong = [
@@ -33,6 +39,9 @@ const score: TaskScorer<FileTopicsExpected> = ({ output, testCase }) => {
     ...topics
       .filter(({ quote }) => !isQuoted({ file, quote }))
       .map(({ title }) => `"${title}" quotes words the file doesn't have.`),
+    ...(own.length < leastOwn || own.length > mostOwn
+      ? [`It says ${own.length} topics are only in this file.`]
+      : []),
     ...(topics.length < least || topics.length > most ? [`It found ${topics.length} topics.`] : []),
   ];
 

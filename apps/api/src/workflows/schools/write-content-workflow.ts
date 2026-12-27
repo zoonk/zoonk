@@ -271,14 +271,14 @@ async function writePieces(run: Run): Promise<void> {
   ]);
 }
 
-/** From its file alone, for its school alone. One set aside before was asked for again by its teacher. */
+/** A lesson by itself, with its sources already on it. One set aside before was asked for again by its teacher. */
 async function writeOwnLesson({ lessonId, schoolId, writingId }: OwnLessonRun): Promise<void> {
   const analytics = { schoolId, writingId };
   const isWritten = await isLessonWritten({ analytics, lessonId, releaseSetAside: true });
   await endWritingStep({ ids: [writingId], state: isWritten ? "written" : "stopped" });
 
   if (!isWritten) {
-    await reportFromWorkflow("A lesson from a teacher's file was held back", {
+    await reportFromWorkflow("A lesson a teacher's file asked for was held back", {
       tags: { "writing.id": writingId },
     });
   }

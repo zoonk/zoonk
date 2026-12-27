@@ -115,7 +115,12 @@ export function LibraryHome({
       )}
       {own.length > 0 && (
         <PageSection>
-          <PageSectionTitle>{t("Only at your school")}</PageSectionTitle>
+          <PageSectionTitle>
+            {t({
+              description: "[heading] The lessons a teacher asked for by bringing a file.",
+              message: "From your files",
+            })}
+          </PageSectionTitle>
           <OwnLessonList lessons={own} />
         </PageSection>
       )}

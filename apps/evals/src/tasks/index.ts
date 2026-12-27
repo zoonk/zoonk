@@ -104,6 +104,7 @@ import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { matchClipReadingTask } from "./match-clip-reading/task";
+import { matchFileLessonsTask } from "./match-file-lessons/task";
 import { matchListColumnsTask } from "./match-list-columns/task";
 import { matchSpokenAnswerTask } from "./match-spoken-answer/task";
 import { memberCoverageTask } from "./member-coverage/task";
@@ -199,6 +200,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       readAsStudentTask,
       readStudentWritingTask,
       translateSchoolMessageTask,
+      matchFileLessonsTask,
       matchSpokenAnswerTask,
     ],
   },
