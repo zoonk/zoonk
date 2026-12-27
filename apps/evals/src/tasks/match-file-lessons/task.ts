@@ -8,7 +8,12 @@ import {
 import { TEST_CASES } from "./test-cases";
 
 /** For each topic in order, the lessons that teach it, and those that may be left out or taken. */
-export type MatchFileLessonsExpected = { maybe?: number[]; right: number[] }[];
+export type MatchFileLessonsExpected = {
+  /** Whether any textbook could have its name. True unless it says so. */
+  isGeneral?: boolean;
+  maybe?: number[];
+  right: number[];
+}[];
 
 const RIGHT = 10;
 /** One we have is written again, which costs money and nobody's time. */
@@ -19,19 +24,30 @@ const WRONG = 1;
 const score: TaskScorer<MatchFileLessonsExpected> = ({ output, testCase }) => {
   const { topics } = JSON.parse(output) as MatchFileLessons;
 
-  const problems = (testCase.expected ?? []).flatMap(({ maybe = [], right }, index) => {
-    const said = topics.find(({ topic }) => topic === index + 1)?.lessons ?? [];
-    const wrong = said.filter((lesson) => !right.includes(lesson) && !maybe.includes(lesson));
-    const isMissed = right.length > 0 && !said.some((lesson) => right.includes(lesson));
+  const problems = (testCase.expected ?? []).flatMap(
+    ({ isGeneral = true, maybe = [], right }, index) => {
+      const answer = topics.find(({ topic }) => topic === index + 1);
+      const said = answer?.lessons ?? [];
+      const wrong = said.filter((lesson) => !right.includes(lesson) && !maybe.includes(lesson));
+      const isMissed = right.length > 0 && !said.some((lesson) => right.includes(lesson));
 
-    return [
-      ...wrong.map((lesson) => ({
-        is: WRONG,
-        says: `Lesson ${lesson} doesn't teach topic ${index + 1}.`,
-      })),
-      ...(isMissed ? [{ is: MISSED, says: `Topic ${index + 1} has a lesson.` }] : []),
-    ];
-  });
+      return [
+        ...(answer?.isGeneral === isGeneral
+          ? []
+          : [
+              {
+                is: isGeneral ? MISSED : WRONG,
+                says: `Topic ${index + 1} is ${isGeneral ? "anybody's" : "one school's"}.`,
+              },
+            ]),
+        ...wrong.map((lesson) => ({
+          is: WRONG,
+          says: `Lesson ${lesson} doesn't teach topic ${index + 1}.`,
+        })),
+        ...(isMissed ? [{ is: MISSED, says: `Topic ${index + 1} has a lesson.` }] : []),
+      ];
+    },
+  );
 
   return createFixedScore({
     conclusion: problems.map(({ says }) => says).join(" ") || "Each topic has what teaches it.",

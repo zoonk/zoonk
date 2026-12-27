@@ -5,6 +5,7 @@ import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { findFileTopics } from "@zoonk/ai/tasks/schools/find-file-topics";
+import { matchFileLessons } from "@zoonk/ai/tasks/schools/match-file-lessons";
 import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { claimOwedContent } from "@zoonk/core/schools/content/claim-owed-content";
@@ -33,6 +34,7 @@ vi.mock("@zoonk/ai/tasks/lesson-spec/lesson-spec", { spy: true });
 vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-writer", { spy: true });
 vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", { spy: true });
 vi.mock("@zoonk/ai/tasks/schools/find-file-topics", { spy: true });
+vi.mock("@zoonk/ai/tasks/schools/match-file-lessons", { spy: true });
 vi.mock("@zoonk/ai/tasks/schools/read-as-student", { spy: true });
 
 const NOTES = `Why a vaccine works
@@ -115,6 +117,12 @@ describe("a lesson from a teacher's own file, the whole way", () => {
       .mockReset()
       .mockResolvedValue(taskResult({ issues: [] }) as never);
 
+    vi.mocked(matchFileLessons)
+      .mockReset()
+      .mockResolvedValue(
+        taskResult({ topics: [{ isGeneral: true, lessons: [], topic: 1 }] }) as never,
+      );
+
     vi.mocked(readAsStudent)
       .mockReset()
       .mockResolvedValue(taskResult({ problems: [] }) as never);
@@ -149,7 +157,7 @@ describe("a lesson from a teacher's own file, the whole way", () => {
 
     await expect(
       writeOwnLessons({ mayUse: true, picked: [0], sealed, text }),
-    ).resolves.toStrictEqual({ status: "ready" });
+    ).resolves.toStrictEqual({ data: { asked: 1 }, status: "ready" });
 
     const [own] = await school.within((client) => client.query.ownLessons.findMany());
     const lessonId = own?.id ?? "";

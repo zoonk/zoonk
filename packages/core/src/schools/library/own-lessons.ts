@@ -219,11 +219,10 @@ export const askOwnLessonAgain = defineSchoolChange({
 
     const lesson = await db.query.ownLessons.findFirst({
       where: {
-        OR: [
-          { id: lessonId, isShared: false },
-          { isShared: true, lessonId },
-        ],
         gradeKey: { in: gradeKeys },
+        id: lessonId,
+        // Everyone's is our team's to look at.
+        isShared: false,
         subjectKey: subject.subjectKey,
       },
     });

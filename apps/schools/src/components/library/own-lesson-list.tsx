@@ -61,7 +61,7 @@ function getHref({ itemId, lessonId, state, track }: OwnLibraryLesson): string |
 
 /** What a teacher's file asked for. While it's being written there's nothing to open. */
 function OwnLessonRow({ lesson }: { lesson: OwnLibraryLesson }) {
-  const { isShared, lessonId, state, title, track } = lesson;
+  const { isShared, state, title, track } = lesson;
   const t = useExtracted();
   const { change, pending } = useChange();
   const why = useWhyNot(state);
@@ -104,11 +104,11 @@ function OwnLessonRow({ lesson }: { lesson: OwnLibraryLesson }) {
   return (
     <ListRow>
       {inside}
-      {state === "stopped" && track && lessonId && (
+      {state === "stopped" && track && !isShared && (
         <Button
           busy={pending}
           className="self-center"
-          onClick={() => change(() => askOwnLessonAgainAction(track.classSubjectId, lessonId))}
+          onClick={() => change(() => askOwnLessonAgainAction(track.classSubjectId, lesson.id))}
           size="sm"
           variant="outline"
         >

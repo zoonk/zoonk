@@ -93,7 +93,10 @@ async function findCandidates({
   return listTopicLessons([...new Set([...own, ...alike])]);
 }
 
-/** Which of our lessons really teach each topic, judged and not guessed from a shared word. */
+/**
+ * Which of our lessons really teach each topic, judged and not guessed from a shared word, and whether its name is
+ * anybody's. Whoever judges never sees the file, and a topic it doesn't answer for stays at the school.
+ */
 async function judgeLessons({
   candidates,
   room: { grade, schoolId, subject },
@@ -102,11 +105,11 @@ async function judgeLessons({
   candidates: readonly TopicLesson[][];
   room: Room;
   topics: readonly FoundTopic[];
-}): Promise<TopicLesson[][]> {
+}): Promise<{ isGeneral: boolean; lessons: TopicLesson[] }[]> {
   const lessons = [...new Map(candidates.flat().map((lesson) => [lesson.id, lesson])).values()];
 
-  if (lessons.length === 0) {
-    return topics.map(() => []);
+  if (topics.length === 0) {
+    return [];
   }
 
   const answer = await askAboutContent({
@@ -116,19 +119,22 @@ async function judgeLessons({
         grade,
         lessons: lessons.map(({ teaches, title }) => `${title}. ${teaches}`),
         subject,
-        topics: topics.map(({ canDo, title }) => `${title}. ${canDo}`),
+        topics: topics.map(({ canDo, name, title }) => ({ name, teaches: `${title}. ${canDo}` })),
       }),
     schoolId,
   });
 
   return topics.map((_, index) => {
-    const said = answer?.data.topics.find(({ topic }) => topic === index + 1)?.lessons ?? [];
+    const said = answer?.data.topics.find(({ topic }) => topic === index + 1);
     const near = new Set(candidates[index]?.map(({ id }) => id));
 
-    return [...new Set(said)]
-      .flatMap((number) => lessons[number - 1] ?? [])
-      .filter(({ id }) => near.has(id))
-      .slice(0, MOST_LESSONS);
+    return {
+      isGeneral: said?.isGeneral ?? false,
+      lessons: [...new Set(said?.lessons)]
+        .flatMap((number) => lessons[number - 1] ?? [])
+        .filter(({ id }) => near.has(id))
+        .slice(0, MOST_LESSONS),
+    };
   });
 }
 
@@ -176,26 +182,32 @@ export async function sortFileTopics({
     ),
   );
 
-  const lessons = await judgeLessons({ candidates, room, topics });
+  const judged = await judgeLessons({ candidates, room, topics });
 
   return Promise.all(
     topics.map(async ({ canDo, itemId, name, title }, index): Promise<SortedTopic> => {
-      const found = (lessons[index] ?? []).map((lesson) => ({
-        id: lesson.id,
-        title: lesson.title,
-      }));
+      const { isGeneral = false, lessons = [] } = judged[index] ?? {};
+
+      const found = isOwn[index]
+        ? []
+        : lessons.map(({ id, title: called }) => ({ id, title: called }));
 
       const topic = { canDo, itemId, lessons: found, name, title };
-
-      if (isOwn[index]) {
-        return { ...topic, kind: "own" };
-      }
 
       if (found.length > 0) {
         return { ...topic, kind: "ready" };
       }
 
-      return { ...topic, kind: (await awaitsItem({ itemId, room })) ? "item" : "topic" };
+      if (isOwn[index]) {
+        return { ...topic, kind: "own" };
+      }
+
+      // An item's lessons are told nothing of the file, not even its name for the topic.
+      if (await awaitsItem({ itemId, room })) {
+        return { ...topic, kind: "item" };
+      }
+
+      return { ...topic, kind: isGeneral ? "topic" : "own" };
     }),
   );
 }

@@ -271,10 +271,15 @@ async function writePieces(run: Run): Promise<void> {
   ]);
 }
 
-/** A lesson by itself, with its sources already on it. One set aside before was asked for again by its teacher. */
-async function writeOwnLesson({ lessonId, schoolId, writingId }: OwnLessonRun): Promise<void> {
+/** A lesson by itself, with its sources already on it. A private one set aside was asked for again by its teacher. Everyone's waits for our team. */
+async function writeOwnLesson({
+  isShared,
+  lessonId,
+  schoolId,
+  writingId,
+}: OwnLessonRun): Promise<void> {
   const analytics = { schoolId, writingId };
-  const isWritten = await isLessonWritten({ analytics, lessonId, releaseSetAside: true });
+  const isWritten = await isLessonWritten({ analytics, lessonId, releaseSetAside: !isShared });
   await endWritingStep({ ids: [writingId], state: isWritten ? "written" : "stopped" });
 
   if (!isWritten) {

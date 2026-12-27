@@ -91,7 +91,9 @@ async function keepShared({
  * rows are made first and mean nothing until the school's own records name them, in the change that also owes the
  * writing.
  */
-export async function writeOwnLessons(sent: unknown): Promise<Refused | { status: "ready" }> {
+export async function writeOwnLessons(
+  sent: unknown,
+): Promise<Refused | { data: { asked: number }; status: "ready" }> {
   const parsed = writeSchema.safeParse(sent);
   const file = parsed.success ? openFile(parsed.data.sealed) : null;
 
@@ -135,7 +137,7 @@ export async function writeOwnLessons(sent: unknown): Promise<Refused | { status
   }
 
   if (kept.status === "ready") {
-    return { status: "ready" };
+    return { data: { asked: lessons.length }, status: "ready" };
   }
 
   return kept.status === "signedOut" ? { status: "signedOut" } : { status: "notFound" };

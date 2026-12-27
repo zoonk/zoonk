@@ -58,10 +58,18 @@ function answerWith(topics: Topic[]) {
 }
 
 /** Says the first topic is taught by these lessons, by their place among the ones it was shown. */
-function matchWith(lessons: number[]) {
+function matchWith(lessons: number[], isGeneral = true) {
   vi.mocked(matchFileLessons)
     .mockReset()
-    .mockResolvedValue(answer({ topics: [{ lessons, topic: 1 }] }));
+    .mockImplementation(async ({ topics }) =>
+      answer({
+        topics: topics.map((_, index) => ({
+          isGeneral,
+          lessons: index === 0 ? lessons : [],
+          topic: index + 1,
+        })),
+      }),
+    );
 }
 
 const file = { bytes: new TextEncoder().encode(NOTES), contentType: "text/plain" };
@@ -184,8 +192,14 @@ describe("a lesson from a teacher's own file", () => {
     const { classSubjectId, items, school } = await makeMathTeacher();
     const topic = { ...PRIVATE, item: 2 };
 
-    await expect(write(classSubjectId, topic)).resolves.toStrictEqual({ status: "ready" });
-    await expect(write(classSubjectId, topic)).resolves.toStrictEqual({ status: "ready" });
+    await expect(write(classSubjectId, topic)).resolves.toStrictEqual({
+      data: { asked: 1 },
+      status: "ready",
+    });
+    await expect(write(classSubjectId, topic)).resolves.toStrictEqual({
+      data: { asked: 1 },
+      status: "ready",
+    });
 
     const [due, own] = await Promise.all([
       school.within((client) =>
@@ -247,7 +261,11 @@ describe("a lesson from a teacher's own file", () => {
     vi.mocked(matchFileLessons).mockImplementation(async ({ lessons }) =>
       answer({
         topics: [
-          { lessons: [lessons.findIndex((one) => one.startsWith(`${word}.`)) + 1], topic: 1 },
+          {
+            isGeneral: true,
+            lessons: [lessons.findIndex((one) => one.startsWith(`${word}.`)) + 1],
+            topic: 1,
+          },
         ],
       }),
     );
@@ -328,6 +346,18 @@ describe("a lesson from a teacher's own file", () => {
 
     expect(shared).not.toContain("Zorvanel");
     expect(shared).not.toContain("creek");
+  });
+
+  it("keeps at the school what the judge says no textbook has, and what it said nothing of", async () => {
+    const { classSubjectId } = await makeMathTeacher();
+    answerWith([GENERAL]);
+    matchWith([], false);
+
+    await expect(read(classSubjectId)).resolves.toMatchObject({ topics: [{ is: "own" }] });
+
+    vi.mocked(matchFileLessons).mockResolvedValue(answer({ topics: [] }));
+
+    await expect(read(classSubjectId)).resolves.toMatchObject({ topics: [{ is: "own" }] });
   });
 
   it("keeps a topic named after somebody of the school at the school", async () => {
