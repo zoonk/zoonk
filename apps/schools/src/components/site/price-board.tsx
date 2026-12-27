@@ -41,7 +41,7 @@ function PlanCard({
         amount={formatPrice(perStudent, currency, locale)}
         per={t({
           description: "Beside a price: what it pays for, one student for one month.",
-          message: "a student, a month",
+          message: "per student, per month",
         })}
       />
       <p className="schools-month">
@@ -137,7 +137,7 @@ export function PriceBoard({
           href={href}
           lines={[
             t("Everything in School"),
-            t("Classes, worksheets and tests ready for your curriculum"),
+            t("Lesson plans, worksheets and tests ready for your curriculum"),
             t("Lessons and practice each student does on their own"),
             t({
               description:

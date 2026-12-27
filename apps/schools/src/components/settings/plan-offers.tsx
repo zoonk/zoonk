@@ -47,7 +47,7 @@ async function OfferCard({
                 })
               : t({
                   description: "Beside a price: what it pays for, one student for one month.",
-                  message: "a student, a month",
+                  message: "per student, per month",
                 })}
           </span>
         </div>

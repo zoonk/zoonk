@@ -2204,6 +2204,7 @@ msgstr "依頼をやわらかくする"
 #: src/demo/school-family.tsx
 #: src/demo/school-principal.tsx
 #: src/demo/school-student.tsx
+#: src/demo/school-town.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
 msgstr "今日"
@@ -2232,17 +2233,6 @@ msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
 msgstr "比のテスト"
 
-#: src/demo/school-contract.tsx
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.D3idYv"
-msgid "Settings"
-msgstr "設定"
-
-#: src/demo/school-contract.tsx
-msgctxt "schoolDemo.qvC6yP"
-msgid "Plan and billing"
-msgstr "プランと請求"
-
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
@@ -2263,6 +2253,26 @@ msgstr "値段と速さ"
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
 msgstr "数の百分率"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.y1Z3or"
+msgid "Language"
+msgstr "国語"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.pxUFUs"
+msgid "{child} reads aloud very well and helps their table with the hard words."
+msgstr "{child}さんはとても上手に音読し、班の友だちに難しい言葉を教えています。"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.dPgwrL"
+msgid "Math"
+msgstr "算数"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.H-iapq"
+msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
+msgstr "今では図を使って分数を足せるようになりました。分母が変わるときの練習をしています。"
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2323,6 +2333,31 @@ msgstr "スライダーを動かして、黄色を足そう。"
 msgctxt "schoolDemo.qzCy9_"
 msgid "8 is four times 2."
 msgstr "8は2の4倍です。"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.LjQ2Nj"
+msgid "one cookie"
+msgstr "クッキー1枚"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.xzHiVO"
+msgid "two cookies"
+msgstr "クッキー2枚"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.6ZR72D"
+msgid "three cookies"
+msgstr "クッキー3枚"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.0KsZMH"
+msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
+msgstr "リアムさんはクッキーを1枚持っていて、もう1枚もらいました。今、クッキーは何枚ありますか？"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.7mbYvk"
+msgid "One more"
+msgstr "もう1枚"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.bv6fnw"
@@ -2411,6 +2446,11 @@ msgid "Your official curriculum"
 msgstr "国のカリキュラム"
 
 #: src/demo/school-setup.tsx
+msgctxt "schoolDemo.D3idYv"
+msgid "Settings"
+msgstr "設定"
+
+#: src/demo/school-setup.tsx
 msgctxt "schoolDemo.5qPAxv"
 msgid "Artificial intelligence"
 msgstr "人工知能"
@@ -2423,9 +2463,9 @@ msgstr "学校向け"
 
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/demo/school-share-card.tsx
-msgctxt "schoolDemo.jKnpKV"
-msgid "Teach every class. <em>Know every student.</em>"
-msgstr "どのクラスも教え、<em>一人ひとりを知る。</em>"
+msgctxt "schoolDemo.epBLXD"
+msgid "Lessons ready. <em>Tests graded.</em>"
+msgstr "レッスンの準備完了。<em>テストの採点完了。</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"

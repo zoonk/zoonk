@@ -77,7 +77,7 @@ async function TownQuestions() {
             description:
               "Answers “Can the education office see every school at once?” on the page for towns.",
             message:
-              "Yes. Every morning it sees how many students came to each school, and which school needs a call. Give every school the same test, and see each grade’s results. It never sees a student’s name.",
+              "Yes. Every morning the office sees how many students came to each school, and which school needs a call. It can give every school the same test and compare each grade’s results. It never sees a student’s name.",
           }),
           question: t("Can the education office see every school at once?"),
         },
@@ -177,7 +177,7 @@ export default async function TownsPage() {
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "A class ready to teach for a code of the official curriculum.",
+                message: "A lesson plan for one code of the official curriculum, ready to teach.",
               })}
               at={[100, 60, 380, -4]}
               cut={560}

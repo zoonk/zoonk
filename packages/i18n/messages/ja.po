@@ -580,6 +580,11 @@ msgctxt "84NeOV"
 msgid "pass my linear algebra exam"
 msgstr "線形代数の期末試験に合格する"
 
+#. Only the schools that need something from their town's office.
+msgctxt "854aay"
+msgid "To look at"
+msgstr "要確認"
+
 msgctxt "8Gl2z6"
 msgid "{arg1}%%"
 msgstr "{arg1}%%"
@@ -1874,6 +1879,11 @@ msgstr "今日はこれ以上、新しい目標を始められません。明日
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "インターネット接続を確認してください。"
+
+#. Every school of a town, beside only those that need its office.
+msgctxt "UtD7AG"
+msgid "All"
+msgstr "すべて"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -3670,6 +3680,10 @@ msgstr "学習計画を読み込めませんでした"
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"
 msgstr "第{arg1}章：{arg2}"
+
+msgctxt "zFcfbi"
+msgid "No students yet"
+msgstr "生徒はまだいません"
 
 #. Error shown when an account deletion code belongs to a different account
 msgctxt "zJwNhj"

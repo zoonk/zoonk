@@ -56,9 +56,10 @@ async function PriceQuestions() {
         },
         {
           answer: t({
-            description: "Answers “Is AI extra?” on the prices page.",
+            description:
+              "Answers “Is AI extra?” on the prices page. The two names in quotes are our plans, written as on the page.",
             message:
-              "No. It’s all in School and lessons, with no limit to watch and nothing to add later. School has no AI but the one that translates messages.",
+              "No. The “School and lessons” plan has all of it, with no limits and nothing more to pay. The “School” plan has only the AI that translates messages.",
           }),
           question: t("Is AI extra?"),
         },

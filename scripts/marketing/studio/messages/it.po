@@ -2204,6 +2204,7 @@ msgstr "Rendi la richiesta più gentile"
 #: src/demo/school-family.tsx
 #: src/demo/school-principal.tsx
 #: src/demo/school-student.tsx
+#: src/demo/school-town.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
 msgstr "Oggi"
@@ -2232,17 +2233,6 @@ msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
 msgstr "Verifica sui rapporti"
 
-#: src/demo/school-contract.tsx
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.D3idYv"
-msgid "Settings"
-msgstr "Impostazioni"
-
-#: src/demo/school-contract.tsx
-msgctxt "schoolDemo.qvC6yP"
-msgid "Plan and billing"
-msgstr "Formula e fatturazione"
-
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
@@ -2263,6 +2253,26 @@ msgstr "Prezzi e velocità"
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
 msgstr "Percentuale di un numero"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.y1Z3or"
+msgid "Language"
+msgstr "Lingua"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.pxUFUs"
+msgid "{child} reads aloud very well and helps their table with the hard words."
+msgstr "{child} legge molto bene ad alta voce e aiuta la classe con le parole difficili."
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.dPgwrL"
+msgid "Math"
+msgstr "Matematica"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.H-iapq"
+msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
+msgstr "Ora addiziona le frazioni con i disegni e si esercita con quelle in cui cambia il denominatore."
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
@@ -2323,6 +2333,31 @@ msgstr "Sposta il cursore per aggiungere giallo."
 msgctxt "schoolDemo.qzCy9_"
 msgid "8 is four times 2."
 msgstr "8 è quattro volte 2."
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.LjQ2Nj"
+msgid "one cookie"
+msgstr "un biscotto"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.xzHiVO"
+msgid "two cookies"
+msgstr "due biscotti"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.6ZR72D"
+msgid "three cookies"
+msgstr "tre biscotti"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.0KsZMH"
+msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
+msgstr "Liam ha un biscotto e ne riceve un altro. Quanti biscotti ha adesso?"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.7mbYvk"
+msgid "One more"
+msgstr "Ancora uno"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.bv6fnw"
@@ -2411,6 +2446,11 @@ msgid "Your official curriculum"
 msgstr "Il tuo programma ufficiale"
 
 #: src/demo/school-setup.tsx
+msgctxt "schoolDemo.D3idYv"
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: src/demo/school-setup.tsx
 msgctxt "schoolDemo.5qPAxv"
 msgid "Artificial intelligence"
 msgstr "Intelligenza artificiale"
@@ -2423,9 +2463,9 @@ msgstr "per le scuole"
 
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/demo/school-share-card.tsx
-msgctxt "schoolDemo.jKnpKV"
-msgid "Teach every class. <em>Know every student.</em>"
-msgstr "Insegna a ogni classe. <em>Conosci ogni studente.</em>"
+msgctxt "schoolDemo.epBLXD"
+msgid "Lessons ready. <em>Tests graded.</em>"
+msgstr "Lezioni pronte. <em>Verifiche corrette.</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"

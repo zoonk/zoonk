@@ -580,6 +580,11 @@ msgctxt "84NeOV"
 msgid "pass my linear algebra exam"
 msgstr "passare l'esame di algebra lineare"
 
+#. Only the schools that need something from their town's office.
+msgctxt "854aay"
+msgid "To look at"
+msgstr "Da vedere"
+
 msgctxt "8Gl2z6"
 msgid "{arg1}%%"
 msgstr "{arg1}%%"
@@ -1874,6 +1879,11 @@ msgstr "Non puoi iniziare altri obiettivi oggi. Riprova domani o abbonati per co
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Controlla la connessione."
+
+#. Every school of a town, beside only those that need its office.
+msgctxt "UtD7AG"
+msgid "All"
+msgstr "Tutte"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -3670,6 +3680,10 @@ msgstr "Impossibile caricare il tuo piano"
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"
 msgstr "Capitolo {arg1}: {arg2}"
+
+msgctxt "zFcfbi"
+msgid "No students yet"
+msgstr "Ancora nessun studente"
 
 #. Error shown when an account deletion code belongs to a different account
 msgctxt "zJwNhj"

@@ -24,7 +24,7 @@ export async function LessonIdea({ children, tone }: { children?: React.ReactNod
             description:
               "Under “Lessons students do, not just watch.”, over a lesson with a slider the visitor can move.",
             message:
-              "They move, test, draw and answer, and see why right away. Go on, try this one.",
+              "They move things, test, draw and answer, and see why right away. Go on, try this one.",
           })}
         </p>
         {children}

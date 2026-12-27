@@ -63,7 +63,7 @@ export async function HomePage({ currency }: { currency: string }) {
         lead={t({
           description: "Under the headline of the schools' site: what the product does.",
           message:
-            "Zoonk prepares each class from your curriculum, grades paper tests with a phone, and keeps attendance, grades and families in one place.",
+            "Zoonk prepares each lesson from your curriculum, grades paper tests with a phone, and keeps attendance, grades and families in one place.",
         })}
         title={t.rich({
           description:
