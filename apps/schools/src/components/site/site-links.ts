@@ -4,7 +4,7 @@ import { SITE_URL } from "@zoonk/utils/url";
 
 /** A page of zoonk.com, in the reader's language. */
 export async function getZoonkUrl(
-  path: "/privacy" | "/settings/privacy" | "/support" | "/terms",
+  path: "/privacy" | "/settings/privacy" | "/terms",
 ): Promise<string> {
   const locale = await getAppLocale();
   return `${SITE_URL}${locale === DEFAULT_LOCALE ? "" : `/${locale}`}${path}`;

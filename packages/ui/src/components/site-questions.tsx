@@ -35,16 +35,26 @@ export function SiteAnswers({
   items,
   title,
 }: {
-  items: readonly { answer: string; question: string }[];
+  items: readonly {
+    answer: string;
+    /** Where to go from this answer, under it. */
+    link?: { href: string; label: string };
+    question: string;
+  }[];
   title: string;
 }) {
   return (
     <>
       <JsonLd items={[faqJsonLd(items)]} />
       <SiteQuestions id="questions-title" title={title}>
-        {items.map(({ answer, question }, index) => (
+        {items.map(({ answer, link, question }, index) => (
           <Disclosure key={question} open={index === 0} summary={question}>
             <p>{answer}</p>
+            {link && (
+              <a className="st-more" href={link.href}>
+                {link.label}
+              </a>
+            )}
           </Disclosure>
         ))}
       </SiteQuestions>

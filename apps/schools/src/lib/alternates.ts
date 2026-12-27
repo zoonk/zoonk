@@ -14,6 +14,7 @@ const PAGES = [
   "/pricing",
   "/towns",
   "/safety",
+  "/contact",
 ] as const;
 
 export type SitePath = (typeof PAGES)[number];

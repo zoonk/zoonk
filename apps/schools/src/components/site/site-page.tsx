@@ -14,7 +14,7 @@ export function SitePage({
   tone,
 }: Pick<React.ComponentProps<typeof SiteFooter>, "isInOneLanguage"> & {
   children: React.ReactNode;
-  /** What the page ends on, where the school's name isn't its action. */
+  /** What the page ends on, where the school's name isn't its action. Null for a page that is its action. */
   closing?: React.ReactNode;
   current?: SitePath;
   tone: Tone;
@@ -23,7 +23,7 @@ export function SitePage({
     <SitePageFrame
       footer={
         <>
-          {closing ?? <SiteClosing />}
+          {closing === undefined ? <SiteClosing /> : closing}
           <SiteFooter isInOneLanguage={isInOneLanguage} />
         </>
       }

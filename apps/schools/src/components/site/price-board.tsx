@@ -1,26 +1,23 @@
 "use client";
 
-import { PRICES, type PricePlace, getMonthPrice } from "@zoonk/core/schools/billing/prices";
+import { type PriceCurrency, getMonthPrice } from "@zoonk/core/schools/billing/prices";
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { PlanLines, PlanPrice } from "@zoonk/ui/components/site-prices";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { formatPlacePrice } from "./place-price";
+import { formatPriceUnits } from "./format-price-units";
 
-/** Sizes a slider can reach from a small school to a town, each a round number. */
-const SIZES = [50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
+/** Sizes a slider can reach, from one class to a town, each a round number. */
+const SIZES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
 const FIRST_SIZE = 300;
 
-/** Writes the place's own amounts, in the page's language. */
-function usePlacePrice(place: PricePlace) {
+/** Writes the currency's own amounts, in the page's language. */
+function usePriceUnits(currency: PriceCurrency) {
   const locale = useAppLocale();
-  const { currency } = PRICES[place];
-
-  return (amount: number) => formatPlacePrice({ amount, currency, locale });
+  return (amount: number) => formatPriceUnits({ amount, currency, locale });
 }
 
 /** One plan's price for a student, and its month for the school's size. */
@@ -59,20 +56,20 @@ function PaidCard({
   href,
   lines,
   name,
-  place,
+  currency,
   plan,
   students,
 }: {
   href: string;
   lines: readonly string[];
   name: string;
-  place: PricePlace;
+  currency: PriceCurrency;
   plan: SchoolPlanName;
   students: number;
 }) {
   const t = useExtracted("prices");
-  const price = usePlacePrice(place);
-  const month = getMonthPrice({ place, plan, students });
+  const price = usePriceUnits(currency);
+  const month = getMonthPrice({ currency, plan, students });
 
   return (
     <PlanCard
@@ -141,42 +138,22 @@ function SizeSlider({
   );
 }
 
-/** The plans, for the place and the size a visitor picks. Nothing about the visitor is looked up. */
+/** The plans, for the size a visitor picks. */
 export function PriceBoard({
-  first,
   href,
-  places,
+  currency,
 }: {
-  first: PricePlace;
   /** Where a school is set up. */
   href: string;
-  /** What the menu offers, in its order. */
-  places: readonly { name: string; place: PricePlace }[];
+  currency: PriceCurrency;
 }) {
-  const [place, setPlace] = useState(first);
   const [students, setStudents] = useState(FIRST_SIZE);
   const t = useExtracted("prices");
-  const price = usePlacePrice(place);
+  const price = usePriceUnits(currency);
 
   return (
     <>
-      <div className="schools-choose">
-        <SizeSlider onChange={setStudents} students={students} />
-        <NativeSelect
-          aria-label={t("Country")}
-          onChange={(event) => {
-            const picked = places.find((item) => item.place === event.target.value);
-            setPlace(picked?.place ?? first);
-          }}
-          value={place}
-        >
-          {places.map((item) => (
-            <NativeSelectOption key={item.place} value={item.place}>
-              {item.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
+      <SizeSlider onChange={setStudents} students={students} />
       <div className="schools-plans">
         <PlanCard
           go={t({
@@ -209,7 +186,7 @@ export function PriceBoard({
             description: "The name of the plan that runs a school, without lessons for students.",
             message: "School",
           })}
-          place={place}
+          currency={currency}
           plan="school"
           students={students}
         />
@@ -225,11 +202,17 @@ export function PriceBoard({
             description: "The name of the plan that runs a school and teaches every student.",
             message: "School and lessons",
           })}
-          place={place}
+          currency={currency}
           plan="schoolAndLessons"
           students={students}
         />
       </div>
+      <p className="st-note schools-bill-note">
+        {t({
+          description: "Under the schools' prices: no contract holds a school.",
+          message: "Stop any month.",
+        })}
+      </p>
     </>
   );
 }

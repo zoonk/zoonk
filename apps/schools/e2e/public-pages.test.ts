@@ -26,6 +26,7 @@ const PUBLIC_PAGES = [
   "/pricing",
   "/towns",
   "/safety",
+  "/contact",
 ];
 
 test("a visitor reads every public page without a call to our API or an error", async ({
@@ -53,13 +54,39 @@ test("a visitor reads every public page without a call to our API or an error", 
   expect({ calls, errors }).toStrictEqual({ calls: [], errors: [] });
 });
 
-test("a school sees its own country's price for its size", async ({ page }) => {
-  await page.goto("/pricing");
-  await page.getByRole("combobox", { name: "Country" }).selectOption("Brazil");
-  await page.getByRole("slider", { name: "Students in your school" }).press("End");
+test("a school sees the price of the country it's in, for its size", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    extraHTTPHeaders: { "x-vercel-ip-country": "BR" },
+  });
 
-  await expect(page.getByText("R$75,000 a month")).toBeVisible();
-  await expect(page.getByText("R$20,000 a month")).toBeVisible();
+  for (const path of ["/pricing", "/"]) {
+    // oxlint-disable-next-line no-await-in-loop -- One tab reads the pages one after another.
+    await page.goto(path);
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    await page.getByRole("slider", { name: "Students in your school" }).press("End");
+
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    await expect(page.getByText("R$75,000 a month")).toBeVisible();
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    await expect(page.getByText("R$20,000 a month")).toBeVisible();
+  }
+
+  await page.close();
+});
+
+test("a visitor writes to us from the footer without leaving the site", async ({ page }) => {
+  await page.goto("/pricing");
+  await page.getByRole("link", { name: "Write to us" }).click();
+  await page.getByRole("textbox", { name: "Your name" }).fill("Ana Prado");
+  await page.getByRole("textbox", { name: "Email" }).fill("ana@zoonk.test");
+  await page.getByRole("textbox", { name: "Your message" }).fill("Do you have a class for art?");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByRole("status")).toHaveText("Thank you. We’ll write to you soon.");
 });
 
 test("an AI agent asking for Markdown reads the prices of every country", async ({ request }) => {
