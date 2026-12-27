@@ -1,0 +1,169 @@
+import bikeGears from "@zoonk/core/fixtures/drawn-lessons/marchas-da-bicicleta.json";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { commands, page, userEvent } from "vitest/browser";
+import { pressOnPage } from "../_test-utils/activity-player";
+import { next, verdictLine } from "../_test-utils/check-answers";
+import { DEVICE_DEFAULTS } from "../_test-utils/device-media";
+import { dragLesson } from "../_test-utils/drag-lesson";
+import {
+  buildAdapters,
+  lessonPlace,
+  renderLessonPlayer,
+} from "../_test-utils/render-lesson-player";
+import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
+import { drawnLesson } from "../preview/preview-drawn-lessons";
+import { buildLesson } from "../preview/preview-lesson";
+
+const gears = drawnLesson(bikeGears);
+
+/** The lesson from one of its screens on. */
+function gearsFrom(position: number, end?: number) {
+  const { drawing, language, steps, title } = gears;
+  return buildLesson(steps.slice(position, end), { drawing, language, title });
+}
+
+const WATCH = 5;
+const TRY = 9;
+const BOARD = 13;
+
+function button(name: RegExp | string) {
+  return page.getByRole("button", { name });
+}
+
+const pedal = () => button("Dar uma pedalada");
+const heading = (name: string) => page.getByRole("heading", { name });
+
+function ending(name: string) {
+  return page.getByRole("button", { name: new RegExp(`^${name}`, "u") });
+}
+
+describe("a lesson on its drawing", () => {
+  beforeEach(() => commands.emulateMedia({ reducedMotion: "reduce" }));
+  afterEach(() => commands.emulateMedia(DEVICE_DEFAULTS));
+
+  it("goes on from a watch only once it was played, and shows it finished on the way back", async () => {
+    renderLessonPlayer({ lesson: gearsFrom(WATCH) });
+
+    await expect.element(heading("Uma pedalada na subida")).toBeVisible();
+    await expect.element(button("Continue")).not.toBeInTheDocument();
+
+    await pressOnPage("ArrowRight");
+
+    await expect.element(heading("Uma pedalada na subida")).toBeVisible();
+
+    await pedal().click();
+
+    await expect.element(verdictLine("Subida pesada")).toBeVisible();
+
+    await next();
+
+    await expect.element(heading("E com uma maior atrás?")).toBeVisible();
+
+    await button("Previous screen").click();
+
+    await expect.element(verdictLine("Subida pesada")).toBeVisible();
+    await expect.element(button("See it again")).toBeVisible();
+    await expect.element(button("Continue")).toBeEnabled();
+  });
+
+  it("opens where it was left, with what was passed finished", async () => {
+    const lesson = gearsFrom(WATCH);
+    const [, second] = lesson.steps;
+
+    renderLessonPlayer({ lesson, place: lessonPlace({ stepId: second?.id ?? "" }) });
+
+    await expect.element(heading("E com uma maior atrás?")).toBeVisible();
+    await expect.element(pedal()).toBeVisible();
+
+    await button("Previous screen").click();
+
+    await expect.element(verdictLine("Subida pesada")).toBeVisible();
+    await expect.element(button("Continue")).toBeEnabled();
+  });
+
+  it("answers a try by where it was left: a miss it can try again, then what works", async () => {
+    renderLessonPlayer({ lesson: gearsFrom(TRY) });
+
+    await pedal().click();
+
+    await expect.element(verdictLine("Passou dos 30 cm")).toBeVisible();
+    await expect.element(button("Continue")).not.toBeInTheDocument();
+
+    await button("Usar atrás a engrenagem de 24 dentes").click();
+
+    await expect.element(verdictLine("Passou dos 30 cm")).not.toBeInTheDocument();
+
+    await pedal().click();
+
+    await expect.element(verdictLine("Longe, e dentro do limite")).toBeVisible();
+
+    await next();
+
+    await expect.element(page.getByText("suas pernas estão girando demais")).toBeVisible();
+  });
+
+  it("moves with the arrow keys, and says what no other answer is for", async () => {
+    renderLessonPlayer({ lesson: dragLesson({ press: "Let go" }) });
+    const ball = page.getByRole("slider", { name: "Move the ball" });
+
+    await button("Let go").click();
+
+    await expect.element(verdictLine("Still there")).toBeVisible();
+
+    ball.element().focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+
+    await expect.element(ball).toHaveAttribute("aria-valuetext", "On the right");
+
+    await button("Let go").click();
+
+    await expect.element(verdictLine("There it is")).toBeVisible();
+    await expect.element(button("Continue")).toBeEnabled();
+  });
+
+  it("puts each situation in its place, sends the first taps and never asks it again", async () => {
+    const lesson = gearsFrom(BOARD);
+    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
+    const completion = vi.fn(() => <h2>Done</h2>);
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, { checkStep }),
+      lesson,
+      slots: { completion },
+    });
+
+    await ending("Subida pesada").click();
+
+    await expect.element(page.getByText("Com poucos dentes atrás, a roda gira")).toBeVisible();
+    await expect.element(button("Continue")).toBeDisabled();
+
+    await ending("Rende").click();
+    await ending("Subida pesada").click();
+    await ending("Gira muito").click();
+    await ending("Subida leve").click();
+
+    await expect.element(verdictLine("Everything’s in place")).toBeVisible();
+    await expect.poll(() => checkStep.mock.calls.length).toBe(1);
+
+    expect(checkStep.mock.calls[0]?.[0].answer).toStrictEqual({
+      answer: {
+        kind: "assignment",
+        pairs: {
+          "situation-1": "ending-1",
+          "situation-2": "ending-1",
+          "situation-3": "ending-3",
+          "situation-4": "ending-2",
+        },
+      },
+      kind: "activity",
+    });
+
+    await next();
+
+    await expect.element(heading("Done")).toBeVisible();
+
+    expect(completion).toHaveBeenLastCalledWith(
+      expect.objectContaining({ correctCount: 3, incorrectCount: 1 }),
+    );
+  });
+});

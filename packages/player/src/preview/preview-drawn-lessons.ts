@@ -5,7 +5,7 @@ import {
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { lessonDrawingSchema } from "@zoonk/core/library/drawings/lesson-drawing";
-import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
+import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
 import { type PreviewEntry, entry } from "./preview-entry";
 import { buildLesson } from "./preview-lesson";
@@ -15,7 +15,7 @@ import { activityStep, contentStep, explanationStep } from "./preview-steps";
 type SavedLesson = Pick<PlayableLibraryLesson, "id" | "language" | "title"> & {
   drawing: unknown;
   steps: readonly { content: object; id: string; kind: string; marks: unknown }[];
-  summary: unknown;
+  summary: Omit<LessonMap, "shape">;
 };
 
 function toStep({ content, id, kind, marks }: SavedLesson["steps"][number]): PlayableLibraryStep {
@@ -40,7 +40,7 @@ export function drawnLesson(saved: SavedLesson): PlayableLibraryLesson {
       drawing: lessonDrawingSchema.parse(saved.drawing),
       id,
       language,
-      summary: lessonMapSchema.parse(saved.summary),
+      summary: { ...saved.summary, shape: "hub" },
       title,
     },
   );
