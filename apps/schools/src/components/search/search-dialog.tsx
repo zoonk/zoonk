@@ -126,7 +126,7 @@ function useSearchGroups({
   const classTasks = useClassTasks({ ...school, staff });
 
   const pageTasks = usePageTasks({ menu, school });
-  const ownPages = useOwnPages(own?.words ?? null);
+  const ownPages = useOwnPages({ menu, words: own?.words ?? null });
 
   if (menu.isStudent) {
     return buildOwnGroups({ own, pageTasks: ownPages, text });

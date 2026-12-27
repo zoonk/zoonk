@@ -1,6 +1,8 @@
 import { ListPage } from "@/components/app/list-page";
+import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { MyMarks } from "@/components/marks/my-marks";
+import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
@@ -15,8 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t({ description: "A student's own marks.", message: "My grades" }) };
 }
 
+/** Under its subjects, or a place of its own where a student has no lessons and so no subjects. */
 async function Marks({ back }: { back: { href: string; label: string } }) {
-  const [language, me] = await Promise.all([getAppLocale(), getMyName()]);
+  const [language, me, current] = await Promise.all([
+    getAppLocale(),
+    getMyName(),
+    getCurrentSchool(),
+  ]);
 
   if (!me?.isStudent) {
     return <SignInGate isStudents next="/my-marks" />;
@@ -27,10 +34,14 @@ async function Marks({ back }: { back: { href: string; label: string } }) {
     getSchoolWords({ language, schoolId: me.schoolId }),
   ]);
 
-  return (
+  const marks = <MyMarks marks={readyOrMissing(answer)} words={words} />;
+
+  return current?.school.hasLessons ? (
     <PlaceChildPage back={back} title={words?.myMarks}>
-      <MyMarks marks={readyOrMissing(answer)} words={words} />
+      {marks}
     </PlaceChildPage>
+  ) : (
+    <SchoolRootPage title={words?.myMarks}>{marks}</SchoolRootPage>
   );
 }
 

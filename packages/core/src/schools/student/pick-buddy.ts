@@ -13,6 +13,7 @@ export const pickBuddy = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "pickBuddy",
+  needsLessons: true,
   output: z.object({ buddy: studentBuddySchema }),
   run: async ({ db }, { buddy, personId }) => {
     foundRow(

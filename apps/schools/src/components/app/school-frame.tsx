@@ -2,6 +2,7 @@ import { canOpenSettings, canSearch } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { listTrainingCourses } from "@zoonk/core/courses/training-courses";
 import { getAlarms } from "@zoonk/core/schools/absences/get-absences";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -19,8 +20,14 @@ async function Settings() {
   return current && canOpenSettings(current.areas) && <SettingsSideLink />;
 }
 
+async function readMyMarks(schoolId: string): Promise<string | undefined> {
+  const words = await getSchoolWords({ language: await getAppLocale(), schoolId });
+  return words?.myMarks;
+}
+
 async function getMenu(): Promise<SchoolMenu> {
   const [current, mine] = await Promise.all([getCurrentSchool(), getMySchools()]);
+  const isStudent = mine?.kind === "student";
   const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
   return {
@@ -30,7 +37,11 @@ async function getMenu(): Promise<SchoolMenu> {
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
     // A town's own place has no classes: it sees its schools' training there, and the rest in each of them.
     hasResults: current?.areas.results !== undefined,
-    isStudent: mine?.kind === "student",
+    isStudent,
+    myMarks:
+      isStudent && current && !current.school.hasLessons
+        ? await readMyMarks(current.school.id)
+        : undefined,
   };
 }
 

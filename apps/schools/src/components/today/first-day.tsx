@@ -20,6 +20,7 @@ import {
   HeartHandshakeIcon,
   type LucideIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
@@ -48,6 +49,7 @@ function NextJob({ action, href, icon: Icon, label }: Job) {
 
 export function hasFirstDay(facts: FirstDayFacts): boolean {
   return (
+    facts.needsPlan !== null ||
     !facts.hasYear ||
     facts.isYearOver ||
     facts.students === 0 ||
@@ -101,6 +103,24 @@ async function listTeamJobs({
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
 export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; schoolId: string }) {
   const t = await getExtracted();
+
+  if (facts.needsPlan) {
+    return (
+      <NextJob
+        action={t({
+          description: "Opens the page where a school picks its plan.",
+          message: "Pick a plan",
+        })}
+        href="/settings/contract"
+        icon={SparklesIcon}
+        label={
+          facts.needsPlan === "trial"
+            ? t("Your trial ended. Everything is still here.")
+            : t("Your plan ended. Everything is still here.")
+        }
+      />
+    );
+  }
 
   const jobs: Job[] = [
     !facts.hasYear && {

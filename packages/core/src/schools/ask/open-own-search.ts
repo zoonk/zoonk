@@ -7,6 +7,7 @@ import { type Words } from "../places/place-words-schema";
 import { readName } from "../places/read-name";
 import { getSchoolWords } from "../schools/get-school-words";
 import { getMyName } from "../schools/my-name";
+import { getMySchools } from "../schools/my-schools";
 import { type DayItem } from "../student/day-contract";
 import { getWorkLessons } from "../student/get-my-day";
 import { listMyWork } from "../student/list-my-work";
@@ -25,7 +26,11 @@ export const openOwnSearchInput = z.strictObject({ language: z.enum(SUPPORTED_LO
 export async function readOwnSearch({
   language,
 }: z.output<typeof openOwnSearchInput>): Promise<SchoolAnswer<OwnSearch>> {
-  const [answer, me] = await Promise.all([askSchoolNow(listMyWork, {}), getMyName()]);
+  const [answer, me, schools] = await Promise.all([
+    askSchoolNow(listMyWork, {}),
+    getMyName(),
+    getMySchools(),
+  ]);
 
   if (answer.status !== "ready") {
     return answer;
@@ -42,6 +47,8 @@ export async function readOwnSearch({
     getSchoolWords({ language, schoolId: me.schoolId }),
   ]);
 
+  // A subject's page is its lessons.
+  const hasLessons = schools?.schools.some((school) => school.hasLessons) ?? false;
   const subjectOf = new Map(mine.subjects.map((subject) => [subject.id, subject]));
 
   const work = mine.work.filter(
@@ -52,7 +59,7 @@ export async function readOwnSearch({
 
   return {
     data: {
-      subjects: mine.subjects.map(({ id, key, name }) => ({
+      subjects: (hasLessons ? mine.subjects : []).map(({ id, key, name }) => ({
         id,
         key,
         name: readName({ language, languages: mine.languages, name }),

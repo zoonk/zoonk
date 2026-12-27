@@ -55,6 +55,8 @@ const outputSchema = z.object({
   firstChargeOn: day.nullable(),
   /** Paid by card, so its price and invoices are Stripe's to say. */
   isCard: z.boolean(),
+  /** What it has, or had, is its days to try. */
+  isTrial: z.boolean(),
   /** The network that lends it, by name. */
   lentBy: z.string().nullable(),
   /** What the other plan would cost a month with today's students, for a school on School by contract. */
@@ -198,7 +200,11 @@ async function readOffers({
     await db.query.schools.findFirst({ columns: { place: true }, where: { id: school.id } }),
   );
 
-  return CONTRACT_PLANS.schools.map((plan) => quoteMonth({ place, plan, students }));
+  // With nobody in it yet it pays for one, and that's still nobody to name.
+  return CONTRACT_PLANS.schools.map((plan) => ({
+    ...quoteMonth({ place, plan, students }),
+    students,
+  }));
 }
 
 /** A card has it in its own bill, and a network's schools don't pick for themselves. */
@@ -257,6 +263,7 @@ export const seeContract = defineSchoolRead({
         ? getFirstCharge({ now, timeZone, trialEndsAt: plan.endsAt }).on
         : null,
       isCard: plan.isCard,
+      isTrial: plan.isTrial,
       lentBy: isLent ? networkName : null,
       more: await readMore({ db, school, students: own }),
       nextOn: plan.nextStartsAt && getIsoDay({ now: plan.nextStartsAt, timeZone }),

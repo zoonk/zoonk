@@ -1,13 +1,20 @@
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { ChartColumnIcon, HeartHandshakeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useSchoolPlaces } from "../app/school-navigation";
+import { type SchoolMenu, useSchoolPlaces } from "../app/school-navigation";
 import { type PageTask } from "./use-page-tasks";
 
 /** The pages a student has. A child who needs somebody finds the way there by any word for it. */
-export function useOwnPages(words: Words | null): PageTask[] {
+export function useOwnPages({
+  menu,
+  words,
+}: {
+  menu: SchoolMenu;
+  words: Words | null;
+}): PageTask[] {
   const t = useExtracted();
-  const places = useSchoolPlaces({ isStudent: true });
+  // Their marks have more words to be found by than a place in the menu does.
+  const places = useSchoolPlaces({ ...menu, myMarks: undefined });
 
   return [
     ...places.map(({ href, icon, label }) => ({
@@ -24,7 +31,7 @@ export function useOwnPages(words: Words | null): PageTask[] {
             href: "/my-marks",
             icon: ChartColumnIcon,
             id: "my-marks",
-            isPlace: false,
+            isPlace: !menu.hasLessons,
             label: words.myMarks,
             words: `${words.myMarks}, ${words.marks}, ${words.reportCard}, ${t({
               description:

@@ -662,6 +662,7 @@ const QUARRY_HILL: SeededSchool = {
   place: "US-OR",
   staff: [
     { email: at("ines"), name: ["Ines", "Calder"], role: "principal" },
+    { name: ["Mae", "Dunn"], role: "counselor" },
     {
       email: at("wade"),
       name: ["Wade", "Ellison"],

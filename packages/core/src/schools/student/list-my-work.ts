@@ -290,7 +290,8 @@ export const listMyWork = defineSchoolList({
                 ? [
                     {
                       day: toIsoDay(session.day),
-                      itemIds: session.taughtItemIds,
+                      // What leads to our lessons.
+                      itemIds: isWithLessons ? session.taughtItemIds : [],
                       // A day before they came isn't one they missed here.
                       photos: wasIn(session)
                         ? session.photoUrls.map((url) => getWorkFileName(url))

@@ -113,14 +113,23 @@ async function NextPlan({ ends, nextOn, state }: SchoolContract & { nextOn: stri
 /** The days a plan that's over still has. */
 async function LastDays({
   ends: { endedOn, readUntil, worksUntil },
+  isTrial,
   state,
 }: {
   ends: NonNullable<SchoolContract["ends"]>;
+  isTrial: boolean;
   state: SchoolContract["state"];
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const ended = toDate(endedOn, locale);
   const read = toDate(readUntil, locale);
+
+  if (isTrial) {
+    return t(
+      "Your trial ended on {ended}. Nothing is lost: pick a plan and it all goes on. Until {read} you can read and download everything.",
+      { ended, read },
+    );
+  }
 
   return state === "notice"
     ? t(
@@ -136,7 +145,7 @@ async function LastDays({
 /** What happens while no plan runs. Said here and nowhere else. */
 async function Between({ contract }: { contract: SchoolContract }) {
   const t = await getExtracted();
-  const { ends, nextOn, state } = contract;
+  const { ends, isTrial, nextOn, state } = contract;
 
   return (
     <div className="flex flex-col items-start gap-5">
@@ -144,7 +153,7 @@ async function Between({ contract }: { contract: SchoolContract }) {
         {nextOn ? (
           <NextPlan {...contract} nextOn={nextOn} />
         ) : (
-          ends && <LastDays ends={ends} state={state} />
+          ends && <LastDays ends={ends} isTrial={isTrial} state={state} />
         )}
       </p>
       {ends && (

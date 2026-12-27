@@ -26,6 +26,8 @@ export type SchoolMenu = {
   /** Our team offers teachers a course in this language. */
   hasTraining?: boolean;
   isStudent?: boolean;
+  /** What a student's own marks are called here, where they have no lessons and so no subjects to find them in. */
+  myMarks?: string;
 };
 
 const NOWHERE: SchoolAreas = {};
@@ -37,6 +39,7 @@ export function useSchoolPlaces({
   hasMessages = false,
   hasResults = false,
   isStudent = false,
+  myMarks,
 }: SchoolMenu): FramePlace[] {
   const t = useExtracted();
 
@@ -46,7 +49,8 @@ export function useSchoolPlaces({
 
   const places: (FramePlace | undefined)[] = [
     { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
-    isStudent
+    myMarks ? { href: "/my-marks", icon: ChartColumnIcon, label: myMarks, tab: true } : undefined,
+    isStudent && hasLessons
       ? {
           covers: ["/my-marks"],
           href: "/subjects",

@@ -45,7 +45,8 @@ async function readFirstDay(current: CurrentSchool | null) {
   }
 
   const { areas, school } = current;
-  const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
+  // Once a plan is over nothing can be changed, and whoever could still hears of it.
+  const answer = areas.settings ? await getFirstDay({ schoolId: school.id }) : null;
   return answer?.status === "ready" ? answer.data : null;
 }
 

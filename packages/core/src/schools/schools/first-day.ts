@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
+import { type SchoolPlan } from "../plans/school-plan";
 import { liveRole } from "../roles/role-rules";
 import { listHelpers } from "../safety/helpers";
 
@@ -28,6 +29,8 @@ const firstDaySchema = z.object({
   needsHelpers: z.boolean(),
   /** No class says when it meets, so Today can't say which one is on. */
   needsHours: z.boolean(),
+  /** Its trial or its plan is over: everything can be read, and nothing changes until it picks one. */
+  needsPlan: z.enum(["plan", "trial"]).nullable(),
   /** The last list came in with first names only, and now the school may keep the rest of it. */
   needsRest: z.boolean(),
   /** Nobody but the person who opened the school works here yet, and nobody was invited. */
@@ -36,6 +39,14 @@ const firstDaySchema = z.object({
 });
 
 export type FirstDay = z.output<typeof firstDaySchema>;
+
+function findOver({ isTrial, state }: SchoolPlan): FirstDay["needsPlan"] {
+  if (state !== "readOnly" && state !== "closed") {
+    return null;
+  }
+
+  return isTrial ? "trial" : "plan";
+}
 
 async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise<string | null> {
   const helpers = await listHelpers(about);
@@ -132,6 +143,7 @@ export const seeFirstDay = defineSchoolRead({
       needsHelperFor,
       needsHelpers: isNew && school.keepsRecords && school.settings.helpers.length === 0,
       needsHours: isNew && subjectsWithHours === 0,
+      needsPlan: findOver(school.plan),
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),

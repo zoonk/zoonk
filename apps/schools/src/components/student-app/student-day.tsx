@@ -42,11 +42,47 @@ function Items({
   );
 }
 
+function NothingToDo({
+  buddy,
+  hasLessons,
+  hasNews,
+}: {
+  buddy: SchoolBuddy | null;
+  hasLessons: boolean;
+  hasNews: boolean;
+}) {
+  const t = useExtracted();
+
+  if (!hasLessons) {
+    return (
+      !hasNews && (
+        <p className="text-muted-foreground text-base">
+          {t({
+            description: "On a student's Today when no test or school event is near.",
+            message: "Nothing coming up",
+          })}
+        </p>
+      )
+    );
+  }
+
+  return (
+    <p className="flex items-center gap-2.5 text-base">
+      {buddy && (
+        <OwnBuddy buddy={buddy} className="me-2 [--buddy-height:7rem]" expression="cheer" />
+      )}
+      <DoneMark className="size-5" />
+      {t({ description: "On a student's Today when nothing is left to do.", message: "All done" })}
+    </p>
+  );
+}
+
 /** A student's Today: one thing to do, what's due, and nothing about what they owe. */
 export function StudentDay({
   day: { catchUp, due, isInClass, next, replies, tests, top },
   events,
   goal,
+  hasLessons,
   languages,
   me: { buddy, personId },
   today,
@@ -54,6 +90,8 @@ export function StudentDay({
   day: Day;
   events: readonly SchoolEvent[];
   goal: ClassGoal | null;
+  /** Without lessons there's nothing to do here, only days to know about. */
+  hasLessons: boolean;
   languages: string[];
   me: { buddy: SchoolBuddy | null; personId: string };
   today: string;
@@ -122,20 +160,15 @@ export function StudentDay({
             isFirst={isAwayFirst}
           />
         )}
-        {!buddy && <PickBuddyCard personId={personId} />}
+        {hasLessons && !buddy && <PickBuddyCard personId={personId} />}
       </div>
 
       {!now && !catchUp && (
-        <p className="flex items-center gap-2.5 text-base">
-          {buddy && (
-            <OwnBuddy buddy={buddy} className="me-2 [--buddy-height:7rem]" expression="cheer" />
-          )}
-          <DoneMark className="size-5" />
-          {t({
-            description: "On a student's Today when nothing is left to do.",
-            message: "All done",
-          })}
-        </p>
+        <NothingToDo
+          buddy={buddy}
+          hasLessons={hasLessons}
+          hasNews={[events, tests, replies].some((list) => list.length > 0)}
+        />
       )}
 
       <SchoolEvents events={events} today={today} />
