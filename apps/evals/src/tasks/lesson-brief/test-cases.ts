@@ -24,7 +24,7 @@ function lesson(
 export const TEST_CASES: LessonBriefCase[] = [
   lesson(
     "en-offside",
-    { lessons: 1, made: "drawing" },
+    { made: "drawing" },
     {
       chapterTitle: "Rules that decide goals",
       courseTitle: "Soccer rules",
@@ -38,7 +38,7 @@ export const TEST_CASES: LessonBriefCase[] = [
   ),
   lesson(
     "pt-media-aritmetica",
-    { made: "drawing" },
+    { lessons: 1, made: "drawing" },
     {
       chapterTitle: "Medidas de centro",
       country: "BR",

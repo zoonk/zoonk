@@ -34,9 +34,19 @@ function checkIcons(lesson: DrawnLesson, icons: ReadonlySet<string>, { hint }: N
     }
   }
 
-  for (const [index, { icon }] of lesson.ideas.entries()) {
-    if (lesson.ideas.findIndex((idea) => idea.icon === icon) !== index) {
-      hint(`ideas[${String(index)}].icon`, `“${icon}” is already on another part`);
+  const sideBySide = [
+    ["ideas", lesson.ideas],
+    ["opening.picture", lesson.opening.picture],
+    ["uses.rows", lesson.uses.rows],
+  ] as const;
+
+  for (const [where, pictures] of sideBySide) {
+    const names = pictures.map(({ icon }) => icon);
+
+    for (const [index, icon] of names.entries()) {
+      if (icon !== undefined && names.indexOf(icon) !== index) {
+        hint(`${where}[${String(index)}].icon`, `“${icon}” is already beside it`);
+      }
     }
   }
 }
