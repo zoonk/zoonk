@@ -13,7 +13,7 @@ async function cachedListMindMaps(limit: number, offset: number) {
   ]);
 
   const makers = await db.query.users.findMany({
-    columns: { email: true, id: true, isAnonymous: true, name: true, username: true },
+    columns: { email: true, id: true, image: true, isAnonymous: true, name: true, username: true },
     where: { id: { in: maps.flatMap((map) => map.makerId ?? []) } },
   });
 

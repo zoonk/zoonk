@@ -21,7 +21,7 @@ Pick the form by the question, from the pieces in `src/components`; no page draw
 - One value now is a `StatTile`: its icon and name, the number, then what staff act on: how it changed, a mark or a short label (the oldest's date, how many failed, how far off a date is), or its recent shape (`Sparkline`). A caption that restates the tile's name isn't one; a count its name explains stands alone.
 - A value over time is a chart (`AdminBarChart`). A share of a whole is a meter (`MasteryMeter`, the kit's `Meter`). A ranking is a `BarList`, the bar in the row. Records compared field by field are a table. Never a chart for one number or a table for a trend.
 - A state is a `StateMark`: one mark and word per meaning, the same on every page (done, going on, waiting, not read, look here, failed, off). A new stored state is added to its list, not colored on the page.
-- A kind has one icon everywhere: a page's icon in the sidebar is its icon on Home, in the palette and beside a link to it (`admin-navigation.ts`); a goal's kind is `GoalKindIcon`, a source's `SourceKindIcon`, a person `AdminUserAvatar`.
+- A kind has one icon everywhere: a page's icon in the sidebar is its icon on Home, in the palette and beside a link to it (`admin-navigation.ts`); a goal's kind is `GoalKindIcon`, a source's `SourceKindIcon`, a person `PersonAvatar`.
 - Color means one thing: violet is Brain Power, amber is Energy and "look here", blue is progress and good news, pink-red is failed, banned or removed. A change is colored by what it means, not its sign. Charts are drawn in the text color.
 - Records that are pictures (Media, Mind maps) are an `AdminGallery`, not rows.
 

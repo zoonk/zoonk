@@ -12,7 +12,7 @@ export default function MindMapsPage({ searchParams }: PageProps<"/mind-maps">) 
       <AdminPageHeader title="Mind maps" />
 
       <AdminPageBody>
-        <Suspense fallback={<AdminGallerySkeleton shape="square" />}>
+        <Suspense fallback={<AdminGallerySkeleton mark shape="square" />}>
           <MindMapList searchParams={searchParams} />
         </Suspense>
       </AdminPageBody>

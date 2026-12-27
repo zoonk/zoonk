@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { getPersonName } from "@/lib/learner-label";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 
 export async function MindMapList({ searchParams }: Pick<PageProps<"/mind-maps">, "searchParams">) {
   const { limit, page } = parseSearchParams(await searchParams);
@@ -46,11 +46,12 @@ async function MindMapCard({ map }: { map: ListedMindMap }) {
 
   return (
     <AdminGalleryCard
-      href={`/mind-maps/${map.id}`}
-      note={[
+      facts={[
         getPersonName(map.maker, { unnamed: map.maker?.email }),
         formatDate(map.madeAt, { timeZone }),
-      ].join(FACT_SEPARATOR)}
+      ]}
+      href={`/mind-maps/${map.id}`}
+      mark={<PersonAvatar person={map.maker?.isAnonymous ? null : map.maker} />}
       title={map.title}
     >
       <MediaPreview

@@ -1,12 +1,9 @@
 import {
   AdminDetailBody,
-  AdminDetailColumns,
   AdminDetailHeader,
   AdminDetailHeaderSkeleton,
   AdminDetailPage,
 } from "@/components/admin-detail";
-import { AdminSection } from "@/components/admin-section";
-import { DetailField, DetailFields, DetailFieldsSkeleton } from "@/components/detail-field";
 import { Link } from "@/components/link";
 import { MediaPreview } from "@/components/media-preview";
 import { type AdminMindMap, getMindMap } from "@/data/mind-maps/get-mind-map";
@@ -16,6 +13,7 @@ import { languageName } from "@/lib/language-filter";
 import { getPersonName } from "@/lib/learner-label";
 import { LINK_CLASS } from "@/lib/link-class";
 import { readRecord } from "@/lib/read-record";
+import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { type Metadata } from "next";
@@ -40,62 +38,63 @@ async function MindMapDetailContent({ params }: Pick<PageProps<"/mind-maps/[id]"
   return (
     <>
       <AdminDetailHeader
-        facts={[languageName(map.language), `Made ${formatDate(map.madeAt, { timeZone })}`]}
+        actions={
+          map.slug ? (
+            <Button
+              nativeButton={false}
+              render={
+                <a
+                  href={getMainPageUrl({ locale: map.language, path: `/map/${map.slug}` })}
+                  rel="noreferrer"
+                  target="_blank"
+                />
+              }
+              size="bar"
+              variant="outline"
+            >
+              See it as learners do
+            </Button>
+          ) : null
+        }
+        facts={[
+          { content: <MindMapMaker map={map} />, key: "maker" },
+          formatDate(map.madeAt, { timeZone }),
+          languageName(map.language),
+          map.course && {
+            content: (
+              <Link className={LINK_CLASS} href={`/courses/${map.course.id}`}>
+                {map.course.title}
+              </Link>
+            ),
+            key: "course",
+          },
+        ]}
         parents={MIND_MAP_PARENTS}
         title={map.title}
       />
 
       <AdminDetailBody>
-        <AdminDetailColumns aside={<MindMapOrigin map={map} />}>
-          {/* As wide as the page allows: a map's small print is what staff open it to read. */}
-          <MediaPreview
-            alt={map.title}
-            asset={{ ...map, kind: "image", url: map.imageUrl }}
-            className="max-h-none w-full max-w-4xl"
-            size="full"
-          />
-        </AdminDetailColumns>
+        {/* As wide as the page allows: a map's small print is what staff open it to read. */}
+        <MediaPreview
+          alt={map.title}
+          asset={{ ...map, kind: "image", url: map.imageUrl }}
+          className="max-h-none w-full max-w-4xl"
+          size="full"
+        />
       </AdminDetailBody>
     </>
   );
 }
 
-function MindMapOrigin({ map }: { map: AdminMindMap }) {
-  const makerName = getPersonName(map.maker, { unnamed: map.maker?.email });
+function MindMapMaker({ map: { maker } }: { map: AdminMindMap }) {
+  const name = getPersonName(maker, { unnamed: maker?.email });
 
-  return (
-    <AdminSection title="Where it came from">
-      <DetailFields>
-        <DetailField label="Made by">
-          {map.maker ? (
-            <Link className={LINK_CLASS} href={`/users/${map.maker.id}`}>
-              {makerName}
-            </Link>
-          ) : (
-            makerName
-          )}
-        </DetailField>
-        {map.course ? (
-          <DetailField label="Course">
-            <Link className={LINK_CLASS} href={`/courses/${map.course.id}`}>
-              {map.course.title}
-            </Link>
-          </DetailField>
-        ) : null}
-        {map.slug ? (
-          <DetailField label="In Zoonk">
-            <a
-              className={LINK_CLASS}
-              href={getMainPageUrl({ locale: map.language, path: `/map/${map.slug}` })}
-              rel="noreferrer"
-              target="_blank"
-            >
-              See it as learners do
-            </a>
-          </DetailField>
-        ) : null}
-      </DetailFields>
-    </AdminSection>
+  return maker ? (
+    <Link className={LINK_CLASS} href={`/users/${maker.id}`}>
+      {name}
+    </Link>
+  ) : (
+    name
   );
 }
 
@@ -105,9 +104,7 @@ function MindMapDetailSkeleton() {
       <AdminDetailHeaderSkeleton parents={MIND_MAP_PARENTS} />
 
       <AdminDetailBody>
-        <AdminDetailColumns aside={<DetailFieldsSkeleton rows={2} />}>
-          <Skeleton className="aspect-square w-full max-w-4xl rounded-xl" />
-        </AdminDetailColumns>
+        <Skeleton className="aspect-square w-full max-w-4xl rounded-xl" />
       </AdminDetailBody>
     </>
   );

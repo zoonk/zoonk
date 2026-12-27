@@ -6,7 +6,6 @@ import { type ListedMediaAsset, listMedia } from "@/data/media/list-media";
 import { languageName } from "@/lib/language-filter";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { formatMediaUsage } from "./_utils/media-format";
 import { parseMediaListFilters } from "./_utils/media-list-params";
 
@@ -51,13 +50,8 @@ export async function MediaList({ searchParams }: Pick<PageProps<"/media">, "sea
 function MediaCard({ asset }: { asset: ListedMediaAsset }) {
   return (
     <AdminGalleryCard
+      facts={[asset.language && languageName(asset.language), formatMediaUsage(asset.totals.steps)]}
       href={`/media/${asset.id}`}
-      note={[
-        asset.language ? languageName(asset.language) : null,
-        formatMediaUsage(asset.totals.steps),
-      ]
-        .filter(Boolean)
-        .join(FACT_SEPARATOR)}
       title={asset.usedIn ?? "Not in a lesson"}
     >
       <MediaPreview asset={asset} size="card" />
