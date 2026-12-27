@@ -150,32 +150,32 @@ export async function planImageAssetAgain({
   });
 }
 
-/** Throws on a drawing that can't be used, so the step drawing it retries. The redraw is stored, not yet shown. */
+/** The redraw is stored, not yet shown. */
 export async function redrawImageAsset({
   analytics,
   assetId,
-  findings,
+  corrections,
   scene,
 }: {
   analytics?: ImageAnalytics;
   assetId: string;
-  findings: string[];
+  corrections: readonly string[];
   scene: ImageScene;
-}): Promise<PictureRedraw> {
+}): Promise<PictureRedraw | { flaw: string }> {
   const asset = await readAsset(assetId);
 
   const drawn = await drawImage({
     alt: asset.alt,
     analytics,
     canvas: getAssetCanvas(asset),
-    corrections: findings,
+    corrections,
     language: getAssetLanguage(asset),
     palette: getImagePalette(asset.palette),
     scene,
   });
 
   if ("flaw" in drawn) {
-    throw new Error(`The redraw of picture ${assetId} can't be used: ${drawn.flaw}`);
+    return drawn;
   }
 
   const readers = toPrivateTo(asset);
