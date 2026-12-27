@@ -37,6 +37,26 @@ function ending(name: string) {
   return page.getByRole("button", { name: new RegExp(`^${name}`, "u") });
 }
 
+/** Opens a lesson. What it returns leaves it and opens it again on another device, with the place the server kept. */
+function playAndLeave(
+  lesson: ReturnType<typeof gearsFrom>,
+  adapters?: Partial<LessonPlayerAdapters>,
+) {
+  const updateLessonPlace = vi.fn(async (_input: LessonPlaceInput) => ({
+    status: "updated" as const,
+  }));
+
+  const all = buildAdapters(lesson, { ...adapters, updateLessonPlace });
+  const { unmount } = renderLessonPlayer({ adapters: all, lesson });
+
+  return () => {
+    unmount();
+    localStorage.clear();
+    const place = updateLessonPlace.mock.lastCall?.[0].place;
+    renderLessonPlayer({ adapters: all, lesson, place });
+  };
+}
+
 describe("a lesson on its drawing", () => {
   beforeEach(() => commands.emulateMedia({ reducedMotion: "reduce" }));
 
@@ -192,20 +212,12 @@ describe("a lesson on its drawing", () => {
     const lesson = gearsFrom(BOARD);
     const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
 
-    const updateLessonPlace = vi.fn(async (_input: LessonPlaceInput) => ({
-      status: "updated" as const,
-    }));
-
-    const adapters = buildAdapters(lesson, { checkStep, updateLessonPlace });
-    const first = renderLessonPlayer({ adapters, lesson });
+    const comeBack = playAndLeave(lesson, { checkStep });
 
     await ending("Subida pesada").click();
     await ending("Rende").click();
     await ending("Subida pesada").click();
-    first.unmount();
-    localStorage.clear();
-
-    renderLessonPlayer({ adapters, lesson, place: updateLessonPlace.mock.lastCall?.[0].place });
+    comeBack();
 
     await ending("Gira muito").click();
     await ending("Subida leve").click();
@@ -251,20 +263,12 @@ describe("a lesson on its drawing", () => {
   it("opens a watch that was played as finished, though nobody went on yet", async () => {
     const lesson = gearsFrom(WATCH);
 
-    const updateLessonPlace = vi.fn(async (_input: LessonPlaceInput) => ({
-      status: "updated" as const,
-    }));
-
-    const adapters = buildAdapters(lesson, { updateLessonPlace });
-    const first = renderLessonPlayer({ adapters, lesson });
+    const comeBack = playAndLeave(lesson);
     await pedal().click();
 
     await expect.element(verdictLine("Subida pesada")).toBeVisible();
 
-    first.unmount();
-    localStorage.clear();
-
-    renderLessonPlayer({ adapters, lesson, place: updateLessonPlace.mock.lastCall?.[0].place });
+    comeBack();
 
     await expect.element(verdictLine("Subida pesada")).toBeVisible();
     await expect.element(button("Continue")).toBeEnabled();
