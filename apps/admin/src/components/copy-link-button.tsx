@@ -5,16 +5,25 @@ import { Button } from "@zoonk/ui/components/button";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { CheckIcon, LinkIcon } from "lucide-react";
 
-export function CopyLinkButton({ link, website }: { link: string; website: string }) {
+/** `name` says whose page it is to a screen reader, where a list has one button a row. */
+export function CopyLinkButton({
+  link,
+  name,
+  size = "sm",
+}: {
+  link: string;
+  name: string;
+  size?: "bar" | "sm";
+}) {
   const { copy, isCopied } = useClipboard();
 
   return (
     <Button
-      aria-label={isCopied ? undefined : `Copy link to ${website}'s page`}
-      className={ROW_BUTTON_CLASS}
+      aria-label={isCopied ? undefined : `Copy link to ${name}'s page`}
+      className={size === "sm" ? ROW_BUTTON_CLASS : undefined}
       icon={isCopied ? <CheckIcon aria-hidden="true" /> : <LinkIcon aria-hidden="true" />}
       onClick={() => void copy(link)}
-      size="sm"
+      size={size}
       variant="outline"
     >
       <span aria-live="polite">{isCopied ? "Copied" : "Copy link"}</span>
