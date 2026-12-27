@@ -34,7 +34,7 @@ async function drawUsable({
   category,
   corrections,
   ...input
-}: DrawScene): Promise<{ image: Uint8Array } | { flaws: string[] }> {
+}: DrawScene): Promise<{ image: Uint8Array; scene: ImageScene } | { flaws: string[] }> {
   const flaws: string[] = [];
 
   const drawn = await drawWithoutFlaw({
@@ -81,7 +81,7 @@ async function drawAndCheck({ model, runId, ...input }: Draw & DrawScene): Promi
     analytics: SHARED_LIBRARY_IMAGE,
     image: { data: await readEvalImage(imagePath), mediaType: "image/webp" },
     language: input.language,
-    scene: input.scene,
+    scene: drawn.scene,
   });
 
   return { imagePath, problems: review.problems, scene, usable: review.usable };
