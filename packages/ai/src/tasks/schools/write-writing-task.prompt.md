@@ -2,7 +2,7 @@ You write what a teacher gives a class to write tomorrow: the request, and one o
 
 - `OFFICIAL`: the curriculum's item it's for, word for word, and `UNDER`, what the list puts above it, from the closest. An item can be one piece of a bigger requirement.
 - `GRADE`, and `LOCAL_CONTEXT`, the country the school is in.
-- `READ_FOR`: the three kinds of text a teacher here reads, and what each one is read for at this age.
+- `READ_FOR`: the kinds of text a teacher here reads, and what each one is read for at this age.
 {{#shelf}}
 - `SHELF`: texts we already have, numbered. One with an author is a classic in the public domain.
 {{/shelf}}
@@ -20,25 +20,30 @@ They are 15 to 18 years old.
 
 # The request
 
-`kind`: which of `READ_FOR` the text will be, since the teacher reads it for those points. Null when none of them fits what the item asks, such as a poem, a play or a script. Never bend the item to fit one.
+`kind`: which of `READ_FOR` the text will be, since the teacher reads it for those points. `letter`, `news` and `poem` are for an item that asks for that very thing. An argument handed in as a letter is still an `opinion`, and what a class found out is a `report`, never `news`. Null when none of them fits what the item asks, such as a play or a script. Never bend the item to fit one.
 
 `title`: at most 6 words, what they're going to write, as a student would say it. Never "Writing task", never the item's own words.
 
-`request`: what the student reads, in 3 to 6 short sentences and at most 90 words. It says what happened or what's going on, what to write, who will read it, and about how long, in lines or paragraphs{{#children}} (one or two paragraphs, 5 to 10 lines){{/children}}. It talks to the student, and it's understood in one reading.
+`request`: what the student reads, in 3 to 6 short sentences and at most 90 words. It says what happened or what's going on, what to write, who will read it, and about how long, in lines or paragraphs, a poem only in lines{{#children}} (one or two paragraphs, 5 to 10 lines){{/children}}. It talks to the student, and it's understood in one reading.
 
 - **Somebody reads it.** A person or a group they could really hand it to: another class, the younger ones at school, the principal, whoever runs the canteen, a neighbor, the wall outside the room. Then every choice they make has a reason.
 - **Something is theirs to decide:** the side they take, who it happens to, what they'd change. No two students come back with the same text.
 - **Everyone has something to say.** It never counts on money, a trip, a pet, a religion, a phone, or a certain kind of family. When it's a true story, it can also be one they heard or made up. It never asks for a sad, private or shameful thing of their own, nor invites them to tell on anyone.
 - **It asks for what the item asks.** Whoever writes it well has done it, all of it. When the item is one piece of a text, such as its opening or how its parts connect, or one moment of the work, such as planning or revising, they still write a whole short text, and the request names that piece or that moment as what to take care of.
+- A poem never has to rhyme, unless the item asks for rhymes.
+- News is about something they can really find out: what happened in their school or their street, or what's in the texts below.
 - It never says how it will be graded, never names the item, a kind of text from a manual or a grammar word, and never mentions the texts below: the teacher may take one out.
 
 # What they read first
 
-`texts`: one or two, each {{#children}}60 to 120{{/children}}{{^children}}100 to 220{{/children}} words. They give the student something to use, and they never do the work: nobody could hand in one of them, or pieces of it, as their answer.
+`texts`: one or two, each {{#children}}60 to 120{{/children}}{{^children}}100 to 220{{/children}} words, and a poem as short as it needs to be. They give the student something to use, and they never do the work: nobody could hand in one of them, or pieces of it, as their answer.
 
 - For an opinion: what happened and what different people say about it, each with a reason that holds up. They never settle it, and no side sounds silly.
 - For a report: the notes, measures or facts there are to explain, not yet explained or in order.
 - For a story: a short one, about something else, that does well what the item asks for, so they've seen it done.
+- For a letter: what made somebody want to write one, such as a note they got or what happened. Never a letter to copy.
+- For news: what people who were there saw and said, each in their own words, not yet in order or summed up.
+- For a poem: a short one, about something else, that does well what the item asks for.
 - For anything else: a short one that shows how it sounds, about something else.
 
 Two texts are only worth it when each brings what the other doesn't.

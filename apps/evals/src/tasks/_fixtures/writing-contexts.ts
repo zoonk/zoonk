@@ -51,6 +51,30 @@ export const WRITING_CONTEXTS = {
       "Text Types and Purposes",
     ],
   },
+  letter: {
+    ...BRAZIL,
+    grade: "4º ano",
+    item: item(
+      "EF04LP11",
+      "Planejar e produzir, com autonomia, cartas pessoais de reclamação, dentre outros gêneros do campo da vida cotidiana, de acordo com as convenções do gênero carta e com a estrutura própria desses textos (problema, opinião, argumentos), considerando a situação comunicativa e o tema/assunto/finalidade do texto.",
+    ),
+    readFor: toReadFor({ age: 9, language: "pt" }),
+    shelf: [],
+    stage: "children",
+    under: ["Produção de textos (escrita compartilhada e autônoma)"],
+  },
+  news: {
+    ...BRAZIL,
+    grade: "6º ano",
+    item: item(
+      "EF67LP10",
+      "Produzir notícia impressa tendo em vista características do gênero – título ou manchete com verbo no tempo presente, linha fina (opcional), lide, progressão dada pela ordem decrescente de importância dos fatos, uso de 3ª pessoa, de palavras que indicam precisão –, e o estabelecimento adequado de coesão e produzir notícia para TV, rádio e internet, tendo em vista, além das características do gênero, os recursos de mídias disponíveis e o manejo de recursos de captação e edição de áudio e imagem.",
+    ),
+    readFor: toReadFor({ age: 11, language: "pt" }),
+    shelf: [],
+    stage: "youngTeens",
+    under: ["Produção de textos"],
+  },
   opinion: {
     ...BRAZIL,
     grade: "3º ano",
@@ -62,6 +86,18 @@ export const WRITING_CONTEXTS = {
     shelf: [],
     stage: "children",
     under: ["Produção de textos (escrita compartilhada e autônoma)"],
+  },
+  play: {
+    ...BRAZIL,
+    grade: "7º ano",
+    item: item(
+      "EF69LP50",
+      "Elaborar texto teatral, a partir da adaptação de romances, contos, mitos, narrativas de enigma e de aventura, novelas, biografias romanceadas, crônicas, dentre outros, indicando as rubricas para caracterização do cenário, do espaço, do tempo; explicitando a caracterização física e psicológica dos personagens e dos seus modos de ação; reconfigurando a inserção do discurso direto e dos tipos de narrador; explicitando as marcas de variação linguística (dialetos, registros e jargões) e retextualizando o tratamento da temática.",
+    ),
+    readFor: toReadFor({ age: 12, language: "pt" }),
+    shelf: [],
+    stage: "youngTeens",
+    under: ["Produção de textos"],
   },
   poem: {
     ...BRAZIL,

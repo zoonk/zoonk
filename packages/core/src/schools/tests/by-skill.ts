@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 /** What a question asks for. Null for one a teacher wrote without saying. */
-export const askedSkillSchema = z.object({ id: z.string(), name: z.string() }).nullable();
+export const askedSkillSchema = z
+  .object({ id: z.string(), name: z.string() })
+  .meta({ id: "AskedSkill" })
+  .nullable();
 
 type AskedSkill = z.output<typeof askedSkillSchema>;
 
@@ -32,8 +35,6 @@ export function withSkillNames<Question extends { skill: AskedSkill }>(
   });
 }
 
-export const skillPointsSchema = z.object({
-  outOf: z.number(),
-  points: z.number(),
-  skill: askedSkillSchema,
-});
+export const skillPointsSchema = z
+  .object({ outOf: z.number(), points: z.number(), skill: askedSkillSchema })
+  .meta({ id: "SkillPoints" });
