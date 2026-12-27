@@ -1,3 +1,4 @@
+import { getClassPlanPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
 import {
@@ -13,6 +14,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
+  BookOpenIcon,
   CalendarClockIcon,
   CalendarPlusIcon,
   ClockIcon,
@@ -52,6 +54,7 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
     facts.needsPlan !== null ||
     !facts.hasYear ||
     facts.isYearOver ||
+    facts.classToPlan !== null ||
     facts.students === 0 ||
     facts.needsRest ||
     facts.needsAgreement ||
@@ -64,6 +67,7 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
 
 /** What lets a school with its students in it work every day: a team, hours, and somebody to answer a student. */
 async function listTeamJobs({
+  classToPlan,
   needsHelpers,
   needsHours,
   needsTeam,
@@ -76,6 +80,15 @@ async function listTeamJobs({
   }
 
   return [
+    classToPlan !== null && {
+      action: t({
+        description: "Opens what a class could learn next, to pick its first topic from.",
+        message: "Pick a topic",
+      }),
+      href: getClassPlanPath(classToPlan),
+      icon: BookOpenIcon,
+      label: t("Get your first lesson ready"),
+    },
     needsTeam && {
       action: t({
         description: "Opens the page that lets staff and families in.",
@@ -159,17 +172,22 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
       icon: UsersIcon,
       label: t("Your school is confirmed. Bring your whole list."),
     },
+    ...(await listTeamJobs(facts)),
     facts.needsAgreement && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: getSetupPath(schoolId, "agreement"),
       icon: ShieldCheckIcon,
       label: t("Say who answers for your students’ records"),
     },
-    ...(await listTeamJobs(facts)),
   ].filter((job) => job !== false);
 
   // A school that ran for a year has its own day first, such as a family that waits.
-  const canWait = facts.hasYear && facts.students > 0 && (facts.isSolo || facts.isYearOver);
+  const canWait =
+    facts.classToPlan === null &&
+    facts.hasYear &&
+    facts.students > 0 &&
+    (facts.isSolo || facts.isYearOver);
+
   const first = canWait ? undefined : jobs[0];
   const later = canWait ? jobs : jobs.slice(1);
 

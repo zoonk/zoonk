@@ -113,6 +113,31 @@ describe("a teacher's day", () => {
     expect(next).toMatchObject({ className: "East early", day: "2026-09-14" });
   });
 
+  it("shows the year's first class all through the holidays before it", async () => {
+    vi.useFakeTimers({ now: new Date("2026-06-20T15:00:00Z"), toFake: ["Date"] });
+    const ada = await userFixture();
+
+    await addSchool({
+      staff: [
+        {
+          email: ada.email,
+          name: ["Ada", "Moss"],
+          place: { inClass: "6A", subject: "math" },
+          role: "teacher",
+        },
+      ],
+      timeZone: "America/Chicago",
+      times: { "6A": { ends: "09:50", starts: "09:00" } },
+    });
+
+    await signInToSchool(ada);
+
+    await expect(readToday()).resolves.toMatchObject({
+      meetings: [],
+      next: { className: "6A", day: "2026-08-24" },
+    });
+  });
+
   it("gives a substitute the classes of whoever they stand in for", async () => {
     vi.useFakeTimers({ now: NOON_UTC, toFake: ["Date"] });
     const sam = await userFixture();

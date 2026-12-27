@@ -35,10 +35,13 @@ export const instant = {
         { name: "__Host-zoonk-school-classes", value: null },
       ],
       headers: [
+        ["accept-language", null],
         ["host", "schools.zoonk.com"],
         // Better Auth reads these two with every session.
         ["next-action", null],
         ["rsc", null],
+        // A new school's country.
+        ["x-vercel-ip-country", null],
         ["x-vercel-ip-timezone", null],
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],

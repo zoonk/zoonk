@@ -23,9 +23,7 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
     ],
   },
   // Sites asks the API for what needs Stripe, so a key that moves money stays out of it.
-  { apps: ["admin", "api", "main"], names: ["STRIPE_SECRET_KEY"] },
-  // Its pages show prices, and this key only reads them.
-  { apps: ["schools"], names: ["STRIPE_PRICES_KEY"] },
+  { apps: ["admin", "api", "main", "schools"], names: ["STRIPE_SECRET_KEY"] },
   { apps: ["api", "main", "sites"], names: ["BRAND_AI_PRICE"] },
   { apps: ["api", "brands"], names: ["BRAND_PAGES_SECRET"] },
   {

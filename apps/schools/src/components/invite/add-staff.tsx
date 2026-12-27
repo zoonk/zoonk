@@ -8,7 +8,7 @@ import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** Somebody who works here and isn't in the records yet. They join the list, ready to be invited. */
+/** Somebody who works here and isn't in the records yet. Without an email they join the list, and get a code on paper. */
 export function AddStaff({
   classes,
   roles,
@@ -31,11 +31,12 @@ export function AddStaff({
         onClick={() => setIsAdding(true)}
         variant="outline"
       >
-        {t("Add someone who works here")}
+        {t("Invite someone who works here")}
       </Button>
       {isAdding && (
         <GiveRoleSheet
           classes={classes}
+          invites
           onClose={() => setIsAdding(false)}
           roles={choices.map(({ name, reach, role }) => ({
             name: name ?? nameRole(role),
@@ -43,7 +44,7 @@ export function AddStaff({
             role,
           }))}
           schoolId={schoolId}
-          title={t("Add someone who works here")}
+          title={t("Invite someone who works here")}
         />
       )}
     </>

@@ -42,7 +42,8 @@ export async function LoginScreen({
   searchParams: Promise<{ redirectTo?: string | string[] }>;
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
-  const appUrl = searchParams.then((params) => getReturnAppUrl(readRedirectTo(params.redirectTo)));
+  const redirectTo = searchParams.then((params) => readRedirectTo(params.redirectTo));
+  const appUrl = redirectTo.then((address) => getReturnAppUrl(address));
 
   return (
     <AuthFrame appName={company?.name} appUrl={appUrl} logo={company?.logo}>
@@ -83,7 +84,7 @@ export async function LoginScreen({
         </LoginFooter>
 
         <Suspense fallback={null}>
-          <SchoolWays appUrl={appUrl} />
+          <SchoolWays redirectTo={redirectTo} />
         </Suspense>
       </Login>
     </AuthFrame>

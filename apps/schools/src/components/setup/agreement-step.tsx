@@ -2,7 +2,6 @@
 
 import { TextField } from "@/components/app/text-field";
 import { acceptAgreementAction } from "@/lib/setup-actions";
-import { getSetupPath } from "@/lib/setup-paths";
 import { AGREEMENT_VERSION } from "@zoonk/core/schools/schools/agreement-version";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -48,7 +47,7 @@ export function AgreementStep({
   const [name, setName] = useState(ownName);
   const [job, setJob] = useState("");
   const [isSaving, startTransition] = useTransition();
-  const next = getSetupPath(schoolId, "people");
+  const next = "/today";
 
   function accept() {
     startTransition(async () => {

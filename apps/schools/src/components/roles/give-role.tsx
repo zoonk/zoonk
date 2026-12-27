@@ -1,23 +1,23 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { giveRoleAction } from "@/lib/access-actions";
+import { TextField } from "@/components/app/text-field";
+import { giveJobAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
 import { splitName } from "@zoonk/core/schools/people/split-name";
 import { type RoleReach } from "@zoonk/core/schools/roles/role-list";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useSaySent } from "../invite/use-say-sent";
 import { FindPerson } from "./find-person";
 import { useRoleProblems } from "./use-role-problems";
 
-/** `id` is null for someone new here. */
-type Picked = { id: string | null; name: string };
+type Picked = { id: string; name: string };
 
 export type ClassChoice = { id: string; name: string };
 
@@ -42,15 +42,55 @@ function PickedPerson({ onClear, person }: { onClear: () => void; person: Picked
   );
 }
 
-/** Gives a role to one of the staff, or to someone new, for what the role is about. Asks which when there are more. */
+/** Somebody found by their name, or what was typed of it. */
+function PersonField({
+  kind,
+  label,
+  onPick,
+  onType,
+  person,
+  query,
+  schoolId,
+}: Omit<React.ComponentProps<typeof FindPerson>, "id" | "onPick"> & {
+  label: string;
+  onPick: (person: Picked | null) => void;
+  person: Picked | null;
+}) {
+  const id = useId();
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {person ? (
+        <PickedPerson onClear={() => onPick(null)} person={person} />
+      ) : (
+        <FindPerson
+          id={id}
+          kind={kind}
+          onPick={onPick}
+          onType={onType}
+          query={query}
+          schoolId={schoolId}
+        />
+      )}
+    </Field>
+  );
+}
+
+/**
+ * Gives a role to one of the staff, or to whoever's name was typed, for what the role is about. Asks which when
+ * there are more. With `invites`, their invitation goes out too.
+ */
 export function GiveRoleSheet({
   classes,
+  invites = false,
   onClose,
   roles,
   schoolId,
   title,
 }: {
   classes: readonly ClassChoice[];
+  invites?: boolean;
   onClose: () => void;
   roles: readonly RoleChoice[];
   schoolId: string;
@@ -60,9 +100,13 @@ export function GiveRoleSheet({
   const id = useId();
   const router = useRouter();
   const why = useRoleProblems();
+  const saySent = useSaySent();
   const { change, pending } = useChange();
   const [person, setPerson] = useState<Picked | null>(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [student, setStudent] = useState<Picked | null>(null);
+  const [studentName, setStudentName] = useState("");
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
   const [endsOn, setEndsOn] = useState("");
   const [picked, setPicked] = useState(roles[0]);
@@ -72,55 +116,63 @@ export function GiveRoleSheet({
     reach === "school" || (reach === "classes" ? classId !== "" : student?.id !== undefined);
 
   function give() {
-    if (!person || !picked) {
+    if (!picked) {
       return;
     }
 
-    const who = person.id ? { personId: person.id } : splitName(person.name);
+    const role = {
+      classId: reach === "classes" ? classId : null,
+      endsOn: endsOn || null,
+      role: picked.role,
+      schoolId,
+      studentId: reach === "students" ? (student?.id ?? null) : null,
+      who: person ? { personId: person.id } : splitName(name),
+    };
 
-    change(
-      () =>
-        giveRoleAction({
-          classId: reach === "classes" ? classId : null,
-          endsOn: endsOn || null,
-          role: picked.role,
-          schoolId,
-          studentId: reach === "students" ? (student?.id ?? null) : null,
-          who,
-        }),
-      {
-        onDone: () => {
-          onClose();
-          router.refresh();
-        },
-        why,
+    change(() => giveJobAction({ email: email.trim() || null, role }), {
+      onDone: (done) => {
+        saySent(done);
+        onClose();
+        router.refresh();
       },
-    );
+      why,
+    });
   }
 
   return (
     <FormSheet
-      action={t({ description: "Gives someone a role.", message: "Add" })}
+      action={
+        email.trim()
+          ? t({
+              description: "Opens the page that lets staff and families in.",
+              message: "Invite",
+            })
+          : t({ description: "Gives someone a role.", message: "Add" })
+      }
       busy={pending}
-      canSave={person !== null && isFor}
+      canSave={(person !== null || name.trim() !== "") && isFor}
       onClose={onClose}
       onSubmit={give}
       title={title}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-who`}>{t("Who?")}</FieldLabel>
-        {person ? (
-          <PickedPerson onClear={() => setPerson(null)} person={person} />
-        ) : (
-          <FindPerson
-            id={`${id}-who`}
-            kind="staff"
-            onNew={(name) => setPerson({ id: null, name })}
-            onPick={setPerson}
-            schoolId={schoolId}
-          />
-        )}
-      </Field>
+      <PersonField
+        kind="staff"
+        label={t("Who?")}
+        onPick={setPerson}
+        onType={setName}
+        person={person}
+        query={name}
+        schoolId={schoolId}
+      />
+      {invites && (
+        <TextField
+          autoComplete="off"
+          label={t({ description: "An empty box for an email address.", message: "Email" })}
+          onChange={setEmail}
+          type="email"
+          value={email}
+        />
+      )}
       {roles.length > 1 && (
         <Field>
           <FieldLabel htmlFor={`${id}-role`}>{t("What do they do?")}</FieldLabel>
@@ -131,9 +183,9 @@ export function GiveRoleSheet({
             }
             value={picked?.role}
           >
-            {roles.map(({ name, role }) => (
-              <NativeSelectOption key={role} value={role}>
-                {name}
+            {roles.map((one) => (
+              <NativeSelectOption key={one.role} value={one.role}>
+                {one.name}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -156,34 +208,27 @@ export function GiveRoleSheet({
         </Field>
       )}
       {reach === "students" && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-student`}>{t("Which student?")}</FieldLabel>
-          {student ? (
-            <PickedPerson onClear={() => setStudent(null)} person={student} />
-          ) : (
-            <FindPerson
-              id={`${id}-student`}
-              kind="students"
-              onPick={setStudent}
-              schoolId={schoolId}
-            />
-          )}
-        </Field>
+        <PersonField
+          kind="students"
+          label={t("Which student?")}
+          onPick={setStudent}
+          onType={setStudentName}
+          person={student}
+          query={studentName}
+          schoolId={schoolId}
+        />
       )}
-      <Field>
-        <FieldLabel htmlFor={`${id}-end`}>
-          {t({
+      {!invites && (
+        <TextField
+          label={t({
             description: "Until when someone has a role at a school. It can be left empty.",
             message: "Last day, if it ends",
           })}
-        </FieldLabel>
-        <Input
-          id={`${id}-end`}
-          onChange={(event) => setEndsOn(event.target.value)}
+          onChange={setEndsOn}
           type="date"
           value={endsOn}
         />
-      </Field>
+      )}
     </FormSheet>
   );
 }

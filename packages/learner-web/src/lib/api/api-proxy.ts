@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-/** Ambient browser cookies must not become API credentials just because the browser calls Main. */
+/** Ambient browser cookies must not become API credentials just because the browser calls this app. */
 export async function proxyApiRequest(request: NextRequest): Promise<NextResponse> {
   const path = request.nextUrl.pathname;
 

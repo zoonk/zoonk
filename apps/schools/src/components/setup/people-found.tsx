@@ -51,11 +51,18 @@ function Counts({ counts }: Pick<SeenImport, "counts">) {
 }
 
 /** What stays behind, for someone who expected to see it. */
-function LeftBehind({ keepsRecords, left, leftOut, unreadPhones }: SeenImport) {
+function LeftBehind({
+  alone,
+  keepsRecords,
+  left,
+  leftOut,
+  unreadPhones,
+}: SeenImport & { alone: boolean }) {
   const t = useExtracted();
 
   const lines = [
     !keepsRecords &&
+      !alone &&
       t(
         "First names and classes for now. Bring the same list again once your school is confirmed, and the rest fills in.",
       ),
@@ -78,12 +85,15 @@ function LeftBehind({ keepsRecords, left, leftOut, unreadPhones }: SeenImport) {
 }
 
 export function PeopleFound({
+  alone,
   importId,
   languages,
   school,
   schoolId,
   seen,
 }: {
+  /** A teacher with no school behind them, which nobody confirms. */
+  alone: boolean;
   importId: string;
   languages: readonly string[];
   school: StepSchool;
@@ -170,7 +180,7 @@ export function PeopleFound({
         onAnswer={answer}
       />
       <RowDoubts doubts={doubts.rows.filter(({ id }) => !answered.has(id))} onAnswer={answer} />
-      <LeftBehind {...seen} />
+      <LeftBehind alone={alone} {...seen} />
     </StepPage>
   );
 }

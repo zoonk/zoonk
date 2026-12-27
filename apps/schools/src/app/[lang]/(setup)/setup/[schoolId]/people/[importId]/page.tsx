@@ -44,6 +44,7 @@ async function Found({ params }: Pick<Props, "params">) {
 
   return (
     <PeopleFound
+      alone={start.kind === "solo"}
       importId={importId}
       languages={start.languages}
       school={school}

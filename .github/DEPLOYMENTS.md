@@ -94,7 +94,7 @@ They're in Stripe and nowhere in our code: two products, each with one monthly p
 
 **Schools that already pay keep theirs.** Each month only their students are counted again, so don't archive the old price's product. To move one, update its subscription in Stripe to the new price without prorating: its next bill has it. One that adds lessons pays what lessons cost that day.
 
-Schools reads them while its pages are built and after, with `STRIPE_PRICES_KEY`: a restricted key that can only read prices, so the key that moves money stays on the API. The build asks Stripe and not our API because both apps go live together, and an API that isn't out yet can't answer. Production and staging need one each, from their own Stripe account, and a preview without one shows invented prices.
+Schools reads them while its pages are built and after, with the `STRIPE_SECRET_KEY` the API, Main and Admin have. The build asks Stripe and not our API because both apps go live together, and an API that isn't out yet can't answer. A preview without the key shows invented prices.
 
 ## Preview behavior
 

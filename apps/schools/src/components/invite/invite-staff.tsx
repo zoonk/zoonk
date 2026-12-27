@@ -17,13 +17,13 @@ import { type CardSchool, type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { MailIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { EveryoneIsIn } from "./everyone-is-in";
 import { CardsToPrint } from "./invitation-cards";
+import { useSaySent } from "./use-say-sent";
 
 type Staff = z.output<typeof seeStaffToInvite.output>[number];
 
@@ -109,6 +109,7 @@ export function InviteStaff({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
+  const saySent = useSaySent();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
 
   /** Only what was typed here, so somebody added to the list meanwhile takes nothing away. */
@@ -121,19 +122,7 @@ export function InviteStaff({
   });
 
   const send = () =>
-    change(() => emailInvitationsAction({ people: toEmail, schoolId }), {
-      onDone: ({ sent, unsent }) => {
-        if (unsent.length > 0) {
-          showErrorToast(t("We couldn’t email {names}. Try again.", { names: unsent.join(", ") }));
-        } else {
-          showSuccessToast(
-            t("{count, plural, one {# invitation sent} other {# invitations sent}}", {
-              count: sent,
-            }),
-          );
-        }
-      },
-    });
+    change(() => emailInvitationsAction({ people: toEmail, schoolId }), { onDone: saySent });
 
   const print = () =>
     change(

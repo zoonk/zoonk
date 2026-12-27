@@ -8,7 +8,7 @@ import { getMainGrade, makeCalendars } from "./read-class";
 import { toInstant } from "./school-time";
 import { type TaughtSubject } from "./taught-subjects";
 
-/** How far ahead the next class is looked for: past a week off, not past a summer. */
+/** How far ahead the next class is looked for: past a week off, not past a holiday in the middle of a year. */
 const DAYS_AHEAD = 14;
 const NOON = "12:00";
 /** After every real moment. */
@@ -126,16 +126,23 @@ export function makeDayMeetings(taught: readonly TaughtSubject[]) {
         byClassName(a.className, b.className),
     );
 
+  const listAfter = (dayOf: (schoolId: string) => string): DayMeeting | null =>
+    Array.from({ length: DAYS_AHEAD }, (_, index) => index + 1)
+      .values()
+      .map((days) => listOn((schoolId) => addIsoDays({ day: dayOf(schoolId), days })))
+      .find((meetings) => meetings.length > 0)?.[0] ?? null;
+
   return {
-    /** The first class of the next day with any. */
+    /** The first class of the next day with any, or of a year that hasn't begun. */
     listNext: (dayOf: (schoolId: string) => string): DayMeeting | null => {
-      const ahead = Array.from({ length: DAYS_AHEAD }, (_, index) => index + 1);
+      const [starts] = taught
+        .filter(({ rules, school }) => rules.starts > dayOf(school.id))
+        .map(({ rules }) => rules.starts)
+        .toSorted();
 
-      const found = ahead
-        .values()
-        .map((days) => listOn((schoolId) => addIsoDays({ day: dayOf(schoolId), days })));
-
-      return found.find((meetings) => meetings.length > 0)?.[0] ?? null;
+      return (
+        listAfter(dayOf) ?? (starts ? listAfter(() => addIsoDays({ day: starts, days: -1 })) : null)
+      );
     },
     listOn,
   };

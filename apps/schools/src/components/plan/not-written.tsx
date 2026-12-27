@@ -46,9 +46,9 @@ export function useWaitWords(): (
       case "notWritten": {
         const asSoon = isWriting
           ? t(
-              "We write the lesson plan, an activity, a worksheet and something for the class to write as soon as you plan it.",
+              "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes.",
             )
-          : t("We write the lesson plan, an activity and a worksheet as soon as you plan it.");
+          : t("Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes.");
 
         return { more: asSoon, title: notYet };
       }

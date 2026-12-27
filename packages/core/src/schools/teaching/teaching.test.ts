@@ -11,6 +11,7 @@ import { sayHowItWent } from "../day/say-how-it-went";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan, getPlanDraft } from "./get-plan";
+import { getPlanList } from "./get-plan-list";
 import { getWeek } from "./get-week";
 import { getNextClass } from "./next-class";
 import { planOwnVersion } from "./own-versions";
@@ -210,6 +211,28 @@ describe("a teacher's plans", () => {
     });
 
     await expect(find(skillId)).resolves.toStrictEqual({ ...place, wasTaught: true });
+  });
+
+  it("plans the year's first classes in the holidays before it", async () => {
+    vi.setSystemTime(new Date("2026-06-20T15:00:00Z"));
+    const { items, planOne, school } = await makeMathTeacher();
+
+    await expect(getPlanList({ classId: school.classId("6A") })).resolves.toMatchObject({
+      data: { suggested: [{ item: { id: items.first }, time: { day: "2026-08-24" } }, {}, {}] },
+    });
+
+    const sessionId = await planOne("2026-08-24");
+
+    // Where it can be moved to are its first days too.
+    await expect(getPlan({ sessionId })).resolves.toMatchObject({
+      data: {
+        seen: {
+          class: {
+            times: expect.arrayContaining([expect.objectContaining({ day: "2026-08-26" })]),
+          },
+        },
+      },
+    });
   });
 
   it("suggests nothing on a holiday, and takes no plan there", async () => {
