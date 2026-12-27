@@ -149,8 +149,7 @@ function useSearchGroups({
   return addWordsRows({
     groups,
     // What it wants is a plan, and nothing about it is a question.
-    isAsking:
-      staff?.asks === true && canAsk(menu.areas ?? {}, school) && !(plan && items.length > 0),
+    isAsking: staff?.asks === true && canAsk(menu.areas, school) && !(plan && items.length > 0),
     isUnknown: groups.length === 0 && !isLooking,
     text,
   });

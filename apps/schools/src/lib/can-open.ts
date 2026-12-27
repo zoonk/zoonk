@@ -22,12 +22,12 @@ export const canOpenSettings = (areas: SchoolAreas) =>
   areas.history !== undefined;
 
 /** Whether there's any number of the school they may hear. */
-export const canAsk = (
-  { attendance, marks, people, results }: SchoolAreas,
-  { kind }: Pick<MySchool, "kind">,
-) =>
+export function canAsk(areas: SchoolAreas | undefined, { kind }: Pick<MySchool, "kind">) {
+  const { attendance, marks, people, results } = areas ?? {};
+
   // Each question is about one school's own classes, and a town has none.
-  kind !== "network" && ([attendance, people, results].some(Boolean) || marks === "change");
+  return kind !== "network" && ([attendance, people, results].some(Boolean) || marks === "change");
+}
 
 /** A family has two pages, and nothing on them to look for. */
 export const canSearch = ({
