@@ -44,6 +44,23 @@ fun showNearDay(
     today: LocalDate,
 ): String = if (day == today) stringResource(R.string.school_place_today) else showComingDay(day, today, currentLocale())
 
+/**
+ * When a test is. [last] is its day as its page says one: the only one, or the one it stays open until. Before it
+ * opens, both ends show, and once it did, how long there still is.
+ */
+@Composable
+fun showTestDays(
+    last: String,
+    day: LocalDate,
+    opensOn: LocalDate?,
+    today: LocalDate,
+): String =
+    when {
+        opensOn == null || day <= today -> last
+        opensOn > today -> "${showComingDay(opensOn, today, currentLocale())} – $last"
+        else -> stringResource(R.string.school_until, last)
+    }
+
 /** A school's `HH:mm`, as the web writes it. */
 @Composable
 fun showClockTime(time: String): String =

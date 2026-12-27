@@ -11218,6 +11218,22 @@
         ],
         "additionalProperties": false
       },
+      "AskedSkill": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "AssignmentKind": {
         "type": "string",
         "enum": [
@@ -11889,6 +11905,10 @@
               }
             ]
           },
+          "opensOn": {
+            "nullable": true,
+            "type": "string"
+          },
           "subject": {
             "$ref": "#/components/schemas/OwnSubject"
           },
@@ -11907,6 +11927,7 @@
           "kind",
           "minutes",
           "opens",
+          "opensOn",
           "subject",
           "title"
         ],
@@ -18846,6 +18867,12 @@
                       "minLength": 1
                     }
                   },
+                  "opensOn": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
                   "title": {
                     "nullable": true,
                     "type": "string"
@@ -18856,6 +18883,7 @@
                   "kind",
                   "lessonId",
                   "name",
+                  "opensOn",
                   "title"
                 ],
                 "additionalProperties": false
@@ -20797,6 +20825,10 @@
                     }
                   ]
                 },
+                "opensOn": {
+                  "nullable": true,
+                  "type": "string"
+                },
                 "subject": {
                   "$ref": "#/components/schemas/OwnSubject"
                 },
@@ -20818,6 +20850,7 @@
                 "kind",
                 "minutes",
                 "opens",
+                "opensOn",
                 "subject",
                 "title",
                 "isDone"
@@ -42515,6 +42548,12 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "opensOn": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
                 "toCheck": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -42541,6 +42580,7 @@
                 "title",
                 "done",
                 "of",
+                "opensOn",
                 "toCheck",
                 "way"
               ],
@@ -43689,6 +43729,14 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "skill": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AskedSkill"
+                    }
+                  ]
+                },
                 "steps": {
                   "type": "array",
                   "items": {
@@ -43722,6 +43770,7 @@
                 "outOf",
                 "points",
                 "right",
+                "skill",
                 "steps",
                 "went",
                 "why",
@@ -46054,6 +46103,12 @@
           "points": {
             "type": "number"
           },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillPoints"
+            }
+          },
           "subjectKey": {
             "type": "string"
           },
@@ -46065,6 +46120,7 @@
           "assignmentId",
           "outOf",
           "points",
+          "skills",
           "subjectKey",
           "title"
         ],
@@ -46659,6 +46715,31 @@
         "required": [
           "kind",
           "strokes"
+        ],
+        "additionalProperties": false
+      },
+      "SkillPoints": {
+        "type": "object",
+        "properties": {
+          "outOf": {
+            "type": "number"
+          },
+          "points": {
+            "type": "number"
+          },
+          "skill": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AskedSkill"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outOf",
+          "points",
+          "skill"
         ],
         "additionalProperties": false
       },

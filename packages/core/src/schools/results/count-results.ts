@@ -1,8 +1,9 @@
 import "server-only";
-import { sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getTermSpan } from "../marks/term-days";
 import { type YearRules } from "../places/year-schema";
+import { whereMayReadResults } from "../tests/may-read-results";
 
 /** One class in one subject and grade: `sum` over `count` is its average. */
 export type ResultRow = {
@@ -40,13 +41,28 @@ export function countMarks(
     .then(({ rows }) => rows);
 }
 
-/** What a year gave to do. `OFFSET 0` has it read first, whatever the planner guesses. */
-const askedIn = (yearId: string) => sql`(
+type YearAsked = { now: Date; timeZone: string; yearId: string };
+
+/** A school's numbers are of more than one class, whoever asks. */
+const isOutForAll = ({ given, ...clock }: Pick<YearAsked, "now" | "timeZone"> & { given: SQL }) =>
+  whereMayReadResults({
+    ...clock,
+    dueAt: sql`${given}.due_at`,
+    rules: sql`${given}.rules`,
+    teaches: false,
+  });
+
+/**
+ * What a year gave to do, but for a test somebody can still take. `OFFSET 0` has it read first, whatever the
+ * planner guesses.
+ */
+const askedIn = ({ now, timeZone, yearId }: YearAsked) => sql`(
   SELECT given.id, given.class_id, subject.subject_key
   FROM school_classes class
     JOIN assignments given ON given.class_id = class.id
     JOIN class_subjects subject ON subject.id = given.class_subject_id
   WHERE class.year_id = ${yearId}::uuid
+    AND ${isOutForAll({ given: sql`given`, now, timeZone })}
   OFFSET 0
 ) asked`;
 
@@ -58,7 +74,7 @@ const askedIn = (yearId: string) => sql`(
  */
 export function countAnswers(
   db: SchoolsDb,
-  { last, term, timeZone, yearId }: { last?: Term; term: Term; timeZone: string; yearId: string },
+  { last, now, term, timeZone, yearId }: YearAsked & { last?: Term; term: Term },
 ): Promise<ResultRow[]> {
   const span = getTermSpan({ term, timeZone });
   // Without a term before there's nothing between the two, and nothing earlier is read.
@@ -71,7 +87,7 @@ export function countAnswers(
     SELECT own.is_now AS "isNow", asked.class_id AS "classId", placed.grade_key AS "gradeKey",
       asked.subject_key AS "subjectKey", sum(own.count)::int AS count,
       array_agg(DISTINCT placed.person_id::text) AS people, sum(own.right_count)::int AS sum
-    FROM ${askedIn(yearId)}
+    FROM ${askedIn({ now, timeZone, yearId })}
       CROSS JOIN LATERAL (
         SELECT answer.work_id, answer.answered_at >= ${span.from}::timestamp AS is_now,
           count(*) AS count, count(*) FILTER (WHERE answer.verdict = 'right') AS right_count
@@ -96,7 +112,7 @@ export function countAnswers(
 /** What a term can be looked at by, before anything is counted. */
 export async function hasResults(
   db: SchoolsDb,
-  { term, timeZone, yearId }: { term: Term; timeZone: string; yearId: string },
+  { now, term, timeZone, yearId }: YearAsked & { term: Term },
 ): Promise<{ answers: boolean; marks: boolean }> {
   const { after, from } = getTermSpan({ term, timeZone });
 
@@ -109,7 +125,7 @@ export async function hasResults(
           AND result.closed_at IS NOT NULL AND result.calculated->>'value' IS NOT NULL
       ) AS marks,
       EXISTS (
-        SELECT FROM ${askedIn(yearId)}
+        SELECT FROM ${askedIn({ now, timeZone, yearId })}
           CROSS JOIN LATERAL (
             SELECT answer.id FROM work_answers answer
             WHERE answer.assignment_id = asked.id AND answer.round = 1
@@ -123,16 +139,10 @@ export async function hasResults(
   return has ?? { answers: false, marks: false };
 }
 
-type Square = {
-  gradeKey: string;
-  subjectKey: string;
-  term: Term;
-  timeZone: string;
-  yearId: string;
-};
+type Square = YearAsked & { gradeKey: string; subjectKey: string; term: Term };
 
 /** What a grade answered in a subject in a term, the first time each was asked. Each `answer` was `asked` in a class. */
-function answeredIn({ gradeKey, subjectKey, term, timeZone, yearId }: Square) {
+function answeredIn({ gradeKey, now, subjectKey, term, timeZone, yearId }: Square) {
   const { after, from } = getTermSpan({ term, timeZone });
 
   return sql`FROM school_classes class
@@ -142,6 +152,7 @@ function answeredIn({ gradeKey, subjectKey, term, timeZone, yearId }: Square) {
       JOIN works work ON work.id = answer.work_id
       JOIN enrollments enrollment ON enrollment.id = work.enrollment_id
     WHERE class.year_id = ${yearId}::uuid AND enrollment.grade_key = ${gradeKey}
+      AND ${isOutForAll({ given: sql`asked`, now, timeZone })}
       AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
       AND answer.answered_at >= ${from}::timestamp AND answer.answered_at < ${after}::timestamp`;
 }

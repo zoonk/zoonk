@@ -15,6 +15,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import {
   BookOpenIcon,
+  ClipboardListIcon,
   ListChecksIcon,
   type LucideIcon,
   PenLineIcon,
@@ -88,6 +89,7 @@ export function ReadyList({
   moreLessons,
   moreWriting = false,
   plan,
+  questions = 0,
   task = null,
   track,
 }: Pick<LibraryPage, "item" | "lessons" | "moreLessons" | "track"> & {
@@ -95,6 +97,8 @@ export function ReadyList({
   /** Something to write is on its way. */
   moreWriting?: boolean;
   plan: Pick<PublicPlan, "content"> | null;
+  /** How many the bank has, for whoever makes tests. */
+  questions?: number;
   /** Something to write, for whoever may give it. */
   task?: LibraryPage["task"];
 }) {
@@ -107,7 +111,7 @@ export function ReadyList({
 
   const activity = plan?.content.plan.steps.find(({ kind }) => kind === "activity");
 
-  if (!plan && !task && lessons.length === 0) {
+  if (!plan && !task && lessons.length === 0 && questions === 0) {
     return null;
   }
 
@@ -167,6 +171,22 @@ export function ReadyList({
               description: "[practice-count] The questions of a quick check.",
               message: "{count, plural, one {# question} other {# questions}}",
               values: { count: plan.content.check.length },
+            })}
+          />
+        )}
+        {questions > 0 && (
+          <Piece
+            href={getPiecePath({ ...at, piece: "questions" })}
+            icon={ClipboardListIcon}
+            name={t({
+              description: "The questions about a topic a teacher can put in a test.",
+              message: "Questions for a test",
+            })}
+            size={t({
+              description: "[assessment-count] How many questions a test has.",
+              id: "testQuestions",
+              message: "{count, plural, one {# question} other {# questions}}",
+              values: { count: questions },
             })}
           />
         )}

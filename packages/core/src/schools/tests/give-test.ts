@@ -11,7 +11,9 @@ import { readClassToGive } from "../work/given-to";
 import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
 import { type TestContent, holdDraftTest, holdTest } from "./hold-test";
+import { keepsResults } from "./keeps-results";
 import { pickShort } from "./pick-test";
+import { toClosing } from "./test-days";
 import {
   MOST_WITH_CARDS,
   SHORT_VERSION,
@@ -19,18 +21,28 @@ import {
   dealSheets,
   picksItself,
   sayWhichTest,
+  timeSchema,
 } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 const DAY_STARTS = "00:00";
-const DAY_ENDS = "23:59";
-
-const timeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u);
 
 const whenSchema = z
-  .strictObject({ day: z.iso.date(), ends: timeSchema.nullable(), starts: timeSchema.nullable() })
-  .refine(({ ends, starts }) => !ends || !starts || starts < ends, "It ends after it starts");
+  .strictObject({
+    day: z.iso.date(),
+    /** On its last day. */
+    ends: timeSchema.nullable(),
+    /** Only on screens: the last day of one that stays open after its first. */
+    lastDay: z.iso.date().optional(),
+    /** On its first day. */
+    starts: timeSchema.nullable(),
+  })
+  .refine(
+    ({ day, ends, lastDay = day, starts }) =>
+      lastDay > day || (lastDay === day && (!ends || !starts || starts < ends)),
+    "It ends after it starts",
+  );
 
 /** Every version this test needs, saved with its questions: a printed sheet reads the same letters for good. */
 function makeVersions({
@@ -65,7 +77,7 @@ function isForCards(questions: TestContent["questions"]): boolean {
 /** When it opens and closes. One with no hours has its whole day, and one for any day has neither. */
 function toOpening(when: z.output<typeof whenSchema> | null, timeZone: string) {
   return {
-    dueAt: when && toInstant({ day: when.day, time: when.ends ?? DAY_ENDS, timeZone }),
+    dueAt: when && toClosing({ day: when.lastDay ?? when.day, ends: when.ends, timeZone }),
     opensAt: when && toInstant({ day: when.day, time: when.starts ?? DAY_STARTS, timeZone }),
   };
 }
@@ -103,6 +115,12 @@ export const giveTest = defineSchoolChange({
       return refuse("notForCards");
     }
 
+    const isOverDays = Boolean(when?.lastDay && when.lastDay > when.day);
+
+    if (isOverDays && rules.way !== "screens") {
+      return refuse("onlyOnScreens");
+    }
+
     const students = await listWhoTakes({ db, now, school, test });
     const enrollmentIds = students.map(({ enrollmentId }) => enrollmentId);
 
@@ -135,14 +153,19 @@ export const giveTest = defineSchoolChange({
           content: toJson(assignmentContentSchemas.test.parse({ questions, versions })),
           ...toOpening(when, school.timeZone),
           givenById: actor.personId,
-          rules: toJson({ ...rules, fit, sheets } satisfies TestRules),
+          rules: toJson({ ...rules, fit, isOverDays, sheets } satisfies TestRules),
         })
         .where(eq(tables.assignments.id, assignmentId))
         .returning({ id: tables.assignments.id }),
     );
 
     return {
-      after: { day: when?.day ?? null, questions: questions.length, ...sayWhichTest(row) },
+      after: {
+        day: when?.day ?? null,
+        ...(isOverDays && { lastDay: when?.lastDay }),
+        questions: questions.length,
+        ...sayWhichTest(row),
+      },
       before: null,
       output: {},
     };
@@ -202,8 +225,17 @@ export const giveMoreTime = defineSchoolChange({
   }),
   name: "giveMoreTime",
   output: z.object({ works: z.int() }),
-  run: async ({ db, now }, { assignmentId, enrollmentId, minutes }) => {
-    await db.execute(sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`);
+  run: async ({ db, now, school }, { assignmentId, enrollmentId, minutes }) => {
+    const { row } = await holdTest(db, assignmentId);
+
+    // Over several days, everyone is whoever is taking it today: Monday's have been home with it since.
+    const since = keepsResults(row, now)
+      ? toInstant({
+          day: toSchoolDay(now, school.timeZone),
+          time: DAY_STARTS,
+          timeZone: school.timeZone,
+        })
+      : new Date(0);
 
     // Only their latest try, and from now for someone whose time already ran out. Whoever handed it in is done,
     // unless the teacher names them. Their page is as good as seen now, or the time since would be given back
@@ -217,7 +249,7 @@ export const giveMoreTime = defineSchoolChange({
           ELSE place END
       WHERE assignment_id = ${assignmentId}::uuid AND ends_at IS NOT NULL
         AND (enrollment_id = ${enrollmentId}::uuid OR (${enrollmentId}::uuid IS NULL
-          AND (state = 'started' OR finished_at >= ends_at)))
+          AND ends_at >= ${since}::timestamp AND (state = 'started' OR finished_at >= ends_at)))
         AND NOT EXISTS (SELECT 1 FROM works later WHERE later.assignment_id = works.assignment_id
           AND later.enrollment_id = works.enrollment_id AND later.try > works.try)
       RETURNING id`)

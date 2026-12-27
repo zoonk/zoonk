@@ -16,6 +16,17 @@ enum SchoolDay {
     day == today ? String(localized: "Today", table: "School") : coming(day, today: today)
   }
 
+  /// When a test is. `last` is its day as its page says one: the only one, or the one it stays open
+  /// until. Before it opens, both ends show, and once it did, how long there still is.
+  static func test(_ last: String, on day: String, opensOn: String?, today: String) -> String {
+    guard let opensOn, day > today else { return last }
+    return opensOn > today
+      ? "\(coming(opensOn, today: today)) – \(last)"
+      : String(
+        localized: "Until \(last)", table: "School",
+        comment: "How long a test stays open. The placeholder is a weekday or a date.")
+  }
+
   /// An hour of the timetable as its reader writes one, from the school's `HH:mm`.
   static func time(_ wire: String) -> String {
     let parts = wire.split(separator: ":").compactMap { Int($0) }

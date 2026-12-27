@@ -1,11 +1,9 @@
 "use client";
 
-import { type ResultCell, type Results } from "@zoonk/core/schools/results/see-results";
+import { type Results } from "@zoonk/core/schools/results/see-results";
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getSquarePath } from "./results-path";
-import { useChangeText, useShareWords } from "./use-change-text";
 
 /** Hardly any group is under half or over nine in ten, so the shades are for what's between. */
 const FLOOR = 0.5;
@@ -19,22 +17,31 @@ function toFill(share: number): string {
   return `color-mix(in oklab, var(--success) ${color}%, var(--background))`;
 }
 
-function Square({ cell, href, label }: { cell: ResultCell; href: string; label: string }) {
+export type GridCell = {
+  /** Beside its number, where there's room. */
+  change?: string;
+  gradeKey: string;
+  href: string;
+  /** Its number in words, for who hears the page. */
+  label: string;
+  share: number | null;
+  subjectKey: string;
+};
+
+function Square({ cell: { change, href, label, share }, name }: { cell: GridCell; name: string }) {
   const toShare = useFormatShare();
-  const toChange = useChangeText();
-  const change = toChange(cell);
 
   return (
     <LearnLink
-      aria-label={label}
+      aria-label={`${name}, ${label}`}
       className="focus-visible:ring-ring/50 min-w-0 rounded-lg transition-opacity outline-none hover:opacity-80 focus-visible:ring-[3px]"
       href={href}
     >
       <span
         className="bg-muted text-foreground flex h-14 flex-col justify-end gap-x-2 rounded-lg px-1.5 py-1.5 font-mono text-xs tabular-nums forced-color-adjust-none sm:h-16 sm:flex-row sm:items-end sm:justify-start sm:px-3 sm:py-2.5"
-        style={cell.share === null ? undefined : { background: toFill(cell.share) }}
+        style={share === null ? undefined : { background: toFill(share) }}
       >
-        {cell.share !== null && <span className="font-medium">{toShare(cell.share)}</span>}
+        {share !== null && <span className="font-medium">{toShare(share)}</span>}
         {change && <span className="max-sm:hidden">{change}</span>}
       </span>
     </LearnLink>
@@ -44,18 +51,16 @@ function Square({ cell, href, label }: { cell: ResultCell; href: string; label: 
 /** This many whole grade names fit on a phone. More are numbers. */
 const FEW_GRADES = 3;
 
-/** Every grade in every subject, in the school's own order: darker is further. */
+/** Every grade in every subject, in the school's or the town's own order: darker is further. */
 export function ResultsGrid({
-  results,
+  cells,
+  grades,
   say,
-  schoolId,
-}: {
-  results: Results;
+  subjects,
+}: Pick<Results, "grades" | "subjects"> & {
+  cells: readonly GridCell[];
   say: (name: Results["grades"][number]["name"]) => string;
-  schoolId: string;
 }) {
-  const toWords = useShareWords();
-  const { cells, grades, measure, subjects, termKey } = results;
   const isFew = grades.length <= FEW_GRADES;
   const byPlace = new Map(cells.map((cell) => [`${cell.gradeKey}:${cell.subjectKey}`, cell]));
   const columns = { gridTemplateColumns: `repeat(${grades.length}, minmax(2.5rem, 1fr))` };
@@ -90,15 +95,8 @@ export function ResultsGrid({
               return cell ? (
                 <Square
                   cell={cell}
-                  href={getSquarePath({
-                    gradeKey: grade.key,
-                    measure,
-                    schoolId,
-                    subjectKey,
-                    termKey,
-                  })}
                   key={grade.key}
-                  label={[say(name), say(grade.name), toWords(cell)].join(", ")}
+                  name={[say(name), say(grade.name)].join(", ")}
                 />
               ) : (
                 <span key={grade.key} />

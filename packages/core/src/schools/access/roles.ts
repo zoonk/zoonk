@@ -18,7 +18,7 @@ const EVERYTHING: RoleAccess = {
   money: "change",
   notes: "change",
   people: "change",
-  results: "see",
+  results: "change",
   roles: "change",
   settings: "change",
   teaching: "change",
@@ -91,7 +91,7 @@ const READY_ROLES = {
   /** A teacher alone answers for everything in their own space. */
   teacherAlone: EVERYTHING,
   /** The education office of a town, over its schools. */
-  townOffice: { classes: "see", history: "see", people: "see", results: "see", settings: "see" },
+  townOffice: { classes: "see", history: "see", people: "see", results: "change", settings: "see" },
 } as const satisfies Record<string, RoleAccess>;
 
 export type ReadyRole = keyof typeof READY_ROLES;

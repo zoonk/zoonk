@@ -8,7 +8,8 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { TermSelect } from "../marks/term-select";
 import { ResultsGrid } from "./results-grid";
-import { getResultsPath } from "./results-path";
+import { getResultsPath, getSquarePath } from "./results-path";
+import { getChange, useChangeText, useShareWords } from "./use-change-text";
 
 /** The whole school in one picture, and what it's looked at by. */
 export function ResultsView({
@@ -25,7 +26,10 @@ export function ResultsView({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { languages, measure, measures, termKey, terms } = results;
+  const toChange = useChangeText();
+  const toWords = useShareWords();
+
+  const { cells, grades, languages, measure, measures, subjects, termKey, terms } = results;
 
   const { isOpening, pick, picked } = usePickedPath({ termKey }, (next) =>
     getResultsPath({ measure, termKey: next.termKey }),
@@ -69,7 +73,19 @@ export function ResultsView({
         )}
       </div>
       {measures.length > 0 ? (
-        <ResultsGrid results={results} say={say} schoolId={schoolId} />
+        <ResultsGrid
+          cells={cells.map(({ gradeKey, subjectKey, ...cell }) => ({
+            change: toChange(getChange(cell)),
+            gradeKey,
+            href: getSquarePath({ gradeKey, measure, schoolId, subjectKey, termKey }),
+            label: toWords(cell),
+            share: cell.share,
+            subjectKey,
+          }))}
+          grades={grades}
+          say={say}
+          subjects={subjects}
+        />
       ) : (
         <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
       )}

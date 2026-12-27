@@ -19,6 +19,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Badge } from "@zoonk/ui/components/badge";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
+import { useTestDays } from "../tests/use-test-days";
 
 /** What a class was given, with how many did it. What waits for the teacher is the one thing marked. */
 export function ClassWorkList({
@@ -29,19 +30,17 @@ export function ClassWorkList({
 }: Pick<ClassWork, "languages" | "subjects" | "today" | "work">) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const showDays = useTestDays();
 
   /** Work is due by a day, and a test is on it. */
-  const sayDue = ({ dueOn, kind }: { dueOn: string; kind: string }) => {
-    const day = showComingDay({ day: dueOn, locale, today });
-
-    return kind === "test"
-      ? day
+  const sayDue = ({ dueOn, kind, opensOn }: ClassWork["work"][number] & { dueOn: string }) =>
+    kind === "test"
+      ? showDays({ day: dueOn, opensOn, today })
       : t({
           description: "When work is due. {day} is a weekday or a date.",
           message: "By {day}",
-          values: { day },
+          values: { day: showComingDay({ day: dueOn, locale, today }) },
         });
-  };
 
   if (work.length === 0) {
     return <p className="text-muted-foreground text-sm">{t("Nothing given yet")}</p>;
@@ -49,14 +48,15 @@ export function ClassWorkList({
 
   return (
     <ListGroup>
-      {work.map(({ classSubjectId, done, dueOn, id, kind, of, subjectKey, title, toCheck }) => {
+      {work.map((given) => {
+        const { classSubjectId, done, dueOn, id, kind, of, subjectKey, title, toCheck } = given;
         const subject = subjects.find((one) => one.id === classSubjectId);
 
         const about = [
           subjects.length > 1 && subject
             ? readName({ language: locale, languages, name: subject.name })
             : null,
-          dueOn && dueOn >= today ? sayDue({ dueOn, kind }) : null,
+          dueOn && dueOn >= today ? sayDue({ ...given, dueOn }) : null,
         ].filter(Boolean);
 
         return (

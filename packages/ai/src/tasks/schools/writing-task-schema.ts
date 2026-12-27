@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** What a text can be read for. Each has its points for every age in `core/schools/writing`. */
-export const WRITING_KINDS = ["story", "opinion", "report"] as const;
+export const WRITING_KINDS = ["story", "opinion", "report", "letter", "news", "poem"] as const;
 export type WritingKind = (typeof WRITING_KINDS)[number];
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what it's read for comes before what's asked. */
@@ -12,7 +12,7 @@ const textSchema = z.union([
 ]);
 
 export const writtenTaskSchema = z.object({
-  /** Null for what none of them reads well, such as a poem or a play. */
+  /** Null for what none of them reads well, such as a play or a script. */
   kind: z.enum(WRITING_KINDS).nullable(),
   title: z.string(),
   request: z.string(),

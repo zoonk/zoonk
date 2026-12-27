@@ -669,21 +669,21 @@ msgctxt "sM_Mtx"
 msgid "Nothing planned yet"
 msgstr "Nada planejado ainda"
 
-#. How the whole school is doing.
 #: src/app/[lang]/(app)/results/page.tsx
+#: src/components/results/results-view.tsx
+#: src/components/results/town-view.tsx
+msgctxt "PaYY_O"
+msgid "Nothing to show yet"
+msgstr "Ainda não há resultados"
+
+#. How the whole school is doing.
 #: src/app/[lang]/(app)/results/skill/page.tsx
-#: src/app/[lang]/(app)/results/square/page.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/results/results-title.ts
 #: src/components/roles/use-area-names.ts
 msgctxt "yaMHMB"
 msgid "Results"
 msgstr "Resultados"
-
-#: src/app/[lang]/(app)/results/page.tsx
-#: src/components/results/results-view.tsx
-msgctxt "PaYY_O"
-msgid "Nothing to show yet"
-msgstr "Ainda não há resultados"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"
@@ -1835,9 +1835,9 @@ msgstr "Ele cuida de matrícula, merenda e transporte?"
 
 #. Answers “Can the education office see every school at once?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "7yHOZ3"
-msgid "Not on one screen yet. Each principal sees their own school’s results, and can share them with you."
-msgstr "Ainda não dá para ver tudo na mesma tela. A direção de cada escola vê os resultados da própria escola e pode mostrar a você."
+msgctxt "tLmo5J"
+msgid "Yes. You see how each grade is doing in each subject, school by school, and never a student."
+msgstr ""
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "keDYg7"
@@ -2448,7 +2448,7 @@ msgstr "Ficar"
 
 #: src/components/ask/answer-picture.tsx
 #: src/components/ask/use-answer-words.ts
-#: src/components/results/square-view.tsx
+#: src/components/results/share-row.tsx
 #: src/components/results/use-change-text.ts
 msgctxt "S6WCG6"
 msgid "Too few students to say"
@@ -2571,6 +2571,7 @@ msgstr "Perguntar sobre a escola"
 #: src/components/ask/export-answer-button.tsx
 #: src/components/history/export-day.tsx
 #: src/components/results/export-results.tsx
+#: src/components/roles/level-choice.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Baixar"
@@ -6466,6 +6467,7 @@ msgstr "Recuperação"
 #. New columns of grades, one for each official skill, where report cards go by skill.
 #. Reads a test's results by what each question asks.
 #: src/components/marks/column-sheets.tsx
+#: src/components/results/town-square-view.tsx
 #: src/components/room/room-start.tsx
 #: src/components/tests/add-question.tsx
 #: src/components/tests/by-skill.tsx
@@ -8573,6 +8575,7 @@ msgid "It’s closed. Why change it?"
 msgstr "Já foi fechado. Por que mudar?"
 
 #: src/components/results/results-view.tsx
+#: src/components/results/town-view.tsx
 msgctxt "u265U-"
 msgid "Counted by"
 msgstr "Contado por"
@@ -8582,6 +8585,17 @@ msgstr "Contado por"
 msgctxt "Mi_UKs"
 msgid "{share} before"
 msgstr "{share} antes"
+
+#: src/components/results/town-square-view.tsx
+msgctxt "ofuGfT"
+msgid "Schools"
+msgstr ""
+
+#. What a town's students answer in ordinary lessons, beside the tests it gave.
+#: src/components/results/town-view.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr ""
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts

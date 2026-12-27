@@ -105,6 +105,41 @@ export async function listCovered(itemId: string): Promise<(Named & { gradeKeys:
   });
 }
 
+/**
+ * The skills behind official codes, by item: its own, or for a code of an exam's list, those of the topics it
+ * asks about. Pass them in order, so one page asks once.
+ */
+export async function listSkillsBehind(
+  itemIds: string[],
+): Promise<{ itemId: string; skillIds: string[] }[]> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
+
+  if (itemIds.length === 0) {
+    return [];
+  }
+
+  return readSharedLibrary(async (db) => {
+    const items = await db.query.curriculumItems.findMany({
+      columns: { covers: true, id: true },
+      where: { id: { in: itemIds }, schoolId: SHARED_LIBRARY },
+      with: { skills: { columns: { skillId: true } } },
+    });
+
+    const covered = await readCovered(
+      db,
+      items.flatMap(({ covers }) => covers),
+    );
+
+    return items.map(({ covers, id, skills }) => {
+      const topics = covered.filter(({ publisherId }) => covers.includes(publisherId));
+      const links = [...skills, ...topics.flatMap((topic) => topic.skills)];
+      return { itemId: id, skillIds: [...new Set(links.map(({ skillId }) => skillId))] };
+    });
+  });
+}
+
 /** Which of a curriculum's items these skills are, in its own order. Pass them in order, so one page asks once. */
 export async function listItemsOfSkills({
   framework,

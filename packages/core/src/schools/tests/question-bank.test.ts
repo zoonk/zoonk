@@ -1,0 +1,102 @@
+import { tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { beforeEach, describe, expect, it } from "vitest";
+import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
+import { toMathTeacher } from "../_test-utils/math-teacher";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { ANA, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
+import { askSchool } from "../access/run-school-capability";
+import { changeSharedLibrary } from "../access/shared-library";
+import { getQuestionShelf } from "../library/get-question-shelf";
+import { addToClassTest, readTestBank } from "./make-test";
+import { getItemQuestions, readItemQuestions } from "./question-bank";
+import { seeTest } from "./see-test";
+
+describe("the question bank", () => {
+  let itemId: string;
+  let school: TestSchool;
+  let teacher: Awaited<ReturnType<typeof userFixture>>;
+
+  beforeEach(async () => {
+    forbidAi();
+    teacher = await userFixture({ name: "Grace Lin" });
+    school = await makeTestSchool({ staff: [toMathTeacher(teacher.email)] });
+    const { curriculum, itemIds } = await makeCurriculum({ items: 2 });
+    [itemId = ""] = itemIds;
+    await followCurriculum(school, { curriculum });
+
+    await changeSharedLibrary((db) =>
+      db
+        .insert(tables.curriculumItemSkills)
+        .values({ itemId, linkedBy: "test", share: 1, skillId: school.skillId })
+        .returning(),
+    );
+  });
+
+  it("lists the codes with questions for the grade a teacher has, and leaves out the rest", async () => {
+    await signInToSchool(teacher);
+
+    const shelf = await ready(
+      getQuestionShelf({
+        grade: undefined,
+        place: "US",
+        schoolId: school.schoolId,
+        subject: undefined,
+      }),
+    );
+
+    expect(shelf).toMatchObject({
+      gradeKey: "6",
+      items: [{ id: itemId, questions: 3 }],
+      subjectKey: "math",
+    });
+  });
+
+  it("puts what a teacher picks in the test they're making, and starts one when there's none", async () => {
+    const classSubjectId = school.subjectId("6A", "math");
+    const at = { age: 11, classSubjectId, itemId, schoolId: school.schoolId };
+    const before = await ready(getItemQuestions(at));
+    const [first, second] = before.bank.questions;
+
+    expect(before.addsTo?.draft).toBeNull();
+    expect(first?.choices.filter(({ isRight }) => isRight)).toHaveLength(1);
+
+    const add = (question: typeof first) =>
+      ready(addToClassTest({ classSubjectId, itemId: question?.itemId ?? "", title: "Math test" }));
+
+    await add(first);
+    await add(second);
+    const { addsTo } = await ready(getItemQuestions(at));
+
+    expect(addsTo?.draft).toMatchObject({
+      itemIds: [first?.itemId, second?.itemId],
+      title: "Math test",
+    });
+
+    const assignmentId = addsTo?.draft?.id ?? "";
+
+    // Building the test itself, the same code offers only what isn't in it yet.
+    const bank = await ready(readTestBank({ assignmentId, itemId }));
+
+    expect(bank.questions.map((question) => question.itemId)).toStrictEqual([
+      before.bank.questions[2]?.itemId,
+    ]);
+
+    await expect(ready(askSchool(seeTest, { assignmentId }))).resolves.toMatchObject({
+      isGiven: false,
+    });
+  });
+
+  it("never shows a student a question with its answer", async () => {
+    const at = { age: 11, itemId, schoolId: school.schoolId };
+
+    await school.asStudent(ANA, async () => {
+      await expect(readItemQuestions(at)).resolves.toStrictEqual({ status: "notFound" });
+
+      await expect(getItemQuestions({ ...at, classSubjectId: null })).resolves.toStrictEqual({
+        status: "notFound",
+      });
+    });
+  });
+});

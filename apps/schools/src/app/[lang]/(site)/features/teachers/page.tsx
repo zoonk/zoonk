@@ -138,7 +138,7 @@ async function PaperIdea() {
       lead={t({
         description: "Under “Point at the pile. See what to teach again.”",
         message:
-          "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear.",
+          "Make a test from what you taught, or pick questions by code. Your phone reads each sheet and stops only when a mark isn’t clear.",
       })}
       scene={<PaperScene />}
       tone="violet"
@@ -160,7 +160,8 @@ async function WritingIdea() {
       })}
       lead={t({
         description: "Under “Something to write. Ready to give.”",
-        message: "What to ask, what to read first and a sheet to print, for your grade.",
+        message:
+          "A story, a letter, news or a poem: what to ask, what to read first and a sheet to print.",
       })}
       scene={
         <Scene height={670} phone={470}>

@@ -107,6 +107,7 @@ extension OwnSubjectPage.OthersPayloadPayload {
     StudentItem(
       dueOn: dueOn, hasWords: hasWords, isAgain: isAgain, isMissed: isMissed, isOpen: isOpen,
       isStarted: isStarted, key: key, kind: kind, minutes: minutes, opens: opensHere,
+      opensOn: opensOn,
       subject: subject, title: title)
   }
 

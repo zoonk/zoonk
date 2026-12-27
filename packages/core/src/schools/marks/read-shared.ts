@@ -3,6 +3,8 @@ import { type Enrollment } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { type Localized } from "../places/place-schema";
+import { scoreSkills } from "../tests/score-skills";
+import { readAssignmentContent } from "../work/assignment-content";
 import { getFamilyTime } from "./plan-sharing";
 import { type MarkBook, readMarkBook } from "./read-mark-book";
 import { isSharedWith, readSharedPaper } from "./read-shared-paper";
@@ -31,6 +33,7 @@ async function readTests({
   db,
   now,
   place,
+  school,
 }: Asked & { books: readonly MarkBook[] }) {
   const places = books.flatMap((book) => book.placesOf(place.personId));
 
@@ -44,9 +47,9 @@ async function readTests({
     with: { classSubject: { columns: { subjectKey: true } } },
   });
 
-  const work = await readWorkSays({ asked, db, now });
+  const work = await readWorkSays({ asked, db, now, timeZone: school.timeZone });
 
-  return asked
+  const scored = asked
     .filter(
       ({ resultsAt }) => resultsAt && (audience === "student" || getFamilyTime(resultsAt) <= now),
     )
@@ -58,15 +61,33 @@ async function readTests({
       return says?.is === "scored"
         ? [
             {
-              assignmentId: one.id,
-              outOf: says.outOf,
-              points: says.points,
-              subjectKey: one.classSubject.subjectKey,
-              title: one.title ?? "",
+              content: one.content,
+              test: {
+                assignmentId: one.id,
+                outOf: says.outOf,
+                points: says.points,
+                subjectKey: one.classSubject.subjectKey,
+                title: one.title ?? "",
+              },
+              workId: says.workId ?? "",
             },
           ]
         : [];
     });
+
+  const tries = await db.query.works.findMany({
+    columns: { id: true, variant: true },
+    where: { id: { in: scored.map(({ workId }) => workId) } },
+    with: { answers: { columns: { points: true, questionKey: true }, where: { round: 1 } } },
+  });
+
+  return scored.map(({ content, test, workId }) => ({
+    ...test,
+    skills: scoreSkills({
+      content: readAssignmentContent({ content, kind: "test" }),
+      work: tries.find(({ id }) => id === workId),
+    }),
+  }));
 }
 
 /** "Mathematics · Group B", since their own class may have the subject too. */

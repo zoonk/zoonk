@@ -185,6 +185,15 @@ const MESSAGES = `
     SELECT pg_temp.id(19, n * 10 + m), pg_temp.id(1, s), pg_temp.id(18, n * 10 + m), pg_temp.id(6, n), 'sent', '2026-02-10'::timestamp + m * interval '28 days'
     FROM students, generate_series(0, 9) m`;
 
+/** Every school's counts for a town's Results, as long as a real year's: ten months, and twelve skills a subject. */
+const TALLIES = `
+  INSERT INTO result_tallies (school_id, grade_key, subject_key, month, about, about_key, students, asked, "right")
+    SELECT pg_temp.id(1, s), (6 + g)::text, 'subject-' || k, ('2026-02-01'::date + m * interval '1 month')::date,
+      CASE WHEN q = 0 THEN 'whole' ELSE 'skill' END::"ResultTallyAbout",
+      CASE WHEN q = 0 THEN '' ELSE pg_temp.id(21, g * 60 + k * 12 + q - 1)::text END,
+      100, CASE WHEN q = 0 THEN 6000 ELSE 500 END, CASE WHEN q = 0 THEN 3600 ELSE 300 END + (s * 7 + g * 5 + m * 3 + q) % 150
+    FROM generate_series(1, 50) s, generate_series(0, 3) g, generate_series(0, 4) k, generate_series(0, 9) m, generate_series(0, 12) q`;
+
 async function connect(url: string): Promise<Client> {
   const client = new Client({ connectionString: url });
   await client.connect();
@@ -219,6 +228,7 @@ const PARTS = [
   ["marks", MARKS],
   ["work", WORK],
   ["answers", ANSWERS],
+  ["tallies", TALLIES],
   ["messages", MESSAGES],
 ] as const;
 

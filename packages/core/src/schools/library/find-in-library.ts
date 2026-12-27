@@ -1,14 +1,12 @@
 import "server-only";
 import { toIdKey } from "../../library/_utils/shared-rows";
-import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { buildItemIndex, findItems } from "../curricula/find-items";
 import { listPlaceCurricula } from "../curricula/shared-curricula";
-import { listTeaching } from "../teaching/list-teaching";
 import { type Credit } from "./library-contract";
 import { getSharedIndexes } from "./search-library";
 import { listWrittenItems } from "./shared-items";
-import { readOwnItems } from "./teaching-tracks";
+import { readOwnItems, readTracks } from "./teaching-tracks";
 
 const MOST_FOUND = 12;
 
@@ -37,23 +35,26 @@ export type FoundItem = {
  * first, with their grades ahead, and the rest of the place's after it.
  */
 export async function findInLibrary({
+  most = MOST_FOUND,
   place,
   schoolId,
   typed,
 }: {
+  /** More of them for whoever keeps only some, such as those with questions. */
+  most?: number;
   place: string;
   schoolId: string;
   typed: string;
 }): Promise<SchoolAnswer<FoundItem[]>> {
   "use cache: private";
 
-  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId });
+  const answer = await readTracks(schoolId);
 
   if (answer.status !== "ready") {
     return answer;
   }
 
-  const { tracks } = answer.data;
+  const { data: tracks } = answer;
   const followed = [...new Set(tracks.flatMap(({ curriculum }) => curriculum ?? []))];
 
   const [placed, own] = await Promise.all([listPlaceCurricula(place), readOwnItems(schoolId)]);
@@ -74,21 +75,15 @@ export async function findInLibrary({
     const here = tracks.filter(({ curriculum }) => index.items[0]?.curriculum === curriculum);
 
     return (here.length > 0 ? here : [null]).map((track) =>
-      findItems({
-        grade: track?.gradeKey,
-        index,
-        limit: MOST_FOUND,
-        subject: track?.subjectKey,
-        typed,
-      }),
+      findItems({ grade: track?.gradeKey, index, limit: most, subject: track?.subjectKey, typed }),
     );
   });
 
-  const turns = Array.from({ length: MOST_FOUND }, (_, turn) =>
+  const turns = Array.from({ length: most }, (_, turn) =>
     lists.flatMap((list) => list[turn] ?? []),
   ).flat();
 
-  const found = [...new Map(turns.map((item) => [item.id, item])).values()].slice(0, MOST_FOUND);
+  const found = [...new Map(turns.map((item) => [item.id, item])).values()].slice(0, most);
   const written = new Set(await listWrittenItems(toIdKey(found.map(({ id }) => id))));
   const isMixed = new Set(found.map(({ grades }) => grades.join(" "))).size > 1;
 

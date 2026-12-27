@@ -1,5 +1,15 @@
 import "server-only";
-import { ContentStage, type Filter, type Item, db, matching, sql, tables } from "@zoonk/db";
+import {
+  ContentStage,
+  type Filter,
+  type Item,
+  and,
+  count,
+  db,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { z } from "zod";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { type ParsedItemContent, parseItemContent } from "./item-content";
@@ -157,6 +167,37 @@ export async function readTestCandidates({
   ).rows;
 
   return z.array(candidateSchema).parse(rows);
+}
+
+/** How many questions a test could ask on each skill, by the readers they were written for. */
+export async function countTestQuestions(
+  skillIds: readonly string[],
+): Promise<{ count: number; skillId: string; stage: ContentStage | null }[]> {
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  const { content, format, skillId, stage } = tables.items;
+  const options = sql`jsonb_array_length(CASE WHEN jsonb_typeof(${content}->'options') = 'array' THEN ${content}->'options' END)`;
+
+  const kinds = await db
+    .select({ count: count(), skillId, stage })
+    .from(tables.items)
+    .where(
+      and(
+        matching.items({
+          ...askableWhere(),
+          format: { in: [...TEST_FORMATS] },
+          setId: { isNull: true },
+          skillId: { in: [...skillIds] },
+        }),
+        sql`COALESCE(${content}->'select', '1'::jsonb) = '1'::jsonb`,
+      ),
+    )
+    .groupBy(skillId, stage, format, options);
+
+  // As many as `readTestCandidates` would show of each kind.
+  return kinds.map((kind) => ({ ...kind, count: Math.min(kind.count, MOST_OF_A_KIND) }));
 }
 
 /** The questions themselves, an exam's too, for a copy of their own. One that can't be asked anymore is left out. */

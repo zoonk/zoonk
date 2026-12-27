@@ -18,6 +18,7 @@ import {
   getTeachingLanguage,
   listSuggestions,
 } from "../teaching/teaching-days";
+import { listAskableSkills } from "../tests/question-bank";
 import { canWriteFor } from "../work/old-enough";
 import { listCovered } from "./exam-lists";
 import { type FoundItem } from "./find-in-library";
@@ -169,6 +170,8 @@ export type LibraryPage = {
   /** When the class would have it. */
   time: ClassTime | null;
   track: TeachingTrack | null;
+  /** How many the bank has about it, for the class it's opened for. */
+  questions: number;
   /** Null when there's a class to give. */
   wait: ItemWait | null;
 };
@@ -195,6 +198,7 @@ async function getExamPage(item: LibraryItem): Promise<SchoolAnswer<LibraryPage>
       others: [],
       plan: null,
       planned: null,
+      questions: (await listAskableSkills({ age: null, itemId: item.id })).questions,
       task: null,
       time: null,
       track: null,
@@ -277,6 +281,7 @@ export async function getLibraryPage({
         schoolId,
       });
 
+  const { questions } = await listAskableSkills({ age, itemId });
   const hasSome = shared.length > 0 || plan !== null || task !== null;
   // Somebody writing its class says the same.
   const saysMore = hasSome && wait?.kind !== "writing";
@@ -293,6 +298,7 @@ export async function getLibraryPage({
         track?.planned.find(
           ({ itemIds, state }) => state === "planned" && itemIds.includes(itemId),
         ) ?? null,
+      questions,
       task,
       time: track && findFreeTime(track),
       track,

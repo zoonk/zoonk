@@ -7,6 +7,7 @@ import { getTermSpan } from "../marks/term-days";
 import { type YearRules } from "../places/year-schema";
 import { type ResultRow } from "../results/count-results";
 import { readResultsYear, toShareOf } from "../results/see-results";
+import { whereMayReadResults } from "../tests/may-read-results";
 
 type Term = YearRules["terms"][number];
 type Row = Pick<ResultRow, "count" | "gradeKey" | "people" | "sum">;
@@ -28,7 +29,13 @@ function countGrades(db: SchoolsDb, { subjectId, term }: { subjectId: string; te
 /** The first time each question was asked, as Results counts them. */
 function countQuestions(
   db: SchoolsDb,
-  { subjectId, term, timeZone }: { subjectId: string; term: Term; timeZone: string },
+  {
+    now,
+    subjectId,
+    teaches,
+    term,
+    timeZone,
+  }: { now: Date; subjectId: string; teaches: boolean; term: Term; timeZone: string },
 ) {
   const { after, from } = getTermSpan({ term, timeZone });
 
@@ -45,6 +52,7 @@ function countQuestions(
       AND answer.verdict IN ('right', 'wrong')
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
+      AND ${whereMayReadResults({ dueAt: sql`given.due_at`, now, rules: sql`given.rules`, teaches, timeZone })}
     GROUP BY 1`)
     .then(({ rows }) => rows);
 }
@@ -66,7 +74,7 @@ export const seeOwnResults = defineSchoolRead({
   }),
   name: "seeOwnResults",
   output: z.object({ parts: z.array(partSchema), termKey: z.string().nullable() }),
-  run: async ({ db, now, school }, { classSubjectId, measure, termKey }) => {
+  run: async ({ db, now, school, teaches }, { classSubjectId, measure, termKey }) => {
     const year = await readResultsYear({ db, now, school });
     const term = year?.terms.find(({ key }) => key === termKey) ?? year?.terms.at(-1);
 
@@ -80,7 +88,7 @@ export const seeOwnResults = defineSchoolRead({
 
     const count = measure === "marks" ? countGrades : countQuestions;
     const last = year.terms[year.terms.indexOf(term) - 1];
-    const asked = { subjectId: classSubjectId, timeZone: school.timeZone };
+    const asked = { now, subjectId: classSubjectId, teaches, timeZone: school.timeZone };
     const current = await count(db, { ...asked, term });
     const before = last ? await count(db, { ...asked, term: last }) : [];
 

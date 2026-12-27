@@ -51,6 +51,7 @@ import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.showComingDay
 import com.zoonk.schools.ui.showNearDay
+import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
@@ -68,11 +69,11 @@ fun ColumnScope.StudentDay(
     val catchUp = day.catchUp
 
     // A day that passed isn't shown: something late is simply next.
-    val dueDay = { item: DayItem ->
+    val dueDay: @Composable (DayItem) -> String? = { item ->
         item.dueOn
             ?.let(LocalDate::parse)
             ?.takeIf { it >= today }
-            ?.let { showComingDay(it, today, locale) }
+            ?.let { showTestDays(showComingDay(it, today, locale), it, item.opensOn?.let(LocalDate::parse), today) }
     }
     val first = day.top ?: day.next.firstOrNull()
     val others = if (day.top == null) day.next.drop(1) else day.next
@@ -81,7 +82,7 @@ fun ColumnScope.StudentDay(
     val isAwayFirst = hasMissed && !day.isInClass && first?.kind != AssignmentKind.TEST
 
     WithBuddy(hasCard = first != null || catchUp != null) {
-        if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener)
+        if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener, today)
         if (catchUp != null) {
             val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
             CatchUpCard(days, hasMissed, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
@@ -155,11 +156,17 @@ private fun ItemCard(
     item: DayItem,
     languages: List<String>,
     opener: ItemOpener,
+    today: LocalDate,
 ) {
+    // How long there still is matters only for a test they don't have to take today.
+    val lastDay = item.dueOn?.let(LocalDate::parse)?.takeIf { item.opensOn != null && it > today }
     TopCard {
         SubjectLabel(schoolSubject(item.subject.key), item.subject.name.readName(currentLocale().language, languages))
         Text(item.title, style = MaterialTheme.typography.headlineSmall)
         item.minutes?.let { DayDetail(stringResource(R.string.school_today_minutes, it.toInt())) }
+        lastDay?.let {
+            DayDetail(showTestDays(showComingDay(it, today, currentLocale()), it, item.opensOn?.let(LocalDate::parse), today))
+        }
         StartButton(item, opener, Modifier.padding(top = 8.dp).fillMaxWidth())
     }
 }

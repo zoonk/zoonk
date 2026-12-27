@@ -1,4 +1,5 @@
 import { SchoolOnly } from "@/components/app/school-only";
+import { ItemQuestionsView } from "@/components/library/item-questions";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { WritingView } from "@/components/library/writing-view";
 import { WrittenWith } from "@/components/library/written-with";
@@ -12,7 +13,9 @@ import { type ItemPiece, getGivePath, getItemPath, getPiecePath } from "@/lib/sc
 import { type LibraryPage, getLibraryPage } from "@zoonk/core/schools/library/get-library";
 import { type PlanContent } from "@zoonk/core/schools/library/plan-content";
 import { getSharedPlan } from "@zoonk/core/schools/library/shared-items";
+import { getGradeAge } from "@zoonk/core/schools/places/grade-age";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { getItemQuestions } from "@zoonk/core/schools/tests/question-bank";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -23,7 +26,13 @@ import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/library/[itemId]/[piece]">;
 
-const PIECES = ["activity", "check", "sheet", "writing"] as const satisfies readonly ItemPiece[];
+const PIECES = [
+  "activity",
+  "check",
+  "questions",
+  "sheet",
+  "writing",
+] as const satisfies readonly ItemPiece[];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -108,12 +117,64 @@ async function Writing({
   );
 }
 
+/** What the bank asks about it, for a test of the class it's opened for. */
+async function Questions({
+  back,
+  gradeKey,
+  language,
+  page: { item, track },
+  school,
+}: {
+  back: { href: string; label: string };
+  gradeKey: string | undefined;
+  language: string;
+  page: LibraryPage;
+  school: School;
+}) {
+  const t = await getExtracted();
+  const age = track?.age ?? getGradeAge({ gradeKey, place: school.place });
+
+  const questions = readyOrMissing(
+    await getItemQuestions({
+      age,
+      classSubjectId: track?.classSubjectId ?? null,
+      itemId: item.id,
+      schoolId: school.id,
+    }),
+  );
+
+  if (questions.bank.questions.length === 0) {
+    notFound();
+  }
+
+  return (
+    <PlaceChildPage
+      back={back}
+      title={t({
+        description: "The questions about a topic a teacher can put in a test.",
+        message: "Questions for a test",
+      })}
+    >
+      <ItemQuestionsView
+        age={age}
+        itemId={item.id}
+        key={track?.classSubjectId}
+        questions={questions}
+        schoolId={school.id}
+        subject={
+          track ? readName({ language, languages: [item.language], name: track.subjectName }) : ""
+        }
+      />
+    </PlaceChildPage>
+  );
+}
+
 async function nameTitle({
   content,
   piece,
 }: {
   content: PlanContent;
-  piece: Exclude<ItemPiece, "writing">;
+  piece: Exclude<ItemPiece, "questions" | "writing">;
 }) {
   const t = await getExtracted();
 
@@ -125,12 +186,14 @@ async function nameTitle({
 }
 
 async function Piece({
+  gradeKey,
   itemId,
   piece,
   planId,
   school,
   subjectId,
 }: {
+  gradeKey: string | undefined;
   itemId: string;
   piece: ItemPiece;
   planId: string | undefined;
@@ -147,6 +210,12 @@ async function Piece({
 
   if (piece === "writing") {
     return <Writing back={back} language={language} page={page} school={school} />;
+  }
+
+  if (piece === "questions") {
+    return (
+      <Questions back={back} gradeKey={gradeKey} language={language} page={page} school={school} />
+    );
   }
 
   // Another version is only shown for the item it's about.
@@ -196,6 +265,7 @@ async function PieceOf({ params, searchParams }: Props) {
     >
       {({ school }) => (
         <Piece
+          gradeKey={typeof query.grade === "string" ? query.grade : undefined}
           itemId={itemId}
           piece={piece}
           planId={readId(query.plan)}

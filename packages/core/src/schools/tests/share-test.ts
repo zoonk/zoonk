@@ -5,6 +5,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { sharingSchema, showSharing } from "../marks/plan-sharing";
 import { shareResults, takeBackResults } from "../marks/share-results";
 import { readTest } from "./hold-test";
+import { mayReadResults } from "./may-read-results";
 import { sayWhichTest } from "./test-rules";
 
 const ofTest = z.strictObject({ assignmentId: uuidSchema() });
@@ -24,6 +25,13 @@ export const shareTest = defineSchoolChange({
 
     if (!test?.isGiven || test.rules.isFirst) {
       return refuse("notShared");
+    }
+
+    const { timeZone } = school;
+
+    // Somebody hasn't sat it yet, in this class or another.
+    if (!mayReadResults({ now, teaches: false, test: test.row, timeZone })) {
+      return refuse("notOver");
     }
 
     const { studentSeesAt } = await shareResults({ db, now, school, shared: { assignmentId } });

@@ -6,13 +6,14 @@ import { type ReadsOf } from "../access/in-schools";
 import { type AskedQuestion } from "./asked-question";
 import { type GivenQuestion } from "./assignment-content";
 import { findCurrentSkills } from "./current-skills";
+import { followAnswers } from "./follow-answers";
 import { listGivenQuestions } from "./given-questions";
 import { sealWords } from "./own-words";
-import { type PersonSkill, rebuildMastery } from "./rebuild-mastery";
+import { type PersonSkill } from "./rebuild-mastery";
 import { type SavedAnswer, readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 
-type RecorderDb = Parameters<typeof rebuildMastery>[0]["db"] & ReadsOf<"assignments" | "works">;
+type RecorderDb = Parameters<typeof followAnswers>[0]["db"] & ReadsOf<"works">;
 
 export type AnswerToRecord = Pick<WorkAnswer, "answeredAt" | "points" | "verdict" | "via"> & {
   answer: SavedAnswer;
@@ -151,7 +152,14 @@ export async function recordAnswers({
   );
 
   const changed = [...fresh, ...replaced.filter((answer) => isMarked(answer))];
-  await rebuildMastery({ db, pairs: getChangedSkills(changed), timeZone });
+
+  await followAnswers({
+    assignmentIds: changed.map(({ assignmentId }) => assignmentId),
+    db,
+    pairs: getChangedSkills(changed),
+    timeZone,
+  });
+
   return recorded;
 }
 
@@ -177,7 +185,12 @@ export async function decideAnswer({
       .returning(),
   );
 
-  await rebuildMastery({ db, pairs: getChangedSkills([answer]), timeZone });
+  await followAnswers({
+    assignmentIds: [answer.assignmentId],
+    db,
+    pairs: getChangedSkills([answer]),
+    timeZone,
+  });
 
   const waiting = await db.$count(
     tables.workAnswers,
@@ -232,5 +245,10 @@ export async function rereadAnswer({
       .returning({ id: tables.workAnswers.id }),
   );
 
-  await rebuildMastery({ db, pairs: getChangedSkills([before]), timeZone });
+  await followAnswers({
+    assignmentIds: [before.assignmentId],
+    db,
+    pairs: getChangedSkills([before]),
+    timeZone,
+  });
 }

@@ -1,15 +1,14 @@
-import { SchoolOnly } from "@/components/app/school-only";
 import { NoClasses } from "@/components/classes/no-classes";
 import { CourseShelf, CourseShelfSkeleton } from "@/components/courses/course-shelf";
+import { LibraryListPage } from "@/components/library/library-list-page";
 import { canKeepClasses } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { COURSES_PATH } from "@/lib/school-paths";
 import { getCourseShelf } from "@zoonk/core/schools/courses/get-course-shelf";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Search = Pick<PageProps<"/[lang]/library/courses">, "searchParams">;
 
@@ -75,25 +74,20 @@ export default async function CoursesPage({ searchParams }: Search) {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{
-        href: "/library",
-        label: t({ description: "A school's official topics.", message: "Library" }),
-      }}
+    <LibraryListPage
+      can={({ teaching }) => teaching === "change"}
+      fallback={<CourseShelfSkeleton />}
+      next={COURSES_PATH}
       title={t("Add courses")}
     >
-      <Suspense fallback={<CourseShelfSkeleton />}>
-        <SchoolOnly can={({ teaching }) => teaching === "change"} next="/library/courses">
-          {({ areas, school }) => (
-            <Shelf
-              canGiveGrade={canKeepClasses(areas)}
-              canMakeClass={canKeepClasses(areas)}
-              schoolId={school.id}
-              searchParams={searchParams}
-            />
-          )}
-        </SchoolOnly>
-      </Suspense>
-    </PlaceChildPage>
+      {({ areas, school }) => (
+        <Shelf
+          canGiveGrade={canKeepClasses(areas)}
+          canMakeClass={canKeepClasses(areas)}
+          schoolId={school.id}
+          searchParams={searchParams}
+        />
+      )}
+    </LibraryListPage>
   );
 }

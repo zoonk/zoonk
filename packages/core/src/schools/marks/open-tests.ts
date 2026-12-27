@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
+import { keepsResults } from "../tests/keeps-results";
 import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
@@ -97,6 +98,9 @@ export async function listOpenTests({
         : [];
     });
 
-    return holding.length > 0 ? [{ assignmentId: test.id, students: holding, title }] : [];
+    // One open over several days gives no mark before it closes, though everybody is done with it.
+    return holding.length > 0 || keepsResults(test, now)
+      ? [{ assignmentId: test.id, students: holding, title }]
+      : [];
   });
 }

@@ -13,33 +13,61 @@ import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
 import { ListCredits } from "./official-text";
 
+/** What a row of an official code shows, with what's said of it at its end. */
+export function TopicBody({
+  children,
+  item: { code, title },
+}: {
+  children: React.ReactNode;
+  item: Pick<FoundItem, "code" | "title">;
+}) {
+  return (
+    <ListRowBody>
+      <ListRowContent>
+        {code && <ItemCode>{code}</ItemCode>}
+        <ListRowTitle className="line-clamp-2">
+          <ItemLine text={title} />
+        </ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing className="font-sans">{children}</ListRowTrailing>
+    </ListRowBody>
+  );
+}
+
+/** The same, opening something about it. */
+export function TopicRow({
+  children,
+  href,
+  item,
+}: {
+  children: React.ReactNode;
+  href: React.ComponentProps<typeof ListRowLink>["href"];
+  item: Pick<FoundItem, "code" | "title">;
+}) {
+  return (
+    <li>
+      <ListRowLink href={href}>
+        <TopicBody item={item}>{children}</TopicBody>
+      </ListRowLink>
+    </li>
+  );
+}
+
 function FoundRow({ gradeName, item }: { gradeName: string | undefined; item: FoundItem }) {
   const t = useExtracted();
 
   return (
-    <li>
-      <ListRowLink href={getItemPath({ itemId: item.id })}>
-        <ListRowBody>
-          <ListRowContent>
-            {item.code && <ItemCode>{item.code}</ItemCode>}
-            <ListRowTitle className="line-clamp-2">
-              <ItemLine text={item.title} />
-            </ListRowTitle>
-          </ListRowContent>
-          <ListRowTrailing className="font-sans">
-            {gradeName}
-            {!item.isWritten && (
-              <span>
-                {t({
-                  description: "Nobody has written the class for this official code yet.",
-                  message: "Not written yet",
-                })}
-              </span>
-            )}
-          </ListRowTrailing>
-        </ListRowBody>
-      </ListRowLink>
-    </li>
+    <TopicRow href={getItemPath({ itemId: item.id })} item={item}>
+      {gradeName}
+      {!item.isWritten && (
+        <span>
+          {t({
+            description: "Nobody has written the class for this official code yet.",
+            message: "Not written yet",
+          })}
+        </span>
+      )}
+    </TopicRow>
   );
 }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
@@ -9,7 +10,9 @@ import { WAITING_ANSWERS, findWorkState } from "../work/given-rows";
 import { countChoices } from "../work/question-choices";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
+import { askedSkillSchema, withSkillNames } from "./by-skill";
 import { readTest } from "./hold-test";
+import { mayReadResults } from "./may-read-results";
 import { toTallied } from "./tallied-answer";
 import { scoreStudent, tallyQuestion } from "./tally-test";
 import { readClock } from "./test-clock";
@@ -20,10 +23,15 @@ const sheetRowSchema = z.object({
   choices: z.array(z.string().nullable()),
   /** What code or their teacher said of it. */
   isRight: z.boolean().nullable(),
+  /** Its place on their own paper, from 1. */
+  number: z.int(),
+  /** What it's worth. */
+  outOf: z.number(),
   points: z.number().nullable(),
   questionId: z.string(),
   /** Where the right one is in their version. */
   right: z.int().nullable(),
+  skill: askedSkillSchema,
   text: z.string(),
 });
 
@@ -42,10 +50,18 @@ export type StudentSheet = z.output<typeof studentSheetSchema>;
 /** One student's test once it's over, in the order their own version asked it, for whoever holds the paper beside it. */
 export const seeStudentTest = defineSchoolRead({
   area: "work",
+  complete: async (sheet) =>
+    sheet && {
+      ...sheet,
+      rows: withSkillNames(
+        sheet.rows,
+        await getSkillNameRows(toIdKey(sheet.rows.map(({ skill }) => skill?.id))),
+      ),
+    },
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "seeStudentTest",
   output: studentSheetSchema.nullable(),
-  run: async ({ db, now, school, target }, { assignmentId, enrollmentId }) => {
+  run: async ({ db, now, school, target, teaches }, { assignmentId, enrollmentId }) => {
     const test = await readTest(db, assignmentId);
 
     const tries = await db.query.works.findMany({
@@ -68,8 +84,11 @@ export const seeStudentTest = defineSchoolRead({
 
     const state = findWorkState({ asked: test.row, now, tries });
 
+    const { timeZone } = school;
+    const mayRead = mayReadResults({ now, teaches, test: test.row, timeZone });
+
     // One still answering can change any of it.
-    if (state !== "done" && state !== "toCheck") {
+    if (!mayRead || (state !== "done" && state !== "toCheck")) {
       return null;
     }
 
@@ -80,7 +99,7 @@ export const seeStudentTest = defineSchoolRead({
     return {
       isPaper: work.answers.some(({ via }) => via === "sheet"),
       name: student.name,
-      rows: asked.flatMap(({ choices, questionId }) => {
+      rows: asked.flatMap(({ choices, questionId }, place) => {
         const question = questions.find(({ id }) => id === questionId);
         const answer = tallied.find((one) => one.questionId === questionId);
 
@@ -90,17 +109,20 @@ export const seeStudentTest = defineSchoolRead({
 
         const tally = tallyQuestion(question, []);
         const isChoice = countChoices(question) > 0;
-        const place = answer?.picked ?? null;
+        const picked = answer?.picked ?? null;
         const isKnown = answer?.verdict === "right" || answer?.verdict === "wrong";
 
         return [
           {
-            choice: place === null ? null : choices.indexOf(place),
+            choice: picked === null ? null : choices.indexOf(picked),
             choices: isChoice ? choices.map((index) => tally.choices[index]?.text ?? null) : [],
             isRight: isKnown ? answer.verdict === "right" : null,
-            points: answer?.points ?? null,
+            number: place + 1,
+            outOf: question.points,
+            points: answer?.points ?? (question.everyoneGetsPoints ? question.points : null),
             questionId,
             right: isChoice ? choices.findIndex((index) => tally.choices[index]?.isRight) : null,
+            skill: question.skillId ? { id: question.skillId, name: "" } : null,
             text: showQuestion({ choices, question }).question,
           },
         ];
