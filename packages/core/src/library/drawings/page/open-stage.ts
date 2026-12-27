@@ -176,16 +176,40 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
   };
 }
 
+/**
+ * A browser takes about 350 MB on Vercel, where one server makes many lessons at once and has 4 GB
+ * (measured 27 Dec 2026), so each waits its turn for a few seconds instead of running out of memory.
+ */
+const MOST_BROWSERS = 4;
+const lanes: Promise<unknown>[] = Array.from({ length: MOST_BROWSERS }, () => Promise.resolve());
+let turn = 0;
+
+function inLane<T>(work: () => Promise<T>): Promise<T> {
+  const lane = turn;
+  turn = (turn + 1) % MOST_BROWSERS;
+
+  const mine = Promise.resolve(lanes[lane]).then(work);
+
+  lanes[lane] = mine.then(
+    () => null,
+    () => null,
+  );
+
+  return mine;
+}
+
 /** Opens a browser to lay pictures out with the app's styles, and closes it when `work` ends. */
-export async function withStage<T>(
+export function withStage<T>(
   loadPicture: LoadPicture,
   work: (stage: Stage) => Promise<T>,
 ): Promise<T> {
-  const browser = await launchBrowser();
+  return inLane(async () => {
+    const browser = await launchBrowser();
 
-  try {
-    return await work(createStage(browser, loadPicture));
-  } finally {
-    await browser.close();
-  }
+    try {
+      return await work(createStage(browser, loadPicture));
+    } finally {
+      await browser.close();
+    }
+  });
 }
