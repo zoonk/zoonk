@@ -6,9 +6,10 @@ The seed's schools and people are invented. An adult's address is their first na
 - **Escola Jardim das Águas** (Brazil): `sandra` (principal), `ivo` (counselor), `marina` (teaches 6º A math), `caetano` (teaches 9º A, which took a test like Saeb, and math to the 3ª série, which sits ENEM), `celia` (Lia's mother), `nilza` (Davi's mother, whose terms are shared).
 - **Serra Clara**, a small town in Brazil with five schools and two tests it gave them all: `nair` (the town's office), `beto` (Escola Ipê Amarelo), `zilda` (Escola Rio Manso) and `lara` (teaches its 1º A, learning to write, with a lesson that's heard).
 - **Colegio Las Acacias** (Mexico): `lucia`, `ramiro` (6.º A, and 1.º A with a lesson that's heard, for the class's wall). **Oakfield Primary** (England): `priya`, `alun`. Both are practice spaces until someone reads their country's privacy law.
-- **A teacher alone,** in a country nobody prepared: `teresa`.
+- **Quarry Hill School** (United States), which pays for School alone, with none of our lessons: `ines` (principal), `wade` (teaches 6 North), `signe` (Bea's mother).
+- **A teacher alone,** in a country nobody prepared, in the first week of a trial: `teresa`.
 - **Harbor Rings School,** in an invented country with every odd rule at once (five terms, two sessions a day, 1 is the best mark): `mira` (principal), `osk` (teaches Ring 4 East).
-- **Rede Vale Verde** (Brazil), a network with a late payment: `vidal` (money). **Maple Street School** (United States), whose plan ended: `joan` (principal).
+- **Rede Vale Verde** (Brazil), a network with a late payment: `vidal` (money). **Maple Street School** (United States), whose plan ended: `joan` (principal). **Fern Lane School** (United States), whose trial ended two days ago: `noel` (principal). Oakfield's trial ends next week.
 
 `marina` works in two schools and has a daughter in a third.
 

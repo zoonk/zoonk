@@ -1,5 +1,6 @@
 import "server-only";
 import { db, foundRow, tables } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-rules";
 import { seedClassLesson } from "./seed-class-lesson";
@@ -7,7 +8,14 @@ import { seedClassTest } from "./seed-class-test";
 import { seedClassWork } from "./seed-class-work";
 import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
-import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import {
+  CUSTOMERS,
+  ENDING_TRIAL,
+  RUNNING_TRIAL,
+  price,
+  runningYear,
+  seedCustomers,
+} from "./seed-customers";
 import { seedEarlyWriting } from "./seed-early-writing";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
@@ -598,7 +606,74 @@ const OAKFIELD: SeededSchool = {
   year: AUTUMN_YEAR,
 };
 
-/** A country nobody prepared, and a teacher alone in it. */
+/** It pays for School alone: its days, its marks and its families, with none of our lessons. */
+const QUARRY_HILL: SeededSchool = {
+  classes: [
+    {
+      grade: "6",
+      name: "6 North",
+      students: [
+        ["Asa", "Whitlock"],
+        ["Bea", "Lindqvist"],
+        ["Cal", "Okoro"],
+        ["Dov", "Reyes"],
+        ["Elsie", "Tran"],
+        ["Finn", "Maddox"],
+        ["Gia", "Romano"],
+        ["Hugo", "Baptiste"],
+        ["Isla", "Novak"],
+        ["Jonas", "Achebe"],
+        ["Kit", "Sorensen"],
+        ["Lou", "Haddix"],
+      ],
+      subjects: ["math", "science"],
+    },
+  ],
+  color: "#9a3412",
+  confirmed: true,
+  contract: runningYear({
+    contactName: "Ines Calder",
+    contactRole: "Principal",
+    people: 12,
+    plan: "school",
+    price: price(28_800, { currency: "USD", payHow: "check" }),
+  }),
+  families: [
+    {
+      children: [{ maySee: true, name: ["Bea", "Lindqvist"] }],
+      email: at("signe"),
+      name: ["Signe", "Lindqvist"],
+      relation: "mother",
+    },
+  ],
+  key: "seed-quarry-hill",
+  life: [
+    {
+      alert: {
+        kind: "allergy",
+        name: ["Finn", "Maddox"],
+        words: "Bee stings. His pen is with him.",
+      },
+      className: "6 North",
+      subject: "math",
+    },
+  ],
+  name: "Quarry Hill School",
+  place: "US-OR",
+  staff: [
+    { email: at("ines"), name: ["Ines", "Calder"], role: "principal" },
+    {
+      email: at("wade"),
+      name: ["Wade", "Ellison"],
+      place: { inClass: "6 North" },
+      role: "teacher",
+    },
+  ],
+  timeZone: "America/Los_Angeles",
+  year: AUTUMN_YEAR,
+};
+
+/** A country nobody prepared, and a teacher alone in it, trying everything. */
 const ORRIN: SeededSchool = {
   classes: [
     {
@@ -613,7 +688,7 @@ const ORRIN: SeededSchool = {
     },
   ],
   confirmed: false,
-  contract: null,
+  contract: RUNNING_TRIAL,
   key: "seed-orrin",
   kind: "solo",
   name: "Teresa's class",
@@ -663,6 +738,10 @@ const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
     ],
   },
   {
+    school: QUARRY_HILL,
+    teaching: [{ meets: [at9(1), at9(2), at9(4)], name: "6 North", subject: "math", taught: 2 }],
+  },
+  {
     school: JARDIM,
     teaching: [{ meets: [at9(1), at9(2), at11(4)], name: "6º A", subject: "math", taught: 21 }],
   },
@@ -699,6 +778,7 @@ export const SCHOOLS: SeededSchool[] = [
   ...TOWN_SCHOOLS,
   ACACIAS,
   OAKFIELD,
+  QUARRY_HILL,
   ORRIN,
   HARBOR,
 ];
@@ -728,21 +808,25 @@ const ROUNDS: readonly SeededRound[] = [
   },
 ];
 
-async function payByCard({ key }: SeededSchool): Promise<void> {
-  const { endsOn, startsOn } = runningYear({ plan: "schoolAndLessons" });
+/** The month its card paid is always the one it is now. */
+async function payByCard({ classes, key }: SeededSchool): Promise<void> {
+  const month = {
+    periodEnd: new Date(Date.now() + 20 * MS_PER_DAY),
+    periodStart: new Date(Date.now() - 10 * MS_PER_DAY),
+    seats: classes.reduce((sum, one) => sum + one.students.length, 0),
+  };
 
   await db
     .insert(tables.subscriptions)
     .values({
+      ...month,
       id: seededId(key, "subscription"),
-      periodEnd: new Date(endsOn),
-      periodStart: new Date(startsOn),
       plan: "schoolAndLessons",
       provider: "stripe",
       referenceId: seededId(key, "school"),
       status: "active",
     })
-    .onConflictDoNothing();
+    .onConflictDoUpdate({ set: month, target: tables.subscriptions.id });
 }
 
 function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | SeededFamily)[] {

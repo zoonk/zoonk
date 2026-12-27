@@ -20207,6 +20207,9 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "hasLessons": {
+                  "type": "boolean"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -20223,6 +20226,7 @@
               "required": [
                 "color",
                 "crestUrl",
+                "hasLessons",
                 "id",
                 "letsStudentsIn",
                 "name",
@@ -42693,6 +42697,9 @@
       "SeeClassOutput": {
         "type": "object",
         "properties": {
+          "hasLessons": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -42857,6 +42864,7 @@
           }
         },
         "required": [
+          "hasLessons",
           "id",
           "languages",
           "may",
@@ -42888,6 +42896,9 @@
         "properties": {
           "className": {
             "type": "string"
+          },
+          "hasLessons": {
+            "type": "boolean"
           },
           "languages": {
             "type": "array",
@@ -43025,6 +43036,7 @@
         },
         "required": [
           "className",
+          "hasLessons",
           "languages",
           "mayGive",
           "subjects",

@@ -90,9 +90,24 @@ async function addSchool({
         }));
       }),
     enrollmentId: (student: SeededName) => seededEnrollmentId(key, student),
-    /** It isn't in the town anymore. */
-    leave: () =>
-      db.update(tables.schools).set({ parentId: null }).where(eq(tables.schools.id, schoolId)),
+    /** It isn't in the town anymore, and has a plan of its own. */
+    leave: async () => {
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          periodEnd: new Date("2099-12-31"),
+          periodStart: new Date("2020-01-01"),
+          plan: "schoolAndLessons",
+          provider: "zoonk",
+          referenceId: schoolId,
+          status: "active",
+        });
+
+      await db
+        .update(tables.schools)
+        .set({ parentId: null })
+        .where(eq(tables.schools.id, schoolId));
+    },
     personId: (student: SeededName) => seededPersonId(key, student),
     schoolId,
     subjectId: (className: string, subject: string) =>

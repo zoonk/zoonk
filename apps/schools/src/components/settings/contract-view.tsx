@@ -9,6 +9,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { Surface } from "@zoonk/learn/_components/surface";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
@@ -25,6 +26,7 @@ import { ContractPayments } from "./contract-payments";
 import { FileRow } from "./file-row";
 import { PlanOffers } from "./plan-offers";
 import { PlanRow } from "./plan-row";
+import { getPlanHas, getPlanName } from "./plan-words";
 import { RenewSwitch } from "./renew-switch";
 
 function toDate(isoDate: string, locale: string): string {
@@ -232,6 +234,34 @@ function PlanNow({ bill, contract: about, schoolId }: PlanProps) {
   );
 }
 
+/** What the other plan adds, once, for whoever handles the plan. Our team changes a contract, from the page's top. */
+async function OtherPlan({
+  more: { amount, currency },
+}: {
+  more: NonNullable<SchoolContract["more"]>;
+}) {
+  const [t, locale, name, has] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    getPlanName("schoolAndLessons"),
+    getPlanHas("schoolAndLessons"),
+  ]);
+
+  return (
+    <Surface className="flex flex-col gap-1 p-5">
+      <h2 className="text-sm font-medium">{name}</h2>
+      <p className="text-muted-foreground text-sm">{has}</p>
+      <p className="text-muted-foreground text-sm">
+        {t({
+          description: "What a school would pay a month if it added lessons to its plan.",
+          message: "{price} a month for everything",
+          values: { price: formatPrice(amount, currency, locale) },
+        })}
+      </p>
+    </Surface>
+  );
+}
+
 type PlanProps = { bill: SchoolBill | null; contract: SchoolContract; schoolId: string };
 
 /** What it has and what it pays, however it pays, and what it can pay for when nothing does. */
@@ -251,6 +281,7 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
           until={contract.until}
         />
       )}
+      {contract.more && <OtherPlan more={contract.more} />}
       {currency && payments.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Payments")}</PageSectionTitle>

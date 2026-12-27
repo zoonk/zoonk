@@ -8,6 +8,7 @@ import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { findPassing } from "../places/passing-rule";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { hasLessons } from "../plans/school-plan";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS, type Cell } from "./cell";
@@ -277,7 +278,8 @@ export const seeGrades = defineSchoolRead({
       may: {
         changeClosed: mayMark && may("see", "results"),
         changeMarks: mayMark,
-        giveWork: mayMark && may("change", "work"),
+        // Asking for what's missing puts it on a student's screen.
+        giveWork: mayMark && hasLessons(school.plan) && may("change", "work"),
         seePapers: hasWholeClass(""),
       },
       needsAttendance: students.some(

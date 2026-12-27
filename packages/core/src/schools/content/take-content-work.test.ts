@@ -246,14 +246,14 @@ describe("content schools need", () => {
     ).toStrictEqual({ 0: [1, 2, 3, 4, 5], 1: [6, 7, 8, 9, 10], 6: [11, 12] });
   });
 
-  it("holds a contract's limit when forty classes ask in one afternoon, the soonest class first", async () => {
+  it("holds a trial's limit when forty classes ask in one afternoon, the soonest class first", async () => {
     const names = Array.from({ length: 40 }, (_, index) => `6-${index + 1}`);
     const curricula = await Promise.all([0, 1, 2].map(() => curriculumOf({ items: 5 })));
     const [first, second, third] = curricula;
 
     const school = await makeOneSchool({
       classes: names.map((name) => ({ grade: "6", name, students: [], subjects: ["math"] })),
-      contract: CONTRACT,
+      contract: { ...CONTRACT, price: undefined },
     });
 
     // Three subjects between the forty: the third meets on Monday, the first on Friday.

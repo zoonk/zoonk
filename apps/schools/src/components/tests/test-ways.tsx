@@ -121,24 +121,26 @@ export function TestWays({
 
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex flex-col gap-2.5">
-        <span className="text-sm font-medium" id={id}>
-          {t("They answer on")}
-        </span>
-        <div aria-labelledby={id} className="flex gap-2 lg:flex-col" role="radiogroup">
-          {ways.map(({ icon, name, way: one }) => (
-            <RadioChoice
-              className="lg:h-14 lg:flex-none lg:justify-start lg:px-4"
-              icon={icon}
-              isOn={one === way}
-              key={one}
-              onPick={() => pick({ kind: "way", way: one }, { way: one })}
-            >
-              {name}
-            </RadioChoice>
-          ))}
+      {ways.length > 1 && (
+        <div className="flex flex-col gap-2.5">
+          <span className="text-sm font-medium" id={id}>
+            {t("They answer on")}
+          </span>
+          <div aria-labelledby={id} className="flex gap-2 lg:flex-col" role="radiogroup">
+            {ways.map(({ icon, name, way: one }) => (
+              <RadioChoice
+                className="lg:h-14 lg:flex-none lg:justify-start lg:px-4"
+                icon={icon}
+                isOn={one === way}
+                key={one}
+                onPick={() => pick({ kind: "way", way: one }, { way: one })}
+              >
+                {name}
+              </RadioChoice>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       {!isLocked && isForAll && way !== "cards" && !(isFirst && way === "screens") && (
         <NumberChoices
           label={t({

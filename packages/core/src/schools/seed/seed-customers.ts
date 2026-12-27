@@ -10,7 +10,9 @@ import { type SeededContract } from "./write-contract";
 import { writeSchool } from "./write-school";
 
 const LATE_DAYS = 21;
+const TRIAL_DAYS = 30;
 const TRIAL_DAYS_LEFT = 9;
+const NEW_TRIAL_DAYS_LEFT = 24;
 const PAID_MONTHS = 5;
 
 const today = getIsoDay({ now: new Date(), timeZone: "UTC" });
@@ -33,6 +35,13 @@ export function price(
   return { amount, currency, payEveryMonths: 1, payHow: "bankTransfer", unit: "everyone", ...how };
 }
 
+/** One somebody opened last week. */
+export const RUNNING_TRIAL: SeededContract = {
+  endsOn: inDays(NEW_TRIAL_DAYS_LEFT),
+  plan: "schoolAndLessons",
+  startsOn: inDays(NEW_TRIAL_DAYS_LEFT - TRIAL_DAYS),
+};
+
 /** A trial that ends next week. */
 export const ENDING_TRIAL: SeededContract = {
   contactName: "Priya Nair",
@@ -40,7 +49,7 @@ export const ENDING_TRIAL: SeededContract = {
   endsOn: inDays(TRIAL_DAYS_LEFT),
   people: 210,
   plan: "schoolAndLessons",
-  startsOn: inDays(TRIAL_DAYS_LEFT - 60),
+  startsOn: inDays(TRIAL_DAYS_LEFT - TRIAL_DAYS),
 };
 
 type Customer = {
@@ -163,6 +172,22 @@ export const CUSTOMERS: readonly Customer[] = [
     place: "US",
     schools: [{ name: "Maple Street School", students: 240 }],
     timeZone: "America/New_York",
+  },
+  {
+    color: "#4d7c0f",
+    contract: {
+      contactEmail: "noel@zoonk.test",
+      contactName: "Noel Abara",
+      endsOn: inDays(-2),
+      plan: "schoolAndLessons",
+      startsOn: inDays(-1 - TRIAL_DAYS),
+    },
+    key: "seed-fern-lane",
+    name: "Fern Lane School",
+    payer: { email: "noel@zoonk.test", name: ["Noel", "Abara"], role: "principal" },
+    place: "US",
+    schools: [{ name: "Fern Lane School", students: 0 }],
+    timeZone: "America/Chicago",
   },
 ];
 

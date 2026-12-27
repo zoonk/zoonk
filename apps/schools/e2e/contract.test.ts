@@ -1,10 +1,9 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { seededClassId, seededId } from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
 import { SIXTH_GRADE, makeSchool } from "./school";
-
-const HOUR_MS = 3_600_000;
 
 test("whoever handles the money sees what was agreed and what's late, and a teacher sees neither", async ({
   baseURL,
@@ -68,44 +67,42 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   await teacher.close();
 });
 
-test("a school that never had a plan starts its trial from Today, and what a plan opens is there", async ({
+test("a school in its trial sees both plans, and one that picked School has no lessons anywhere", async ({
   baseURL,
   context,
   page,
 }) => {
-  const { email, id: userId } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const key = uniqueTag();
 
   await makeSchool({
     classes: [SIXTH_GRADE],
-    contract: null,
+    contract: { endsOn: "2099-12-31", plan: "schoolAndLessons", startsOn: "2020-01-01" },
+    key,
     name: "Riverbend School",
     staff: [{ email, name: ["Dana", "Cole"], role: "principal" }],
   });
 
-  // Who they are was just checked, as after a code by email.
-  const { id: sessionId } = foundRow(await db.query.sessions.findFirst({ where: { userId } }));
-
-  await db
-    .insert(tables.verifications)
-    .values({
-      expiresAt: new Date(Date.now() + HOUR_MS),
-      identifier: `school-second-step:${sessionId}`,
-      value: userId,
-    });
-
-  await page.goto("/today");
-
-  await expect(page.getByRole("heading", { name: "Try everything for 60 days" })).toBeVisible();
-
-  await page.getByRole("link", { exact: true, name: "See" }).click();
-  await page.getByRole("button", { name: "Start today" }).click();
+  await page.goto("/settings/contract");
 
   await expect(page.getByText(/^left in your trial, until/u)).toBeVisible();
   await expect(page.getByRole("button", { name: "Pay by card" })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Library" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Today" }).click();
+  await db
+    .update(tables.subscriptions)
+    .set({ plan: "school", status: "active" })
+    .where(eq(tables.subscriptions.referenceId, seededId(key, "school")));
 
-  await expect(page.getByRole("heading", { name: "Try everything for 60 days" })).toHaveCount(0);
+  await page.goto(`/classes/${seededClassId(key, SIXTH_GRADE.name)}`);
+
+  await expect(page.getByRole("link", { name: "New test" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Library" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Give work" })).toHaveCount(0);
+
+  await page.goto("/library");
+
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
 
 test("a town that wants to talk waits for our team, with what it said", async ({ page }) => {

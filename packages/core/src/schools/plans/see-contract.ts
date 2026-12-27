@@ -57,6 +57,8 @@ const outputSchema = z.object({
   isCard: z.boolean(),
   /** The network that lends it, by name. */
   lentBy: z.string().nullable(),
+  /** What the other plan would cost a month with today's students, for a school on School by contract. */
+  more: z.object({ amount: z.number(), currency: z.string() }).nullable(),
   /** The first day of the plan agreed for later. */
   nextOn: day.nullable(),
   /** What a month of each plan costs with today's students. Null when there's nothing to pay for here. */
@@ -199,6 +201,30 @@ async function readOffers({
   return CONTRACT_PLANS.schools.map((plan) => quoteMonth({ place, plan, students }));
 }
 
+/** A card has it in its own bill, and a network's schools don't pick for themselves. */
+async function readMore({
+  db,
+  school: { id, kind, plan },
+  students,
+}: {
+  db: SchoolsDb;
+  school: SchoolFacts;
+  students: number | null;
+}) {
+  const isTheirs = plan.signedById === id && kind !== "network" && !plan.isCard;
+
+  if (students === null || !isTheirs || plan.state !== "active" || plan.name !== "school") {
+    return null;
+  }
+
+  const { place } = foundRow(
+    await db.query.schools.findFirst({ columns: { place: true }, where: { id } }),
+  );
+
+  const { amount, currency } = quoteMonth({ place, plan: "schoolAndLessons", students });
+  return { amount, currency };
+}
+
 /** What was agreed with us and what's owed, for whoever handles the school's money and nobody else. */
 export const seeContract = defineSchoolRead({
   area: "money",
@@ -232,6 +258,7 @@ export const seeContract = defineSchoolRead({
         : null,
       isCard: plan.isCard,
       lentBy: isLent ? networkName : null,
+      more: await readMore({ db, school, students: own }),
       nextOn: plan.nextStartsAt && getIsoDay({ now: plan.nextStartsAt, timeZone }),
       offers: await readOffers({ db, school, students: own }),
       plan: plan.name,

@@ -39,12 +39,17 @@ export async function getPlanNews(): Promise<PlanNews[]> {
 
   const news = await Promise.all(
     planned.map(async ({ id, itemId, planId, seenPlanId, state, track }) => {
-      const plans = await listItemPlans(itemId);
       const school = answer.data.schools.find((one) => one.id === track.schoolId);
+
+      if (!school?.hasLessons) {
+        return [];
+      }
+
+      const plans = await listItemPlans(itemId);
 
       const latest = pickPlan({
         age: track.age,
-        language: getTeachingLanguage(school?.languages ?? []),
+        language: getTeachingLanguage(school.languages),
         plans,
       });
 

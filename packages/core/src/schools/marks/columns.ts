@@ -227,6 +227,7 @@ export const askForMissing = defineSchoolChange({
   area: "marks",
   input: ofColumn.extend({ enrollmentIds: z.array(uuidSchema()).min(1) }),
   name: "askForMissing",
+  needsLessons: true,
   output: z.object({ asked: z.int() }),
   run: async (
     { actor, db, may, now, school, target },
