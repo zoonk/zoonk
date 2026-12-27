@@ -5,11 +5,12 @@ export function getActivityAudioContext(): AudioContext {
   return clock.context;
 }
 
-/** Starts the shared clock; call it from a tap or key press. */
+/** Screens call it through `useActivityAudio`. */
 export async function startActivityAudio(): Promise<AudioContext> {
   const context = getActivityAudioContext();
 
-  if (context.state === "suspended") {
+  // Safari also leaves it "interrupted" when a call or another app takes the sound.
+  if (context.state !== "running") {
     await context.resume();
   }
 
