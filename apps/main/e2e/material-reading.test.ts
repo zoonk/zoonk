@@ -418,14 +418,19 @@ test.describe("Material that's read after it's added", () => {
     userWithoutProgress: page,
   }) => {
     const words = `learn what my notes say ${uniqueTag()}`;
-    const source = await addUpload({ extractedText: NOTES, title: "Notes", userId: user.id });
+
+    const [link, notes] = await Promise.all(
+      ["Slides", "Notes"].map((title) =>
+        addUpload({ extractedText: NOTES, title, userId: user.id }),
+      ),
+    );
+
     const resumeReads = await stopRuns({ page });
 
-    await page.route("**/v1/uploads", (route) =>
-      route.fulfill({
-        json: { source: { id: source.id, readStatus: "readable", title: source.title } },
-      }),
-    );
+    await page.route("**/v1/uploads", (route) => {
+      const source = route.request().postDataJSON().kind === "link" ? link : notes;
+      return route.fulfill({ json: { source: { ...source, readStatus: "readable" } } });
+    });
 
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(words);
@@ -446,12 +451,13 @@ test.describe("Material that's read after it's added", () => {
       .where(eq(tables.onboardingDrafts.prompt, words));
 
     await retry.click();
-    await pasteInto(page.getByRole("textbox", { name: "Your material" }), "https://example.com");
+    const box = page.getByRole("textbox", { name: "Your material" });
+    await pasteInto(box, "https://example.com");
 
     await expect(page.getByRole("button", { name: /^Remove/u })).toBeVisible();
 
-    // An upload makes the page's other reads stale: none of them may start this step over.
-    await page.waitForLoadState("networkidle");
+    // Typed for as long as reading the page again takes, which would start this step over.
+    await box.pressSequentially("Week 2: meiosis, and what its checkpoints stop.", { delay: 40 });
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect
@@ -460,7 +466,7 @@ test.describe("Material that's read after it's added", () => {
           .findFirst({ orderBy: { createdAt: "desc" }, where: { prompt: words } })
           .then((draft) => draft?.sourceIds),
       )
-      .toStrictEqual([source.id]);
+      .toStrictEqual([link?.id, notes?.id]);
   });
 
   test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
