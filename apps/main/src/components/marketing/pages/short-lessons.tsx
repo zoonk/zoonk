@@ -80,7 +80,7 @@ async function ToolsSection() {
         />
         <Piece at={[960, 50, 330, 7]} name="drawingPerspective" phone={[215, 30, 200, 8]} />
         <Piece at={[880, 380, 430, -5]} name="notation" phone={[-30, 460, 250, -6]} />
-        <Cast at={[1190, 410, 250, 8]} layer={5} name="zu-wow" phone={[225, 420, 165, 8]} />
+        <Cast at={[1190, 410, 250, 8]} layer={5} name="zu-wow" phone={[250, 48, 118, 8]} />
       </Scene>
     </CenterIdea>
   );
