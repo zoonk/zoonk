@@ -14,13 +14,15 @@ const MOST_TESTS = 200;
 
 /**
  * Tests this very account gave, in every school it's still in. Who else teaches the class, or leads the school,
- * never finds one here. The year's first test belongs to its class, whose name it has.
+ * never finds one here. The year's first test belongs to its class, whose name it has, and one that many classes
+ * take to the office that made it.
  */
 function givenBy(personIds: readonly string[]) {
   return {
     RAW: (row) => sql`(${row.rules} ->> 'isFirst') IS DISTINCT FROM 'true'`,
     givenById: { in: [...personIds] },
     kind: "test",
+    roundTestId: { isNull: true },
   } satisfies Filter<"assignments">;
 }
 

@@ -10,7 +10,7 @@ import { changeTest, draftTest } from "./draft-test";
 import { listCandidates } from "./list-candidates";
 import { draftExam } from "./official-exams";
 import { seeTestToCopy } from "./own-tests";
-import { pickFirstTest, pickSwap, pickTest } from "./pick-test";
+import { pickAnother, pickFirstTest, pickTest } from "./pick-test";
 import { type QuestionBank, listAskableSkills, readQuestionBank } from "./question-bank";
 import { type SeenTest, seeTest } from "./see-test";
 
@@ -225,7 +225,7 @@ export async function swapTestQuestion({
     return NOTHING_ELSE;
   }
 
-  const { itemId: id, skillId } = question;
+  const { itemId: from, skillId } = question;
 
   const found = await listCandidates({
     age,
@@ -238,9 +238,7 @@ export async function swapTestQuestion({
     ? found.filter(({ options }) => (options ?? 0) === question.choices.length)
     : found;
 
-  const from = candidates.find((item) => item.id === id) ?? { difficulty: 0, id: "", skillId };
-  const used = new Set(questions.flatMap(({ itemId }) => itemId ?? []));
-  const itemId = pickSwap({ candidates, from, used });
+  const itemId = pickAnother({ asked: { itemId: from, skillId }, candidates, questions });
 
   return itemId
     ? changeSchool(changeTest, { assignmentId, change: { itemId, kind: "swap", questionId } })

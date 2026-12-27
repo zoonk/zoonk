@@ -1,85 +1,26 @@
 import "server-only";
-import { type Assignment, eq, foundRow, sql, tables } from "@zoonk/db";
+import { type Assignment, sql } from "@zoonk/db";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { readBankQuestion } from "../../library/items/practice-bank";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts, listSchoolIds } from "../access/school-facts";
+import { type SchoolFacts, listNetworkIds, listSchoolIds } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
-import { writeSchoolHistory } from "../history/write-history";
-import { holdClosedTest } from "../marks/settle-test";
-import { oweTallies } from "../results/owe-tallies";
+import { correctRoundQuestions } from "../rounds/correct-round";
 import { askingKindSchema } from "../work/answer-questions";
-import { type GivenQuestion, readAssignmentContent } from "../work/assignment-content";
+import { readAssignmentContent } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
-import { toJson } from "../work/to-json";
-import { fixTestQuestion, sayRight, toRightKey } from "./fix-key";
-import { holdTest } from "./hold-test";
-import { type Key, readKey } from "./question-key";
-import { type TestRules, sayWhichTest } from "./test-rules";
+import { toRightKey } from "./fix-key";
+import { putKeyRight, sayKeyFixed } from "./put-key-right";
+import { type Key, findKeyChange, readKey } from "./question-key";
+import { isKeptByOffice, readTestRules } from "./test-rules";
 
 const AT_ONCE = 5;
 const SHOWN = ["learning", "marks", "teaching", "work"] as const;
 
-/** Where the right choice now is in the copy a school gave. Null when that copy never offered it. */
-function findRight(question: GivenQuestion, key: Key): number | null {
-  if (question.format === "trueFalse" && "isTrue" in key) {
-    return key.isTrue ? 0 : 1;
-  }
-
-  if (question.format !== "multipleChoice" || !("text" in key)) {
-    return null;
-  }
-
-  const place = question.content.options.findIndex(({ text }) => text === key.text);
-  return place === -1 ? null : place;
-}
-
-/**
- * In a closed term nothing changes by itself, since nobody can be asked for a reason here. The test says what
- * we found, and its teacher sees whose mark would move. False when it already says so.
- */
-async function proposeFix({
-  assignmentId,
-  db,
-  now,
-  questionId,
-  right,
-}: {
-  assignmentId: string;
-  db: SchoolsDb;
-  now: Date;
-  questionId: string;
-  right: number | null;
-}): Promise<boolean> {
-  const { rules } = await holdTest(db, assignmentId);
-
-  if (rules.found.some((one) => one.questionId === questionId && one.right === right)) {
-    return false;
-  }
-
-  const others = rules.found.filter((one) => one.questionId !== questionId);
-
-  foundRow(
-    await db
-      .update(tables.assignments)
-      .set({
-        rules: toJson({
-          ...rules,
-          found: [...others, { at: now.toISOString(), questionId, right }],
-        } satisfies TestRules),
-      })
-      .where(eq(tables.assignments.id, assignmentId))
-      .returning({ id: tables.assignments.id }),
-  );
-
-  await oweTallies(db, { assignmentIds: [assignmentId] });
-  return true;
-}
-
 async function correctOne({
-  assignment: { classId, classSubjectId, id: assignmentId, title, ...assignment },
+  assignment,
   db,
   itemId,
   key,
@@ -93,67 +34,31 @@ async function correctOne({
   now: Date;
   school: SchoolFacts;
 }): Promise<boolean> {
+  const { content, id: assignmentId, rules, title } = assignment;
   const kind = askingKindSchema.parse(assignment.kind);
-  const { questions } = readAssignmentContent({ content: assignment.content, kind });
+  const { questions } = readAssignmentContent({ content, kind });
   const question = questions.find((one) => one.itemId === itemId);
+  const change = question && findKeyChange(question, key);
 
-  if (!question || question.everyoneGetsPoints) {
+  // A copy of a test many classes take hears of it from the office it follows.
+  if (!change || (kind === "test" && isKeptByOffice({ rules: readTestRules(rules), school }))) {
     return false;
   }
 
-  const right = findRight(question, key);
-  const given = readKey(question);
-
-  if (right !== null && given && findRight(question, given) === right) {
-    return false;
-  }
+  const { right } = change;
 
   if (kind === "test") {
-    const { isClosed } = await holdClosedTest({ assignmentId, db, now, school });
-
-    if (isClosed) {
-      return proposeFix({ assignmentId, db, now, questionId: question.id, right });
-    }
+    return putKeyRight({ assignment, at: now, by: "zoonk", db, now, question, right, school });
   }
 
-  const { timeZone } = school;
-  const which = kind === "test" ? sayWhichTest({ ...assignment, title }) : { title };
-
-  await (kind === "test"
-    ? fixTestQuestion({
-        assignmentId,
-        by: "zoonk",
-        db,
-        now,
-        questionId: question.id,
-        right,
-        timeZone,
-      })
-    : correctQuestion({ assignmentId, db, question: toRightKey(question, right), timeZone }));
-
-  await writeSchoolHistory({
+  await correctQuestion({
+    assignmentId,
     db,
-    entry: {
-      action: "change",
-      actor: null,
-      after: { questionId: question.id, right: sayRight(question, right), ...which },
-      area: "work",
-      before: null,
-      capability: "fixKey",
-      target: {
-        classId,
-        classSubjectId,
-        forEnrollmentIds: [],
-        id: assignmentId,
-        message: null,
-        ownerId: null,
-        personId: null,
-        schoolId: school.id,
-        thereIds: null,
-      },
-    },
+    question: toRightKey(question, right),
+    timeZone: school.timeZone,
   });
 
+  await sayKeyFixed({ assignment, db, question, right, school, which: { title } });
   return true;
 }
 
@@ -169,6 +74,7 @@ async function correctInSchool({
   schoolId: string;
 }): Promise<void> {
   const asked = JSON.stringify([{ itemId }]);
+  await correctRoundQuestions({ itemId, key, now, officeId: schoolId });
 
   // A closed year is a record: what it says was true of that year stays.
   const rows = await workInSchool(schoolId, ({ db }) =>
@@ -216,9 +122,8 @@ export async function correctGivenQuestions(itemId: string): Promise<void> {
     return;
   }
 
-  const schoolIds = await listSchoolIds();
-
   const now = new Date();
+  const schoolIds = [...(await listNetworkIds()), ...(await listSchoolIds())];
 
   for (const group of splitEvenly({ items: schoolIds, size: AT_ONCE })) {
     // oxlint-disable-next-line no-await-in-loop -- The next few start when these are done.

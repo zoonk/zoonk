@@ -4,6 +4,7 @@ import ZoonkSchoolsAPI
 
 typealias TeacherToday = ZoonkSchoolsAPI.Components.Schemas.ListTodayOutput
 typealias TeacherMeeting = TeacherToday.MeetingsPayloadPayload
+typealias RoundTest = ZoonkSchoolsAPI.Components.Schemas.RoundTestToGive
 typealias StudentToday = ZoonkSchoolsAPI.Components.Schemas.OpenMyDayOutput
 typealias StudentItem = ZoonkSchoolsAPI.Components.Schemas.DayItem
 typealias FamilyChild = ZoonkSchoolsAPI.Components.Schemas.ListChildrenOutputPayload

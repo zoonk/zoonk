@@ -34,6 +34,7 @@ import { AlsoWaiting } from "./also-waiting";
 import { ClassCard, NextClassCard } from "./class-card";
 import { getMeetingKey, getStep, hasBegun, overlaps, pickNow } from "./pick-now";
 import { useNow } from "./use-now";
+import { useRoundTestLines } from "./use-round-test-lines";
 import { type WaitingLine, type WaitingSchool, useWaitingLines } from "./use-waiting-lines";
 import { WaitingCard } from "./waiting-card";
 
@@ -189,7 +190,9 @@ export function TeacherDay({
 }) {
   const t = useExtracted();
   const now = useNow(today.asOf);
-  const lines = useWaitingLines({ counts, now, schools });
+  const roundTests = useRoundTestLines(today);
+  // A child who can't be found comes before any test.
+  const lines = [...useWaitingLines({ counts, now, schools }), ...(isKept ? [] : roundTests)];
   const { waiting } = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { changeTestAction } from "@/lib/tests/test-actions";
+import { type TestMaking } from "@/lib/tests/test-making";
 import { useChange } from "@/lib/use-change";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -10,13 +10,13 @@ import { useTestReasons } from "./use-test-reasons";
 
 /** One question to read and mend before it goes in, the teacher's or a model's. */
 export function OwnQuestionSheet({
-  assignmentId,
   draft: first,
+  making,
   onClose,
   skillId,
 }: {
-  assignmentId: string;
   draft: QuestionDraft;
+  making: TestMaking;
   onClose: () => void;
   skillId: string | null;
 }) {
@@ -34,10 +34,7 @@ export function OwnQuestionSheet({
       onClose={onClose}
       onSubmit={() =>
         question &&
-        change(
-          () => changeTestAction({ assignmentId, change: { kind: "own", question, skillId } }),
-          { onDone: onClose },
-        )
+        change(() => making.change({ kind: "own", question, skillId }), { onDone: onClose })
       }
       title={t({
         description: "A question a teacher wrote for a test.",

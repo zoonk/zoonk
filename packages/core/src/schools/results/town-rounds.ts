@@ -2,8 +2,8 @@ import "server-only";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
+import { readRoundQuestions } from "../rounds/round-rules";
 import { isWindowOver } from "../tests/may-read-results";
-import { type GivenQuestion, readAssignmentContent } from "../work/assignment-content";
 import { type AskedTwice, pairQuestions } from "./pair-questions";
 import { type TownSquare } from "./read-town-counts";
 
@@ -39,9 +39,6 @@ export async function listRoundsOver({
       schools.every(({ timeZone }) => isWindowOver({ lastDay: toIsoDay(lastDay), now, timeZone })),
   );
 }
-
-const listQuestions = (content: unknown): GivenQuestion[] =>
-  readAssignmentContent({ content, kind: "test" }).questions;
 
 /** What a round asked, with the questions the one before asked too when somebody wants to know what moved. */
 export async function listRoundTests({
@@ -86,8 +83,8 @@ export async function listRoundTests({
         pairs:
           before && isClose
             ? pairQuestions({
-                before: listQuestions(asked.get(before.id)),
-                now: listQuestions(asked.get(id)),
+                before: readRoundQuestions(asked.get(before.id)),
+                now: readRoundQuestions(asked.get(id)),
               })
             : [],
         subjectKey,

@@ -27,18 +27,26 @@ export function toSentWhen({ day, ends, lastDay, starts }: When) {
 /** Whether it can be given: a day that hasn't passed, or any day on paper, and an end after its start. */
 export function isGoodWhen({
   hasHours,
+  last: latest,
   today,
   when: { day, ends, lastDay, starts },
 }: {
   hasHours: boolean;
+  /** The last day it may be on. */
+  last?: string | null;
   today: string;
   when: When;
 }): boolean {
   if (!day) {
-    return !hasHours;
+    return !hasHours && !latest;
   }
 
   const last = lastDay || day;
+
+  if (latest && last > latest) {
+    return false;
+  }
+
   return day >= today && (last > day || (last === day && (!ends || !starts || starts < ends)));
 }
 
@@ -171,19 +179,22 @@ function Hours({ onChange, when }: { onChange: (when: When) => void; when: When 
 
 export function TestWhen({
   hasHours,
+  last,
   onChange,
   today,
   when,
 }: {
   /** On screens it opens and closes by itself, so it has a day and may have hours. */
   hasHours: boolean;
+  /** The last day it may be on, which gives it a day. Null for whichever suits its teacher. */
+  last?: string | null;
   onChange: (when: When) => void;
   today: string;
   when: When;
 }) {
   const t = useExtracted();
   const dayId = useId();
-  const max = addIsoDays({ day: today, days: MOST_DAYS_AHEAD });
+  const max = last ?? addIsoDays({ day: today, days: MOST_DAYS_AHEAD });
 
   const pickDay = (day: string) => {
     const { lastDay } = when;
@@ -209,7 +220,7 @@ export function TestWhen({
           />
           <Button
             className="self-end"
-            disabled={!when.day}
+            disabled={!when.day || when.day >= max}
             onClick={() => onChange({ ...when, lastDay: addIsoDays({ day: when.day, days: 1 }) })}
             size="lg"
             variant="outline"
@@ -238,9 +249,16 @@ export function TestWhen({
           type="date"
           value={when.day}
         />
-        <Toggle onPressedChange={() => pickDay("")} pressed={!when.day} size="lg" variant="outline">
-          {t("Any day")}
-        </Toggle>
+        {!last && (
+          <Toggle
+            onPressedChange={() => pickDay("")}
+            pressed={!when.day}
+            size="lg"
+            variant="outline"
+          >
+            {t("Any day")}
+          </Toggle>
+        )}
       </div>
     </Field>
   );

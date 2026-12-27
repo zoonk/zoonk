@@ -19845,6 +19845,12 @@
             ],
             "additionalProperties": false
           },
+          "roundTests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundTestToGive"
+            }
+          },
           "schools": {
             "type": "array",
             "items": {
@@ -19920,6 +19926,7 @@
           "meetings",
           "newcomers",
           "next",
+          "roundTests",
           "schools",
           "toCheck"
         ],
@@ -40050,6 +40057,64 @@
           "lessons",
           "set",
           "skills"
+        ],
+        "additionalProperties": false
+      },
+      "RoundTestToGive": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "schoolId": {
+            "type": "string"
+          },
+          "subjectName": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "className",
+          "firstDay",
+          "languages",
+          "lastDay",
+          "schoolId",
+          "subjectName",
+          "title",
+          "today"
         ],
         "additionalProperties": false
       },

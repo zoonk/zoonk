@@ -89,9 +89,9 @@ function GivenMenu({
   const { end, name, pending } = useEndTest(assignmentId);
   const [open, setOpen] = useState<"class" | "day" | "until" | null>(null);
   const close = () => setOpen(null);
-  const { mayChange, shown, way } = test;
+  const { mayChange, mayKeepOpen, way } = test;
   const canMove = mayChange && way !== "screens" && isPileUnread(test);
-  const canKeepOpen = mayChange && way === "screens" && test.day !== null && !shown;
+  const canKeepOpen = mayChange && mayKeepOpen;
   const canEnd = mayChange && test.isOpen;
 
   if (!canMove && !canKeepOpen && !canEnd && classes.length === 0) {
@@ -149,7 +149,7 @@ function TestActions({ assignmentId, classes, isPrinting, onPrint, test }: Resul
   }
 
   const isPaper = way === "paper";
-  const isOpen = way === "screens" && students.some(({ state }) => state === "started");
+  const isOpen = test.mayGiveTime && students.some(({ state }) => state === "started");
   const isLate = isPaper && !isPileUnread(test) && students.some(({ score }) => !score);
 
   return (
@@ -263,7 +263,12 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
         <>
           <MostMissed test={test} />
           <BySkill exam={exam} lists={lists} mayOpen={mayChange} skills={skills} />
-          <TestQuestions assignmentId={assignmentId} mayChange={mayChange} questions={questions} />
+          <TestQuestions
+            assignmentId={assignmentId}
+            mayChange={mayChange}
+            questions={questions}
+            round={test.round}
+          />
         </>
       )}
       <TestStudents

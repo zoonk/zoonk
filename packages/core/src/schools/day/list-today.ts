@@ -8,6 +8,7 @@ import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
 import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
+import { listRoundTests, roundTestToGiveSchema } from "../tests/list-round-tests";
 import { makeDayMeetings } from "./day-meetings";
 import { listNewcomers } from "./list-newcomers";
 import { listToCheck, toCheckSchema } from "./list-to-check";
@@ -72,6 +73,8 @@ export const todaySchema = z.object({
   ),
   /** The first class of the next day with any. */
   next: meetingSchema.nullable(),
+  /** Tests an office gave to their classes, for them to say how and when. */
+  roundTests: z.array(roundTestToGiveSchema),
   schools: z.array(
     z.object({
       color: z.string().nullable(),
@@ -149,7 +152,7 @@ export const listToday = defineSchoolList({
     const next = listNext(dayOf);
 
     // None needs another, so they share a trip.
-    const [rolls, sessions, fixedTests, newcomers, toCheck] = await Promise.all([
+    const [rolls, sessions, fixedTests, newcomers, roundTests, toCheck] = await Promise.all([
       meetings.length === 0
         ? []
         : reach.attendanceRolls.findMany({
@@ -167,6 +170,7 @@ export const listToday = defineSchoolList({
           }),
       listFixedTests({ classSubjectIds: taught.map(({ subject }) => subject.id), now, reach }),
       listNewcomers({ classIds, now, reach, schools }),
+      listRoundTests({ now, reach, schools, taught }),
       listToCheck({ now, reach, schools, taught }),
     ]);
 
@@ -220,6 +224,7 @@ export const listToday = defineSchoolList({
       }),
       newcomers,
       next: next && { ...next, plans: listPlans(next) },
+      roundTests,
       schools: schools
         .filter(({ id }) => taughtSchools.has(id))
         .map((school) => ({ ...school, letsStudentsIn: letsStudentsIn(school) })),

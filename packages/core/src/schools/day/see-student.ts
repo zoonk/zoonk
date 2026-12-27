@@ -6,6 +6,7 @@ import { nameCourses } from "../classes/name-courses";
 import { readPlaceNow } from "../people/place-now";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { listKeptSkills } from "../tests/kept-skills";
 import { shownNameSchema } from "./see-class";
 import { nameClassmates } from "./shown-name";
 
@@ -24,7 +25,7 @@ export const seeStudentLearning = defineSchoolRead({
       z.object({ key: z.string(), known: z.int(), met: z.int(), name: localizedSchema }),
     ),
   }),
-  run: async ({ db, now, school }, { personId }) => {
+  run: async ({ db, now, school, teaches }, { personId }) => {
     const enrollment = await readPlaceNow(db, { now, personId, school });
 
     if (!enrollment) {
@@ -32,6 +33,8 @@ export const seeStudentLearning = defineSchoolRead({
     }
 
     const { languages, subjects } = yearRulesSchema.parse(enrollment.schoolClass.year.rules);
+
+    const kept = await listKeptSkills({ db, now, personIds: [personId], school, teaches });
 
     const rows = (
       await db.execute<{ key: string; known: number; met: number }>(sql`
@@ -43,6 +46,7 @@ export const seeStudentLearning = defineSchoolRead({
         JOIN assignments given ON given.id = answer.assignment_id
         WHERE answer.person_id = ${personId}::uuid AND given.class_id = ${enrollment.classId}::uuid
           AND answer.skill_id IS NOT NULL AND answer.verdict IN ('right', 'wrong')
+          AND answer.skill_id <> ALL (${sql.param(kept.map(({ skillId }) => skillId))}::uuid[])
       ) met
       JOIN class_subjects subject ON subject.id = met.class_subject_id
       JOIN masteries known ON known.person_id = ${personId}::uuid AND known.skill_id = met.skill_id

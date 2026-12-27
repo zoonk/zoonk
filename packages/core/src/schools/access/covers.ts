@@ -50,12 +50,13 @@ function isForOne({
   enrollments,
   target,
 }: {
-  enrollments: readonly { classId: string; id: string }[];
+  enrollments: readonly { classId: string; gradeKey: string; id: string }[];
   target: FoundTarget;
 }): boolean {
   return enrollments.some(
-    ({ classId, id }) =>
+    ({ classId, gradeKey, id }) =>
       classId === target.classId &&
+      (target.forGradeKey === null || target.forGradeKey === gradeKey) &&
       (target.forEnrollmentIds.length === 0 || target.forEnrollmentIds.includes(id)),
   );
 }
@@ -118,7 +119,8 @@ export function reaches({
   }
 
   if (target.isOwn) {
-    return target.schoolId === grant.schoolId;
+    const hasAll = !target.isWholeSchool || grant.reach.kind === "school";
+    return hasAll && target.schoolId === grant.schoolId;
   }
 
   if (target.ownerId !== null) {

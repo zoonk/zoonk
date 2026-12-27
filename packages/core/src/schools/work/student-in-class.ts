@@ -5,6 +5,7 @@ import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { yearRulesSchema } from "../places/year-schema";
+import { listRoundTakers } from "../rounds/round-takers";
 
 /** The enrollment a student works under in a class today, by the rule that lets them in: their last day counts. */
 export async function findStudentInClass({
@@ -88,8 +89,12 @@ export async function findGivenStudent({
     await db.query.assignments.findFirst({ where: { id: assignmentId } }),
   );
 
-  const { enrollmentIds } = assignment;
-  const isForThem = enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
+  const { enrollmentIds, roundTestId } = assignment;
+  const takers = roundTestId && (await listRoundTakers(db, [assignmentId])).get(assignmentId);
+
+  const isForThem = takers
+    ? takers.has(enrollmentId)
+    : enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
 
   if (!enrollment || !isForThem || enrollment.classId !== classId) {
     return null;

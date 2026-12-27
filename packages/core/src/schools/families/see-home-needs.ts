@@ -7,7 +7,7 @@ import { readLanguageOf } from "../messages/read-message";
 import { readPlaceNow } from "../people/place-now";
 import { yearRulesSchema } from "../places/year-schema";
 import { getTeachingLanguage } from "../teaching/teaching-days";
-import { listRunningTries } from "../tests/list-running-tries";
+import { listKeptSkills } from "../tests/kept-skills";
 
 const MOST_SKILLS = 12;
 
@@ -37,25 +37,14 @@ export const seeHomeNeeds = defineSchoolRead({
     const age = grades.find(({ key }) => key === enrollment.gradeKey)?.age;
 
     // What a test still open asks would say how they did in it.
-    const running = await listRunningTries({
-      db,
-      now,
-      school,
-      teaches: false,
-      where: { works: { personId } },
-    });
-
-    const asked = await db.query.workAnswers.findMany({
-      columns: { skillId: true },
-      where: { personId, skillId: { isNotNull: true }, workId: { in: running } },
-    });
+    const kept = await listKeptSkills({ db, now, personIds: [personId], school, teaches: false });
 
     const shaky = await db.query.masteries.findMany({
       columns: { skillId: true },
       limit: MOST_SKILLS,
       orderBy: (row) => [asc(row.stability), asc(row.skillId)],
       where: {
-        NOT: { skillId: { in: asked.flatMap(({ skillId }) => skillId ?? []) } },
+        NOT: { skillId: { in: kept.map(({ skillId }) => skillId) } },
         personId,
         state: "learning",
       },

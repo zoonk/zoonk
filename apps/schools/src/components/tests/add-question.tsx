@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  changeTestAction,
-  findTopicsAction,
-  readBankAction,
-  writeQuestionAction,
-} from "@/lib/tests/test-actions";
+import { type TestMaking } from "@/lib/tests/test-making";
 import { useChange } from "@/lib/use-change";
 import { type FoundTopic } from "@zoonk/core/schools/tests/question-bank";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -26,7 +21,7 @@ import { useTestReasons } from "./use-test-reasons";
 const PAUSE_MS = 250;
 
 /** The official codes with questions for this class, as somebody types one or a few words of its topic. */
-function useTopics(assignmentId: string) {
+function useTopics(findTopics: TestMaking["findTopics"]) {
   const [typed, setTyped] = useState("");
   const [topics, setTopics] = useState<FoundTopic[] | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -48,7 +43,7 @@ function useTopics(assignmentId: string) {
 
     timer.current = setTimeout(() => {
       startTransition(async () => {
-        const { data } = await safeAsync(() => findTopicsAction({ assignmentId, typed: words }));
+        const { data } = await safeAsync(() => findTopics(words));
 
         // What's listed answers the words that are there, never the ones before them.
         if (latest.current === words) {
@@ -62,12 +57,12 @@ function useTopics(assignmentId: string) {
 }
 
 function AddFromBank({
-  assignmentId,
   itemId,
+  making,
   onAdded,
 }: {
-  assignmentId: string;
   itemId: string;
+  making: TestMaking;
   onAdded: () => void;
 }) {
   const t = useExtracted();
@@ -77,11 +72,7 @@ function AddFromBank({
     <Button
       aria-label={t("Add this question")}
       busy={pending}
-      onClick={() =>
-        change(() => changeTestAction({ assignmentId, change: { itemId, kind: "add" } }), {
-          onDone: onAdded,
-        })
-      }
+      onClick={() => change(() => making.change({ itemId, kind: "add" }), { onDone: onAdded })}
       size="icon"
       variant="outline"
     >
@@ -91,17 +82,11 @@ function AddFromBank({
 }
 
 /** From the bank with a press, or a new one: written here, or by a model for the teacher to take or leave. */
-export function AddQuestion({
-  assignmentId,
-  onClose,
-}: {
-  assignmentId: string;
-  onClose: () => void;
-}) {
+export function AddQuestion({ making, onClose }: { making: TestMaking; onClose: () => void }) {
   const t = useExtracted();
   const why = useTestReasons();
   const { change } = useChange(why);
-  const { isPending, topics, type, typed } = useTopics(assignmentId);
+  const { isPending, topics, type, typed } = useTopics(making.findTopics);
   const [topic, setTopic] = useState<FoundTopic | null>(null);
   const [own, setOwn] = useState<QuestionDraft | null>(null);
   const [isWriting, startWriting] = useTransition();
@@ -109,7 +94,7 @@ export function AddQuestion({
   const from = useBank({
     first: null,
     read: async (asked) => {
-      const answer = await readBankAction({ assignmentId, ...asked });
+      const answer = await making.readBank(asked);
       return answer.status === "ready" ? answer.data : null;
     },
   });
@@ -121,14 +106,7 @@ export function AddQuestion({
   useEffect(() => start(), []);
 
   if (own) {
-    return (
-      <OwnQuestionSheet
-        assignmentId={assignmentId}
-        draft={own}
-        onClose={onClose}
-        skillId={skillId}
-      />
-    );
+    return <OwnQuestionSheet draft={own} making={making} onClose={onClose} skillId={skillId} />;
   }
 
   const open = (next: FoundTopic | null) => {
@@ -137,10 +115,13 @@ export function AddQuestion({
     void load(next ? { itemId: next.id } : {});
   };
 
+  const canWrite = making.write !== null && skillId !== null;
+
   const write = () =>
+    making.write &&
     skillId &&
     startWriting(async () => {
-      const { data } = await safeAsync(() => writeQuestionAction({ assignmentId, skillId }));
+      const { data } = await safeAsync(async () => making.write?.(skillId));
 
       if (data?.status === "ready") {
         const { options, right, text } = data.data;
@@ -170,7 +151,7 @@ export function AddQuestion({
               <PencilIcon aria-hidden="true" data-icon="inline-start" />
               {t("Write your own")}
             </Button>
-            {skillId && (
+            {canWrite && (
               <Button busy={isWriting} onClick={write} size="lg" variant="outline">
                 <SparklesIcon aria-hidden="true" data-icon="inline-start" />
                 {t("Write one for me")}
@@ -191,11 +172,7 @@ export function AddQuestion({
               <BankQuestions
                 from={from}
                 renderEnd={(itemId) => (
-                  <AddFromBank
-                    assignmentId={assignmentId}
-                    itemId={itemId}
-                    onAdded={() => drop(itemId)}
-                  />
+                  <AddFromBank itemId={itemId} making={making} onAdded={() => drop(itemId)} />
                 )}
               />
             </>

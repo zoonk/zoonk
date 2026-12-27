@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type GivenQuestion } from "../work/assignment-content";
-import { pickShort, pickSwap, pickTest } from "./pick-test";
+import { pickAnother, pickShort, pickTest } from "./pick-test";
 import { findMostMissed, scoreStudent, tallyQuestion } from "./tally-test";
 import { isTimeUp, moveClock, startClock } from "./test-clock";
 import { FIRST_BLANK, dealSheets, getTestNumber } from "./test-rules";
@@ -57,6 +57,14 @@ const answer = (enrollmentId: string, questionId: string, picked: number | null)
   verdict: picked === 0 ? ("right" as const) : ("wrong" as const),
 });
 
+function swap(itemId: string, questions = [itemId], candidates = bank): string | null {
+  return pickAnother({
+    asked: { itemId, skillId: "ratios" },
+    candidates,
+    questions: questions.map((id) => ({ itemId: id })),
+  });
+}
+
 describe("a draft from what was taught", () => {
   it("asks about every skill, easy before hard, and what the class hasn't met first", () => {
     const picked = pickTest({
@@ -70,16 +78,10 @@ describe("a draft from what was taught", () => {
   });
 
   it("swaps for the same skill and level, and comes back around", () => {
-    const from = item("a1", "ratios", -1);
-
-    expect(pickSwap({ candidates: bank, from, used: new Set(["a1"]) })).toBe("a2");
-
-    expect(
-      pickSwap({ candidates: bank, from: item("a2", "ratios", -1), used: new Set(["a2"]) }),
-    ).toBe("a1");
-
-    expect(pickSwap({ candidates: bank, from, used: new Set(["a1", "a2"]) })).toBe("a3");
-    expect(pickSwap({ candidates: [from], from, used: new Set() })).toBeNull();
+    expect(swap("a1")).toBe("a2");
+    expect(swap("a2")).toBe("a1");
+    expect(swap("a1", ["a1", "a2"])).toBe("a3");
+    expect(swap("a1", [], [item("a1", "ratios", -1)])).toBeNull();
   });
 
   it("keeps something on each skill in the shorter one", () => {

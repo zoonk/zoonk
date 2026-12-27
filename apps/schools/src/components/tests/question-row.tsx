@@ -17,7 +17,7 @@ export function QuestionRow({
   question: { choices, language, support, text },
 }: {
   /** What it asks for, where the list has several. */
-  detail?: string;
+  detail?: React.ReactNode;
   /** What can be done with it. */
   end: React.ReactNode;
   /** Its place in a test. */
@@ -34,7 +34,7 @@ export function QuestionRow({
         <ItemLine locale={language} text={text} />
       </span>
       {detail && (
-        <span className="text-muted-foreground text-sm leading-6 sm:max-w-48 sm:shrink-0 sm:text-end">
+        <span className="text-muted-foreground text-sm leading-6 empty:hidden sm:max-w-48 sm:shrink-0 sm:text-end">
           {detail}
         </span>
       )}

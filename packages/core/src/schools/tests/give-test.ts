@@ -4,18 +4,17 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { toInstant } from "../day/school-time";
-import { fitsCard } from "../room/room-set";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { toSchoolDay } from "../work/given-rows";
 import { readClassToGive } from "../work/given-to";
 import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
+import { isForCards } from "./for-cards";
 import { type TestContent, holdDraftTest, holdTest } from "./hold-test";
 import { keepsResults } from "./keeps-results";
 import { pickShort } from "./pick-test";
-import { toClosing } from "./test-days";
+import { findLatestClosing, toClosing } from "./test-days";
 import {
-  MOST_WITH_CARDS,
   SHORT_VERSION,
   type TestRules,
   dealSheets,
@@ -69,9 +68,15 @@ function makeVersions({
   );
 }
 
-/** A card has four sides, and a room is asked only so many questions at once. */
-function isForCards(questions: TestContent["questions"]): boolean {
-  return questions.length <= MOST_WITH_CARDS && questions.every((question) => fitsCard(question));
+/** A class's copy of a test many classes take has a day of its own, inside the days its office set. */
+function isOutOfRound(
+  { window }: Pick<TestRules, "window">,
+  when: { day: string; lastDay?: string } | null,
+): boolean {
+  return (
+    window !== null &&
+    (!when || when.day < window.firstDay || (when.lastDay ?? when.day) > window.lastDay)
+  );
 }
 
 /** When it opens and closes. One with no hours has its whole day, and one for any day has neither. */
@@ -103,6 +108,10 @@ export const giveTest = defineSchoolChange({
 
     if (when && when.day < today) {
       return refuse("dayPassed");
+    }
+
+    if (isOutOfRound(rules, when)) {
+      return refuse("outOfRound");
     }
 
     const { questions } = content;
@@ -196,6 +205,10 @@ export const changeTestDay = defineSchoolChange({
       return refuse("dayPassed");
     }
 
+    if (isOutOfRound(rules, day ? { day } : null)) {
+      return refuse("outOfRound");
+    }
+
     foundRow(
       await db
         .update(tables.assignments)
@@ -226,7 +239,13 @@ export const giveMoreTime = defineSchoolChange({
   name: "giveMoreTime",
   output: z.object({ works: z.int() }),
   run: async ({ db, now, school }, { assignmentId, enrollmentId, minutes }) => {
-    const { row } = await holdTest(db, assignmentId);
+    const { row, rules } = await holdTest(db, assignmentId);
+    const latest = findLatestClosing({ rules, timeZone: school.timeZone });
+
+    // Once its answers are out, nobody goes on.
+    if (latest && latest <= now) {
+      return refuse("outOfRound");
+    }
 
     // Over several days, everyone is whoever is taking it today: Monday's have been home with it since.
     const since = keepsResults(row, now)
@@ -243,7 +262,8 @@ export const giveMoreTime = defineSchoolChange({
     const works = (
       await db.execute<{ id: string }>(sql`
       UPDATE works SET state = 'started', finished_at = NULL,
-        ends_at = GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int),
+        ends_at = LEAST(${latest}::timestamp,
+          GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int)),
         place = CASE WHEN ends_at < ${now}::timestamp
           THEN COALESCE(place, '{}'::jsonb) || jsonb_build_object('seenAt', ${now.toISOString()}::text)
           ELSE place END

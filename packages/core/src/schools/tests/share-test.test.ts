@@ -1,8 +1,8 @@
-import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { answerFirst } from "../_test-utils/answer-first";
 import { RECORDING_WORDS, askAboutRecording } from "../_test-utils/ask-about-recording";
 import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -12,10 +12,9 @@ import { seeOwnTest } from "../marks/see-own-test";
 import { seeSharedMarks } from "../marks/shared-marks";
 import { fixKey } from "./fix-key";
 import { giveTest } from "./give-test";
-import { seeTestToTake } from "./own-test";
 import { seeTest } from "./see-test";
 import { shareTest, takeBackTest } from "./share-test";
-import { answerTest, handInTest, startTest } from "./take-test";
+import { handInTest } from "./take-test";
 
 const TEST_DAY = "2026-09-15";
 
@@ -31,19 +30,7 @@ describe("sharing what a test gave", () => {
   /** Answers the first question, and hands it in or closes the lid for good. */
   const take = ({ assignmentId, handsIn }: { assignmentId: string; handsIn: boolean }) =>
     school.asStudent(handsIn ? BO : ANA, async () => {
-      const { workId } = await ready(changeSchool(startTest, { assignmentId }));
-      const { open } = await ready(askSchool(seeTestToTake, { assignmentId }));
-
-      await ready(
-        changeSchool(answerTest, {
-          answer: { selectedIndex: 0 },
-          at: new Date().toISOString(),
-          durationMs: 5000,
-          questionId: open?.questions[0]?.questionId ?? "",
-          submissionId: randomUUID(),
-          workId,
-        }),
-      );
+      const { workId } = await answerFirst(assignmentId);
 
       return handsIn && ready(changeSchool(handInTest, { workId }));
     });

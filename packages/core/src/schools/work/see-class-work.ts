@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow } from "@zoonk/db";
+import { type Assignment, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -12,6 +12,7 @@ import { readWorkColumns } from "../marks/work-columns";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { listRoundTakers } from "../rounds/round-takers";
 import { mayReadResults } from "../tests/may-read-results";
 import { findOpensOn } from "../tests/opens-on";
 import { isTryOver } from "../tests/test-clock";
@@ -83,6 +84,11 @@ export const seeClassWork = defineSchoolRead({
       with: { works: WORK_STATE_FIELDS },
     });
 
+    const takers = await listRoundTakers(
+      db,
+      rows.flatMap(({ id, roundTestId }) => (roundTestId ? [id] : [])),
+    );
+
     return {
       className: name,
       languages: rules.languages,
@@ -96,7 +102,8 @@ export const seeClassWork = defineSchoolRead({
       })),
       today: toSchoolDay(now, school.timeZone),
       work: rows.map((row) => {
-        const receivers = row.enrollmentIds.length > 0 ? row.enrollmentIds : [...inClass];
+        const named = [...(takers.get(row.id) ?? row.enrollmentIds)];
+        const receivers = named.length > 0 || row.roundTestId ? named : [...inClass];
         const present = receivers.filter((id) => inClass.has(id));
 
         const states = present.map((id) =>
@@ -131,6 +138,50 @@ export const seeClassWork = defineSchoolRead({
   target: ({ classId }) => ({ class: classId }),
 });
 
+/** In the middle of a test, or before it may be read, what they said is nobody's to read. */
+function hideAnswers<
+  Work extends Parameters<typeof isTryOver>[0]["work"] & { answers: unknown[] },
+>({
+  mayRead,
+  now,
+  row: { dueAt, kind },
+  works,
+}: {
+  mayRead: boolean;
+  now: Date;
+  row: Pick<Assignment, "dueAt" | "kind">;
+  works: readonly Work[];
+}): Work[] {
+  return works.map((work) =>
+    mayRead && (kind !== "test" || isTryOver({ closesAt: dueAt, now, work }))
+      ? work
+      : { ...work, answers: [] },
+  );
+}
+
+/** Whoever is listed under what was given. Null when it's the whole class. */
+function findOwers({
+  row: { enrollmentIds, kind, roundTestId },
+  takers,
+  works,
+}: {
+  row: Pick<Assignment, "enrollmentIds" | "kind" | "roundTestId">;
+  /** Only for a test many classes take. */
+  takers: ReadonlySet<string> | undefined;
+  works: readonly { enrollmentId: string }[];
+}): ReadonlySet<string> | null {
+  // Whoever showed no card owes nothing, so only who answered is here.
+  if (kind === "quickCheck") {
+    return new Set(works.map(({ enrollmentId }) => enrollmentId));
+  }
+
+  if (roundTestId) {
+    return takers ?? new Set();
+  }
+
+  return enrollmentIds.length > 0 ? new Set(enrollmentIds) : null;
+}
+
 /** One thing that was given: who did it, where they got stuck and what waits to be read. */
 export const seeAssignment = defineSchoolRead({
   area: "work",
@@ -163,15 +214,8 @@ export const seeAssignment = defineSchoolRead({
       .then(foundRow);
 
     const { timeZone } = school;
-
     const mayRead = mayReadResults({ now, teaches, test: row, timeZone });
-
-    // In the middle of a test, what they said is nobody's to read either.
-    const works = every.map((work) =>
-      mayRead && (row.kind !== "test" || isTryOver({ closesAt: row.dueAt, now, work }))
-        ? work
-        : { ...work, answers: [] },
-    );
+    const works = hideAnswers({ mayRead, now, row, works: every });
 
     const { schoolClass, subjectKey } = classSubject;
     const { year } = schoolClass;
@@ -184,7 +228,7 @@ export const seeAssignment = defineSchoolRead({
       where: inClassNow({ classId: row.classId, now, timeZone: school.timeZone, year }),
     });
 
-    const receivers = new Set(row.enrollmentIds);
+    const takers = await listRoundTakers(db, row.roundTestId ? [assignmentId] : []);
 
     const roll = { day: { eq: givenDay } };
 
@@ -202,7 +246,7 @@ export const seeAssignment = defineSchoolRead({
     const { isGraded, titles } = await readWorkColumns(db, assignmentId);
     const mayFree = !isGraded && (titles.length === 0 || may("change", "marks"));
     const isRoom = row.kind === "quickCheck";
-    const hasAnswered = new Set(works.map(({ enrollmentId }) => enrollmentId));
+    const owers = findOwers({ row, takers: takers.get(assignmentId), works });
 
     return {
       asked: isRoom
@@ -223,12 +267,7 @@ export const seeAssignment = defineSchoolRead({
       prompt: task?.prompt ?? null,
       stuck: findStuck({ texts, works }),
       students: inClass
-        // Whoever showed no card owes nothing, so only who answered is here.
-        .filter(({ enrollmentId }) =>
-          isRoom
-            ? hasAnswered.has(enrollmentId)
-            : receivers.size === 0 || receivers.has(enrollmentId),
-        )
+        .filter(({ enrollmentId }) => owers?.has(enrollmentId) ?? true)
         .map(({ enrollmentId, name, personId }) => {
           const tries = works.filter((work) => work.enrollmentId === enrollmentId);
           const latest = findLatestTry(tries);

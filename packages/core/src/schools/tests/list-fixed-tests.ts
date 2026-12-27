@@ -7,7 +7,7 @@ const SHOWN_DAYS = 3;
 /** Somebody above the teacher has to decide, which takes longer than reading that it's done. */
 const WAITING_DAYS = 14;
 
-/** Tests whose question we corrected lately, or found wrong in a closed term, so whoever gave one hears of it. */
+/** Tests whose question we or an office corrected lately, or found wrong in a closed term, so whoever gave one hears of it. */
 export async function listFixedTests({
   classSubjectIds,
   now,
@@ -39,7 +39,7 @@ export async function listFixedTests({
     const { fixed, found } = readTestRules(rules);
 
     const isFixed = fixed.some(
-      ({ at, by }) => by === "zoonk" && new Date(at) >= daysAgo(SHOWN_DAYS),
+      ({ at, by }) => by !== "teacher" && new Date(at) >= daysAgo(SHOWN_DAYS),
     );
 
     const isWaiting = found.some(({ at }) => new Date(at) >= daysAgo(WAITING_DAYS));
