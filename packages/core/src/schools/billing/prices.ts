@@ -4,7 +4,7 @@ import { type SchoolPlanName } from "../plans/school-plan";
 /** A month's price for one student, in whole units of each currency. */
 export const PRICES = {
   aud: { school: 3, schoolAndLessons: 9 },
-  brl: { school: 8, schoolAndLessons: 30 },
+  brl: { school: 8, schoolAndLessons: 25 },
   cad: { school: 3, schoolAndLessons: 8 },
   chf: { school: 2, schoolAndLessons: 6 },
   clp: { school: 1800, schoolAndLessons: 5500 },
