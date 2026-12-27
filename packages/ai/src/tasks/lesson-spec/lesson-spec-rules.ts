@@ -68,7 +68,15 @@ export type LessonSpec = {
   estimatedMinutes: number;
   /** A second take's opening wrong answer: its number in the list the plan was given, from 1. */
   opensOn?: number;
+  /**
+   * What a lesson taught on a drawing starts from, in place of `screens`: whoever draws it decides
+   * those.
+   */
+  drawn?: { facts: string[]; goal: string; learner: string };
 };
+
+/** Watching the cases, trying them and placing the last question's situations. */
+export const DRAWN_LESSON_MINUTES = 5;
 
 /** Screens are a tweet long, so a lesson goes deep in more of them rather than longer ones. */
 export const LESSON_SIZE = {
