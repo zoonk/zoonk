@@ -28,6 +28,8 @@ type Making = {
   run: BriefedRun;
 };
 
+type Drawn = { drawing: MadeDrawing; words: WrittenWords };
+
 async function drawPictures(
   { asked, input, run }: Making,
   needs: readonly IconNeed[],
@@ -129,10 +131,7 @@ async function writeOn({ input, run }: Making, drawing: MadeDrawing): Promise<Wr
 }
 
 /** Cropped by code when nobody could look, so it never holds a lesson back. */
-async function crop(
-  { run }: Making,
-  { drawing, words }: { drawing: MadeDrawing; words: WrittenWords },
-) {
+async function crop({ run }: Making, { drawing, words }: Drawn) {
   const { lesson } = words;
 
   if (!lesson) {
@@ -146,6 +145,15 @@ async function crop(
     await reportFromWorkflow("Cropping a lesson's small drawings failed", { error });
     return null;
   }
+}
+
+/** What the small drawings are cut from: when the last read changes it, they're cut again. */
+function croppedFrom({ drawing, words: { lesson } }: Drawn): string {
+  return JSON.stringify([
+    drawing.program,
+    lesson?.first.map(({ state }) => state),
+    lesson?.cases.map(({ id, state }) => [id, state]),
+  ]);
 }
 
 /**
@@ -169,10 +177,13 @@ export async function drawAndWriteLesson(
     return null;
   }
 
-  const [read, crops] = await Promise.all([
+  const [read, cropped] = await Promise.all([
     readLessonStep({ drawing, run: making.run.writing, words }),
     crop(making, { drawing, words }),
   ]);
+
+  const crops =
+    croppedFrom(read) === croppedFrom({ drawing, words }) ? cropped : await crop(making, read);
 
   const { lesson: written } = read.words;
 
