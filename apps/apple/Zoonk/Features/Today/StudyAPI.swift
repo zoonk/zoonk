@@ -104,7 +104,8 @@ struct StudyAPI: StudyAPIClient {
           return .started(started.opening, next: try GoalNext(started.next))
         case .GoalStopChanged(let changed):
           return .changed(try GoalNext(changed.next))
-        case .GoalStopStartUnknown:
+        // Only a request with `view=opening` gets `opened`.
+        case .GoalStopOpened, .GoalStopStartUnknown:
           throw APIError.unavailable
         }
       case .accepted(let response):

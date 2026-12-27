@@ -146,6 +146,30 @@
       "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
       "changes": { "request body became required": ["POST /goals/{goalId}/area-practice"] },
       "why": "Each app's only call sends the area. The API already refused a request without it."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": { "GoalStopStart status=opened": ["POST /goals/{goalId}/stops"] },
+      "why": "Only a request with `view=opening` gets it, and none of them sends `view`."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "request answerIndices maxItems 5": ["POST /goals/{goalId}/language-level-test/answers"],
+        "request matches maxItems 50": [
+          "POST /goals/{goalId}/placement/answers",
+          "POST /goals/{goalId}/test-outs/{testOutId}/answers",
+          "POST /me/mistakes/{mistakeId}/answers",
+          "POST /study-sessions/{sessionId}/blocks/{blockId}/answers"
+        ],
+        "request order maxItems 50": [
+          "POST /goals/{goalId}/placement/answers",
+          "POST /goals/{goalId}/test-outs/{testOutId}/answers",
+          "POST /me/mistakes/{mistakeId}/answers",
+          "POST /study-sessions/{sessionId}/blocks/{blockId}/answers"
+        ]
+      },
+      "why": "Each app sends one entry per choice on screen: a level test question has five options, and no matching or ordering question comes near 50."
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
+import { MAX_ANSWER_ENTRIES, MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { skippedStopSchema, startedStopSchema } from "@zoonk/core/stops/stop-action-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
@@ -304,14 +304,20 @@ test.describe("Study sessions API", () => {
 
     const miss = { left: 0, right: question.right.indexOf("Satellite") };
 
-    const submit = (misses: (typeof miss)[]) =>
+    const submit = (misses: (typeof miss)[], matches = question.key) =>
       api.post(`${path}/answers`, {
-        data: { answer: { matches: question.key, misses }, durationMs: 2000, itemId: item.id },
+        data: { answer: { matches, misses }, durationMs: 2000, itemId: item.id },
       });
 
-    const oversized = await submit(Array.from({ length: MAX_MATCH_MISSES + 1 }, () => miss));
+    const oversized = await Promise.all([
+      submit(Array.from({ length: MAX_MATCH_MISSES + 1 }, () => miss)),
+      submit(
+        [],
+        Array.from({ length: MAX_ANSWER_ENTRIES + 1 }, () => 0),
+      ),
+    ]);
 
-    expect(oversized.status()).toBe(400);
+    expect(oversized.map((response) => response.status())).toStrictEqual([400, 400]);
 
     const feedback = await readBody({
       response: await submit([miss]),

@@ -32,18 +32,17 @@ const ENDS = new Set(["commit", "rollback"]);
 type Run = (query: { text: string }, params?: unknown[]) => Promise<unknown>;
 
 /**
- * A transaction's connection runs its queries in turn, and none once the transaction has ended: when one of
- * several side by side fails, what the others still send would be saved outside it. `end` closes it.
+ * A sibling of a failed write can still send a query after rollback. Refuse it before it can run
+ * outside the transaction on a connection the pool may have given to someone else.
  */
-function takeTurns(session: object): { end: () => void } {
+function guardTransaction(session: object): { end: () => void } {
   const client: unknown = Reflect.get(session, "client");
 
   if (typeof client !== "object" || client === null || !("query" in client)) {
-    throw new TypeError("A transaction has no client to take turns on");
+    throw new TypeError("A transaction has no query client");
   }
 
   let isOpen = true;
-  let last: Promise<unknown> = Promise.resolve();
 
   const query: Run = (statement, ...params) => {
     if (!isOpen && !ENDS.has(statement.text)) {
@@ -51,10 +50,7 @@ function takeTurns(session: object): { end: () => void } {
     }
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The driver's own query, as Drizzle calls it.
-    const run = (): Promise<unknown> => (client as { query: Run }).query(statement, ...params);
-    const result = last.then(run, run);
-    last = result;
-    return result;
+    return (client as { query: Run }).query(statement, ...params);
   };
 
   Reflect.set(session, "client", { query });
@@ -92,7 +88,7 @@ export function withTimeLimit(database: NodePgDatabase<Relations>): Database {
       return await begin(
         async (tx) => {
           startedAt = performance.now();
-          const turns = takeTurns(tx._.session);
+          const guard = guardTransaction(tx._.session);
 
           try {
             const result = await run(tx);
@@ -100,7 +96,7 @@ export function withTimeLimit(database: NodePgDatabase<Relations>): Database {
             startedAt = Number.POSITIVE_INFINITY;
             return result;
           } finally {
-            turns.end();
+            guard.end();
           }
         },
         {

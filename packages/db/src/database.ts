@@ -1,5 +1,5 @@
 import { databaseUrl } from "#database-url";
-import { attachDatabasePool } from "@vercel/functions";
+import { attachDatabasePool } from "@vercel/functions/db-connections";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { type Pool } from "pg";
 import { createDatabasePool } from "./pool";

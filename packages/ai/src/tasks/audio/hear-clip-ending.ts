@@ -2,19 +2,9 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type ClipEndingCheck, checkClipEnding } from "./check-clip-ending";
-
-/**
- * Voices finish a phrase left open, such as "vivo in" or "vivo in…"; a sentence ends where its
- * text does, even inside quotes or brackets ("「ありがとう。」", "« Fin. »").
- */
-const SENTENCE_END = /(?<![.…])\p{Sentence_Terminal}[\s\p{Pe}\p{Pf}"']*$/u;
+import { isOpenPhrase } from "./clip-voicing-plan";
 
 export type ClipAddition = Exclude<ClipEndingCheck["added"], "none">;
-
-/** Only a clip of an open phrase can say more than its text, so only those owe a check. */
-export function isOpenPhrase(text: string): boolean {
-  return !SENTENCE_END.test(text);
-}
 
 /** `unchecked` when the check couldn't answer. */
 export type ClipEnding = ClipAddition | "clean" | "unchecked";

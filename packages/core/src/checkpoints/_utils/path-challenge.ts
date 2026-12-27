@@ -3,7 +3,7 @@ import { readPathItem } from "../../plans/path/build-path";
 import { isCloser } from "../../plans/path/path-item";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type StudyBlockStartInput } from "../../sessions/contract";
-import { startStop } from "../../stops/start-stop";
+import { openStop } from "../../stops/start-stop";
 import { type ChallengeStatus } from "../challenge-contract";
 import { type StartChallengeResult } from "../start-challenge";
 import { needsPlus } from "./challenge-plus";
@@ -69,7 +69,7 @@ export async function startPathChallenge({
   input: StudyBlockStartInput;
   stopKey: string;
 }): Promise<StartChallengeResult> {
-  const started = await startStop({
+  const started = await openStop({
     afterWriting: input.afterWriting,
     goalId,
     stopKey,
@@ -77,11 +77,14 @@ export async function startPathChallenge({
   });
 
   switch (started.status) {
-    case "started": {
-      const { blockId, sessionId } = started.stop;
+    case "opened": {
+      const { opening } = started;
 
-      return blockId && sessionId
-        ? { destination: { blockId, sessionId }, status: "ready" }
+      return "sessionId" in opening && opening.blockId
+        ? {
+            destination: { blockId: opening.blockId, sessionId: opening.sessionId },
+            status: "ready",
+          }
         : { status: "notToday" };
     }
 

@@ -121,10 +121,11 @@ async function dropFirstAnswerResponse(page: Page) {
 
   await page.route("**/*", async (route) => {
     const request = route.request();
-    const isAction = request.method() === "POST" && request.headers()["next-action"];
-    const isAnswer = (request.postData() ?? "").includes('"itemId"');
 
-    if (!dropped && isAction && isAnswer) {
+    const isAnswer =
+      request.method() === "POST" && new URL(request.url()).pathname.endsWith("/placement/answers");
+
+    if (!dropped && isAnswer) {
       dropped = true;
       // The server saves it, then receives the same request again before the browser recovers.
       await route.fetch();
@@ -234,7 +235,7 @@ test.describe("An exam's Focus test in onboarding", () => {
       const request = route.request();
       const body = request.postData() ?? "";
 
-      if (request.headers()["next-action"] && body.includes('"itemId"')) {
+      if (new URL(request.url()).pathname.endsWith("/placement/answers")) {
         sends.push(body);
 
         if (sends.length === 1) {

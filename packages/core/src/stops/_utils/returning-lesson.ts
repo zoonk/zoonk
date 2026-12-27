@@ -16,6 +16,7 @@ import {
 } from "../../library/second-takes/second-take-identity";
 import { readLessonRedos } from "../../plans/_utils/lesson-redos";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
+import { findCurrentBlock } from "./current-block";
 import { type ActiveBlock, type PathFacts, type StopClient } from "./path-facts";
 
 const REDO_KEY = "redo:";
@@ -133,7 +134,7 @@ function toStop({
   };
 }
 
-/** What already came back in the goal's finished and skipped blocks, so nothing is offered twice. */
+/** What already came back in the learner's finished and skipped blocks, so nothing is offered twice. */
 async function loadReturned({
   client,
   userId,
@@ -149,6 +150,14 @@ async function loadReturned({
       AND (b.payload ->> 'returning' = 'anotherWay' OR b.payload ->> 'lessonRedoId' IS NOT NULL)
   `)
     .then(({ rows }) => rows);
+}
+
+export async function hasReturned({
+  returning,
+  ...input
+}: Pick<Input, "client" | "userId"> & { returning: ReturningLesson }): Promise<boolean> {
+  const returned = await loadReturned(input);
+  return returned.some((payload) => isReturningBlock({ payload, returning }));
 }
 
 /** The oldest lesson the learner asked to redo and hasn't yet, unless the path still holds it ahead. */
@@ -274,10 +283,14 @@ async function findSecondTake(input: Input): Promise<ReturningStop | null> {
 
 /**
  * The lesson that came back for the learner: one they asked to redo before one their mistakes call
- * for, and one at a time.
+ * for, and one at a time. It waits while a long task or lessons not outlined yet come next.
  */
 export async function loadReturningLesson(input: Input): Promise<ReturningStop | null> {
-  return (await findAskedRedo(input)) ?? findSecondTake(input);
+  const { kind } = findCurrentBlock(input.facts);
+
+  return kind === "lessons" || kind === "finished"
+    ? ((await findAskedRedo(input)) ?? findSecondTake(input))
+    : null;
 }
 
 /**

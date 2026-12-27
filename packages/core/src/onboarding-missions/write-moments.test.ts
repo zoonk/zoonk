@@ -111,7 +111,7 @@ describe("the missions a write finished", () => {
     });
 
     await expect(createLearnGoal("Roman history")).resolves.toMatchObject({
-      onboardingMissions: { finished: [] },
+      onboardingMissions: null,
       status: "created",
     });
   });
@@ -183,15 +183,19 @@ describe("the missions a write finished", () => {
         input: { level: "basic", question: "level" },
       });
 
-    await expect(answer()).resolves.toMatchObject({
-      onboardingMissions: { finished: ["firstSteps"] },
-      status: "saved",
-    });
+    const replies = await Promise.all([answer(), answer()]);
 
-    await expect(answer()).resolves.toMatchObject({
-      onboardingMissions: { finished: [] },
-      status: "saved",
-    });
+    expect(replies).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          onboardingMissions: expect.objectContaining({ finished: ["firstSteps"] }),
+          status: "saved",
+        }),
+        expect.objectContaining({ onboardingMissions: null, status: "saved" }),
+      ]),
+    );
+
+    await expect(answer()).resolves.toMatchObject({ onboardingMissions: null, status: "saved" });
   });
 
   it("names First steps on the About-you answer that personalized, and nothing on the same answer again", async () => {
@@ -203,7 +207,7 @@ describe("the missions a write finished", () => {
     });
 
     await expect(answerWork()).resolves.toMatchObject({
-      onboardingMissions: { finished: [] },
+      onboardingMissions: null,
       status: "saved",
     });
   });

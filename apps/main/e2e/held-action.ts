@@ -15,9 +15,9 @@ function leadsTo(away: RegExp) {
 }
 
 /**
- * Holds the answer to the page's next Server Action on `path`, as a slow connection would: `start`
- * sends it, `whileHeld` runs once its request has reached the server, and then the answer is handed
- * over. Only that one request is held; later ones pass straight through. It is answered and the
+ * Holds the answer to the page's next Server Action on `path`, or its next POST when `path` is an
+ * `/api/` route, as a slow connection would: `start` sends it, `whileHeld` runs once its request has
+ * reached the server, and then the answer is handed over. Only that one request is held; later ones pass straight through. It is answered and the
  * route removed before this returns, even when a step fails, so nothing is left in flight when the
  * test ends.
  *
@@ -34,6 +34,7 @@ export async function holdActionAnswer(
   }: { away?: RegExp; start: () => Promise<unknown>; whileHeld: () => Promise<unknown> },
 ): Promise<boolean> {
   const pattern = `**${path}`;
+  const isAppRoute = path.startsWith("/api/");
   const held = Promise.withResolvers<Error | null>();
   const released = Promise.withResolvers<null>();
   const delivered = Promise.withResolvers<Error | null>();
@@ -43,7 +44,7 @@ export async function holdActionAnswer(
     if (
       caught ||
       route.request().method() !== "POST" ||
-      !route.request().headers()["next-action"]
+      !(isAppRoute || route.request().headers()["next-action"])
     ) {
       await route.fallback();
       return;
