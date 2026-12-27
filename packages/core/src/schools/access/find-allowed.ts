@@ -168,7 +168,20 @@ type Given = {
   reach: SchoolReach;
   school: SchoolFacts;
   target: FoundTarget;
+  teaches: boolean;
 };
+
+/** In a small school a teacher may have the whole of it. */
+const WHOLE_SCHOOL_TEACHERS = new Set(["teacher", "teacherAlone"]);
+
+function isTeachers(grant: Grant): boolean {
+  return (
+    grant.audience === "staff" &&
+    (grant.reach.kind === "class" ||
+      grant.reach.kind === "classSubject" ||
+      (grant.reach.kind === "school" && WHOLE_SCHOOL_TEACHERS.has(grant.role)))
+  );
+}
 
 export function toGiven({
   area,
@@ -184,5 +197,16 @@ export function toGiven({
   now: Date;
 }): Given {
   const reach = getReach({ area, db, grants, now, schools: [school] });
-  return { actor: toActor(grant), db, may, mayUntil, now, reach, school, target };
+
+  return {
+    actor: toActor(grant),
+    db,
+    may,
+    mayUntil,
+    now,
+    reach,
+    school,
+    target,
+    teaches: grants.some((one) => isTeachers(one)),
+  };
 }

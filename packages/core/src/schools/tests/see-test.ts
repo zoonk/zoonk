@@ -17,6 +17,7 @@ import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
+import { mayReadResults } from "./may-read-results";
 import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
@@ -149,7 +150,7 @@ export const seeTest = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeTest",
   output: testSchema.nullable(),
-  run: async ({ actor, db, may, now, school, target }, { assignmentId }) => {
+  run: async ({ actor, db, may, now, school, target, teaches }, { assignmentId }) => {
     const test = await readTest(db, assignmentId);
     const { classId, classSubjectId } = target;
 
@@ -169,6 +170,8 @@ export const seeTest = defineSchoolRead({
       with: { answers: { where: { round: 1 } } },
     });
 
+    const clock = { now, rules, timeZone: school.timeZone };
+    const mayRead = mayReadResults({ ...clock, teaches });
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
 
     /** Each student's latest try, which is the one that counts, and where they are with it. */
@@ -176,7 +179,7 @@ export const seeTest = defineSchoolRead({
       students.map(({ enrollmentId }) => {
         const tries = triesOf.get(enrollmentId) ?? [];
         const state = findWorkState({ asked: row, now, tries });
-        const isOver = state === "done" || state === "toCheck";
+        const isOver = mayRead && (state === "done" || state === "toCheck");
         return [enrollmentId, { isOver, state, work: findLatestTry(tries) }];
       }),
     );
@@ -239,7 +242,8 @@ export const seeTest = defineSchoolRead({
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
-      mayShare: may("change", "marks") && !rules.isFirst,
+      mayShare:
+        may("change", "marks") && !rules.isFirst && mayReadResults({ ...clock, teaches: false }),
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.
