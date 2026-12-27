@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import { DiagramFlawError } from "./diagram-shapes";
 import { type MapFrame } from "./map-frame";
 import {
@@ -58,6 +58,9 @@ const REPEAT_APART = 150;
 
 /** A place smaller than this can hardly be seen, so its name's line ends on a dot. */
 const SPECK = { height: 16, width: 16 } as const;
+
+/** What other names leave free around the spot a sea's or a river's name may need a line to. */
+const SPOT = { height: 44, width: 44 } as const;
 
 const POINTER_END = {
   margins: [...TEXT_ROOM.plenty, ...TEXT_ROOM.little, 0],
@@ -292,26 +295,30 @@ export async function placeMapLabels({
           shapeLabel({ canvas, sizes, style: "plain", text }),
         ]);
 
-        return { place, shapes: { pills, plain }, text };
+        const at = place.kind === "surface" ? frame.place(place) : null;
+        return { place, shapes: { pills, plain }, spot: at && boxAround({ at, size: SPOT }), text };
       },
     ),
   );
 
   return shaped.reduce<Placing>(
-    (placing, { place, shapes, text }) => {
-      const again = placing.placed
+    ({ blocked: taken, lines, placed }, { place, shapes, spot, text }) => {
+      const spots = shaped.flatMap((other) =>
+        other.spot && other.spot !== spot ? other.spot : [],
+      );
+
+      const again = placed
         .filter((other) => other.text.replaceAll("\n", " ") === text)
         .map(({ box }) => grow({ box, by: REPEAT_APART }));
 
-      const spread = {
-        blocked: [...placing.blocked, ...again],
-        lines: placing.lines,
-        placed: placing.placed,
-      };
-
       const label =
-        placeName({ frame, place, placing: spread, rooms, shapes }) ??
-        placeName({ frame, place, placing, rooms, shapes });
+        [[...taken, ...spots, ...again], [...taken, ...spots], taken]
+          .values()
+          .map((full) => {
+            const placing = { blocked: full, lines, placed };
+            return placeName({ frame, place, placing, rooms, shapes });
+          })
+          .find((found) => found !== null) ?? null;
 
       if (!label) {
         throw new DiagramFlawError(
@@ -322,9 +329,9 @@ export async function placeMapLabels({
       const line = label.pointTo ? boxesAlong({ from: label, to: label.pointTo }) : [];
 
       return {
-        blocked: [...placing.blocked, label.box],
-        lines: [...placing.lines, ...line],
-        placed: [...placing.placed, label],
+        blocked: [...taken, label.box],
+        lines: [...lines, ...line],
+        placed: [...placed, label],
       };
     },
     { blocked, lines: [], placed: [] },
