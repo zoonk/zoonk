@@ -2,7 +2,7 @@ import "server-only";
 import { type DrawnTry } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { fitsRule, placesFrom } from "./drawing-rules";
 import { type Note, type Notes, checkState, short } from "./drawn-lesson-notes";
-import { type RecordedDrawing } from "./program/record-drawing";
+import { type RecordedDrawing, type RecordedPlace } from "./program/record-drawing";
 
 function checkRules(
   { drawing, one, where }: { drawing: RecordedDrawing; one: DrawnTry; where: string },
@@ -23,6 +23,65 @@ function checkRules(
         note(`${where}.${name}.when`, `nothing on the drawing is called “${field}”`);
       }
     }
+  }
+}
+
+/** Whatever they choose, what works is still ahead of them. */
+function checkWayOut(
+  {
+    drawing,
+    one: { only, start, surprise, works },
+    places,
+    where,
+  }: {
+    drawing: RecordedDrawing;
+    one: DrawnTry;
+    /** Every one they can get to, the first is where it opens. */
+    places: readonly RecordedPlace[];
+    where: string;
+  },
+  note: Note,
+): void {
+  const stuck = places.find(
+    ({ state }) =>
+      !placesFrom({ drawing, only, start: state }).some((place) => fitsRule(works.when, place)),
+  );
+
+  if (stuck && stuck === places[0]) {
+    note(`${where}.works.when`, `nobody can get to ${short(works.when)} from ${short(start)}`);
+  } else if (stuck && !surprise) {
+    note(
+      where,
+      `whoever gets to ${short(stuck.state)} can't get to ${short(works.when)} anymore: open it where every choice can be taken back`,
+    );
+  }
+}
+
+function checkStart(
+  {
+    from,
+    index,
+    one,
+    total,
+    where,
+  }: { from: RecordedPlace; index: number; one: DrawnTry; total: number; where: string },
+  { hint, note }: Notes,
+): void {
+  const isRight = fitsRule(one.works.when, from);
+
+  if (one.surprise && !isRight) {
+    note(
+      `${where}.start`,
+      "on the surprise the move is already set up, so `start` has to fit `works`",
+    );
+  }
+
+  if (!one.surprise && isRight) {
+    hint(`${where}.start`, "it's already right as it opens");
+  }
+
+  if (one.surprise && index !== total - 2) {
+    hint(where, "the surprise is followed by its own fix, on the last screen");
   }
 }
 
@@ -64,34 +123,9 @@ export function checkTry(
 
   const places = placesFrom({ drawing, only: one.only, start: one.start });
 
-  const stuck = places.find(
-    ({ state }) =>
-      !placesFrom({ drawing, only: one.only, start: state }).some((place) => fitsRule(rule, place)),
-  );
+  checkWayOut({ drawing, one, places, where }, note);
 
-  if (stuck === from) {
-    note(`${where}.works.when`, `nobody can get to ${short(rule)} from ${short(one.start)}`);
-  } else if (stuck && !one.surprise) {
-    note(
-      where,
-      `whoever gets to ${short(stuck.state)} can't get to ${short(rule)} anymore: open it where every choice can be taken back`,
-    );
-  }
-
-  if (one.surprise && !fitsRule(rule, from)) {
-    note(
-      `${where}.start`,
-      "on the surprise the move is already set up, so `start` has to fit `works`",
-    );
-  }
-
-  if (!one.surprise && fitsRule(rule, from)) {
-    hint(`${where}.start`, "it's already right as it opens");
-  }
-
-  if (one.surprise && index !== total - 2) {
-    hint(where, "the surprise is followed by its own fix, on the last screen");
-  }
+  checkStart({ from, index, one, total, where }, notes);
 
   const lost = places.filter(
     (place) =>

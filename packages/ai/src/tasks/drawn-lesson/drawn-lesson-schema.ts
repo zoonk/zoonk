@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+/** As many as a question of the app takes, and as many small drawings as fit side by side. */
+const MOST_ANSWERS = 5;
+const MOST_PLACES = 4;
+
 /** Fields of a drawing's state, as its program names them. */
 const stateSchema = z.record(z.string(), z.union([z.boolean(), z.number(), z.string()]));
 
@@ -43,7 +47,7 @@ const examQuestionSchema = z.object({
   answers: z
     .array(z.object({ right: z.boolean(), text: z.string(), why: z.string() }))
     .min(2)
-    .max(5),
+    .max(MOST_ANSWERS),
   ask: z.string(),
   text: z.string(),
 });
@@ -53,7 +57,7 @@ const questionSchema = z.object({
   places: z
     .array(z.object({ case: z.string(), text: z.string() }))
     .min(2)
-    .max(4),
+    .max(MOST_PLACES),
   put: z
     .array(
       z.object({
