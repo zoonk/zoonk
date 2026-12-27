@@ -222,7 +222,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                 SqlResult(
                     result,
                     fields.expected.takeIf { isAnswering },
-                    Modifier.revealWhenShown(result, frames = BAR_FRAMES),
+                    Modifier.revealWhenShown(result, withBar = true),
                 )
             }
         }
@@ -300,9 +300,6 @@ private fun QueryEditor(
 
 private val HAND_FROM_END = (-64).dp
 private val HAND_DOWN = 24.dp
-
-/** By then the bar holds what the run said, so the rows are shown over it. */
-private const val BAR_FRAMES = 6
 
 /** The hint request's caps on a query's run (core's `activity-hint-contract`). */
 private const val MAX_HINT_ROWS = 200

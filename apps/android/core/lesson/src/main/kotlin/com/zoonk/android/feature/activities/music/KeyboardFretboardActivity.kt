@@ -104,7 +104,8 @@ private fun KeyboardFretboardActivity(props: ActivityProps) {
 
     when {
         props.preview || props.isExploring || !(isPlayed || sound.byEar) -> {
-            if (isPiano) ShownPiano(props, sound, audio, labels) else ShownGuitar(props, sound, audio, labels)
+            val shown = if (props.preview) sound.start ?: sound.target else sound.target
+            if (isPiano) ShownPiano(shown, props, sound, audio, labels) else ShownGuitar(shown, props, sound, audio, labels)
         }
 
         !isPlayed -> {
@@ -130,6 +131,9 @@ internal class KeyboardSound(
     val isTune = target.isMelody(start)
     val byEar = fields.byEar == true
     val spell = KeyboardFretboard.spelling(listOf(target, start))
+
+    /** The notes of [shown] one after another, or null for a chord, which each instrument builds its own way. */
+    fun tuneOf(shown: NoteTarget): List<MusicSound>? = if (shown.isMelody(null)) KeyboardFretboard.targetSound(shown, byEar) else null
 
     /** What a set of notes is called: its chord, or its notes where it makes none. */
     fun nameOf(

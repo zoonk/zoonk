@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -237,43 +238,55 @@ internal fun RegionPractice(
         if (next != null && props.checksOnTouch) props.onComplete(next) else props.onAnswerChange(next)
     }
     ActivityCanvas(gap = 16.dp) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            RegionMap(map, names.keys, picked, correct, props, colors) { tapped ->
-                change(if (tapped in picked && count > 1) picked - tapped else picked.take(count - 1) + tapped)
-            }
-        }
-        if (!props.preview && !props.showsDebrief) {
-            val entries = regions[id].orEmpty()
-            val labels = if (props.isChecked) names else entries.mapValues { stringResource(it.value.position.label) }
-            val choices =
-                entries.mapValues { (key, region) ->
-                    val label = labels.getValue(key)
-                    if (props.isChecked || region.ordinal == null) label else "$label (${formatNumber(region.ordinal.toDouble(), locale)})"
+        // The picker brings its own space, so the panel holds still as it goes.
+        Column {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                RegionMap(map, names.keys, picked, correct, props, colors) { tapped ->
+                    change(if (tapped in picked && count > 1) picked - tapped else picked.take(count - 1) + tapped)
                 }
-            Column(if (count == 1) Modifier.onlyWhenReached() else Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(count) { index ->
-                    val current = picked.getOrNull(index)
-                    val yours = stringResource(R.string.player_your_answer)
-                    val slot = formatNumber(index + 1.0, locale)
-                    val label = if (count == 1) yours else "$yours $slot/${formatNumber(count.toDouble(), locale)}"
-                    MenuSelect(
-                        label = label,
-                        options = listOf("") + choices.keys.filter { it == current || it !in picked },
-                        value = current.orEmpty(),
-                        optionLabel = { choices[it] ?: label },
-                        optionDescription = { key ->
-                            choices[key]?.let { if (props.isChecked) it else "$it, ${names.getValue(key)}" }
-                                ?: label
-                        },
-                        valueLabel = if (count == 1) labels[current] else null,
-                        enabled = !props.isChecked && !props.isLocked && index <= picked.size,
-                        onPick = { next ->
-                            val ids = picked.toMutableList()
-                            if (index < ids.size) ids.removeAt(index)
-                            if (next.isNotEmpty()) ids.add(index, next)
-                            change(ids)
-                        },
-                    )
+            }
+            if (!props.preview && !props.showsDebrief) {
+                val entries = regions[id].orEmpty()
+                val labels = if (props.isChecked) names else entries.mapValues { stringResource(it.value.position.label) }
+                val choices =
+                    entries.mapValues { (key, region) ->
+                        val label = labels.getValue(key)
+                        if (props.isChecked ||
+                            region.ordinal == null
+                        ) {
+                            label
+                        } else {
+                            "$label (${formatNumber(region.ordinal.toDouble(), locale)})"
+                        }
+                    }
+                Column(
+                    (if (count == 1) Modifier.onlyWhenReached() else Modifier).padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    repeat(count) { index ->
+                        val current = picked.getOrNull(index)
+                        val yours = stringResource(R.string.player_your_answer)
+                        val slot = formatNumber(index + 1.0, locale)
+                        val label = if (count == 1) yours else "$yours $slot/${formatNumber(count.toDouble(), locale)}"
+                        MenuSelect(
+                            label = label,
+                            options = listOf("") + choices.keys.filter { it == current || it !in picked },
+                            value = current.orEmpty(),
+                            optionLabel = { choices[it] ?: label },
+                            optionDescription = { key ->
+                                choices[key]?.let { if (props.isChecked) it else "$it, ${names.getValue(key)}" }
+                                    ?: label
+                            },
+                            valueLabel = if (count == 1) labels[current] else null,
+                            enabled = !props.isChecked && !props.isLocked && index <= picked.size,
+                            onPick = { next ->
+                                val ids = picked.toMutableList()
+                                if (index < ids.size) ids.removeAt(index)
+                                if (next.isNotEmpty()) ids.add(index, next)
+                                change(ids)
+                            },
+                        )
+                    }
                 }
             }
         }

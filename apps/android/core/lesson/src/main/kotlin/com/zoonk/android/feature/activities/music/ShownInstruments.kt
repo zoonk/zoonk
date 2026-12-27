@@ -38,22 +38,15 @@ private fun shownSound(midis: List<Int>): List<MusicSound> {
 /** Main's `ShownPiano`: a sound to hear while its keys light one by one, to watch, to answer about or to explain. */
 @Composable
 internal fun ShownPiano(
+    shown: NoteTarget,
     props: ActivityProps,
     sound: KeyboardSound,
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    val shown = if (props.preview) sound.start ?: sound.target else sound.target
     val pitches = shown.pitches
-    val isTune = shown.isMelody(null)
     val sounds =
-        remember(shown) {
-            if (isTune) {
-                KeyboardFretboard.targetSound(shown, sound.byEar)
-            } else {
-                shownSound(pitches.map { KeyboardFretboard.KEYBOARD_FROM + it })
-            }
-        }
+        remember(shown) { sound.tuneOf(shown) ?: shownSound(pitches.map { KeyboardFretboard.KEYBOARD_FROM + it }) }
     val heard = rememberHeardNotes(sounds)
     val lit =
         when {
@@ -82,23 +75,17 @@ internal fun ShownPiano(
 /** The strings of a shape one after another, each showing as it sounds. */
 @Composable
 internal fun ShownGuitar(
+    shown: NoteTarget,
     props: ActivityProps,
     sound: KeyboardSound,
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    val shown = if (props.preview) sound.start ?: sound.target else sound.target
     val pitches = shown.pitches
     val isTune = shown.isMelody(null)
     val shape = remember(shown) { if (isTune) null else KeyboardFretboard.voicing(pitches, shown.writtenNote) } ?: Guitar.unplayed
     val sounds =
-        remember(shown) {
-            if (isTune) {
-                KeyboardFretboard.targetSound(shown, sound.byEar)
-            } else {
-                MusicSound.together(KeyboardFretboard.midis(shape), gap = GUITAR_SHOW_GAP)
-            }
-        }
+        remember(shown) { sound.tuneOf(shown) ?: MusicSound.together(KeyboardFretboard.midis(shape), gap = GUITAR_SHOW_GAP) }
     val heard = rememberHeardNotes(sounds)
     val now =
         when {

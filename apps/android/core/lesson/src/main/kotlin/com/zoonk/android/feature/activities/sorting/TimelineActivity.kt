@@ -97,6 +97,7 @@ import com.zoonk.android.feature.activities.timelineAnswer
 import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkMotion
@@ -535,6 +536,8 @@ private fun EventCard(
     Row(
         modifier
             .centeredAt { shownY }
+            // With large text the line is taller than the screen, and what's to place starts in its middle.
+            .then(if (movable) Modifier.revealWhenShown() else Modifier)
             .heightIn(min = 48.dp)
             .graphicsLayer {
                 shadowElevation = if (liftedFrom != null) LIFTED_ELEVATION.toPx() else 0f

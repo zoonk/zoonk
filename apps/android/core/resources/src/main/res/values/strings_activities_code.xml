@@ -132,7 +132,7 @@
     <!-- The main button of a program run one line at a time: it runs the next line. -->
     <string name="activities_code_next_line">Next line</string>
     <!-- For TalkBack: which line of the program just ran. -->
-    <string name="activities_code_line_ran">Line %1$d ran.</string>
+    <string name="activities_code_line_ran" tools:ignore="PluralsCandidate">Line %1$d ran.</string>
     <!-- For TalkBack: what a variable holds now, like "total is 7". -->
     <string name="activities_code_value_is">%1$s is %2$s</string>
     <string name="activities_code_before_first_line">Before the first line</string>

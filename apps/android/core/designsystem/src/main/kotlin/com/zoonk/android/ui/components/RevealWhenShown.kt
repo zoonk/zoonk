@@ -70,12 +70,12 @@ fun Modifier.keptWhole(): Modifier {
  * Main's `RevealWhenShown`: once this shows, and again for each new [key], the page scrolls it into sight: the whole of
  * it with a gap under it, never past its own top, and what scrolls away at the top goes whole, never as a sliver
  * ([reveal]). It stays put when it's already in sight, and the system's animation setting decides whether the
- * scroll animates. It waits [frames], more where a bar still has to grow over the page. Outside a [RevealPage], it scrolls the least it takes to show it whole.
+ * scroll animates. Where a bar grows over the page with it ([withBar]), it waits for the bar to settle. Outside a [RevealPage], it scrolls the least it takes to show it whole.
  */
 @Composable
 fun Modifier.revealWhenShown(
     key: Any? = Unit,
-    frames: Int = 1,
+    withBar: Boolean = false,
 ): Modifier {
     val inView = remember { BringIntoViewRequester() }
     val size = remember { mutableStateOf(IntSize.Zero) }
@@ -84,7 +84,8 @@ fun Modifier.revealWhenShown(
     val room = with(LocalDensity.current) { REVEAL_ROOM.toPx() }
     LaunchedEffect(key) {
         // A frame later, so what it shows with (the board laid out again, the bar's new action) is in place.
-        repeat(frames) { withFrameNanos {} }
+        withFrameNanos {}
+        if (withBar) page?.settle()
         val reveal = page?.let { placed.value?.let { shown -> it.reveal(shown, room) } }
         if (page == null || reveal == null) {
             inView.bringIntoView(Rect(0f, 0f, size.value.width.toFloat(), size.value.height + room))
@@ -98,6 +99,18 @@ fun Modifier.revealWhenShown(
     }
     if (page != null) DisposableEffect(page) { onDispose { page.extraRoom = 0f } }
     return bringIntoViewRequester(inView).onSizeChanged { size.value = it }.onGloballyPositioned { placed.value = it }
+}
+
+/** Waits until the page's box has kept its height for a few frames, since a bar grows over it a little at a time. */
+private suspend fun RevealPage.settle() {
+    var height = viewport?.size?.height
+    var still = 0
+    while (still < SETTLED_FRAMES) {
+        withFrameNanos {}
+        val now = viewport?.size?.height
+        still = if (now == height) still + 1 else 0
+        height = now
+    }
 }
 
 private fun RevealPage.reveal(
@@ -181,3 +194,4 @@ private fun wholeDelta(
 }
 
 private val REVEAL_ROOM = 16.dp
+private const val SETTLED_FRAMES = 6
