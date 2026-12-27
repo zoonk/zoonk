@@ -3,6 +3,8 @@
     <!-- The app's name, under its icon. "Zoonk" is the company's name and stays as it is. -->
     <string name="school_app_name">Zoonk School</string>
     <string name="school_place_today">Today</string>
+    <!-- How long a test stays open. %1$s is a weekday or a date. -->
+    <string name="school_until">Until %1$s</string>
     <!-- A student's school subjects, in the app's bar. -->
     <string name="school_place_subjects">Subjects</string>
     <!-- The groups of students a school teaches. -->

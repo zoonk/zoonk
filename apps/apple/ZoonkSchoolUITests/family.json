@@ -304,7 +304,16 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
+              },
+              {
+                "day": "2026-12-28",
+                "kind": "test",
+                "lessonId": null,
+                "name": null,
+                "opensOn": "2026-12-23",
+                "title": "Ratios check"
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -323,7 +332,8 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
@@ -350,7 +360,16 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
+              },
+              {
+                "day": "2026-12-28",
+                "kind": "test",
+                "lessonId": null,
+                "name": null,
+                "opensOn": "2026-12-23",
+                "title": "Ratios check"
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -376,7 +395,8 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
@@ -530,7 +550,16 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
+              },
+              {
+                "day": "2026-12-28",
+                "kind": "test",
+                "lessonId": null,
+                "name": null,
+                "opensOn": "2026-12-23",
+                "title": "Ratios check"
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -548,7 +577,8 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
@@ -1151,7 +1181,57 @@
               ]
             }
           ],
-          "tests": [],
+          "tests": [
+            {
+              "assignmentId": "eae596ab-9b36-7490-84c3-2ed31fa426ee",
+              "outOf": 25,
+              "points": 22,
+              "skills": [
+                {
+                  "outOf": 12,
+                  "points": 10,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000001",
+                    "name": "Find equal ratios"
+                  }
+                },
+                {
+                  "outOf": 4,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000002",
+                    "name": "Scale a recipe"
+                  }
+                },
+                {
+                  "outOf": 3,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000003",
+                    "name": "Multiplication tables"
+                  }
+                },
+                {
+                  "outOf": 3,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000004",
+                    "name": "Part of a whole"
+                  }
+                },
+                {
+                  "outOf": 3,
+                  "points": 3,
+                  "skill": {
+                    "id": "0192f8a4-3c2b-7d1e-8f00-000000000005",
+                    "name": "Prices with decimals"
+                  }
+                }
+              ],
+              "subjectKey": "math",
+              "title": "Ratios test"
+            }
+          ],
           "atHome": null,
           "words": []
         }
@@ -1487,7 +1567,16 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
+              },
+              {
+                "day": "2026-12-28",
+                "kind": "test",
+                "lessonId": null,
+                "name": null,
+                "opensOn": "2026-12-23",
+                "title": "Ratios check"
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -1506,7 +1595,8 @@
                 "kind": "closed",
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
-                "title": null
+                "title": null,
+                "opensOn": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",

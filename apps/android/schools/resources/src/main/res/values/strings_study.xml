@@ -149,6 +149,8 @@
     <!-- [answer-status] The teacher hasn't read this answer yet. -->
     <string name="school_result_waiting">Your teacher is still reading it</string>
     <string name="school_result_everyone">Everyone got the point</string>
+    <!-- Over a test's questions that don't belong to any skill. -->
+    <string name="school_result_other_questions">Other questions</string>
     <!-- For screen readers: how much of a text a child has read aloud so far. -->
     <string name="school_read_so_far">Read so far</string>
     <!-- [button] Turns the microphone on for a child to read aloud. -->

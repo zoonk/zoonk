@@ -46,6 +46,7 @@ import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showSchoolTime
+import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
@@ -116,6 +117,8 @@ private fun ComingRow(
 ) {
     val locale = currentLocale()
     val name = coming.title ?: coming.name?.readName(locale.language, child.languages) ?: return
+    val day = coming.day.toJavaLocalDate()
+    val today = child.today.day.toJavaLocalDate()
     DayRow(
         name,
         when (coming.kind) {
@@ -124,7 +127,7 @@ private fun ComingRow(
             ListChildrenOutputInnerComingInner.Kind.WORK -> ZoonkR.drawable.ic_menu_book
             else -> R.drawable.ic_event_busy
         },
-        showNearDay(coming.day.toJavaLocalDate(), child.today.day.toJavaLocalDate()),
+        showTestDays(showNearDay(day, today), day, coming.opensOn?.toJavaLocalDate(), today),
     )
 }
 

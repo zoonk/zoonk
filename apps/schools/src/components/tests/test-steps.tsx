@@ -3,7 +3,7 @@
 import { SchoolLink } from "@/components/app/school-link";
 import { getAskTestPath, getCheckPath, getScanPath } from "@/lib/school-paths";
 import { getTeachAgainPath } from "@/lib/tests/teach-again";
-import { endTestAction, shareTestAction, takeBackTestAction } from "@/lib/tests/test-actions";
+import { shareTestAction, takeBackTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -13,6 +13,7 @@ import { ScanLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useShownNote } from "../marks/use-shown-note";
 import { findNeeds } from "./find-needs";
+import { useEndTest } from "./use-end-test";
 import { useTestReasons } from "./use-test-reasons";
 
 type Step = { icon?: React.ReactNode; name: string } & (
@@ -71,7 +72,7 @@ function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage
   const isUnread = isPileUnread(test);
   const needs = isFirst ? null : findNeeds(skills);
   const { share, takeBack } = useSharing({ assignmentId, test });
-  const { change, pending } = useChange(useTestReasons());
+  const { end, name, pending } = useEndTest(assignmentId);
 
   if (!mayChange) {
     return [];
@@ -82,19 +83,7 @@ function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage
     test.keepsResults && test.isOpen && students.every(({ state }) => state === "done");
 
   return [
-    ...(isOverEarly
-      ? [
-          {
-            busy: pending,
-            name: t({
-              description:
-                "[button] Closes a test for the class, with what each student said so far.",
-              message: "End the test",
-            }),
-            onClick: () => change(() => endTestAction({ assignmentId })),
-          },
-        ]
-      : []),
+    ...(isOverEarly ? [{ busy: pending, name, onClick: end }] : []),
     ...(way === "paper" && isUnread
       ? [
           {

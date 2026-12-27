@@ -33,7 +33,7 @@ private struct FirstCard: View {
 
     Group {
       if let now = order.now {
-        NowCard(item: now, languages: day.languages, opener: opener)
+        NowCard(item: now, languages: day.languages, opener: opener, today: day.today)
       } else if let away = day.catchUp {
         AwayCard(away: away, isFirst: order.isAwayFirst)
       }
@@ -130,7 +130,14 @@ private struct StudentDay: View {
 
   /// A day that passed isn't shown: something late is simply next.
   private func dueDay(_ item: StudentItem) -> String? {
-    item.dueOn.flatMap { $0 >= today ? SchoolDay.coming($0, today: today) : nil }
+    item.dueOn.flatMap { $0 >= today ? item.days(until: $0, today: today) : nil }
+  }
+}
+
+extension StudentItem {
+  fileprivate func days(until last: String, today: String) -> String {
+    SchoolDay.test(
+      SchoolDay.coming(last, today: today), on: last, opensOn: opensOn, today: today)
   }
 }
 
@@ -148,6 +155,13 @@ private struct NowCard: View {
   let item: StudentItem
   let languages: [String]
   let opener: ItemOpener
+  let today: String
+
+  /// How long there still is matters only for a test they don't have to take today.
+  private var days: String? {
+    guard item.opensOn != nil, let last = item.dueOn, last > today else { return nil }
+    return item.days(until: last, today: today)
+  }
 
   var body: some View {
     CardFace {
@@ -158,7 +172,7 @@ private struct NowCard: View {
       Text(verbatim: item.title)
         .typeStyle(.section)
         .accessibilityAddTraits(.isHeader)
-      if let length = item.length { DayDetail(words: length) }
+      if let detail = item.length ?? days { DayDetail(words: detail) }
       StartButton(item: item, opener: opener)
         .buttonStyle(.mainAction)
         .controlSize(.large)

@@ -32,6 +32,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.schools.R
@@ -46,7 +47,7 @@ import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRows
 import com.zoonk.android.R as ZoonkR
 
-/** A student's test after its results are out: how many, then each question with the right answer and why. */
+/** A student's test after its results are out: how many, then each question under the skill it asks, with the right answer and why. */
 @Composable
 internal fun TestResultScreen(
     page: TestResultPage,
@@ -70,8 +71,29 @@ internal fun TestResultScreen(
                 }
             }
         } else {
-            DayRows(test.questions) { AnsweredQuestion(it, app.speech) }
+            test.questions
+                .groupBy { it.skill?.id }
+                .values
+                // Those of no skill come last.
+                .sortedBy { it.first().skill == null }
+                .forEach { SkillQuestions(it, app.speech) }
         }
+    }
+}
+
+/** What they got of one skill, then its questions. */
+@Composable
+private fun SkillQuestions(
+    questions: List<SeeOwnTestOutputQuestionsInner>,
+    speech: SpeechPlayer,
+) {
+    val locale = currentLocale()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionHeader(
+            questions.first().skill?.name ?: stringResource(R.string.school_result_other_questions),
+            detail = "${formatNumber(questions.sumOf { it.points }, locale)}/${formatNumber(questions.sumOf { it.outOf }, locale)}",
+        )
+        DayRows(questions) { AnsweredQuestion(it, speech) }
     }
 }
 

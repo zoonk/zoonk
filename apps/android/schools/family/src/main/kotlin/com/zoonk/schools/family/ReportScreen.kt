@@ -9,7 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,9 +43,12 @@ import com.zoonk.schools.api.models.PaperFactsStudentsInner
 import com.zoonk.schools.api.models.SharedPart
 import com.zoonk.schools.api.models.SharedSubject
 import com.zoonk.schools.api.models.SharedTerm
+import com.zoonk.schools.api.models.SharedTest
 import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.data.share
 import com.zoonk.schools.data.show
+import com.zoonk.schools.ui.DayDetail
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
@@ -144,15 +150,7 @@ private fun Report(
     if (report.tests.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionHeader(stringResource(R.string.school_family_tests))
-            val locale = currentLocale()
-            report.tests.forEachIndexed { index, test ->
-                DetailRow(
-                    test.title,
-                    stringResource(R.string.school_family_points, formatNumber(test.points, locale), formatNumber(test.outOf, locale)),
-                    mono = true,
-                    divided = index > 0,
-                )
-            }
+            DayRows(report.tests) { SharedTestRow(it) }
         }
     }
     if (term != null) {
@@ -164,6 +162,38 @@ private fun Report(
             onClick = { onOpenPaper(paper) },
             leading = { MarkIcon(ZoonkR.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         )
+    }
+}
+
+/** How a test went, and a press away what they got of each skill it asked. */
+@Composable
+private fun SharedTestRow(test: SharedTest) {
+    val locale = currentLocale()
+    var isOpen by rememberSaveable(test.assignmentId) { mutableStateOf(false) }
+    val hasSkills = test.skills.any { it.skill != null }
+    Column {
+        ListRow(
+            headline = { Text(test.title) },
+            onClick = if (hasSkills) ({ isOpen = !isOpen }) else null,
+            expanded = if (hasSkills) isOpen else null,
+            meta = {
+                DayDetail(
+                    stringResource(R.string.school_family_points, formatNumber(test.points, locale), formatNumber(test.outOf, locale)),
+                )
+            },
+        )
+        if (isOpen) {
+            Column(Modifier.padding(start = 32.dp, end = 16.dp, bottom = 12.dp)) {
+                test.skills.forEach { got ->
+                    DetailRow(
+                        got.skill?.name ?: stringResource(R.string.school_result_other_questions),
+                        "${formatNumber(got.points, locale)}/${formatNumber(got.outOf, locale)}",
+                        mono = true,
+                        divided = false,
+                    )
+                }
+            }
+        }
     }
 }
 
