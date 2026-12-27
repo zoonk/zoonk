@@ -1,7 +1,9 @@
 "use client";
 
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
-import { type Dispatch, type RefObject } from "react";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { type Dispatch, type RefObject, useEffect, useEffectEvent } from "react";
+import { getDeviceOwner, getDeviceOwners, isViewersRun } from "./_utils/device-owner";
 import { fromLocalGrade } from "./_utils/lesson-results";
 import {
   type UnsentAnswer,
@@ -9,11 +11,12 @@ import {
   keepUnsentAnswer,
   readUnsentAnswers,
 } from "./_utils/unsent-answers";
-import { type LessonPlayerAction } from "./lesson-player-state";
+import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import {
   type LessonPlayerAdapters,
   type LessonPlayerLesson,
   type LessonRunAnswers,
+  type LessonViewer,
 } from "./lesson-player-types";
 import { usePageLifecycle } from "./use-page-lifecycle";
 
@@ -21,46 +24,16 @@ export type StartedRun = { learnerId: string; runId: string };
 
 type HeldCheck = Omit<UnsentAnswer, "runId">;
 
-/** Until the run exists, an answer has no run to be saved in, so it isn't on the device yet. */
-export type HeldAnswer = { check: HeldCheck; fromDevice: boolean; run: StartedRun | null };
+/** `owner`: whose entry on the device it is. `runId` is null until the lesson's start gives one. */
+export type HeldAnswer = {
+  check: HeldCheck;
+  fromDevice: boolean;
+  owner: string;
+  runId: string | null;
+};
 
 /** `sending`: the screen's held answers going out, oldest first, which every trigger joins. */
 export type ScreenQueue = { last: Promise<unknown>; sending: Promise<boolean> | null };
-
-type GuestRun = { guestId: string; runId: string };
-
-function holdDeviceAnswers({
-  guestRuns,
-  held,
-  learnerId,
-  lessonId,
-}: {
-  guestRuns: GuestRun[];
-  held: Map<string, HeldAnswer>;
-  learnerId: string;
-  lessonId: string;
-}) {
-  const owners = new Map(guestRuns.map(({ guestId, runId }) => [runId, guestId]));
-
-  const kept = [learnerId, ...new Set(owners.values())]
-    .flatMap((id) =>
-      readUnsentAnswers({ learnerId: id, lessonId })
-        .filter((entry) => id === learnerId || owners.get(entry.runId) === id)
-        .map((entry) => ({ entry, id })),
-    )
-    .toSorted((a, b) => Date.parse(a.entry.answeredAt) - Date.parse(b.entry.answeredAt));
-
-  for (const {
-    entry: { runId, ...check },
-    id,
-  } of kept) {
-    if (!held.has(check.attemptId)) {
-      held.set(check.attemptId, { check, fromDevice: true, run: { learnerId: id, runId } });
-    }
-  }
-
-  return kept.map(({ entry }) => entry);
-}
 
 export type HeldLesson = Pick<LessonPlayerLesson, "id" | "language" | "steps">;
 
@@ -105,6 +78,60 @@ export function toRunAnswers({
   ];
 }
 
+/**
+ * An answer kept without a run can come back to a lesson written again since, and nothing on the
+ * server says which version it was given on. It still counts on a screen that's still there and
+ * grades it as the learner saw it graded.
+ */
+function stillCounts({ check, lesson }: { check: HeldCheck; lesson: HeldLesson }): boolean {
+  const [shown] = toRunAnswers({ check, lesson });
+
+  return (
+    shown?.answer !== undefined &&
+    shown.answer !== null &&
+    shown.result.isCorrect === check.isCorrect &&
+    Date.now() - Date.parse(check.answeredAt) < MS_PER_WEEK
+  );
+}
+
+function holdDeviceAnswers({
+  held,
+  lesson,
+  viewer,
+}: {
+  held: Map<string, HeldAnswer>;
+  lesson: HeldLesson;
+  viewer: LessonViewer;
+}) {
+  const owners = getDeviceOwners(viewer);
+  const guests = new Map(viewer.guestRuns?.map(({ guestId, runId }) => [runId, guestId]));
+
+  const kept = [...new Set([...owners, ...guests.values()])]
+    .flatMap((owner) =>
+      readUnsentAnswers({ learnerId: owner, lessonId: lesson.id })
+        .filter(({ runId }) => owners.includes(owner) || !runId || guests.get(runId) === owner)
+        .map(({ runId, ...check }) => ({ check, owner, runId })),
+    )
+    .filter(({ check, owner, runId }) => {
+      const counts = runId !== null || stillCounts({ check, lesson });
+
+      if (!counts) {
+        dropUnsentAnswer({ attemptId: check.attemptId, learnerId: owner, lessonId: lesson.id });
+      }
+
+      return counts;
+    })
+    .toSorted((a, b) => Date.parse(a.check.answeredAt) - Date.parse(b.check.answeredAt));
+
+  for (const { check, owner, runId } of kept) {
+    if (!held.has(check.attemptId)) {
+      held.set(check.attemptId, { check, fromDevice: true, owner, runId });
+    }
+  }
+
+  return kept;
+}
+
 function byAnsweredAt(first: HeldAnswer, second: HeldAnswer): number {
   return Date.parse(first.check.answeredAt) - Date.parse(second.check.answeredAt);
 }
@@ -132,6 +159,8 @@ export function useHeldAnswers({
   lesson,
   resendClock,
   beforeStartRef,
+  status,
+  viewer,
 }: {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
@@ -142,30 +171,52 @@ export function useHeldAnswers({
   lesson: HeldLesson;
   resendClock: () => void;
   beforeStartRef: RefObject<(() => Promise<boolean>) | null>;
+  status: LessonPlayerState["run"]["status"];
+  viewer: LessonViewer;
 }) {
   const lessonId = lesson.id;
 
-  const keepInRun = async (check: HeldCheck): Promise<StartedRun | null> => {
+  /** Gives an answer kept without a run the one the lesson's start gave. */
+  const keepInRun = async ({ check, owner }: HeldAnswer): Promise<HeldAnswer | null> => {
+    const { attemptId } = check;
     const run = await ensureRun().catch(() => null);
+    const held = heldRef.current.get(attemptId);
 
-    if (run && heldRef.current.has(check.attemptId)) {
-      heldRef.current.set(check.attemptId, { check, fromDevice: false, run });
-      const answer = { ...check, runId: run.runId };
-      keepUnsentAnswer({ answer, learnerId: run.learnerId, lessonId });
+    if (!run || !held || held.runId) {
+      return held?.runId ? held : null;
     }
 
-    return run;
+    if (!isViewersRun(viewer, run)) {
+      heldRef.current.delete(attemptId);
+      return null;
+    }
+
+    const inRun = { ...held, owner: run.learnerId, runId: run.runId };
+    const answer = { ...check, runId: run.runId };
+    heldRef.current.set(attemptId, inRun);
+    keepUnsentAnswer({ answer, learnerId: run.learnerId, lessonId });
+
+    if (owner !== run.learnerId) {
+      dropUnsentAnswer({ attemptId, learnerId: owner, lessonId });
+    }
+
+    return inRun;
   };
 
-  const send = async (held: HeldAnswer): Promise<boolean> => {
-    const { answer, attemptId, durationMs, stepId, usedHelp } = held.check;
-    const run = held.run ?? (await keepInRun(held.check));
+  const send = async (next: HeldAnswer): Promise<boolean> => {
+    const { answer, attemptId, durationMs, stepId, usedHelp } = next.check;
+    const held = next.runId ? next : await keepInRun(next);
 
-    const outcome =
-      run &&
-      (await adapters
-        .checkStep({ answer, attemptId, durationMs, runId: run.runId, stepId, usedHelp })
-        .catch(() => null));
+    // It was given on another learner's page, so it stays theirs.
+    if (!heldRef.current.has(attemptId)) {
+      return true;
+    }
+
+    const outcome = held?.runId
+      ? await adapters
+          .checkStep({ answer, attemptId, durationMs, runId: held.runId, stepId, usedHelp })
+          .catch(() => null)
+      : null;
 
     if (outcome?.status === "checked" || outcome?.status === "refused") {
       const savedMistake = outcome.status === "checked" && outcome.result.savedMistake;
@@ -179,13 +230,13 @@ export function useHeldAnswers({
       });
     }
 
-    if (!run || (outcome?.status !== "checked" && outcome?.status !== "refused")) {
+    if (!held || (outcome?.status !== "checked" && outcome?.status !== "refused")) {
       dispatch({ type: "saveFailed" });
       return false;
     }
 
     heldRef.current.delete(attemptId);
-    dropUnsentAnswer({ attemptId, learnerId: run.learnerId, lessonId });
+    dropUnsentAnswer({ attemptId, learnerId: held.owner, lessonId });
 
     if (heldRef.current.size === 0) {
       dispatch({ type: "allSaved" });
@@ -200,7 +251,7 @@ export function useHeldAnswers({
     // Stops at the first answer that doesn't get through, so a miss never lands after its retry.
     const sendInOrder = async (): Promise<boolean> => {
       const first = findNext(heldRef.current, stepId);
-      const next = restoredOnly && !first?.fromDevice ? undefined : first;
+      const next = restoredOnly && !(first?.fromDevice && first.runId) ? undefined : first;
       const saved = next ? await send(next) : true;
 
       if (next && saved) {
@@ -232,8 +283,11 @@ export function useHeldAnswers({
   };
 
   const hold = (check: HeldCheck) => {
-    heldRef.current.set(check.attemptId, { check, fromDevice: false, run: null });
-    void keepInRun(check);
+    const owner = getDeviceOwner(viewer);
+    const held = { check, fromDevice: false, owner, runId: null };
+    heldRef.current.set(check.attemptId, held);
+    keepUnsentAnswer({ answer: { ...check, runId: null }, learnerId: owner, lessonId });
+    void keepInRun(held);
 
     void resendScreen(check.stepId, false).then((saved) => {
       if (saved) {
@@ -242,26 +296,35 @@ export function useHeldAnswers({
     });
   };
 
-  const holdKept = (learnerId: string, guestRuns: GuestRun[] = []) =>
-    holdDeviceAnswers({ guestRuns, held: heldRef.current, learnerId, lessonId });
-
-  /** Holds the answers the device kept for this learner and sends them before the run starts. */
-  const reopen = (learnerId: string, guestRuns: GuestRun[] = []): LessonRunAnswers => {
-    const kept = holdKept(learnerId, guestRuns);
+  /** Holds the answers the device kept for this learner; those with a run go out before the next starts. */
+  const reopen = (): LessonRunAnswers => {
+    const kept = holdDeviceAnswers({ held: heldRef.current, lesson, viewer });
 
     if (kept.length > 0) {
       beforeStartRef.current = () => resendUnsaved(true);
     }
 
-    return kept.flatMap((check) => toRunAnswers({ check, lesson }));
+    return kept.flatMap(({ check }) => toRunAnswers({ check, lesson }));
   };
+
+  const sendInStartedRun = useEffectEvent(() => {
+    const waiting = [...heldRef.current.values()].filter((held) => !held.runId);
+    waiting.forEach((held) => void keepInRun(held));
+    void (waiting.length > 0 && resendUnsaved());
+  });
+
+  useEffect(() => {
+    if (status === "started") {
+      sendInStartedRun();
+    }
+  }, [status]);
 
   /** Before the run ends, so the server never turns away an answer another tab still holds. */
   const resendKept = async (): Promise<boolean> => {
     const run = await ensureRun().catch(() => null);
 
     if (run) {
-      holdKept(run.learnerId);
+      holdDeviceAnswers({ held: heldRef.current, lesson, viewer: { learnerId: run.learnerId } });
     }
 
     return resendUnsaved();

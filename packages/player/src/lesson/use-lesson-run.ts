@@ -3,7 +3,7 @@
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type Dispatch, useRef } from "react";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
-import { type LessonPlayerAdapters } from "./lesson-player-types";
+import { type LessonPlayerAdapters, type LessonViewer } from "./lesson-player-types";
 import {
   type HeldAnswer,
   type HeldLesson,
@@ -19,14 +19,14 @@ export function useLessonRun({
   adapters,
   dispatch,
   lesson,
-  learnerId,
   state,
+  viewer,
 }: {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
   lesson: HeldLesson;
-  learnerId: string | null;
   state: LessonPlayerState;
+  viewer: LessonViewer;
 }) {
   const runRef = useRef<Promise<StartedRun | null> | null>(null);
   const beforeStartRef = useRef<(() => Promise<boolean>) | null>(null);
@@ -36,13 +36,11 @@ export function useLessonRun({
   const heldRef = useRef(new Map<string, HeldAnswer>());
   const { closeClock, flushClock, resendClock, runClock } = useLessonClock(adapters);
 
-  const replayPlaces = useLessonPlace({
-    learnerId,
-    lessonId: lesson.id,
+  const { replayPlaces, startPlaces } = useLessonPlace({
+    lesson,
     place: state.localPlace,
-    runRef,
-    status: state.run.status,
     update: adapters.updateLessonPlace,
+    viewer,
     waits: state.placeWaits,
   });
 
@@ -76,6 +74,8 @@ export function useLessonRun({
       }
 
       if (outcome.reason === "started") {
+        const place = startPlaces(outcome);
+
         dispatch({
           answers: outcome.answers,
           held: [...heldRef.current.values()].flatMap(({ check }) =>
@@ -83,7 +83,7 @@ export function useLessonRun({
           ),
           hyperdrive: outcome.hyperdrive,
           optionalStepIds: outcome.optionalStepIds,
-          place: outcome.place,
+          place,
           replay: outcome.replay,
           runId: outcome.runId,
           saved: outcome.saved,
@@ -160,6 +160,8 @@ export function useLessonRun({
     keepPending,
     lesson,
     resendClock,
+    status: state.run.status,
+    viewer,
   });
 
   const flushUnsaved = async (): Promise<boolean> => {

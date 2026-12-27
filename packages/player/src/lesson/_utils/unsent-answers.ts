@@ -8,7 +8,8 @@ const unsentAnswerSchema = z.object({
   attemptId: z.string(),
   durationMs: z.number(),
   isCorrect: z.boolean(),
-  runId: z.string(),
+  /** Null until the lesson's start gives it one. */
+  runId: z.string().nullable(),
   stepId: z.string(),
   usedHelp: z.boolean(),
 });

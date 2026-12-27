@@ -28,6 +28,7 @@ import {
   type LessonPlayerLessonInput,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
+  type LessonViewer,
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
@@ -147,7 +148,7 @@ export type LessonPlayerProviderProps = {
   track?: TrackEvent;
   tutor?: LessonTutorConfig;
   takeNavigationStart?: () => boolean;
-  viewer: { guestRuns?: { guestId: string; runId: string }[]; learnerId: string | null };
+  viewer: LessonViewer;
 };
 
 function noTracking() {
@@ -202,10 +203,10 @@ export function LessonPlayerProvider({
   const { actions, reopen, replayPlaces, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
-    learnerId: viewer.learnerId,
     lesson,
     state,
     track,
+    viewer,
     writeExampleLines: exampleLines.write,
   });
 
@@ -221,11 +222,11 @@ export function LessonPlayerProvider({
   function recoverPlaces(held?: LessonRunAnswers) {
     const posted = replayPlaces();
 
-    if (!posted || !viewer.learnerId || state.run.status !== "idle") {
+    if (!posted || state.run.status !== "idle") {
       return;
     }
 
-    const answers = addHeldAnswers(resume, held ?? reopen(viewer.learnerId, viewer.guestRuns));
+    const answers = addHeldAnswers(resume, held ?? reopen());
 
     void posted.then((recovered) => {
       if (recovered.length > 0) {
@@ -243,10 +244,7 @@ export function LessonPlayerProvider({
       dispatch({ opening: true, type: "skipWriting" });
     }
 
-    const held =
-      viewer.learnerId && state.run.status === "idle"
-        ? reopen(viewer.learnerId, viewer.guestRuns)
-        : [];
+    const held = state.run.status === "idle" ? reopen() : [];
 
     if (held.length > 0 && !(firstAnswer && !place && state.phase === "feedback")) {
       dispatch({ answers: addHeldAnswers(resume, held), type: "unsentPlaced" });
@@ -254,7 +252,7 @@ export function LessonPlayerProvider({
 
     if (takeNavigationStart?.() && viewer.learnerId) {
       actions.retryStart();
-    } else if (viewer.learnerId && state.run.status === "idle") {
+    } else if (state.run.status === "idle") {
       recoverPlaces(held);
     }
   });

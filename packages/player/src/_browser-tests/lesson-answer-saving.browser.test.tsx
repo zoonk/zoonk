@@ -10,17 +10,19 @@ import { TestIntl } from "../_test-utils/render";
 import {
   LEARNER_ID,
   buildAdapters,
+  lessonPlace,
   lessonPlayerElement,
   renderLessonPlayer,
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { LESSON_PRIMARY_ID } from "../lesson/_utils/lesson-focus";
-import { keepUnsentAnswer } from "../lesson/_utils/unsent-answers";
+import { type UnsentAnswer, keepUnsentAnswer } from "../lesson/_utils/unsent-answers";
 import {
   type LessonCheckOutcome,
   type LessonPlayerAdapters,
   type LessonRunAnswers,
+  type LessonStartOutcome,
 } from "../lesson/lesson-player-types";
 import { CHECK_BOUNDS } from "../lesson/use-step-grading";
 import { getPreviewEntry } from "../preview/preview-catalog";
@@ -493,6 +495,136 @@ describe("saving answers", () => {
 
     await expect.element(page.getByRole("heading", { name: QUESTION })).toBeVisible();
     await expect.element(page.getByRole("radio", { name: WRONG_OPTION })).not.toBeChecked();
+  });
+
+  it("brings back what a visitor did before a start that failed, for the guest they become only", async () => {
+    const lesson = buildLesson([
+      teachingStep("hook"),
+      teachingStep("check"),
+      teachingStep("explanation"),
+      teachingStep("check"),
+    ]);
+
+    const [first] = stepIdsOf(lesson, "check");
+    const failing = Promise.withResolvers<{ reason: "failed" }>();
+    const updateLessonPlace = vi.fn(async () => ({ status: "updated" as const }));
+
+    const offline = buildAdapters(lesson, {
+      startLesson: () => failing.promise,
+      updateLessonPlace,
+    });
+
+    const visitor = { learnerId: null };
+    const left = renderLessonPlayer({ adapters: offline, lesson, viewer: visitor });
+
+    await page.getByRole("radio", { exact: true, name: "No" }).click();
+    await page.getByRole("button", { name: /^See answer/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await answer(RIGHT_OPTION, "Correct!");
+    failing.resolve({ reason: "failed" });
+
+    await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+
+    left.unmount();
+
+    const someoneElse = renderLessonPlayer({ lesson, viewer: { learnerId: "someone-else" } });
+
+    await expect.element(page.getByRole("radio", { exact: true, name: "No" })).toBeVisible();
+
+    someoneElse.unmount();
+
+    const run = startedRun({ learnerId: "guest" });
+    const adapters = buildAdapters(lesson, { startLesson: async () => run, updateLessonPlace });
+    renderLessonPlayer({ adapters, lesson, viewer: { isGuest: true, learnerId: "guest" } });
+
+    await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
+    expect(adapters.checkStep).not.toHaveBeenCalled();
+
+    await page.getByRole("heading", { name: EXPLANATION }).click();
+
+    await expect.poll(() => unsentKeys()).toStrictEqual([]);
+
+    expect(adapters.checkStep).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ runId: run.runId, stepId: first }),
+    );
+
+    expect(updateLessonPlace).toHaveBeenCalledWith({
+      place: expect.objectContaining({ guesses: [expect.objectContaining({ optionId: "no" })] }),
+      runId: run.runId,
+    });
+
+    await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
+  });
+
+  it("saves an answer given before a start that failed once trying again starts the lesson", async () => {
+    const lesson = buildLesson([teachingStep("check"), teachingStep("explanation")]);
+    const failing = Promise.withResolvers<LessonStartOutcome>();
+
+    const startLesson = vi
+      .fn<LessonPlayerAdapters["startLesson"]>()
+      .mockReturnValueOnce(failing.promise)
+      .mockImplementation(async () => startedRun());
+
+    const adapters = buildAdapters(lesson, { startLesson });
+    renderLessonPlayer({ adapters, lesson });
+
+    await answer(RIGHT_OPTION, "Correct!");
+    failing.resolve({ reason: "failed" });
+    await page.getByRole("button", { name: /^Try again/u }).click();
+
+    await expect.poll(() => vi.mocked(adapters.checkStep).mock.calls.length).toBe(1);
+    await expect.poll(() => unsentKeys()).toStrictEqual([]);
+  });
+
+  it("never sends an answer without a run to a lesson written again, or to another account's run", async () => {
+    const lesson = buildLesson([teachingStep("check"), teachingStep("explanation")]);
+    const [stepId = ""] = stepIdsOf(lesson, "check");
+
+    const keep = (changes: Partial<UnsentAnswer>) => {
+      const kept = { ...keepOnDevice({ isCorrect: true, lesson, stepId }), runId: null };
+      const changed = { ...kept, ...changes };
+      keepUnsentAnswer({ answer: changed, learnerId: LEARNER_ID, lessonId: lesson.id });
+      return changed.attemptId;
+    };
+
+    keep({ stepId: crypto.randomUUID() });
+    keep({ isCorrect: false });
+
+    const place = lessonPlace({ stepId: crypto.randomUUID() });
+
+    localStorage.setItem(
+      `lesson-place:${LEARNER_ID}:${lesson.id}:earlier-visit`,
+      JSON.stringify({ input: { place }, keptAt: Date.now() }),
+    );
+
+    const updateLessonPlace = vi.fn(async () => ({ status: "updated" as const }));
+    const written = buildAdapters(lesson, { updateLessonPlace });
+    const fresh = renderLessonPlayer({ adapters: written, lesson });
+
+    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).not.toBeChecked();
+    expect(unsentKeys()).toStrictEqual([]);
+
+    await answer(RIGHT_OPTION, "Correct!");
+
+    await expect.poll(() => vi.mocked(written.checkStep).mock.calls.length).toBe(1);
+
+    expect(updateLessonPlace).not.toHaveBeenCalled();
+
+    fresh.unmount();
+
+    const attemptId = keep({});
+    const theirs = startedRun({ learnerId: "someone-else" });
+    const switched = buildAdapters(lesson, { startLesson: vi.fn(async () => theirs) });
+    renderLessonPlayer({ adapters: switched, lesson });
+
+    await page.getByRole("heading", { name: EXPLANATION }).click();
+
+    await expect.poll(() => vi.mocked(switched.startLesson).mock.calls.length).toBe(1);
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    expect(switched.checkStep).not.toHaveBeenCalled();
+    expect(unsentKeys()).toStrictEqual([`lesson-unsent:${LEARNER_ID}:${lesson.id}:${attemptId}`]);
   });
 
   it("keeps an answer the server turned away for an ended session, for that learner only", async () => {

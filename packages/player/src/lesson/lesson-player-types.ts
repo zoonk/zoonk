@@ -161,6 +161,13 @@ export type RunCode = (input: {
 
 export type ExampleLine = { line: string | null };
 
+export type LessonViewer = {
+  guestRuns?: { guestId: string; runId: string }[];
+  isGuest?: boolean;
+  /** Null for a visitor, whose first action makes a guest. */
+  learnerId: string | null;
+};
+
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
 export type LessonPlayerAdapters = {
   /** Retries must reuse the answer's `attemptId` so the server records it only once. */

@@ -232,6 +232,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
           }}
           played={{
             firstAnswer,
+            isGuest: session?.user.isAnonymous === true,
             learnerId: session?.user.id ?? null,
             leftHanded: profile?.leftHanded ?? false,
             lesson: result.lesson,

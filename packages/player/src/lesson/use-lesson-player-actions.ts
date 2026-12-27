@@ -14,6 +14,7 @@ import {
 import {
   type LessonPlayerAdapters,
   type LessonPlayerLesson,
+  type LessonViewer,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { practiceActions } from "./practice-actions";
@@ -30,10 +31,10 @@ import {
 type ActionsInput = {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
-  learnerId: string | null;
   lesson: Pick<LessonPlayerLesson, "id" | "language" | "steps">;
   state: LessonPlayerState;
   track: (event: AnalyticsEvent) => void;
+  viewer: LessonViewer;
   writeExampleLines: () => void;
 };
 
@@ -139,8 +140,8 @@ function useCompletionSave({
 }
 
 export function useLessonPlayerActions(options: ActionsInput) {
-  const { adapters, dispatch, lesson, learnerId, state, track, writeExampleLines } = options;
-  const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
+  const { adapters, dispatch, lesson, state, track, viewer, writeExampleLines } = options;
+  const lessonRun = useLessonRun({ adapters, dispatch, lesson, state, viewer });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
   const { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer } = useStepGrading({
