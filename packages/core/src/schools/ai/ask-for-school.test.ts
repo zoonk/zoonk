@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
+import { TRIAL_USD } from "./ai-payment";
 import { askForSchool } from "./ask-for-school";
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;
@@ -67,7 +68,7 @@ describe(askForSchool, () => {
     const school = await makeOneSchool({ contract: TRIAL });
     const before = new Date();
 
-    await expect(ask(school, 10)).resolves.toBe("said");
+    await expect(ask(school, TRIAL_USD)).resolves.toBe("said");
     await expect(ask(school, 0.1)).resolves.toBeNull();
 
     await expect(readSchoolFacts(school.schoolId)).resolves.toMatchObject({
@@ -91,7 +92,7 @@ describe(askForSchool, () => {
   it("goes on at once for a trial that starts to pay", async () => {
     goTo("2031-05-10");
     const school = await makeOneSchool({ contract: TRIAL });
-    await ask(school, 10);
+    await ask(school, TRIAL_USD);
 
     await expect(ask(school, 0.1)).resolves.toBeNull();
 
@@ -102,21 +103,21 @@ describe(askForSchool, () => {
       .returning()
       .then(foundRow);
 
-    await expect(ask(school, 50)).resolves.toBe("said");
-    await expect(ask(school, 50)).resolves.toBe("said");
+    await expect(ask(school, 5 * TRIAL_USD)).resolves.toBe("said");
+    await expect(ask(school, 5 * TRIAL_USD)).resolves.toBe("said");
   });
 
   it("lets only so many calls of the same moment past what a trial has left", async () => {
     goTo("2031-07-10");
     const school = await makeOneSchool({ contract: TRIAL });
-    await ask(school, 9);
+    await ask(school, TRIAL_USD - 1);
 
     const answers = await Promise.all(
       Array.from({ length: 8 }, () => ask(school, 0.25, { forecastUsd: 0.25 })),
     );
 
     expect(answers.filter(Boolean)).toHaveLength(4);
-    await expect(readCost(school)).resolves.toBeCloseTo(10);
+    await expect(readCost(school)).resolves.toBeCloseTo(TRIAL_USD);
   });
 
   it("gives all trials together no more than their pot", async () => {
@@ -124,7 +125,7 @@ describe(askForSchool, () => {
 
     for (let count = 0; count < 5; count += 1) {
       // oxlint-disable-next-line no-await-in-loop -- Each signs in somebody else.
-      await ask(await makeOneSchool({ contract: TRIAL }), 10);
+      await ask(await makeOneSchool({ contract: TRIAL }), TRIAL_USD);
     }
 
     await expect(ask(await makeOneSchool({ contract: TRIAL }), 0.1)).resolves.toBeNull();
@@ -134,7 +135,7 @@ describe(askForSchool, () => {
     goTo("2031-11-10");
     const school = await makeOneSchool({ contract: null });
 
-    await expect(ask(school, 10)).resolves.toBe("said");
+    await expect(ask(school, TRIAL_USD)).resolves.toBe("said");
     await expect(ask(school, 0.1)).resolves.toBeNull();
     await expect(ask(school, 0.1, { isSafety: true })).resolves.toBe("said");
 
