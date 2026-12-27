@@ -38,6 +38,11 @@ export const MARKDOWN_SITE: MarkdownSite = {
   name: "Zoonk for Schools",
   starts: [],
   url: SCHOOLS_URL,
-  // Each code's page is found by its own address, in the sitemap.
-  without: ["/codes", "/today"],
+  without: [
+    // Each code's page is found by its own address, in the sitemap.
+    "/codes",
+    "/today",
+    // A page's copy in another currency, served at the page's address. The page itself gives every price here.
+    ...Object.keys(PRICES).flatMap((currency) => [`/home/${currency}`, `/pricing/${currency}`]),
+  ],
 };
