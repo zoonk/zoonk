@@ -53,6 +53,45 @@ const p1OnlyThenShared = [
   { parts: ["P2"], share: 0.6 },
 ];
 
+describe("a scaled score whose notice gives one test points and the others only questions", () => {
+  it("never adds an essay's 1,000 points to papers of 45 questions", () => {
+    const structure = exam({
+      parts: [part("Languages", 45), part("Mathematics", 45), part("Essay", null, 1000)],
+      sections: [
+        { day: 1, kind: "objective", minutes: 330, name: "Day 1", questions: 90 },
+        { day: 1, kind: "written", minutes: null, name: "Essay", questions: null },
+      ] as never,
+      subjects: [
+        subject("Languages", { questions: 45 }),
+        subject("Mathematics", { questions: 45 }),
+        subject("Essay"),
+      ],
+    });
+
+    const scaled = {
+      ...structure,
+      mock: structure.mock && {
+        ...structure.mock,
+        scoring: { ...structure.mock.scoring, method: "itemResponseTheory" as const },
+      },
+    };
+
+    expect(listSubjectShares(scaled)).toStrictEqual([null, null, null]);
+  });
+
+  it("splits the score by questions when none has points", () => {
+    const structure = exam({
+      parts: [part("Languages", 45), part("Mathematics", 15)],
+      subjects: [
+        subject("Languages", { questions: 45 }),
+        subject("Mathematics", { questions: 15 }),
+      ],
+    });
+
+    expect(listSubjectShares(structure)).toStrictEqual([0.75, 0.25]);
+  });
+});
+
 describe("subjects tested in multiple counted parts", () => {
   it("adds both parts' shares to the subject they both test", () => {
     const structure = exam({

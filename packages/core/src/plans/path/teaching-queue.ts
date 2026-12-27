@@ -30,6 +30,8 @@ export type TeachingInput = {
   mockMisses?: ReadonlyMap<string, MockMiss>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   readiness: ReadonlyMap<string, SkillReadiness>;
+  /** The subjects whose part of the score the exam's notice gives; absent when it splits none. */
+  scoredAreas?: ReadonlySet<string>;
   settings: PlanSettings;
   /** A conversation goal's situations learners talk through; absent for any other focus. */
   spokenSkillIds?: ReadonlySet<string>;
@@ -67,13 +69,34 @@ function isFocused({
  * when its only listed prerequisite is the first project.
  */
 function getStudyRounds(input: TeachingInput): Map<string, number> {
+  const firstRounds = getFirstRounds(input);
+
   // Kept prerequisites come earlier in the graph, so each one's round is already settled.
   return input.graph.skills.reduce((rounds, skill) => {
     const required = (input.prerequisites.get(skill.skillId) ?? []).filter((id) => rounds.has(id));
     const reached = Math.max(0, ...required.map((id) => rounds.get(id) ?? 0));
+    const own = skill.round - (firstRounds.get(getSkillArea(skill)) ?? 0);
 
-    return rounds.set(skill.skillId, Math.max(skill.round, reached));
+    return rounds.set(skill.skillId, Math.max(own, reached));
   }, new Map<string, number>());
+}
+
+/**
+ * Every subject an exam's notice scores, or the learner focuses, starts in the path's first round:
+ * what it builds on is all that holds it back, so one the graph drew later, such as the job's own subject that decides most
+ * of the score, doesn't wait for every other subject's basics. A test whose notice splits no score,
+ * such as a class test, keeps the graph's rounds: its areas are often steps of one subject.
+ */
+function getFirstRounds({ graph, scoredAreas, settings }: TeachingInput): Map<string, number> {
+  const early = new Set(scoredAreas && [...scoredAreas, ...settings.focusAreas]);
+  const scored = graph.skills.filter((skill) => !skill.extra && early.has(getSkillArea(skill)));
+
+  return new Map(
+    [...Map.groupBy(scored, (skill) => getSkillArea(skill))].map(([area, skills]) => [
+      area,
+      Math.min(...skills.map((skill) => skill.round)),
+    ]),
+  );
 }
 
 function rankSkills({
@@ -90,6 +113,7 @@ function rankSkills({
   const beyond = findBeyondNoticeSkillIds({
     graph: input.graph,
     prerequisites: input.prerequisites,
+    scoredAreas: input.scoredAreas,
   });
 
   const studied = input.graph.skills

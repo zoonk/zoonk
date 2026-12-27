@@ -152,16 +152,35 @@ export function orderGroups<Item extends ChapterLesson>({
 
   const needs = (item: Item) => (required.get(item) ?? []).filter((other) => !placed.has(other));
   const ready = (item: Item) => required.get(item)?.every((other) => placed.has(other));
+  const isOpen = (chapter: readonly Item[]) => chapter.every((item) => ready(item));
+
+  function findOpener(chapter: readonly Item[], seen = new Set<string>()): Item[] | undefined {
+    for (const key of new Set(chapter.flatMap((item) => needs(item)).map((item) => group(item)))) {
+      const before = seen.has(key) ? undefined : pending.get(key);
+      seen.add(key);
+
+      const opener = before && (isOpen(before) ? before : findOpener(before, seen));
+
+      if (opener) {
+        return opener;
+      }
+    }
+
+    return undefined;
+  }
 
   while (pending.size > 0) {
-    const whole = [...pending.values()].filter((chapter) => chapter.every((item) => ready(item)));
+    const chapters = [...pending.values()];
+    const whole = chapters.filter((chapter) => isOpen(chapter));
     const open = new Set(whole.flatMap(([first]) => (first ? [chapterKey(first)] : [])));
 
     const run =
       whole.length > 0
         ? takeTurn({
+            findOpener,
             preferred: opening.find((key) => open.has(key) && !opened.has(key)),
             ready: whole,
+            waiting: chapters.filter((chapter) => !whole.includes(chapter)),
           })
         : cycleRun({ group, needs, pending });
 

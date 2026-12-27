@@ -265,6 +265,7 @@ export async function loadPathInputs({
     lastStage: context.plan.lastStage,
     oldPracticeOpen,
     quickLessons,
+    scoredAreas: loaded.areaShares ? new Set(loaded.areaShares.keys()) : undefined,
     settings,
     startedItemIds: new Set(startedItemIds),
     unitCallMinutes,

@@ -7,6 +7,10 @@ function skill(skillId: string, fields: Partial<PlanGraphSkill> = {}): PlanGraph
   return { area: null, lessons: 6, name: skillId, round: 0, skillId, weight: null, ...fields };
 }
 
+function subjectSkill(skillId: string, area: string, weight: number): PlanGraphSkill {
+  return skill(skillId, { area, weight });
+}
+
 function pathInput(overrides: Partial<BuildPathInput> = {}): BuildPathInput {
   return {
     goal: { kind: "learn" },
@@ -151,6 +155,63 @@ describe(buildPath, () => {
     expect(
       buildPath(input).items.flatMap(({ kind, skillId }) => (kind === "lesson" ? [skillId] : [])),
     ).toStrictEqual(["heavy", "light", "known"]);
+  });
+
+  it("brings forward what a heavy subject waits for, so an essay starts before lighter subjects end", () => {
+    const input = pathInput({
+      goal: { kind: "exam" },
+      graph: {
+        skills: [
+          subjectSkill("read", "Languages", 3),
+          subjectSkill("grammar", "Languages", 3),
+          subjectSkill("argue", "Languages", 3),
+          subjectSkill("algebra", "Mathematics", 3),
+          subjectSkill("geometry", "Mathematics", 3),
+          subjectSkill("cells", "Science", 3),
+          subjectSkill("ecology", "Science", 3),
+          subjectSkill("essay", "Essay", 5),
+        ],
+      },
+      prerequisites: new Map([
+        ["grammar", ["read"]],
+        ["argue", ["read"]],
+        ["essay", ["read", "argue"]],
+      ]),
+    });
+
+    expect(listSkills(buildPath(input))).toStrictEqual([
+      "read",
+      "algebra",
+      "argue",
+      "cells",
+      "essay",
+      "grammar",
+      "geometry",
+      "ecology",
+    ]);
+  });
+
+  it("starts every subject the notice scores at once, one drawn late with no topics included", () => {
+    const skills = [
+      skill("constitution", { area: "Law", topics: ["Rights"], weight: 1 }),
+      skill("statutes", { area: "Law", round: 1, topics: ["Statutes"], weight: 1 }),
+      skill("english", { area: "English", round: 3, topics: [], weight: 5 }),
+    ];
+
+    const input = pathInput({
+      goal: { kind: "exam" },
+      graph: { skills },
+      prerequisites: new Map(),
+      scoredAreas: new Set(["Law", "English"]),
+    });
+
+    expect(listSkills(buildPath(input))).toStrictEqual(["english", "constitution", "statutes"]);
+
+    expect(listSkills(buildPath({ ...input, scoredAreas: undefined }))).toStrictEqual([
+      "constitution",
+      "statutes",
+      "english",
+    ]);
   });
 
   it.each([{}, { noticeDate: "2026-02-01" }])(
