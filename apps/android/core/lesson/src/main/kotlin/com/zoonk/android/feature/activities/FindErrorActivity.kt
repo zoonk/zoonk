@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -33,8 +34,10 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.PickFocusGroup
 import com.zoonk.android.ui.components.answerTone
@@ -47,7 +50,10 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val findErrorRenderer =
     ActivityRenderer(
-        badge = { null },
+        practice =
+            PracticeTool(
+                isRight = { content, answer -> answer.selectionIds == listOf((content as FindErrorContent).value.fields.errorStepId) },
+            ),
         canvas = { FindErrorActivity(it) },
         keyPick = { content, index ->
             (content as FindErrorContent)
@@ -65,12 +71,6 @@ private fun FindErrorActivity(props: ActivityProps) {
     val errorId = props.expected.selectionIds?.firstOrNull()
     val isAi = fields.author == PlayableLibraryStepActivityContentFindErrorFields.Author.AI
     ActivityCanvas(gap = 16.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            ActivityCanvasLabel(
-                stringResource(if (isAi) R.string.activities_find_error_ai_asked else R.string.activities_find_error_problem),
-            )
-            RichText(fields.problem, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-        }
         if (isAi) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
@@ -80,7 +80,7 @@ private fun FindErrorActivity(props: ActivityProps) {
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    stringResource(R.string.activities_find_error_ai_note),
+                    stringResource(R.string.activities_find_error_ai_answer),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -88,31 +88,41 @@ private fun FindErrorActivity(props: ActivityProps) {
         }
         val listLabel = stringResource(if (isAi) R.string.activities_find_error_ai_answer else R.string.activities_find_error_worked)
         PickFocusGroup { followsPick ->
-            Column(
-                Modifier.selectableGroup().then(followsPick).semantics { contentDescription = listLabel },
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                fields.steps.forEachIndexed { index, step ->
-                    val result =
-                        when {
-                            step.id == errorId -> AnswerResult.Right
-                            props.isChecked && step.id == pickedId -> AnswerResult.Wrong
-                            else -> null
-                        }
-                    StepRow(
-                        number = index + 1,
-                        text = step.text,
-                        struck = result == AnswerResult.Right,
-                        picked = step.id == pickedId,
-                        result = result,
-                        enabled = !props.isLocked,
-                        onClick = { props.onAnswerChange(if (step.id == pickedId) null else selectionAnswer(listOf(step.id))) },
-                    )
+            Box {
+                Column(
+                    Modifier.selectableGroup().then(followsPick).semantics { contentDescription = listLabel },
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    fields.steps.forEachIndexed { index, step ->
+                        val result =
+                            when {
+                                step.id == errorId -> AnswerResult.Right
+                                (props.isChecked || props.missed) && step.id == pickedId -> AnswerResult.Wrong
+                                else -> null
+                            }
+                        StepRow(
+                            number = index + 1,
+                            text = step.text,
+                            struck = result == AnswerResult.Right,
+                            picked = step.id == pickedId,
+                            result = result,
+                            enabled = !props.isLocked,
+                            onClick = { props.choose(selectionAnswer(listOf(step.id))) },
+                        )
+                    }
+                }
+                if (LocalShowsHand.current) {
+                    ToolHand(Modifier.align(Alignment.TopCenter).offset(y = HAND_TOP), HAND_WAY, isChoice = true)
                 }
             }
         }
     }
 }
+
+private val HAND_TOP = 28.dp
+
+/** Down the steps, so none stands out. */
+private val HAND_WAY = DpOffset(0.dp, 56.dp) to DpOffset(0.dp, 108.dp)
 
 @Composable
 private fun FindErrorExplain(checked: ActivityChecked) {

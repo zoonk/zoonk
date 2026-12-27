@@ -69,10 +69,8 @@ class PracticeTest {
     fun leavingTheRecordingForLaterAdvancesWithoutScoringTheTake() {
         val step = ActivityFixtures.step(PracticeFixtures.libraryVolunteers, id)
         val initial = LessonPlayerState.initial("lesson", listOf(step, checkStep("after")), 0)
-        assertTrue(initial.bridge)
-        val recording = initial.act(LessonAction.Continue)
-        assertFalse(recording.bridge)
-        val next = recording.act(LessonAction.SkipSteps(listOf(id)))
+        assertFalse(initial.bridge)
+        val next = initial.act(LessonAction.SkipSteps(listOf(id)))
         assertEquals("after", next.currentStep?.id)
         assertTrue(next.firstVerdicts.isEmpty())
         assertTrue(next.answers.isEmpty())
@@ -105,7 +103,7 @@ class PracticeTest {
     @Test
     fun newestUnsentFieldsSurviveReopeningButNeverReplaceFeedback() {
         val initial = LessonPlayerState.initial("lesson", listOf(email), 0)
-        val start = initial.act(LessonAction.Continue)
+        val start = initial.write("June", "")
         val old = requireNotNull(start.localPlace)
         val edit = start.act(LessonAction.PracticeEdit(id, "state", "partial"))
         val fresh = requireNotNull(edit.localPlace)
@@ -122,9 +120,7 @@ class PracticeTest {
     @Test
     fun restoresUnfinishedWritingAndHelpThenKeepsTheLastResult() {
         val initial = LessonPlayerState.initial("lesson", listOf(email, checkStep("after")), 0)
-        val start = initial.act(LessonAction.Continue)
-        assertTrue(initial.bridge)
-        assertFalse(start.bridge)
+        val start = initial.write("June", "")
         val mid = start.write("June sales", "").act(LessonAction.PracticeHint(id))
         val draft = requireNotNull(mid.localPlace?.draft)
         assertTrue(draft.revision > requireNotNull(start.localPlace?.draft).revision)
@@ -185,4 +181,21 @@ class PracticeTest {
         assertEquals(hit, resumed.answers[id])
         assertEquals(miss.answer, resumed.act(LessonAction.GoBack).showAttemptInView().answers[id])
     }
+
+    /** Nothing a learner tries on a tool counts against them. */
+    @Test
+    fun aMissedTryStaysOnTheToolAndTheNextTouchTakesItsVerdictAway() {
+        val tried = LessonPlayerState.initial("lesson", listOf(target), 0).tune(20.0).act(LessonAction.TryMissed(id, StepResult(false)))
+        assertEquals(LessonPhase.Playing, tried.phase)
+        assertNull(tried.shownVerdict(false, false))
+        assertTrue(tried.results.isEmpty() && tried.firstVerdicts.isEmpty() && tried.misses.isEmpty())
+        assertEquals(listOf(id), tried.queue)
+
+        val next = tried.tune(12.0)
+        assertNull(next.missedTry)
+        assertTrue(next.screen().primary!!.enabled)
+    }
+
+    private fun LessonPlayerState.tune(ohms: Double) =
+        act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("R" to ohms)))))
 }

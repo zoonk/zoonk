@@ -61,6 +61,9 @@ data class ToolResult(
 /** What the tool on screen puts in the screen's bar. */
 @Stable
 class ToolBar {
+    /** The screen this bar speaks for: until the tool on it is there, nobody knows whether the action is the tool's or the lesson's. */
+    var screen by mutableStateOf<Any?>(null)
+
     var action by mutableStateOf<ToolAction?>(null)
         internal set
 

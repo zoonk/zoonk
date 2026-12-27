@@ -2,7 +2,11 @@ package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.activities.PracticeTurn
+import com.zoonk.android.feature.activities.answersOnTouch
+import com.zoonk.android.feature.activities.checksItself
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.isHandsOn
+import com.zoonk.android.feature.activities.isShownFirst
 import com.zoonk.android.feature.activities.play.PlayWork
 import com.zoonk.android.feature.activities.play.partSegments
 import com.zoonk.android.feature.activities.play.playSet
@@ -55,11 +59,9 @@ val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
-/** Main's self-checking screens: a match board checks each pair as it's made, a drawn board each tap, and a code runner the run that prints its output. */
+/** Main's self-checking screens: a match board checks each pair as it's made, a drawn board each tap, and some tools their last move. */
 private val LessonStep.checksItself: Boolean
-    get() = isMatchBoard || isDrawnBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
-
-private const val CODE_RUNNER = "codeRunner"
+    get() = isMatchBoard || isDrawnBoard || (content as? StepContent.Activity)?.frame?.checksItself == true
 
 private fun LessonAnswer?.isReady(): Boolean =
     when (this) {
@@ -79,7 +81,10 @@ private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Completed || run is LessonRun.Refused) return null
     if (phase == LessonPhase.Feedback) return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue)
-    if (bridge) return PrimaryAction(false, PrimaryLabel.Start)
+    val tool = step.content as? StepContent.Activity
+    if (bridge) return PrimaryAction(false, if (tool?.frame?.isHandsOn == true) PrimaryLabel.Continue else PrimaryLabel.Start)
+    // Where touching is the answer, touching again is the next try: there's nothing to press first.
+    if (missedTry != null && tool?.answersOnTouch == true) return PrimaryAction(true, PrimaryLabel.Continue, enabled = false)
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (waitsForDrawing(step)) {
@@ -104,7 +109,11 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
         if (turn != null) return PrimaryAction(false, PrimaryLabel.SeeResult, enabled = !step.isRequiredPictureDrawing, turn = turn)
         return PrimaryAction(
             true,
-            if (step.exploration && !notebook) PrimaryLabel.SeeResult else PrimaryLabel.Check,
+            when {
+                step.exploration && !notebook -> PrimaryLabel.SeeResult
+                step.checksItself || (task.answersOnTouch && !notebook) -> PrimaryLabel.Continue
+                else -> PrimaryLabel.Check
+            },
             enabled = !step.isRequiredPictureDrawing && step.practiceReady(answers[step.id]),
         )
     }
@@ -168,7 +177,7 @@ private fun LessonPlayerState.segment(index: Int): TaskSegment {
     }
 }
 
-/** A practice's exercise is one segment, and a set played on an instrument one for each of its parts. */
+/** The work is one segment and its result lands on it, and a set played on an instrument one for each of its parts. */
 private fun LessonPlayerState.exerciseSegments(
     stepId: String,
     segment: TaskSegment,
@@ -182,27 +191,13 @@ private fun LessonPlayerState.exerciseSegments(
 private fun LessonPlayerState.segments(index: Int): List<TaskSegment> {
     val id = queue[index]
     val status = segment(index)
+    val task = steps[id]?.takeIf { it.practice != null }?.content as? StepContent.Activity
     return when {
-        steps[id]?.practice == null || queue.indexOf(id) != index -> {
-            listOf(status)
-        }
-
-        status == TaskSegment.Ahead -> {
-            listOf(status) + exerciseSegments(id, status) + status
-        }
-
-        status == TaskSegment.Current && bridge -> {
-            listOf(status) + exerciseSegments(id, TaskSegment.Ahead) + TaskSegment.Ahead
-        }
-
-        status == TaskSegment.Current -> {
-            listOf(TaskSegment.Done) + exerciseSegments(id, status) + TaskSegment.Ahead
-        }
-
-        else -> {
-            listOf(TaskSegment.Done) + exerciseSegments(id, status) +
-                if (index == position && phase != LessonPhase.Completed) TaskSegment.Current else TaskSegment.Done
-        }
+        task == null || queue.indexOf(id) != index -> listOf(status)
+        !task.isShownFirst -> exerciseSegments(id, status)
+        status == TaskSegment.Ahead -> listOf(status) + exerciseSegments(id, status)
+        status == TaskSegment.Current && bridge -> listOf(status) + exerciseSegments(id, TaskSegment.Ahead)
+        else -> listOf(TaskSegment.Done) + exerciseSegments(id, status)
     }
 }
 

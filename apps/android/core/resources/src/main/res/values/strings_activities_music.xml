@@ -23,6 +23,12 @@
     <string name="activities_music_no_notes">No notes yet</string>
     <string name="activities_music_on_the_keys">On the keys: %1$s</string>
     <string name="activities_music_play_sound">Play the sound</string>
+    <!-- [instrument] Plays the notes the learner put on a piano or guitar. -->
+    <string name="activities_music_play_it">Play it</string>
+    <!-- For TalkBack: tapping a note takes it out of the tune the learner is writing. -->
+    <string name="activities_music_take_out">Take out %1$s</string>
+    <!-- For TalkBack: a place in the tune with no note yet. -->
+    <string name="activities_music_empty">Empty</string>
     <string name="activities_music_legend_open">Play without pressing a fret</string>
     <string name="activities_music_legend_muted">Don’t play this string</string>
     <string name="activities_music_your_notes">Your notes</string>
@@ -104,6 +110,15 @@
     <string name="activities_music_tap_early">Tap %1$s came %2$d ms early.</string>
     <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_late">Tap %1$s came %2$d ms late.</string>
+    <!-- A tap is one beat the learner taps in a rhythm activity. The number says which one. -->
+    <string name="activities_music_tap_too_early">Tap %1$s came early. Wait a little longer before it.</string>
+    <!-- A tap is one beat the learner taps in a rhythm activity. The number says which one. -->
+    <string name="activities_music_tap_too_late">Tap %1$s came late. Go a little sooner.</string>
+    <!-- How many times a rhythm is tapped, once the learner has heard it. -->
+    <plurals name="activities_music_taps">
+        <item quantity="one">%1$d tap</item>
+        <item quantity="other">%1$d taps</item>
+    </plurals>
     <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_missed">Tap %1$s was missed.</string>
     <!-- Taps that matched none of the rhythm's steps. -->

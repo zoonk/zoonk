@@ -88,7 +88,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val mapExplorerRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { MapExplorerActivity(it) },
         explain = regionExplain,
         practice = regionPractice,

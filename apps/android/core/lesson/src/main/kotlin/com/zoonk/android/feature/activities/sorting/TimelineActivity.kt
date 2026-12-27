@@ -118,7 +118,6 @@ import com.zoonk.api.models.TutorActivityTimelineFields as TimelineFields
 
 val timelineRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { TimelineActivity(it) },
         explain = ActivityExplain { TimelineExplain(it) },
     )

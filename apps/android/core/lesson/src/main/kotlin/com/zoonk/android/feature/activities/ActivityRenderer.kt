@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.activities
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -41,6 +40,8 @@ fun hidesAskedTotal(
  * [stepId] is the step it's drawn on, for work a canvas holds past a rotation, and [navigator] takes a limit's way on.
  * [codeLanguage] is a code runner's language as the server describes it.
  * [score] is what a `play` set draws, sounds and listens for, worked out by core.
+ * [checksOnTouch] when touching one thing is the whole answer, which goes to [onComplete].
+ * [missed] while the try on screen is the one that just didn't work: the canvas marks what's wrong and stays open.
  */
 data class ActivityProps(
     val content: ActivityStepContent,
@@ -64,9 +65,19 @@ data class ActivityProps(
     val codeLanguage: CodeLanguageDescriptor? = null,
     val readings: ActivityReadings? = null,
     val score: PlayScore? = null,
+    val missed: Boolean = false,
+    val checksOnTouch: Boolean = false,
 ) {
     val isChecked: Boolean get() = phase == ActivityPhase.Checked
     val isExploring: Boolean get() = phase == ActivityPhase.Explore
+
+    /** Takes one thing touched: the whole answer where touching is one ([checksOnTouch]), otherwise a pick a second touch takes back. */
+    fun choose(next: ActivityAnswer) =
+        when {
+            checksOnTouch -> onComplete(next)
+            next == answer -> onAnswerChange(null)
+            else -> onAnswerChange(next)
+        }
 }
 
 enum class CanvasQuestion { Waiting, Editing, Ready }
@@ -78,20 +89,6 @@ val LocalCanvasQuestion = staticCompositionLocalOf<MutableState<CanvasQuestion>?
 
 @Composable
 fun rememberCanvasQuestion(screen: Any) = remember(screen) { mutableStateOf(CanvasQuestion.Waiting) }
-
-data class ActivityBadge(
-    @StringRes val label: Int,
-    @DrawableRes val icon: Int,
-)
-
-/** Main's `opensTitle`: a chip whose words open the title under it says the same thing twice, so the title says it alone. */
-fun opensTitle(
-    label: String,
-    title: String,
-): Boolean {
-    val chip = label.trim().lowercase()
-    return chip.isNotEmpty() && title.trim().lowercase().startsWith(chip)
-}
 
 /** A checked board as Explain reads it: the answer the server checked and the end state it expected. */
 data class ActivityChecked(
@@ -111,7 +108,6 @@ class ActivityExplain(
 )
 
 class ActivityRenderer(
-    val badge: (ActivityStepContent) -> ActivityBadge?,
     val canvas: @Composable (ActivityProps) -> Unit,
     val keyPick: ((ActivityStepContent, Int) -> ActivityAnswer?)? = null,
     val explain: ActivityExplain? = null,
@@ -121,10 +117,16 @@ class ActivityRenderer(
     val asksFirst: (ActivityStepContent) -> Boolean = { false },
 )
 
+/**
+ * [isRight] grades a tool whose own check has no options or number, so a try that isn't right never leaves the device. [saysMiss]
+ * when the tool says itself what a try did.
+ */
 class PracticeTool(
     val sandbox: Boolean = false,
     val solution: ((ActivityStepContent) -> ActivityAnswer?)? = null,
     val read: (StepContent.Activity, ActivityAnswer?) -> PracticeReading? = { _, _ -> null },
+    val isRight: ((ActivityStepContent, ActivityAnswer) -> Boolean)? = null,
+    val saysMiss: Boolean = false,
     val retry: (ActivityStepContent, ActivityAnswer) -> ActivityAnswer? = { _, _ -> null },
     val numeric: ((ActivityStepContent, Map<String, Double>, String?) -> Double?)? = null,
     val title: @Composable (ActivityProps) -> String? = { null },

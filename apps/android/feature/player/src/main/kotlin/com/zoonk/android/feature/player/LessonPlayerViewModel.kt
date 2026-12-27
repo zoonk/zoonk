@@ -21,6 +21,7 @@ import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.activities.isMissedTry
 import com.zoonk.android.feature.activities.savedJson
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.PendingTakeDisputes
@@ -72,6 +73,7 @@ import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepKind
+import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
@@ -984,6 +986,11 @@ class LessonPlayerViewModel(
         if (answer is LessonAnswer.Hook) {
             analytics.track(AnalyticsEvent.HookAnswered(state.lessonId))
             revealGuess(step, answer.optionId)?.let { dispatch(LessonAction.CheckResolved(step.id, it, counts = false)) }
+            return
+        }
+
+        if (step.isMissedTry(answer)) {
+            dispatch(LessonAction.TryMissed(step.id, StepResult(isCorrect = false)))
             return
         }
 

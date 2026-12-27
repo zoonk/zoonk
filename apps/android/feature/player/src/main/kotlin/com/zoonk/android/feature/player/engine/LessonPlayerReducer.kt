@@ -80,6 +80,12 @@ sealed interface LessonAction {
         val counts: Boolean,
     ) : LessonAction
 
+    /** A try on a tool that didn't work: it stays there, and nothing is sent or scored. */
+    data class TryMissed(
+        val stepId: String,
+        val result: StepResult,
+    ) : LessonAction
+
     data class CheckFailed(
         val stepId: String,
         val issue: CheckIssue? = null,
@@ -243,6 +249,14 @@ fun reduce(
             }
         }
 
+        is LessonAction.TryMissed -> {
+            if (state.phase == LessonPhase.Playing && state.currentStep?.id == action.stepId) {
+                state.copy(checkFailed = false, missedTry = action.result)
+            } else {
+                state
+            }
+        }
+
         is LessonAction.CheckFailed -> {
             state.failCheck(action)
         }
@@ -288,7 +302,9 @@ fun reduce(
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
     if (phase != LessonPhase.Playing) return this
     if (currentStep?.practice != null) {
-        if (action.stepId != currentStep?.id || bridge || answers[action.stepId] == action.answer) return this
+        if (action.stepId != currentStep?.id || bridge) return this
+        // Touching the same thing again is another try.
+        if (answers[action.stepId] == action.answer) return if (missedTry == null) this else copy(missedTry = null)
     }
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)

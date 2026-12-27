@@ -96,6 +96,26 @@ fun ActivityCanvas(
 /** Main's `p-4`; the canvas's corner is its boxes' (`ZoonkRadius.xl`) plus this, so the two curves run side by side. */
 private val CANVAS_PADDING = 16.dp
 
+/** Main's `ACTIVITY_BOX_CLASS`: a white box in the panel for something that's read or worked in. */
+@Composable
+internal fun ActivityBox(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surface,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(color)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
+}
+
 /** The canvas's color on the screen, for what has to blend into it, like a label's halo. */
 @Composable
 fun activityCanvasColor(): Color =

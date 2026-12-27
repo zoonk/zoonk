@@ -2,296 +2,350 @@ package com.zoonk.android.feature.activities.music
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
-import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.BarAction
+import com.zoonk.android.feature.activities.BarResult
+import com.zoonk.android.feature.activities.LocalShowsHand
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.ToolResult
 import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.player.drawing.ToolHand
+import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
-import com.zoonk.android.feature.player.steps.StepMenuOption
+import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields
-import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
+import kotlinx.coroutines.delay
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardFretboardContent
 
+private typealias Instruments = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments
+internal typealias KeyboardFields = PlayableLibraryStepActivityContentKeyboardFretboardFields
+
 val keyboardFretboardRenderer =
     ActivityRenderer(
-        badge = { content ->
-            if (fields(content).byEar == true) ActivityBadge(R.string.activities_music_badge_ear_training, R.drawable.ic_hearing) else null
-        },
+        practice = PracticeTool(isRight = { content, answer -> isPlayedRight(fields(content), answer) }, saysMiss = true),
         canvas = { KeyboardFretboardActivity(it) },
         explain =
             ActivityExplain({ checked ->
                 val content = (checked.content as KeyboardFretboardContent).value
                 !checked.isCorrect &&
                     NoteTarget.of(content.fields.target)?.isMelody(content.fields.start?.let(NoteTarget::of)) == false &&
-                    PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
+                    Instruments.PIANO !in content.fields.instruments &&
                     (content.check is InteractionCheckValue || content.fields.byEar == true)
             }) { KeyboardFretboardExplain(it) },
     )
 
 private fun fields(content: ActivityStepContent) = (content as KeyboardFretboardContent).value.fields
 
-/** What both boards read from the step: the answer, graded by pitch class; with a choice check the instrument is free to explore. */
-private class Board(
-    props: ActivityProps,
-    val target: NoteTarget,
-) {
-    private val content = (props.content as KeyboardFretboardContent).value
-    private val fields = content.fields
-    val isLocked = props.isLocked
-    val start = fields.start?.let(NoteTarget::of)
-    val isMelody = target.isMelody(start)
-    val byEar = fields.byEar == true
-    val showsGuitar = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
-    val showsPiano = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO in fields.instruments
-    val isInteraction = content.check is InteractionCheckValue
-    val asksByEar = !props.preview && byEar && !props.isExploring
-    val isByEarChoice = asksByEar && content.check is ChoiceCheck
-
-    val isMelodyAnswer = isInteraction && isMelody && !props.isExploring
-    private val revealsTarget = !props.isExploring && !isMelodyAnswer && (isInteraction || byEar)
-    val showsAnswer = props.isChecked && revealsTarget
-    val phase = props.phase
-
-    fun checkedPitches(played: List<Int>): List<Int> = if (showsPiano && revealsTarget) expected else played
-
-    /** Main's `keyboardHeading`: the board names what's on it, the target, the start, or the learner's own notes. */
-    fun heading(
-        shown: List<Int>,
-        isAnswering: Boolean,
-    ): NoteTarget? {
-        if (isMelodyAnswer || (byEar && isAnswering)) return null
-        if (!(isAnswering && isInteraction) && shown == expected) return target
-        return start?.takeIf { shown == it.pitches }
+/** Core's `gradeNotes`: a tune in its order, anything else by the notes it's made of. */
+private fun isPlayedRight(
+    fields: KeyboardFields,
+    answer: ActivityAnswer,
+): Boolean {
+    val target = NoteTarget.of(fields.target) ?: return true
+    val played = answer.notes?.map { MusicNotes.pitchClass(it) ?: return false } ?: return false
+    return if (target.isMelody(fields.start?.let(NoteTarget::of))) {
+        played == target.pitches
+    } else {
+        played.toSet() == target.pitches.toSet()
     }
-
-    val spell = KeyboardFretboard.spelling(listOf(target, start))
-    val expected = KeyboardFretboard.expectedPitches(props.expected, target.pitches)
-    val initialPitches =
-        if (props.preview) {
-            start?.pitches.orEmpty()
-        } else {
-            KeyboardFretboard.initialPitches(
-                props.answer,
-                isInteraction,
-                byEar,
-                start,
-                target,
-                props.isExploring,
-            )
-        }
-    val playsTarget = !props.preview && byEar && !props.cantListen
 }
 
+/** Main's keyboard and fretboard: one instrument at a time, which is the piano where the fields name both. */
 @Composable
 private fun KeyboardFretboardActivity(props: ActivityProps) {
-    val board = Board(props, NoteTarget.of(fields(props.content).target) ?: return)
+    val content = (props.content as KeyboardFretboardContent).value
+    val sound = KeyboardSound(content.fields, NoteTarget.of(content.fields.target) ?: return)
     val audio = rememberMusicAudio()
     val labels = rememberMusicLabels()
+    val isPlayed = content.check is InteractionCheckValue
+    val isPiano = Instruments.PIANO in content.fields.instruments
 
-    ActivityCanvas {
-        when {
-            board.isByEarChoice -> ByEarChoiceBoard(props, board, audio, labels)
-            board.showsPiano -> PianoBoard(props, board, audio, labels)
-            else -> GuitarOnlyBoard(props, board, audio, labels)
+    when {
+        props.preview || props.isExploring || !(isPlayed || sound.byEar) -> {
+            if (isPiano) ShownPiano(props, sound, audio, labels) else ShownGuitar(props, sound, audio, labels)
         }
-        MusicSoundNote(audio)
-    }
-    if (board.asksByEar && !props.isLocked && !props.isChecked && (props.cantListen || !audio.isUnavailable)) {
-        StepMenuOption(
-            if (props.cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
-            stringResource(if (props.cantListen) R.string.activities_music_can_listen_now else R.string.activities_music_cant_listen_now),
-        ) { props.onCantListenChange(!props.cantListen) }
+
+        !isPlayed -> {
+            ByEarChoice(props, sound, if (isPiano) MusicInstrument.Piano else MusicInstrument.Guitar, audio, labels)
+        }
+
+        isPiano -> {
+            PianoBoard(props, sound, audio, labels)
+        }
+
+        else -> {
+            GuitarBoard(props, sound, audio, labels)
+        }
     }
 }
 
-private fun MusicAudio.playTarget(
-    board: Board,
-    instrument: MusicInstrument,
+/** What the step asks for: the sound to make, and the one it starts from. */
+internal class KeyboardSound(
+    fields: KeyboardFields,
+    val target: NoteTarget,
 ) {
-    stop()
-    play(KeyboardFretboard.targetSound(board.target, board.byEar), instrument)
+    val start = fields.start?.let(NoteTarget::of)
+    val isTune = target.isMelody(start)
+    val byEar = fields.byEar == true
+    val spell = KeyboardFretboard.spelling(listOf(target, start))
+
+    /** What a set of notes is called: its chord, or its notes where it makes none. */
+    fun nameOf(
+        pitches: List<Int>,
+        labels: MusicLabels,
+    ): String? = MusicNotes.nameChord(pitches)?.let { (root, quality) -> labels.chord(root, quality) } ?: listNotes(pitches, labels)
+
+    fun listNotes(
+        pitches: List<Int>,
+        labels: MusicLabels,
+    ): String? = labels.displayList(pitches.map(spell)).takeIf { it.isNotEmpty() }
 }
 
-private fun MusicAudio.playMelody(
-    midis: List<Int>,
+/**
+ * Playing on either instrument: the learner's notes sound, and once they've rung they're checked. By ear, the sound to find comes
+ * first, and then stays beside the button that plays their own notes. [name] is what their notes made, over what to change in them.
+ */
+@Composable
+private fun PlayedNotes(
+    props: ActivityProps,
+    sound: KeyboardSound,
+    playing: PlayingState,
     instrument: MusicInstrument,
+    audio: MusicAudio,
+    sounds: List<MusicSound>,
+    answer: () -> ActivityAnswer?,
+    name: String?,
 ) {
-    stop()
-    play(KeyboardFretboard.melody(midis), instrument)
+    val readAnswer by rememberUpdatedState(answer)
+    val onComplete by rememberUpdatedState(props.onComplete)
+    val rings by rememberUpdatedState(sounds)
+    LaunchedEffect(playing.isSounding) {
+        if (!playing.isSounding) return@LaunchedEffect
+        delay(soundMillis(rings))
+        playing.isSounding = false
+        readAnswer()?.let { onComplete(it) }
+    }
+    if (props.isChecked) return
+
+    val listens = sound.byEar && !props.cantListen && !audio.isUnavailable
+    val listen = {
+        playing.hasHeard = true
+        audio.playNew(KeyboardFretboard.targetSound(sound.target, sound.byEar), instrument)
+    }
+    if (listens && !playing.hasHeard) {
+        ListenAction(onPress = listen)
+        return
+    }
+    if (listens) ListenAgain(listen)
+    BarAction(
+        stringResource(R.string.activities_music_play_it),
+        {
+            playing.isSounding = true
+            audio.playNew(sounds, instrument)
+        },
+        plays = true,
+        busy = playing.isSounding,
+        enabled = answer() != null,
+    )
+    val hint =
+        (props.content as KeyboardFretboardContent)
+            .value.practice
+            ?.hints
+            ?.lastOrNull()
+            ?.text
+    BarResult(if (props.missed) ToolResult(name?.replaceFirstChar { it.uppercase() }, hint?.let(::AnnotatedString)) else null)
+}
+
+@Stable
+private class PlayingState(
+    hasHeard: Boolean,
+    isSounding: Boolean,
+) {
+    var hasHeard by mutableStateOf(hasHeard)
+    var isSounding by mutableStateOf(isSounding)
+
+    companion object {
+        val Saver =
+            listSaver<PlayingState, Boolean>(save = { listOf(it.hasHeard, it.isSounding) }, restore = { PlayingState(it[0], it[1]) })
+    }
 }
 
 @Composable
-private fun ByEarChoiceBoard(
-    props: ActivityProps,
-    board: Board,
-    audio: MusicAudio,
-    labels: MusicLabels,
+private fun rememberPlaying(props: ActivityProps): PlayingState =
+    rememberSaveable(saver = PlayingState.Saver) { PlayingState(hasHeard = props.answer != null, isSounding = false) }
+
+internal fun MusicAudio.playNew(
+    sounds: List<MusicSound>,
+    instrument: MusicInstrument,
 ) {
-    val name =
-        when (val target = board.target) {
-            is NoteTarget.Chord -> labels.chord(target.root, target.quality)
-            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, target.notes.size, target.notes.size)
-        }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (board.playsTarget) {
-            val instrument = if (board.showsPiano) MusicInstrument.Piano else MusicInstrument.Guitar
-            MusicSoundButton(stringResource(R.string.activities_music_play_sound), { audio.playTarget(board, instrument) })
-        }
-        Box(contentAlignment = Alignment.CenterStart) {
-            SoundAsText(board, props, audio.isUnavailable, labels)
-            Text(
-                name,
-                if (props.isChecked) Modifier else Modifier.reservesRoom(),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-        }
-    }
+    stop()
+    play(sounds, instrument)
 }
 
+/** One octave to play on. Its sound is judged when the learner plays it, not while they look for it. */
 @Composable
 private fun PianoBoard(
     props: ActivityProps,
-    board: Board,
+    sound: KeyboardSound,
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    var pressed by rememberWork("pressed") { mutableStateOf(board.initialPitches) }
-    val shown = if (board.showsAnswer) board.checkedPitches(pressed) else pressed
-    val marks =
-        if (board.showsAnswer) {
-            KeyboardFretboard.checkedMarks(shown, if (board.isInteraction) pressed else shown)
-        } else {
-            KeyboardFretboard.answeringMarks(pressed, board.start?.pitches.orEmpty())
-        }
+    val target = sound.target.pitches
+    val start = sound.start?.pitches.orEmpty()
+    val playing = rememberPlaying(props)
+    var slots by rememberWork("notes") {
+        val pitches = KeyboardFretboard.initialPitches(props.answer, sound.start, sound.target)
+        mutableStateOf(if (sound.isTune) KeyboardFretboard.tuneSlots(target.size, pitches) else pitches)
+    }
+    val pressed = slots.filterNotNull()
+    val midis = pressed.map { KeyboardFretboard.KEYBOARD_FROM + it }
+    val isMarked = props.missed || props.isChecked
 
-    fun update(next: List<Int>) {
-        pressed = next
-        if (board.isMelody) audio.stop()
-        if (board.isInteraction) props.onAnswerChange(next.takeIf { it.isNotEmpty() }?.let { notesAnswer(KeyboardFretboard.notes(it)) })
+    fun answerOf(notes: List<Int?>): ActivityAnswer? =
+        notes.filterNotNull().takeIf { it.isNotEmpty() && it.size == notes.size }?.let { notesAnswer(KeyboardFretboard.notes(it)) }
+
+    fun update(next: List<Int?>) {
+        slots = next
+        props.onAnswerChange(answerOf(next))
     }
 
     fun press(midi: Int) {
-        if (board.isMelody && pressed.size >= KeyboardFretboard.MAXIMUM_NOTES) return
         val pitch = midi % MusicNotes.OCTAVE
-        val next = if (board.isMelody) pressed + pitch else KeyboardFretboard.toggle(pressed, pitch)
-        update(next)
-        if (pitch in next) audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Piano) else audio.stop()
+        if (sound.isTune || pitch !in pressed) audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Piano) else audio.stop()
+        update(if (sound.isTune) KeyboardFretboard.fillSlot(slots, pitch) else KeyboardFretboard.pressPitch(pitch, pressed, start, target))
     }
 
-    if (!props.preview) {
-        KeyboardFretboardHeader(
-            board = board,
-            played = pressed,
-            onUndo = { update(pressed.dropLast(1)) },
-            labels = labels,
-            onPlayTarget = { audio.playTarget(board, MusicInstrument.Piano) }.takeIf { board.playsTarget },
-            onHear =
-                {
-                    val midis = shown.map { KeyboardFretboard.KEYBOARD_FROM + it }
+    ActivityCanvas {
+        if (sound.isTune) {
+            TuneSlots(slots, target, isMarked, sound, labels, enabled = !props.isLocked && !props.isChecked && !playing.isSounding) {
+                update(KeyboardFretboard.emptySlot(slots, it))
+            }
+        }
+        Box {
+            PianoKeyboard(
+                label = pianoLabel(pressed.map(sound.spell), labels),
+                marks =
                     when {
-                        !board.isMelody -> {
-                            audio.play(MusicSound.together(midis, gap = KeyboardFretboard.CHORD_GAP), MusicInstrument.Piano)
+                        sound.isTune -> {
+                            emptyMap()
                         }
 
-                        board.showsAnswer || (props.isExploring && shown == board.target.pitches) -> {
-                            audio.playTarget(
-                                board,
-                                MusicInstrument.Piano,
+                        props.isChecked -> {
+                            KeyboardFretboard.checkedMarks(
+                                KeyboardFretboard.expectedPitches(props.expected, target),
+                                pressed,
                             )
                         }
 
                         else -> {
-                            audio.playMelody(midis, MusicInstrument.Piano)
+                            KeyboardFretboard.answeringMarks(pressed, start, target, props.missed)
                         }
-                    }
-                },
-        )
+                    },
+                nameOf = { labels.display(sound.spell(it)) },
+                spokenNameOf = { labels.spoken(sound.spell(it)) },
+                isPressed = if (sound.isTune) null else { midi -> midi % MusicNotes.OCTAVE in pressed },
+                onPress = if (props.isChecked) null else ({ press(it) }),
+                enabled = !props.isLocked && !playing.isSounding,
+            )
+            // Over the white keys, going to two others, so none stands out.
+            if (LocalShowsHand.current && (!sound.byEar || playing.hasHeard)) {
+                BoxWithConstraints(Modifier.matchParentSize()) {
+                    val key = maxWidth / WHITE_KEYS
+                    ToolHand(
+                        Modifier.offset(x = key / 2, y = maxHeight * HAND_DOWN),
+                        DpOffset(key * 3, 0.dp) to DpOffset(key * 5, 0.dp),
+                        isChoice = true,
+                    )
+                }
+            }
+        }
+        SoundAsText(props, sound, audio, labels)
+        MusicSoundNote(audio)
     }
-
-    PianoKeyboard(
-        label = pianoLabel(props.isChecked, pressed.map(board.spell), labels),
-        marks = marks,
-        nameOf = { labels.display(board.spell(it)) },
-        spokenNameOf = { labels.spoken(board.spell(it)) },
-        isPressed = if (board.isMelody) null else { midi -> midi % MusicNotes.OCTAVE in pressed },
-        onPress = if (props.isChecked) null else ::press,
-        enabled = !props.isLocked,
+    PlayedNotes(
+        props,
+        sound,
+        playing,
+        MusicInstrument.Piano,
+        audio,
+        if (sound.isTune) KeyboardFretboard.melody(midis) else MusicSound.together(midis, gap = KeyboardFretboard.CHORD_GAP),
+        answer = { answerOf(slots) },
+        name = if (sound.isTune) null else sound.nameOf(pressed, labels),
     )
-
-    SoundAsText(board, props, audio.isUnavailable, labels)
-    if (board.showsGuitar) {
-        GuitarMirror(
-            if (board.isMelody) shown.takeLast(1) else shown,
-            board.spell,
-            kindOf = { pitch -> marks[KeyboardFretboard.KEYBOARD_FROM + pitch] ?: NoteMarkKind.New },
-            labels = labels,
-        )
-    }
-
-    if (!props.preview && !board.byEar && KeyboardFretboard.changesOneHalfStep(board.start?.pitches.orEmpty(), board.target.pitches)) {
-        Text(
-            stringResource(R.string.activities_music_half_step),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
 }
 
+private const val WHITE_KEYS = 7
+private const val HAND_DOWN = 0.52f
+
 @Composable
-private fun pianoLabel(
-    isChecked: Boolean,
+private fun TuneSlots(
+    slots: List<Int?>,
+    target: List<Int>,
+    isMarked: Boolean,
+    sound: KeyboardSound,
+    labels: MusicLabels,
+    enabled: Boolean,
+    onRemove: (Int) -> Unit,
+) = NoteSlots(
+    slots,
+    enabled,
+    resultOf = { index ->
+        // A note is the tune's in any octave.
+        val isRight = slots[index]?.rem(MusicNotes.OCTAVE) == target.getOrNull(index)
+        if (isMarked) (if (isRight) AnswerResult.Right else AnswerResult.Wrong) else null
+    },
+    nameOf = { labels.display(sound.spell(it)) },
+    spokenNameOf = { labels.spoken(sound.spell(it)) },
+    onRemove = onRemove,
+)
+
+@Composable
+internal fun pianoLabel(
     notes: List<String>,
     labels: MusicLabels,
 ): String {
-    if (!isChecked) return stringResource(R.string.activities_music_piano_keys)
-
     val from = labels.spoken(MusicNotes.pitchClassName(KeyboardFretboard.KEYBOARD_FROM))
     val to = labels.spoken(MusicNotes.pitchClassName(KeyboardFretboard.KEYBOARD_TO))
 
@@ -302,143 +356,145 @@ private fun pianoLabel(
     }
 }
 
-private fun lastFret(midis: List<Int>): GuitarVoicing {
-    val last = midis.lastOrNull() ?: return Guitar.unplayed
-    return KeyboardFretboard.voicing(listOf(last % MusicNotes.OCTAVE), MusicNotes.midiToNote(last)) ?: Guitar.unplayed
-}
-
+/** The neck to play on. Its sound is judged when the learner plays it, not while they look for it. */
 @Composable
-private fun GuitarOnlyBoard(
+private fun GuitarBoard(
     props: ActivityProps,
-    board: Board,
+    sound: KeyboardSound,
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    val source = if (props.isExploring) board.target else board.start ?: board.target
-    val written = (source as? NoteTarget.Notes)?.notes?.takeIf { board.initialPitches.isNotEmpty() }
-    val notes = props.answer.notes ?: written
-    var melody by rememberWork("melody") {
+    val target = sound.target.pitches
+    val saved = props.answer.notes.orEmpty()
+    val playing = rememberPlaying(props)
+    var slots by rememberWork("melody") {
         mutableStateOf(
-            notes?.mapNotNull { MusicNotes.noteToMidi(it) }
-                ?: board.initialPitches.map { KeyboardFretboard.KEYBOARD_FROM + it },
+            if (sound.isTune) KeyboardFretboard.tuneSlots(target.size, saved.mapNotNull(MusicNotes::noteToMidi)) else emptyList(),
         )
     }
     var voicing by rememberWork("voicing", valid = { it.size == Guitar.unplayed.size }) {
-        mutableStateOf(
-            if (board.isMelody && props.answer.notes != null) {
-                lastFret(melody)
-            } else {
-                KeyboardFretboard.voicing(board.initialPitches, notes?.firstOrNull())
-                    ?: if (board.isMelody) lastFret(melody) else Guitar.unplayed
-            },
-        )
+        val pitches = KeyboardFretboard.initialPitches(props.answer, sound.start, sound.target)
+        val shape = KeyboardFretboard.voicing(pitches, saved.firstOrNull() ?: sound.start?.writtenNote)
+        mutableStateOf(if (sound.isTune) Guitar.unplayed else shape ?: Guitar.loose)
     }
-    var firstFret by rememberWork("firstFret") { mutableIntStateOf(KeyboardFretboard.fretWindowStart(voicing)) }
-    val played = if (board.isMelody) melody.map { it % MusicNotes.OCTAVE } else KeyboardFretboard.pitches(voicing)
+    // The neck opens where the sound can be played, so its other frets are rarely needed.
+    val neededFret =
+        remember(sound.target) {
+            val highest = KeyboardFretboard.targetSound(sound.target).maxOfOrNull { it.midi }
+            val shape = if (sound.isTune) KeyboardFretboard.fretOf(highest) else KeyboardFretboard.voicing(target, sound.target.writtenNote)
+            KeyboardFretboard.fretWindowStart(shape)
+        }
+    var firstFret by rememberSaveable { mutableIntStateOf(neededFret) }
+    val midis = if (sound.isTune) slots.filterNotNull() else KeyboardFretboard.midis(voicing)
+    val isMarked = props.missed || props.isChecked
+    val right = if (props.isChecked) KeyboardFretboard.expectedPitches(props.expected, target) else target
+    val isOpen = !props.isLocked && !props.isChecked && !playing.isSounding
 
-    fun update(next: List<Int>) {
-        audio.stop()
-        melody = next
-        if (board.isInteraction) props.onAnswerChange(next.takeIf { it.isNotEmpty() }?.let { notesAnswer(it.map(MusicNotes::midiToNote)) })
+    fun answerOf(
+        notes: List<Int>,
+        isWhole: Boolean,
+    ): ActivityAnswer? = notes.takeIf { it.isNotEmpty() && isWhole }?.let { notesAnswer(it.map(MusicNotes::midiToNote)) }
+
+    fun updateSlots(next: List<Int?>) {
+        slots = next
+        props.onAnswerChange(answerOf(next.filterNotNull(), isWhole = null !in next))
     }
 
-    fun markOf(string: Int): NoteMarkKind {
-        val fret = voicing[string]
-        if (!board.showsAnswer || !board.isInteraction || fret == null) return NoteMarkKind.New
-        return if (Guitar.noteMidi(string, fret) % MusicNotes.OCTAVE in board.expected) NoteMarkKind.Correct else NoteMarkKind.Wrong
-    }
-
-    fun change(
+    fun press(
         string: Int,
         fret: Int?,
     ) {
-        if (board.isMelody) {
-            if (fret == null || melody.size >= KeyboardFretboard.MAXIMUM_NOTES) return
-            val midi = Guitar.noteMidi(string, fret)
+        if (fret != null) audio.play(listOf(MusicSound(0.0, Guitar.noteMidi(string, fret))), MusicInstrument.Guitar)
+        if (sound.isTune) {
+            if (fret == null) return
             voicing = Guitar.unplayed.mapIndexed { index, _ -> fret.takeIf { index == string } }
-            update(melody + midi)
-            audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Guitar)
+            updateSlots(KeyboardFretboard.fillSlot(slots, Guitar.noteMidi(string, fret)))
             return
         }
         val next = voicing.mapIndexed { index, current -> if (index == string) fret else current }
         voicing = next
-
-        if (fret != null) audio.play(listOf(MusicSound(0.0, Guitar.noteMidi(string, fret))), MusicInstrument.Guitar)
-        if (board.isInteraction) {
-            val midis = KeyboardFretboard.midis(next)
-            props.onAnswerChange(midis.takeIf { it.isNotEmpty() }?.let { notesAnswer(it.map(MusicNotes::midiToNote)) })
-        }
+        props.onAnswerChange(answerOf(KeyboardFretboard.midis(next), isWhole = true))
     }
 
-    if (!props.preview) {
-        KeyboardFretboardHeader(
-            board = board,
-            played = played,
-            labels = labels,
-            onPlayTarget = { audio.playTarget(board, MusicInstrument.Guitar) }.takeIf { board.playsTarget },
-            onUndo = {
-                val next = melody.dropLast(1)
-                voicing = lastFret(next)
-                firstFret = KeyboardFretboard.fretWindowStart(voicing)
-                update(next)
-            },
-            onHear = {
-                when {
-                    !board.isMelody -> {
-                        audio.play(
-                            MusicSound.together(KeyboardFretboard.midis(voicing), gap = KeyboardFretboard.STRUM_GAP),
-                            MusicInstrument.Guitar,
-                        )
-                    }
-
-                    board.showsAnswer || (props.isExploring && played == board.target.pitches) -> {
-                        audio.playTarget(
-                            board,
-                            MusicInstrument.Guitar,
-                        )
-                    }
-
-                    else -> {
-                        audio.playMelody(melody, MusicInstrument.Guitar)
-                    }
-                }
-            },
-        )
+    // What a string shows once it was played: a try marks only what doesn't belong.
+    fun markOf(string: Int): NoteMarkKind {
+        val fret = voicing[string]
+        if (sound.isTune || !isMarked || fret == null) return NoteMarkKind.New
+        if (Guitar.noteMidi(string, fret) % MusicNotes.OCTAVE !in right) return NoteMarkKind.Wrong
+        return if (props.isChecked) NoteMarkKind.Correct else NoteMarkKind.New
     }
 
     val strings = stringResource(R.string.activities_music_guitar_strings)
-    GuitarFretboard(
-        firstFret = firstFret,
-        voicing = voicing,
-        labels = labels,
-        markOf = ::markOf,
-        spell = board.spell,
-        modifier =
-            Modifier.semantics {
-                contentDescription = strings
-                isTraversalGroup = true
-            },
-        onChange = ::change,
-        isMelody = board.isMelody,
-        enabled = !props.isLocked && !props.isChecked,
+    ActivityCanvas {
+        if (sound.isTune) {
+            TuneSlots(slots, target, isMarked, sound, labels, enabled = isOpen) { updateSlots(KeyboardFretboard.emptySlot(slots, it)) }
+        }
+        Box {
+            GuitarFretboard(
+                firstFret = firstFret,
+                voicing = voicing,
+                labels = labels,
+                markOf = { markOf(it) },
+                spell = sound.spell,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = strings
+                        isTraversalGroup = true
+                    },
+                onChange = { string, fret -> press(string, fret) },
+                isMelody = sound.isTune,
+                enabled = isOpen,
+            )
+            // Over the first fret, going to two others, so no place stands out.
+            if (LocalShowsHand.current && (!sound.byEar || playing.hasHeard)) {
+                BoxWithConstraints(Modifier.matchParentSize()) {
+                    val fret = maxWidth / HAND_FRETS
+                    ToolHand(Modifier.offset(x = fret * 2, y = 28.dp), DpOffset(fret, 96.dp) to DpOffset(fret * 2, 192.dp), isChoice = true)
+                }
+            }
+        }
+        // For a sound past the first frets, the only one that needs the rest of the neck.
+        if (neededFret > 1) FretWindow(firstFret, enabled = isOpen) { firstFret = it }
+        SoundAsText(props, sound, audio, labels)
+        MusicSoundNote(audio)
+    }
+    PlayedNotes(
+        props,
+        sound,
+        playing,
+        MusicInstrument.Guitar,
+        audio,
+        if (sound.isTune) KeyboardFretboard.melody(midis) else MusicSound.together(midis, gap = KeyboardFretboard.STRUM_GAP),
+        answer = { answerOf(midis, isWhole = !sound.isTune || midis.size == slots.size) },
+        name = if (sound.isTune) null else sound.nameOf(KeyboardFretboard.pitches(voicing), labels),
     )
-
-    SoundAsText(board, props, audio.isUnavailable, labels)
-    FretWindow(firstFret, enabled = !props.isLocked && !props.isChecked) { firstFret = it }
 }
+
+private const val HAND_FRETS = 6
 
 /** Main's `KeyboardFretboardExplain`: a hand shape that plays the answer, for a neck that keeps the learner's own notes on it. */
 @Composable
 private fun KeyboardFretboardExplain(checked: ActivityChecked) {
-    val target = NoteTarget.of(fields(checked.content).target) ?: return
-    val start = fields(checked.content).start?.let(NoteTarget::of)
-    GuitarMirror(
-        KeyboardFretboard.expectedPitches(checked.expected, target.pitches),
-        KeyboardFretboard.spelling(listOf(target, start)),
-        kindOf = { NoteMarkKind.Correct },
-        labels = rememberMusicLabels(),
-        caption = stringResource(R.string.activities_music_answer_on_guitar),
-    )
+    val sound = KeyboardSound(fields(checked.content), NoteTarget.of(fields(checked.content).target) ?: return)
+    val voicing = KeyboardFretboard.voicing(KeyboardFretboard.expectedPitches(checked.expected, sound.target.pitches))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ActivityCanvasLabel(stringResource(R.string.activities_music_answer_on_guitar))
+        if (voicing == null) {
+            Text(
+                stringResource(R.string.activities_music_no_hand_shape),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        } else {
+            GuitarFretboard(
+                firstFret = KeyboardFretboard.fretWindowStart(voicing),
+                voicing = voicing,
+                labels = rememberMusicLabels(),
+                markOf = { NoteMarkKind.Correct },
+                spell = sound.spell,
+            )
+        }
+    }
 }
 
 @Composable
@@ -465,171 +521,6 @@ private fun FretWindow(
             OutlinedIconButton(onClick = { onMove(firstFret + 1) }, enabled = enabled && firstFret < Guitar.HIGHEST_WINDOW) {
                 Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = higher)
             }
-        }
-    }
-}
-
-/** Found by ear, the target isn't named until it's answered. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun KeyboardFretboardHeader(
-    board: Board,
-    played: List<Int>,
-    labels: MusicLabels,
-    onPlayTarget: (() -> Unit)?,
-    onHear: () -> Unit,
-    onUndo: () -> Unit,
-) {
-    val checked = board.phase == ActivityPhase.Checked
-    val answer = board.checkedPitches(played)
-    val shown = if (checked) answer else played
-
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box {
-            if (board.phase != ActivityPhase.Explore) {
-                NoteReadout(board.heading(played, isAnswering = true), played.map(board.spell), labels, visible = !checked)
-            }
-            NoteReadout(
-                board.heading(answer, isAnswering = false),
-                answer.map(board.spell),
-                labels,
-                visible = board.phase != ActivityPhase.Answering,
-                correction = board.expected.takeIf { checked && board.isMelodyAnswer },
-            )
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            onPlayTarget?.takeIf { board.asksByEar }?.let { MusicSoundButton(stringResource(R.string.activities_music_play_sound), it) }
-            MusicSoundButton(
-                stringResource(
-                    if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_play_sound,
-                ),
-                onHear,
-                enabled = shown.isNotEmpty() && !(board.asksByEar && checked && !board.isMelody),
-            )
-            if (board.isMelody) {
-                OutlinedIconButton(
-                    onClick = onUndo,
-                    enabled = played.isNotEmpty() && !board.isLocked,
-                    modifier = Modifier.fillMaxRowHeight().then(if (checked) Modifier.reservesRoom() else Modifier),
-                ) {
-                    Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.activities_sorting_undo))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NoteReadout(
-    heading: NoteTarget?,
-    notes: List<String>,
-    labels: MusicLabels,
-    visible: Boolean,
-    correction: List<Int>? = null,
-) {
-    val title =
-        when (heading) {
-            null -> stringResource(R.string.activities_music_your_notes)
-            is NoteTarget.Chord -> labels.chord(heading.root, heading.quality)
-            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, heading.notes.size, heading.notes.size)
-        }
-    val noNotes = stringResource(R.string.activities_music_no_notes)
-    val spoken = if (notes.isEmpty()) noNotes else stringResource(R.string.activities_music_on_the_keys, labels.spokenList(notes))
-
-    val wrong = SpanStyle(color = MaterialTheme.colorScheme.error, textDecoration = TextDecoration.Underline)
-    val line =
-        buildAnnotatedString {
-            if (notes.isEmpty()) append(noNotes)
-            notes.forEachIndexed { index, note ->
-                if (index > 0) append(", ")
-                val name = labels.display(note)
-                if (correction != null && correction.getOrNull(index) != MusicNotes.pitchClass(note)) {
-                    withStyle(wrong) { append(name) }
-                } else {
-                    append(name)
-                }
-            }
-        }
-
-    Column(if (visible) Modifier else Modifier.reservesRoom(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-        Text(
-            line,
-            Modifier.semantics {
-                contentDescription = spoken
-                liveRegion = LiveRegionMode.Polite
-            },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-private fun SoundAsText(
-    board: Board,
-    props: ActivityProps,
-    isSoundUnavailable: Boolean,
-    labels: MusicLabels,
-) {
-    if (!board.asksByEar || !(props.cantListen || isSoundUnavailable)) return
-    val spoken = stringResource(R.string.activities_music_sound_notes, labels.spokenList(board.target.spelling))
-    val modifier = if (props.isChecked) Modifier.reservesRoom() else Modifier
-    Text(
-        stringResource(R.string.activities_music_sound_notes, labels.displayList(board.target.spelling)),
-        modifier.semantics {
-            contentDescription = spoken
-            liveRegion = LiveRegionMode.Polite
-        },
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-@Composable
-private fun GuitarMirror(
-    pitches: List<Int>,
-    spell: (Int) -> String,
-    kindOf: (Int) -> NoteMarkKind,
-    labels: MusicLabels,
-    caption: String? = null,
-) {
-    if (pitches.isEmpty()) return
-
-    val voicing = KeyboardFretboard.voicing(pitches)
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (caption != null) {
-            ActivityCanvasLabel(caption)
-        } else {
-            HorizontalDivider(Modifier.padding(bottom = 4.dp))
-            val chord = MusicNotes.nameChord(pitches) != null
-            Box {
-                ActivityCanvasLabel(
-                    stringResource(R.string.activities_music_same_notes_guitar),
-                    if (chord) Modifier.reservesRoom() else Modifier,
-                )
-                ActivityCanvasLabel(
-                    stringResource(R.string.activities_music_same_chord_guitar),
-                    if (chord) Modifier else Modifier.reservesRoom(),
-                )
-            }
-        }
-        if (voicing == null) {
-            Text(
-                stringResource(R.string.activities_music_no_hand_shape),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        } else {
-            GuitarFretboard(
-                firstFret = KeyboardFretboard.fretWindowStart(voicing),
-                voicing = voicing,
-                labels = labels,
-                markOf = { string ->
-                    voicing[string]?.let { kindOf(Guitar.noteMidi(string, it) % MusicNotes.OCTAVE) } ?: NoteMarkKind.New
-                },
-                spell = spell,
-            )
         }
     }
 }

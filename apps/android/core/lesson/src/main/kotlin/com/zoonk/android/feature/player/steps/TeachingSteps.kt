@@ -1015,7 +1015,7 @@ data class ChoiceOption(
 
 /**
  * Options picked by a tap or a number key; tapping a pick again clears it. Once checked, every option
- * stays where it was, the right one and a wrong pick marked. [columns] lays them out as a grid, as picture options are, each a [stacked] card whose number
+ * stays where it was, the right one and a wrong pick marked. [missedId] is the one just tried that isn't right, while the others are still open. [columns] lays them out as a grid, as picture options are, each a [stacked] card whose number
  * and mark take its picture's top corners, since a picture has no line of words to sit on.
  */
 @Composable
@@ -1030,6 +1030,7 @@ fun ChoiceOptions(
     columns: Int = 1,
     stacked: Boolean = false,
     label: String = stringResource(R.string.player_answer_options),
+    missedId: String? = null,
     optionReadingContent: (@Composable (ChoiceOption) -> Unit)? = null,
     onReadingOverflow: (() -> Unit)? = null,
     optionContent: (@Composable (ChoiceOption) -> Unit)? = null,
@@ -1039,6 +1040,7 @@ fun ChoiceOptions(
             val picked = selectedId == option.id
             val result =
                 when {
+                    option.id == missedId -> AnswerResult.Wrong
                     !isChecked -> null
                     picked && (pickedCorrect ?: option.isCorrect) -> AnswerResult.Right
                     !picked && pickedCorrect != true && option.isCorrect -> AnswerResult.Right
@@ -1068,7 +1070,7 @@ fun ChoiceOptions(
             label = label,
             result = { shown[it].result },
             optionModifier = { optionModifier(shown[it]) },
-            onPick = { index -> onSelect(shown[index].takeUnless { it.picked }?.option?.id) },
+            onPick = { index -> onSelect(shown[index].takeUnless { it.picked && missedId == null }?.option?.id) },
         )
         return
     }

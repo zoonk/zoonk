@@ -34,7 +34,7 @@ internal fun ActivityExpected?.workedAnswer(task: StepContent.Activity): Activit
         }
 
         is ActivityExpectedAnswer.ActivityExpectedRhythmValue -> {
-            return rhythmAnswer(expected.value.tapTimesMs, null)
+            return rhythmAnswer(expected.value.tapTimesMs)
         }
 
         is ActivityExpectedAnswer.ActivityExpectedTimelineValue -> {

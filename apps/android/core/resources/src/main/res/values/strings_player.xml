@@ -209,4 +209,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_sketch_yours">Your drawing</string>
     <string name="player_decrease">Decrease %1$s</string>
     <string name="player_increase">Increase %1$s</string>
+    <!-- Over what works well in a text the learner wrote or said. -->
+    <string name="player_this_works">This works</string>
+    <!-- Over the one thing to improve in a text the learner wrote or said. -->
+    <string name="player_one_thing_to_change">One thing to change</string>
 </resources>

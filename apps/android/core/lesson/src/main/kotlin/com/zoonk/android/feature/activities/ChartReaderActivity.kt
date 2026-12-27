@@ -38,7 +38,6 @@ private typealias ChartFields = PlayableLibraryStepActivityContentChartReaderFie
 
 val chartReaderRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { ChartReaderActivity(it) },
     )
 

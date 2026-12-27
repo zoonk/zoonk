@@ -43,7 +43,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
@@ -69,7 +68,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPa
 
 val codeTracerRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_code_badge_step_through, R.drawable.ic_footprint) },
         canvas = { CodeTracerActivity(it) },
         explain = ActivityExplain({ !it.isCorrect }) { CodeTracerExplain(it) },
     )

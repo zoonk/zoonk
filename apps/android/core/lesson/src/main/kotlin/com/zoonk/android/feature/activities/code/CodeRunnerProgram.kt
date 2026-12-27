@@ -28,70 +28,6 @@ internal fun String.withoutLastLineEnding(): String =
         else -> this
     }
 
-internal data class OutputDifference(
-    val actual: IntRange?,
-    val expected: IntRange?,
-)
-
-private data class OutputLine(
-    val text: String,
-    val offset: Int,
-) {
-    fun range(
-        start: Int,
-        end: Int,
-    ): IntRange? = if (end > start) offset + start until offset + end else null
-}
-
-private val OUTPUT_LINE_END = Regex("\r\n|[\r\n]")
-
-private fun displayedLines(output: String): List<OutputLine> {
-    val text = output.jsTrim()
-    if (text.isEmpty()) return emptyList()
-    val offset = output.indexOf(text)
-
-    return buildList {
-        var start = 0
-        for (end in OUTPUT_LINE_END.findAll(text)) {
-            add(OutputLine(text.substring(start, end.range.first).trimEnd(' ', '\t'), offset + start))
-            start = end.range.last + 1
-        }
-        add(OutputLine(text.substring(start), offset + start))
-    }
-}
-
-internal fun firstOutputDifference(
-    output: String,
-    expected: String,
-): OutputDifference? {
-    val actualRows = displayedLines(output)
-    if (actualRows.isEmpty()) return null
-    val expectedRows = displayedLines(expected)
-    val row =
-        (0 until maxOf(actualRows.size, expectedRows.size)).firstOrNull {
-            actualRows.getOrNull(it)?.text != expectedRows.getOrNull(it)?.text
-        } ?: return null
-    val actual = actualRows.getOrNull(row) ?: OutputLine("", 0)
-    val target = expectedRows.getOrNull(row) ?: OutputLine("", 0)
-    var start = 0
-    while (start < minOf(actual.text.length, target.text.length)) {
-        val point = actual.text.codePointAt(start)
-        if (point != target.text.codePointAt(start)) break
-        start += Character.charCount(point)
-    }
-    var actualEnd = actual.text.length
-    var targetEnd = target.text.length
-    while (actualEnd > start && targetEnd > start) {
-        val point = actual.text.codePointBefore(actualEnd)
-        if (point != target.text.codePointBefore(targetEnd)) break
-        val size = Character.charCount(point)
-        actualEnd -= size
-        targetEnd -= size
-    }
-
-    return OutputDifference(actual.range(start, actualEnd), target.range(start, targetEnd))
-}
-
 private fun outputLines(text: String): List<String> = normalizeProgramOutput(text).takeIf { it.isNotEmpty() }?.split("\n").orEmpty()
 
 internal fun matchingLines(
@@ -214,23 +150,6 @@ data class RunSource(
 
 /** A run counts only for the code and input it ran, so either one changing makes it stale. */
 internal fun runKey(source: RunSource): String = sandboxJson.encodeToString(RunSource.serializer(), source)
-
-/** Core's `MAX_INPUT_LINES` and `MAX_INPUT_LINE_LENGTH`: the most input a run may send. */
-internal const val MAX_INPUT_LINES = 100
-internal const val MAX_INPUT_LINE_LENGTH = 1000
-
-/**
- * The input field holds one line per row, cut to what a run may send, so an activity that reads nothing has no lines at
- * all. Blank rows at the end, such as a Return pressed after the last line, leave the activity's own lines.
- */
-internal fun inputLines(
-    text: String,
-    activityInput: List<String>,
-): List<String> {
-    if (activityInput.isEmpty()) return activityInput
-    val lines = text.split("\n").take(MAX_INPUT_LINES).map { it.take(MAX_INPUT_LINE_LENGTH) }
-    return if (lines.dropLastWhile(String::isEmpty) == activityInput.dropLastWhile(String::isEmpty)) activityInput else lines
-}
 
 private const val WORD = "A-Za-z0-9_"
 

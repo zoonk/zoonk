@@ -56,6 +56,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -80,6 +81,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -89,9 +91,17 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.activities.LocalCanvasQuestion
+import com.zoonk.android.feature.activities.LocalToolBar
+import com.zoonk.android.feature.activities.ToolBar
+import com.zoonk.android.feature.activities.ToolButton
+import com.zoonk.android.feature.activities.ToolResult
+import com.zoonk.android.feature.activities.ToolVerdict
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.isHandsOn
+import com.zoonk.android.feature.activities.missLine
 import com.zoonk.android.feature.activities.play.playSet
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
+import com.zoonk.android.feature.activities.saysMiss
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
@@ -130,6 +140,7 @@ import com.zoonk.android.feature.player.language.PromptAudioEffect
 import com.zoonk.android.feature.player.language.promptAudioUrl
 import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.BoardTaps
@@ -190,6 +201,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.RevealPage
+import com.zoonk.android.ui.components.TakeTaskBarKey
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
@@ -241,7 +253,7 @@ interface LessonPlayerExits {
  * column toward the split, so on a very wide window the pages still meet there.
  */
 @Composable
-private fun StepColumn(
+internal fun StepColumn(
     modifier: Modifier,
     spacing: Dp = COLUMN_SPACING,
     align: Alignment.Horizontal = Alignment.CenterHorizontally,
@@ -344,6 +356,8 @@ fun LessonPlayer(
 
                 override fun takeNumberKeys(keys: ((Int) -> Boolean)?) = stepKeys.takeNumbers(keys)
 
+                override fun check() = viewModel.check()
+
                 override fun runPrimary() {
                     val screen = viewModel.state.value?.screen() ?: return
                     val primary = screen.primary?.takeIf { it.enabled } ?: return
@@ -386,6 +400,8 @@ fun LessonPlayer(
         }
     val primaryFocus = remember { FocusRequester() }
     val barKeys = remember { TaskBarKeys() }
+    val toolBar = remember { ToolBar() }
+    val toolScreen = state?.let { it.currentStep?.id to it.bridge }
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
     // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
     val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
@@ -545,6 +561,14 @@ fun LessonPlayer(
                     deferred?.runId,
                     backEnabled = screen?.canGoBack == true,
                     ask = askButton,
+                    progress = if (deferred == null && screen != null) ({ Segments(screen.segments, state) }) else null,
+                    menu = { item ->
+                        if (viewModel.hasUnsent) UnsavedAnswers()
+                        if (deferred == null) {
+                            bookmark?.invoke()
+                            ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, item)
+                        }
+                    },
                 ) { reviewed = true }
             }
             return@SpreadScreen
@@ -559,6 +583,7 @@ fun LessonPlayer(
             }
             return@SpreadScreen
         }
+        val tried = state?.let { triedResult(it, toolBar) }
         val feedback =
             if (sketch != null && state?.phase == LessonPhase.Feedback && shownStep != null) {
                 val reading = state.results[shownStep.id]?.readings as? com.zoonk.api.models.ActivityReadings.SketchReadingsValue
@@ -630,6 +655,8 @@ fun LessonPlayer(
                                     language.prompt,
                                     primaryFocus,
                                     drawnPlay = drawnPlay.value,
+                                    toolBar = toolBar,
+                                    waitsForTool = screen.step?.hasTool == true && toolBar.screen != toolScreen,
                                     onBack = { viewModel.dispatch(LessonAction.GoBack) },
                                     ask = askButton,
                                 )
@@ -645,32 +672,33 @@ fun LessonPlayer(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                feedback?.band(askButton, actions::runPrimary) ?: drawnBand(drawnPlay.value, shown) ?: shown?.let { verdict ->
-                    {
-                        val prompt = language.prompt
-                        val exercise = verdict.step.content as? StepContent.Language
-                        LessonVerdict(
-                            shown = verdict,
-                            listenAgain =
-                                verdict.fixing && prompt != null && prompt.state !is SpeechState.Failed &&
-                                    exercise != null && promptAudioUrl(exercise, viewModel.cantListen) != null,
-                            visibleAnswer = visibleAnswer.value,
-                            next = resultNext(state, verdict.step.id, verdict.result),
-                            hyperdriveStreak = screen?.hyperdriveStreak,
-                            language = lesson.language,
-                            onExplain = if (explains) openExplain else null,
-                            explainFocus = explainRow,
-                            dispute = viewModel.disputeFor(verdict.step.id),
-                            onDispute = viewModel::disputeTake,
-                            onSendRecording = viewModel::sendTakeRecording,
-                        )
-                    }
-                },
+                feedback?.band(askButton, actions::runPrimary) ?: drawnBand(drawnPlay.value, shown) ?: toolBand(tried)
+                    ?: shown?.let { verdict ->
+                        {
+                            val prompt = language.prompt
+                            val exercise = verdict.step.content as? StepContent.Language
+                            LessonVerdict(
+                                shown = verdict,
+                                listenAgain =
+                                    verdict.fixing && prompt != null && prompt.state !is SpeechState.Failed &&
+                                        exercise != null && promptAudioUrl(exercise, viewModel.cantListen) != null,
+                                visibleAnswer = visibleAnswer.value,
+                                next = resultNext(state, verdict.step.id, verdict.result),
+                                hyperdriveStreak = screen?.hyperdriveStreak,
+                                language = lesson.language,
+                                onExplain = if (explains) openExplain else null,
+                                explainFocus = explainRow,
+                                dispute = viewModel.disputeFor(verdict.step.id),
+                                onDispute = viewModel::disputeTake,
+                                onSendRecording = viewModel::sendTakeRecording,
+                            )
+                        }
+                    },
             barTone =
                 feedback?.verdict?.tone ?: drawnPlay.value
                     ?.play
                     ?.result
-                    ?.tone ?: shown?.let { if (it.step.isDrawnBoard) FeedbackTone.Right else it.tone },
+                    ?.tone ?: tried?.tone ?: shown?.let { if (it.step.isDrawnBoard) FeedbackTone.Right else it.tone },
             barArrives = state?.reviewing == false && drawnPlay.value?.play?.turn != 0,
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).onLessonInput(viewModel::act)) {
@@ -692,10 +720,12 @@ fun LessonPlayer(
                         LocalPrimaryFocus provides primaryFocus,
                         LocalBuddyLook provides tutor.identity.look,
                         LocalDrawnPlay provides drawnPlay.value,
+                        LocalToolBar provides toolBar,
                         LocalOptionKeys provides true,
                         LocalStepMenuItem provides stepMenuItem,
                         LocalVisibleAnswer provides visibleAnswer,
                     ) {
+                        SideEffect { toolBar.screen = toolScreen }
                         Content(
                             state,
                             screen,
@@ -983,7 +1013,7 @@ private fun Content(
                         barHeight,
                         arriving =
                             !state.reviewing && !checkedBoard && !revealed &&
-                                (state.phase == LessonPhase.Feedback || state.missedTry != null) &&
+                                (state.phase == LessonPhase.Feedback || state.missedTry != null || LocalToolBar.current?.result != null) &&
                                 !state.shownStep(step, actions.cantTalk, actions.cantListen).hasWordBank,
                     )
 
@@ -1220,6 +1250,8 @@ private fun ActionBar(
     primaryFocus: FocusRequester,
     onBack: () -> Unit,
     drawnPlay: DrawnPlayState? = null,
+    toolBar: ToolBar? = null,
+    waitsForTool: Boolean = false,
     backEnabled: Boolean = screen.canGoBack,
     onPrimary: () -> Unit = actions::runPrimary,
     ask: @Composable () -> Unit,
@@ -1232,7 +1264,7 @@ private fun ActionBar(
     // The bar's sound and Record take P and Enter from the frame while they show.
     CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
         LessonStepActions(onBack, backEnabled, ask) { width ->
-            if (step?.practice != null && state.phase == LessonPhase.Feedback) {
+            if (step?.triesAgain == true && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
             } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
                 val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
@@ -1251,21 +1283,56 @@ private fun ActionBar(
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
             }
             if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
-            if (records && step != null) {
+            val tool = toolBar?.takeIf { state.phase == LessonPhase.Playing }
+            tool?.side?.invoke()
+            val action = tool?.action
+            if (action != null) {
+                TakeTaskBarKey(TaskBarKey.Main, { if (action.enabled && !action.busy) action.press() })
+                ToolButton(action, width.focusMoveTarget(primaryFocus), trailingIcon = if (barKeys != null) enterHint() else null)
+            } else if (records && step != null) {
                 SpokenRecordAction(step, actions, width.focusMoveTarget(primaryFocus))
             } else {
                 Button(
                     busy = primary.busy,
-                    onClick = onPrimary,
+                    onClick = { if (!waitsForTool) onPrimary() },
                     modifier = width.focusMoveTarget(primaryFocus).pointedAt(drawnPlay?.points ?: 0),
-                    enabled = primary.enabled && (primary.words == null || drawnPlay?.play?.isBusy != true),
+                    enabled = waitsForTool || (primary.enabled && (primary.words == null || drawnPlay?.play?.isBusy != true)),
                     leadingIcon = if (primary.words == null) null else ({ ButtonIcon(R.drawable.ic_play_arrow) }),
-                    trailingIcon = if (barKeys != null && primary.words == null) enterHint() else null,
-                ) { Text(primary.words ?: stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
+                    trailingIcon = if (barKeys != null && primary.words == null && !waitsForTool) enterHint() else null,
+                ) {
+                    Text(
+                        primary.words ?: stringResource(primary.turn?.label ?: primary.label.actionLabel()),
+                        // The tool's own words come a frame later, so the lesson's never flash in their place.
+                        Modifier.alpha(if (waitsForTool) 0f else 1f),
+                    )
+                }
             }
         }
     }
 }
+
+/** An answer with no right or wrong, or one graded on a tool nobody tries on, can be done again; a try on the others already was. */
+private val LessonStep.triesAgain: Boolean
+    get() = practice != null && (content as? StepContent.Activity)?.let { !it.frame.isHandsOn || it.frame.template in DONE_AGAIN } == true
+
+private val LessonStep.hasTool: Boolean get() = (content as? StepContent.Activity)?.frame?.isHandsOn == true
+
+private val DONE_AGAIN = setOf("shortWriting", "sketch", "speak")
+
+/** What a tool says its try did, or the wrong option's reason or the last hint where it says nothing itself. */
+private fun triedResult(
+    state: LessonPlayerState,
+    toolBar: ToolBar,
+): ToolResult? {
+    toolBar.result?.let { return it }
+    if (state.phase != LessonPhase.Playing) return null
+    val step = state.currentStep?.takeIf { state.missedTry != null } ?: return null
+    val task = step.content as? StepContent.Activity ?: return null
+    if (!task.frame.isHandsOn || task.saysMiss) return null
+    return ToolResult(line = step.missLine(state.answers[step.id])?.let(::AnnotatedString))
+}
+
+private fun toolBand(result: ToolResult?): (@Composable () -> Unit)? = result?.let { { ToolVerdict(it) } }
 
 /** What a drawn screen says in the bar, in place of an answer's verdict; null on any other. */
 private fun drawnBand(

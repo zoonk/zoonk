@@ -240,8 +240,8 @@ private fun Key(
                     )
                 }
 
-                // In a mark's box, so the name stays where it is when a check marks its key.
-                key.midi % MusicNotes.OCTAVE == 0 -> {
+                // In a mark's box, so the name stays where it is when a mark lands on its key.
+                !key.isBlack -> {
                     Box(
                         Modifier.size(
                             min(

@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.controls
+import com.zoonk.android.feature.activities.isShownFirst
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.usesControls
 import com.zoonk.android.feature.player.model.ActivityAnswer
@@ -22,7 +23,8 @@ val LessonPlayerState.practiceRound get() = if (queue.indexOf(currentStep?.id) =
 
 val LessonPlayerState.bridge: Boolean get() {
     val step = currentStep ?: return false
-    return step.practice != null && !notebook && original == null && phase == LessonPhase.Playing &&
+    val task = step.content as? StepContent.Activity ?: return false
+    return step.practice != null && task.isShownFirst && !notebook && original == null && phase == LessonPhase.Playing &&
         practiceRound == 0L && step.id !in startedPractices
 }
 

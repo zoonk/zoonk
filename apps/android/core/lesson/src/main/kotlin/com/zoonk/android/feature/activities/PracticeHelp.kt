@@ -54,10 +54,10 @@ import kotlin.time.Duration.Companion.nanoseconds
 internal class PracticeHelp(
     val personal: Boolean,
     val hint: String?,
+    /** Nothing offers help until the learner tried or stopped: before that it's one more thing to read. */
+    val isStuck: Boolean,
     val progress: (Int, Boolean) -> Unit,
-) {
-    var runHint by mutableStateOf<String?>(null)
-}
+)
 
 @Composable
 internal fun PracticeProgress(
@@ -83,6 +83,10 @@ internal fun rememberPracticeHelp(
     val currentActions by rememberUpdatedState(actions)
     val active by rememberUpdatedState(enabled)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var failed by rememberSaveable(step.id, state.round(step.id)) { mutableStateOf(false) }
+    val missed = state.missedTry != null
+    LaunchedEffect(missed) { if (missed) failed = true }
+    val isStuck = failed || missed || shown > 0
     var best by rememberSaveable(step.id, state.round(step.id)) { mutableDoubleStateOf(task.distance(null)) }
     val distance = task.distance((state.answers[step.id] as? LessonAnswer.Activity)?.answer)
     LaunchedEffect(distance) { if (enabled && distance < best) best = distance }
@@ -105,10 +109,10 @@ internal fun rememberPracticeHelp(
                 ?.practice
                 ?.sandbox == true && LocalExerciseHelp.current?.hints != null
     val hint = practice.hints.getOrNull(shown - 1)?.text
-    return remember(step.id, state.round(step.id), personal, hint) {
-        PracticeHelp(personal, hint) { count, failed ->
+    return remember(step.id, state.round(step.id), personal, hint, isStuck) {
+        PracticeHelp(personal, hint, isStuck) { count, miss ->
             if (active && count > 0 && -count.toDouble() < best) best = -count.toDouble()
-            if (active && failed) currentActions.hint(step.id)
+            if (miss) failed = true
         }
     }
 }
@@ -122,7 +126,7 @@ internal fun PracticeHints(
     val step = state.currentStep ?: return
     val practice = step.practice ?: return
     val shown = state.revealed[step.id] ?: 0
-    val hint = if (shown == 1) help.runHint ?: help.hint else help.hint
+    val hint = help.hint
     val solution = shown >= practice.hints.size
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!solution || (step.content as? StepContent.Activity)?.offersSolution == true) {
@@ -130,7 +134,7 @@ internal fun PracticeHints(
                 onClick = {
                     if (solution) {
                         actions.select(LessonAnswer.Activity(revealedAnswer()))
-                        actions.runPrimary()
+                        actions.check()
                     } else {
                         actions.hint(step.id)
                     }
@@ -148,7 +152,7 @@ internal fun PracticeHints(
 }
 
 @Composable
-internal fun PracticeHintRow(hint: String) {
+fun PracticeHintRow(hint: String) {
     Row(
         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(10.dp),

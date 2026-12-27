@@ -40,7 +40,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val matchPairsRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { MatchPairsActivity(it) },
         explain = ActivityExplain({ !it.isCorrect }) { MatchPairsMisses(it.content as MatchPairsContent, it.answer) },
     )

@@ -114,6 +114,8 @@ fun LessonPlayerState.shownVerdict(
 ): ShownVerdict? {
     val step = currentStep ?: return null
     if (phase == LessonPhase.Completed) return null
+    // A tool says what its own try did.
+    if (missedTry != null && step.practice != null) return null
     val result = missedTry ?: results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
     if (step.practice != null && !result.checked) return null
     val shown = shownStep(step, cantTalk, cantListen)

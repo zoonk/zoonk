@@ -98,6 +98,9 @@ interface StepActions {
     /** The action bar's main action, for a field's Enter key. */
     fun runPrimary()
 
+    /** Checks the answer on screen, for a tool whose last move is the answer while the bar's main action is its own. */
+    fun check() = runPrimary()
+
     fun dontKnow(stepId: String)
 
     fun explainFirst()

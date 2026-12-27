@@ -4,16 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -74,6 +73,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.BarAction
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
 import com.zoonk.android.ui.code.CodeScanner
@@ -89,14 +89,10 @@ import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberWrapHang
 import com.zoonk.android.ui.code.styledCodeLine
 import com.zoonk.android.ui.code.wrapMarks
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.KeepTypedWords
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.SecondaryButton
-import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.GeistMono
@@ -251,7 +247,7 @@ internal fun CodeEditor(
                 .toDp() + 6.dp
         }
     var layout by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
-    Box(modifier.fillMaxWidth().codeField(colors, focused)) {
+    Box(modifier.fillMaxWidth().codeField(colors, focused && !readOnly)) {
         KeepTypedWords(codeKeyboard) {
             BasicTextField(
                 state = state,
@@ -326,35 +322,30 @@ fun TextFieldState.insertSnippet(snippet: CodeSnippet) {
     }
 }
 
+/** Words and symbols that are hard to type on a phone, each one press away and all in sight. Once there's nothing left to type
+ * ([isDone]) they leave, and their room stays so nothing under them moves. */
 @Composable
 internal fun SnippetBar(
     snippets: List<CodeSnippet>,
     label: String,
-    enabled: Boolean,
+    isDone: Boolean,
     onInsert: (CodeSnippet) -> Unit,
 ) {
-    Row(
+    FlowRow(
         Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = label }
-            .fadingHorizontalScroll(rememberScrollState()),
+            .then(if (isDone) Modifier.holdsRoomOnly() else Modifier.semantics { contentDescription = label }),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         snippets.forEach { snippet ->
-            SecondaryButton(
+            val spoken = "${snippet.label}, ${snippet.name}"
+            OutlinedButton(
                 onClick = { onInsert(snippet) },
                 modifier =
                     Modifier
-                        .heightIn(min = 48.dp)
-                        .widthIn(min = 48.dp)
-                        .then(
-                            if (snippet.name == snippet.label) {
-                                Modifier
-                            } else {
-                                Modifier.semantics { contentDescription = "${snippet.label}, ${snippet.name}" }
-                            },
-                        ),
-                enabled = enabled,
+                        .defaultMinSize(48.dp, 48.dp)
+                        .then(if (snippet.name == snippet.label) Modifier else Modifier.semantics { contentDescription = spoken }),
                 contentPadding = PaddingValues(horizontal = 12.dp),
             ) {
                 Text(snippet.label, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono))
@@ -363,126 +354,44 @@ internal fun SnippetBar(
     }
 }
 
-/** Main's `solution` for the run bar: the working code's toggle, which covers the bar once [available], after a miss. */
-internal class SolutionSwap(
-    val available: Boolean,
-    val showsSolution: Boolean,
-    val onToggle: () -> Unit,
+/** Run as the screen's main action, where the learner's thumb is, or Try again where the run couldn't happen ([retry]). */
+@Composable
+internal fun SandboxRunAction(
+    isRunning: Boolean,
+    canRun: Boolean,
+    onRun: () -> Unit,
+    retry: (() -> Unit)? = null,
+) = BarAction(
+    stringResource(if (retry == null) R.string.activities_code_run else R.string.load_failed_try_again),
+    retry ?: onRun,
+    plays = retry == null,
+    busy = isRunning,
+    enabled = canRun,
 )
 
+/** Run inside an explanation, whose main action is Continue. */
 @Composable
-internal fun SandboxRunBar(
+internal fun SandboxRunButton(
     hasRun: Boolean,
-    isExploring: Boolean,
-    isLocked: Boolean,
     isRunning: Boolean,
+    canRun: Boolean,
     onRun: () -> Unit,
-    onReset: (() -> Unit)? = null,
-    canRun: Boolean = true,
-    onRetry: (() -> Unit)? = null,
-    primary: Boolean = false,
-    notice: (@Composable () -> Unit)? = null,
-    solution: SolutionSwap? = null,
+    retry: (() -> Unit)? = null,
 ) {
-    val swapped = solution?.available == true
-    val startOver = stringResource(R.string.activities_code_start_over)
-    Box {
-        Row(
-            modifier = Modifier.fillMaxWidth().then(if (swapped) Modifier.holdsRoomOnly() else Modifier),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            when {
-                notice != null -> {
-                    notice()
-                }
-
-                onRetry != null -> {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onRetry,
-                        enabled = !isLocked,
-                        leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
-                        size = ButtonSize.Large,
-                    ) {
-                        Text(stringResource(R.string.load_failed_try_again))
-                    }
-                }
-
-                else -> {
-                    val label: @Composable RowScope.() -> Unit = {
-                        Text(
-                            stringResource(
-                                if (isExploring &&
-                                    hasRun
-                                ) {
-                                    R.string.activities_code_run_again
-                                } else {
-                                    R.string.activities_code_run
-                                },
-                            ),
-                        )
-                    }
-                    val icon: @Composable () -> Unit = { ButtonIcon(R.drawable.ic_play_arrow) }
-                    if (primary && !isLocked) {
-                        Button(
-                            modifier = Modifier.weight(1f),
-                            onClick = onRun,
-                            enabled = canRun,
-                            busy = isRunning,
-                            leadingIcon = icon,
-                            size = ButtonSize.Large,
-                            content = label,
-                        )
-                    } else {
-                        OutlinedButton(
-                            modifier = Modifier.weight(1f),
-                            onClick = onRun,
-                            enabled = canRun && !isLocked,
-                            busy = isRunning,
-                            leadingIcon = icon,
-                            size = ButtonSize.Large,
-                            content = label,
-                        )
-                    }
-                }
-            }
-            if (solution != null && notice == null) {
-                OutlinedIconButton(
-                    onClick = { onReset?.invoke() },
-                    modifier = Modifier.semantics { contentDescription = startOver },
-                    enabled = !isLocked && !isRunning && onReset != null,
-                    size = ButtonSize.Large,
-                ) {
-                    ButtonIcon(R.drawable.ic_refresh)
-                }
-            }
+    val label =
+        when {
+            retry != null -> R.string.load_failed_try_again
+            hasRun -> R.string.activities_code_run_again
+            else -> R.string.activities_code_run
         }
-        if (solution != null) {
-            Box(if (swapped) Modifier else Modifier.holdsRoomOnly()) {
-                SolutionToggle(solution.showsSolution, solution.onToggle)
-            }
-        }
-    }
-}
-
-/** The working code's toggle, holding the room of both its labels so switching never changes its height. */
-@Composable
-private fun SolutionToggle(
-    showsSolution: Boolean,
-    onToggle: () -> Unit,
-) {
     OutlinedButton(
-        onClick = onToggle,
+        onClick = retry ?: onRun,
         modifier = Modifier.fillMaxWidth(),
-        leadingIcon = { ButtonIcon(R.drawable.ic_code) },
+        enabled = canRun,
+        busy = isRunning,
+        leadingIcon = { ButtonIcon(if (retry == null) R.drawable.ic_play_arrow else R.drawable.ic_refresh) },
         size = ButtonSize.Large,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.activities_code_show_working), if (showsSolution) Modifier.reservesRoom() else Modifier)
-            Text(stringResource(R.string.activities_code_show_yours), if (showsSolution) Modifier else Modifier.reservesRoom())
-        }
-    }
+    ) { Text(stringResource(label)) }
 }
 
 /** Holds a control's room without placing it, so nothing in it is drawn, pressed, focused or heard. */

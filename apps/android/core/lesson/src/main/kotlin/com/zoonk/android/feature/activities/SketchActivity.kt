@@ -67,7 +67,6 @@ fun inkRemaining(strokes: Strokes): Double {
 
 val sketchRenderer =
     ActivityRenderer(
-        badge = { null },
         practice =
             PracticeTool(
                 title = { (it.content as SketchContent).value.fields.comparison },

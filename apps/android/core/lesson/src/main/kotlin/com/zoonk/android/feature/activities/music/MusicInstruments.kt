@@ -61,10 +61,9 @@ internal fun NoteMark(
             NoteMarkKind.Heard, NoteMarkKind.New -> Triple(accent, colors.surface, null)
             NoteMarkKind.Kept -> Triple(colors.onSurface, colors.surface, null)
             NoteMarkKind.Missed -> Triple(colors.surface, colors.onTertiaryContainer, colors.tertiary)
-            NoteMarkKind.Removed -> Triple(colors.surface, colors.onSurfaceVariant, colors.onSurfaceVariant)
             NoteMarkKind.Wrong -> Triple(colors.surface, colors.onErrorContainer, colors.error)
         }
-    val isDashed = kind == NoteMarkKind.Missed || kind == NoteMarkKind.Removed
+    val isDashed = kind == NoteMarkKind.Missed
     val size = min(with(LocalDensity.current) { NOTE_MARK_SIZE.toDp() }, maxSize)
 
     Box(

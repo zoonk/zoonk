@@ -100,7 +100,6 @@ val formulaModelRenderer =
                 },
             ),
         numericQuestionAsTitle = { (it as FormulaModelContent).value.fields.entry != null },
-        badge = { null },
         canvas = { FormulaModelActivity(it) },
     )
 
