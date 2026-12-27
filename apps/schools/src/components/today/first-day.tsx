@@ -168,7 +168,8 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
     ...(await listTeamJobs(facts)),
   ].filter((job) => job !== false);
 
-  const canWait = facts.isSolo && facts.hasYear && facts.students > 0;
+  // A school that ran for a year has its own day first, such as a family that waits.
+  const canWait = facts.hasYear && facts.students > 0 && (facts.isSolo || facts.isYearOver);
   const first = canWait ? undefined : jobs[0];
   const later = canWait ? jobs : jobs.slice(1);
 

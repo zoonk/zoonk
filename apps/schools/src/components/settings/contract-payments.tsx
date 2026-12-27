@@ -41,7 +41,11 @@ async function PaymentRow({
       message: "Overdue",
     }),
     next: t("Next payment"),
-    paid: paidOn && t("Paid on {day}", { day: toDate(paidOn) }),
+    paid:
+      paidOn &&
+      (paidOn === dueOn
+        ? t({ description: "A payment that came.", message: "Paid" })
+        : t("Paid on {day}", { day: toDate(paidOn) })),
   };
 
   const words = (

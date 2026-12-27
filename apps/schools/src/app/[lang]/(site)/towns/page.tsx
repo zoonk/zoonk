@@ -56,7 +56,7 @@ async function TownQuestions() {
           answer: t({
             description: "Answers “How do we start?” on the page for towns.",
             message:
-              "Tell us which schools and how many students. We send a contract, you sign it, and every school opens on the same day. You pay by invoice.",
+              "Tell us which schools and how many students. We send a contract, you sign it, and your schools can start. You pay by invoice.",
           }),
           question: t({
             description: "A town asks how it buys the product for its schools.",
@@ -104,8 +104,8 @@ async function TownClosing() {
     <TalkField
       title={t.rich({
         description:
-          "The last line of the page for towns, over the form that writes to us. <em> marks the part on its own line.",
-        message: "How many schools <em>do you have?</em>",
+          "On the prices page, over the form that writes to us: for a school that wants a contract, an invoice or a price of its own. <em> marks the part on its own line.",
+        message: "Need a contract? <em>Talk to us.</em>",
         values: { em },
       })}
       who={t({
@@ -191,14 +191,13 @@ export default async function TownsPage() {
       <IdeaField
         headline={t.rich({
           description:
-            "On the page for towns: a class needs little equipment. <em> marks the part on its own line.",
-          message: "One phone <em>is enough.</em>",
+            "A class without tablets answers with paper cards or sheets, or needs little equipment. <em> marks the part on its own line.",
+          message: "No tablets? <em>No problem.</em>",
           values: { em },
         })}
         lead={t({
-          description: "Under “One phone is enough.”",
-          message:
-            "Attendance, and questions and tests on paper, need a teacher’s phone and a printer. Tablets help, and nobody waits for them.",
+          description: "Under “No tablets? No problem.” on the page for towns",
+          message: "Attendance needs only a teacher’s phone. Tests on paper need a printer too.",
         })}
         scene={
           hasCards ? (
@@ -239,10 +238,10 @@ export default async function TownsPage() {
                 description: "Describes a picture for people who can't see it.",
                 message: "A list that was read: 412 students, and two questions.",
               })}
-              at={[80, 60, 400, -4]}
-              cut={400}
+              at={[110, 50, 340, -4]}
+              cut={520}
               name="list"
-              phone={[50, 20, 290, -4]}
+              phone={[70, 10, 250, -4]}
             />
           </Scene>
         }

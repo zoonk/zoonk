@@ -147,14 +147,14 @@ export function toShownName(full: string) {
 const PLACES: Partial<Record<string, string>> = { en: "US", pt: "BR" };
 
 /** The rules and the words of the reader's own country, as a school there gets them on its first day. */
-export function useSchoolPlace(): {
+export function useSchoolPlace(code?: string): {
   language: string;
   name: (name: Record<string, string>) => string;
   place: Place;
   words: ReturnType<typeof getWords>;
 } {
   const language = useAppLocale();
-  const place = findPlace({ code: PLACES[language] ?? "default" });
+  const place = findPlace({ code: code ?? PLACES[language] ?? "default" });
 
   return {
     language,

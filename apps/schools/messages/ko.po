@@ -1755,9 +1755,9 @@ msgstr "상담하기"
 
 #. Answers “How do we start?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "6mB5vb"
-msgid "Tell us which schools and how many students. We send a contract, you sign it, and every school opens on the same day. You pay by invoice."
-msgstr "어느 학교인지, 학생이 몇 명인지 알려 주세요. 계약서를 보내 드리고, 서명하시면 모든 학교가 같은 날 시작해요. 결제는 청구서로 해요."
+msgctxt "OgVuTS"
+msgid "Tell us which schools and how many students. We send a contract, you sign it, and your schools can start. You pay by invoice."
+msgstr "어느 학교인지, 학생이 몇 명인지 알려 주세요. 계약서를 보내 드리고, 서명하시면 학교에서 바로 시작할 수 있어요. 결제는 청구서로 해요."
 
 #. A town asks how it buys the product for its schools.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1799,11 +1799,12 @@ msgctxt "cymqWH"
 msgid "Our schools have few computers."
 msgstr "우리 학교들에는 컴퓨터가 적어요."
 
-#. The last line of the page for towns, over the form that writes to us. <em> marks the part on its own line.
+#. On the prices page, over the form that writes to us: for a school that wants a contract, an invoice or a price of its own. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "2oiEiv"
-msgid "How many schools <em>do you have?</em>"
-msgstr "학교가 <em>몇 곳인가요?</em>"
+#: src/components/site/pricing-page.tsx
+msgctxt "MTpE2f"
+msgid "Need a contract? <em>Talk to us.</em>"
+msgstr "계약이 필요하신가요? <em>문의해 주세요.</em>"
 
 #. A field on the page for towns: who the schools belong to.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1847,17 +1848,19 @@ msgctxt "HLMcei"
 msgid "A lesson plan for one code of the official curriculum, ready to teach."
 msgstr "공식 교육과정의 성취기준 코드 하나에 맞춘 수업 계획안으로, 바로 수업에 사용할 수 있어요."
 
-#. On the page for towns: a class needs little equipment. <em> marks the part on its own line.
+#. A class without tablets answers with paper cards or sheets, or needs little equipment. <em> marks the part on its own line.
+#. A class can answer questions together without any device of its own. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "6eLwgq"
-msgid "One phone <em>is enough.</em>"
-msgstr "휴대전화 한 대면 <em>충분해요.</em>"
+#: src/components/site/home-ideas.tsx
+msgctxt "UBKGeV"
+msgid "No tablets? <em>No problem.</em>"
+msgstr "태블릿이 없나요? <em>괜찮아요.</em>"
 
-#. Under “One phone is enough.”
+#. Under “No tablets? No problem.” on the page for towns
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "yVOTyV"
-msgid "Attendance, and questions and tests on paper, need a teacher’s phone and a printer. Tablets help, and nobody waits for them."
-msgstr "출석, 종이로 하는 질문과 시험에는 선생님의 휴대전화와 프린터만 있으면 돼요. 태블릿이 있으면 더 좋지만, 기다릴 필요는 없어요."
+msgctxt "af2XLD"
+msgid "Attendance needs only a teacher’s phone. Tests on paper need a printer too."
+msgstr "출석은 선생님의 휴대전화만 있으면 돼요. 종이 시험에는 프린터도 필요해요."
 
 #. On the page for towns: each school's students come from the lists the town has. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -10280,6 +10283,12 @@ msgctxt "8X6Kwp"
 msgid "Next payment"
 msgstr "다음 결제"
 
+#. A payment that came.
+#: src/components/settings/contract-payments.tsx
+msgctxt "u_vOPu"
+msgid "Paid"
+msgstr "결제 완료"
+
 #: src/components/settings/contract-payments.tsx
 msgctxt "60gRDz"
 msgid "Paid on {day}"
@@ -10353,11 +10362,11 @@ msgctxt "KC0cJB"
 msgid "You already tried Zoonk. Pick a plan to start, or talk to us if you need more days."
 msgstr "이미 Zoonk를 체험해 보셨어요. 시작하려면 요금제를 선택해 주세요. 기간이 더 필요하면 문의해 주세요."
 
-#. How many students there are, of how many were agreed.
+#. Under how many students a school has now: how many its contract was made for.
 #: src/components/settings/contract-view.tsx
-msgctxt "bvVzXK"
-msgid "{now} of {agreed}"
-msgstr "{now}/{agreed}"
+msgctxt "MbBh1E"
+msgid "{count, plural, one {Contract for {amount} student} other {Contract for {amount} students}}"
+msgstr "{count, plural, other {학생 {amount}명 계약}}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "TLeFCa"
@@ -11251,12 +11260,6 @@ msgctxt "5pDhEm"
 msgid "A lesson, an activity, a worksheet and a quick check for that code."
 msgstr "그 코드의 레슨, 활동, 학습지, 확인 문제."
 
-#. A class can answer questions together without any device of its own. <em> marks the part on its own line.
-#: src/components/site/home-ideas.tsx
-msgctxt "UBKGeV"
-msgid "No tablets? <em>No problem.</em>"
-msgstr "태블릿이 없나요? <em>괜찮아요.</em>"
-
 #. Under “No tablets? No problem.”
 #: src/components/site/home-ideas.tsx
 msgctxt "5b76NP"
@@ -11694,12 +11697,6 @@ msgctxt "skVYPm"
 msgid "What happens to our data if we leave?"
 msgstr "그만 쓰면 우리 데이터는 어떻게 되나요?"
 
-#. On the prices page, over the form that writes to us: for a school that wants a contract, an invoice or a price of its own. <em> marks the part on its own line.
-#: src/components/site/pricing-page.tsx
-msgctxt "MTpE2f"
-msgid "Need a contract? <em>Talk to us.</em>"
-msgstr "계약이 필요하신가요? <em>문의해 주세요.</em>"
-
 #. A field on the prices page: whose students they are.
 #: src/components/site/pricing-page.tsx
 msgctxt "TuRO4N"
@@ -11744,9 +11741,9 @@ msgstr "푸른내초등학교"
 
 #. The button that starts setting up the school whose name was typed.
 #: src/components/site/school-box.tsx
-msgctxt "6zfkGJ"
-msgid "Open it"
-msgstr "시작하기"
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "직접 해보기"
 
 #. Under the box where a visitor types their school's name.
 #: src/components/site/school-box.tsx
@@ -12932,6 +12929,12 @@ msgstr "{name}님에게 이메일 보내기"
 msgctxt "qJAAXJ"
 msgid "No principal yet"
 msgstr "아직 등록된 교장 선생님이 없어요"
+
+#. On a school of a town, while only some of its classes took attendance: how many of its students they have.
+#: src/components/town/town-schools.tsx
+msgctxt "2HZ5FQ"
+msgid "{counted, number} of {students, number} students counted so far"
+msgstr "학생 {students, number}명 중 {counted, number}명 집계됨"
 
 #. Under how many of a town's students are at school. Not every school has said yet.
 #: src/components/town/town-schools.tsx

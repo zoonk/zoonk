@@ -4,6 +4,7 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -211,16 +212,19 @@ async function Terms({
           </ListRowIcon>
           <ListRowContent>
             <ListRowTitle>{t("Students")}</ListRowTitle>
+            {contract && contract.amount !== null && (
+              <ListRowDescription>
+                {t({
+                  description:
+                    "Under how many students a school has now: how many its contract was made for.",
+                  message:
+                    "{count, plural, one {Contract for {amount} student} other {Contract for {amount} students}}",
+                  values: { amount: count(contract.people), count: contract.people },
+                })}
+              </ListRowDescription>
+            )}
           </ListRowContent>
-          <ListRowTrailing>
-            {contract && contract.amount !== null
-              ? t({
-                  description: "How many students there are, of how many were agreed.",
-                  message: "{now} of {agreed}",
-                  values: { agreed: count(contract.people), now: count(students) },
-                })
-              : count(students)}
-          </ListRowTrailing>
+          <ListRowTrailing>{count(students)}</ListRowTrailing>
         </ListRow>
       )}
       {contract?.hasFile && (
@@ -291,13 +295,13 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
           until={contract.until}
         />
       )}
-      {contract.more && <OtherPlan more={contract.more} />}
       {currency && payments.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Payments")}</PageSectionTitle>
           <ContractPayments currency={currency} payments={payments} schoolId={schoolId} />
         </PageSection>
       )}
+      {contract.more && <OtherPlan more={contract.more} />}
       {bill && bill.invoices.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Invoices")}</PageSectionTitle>

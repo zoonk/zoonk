@@ -31,6 +31,7 @@ export const PIECES = {
   report: "school-report",
   results: "school-results",
   rules: "school-rules",
+  rulesElsewhere: "school-rules-elsewhere",
   student: "school-student",
   talk: "school-talk",
   town: "school-town",

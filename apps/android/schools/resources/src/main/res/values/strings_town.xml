@@ -20,6 +20,8 @@
     <string name="school_town_attendance_missing">Attendance not taken</string>
     <!-- [school-need] None of a school's classes began a test its town gave them. %1$s is the test's title, the town's own. -->
     <string name="school_town_test_to_give">Hasn’t given “%1$s”</string>
+    <!-- On a school of a town, while only some of its classes took attendance: how many of its students they have. -->
+    <string name="school_town_counted">%1$d of %2$d students counted so far</string>
     <string name="school_town_find">School name</string>
     <string name="school_town_not_found">No school by that name</string>
     <!-- [town-schools-filter] Every school of a town, beside only those that need its office. -->

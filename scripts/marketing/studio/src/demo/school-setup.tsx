@@ -5,6 +5,7 @@ import { AiSettings as SchoolAiSettings } from "@/components/settings/ai-setting
 import { ConfirmSchool } from "@/components/setup/confirm-school";
 import { PeopleFound } from "@/components/setup/people-found";
 import { countTerms } from "@zoonk/core/schools/places/place-words";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
@@ -64,10 +65,18 @@ export function ListRead() {
   );
 }
 
+/** Beside the United States and Brazil, whose readers would see their own country twice. */
+const ELSEWHERE: Readonly<Record<string, string>> = { en: "GB-ENG", pt: "PT" };
+
+/** The same in a country whose curriculum isn't here yet. */
+export function RulesElsewhere() {
+  return <OwnRules code={ELSEWHERE[useAppLocale()]} />;
+}
+
 /** What the reader's own country says of a school, each line open to change. */
-export function OwnRules() {
+export function OwnRules({ code }: { code?: string }) {
   const t = useExtracted("schoolDemo");
-  const { language, name, place, words } = useSchoolPlace();
+  const { language, name, place, words } = useSchoolPlace(code);
   const grades = place.stages.flatMap((stage) => stage.grades);
   const { look, schoolName } = useCast();
   const [starts, ends] = place.code === "BR" ? SOUTHERN_YEAR : NORTHERN_YEAR;

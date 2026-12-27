@@ -71,7 +71,7 @@ export async function HomeCountries() {
       >
         {codePiece === "codeBr" ? [brazil, unitedStates] : [unitedStates, brazil]}
         <Place
-          name="rules"
+          name="rulesElsewhere"
           title={t.rich({
             description:
               "On a poster: a school in any other country uses its own curriculum. <em> marks the part on its own line.",

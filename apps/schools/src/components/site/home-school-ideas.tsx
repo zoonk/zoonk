@@ -93,10 +93,10 @@ export async function ListIdea({
               description: "Describes a picture for people who can't see it.",
               message: "A list that was read: 412 students, and two questions.",
             })}
-            at={[left, 60, 400, 4]}
-            cut={400}
+            at={[left + 30, 50, 340, 4]}
+            cut={520}
             name="list"
-            phone={[50, 20, 290, 4]}
+            phone={[90, 10, 250, 4]}
           />
           <Cast
             at={[left + 400, 400, 150, 6]}

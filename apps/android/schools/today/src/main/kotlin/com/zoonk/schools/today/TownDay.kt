@@ -182,6 +182,15 @@ internal fun sayStudents(count: Long?): String =
     count?.let { pluralStringResource(R.plurals.school_classes_students, it.toInt(), it.toInt()) }
         ?: stringResource(R.string.school_town_few_students)
 
+/** How many study there, or how many of them were counted while only some classes took attendance. */
+@Composable
+private fun sayStudied(school: TownSchool): String {
+    val counted = school.here?.of?.toInt()
+    val all = school.students?.toInt()
+    if (counted == null || all == null || counted >= all) return sayStudents(school.students)
+    return stringResource(R.string.school_town_counted, counted, all)
+}
+
 /** Something only the town's office can move, with the mark every such thing has. */
 @Composable
 internal fun NeedLine(words: String) {
@@ -203,7 +212,7 @@ private fun SchoolRow(
         leading = { SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = 32.dp) },
         supporting = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (school.start == TownSchool.Start.READY) Text(sayStudents(school.students))
+                if (school.start == TownSchool.Start.READY) Text(sayStudied(school))
                 need?.let { NeedLine(it.say()) }
             }
         },

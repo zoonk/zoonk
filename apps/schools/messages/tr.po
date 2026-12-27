@@ -1755,9 +1755,9 @@ msgstr "Bizimle konuşun"
 
 #. Answers “How do we start?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "6mB5vb"
-msgid "Tell us which schools and how many students. We send a contract, you sign it, and every school opens on the same day. You pay by invoice."
-msgstr "Hangi okullar olduğunu ve kaç öğrenci bulunduğunu yazın. Sözleşmeyi göndeririz, imzalarsınız, bütün okullar aynı gün açılır. Ödeme faturayla yapılır."
+msgctxt "OgVuTS"
+msgid "Tell us which schools and how many students. We send a contract, you sign it, and your schools can start. You pay by invoice."
+msgstr "Hangi okullar olduğunu ve kaç öğrenci bulunduğunu yazın. Sözleşmeyi göndeririz, imzalarsınız ve okullarınız başlayabilir. Ödeme faturayla yapılır."
 
 #. A town asks how it buys the product for its schools.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1799,11 +1799,12 @@ msgctxt "cymqWH"
 msgid "Our schools have few computers."
 msgstr "Okullarımızda az bilgisayar var."
 
-#. The last line of the page for towns, over the form that writes to us. <em> marks the part on its own line.
+#. On the prices page, over the form that writes to us: for a school that wants a contract, an invoice or a price of its own. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "2oiEiv"
-msgid "How many schools <em>do you have?</em>"
-msgstr "Sizin <em>kaç okulunuz var?</em>"
+#: src/components/site/pricing-page.tsx
+msgctxt "MTpE2f"
+msgid "Need a contract? <em>Talk to us.</em>"
+msgstr "Sözleşme mi gerekiyor? <em>Bizimle konuşun.</em>"
 
 #. A field on the page for towns: who the schools belong to.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1847,17 +1848,19 @@ msgctxt "HLMcei"
 msgid "A lesson plan for one code of the official curriculum, ready to teach."
 msgstr "Müfredattaki tek bir kazanım için, hemen işlenmeye hazır ders planı."
 
-#. On the page for towns: a class needs little equipment. <em> marks the part on its own line.
+#. A class without tablets answers with paper cards or sheets, or needs little equipment. <em> marks the part on its own line.
+#. A class can answer questions together without any device of its own. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "6eLwgq"
-msgid "One phone <em>is enough.</em>"
-msgstr "<em>Tek bir telefon</em> yeter de artar."
+#: src/components/site/home-ideas.tsx
+msgctxt "UBKGeV"
+msgid "No tablets? <em>No problem.</em>"
+msgstr "Tablet yok mu? <em>Sorun değil.</em>"
 
-#. Under “One phone is enough.”
+#. Under “No tablets? No problem.” on the page for towns
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "yVOTyV"
-msgid "Attendance, and questions and tests on paper, need a teacher’s phone and a printer. Tablets help, and nobody waits for them."
-msgstr "Yoklama ile kâğıt üzerindeki sorular ve sınavlar için öğretmenin telefonu ve bir yazıcı yeter. Tablet işe yarar ama kimse tablet beklemek zorunda değil."
+msgctxt "af2XLD"
+msgid "Attendance needs only a teacher’s phone. Tests on paper need a printer too."
+msgstr "Yoklama için öğretmenin telefonu yeter. Kâğıt sınavlar için bir de yazıcı gerekir."
 
 #. On the page for towns: each school's students come from the lists the town has. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -10280,6 +10283,12 @@ msgctxt "8X6Kwp"
 msgid "Next payment"
 msgstr "Sıradaki ödeme"
 
+#. A payment that came.
+#: src/components/settings/contract-payments.tsx
+msgctxt "u_vOPu"
+msgid "Paid"
+msgstr "Ödendi"
+
 #: src/components/settings/contract-payments.tsx
 msgctxt "60gRDz"
 msgid "Paid on {day}"
@@ -10353,11 +10362,11 @@ msgctxt "KC0cJB"
 msgid "You already tried Zoonk. Pick a plan to start, or talk to us if you need more days."
 msgstr "Zoonk’u zaten denediniz. Başlamak için bir paket seçin ya da daha fazla güne ihtiyacınız varsa bizimle konuşun."
 
-#. How many students there are, of how many were agreed.
+#. Under how many students a school has now: how many its contract was made for.
 #: src/components/settings/contract-view.tsx
-msgctxt "bvVzXK"
-msgid "{now} of {agreed}"
-msgstr "{now} / {agreed}"
+msgctxt "MbBh1E"
+msgid "{count, plural, one {Contract for {amount} student} other {Contract for {amount} students}}"
+msgstr "{count, plural, one {{amount} öğrenci için sözleşme} other {{amount} öğrenci için sözleşme}}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "TLeFCa"
@@ -11251,12 +11260,6 @@ msgctxt "5pDhEm"
 msgid "A lesson, an activity, a worksheet and a quick check for that code."
 msgstr "O kod için bir ders, bir etkinlik, bir çalışma kâğıdı ve hızlı bir kontrol."
 
-#. A class can answer questions together without any device of its own. <em> marks the part on its own line.
-#: src/components/site/home-ideas.tsx
-msgctxt "UBKGeV"
-msgid "No tablets? <em>No problem.</em>"
-msgstr "Tablet yok mu? <em>Sorun değil.</em>"
-
 #. Under “No tablets? No problem.”
 #: src/components/site/home-ideas.tsx
 msgctxt "5b76NP"
@@ -11694,12 +11697,6 @@ msgctxt "skVYPm"
 msgid "What happens to our data if we leave?"
 msgstr "Ayrılırsak verilerimize ne olur?"
 
-#. On the prices page, over the form that writes to us: for a school that wants a contract, an invoice or a price of its own. <em> marks the part on its own line.
-#: src/components/site/pricing-page.tsx
-msgctxt "MTpE2f"
-msgid "Need a contract? <em>Talk to us.</em>"
-msgstr "Sözleşme mi gerekiyor? <em>Bizimle konuşun.</em>"
-
 #. A field on the prices page: whose students they are.
 #: src/components/site/pricing-page.tsx
 msgctxt "TuRO4N"
@@ -11744,9 +11741,9 @@ msgstr "Irmak Dönemeci Okulu"
 
 #. The button that starts setting up the school whose name was typed.
 #: src/components/site/school-box.tsx
-msgctxt "6zfkGJ"
-msgid "Open it"
-msgstr "Aç"
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "Dene"
 
 #. Under the box where a visitor types their school's name.
 #: src/components/site/school-box.tsx
@@ -12932,6 +12929,12 @@ msgstr "E-posta gönder: {name}"
 msgctxt "qJAAXJ"
 msgid "No principal yet"
 msgstr "Henüz müdür yok"
+
+#. On a school of a town, while only some of its classes took attendance: how many of its students they have.
+#: src/components/town/town-schools.tsx
+msgctxt "2HZ5FQ"
+msgid "{counted, number} of {students, number} students counted so far"
+msgstr "{students, number} öğrenciden {counted, number} kişi sayıldı"
 
 #. Under how many of a town's students are at school. Not every school has said yet.
 #: src/components/town/town-schools.tsx

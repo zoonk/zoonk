@@ -49,7 +49,7 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   const main = page.getByRole("main");
 
   await expect(main.getByText("$4,800").first()).toBeVisible();
-  await expect(main.getByText("1 of 400")).toBeVisible();
+  await expect(main.getByText("Contract for 400 students")).toBeVisible();
 
   // Settings, hidden under this page, has these same lines beside the plan's name.
   await expect(main.getByText("Overdue").filter({ visible: true })).toBeVisible();

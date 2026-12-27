@@ -29,7 +29,7 @@ export async function SchoolBox({ id }: { id: string }) {
         <SiteBarSubmit>
           {t({
             description: "The button that starts setting up the school whose name was typed.",
-            message: "Open it",
+            message: "Try it",
           })}
         </SiteBarSubmit>
       </SiteBar>

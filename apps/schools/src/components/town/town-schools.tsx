@@ -29,8 +29,10 @@ import { useStudentCount } from "./use-student-count";
 const EASY_TO_SEE = 12;
 
 function SchoolRow({ need, school }: { need: string | null; school: TownSchool }) {
+  const t = useExtracted();
   const count = useStudentCount();
   const { here, id, name, start, students } = school;
+  const isPartial = here !== null && students !== null && here.of < students;
 
   return (
     <ListRowLink href={getTownSchoolPath(id)}>
@@ -39,10 +41,21 @@ function SchoolRow({ need, school }: { need: string | null; school: TownSchool }
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
-        {start === "ready" && <ListRowDescription>{count(students)}</ListRowDescription>}
+        {start === "ready" && (
+          <ListRowDescription>
+            {isPartial
+              ? t({
+                  description:
+                    "On a school of a town, while only some of its classes took attendance: how many of its students they have.",
+                  message: "{counted, number} of {students, number} students counted so far",
+                  values: { counted: here.of, students },
+                })
+              : count(students)}
+          </ListRowDescription>
+        )}
         {need && <Need>{need}</Need>}
       </ListRowContent>
-      {here && <CameToday came={here} />}
+      {here && <CameToday came={here} most={students} />}
     </ListRowLink>
   );
 }

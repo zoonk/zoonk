@@ -24,7 +24,7 @@ export function Attendance() {
   const { codes } = place.attendance;
   const keyOf = (meaning: string) => codes.find((code) => code.meaning === meaning)?.key ?? null;
 
-  const slot = { classSubjectId: null, isTaken: false, slot: 1, starts: null, subjectName: null };
+  const slot = { classSubjectId: null, isTaken: true, slot: 1, starts: null, subjectName: null };
 
   return (
     <SchoolApp at="/today">
@@ -43,7 +43,7 @@ export function Attendance() {
           hasCards: language !== "en",
           isOpen: true,
           languages: [language],
-          revision: 0,
+          revision: 1,
           schoolId: toId(1),
           seenBy: toId(2),
           slot,

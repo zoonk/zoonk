@@ -156,10 +156,23 @@ private struct TownSchoolRow: View {
   let school: TownSchool
   let need: SchoolNeed?
 
+  /// How many study there, or how many of them were counted while only some classes took attendance.
+  private var studied: String {
+    guard let of = school.here?.value1.of, let all = school.students, of < all else {
+      return students(school.students)
+    }
+
+    return String(
+      localized: "\(of) of \(all) students counted so far", table: "Today",
+      comment:
+        "On a school of a town, while only some of its classes took attendance: how many of its students they have."
+    )
+  }
+
   var body: some View {
     ListRow(
       school.name,
-      description: school.start == .ready ? Text(verbatim: students(school.students)) : nil,
+      description: school.start == .ready ? Text(verbatim: studied) : nil,
       footnote: need.map { needLine($0.words) }
     ) {
       SchoolCrest(
