@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type SchoolReach } from "../access/reach";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { type TaughtSubject } from "./taught-subjects";
 
 export const toCheckSchema = z.object({
@@ -33,11 +34,11 @@ export async function listToCheck({
     return [];
   }
 
-  const { assignmentId: ofWork, classId: ofClass, enrollmentId } = tables.works;
+  const { assignmentId: ofWork, enrollmentId } = tables.works;
 
-  const works = await reach.works
+  const written = await reach.works
     .select(
-      { assignmentId: ofWork, classId: ofClass },
+      { assignmentId: ofWork, enrollmentId },
       {
         OR: [{ state: "handedIn" }, { answers: { verdict: "waiting" } }],
         assignment: { classSubjectId: { in: own.map(({ subject }) => subject.id) } },
@@ -45,7 +46,29 @@ export async function listToCheck({
         enrollment: openOn({ now, schools }),
       },
     )
-    .groupBy(ofWork, ofClass, enrollmentId);
+    .groupBy(ofWork, enrollmentId);
+
+  // A test still going isn't theirs to read yet, and a later try can leave nothing to read in an earlier one.
+  const tries =
+    written.length === 0
+      ? []
+      : await reach.works.findMany({
+          ...WORK_STATE_FIELDS,
+          columns: { ...WORK_STATE_FIELDS.columns, assignmentId: true, classId: true },
+          where: {
+            assignmentId: { in: written.map((one) => one.assignmentId) },
+            enrollmentId: { in: written.map((one) => one.enrollmentId) },
+          },
+          with: { assignment: { columns: { dueAt: true, kind: true } } },
+        });
+
+  const works = [
+    ...Map.groupBy(tries, (one) => `${one.assignmentId}:${one.enrollmentId}`).values(),
+  ].flatMap(([first, ...rest]) =>
+    first && findWorkState({ asked: first.assignment, now, tries: [first, ...rest] }) === "toCheck"
+      ? [first]
+      : [],
+  );
 
   return [...Map.groupBy(works, ({ classId }) => classId)].map(([classId, waiting]) => {
     const assignmentIds = [...new Set(waiting.map(({ assignmentId }) => assignmentId))];

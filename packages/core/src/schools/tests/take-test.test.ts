@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
-import { signInWithSchoolSession } from "../_test-utils/sign-in";
+import { toMathTeacher } from "../_test-utils/math-teacher";
+import { signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import {
   ANA,
   BO,
@@ -15,6 +17,8 @@ import {
   ready,
 } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { listToday } from "../day/list-today";
+import { seeClassLearning } from "../day/see-class-learning";
 import { readAssignmentContent } from "../work/assignment-content";
 import { checkAnswer, seeToCheck } from "../work/check-work";
 import { seeClassWork } from "../work/see-class-work";
@@ -303,6 +307,67 @@ describe("a test on a screen", () => {
 
     await expect(readList()).resolves.toMatchObject({ done: 1, toCheck: 0 });
     await expect(readQueue()).resolves.toMatchObject({ items: [] });
+  });
+
+  it("tells a teacher nothing of a test still going, in their day or their class", async () => {
+    vi.useRealTimers();
+    const teacher = await userFixture({ name: "Grace Lin" });
+    school = await makeTestSchool({ staff: [toMathTeacher(teacher.email)] });
+    vi.useFakeTimers({ now: START, toFake: ["Date"] });
+
+    const assignmentId = await school.give([
+      { kind: "way", way: "screens" },
+      {
+        kind: "own",
+        question: { kind: "written", sample: "It has wheels", text: "Why does it roll?" },
+        skillId: null,
+      },
+    ]);
+
+    // Two of three choosing the same wrong answer is a group the class's page names.
+    const takeWrong = async () => {
+      const { workId } = await ready(changeSchool(startTest, { assignmentId }));
+      const { open } = await see(assignmentId);
+      const written = open?.questions.find(({ format }) => format === "typed");
+      const rolls = open?.questions.find(({ options }) => options?.includes("a cart"));
+      const wrong = rolls?.options?.findIndex((option) => option !== "a cart");
+
+      await ready(changeSchool(answerTest, say(workId, rolls?.questionId ?? "", wrong)));
+
+      await ready(
+        changeSchool(answerTest, {
+          ...say(workId, written?.questionId ?? ""),
+          answer: { text: "Because it's round" },
+        }),
+      );
+
+      return workId;
+    };
+
+    const ofAna = await school.asStudent(ANA, takeWrong);
+    const ofBo = await school.asStudent(BO, takeWrong);
+
+    const lookAsTeacher = async () => {
+      await signInToSchool(teacher);
+      const { toCheck } = await ready(askSchool(listToday, {}));
+
+      const { group } = await ready(
+        askSchool(seeClassLearning, { classSubjectId: school.subjectId("6A", "math") }),
+      );
+
+      return { stuck: group?.personIds.length ?? 0, toRead: toCheck[0]?.count ?? 0 };
+    };
+
+    await expect(lookAsTeacher()).resolves.toStrictEqual({ stuck: 0, toRead: 0 });
+
+    at(1);
+    await school.asStudent(ANA, () => ready(changeSchool(handInTest, { workId: ofAna })));
+
+    await expect(lookAsTeacher()).resolves.toStrictEqual({ stuck: 0, toRead: 1 });
+
+    await school.asStudent(BO, () => ready(changeSchool(handInTest, { workId: ofBo })));
+
+    await expect(lookAsTeacher()).resolves.toStrictEqual({ stuck: 2, toRead: 2 });
   });
 
   it("takes back what a student clears, and shows it to nobody before they're done", async () => {

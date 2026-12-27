@@ -6,6 +6,7 @@ import { getSkillNameRows } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { readInClassNow } from "../attendance/expected-students";
+import { listRunningTries } from "../tests/list-running-tries";
 import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
 
@@ -64,16 +65,20 @@ const pickedSchema = z.object({ given: z.object({ selectedIndex: z.int() }) });
 async function listLatestAnswers({
   assignmentIds,
   db,
+  now,
   personIds,
   since,
   skillIds,
 }: {
   assignmentIds: string[];
   db: SchoolsDb;
+  now: Date;
   personIds: string[];
   since: Date;
   skillIds: string[];
 }): Promise<LatestAnswer[]> {
+  const running = await listRunningTries({ db, now, where: { id: { in: assignmentIds } } });
+
   const rows = (
     await db.execute<Omit<LatestAnswer, "picked"> & { answer: unknown }>(sql`
     SELECT person_id AS "personId", skill_id AS "skillId", assignment_id AS "assignmentId",
@@ -85,7 +90,7 @@ async function listLatestAnswers({
       FROM work_answers
       WHERE assignment_id = ANY(${sql.param(assignmentIds)}::uuid[]) AND answered_at > ${since}::timestamp
         AND skill_id = ANY(${sql.param(skillIds)}::uuid[]) AND person_id = ANY(${sql.param(personIds)}::uuid[])
-        AND verdict IN ('right', 'wrong')
+        AND verdict IN ('right', 'wrong') AND work_id <> ALL(${sql.param(running)}::uuid[])
     ) latest
     WHERE place <= 2`)
   ).rows;
@@ -189,6 +194,7 @@ export const seeClassLearning = defineSchoolRead({
     const answers = await listLatestAnswers({
       assignmentIds,
       db,
+      now,
       personIds,
       since: sinceDays(STUCK_DAYS),
       skillIds,

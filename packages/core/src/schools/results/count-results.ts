@@ -164,16 +164,17 @@ export function countSkills(db: SchoolsDb, square: Square): Promise<SkillRow[]> 
 
 export type StudentRow = { classId: string; count: number; personId: string; right: number };
 
-/** The same for one skill, by student and the class that was asked. */
+/** The same for one skill, by student and the class that was asked. It names people, so no test still going is in it. */
 export function countStudentsOfSkill(
   db: SchoolsDb,
-  { skillId, ...square }: Square & { skillId: string },
+  { running, skillId, ...square }: Square & { running: string[]; skillId: string },
 ): Promise<StudentRow[]> {
   return db
     .execute<StudentRow>(sql`
     SELECT answer.person_id AS "personId", asked.class_id AS "classId", count(*)::int AS count,
       ${RIGHT} AS "right"
     ${answeredIn(square)} AND answer.skill_id = ${skillId}::uuid
+      AND work.id <> ALL(${sql.param(running)}::uuid[])
     GROUP BY 1, 2`)
     .then(({ rows }) => rows);
 }

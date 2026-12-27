@@ -5,6 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { byClassAndName } from "../classes/class-order";
 import { getFullName, getInitials } from "../day/shown-name";
+import { listRunningTries } from "../tests/list-running-tries";
 import { countSkills, countStudentsOfSkill } from "./count-results";
 import { FEWEST_STUDENTS, readResultsYear } from "./see-results";
 
@@ -102,8 +103,15 @@ export const seeStuckStudents = defineSchoolRead({
       return { students: [] };
     }
 
+    const running = await listRunningTries({
+      db,
+      now,
+      where: { classSubject: { schoolClass: { yearId: year.id }, subjectKey } },
+    });
+
     const rows = await countStudentsOfSkill(db, {
       gradeKey,
+      running,
       skillId,
       subjectKey,
       term,

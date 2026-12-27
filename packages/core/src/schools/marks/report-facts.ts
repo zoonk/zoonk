@@ -3,6 +3,7 @@ import { sql } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type YearRules } from "../places/year-schema";
+import { listRunningTries } from "../tests/list-running-tries";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS } from "./cell";
 import { type MarkBook } from "./read-mark-book";
@@ -80,16 +81,19 @@ function pickSkills(facts: readonly SkillFact[]): SkillFact[] {
 async function readSkillFacts({
   classSubjectId,
   db,
+  now,
   personIds,
   term,
   timeZone,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
+  now: Date;
   personIds: readonly string[];
   term: YearRules["terms"][number];
   timeZone: string;
 }): Promise<Map<string, SkillFact[]>> {
+  const running = await listRunningTries({ db, now, where: { classSubjectId } });
   const ids = [...personIds];
   const { after, from } = getTermSpan({ term, timeZone });
 
@@ -100,6 +104,7 @@ async function readSkillFacts({
     FROM work_answers answer JOIN assignments given ON given.id = answer.assignment_id
     WHERE given.class_subject_id = ${classSubjectId}::uuid AND answer.person_id = ANY(${sql.param(ids)}::uuid[])
       AND answer.skill_id IS NOT NULL AND answer.verdict IN ('right', 'wrong')
+      AND answer.work_id <> ALL(${sql.param(running)}::uuid[])
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
     ORDER BY answer.answered_at, answer.id`)
@@ -135,6 +140,7 @@ export async function readReportFacts({
   book,
   classSubjectId,
   db,
+  now,
   personIds,
   subjectKey,
   term,
@@ -142,6 +148,7 @@ export async function readReportFacts({
   book: MarkBook;
   classSubjectId: string;
   db: SchoolsDb;
+  now: Date;
   personIds: readonly string[];
   subjectKey: string;
   term: YearRules["terms"][number];
@@ -149,6 +156,7 @@ export async function readReportFacts({
   const skills = await readSkillFacts({
     classSubjectId,
     db,
+    now,
     personIds,
     term,
     timeZone: book.timeZone,

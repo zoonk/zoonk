@@ -72,6 +72,7 @@ async function readToDraft({
     book,
     classSubjectId,
     db,
+    now,
     personIds: [personId],
     subjectKey: subject.key,
     term,
