@@ -102,6 +102,14 @@ async function PriceQuestions() {
         },
         {
           answer: t({
+            description: "Answers “Can a university use it?” on the prices page.",
+            message:
+              "Yes, and so can a college. You name your own subjects, there are no grade levels or families to set up, and students log in with their email.",
+          }),
+          question: t("Can a university use it?"),
+        },
+        {
+          answer: t({
             description:
               "Answers “We already have a records system. Can we keep it?” on the prices page.",
             message:

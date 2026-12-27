@@ -33,26 +33,30 @@ export type SiteFormField = {
 
 function FormField({
   field: { autoComplete, hint, kind, label, name, required, wide },
-  onType,
-  value,
+  written,
 }: {
   field: SiteFormField;
-  onType: (value: string) => void;
-  value: string;
+  written: string | undefined;
 }) {
   const id = useId();
-  const shared = { className: OWN_INK, id, name, placeholder: hint, required, value };
+  const shared = {
+    className: OWN_INK,
+    defaultValue: written,
+    id,
+    name,
+    placeholder: hint,
+    required,
+  };
 
   return (
     <Field className={cn("gap-1.5", wide && "sm:col-span-2")}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {kind === "long" ? (
-        <Textarea {...shared} onChange={(event) => onType(event.target.value)} />
+        <Textarea {...shared} />
       ) : (
         <Input
           {...shared}
           autoComplete={autoComplete}
-          onChange={(event) => onType(event.target.value)}
           pattern={kind === "email" ? DOTTED_DOMAIN : undefined}
           type={kind ?? "text"}
         />
@@ -71,10 +75,11 @@ export function SiteForm({
   fields: readonly SiteFormField[];
   words: { done: string; failed: string; submit: string };
 }) {
-  // React resets a form after its action, and a failed one keeps what was typed.
-  const [typed, setTyped] = useState<Record<string, string>>(() =>
-    Object.fromEntries(fields.map(({ name }) => [name, ""])),
-  );
+  /**
+   * React empties a form after its action, so a failed one is filled again with this. The boxes are the browser's
+   * own until then: what somebody types before the page's scripts are here stays.
+   */
+  const [written, setWritten] = useState<Record<string, string>>({});
 
   // Here and not for the whole app, whose other screens are children's.
   useEffect(() => {
@@ -85,13 +90,12 @@ export function SiteForm({
 
   const [isSent, send, pending] = useActionState(
     async (_previous: boolean | null, form: FormData) => {
-      // What's in the boxes, since someone may type before the page's scripts are here to hear it.
-      const written = Object.fromEntries(
+      const typed = Object.fromEntries(
         fields.map(({ name }) => [name, parseFormField(form, name) ?? ""]),
       );
 
-      setTyped(written);
-      const { data } = await safeAsync(() => action(written));
+      setWritten(typed);
+      const { data } = await safeAsync(() => action(typed));
       return data === true;
     },
     null,
@@ -114,12 +118,7 @@ export function SiteForm({
   return (
     <form action={send} className="st-card schools-talk grid gap-x-4 gap-y-5 sm:grid-cols-2">
       {fields.map((field) => (
-        <FormField
-          field={field}
-          key={field.name}
-          onType={(value) => setTyped((before) => ({ ...before, [field.name]: value }))}
-          value={typed[field.name] ?? ""}
-        />
+        <FormField field={field} key={field.name} written={written[field.name]} />
       ))}
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
         <Button busy={pending} className="st-button st-card" type="submit">
