@@ -29,7 +29,6 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -44,7 +43,7 @@ import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-o
 import { getStartMock } from "../_test-utils/start-mock";
 import { skillLessonOrderWorkflow } from "../plans/skill-lesson-order-workflow";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
-import { courseOutlineWorkflow } from "./course-outline-workflow";
+import { courseLevelsWorkflow, courseOutlineWorkflow } from "./course-outline-workflow";
 import { saveOutlineChapterStep, writeOutlineBandStep } from "./steps/course-outline-steps";
 
 type SkillGraph = Awaited<ReturnType<typeof generateSkillGraph>>["data"];
@@ -319,15 +318,6 @@ async function askForNextChapters(goalId: string, round = 0): Promise<void> {
 async function addLesson(chapterId: string) {
   const lesson = await libraryLessonFixture({ homeChapterId: chapterId });
   await chapterLessonFixture({ chapterId, lessonId: lesson.id, position: 0 });
-}
-
-async function runNextOutline() {
-  const { calls } = getStartMock().mock;
-  const [, args] = calls.findLast(([workflow]) => workflow === courseOutlineWorkflow) ?? [];
-  getStartMock().mockClear();
-
-  const [input] = (args ?? []) as Parameters<typeof courseOutlineWorkflow>;
-  return input && courseOutlineWorkflow(input);
 }
 
 async function readBand(courseId: string) {
@@ -1116,54 +1106,12 @@ describe(courseOutlineWorkflow, () => {
         [{ analytics: undefined, courseId: course.id }],
         { hook: { token: `course-details:${course.id}` } },
       ],
+      [
+        courseLevelsWorkflow,
+        [{ courseId: course.id }],
+        { hook: { token: `course-levels:${course.id}` } },
+      ],
     ]);
-  });
-
-  it("writes a shared course's other levels one run after another, each seeing the ones before it", async () => {
-    const [{ bandSkills }, { id: organizationId }] = await Promise.all([
-      waitingGoal(),
-      aiOrganizationFixture(),
-    ]);
-
-    const course = await courseFixture({ organizationId, outlineStatus: "pending" });
-
-    vi.mocked(generateCourseOutline).mockImplementation(async ({ level }) =>
-      taskResult({
-        ...recordedOutline,
-        chapters: recordedOutline.chapters.map((chapter) => ({
-          ...chapter,
-          title: `${chapter.title} ${level}`,
-        })),
-      }),
-    );
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "intermediate", skills: bandSkills }],
-      courseId: course.id,
-      scope,
-    });
-
-    await expect(runNextOutline()).resolves.toMatchObject({ bandsWritten: 1 });
-    await expect(runNextOutline()).resolves.toMatchObject({ bandsWritten: 1 });
-    await expect(runNextOutline()).resolves.toBeUndefined();
-
-    const asked = vi
-      .mocked(generateCourseOutline)
-      .mock.calls.map(([{ level, otherLevelChapters, serviceTier }]) => ({
-        level,
-        others: otherLevelChapters?.length,
-        serviceTier,
-      }));
-
-    const size = recordedOutline.chapters.length;
-
-    expect(asked).toStrictEqual([
-      { level: "intermediate", others: 0, serviceTier: undefined },
-      { level: "beginner", others: size, serviceTier: "flex" },
-      { level: "advanced", others: size * 2, serviceTier: "flex" },
-    ]);
-
-    await expect(readBand(course.id)).resolves.toHaveLength(size * 3);
   });
 
   it("gives a goal with room for a few of a topic's new lessons the ones the topic needs most", async () => {

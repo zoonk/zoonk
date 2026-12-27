@@ -44,7 +44,7 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
-import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
+import { courseLevelsWorkflow } from "../courses/course-outline-workflow";
 import { followUpsWorkflow } from "../follow-ups/follow-ups-workflow";
 import { freshnessWorkflow } from "../freshness/freshness-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
@@ -637,20 +637,15 @@ describe(dailySweepsWorkflow, () => {
     expect(started).toStrictEqual([recent.lesson.id, older.lesson.id, unplayed.lesson.id]);
   });
 
-  it("starts the first unfinished level of a course people can open", async () => {
+  it("starts one run for a course people can open with a level left to write", async () => {
     const { id: organizationId } = await aiOrganizationFixture();
-    const course = await courseFixture({ isPublished: true, organizationId, outlineStatus: null });
+    const course = await courseFixture({ isPublished: true, organizationId, runId: null });
 
     await dailySweepsWorkflow(scheduledRun());
 
-    const started = getStartMock()
-      .mock.calls.filter(([workflow]) => workflow === courseOutlineWorkflow)
-      .map(([, args]) => (args as [{ bands: unknown; courseId: string }])[0])
-      .filter((input) => input.courseId === course.id);
-
-    expect(started).toMatchObject([
-      { background: true, bands: [{ level: "beginner", skills: [] }], courseId: course.id },
-    ]);
+    expect(start).toHaveBeenCalledWith(courseLevelsWorkflow, [{ courseId: course.id }], {
+      hook: { token: `course-levels:${course.id}` },
+    });
   });
 
   it("starts one repair for a lesson an old writer finishes after migration", async () => {

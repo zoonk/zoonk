@@ -2,6 +2,7 @@ import {
   type CourseContentWrite,
   collectCourseContentTags,
 } from "@zoonk/core/cache/revalidate-course-content";
+import { needsLegacyCourseDetails } from "@zoonk/core/library/courses/course-details";
 import { isLevelUnfinished } from "@zoonk/core/library/courses/course-levels";
 import {
   type BandInput,
@@ -15,7 +16,6 @@ import {
   finishCourseOutline,
   getCourseBandContext,
   getCourseOutlineOwner,
-  needsLegacyCourseDetails,
   releaseStaleCourseOutline,
 } from "@zoonk/core/library/curriculum/course-outline-state";
 import {

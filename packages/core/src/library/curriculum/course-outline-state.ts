@@ -4,7 +4,6 @@ import {
   type CourseLevel,
   type Filter,
   db,
-  eq,
   foundRow,
   matching,
   tables,
@@ -181,43 +180,6 @@ export async function getCourseBandContext({
   };
 }
 
-/** The courses kept from before learning v2 are the only ones no run made. */
-const LEGACY_COURSE = { runId: { isNull: true } } satisfies Filter<"courses">;
-
-/**
- * A course from before learning v2 lost its chapters in the cutover and keeps its old details on
- * its pages until its first outline clears them.
- */
-async function startLegacyCourseOver(courseId: string): Promise<void> {
-  const cleared = await db.transaction(async (tx) => {
-    const { rowCount } = await tx
-      .update(tables.courses)
-      .set({ description: null, imageUrl: null, landingPage: null })
-      .where(matching.courses({ ...LEGACY_COURSE, courseChapters: false, id: courseId }));
-
-    if (rowCount) {
-      await tx
-        .delete(tables.courseCategories)
-        .where(eq(tables.courseCategories.courseId, courseId));
-    }
-
-    return Boolean(rowCount);
-  });
-
-  if (cleared) {
-    revalidateCourseContent(await getListedCourseTags(courseId));
-  }
-}
-
-export async function needsLegacyCourseDetails(courseId: string): Promise<boolean> {
-  const count = await db.$count(
-    tables.courses,
-    matching.courses({ ...LEGACY_COURSE, description: { isNull: true }, id: courseId }),
-  );
-
-  return count > 0;
-}
-
 export async function claimCourseOutline({
   courseId,
   workflowRunId,
@@ -225,8 +187,6 @@ export async function claimCourseOutline({
   courseId: string;
   workflowRunId: string;
 }): Promise<Exclude<LibraryClaimResult, "completed">> {
-  await startLegacyCourseOver(courseId);
-
   const claim = await claimLibraryGeneration({
     id: courseId,
     target: "courseOutline",

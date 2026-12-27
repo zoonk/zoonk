@@ -9,3 +9,6 @@ export function getPreparationToken(
 export function getCourseOutlineToken(courseId: string): string {
   return `course-outline:${courseId}`;
 }
+
+/** On the token of a run whose level no plan waits on. */
+export const WRITTEN_AHEAD = { ahead: true } as const;

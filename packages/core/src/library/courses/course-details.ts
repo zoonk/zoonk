@@ -11,6 +11,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { findOrCreateLanguageCourse } from "../curriculum/find-or-create-goal-course";
+import { hasLegacyDetails } from "./legacy-details";
 
 type DetailsAnalytics = CourseDetailsParams["analytics"];
 
@@ -36,10 +37,12 @@ function findCourse(courseId: string) {
 type DetailsCourse = NonNullable<Awaited<ReturnType<typeof findCourse>>>;
 
 function findMissingDetails(course: DetailsCourse) {
+  const isLegacy = hasLegacyDetails(course);
+
   return {
-    categories: course.categories.length === 0,
-    description: !course.description,
-    landingPage: course.landingPage === null,
+    categories: isLegacy || course.categories.length === 0,
+    description: isLegacy || !course.description,
+    landingPage: isLegacy || course.landingPage === null,
   };
 }
 
@@ -141,6 +144,10 @@ async function saveMissingDetails({
 
     if (categories.length > 0) {
       await tx
+        .delete(tables.courseCategories)
+        .where(eq(tables.courseCategories.courseId, course.id));
+
+      await tx
         .insert(tables.courseCategories)
         .values(categories.map((category) => ({ category, courseId: course.id })))
         .onConflictDoNothing();
@@ -148,6 +155,11 @@ async function saveMissingDetails({
   });
 
   revalidateCourseContent([getCourseCacheTag(course.id), COURSE_LIST_CACHE_TAG]);
+}
+
+export async function needsLegacyCourseDetails(courseId: string): Promise<boolean> {
+  const course = await db.query.courses.findFirst({ where: { id: courseId } });
+  return course !== undefined && hasLegacyDetails(course);
 }
 
 /** Internal workflow bridge, not an app authorization boundary. */

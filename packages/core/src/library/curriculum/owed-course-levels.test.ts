@@ -59,13 +59,13 @@ describe(claimNextCourseLevel, () => {
     await expect(listCoursesOwingLevels()).resolves.not.toContain(courseId);
   });
 
-  it("spends nothing on a course that isn't Zoonk's to complete, or is whole or being written", async () => {
+  it("spends nothing on a course that isn't Zoonk's to complete, or is already whole", async () => {
     const company = await organizationFixture();
 
     const courseIds = await Promise.all([
       zoonkCourse({ levels: ["beginner", "intermediate", "advanced"] }),
       zoonkCourse({ levels: ["overview"] }),
-      zoonkCourse({ levels: ["beginner"], outlineStatus: "running" }),
+      zoonkCourse({ levels: [] }),
       zoonkCourse({ format: "exam", levels: ["beginner"] }),
       zoonkCourse({ levels: ["beginner"], model: COMPANY_WRITER }),
       zoonkCourse({ levels: ["beginner"], organizationId: company.id }),

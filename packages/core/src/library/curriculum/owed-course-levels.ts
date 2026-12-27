@@ -13,13 +13,19 @@ import { type CourseOutlineNeed } from "./curriculum-scope";
 const MAX_LEVELS_ATTEMPTS = 8;
 const OWED_COURSES_PER_SWEEP = 100;
 
-/** Zoonk's own courses on the path to mastery: a company decides what its courses teach. */
+/**
+ * Zoonk's own courses on the path to mastery: a company decides what its courses teach. One with no
+ * chapter at all counts only when it's from before learning v2, whose chapters the cutover removed.
+ */
 const OWES_LEVELS = {
   AND: [
-    { OR: [{ courseChapters: false }, { courseChapters: { level: { in: [...MASTERY_LEVELS] } } }] },
+    {
+      OR: [
+        { courseChapters: false, runId: { isNull: true } },
+        { courseChapters: { level: { in: [...MASTERY_LEVELS] } } },
+      ],
+    },
     { OR: [{ model: { isNull: true } }, { model: { ne: COMPANY_WRITER } }] },
-    // The run writing it starts the next level when it ends.
-    { OR: [{ outlineStatus: { isNull: true } }, { outlineStatus: { ne: "running" } }] },
   ],
   RAW: (row) => sql`(
     SELECT count(*) FROM (
@@ -43,11 +49,7 @@ export async function listCoursesOwingLevels(): Promise<string[]> {
   const courses = await db.query.courses.findMany({
     columns: { id: true },
     limit: OWED_COURSES_PER_SWEEP,
-    orderBy: (row) => [
-      asc(sql`${row.outlineStatus} IS NULL`),
-      asc(row.levelsAttempts),
-      asc(row.id),
-    ],
+    orderBy: (row) => [asc(sql`${row.runId} IS NULL`), asc(row.levelsAttempts), asc(row.id)],
     where: { ...OWES_LEVELS, isPublished: true },
   });
 
@@ -56,7 +58,7 @@ export async function listCoursesOwingLevels(): Promise<string[]> {
 
 /**
  * Internal workflow bridge: the course's lowest unfinished level, asked for whole, with one of its
- * tries claimed. Null when every level is finished, another run is writing the course or its tries ran out.
+ * tries claimed. Null when every level is finished or its tries ran out.
  */
 export async function claimNextCourseLevel(courseId: string): Promise<CourseOutlineNeed | null> {
   const [course] = await db

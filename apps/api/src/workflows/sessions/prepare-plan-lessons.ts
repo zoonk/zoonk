@@ -1,12 +1,12 @@
 import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
 import { createHook } from "workflow";
-import { getRun, start } from "workflow/api";
+import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { type PlanStepOutcome, retryPlanConflicts } from "../_shared/plan-conflict-retry";
-import { claimRunToken, startOnce, waitForRun } from "../_shared/run-token";
-import { type CourseOutlineResult } from "../courses/course-outline-workflow";
+import { claimRunToken, startOnce } from "../_shared/run-token";
 import { getPreparationToken } from "../courses/outline-tokens";
+import { waitForOutline } from "../courses/wait-for-outline";
 import { listPlanOutlines, startAll, startPlanOutline } from "../goals/goal-outlines";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -119,25 +119,6 @@ async function startLessonWork({
       ),
     },
   };
-}
-
-async function readNextOutlineRunStep(runId: string): Promise<string | null> {
-  "use step";
-
-  const result = await getRun<CourseOutlineResult>(runId).returnValue;
-  return "nextRunId" in result ? (result.nextRunId ?? null) : null;
-}
-
-async function waitForOutline(runId: string): Promise<void> {
-  if (!(await waitForRun(runId))) {
-    return;
-  }
-
-  const nextRunId = await readNextOutlineRunStep(runId);
-
-  if (nextRunId) {
-    await waitForOutline(nextRunId);
-  }
 }
 
 /** Null when another run is already selecting this learner's lessons. */
