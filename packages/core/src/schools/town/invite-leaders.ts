@@ -20,7 +20,12 @@ export const inviteTownLeader = defineSchoolChange({
   input: leaderSchema.extend({ schoolId: uuidSchema() }),
   name: "inviteTownLeader",
   output: z.object({ invitation: invitedSchema, language: z.string(), school: schoolMarkSchema }),
-  run: async ({ db, now, school }, { email, name }) => {
+  run: async ({ db, mayUntil, now, school }, { email, name }) => {
+    // Whoever is only in the office for a while gives nobody a role that lasts.
+    if (!mayUntil(null)("change", "schools")) {
+      return refuse("notYours");
+    }
+
     // Who runs a town's office is our team's to say. A school that left the town meanwhile isn't its to run.
     if (school.kind !== "school" || (await holdTownOf(db, school.id)) !== school.parentId) {
       return refuse("notYours");
@@ -60,14 +65,23 @@ export const townLeadersSchema = z
   .min(1)
   .max(MOST_AT_ONCE);
 
+/** Whoever a town invited. Only one that wasn't emailed has its code, to hand over. */
+export type TownInvited = Pick<InvitedLeader, "name" | "school" | "sent"> & {
+  paper: Pick<InvitedLeader, "code" | "scans"> | null;
+};
+
+function toTownInvited({ code, name, scans, school, sent }: InvitedLeader): TownInvited {
+  return { name, paper: sent === "emailed" ? null : { code, scans }, school, sent };
+}
+
 /**
  * Invites who runs each school, one after another, and emails each their own. One that can't be is left out with why,
  * and the others are invited. Sent again, everyone keeps the same code.
  */
 export async function inviteTownLeaders(
   leaders: z.output<typeof townLeadersSchema>,
-): Promise<SchoolAnswer<{ invited: InvitedLeader[]; skipped: string[] }>> {
-  const invited: InvitedLeader[] = [];
+): Promise<SchoolAnswer<{ invited: TownInvited[]; skipped: string[] }>> {
+  const invited: TownInvited[] = [];
   const skipped: string[] = [];
 
   for (const leader of leaders) {
@@ -76,8 +90,10 @@ export async function inviteTownLeaders(
 
     if (answer.status === "ready") {
       invited.push(
-        // oxlint-disable-next-line no-await-in-loop -- An email follows its own school's save.
-        await sendLeader({ app: getBaseUrl(), email: leader.email, made: answer.data }),
+        toTownInvited(
+          // oxlint-disable-next-line no-await-in-loop -- An email follows its own school's save.
+          await sendLeader({ app: getBaseUrl(), email: leader.email, made: answer.data }),
+        ),
       );
     } else if (answer.status === "refused" || answer.status === "notFound") {
       skipped.push(leader.schoolId);

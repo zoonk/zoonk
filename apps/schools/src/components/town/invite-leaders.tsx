@@ -2,8 +2,8 @@
 
 import { addTownSchoolsAction, inviteTownLeadersAction } from "@/lib/town-actions";
 import { useChange } from "@/lib/use-change";
-import { type InvitedLeader } from "@zoonk/core/schools/invitations/send-leader";
 import { showCode } from "@zoonk/core/schools/keys/key-code";
+import { type TownInvited } from "@zoonk/core/schools/town/invite-leaders";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type CardSchool } from "@zoonk/print/print-cards";
@@ -67,7 +67,7 @@ async function sendInTurns({
   onSent: (count: number) => void;
   people: readonly Sending[];
 }) {
-  const invited: InvitedLeader[] = [];
+  const invited: TownInvited[] = [];
   const skipped: string[] = [];
   onSent(0);
 
@@ -107,7 +107,7 @@ export function InviteLeaders({
   const router = useRouter();
   const [typed, setTyped] = useState<ReadonlyMap<string, TypedLeader>>(new Map());
   const [sentSoFar, setSentSoFar] = useState(0);
-  const [printing, setPrinting] = useState<readonly InvitedLeader[] | null>(null);
+  const [printing, setPrinting] = useState<readonly TownInvited[] | null>(null);
   /** Schools whose email didn't go, so the same one can be sent again. */
   const [failedIds, setFailedIds] = useState<ReadonlySet<string>>(new Set());
 
@@ -233,12 +233,11 @@ export function InviteLeaders({
       </BottomBar>
       <CardsToPrint
         cards={
-          printing?.map(({ code, name, scans, school }) => ({
-            code: showCode(code),
-            detail: school.name,
-            name,
-            scans,
-          })) ?? null
+          printing?.flatMap(({ name, paper, school }) =>
+            paper
+              ? [{ code: showCode(paper.code), detail: school.name, name, scans: paper.scans }]
+              : [],
+          ) ?? null
         }
         onDone={() => setPrinting(null)}
         school={town}

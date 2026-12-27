@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -124,9 +124,16 @@ export const answerTown = defineSchoolChange({
       });
     });
 
+    // It has a town now, so what others still ask is over. A no it said to another stays for good.
     await (isYes
-      ? // It has a town now, so what others asked is over.
-        db.delete(tables.schoolTownAsks).where(eq(tables.schoolTownAsks.schoolId, school.id))
+      ? db
+          .delete(tables.schoolTownAsks)
+          .where(
+            matching.schoolTownAsks({
+              OR: [{ townId }, { refusedAt: { isNull: true } }],
+              schoolId: school.id,
+            }),
+          )
       : db
           .update(tables.schoolTownAsks)
           .set({ refusedAt: now })

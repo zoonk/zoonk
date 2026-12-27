@@ -136,6 +136,12 @@ const sentTo = (email: string) =>
     .mock.calls.map(([mail]) => mail)
     .filter(({ to }) => to === email);
 
+/** What opens each invitation somebody got by email. */
+const linksTo = (email: string) =>
+  sentTo(email).flatMap(
+    ({ htmlBody }) => /\/join#(?<link>[\w-]+)/u.exec(htmlBody ?? "")?.groups?.link ?? [],
+  );
+
 const refused = (reason: string) => ({ reason, status: "refused" });
 
 describe("a town brings its own schools", () => {
@@ -342,6 +348,32 @@ describe("a town brings its own schools", () => {
     );
   });
 
+  it("keeps a no it said to one town after it joins another and leaves", async () => {
+    const { ids } = await addList(1);
+    const [no, yes] = await Promise.all([makeOffice(), makeOffice()]);
+    const { account, schoolId } = await openAlone(ids[0] ?? "");
+    await no.add(ids);
+    await answer(account, { isYes: false, schoolId, townId: no.townId });
+    await yes.add(ids);
+    await answer(account, { isYes: true, schoolId, townId: yes.townId });
+    await asAccount(account, () => leaveOwnTown({ schoolId, townId: yes.townId }));
+
+    await expect(no.add(ids)).resolves.toMatchObject({ data: { added: 0, asked: 0 } });
+    await expect(yes.add(ids)).resolves.toMatchObject({ data: { added: 0, asked: 0 } });
+  });
+
+  it("lets nobody who is in the office only for a while name a principal", async () => {
+    const { id, office } = await addOne();
+
+    await withinSchool(office.townId, (client) =>
+      client.update(tables.schoolRoles).set({ endsAt: new Date("2099-01-01") }),
+    );
+
+    await expect(
+      office.act(() => inviteTownLeaders([{ email: null, name: "Rosa Lira", schoolId: id }])),
+    ).resolves.toStrictEqual({ data: { invited: [], skipped: [id] }, status: "ready" });
+  });
+
   it("invites a principal who comes in and runs the school, and nobody after them", async () => {
     const { ids } = await addList(3);
     const office = await makeOffice();
@@ -361,7 +393,11 @@ describe("a town brings its own schools", () => {
     const sent = await ready(invite());
 
     expect(sent).toMatchObject({
-      invited: [{ sent: "emailed" }, { sent: "toPrint" }],
+      // What was emailed is only in that email.
+      invited: [
+        { paper: null, sent: "emailed" },
+        { paper: { code: expect.any(String) }, sent: "toPrint" },
+      ],
       skipped: [],
     });
 
@@ -369,9 +405,12 @@ describe("a town brings its own schools", () => {
 
     // Sent twice, each keeps the same code.
     const again = await ready(invite());
-    const codesOf = ({ invited }: typeof sent) => invited.map(({ code }) => code);
 
-    expect(codesOf(again)).toStrictEqual(codesOf(sent));
+    expect(again).toStrictEqual(sent);
+
+    const links = linksTo(principal.email);
+
+    expect(new Set(links).size).toBe(1);
 
     await expect(office.start()).resolves.toMatchObject({
       waiting: [
@@ -382,7 +421,7 @@ describe("a town brings its own schools", () => {
     });
 
     await expect(
-      asAccount(principal, () => joinSchool({ code: sent.invited[0]?.code ?? "" })),
+      asAccount(principal, () => joinSchool({ link: links[0] ?? "" })),
     ).resolves.toStrictEqual({ schoolId: first?.id, status: "ready" });
 
     await expect(ready(invite("Somebody Else"))).resolves.toMatchObject({
@@ -462,7 +501,7 @@ describe("a town brings its own schools", () => {
     );
 
     const principal = await userFixture({ name: "Rosa Lira" });
-    const code = invited[0]?.code ?? "";
+    const code = invited[0]?.paper?.code ?? "";
 
     // Whichever comes first, nobody is left in a school that's gone.
     const [ended, joined] = await Promise.all([
