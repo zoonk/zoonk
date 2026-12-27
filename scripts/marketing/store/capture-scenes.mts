@@ -159,6 +159,36 @@ async function saveSection(page: Page, image: Buffer, out: string) {
     })
     .toFile(join(out, "layers.png"));
 }
+/** The piano alone, cut from the lesson it's in. */
+async function saveKeys({
+  clip,
+  image,
+  out,
+  page,
+}: {
+  clip: { x: number; y: number };
+  image: Buffer;
+  out: string;
+  page: Page;
+}) {
+  const keys = await page.locator("[data-slot=piano-keyboard]").boundingBox();
+
+  if (!keys) {
+    throw new Error("No piano");
+  }
+
+  await mkdir(join(out, "..", "art"), { recursive: true });
+
+  await sharp(image)
+    .extract({
+      height: Math.round(keys.height * SCALE),
+      left: Math.round((keys.x - clip.x) * SCALE),
+      top: Math.round((keys.y - clip.y) * SCALE),
+      width: Math.round(keys.width * SCALE),
+    })
+    .toFile(join(out, "..", "art", "keys.png"));
+}
+
 export async function captureScenes({
   base,
   browser,
@@ -241,22 +271,7 @@ export async function captureScenes({
         }
 
         if (name === "lesson" && locale === "en") {
-          const keys = await page.locator("[data-slot=piano-keyboard]").boundingBox();
-
-          if (!keys) {
-            throw new Error("No piano");
-          }
-
-          await mkdir(join(out, "..", "art"), { recursive: true });
-
-          await sharp(image)
-            .extract({
-              height: Math.round(keys.height * SCALE),
-              left: Math.round((keys.x - clip.x) * SCALE),
-              top: Math.round((keys.y - clip.y) * SCALE),
-              width: Math.round(keys.width * SCALE),
-            })
-            .toFile(join(out, "..", "art", "keys.png"));
+          await saveKeys({ clip, image, out, page });
         }
       }
 
