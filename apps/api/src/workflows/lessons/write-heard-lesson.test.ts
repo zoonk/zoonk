@@ -1,4 +1,7 @@
+import { put } from "@vercel/blob";
+import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
+import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import {
   type HeardLesson,
   type HeardOption,
@@ -12,11 +15,13 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../../../../../packages/core/src/_test-utils/blob-uploads";
+import { storedAt } from "../../../../../packages/core/src/_test-utils/blob-uploads";
 import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
-import { serveStoredFiles } from "../_test-utils/stored-files";
+import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
+vi.mock("@zoonk/ai/tasks/audio/check-clip-reading", () => ({ checkClipReading: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/language/transcribe-speech", () => ({ transcribeSpeech: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/review-heard-lesson", () => ({ reviewHeardLesson: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/write-heard-lesson", () => ({ writeHeardLesson: vi.fn() }));
 
@@ -52,6 +57,7 @@ function makeLesson(tag: string): HeardLesson {
 
 async function lessonToHear() {
   const tag = crypto.randomUUID().slice(0, 8);
+
   const [lesson, skill] = await Promise.all([
     libraryLessonFixture({
       contentStatus: "pending",
@@ -72,18 +78,51 @@ const readStatus = (id: string) =>
     .findFirst({ columns: { contentStatus: true }, where: { id } })
     .then((row) => foundRow(row).contentStatus);
 
+const toWords = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+
+/** What a voice says is what's heard in its clip. `misread` answers what it says instead, for one line. */
+function speak(misread: (text: string, voicing: number) => string | null = () => null) {
+  const clips = new Map<string, string>();
+  const voicings = new Map<string, number>();
+
+  vi.mocked(voiceClipWithModel).mockImplementation(async ({ text }) => {
+    const voicing = (voicings.get(text) ?? 0) + 1;
+    voicings.set(text, voicing);
+    const { clip, status } = voicedClip();
+    const audio = new TextEncoder().encode(misread(text, voicing) ?? text);
+    return { clip: { ...clip, audio }, status } as never;
+  });
+
+  vi.mocked(put).mockImplementation(async (pathname, body) => {
+    const url = `${STORED}${crypto.randomUUID()}-${pathname}`;
+    clips.set(url, toWords(body as Uint8Array));
+    return storedAt({ pathname, url });
+  });
+
+  // A stored file is served as its own address.
+  vi.mocked(transcribeSpeech).mockImplementation(async ({ audio }) =>
+    taskResult({ text: clips.get(toWords(audio)) ?? "" }),
+  );
+
+  return { clips, voicings };
+}
+
 const nothingWrong = taskResult({ problems: [], tried: [], verdicts: [] }) as never;
 
 describe("a lesson for children who don't read yet", () => {
   beforeEach(() => {
     serveStoredFiles();
-    storeBlobUploads();
+
+    vi.mocked(checkClipReading)
+      .mockReset()
+      .mockResolvedValue(taskResult({ heard: "", reading: "otherWords" }));
+
     vi.mocked(reviewHeardLesson).mockReset().mockResolvedValue(nothingWrong);
   });
 
   it("opens with a voice for every line, and nothing asks a child to read", async () => {
     const lessonId = await lessonToHear();
-    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip());
+    speak();
 
     await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({ status: "ready" });
 
@@ -114,9 +153,36 @@ describe("a lesson for children who don't read yet", () => {
     expect(urls.every(Boolean)).toBe(true);
   });
 
-  it("isn't written until a voice says it", async () => {
+  it("says a line again when it came out wrong, and keeps the one that's right", async () => {
     const lessonId = await lessonToHear();
-    vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "silent", status: "rejected" });
+
+    const { clips, voicings } = speak((text, voicing) =>
+      text.startsWith("Which one swims") && voicing === 1 ? "Which one sings?" : null,
+    );
+
+    await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({ status: "ready" });
+
+    const loaded = await getLoadedPlayableLesson(lessonId);
+    const steps = loaded?.result.status === "ready" ? loaded.result.lesson.steps : [];
+    const asked = steps.find(({ kind }) => kind === "check");
+    const url = asked && "voice" in asked ? asked.voice?.audioUrl : null;
+
+    expect(clips.get(url ?? "")).toMatch(/^Which one swims/u);
+    expect(Math.max(...voicings.values())).toBe(2);
+  });
+
+  it("keeps a line spelled another way once a closer listen hears it said right", async () => {
+    const lessonId = await lessonToHear();
+    const { voicings } = speak((text) => (text.startsWith("a duck") ? "uh duck" : null));
+    vi.mocked(checkClipReading).mockResolvedValue(taskResult({ heard: "", reading: "right" }));
+
+    await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({ status: "ready" });
+    expect(Math.max(...voicings.values())).toBe(1);
+  });
+
+  it("isn't written while a line keeps coming out wrong", async () => {
+    const lessonId = await lessonToHear();
+    speak((text) => (text.startsWith("a chair") ? "a share" : null));
 
     await expect(lessonContentWorkflow({ lessonId })).rejects.toThrow("has no voice");
     await expect(readStatus(lessonId)).resolves.toBe("failed");
@@ -136,6 +202,7 @@ describe("a lesson for children who don't read yet", () => {
     await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({
       status: "heldBack",
     });
+
     await expect(readStatus(lessonId)).resolves.not.toBe("completed");
   });
 });

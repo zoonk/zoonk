@@ -3,7 +3,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { listFullLimits } from "../../library/official-units/claim-writing";
 import { readSchoolFacts } from "../access/school-facts";
 import { type ItemWait } from "../library/library-contract";
-import { canWriteIn, pickStage } from "../work/old-enough";
+import { pickStage } from "../work/old-enough";
 import { findPayment, listPieces } from "./content-payment";
 import { readContentState } from "./content-state";
 
@@ -107,10 +107,6 @@ export async function getItemWait({
 
   if (classPlan === "stopped" || classPlan === "writing") {
     return { kind: classPlan };
-  }
-
-  if (!canWriteIn({ language, stage })) {
-    return { kind: "tooYoung" };
   }
 
   if (room.isFull) {

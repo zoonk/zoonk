@@ -408,8 +408,6 @@ describe("content schools need", () => {
     await expect(ask()).resolves.toStrictEqual({ kind: "notWritten", opensOn: null });
     await expect(ask({ isAsked: true })).resolves.toStrictEqual({ kind: "writing" });
     await expect(ask({ age: 5 })).resolves.toStrictEqual({ kind: "tooYoung" });
-    // A child of 6 hears it all, and nobody listened to a voice yet.
-    await expect(ask({ age: 6 })).resolves.toStrictEqual({ kind: "tooYoung" });
     await expect(ask({ isShared: false })).resolves.toStrictEqual({ kind: "own" });
 
     await planAndClaim(school, { classSubjectId, itemId });

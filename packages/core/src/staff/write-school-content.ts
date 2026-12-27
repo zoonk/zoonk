@@ -12,7 +12,7 @@ import { readContentState } from "../schools/content/content-state";
 import { listGradeItems } from "../schools/library/shared-items";
 import { findPlace } from "../schools/places/find-place";
 import { getTeachingLanguage } from "../schools/teaching/teaching-days";
-import { pickStageToWrite } from "../schools/work/old-enough";
+import { pickStage } from "../schools/work/old-enough";
 import { getRepairActor } from "./_utils/repair-actor";
 
 /** A month's, for everything our team has written ahead. */
@@ -53,13 +53,13 @@ async function findUnit({ curriculum, from, grade, subject }: SchoolContentReque
         .find(({ key }) => key === grade)?.age
     : undefined;
 
-  const language = framework ? getTeachingLanguage([framework.language]) : "";
-  const stage = age === undefined ? undefined : pickStageToWrite({ age, language });
+  const stage = age === undefined ? undefined : pickStage(age);
 
   if (!framework || items.length === 0 || stage === undefined) {
     return null;
   }
 
+  const language = getTeachingLanguage([framework.language]);
   const itemIds = items.map(({ id }) => id);
   const state = await readContentState({ itemIds, language, stage });
 

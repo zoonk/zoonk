@@ -70,7 +70,13 @@ const LESSON_OF_CLIP = {
   visibility: true,
 } as const;
 
-export type SilentLine = { language: string; teamId: string | null; text: string };
+export type SilentLine = {
+  language: string;
+  /** Whoever hears it can't read it, so nothing but its own words will do. */
+  mustSayText: boolean;
+  teamId: string | null;
+  text: string;
+};
 
 async function readOwedSteps(lessonId: string): Promise<OwedStepRow[]> {
   const steps = await db.query.steps.findMany({
@@ -92,7 +98,7 @@ async function listSilentHeardLines({
   const { language } = lesson;
   const { teamId } = toPrivateTo(lesson);
   const texts = await listUnvoicedTexts({ language, teamId, texts: listHeardLines(content) });
-  return texts.map((text) => ({ language, teamId, text }));
+  return texts.map((text) => ({ language, mustSayText: true, teamId, text }));
 }
 
 async function listSilentReplyLines({ content, lesson }: OwedStepRow): Promise<SilentLine[]> {
@@ -107,7 +113,7 @@ async function listSilentReplyLines({ content, lesson }: OwedStepRow): Promise<S
 
   const texts = inEveryScript({ language, text: latest.text });
   const silent = await listUnvoicedTexts({ language, texts });
-  return silent.map((text) => ({ language, teamId: null, text }));
+  return silent.map((text) => ({ language, mustSayText: false, teamId: null, text }));
 }
 
 async function listSilentLines(step: OwedStepRow): Promise<SilentLine[]> {

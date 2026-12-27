@@ -4,7 +4,6 @@ import { findOwnTrial, findPlanSize } from "../../contracts/find-plans";
 import { type ContentPayment, type ItemPiece } from "../../library/official-units/claim-writing";
 import { type SchoolFacts, listSchoolsOfItsPeople } from "../access/school-facts";
 import { hasLessons } from "../plans/school-plan";
-import { canWriteIn } from "../work/old-enough";
 import { getAloneLimits, getPlanLimit, getTrialsPot, isInTrialsPot } from "./content-limits";
 
 /** Null while its plan is over: what's owed waits for the next one. */
@@ -45,21 +44,16 @@ export async function findPayment({
 
 /**
  * What a school gets of an item. Lessons are for a plan that has them, and something to write is for an item
- * that's about writing, whatever the plan. A child who doesn't read yet gets nothing to write a text about, and
- * nothing at all in a language whose voice nobody listened to.
+ * that's about writing, whatever the plan, and never for a child who doesn't read yet.
  */
 export function listPieces(
   { plan }: Pick<SchoolFacts, "plan">,
   { isWriting }: { isWriting: boolean },
-  readers?: { language: string; stage: ContentStage | null },
+  stage?: ContentStage | null,
 ): ItemPiece[] {
-  if (readers && !canWriteIn(readers)) {
-    return [];
-  }
-
   return [
     "classPlan",
     ...(hasLessons(plan) ? (["lessons"] as const) : []),
-    ...(isWriting && readers?.stage !== "firstReaders" ? (["writingTask"] as const) : []),
+    ...(isWriting && stage !== "firstReaders" ? (["writingTask"] as const) : []),
   ];
 }

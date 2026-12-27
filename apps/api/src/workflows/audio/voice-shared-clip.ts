@@ -6,11 +6,13 @@ import { voiceClip } from "./voice-clip";
 export async function voiceSharedClip({
   analytics,
   language,
+  mustSayText,
   teamId = null,
   text,
 }: {
   analytics?: ContentAnalytics;
   language: string;
+  mustSayText?: boolean;
   teamId?: string | null;
   text: string;
 }): Promise<void> {
@@ -18,6 +20,7 @@ export async function voiceSharedClip({
     ...(analytics ? { analytics } : {}),
     destination: { kind: "speechClip", ownerId: null, teamId },
     language,
+    ...(mustSayText ? { mustSayText } : {}),
     text,
   });
 

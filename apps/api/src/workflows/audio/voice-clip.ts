@@ -24,6 +24,7 @@ import {
   hearCandidateEndingStep,
   hearCandidateReadingStep,
   hearCandidateSoundsStep,
+  isCandidateTranscribedStep,
   matchCandidateReadingStep,
   planClipStep,
   voiceClipCandidateStep,
@@ -36,6 +37,11 @@ export type VoiceClipInput = {
   reading?: WordReading;
   /** Fewer voicings than the models available, such as for a clip already playing. */
   maxVoicings?: number;
+  /**
+   * For a line whoever hears it can't read, such as a young child: one that says anything else is voiced again,
+   * and none is kept over a wrong one.
+   */
+  mustSayText?: boolean;
   /** Models whose clip is being replaced. */
   skipModels?: readonly string[];
   /** For a replacement shown only once it's heard: a check that can't answer throws. */
@@ -71,7 +77,7 @@ type Clip = {
   text: string;
 };
 
-type Context = Pick<VoiceClipInput, "strictEnding" | "usage"> & {
+type Context = Pick<VoiceClipInput, "mustSayText" | "strictEnding" | "usage"> & {
   clip: Clip;
   plan: ClipVoicingPlan;
 };
@@ -130,19 +136,38 @@ function hearReadings({
     : [];
 }
 
-async function hear(
-  { clip, plan, strictEnding = false }: Context,
-  candidate: ClipCandidate,
-): Promise<Heard> {
+/** A transcript that matches settles it. Otherwise two closer listens do, since a transcriber spells "ma" its own way. */
+async function hearText({ clip, url }: { clip: Clip; url: string }): Promise<ClipHearing> {
+  if (await isCandidateTranscribedStep({ ...clip, url })) {
+    return { ending: "clean", readings: ["native"] };
+  }
+
+  const [ending, { reading }] = await Promise.all([
+    hearCandidateEndingStep({ ...clip, strict: true, url }),
+    hearCandidateSoundsStep({ ...clip, url }),
+  ]);
+
+  return { ending, readings: [reading === "right" ? "native" : "nonNative"] };
+}
+
+async function hearEnding({ clip, plan, strictEnding = false }: Context, url: string) {
+  const ending = plan.owesEndingCheck
+    ? await hearCandidateEndingStep({ ...clip, strict: strictEnding, url })
+    : ("clean" as const);
+
+  return { ending, readings: [] };
+}
+
+async function hear(context: Context, candidate: ClipCandidate): Promise<Heard> {
+  const { clip, mustSayText, plan } = context;
   const { url } = candidate;
 
-  const [ending, ...readings] = await Promise.all([
-    plan.owesEndingCheck
-      ? hearCandidateEndingStep({ ...clip, strict: strictEnding, url })
-      : ("clean" as const),
+  const [{ ending, readings: said }, ...listens] = await Promise.all([
+    mustSayText ? hearText({ clip, url }) : hearEnding(context, url),
     ...hearReadings({ clip, lookAlike: plan.lookAlike, url }),
   ]);
 
+  const readings = [...said, ...listens];
   return { clip: candidate, ending, readings, verdict: judgeClip({ ending, readings }) };
 }
 
@@ -156,7 +181,7 @@ async function walkModels(
     return walk;
   }
 
-  const { clip, plan, usage } = context;
+  const { clip, mustSayText, plan, usage } = context;
   const [requestedModel = model] = plan.models;
 
   const voicing = await voiceClipCandidateStep({
@@ -183,7 +208,7 @@ async function walkModels(
   }
 
   // A homograph's clip that said the other meaning says another word, not the word with an accent.
-  const beatsNone = heard.verdict === "added" || !clip.reading;
+  const beatsNone = !mustSayText && (heard.verdict === "added" || !clip.reading);
 
   return walkModels(context, rest, {
     ...walk,
@@ -233,6 +258,7 @@ export async function voiceClip({
   destination,
   language,
   maxVoicings,
+  mustSayText,
   reading,
   skipModels,
   strictEnding,
@@ -249,11 +275,14 @@ export async function voiceClip({
     ? await planClipStep(voicing)
     : buildClipVoicingPlan({ ...voicing, lookAlike: null });
 
-  const context = { clip, plan, strictEnding, usage };
+  const context = { clip, mustSayText, plan, strictEnding, usage };
   const voiced: ClipCandidate[] = [];
   const start = { kept: null, readingClearly: false, unkept: [], unreachable: false, voiced };
 
-  const walk = await walkModels(context, plan.models.slice(0, maxVoicings), start).catch(
+  // Said again by the same voice first, so a lesson keeps one.
+  const models = mustSayText ? [...plan.models.slice(0, 1), ...plan.models] : plan.models;
+
+  const walk = await walkModels(context, models.slice(0, maxVoicings), start).catch(
     async (error: unknown) => {
       await keepOnly(voiced, null);
       throw error;

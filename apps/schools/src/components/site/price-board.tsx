@@ -245,7 +245,7 @@ export function PriceBoard({
           })}
           href={href}
           lines={[
-            t("Lessons and plans for your curriculum, from age 8"),
+            t("Lessons and plans for your curriculum, from age 6"),
             t("Worksheets and tests on paper"),
             t("Your own classes"),
           ]}

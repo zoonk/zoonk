@@ -77,7 +77,10 @@ function getWait({ isBeingWritten, wishes }: { isBeingWritten: boolean; wishes: 
   return isBeingWritten || wishes > 0 ? "turn" : "nothing";
 }
 
-type Payer = { payment: ContentPayment | null; piecesFor: (track: AskedTrack) => ItemPiece[] };
+type Payer = {
+  payment: ContentPayment | null;
+  piecesFor: (stage: AskedTrack["stage"]) => ItemPiece[];
+};
 
 /**
  * What's written is everyone's, so the item says what subject it's of. A class of another subject may plan it
@@ -120,7 +123,7 @@ async function wishForItem({
             : [],
         ),
         payment: await findPayment({ now, school: found.school }),
-        piecesFor: (track) => listPieces(found.school, item, track),
+        piecesFor: (stage) => listPieces(found.school, item, stage),
       }
     : { asked: [], payment: null, piecesFor: () => [] };
 }
@@ -134,7 +137,7 @@ async function answerItem({ now, work }: { now: Date; work: TakenWork }): Promis
     asked.map(async ({ neededOn, track }) => ({
       neededOn,
       ...pickMissing({
-        owed: [{ itemId: work.rowId, pieces: piecesFor(track) }],
+        owed: [{ itemId: work.rowId, pieces: piecesFor(track.stage) }],
         state: await readContentState({ itemIds, language: track.language, stage: track.stage }),
         track,
       }),
@@ -172,7 +175,7 @@ async function wishForTrack({
 }): Promise<{ isBeingWritten: boolean; wishes: Wish[] }> {
   const items = await listGradeItems(track);
 
-  const piecesOf = new Map(items.map((item) => [item.id, listPieces(school, item, track)]));
+  const piecesOf = new Map(items.map((item) => [item.id, listPieces(school, item, track.stage)]));
 
   const units = findUnits({
     isOnlyFirst: payment.payer === "trial",
