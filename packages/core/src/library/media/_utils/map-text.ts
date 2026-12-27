@@ -8,7 +8,6 @@ export type LabelSize = PlacedLabel["size"];
 
 const MAX_LINES = 3;
 
-/** The text over `count` lines of about the same length. */
 function breakOver({ count, words }: { count: number; words: readonly string[] }): string {
   const target = words.join(" ").length / count;
   const lines: string[] = [];
@@ -27,7 +26,6 @@ function breakOver({ count, words }: { count: number; words: readonly string[] }
   return lines.join("\n");
 }
 
-/** The text on one line, then on as many as it has words for. */
 export function breakText(text: string): string[] {
   const words = text.split(/\s+/u);
 

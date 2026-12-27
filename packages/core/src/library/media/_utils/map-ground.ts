@@ -41,7 +41,6 @@ export const FILLS: Record<MapColor, string> = {
   yellow: "#eeee98",
 };
 
-/** The colors places take on their own: the highlight is only ever chosen. */
 const OWN_COLORS: readonly MapColor[] = ["orange", "green", "purple", "yellow", "teal", "blue"];
 
 /** Past this many degrees across, simpler outlines look the same and heavy ones hide the islands. */
@@ -153,7 +152,6 @@ export async function readGeography({
   };
 }
 
-/** The seas, the land, its borders and its waters. */
 export function drawGround({
   everyCountry,
   fills,
@@ -193,7 +191,6 @@ export function drawGround({
   ].join("");
 }
 
-/** The rooms names may go in, each measured with the waters and other places taken out. */
 export async function measureRooms({
   canvas,
   everyCountry,

@@ -60,7 +60,6 @@ function neighborsOf({ cell, grid: { columns, rows } }: { cell: number; grid: Gr
 /** Costs are counted in quarters, so squares reached at the same cost wait together. */
 const COST_PARTS = 4;
 
-/** The cheapest way over the grid, square by square. */
 function findWay({ from, grid, to }: { from: number; grid: Grid; to: number }): number[] {
   const best = new Map([[from, 0]]);
   const before = new Map<number, number>();
@@ -126,7 +125,6 @@ function straighten({ grid, points }: { grid: Grid; points: readonly Point[] }):
   return [from, ...straighten({ grid, points: rest.slice(farthest) })];
 }
 
-/** The way a ship takes from each stop to the next, around the land between them. */
 export function findSeaRoute({
   canvas,
   land,

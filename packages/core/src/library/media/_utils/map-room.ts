@@ -26,10 +26,8 @@ export const TEXT_ROOM = {
   plenty: [MARGINS.large, MARGINS.medium, MARGINS.small],
 } as const;
 
-/** Room between one label and the next, or a mark. */
 const APART = 8;
 
-/** A label with a line keeps clear of the spot its line ends on, so the line shows. */
 const POINTER_ROOM = 34;
 
 /** Covering a colored place costs as much as a line this much longer. */
@@ -37,7 +35,7 @@ const COVER_COST = 500;
 
 const LINE_SAMPLES = 24;
 
-function grow({ box, by }: { box: Box; by: number }): Box {
+export function grow({ box, by }: { box: Box; by: number }): Box {
   return { height: box.height + by * 2, width: box.width + by * 2, x: box.x - by, y: box.y - by };
 }
 
@@ -74,7 +72,6 @@ function distance(first: Point, second: Point): number {
 
 type Cells = { data: Uint8Array; height: number; width: number };
 
-/** A table of running sums answers for any box at once. */
 function toRoom({ data, height, width }: Cells): MapRoom {
   const row = width + 1;
   const sums = new Uint32Array(row * (height + 1));
@@ -114,7 +111,6 @@ function readSize(canvas: Size): Size {
   return { height: Math.round(canvas.height / SCALE), width: Math.round(canvas.width / SCALE) };
 }
 
-/** Measures what `shapes` draws in white. */
 export async function measureRoom({
   canvas,
   shapes,
@@ -309,7 +305,6 @@ export function findRoomBeside({
   );
 }
 
-/** Small boxes along a line, so later labels keep off it. */
 export function boxesAlong({ from, to }: { from: Point; to: Point }): Box[] {
   return Array.from({ length: LINE_SAMPLES }, (_, index) => {
     const share = index / LINE_SAMPLES;

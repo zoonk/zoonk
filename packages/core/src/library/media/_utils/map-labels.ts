@@ -10,6 +10,7 @@ import {
   findRoomBeside,
   findRoomInside,
   findRoomOver,
+  grow,
   isClear,
   isInside,
   measurePatch,
@@ -22,7 +23,6 @@ type Place = MapLabel["place"];
 type Point = { x: number; y: number };
 type Size = { height: number; width: number };
 
-/** Where names may go: `areas` by their codes, `covered` for the colored places a label shouldn't hide. */
 export type MapRooms = {
   areas: ReadonlyMap<string, { middle: Point | null; room: MapRoom }>;
   canvas: Size;
@@ -46,16 +46,17 @@ export const MARK_RADIUS = 13;
 
 const MARK_GAP = 14;
 
-/** More names than this share the map in the small size. */
 const FEW_LABELS = 6;
 
 /** How far a name may slide from the spot it was given: far over open sea, little over land others share. */
 const SURFACE_REACH = { land: 110, sea: 220 } as const;
 
+/** A name asked for on several sides of something is written this far from itself. */
+const REPEAT_APART = 150;
+
 /** A place smaller than this can hardly be seen, so its name's line ends on a dot. */
 const SPECK = { height: 16, width: 16 } as const;
 
-/** A spot inside a place, for its name's line to end on. */
 const POINTER_END = {
   margins: [...TEXT_ROOM.plenty, ...TEXT_ROOM.little, 0],
   size: { height: 8, width: 8 },
@@ -64,7 +65,6 @@ const POINTER_END = {
 /** Place names go where there's least choice first: a city's stays beside it, a sea's can slide. */
 const ORDER: readonly Place["kind"][] = ["inside", "point", "area", "surface"];
 
-/** The first shape of the label that fits, moved to the spot found for it. */
 function firstFit({
   find,
   shapes,
@@ -174,7 +174,6 @@ function placeAreaName({
   return isSpeck ? named && { ...named, pointer: "dot" } : named;
 }
 
-/** The spots right beside a point, the easiest to read first. */
 function spotsAround({ at, size }: { at: Point; size: Size }): Point[] {
   const across = MARK_RADIUS + MARK_GAP + size.width / 2;
   const down = MARK_RADIUS + MARK_GAP + size.height / 2;
@@ -265,7 +264,6 @@ function placeName({ place, ...input }: PlaceOne & { place: Place }): PlacedLabe
   return at && placePointName({ ...input, at });
 }
 
-/** Finds room for each name on one map, or says which has none. */
 export async function placeMapLabels({
   blocked,
   canvas,
@@ -299,7 +297,19 @@ export async function placeMapLabels({
 
   return shaped.reduce<Placing>(
     (placing, { place, shapes, text }) => {
-      const label = placeName({ frame, place, placing, rooms, shapes });
+      const again = placing.placed
+        .filter((other) => other.text.replaceAll("\n", " ") === text)
+        .map(({ box }) => grow({ box, by: REPEAT_APART }));
+
+      const spread = {
+        blocked: [...placing.blocked, ...again],
+        lines: placing.lines,
+        placed: placing.placed,
+      };
+
+      const label =
+        placeName({ frame, place, placing: spread, rooms, shapes }) ??
+        placeName({ frame, place, placing, rooms, shapes });
 
       if (!label) {
         throw new DiagramFlawError(

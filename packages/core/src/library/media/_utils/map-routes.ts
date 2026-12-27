@@ -19,7 +19,6 @@ export type LaidRoute = Pick<Route, "arrow" | "dashed"> & { line: string; points
 const ARROW_SIZE = 40;
 const ROUTE_SAMPLES = 16;
 
-/** The spots along the shortest way over the globe from each point to the next. */
 function followGlobe({ frame, points }: { frame: MapFrame; points: Route["points"] }): Point[] {
   return points.slice(1).flatMap((to, index) => {
     const from = points[index] ?? to;
@@ -63,7 +62,6 @@ export function layRoute({
   return { arrow, dashed, line, points: followGlobe({ frame, points }) };
 }
 
-/** Names keep off a route. */
 export function boxesOnRoute({ points }: LaidRoute): Box[] {
   return points
     .slice(1)
@@ -71,7 +69,6 @@ export function boxesOnRoute({ points }: LaidRoute): Box[] {
     .map((at) => boxAround({ at, size: { height: LINE_WIDTH, width: LINE_WIDTH } }));
 }
 
-/** An arrow that ends on a mark stops at its edge, so its head shows. */
 function stopAtMark({ from, marks, tip }: { from: Point; marks: readonly Point[]; tip: Point }) {
   const isMarked = marks.some((at) => Math.hypot(at.x - tip.x, at.y - tip.y) < MARK_RADIUS);
   const length = Math.hypot(tip.x - from.x, tip.y - from.y);

@@ -22,5 +22,5 @@ Latitudes are positive north of the equator and negative south of it. Longitudes
   - `inside`: a letter or a mark that stands for no city or other real spot and only has to lie inside a country or a state ("a point P well inside Andorra"), with its `codes` and `mark`. The app finds the middle, so never guess coordinates for it.
   - `surface`: the name of a sea, an ocean, a strait, an island, a desert or a region with no border of its own, with the `latitude` and `longitude` of a spot in the middle of the part of it the view shows, where there's room for its name.
   - `edge`: a direction ("North", "S"), with the `side` of the map it stands at. The app adds a small arrow.
-  - `legend`: what a color, a mark or a line stands for, with its `sample` and `color`. Only when SCENE or TEXT asks for a legend.
+  - `legend`: what a color, a mark or a line stands for, with its `sample` (`border` for the line between countries, `line` or `dashedLine` for a route) and `color`. Only when SCENE or TEXT asks for a legend.
 - In each label, mark and route, `inInset` is true for what shows in the enlarged part, false for what shows on the wider map. Without an inset it's always false.

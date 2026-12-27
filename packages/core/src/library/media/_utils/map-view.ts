@@ -8,7 +8,6 @@ import { isRegionCode } from "./map-ground";
 
 const FULL_TURN = 360;
 
-/** The room a place at the view's edge keeps, as a share of the view. */
 const EDGE_SHARE = 0.03;
 
 /** The room an enlarged place keeps around it for its neighbors' names, as a share of its longer side. */
@@ -56,7 +55,6 @@ async function readPlaces(codes: readonly string[]): Promise<MapArea[]> {
   return [...countries, ...regions].filter(({ code }) => codes.includes(code));
 }
 
-/** Turns a longitude to the side of the 180° meridian the view is on. */
 function turnToward({ longitude, view }: { longitude: number; view: MapView }): number {
   const middle = (view.west + view.east) / 2;
   return longitude + Math.round((middle - longitude) / FULL_TURN) * FULL_TURN;

@@ -60,7 +60,6 @@ function readMarks({
 
 type Drawn = { labels: PlacedLabel[]; shapes: string };
 
-/** One map with its names: the whole picture, or the enlarged part in its frame. */
 async function drawMap({
   blocked = [],
   canvas,
@@ -180,7 +179,6 @@ async function placeFurniture({
   return [...legend, ...directions];
 }
 
-/** The part of the wider map the inset enlarges, and the lines that link the two. */
 function drawLocator({ frame, inset }: { frame: MapFrame; inset: MapFrame }) {
   const { height, width, x, y } = frame.boundsOf(inset.view);
 

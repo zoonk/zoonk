@@ -11,10 +11,8 @@ type Point = { x: number; y: number };
 
 export type MapFrame = {
   box: Box;
-  /** Where another view's edges fall on this one. */
   boundsOf: (view: MapView) => Box;
   draw: (shape: GeoPermissibleObjects) => string;
-  /** The middle of what the view shows of them. */
   middleOf: (areas: readonly MapArea[]) => Point | null;
   /** The nearest spot on the map to a place, itself when the map shows it. */
   near: (place: Place) => Point;
@@ -66,7 +64,6 @@ function outlineOf({ north, south, ...sides }: MapView): GeoPermissibleObjects {
   };
 }
 
-/** The view drawn as large as `fit` allows, filling the whole `box`. */
 export function createMapFrame({
   box,
   fit = box,

@@ -55,7 +55,6 @@ export function lineStyle({ dashed }: { dashed: boolean }): string {
   return `fill="none" stroke="${INK}" stroke-width="${String(LINE_WIDTH)}" stroke-linecap="round" stroke-linejoin="round"${dashed ? ` stroke-dasharray="${DASHES}"` : ""}`;
 }
 
-/** A triangle with its tip at `tip`, pointing the way `from` leads to it. */
 export function drawArrowhead({ from, size, tip }: { from: Point; size: number; tip: Point }) {
   const angle = Math.atan2(tip.y - from.y, tip.x - from.x);
 
@@ -202,7 +201,6 @@ export async function placeLegend({
   };
 }
 
-/** Where along its edge a direction may stand: a step apart, off the corners. */
 const EDGE = { from: 0.2, step: 0.1, steps: 7 } as const;
 
 const OUTWARD: Record<EdgePlace["side"], Point> = {
@@ -212,7 +210,6 @@ const OUTWARD: Record<EdgePlace["side"], Point> = {
   top: { x: 0, y: -1 },
 };
 
-/** A direction at the edge it lies toward, with an arrow that points there. */
 export async function placeDirection({
   blocked,
   canvas,
