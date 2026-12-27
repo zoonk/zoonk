@@ -83,7 +83,7 @@ final class DraftVisit {
   }
   private(set) var isReleasing = false
   var editError: GoalError?
-  let ownMaterial = MaterialComposer()
+  let ownMaterial = OwnMaterialBoxes()
   private var wordsWithoutMaterial: String?
 
   /// Asked once for the same words: an answer to their question reads them again as a new draft.

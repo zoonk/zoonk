@@ -527,7 +527,8 @@ class StartGoalViewModel(
     /**
      * One goal on its way at a time; a goal that isn't read gives the entry back its [words], what the learner typed. Only
      * a pick on the intent screen says what the material is for ([intent]); typed words say it themselves. A draft's
-     * material that couldn't be sent goes back to the box it was in ([returnsTo]).
+     * material that couldn't be sent goes back to the box it was in ([returnsTo]), and is read with what the learner
+     * answered on that draft ([answersFrom]).
      */
     fun send(
         goal: String,
@@ -535,6 +536,7 @@ class StartGoalViewModel(
         words: String = goal,
         intent: MaterialIntent? = null,
         returnsTo: StartFlowState? = null,
+        answersFrom: UUID? = null,
     ) {
         if (flow.screen is StartScreen.Sending) return
         val card = (flow.screen as? StartScreen.Draft)?.takeIf { confirmed != null }
@@ -575,7 +577,7 @@ class StartGoalViewModel(
         val started = visit.number
         viewModelScope.launch {
             val replacement = replacing?.let { SetupReplacement(UUID.fromString(it.draftId), it.goalIds.map(UUID::fromString)) }
-            val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent, replacement)
+            val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent, replacement, answersFrom = answersFrom)
 
             fun isCurrentAttempt() =
                 flow.screen is StartScreen.Sending && flow.attemptId == attempt.attemptId && (sentBy == null || sessionKey == sentBy)
@@ -805,7 +807,7 @@ class StartGoalViewModel(
             }
         registerThen(language, materialEditVisit) {
             if (takesMaterial(draft) && composer.sourceIds.isNotEmpty()) {
-                send(draft.prompt, language, intent = intent, returnsTo = flow)
+                send(draft.prompt, language, intent = intent, returnsTo = flow, answersFrom = draft.id)
             }
         }
     }

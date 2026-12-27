@@ -489,7 +489,7 @@ final class OnboardingStoreTests: XCTestCase {
     let sent = await server.starts.last
 
     XCTAssertEqual(sent?.goal, goal)
-    XCTAssertNil(sent?.answering)
+    XCTAssertNotNil(sent?.answersFrom, "what they answered on the draft still holds")
   }
 
   func testClosingAStartAfterRemovingMaterialSavesInOrderAndDoesNotOverwriteAnotherWindow()

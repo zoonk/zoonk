@@ -1025,6 +1025,7 @@ class StartGoalFlowTest {
         assertEquals("Igneous rocks form from cooling magma.", text.text)
         val sent = api.understandCalls.single()
         assertEquals("get on top of my geology notes", sent.goal)
+        assertEquals(UUID.fromString(DRAFT_ID), sent.answersFrom)
         assertEquals(listOf(UUID.fromString(UPLOAD_ID)), sent.sourceIds)
     }
 

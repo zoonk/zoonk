@@ -2,7 +2,7 @@
 
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useId } from "react";
+import { useEffect, useEffectEvent, useId, useRef } from "react";
 import { SignUpMainLink } from "../../_components/subscribe-gate";
 import { TASK_MAIN_ACTION_CLASS } from "../../_components/task-action-class";
 import { useAppLocale } from "../../_utils/locale";
@@ -97,6 +97,8 @@ export function OwnMaterialStep({
   const draft = useMaterialDraft({ attach, canAttach, language: useAppLocale(), retained: [] });
   const { items, material, send, sending, setItems, words } = draft;
 
+  const left = useRef(false);
+
   const takeCarried = useEffectEvent(() => {
     const carried = takeCarriedMaterial();
 
@@ -106,8 +108,20 @@ export function OwnMaterialStep({
   });
 
   useEffect(() => {
+    left.current = false;
     takeCarried();
+
+    return () => {
+      left.current = true;
+    };
   }, []);
+
+  /** Someone who went back while their file was on its way sends nothing. */
+  const add = (sources: AttachedSource[]) => {
+    if (!left.current) {
+      onAdd(sources);
+    }
+  };
 
   /** What they wrote or pasted here comes back with them, on this same step. */
   const carry = () =>
@@ -153,7 +167,7 @@ export function OwnMaterialStep({
         formId={formId}
         onSubmit={() => {
           if (canAttach) {
-            void send({ busy: false, onReady: onAdd });
+            void send({ busy: false, onReady: add });
           } else {
             material.askAccount();
           }
@@ -162,6 +176,7 @@ export function OwnMaterialStep({
         {items.length > 0 && !material.capped && (
           <Paperclip
             canAttach={canAttach}
+            edge="start"
             full={material.left <= 0}
             onAsk={material.askAccount}
             onFiles={material.addFiles}

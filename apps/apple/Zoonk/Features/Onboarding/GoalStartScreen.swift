@@ -546,11 +546,13 @@ private struct GoalStartFlow: View {
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
     edit(goal)
     withTransaction(\.disablesAnimations, true) { path = [.draft] }
-    send(goal.words, intent: goal.intent)
+    send(goal.words, intent: goal.intent, answersFrom: goal.answersFrom)
   }
 
-  private func send(_ goal: String, intent: MaterialIntent? = nil) {
-    let sent = SentGoal(words: goal, material: composer.items, intent: intent).sentMaterial
+  private func send(_ goal: String, intent: MaterialIntent? = nil, answersFrom: String? = nil) {
+    let sent = SentGoal(
+      words: goal, material: composer.items, intent: intent, answersFrom: answersFrom
+    ).sentMaterial
     let attempt = UUID().uuidString.lowercased()
     attemptID = attempt
     UsageAnalytics.track(
@@ -686,7 +688,7 @@ struct DraftView: View {
       failed(draft)
     case .understood where visit.asksMaterial(draft):
       OwnMaterialStep(
-        composer: visit.ownMaterial, onAdd: { onRewrite(.material($0)) },
+        composer: visit.ownMaterial[draft], onAdd: { onRewrite(.material($0)) },
         onSkip: { visit.goOnWithoutMaterial(draft) })
     case .understood:
       ReadDraftView(

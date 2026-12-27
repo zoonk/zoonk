@@ -98,6 +98,23 @@ struct OwnMaterialStep: View {
   }
 }
 
+/// A visit's boxes by the goal's words, so what's written for one goal never goes with another.
+@MainActor
+final class OwnMaterialBoxes {
+  private var boxes: [String: MaterialComposer] = [:]
+
+  subscript(draft: OnboardingDraft) -> MaterialComposer {
+    if let kept = boxes[draft.prompt] { return kept }
+    let composer = MaterialComposer()
+    boxes[draft.prompt] = composer
+    return composer
+  }
+
+  func leave() {
+    for composer in boxes.values { composer.leave() }
+  }
+}
+
 enum OwnMaterialCopy {
   static let title = LocalizedStringResource(
     "Add your notes, slides or book", table: "Onboarding",

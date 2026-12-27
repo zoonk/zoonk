@@ -245,6 +245,7 @@ export function MaterialField({
         {retained && !material.capped && material.left > 0 && (
           <Paperclip
             canAttach
+            edge="start"
             full={false}
             onAsk={material.askAccount}
             onFiles={material.addFiles}
