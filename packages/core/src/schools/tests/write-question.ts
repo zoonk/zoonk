@@ -63,7 +63,8 @@ export const askForQuestion = defineSchoolChange({
       .flatMap(({ grades }) => grades)
       .find(({ key }) => key === gradeKey);
 
-    if (!skill || !grade || stage === undefined) {
+    // A question somebody has to read is no question for a child who doesn't read yet.
+    if (!skill || !grade || stage === undefined || stage === "firstReaders") {
       return refuse("notWritten");
     }
 

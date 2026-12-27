@@ -18,7 +18,7 @@ import {
   getTeachingLanguage,
   listSuggestions,
 } from "../teaching/teaching-days";
-import { canWriteFor } from "../work/old-enough";
+import { pickStageToWrite } from "../work/old-enough";
 import { listCovered } from "./exam-lists";
 import { type FoundItem } from "./find-in-library";
 import { listItemLessons } from "./item-lessons";
@@ -76,9 +76,17 @@ function listClassesToWriteFor({
   schools,
   tracks,
 }: Pick<Teaching, "schools" | "tracks">): TeachingTrack[] {
-  return schools[0]?.writesFromFiles
-    ? tracks.filter(({ age }) => age !== null && canWriteFor(age))
-    : [];
+  const [school] = schools;
+
+  if (!school?.writesFromFiles) {
+    return [];
+  }
+
+  const language = getTeachingLanguage(school.languages);
+
+  return tracks.filter(
+    ({ age }) => age !== null && pickStageToWrite({ age, language }) !== undefined,
+  );
 }
 
 export async function getFileClasses({ schoolId }: { schoolId: string }) {

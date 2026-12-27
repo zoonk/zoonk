@@ -166,7 +166,8 @@ export async function planStepImage({
       numberedParts: request.parts,
       request: request.prompt,
       screenText: request.screenText,
-      textAllowed: lesson.targetLanguage === null,
+      // Whoever can't read yet is never shown something to read.
+      textAllowed: lesson.targetLanguage === null && lesson.stage !== "firstReaders",
     },
     step,
   };

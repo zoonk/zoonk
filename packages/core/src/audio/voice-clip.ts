@@ -19,16 +19,17 @@ import { toSlug } from "@zoonk/utils/string";
 import { deleteStoredFile } from "../files/delete-stored-file";
 import { readStoredFile } from "../files/read-stored-file";
 import { type ContentAnalytics } from "../library/generation/content-analytics";
+import { getPrivateReaderId } from "../library/private-to";
 import { AUDIO_MIME_TYPE, uploadSpeechClip } from "./_utils/speech-clips";
 import { uploadAudio } from "./upload-audio";
 
 /**
  * Where a clip is stored: a word, sentence, alphabet card or staff fix under its organization, or a
- * speech clip, private to its owner when it has one.
+ * speech clip, private to its owner or its team when it has one.
  */
 export type ClipDestination =
   | { kind: "library"; orgSlug: string }
-  | { kind: "speechClip"; ownerId: string | null };
+  | { kind: "speechClip"; ownerId: string | null; teamId?: string | null };
 
 /** Every voicing a workflow pays for carries its run, so its cost reads back to that run. */
 export type ClipAnalytics = ContentAnalytics & { traceId: string };
@@ -38,6 +39,13 @@ export const STRICT_CHECK_TIER = chooseServiceTier({ wait: "soon" });
 
 /** A voicing stored but not yet shown: its file is deleted unless a caller saves it. */
 export type ClipCandidate = { durationMs: number; provenance: SpeechProvenance; url: string };
+
+function getClipReaderId({
+  ownerId,
+  teamId = null,
+}: Extract<ClipDestination, { kind: "speechClip" }>): string | null {
+  return getPrivateReaderId({ ownerId, teamId });
+}
 
 type ClipText = {
   reading?: WordReading;
@@ -50,7 +58,7 @@ function toContext({
   analytics,
   destination,
 }: { analytics: ClipAnalytics } & Pick<ClipText, "destination">) {
-  const personal = destination.kind === "speechClip" && destination.ownerId !== null;
+  const personal = destination.kind === "speechClip" && getClipReaderId(destination) !== null;
   return { ...analytics, contentScope: personal ? ("personal" as const) : ("shared" as const) };
 }
 
@@ -91,7 +99,7 @@ async function uploadClip({
           audio,
           fileName: `audio/${destination.orgSlug}/${toSlug(text)}.${format}`,
         })
-      : await uploadSpeechClip({ audio, format, language, ownerId: destination.ownerId });
+      : await uploadSpeechClip({ audio, format, language, readerId: getClipReaderId(destination) });
 
   if (upload.error) {
     throw upload.error;

@@ -123,8 +123,27 @@ export function toOwnFileUrl({ baseUrl, url }: { baseUrl: string; url: string })
     .join("/")}`;
 }
 
-/** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
-const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
+/** Keys whose values are stored files a learner opens: pictures, clips and the recordings they sent. */
+const FILE_URL_KEYS = new Set([
+  "audioUrl",
+  "image",
+  "imageUrl",
+  "logo",
+  "reasonAudioUrl",
+  "recordingUrl",
+  "thumbnailUrl",
+]);
+
+/** Pictures by what they belong to, such as a question's options. */
+const PICTURE_MAP_KEYS = new Set(["optionPictures"]);
+
+function rewritePicture(
+  picture: Record<string, unknown>,
+  toUrl: (url: string) => string,
+): Record<string, unknown> {
+  const rewritten = rewriteFileObject(picture, toUrl);
+  return typeof picture.url === "string" ? { ...rewritten, url: toUrl(picture.url) } : rewritten;
+}
 
 function rewriteFileObject(
   value: Record<string, unknown>,
@@ -136,8 +155,20 @@ function rewriteFileObject(
         return [key, toUrl(entry)];
       }
 
-      if (key === "image" && isPlainObject(entry) && typeof entry.url === "string") {
-        return [key, { ...rewriteFileObject(entry, toUrl), url: toUrl(entry.url) }];
+      if (key === "image" && isPlainObject(entry)) {
+        return [key, rewritePicture(entry, toUrl)];
+      }
+
+      if (PICTURE_MAP_KEYS.has(key) && isPlainObject(entry)) {
+        return [
+          key,
+          Object.fromEntries(
+            Object.entries(entry).map(([id, picture]) => [
+              id,
+              isPlainObject(picture) ? rewritePicture(picture, toUrl) : picture,
+            ]),
+          ),
+        ];
       }
 
       return [key, withFileUrls(entry, toUrl)];

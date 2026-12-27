@@ -22,7 +22,7 @@ import { readName } from "../places/read-name";
 import { type TeachingTrack } from "../teaching/list-teaching";
 import { seeClassToPlan } from "../teaching/see-plan";
 import { getTeachingLanguage } from "../teaching/teaching-days";
-import { pickStage } from "../work/old-enough";
+import { pickStageToWrite } from "../work/old-enough";
 import { type NamedItem } from "./library-contract";
 import { MOST_TOPICS, keepOwnLessons } from "./own-lessons";
 import { listTrackItems, readTrackNow } from "./teaching-tracks";
@@ -75,11 +75,10 @@ async function openRoom({
   }
 
   const { age } = track;
-  const stage = age === null ? undefined : pickStage(age);
+  const language = getTeachingLanguage(seen.data.languages);
+  const stage = age === null ? undefined : pickStageToWrite({ age, language });
 
-  return stage === undefined
-    ? refused("tooYoung")
-    : { language: getTeachingLanguage(seen.data.languages), stage, status: "ready", track };
+  return stage === undefined ? refused("tooYoung") : { language, stage, status: "ready", track };
 }
 
 async function readPage({

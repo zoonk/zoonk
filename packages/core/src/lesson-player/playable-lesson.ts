@@ -35,6 +35,14 @@ export type PlayableStepImage = {
 /** optionId identifies an option picture; omitted means the screen's main picture. */
 export type LessonPicture = { image: PlayableStepImage; optionId?: string; stepId: string };
 
+/** The clips of a screen a child hears instead of reading. Null for a line somebody changed that has no clip yet. */
+export type PlayableVoice = {
+  /** What the voice says as the screen opens. */
+  audioUrl: string | null;
+  /** By option id: its name when it's touched, and its reason after the check. */
+  options?: Readonly<Record<string, { audioUrl: string | null; reasonAudioUrl: string | null }>>;
+};
+
 type PlayableStepBase = { id: string; position: number; skillId: string | null };
 
 export type LessonStepCitation =
@@ -54,6 +62,8 @@ export type PlayableTeachingStepOf<TKind extends TeachingStepKind> = PlayableSte
   marks: StepMarks | null;
   /** Missing option pictures must fall back to their descriptions. */
   optionPictures?: Readonly<Record<string, PlayableStepImage>>;
+  /** Only on a screen whose content is `heard`. */
+  voice?: PlayableVoice;
 };
 
 /** Null listening means this screen has no sentence-backed fallback. */

@@ -1,4 +1,4 @@
-import { type ContentStage } from "../_utils/stage";
+import { type ContentStage, isChild } from "../_utils/stage";
 import { CLASS_EXERCISES } from "./class-exercises";
 import {
   type AtHome,
@@ -277,7 +277,7 @@ export function findQuestionsProblems({
   stage: ContentStage | null;
 }): ClassProblem[] {
   const unasked = findUnaskedParts({ partCount, questions });
-  const age = stage === "children" ? "children" : "older";
+  const age = isChild(stage) ? "children" : "older";
   const { exercises } = questions.worksheet;
   const { max, min } = EXERCISES[age];
 

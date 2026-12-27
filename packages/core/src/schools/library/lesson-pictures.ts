@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  getPrivateAudioFolder,
   getPrivateBlobPathname,
   getPrivateImageFolder,
   isFileInFolder,
@@ -24,7 +25,7 @@ function toPictureAddress(url: string): string {
 }
 
 /**
- * A school's own lesson keeps its pictures private, and a student's device or a class's board has no Zoonk
+ * A school's own lesson keeps its pictures and its voice private, and a student's device or a class's board has no Zoonk
  * account to open them with. So whoever is shown the lesson is shown them at an address we signed.
  */
 export function signLessonPictures(
@@ -34,7 +35,7 @@ export function signLessonPictures(
   return withFileUrls(steps, toPictureAddress) as PlayableLibraryLesson["steps"];
 }
 
-/** One of those pictures, at an address we signed and while it lasts. */
+/** One of those pictures or clips, at an address we signed and while it lasts. */
 export async function readLessonPicture({
   ifNoneMatch,
   name,
@@ -46,10 +47,10 @@ export async function readLessonPicture({
   proof: string;
   schoolId: string;
 }): Promise<OwnFile> {
-  const folder = getPrivateImageFolder(schoolId);
-  const pathname = `${folder}${name}`;
+  const pathname = [getPrivateImageFolder(schoolId), getPrivateAudioFolder(schoolId)]
+    .filter((folder) => isFileInFolder({ folder, pathname: `${folder}${name}` }))
+    .map((folder) => `${folder}${name}`)
+    .find((file) => isSignedPicture({ pathname: file, proof }));
 
-  return isFileInFolder({ folder, pathname }) && isSignedPicture({ pathname, proof })
-    ? readPrivateFile({ file: pathname, ifNoneMatch })
-    : { status: "notFound" };
+  return pathname ? readPrivateFile({ file: pathname, ifNoneMatch }) : { status: "notFound" };
 }

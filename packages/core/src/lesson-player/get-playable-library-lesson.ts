@@ -24,7 +24,9 @@ import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
+import { toPrivateTo } from "../library/private-to";
 import { getLearnerSession } from "../users/get-session";
+import { withVoice } from "./_utils/heard-voice";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
@@ -99,7 +101,12 @@ async function toLoadedPlayableLesson(
     title: lesson.title,
   };
 
-  const playable = await loadPlayableSteps({ lesson, rows: lesson.steps });
+  const playable = await withVoice({
+    language: lesson.language,
+    steps: await loadPlayableSteps({ lesson, rows: lesson.steps }),
+    teamId: toPrivateTo(lesson).teamId,
+  });
+
   const version = lesson.steps[0]?.version ?? null;
 
   if (lesson.contentStatus !== "completed" || playable.length === 0) {

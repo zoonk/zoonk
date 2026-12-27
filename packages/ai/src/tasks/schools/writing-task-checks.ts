@@ -7,6 +7,7 @@ const MOST_TEXTS = 2;
 const LONG_TEXT: Record<ContentStage | "everyoneElse", number> = {
   children: 140,
   everyoneElse: 300,
+  firstReaders: 60,
   youngTeens: 220,
 };
 /** What somebody holds in their head while they write. */
