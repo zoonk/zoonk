@@ -15,6 +15,8 @@ export const MOST_TRIES = 3;
 export const MOST_MINUTES = 300;
 /** Questions a model writes for one test, whether the teacher takes them or not. */
 export const MOST_WRITTEN = 10;
+/** A screen of the bank's questions, and as many more each time somebody asks. */
+export const QUESTIONS_AT_ONCE = 12;
 /** As many as a room is asked at once. */
 export const MOST_WITH_CARDS = 16;
 const BEAT_SECONDS = 20;

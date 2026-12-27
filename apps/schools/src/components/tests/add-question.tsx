@@ -1,178 +1,124 @@
 "use client";
 
-import { changeTestAction, readBankAction, writeQuestionAction } from "@/lib/tests/test-actions";
-import { useChange } from "@/lib/use-change";
-import { type TestBank } from "@zoonk/core/schools/tests/make-test";
 import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+  changeTestAction,
+  findTopicsAction,
+  readBankAction,
+  writeQuestionAction,
+} from "@/lib/tests/test-actions";
+import { useChange } from "@/lib/use-change";
+import { type FoundTopic } from "@zoonk/core/schools/tests/question-bank";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
 import { PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
-import { FormSheet } from "../app/form-sheet";
-import { LinesSkeleton } from "./lines-skeleton";
-import {
-  EMPTY_QUESTION,
-  OwnQuestionForm,
-  type QuestionDraft,
-  toOwnQuestion,
-} from "./own-question-form";
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
+import { TopicBox } from "../library/topic-box";
+import { BankQuestions } from "./bank-questions";
+import { FoundTopics, PickedTopic } from "./found-topics";
+import { EMPTY_QUESTION, type QuestionDraft } from "./own-question-form";
+import { OwnQuestionSheet } from "./own-question-sheet";
+import { useBank } from "./use-bank";
 import { useTestReasons } from "./use-test-reasons";
 
-/** The bank's questions on one skill, read again when another skill is picked. */
-function useBank(assignmentId: string) {
-  const [bank, setBank] = useState<TestBank | null>(null);
-  const [picked, setPicked] = useState<string | undefined>();
-  const [isReading, setIsReading] = useState(true);
+const PAUSE_MS = 250;
 
-  useEffect(() => {
-    let isOver = false;
+/** The official codes with questions for this class, as somebody types one or a few words of its topic. */
+function useTopics(assignmentId: string) {
+  const [typed, setTyped] = useState("");
+  const [topics, setTopics] = useState<FoundTopic[] | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const latest = useRef("");
 
-    void safeAsync(() => readBankAction({ assignmentId, skillId: picked })).then(({ data }) => {
-      if (!isOver) {
-        setBank(
-          data?.status === "ready" ? data.data : { questions: [], skillId: null, skills: [] },
-        );
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-        setIsReading(false);
-      }
-    });
+  const type = (next: string) => {
+    const words = next.trim();
+    setTyped(next);
+    latest.current = words;
+    clearTimeout(timer.current);
 
-    return () => {
-      isOver = true;
-    };
-  }, [assignmentId, picked]);
+    if (!words) {
+      setTopics(null);
+      return;
+    }
 
-  return {
-    bank,
-    drop: (itemId: string) =>
-      setBank(
-        (now) => now && { ...now, questions: now.questions.filter((one) => one.itemId !== itemId) },
-      ),
-    isReading,
-    pick: (skillId: string) => {
-      setPicked(skillId);
-      setIsReading(true);
-      setBank((now) => now && { ...now, questions: [], skillId });
-    },
+    timer.current = setTimeout(() => {
+      startTransition(async () => {
+        const { data } = await safeAsync(() => findTopicsAction({ assignmentId, typed: words }));
+
+        // What's listed answers the words that are there, never the ones before them.
+        if (latest.current === words) {
+          setTopics(data?.status === "ready" ? data.data : []);
+        }
+      });
+    }, PAUSE_MS);
   };
+
+  return { isPending, topics, type, typed };
 }
 
-function BankQuestions({
+function AddFromBank({
   assignmentId,
-  bank,
-  language,
-  onTaken,
+  itemId,
+  onAdded,
 }: {
   assignmentId: string;
-  bank: TestBank;
-  language: string;
-  onTaken: (itemId: string) => void;
+  itemId: string;
+  onAdded: () => void;
 }) {
   const t = useExtracted();
-  const why = useTestReasons();
-  const { change, pending } = useChange(why);
+  const { change, pending } = useChange(useTestReasons());
 
   return (
-    <ListGroup>
-      {bank.questions.map(({ choices, itemId, text }) => (
-        <ListRow className="items-start py-3" key={itemId}>
-          <ListRowContent>
-            <ListRowTitle className="font-normal" lang={language}>
-              <ItemLine locale={language} text={text} />
-            </ListRowTitle>
-            {choices.length > 0 && (
-              <span className="text-muted-foreground text-sm" lang={language}>
-                {choices.join(" · ")}
-              </span>
-            )}
-          </ListRowContent>
-          <Button
-            aria-label={t("Add this question")}
-            disabled={pending}
-            onClick={() =>
-              change(() => changeTestAction({ assignmentId, change: { itemId, kind: "add" } }), {
-                onDone: () => onTaken(itemId),
-              })
-            }
-            size="icon"
-            variant="outline"
-          >
-            <PlusIcon aria-hidden="true" />
-          </Button>
-        </ListRow>
-      ))}
-    </ListGroup>
-  );
-}
-
-/** One question to read and mend before it goes in, the teacher's or a model's. */
-function OwnQuestionSheet({
-  assignmentId,
-  draft: first,
-  onClose,
-  skillId,
-}: {
-  assignmentId: string;
-  draft: QuestionDraft;
-  onClose: () => void;
-  skillId: string | null;
-}) {
-  const t = useExtracted();
-  const why = useTestReasons();
-  const { change, pending } = useChange(why);
-  const [draft, setDraft] = useState(first);
-  const question = toOwnQuestion(draft);
-
-  return (
-    <FormSheet
-      action={t("Add to the test")}
+    <Button
+      aria-label={t("Add this question")}
       busy={pending}
-      canSave={question !== null}
-      onClose={onClose}
-      onSubmit={() =>
-        question &&
-        change(
-          () => changeTestAction({ assignmentId, change: { kind: "own", question, skillId } }),
-          { onDone: onClose },
-        )
+      onClick={() =>
+        change(() => changeTestAction({ assignmentId, change: { itemId, kind: "add" } }), {
+          onDone: onAdded,
+        })
       }
-      title={t({
-        description: "A question a teacher wrote for a test.",
-        message: "Your own question",
-      })}
+      size="icon"
+      variant="outline"
     >
-      <OwnQuestionForm draft={draft} onChange={setDraft} />
-    </FormSheet>
+      <PlusIcon aria-hidden="true" />
+    </Button>
   );
 }
 
 /** From the bank with a press, or a new one: written here, or by a model for the teacher to take or leave. */
 export function AddQuestion({
   assignmentId,
-  language,
   onClose,
 }: {
   assignmentId: string;
-  language: string;
   onClose: () => void;
 }) {
   const t = useExtracted();
   const why = useTestReasons();
   const { change } = useChange(why);
-  const { bank, drop, isReading, pick } = useBank(assignmentId);
+  const { isPending, topics, type, typed } = useTopics(assignmentId);
+  const [topic, setTopic] = useState<FoundTopic | null>(null);
   const [own, setOwn] = useState<QuestionDraft | null>(null);
   const [isWriting, startWriting] = useTransition();
+
+  const from = useBank({
+    first: null,
+    read: async (asked) => {
+      const answer = await readBankAction({ assignmentId, ...asked });
+      return answer.status === "ready" ? answer.data : null;
+    },
+  });
+
+  const { bank, drop, load } = from;
   const skillId = bank?.skillId ?? null;
+  const start = useEffectEvent(() => void load({}));
+
+  useEffect(() => start(), []);
 
   if (own) {
     return (
@@ -184,6 +130,12 @@ export function AddQuestion({
       />
     );
   }
+
+  const open = (next: FoundTopic | null) => {
+    type("");
+    setTopic(next);
+    void load(next ? { itemId: next.id } : {});
+  };
 
   const write = () =>
     skillId &&
@@ -201,8 +153,8 @@ export function AddQuestion({
     });
 
   return (
-    <Drawer onOpenChange={(open) => !open && !isWriting && onClose()} open>
-      <DrawerPopup>
+    <Drawer onOpenChange={(isOpen) => !isOpen && !isWriting && onClose()} open>
+      <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>
             {t({
@@ -225,32 +177,28 @@ export function AddQuestion({
               </Button>
             )}
           </div>
-          {bank && bank.skills.length > 0 && (
-            <div aria-label={t("Skills")} className="flex flex-wrap gap-2" role="group">
-              {bank.skills.map(({ id, name }) => (
-                <Toggle
-                  className="h-auto min-h-10 py-1.5 text-start whitespace-normal"
-                  key={id}
-                  onPressedChange={() => pick(id)}
-                  pressed={id === skillId}
-                  variant="outline"
-                >
-                  {name}
-                </Toggle>
-              ))}
-            </div>
-          )}
-          {isReading ? (
-            <LinesSkeleton className="gap-4 py-3" />
+          <TopicBox
+            isPending={isPending}
+            onEnter={() => topics?.[0] && open(topics[0])}
+            onType={type}
+            typed={typed}
+          />
+          {topics ? (
+            <FoundTopics onPick={open} topics={topics} />
           ) : (
-            bank && (
+            <>
+              {topic && <PickedTopic onClose={() => open(null)} topic={topic} />}
               <BankQuestions
-                assignmentId={assignmentId}
-                bank={bank}
-                language={language}
-                onTaken={drop}
+                from={from}
+                renderEnd={(itemId) => (
+                  <AddFromBank
+                    assignmentId={assignmentId}
+                    itemId={itemId}
+                    onAdded={() => drop(itemId)}
+                  />
+                )}
               />
-            )
+            </>
           )}
         </DrawerContent>
       </DrawerPopup>

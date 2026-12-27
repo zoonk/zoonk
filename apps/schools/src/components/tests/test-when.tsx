@@ -42,64 +42,109 @@ export function isGoodWhen({
   return day >= today && (last > day || (last === day && (!ends || !starts || starts < ends)));
 }
 
-/** One day is the usual, so the last one is a press away and takes the button's own place. */
-function LastDay({
+/** One end of a test open over several days: its day, and an hour of that day when it has one. */
+function DayAndHour({
+  autoFocus = false,
+  day,
+  end,
+  label,
+  max,
+  min,
+  onDay,
+  onTime,
+  time,
+}: {
+  autoFocus?: boolean;
+  day: string;
+  end?: React.ReactNode;
+  label: string;
+  max: string;
+  min: string;
+  onDay: (day: string) => void;
+  onTime: (time: string) => void;
+  time: string;
+}) {
+  const t = useExtracted();
+  const labelId = useId();
+
+  return (
+    <div aria-labelledby={labelId} className="flex min-w-0 flex-col gap-2" role="group">
+      <div className="flex items-center justify-between gap-2 text-sm leading-snug font-medium">
+        <span id={labelId}>{label}</span>
+        {end}
+      </div>
+      <Input
+        aria-label={t("Day")}
+        autoFocus={autoFocus}
+        max={max}
+        min={min}
+        onChange={({ target }) => target.value && onDay(target.value)}
+        type="date"
+        value={day}
+      />
+      <Input
+        aria-label={t({ description: "An hour of the day.", message: "Time" })}
+        onChange={({ target }) => onTime(target.value)}
+        type="time"
+        value={time}
+      />
+    </div>
+  );
+}
+
+/** Each day with its own hour under it, so nobody takes them for the hours of every day. */
+function SeveralDays({
   max,
   onChange,
+  onDay,
+  today,
   when,
 }: {
   max: string;
   onChange: (when: When) => void;
+  onDay: (day: string) => void;
+  today: string;
   when: When;
 }) {
   const t = useExtracted();
-  const id = useId();
-  const { day, lastDay } = when;
-
-  if (!lastDay) {
-    return (
-      <Button
-        className="self-end"
-        disabled={!day}
-        onClick={() => onChange({ ...when, lastDay: addIsoDays({ day, days: 1 }) })}
-        size="lg"
-        variant="outline"
-      >
-        {t({
-          description: "[button] Keeps a test open from its first day to a later one.",
-          message: "Several days",
-        })}
-      </Button>
-    );
-  }
+  const { day, ends, lastDay, starts } = when;
 
   return (
-    <Field>
-      <div className="flex items-center justify-between gap-2">
-        <FieldLabel htmlFor={id}>{t("Last day")}</FieldLabel>
-        <Button
-          aria-label={t({
-            description: "[button] Makes a test open over several days be on one day again.",
-            message: "Only one day",
-          })}
-          className="-my-1"
-          onClick={() => onChange({ ...when, lastDay: "" })}
-          size="icon-xs"
-          variant="ghost"
-        >
-          <XIcon aria-hidden="true" />
-        </Button>
-      </div>
-      <Input
+    <div className="grid grid-cols-2 gap-3">
+      <DayAndHour
+        day={day}
+        label={t({ description: "The time a test opens.", message: "Opens" })}
+        max={max}
+        min={today}
+        onDay={onDay}
+        onTime={(time) => onChange({ ...when, starts: time })}
+        time={starts}
+      />
+      <DayAndHour
         autoFocus
-        id={id}
+        day={lastDay}
+        end={
+          <Button
+            aria-label={t({
+              description: "[button] Makes a test open over several days be on one day again.",
+              message: "Only one day",
+            })}
+            className="-my-1"
+            onClick={() => onChange({ ...when, lastDay: "" })}
+            size="icon-xs"
+            variant="ghost"
+          >
+            <XIcon aria-hidden="true" />
+          </Button>
+        }
+        label={t({ description: "The time a test closes.", message: "Closes" })}
         max={max}
         min={day}
-        onChange={({ target }) => target.value && onChange({ ...when, lastDay: target.value })}
-        type="date"
-        value={lastDay}
+        onDay={(last) => onChange({ ...when, lastDay: last })}
+        onTime={(time) => onChange({ ...when, ends: time })}
+        time={ends}
       />
-    </Field>
+    </div>
   );
 }
 
@@ -145,19 +190,35 @@ export function TestWhen({
     onChange({ ...when, day, lastDay: lastDay && lastDay < day ? day : lastDay });
   };
 
+  if (hasHours && when.lastDay) {
+    return <SeveralDays max={max} onChange={onChange} onDay={pickDay} today={today} when={when} />;
+  }
+
+  // One day is the usual, so more of them are a press away.
   if (hasHours) {
     return (
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
           <TextField
-            label={when.lastDay ? t("First day") : t("Day")}
+            label={t("Day")}
             max={max}
             min={today}
             onChange={pickDay}
             type="date"
             value={when.day}
           />
-          <LastDay max={max} onChange={onChange} when={when} />
+          <Button
+            className="self-end"
+            disabled={!when.day}
+            onClick={() => onChange({ ...when, lastDay: addIsoDays({ day: when.day, days: 1 }) })}
+            size="lg"
+            variant="outline"
+          >
+            {t({
+              description: "[button] Keeps a test open from its first day to a later one.",
+              message: "Several days",
+            })}
+          </Button>
         </div>
         <Hours onChange={onChange} when={when} />
       </div>

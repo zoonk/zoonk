@@ -3,13 +3,11 @@
 import { changeTestAction, swapQuestionAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { RefreshCwIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-import { TestChoices } from "./test-choices";
+import { QuestionRow } from "./question-row";
 import { useTestReasons } from "./use-test-reasons";
 
 type Question = TestPage["questions"][number];
@@ -53,71 +51,6 @@ function QuestionButtons({ assignmentId, question }: { assignmentId: string; que
   );
 }
 
-function DraftQuestion({
-  assignmentId,
-  number,
-  question,
-  skill,
-}: {
-  assignmentId: string;
-  number: number;
-  question: Question;
-  skill: string | undefined;
-}) {
-  const id = useId();
-  const [isOpen, setIsOpen] = useState(false);
-  const { choices, language, support, text } = question;
-  const hasMore = choices.length > 0 || support.context !== null;
-
-  const words = (
-    <span className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-0.5 sm:flex-row sm:justify-between">
-      <span className="leading-6 font-medium wrap-anywhere" lang={language}>
-        <ItemLine locale={language} text={text} />
-      </span>
-      {skill && (
-        <span className="text-muted-foreground text-sm leading-6 sm:max-w-48 sm:shrink-0 sm:text-end">
-          {skill}
-        </span>
-      )}
-    </span>
-  );
-
-  return (
-    <li className="flex flex-col">
-      <div className="flex items-start gap-1">
-        <span
-          aria-hidden="true"
-          className="text-muted-foreground w-8 shrink-0 pt-3 font-mono text-sm leading-6 tabular-nums"
-        >
-          {number}
-        </span>
-        {hasMore ? (
-          <button
-            aria-controls={id}
-            aria-expanded={isOpen}
-            className="focus-visible:ring-ring/50 flex min-w-0 flex-1 rounded-lg py-3 text-start outline-none focus-visible:ring-[3px]"
-            onClick={() => setIsOpen(!isOpen)}
-            type="button"
-          >
-            {words}
-          </button>
-        ) : (
-          <span className="flex min-w-0 flex-1 py-3">{words}</span>
-        )}
-        <span className="pt-1.5">
-          <QuestionButtons assignmentId={assignmentId} question={question} />
-        </span>
-      </div>
-      {isOpen && (
-        <div className="flex flex-col gap-4 ps-9 pb-5" id={id}>
-          <ItemSupport {...support} locale={language} />
-          <TestChoices choices={choices} language={language} />
-        </div>
-      )}
-    </li>
-  );
-}
-
 /** The questions in the order they're asked. A press on one shows its answers. */
 export function DraftQuestions({
   assignmentId,
@@ -137,12 +70,12 @@ export function DraftQuestions({
       className="divide-border/60 flex flex-col divide-y"
     >
       {questions.map((question, index) => (
-        <DraftQuestion
-          assignmentId={assignmentId}
+        <QuestionRow
+          detail={hasSkills && question.skillId ? skillNames[question.skillId] : undefined}
+          end={<QuestionButtons assignmentId={assignmentId} question={question} />}
           key={question.id}
           number={index + 1}
           question={question}
-          skill={hasSkills && question.skillId ? skillNames[question.skillId] : undefined}
         />
       ))}
     </ol>
