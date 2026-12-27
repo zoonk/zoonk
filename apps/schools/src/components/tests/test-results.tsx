@@ -272,7 +272,12 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
         <>
           <MostMissed test={test} />
           <BySkill exam={exam} lists={lists} mayOpen={mayChange} skills={skills} />
-          <TestQuestions assignmentId={assignmentId} mayChange={mayChange} questions={questions} />
+          <TestQuestions
+            assignmentId={assignmentId}
+            mayChange={mayChange}
+            questions={questions}
+            round={test.round}
+          />
         </>
       )}
       <TestStudents

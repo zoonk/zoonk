@@ -3,11 +3,14 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { ExportResults } from "@/components/results/export-results";
 import { readMeasure, readTerm } from "@/components/results/results-path";
 import { ResultsView } from "@/components/results/results-view";
+import { NewRound } from "@/components/rounds/new-round";
+import { RunningRounds } from "@/components/rounds/running-rounds";
 import { TrainingHours } from "@/components/training/training-hours";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getResults } from "@zoonk/core/schools/results/get-results";
+import { getRunningRounds } from "@zoonk/core/schools/rounds/get-round";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -29,6 +32,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getTitle() };
 }
 
+/** The tests many classes are taking now, for whoever gives them. */
+async function Running({ schoolId }: { schoolId: string }) {
+  const current = await getCurrentSchool();
+  const answer = current?.areas.rounds ? await getRunningRounds(schoolId) : null;
+  return answer?.status === "ready" && <RunningRounds rounds={answer.data} />;
+}
+
+/** Starts a test for many classes, for whoever may give one. */
+async function New() {
+  const current = await getCurrentSchool();
+  return current?.areas.rounds === "change" && <NewRound schoolId={current.school.id} />;
+}
+
 async function School({ searchParams }: Pick<Props, "searchParams">) {
   const [t, search, person, current] = await Promise.all([
     getExtracted(),
@@ -48,7 +64,14 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   const { id: schoolId, kind } = current.school;
 
   if (kind === "network") {
-    return <TrainingHours schoolId={schoolId} />;
+    return (
+      <div className="flex flex-col gap-12">
+        <Suspense fallback={null}>
+          <Running schoolId={schoolId} />
+        </Suspense>
+        <TrainingHours schoolId={schoolId} />
+      </div>
+    );
   }
 
   const language = await getAppLocale();
@@ -62,6 +85,9 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <div className="flex flex-col gap-12">
+      <Suspense fallback={null}>
+        <Running schoolId={schoolId} />
+      </Suspense>
       {results ? (
         <ResultsView
           marks={words?.marks ?? ""}
@@ -121,9 +147,14 @@ export default async function ResultsPage({ searchParams }: Props) {
   return (
     <SchoolRootPage
       action={
-        <Suspense fallback={null}>
-          <Export searchParams={searchParams} />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Suspense fallback={null}>
+            <Export searchParams={searchParams} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <New />
+          </Suspense>
+        </div>
       }
       title={await getTitle()}
     >

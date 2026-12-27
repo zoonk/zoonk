@@ -17,7 +17,7 @@ import { type GivenQuestion } from "../work/assignment-content";
 import { copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
 import { holdDraftRound, holdRoundTest, readRoundTests, saveRoundTest } from "./hold-round";
-import { getGradeAge, readOfficeRules } from "./office";
+import { findGradeAge, readOfficeRules } from "./office";
 import { type RoundRules } from "./round-rules";
 
 /** Every grade of a subject at once, and more than a place has. */
@@ -213,7 +213,7 @@ export const addRoundTests = defineSchoolChange({
 
       refuseTooOld(
         loaded.copied.filter(({ question }) => question.itemId && own.has(question.itemId)),
-        getGradeAge(rules, gradeKey),
+        findGradeAge(rules, gradeKey),
       );
 
       const asked = before.find(
@@ -295,7 +295,7 @@ export const changeRoundTest = defineSchoolChange({
         return refuse("noQuestions");
       }
 
-      refuseTooOld(copied, place && getGradeAge(place, gradeKey));
+      refuseTooOld(copied, place && findGradeAge(place, gradeKey));
     }
 
     const next = changeQuestions({

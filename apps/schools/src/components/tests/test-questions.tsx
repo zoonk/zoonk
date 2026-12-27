@@ -14,10 +14,13 @@ import { QuestionTally } from "./question-tally";
 type Question = TestPage["questions"][number];
 
 function QuestionRow({
+  isTold,
   number,
   onFix,
   question,
 }: {
+  /** Its teacher said the key is wrong, and its office will put it right for every class. */
+  isTold: boolean;
   number: number;
   /** Null for whoever can't, and for one that was fixed. */
   onFix: (() => void) | null;
@@ -50,6 +53,11 @@ function QuestionRow({
           {fixedAt && (
             <span className="text-muted-foreground text-sm">
               {t("Its answer key was wrong. Everyone got the point.")}
+            </span>
+          )}
+          {isTold && (
+            <span className="text-muted-foreground text-sm">
+              {t("You said its answer key is wrong.")}
             </span>
           )}
           {found && (
@@ -102,9 +110,11 @@ export function TestQuestions({
   assignmentId,
   mayChange,
   questions,
-}: Pick<TestPage, "mayChange" | "questions"> & { assignmentId: string }) {
+  round,
+}: Pick<TestPage, "mayChange" | "questions" | "round"> & { assignmentId: string }) {
   const t = useExtracted();
   const [fixing, setFixing] = useState<Question | null>(null);
+  const isTold = ({ fixedAt, id }: Question) => !fixedAt && (round?.toldIds.includes(id) ?? false);
 
   return (
     <PageSection>
@@ -114,9 +124,12 @@ export function TestQuestions({
       <ol className="divide-border/60 flex flex-col divide-y">
         {questions.map((question, index) => (
           <QuestionRow
+            isTold={isTold(question)}
             key={question.id}
             number={index + 1}
-            onFix={mayChange && !question.fixedAt ? () => setFixing(question) : null}
+            onFix={
+              mayChange && !question.fixedAt && !isTold(question) ? () => setFixing(question) : null
+            }
             question={question}
           />
         ))}
@@ -124,6 +137,7 @@ export function TestQuestions({
       {fixing && (
         <FixKeySheet
           assignmentId={assignmentId}
+          isKept={(round?.isKept ?? false) && fixing.found === null}
           onClose={() => setFixing(null)}
           question={fixing}
         />

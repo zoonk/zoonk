@@ -4,6 +4,7 @@ import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
 import { type TaughtSubject } from "../day/taught-subjects";
 import { type Localized, localizedSchema } from "../places/place-schema";
+import { toSchoolDay } from "../work/given-rows";
 import { isWindowOver } from "./may-read-results";
 import { readTestRules } from "./test-rules";
 
@@ -11,12 +12,14 @@ export const roundTestToGiveSchema = z
   .object({
     assignmentId: z.string(),
     className: z.string(),
+    firstDay: z.iso.date(),
     languages: z.array(z.string()),
     /** The last day of the class's to give it on. */
     lastDay: z.iso.date(),
     schoolId: z.string(),
     subjectName: localizedSchema.nullable(),
     title: z.string(),
+    today: z.iso.date(),
   })
   .meta({ id: "RoundTestToGive" });
 
@@ -69,10 +72,11 @@ export async function listRoundTests({
               assignmentId: id,
               className: subject.className,
               languages: subject.rules.languages,
-              lastDay: window.lastDay,
+              ...window,
               schoolId,
               subjectName: nameOf(subject),
               title: title ?? "",
+              today: toSchoolDay(now, timeZone),
             },
           ]
         : [];

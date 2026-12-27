@@ -32,7 +32,7 @@ export async function readOfficeRules({
 }
 
 /** How old a grade is, which every question it's asked must suit. Null when its place doesn't say. */
-export function getGradeAge(rules: YearRules, gradeKey: string): number | null {
+export function findGradeAge(rules: YearRules, gradeKey: string): number | null {
   const grades = rules.stages.flatMap((stage) => stage.grades);
   return grades.find(({ key }) => key === gradeKey)?.age ?? null;
 }

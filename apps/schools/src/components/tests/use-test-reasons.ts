@@ -20,11 +20,18 @@ export function useTestReasons(): Partial<Record<string, string>> {
       "Cards are for questions with up to 4 choices, {most, number} questions at most",
       { most: MOST_WITH_CARDS },
     ),
+    notOver: t("Other classes still have to take it"),
     notWritten: t("That one didn’t come out right. Try again."),
     nothingElse: t("No other question like this one"),
     nothingLate: t("It counts already"),
+    officeKeeps: t({
+      description:
+        "To a teacher, about a test that many schools or classes take. Whoever made it is the only one who can change it.",
+      message: "Only whoever made this test can change it",
+    }),
     onScreen: t("One of them answered on a screen, so those answers are theirs"),
     otherVersion: t("Their sheet is another version of the test"),
+    outOfRound: t("Pick a day within the test’s dates"),
     sharedAlready: t("Its results went out, so it stays closed"),
     stillOpen: t("Some students can still take it"),
     tooMany: t("That’s as many questions as a test takes"),

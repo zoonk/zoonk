@@ -30,6 +30,7 @@ import { listTestsByNumber } from "@zoonk/core/schools/tests/see-pile";
 import { type StudentSheet, seeStudentTest } from "@zoonk/core/schools/tests/see-student-test";
 import { shareTest, takeBackTest } from "@zoonk/core/schools/tests/share-test";
 import { swapSheets } from "@zoonk/core/schools/tests/swap-sheets";
+import { tellOffice } from "@zoonk/core/schools/tests/tell-office";
 import { writeQuestionForTest } from "@zoonk/core/schools/tests/write-question";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -195,6 +196,12 @@ export async function fixKeyAction(
   input: Unchecked<z.input<typeof fixKey.input>>,
 ): Promise<ChangeAnswer<unknown>> {
   return runChange(fixKey, input);
+}
+
+export async function tellOfficeAction(
+  input: Unchecked<z.input<typeof tellOffice.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(tellOffice, input);
 }
 
 export async function rereadSheetAction(

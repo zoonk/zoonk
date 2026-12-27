@@ -14,7 +14,7 @@ import { toSchoolDay } from "../work/given-rows";
 import { showQuestion } from "../work/show-question";
 import { isRoundOver } from "./give-round";
 import { readRoundTest, readRoundTests } from "./hold-round";
-import { findGradeCurriculum, getGradeAge, readOfficeRules } from "./office";
+import { findGradeCurriculum, findGradeAge, readOfficeRules } from "./office";
 import { type ReadRoundTest } from "./round-rules";
 
 const namedSchema = z.object({ key: z.string(), name: localizedSchema });
@@ -25,6 +25,7 @@ const daysSchema = {
   /** Its last day went by. */
   isOver: z.boolean(),
   lastDay: z.iso.date().nullable(),
+  mayChange: z.boolean(),
   title: z.string(),
   today: z.iso.date(),
 };
@@ -66,7 +67,8 @@ function sortTests<Test extends { gradeKey: string; subjectKey: string }>(
   tests: readonly Test[],
   rules: YearRules,
 ): Test[] {
-  const grades = rules.stages.flatMap((stage) => stage.grades.map(({ key }) => key));
+  const all = rules.stages.flatMap(({ grades }) => grades);
+  const grades = all.map(({ key }) => key);
   const subjects = rules.subjects.map(({ key }) => key);
 
   return tests.toSorted(
@@ -79,11 +81,10 @@ function sortTests<Test extends { gradeKey: string; subjectKey: string }>(
 /** A test many classes take, from its draft to its last day, as the office that makes it sees it. */
 export const seeRound = defineSchoolRead({
   area: "rounds",
-  forChangers: true,
   input: z.strictObject({ roundId: uuidSchema() }),
   name: "seeRound",
   output: roundSchema.nullable(),
-  run: async ({ db, now, school }, { roundId }) => {
+  run: async ({ db, may, now, school }, { roundId }) => {
     const round = await db.query.testRounds.findFirst({ where: { id: roundId } });
     const rules = await readOfficeRules({ db, now, school });
 
@@ -101,7 +102,7 @@ export const seeRound = defineSchoolRead({
       grades: rules.stages
         .flatMap(({ grades }) => grades)
         .map(({ key, name }) => ({
-          age: getGradeAge(rules, key),
+          age: findGradeAge(rules, key),
           key,
           name,
           subjects: listSubjectKeys({ gradeKeys: [key], rules }).map((subjectKey) => ({
@@ -116,6 +117,7 @@ export const seeRound = defineSchoolRead({
       isTown: school.kind === "network",
       languages: rules.languages,
       lastDay: lastDay && toIsoDay(lastDay),
+      mayChange: may("change", "rounds"),
       schoolId: school.id,
       subjects: rules.subjects.map(({ key, name }) => ({ key, name })),
       tests: sortTests(tests, rules).map(({ gradeKey, id, questions, subjectKey }) => ({
@@ -193,11 +195,10 @@ export const seeRoundTest = defineSchoolRead({
     const names = await getSkillNameRows(toIdKey(test.questions.map(({ skillId }) => skillId)));
     return { ...test, skillNames: Object.fromEntries(names.map(({ id, name }) => [id, name])) };
   },
-  forChangers: true,
   input: z.strictObject({ roundTestId: uuidSchema() }),
   name: "seeRoundTest",
   output: roundTestSchema.nullable(),
-  run: async ({ db, now, school }, { roundTestId }) => {
+  run: async ({ db, may, now, school }, { roundTestId }) => {
     const { round, test } = await readRoundTest(db, roundTestId);
     const rules = await readOfficeRules({ db, now, school });
 
@@ -212,7 +213,7 @@ export const seeRoundTest = defineSchoolRead({
     const grades = rules.stages.flatMap((stage) => stage.grades);
 
     return {
-      age: getGradeAge(rules, gradeKey),
+      age: findGradeAge(rules, gradeKey),
       curriculum: findGradeCurriculum({ gradeKey, rules, subjectKey }),
       firstDay: firstDay && toIsoDay(firstDay),
       gradeKey,
@@ -222,6 +223,7 @@ export const seeRoundTest = defineSchoolRead({
       isOver: isRoundOver({ lastDay, now, timeZone }),
       languages: rules.languages,
       lastDay: lastDay && toIsoDay(lastDay),
+      mayChange: may("change", "rounds"),
       minutes: test.rules.minutes,
       questions: questions.map((question) => {
         const { choices } = tallyQuestion(question, []);

@@ -129,5 +129,6 @@ export const ROUND_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeRound: ofRound,
   seeRoundTest: { ...MAKES, input: (place) => ({ roundTestId: getRoundIds(place).roundTestId }) },
+  seeRounds: { ...MAKES, input: ({ schoolId }) => ({ schoolId }) },
   takeBackRound: ofRound,
 };

@@ -21,7 +21,7 @@ import { useExtracted } from "next-intl";
 import { nameSome } from "./name-some";
 import { useDrawJoinAsks, useDrawLate, useDrawPlans } from "./use-office-lines";
 import { type PrivateCount, usePrivateCounts } from "./use-private-counts";
-import { type LineKind, WAITING_ORDER } from "./waiting-order";
+import { type LineKind, type SchoolLineKind, WAITING_ORDER } from "./waiting-order";
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
 export type WaitingSchool = {
@@ -56,6 +56,8 @@ export type WaitingLine = {
   kind: LineKind;
   /** How much of it there is, said big when it comes first. */
   quantity: string | null;
+  /** The last day for it, where it has one. */
+  until?: string;
   school: WaitingSchool["crest"] | null;
   title: string;
 };
@@ -238,7 +240,7 @@ export function useWaitingLines({
 
     const own = latest.filter(({ schoolId }) => schoolId === school.id);
 
-    const drawn: Record<LineKind, DrawnLine[]> = {
+    const drawn: Record<SchoolLineKind, DrawnLine[]> = {
       absent: school.absent.isAlarm ? [] : absent,
       ask: own.flatMap((one) => draw.ask(one)),
       families: draw.families(school),

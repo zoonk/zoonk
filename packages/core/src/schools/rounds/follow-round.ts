@@ -443,24 +443,21 @@ async function matchCopies(
   return inserted.length + gone.length > 0 || changed.some(Boolean);
 }
 
-/**
- * The one way a test many classes take reaches a class, moves or is put right in one: this school's copies are made
- * to match the round as its office has it now. Doing it twice, or two at once, changes nothing more.
- */
-export async function followRound({
+/** One school's copies made to match, or a town's part handed on. True when a page of the school's people changed. */
+export async function matchRound({
   now,
   rowId: roundId,
   schoolId,
-}: Followed & { now: Date }): Promise<void> {
+}: Followed & { now: Date }): Promise<boolean> {
   const school = await readSchoolFacts(schoolId);
 
   if (!school) {
-    return;
+    return false;
   }
 
   if (school.kind === "network") {
     await handOn({ now, rowId: roundId, school, schoolId });
-    return;
+    return false;
   }
 
   const payload = await findOffice(school, roundId);
@@ -469,7 +466,17 @@ export async function followRound({
     matchCopies(db, { now, payload, roundId, school }),
   );
 
-  if (hasChanged) {
+  return hasChanged ?? false;
+}
+
+/**
+ * The one way a test many classes take reaches a class, moves or is put right in one: this school's copies are made
+ * to match the round as its office has it now. Doing it twice, or two at once, changes nothing more.
+ */
+export async function followRound(owed: Followed & { now: Date }): Promise<void> {
+  const { schoolId } = owed;
+
+  if (await matchRound(owed)) {
     revalidateCacheTags(SHOWN.map((area) => getSchoolTag({ area, schoolId })));
   }
 }
