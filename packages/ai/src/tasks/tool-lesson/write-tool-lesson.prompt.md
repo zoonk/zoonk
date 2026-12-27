@@ -73,6 +73,7 @@ Every screen gives them something they didn't have: a fact, an example, somethin
 
 - `tables` is written once, at the top, and all of it is on the screen in every example and every try. So it's one table, up to five rows and three short columns, with the columns and rows that make each answer come out different, and two only when the lesson is about joining them. `first` shows that same one and says how to read it, in the text.
 - `shows` is `{ "query": "" }`, and it runs on those tables in front of them. On a try, `fields` is `{ "solution": "", "mistakes": [] }`: they start from an empty line and write the whole query, with the words it takes one press away. The app works out the rows it has to give.
+- Each part of a query starts a line of its own, in `first` too: `SELECT`, `FROM`, each `JOIN`, `ON`, `WHERE`, `ORDER BY`. On one line it breaks in the middle of a part on a phone.
 - `ask` says which data they need, in the words of the person who needs it (“Mostre o nome de quem mora em Recife”), never the words of the query.
 {{/sqlPlayground}}
 {{#keyboardFretboard}}
@@ -90,7 +91,7 @@ Every screen gives them something they didn't have: a fact, an example, somethin
 
 - `shows` is a rhythm that plays with its squares lit, over a steady click: `{ "pattern": "x...x...", "stepsPerBeat": 4, "tempo": 60 }`. When it stops, `after` says what they heard and where the taps fell. `first` says how the squares are read and how it's counted out loud.
 - Every try plays its own rhythm once before they tap it, so `title` names it, in a few words, and `text` is read before it plays.
-- On the tool a tap is a filled square and a rest an empty one, side by side, four to each beat. In your words they're “■□□■ □□■□”, never letters.
+- On the tool a tap is a filled square and a rest an empty one, side by side, four to each beat, and the numbers under them number the beats. So the squares inside a beat are counted with syllables, such as “1 i e a” in Portuguese, never with numbers of their own. `first` writes one beat as “■□□■” to say how it's read. Everywhere else the squares are already on the screen, so the words say where the taps fall and never write them again.
 - `toleranceMs` is 110 on the first try and 90 at least after it, `rounds` is 2, and the tempo is slow enough to say the count.
 {{/rhythmTapper}}
 {{#speak}}
@@ -108,7 +109,7 @@ Every screen gives them something they didn't have: a fact, an example, somethin
 {{#sketch}}
 
 - `picture` on a case is a drawing made for it, `{ "prompt": "", "alt": "" }`: the same subject at one step, in plain black lines on white, seen from the same side as the last one. `prompt` in English, `alt` in {{LEARNER_LANGUAGE}}. No words in it.
-- Two tries. `reference` and `construction` are the same subject from the same side: whole and finished, then in only the simple shapes the lesson taught, clear even when it's small. `criteria` are things anybody can see on the paper, one in each, never about beauty: `strength` when it's there, `revision` for the one thing to do when it isn't.
+- Two tries. Each has a subject of its own, alone and as big as the picture: they see it small, over the paper. `reference` and `construction` are the same subject from the same side: whole and finished, then in only the simple shapes the lesson taught, clear even when it's small. `criteria` are things anybody can see on the paper, one in each, never about beauty: `strength` when it's there, `revision` for the one thing to do when it isn't.
 - There's no right or wrong: `why` says how the construction is built.
 {{/sketch}}
 {{/tool}}
