@@ -9,9 +9,8 @@ import { shaped } from "../access/shaped";
 import { listSubjectKeys } from "../classes/subject-keys";
 import { localizedSchema } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
-import { tallyQuestion } from "../tests/tally-test";
+import { showAsked } from "../tests/show-asked";
 import { toSchoolDay } from "../work/given-rows";
-import { showQuestion } from "../work/show-question";
 import { isRoundOver } from "./give-round";
 import { readRoundTest, readRoundTests } from "./hold-round";
 import { findGradeAge, findGradeCurriculum, readOfficeRules } from "./office";
@@ -226,14 +225,7 @@ export const seeRoundTest = defineSchoolRead({
       mayChange: may("change", "rounds"),
       minutes: test.rules.minutes,
       questions: questions.map((question) => {
-        const { choices } = tallyQuestion(question, []);
-
-        const {
-          context,
-          image,
-          question: text,
-          visual,
-        } = showQuestion({ choices: choices.map((_, place) => place), question });
+        const { choices, ...shown } = showAsked(question);
 
         return {
           choices: choices.map(({ isRight, text: words }) => ({ isRight, text: words })),
@@ -244,8 +236,7 @@ export const seeRoundTest = defineSchoolRead({
           itemId: question.itemId,
           language: question.language,
           skillId: question.skillId,
-          support: { context, image, visual },
-          text,
+          ...shown,
         };
       }),
       roundId: round.id,

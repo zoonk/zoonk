@@ -4,17 +4,16 @@ import { type TestRound, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { readTestSkill } from "../../library/items/practice-bank";
 import { type SchoolFields, defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { listSubjectKeys } from "../classes/subject-keys";
 import { changeQuestions, refuseTooOld, testTitleSchema } from "../tests/draft-test";
 import { toDraftContent } from "../tests/hold-test";
-import { ownQuestionSchema } from "../tests/own-question";
-import { askSchema, loadAsks, minutesSchema, toGivenQuestions } from "../tests/test-asks";
+import { QUESTION_CHANGES, loadQuestionChange } from "../tests/question-change";
+import { askSchema, loadAsks, toGivenQuestions } from "../tests/test-asks";
 import { MOST_QUESTIONS } from "../tests/test-rules";
 import { type GivenQuestion } from "../work/assignment-content";
-import { copyBankQuestions } from "../work/practice-questions";
+import { type copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
 import { holdDraftRound, holdRoundTest, readRoundTests, saveRoundTest } from "./hold-round";
 import { findGradeAge, readOfficeRules } from "./office";
@@ -239,17 +238,7 @@ export const addRoundTests = defineSchoolChange({
   target: ({ roundId }) => ({ round: roundId }),
 });
 
-const testChangeSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ itemId: uuidSchema(), kind: z.literal("add") }),
-  z.strictObject({ itemId: uuidSchema(), kind: z.literal("swap"), questionId: uuidSchema() }),
-  z.strictObject({ kind: z.literal("drop"), questionId: uuidSchema() }),
-  z.strictObject({
-    kind: z.literal("own"),
-    question: ownQuestionSchema,
-    skillId: uuidSchema().nullable(),
-  }),
-  z.strictObject({ kind: z.literal("minutes"), minutes: minutesSchema }),
-]);
+const testChangeSchema = z.discriminatedUnion("kind", QUESTION_CHANGES);
 
 export type RoundTestChange = z.input<typeof testChangeSchema>;
 
@@ -257,13 +246,7 @@ export type RoundTestChange = z.input<typeof testChangeSchema>;
 export const changeRoundTest = defineSchoolChange({
   area: "rounds",
   input: z.strictObject({ change: testChangeSchema, roundTestId: uuidSchema() }),
-  load: async ({ change }) => ({
-    copied:
-      change.kind === "add" || change.kind === "swap"
-        ? await copyBankQuestions([change.itemId])
-        : [],
-    skill: change.kind === "own" && change.skillId ? await readTestSkill(change.skillId) : null,
-  }),
+  load: ({ change }) => loadQuestionChange(change),
   name: "changeRoundTest",
   output: z.object({}),
   run: async ({ db, loaded: { copied, skill }, now, school }, { change, roundTestId }) => {

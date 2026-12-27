@@ -9,10 +9,9 @@ import { readLibraryItem } from "../library/teaching-tracks";
 import { readAnswerPair } from "../work/grade-question";
 import { copyBankQuestions } from "../work/practice-questions";
 import { seeToGive } from "../work/see-to-give";
-import { showQuestion } from "../work/show-question";
 import { listCandidates } from "./list-candidates";
 import { type SeenTest, seeTest } from "./see-test";
-import { tallyQuestion } from "./tally-test";
+import { showAsked } from "./show-asked";
 import { QUESTIONS_AT_ONCE } from "./test-rules";
 
 /** Most topics have no question yet, so a search looks further than it shows. */
@@ -75,14 +74,7 @@ export async function readQuestionBank({
   return {
     hasMore: inOrder.length > most,
     questions: copied.map(({ question }) => {
-      const { choices } = tallyQuestion(question, []);
-
-      const {
-        context,
-        image,
-        question: text,
-        visual,
-      } = showQuestion({ choices: choices.map((_, place) => place), question });
+      const { choices, ...shown } = showAsked(question);
 
       const { right } = readAnswerPair({ answer: null, question });
 
@@ -90,8 +82,7 @@ export async function readQuestionBank({
         choices: choices.length > 0 ? choices : [{ isRight: true, text: right }],
         itemId: question.itemId ?? "",
         language: question.language,
-        support: { context, image, visual },
-        text,
+        ...shown,
       };
     }),
     skillId,

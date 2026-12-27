@@ -7,7 +7,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { readInClassNow } from "../attendance/expected-students";
-import { listKeptSkills } from "../tests/kept-skills";
+import { findKeptSkills } from "../tests/kept-skills";
 import { listRunningTries } from "../tests/list-running-tries";
 import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
@@ -199,12 +199,11 @@ export const seeClassLearning = defineSchoolRead({
       where: { personId: { in: [...personIds] }, skillId: { in: [...skillIds] } },
     });
 
-    const kept = await listKeptSkills({ db, now, personIds, school, teaches });
-    const isKept = new Set(kept.map(({ personId, skillId }) => `${personId}:${skillId}`));
+    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
 
     const stateOf = new Map(
       masteries
-        .filter(({ personId, skillId }) => !isKept.has(`${personId}:${skillId}`))
+        .filter((mastery) => !isKept(mastery))
         .map(({ personId, skillId, state }) => [`${personId}:${skillId}`, state]),
     );
 

@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { answerFirst } from "../_test-utils/answer-first";
 import { ANA, BO, ready } from "../_test-utils/test-school";
 import { DURING, LAST_DAY, ROUND_DAY, type TownSchool, makeTown } from "../_test-utils/town";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -12,12 +12,11 @@ import { seeGrades } from "../marks/see-grades";
 import { changeTest, dropTest } from "../tests/draft-test";
 import { fixKey } from "../tests/fix-key";
 import { changeTestDay, giveTest } from "../tests/give-test";
-import { seeTestToTake } from "../tests/own-test";
 import { listOwnTests } from "../tests/own-tests";
 import { seeStudentTest } from "../tests/see-student-test";
 import { seeTest } from "../tests/see-test";
 import { shareTest } from "../tests/share-test";
-import { answerTest, handInTest, startTest } from "../tests/take-test";
+import { handInTest } from "../tests/take-test";
 import { tellOffice } from "../tests/tell-office";
 import { changeRoundTest, draftRound } from "./draft-round";
 import { moveRound } from "./give-round";
@@ -58,20 +57,7 @@ describe("what a town's test shows, and to whom", () => {
 
   const sit = async (student: typeof ANA) => {
     await school.asStudent(student);
-    const { workId } = await ready(changeSchool(startTest, { assignmentId }));
-    const { open } = await ready(askSchool(seeTestToTake, { assignmentId }));
-
-    // One of its answers, right or wrong as it's shuffled.
-    await ready(
-      changeSchool(answerTest, {
-        answer: { selectedIndex: 0 },
-        at: new Date().toISOString(),
-        durationMs: 5000,
-        questionId: open?.questions[0]?.questionId ?? "",
-        submissionId: randomUUID(),
-        workId,
-      }),
-    );
+    const { workId } = await answerFirst(assignmentId);
 
     await ready(changeSchool(handInTest, { workId }));
   };

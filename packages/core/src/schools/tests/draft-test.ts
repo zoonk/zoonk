@@ -3,20 +3,19 @@ import { randomUUIDv7 } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { readTestSkill } from "../../library/items/practice-bank";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { findSchoolPlace } from "../schools/school-place";
 import { type GivenQuestion } from "../work/assignment-content";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { isOldEnough } from "../work/old-enough";
-import { copyBankQuestions } from "../work/practice-questions";
+import { type copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
 import { holdDraftTest, toDraftContent } from "./hold-test";
-import { ownQuestionSchema, toQuestion } from "./own-question";
+import { toQuestion } from "./own-question";
+import { type LoadedQuestion, QUESTION_CHANGES, loadQuestionChange } from "./question-change";
 import {
   askSchema,
   loadAsks,
-  minutesSchema,
   testSetupSchema,
   toGivenQuestions,
   triesSchema,
@@ -125,20 +124,11 @@ export const draftTest = defineSchoolChange({
 });
 
 const changeSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ itemId: uuidSchema(), kind: z.literal("add") }),
-  z.strictObject({ itemId: uuidSchema(), kind: z.literal("swap"), questionId: uuidSchema() }),
-  z.strictObject({
-    kind: z.literal("own"),
-    question: ownQuestionSchema,
-    /** What it asks for, so its answers say what each student knows. */
-    skillId: uuidSchema().nullable(),
-  }),
-  z.strictObject({ kind: z.literal("drop"), questionId: uuidSchema() }),
+  ...QUESTION_CHANGES,
   z.strictObject({ kind: z.literal("title"), title: testTitleSchema }),
   z.strictObject({ kind: z.literal("way"), way: z.enum(TEST_WAYS) }),
   z.strictObject({ kind: z.literal("versions"), versions: versionsSchema }),
   z.strictObject({ kind: z.literal("tries"), tries: triesSchema }),
-  z.strictObject({ kind: z.literal("minutes"), minutes: minutesSchema }),
   z.strictObject({
     enrollmentId: uuidSchema(),
     isLarge: z.boolean(),
@@ -163,7 +153,7 @@ export function changeQuestions({
   change: Change;
   copied: Copied;
   language: string;
-  skill: Awaited<ReturnType<typeof readTestSkill>>;
+  skill: LoadedQuestion["skill"];
   questions: readonly GivenQuestion[];
 }): GivenQuestion[] | null {
   switch (change.kind) {
@@ -238,13 +228,7 @@ function changeRules(rules: TestRules, change: Change): TestRules {
 export const changeTest = defineSchoolChange({
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema(), change: changeSchema }),
-  load: async ({ change }) => ({
-    copied:
-      change.kind === "add" || change.kind === "swap"
-        ? await copyBankQuestions([change.itemId])
-        : [],
-    skill: change.kind === "own" && change.skillId ? await readTestSkill(change.skillId) : null,
-  }),
+  load: ({ change }) => loadQuestionChange(change),
   name: "changeTest",
   output: z.object({}),
   run: async (

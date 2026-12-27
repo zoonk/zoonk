@@ -33,3 +33,14 @@ export async function listKeptSkills({
 
   return rows.flatMap(({ personId, skillId }) => (skillId ? [{ personId, skillId }] : []));
 }
+
+/** The same as a question, for a page of a whole class. */
+export async function findKeptSkills(
+  asked: Parameters<typeof listKeptSkills>[0],
+): Promise<(one: { personId: string; skillId: string }) => boolean> {
+  const kept = new Set(
+    (await listKeptSkills(asked)).map(({ personId, skillId }) => `${personId}:${skillId}`),
+  );
+
+  return ({ personId, skillId }) => kept.has(`${personId}:${skillId}`);
+}

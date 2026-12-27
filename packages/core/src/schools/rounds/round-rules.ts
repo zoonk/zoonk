@@ -28,7 +28,7 @@ const roundRulesSchema = z.strictObject({
 
 export type RoundRules = z.output<typeof roundRulesSchema>;
 
-export function readRoundRules(rules: unknown): RoundRules {
+function readRoundRules(rules: unknown): RoundRules {
   return roundRulesSchema.parse(rules);
 }
 

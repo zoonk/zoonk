@@ -90,6 +90,7 @@ export function TestResults() {
               text,
             },
           ],
+          round: null,
           schoolId: toId(1),
           shown: null,
           skillNames: {},

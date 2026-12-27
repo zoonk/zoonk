@@ -3,7 +3,7 @@ import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { listGradeItems } from "../library/shared-items";
 import { listCandidates } from "../tests/list-candidates";
-import { pickSwap, spreadLevels } from "../tests/pick-test";
+import { pickAnother, spreadLevels } from "../tests/pick-test";
 import { addRoundTests, changeRoundTest } from "./draft-round";
 import { takeBackRound } from "./give-round";
 import { listRoundCopies } from "./list-copies";
@@ -95,11 +95,9 @@ export async function swapRoundQuestion({
     return NOTHING_ELSE;
   }
 
-  const { itemId: id, skillId } = question;
+  const { itemId: from, skillId } = question;
   const candidates = await listCandidates({ age, skillIds: [skillId] });
-  const from = candidates.find((item) => item.id === id) ?? { difficulty: 0, id: "", skillId };
-  const used = new Set(questions.flatMap(({ itemId }) => itemId ?? []));
-  const itemId = pickSwap({ candidates, from, used });
+  const itemId = pickAnother({ asked: { itemId: from, skillId }, candidates, questions });
 
   return itemId
     ? changeSchool(changeRoundTest, { change: { itemId, kind: "swap", questionId }, roundTestId })

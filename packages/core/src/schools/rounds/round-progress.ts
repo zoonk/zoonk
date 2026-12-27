@@ -5,7 +5,7 @@ import { type SeenRound } from "./see-round";
 type Room = RoundRooms["classes"][number];
 
 /** The tests of a round a class takes: those of its grades, in the subjects it has. */
-export function listTestsOf(
+function listTestsOf(
   { gradeKeys, subjectKeys }: Pick<Room, "gradeKeys" | "subjectKeys">,
   tests: SeenRound["tests"],
 ): SeenRound["tests"] {

@@ -40,7 +40,7 @@ export function RoundDays({ onClose, round: { firstDay, id: roundId, lastDay, to
     >
       <div className="grid grid-cols-2 gap-3">
         <TextField
-          label={t("First day")}
+          label={t("Starts")}
           onChange={(day) => {
             setFirst(day);
             setLast((now) => (now && now < day ? day : now));
@@ -49,7 +49,7 @@ export function RoundDays({ onClose, round: { firstDay, id: roundId, lastDay, to
           value={first}
         />
         <TextField
-          label={t("Last day")}
+          label={t("Ends")}
           min={first > today ? first : today}
           onChange={setLast}
           type="date"

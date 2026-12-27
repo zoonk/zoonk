@@ -23,8 +23,8 @@ test("a school gives one test to every class, and each teacher picks how without
   await page.goto("/results");
   await page.getByRole("button", { name: "New test" }).click();
   await page.getByRole("button", { exact: true, name: "Days" }).click();
-  await page.getByLabel("First day").fill(toDay(-1));
-  await page.getByLabel("Last day").fill(toDay(DAYS_OPEN));
+  await page.getByLabel("Starts").fill(toDay(-1));
+  await page.getByLabel("Ends").fill(toDay(DAYS_OPEN));
   await page.getByRole("button", { exact: true, name: "Save" }).click();
   await page.getByRole("button", { exact: true, name: "Add a test" }).click();
   await page.getByRole("button", { exact: true, name: "Add" }).click();

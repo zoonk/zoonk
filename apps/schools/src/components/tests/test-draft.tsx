@@ -1,6 +1,5 @@
 "use client";
 
-import { TextField } from "@/components/app/text-field";
 import { getClassWorkPath, getGivePath } from "@/lib/school-paths";
 import { changeTestAction, dropTestAction, giveTestAction } from "@/lib/tests/test-actions";
 import { makeClassTest } from "@/lib/tests/test-making";
@@ -8,19 +7,16 @@ import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { picksItself } from "@zoonk/core/schools/tests/test-rules";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
-import { FormSheet } from "../app/form-sheet";
 import { AddQuestion } from "./add-question";
+import { AddQuestionButton } from "./add-question-button";
 import { DraftQuestions } from "./draft-questions";
+import { DraftTestMenu } from "./draft-test-menu";
 import { FitStudents } from "./fit-students";
 import { TestWays } from "./test-ways";
 import { TestWhen, type When, isGoodWhen, toSentWhen } from "./test-when";
@@ -28,79 +24,26 @@ import { useTestDays } from "./use-test-days";
 import { useTestLength } from "./use-test-length";
 import { useTestReasons } from "./use-test-reasons";
 
-const MAX_TITLE = 120;
-
-function RenameSheet({
-  assignmentId,
-  onClose,
-  title: before,
-}: {
-  assignmentId: string;
-  onClose: () => void;
-  title: string;
-}) {
-  const t = useExtracted();
-  const { change, pending } = useChange(useTestReasons());
-  const [title, setTitle] = useState(before);
-
-  return (
-    <FormSheet
-      busy={pending}
-      canSave={title.trim().length > 0}
-      onClose={onClose}
-      onSubmit={() =>
-        change(
-          () => changeTestAction({ assignmentId, change: { kind: "title", title: title.trim() } }),
-          { onDone: onClose },
-        )
-      }
-      title={t("Rename the test")}
-    >
-      <TextField
-        autoComplete="off"
-        autoFocus
-        label={t("Title")}
-        maxLength={MAX_TITLE}
-        onChange={setTitle}
-        value={title}
-      />
-    </FormSheet>
-  );
-}
-
 function DraftMenu({ assignmentId, title }: { assignmentId: string; title: string }) {
-  const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange(useTestReasons());
-  const [isRenaming, setIsRenaming] = useState(false);
 
   return (
-    <>
-      <TaskHeaderMenu>
-        <DropdownMenuItem onClick={() => setIsRenaming(true)}>
-          <PencilIcon aria-hidden="true" />
-          {t("Rename")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={pending}
-          onClick={() =>
-            change(() => dropTestAction(assignmentId), {
-              onDone: ({ classId }) => router.push(getClassWorkPath(classId)),
-            })
-          }
-        >
-          <Trash2Icon aria-hidden="true" />
-          {t("Delete")}
-        </DropdownMenuItem>
-      </TaskHeaderMenu>
-      {isRenaming && (
-        <RenameSheet
-          assignmentId={assignmentId}
-          onClose={() => setIsRenaming(false)}
-          title={title}
-        />
-      )}
-    </>
+    <DraftTestMenu
+      busy={pending}
+      onDelete={() =>
+        change(() => dropTestAction(assignmentId), {
+          onDone: ({ classId }) => router.push(getClassWorkPath(classId)),
+        })
+      }
+      onRename={(next, done) =>
+        change(
+          () => changeTestAction({ assignmentId, change: { kind: "title", title: next } }),
+          done,
+        )
+      }
+      title={title}
+    />
   );
 }
 
@@ -220,20 +163,7 @@ export function TestDraft({
           </EnterButton>
         </BottomBar>
       }
-      action={
-        making && (
-          <Button onClick={() => setIsAdding(true)} size="lg" variant="outline">
-            <PlusIcon aria-hidden="true" />
-            <span className="max-sm:sr-only">
-              {t({
-                description: "[test-question] Puts one more question in a test.",
-                id: "addTestQuestion",
-                message: "Add a question",
-              })}
-            </span>
-          </Button>
-        )
-      }
+      action={making && <AddQuestionButton onClick={() => setIsAdding(true)} />}
       subtitle={showAbout(test)}
       title={title}
     >

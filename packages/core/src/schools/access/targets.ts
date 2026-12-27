@@ -161,22 +161,14 @@ const FINDERS: Record<
     const found = await FINDERS.person(db, id);
     return found && { ...found, isWholeSchool: true };
   },
-  round: async (db, id) => {
-    const row = await db.query.testRounds.findFirst({
-      columns: { id: true, schoolId: true },
-      where: { id },
-    });
-
-    return row ? { ...toOfficeTarget(row.schoolId), id: row.id } : null;
-  },
-  roundTest: async (db, id) => {
-    const row = await db.query.roundTests.findFirst({
-      columns: { id: true, schoolId: true },
-      where: { id },
-    });
-
-    return row ? { ...toOfficeTarget(row.schoolId), id: row.id } : null;
-  },
+  round: async (db, id) =>
+    toOfficeOwn(
+      await db.query.testRounds.findFirst({ columns: { id: true, schoolId: true }, where: { id } }),
+    ),
+  roundTest: async (db, id) =>
+    toOfficeOwn(
+      await db.query.roundTests.findFirst({ columns: { id: true, schoolId: true }, where: { id } }),
+    ),
   session: async (db, id) => {
     const row = await db.query.classSessions.findFirst({
       columns: { day: true, id: true, schoolId: true },
@@ -252,6 +244,11 @@ export function toSchoolTarget(schoolId: string): FoundTarget {
 /** About what the whole of a school or a town does itself, for whoever has all of it. */
 function toOfficeTarget(schoolId: string): FoundTarget {
   return { ...toSchoolTarget(schoolId), isOwn: true, isWholeSchool: true };
+}
+
+/** Something only the office that made it reaches. */
+function toOfficeOwn(row: { id: string; schoolId: string } | undefined): FoundTarget | null {
+  return row ? { ...toOfficeTarget(row.schoolId), id: row.id } : null;
 }
 
 /** A class whose school is known already, from the list that found it. */

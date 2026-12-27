@@ -21,13 +21,14 @@ import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ClockIcon, HistoryIcon, KeyRoundIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ClockIcon, HistoryIcon, KeyRoundIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Choices } from "../app/choices";
 import { FormSheet } from "../app/form-sheet";
 import { SchoolLink } from "../app/school-link";
 import { AddQuestion } from "../tests/add-question";
+import { AddQuestionButton } from "../tests/add-question-button";
 import { DraftQuestions } from "../tests/draft-questions";
 import { KeySheet } from "../tests/key-sheet";
 import { useRoundReasons } from "./use-round-reasons";
@@ -176,20 +177,7 @@ export function RoundTestScreen({
 
   return (
     <PlaceChildPage
-      action={
-        making && (
-          <Button onClick={() => setIsAdding(true)} size="lg" variant="outline">
-            <PlusIcon aria-hidden="true" />
-            <span className="max-sm:sr-only">
-              {t({
-                description: "[test-question] Puts one more question in a test.",
-                id: "addTestQuestion",
-                message: "Add a question",
-              })}
-            </span>
-          </Button>
-        )
-      }
+      action={making && <AddQuestionButton onClick={() => setIsAdding(true)} />}
       actions={making && <RoundTestMenu test={test} />}
       back={{ href: back, label: title }}
       bar={

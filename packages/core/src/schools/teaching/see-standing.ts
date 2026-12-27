@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
-import { listKeptSkills } from "../tests/kept-skills";
+import { findKeptSkills } from "../tests/kept-skills";
 
 /** One answer, right or wrong, says nothing about a student yet. */
 const FEWEST_ANSWERS = 2;
@@ -62,8 +62,7 @@ export const seeStanding = defineSchoolRead({
       .where(matching.workAnswers({ personId: { in: personIds }, skillId: { in: [...skillIds] } }))
       .groupBy(ofPerson, ofSkill, said);
 
-    const kept = await listKeptSkills({ db, now, personIds, school, teaches });
-    const isKept = new Set(kept.map(({ personId, skillId }) => `${personId}:${skillId}`));
+    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
 
     // What's remembered for good takes days, and a class that got it right last week can still build on it.
     const known = rows.flatMap(({ personId, skillId, state }) => {
@@ -72,7 +71,7 @@ export const seeStanding = defineSchoolRead({
       const right = own.find(({ verdict }) => verdict === "right")?.total ?? 0;
       const isLearning = state === "learning";
 
-      return isKept.has(`${personId}:${skillId}`) || (isLearning && all < FEWEST_ANSWERS)
+      return isKept({ personId, skillId }) || (isLearning && all < FEWEST_ANSWERS)
         ? []
         : [{ knows: !isLearning || right >= all * MOSTLY_RIGHT, personId, skillId }];
     });
