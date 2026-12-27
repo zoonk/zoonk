@@ -5,8 +5,9 @@ import {
   type DrawingShape,
   drawingBookSchema,
 } from "./drawing-contract";
-import { PANEL, type Stage } from "./page/open-stage";
+import { type Stage } from "./page/open-stage";
 import { type FlatPicture, type FlatShape } from "./page/scripts/flat-picture";
+import { PANEL } from "./page/sheet";
 import { type RecordedDrawing, type RecordedPlace } from "./program/record-drawing";
 
 export type PackedDrawing = {
@@ -70,6 +71,8 @@ function shelf<T>() {
   };
 }
 
+const shapeSchema = drawingBookSchema.shape.shapes.element;
+
 const PAINTED = ["color", "fill", "stroke"] as const;
 
 type Painted = Partial<Record<(typeof PAINTED)[number], string | undefined>> & {
@@ -107,8 +110,9 @@ function createPainter() {
       id: shape.id.startsWith("~") ? `~${String(names.put(shape.id))}` : shape.id,
     };
 
-    // The book's schema checks what this builds.
-    return JSON.parse(JSON.stringify(painted)) as DrawingShape;
+    return shapeSchema.parse(
+      Object.fromEntries(Object.entries(painted).filter(([, value]) => value !== undefined)),
+    );
   };
 
   return { colors: colors.items, toShape };

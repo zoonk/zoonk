@@ -135,12 +135,17 @@ function toExplanation({
   return { content: { drawn, text: wordsOfDrawn(drawn), title }, ideaIndex, kind: "explanation" };
 }
 
-const PANEL_PART = (packed: PackedDrawing): DrawingArea => ({
-  height: packed.book.height,
-  width: packed.book.width,
-  x: 0,
-  y: 0,
-});
+function wholePanel({ book }: PackedDrawing): DrawingArea {
+  return { height: book.height, width: book.width, x: 0, y: 0 };
+}
+
+function groupId(index: number): string {
+  return `ending-${String(index + 1)}`;
+}
+
+function itemId(index: number): string {
+  return `situation-${String(index + 1)}`;
+}
 
 function toBoard({
   lesson,
@@ -164,9 +169,6 @@ function toBoard({
     return found;
   };
 
-  const groupId = (index: number) => `ending-${String(index + 1)}`;
-  const itemId = (index: number) => `situation-${String(index + 1)}`;
-
   return [
     {
       content: {
@@ -181,7 +183,7 @@ function toBoard({
             drawing: reader.drawingId,
             endings: question.places.map((place, index) => ({
               groupId: groupId(index),
-              part: parts[place.case] ?? PANEL_PART(packed),
+              part: parts[place.case] ?? wholePanel(packed),
               place: reader.placeIndex(caseOf(place.case).state),
             })),
             kind: "endings",
@@ -313,7 +315,7 @@ export function toDrawnMap({
       ? [
           {
             ...(line && { line }),
-            part: parts[id] ?? PANEL_PART(packed),
+            part: parts[id] ?? wholePanel(packed),
             place: reader.placeIndex(one.state),
             ...(realName && { realName }),
             word,

@@ -35,18 +35,17 @@ export function placesFrom({
   const first = stateKey({ ...drawing.start, ...start });
   const seen = new Set(drawing.places[first] ? [first] : []);
 
-  for (const key of seen) {
+  const nextFrom = (key: string): string[] => {
     const place = drawing.places[key];
+    const isOver = !drawing.action && place && fitsRule(works, place);
 
-    if (!place || (!drawing.action && fitsRule(works, place))) {
-      continue;
-    }
+    return place && !isOver
+      ? place.moves.filter(({ id }) => !only || only.includes(id)).flatMap((move) => leadsTo(move))
+      : [];
+  };
 
-    for (const move of place.moves) {
-      if (!only || only.includes(move.id)) {
-        leadsTo(move).forEach((next) => seen.add(next));
-      }
-    }
+  for (const key of seen) {
+    nextFrom(key).forEach((next) => seen.add(next));
   }
 
   return [...seen].flatMap((key) => drawing.places[key] ?? []);

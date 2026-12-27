@@ -22,7 +22,11 @@ export type DrawingProblems = {
 };
 
 export function leadsTo({ stops, to }: RecordedMove): string[] {
-  return stops ? stops.map((stop) => stop.to) : to ? [to] : [];
+  if (stops) {
+    return stops.map((stop) => stop.to);
+  }
+
+  return to ? [to] : [];
 }
 
 function reachable(drawing: RecordedDrawing, from: string): string[] {
@@ -92,12 +96,7 @@ function lostChoice(drawing: RecordedDrawing): string[] {
   )) {
     const place = drawing.places[next];
     const end = place && place.film.length > 0 ? lastPicture(place) : null;
-
-    if (end === null) {
-      continue;
-    }
-
-    const same = endings.get(end);
+    const same = end === null ? undefined : endings.get(end);
 
     if (same !== undefined && same !== next) {
       return [
@@ -105,7 +104,9 @@ function lostChoice(drawing: RecordedDrawing): string[] {
       ];
     }
 
-    endings.set(end, next);
+    if (end !== null) {
+      endings.set(end, next);
+    }
   }
 
   return [];
@@ -128,51 +129,62 @@ function brokenIn(drawing: RecordedDrawing, cases: number): string[] {
   ];
 }
 
-/** A finger can only choose between places that are apart, so what's dragged has to move. */
-async function stuckIn(drawing: RecordedDrawing, stage: Stage): Promise<string[]> {
-  const ways = new Map(
-    Object.values(drawing.places)
-      .flatMap(({ moves }) => moves)
-      .flatMap(({ id, stops = [] }) => {
-        const pictures = stops.flatMap(({ label, to }) => {
-          const place = drawing.places[to];
-          const markup = place?.picture == null ? null : drawing.pictures[place.picture];
-          return markup ? [{ label, markup }] : [];
-        });
+type Way = { id: string; pictures: { label: string; markup: string }[] };
 
-        return pictures.length > 1
-          ? [[`${id} ${stops.map(({ to }) => to).join()}`, { id, pictures }] as const]
-          : [];
-      }),
-  );
+/** Every different way a thing can be dragged, with the picture at each of its stops. */
+function draggedWays({ pictures, places }: RecordedDrawing): Way[] {
+  const ways = new Map<string, Way>();
 
-  const stuck = new Map<string, string>();
-
-  for (const { id, pictures } of [...ways.values()].slice(0, MOST_WAYS)) {
-    if (stuck.has(id)) {
-      continue;
-    }
-
-    // oxlint-disable-next-line no-await-in-loop -- They share one page.
-    const middles = await stage.middles(
-      pictures.map(({ markup }) => markup),
-      id,
-    );
-
-    const at = middles.findIndex((one, index) => {
-      const next = middles[index + 1];
-      return one && next && Math.hypot(one[0] - next[0], one[1] - next[1]) < LEAST_STEP;
+  for (const { id, stops = [] } of Object.values(places).flatMap(({ moves }) => moves)) {
+    const shown = stops.flatMap(({ label, to }) => {
+      const markup = pictures[places[to]?.picture ?? -1];
+      return markup ? [{ label, markup }] : [];
     });
 
-    if (at !== -1) {
-      stuck.set(
-        id,
-        `“${id}” is dragged, and at “${pictures[at]?.label ?? ""}” and “${pictures[at + 1]?.label ?? ""}” it's in the same place, so a finger can't choose between them. The element with that id has to move at least 8 from each stop to the next: when a thing grows, the id goes on the end that moves, never on the whole thing or on a box that stays`,
-      );
+    if (shown.length > 1) {
+      ways.set(`${id} ${stops.map(({ to }) => to).join(",")}`, { id, pictures: shown });
     }
   }
 
-  return [...stuck.values()];
+  return [...ways.values()];
+}
+
+/** The first two stops where what's dragged is in the same place, by their names. */
+async function findStuck({ id, pictures }: Way, stage: Stage): Promise<[string, string] | null> {
+  const middles = await stage.middles(
+    pictures.map(({ markup }) => markup),
+    id,
+  );
+
+  const at = middles.findIndex((one, index) => {
+    const next = middles[index + 1];
+    return one && next && Math.hypot(one[0] - next[0], one[1] - next[1]) < LEAST_STEP;
+  });
+
+  return at === -1 ? null : [pictures[at]?.label ?? "", pictures[at + 1]?.label ?? ""];
+}
+
+/** A finger can only choose between places that are apart, so what's dragged has to move. */
+async function stuckIn(drawing: RecordedDrawing, stage: Stage): Promise<string[]> {
+  const ways = draggedWays(drawing).slice(0, MOST_WAYS);
+  const found = await Promise.all(ways.map((way) => findStuck(way, stage)));
+
+  // Said once for each thing, whatever other ways it's stuck in.
+  const said = new Set<string>();
+
+  return ways.flatMap(({ id }, index) => {
+    const stops = found[index];
+
+    if (!stops || said.has(id)) {
+      return [];
+    }
+
+    said.add(id);
+
+    return [
+      `“${id}” is dragged, and at “${stops[0]}” and “${stops[1]}” it's in the same place, so a finger can't choose between them. The element with that id has to move at least 8 from each stop to the next: when a thing grows, the id goes on the end that moves, never on the whole thing or on a box that stays`,
+    ];
+  });
 }
 
 /** What code can say about a drawing: it runs, it has every case, nobody gets stuck in it, and it reads. */

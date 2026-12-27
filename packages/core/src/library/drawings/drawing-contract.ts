@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const CORNERS = 4;
+
 /** What a drawing plays as it moves: short tones each app makes by itself. */
 export const DRAWING_SOUNDS = ["click", "ding", "dong", "pop", "thud"] as const;
 
@@ -48,6 +50,13 @@ const strokeShape = {
   strokeWidth: z.number().optional(),
 };
 
+const outlineShape = {
+  outline: z
+    .string()
+    .regex(OUTLINE)
+    .meta({ description: "An SVG path of absolute `M`, `L`, `C` and `Z` steps only" }),
+};
+
 const placedShape = drawingAreaSchema.shape;
 
 const boxSchema = z
@@ -57,7 +66,7 @@ const boxSchema = z
     ...strokeShape,
     corners: z
       .array(z.number())
-      .length(4)
+      .length(CORNERS)
       .optional()
       .meta({
         description:
@@ -69,15 +78,7 @@ const boxSchema = z
   .strict();
 
 const pathSchema = z
-  .object({
-    ...shapeShape,
-    ...strokeShape,
-    outline: z
-      .string()
-      .regex(OUTLINE)
-      .meta({ description: "An SVG path of absolute `M`, `L`, `C` and `Z` steps only" }),
-    kind: z.literal("path"),
-  })
+  .object({ ...shapeShape, ...strokeShape, ...outlineShape, kind: z.literal("path") })
   .strict();
 
 const imageSchema = z
