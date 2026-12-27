@@ -1,5 +1,6 @@
 import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -101,41 +102,52 @@ describe(listPageOpenings, () => {
   });
 });
 
-function examPage(examBlueprintId: string, isPublished: boolean) {
+function examPage(examBlueprintId: string, attrs: Parameters<typeof courseFixture>[0]) {
   return courseFixture({
     examBlueprintId,
     format: "exam",
-    isPublished,
+    imageUrl: "https://example.com/exam.webp",
+    isPublished: true,
     language: "en",
+    ...attrs,
     visibility: "public",
   });
 }
 
 describe(listExamsWithoutPage, () => {
-  it("lists an exam people study for until its page is up, and never a private one", async () => {
+  it("lists an exam people study for until its page is up with its art, and never a private one", async () => {
     const user = await userFixture();
 
-    const [paged, waiting, own] = await Promise.all([
+    const [paged, artless, waiting, own] = await Promise.all([
+      examBlueprintFixture(),
       examBlueprintFixture(),
       examBlueprintFixture(),
       examBlueprintFixture({ ownerId: user.id, visibility: "private" }),
     ]);
 
     await Promise.all([
-      ...[paged, waiting, own].map((blueprint) =>
+      ...[paged, artless, waiting, own].map((blueprint) =>
         examSkillGraphFixture({ blueprint, graph: { skills: [] }, language: "en" }),
       ),
-      examPage(paged.id, true),
-      examPage(waiting.id, false),
+      examPage(paged.id, {}),
+      examPage(artless.id, { imageUrl: null }),
+      examPage(waiting.id, { isPublished: false }),
     ]);
 
     const listed = await listExamsWithoutPage();
-    const mine = new Set([paged.id, waiting.id, own.id]);
+    const mine = new Set([paged.id, artless.id, waiting.id, own.id]);
 
-    expect(listed.filter(({ examBlueprintId }) => mine.has(examBlueprintId))).toStrictEqual([
+    expect(
+      listed
+        .map(({ examBlueprintId }) => examBlueprintId)
+        .filter((id) => mine.has(id))
+        .toSorted(),
+    ).toStrictEqual([artless.id, waiting.id].toSorted());
+
+    const goal = await goalFixture({ examBlueprintId: waiting.id, kind: "exam", userId: user.id });
+
+    await expect(listExamsWithoutPage({ goalId: goal.id })).resolves.toStrictEqual([
       { examBlueprintId: waiting.id, language: "en" },
     ]);
-
-    await expect(listExamsWithoutPage({ examBlueprintId: paged.id })).resolves.toStrictEqual([]);
   });
 });

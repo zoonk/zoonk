@@ -4,7 +4,6 @@ import { toContentAnalytics } from "@zoonk/core/library/generation/content-analy
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { settle } from "../_shared/workflow-report";
-import { startExamPages } from "../pages/start-exam-pages";
 import { fitPlanTopics } from "../plans/topic-lessons";
 import { mergeAddedTwins, saveAddedSkills } from "./goal-added-skills";
 import { isBuiltBeforeResearch, loadResearchedInputs } from "./goal-content-inputs";
@@ -60,7 +59,7 @@ function listResearchedReferences({
   return isNewBlueprint ? [blueprint, ...linked] : linked;
 }
 
-async function keepExamGraph({
+function keepExamGraph({
   courseIdsByKey,
   curriculum,
   graph,
@@ -75,7 +74,7 @@ async function keepExamGraph({
   researched: GoalCurriculumInputs;
   scope: CurriculumScope;
 }): Promise<void> {
-  await saveExamSkillGraphStep({
+  return saveExamSkillGraphStep({
     courseIdsByKey,
     graph,
     idsByKey,
@@ -84,12 +83,6 @@ async function keepExamGraph({
     provenance: curriculum.provenance,
     scope,
   });
-
-  const { examBlueprintId } = researched.goal;
-
-  if (examBlueprintId) {
-    await settle("examPageStart", [startExamPages({ examBlueprintId })]);
-  }
 }
 
 /** Once the step gives up, the wait runs out by itself. */

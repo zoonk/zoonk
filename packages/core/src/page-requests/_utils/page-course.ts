@@ -33,7 +33,7 @@ function teachesEveryLevel(
   );
 }
 
-/** An exam's subjects are outlined with its lessons, so with none to open on it isn't whole. */
+/** A topic with no lesson outlined yet counts as one missing. */
 async function hasOpeningLessons(course: Course): Promise<boolean> {
   if (course.instrument !== null) {
     return true;
@@ -43,7 +43,11 @@ async function hasOpeningLessons(course: Course): Promise<boolean> {
   const lessonIds = openings.flatMap(({ lessonId }) => lessonId ?? []);
   const states = await getLessonGenerationStates(lessonIds);
 
-  return lessonIds.length > 0 && lessonIds.every((id) => states.get(id)?.status === "ready");
+  return (
+    lessonIds.length > 0 &&
+    lessonIds.length === openings.length &&
+    lessonIds.every((id) => states.get(id)?.status === "ready")
+  );
 }
 
 /** The page people reach by this course: the one the catalog lists in its place, when it does. */

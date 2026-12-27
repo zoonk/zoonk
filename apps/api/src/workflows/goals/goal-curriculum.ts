@@ -16,9 +16,7 @@ import { isPrivateScope } from "@zoonk/core/library/private-to";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { startOnce } from "../_shared/run-token";
-import { settle } from "../_shared/workflow-report";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
-import { startExamPages } from "../pages/start-exam-pages";
 import {
   getGoalConnectionsToken,
   goalConnectionsWorkflow,
@@ -212,12 +210,6 @@ export async function buildCurriculum({
 
   // Placement invalidates plan inputs, so it starts only after the plan commits.
   await preparePlanPlacement({ context, goalId, rebuild, waitsForNotice });
-
-  if (!reused && inputs.goal.examBlueprintId) {
-    await settle("examPageStart", [
-      startExamPages({ examBlueprintId: inputs.goal.examBlueprintId }),
-    ]);
-  }
 
   return { ...built, ...written };
 }

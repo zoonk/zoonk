@@ -1,5 +1,6 @@
 import "server-only";
 import { formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
+import { NO_EXAM_PICKS, listUnchosenSubjects } from "../../exams/choices/exam-choices";
 import { usesTools } from "../../plans/_utils/goal-uses-tools";
 import { getContentCountryScope } from "../content-country";
 import { readTestedLanguage } from "../exams/blueprint-language";
@@ -21,7 +22,12 @@ export async function loadExamCurriculumInputs({
 }: {
   examBlueprintId: string;
   language: string;
-}): Promise<{ inputs: GoalCurriculumInputs; scope: CurriculumScope } | null> {
+}): Promise<{
+  inputs: GoalCurriculumInputs;
+  /** The subjects nobody sits before picking one of the exam's options. */
+  optional: string[];
+  scope: CurriculumScope;
+} | null> {
   const blueprint = await loadLearnerBlueprint({ examBlueprintId, language, wording: "store" });
 
   if (!blueprint || blueprint.ownerId || blueprint.visibility !== "public") {
@@ -33,6 +39,7 @@ export async function loadExamCurriculumInputs({
   const examIdentity = toExamIdentity({ details: {}, exams }) ?? blueprint.name;
   const country = getContentCountryScope({ country: blueprint.country, language });
   const targetLanguage = readTestedLanguage(blueprint.structure);
+  const structure = readLearnerExamStructure(blueprint);
 
   return {
     inputs: {
@@ -74,8 +81,9 @@ export async function loadExamCurriculumInputs({
       sourceCourse: null,
       startedCourse: null,
       unansweredQuestions: [],
-      usesTools: usesTools({ examStructure: readLearnerExamStructure(blueprint), kind: "exam" }),
+      usesTools: usesTools({ examStructure: structure, kind: "exam" }),
     },
+    optional: structure ? [...listUnchosenSubjects({ picks: NO_EXAM_PICKS, structure })] : [],
     scope: {
       audience: null,
       country,

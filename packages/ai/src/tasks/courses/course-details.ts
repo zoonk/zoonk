@@ -65,7 +65,7 @@ export type CourseDetails = {
   landingPage: {
     audience: string[];
     outcomes: string[];
-    /** The page's title and description in search results; null when the model wrote no title. */
+    /** The page's title and description in search results; null when the model left one out. */
     search: { description: string; title: string } | null;
     valueProposition: string;
   };
@@ -172,6 +172,7 @@ function normalizeCourseDetails({
 }): CourseDetails {
   const foreignLanguage = cleanForeignLanguage({ code: raw.foreignLanguage, language });
   const searchTitle = raw.searchTitle.trim().replace(FINAL_PERIOD, "");
+  const searchDescription = raw.searchDescription.trim();
   const teachesLanguage = foreignLanguage !== null || raw.categories.includes("languages");
 
   return {
@@ -183,9 +184,10 @@ function normalizeCourseDetails({
     landingPage: {
       audience: cleanList({ items: raw.audience, max: PAGE_LIST_ITEMS.audience }),
       outcomes: cleanList({ items: raw.outcomes, max: PAGE_LIST_ITEMS.outcomes }),
-      search: searchTitle
-        ? { description: raw.searchDescription.trim(), title: searchTitle }
-        : null,
+      search:
+        searchTitle && searchDescription
+          ? { description: searchDescription, title: searchTitle }
+          : null,
       valueProposition: raw.valueProposition.trim(),
     },
   };

@@ -3,9 +3,9 @@ import {
   toGoalCourses,
 } from "@zoonk/core/library/curriculum/goal-course-bands";
 import { start } from "workflow/api";
-import { waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
+import { waitForOutline } from "../courses/wait-for-outline";
 import { readPageOpeningsStep } from "../pages/steps/page-request-steps";
 import { type GoalRunContext } from "./goal-run-context";
 import { prepareCurriculum } from "./prepared-curriculum";
@@ -38,7 +38,7 @@ export async function prepareExamAhead({
     return;
   }
 
-  const { inputs, scope } = exam;
+  const { inputs, optional, scope } = exam;
 
   const { built, reused, saved } = await prepareCurriculum({
     context,
@@ -54,11 +54,7 @@ export async function prepareExamAhead({
     await saveExamSkillGraphStep({ ...saved, graph, inputs, provenance, scope });
   }
 
-  const options = new Set(
-    inputs.graphPrompt.examBlueprint?.subjects.flatMap((subject) =>
-      subject.choiceGroup ? [subject.name] : [],
-    ),
-  );
+  const options = new Set(optional);
 
   const opening = new Set(
     (await readPageOpeningsStep(courseId)).flatMap(({ skillId }) => skillId ?? []),
@@ -101,7 +97,7 @@ export async function prepareExamAhead({
         { ...course, analytics: context.analytics, background: true },
       ]);
 
-      await waitForRun(run.runId);
+      await waitForOutline(run.runId);
     }),
   );
 }

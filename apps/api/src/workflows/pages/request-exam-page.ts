@@ -1,5 +1,5 @@
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
-import { type PageRequest } from "@zoonk/db";
+import { type StartedPageRequest } from "@zoonk/core/page-requests/page-request-runs";
 import { claimRunToken, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
@@ -16,11 +16,13 @@ export async function makeExamPage({
   request,
 }: {
   context: PageRunContext;
-  request: PageRequest & { country: string };
+  request: StartedPageRequest & { country: string };
 }): Promise<string | null> {
   const { language } = request;
   const analytics: ResearchAnalytics = { contentScope: "shared", traceId: workflowRunId };
-  const examBlueprintId = await readRequestedExam({ analytics, request });
+
+  const examBlueprintId =
+    request.examBlueprintId ?? (await readRequestedExam({ analytics, request }));
 
   if (!examBlueprintId) {
     return null;
@@ -34,7 +36,10 @@ export async function makeExamPage({
     await waitForRun(claim.conflict.runId);
   }
 
-  await settle("requestedExamFacts", lookUpSharedExamFacts({ analytics, examBlueprintId }));
+  if (!request.examBlueprintId) {
+    await settle("requestedExamFacts", lookUpSharedExamFacts({ analytics, examBlueprintId }));
+  }
+
   await ensureExamWords({ analytics, examBlueprintId, language, wait: "learner" });
 
   const courseId = await findOrCreateExamPageStep({ examBlueprintId, language });

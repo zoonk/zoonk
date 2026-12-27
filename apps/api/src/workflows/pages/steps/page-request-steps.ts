@@ -1,4 +1,3 @@
-import { MASTERY_LEVELS } from "@zoonk/core/library/courses/course-levels";
 import { findOrCreateLanguageCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
 import { publishInstrumentCourse } from "@zoonk/core/library/instruments/publish-instrument-course";
 import { findNamedInstrument } from "@zoonk/core/page-requests/_utils/named-instrument";
@@ -11,12 +10,12 @@ import { findOrCreateExamPage } from "@zoonk/core/page-requests/exam-page-row";
 import { listExamsWithoutPage } from "@zoonk/core/page-requests/exams-without-page";
 import { type PageOpening, readPageOpenings } from "@zoonk/core/page-requests/page-openings";
 import {
+  type StartedPageRequest,
   beginPageRequest,
   listOwedPageRequests,
   settlePageRequest,
 } from "@zoonk/core/page-requests/page-request-runs";
 import { publishPage } from "@zoonk/core/page-requests/publish-page";
-import { type PageRequest } from "@zoonk/db";
 
 type PageProvenance = Parameters<typeof findOrCreateLanguageCourse>[0]["provenance"];
 
@@ -27,7 +26,7 @@ function toStaffProvenance(runId: string): PageProvenance {
 
 export async function beginPageRequestStep(
   input: Parameters<typeof beginPageRequest>[0],
-): Promise<PageRequest | null> {
+): Promise<StartedPageRequest | null> {
   "use step";
   return beginPageRequest(input);
 }
@@ -88,11 +87,6 @@ export async function findLanguagePageStep({
 export async function getStaffProvenanceStep(runId: string): Promise<PageProvenance> {
   "use step";
   return toStaffProvenance(runId);
-}
-
-export async function listPageLevelsStep() {
-  "use step";
-  return MASTERY_LEVELS.map((level) => ({ level, skills: [] }));
 }
 
 export async function readRequestedPageStep(courseId: string): Promise<RequestedPage | null> {

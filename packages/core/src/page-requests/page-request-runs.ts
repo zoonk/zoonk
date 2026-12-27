@@ -1,6 +1,9 @@
 import "server-only";
 import { type PageRequest, db, eq, matching, tables } from "@zoonk/db";
 
+/** `examBlueprintId` is the exam whose page is up already, so its notice isn't read again. */
+export type StartedPageRequest = PageRequest & { examBlueprintId: string | null };
+
 /** Internal workflow bridge. Null when nothing is owed, such as a second start of a finished run. */
 export async function beginPageRequest({
   requestId,
@@ -8,19 +11,31 @@ export async function beginPageRequest({
 }: {
   requestId: string;
   runId: string;
-}): Promise<PageRequest | null> {
+}): Promise<StartedPageRequest | null> {
   const [request] = await db
     .update(tables.pageRequests)
     .set({ owedAt: new Date(), runId })
     .where(matching.pageRequests({ id: requestId, owedAt: { isNotNull: true } }))
     .returning();
 
-  return request ?? null;
+  if (!request) {
+    return null;
+  }
+
+  const page =
+    request.state === "ready" && request.courseId
+      ? await db.query.courses.findFirst({
+          columns: { examBlueprintId: true },
+          where: { id: request.courseId },
+        })
+      : null;
+
+  return { ...request, examBlueprintId: page?.examBlueprintId ?? null };
 }
 
 /**
  * Only the run that holds the request writes its outcome. `owes` keeps it owed while the page is up
- * but a lesson people open it on isn't written, so the daily sweep tries that lesson again.
+ * but a lesson people open it on isn't written, so the daily sweep tries again.
  */
 export async function settlePageRequest({
   courseId,

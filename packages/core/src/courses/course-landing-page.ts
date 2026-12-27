@@ -9,7 +9,7 @@ const courseLandingPageContentSchema = z.object({
 export type CourseLandingPageContent = z.infer<typeof courseLandingPageContentSchema>;
 
 const courseSearchSchema = z.object({
-  search: z.object({ description: z.string(), title: z.string().min(1) }),
+  search: z.object({ description: z.string().min(1), title: z.string().min(1) }),
 });
 
 export type CourseSearchText = z.infer<typeof courseSearchSchema>["search"];

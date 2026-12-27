@@ -238,6 +238,8 @@ export async function listCoursesWithoutSearchText(): Promise<string[]> {
     limit: SEARCH_TEXTS_A_DAY,
     orderBy: { createdAt: "desc" },
     where: {
+      // One nobody has outlined since the old catalog has nothing to write from.
+      OR: [{ format: "exam" }, { courseChapters: true }],
       RAW: (row) => jsonAt(row.landingPage, ["search"]).isNull(),
       instrument: { isNull: true },
       isPublished: true,

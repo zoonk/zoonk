@@ -75,9 +75,19 @@ describe(writeCourseDetails, () => {
       visibility: "public",
     });
 
+    const neverOutlined = await courseFixture({
+      isPublished: true,
+      landingPage: storedLandingPage,
+      organizationId: organization.id,
+      visibility: "public",
+    });
+
     await courseCategoryFixture({ category: "health", courseId: course.id });
 
-    await expect(listCoursesWithoutSearchText()).resolves.toContain(course.id);
+    const owed = await listCoursesWithoutSearchText();
+
+    expect(owed).toContain(course.id);
+    expect(owed).not.toContain(neverOutlined.id);
     await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("written");
 
     await expect(readCourse(course.id)).resolves.toMatchObject({

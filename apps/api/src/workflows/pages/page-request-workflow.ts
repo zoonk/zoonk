@@ -1,4 +1,4 @@
-import { type PageRequest } from "@zoonk/db";
+import { type StartedPageRequest } from "@zoonk/core/page-requests/page-request-runs";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
@@ -18,7 +18,13 @@ type PageRequestOutcome = {
   status: "failed" | "missing" | "noNotice" | "ready";
 };
 
-function makePage({ request, workflowRunId }: { request: PageRequest; workflowRunId: string }) {
+function makePage({
+  request,
+  workflowRunId,
+}: {
+  request: StartedPageRequest;
+  workflowRunId: string;
+}) {
   const { country } = request;
   const context = { workflowRunId };
 
@@ -65,11 +71,8 @@ export async function pageRequestWorkflow({
   const settled = { requestId, runId };
 
   try {
-    // A page that's up and still owed only misses a lesson.
-    const courseId =
-      request.state === "ready" && request.courseId
-        ? request.courseId
-        : await makePage({ request, workflowRunId: runId });
+    // A page that's up and still owed goes through the same steps, which write only what's missing.
+    const courseId = await makePage({ request, workflowRunId: runId });
 
     if (!courseId) {
       await settlePageRequestStep({ ...settled, state: "noNotice" });
@@ -94,7 +97,11 @@ export async function pageRequestWorkflow({
 
     return { courseId: id, status: "ready" };
   } catch (error) {
-    await settlePageRequestStep({ ...settled, state: "failed" });
+    // One that's up stays ready and owed, for the next sweep.
+    if (request.state !== "ready") {
+      await settlePageRequestStep({ ...settled, state: "failed" });
+    }
+
     throw error;
   }
 }
