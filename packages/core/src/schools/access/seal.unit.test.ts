@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { digestSecret, seal, unseal } from "./seal";
 
-const OTHER_KEY = Buffer.alloc(32, "another school key").toString("base64");
+const OTHER_SECRET = "another-login-secret";
 
 describe(seal, () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -16,33 +16,33 @@ describe(seal, () => {
     expect(unseal(seal(""))).toBe("");
   });
 
-  it("refuses words someone changed, words closed with another key and words never sealed", () => {
+  it("refuses words someone changed, words closed with another secret and words never sealed", () => {
     const sealed = seal("Asthma");
     const [version, iv, tag] = sealed.split(".");
 
     expect(() => unseal([version, iv, tag, "AAAA"].join("."))).toThrow(/unable to authenticate/iu);
     expect(() => unseal("Asthma")).toThrow("This isn't something we sealed.");
 
-    vi.stubEnv("SCHOOLS_RECORDS_KEY", OTHER_KEY);
+    vi.stubEnv("BETTER_AUTH_SECRET", OTHER_SECRET);
 
     expect(() => unseal(sealed)).toThrow(/unable to authenticate/iu);
   });
 
-  it("never falls back to the local key where real records are", () => {
-    vi.stubEnv("VERCEL", "1");
-    vi.stubEnv("SCHOOLS_RECORDS_KEY", "");
+  it("never falls back to the local secret where real records are", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("BETTER_AUTH_SECRET", "");
 
-    expect(() => seal("Asthma")).toThrow("SCHOOLS_RECORDS_KEY is missing");
-    expect(() => digestSecret("card")).toThrow("SCHOOLS_RECORDS_KEY is missing");
+    expect(() => seal("Asthma")).toThrow("BETTER_AUTH_SECRET is missing");
+    expect(() => digestSecret("card")).toThrow("BETTER_AUTH_SECRET is missing");
   });
 
-  it("finds the same number again only with our key", () => {
+  it("finds the same number again only with our secret", () => {
     const digest = digestSecret("123.456.789-00");
 
     expect(digestSecret("123.456.789-00")).toBe(digest);
     expect(digestSecret("123.456.789-01")).not.toBe(digest);
 
-    vi.stubEnv("SCHOOLS_RECORDS_KEY", OTHER_KEY);
+    vi.stubEnv("BETTER_AUTH_SECRET", OTHER_SECRET);
 
     expect(digestSecret("123.456.789-00")).not.toBe(digest);
   });

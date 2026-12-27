@@ -1,29 +1,25 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from "node:crypto";
+import { getAuthSecret } from "@zoonk/auth/auth-secret";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_BYTES = 12;
 const KEY_BYTES = 32;
-/** Names the key in every sealed text, so a new one can open what the old one closed. */
+/** Names the key in every sealed text, so what an older one closed can be told apart. */
 const VERSION = "1";
 
-/** Only our own machines have no key set, and nothing real is on them. */
-const LOCAL_KEY = Buffer.alloc(KEY_BYTES, "zoonk-schools-local").toString("base64");
-
+/**
+ * Made from the login secret, so there's one secret to keep. With another login secret nothing sealed
+ * opens and no printed card works: seal everything again with the new one before it changes.
+ */
 function getKey(): Buffer {
-  const stored = process.env.SCHOOLS_RECORDS_KEY;
+  const secret = getAuthSecret();
 
-  if (!stored && process.env.VERCEL) {
-    throw new Error("SCHOOLS_RECORDS_KEY is missing, so a school's records can't be sealed.");
+  if (!secret) {
+    throw new Error("BETTER_AUTH_SECRET is missing, so a school's records can't be sealed.");
   }
 
-  const key = Buffer.from(stored || LOCAL_KEY, "base64");
-
-  if (key.length !== KEY_BYTES) {
-    throw new Error("SCHOOLS_RECORDS_KEY must be 32 bytes in base64.");
-  }
-
-  return key;
+  return Buffer.from(hkdfSync("sha256", secret, "", "zoonk-schools-records", KEY_BYTES));
 }
 
 /** For what few people may read: a copy of the database alone doesn't open it. */
