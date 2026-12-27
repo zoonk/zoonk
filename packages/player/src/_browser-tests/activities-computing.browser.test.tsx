@@ -475,4 +475,21 @@ describe("computing activities with a keyboard or a runaway program", () => {
     expect(printed.output).toBe("ok\n");
     expect(performance.now() - started).toBeLessThan(REGEX_TIME_LIMIT_MS);
   });
+
+  it("pattern tester: a pattern the device couldn't try is never marked, and tests on the next press", async () => {
+    openActivity({ content: runawayPatternTester, template: "patternTester" });
+    await page.getByRole("textbox", { name: "Your pattern" }).fill("^a+b$");
+
+    const RealWorker = window.Worker;
+    const worker = vi.spyOn(window, "Worker").mockImplementation(function broken() {
+      return new RealWorker("data:text/javascript,throw new Error('blocked')");
+    });
+    await testIt().click();
+
+    await expect.element(page.getByText("Something went wrong. Please try again.")).toBeVisible();
+
+    worker.mockRestore();
+    await testIt().click();
+    await expectVerdict("Correct!");
+  });
 });

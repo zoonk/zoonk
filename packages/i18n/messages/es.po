@@ -633,10 +633,6 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "Crea tu cuenta gratis para seguir."
 
-msgctxt "9nV_AT"
-msgid "Something went wrong. Please try again."
-msgstr "Algo salió mal. Inténtalo de nuevo."
-
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"

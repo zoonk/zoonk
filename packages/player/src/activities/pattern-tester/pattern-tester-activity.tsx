@@ -110,6 +110,11 @@ async function testPattern(fields: Fields, pattern: string): Promise<Tested> {
   return { miss: regexMiss(regex), pattern, regex };
 }
 
+/** The device couldn't try it, which says nothing about the pattern. */
+function didNotRun({ regex }: Tested): boolean {
+  return regex?.status === "unavailable";
+}
+
 /**
  * A pattern or a formula to write, tested when the learner asks: each example then shows what it
  * did with it. In an explanation it's already written, and what they change is tested as they go.
@@ -144,6 +149,7 @@ export function PatternTesterActivity({
   const [isTesting, setIsTesting] = useState(false);
   const shown = tested?.pattern === pattern ? tested : null;
   const miss = phase === "answering" ? (shown?.miss ?? null) : null;
+  const isUntested = phase === "answering" && shown !== null && didNotRun(shown);
   usePracticeProgress(0, miss !== null);
 
   // What's already written shows what it does: an explanation's pattern, or a checked one.
@@ -185,6 +191,10 @@ export function PatternTesterActivity({
     }
 
     setTested(next);
+
+    if (didNotRun(next)) {
+      return;
+    }
 
     if (next.miss) {
       playSound("miss", { silent: !soundsEnabled });
@@ -250,6 +260,9 @@ export function PatternTesterActivity({
       )}
 
       {miss && <TryResult line={textFor(miss)} />}
+      {isUntested && (
+        <TryResult tone="neutral" word={t("Something went wrong. Please try again.")} />
+      )}
 
       {phase === "answering" && (
         <ActivityBarAction

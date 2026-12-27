@@ -1311,6 +1311,11 @@ msgctxt "HWhnps"
 msgid "Symbols"
 msgstr "Símbolos"
 
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "W_5hwr"
+msgid "Something went wrong. Please try again."
+msgstr "Algo salió mal. Inténtalo de nuevo."
+
 #. Tries the pattern or formula the learner wrote on the examples.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "0Jqp7P"
@@ -1807,9 +1812,9 @@ msgid "The query isn’t finished yet."
 msgstr "La consulta aún no está completa."
 
 #: src/activities/sql-playground/use-query-error.tsx
-msgctxt "xiuG9-"
-msgid "No table after FROM has a column called {name}."
-msgstr "Ninguna tabla después de FROM tiene una columna llamada {name}."
+msgctxt "qvSBLR"
+msgid "Check FROM: the tables it names have no column called {name}."
+msgstr "Revisa FROM: las tablas que indica no tienen ninguna columna llamada {name}."
 
 #: src/activities/sql-playground/use-query-error.tsx
 msgctxt "YWey42"

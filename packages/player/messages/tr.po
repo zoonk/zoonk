@@ -1311,6 +1311,11 @@ msgctxt "HWhnps"
 msgid "Symbols"
 msgstr "Semboller"
 
+#: src/activities/pattern-tester/pattern-tester-activity.tsx
+msgctxt "W_5hwr"
+msgid "Something went wrong. Please try again."
+msgstr "Bir sorun oluştu. Lütfen tekrar dene."
+
 #. Tries the pattern or formula the learner wrote on the examples.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "0Jqp7P"
@@ -1807,9 +1812,9 @@ msgid "The query isn’t finished yet."
 msgstr "Sorgu henüz tamamlanmadı."
 
 #: src/activities/sql-playground/use-query-error.tsx
-msgctxt "xiuG9-"
-msgid "No table after FROM has a column called {name}."
-msgstr "FROM ifadesinden sonraki tablolarda {name} adlı bir sütun yok."
+msgctxt "qvSBLR"
+msgid "Check FROM: the tables it names have no column called {name}."
+msgstr "FROM ifadesini kontrol et: belirttiği tablolarda {name} adlı sütun yok."
 
 #: src/activities/sql-playground/use-query-error.tsx
 msgctxt "YWey42"

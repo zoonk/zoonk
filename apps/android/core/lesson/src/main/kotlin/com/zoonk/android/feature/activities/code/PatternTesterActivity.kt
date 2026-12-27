@@ -80,6 +80,7 @@ import com.zoonk.android.feature.activities.rememberMissSound
 import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.KeepTypedWords
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.arrowKeyScroll
@@ -188,7 +189,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val spreadsheet = ActivityExpression.isSpreadsheetFormula(names)
     val isAnswering = props.phase == ActivityPhase.Answering
     val sandbox = LocalCodeSandbox.current
-    val runtime = if (regex != null) rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript) else null
+    if (regex != null) rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     val value = rememberWorkText("pattern", if (props.isExploring) solution else props.answer.pattern.orEmpty())
@@ -262,14 +263,17 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 },
             )
         }
-        if (runtime?.status == SandboxRuntimeStatus.Failed || shown?.couldNotRun == true) {
-            RunFailure(AnnotatedString(runtimeFailed(SandboxLanguage.JavaScript.displayName).text), mine = false)
-        }
         regex?.let { RegexExamples(it, shown?.regex as? RegexTest.Tested) }
         formula?.let { FormulaExamples(it, names, shown?.formula) }
     }
     if (isAnswering) {
-        BarResult(miss?.let { ToolResult(line = AnnotatedString(missText(it, formula, names))) })
+        BarResult(
+            when {
+                miss != null -> ToolResult(line = AnnotatedString(missText(miss, formula, names)))
+                shown?.couldNotRun == true -> ToolResult(stringResource(R.string.catalog_load_more_failed), tone = FeedbackTone.Neutral)
+                else -> null
+            },
+        )
         BarAction(
             stringResource(R.string.activities_code_test_it),
             { testNow() },

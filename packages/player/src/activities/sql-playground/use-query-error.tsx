@@ -23,7 +23,7 @@ export function useQueryError() {
     const column = named(NO_COLUMN, message);
 
     if (column) {
-      return t("No table after FROM has a column called {name}.", { name: column });
+      return t("Check FROM: the tables it names have no column called {name}.", { name: column });
     }
 
     const table = named(NO_TABLE, message);

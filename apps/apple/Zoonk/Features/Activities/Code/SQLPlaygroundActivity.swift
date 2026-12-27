@@ -462,7 +462,7 @@ enum QueryError {
     }
     if let name = message.firstMatch(of: /^no such column: (.+)$/)?.output.1 {
       return AttributedString(
-        localized: "No table after FROM has a column called \(String(name)).",
+        localized: "Check FROM: the tables it names have no column called \(String(name)).",
         table: "ActivitiesCode", locale: .appLanguage)
     }
     if let name = message.firstMatch(of: /^no such table: (.+)$/)?.output.1 {
