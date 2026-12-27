@@ -23,7 +23,7 @@ Pick the form by the question, from the pieces in `src/components`; no page draw
 - A state is a `StateMark`: one mark and word per meaning, the same on every page (done, going on, waiting, not read, look here, failed, off). A new stored state is added to its list, not colored on the page.
 - A kind has one icon everywhere: a page's icon in the sidebar is its icon on Home, in the palette and beside a link to it (`admin-navigation.ts`); a goal's kind is `GoalKindIcon`, a source's `SourceKindIcon`, a person `AdminUserAvatar`.
 - Color means one thing: violet is Brain Power, amber is Energy and "look here", blue is progress and good news, pink-red is failed, banned or removed. A change is colored by what it means, not its sign. Charts are drawn in the text color.
-- Records that are pictures (Media) are a gallery, not rows.
+- Records that are pictures (Media, Mind maps) are an `AdminGallery`, not rows.
 
 One name per thing, the same in the sidebar, titles, columns and the command palette, and the learner apps' word where there is one (Practice question, Buddy question, Screen). A stored code never reaches the screen: `toWords`, `formatDate` and `formatCount` in `src/lib/format.ts` turn it into words.
 

@@ -1,3 +1,4 @@
+import { AdminGallerySkeleton } from "@/components/admin-gallery";
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
 import { Link } from "@/components/link";
 import { countMissingAudio } from "@/data/media/list-missing-audio";
@@ -6,7 +7,7 @@ import { MicOffIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { MediaFilters, MediaFiltersSkeleton } from "./media-filters";
-import { MediaList, MediaListSkeleton } from "./media-list";
+import { MediaList } from "./media-list";
 
 export const metadata: Metadata = { title: "Media" };
 
@@ -45,7 +46,7 @@ export default function MediaPage({ searchParams }: PageProps<"/media">) {
           <MediaFilters searchParams={searchParams} />
         </Suspense>
 
-        <Suspense fallback={<MediaListSkeleton />}>
+        <Suspense fallback={<AdminGallerySkeleton />}>
           <MediaList searchParams={searchParams} />
         </Suspense>
       </AdminPageBody>
