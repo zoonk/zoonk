@@ -4,7 +4,7 @@
 
 - Use Polish for Poland and informal “ty”, lowercase mid-sentence: “twój plan”.
 - Buttons, links, menu actions and mission names use the “ty” imperative: “Spróbuj ponownie”, “Ukończ pierwszą lekcję”.
-- Options the learner picks answer the question: the infinitive after “Co chcesz…?” (“Zmienić zawód”), the first person where the English says “I” (“Zaczynam od zera”, “Zdecyduję później”), never the imperative. Toggles, reassurance lines and settings descriptions are statements (“Możesz zrezygnować w dowolnej chwili”); panel titles are nouns (“Z lekcji”).
+- Options the learner picks answer the question: the infinitive after “Co chcesz…?” (“Zmienić zawód”), the first person where the English says “I” (“Zaczynam od zera”, “Zdecyduję później”), never the imperative. Toggles, reassurance lines and settings descriptions are statements (“Rezygnujesz, kiedy chcesz”); panel titles are nouns (“Z lekcji”).
 - Compact “X of Y” counters read “# z {total}”, with the same words in every plural form.
 - Never turn a plan's coverage or timing into a promise: “plan obejmuje {after} materiału”, not “cel zrealizowany” or “zdążysz się przygotować”.
 - Lines saying what Zoonk is doing while it works speak as “my” (“Przygotowujemy stronę 3…”). The buddy speaks as “ja”.
