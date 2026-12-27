@@ -28,7 +28,7 @@ struct DrawnBoardView: View {
     let inHand = placing.inHand
 
     return VStack(spacing: 12) {
-      situation(inHand)
+      situation(inHand ?? placing.situations.last)
 
       endings
 
@@ -44,10 +44,11 @@ struct DrawnBoardView: View {
   }
 
   /// Every situation takes the same room, so the endings never move under a finger.
-  private func situation(_ inHand: DrawnPlacing.Situation?) -> some View {
+  /// The last one stays with its question once everything is in place.
+  private func situation(_ shown: DrawnPlacing.Situation?) -> some View {
     ZStack {
       ForEach(placing.situations) { situation in
-        let isShown = situation.id == inHand?.id
+        let isShown = situation.id == shown?.id
 
         HStack(spacing: 10) {
           DrawnIcon(icon: stage.book.icons[situation.icon], size: 40)

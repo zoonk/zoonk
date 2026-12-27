@@ -4674,9 +4674,9 @@ msgstr "축구부터 <em>물리학까지.</em>"
 
 #. On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.pnGQwR"
-msgid "Each idea gets a drawing of its own, made for you to press and move."
-msgstr "배우는 내용마다 누르고 움직일 수 있는 그림이 따로 있어요."
+msgctxt "marketing.A5ypM6"
+msgid "In a lesson, each idea has its own drawing for you to press and move."
+msgstr "레슨에서는 개념마다 눌러서 움직일 수 있는 그림이 있어요."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx

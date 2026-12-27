@@ -40,7 +40,7 @@ type Pose = Partial<State> & { ms?: number; sound?: "click" | "ding" | "dong" | 
 - **An element's `id` is what makes it move.** Between two pictures, an element with the same `id` slides, grows and changes color by itself. Give one to everything that moves, comes or changes. The film needs only the moments that matter: before, during, after. Six seconds at most, and its last picture explains the result by itself.
 - **The button leaves everything as it was set.** It plays the film from there, and `result` is read at the film's last picture. When they touch something after it, they're back at what was set before the button, with that one thing changed. So a finger only sets fields the film never touches, and nothing can be chosen after the film. When choosing is already the answer, the film shows what the choice does.
 - At most 200 places in all, counting every combination that can be set. Fewer is better: two to five things to set or choose teach more than a hundred. Every case has to be one of them, the surprise included: the lesson shows them one by one.
-- The app draws a ring around what can be touched, and the button under the drawing. Never draw a button, a hand or a hint. What's touched is at least 44 by 44.
+- The app draws a ring around what can be touched, and the button under the drawing. Never draw a button, a hand or a hint, and what can't be touched never looks like it can: a value that's only there to read is plain words, never on a card or a tile. What's touched is at least 44 by 44.
 
 # Pieces
 

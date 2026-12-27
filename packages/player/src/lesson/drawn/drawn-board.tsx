@@ -62,10 +62,15 @@ function LandedSituations({
           <span className="sr-only">{text}</span>
         </span>
       ))}
-      {isOpen && landed.length === 0 && (
+      {isOpen && (
         <span
           aria-hidden="true"
-          className="border-input flex size-9 items-center justify-center rounded-full border-2 border-dashed [@media(height<41rem)]:size-7"
+          className={cn(
+            "flex items-center justify-center",
+            landed.length === 0
+              ? "border-input size-9 rounded-full border-2 border-dashed [@media(height<41rem)]:size-7"
+              : "ms-4 not-pointer-fine:hidden",
+          )}
         >
           {shortcut && <Kbd className="hidden pointer-fine:inline-flex">{shortcut}</Kbd>}
         </span>
@@ -221,7 +226,9 @@ export function DrawnBoardView({
     onPick: (index) => tap(endings[index]?.groupId ?? ""),
   });
 
-  const ask = asked?.ask ?? situations.at(-1)?.ask ?? prompt;
+  // The last one stays with its question once everything is in place.
+  const shown = asked ?? situations.at(-1);
+  const ask = shown?.ask ?? prompt;
   const isSaidByAsk = situations.some((situation) => situation.ask === prompt);
 
   return (
@@ -234,7 +241,7 @@ export function DrawnBoardView({
           data-slot="drawn-board"
         >
           <div className="flex min-h-14 items-center justify-center [@media(height<41rem)]:min-h-12">
-            {asked && <SituationCard key={asked.id} situation={asked} />}
+            {shown && <SituationCard key={shown.id} situation={shown} />}
           </div>
 
           <div

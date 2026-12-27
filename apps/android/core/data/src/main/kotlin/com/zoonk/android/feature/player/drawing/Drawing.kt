@@ -89,6 +89,9 @@ class Drawing private constructor(
     }
 }
 
+/** Whether its film shows anything but the picture it starts from. */
+val DrawingPlace.changes: Boolean get() = film.any { it.picture != picture }
+
 val DrawingPlace.filmMillis: Int get() = film.sumOf { it.millis }
 
 val DrawingFrame.millis: Int get() = ms.toInt().coerceAtLeast(ONE_FRAME)

@@ -221,7 +221,7 @@ extension DrawnPlayer {
         DrawnResult(
           tone: answer.tone.verdict, word: answer.word, line: answer.line,
           isRunning: trying.phase != .resting,
-          seeAgain: trying.canSeeAgain ? runAgain : nil)
+          seeAgain: trying.canSeeAgain && book.changes(at: trying.place) ? runAgain : nil)
       }
     }
   }

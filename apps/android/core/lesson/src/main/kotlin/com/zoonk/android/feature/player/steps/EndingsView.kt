@@ -195,8 +195,10 @@ private fun AskedCard(
         // The room of the tallest, so the drawings under it never move as one situation follows another.
         things.forEach { SituationCard(it, room, Modifier.reservesRoom()) }
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            val asked = things.getOrNull(index) ?: return@Box
-            key(index) {
+            // The last one stays with its question once everything is in place.
+            val at = index.coerceAtMost(things.lastIndex)
+            val asked = things.getOrNull(at) ?: return@Box
+            key(at) {
                 val shown = rememberArrival(arrives, NEXT_WAITS)
                 SituationCard(
                     asked,

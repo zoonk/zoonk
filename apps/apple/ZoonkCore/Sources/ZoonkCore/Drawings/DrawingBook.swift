@@ -58,6 +58,11 @@ public final class DrawingBook: Sendable {
     pictures[places[place].picture]
   }
 
+  /// Whether the place's film shows anything but the picture it starts from.
+  public func changes(at place: Int) -> Bool {
+    places[place].film.contains { $0.picture != places[place].picture }
+  }
+
   /// Once the place's film has run.
   public func end(of place: Int) -> Picture {
     pictures[places[place].film.last?.picture ?? places[place].picture]

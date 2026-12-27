@@ -52,7 +52,7 @@ The learner is preparing for an exam, and `EXAMS` says how it asks. The lesson k
 - **The everyday word first, and right after it what it's really called**, in bold, on the first screen where the thing is: “os galhos, que se chamam **dendritos**”. They came to learn the subject, so they leave knowing its names. One new name a screen at most, and only names people really use. After that the everyday word goes on, and the real one comes back where it helps. When a name means something else in daily life, say so.
 - A comparison says what stands for what, on the screen where it starts: the hand is an electron, the handshake is the bond.
 - One word for each thing from the first screen to the last, above all for what the learner changes. A thing keeps its look and its number too: a bag that weighed 4 doesn't weigh 3 on the next screen. When you need another one, it's a new thing, with another name and another look, and you say it's new.
-- What the words talk about has its name on the drawing, the same name. Point to it by its name and its place, never by how it's drawn (“o tracejado”).
+- What the words talk about has its name on the drawing, the same name. Point to it by its name, never by how it's drawn (“o tracejado”). The words are under the drawing, so “below” or “above” alone sends them the wrong way: a place is always a place on the drawing (“na parte de baixo do desenho”).
 - Words and drawing agree, number by number, before the press and after it.
 - An instruction says exactly what to do, and why when that isn't obvious.
 - Doing what the screen asked is never a mistake. Nothing sounds like a warning, a grade or a scolding.

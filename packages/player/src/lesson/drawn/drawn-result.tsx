@@ -26,7 +26,8 @@ export function DrawnResult({
 }: {
   isReplaying: boolean;
   line: string;
-  onReplay: () => void;
+  /** Left out where the drawing stayed as it was, so there's nothing to see again. */
+  onReplay?: () => void;
   tone: VerdictTone;
   word: string;
 }) {
@@ -39,21 +40,23 @@ export function DrawnResult({
       <VerdictBar aria-label={t("What happened")} tone={tone}>
         <VerdictBarHeader>
           <VerdictBarWord>{capitalizeFirst(word)}</VerdictBarWord>
-          <VerdictBarEnd>
-            <Button
-              aria-label={t("See it again")}
-              className="hit-area relative -my-1.25 ms-auto"
-              data-verdict-end=""
-              disabled={isReplaying}
-              edge="end"
-              focusableWhenDisabled
-              onClick={onReplay}
-              size="icon-sm"
-              variant="ghost"
-            >
-              <RotateCcwIcon aria-hidden="true" />
-            </Button>
-          </VerdictBarEnd>
+          {onReplay && (
+            <VerdictBarEnd>
+              <Button
+                aria-label={t("See it again")}
+                className="hit-area relative -my-1.25 ms-auto"
+                data-verdict-end=""
+                disabled={isReplaying}
+                edge="end"
+                focusableWhenDisabled
+                onClick={onReplay}
+                size="icon-sm"
+                variant="ghost"
+              >
+                <RotateCcwIcon aria-hidden="true" />
+              </Button>
+            </VerdictBarEnd>
+          )}
         </VerdictBarHeader>
         <VerdictBarReason className={highlighter ?? undefined}>
           <LessonRichText text={line} />

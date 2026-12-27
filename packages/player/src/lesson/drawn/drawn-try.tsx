@@ -63,7 +63,7 @@ export function DrawnTry({
 
   const { ask, press, text } = drawn;
   const { place, stage } = attempt;
-  const { moves } = getPlace(drawing, place);
+  const { film, moves, picture } = getPlace(drawing, place);
   const answer = getTryAnswer(drawn, place);
   const isSaid = stage === "answered" || stage === "replaying";
   const isFilmOn = stage === "running" || stage === "replaying";
@@ -128,7 +128,7 @@ export function DrawnTry({
         <DrawnResult
           isReplaying={stage === "replaying"}
           line={answer.line}
-          onReplay={replay}
+          onReplay={film.some((frame) => frame.picture !== picture) ? replay : undefined}
           tone={answer.tone}
           word={answer.word}
         />

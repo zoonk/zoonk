@@ -163,8 +163,8 @@ export function PlayableTides() {
   const [last, setLast] = useState(UNTRIED);
   const [isPulling, setIsPulling] = useState(false);
 
-  const canReplay = last.place !== STILL_PLACE && !isPulling;
-  const { ask, line, word } = useTidesTelling(isPulling ? STILL_PLACE : last.place);
+  const [wasPulled, setWasPulled] = useState(false);
+  const { ask, line, word } = useTidesTelling(isPulling && !wasPulled ? STILL_PLACE : last.place);
 
   const pull = () => {
     if (isPulling) {
@@ -189,7 +189,13 @@ export function PlayableTides() {
             isPulling={isPulling}
             last={last}
             onMove={(place) => setLast(({ run }) => ({ place, pulls: false, run: run + 1 }))}
-            onSettled={() => setIsPulling(false)}
+            isAgain={wasPulled}
+            onSettled={() => {
+              if (isPulling) {
+                setIsPulling(false);
+                setWasPulled(true);
+              }
+            }}
             words={words}
           />
         )}
@@ -202,18 +208,19 @@ export function PlayableTides() {
         </div>
         <button
           aria-label={
-            canReplay
+            wasPulled
               ? t({
                   description: "A button that plays a lesson's drawing from its start once more.",
                   message: "See it again",
                 })
               : undefined
           }
-          className={canReplay ? "st-button st-button-ghost st-playable-again" : "st-button"}
+          className={wasPulled ? "st-button st-button-ghost st-playable-again" : "st-button"}
+          disabled={isPulling && wasPulled}
           onClick={pull}
           type="button"
         >
-          {canReplay ? (
+          {wasPulled ? (
             <RotateCcwIcon aria-hidden="true" />
           ) : (
             <>

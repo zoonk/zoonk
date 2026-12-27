@@ -4674,9 +4674,9 @@ msgstr "Vom Fußball <em>bis zur Physik.</em>"
 
 #. On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.pnGQwR"
-msgid "Each idea gets a drawing of its own, made for you to press and move."
-msgstr "Jede Idee bekommt ihre eigene Zeichnung, die du startest und bewegst."
+msgctxt "marketing.A5ypM6"
+msgid "In a lesson, each idea has its own drawing for you to press and move."
+msgstr "In einer Lektion hat jede Idee eine eigene Zeichnung, die du auswählen und verschieben kannst."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx

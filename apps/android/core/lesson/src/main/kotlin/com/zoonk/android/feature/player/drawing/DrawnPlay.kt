@@ -194,7 +194,7 @@ internal data class TryPlay(
             return DrawnResult(answer.word.sentenceStart(), answer.line, tone)
         }
 
-    override val canReplay get() = isAnswered
+    override val canReplay get() = isAnswered && screen.drawing.places[place].changes
     override val canMove get() = !isDone && !screen.isShown && !isBusy
     override val marks get() = emptyList<String>()
 
