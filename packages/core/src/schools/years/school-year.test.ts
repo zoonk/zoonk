@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
@@ -7,6 +8,7 @@ import { z } from "zod";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
+import { refuseClosedYear } from "../access/closed-year";
 import { defineSchoolList } from "../access/define-school-capability";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { openOn } from "../access/school-day";
@@ -469,6 +471,42 @@ describe("a school's year", () => {
     await ready(changeSchool(closeSchoolYear, { yearId }));
 
     await expect(countStudents(grace)).resolves.toBe(0);
+  });
+
+  it("closes only once a change of one of its classes that began before is saved", async () => {
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    });
+
+    const { yearId } = school;
+
+    const change = {
+      capability: { inClosedYear: false },
+      target: { classId: school.classId("6A") },
+    };
+
+    setToday("2027-07-20");
+
+    const began = Promise.withResolvers<null>();
+    const order: string[] = [];
+
+    const changing = school.within(async (client) => {
+      await refuseClosedYear({ ...change, db: client });
+      began.resolve(null);
+      await delay(300);
+      order.push("changed");
+    });
+
+    await began.promise;
+    await ready(changeSchool(closeSchoolYear, { yearId }));
+    order.push("closed");
+    await changing;
+
+    expect(order).toStrictEqual(["changed", "closed"]);
+
+    await expect(
+      school.within((client) => refuseClosedYear({ ...change, db: client })),
+    ).rejects.toMatchObject({ reason: "yearClosed" });
   });
 
   it("lets the office move a student and let one go after next year was planned", async () => {
