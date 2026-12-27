@@ -49,7 +49,9 @@ export function useWaitWords(): (
           ? t(
               "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes about 10 minutes.",
             )
-          : t("Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes.");
+          : t(
+              "Zoonk writes the lesson plan, an activity and a worksheet. It takes about 10 minutes.",
+            );
 
         return { more: asSoon, title: notYet };
       }
