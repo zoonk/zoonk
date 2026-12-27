@@ -122,6 +122,15 @@ private fun CodeTracerActivity(props: ActivityProps) {
     val missSound = rememberMissSound()
     PracticeProgress(predictions.size, missed != null)
 
+    /** The program goes to its end, so its last values are seen before anything's judged. */
+    fun runTo(
+        next: Int,
+        made: Map<String, String> = predictions,
+    ) {
+        step = next
+        if (isAnswering && next >= lastStep) tracerAnswer(fields.pauses, made)?.let(props.onComplete)
+    }
+
     fun predict(optionId: String) {
         val pause = asked ?: return
         if (props.isLocked) return
@@ -133,8 +142,7 @@ private fun CodeTracerActivity(props: ActivityProps) {
         val next = predictions + (pause.index.toString() to optionId)
         missed = null
         predictions = next
-        if (blockingPause(fields.pauses, next, step) == null) step += 1
-        tracerAnswer(fields.pauses, next)?.let(props.onComplete)
+        if (blockingPause(fields.pauses, next, step) == null) runTo(step + 1, next)
     }
 
     ActivityCanvas {
@@ -164,7 +172,7 @@ private fun CodeTracerActivity(props: ActivityProps) {
     }
 
     if (isAnswering && asked == null && step < lastStep) {
-        BarAction(stringResource(R.string.activities_code_next_line), onPress = { step += 1 }, plays = true, enabled = !props.isLocked)
+        BarAction(stringResource(R.string.activities_code_next_line), onPress = { runTo(step + 1) }, plays = true, enabled = !props.isLocked)
     }
     if (asked != null && missed != null) BarResult(ToolResult(line = props.lastHint?.let(::AnnotatedString)))
 }

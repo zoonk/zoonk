@@ -288,6 +288,28 @@ describe("computing activities", () => {
     await expect.element(page.getByText(/mid is 6/u)).toBeInTheDocument();
   });
 
+  it("code tracer: the lines after the last question run before it's judged", async () => {
+    const { fields } = activityContentFixtures.codeTracer;
+
+    openActivity({
+      content: {
+        ...activityContentFixtures.codeTracer,
+        fields: { ...fields, trace: [...fields.trace, ...fields.trace.slice(-1)] },
+      },
+      template: "codeTracer",
+    });
+
+    await nextLine().click();
+    await nextLine().click();
+    await page.getByRole("button", { exact: true, name: "6" }).click();
+
+    await expect.element(nextLine()).toBeVisible();
+    expect(page.getByText("Correct!").query()).toBeNull();
+
+    await nextLine().click();
+    await expectVerdict("Correct!");
+  });
+
   it("code tracer: marks each input line as the step that reads it runs", async () => {
     openActivity({ content: programInputFixtures.codeTracer, template: "codeTracer" });
     const rows = page.getByRole("list", { name: "Input" }).getByRole("listitem");

@@ -165,6 +165,17 @@ export function CodeTracerActivity({
   // A question is about the line that comes next, so that's the one lit.
   const line = fields.trace[asked ? asked.pause.step : step]?.line;
 
+  /** Runs up to a line. The program goes to its end, so its last values are seen before anything's judged. */
+  function runTo(next: number, made = predictions) {
+    setStep(next);
+    const whole = isAnswering && next >= lastStep ? tracerAnswer(fields.pauses, made) : null;
+
+    if (whole) {
+      onAnswerChange(whole);
+      check();
+    }
+  }
+
   function predict(optionId: string) {
     if (!asked) {
       return;
@@ -179,17 +190,11 @@ export function CodeTracerActivity({
     }
 
     const next = { ...predictions, [String(asked.index)]: optionId };
-    const isWhole = tracerAnswer(fields.pauses, next);
     setMissed(null);
     setPredictions(next);
 
     if (!blockingPause({ pauses: fields.pauses, predictions: next, step })) {
-      setStep(step + 1);
-    }
-
-    if (isWhole) {
-      onAnswerChange(isWhole);
-      check();
+      runTo(step + 1, next);
     }
   }
 
@@ -216,7 +221,7 @@ export function CodeTracerActivity({
       {phase === "explore" && (
         <Button
           className="w-full"
-          onClick={() => setStep(isAtEnd ? start : step + 1)}
+          onClick={() => runTo(isAtEnd ? start : step + 1)}
           size="lg"
           variant="outline"
         >
@@ -225,7 +230,7 @@ export function CodeTracerActivity({
       )}
 
       {isAnswering && !asked && !isAtEnd && (
-        <ActivityBarAction onPress={() => setStep(step + 1)} plays>
+        <ActivityBarAction onPress={() => runTo(step + 1)} plays>
           {t("Next line")}
         </ActivityBarAction>
       )}

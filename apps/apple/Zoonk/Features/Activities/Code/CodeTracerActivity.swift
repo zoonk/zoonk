@@ -84,7 +84,7 @@ private struct CodeTracerCanvas: View {
     .toolAction(
       context.phase == .answering && asked == nil && !isAtEnd
         ? .init(title: Self.nextLine, plays: true) : nil
-    ) { goTo(step + 1) }
+    ) { runNext(predictions) }
     .toolSaid(said)
   }
 
@@ -175,9 +175,17 @@ private struct CodeTracerCanvas: View {
     next[String(index)] = optionId
     predictions = next
 
-    if fields.blockingPause(after: step, predictions: next) == nil { goTo(step + 1) }
-    if fields.pauses.indices.allSatisfy({ next[String($0)] != nil }) {
-      context.complete(.assignment(next))
+    if fields.blockingPause(after: step, predictions: next) == nil { runNext(next) }
+  }
+
+  /// Runs the next line. The program goes to its end, so its last values are seen before
+  /// anything’s judged.
+  private func runNext(_ made: [String: String]) {
+    let next = step + 1
+    goTo(next)
+    if next >= fields.trace.count - 1, fields.pauses.indices.allSatisfy({ made[String($0)] != nil })
+    {
+      context.complete(.assignment(made))
     }
   }
 
