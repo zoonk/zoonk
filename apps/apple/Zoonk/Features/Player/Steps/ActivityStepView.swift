@@ -110,6 +110,7 @@ struct ActivityStepView: View {
           !result.checked || explanation != result.feedback
         {
           LessonRichText(explanation).typeStyle(.lessonText)
+            .padding(.top, 12)
         }
       }
     }
@@ -267,6 +268,7 @@ struct ActivityStepView: View {
         isLocked: context.isLocked, takesNumberKeys: canvasQuestion != .editing,
         missedId: context.missed ? answer?.optionId : nil
       ) { pick($0) }
+      .padding(.top, content.isHandsOn ? 12 : 0)
       .padding(.bottom, 16)
       .id(Self.answerId)
     case .numeric:

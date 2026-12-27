@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let sqlPlayground = ActivityRenderer(
     template: "sqlPlayground", panel: false, personalHints: true, continuesAfterCheck: true,
-    grade: SQLPlaygroundFields.grade,
+    endsWithResult: true, grade: SQLPlaygroundFields.grade,
     explain: { (checked: ActivityChecked, fields: SQLPlaygroundFields) in
       checked.isCorrect
         ? nil
@@ -288,7 +288,7 @@ private struct SQLPlaygroundCanvas: View {
         selection: $selection, prompt: Text(verbatim: "SELECT … FROM …"), axis: .vertical
       ) { Text("Query", tableName: "ActivitiesCode") }
       .codeColors(revealed ? fields.solution : query, language: "sql")
-      .lineLimit(2...)
+      .lineLimit(1...)
       .typeStyle(.code)
       .textFieldStyle(.plain)
       .focused($isEditorFocused)
@@ -306,6 +306,7 @@ private struct SQLPlaygroundCanvas: View {
         snippet.insert(into: &query, selection: &selection)
       }
     }
+    .staysOverKeyboard(isFocused: isEditorFocused)
   }
 
   private var statusLine: String? {

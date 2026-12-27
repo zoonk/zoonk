@@ -75,6 +75,10 @@ struct LessonStageView: View {
     BarNote.lessonCheck(failed: state.checkFailed, slow: isCheckSlow && state.phase == .checking)
   }
 
+  private func endsWithResult(_ step: LessonStep) -> Bool {
+    step.handsOn?.renderer?.endsWithResult == true
+  }
+
   private func visit(_ step: LessonStep) -> String {
     "\(step.id)/\(state.rounds[step.id] ?? 0)/\(state.wordsVersion)"
   }
@@ -321,12 +325,14 @@ struct LessonStageView: View {
             // As main's `RevealWhenShown`, a checked answer scrolls into sight over the verdict
             // under it, a screen come back to already checked included, once the bar has its
             // new height.
-            .onChange(of: isChecked, initial: true) { _, isChecked in
-              guard isChecked else { return }
+            .onChange(of: isChecked || said != nil, initial: true) { _, hasCome in
+              guard hasCome, isChecked || endsWithResult(step) else { return }
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
-                  if step.practice != nil || step.showsSortedBoard || shown?.isSolution == true {
+                  if endsWithResult(step) {
+                    scroll.scrollTo(Self.turnId, anchor: .bottom)
+                  } else if step.practice != nil || step.showsSortedBoard || shown?.isSolution == true {
                     scroll.scrollTo(Self.screenId, anchor: .top)
                   } else {
                     scroll.scrollTo(ActivityStepView.answerId)
@@ -956,7 +962,10 @@ private struct ToolSoundButton: View {
     Button(action: listen) {
       Image(systemName: "speaker.wave.2")
     }
-    .buttonStyle(.outline)
+    .buttonStyle(.outline.icon)
+    .controlSize(.large)
+    .shortcut(.audio, perform: listen)
+    .containerValue(\.isBarReplay, true)
     .accessibilityLabel(
       Text(
         "Listen", tableName: "ActivitiesMusic",

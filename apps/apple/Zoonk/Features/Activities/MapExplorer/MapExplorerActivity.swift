@@ -87,6 +87,7 @@ private struct MapExplorerDrawing<Content: View>: View {
   @ViewBuilder let content: (BaseMapGeometry, [ActivityBaseMap.Place]) -> Content
 
   @Environment(BaseMapStore.self) private var maps: BaseMapStore?
+  @ActivityState(MapExplorerFields.askedKey) private var isAsked = false
 
   var body: some View {
     if let baseMap, let resource = maps?.map(baseMap.baseMapId) {
@@ -103,6 +104,8 @@ private struct MapExplorerDrawing<Content: View>: View {
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
+      // With no clue to read, the question can't wait for them.
+      .onAppear { isAsked = true }
     }
   }
 }

@@ -69,6 +69,8 @@ struct ActivityRenderer: Sendable {
   let checksEachPair: Bool
   /// Whether the canvas says itself what a try that didn't work came to.
   let saysMiss: Bool
+  /// Whether what came out of a try is at the canvas's foot, so it's brought up over the verdict.
+  let endsWithResult: Bool
   let showsSortedBoard: Bool
   let firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
   let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)?
@@ -102,6 +104,7 @@ struct ActivityRenderer: Sendable {
     continuesAfterCheck: Bool = false,
     checksEachPair: Bool = false,
     saysMiss: Bool = false,
+    endsWithResult: Bool = false,
     showsSortedBoard: Bool = false,
     firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
     mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)? =
@@ -131,6 +134,7 @@ struct ActivityRenderer: Sendable {
     self.continuesAfterCheck = continuesAfterCheck
     self.checksEachPair = checksEachPair
     self.saysMiss = saysMiss
+    self.endsWithResult = endsWithResult
     self.showsSortedBoard = showsSortedBoard
     self.firstTryCount = firstTryCount
     self.mistakeReason = mistakeReason

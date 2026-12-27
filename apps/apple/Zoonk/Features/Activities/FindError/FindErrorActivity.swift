@@ -94,6 +94,7 @@ private struct FindErrorCanvas: View {
       }
     }
     .buttonStyle(ActivityTileStyle(mark: mark))
+    .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))
     .disabled(context.phase.isChecked)
     .modifier(PickKey(index: index))
     .accessibilityLabel(

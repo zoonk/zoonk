@@ -100,7 +100,6 @@ final class RhythmRun {
 
       self.timing = nil
       self.finishTask = nil
-
       onFinish(self.taps)
     }
   }

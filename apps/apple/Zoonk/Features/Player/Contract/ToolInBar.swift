@@ -108,7 +108,9 @@ extension View {
 /// would do now, not when it first offered it.
 @MainActor
 private final class LatestPress {
-  var run: () -> Void = {}
+  private(set) var run: () -> Void = {}
+
+  func keep(_ press: @escaping () -> Void) { run = press }
 }
 
 private struct ToolActionInBar: ViewModifier {
@@ -120,7 +122,7 @@ private struct ToolActionInBar: ViewModifier {
   let press: () -> Void
 
   func body(content: Content) -> some View {
-    let _ = latest.run = press
+    let _ = latest.keep(press)
 
     content
       .onChange(of: action, initial: true) { _, action in
@@ -139,7 +141,7 @@ private struct ToolSoundInBar: ViewModifier {
   let listen: () -> Void
 
   func body(content: Content) -> some View {
-    let _ = latest.run = listen
+    let _ = latest.keep(listen)
 
     content
       .onChange(of: isOffered, initial: true) { _, isOffered in
@@ -158,7 +160,7 @@ private struct ToolSaidInBar: ViewModifier {
   let replay: (() -> Void)?
 
   func body(content: Content) -> some View {
-    let _ = latest.run = replay ?? {}
+    let _ = latest.keep(replay ?? {})
 
     content
       .onChange(of: said, initial: true) { _, said in

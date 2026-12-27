@@ -184,9 +184,12 @@ struct ChartReaderCanvas: View {
               alignment: x == span.from ? .leading : .trailing,
               spacing: 4
             ) {
-              Text(verbatim: amount(at: x))
-                .typeStyle(.meta.weight(.semibold).monospacedDigit())
-                .foregroundStyle(Color(.foreground))
+              // Measured, the change says it.
+              if !measuredSpans.contains(span) {
+                Text(verbatim: amount(at: x))
+                  .typeStyle(.meta.weight(.semibold).monospacedDigit())
+                  .foregroundStyle(Color(.foreground))
+              }
             }
         }
       }

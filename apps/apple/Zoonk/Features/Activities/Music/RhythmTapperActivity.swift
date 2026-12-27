@@ -221,14 +221,17 @@ private struct RhythmGrid: View {
   private func row(@ViewBuilder _ content: @escaping (Int) -> some View) -> some View {
     HStack(alignment: .bottom, spacing: 2) {
       ForEach(0..<fields.pattern.count, id: \.self) { step in
+        if step > 0, step.isMultiple(of: fields.stepsPerBeat) {
+          Color.clear.frame(width: 4, height: 1)
+        }
+
         content(step)
-          .padding(.leading, step > 0 && step.isMultiple(of: fields.stepsPerBeat) ? 6 : 0)
       }
     }
   }
 
   private func square(isHit: Bool, isPlaying: Bool) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
 
     return
       shape

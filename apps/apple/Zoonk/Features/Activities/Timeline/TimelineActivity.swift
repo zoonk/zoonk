@@ -228,7 +228,7 @@ private struct TimelineTrack: View {
     ZStack(alignment: .topLeading) {
       ForEach(TimelineScale.ticks(start: fields.start, end: fields.end), id: \.self) { tick in
         Text(fields.formatYear(tick))
-          .typeStyle(.data)
+          .typeStyle(.meta.monospacedDigit())
           .foregroundStyle(.mutedForeground)
           .lineLimit(1)
           .minimumScaleFactor(0.7)

@@ -42,14 +42,12 @@ struct SketchCanvas: View {
               SketchInk(strokes: strokes)
             }
           }.frame(width: 96, height: 96).accessibilityHidden(true)
-            .padding(8).frame(maxWidth: .infinity).background(
-              .background, in: .rect(cornerRadius: Radius.md))
+            .comparedBox()
           Text("Your drawing", tableName: "Player")
         }
         VStack {
           picture("construction", fields.construction, 96)
-            .padding(8).frame(maxWidth: .infinity).background(
-              .background, in: .rect(cornerRadius: Radius.md))
+            .comparedBox()
           Text("Example from the lesson", tableName: "Player")
         }
       }.typeStyle(.note).multilineTextAlignment(.center)
@@ -99,6 +97,18 @@ struct SketchCanvas: View {
     } else {
       Text(verbatim: request.alt).typeStyle(.note)
     }
+  }
+}
+
+extension View {
+  /// Two drawings side by side, each in as much room as the other.
+  fileprivate func comparedBox() -> some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+
+    return padding(8)
+      .frame(maxWidth: .infinity, minHeight: 112)
+      .background(.boxBackground, in: shape)
+      .overlay { shape.strokeBorder(Color(.border)) }
   }
 }
 

@@ -13,8 +13,6 @@ private struct ShortWritingCanvas: View {
   let context: ActivityCanvasContext
   let fields: ShortWritingFields
   @State private var focused: String?
-  @Environment(\.scrollIntoView) private var scrollIntoView
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
 
@@ -57,19 +55,10 @@ private struct ShortWritingCanvas: View {
           result.practiceFeedback, sample: fields.parts.map(\.sample).joined(separator: "\n\n"))
       }
     )
-    // The field in use, not the canvas's end, shows over the keyboard, the bar and its note.
-    .onReceive(Self.keyboardShown) { _ in
-      if let focused { scrollIntoView(Self.fieldId(focused), reduceMotion: reduceMotion) }
-    }
   }
-
-  private static let keyboardShown = NotificationCenter.default.publisher(
-    for: UIResponder.keyboardDidShowNotification)
 
   /// Three lines, so there's room to see it's a text and not a word.
   private static let fieldHeight: CGFloat = 96
-
-  private static func fieldId(_ part: String) -> String { "writing-\(part)" }
 
   private func editor(_ part: ShortWritingFields.Part) -> some View {
     let text = Binding<String>(
@@ -87,10 +76,10 @@ private struct ShortWritingCanvas: View {
           if active { focused = part.id } else if focused == part.id { focused = nil }
         })
     )
-    .padding(.horizontal, 12).padding(.vertical, 8).fieldBorder(
-      isFocused: focused == part.id, minHeight: Self.fieldHeight
-    )
-    .id(Self.fieldId(part.id))
+    .frame(minHeight: Self.fieldHeight - 16, alignment: .top)
+    .fieldBorder(isFocused: focused == part.id)
+    // The field in use, not the canvas's end.
+    .staysOverKeyboard(isFocused: focused == part.id)
   }
 
   /// The text stays where it was written, in the room its field had.
@@ -102,7 +91,7 @@ private struct ShortWritingCanvas: View {
       .padding(.horizontal, 12)
       .padding(.vertical, 8)
       .overlay {
-        RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(Color(.border))
+        RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(Color(.border))
       }
       .accessibilityLabel(Text(verbatim: "\(part.label), \(text)"))
   }

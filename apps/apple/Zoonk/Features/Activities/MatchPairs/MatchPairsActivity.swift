@@ -24,6 +24,8 @@ extension MatchPairs {
       else { return nil }
       return MatchTry(left: left, right: right)
     }
+    // With none, there's nothing for Explain to add to the bar.
+    guard !misses.isEmpty else { return nil }
 
     return MatchMisses(misses) { card in
       let cards = card.side == .left ? columns.left : columns.right

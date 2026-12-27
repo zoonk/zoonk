@@ -276,6 +276,7 @@ private struct PianoBoard: View {
   @ActivityState private var slots: [Int?]
   @State private var isBusy = false
   @State private var touched = false
+  @State private var hasListened = false
 
   let fields: KeyboardFretboardFields
   let context: ActivityCanvasContext
@@ -341,7 +342,7 @@ private struct PianoBoard: View {
             audio.stop()
             audio.play(
               KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar), on: .piano)
-            touched = true
+            hasListened = true
           },
           play: {
             touched = true
@@ -386,7 +387,8 @@ private struct PianoBoard: View {
   private var showsMarks: Bool { context.missed || context.phase.isChecked }
 
   private var showsHand: Bool {
-    context.phase == .answering && context.answer == nil && !touched && !canListen
+    context.phase == .answering && context.answer == nil && !touched
+      && (hasListened || !canListen)
   }
 
   private func press(_ midi: Int) {
@@ -419,6 +421,7 @@ private struct GuitarBoard: View {
   @State private var firstFret: Int
   @State private var isBusy = false
   @State private var touched = false
+  @State private var hasListened = false
 
   let fields: KeyboardFretboardFields
   let context: ActivityCanvasContext
@@ -524,7 +527,7 @@ private struct GuitarBoard: View {
           audio.stop()
           audio.play(
             KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar), on: .guitar)
-          touched = true
+          hasListened = true
         },
         play: {
           touched = true
@@ -534,7 +537,8 @@ private struct GuitarBoard: View {
   }
 
   private var showsHand: Bool {
-    context.phase == .answering && context.answer == nil && !touched && !canListen
+    context.phase == .answering && context.answer == nil && !touched
+      && (hasListened || !canListen)
   }
 
   /// A try marks only what doesn't belong.

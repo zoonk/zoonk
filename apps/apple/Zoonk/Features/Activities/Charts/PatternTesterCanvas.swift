@@ -409,6 +409,7 @@ struct PatternTesterCanvas: View {
     .padding(.horizontal, 12)
     .padding(.vertical, 6)
     .frame(minHeight: 36)
+    .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))
     .answerSurface(
       result.map { $0.passes ? .right : .wrong } ?? .idle, cornerRadius: Radius.xl
     )

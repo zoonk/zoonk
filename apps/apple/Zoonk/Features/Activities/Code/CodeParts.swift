@@ -160,7 +160,7 @@ struct SnippetKey: Identifiable {
 }
 
 /// Main's `ActivitySnippetBar`: keys under a code field for what a phone keyboard hides, such as
-/// a regex's symbols or a table's columns. A checked answer keeps them, disabled.
+/// a regex's symbols or a table's columns. A checked answer keeps only their room.
 struct CodeSnippetBar: View {
   let snippets: [SnippetKey]
   let label: Text
@@ -186,24 +186,23 @@ struct CodeSnippetBar: View {
       }
     }
     .disabled(!isEnabled)
+    .opacity(isEnabled ? 1 : 0)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(label)
+    .accessibilityHidden(!isEnabled)
   }
 }
 
 private struct SnippetKeyStyle: ButtonStyle {
-  @Environment(\.isEnabled) private var isEnabled
-
   func makeBody(configuration: Configuration) -> some View {
-    configuration.label
+    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+
+    return configuration.label
       .foregroundStyle(Color(.foreground))
       .padding(.horizontal, 12)
       .frame(minWidth: 44, minHeight: 44)
-      .background(
-        Color(.secondary).opacity(configuration.isPressed ? 0.8 : 1),
-        in: .rect(cornerRadius: Radius.lg, style: .continuous)
-      )
+      .background(configuration.isPressed ? Color(.secondary) : Color.boxBackground, in: shape)
+      .overlay { shape.strokeBorder(Color(.border)) }
       .contentShape(.rect)
-      .opacity(isEnabled ? 1 : 0.5)
   }
 }
