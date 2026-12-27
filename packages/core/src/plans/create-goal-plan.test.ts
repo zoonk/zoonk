@@ -124,7 +124,7 @@ describe(createGoalPath, () => {
     expect(stored.inputsKey).toMatch(/^stages:/u);
   });
 
-  it("keeps same-title lessons that teach different skills, and teaches a shared skill's once", async () => {
+  it("keeps two courses' same-title lessons unless they teach the same skill", async () => {
     const { goal, plan } = await setup();
 
     const [portuguese, english, inferPortuguese, inferEnglish, connectives] = await Promise.all([
@@ -142,7 +142,7 @@ describe(createGoalPath, () => {
 
     await Promise.all(
       subjects.map(async ({ infer, subject }) => {
-        const chapter = await libraryChapterFixture();
+        const [chapter, course] = await Promise.all([libraryChapterFixture(), courseFixture()]);
 
         const [inference, linking] = await Promise.all([
           libraryLessonFixture({ homeChapterId: chapter.id, title: "Textual inference" }),
@@ -150,6 +150,7 @@ describe(createGoalPath, () => {
         ]);
 
         await Promise.all([
+          courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
           chapterSkillFixture({ chapterId: chapter.id, skillId: subject.id }),
           chapterLessonFixture({ chapterId: chapter.id, lessonId: inference.id, position: 0 }),
           chapterLessonFixture({ chapterId: chapter.id, lessonId: linking.id, position: 1 }),

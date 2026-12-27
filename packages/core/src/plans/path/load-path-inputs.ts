@@ -21,7 +21,7 @@ import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
-import { type SameTitleSkills, listSameTitleLessons } from "./repeated-lessons";
+import { type SameTitleLinks, listSameTitleLessons } from "./repeated-lessons";
 
 export async function loadStartedItemIds(
   client: TransactionClient,
@@ -87,28 +87,39 @@ async function loadHeldLessons({
   return new Set(rows.map((lesson) => lesson.id));
 }
 
-async function loadSameTitleSkills({
+async function loadSameTitleLinks({
   client,
   lessons,
 }: {
   client: TransactionClient;
   lessons: Parameters<typeof listSameTitleLessons>[0];
-}): Promise<SameTitleSkills> {
+}): Promise<SameTitleLinks> {
   const lessonIds = listSameTitleLessons(lessons);
 
   if (lessonIds.length === 0) {
     return new Map();
   }
 
-  const rows = await client.query.lessonSkills.findMany({
-    columns: { lessonId: true, skillId: true },
-    where: { lessonId: { in: lessonIds } },
+  const rows = await client.query.lessons.findMany({
+    columns: { id: true },
+    where: { id: { in: lessonIds } },
+    with: {
+      chapters: {
+        columns: {},
+        with: { chapter: { columns: {}, with: { courses: { columns: { courseId: true } } } } },
+      },
+      skills: { columns: { skillId: true } },
+    },
   });
 
-  const byLesson = Map.groupBy(rows, (row) => row.lessonId);
-
   return new Map(
-    [...byLesson].map(([lessonId, own]) => [lessonId, own.map(({ skillId }) => skillId)]),
+    rows.map(({ chapters, id, skills }) => [
+      id,
+      [
+        ...chapters.flatMap(({ chapter }) => chapter.courses.map(({ courseId }) => courseId)),
+        ...skills.map(({ skillId }) => skillId),
+      ],
+    ]),
   );
 }
 
@@ -263,7 +274,7 @@ export async function loadPathInputs({
 
   const lessonRows = [...inputs.lessons, ...quickLessons.values()];
 
-  const [heldLessonIds, sameTitleSkills] = await Promise.all([
+  const [heldLessonIds, sameTitleLinks] = await Promise.all([
     loadHeldLessons({
       client,
       lessonIds: [
@@ -271,7 +282,7 @@ export async function loadPathInputs({
         ...lessonRows.map((lesson) => lesson.lessonId),
       ],
     }),
-    loadSameTitleSkills({
+    loadSameTitleLinks({
       client,
       lessons: [
         ...items.flatMap(({ lessonId, titleSnapshot }) =>
@@ -301,7 +312,7 @@ export async function loadPathInputs({
     lastStage: context.plan.lastStage,
     oldPracticeOpen,
     quickLessons,
-    sameTitleSkills,
+    sameTitleLinks,
     settings,
     startedItemIds: new Set(startedItemIds),
     unitCallMinutes,
