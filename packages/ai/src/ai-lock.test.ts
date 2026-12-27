@@ -15,7 +15,7 @@ vi.mock("server-only", () => ({}));
 
 const REFUSED = /AI is off for this work/u;
 const BLOCKED_AFTER_THE_LOCK = /disabled during tests/u;
-const STUDENT = { allows: "student", schoolId: "school" } as const;
+const STUDENT = { allows: "student", onCost: () => null, schoolId: "school" } as const;
 const call = { maxRetries: 0, model: "openai/gpt-test", prompt: "Hello" };
 const audio = new Uint8Array([1]);
 const signal = AbortSignal.timeout(5000);

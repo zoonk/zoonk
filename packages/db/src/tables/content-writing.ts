@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   doublePrecision,
   index,
   jsonb,
@@ -68,3 +69,42 @@ export const contentWritings = pgTable(
   ],
 );
 export type ContentWriting = typeof contentWritings.$inferSelect;
+
+/**
+ * What a school's own use of AI cost on one day, beside what's written for everyone: grading, help, voices,
+ * messages. It's added to with each call, so nobody sums the calls to know what a month came to. It holds no person
+ * and no school's record.
+ */
+export const schoolAiDays = pgTable(
+  "school_ai_days",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** The school. A plain id. */
+    organizationId: uuid("organization_id").notNull(),
+    /** The `subscriptions` row it counts against, or the school's own id when it has no plan. A plain id. */
+    planId: uuid("plan_id").notNull(),
+    payer: contentPayer().notNull(),
+    /** UTC. */
+    day: date({ mode: "date" }).notNull(),
+    /** Calls that ended, and what's set aside for those that haven't. */
+    costUsd: doublePrecision("cost_usd").notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    uniqueIndex("school_ai_days_organization_id_plan_id_payer_day_key").on(
+      t.organizationId,
+      t.planId,
+      t.payer,
+      t.day,
+    ),
+    index("school_ai_days_payer_day_idx").on(t.payer, t.day),
+    index("school_ai_days_plan_id_day_idx").on(t.planId, t.day),
+  ],
+);

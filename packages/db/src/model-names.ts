@@ -163,6 +163,7 @@ export const MODEL_NAMES = {
   savedLessons: "SavedLesson",
   savedMindMaps: "SavedMindMap",
   schoolAgreements: "SchoolAgreement",
+  schoolAiDays: "SchoolAiDay",
   schoolClasses: "SchoolClass",
   schoolConsents: "SchoolConsent",
   schoolDues: "SchoolDue",

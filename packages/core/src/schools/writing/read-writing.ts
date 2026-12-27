@@ -164,6 +164,7 @@ export async function readOwedWriting({
       ask: () => read(toRead),
       enrollmentId: work.enrollmentId,
       schoolId,
+      startedAt: work.startedAt,
       tool: "writing",
     }),
   );

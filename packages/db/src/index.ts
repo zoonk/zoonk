@@ -81,6 +81,7 @@ export type {
   OnboardingDraft,
   Organization,
   OrganizationContract,
+  OwnLesson,
   PersonNote,
   Plan,
   PlanChange,

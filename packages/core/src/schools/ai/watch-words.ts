@@ -133,9 +133,11 @@ async function look({ schoolId }: Words, watched: Watched) {
 
   const { enrollmentId } = watched;
 
+  const owed = { ask, enrollmentId, isSafety: true, schoolId };
+
   const said = await (watched.is === "text"
-    ? askForTeacher({ ask, enrollmentId, schoolId, tool: "writing" })
-    : askForStudentLater({ ask, enrollmentId, schoolId }));
+    ? askForTeacher({ ...owed, tool: "writing" })
+    : askForStudentLater(owed));
 
   return said?.data ?? null;
 }

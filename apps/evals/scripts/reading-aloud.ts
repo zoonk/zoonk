@@ -42,8 +42,10 @@ print(`${cases.length} recordings, ${missing.length} not heard yet.`);
 async function hear({ file, language }: (typeof cases)[number]): Promise<string> {
   const audio = new Uint8Array(await readFile(path.join(REAL_VOICE_DIR, file)));
 
-  const { data } = await runWithAiOpen({ allows: "student", schoolId: "reading-aloud-bench" }, () =>
-    transcribeSpeech({ audio, language, model: STUDENT_TRANSCRIBER }),
+  const { data } = await runWithAiOpen(
+    // The local budget counts it.
+    { allows: "student", onCost: () => null, schoolId: "reading-aloud-bench" },
+    () => transcribeSpeech({ audio, language, model: STUDENT_TRANSCRIBER }),
   );
 
   return data.text;

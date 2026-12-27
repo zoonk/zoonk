@@ -3,7 +3,9 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { isAiToolOn } from "../ai/ai-tools";
+import { hasAiLeft } from "../ai/ai-stop";
+import { isAiToolChosen } from "../ai/ai-tools";
+import { oweWatch } from "../ai/watch-words";
 import { deleteSchoolFiles } from "../data/school-files";
 import { startFirstRead } from "../due/start-due-work";
 import { oweFirstRead } from "../writing/read-writing";
@@ -246,11 +248,17 @@ export const handIn = defineSchoolChange({
         .returning({ id: tables.works.id }),
     );
 
+    const isWatched =
+      Boolean(written && task.rubric?.length) && isAiToolChosen(school.settings, "writing");
+
     const isToRead =
-      Boolean(written && task.rubric?.length) && isAiToolOn(school.settings, "writing");
+      isWatched && hasAiLeft({ aiStop: school.aiStop, now, startedAt: work.startedAt });
 
     if (isToRead) {
       await oweFirstRead({ db, now, workId: work.id });
+    } else if (isWatched) {
+      // With nothing left for the first read, somebody who needs a person is still looked for.
+      await oweWatch(db, { now, rowId: work.id });
     }
 
     return { after: {}, before: null, output: { isToRead, workId: work.id } };

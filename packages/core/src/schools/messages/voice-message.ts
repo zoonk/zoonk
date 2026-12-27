@@ -19,6 +19,8 @@ import { listNameWords } from "./names-of-school";
 import { type SeenMessage } from "./see-message";
 
 const MOST_A_DAY = 3;
+/** For one adult, in every message of theirs together. */
+const MOST_A_PERSON_A_DAY = 30;
 
 /** Under the school's own folder, where the same words in the same language are one recording. */
 function toPathname({
@@ -108,14 +110,15 @@ export async function voiceMessage(
       where: { id: { in: [...row.childIds] } },
     });
 
-    return { children, names: await listNameWords(db) };
+    return { children, names: await listNameWords(db), personId: row.personId };
   });
 
   if (!known) {
     return null;
   }
 
-  const text = toSpoken({ message, ...known });
+  const { personId, ...said } = known;
+  const text = toSpoken({ message, ...said });
   const pathname = toPathname({ language, schoolId, text });
   // One nobody asked for yet isn't there, and the store says so with an error.
   const { data: earlier, error: isMissing } = await safeAsync(() =>
@@ -126,20 +129,34 @@ export async function voiceMessage(
     return openVoice(pathname);
   }
 
-  if (!(await takeTry({ key: `school-voice:${deliveryId}`, limit: MOST_A_DAY }))) {
+  const isInTime =
+    (await takeTry({ key: `school-voice:${deliveryId}`, limit: MOST_A_DAY })) &&
+    (await takeTry({ key: `school-voices:${personId}`, limit: MOST_A_PERSON_A_DAY }));
+
+  if (!isInTime) {
     return null;
   }
 
   const analytics = { contentScope: "personal" as const, schoolId };
 
   const { data, error } = await safeAsync(() =>
-    askAboutMessage(schoolId, async () => {
-      const { lookAlike, models } = await planClipVoicing({ analytics, language, text });
-      const [model] = models;
+    askAboutMessage({
+      ask: async () => {
+        const { lookAlike, models } = await planClipVoicing({ analytics, language, text });
+        const [model] = models;
 
-      return model
-        ? voiceClipWithModel({ analytics, language, lookAlike, model, requestedModel: model, text })
-        : null;
+        return model
+          ? voiceClipWithModel({
+              analytics,
+              language,
+              lookAlike,
+              model,
+              requestedModel: model,
+              text,
+            })
+          : null;
+      },
+      schoolId,
     }),
   );
 

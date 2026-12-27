@@ -14,8 +14,10 @@ import { moveLinks, toClassContent } from "./own-plan";
 import { onPlan } from "./plan-place";
 import { seePlan } from "./see-plan";
 
-/** Far more than anyone plans in a day, and a stop for a page that keeps asking. */
-const MOST_A_DAY = 40;
+/** A week for every class, changed a few times each, and a stop for a page that keeps asking the dearest model. */
+const MOST_A_DAY = 25;
+/** What one costs, about. */
+const CHANGE_USD = 0.1;
 
 const inputSchema = onPlan.extend({ revision: z.int().min(0), said: saidSchema });
 
@@ -69,7 +71,7 @@ async function askModel({ item, plan, shared }: Asked, said: string) {
   const read = (name: Record<string, string>) =>
     readName({ language, languages: schoolClass.languages, name });
 
-  const { data } = await askAboutContent({
+  const answer = await askAboutContent({
     ask: () =>
       changeSchoolClass({
         analytics: { contentScope: "personal", schoolId: schoolClass.school.id },
@@ -89,9 +91,15 @@ async function askModel({ item, plan, shared }: Asked, said: string) {
         students: schoolClass.students,
         subject: read(schoolClass.subjectName),
       }),
+    forecastUsd: CHANGE_USD,
     schoolId: schoolClass.school.id,
   });
 
+  if (!answer) {
+    return "aiOff" as const;
+  }
+
+  const { data } = answer;
   const changed = applyClassChange({ change: data, given: content.plan });
 
   // What was already gone stays gone: nobody asked for the paper back.
@@ -141,6 +149,10 @@ export async function askPlanChange(sent: z.input<typeof inputSchema>): Promise<
     await returnTry(taken);
     reportFailure("A class plan couldn't be changed", { error: withoutPayload(error) });
     return refused("failed");
+  }
+
+  if (content === "aiOff") {
+    return { status: "notFound" };
   }
 
   if (!content) {

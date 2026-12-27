@@ -83,7 +83,7 @@ export const listClassNames = defineSchoolList({
     const classes = open.filter(({ yearId }) => yearId === year.id);
 
     return {
-      asks: school !== undefined && isAiToolOn(school.settings, "questions"),
+      asks: school !== undefined && isAiToolOn(school, "questions"),
       classes: classes
         .toSorted((a, b) => byClassName(a.name, b.name))
         .map(({ gradeKeys, id, name, subjects }) => ({

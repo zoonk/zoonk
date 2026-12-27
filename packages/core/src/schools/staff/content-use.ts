@@ -70,6 +70,12 @@ async function listBatched(rows: readonly Row[]): Promise<Set<string>> {
   return new Set(calls.flatMap(({ contentWritingId }) => contentWritingId ?? []));
 }
 
+/** Lessons that are in no course. */
+const SINGLE_LESSONS: Partial<Record<Row["piece"], string>> = {
+  ownLesson: ", from teachers' files",
+  topicLesson: ", topics of teachers' files",
+};
+
 function toCourses({
   batched,
   costs,
@@ -83,7 +89,7 @@ function toCourses({
 }): ContentCourse[] {
   const byCourse = Map.groupBy(rows, ({ gradeKey, itemId, language, piece, subjectKey }) =>
     [
-      piece === "ownLesson" ? "own" : (places.get(itemId) ?? ""),
+      SINGLE_LESSONS[piece] ? piece : (places.get(itemId) ?? ""),
       gradeKey,
       subjectKey,
       language,
@@ -113,8 +119,10 @@ function toCourses({
         classesUsd: sumPiece(own, "classPlan") + sumPiece(own, "writingTask"),
         items: new Set(own.map(({ itemId }) => itemId)).size,
         key,
-        lessonsUsd: sumPiece(own, "lessons") + sumPiece(own, "ownLesson"),
-        name: `${subject}, ${grade}${first.piece === "ownLesson" ? ", from teachers' files" : ""}`,
+        lessonsUsd: sumOf(
+          (["lessons", "ownLesson", "topicLesson"] as const).map((piece) => sumPiece(own, piece)),
+        ),
+        name: `${subject}, ${grade}${SINGLE_LESSONS[first.piece] ?? ""}`,
       },
     ];
   });

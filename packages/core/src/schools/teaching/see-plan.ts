@@ -113,7 +113,7 @@ async function readPlanClass({
 
   return {
     age: grade?.age ?? null,
-    asksAi: isAiToolOn(school.settings, "plansAndTests"),
+    asksAi: isAiToolOn(school, "plansAndTests"),
     classId: subject.classId,
     className: name,
     classSubjectId,
@@ -152,7 +152,7 @@ async function readPlanClass({
       )
       .slice(0, MOST_TIMES),
     today,
-    writesFromFiles: isAiToolOn(school.settings, "plansAndTests") && hasLessons(school.plan),
+    writesFromFiles: isAiToolOn(school, "plansAndTests") && hasLessons(school.plan),
   };
 }
 
@@ -303,7 +303,7 @@ export const seePlan = defineSchoolRead({
       isMine: plannedById === actor.personId,
       itemIds: row.itemIds,
       may: {
-        askAi: mayChange && isAiToolOn(school.settings, "plansAndTests") ? actor.personId : null,
+        askAi: mayChange && isAiToolOn(school, "plansAndTests") ? actor.personId : null,
         change: mayChange,
         read: review !== null && may("change", "classes") && actor.personId !== plannedById,
       },

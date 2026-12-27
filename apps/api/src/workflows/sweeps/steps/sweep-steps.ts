@@ -21,6 +21,7 @@ import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-c
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
 import { forgetDueLists } from "@zoonk/core/schools/imports/forget-list";
+import { tellCostlySchools } from "@zoonk/core/schools/staff/ai-month";
 import { countSchoolsUse, listSchoolsToCount } from "@zoonk/core/schools/staff/count-school-use";
 import {
   countAbandonedSpokenTakes,
@@ -175,6 +176,13 @@ export async function listSchoolsToCountStep(): Promise<string[]> {
   "use step";
 
   return listSchoolsToCount(new Date());
+}
+
+/** Our team hears once a month of each school whose AI costs a large part of what it pays. */
+export async function tellCostlySchoolsStep(): Promise<void> {
+  "use step";
+
+  await tellCostlySchools(new Date());
 }
 
 /** Counts, never records: what our team sees of a school. Counting one again replaces its month. */

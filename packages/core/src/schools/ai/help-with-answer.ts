@@ -105,6 +105,20 @@ function readNamelessAnswer({
   return { answer: readLessonAnswer({ ...row, words }).answer, putBack };
 }
 
+/**
+ * With nothing left this month no model judges or explains it, and whoever needs a person is still looked for in
+ * their words.
+ */
+function watchAnyway(asked: Question & { help: Help }) {
+  return async ({ schoolId }: { schoolId: string }): Promise<void> => {
+    const claimed = await claimHelp({ ...asked, schoolId });
+
+    if (claimed?.isNew) {
+      await watchWords({ rowId: claimed.row.id, schoolId, tries: 0 });
+    }
+  };
+}
+
 /** Asks a model about an answer, with the look for danger its words owe. One that fails doesn't cut the other short. */
 async function askWatched<Result>({
   ask,
@@ -198,6 +212,7 @@ export function readWaitingAnswer({
 
       return isKept ? toCheckResult({ savedMistake: false, verdict }) : null;
     },
+    whenOver: watchAnyway({ help: "verdict", stepId, workId }),
     workId,
   });
 }
@@ -255,6 +270,7 @@ export async function explainGivenAnswer({ stepId, workId }: Question): Promise<
 
       return explanation;
     },
+    whenOver: watchAnyway({ help: "explanation", stepId, workId }),
     workId,
   });
 }

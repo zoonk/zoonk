@@ -6,6 +6,7 @@ import {
 import { writeReportComment } from "@zoonk/ai/tasks/schools/write-report-comment";
 import { eq, matching, tables } from "@zoonk/db";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { takeTry } from "../access/daily-tries";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
@@ -23,6 +24,8 @@ const KIND = "draftComment";
 const MOST_AT_ONCE = 80;
 /** After this it stays empty for the teacher, so a model that can't answer isn't paid again and again. */
 const MOST_TRIES = 3;
+/** For one student in one subject, however often their teacher asks again. */
+const MOST_A_DAY = 20;
 
 type Draft = Pick<TakenWork, "rowId" | "schoolId" | "tries">;
 
@@ -183,6 +186,11 @@ export async function draftComment({ rowId, schoolId, tries }: Draft): Promise<v
     scaleOf,
     skills: new Map(rows.map((row) => [row.id, row.name])),
   });
+
+  if (!(await takeTry({ key: `school-comment:${rowId}`, limit: MOST_A_DAY }))) {
+    await finish(null);
+    return;
+  }
 
   const written = await askForTeacher({
     ask: () =>

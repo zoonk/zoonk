@@ -1,8 +1,10 @@
+import { AdminSection } from "@/components/admin-section";
 import { AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { getSchoolUse } from "@/data/schools/schools";
 import { formatUsd } from "@/lib/ai-format";
 import { formatMonth } from "@/lib/format";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { TableCell } from "@zoonk/ui/components/table";
 import { sumOf } from "@zoonk/utils/number";
 
@@ -82,6 +84,29 @@ function CountCells({ cost, counts }: Pick<Row, "cost" | "counts">) {
   );
 }
 
+/** Only for us: a school never sees it, and nothing stops when it's full. */
+function AiMonth({ ai: { costUsd, isHigh, paidUsd } }: Pick<Use, "ai">) {
+  return (
+    <AdminSection title="AI this month">
+      <span className="flex max-w-xs items-center gap-4 text-sm">
+        <span className="whitespace-nowrap">
+          {formatUsd(costUsd)}
+          {paidUsd !== null && ` of the ${formatUsd(paidUsd, "whole")} it pays`}
+        </span>
+        {paidUsd !== null && (
+          <Meter as="span" className="flex-1">
+            <MeterFill
+              as="span"
+              className={isHigh ? "bg-warning" : "bg-success"}
+              share={paidUsd > 0 ? costUsd / paidUsd : 1}
+            />
+          </Meter>
+        )}
+      </span>
+    </AdminSection>
+  );
+}
+
 /** Counts a school keeps each month, and what our AI cost for it. Nobody's records are read here. */
 export async function SchoolUse({ id }: { id: string }) {
   const use = await getSchoolUse(id);
@@ -89,23 +114,26 @@ export async function SchoolUse({ id }: { id: string }) {
   const isCounted = rows.some(({ counts }) => counts !== null);
 
   return (
-    <AdminTableColumns
-      columns={[{ label: month ? monthName(month) : "Month" }, ...NUMBERS]}
-      emptyLabel="Counted every night. The first numbers come tomorrow."
-      isEmpty={!isCounted}
-    >
-      {month && rows.length > 1 && (
-        <AdminTableRow className="font-medium">
-          <TableCell>All {rows.length}</TableCell>
-          <CountCells cost={sumOf(rows.map(({ cost }) => cost))} counts={sumCounts(rows)} />
-        </AdminTableRow>
-      )}
-      {rows.map(({ cost, counts, id: rowId, name }) => (
-        <AdminTableRow key={rowId}>
-          <TableCell>{name}</TableCell>
-          <CountCells cost={cost} counts={counts} />
-        </AdminTableRow>
-      ))}
-    </AdminTableColumns>
+    <>
+      {use && <AiMonth ai={use.ai} />}
+      <AdminTableColumns
+        columns={[{ label: month ? monthName(month) : "Month" }, ...NUMBERS]}
+        emptyLabel="Counted every night. The first numbers come tomorrow."
+        isEmpty={!isCounted}
+      >
+        {month && rows.length > 1 && (
+          <AdminTableRow className="font-medium">
+            <TableCell>All {rows.length}</TableCell>
+            <CountCells cost={sumOf(rows.map(({ cost }) => cost))} counts={sumCounts(rows)} />
+          </AdminTableRow>
+        )}
+        {rows.map(({ cost, counts, id: rowId, name }) => (
+          <AdminTableRow key={rowId}>
+            <TableCell>{name}</TableCell>
+            <CountCells cost={cost} counts={counts} />
+          </AdminTableRow>
+        ))}
+      </AdminTableColumns>
+    </>
   );
 }
