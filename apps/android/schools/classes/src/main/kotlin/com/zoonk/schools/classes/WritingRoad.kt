@@ -144,7 +144,7 @@ private fun Stages(
                 val x = (index + MIDDLE) * size.width / checks.size
                 Offset(if (isRtl) size.width - x else x, (rows.placeOf(check) + MIDDLE) * rowHeight)
             }
-        points.zipWithNext { from, to -> drawLine(road, from, to, 2.dp.toPx()) }
+        points.zipWithNext().forEach { (from, to) -> drawLine(road, from, to, 2.dp.toPx()) }
     }
 }
 
