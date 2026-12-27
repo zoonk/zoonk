@@ -61,15 +61,14 @@ export function readFills({ areas, labels }: LessonMap): Fill[] {
     place.kind === "area" ? [{ codes: place.codes, color: null }] : [],
   );
 
-  const chosen = new Set(areas.filter(({ color }) => color !== null).flatMap(({ codes }) => codes));
-
-  return [...areas, ...named.filter(({ codes }) => !codes.some((code) => chosen.has(code)))];
+  return [...areas, ...named];
 }
 
 /**
  * A place keeps its own color, which no neighbor has. A group takes its first member's or the next
  * one free, since the group beside it may have started from the same, and so does a state beside
- * another country.
+ * another country, and a place whose own color was chosen for others. A chosen color comes first and a smaller group before a larger one, so a place
+ * singled out within a group stays so.
  */
 function pickColors({
   areas,
@@ -81,10 +80,14 @@ function pickColors({
   const own = new Map(areas.map(({ code, color }) => [code, color % AREA_COLORS]));
   const taken = new Set<number>();
   const colors = new Map<string, string>();
+  const chosen = new Set(fills.flatMap(({ color }) => color ?? []));
   const levels = new Set(fills.flatMap(({ codes }) => codes.map((code) => isRegionCode(code))));
 
   fills
-    .toSorted((a, b) => a.codes.length - b.codes.length)
+    .toSorted(
+      (a, b) =>
+        Number(a.color === null) - Number(b.color === null) || a.codes.length - b.codes.length,
+    )
     .forEach(({ codes, color }) => {
       if (codes.every((code) => colors.has(code))) {
         return;
@@ -92,17 +95,18 @@ function pickColors({
 
       const first = own.get(codes[0] ?? "") ?? 0;
       const choices = OWN_COLORS.map((_, step) => (first + step) % AREA_COLORS);
-      const mayClash = codes.length > 1 || levels.size > 1;
+      const isChosen = chosen.has(OWN_COLORS[first] ?? "orange");
+      const mayClash = codes.length > 1 || levels.size > 1 || isChosen;
       const free = mayClash ? choices.find((choice) => !taken.has(choice)) : first;
       const picked = free ?? first;
 
-      if (color === null) {
-        taken.add(picked);
-      }
+      taken.add(color === null ? picked : OWN_COLORS.indexOf(color));
 
-      codes.forEach((code) => {
-        colors.set(code, FILLS[color ?? OWN_COLORS[picked] ?? "orange"]);
-      });
+      codes
+        .filter((code) => !colors.has(code))
+        .forEach((code) => {
+          colors.set(code, FILLS[color ?? OWN_COLORS[picked] ?? "orange"]);
+        });
     });
 
   return colors;
