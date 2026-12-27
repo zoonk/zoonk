@@ -180,8 +180,11 @@ export const seeAssignment = defineSchoolRead({
     const task = await readHandInTask(db, assignmentId);
     const texts = listQuestionTexts(row);
 
+    // How a test went is only `seeTest`'s to say, which knows when it may be read.
+    const answered = row.kind === "test" ? [] : works;
+
     const missed = Map.groupBy(
-      works.flatMap(({ answers, personId, try: nth }) =>
+      answered.flatMap(({ answers, personId, try: nth }) =>
         nth === 1
           ? answers.flatMap(({ questionKey, verdict }) =>
               verdict === "wrong" ? [{ personId, questionKey }] : [],
@@ -238,7 +241,9 @@ export const seeAssignment = defineSchoolRead({
           const state = findWorkState({ asked: row, now, tries });
 
           const count = (verdict: string) =>
-            latest?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;
+            answered
+              .find(({ id }) => id === latest?.id)
+              ?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;
 
           return {
             enrollmentId,

@@ -7,7 +7,7 @@ import { seeClassLearning } from "../day/see-class-learning";
 import { addMarkColumn } from "../marks/columns";
 import { seeGrades } from "../marks/see-grades";
 import { listMyWork } from "../student/list-my-work";
-import { seeClassWork } from "../work/see-class-work";
+import { seeAssignment, seeClassWork } from "../work/see-class-work";
 import { type TestChange } from "./draft-test";
 import { endTest } from "./end-test";
 import { giveMoreTime, giveTest } from "./give-test";
@@ -107,6 +107,13 @@ describe("a test open over several days", () => {
       const enrollmentId = school.enrollmentId(ANA);
       const sheet = await askSchool(seeStudentTest, { assignmentId, enrollmentId });
       const { keepsResults, lastDay, students: takers } = await see(assignmentId);
+      const { students: given, stuck } = await ready(askSchool(seeAssignment, { assignmentId }));
+
+      // Work of any other kind says this at once. A test's own page is the only one that knows when.
+      expect({ stuck, wrong: given.map(({ wrong }) => wrong) }).toStrictEqual({
+        stuck: [],
+        wrong: [0, 0, 0],
+      });
 
       return {
         keepsResults,
