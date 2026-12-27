@@ -114,11 +114,17 @@ struct DrawnLessonTests {
     }
   }
 
-  @Test func theBoardCountsWhereEachWasTappedFirst() throws {
+  private func board() throws -> (step: LessonStep, placing: DrawnPlacing) {
     let lesson = try SentLesson.named("marchas-da-bicicleta")
     let step = try #require(lesson.steps.first { $0.drawnBoard != nil })
-    guard case .activity(let content) = step.content else { return }
-    var placing = DrawnPlacing(try #require(content.drawn), fields: try content.fields())
+    let content = try #require({ if case .activity(let it) = step.content { it } else { nil } }())
+    return (step, DrawnPlacing(try #require(content.drawn), fields: try content.fields()))
+  }
+
+  @Test func theBoardCountsWhereEachWasTappedFirst() throws {
+    let given = try board()
+    let step = given.step
+    var placing = given.placing
     let first = try #require(placing.inHand)
     let wrong = try #require(placing.situations.first { $0.groupId != first.groupId }).groupId
 
@@ -135,10 +141,9 @@ struct DrawnLessonTests {
   }
 
   @Test func aBoardWithOneMissedFirstTapIsAlmostRightAndCountsTheRest() throws {
-    let lesson = try SentLesson.named("marchas-da-bicicleta")
-    let step = try #require(lesson.steps.first { $0.drawnBoard != nil })
-    guard case .activity(let content) = step.content else { return }
-    var placing = DrawnPlacing(try #require(content.drawn), fields: try content.fields())
+    let given = try board()
+    let step = given.step
+    var placing = given.placing
     let first = try #require(placing.inHand)
     _ = placing.tap(try #require(placing.situations.first { $0.groupId != first.groupId }).groupId)
     while let situation = placing.inHand { _ = placing.tap(situation.groupId) }

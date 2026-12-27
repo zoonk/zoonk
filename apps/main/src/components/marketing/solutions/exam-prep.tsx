@@ -73,7 +73,7 @@ async function ExamHero() {
           />
           <Prop
             eager
-            at={[40, 380, 200, -10]}
+            at={[14, 380, 200, -10]}
             layer={4}
             name="history"
             phone={[-8, 370, 110, -10]}

@@ -120,7 +120,7 @@ async function getSolutionPosters(): Promise<Record<SolutionSlug, SolutionPoster
             phone={[25, 20, 325, -2]}
           />
           <Prop
-            at={[325, 400, 290, 8]}
+            at={[352, 392, 290, 8]}
             layer={4}
             name="quantum-physics"
             phone={[180, 250, 200, 8]}

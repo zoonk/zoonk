@@ -54,7 +54,10 @@ function readView(text: string): LandView | null {
     : null;
 }
 
-/** The kit's own `map` places a city with the same sum. */
+/**
+ * The kit's own `map` places a city with the same sum.
+ * copied-on-purpose: the kit runs inside QuickJS, which imports nothing.
+ */
 function createProjection({ east, height, north, south, west, width, x, y }: LandView) {
   const narrowing = Math.cos((((north + south) / 2) * Math.PI) / HALF_TURN);
   const scale = Math.min(width / ((east - west) * narrowing), height / (north - south));

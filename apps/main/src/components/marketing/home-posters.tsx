@@ -82,7 +82,6 @@ export async function GoalsSection() {
           tone="blue"
         >
           <Piece at={[30, 225, 290]} name="lessonAverage" phone={[30, 205, 290]} />
-          <Cast at={[215, 470, 145, 6]} layer={4} name="zu-think" phone={[212, 425, 140, 6]} />
         </Poster>
         <Poster
           href={getSolutionHref("language-learning")}
@@ -107,7 +106,6 @@ export async function GoalsSection() {
           tone="peach"
         >
           <Piece at={[30, 225, 290]} name="lessonWordOfMouth" phone={[30, 205, 290]} />
-          <Prop at={[195, 460, 160, 8]} layer={4} name="economics" phone={[195, 410, 150, 8]} />
         </Poster>
         <Poster
           href={getSolutionHref("school-and-college")}

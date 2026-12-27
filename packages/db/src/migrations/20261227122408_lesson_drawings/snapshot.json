@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "a1ec27a3-e9a9-4659-aa72-b765af42d7d8",
-  "prevIds": [
-    "437ab18c-1ae9-4516-b885-a5122c60ccfa"
-  ],
+  "prevIds": ["437ab18c-1ae9-4516-b885-a5122c60ccfa"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "lesson_drawings"
-      ],
+      "statementTarget": ["table", "public", "lesson_drawings"],
       "writes": [
         "s|tbl|public.lesson_drawings",
         "n|tbl|public.lesson_drawings",
@@ -22,18 +16,11 @@
         "n|type|public.lesson_drawings",
         "n|rel|public.lesson_drawings_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "lesson_drawings",
-        "lesson_drawings_lesson_id_idx"
-      ],
+      "statementTarget": ["index", "public", "lesson_drawings", "lesson_drawings_lesson_id_idx"],
       "writes": [
         "s|idx|public.lesson_drawings_lesson_id_idx",
         "n|idx|public.lesson_drawings_lesson_id_idx",
@@ -48,11 +35,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "lesson_drawings"
-      ],
+      "statementTarget": ["table", "public", "lesson_drawings"],
       "writes": [
         "s|fk|public.lesson_drawings.lesson_drawings_lesson_id_fkey",
         "n|fk|public.lesson_drawings.lesson_drawings_lesson_id_fkey",
@@ -270,14 +253,10 @@
         "table": "lesson_drawings",
         "name": "lesson_drawings_lesson_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "lesson_id"
-        ],
+        "columns": ["lesson_id"],
         "schemaTo": "public",
         "tableTo": "library_lessons",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -289,9 +268,7 @@
         "schema": "public",
         "table": "lesson_drawings",
         "name": "lesson_drawings_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
