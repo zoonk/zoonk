@@ -21748,6 +21748,11 @@
               "additionalProperties": false
             }
           },
+          "counted": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "grades": {
             "type": "array",
             "items": {
@@ -21776,11 +21781,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "counted": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
           },
           "leaders": {
             "nullable": true,
@@ -21842,9 +21842,9 @@
           "students",
           "asOf",
           "classes",
+          "counted",
           "grades",
           "languages",
-          "counted",
           "leaders",
           "hasResults",
           "tests",

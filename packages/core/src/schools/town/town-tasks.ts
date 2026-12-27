@@ -2,6 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
+import { getTownResults } from "../results/get-results";
 import { getTownSchoolTests, getTownTests, townTestsSchema } from "../rounds/town-tests";
 import { getMyAreas, getMySchools } from "../schools/my-schools";
 import { getTrainingHours } from "../training/get-training";
@@ -48,6 +49,7 @@ export const openTownSchool = defineSchoolTask({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "openTownSchool",
   output: oneSchoolSchema.extend({
+    /** There's something to open, and they may. */
     hasResults: z.boolean(),
     tests: townTestsSchema.shape.tests,
     /** How long its teachers learned in the last year. Null for whoever may not see it. */
@@ -62,8 +64,8 @@ export const openTownSchool = defineSchoolTask({
 
     const { school, townId } = answer.data;
 
-    const [{ results }, tests, training] = await Promise.all([
-      getMyAreas({ schoolId: townId }),
+    const [results, tests, training] = await Promise.all([
+      getTownResults({ insideId: schoolId, schoolId: townId, source: null }),
       getTownSchoolTests({ insideId: schoolId, townId }),
       getTrainingHours({ schoolId }),
     ]);
@@ -73,7 +75,7 @@ export const openTownSchool = defineSchoolTask({
     return {
       data: {
         ...school,
-        hasResults: results !== undefined,
+        hasResults: results.status === "ready" && results.data.cells.length > 0,
         tests,
         trainingMinutes: hours.find(({ id }) => id === schoolId)?.minutes ?? null,
       },

@@ -152,7 +152,10 @@ describe("a town's schools", () => {
 
     const answer = await openTownSchool.run({ schoolId: taken.schoolId }, { files: [] });
 
-    expect(answer).toMatchObject({ data: { tests: [{ done: 0, of: 2 }] }, status: "ready" });
+    expect(answer).toMatchObject({
+      data: { hasResults: false, tests: [{ done: 0, of: 2 }] },
+      status: "ready",
+    });
   });
 
   it("is nobody's but the town's office", async () => {
