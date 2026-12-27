@@ -19,6 +19,8 @@ private enum PatternMiss {
   case matched(String)
   case unmatched(String)
   case unfinished, unsafe
+  /// The device couldn’t run it, which says nothing about the pattern.
+  case untested
 }
 
 /// What a test of the pattern found, kept with the pattern it tested.
@@ -61,11 +63,16 @@ struct PatternTesterCanvas: View {
 
   private var shown: TestedPattern? { tested?.pattern == pattern ? tested : nil }
 
+  private var isUntested: Bool { if case .untested = shown?.miss { true } else { false } }
+
   private var miss: PatternMiss? { context.phase == .answering ? shown?.miss : nil }
 
   private var said: ToolInBar.Said? {
     guard let miss else { return nil }
-    var said = ToolInBar.Said(text: words(for: miss))
+    var said =
+      isUntested
+      ? ToolInBar.Said(tone: .neutral, word: words(for: miss), line: nil)
+      : ToolInBar.Said(text: words(for: miss))
     said.attempt = tests
     return said
   }
@@ -91,7 +98,7 @@ struct PatternTesterCanvas: View {
 
       examples
     }
-    .practiceProgress(0, failed: miss != nil)
+    .practiceProgress(0, failed: miss != nil && !isUntested)
     .toolAction(
       context.phase == .answering
         ? .init(
@@ -106,6 +113,8 @@ struct PatternTesterCanvas: View {
       let next = await test(pattern)
       guard !Task.isCancelled else { return }
       testing = nil
+      // What they went on writing while it ran hasn't been tested yet.
+      guard next.pattern == pattern else { return }
       tests += 1
       tested = next
       if next.miss == nil,
@@ -153,7 +162,7 @@ struct PatternTesterCanvas: View {
           ?? results.shouldNotMatch.first { !$0.passes }.map { .matched($0.sample) }
       case .unfinished: tested.miss = .unfinished
       case .unsafe: tested.miss = .unsafe
-      case .unavailable: break
+      case .unavailable: tested.miss = .untested
       }
     }
 
@@ -187,6 +196,9 @@ struct PatternTesterCanvas: View {
       return String(
         localized: "It stops halfway. Finish it, then test it again.", table: "ActivitiesCharts",
         comment: "The learner's pattern or formula isn't complete")
+    case .untested:
+      return String(
+        localized: "Something went wrong. Please try again.", table: "ActivitiesCharts")
     case .unsafe:
       return String(localized: "Don’t repeat a repeating group", table: "ActivitiesCharts")
     case .reading(.openBracket):
