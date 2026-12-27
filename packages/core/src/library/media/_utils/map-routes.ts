@@ -32,14 +32,14 @@ function followGlobe({ frame, points }: { frame: MapFrame; points: Route["points
 }
 
 export function layRoute({
+  ashore,
   canvas,
   frame,
-  land,
   route: { arrow, bySea, dashed, points },
 }: {
+  ashore: MapRoom;
   canvas: Size;
   frame: MapFrame;
-  land: MapRoom;
   route: Route;
 }): LaidRoute {
   const stops = points.flatMap((point) => frame.place(point) ?? []);
@@ -49,7 +49,7 @@ export function layRoute({
   }
 
   if (bySea) {
-    const way = findSeaRoute({ canvas, land, stops });
+    const way = findSeaRoute({ canvas, land: ashore, stops });
     const line = way.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
     return { arrow, dashed, line: `M${line}`, points: way };
   }

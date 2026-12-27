@@ -115,6 +115,49 @@ export async function readView({
   return join([view, ...[...spots, ...cut].map((held) => grow({ by: margin, view: held }))]);
 }
 
+function codesOf({ place }: LessonMap["labels"][number]): string[] {
+  return "codes" in place ? place.codes : [];
+}
+
+/**
+ * A map that names a state draws its country as states, so the country's own name and color go to
+ * all of them but the ones the map names apart.
+ */
+export async function spellOutCountries(map: LessonMap): Promise<LessonMap> {
+  const listed = new Set([
+    ...map.areas.flatMap(({ codes }) => codes),
+    ...map.labels.flatMap((label) => codesOf(label)),
+  ]);
+
+  const states = [...listed].filter((code) => isRegionCode(code));
+  const countries = new Set(states.map((code) => code.slice(0, 2)));
+
+  if (![...listed].some((code) => countries.has(code))) {
+    return map;
+  }
+
+  const regions = await loadRegions();
+
+  const spellOut = (codes: readonly string[]) =>
+    codes.flatMap((code) =>
+      countries.has(code)
+        ? regions
+            .map((region) => region.code)
+            .filter((region) => region.startsWith(`${code}-`) && !listed.has(region))
+        : [code],
+    );
+
+  return {
+    ...map,
+    areas: map.areas.map((area) => ({ ...area, codes: spellOut(area.codes) })),
+    labels: map.labels.map((label) =>
+      "codes" in label.place
+        ? { ...label, place: { ...label.place, codes: spellOut(label.place.codes) } }
+        : label,
+    ),
+  };
+}
+
 /** The edges of the enlarged part: close around the places it enlarges, or as asked without one. */
 export async function readInsetView({
   codes,

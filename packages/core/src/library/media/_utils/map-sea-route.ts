@@ -7,8 +7,8 @@ type Size = { height: number; width: number };
 /** A ship's way is found on squares this wide, small enough to keep the Channel open. */
 const CELL = 4;
 
-/** Land costs this much more than sea, so a ship only crosses it where there's a canal. */
-const LAND_COST = 14;
+/** So much more than any way around that a ship only touches land to leave a port the coast hides. */
+const LAND_COST = 1000;
 
 /** Water beside land costs a little more, so a way keeps off the coast where it can. */
 const COAST_COST = 1;

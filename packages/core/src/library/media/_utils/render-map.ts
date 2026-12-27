@@ -11,7 +11,7 @@ import { FILLS, LAND, drawGround, measureRooms, readFills, readGeography } from 
 import { MARK_RADIUS, type MapRooms, findSpotInside, placeMapLabels } from "./map-labels";
 import { boxAround } from "./map-room";
 import { boxesOnRoute, drawRoute, layRoute } from "./map-routes";
-import { readInsetView, readView } from "./map-view";
+import { readInsetView, readView, spellOutCountries } from "./map-view";
 import {
   type Box,
   type PlacedLabel,
@@ -98,7 +98,7 @@ async function drawMap({
 
   const routes = map.routes
     .filter(({ inInset }) => inInset === isInset)
-    .map((route) => layRoute({ canvas, frame, land: rooms.land, route }));
+    .map((route) => layRoute({ ashore: rooms.ashore, canvas, frame, route }));
 
   const marks = readMarks({ frame, isInset, map, rooms });
 
@@ -279,7 +279,7 @@ export async function renderMap({
   loadBundledFonts();
   assertSceneLabels({ labels: asked.labels, scene });
 
-  const map = keepOnMap(asked);
+  const map = await spellOutCountries(keepOnMap(asked));
 
   const size = getCanvasSize(canvas);
   const { frame, inset } = await readFrames({ canvas: size, map });

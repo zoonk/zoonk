@@ -25,6 +25,8 @@ type Size = { height: number; width: number };
 
 export type MapRooms = {
   areas: ReadonlyMap<string, { middle: Point | null; room: MapRoom }>;
+  /** The land a ship can't cross: its canals are open. */
+  ashore: MapRoom;
   canvas: Size;
   covered: MapRoom;
   isLand: (place: { latitude: number; longitude: number }) => boolean;

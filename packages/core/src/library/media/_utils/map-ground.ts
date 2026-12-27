@@ -9,6 +9,7 @@ import {
   loadRegions,
   loadWaters,
 } from "../../../geography/map-areas";
+import seaPassages from "../../../geography/sea-passages.json" with { type: "json" };
 import { DiagramFlawError } from "./diagram-shapes";
 import { type MapFrame, isNearView } from "./map-frame";
 import { BORDER } from "./map-furniture";
@@ -224,7 +225,16 @@ export async function measureRooms({
   const filled = new Set(fills.flatMap(({ codes }) => codes));
   const colored = all.filter(({ code }) => everyCountry || filled.has(code));
 
-  const [covered, land, sea, ...rooms] = await Promise.all([
+  // The canals, and the straits a wide map draws shut.
+  const passages = Object.values(seaPassages)
+    .map(
+      (coordinates) =>
+        `<path d="${frame.draw({ coordinates, type: "LineString" })}" fill="none" stroke="#000000" stroke-width="12"/>`,
+    )
+    .join("");
+
+  const [ashore, covered, land, sea, ...rooms] = await Promise.all([
+    measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${passages}` }),
     measureRoom({ canvas, shapes: paint(colored, "#ffffff") }),
     measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${barriers}` }),
     measureRoom({
@@ -250,6 +260,7 @@ export async function measureRooms({
 
   return {
     areas: new Map(areas),
+    ashore,
     canvas,
     covered,
     isLand: ({ latitude, longitude }) =>
