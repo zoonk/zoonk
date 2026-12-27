@@ -199,7 +199,7 @@ private fun PlayedNotes(
             ?.hints
             ?.lastOrNull()
             ?.text
-    BarResult(if (props.missed) ToolResult(name?.replaceFirstChar { it.uppercase() }, hint?.let(::AnnotatedString)) else null)
+    BarResult(if (props.missed) ToolResult(name, hint?.let(::AnnotatedString)) else null)
 }
 
 @Stable

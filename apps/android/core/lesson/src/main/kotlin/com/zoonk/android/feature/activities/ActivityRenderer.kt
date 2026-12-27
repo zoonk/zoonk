@@ -70,6 +70,8 @@ data class ActivityProps(
     val score: PlayScore? = null,
     val missed: Boolean = false,
     val checksOnTouch: Boolean = false,
+    /** Set only with [preview], on a screen of the lesson's own. */
+    val shown: ShownWords? = null,
 ) {
     val isChecked: Boolean get() = phase == ActivityPhase.Checked
     val isExploring: Boolean get() = phase == ActivityPhase.Explore
@@ -93,6 +95,15 @@ data class ActivityProps(
             else -> onAnswerChange(next)
         }
 }
+
+/** What a lesson says once a tool has done its thing by itself, in place of the tool's own words. */
+class ShownWords(
+    /** The learner already watched it, so it opens as it ended. */
+    val isDone: Boolean,
+    val word: String,
+    val line: String,
+    val onDone: () -> Unit,
+)
 
 enum class CanvasQuestion { Waiting, Editing, Ready }
 

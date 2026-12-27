@@ -11,16 +11,19 @@ import androidx.compose.ui.unit.Dp
 import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.activities.LocalContentLocale
 import com.zoonk.android.feature.activities.choiceAnswer
+import com.zoonk.android.feature.activities.isDrawn
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
+import com.zoonk.android.feature.player.engine.isDrawn
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.practice
+import com.zoonk.android.feature.player.engine.waitsForDrawing
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
@@ -85,6 +88,9 @@ interface StepActions {
 
     fun deferPractice(stepId: String) = Unit
 
+    /** The tool on a screen of the lesson's own has done its thing. */
+    fun finishShown(stepId: String) = Unit
+
     fun select(answer: LessonAnswer?)
 
     fun restoreAnswer(answer: LessonAnswer) = select(answer)
@@ -140,7 +146,7 @@ fun StepView(
     val result = state.results[step.id]
     val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     // Language lessons keep their look; a knowledge lesson's screens read the map its strip and opening draw.
-    val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map)
+    val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map, state.isDrawn)
 
     val checked = state.phase == LessonPhase.Feedback
     CompositionLocalProvider(
@@ -157,7 +163,7 @@ fun StepView(
             }
 
             is StepContent.Explanation -> {
-                ExplanationView(step, content, actions, navigator, part, marking)
+                ExplanationView(step, content, wasShown = !state.waitsForDrawing(step), actions, navigator, part, marking)
             }
 
             is StepContent.WorkedExample -> {

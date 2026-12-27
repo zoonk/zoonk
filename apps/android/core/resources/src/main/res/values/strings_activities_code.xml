@@ -116,6 +116,12 @@
     </plurals>
     <string name="activities_code_query_too_wide">Select fewer columns or give them shorter names.</string>
     <string name="activities_code_query_too_many_rows">The query returned too many rows. Is a join missing its condition?</string>
+    <!-- Why a query didn't run: the learner asked for a column that isn't in the table. %1$s is what they wrote. FROM is a SQL word, never translated. -->
+    <string name="activities_code_query_no_column">No table after FROM has a column called %1$s.</string>
+    <!-- Why a query didn't run: the learner asked for a table that isn't there. %1$s is what they wrote. -->
+    <string name="activities_code_query_no_table">There’s no table called %1$s.</string>
+    <!-- Why a query didn't run: it isn't written the way SQL is. %1$s is the first word of the query that doesn't fit. -->
+    <string name="activities_code_query_syntax">The query stops making sense at %1$s.</string>
     <string name="activities_code_table_named">Table %1$s</string>
     <string name="activities_code_row_extra">not expected</string>
     <string name="activities_code_row_missing">missing from your result</string>

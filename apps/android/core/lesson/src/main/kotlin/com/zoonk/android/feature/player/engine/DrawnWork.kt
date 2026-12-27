@@ -31,10 +31,25 @@ internal fun LessonPlayerState.firstTaps(stepId: String): List<Boolean>? {
         .map { pairs[it.id] == it.groupId }
 }
 
+/** Whether the lesson draws or runs what it teaches. */
+val LessonPlayerState.isDrawn: Boolean
+    get() =
+        steps.values.any { step ->
+            when (val content = step.content) {
+                is StepContent.Explanation -> content.drawn != null
+                is StepContent.Fact -> content.drawn != null
+                else -> false
+            }
+        }
+
+/** A screen of the lesson's own that shows a real tool at work. */
+val LessonStep.shownTool: DrawnScreen.Tool? get() = (content as? StepContent.Explanation)?.drawn as? DrawnScreen.Tool
+
 /** A screen to watch or try waits for it to be done, except one they already went past. */
 fun LessonPlayerState.waitsForDrawing(step: LessonStep): Boolean {
-    val screen = step.drawnPlay ?: return false
     val work = drawnWork[step.id]
+    if (step.shownTool != null) return step.id !in passed && work == null
+    val screen = step.drawnPlay ?: return false
     return step.id !in passed && (work == null || !work.isTried || !screen.isDoneAt(work.place))
 }
 

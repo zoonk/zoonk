@@ -43,6 +43,8 @@ import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.LocalShowsHand
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ReportWork
+import com.zoonk.android.feature.activities.ShownResult
+import com.zoonk.android.feature.activities.SkipShown
 import com.zoonk.android.feature.activities.ToolResult
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.feature.activities.rememberMissSound
@@ -154,6 +156,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val practice by rememberUpdatedState(LocalPracticeHelp.current)
     val missSound by rememberUpdatedState(rememberMissSound())
     val currentHints by rememberUpdatedState(hints)
+    val wasShown = props.shown?.isDone == true
     val shownRun = run.takeUnless { revealed || (editorRun.isStale && !isPrinting) }
 
     fun show(
@@ -254,7 +257,8 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         if (input.isNotEmpty()) ProgramInput(input)
         if (isExploring) SandboxRunButton(hasRun = run != null, isRunning, canRun = limit == null, onRun = { runProgram() }, retry)
         ProgramScreen(
-            lines = screenLines(expected, shownRun?.output),
+            // What the learner already watched it print is there before it runs again.
+            lines = screenLines(expected, shownRun?.output ?: fields.expectedOutput.takeIf { wasShown && !isRunning }),
             isGoal = expected != null,
             isJudged = settled != null,
             isPrinting = isPrinting,
@@ -267,9 +271,13 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     }
 
     if (props.phase == ActivityPhase.Answering) {
-        BarResult(words?.takeIf { !props.preview })
         // Watching goes on once it ran, or where it can't run now: only the work needs it to.
-        val isOver = props.preview && (settled != null || limit != null || problem != null)
+        val cannotRun = limit != null || problem != null
+        val isOver = props.preview && (settled != null || cannotRun || (wasShown && !isRunning))
+        if (!props.preview) BarResult(words)
+        if (isOver && props.shown != null) {
+            if (cannotRun) SkipShown(props.shown) else ShownResult(props.shown, word = null) { runProgram() }
+        }
         if (!isOver && limit?.hasWayOn != true) SandboxRunAction(isRunning, canRun = limit == null, onRun = { runProgram() }, retry)
     }
     if (!props.preview) {
@@ -449,7 +457,7 @@ private fun ProgramEditor(
                     )
                     // Over the end of the first line to change, which is where the caret goes.
                     if (canEdit && LocalShowsHand.current && number == editors.keys.first()) {
-                        ToolHand(Modifier.align(Alignment.CenterVertically).offset(x = HAND_FROM_END))
+                        ToolHand(Modifier.align(Alignment.CenterVertically).offset(x = HAND_FROM_END, y = HAND_UP))
                     }
                 }
             }
@@ -458,6 +466,9 @@ private fun ProgramEditor(
 }
 
 private val HAND_FROM_END = (-44).dp
+
+/** High enough that the hand of a program one line long isn't cut by its box. */
+private val HAND_UP = (-10).dp
 
 /** Why a run stopped before its end. Null for one that finished. */
 @Composable

@@ -38,6 +38,8 @@ import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalButtonSize
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.labelCased
 import com.zoonk.android.ui.richtext.RichText
 
 /** The tool's own action while the screen waits for something other than Check: a program to run, a sound to hear. */
@@ -65,8 +67,8 @@ data class ToolResult(
 /** What the tool on screen puts in the screen's bar. */
 @Stable
 class ToolBar {
-    /** The screen this bar speaks for: until the tool on it is there, nobody knows whether the action is the tool's or the lesson's. */
-    var screen by mutableStateOf<Any?>(null)
+    /** Whether the screen's tool is there: until then, nobody knows whether the action is the tool's or the lesson's. */
+    var isReady by mutableStateOf(false)
 
     var action by mutableStateOf<ToolAction?>(null)
         internal set
@@ -142,11 +144,29 @@ fun ToolButton(
     ) { Text(action.label) }
 }
 
+/** A tool that can't do its thing now doesn't keep the learner on the screen. */
+@Composable
+internal fun SkipShown(shown: ShownWords) = LaunchedEffect(Unit) { shown.onDone() }
+
+/** What the bar says once a tool has done its thing by itself: the lesson's words, or the tool's own. */
+@Composable
+internal fun ShownResult(
+    shown: ShownWords?,
+    word: String?,
+    line: AnnotatedString? = null,
+    isReplaying: Boolean = false,
+    replay: () -> Unit,
+) {
+    // It's on the screen only once the tool has finished.
+    LaunchedEffect(Unit) { shown?.onDone?.invoke() }
+    BarResult(ToolResult(shown?.word ?: word, shown?.line?.let(::AnnotatedString) ?: line, FeedbackTone.Neutral, replay, isReplaying))
+}
+
 /** What came out, and why, with a way to see it again at the end of its line. */
 @Composable
 fun ToolVerdict(result: ToolResult) {
     VerdictBar(result.tone, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        VerdictHeader(result.word ?: stringResource(R.string.player_verdict_incorrect)) {
+        VerdictHeader(result.word?.labelCased(currentLocale()) ?: stringResource(R.string.player_verdict_incorrect)) {
             result.replay?.let { SeeAgain(enabled = !result.isReplaying, it) }
         }
         result.line?.takeIf { it.isNotBlank() }?.let { line ->

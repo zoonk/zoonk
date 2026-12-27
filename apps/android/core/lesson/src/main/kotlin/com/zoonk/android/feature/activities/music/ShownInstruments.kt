@@ -19,10 +19,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
-import com.zoonk.android.feature.activities.BarResult
-import com.zoonk.android.feature.activities.ToolResult
+import com.zoonk.android.feature.activities.ShownResult
 import com.zoonk.android.feature.player.steps.StepMenuOption
-import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.reservesRoom
 
 private const val PIANO_SHOW_GAP = 0.45
@@ -51,7 +49,7 @@ internal fun ShownPiano(
     val lit =
         when {
             heard.isPlaying -> pitches.take(heard.count)
-            props.preview && !heard.isDone -> emptyList()
+            props.preview && !heard.isDone && props.shown?.isDone != true -> emptyList()
             else -> pitches
         }
 
@@ -136,17 +134,15 @@ private fun ShownSound(
             MusicSoundButton(stringResource(R.string.activities_music_play_sound), listen)
         }
 
-        props.preview && heard.isDone -> {
+        props.preview && (heard.isDone || (props.shown?.isDone == true && !heard.isPlaying)) -> {
             val name = sound.nameOf(pitches, labels)
             val notes = sound.listNotes(pitches, labels)
-            BarResult(
-                ToolResult(
-                    name?.replaceFirstChar { it.uppercase() },
-                    notes?.takeIf { it != name }?.let(::AnnotatedString),
-                    FeedbackTone.Neutral,
-                    replay = listen,
-                    isReplaying = heard.isPlaying,
-                ),
+            ShownResult(
+                props.shown,
+                name,
+                notes?.takeIf { it != name }?.let(::AnnotatedString),
+                isReplaying = heard.isPlaying,
+                replay = listen,
             )
         }
 

@@ -350,7 +350,7 @@ internal fun GuessHookView(
         chip = {
             if (part.showsScreen) {
                 Column(verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING)) {
-                    if (marking != null) IdeaStrip(marking.map, step.marks)
+                    IdeaStrip(marking, step.marks)
                     Eyebrow(stringResource(R.string.player_guess_chip), icon = R.drawable.ic_casino)
                 }
             }
@@ -424,6 +424,8 @@ private fun HookScene(
 internal fun ExplanationView(
     step: LessonStep,
     content: StepContent.Explanation,
+    /** The learner already watched the tool this screen shows at work. */
+    wasShown: Boolean,
     actions: StepActions,
     navigator: AppNavigator,
     part: StepPart,
@@ -434,12 +436,12 @@ internal fun ExplanationView(
     val drawing = remember(applied) { applied?.let { lessonDrawing(it.content) } }
     val screen = content.drawn
     if (screen != null && drawing == null) {
-        DrawnExplanationView(step, explanation.title, screen, part, marking)
+        DrawnExplanationView(step, explanation.title, screen, part, marking, wasShown, actions, navigator)
         return
     }
 
     ReadScene {
-        if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
+        if (part.showsScreen) IdeaStrip(marking, step.marks)
         if (part.showsTurn) {
             if (drawing != null && applied != null) {
                 key(applied.changeId) { LessonFigure(drawing, applied.changeId.toString(), navigator) }
@@ -531,7 +533,7 @@ internal fun WorkedExampleView(
     // above the button that shows the next one.
     ReadScene {
         if (part.showsScreen) {
-            if (marking != null) IdeaStrip(marking.map, step.marks)
+            IdeaStrip(marking, step.marks)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Eyebrow(stringResource(R.string.player_worked_example), icon = R.drawable.ic_format_list_numbered)
                 worked.title?.let { QuestionText(it) }
@@ -610,7 +612,7 @@ internal fun CheckView(
     val check = content.content
 
     QuestionScene {
-        if (part.showsScreen && marking != null) screen.step?.let { IdeaStrip(marking.map, it.marks) }
+        if (part.showsScreen) screen.step?.let { IdeaStrip(marking, it.marks) }
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 screen.step?.let { StepPicture(it, PictureFrame.Question) }
@@ -702,7 +704,7 @@ internal fun TypedAnswerView(
     val text = (answer as? LessonAnswer.Typed)?.text.orEmpty()
 
     QuestionScene {
-        if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
+        if (part.showsScreen) IdeaStrip(marking, step.marks)
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (inOwnWords) Eyebrow(stringResource(R.string.player_in_your_own_words), icon = R.drawable.ic_edit)

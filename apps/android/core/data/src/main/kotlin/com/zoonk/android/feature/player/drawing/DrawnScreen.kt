@@ -1,10 +1,12 @@
 package com.zoonk.android.feature.player.drawing
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.player.model.ExploredActivity
 import com.zoonk.api.models.DrawingMove
 import com.zoonk.api.models.DrawnBoard
 import com.zoonk.api.models.DrawnExplanation
 import com.zoonk.api.models.DrawnExplanationStill
+import com.zoonk.api.models.DrawnExplanationTool
 import com.zoonk.api.models.DrawnExplanationTry
 import com.zoonk.api.models.DrawnExplanationTryOther
 import com.zoonk.api.models.DrawnExplanationWatch
@@ -40,6 +42,12 @@ sealed interface DrawnScreen {
     data class Still(
         val drawing: Drawing,
         val content: DrawnExplanationStill,
+    ) : DrawnScreen
+
+    /** A real tool at work: it does its thing by itself, once, and only then says why. */
+    data class Tool(
+        val content: DrawnExplanationTool,
+        val tool: ExploredActivity,
     ) : DrawnScreen
 
     /** Something happens on it, which the lesson waits for. */
@@ -102,8 +110,15 @@ data class DrawnEndings(
 
 private fun Drawing?.named(id: UUID): Drawing? = this?.takeIf { it.id == id }
 
-/** Null for a kind of screen this build can't play, whose own words then show as any explanation's do. */
-fun DrawnExplanation.toScreen(drawing: Drawing?): DrawnScreen? =
+/**
+ * Null for a kind of screen this build can't play, whose own words then show as any explanation's do. [icons] are the lesson's, and
+ * [tool] the one the screen shows at work.
+ */
+fun DrawnExplanation.toScreen(
+    drawing: Drawing?,
+    icons: Map<String, LessonIcon?> = drawing?.icons.orEmpty(),
+    tool: ExploredActivity? = null,
+): DrawnScreen? =
     when (this) {
         is DrawnExplanation.DrawnExplanationStillValue -> {
             drawing.named(value.drawing)?.let { DrawnScreen.Still(it, value) }
@@ -118,7 +133,11 @@ fun DrawnExplanation.toScreen(drawing: Drawing?): DrawnScreen? =
         }
 
         is DrawnExplanation.DrawnExplanationUsesValue -> {
-            DrawnScreen.Uses(value.text, value.rows.map { NamedIcon(drawing?.icons?.get(it.icon), it.name, it.does) })
+            DrawnScreen.Uses(value.text, value.rows.map { NamedIcon(icons[it.icon], it.name, it.does) })
+        }
+
+        is DrawnExplanation.DrawnExplanationToolValue -> {
+            tool?.let { DrawnScreen.Tool(value, it) }
         }
 
         is DrawnExplanation.DrawnExplanationUnknownValue -> {
@@ -128,10 +147,10 @@ fun DrawnExplanation.toScreen(drawing: Drawing?): DrawnScreen? =
 
 fun DrawnOpening.toTitle(
     title: String,
-    drawing: Drawing?,
+    icons: Map<String, LessonIcon?>,
 ): DrawnTitle? =
     takeIf { kind == DrawnOpening.Kind.PICTURES }?.let {
-        DrawnTitle(title, pictures.map { NamedIcon(drawing?.icons?.get(it.icon), it.label) })
+        DrawnTitle(title, pictures.map { NamedIcon(icons[it.icon], it.label) })
     }
 
 fun DrawnBoard.toEndings(drawing: Drawing?): DrawnEndings? =

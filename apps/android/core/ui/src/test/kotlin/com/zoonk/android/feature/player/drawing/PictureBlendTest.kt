@@ -104,7 +104,7 @@ class PictureBlendTest {
         val run = words("a", "words").copy(left = 10f, baseline = 20f)
 
         assertTrue(run.showsIn(part, scale = 1f))
-        assertEquals(false, run.showsIn(part, scale = 0.75f))
+        assertEquals(false, run.showsIn(part, scale = 0.7f))
         assertEquals(false, run.copy(left = 70f).showsIn(part, scale = 1f))
         assertEquals(false, run.copy(detail = true).showsIn(part, scale = 1f))
     }

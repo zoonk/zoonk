@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -35,7 +36,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityPhase
+import com.zoonk.android.feature.activities.ActivityProps
+import com.zoonk.android.feature.activities.LocalIsWatched
 import com.zoonk.android.feature.activities.SeeAgain
+import com.zoonk.android.feature.activities.ShownWords
 import com.zoonk.android.feature.activities.activityCanvasColor
 import com.zoonk.android.feature.player.drawing.DrawingBoard
 import com.zoonk.android.feature.player.drawing.DrawingShow
@@ -50,6 +55,7 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.save
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.spokenItemLine
+import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -125,15 +131,6 @@ private fun DrawnPicture(
     ) { content() }
 }
 
-/** Where the lesson is, on a window tall enough to keep the drawing and its words first. */
-@Composable
-internal fun DrawnStrip(
-    step: LessonStep,
-    marking: LessonMarking?,
-) {
-    if (marking != null && windowHeight() >= STRIP_HEIGHT) IdeaStrip(marking.map, step.marks)
-}
-
 @Composable
 internal fun DrawnTitleView(
     title: DrawnTitle,
@@ -194,21 +191,34 @@ internal fun DrawnExplanationView(
     screen: DrawnScreen,
     part: StepPart,
     marking: LessonMarking?,
+    wasShown: Boolean,
+    actions: StepActions,
+    navigator: AppNavigator,
 ) {
     when (screen) {
         is DrawnScreen.Uses -> {
             ReadScene {
                 if (part.showsScreen) {
-                    DrawnStrip(step, marking)
+                    IdeaStrip(marking, step.marks)
                     TeachingText(title, screen.text, marks = null, marksTerms = true)
                 }
                 if (part.showsTurn) UseRows(screen.rows)
             }
         }
 
+        is DrawnScreen.Tool -> {
+            ReadScene {
+                if (part.showsScreen) {
+                    IdeaStrip(marking, step.marks)
+                    TeachingText(title, screen.content.text, marks = step.marks, marksTerms = true)
+                }
+                if (part.showsTurn) ShownTool(step, screen, wasShown, actions, navigator)
+            }
+        }
+
         is DrawnScreen.Still -> {
             ReadScene {
-                if (part.showsScreen) DrawnStrip(step, marking)
+                if (part.showsScreen) IdeaStrip(marking, step.marks)
                 if (part.showsTurn) {
                     DrawnPicture {
                         val show = DrawingShow(screen.content.place.toInt())
@@ -228,7 +238,7 @@ internal fun DrawnExplanationView(
 
         is DrawnScreen.Watch -> {
             ReadScene {
-                if (part.showsScreen) DrawnStrip(step, marking)
+                if (part.showsScreen) IdeaStrip(marking, step.marks)
                 if (part.showsTurn) PlayedDrawing(screen, name = spokenItemLine(title ?: screen.content.text))
                 if (part.showsScreen) TeachingText(title, screen.content.text, marks = null, marksTerms = true)
             }
@@ -243,10 +253,46 @@ internal fun DrawnExplanationView(
                     DrawnRoom.Roomy -> 20.dp
                 }
             QuestionScene(spacing) {
-                if (part.showsScreen) DrawnStrip(step, marking)
+                if (part.showsScreen) IdeaStrip(marking, step.marks)
                 if (part.showsTurn) PlayedDrawing(screen, name = spokenItemLine(screen.content.ask))
                 if (part.showsScreen) DrawnTask(screen.content.ask, screen.content.text, room)
             }
+        }
+    }
+}
+
+/** They read what's about to happen, press, and the tool does it. Why comes only once it's over. */
+@Composable
+private fun ShownTool(
+    step: LessonStep,
+    screen: DrawnScreen.Tool,
+    wasShown: Boolean,
+    actions: StepActions,
+    navigator: AppNavigator,
+) {
+    val renderer = screen.tool.frame.renderer ?: return
+    val shown = ShownWords(wasShown, screen.content.word, screen.content.after) { actions.finishShown(step.id) }
+
+    ActivityPanelNote(screen.tool.frame) {
+        CompositionLocalProvider(LocalIsWatched provides true) {
+            renderer.canvas(
+                ActivityProps(
+                    screen.tool.content,
+                    answer = null,
+                    expected = null,
+                    isCorrect = null,
+                    phase = ActivityPhase.Answering,
+                    isLocked = true,
+                    onAnswerChange = {},
+                    cantListen = actions.cantListen,
+                    preview = true,
+                    shown = shown,
+                    stepId = step.id,
+                    navigator = navigator,
+                    codeLanguage = screen.tool.codeLanguage,
+                    score = screen.tool.score,
+                ),
+            )
         }
     }
 }
@@ -362,7 +408,6 @@ fun EndingsVerdict(result: StepResult) {
 
 private val TIGHT_HEIGHT = 656.dp
 private val SNUG_HEIGHT = 736.dp
-private val STRIP_HEIGHT = 800.dp
 private val NARROW_WIDTH = 376.dp
 private val DOTS_FADE = 12.dp
 private val TITLE_ICON = 64.dp

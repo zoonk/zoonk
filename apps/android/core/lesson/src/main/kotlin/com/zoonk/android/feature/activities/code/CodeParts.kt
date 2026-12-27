@@ -226,11 +226,11 @@ internal fun CodeEditor(
     state: TextFieldState,
     scanner: CodeScanner,
     label: String,
-    placeholder: String,
-    focusRequester: FocusRequester,
     onSubmit: () -> Unit,
     readOnly: Boolean,
     modifier: Modifier = Modifier,
+    placeholder: String = "",
+    focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.zoonkType.code.copy(color = colors.onSurface)

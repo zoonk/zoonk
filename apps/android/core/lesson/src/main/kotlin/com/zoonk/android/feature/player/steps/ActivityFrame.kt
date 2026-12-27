@@ -568,7 +568,7 @@ internal fun ExploredActivityCanvas(
 }
 
 @Composable
-private fun ActivityPanelNote(
+internal fun ActivityPanelNote(
     frame: ActivityFrame,
     content: @Composable () -> Unit,
 ) {

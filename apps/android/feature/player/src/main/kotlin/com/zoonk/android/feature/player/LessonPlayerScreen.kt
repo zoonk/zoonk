@@ -114,6 +114,7 @@ import com.zoonk.android.feature.player.drawing.LocalDrawnPlay
 import com.zoonk.android.feature.player.drawing.rememberDrawnPlay
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
+import com.zoonk.android.feature.player.engine.DrawnWork
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonNotice
 import com.zoonk.android.feature.player.engine.LessonPhase
@@ -134,6 +135,7 @@ import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.engine.shownStep
+import com.zoonk.android.feature.player.engine.shownTool
 import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.PromptAudio
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
@@ -344,6 +346,8 @@ fun LessonPlayer(
 
                 override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
 
+                override fun finishShown(stepId: String) = viewModel.dispatch(LessonAction.DrawnWorked(stepId, DrawnWork(place = 0)))
+
                 override fun replay() = viewModel.dispatch(LessonAction.TryAgain)
 
                 override fun select(answer: LessonAnswer?) {
@@ -401,8 +405,8 @@ fun LessonPlayer(
         }
     val primaryFocus = remember { FocusRequester() }
     val barKeys = remember { TaskBarKeys() }
-    val toolBar = remember { ToolBar() }
-    val toolScreen = state?.let { it.currentStep?.id to it.bridge }
+    // One for each screen, so a screen never reads what the tool before it said as its own.
+    val toolBar = remember(state?.currentStep?.id, state?.bridge) { ToolBar() }
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
     // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
     val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
@@ -657,7 +661,7 @@ fun LessonPlayer(
                                     primaryFocus,
                                     drawnPlay = drawnPlay.value,
                                     toolBar = toolBar,
-                                    waitsForTool = screen.step?.hasTool == true && toolBar.screen != toolScreen,
+                                    waitsForTool = screen.step?.hasTool == true && !toolBar.isReady,
                                     onBack = { viewModel.dispatch(LessonAction.GoBack) },
                                     ask = askButton,
                                 )
@@ -731,7 +735,7 @@ fun LessonPlayer(
                         LocalStepMenuItem provides stepMenuItem,
                         LocalVisibleAnswer provides visibleAnswer,
                     ) {
-                        SideEffect { toolBar.screen = toolScreen }
+                        SideEffect { toolBar.isReady = true }
                         Content(
                             state,
                             screen,
@@ -1308,7 +1312,7 @@ private fun ActionBar(
 private val LessonStep.triesAgain: Boolean
     get() = practice != null && (content as? StepContent.Activity)?.let { !it.frame.isHandsOn || it.frame.template in DONE_AGAIN } == true
 
-private val LessonStep.hasTool: Boolean get() = (content as? StepContent.Activity)?.frame?.isHandsOn == true
+private val LessonStep.hasTool: Boolean get() = shownTool != null || (content as? StepContent.Activity)?.frame?.isHandsOn == true
 
 private val DONE_AGAIN = setOf("shortWriting", "sketch", "speak")
 

@@ -141,7 +141,7 @@ internal fun EndingsView(
 
     QuestionScene(if (room == DrawnRoom.Tight) 12.dp else 20.dp) {
         if (part.showsScreen) {
-            DrawnStrip(step, marking)
+            IdeaStrip(marking, step.marks)
             DrawnTask((asked ?: things.last()).ask, content.frame.prompt.takeUnless { prompt -> things.any { it.ask == prompt } }, room)
         }
         if (part.showsTurn) {

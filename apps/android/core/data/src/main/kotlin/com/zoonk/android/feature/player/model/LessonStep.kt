@@ -106,6 +106,8 @@ sealed interface StepContent {
         val codeLanguage: CodeLanguageDescriptor? = null,
         val score: PlayScore? = null,
         val drawn: DrawnEndings? = null,
+        /** A screen of the lesson's own already has this tool do its thing for the learner to watch. */
+        val isShownByLesson: Boolean = false,
     ) : StepContent {
         override val kind get() = StepKind.Activity
     }

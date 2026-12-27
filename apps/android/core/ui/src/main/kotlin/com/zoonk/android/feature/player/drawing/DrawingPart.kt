@@ -70,5 +70,5 @@ internal fun DrawnShape.showsIn(
     }
 
 private const val HALF = 0.5f
-private const val LEAST_WORDS = 11f
+private const val LEAST_WORDS = 10f
 private const val CAPITALS = 0.75f

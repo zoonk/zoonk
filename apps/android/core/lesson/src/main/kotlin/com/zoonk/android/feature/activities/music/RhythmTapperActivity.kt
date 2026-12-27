@@ -79,11 +79,11 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.BarAction
 import com.zoonk.android.feature.activities.BarResult
 import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.ShownResult
 import com.zoonk.android.feature.activities.ToolResult
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
@@ -138,11 +138,9 @@ private fun ShownRhythm(props: ActivityProps) {
         RhythmGrid(fields, rounds = 1, run.position, hits = null)
         MusicSoundNote(audio)
     }
-    if (hasHeard && !isListening) {
+    if ((hasHeard || props.shown?.isDone == true) && !isListening) {
         val taps = fields.hitSteps.size
-        BarResult(
-            ToolResult(pluralStringResource(R.plurals.activities_music_taps, taps, taps), tone = FeedbackTone.Neutral, replay = listen),
-        )
+        ShownResult(props.shown, pluralStringResource(R.plurals.activities_music_taps, taps, taps), replay = listen)
     } else {
         ListenAction(busy = isListening, onPress = listen)
     }

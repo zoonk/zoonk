@@ -17,10 +17,8 @@ import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.BarResult
 import com.zoonk.android.feature.activities.PracticeTool
-import com.zoonk.android.feature.activities.ToolResult
-import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.android.feature.activities.ShownResult
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentNotationPlayerValue as NotationPlayerContent
@@ -73,8 +71,8 @@ private fun NotationPlayerActivity(props: ActivityProps) {
         MusicSoundNote(audio)
     }
     when {
-        props.preview && hasPlayed && !playback.isPlaying -> {
-            BarResult(ToolResult(title, tune.composer?.let(::AnnotatedString), FeedbackTone.Neutral, replay = play))
+        props.preview && (hasPlayed || props.shown?.isDone == true) && !playback.isPlaying -> {
+            ShownResult(props.shown, title, tune.composer?.let(::AnnotatedString), replay = play)
         }
 
         props.preview && tune.hasMusic -> {

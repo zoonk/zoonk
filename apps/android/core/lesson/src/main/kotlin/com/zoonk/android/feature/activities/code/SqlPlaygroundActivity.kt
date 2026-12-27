@@ -59,8 +59,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
@@ -74,6 +76,8 @@ import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.LocalShowsHand
 import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.ShownResult
+import com.zoonk.android.feature.activities.SkipShown
 import com.zoonk.android.feature.activities.ToolResult
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.feature.activities.rememberMissSound
@@ -112,7 +116,7 @@ private typealias SqlExpected = PlayableLibraryStepActivityContentSqlPlaygroundF
 val sqlPlaygroundRenderer =
     ActivityRenderer(
         practice = PracticeTool(sandbox = true, saysMiss = true),
-        canvas = { SqlPlaygroundActivity(it) },
+        canvas = { if (it.preview) ShownQuery(it) else WrittenQuery(it) },
         explain = ActivityExplain({ !it.isCorrect }) { SqlPlaygroundExplain(it) },
     )
 
@@ -125,9 +129,60 @@ private enum class RowState { Plain, Extra, Missing }
 
 private val RunSaver = jsonSaver(sandboxJson, QueryRun.serializer())
 
+/** Main's `ShownQuery`: a finished query that runs in front of the learner, on the tables it asks. */
+@Composable
+private fun ShownQuery(props: ActivityProps) {
+    val fields = (props.content as SqlPlaygroundContent).value.fields
+    val sandbox = LocalCodeSandbox.current
+    val runtime = rememberSandboxRuntime(sandbox, SandboxLanguage.Sql)
+    val scope = rememberCoroutineScope()
+    var isRunning by remember { mutableStateOf(false) }
+    var run by rememberSaveable(stateSaver = RunSaver) {
+        mutableStateOf(
+            if (props.shown?.isDone ==
+                true
+            ) {
+                QueryRun.Done(QueryResult(fields.expected.columns, fields.expected.cells))
+            } else {
+                null
+            },
+        )
+    }
+    val result = (run as? QueryRun.Done)?.result?.takeUnless { isRunning }
+    val cannotRun = runtime.status == SandboxRuntimeStatus.Failed || (run != null && run !is QueryRun.Done && !isRunning)
+    val runQuery: () -> Unit = {
+        if (!isRunning) {
+            isRunning = true
+            scope.launch {
+                run = sandbox.runQuery(fields.solution, fields.tables)
+                isRunning = false
+            }
+        }
+    }
+
+    ActivityCanvas {
+        SqlTables(fields.tables)
+        CodeEditor(
+            state = rememberTextFieldState(fields.solution),
+            scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
+            label = stringResource(R.string.activities_code_query),
+            onSubmit = {},
+            readOnly = true,
+        )
+        if (result != null) SqlResult(result, expected = null, Modifier.revealWhenShown(result, withBar = true))
+        if (cannotRun) RunFailure(AnnotatedString(runtimeFailed(SandboxLanguage.Sql.displayName).text), mine = false)
+    }
+    if (cannotRun) props.shown?.let { SkipShown(it) }
+    if (result != null) {
+        ShownResult(props.shown, word = null, replay = runQuery)
+    } else if (!cannotRun) {
+        SandboxRunAction(isRunning, canRun = true, onRun = runQuery)
+    }
+}
+
 /** Main's SQL playground: tables to ask, a query to write, and what the database answers. The right rows check themselves. */
 @Composable
-private fun SqlPlaygroundActivity(props: ActivityProps) {
+private fun WrittenQuery(props: ActivityProps) {
     val content = (props.content as SqlPlaygroundContent).value
     val fields = content.fields
     val sandbox = LocalCodeSandbox.current
@@ -197,7 +252,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val failure = shown?.let { failureText(it) }
 
     ActivityCanvas {
-        fields.tables.forEach { SqlTableViewer(it) }
+        SqlTables(fields.tables)
 
         // An answer saved before queries were kept has only its rows to show.
         if (opensToAnswer || query.text.isNotEmpty() || revealed) {
@@ -362,7 +417,7 @@ private fun ExpectedSqlResult(
 private fun failureText(run: QueryRun): AnnotatedString? =
     when (run) {
         is QueryRun.Error -> {
-            runText(run.message)
+            queryError(run.message)
         }
 
         QueryRun.Timeout -> {
@@ -383,9 +438,69 @@ private fun failureText(run: QueryRun): AnnotatedString? =
         }
     }
 
+/** SQLite's own words for what a first query gets wrong. */
+private val NO_COLUMN = Regex("^no such column: (.+)$")
+private val NO_TABLE = Regex("^no such table: (.+)$")
+private val SYNTAX = Regex("^near \"([^\"]+)\": syntax error$")
+
+/** Main's `useQueryError`: why a query didn't run, in the learner's language when it's a mistake a beginner makes. */
+@Composable
+private fun queryError(message: String): AnnotatedString {
+    fun named(pattern: Regex) = pattern.find(message)?.groupValues?.get(1)
+    named(NO_COLUMN)?.let { return AnnotatedString(stringResource(R.string.activities_code_query_no_column, it)) }
+    named(NO_TABLE)?.let { return AnnotatedString(stringResource(R.string.activities_code_query_no_table, it)) }
+    named(SYNTAX)?.let { return AnnotatedString(stringResource(R.string.activities_code_query_syntax, it)) }
+    return runText(message)
+}
+
+/** Main's `SqlTables`: tables narrow enough to share a row do, so the query under them starts on a phone's screen. */
+@Composable
+private fun SqlTables(tables: List<SqlTable>) {
+    val padding = if (tables.size > 1) SHARED_CELL_PADDING else CELL_PADDING
+    val natural =
+        tables.map { table -> columnWidths(table.columns.map { it.name }, table.texts(), padding).fold(0.dp) { sum, width -> sum + width } }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val rows = mutableListOf<MutableList<Int>>()
+        tables.indices.forEach { index ->
+            val row =
+                rows.lastOrNull()?.takeIf { row ->
+                    row.sumOf { (natural[it] + TABLE_GAP).value.toDouble() } + natural[index].value <=
+                        maxWidth.value
+                }
+            (row ?: mutableListOf<Int>().also(rows::add)) += index
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(TABLE_GAP)) {
+            rows.forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(TABLE_GAP)) {
+                    row.forEach { index ->
+                        SqlTableViewer(
+                            tables[index],
+                            padding,
+                            if (row.size ==
+                                1
+                            ) {
+                                Modifier.fillMaxWidth()
+                            } else {
+                                Modifier.weight(natural[index].value)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val TABLE_GAP = 8.dp
+private val SHARED_CELL_PADDING = 10.dp
+
 /** A table the learner asks things of. A long one folds, so the query stays on the screen. */
 @Composable
-private fun SqlTableViewer(table: SqlTable) {
+private fun SqlTableViewer(
+    table: SqlTable,
+    padding: Dp,
+    modifier: Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val isLong = table.rows.size > OPEN_ROW_LIMIT
@@ -399,14 +514,13 @@ private fun SqlTableViewer(table: SqlTable) {
         }
 
     Column(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.outlineVariant, shape),
     ) {
         Row(
-            Modifier.fillMaxWidth().then(folds).padding(horizontal = CELL_PADDING, vertical = 8.dp),
+            Modifier.fillMaxWidth().then(folds).padding(horizontal = padding, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -434,6 +548,7 @@ private fun SqlTableViewer(table: SqlTable) {
                 columns = table.columns.map { it.name },
                 rows = table.rows.map { row -> row.map { it.primitive() } },
                 framed = false,
+                padding = padding,
             )
         }
     }
@@ -467,6 +582,41 @@ private fun cellText(
         }
     }
 
+@Composable
+private fun SqlRows.texts(): List<List<String>> {
+    val digits = List(maxOfOrNull { it.size } ?: 0) { columnDigits(it) }
+    return map { row -> row.mapIndexed { column, cell -> cellText(cell, digits.getOrNull(column)) } }
+}
+
+@Composable
+private fun SqlTable.texts() = rows.map { row -> row.map { it.primitive() } }.texts()
+
+/** Each column as wide as its widest cell or its name. */
+@Composable
+private fun columnWidths(
+    columns: List<String>,
+    texts: List<List<String>>,
+    padding: Dp,
+): List<Dp> {
+    val measurer = rememberTextMeasurer()
+    val body = sqlCellStyle()
+    val header = sqlHeaderStyle()
+    return with(LocalDensity.current) {
+        val constraints = Constraints(maxWidth = 480.dp.roundToPx())
+        columns.mapIndexed { column, name ->
+            val cells = texts.maxOfOrNull { measurer.measure(it.getOrElse(column) { "" }, body, constraints = constraints).size.width } ?: 0
+            maxOf(cells, measurer.measure(name, header, constraints = constraints).size.width).toDp() + padding * 2
+        }
+    }
+}
+
+/** Digits share one width, so a column of numbers lines up by place. */
+@Composable
+private fun sqlCellStyle() = MaterialTheme.typography.bodyMedium.withTabularFigures()
+
+@Composable
+private fun sqlHeaderStyle() = MaterialTheme.typography.labelSmall.copy(fontFamily = GeistMono)
+
 /** Main's `SqlRowsTable`: columns as wide as their widest cell, scrolling sideways when the table is wider than the screen. */
 @Composable
 private fun SqlRowsTable(
@@ -475,26 +625,15 @@ private fun SqlRowsTable(
     rows: SqlRows,
     rowStates: List<RowState>? = null,
     framed: Boolean = true,
+    padding: Dp = CELL_PADDING,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
-    // Digits share one width, so a column of numbers lines up by place.
-    val body = MaterialTheme.typography.bodyMedium.withTabularFigures()
-    val header = MaterialTheme.typography.labelSmall.copy(fontFamily = GeistMono)
+    val body = sqlCellStyle()
+    val header = sqlHeaderStyle()
     val digits = columns.indices.map { rows.columnDigits(it) }
-    val texts = rows.map { row -> row.mapIndexed { column, cell -> cellText(cell, digits.getOrNull(column)) } }
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val constraints = Constraints(maxWidth = with(density) { 480.dp.roundToPx() })
-    val naturalWidths =
-        columns.indices.map { column ->
-            val widest =
-                texts
-                    .maxOfOrNull { measurer.measure(it.getOrElse(column) { "" }, body, constraints = constraints).size.width }
-                    ?.coerceAtLeast(measurer.measure(columns[column], header, constraints = constraints).size.width)
-                    ?: measurer.measure(columns[column], header, constraints = constraints).size.width
-            with(density) { widest.toDp() } + CELL_PADDING * 2
-        }
+    val texts = rows.texts()
+    val naturalWidths = columnWidths(columns, texts, padding)
     val extra = stringResource(R.string.activities_code_row_extra)
     val missing = stringResource(R.string.activities_code_row_missing)
 
@@ -517,7 +656,7 @@ private fun SqlRowsTable(
                 columns.forEachIndexed { index, name ->
                     Text(
                         name,
-                        Modifier.width(widths[index]).padding(horizontal = CELL_PADDING, vertical = 6.dp),
+                        Modifier.width(widths[index]).padding(horizontal = padding, vertical = 6.dp),
                         color = colors.onSurfaceVariant,
                         textAlign = if (digits[index] != null) TextAlign.End else TextAlign.Start,
                         style = header,
@@ -548,8 +687,8 @@ private fun SqlRowsTable(
                         Text(
                             texts[index].getOrElse(column) { "" },
                             Modifier
-                                .width(widths.getOrElse(column) { CELL_PADDING * 2 })
-                                .padding(horizontal = CELL_PADDING, vertical = 8.dp),
+                                .width(widths.getOrElse(column) { padding * 2 })
+                                .padding(horizontal = padding, vertical = 8.dp),
                             color = if (cell is JsonNull) colors.onSurfaceVariant else colors.onSurface,
                             textAlign = if (isNumber) TextAlign.End else TextAlign.Start,
                             style = body.copy(fontStyle = if (cell is JsonNull) FontStyle.Italic else FontStyle.Normal),

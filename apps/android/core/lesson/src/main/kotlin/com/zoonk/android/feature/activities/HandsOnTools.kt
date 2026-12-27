@@ -49,6 +49,9 @@ private val HANDS_ON_TOOLS =
         "timeline",
     )
 
+/** A tune or a rhythm is another one on each try, so hearing the lesson's own isn't hearing it. */
+private val NEW_EACH_TIME = setOf("notationPlayer", "rhythmTapper")
+
 /** Each does something by itself: a program runs, a tune plays. */
 private val SHOWN_FIRST = setOf("codeRunner", "notationPlayer", "rhythmTapper")
 
@@ -60,12 +63,13 @@ val ActivityFrame.isHandsOn: Boolean get() = practice != null && template in HAN
 internal val ActivityFrame.checksItself: Boolean get() = template in SELF_CHECKING
 
 /**
- * Whether the learner first watches or hears the tool do something (a program run, a chord sound). With nothing to show, a screen
- * before the work would only say the same thing twice.
+ * Whether the learner first watches or hears the tool do something (a program run, a chord sound). With nothing to show, or once the
+ * lesson showed it, a screen before the work would only say the same thing twice.
  */
 val StepContent.Activity.isShownFirst: Boolean
     get() {
         if (!frame.isHandsOn) return frame.practice != null
+        if (isShownByLesson && frame.template !in NEW_EACH_TIME) return false
         return when (val tool = content) {
             is ChartReaderContent -> tool.value.fields.spans.size > 1
             is KeyboardFretboardContent -> tool.value.fields.byEar != true && tool.value.fields.start != null
