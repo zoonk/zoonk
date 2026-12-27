@@ -168,6 +168,8 @@ export function PatternTesterActivity({
     };
   }, [fields, pattern, showsAtOnce]);
 
+  const { fieldRef, insert } = useInsertSnippet({ onChange: setPattern, value: pattern });
+
   async function test() {
     if (!pattern.trim() || isTesting) {
       return;
@@ -176,6 +178,12 @@ export function PatternTesterActivity({
     setIsTesting(true);
     const next = await testPattern(fields, pattern);
     setIsTesting(false);
+
+    // What they've written since is another pattern, which nobody tested.
+    if (fieldRef.current?.value !== pattern) {
+      return;
+    }
+
     setTested(next);
 
     if (next.miss) {
@@ -188,7 +196,6 @@ export function PatternTesterActivity({
 
   const regexSnippets = useRegexSnippets();
   const formulaSnippets = useFormulaSnippets(fields);
-  const { fieldRef, insert } = useInsertSnippet({ onChange: setPattern, value: pattern });
   const kept = useKeptTyping({ value: pattern });
 
   const formulaAlternative = isSpreadsheetFormula(names)
