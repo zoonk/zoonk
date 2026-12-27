@@ -8264,9 +8264,9 @@ msgid "Got it"
 msgstr "Tamam"
 
 #: src/components/plan/not-written.tsx
-msgctxt "h1qd5h"
-msgid "Today tells you when it’s ready."
-msgstr "Hazır olunca Bugün sayfasında görürsünüz."
+msgctxt "Ev1V86"
+msgid "It takes a few minutes, and shows up here by itself."
+msgstr "Birkaç dakika sürer ve kendiliğinden burada görünür."
 
 #: src/components/plan/not-written.tsx
 msgctxt "b6kh3N"

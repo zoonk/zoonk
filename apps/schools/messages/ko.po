@@ -8264,9 +8264,9 @@ msgid "Got it"
 msgstr "확인"
 
 #: src/components/plan/not-written.tsx
-msgctxt "h1qd5h"
-msgid "Today tells you when it’s ready."
-msgstr "준비되면 ‘오늘’에서 알려 드려요."
+msgctxt "Ev1V86"
+msgid "It takes a few minutes, and shows up here by itself."
+msgstr "몇 분 걸려요. 다 되면 여기에 저절로 나타나요."
 
 #: src/components/plan/not-written.tsx
 msgctxt "b6kh3N"

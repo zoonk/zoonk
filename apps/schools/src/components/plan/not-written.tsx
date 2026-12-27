@@ -2,6 +2,7 @@
 
 import { useLookAgain } from "@/lib/use-look-again";
 import { type ItemWait } from "@zoonk/core/schools/library/library-contract";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
 
 /** `isWriting`: something for the class to write comes with it too. */
@@ -20,7 +21,7 @@ export function useWaitWords(): (
     switch (wait.kind) {
       case "writing":
         return {
-          more: t("Today tells you when it’s ready."),
+          more: t("It takes a few minutes, and shows up here by itself."),
           title: t({ description: "Zoonk is writing this class.", message: "Being written" }),
         };
       case "stopped":
@@ -65,7 +66,10 @@ export function NotWritten({ isWriting, wait }: { isWriting: boolean; wait: Item
 
   return (
     <div className="bg-muted/60 flex flex-col gap-1 rounded-2xl p-5" role="status">
-      <p className="text-base font-medium">{title}</p>
+      <p className="flex items-center gap-2.5 text-base font-medium">
+        {wait.kind === "writing" && <Spinner aria-hidden="true" className="size-4" />}
+        {title}
+      </p>
       <p className="text-muted-foreground text-sm leading-6">{more}</p>
     </div>
   );
