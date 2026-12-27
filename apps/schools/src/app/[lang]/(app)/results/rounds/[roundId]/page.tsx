@@ -1,5 +1,6 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { getTownPath } from "@/components/results/results-path";
 import { DraftRound } from "@/components/rounds/draft-round";
 import { GivenRound } from "@/components/rounds/given-round";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -7,6 +8,7 @@ import { getRoundPath } from "@/lib/rounds/round-paths";
 import { getRound } from "@zoonk/core/schools/rounds/get-round";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -45,6 +47,11 @@ async function Round({ params }: Props) {
 
   const page = readyOrMissing(answer) ?? notFound();
   const { progress, round } = page;
+
+  // From then on it's one of the town's results, beside the others.
+  if (progress && round.isOver && round.isTown) {
+    return redirect({ href: getTownPath({ source: roundId }), locale: await getAppLocale() });
+  }
 
   if (progress) {
     return <GivenRound back={back} page={{ ...page, progress }} />;

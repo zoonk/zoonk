@@ -1,10 +1,12 @@
 "use client";
 
+import { getClassWorkPath, getTestPath } from "@/lib/school-paths";
 import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -20,11 +22,19 @@ import { WrongKeys } from "./wrong-keys";
 
 type Progress = NonNullable<RoundPage["progress"]>;
 
-function ProgressRow({ row: { done, name, of } }: { row: Progress["rows"][number] }) {
-  const t = useExtracted();
+/** Where whoever leads a school reads what a class did. A town's office never opens one. */
+function getHref({ assignmentIds, id }: Progress["rows"][number]) {
+  const [only, ...more] = assignmentIds;
+  return only && (more.length > 0 ? getClassWorkPath(id) : getTestPath(only));
+}
 
-  return (
-    <ListRow>
+function ProgressRow({ row }: { row: Progress["rows"][number] }) {
+  const t = useExtracted();
+  const { done, name, of } = row;
+  const href = getHref(row);
+
+  const body = (
+    <>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
       </ListRowContent>
@@ -44,8 +54,10 @@ function ProgressRow({ row: { done, name, of } }: { row: Progress["rows"][number
           })}
         </span>
       </ListRowTrailing>
-    </ListRow>
+    </>
   );
+
+  return href ? <ListRowLink href={href}>{body}</ListRowLink> : <ListRow>{body}</ListRow>;
 }
 
 /** Classes that finished, of all that have it, then each school or class by name. Never how anyone did. */

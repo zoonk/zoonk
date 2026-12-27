@@ -29,10 +29,6 @@ type RoundSchool = {
 };
 
 export type SeededRound = {
-  /** The one it started from, which asked the same. */
-  before?: string;
-  /** A day in the middle of it. Today, or the last weeks of a year that ended, when it's left out. */
-  day?: string;
   gradeKeys: readonly string[];
   name: string;
   /** The town's, or the school's own. */
@@ -41,17 +37,14 @@ export type SeededRound = {
   title: string;
 };
 
-async function findDay({ day, schools }: Pick<SeededRound, "day" | "schools">): Promise<string> {
-  const today = day ?? toIsoDay(new Date());
-  const [first] = schools;
-  const key = first?.school.key ?? "";
-
-  const ends = await workInSchool(seededId(key, "school"), async ({ db }) => {
+/** Holidays take no test: after its schools' year ended there's nothing to give. */
+async function isYearOn({ school: { key } }: RoundSchool, day: string): Promise<boolean> {
+  const isOn = await workInSchool(seededId(key, "school"), async ({ db }) => {
     const { rules } = await readYear(db, seededId(key, "year"));
-    return addIsoDays({ day: rules.ends, days: -DAYS_LEFT });
+    return rules.starts <= day && day <= rules.ends;
   });
 
-  return ends && ends < today ? ends : today;
+  return isOn ?? false;
 }
 
 async function giveCopies(
@@ -104,27 +97,26 @@ async function giveCopies(
 
 /** One test many classes take, some of which sat it, and one that waits for its teacher to say how. */
 export async function seedRound(
-  { before, gradeKeys, name, office, schools, title, ...asked }: SeededRound,
+  { gradeKeys, name, office, schools, title }: SeededRound,
   { itemIds }: { itemIds: readonly string[] },
 ): Promise<void> {
+  const day = toIsoDay(new Date());
+  const isOn = await Promise.all(schools.map((school) => isYearOn(school, day)));
+
+  if (!isOn.every(Boolean)) {
+    return;
+  }
+
   const copied = await copyBankQuestions(itemIds);
-  const day = await findDay({ schools, ...asked });
   const now = new Date(parseIsoDay(day).getTime() + NOON * MS_PER_HOUR);
   const roundId = seededId(office.key, "round", name);
 
   await workInSchool(seededId(office.key, "school"), async ({ db }) => {
-    const beforeId = before ? seededId(office.key, "round", before) : null;
-
-    // The same question keeps its id from one round to the next.
-    const questions = copied.map(({ question }) => ({
-      ...question,
-      id: seededId(office.key, "round question", question.itemId ?? ""),
-    }));
+    const questions = copied.map(({ question }) => question);
 
     await db
       .insert(tables.testRounds)
       .values({
-        beforeId,
         createdAt: now,
         firstDay: parseIsoDay(addIsoDays({ day, days: -DAYS_SINCE })),
         givenAt: now,

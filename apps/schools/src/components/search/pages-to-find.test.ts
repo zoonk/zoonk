@@ -10,6 +10,7 @@ const NOT_LOOKED_FOR = new Set([
   "/catch-up",
   "/results/skill",
   "/results/square",
+  "/results/town",
   "/settings/grading/bring",
   "/settings/grading/curriculum",
   "/settings/year/next",

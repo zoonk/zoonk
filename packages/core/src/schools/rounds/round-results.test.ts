@@ -141,6 +141,7 @@ describe("what a town's test shows, and to whom", () => {
 
     expect(copies).toStrictEqual([
       {
+        assignmentId,
         classId: school.classId("6A"),
         isGiven: true,
         isIn: true,
@@ -157,7 +158,7 @@ describe("what a town's test shows, and to whom", () => {
       done: 1,
       hasStarted: true,
       of: 1,
-      rows: [{ done: 1, id: school.schoolId, name: "Riverside", of: 1 }],
+      rows: [{ assignmentIds: [], done: 1, id: school.schoolId, name: "Riverside", of: 1 }],
     });
   });
 

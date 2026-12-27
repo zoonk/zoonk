@@ -7,16 +7,19 @@ const PERCENT = 100;
 
 type Compared = { before: number | null; share: number | null };
 
-/** A group beside itself a term ago, in points: "+3". Empty when nothing can be said. */
+/** What a group moved since a term ago, in points. Null when nothing can be said. */
+export function getChange({ before, share }: Compared): number | null {
+  return before === null || share === null
+    ? null
+    : Math.round(share * PERCENT) - Math.round(before * PERCENT);
+}
+
+/** Points as "+3". Empty when nothing can be said. */
 export function useChangeText() {
   const format = useFormatter();
 
-  return ({ before, share }: Compared) =>
-    before === null || share === null
-      ? ""
-      : format.number(Math.round(share * PERCENT) - Math.round(before * PERCENT), {
-          signDisplay: "exceptZero",
-        });
+  return (change: number | null) =>
+    change === null ? "" : format.number(change, { signDisplay: "exceptZero" });
 }
 
 /** The same in words, for who hears the page. */
@@ -37,7 +40,7 @@ export function useShareWords() {
           message: "{share}, after {before}",
           values: {
             before: toShare(before),
-            share: `${toShare(share)} ${toChange({ before, share })}`,
+            share: `${toShare(share)} ${toChange(getChange({ before, share }))}`,
           },
         });
   };

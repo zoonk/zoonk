@@ -32,15 +32,18 @@ export function readRoundRules(rules: unknown): RoundRules {
   return roundRulesSchema.parse(rules);
 }
 
+/** `RoundTest.content`: what it asks. Each class gets versions of its own when its teacher gives it. */
+const roundContentSchema = z.object({ questions: testDraftSchema.shape.questions });
+
+export function readRoundQuestions(content: unknown): GivenQuestion[] {
+  return roundContentSchema.parse(content).questions;
+}
+
 export type ReadRoundTest = Omit<RoundTest, "content" | "rules"> & {
   questions: GivenQuestion[];
   rules: RoundRules;
 };
 
 export function parseRoundTest({ content, rules, ...row }: RoundTest): ReadRoundTest {
-  return {
-    ...row,
-    questions: testDraftSchema.parse(content).questions,
-    rules: readRoundRules(rules),
-  };
+  return { ...row, questions: readRoundQuestions(content), rules: readRoundRules(rules) };
 }

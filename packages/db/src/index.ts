@@ -89,6 +89,7 @@ export type {
   ProductRelease,
   PronunciationReview,
   ReadingText,
+  ResultTally,
   School,
   RoundTest,
   SchoolAgreement,

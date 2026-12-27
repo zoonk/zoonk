@@ -26,7 +26,14 @@ export function listClassesOf(
   );
 }
 
-export type Progress = { done: number; id: string; name: string; of: number };
+export type Progress = {
+  /** The class's tests, for a school that made it. Empty for a town, which never opens one. */
+  assignmentIds: string[];
+  done: number;
+  id: string;
+  name: string;
+  of: number;
+};
 
 /**
  * How far a round is: classes that finished every test of it, of all that have one, in each school of a town, and in
@@ -58,10 +65,15 @@ export function readProgress({
     ? rooms.schools.flatMap(({ id, name }) => {
         const own = each.filter(({ schoolId }) => schoolId === id);
         const done = own.filter((one) => isDone(one)).length;
-        return own.length > 0 ? [{ done, id, name, of: own.length }] : [];
+        return own.length > 0 ? [{ assignmentIds: [], done, id, name, of: own.length }] : [];
       })
     : each
-        .map(({ schoolId: _school, ...one }) => one)
+        .map(({ schoolId: _school, ...one }) => ({
+          ...one,
+          assignmentIds: copies.flatMap(({ assignmentId, classId }) =>
+            classId === one.id ? [assignmentId] : [],
+          ),
+        }))
         .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
   return {

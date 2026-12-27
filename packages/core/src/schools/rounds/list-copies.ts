@@ -7,6 +7,7 @@ import { readTestRules } from "../tests/test-rules";
 const copiesSchema = z.object({
   copies: z.array(
     z.object({
+      assignmentId: z.string(),
       classId: z.string(),
       /** Its teacher picked how and when. */
       isGiven: z.boolean(),
@@ -42,7 +43,7 @@ export const listRoundCopies = defineSchoolList({
   output: copiesSchema,
   run: async ({ now, reach }, { roundId }) => {
     const rows = await reach.assignments.findMany({
-      columns: { classId: true, givenById: true, roundTestId: true, rules: true, schoolId: true },
+      columns: { classId: true, givenById: true, id: true, roundTestId: true, rules: true, schoolId: true },
       extras: { done: (row) => COUNTS.done(row, { now }), of: COUNTS.of },
       where: {
         RAW: ({ rules }) => sql`${rules} #>> '{round,roundId}' = ${roundId}::text`,
@@ -52,6 +53,7 @@ export const listRoundCopies = defineSchoolList({
 
     return {
       copies: rows.map((row: Pick<Assignment, "rules"> & (typeof rows)[number]) => ({
+        assignmentId: row.id,
         classId: row.classId,
         isGiven: row.givenById !== null,
         isIn: row.done > 0 && row.done >= row.of / 2,

@@ -11,6 +11,7 @@ import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./se
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { type SeededRound, seedRound } from "./seed-rounds";
+import { listTownClasses, seedTown } from "./seed-town";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
 import { seedWritingTasks } from "./seed-writing-tasks";
@@ -303,6 +304,29 @@ const TOWN: SeededSchool = {
   year: SPRING_YEAR,
 };
 
+/** Schools of the town, each with a class in every grade the town gives its tests to. */
+const TOWN_SCHOOLS = (
+  [
+    { name: "Escola Boa Vista", principal: ["Célia", "Prado"], sizes: [11, 12, 10] },
+    { name: "Escola Monte Alto", principal: ["Ivo", "Santana"], sizes: [9, 10, 9] },
+    { name: "Escola Porto Novo", principal: ["Rosana", "Teles"], sizes: [12, 9, 11] },
+  ] as const
+).map(({ name, principal, sizes }): SeededSchool => {
+  const key = `seed-${name.toLowerCase().replaceAll(" ", "-")}`;
+
+  return {
+    classes: listTownClasses(key, sizes),
+    confirmed: true,
+    key,
+    name,
+    parentKey: TOWN.key,
+    place: "BR",
+    staff: [{ name: principal, role: "principal" }],
+    timeZone: "America/Sao_Paulo",
+    year: SPRING_YEAR,
+  };
+});
+
 const IPE: SeededSchool = {
   classes: [
     {
@@ -561,6 +585,7 @@ export const SCHOOLS: SeededSchool[] = [
   TOWN,
   IPE,
   RIO_MANSO,
+  ...TOWN_SCHOOLS,
   ACACIAS,
   OAKFIELD,
   ORRIN,
@@ -569,30 +594,23 @@ export const SCHOOLS: SeededSchool[] = [
 
 const ROUNDS: readonly SeededRound[] = [
   {
-    day: "2026-08-18",
     gradeKeys: ["6", "7"],
-    name: "august",
-    office: TOWN,
-    schools: [
-      { done: ["6º A", "7º B"], givenBy: ["Beto", "Lacerda"], school: IPE },
-      { done: ["6º A", "7º A"], givenBy: ["Zilda", "Coutinho"], school: RIO_MANSO },
-    ],
-    title: "Avaliação de agosto",
-  },
-  {
-    before: "august",
-    gradeKeys: ["6", "7"],
-    name: "latest",
+    name: "running",
     office: TOWN,
     schools: [
       { done: ["6º A"], givenBy: ["Beto", "Lacerda"], school: IPE },
       { done: ["6º A"], givenBy: ["Zilda", "Coutinho"], school: RIO_MANSO },
+      ...TOWN_SCHOOLS.map((school, place) => ({
+        done: ["6º A", "7º A"].slice(place),
+        givenBy: school.staff[0]?.name ?? (["", ""] as const),
+        school,
+      })),
     ],
     title: "Avaliação do bimestre",
   },
   {
     gradeKeys: ["6", "7"],
-    name: "latest",
+    name: "running",
     office: RIVERBEND,
     schools: [{ done: ["6A"], givenBy: ["Grace", "Lin"], school: RIVERBEND }],
     title: "Ratios across the school",
@@ -621,7 +639,7 @@ function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | Seed
 }
 
 /**
- * Invented schools in five countries, one of them a town with two. Marina works in two of them and has a
+ * Invented schools in five countries, one of them a town with five. Marina works in two of them and has a
  * daughter in a third. The sign-ins are in the local app guide.
  */
 export async function seedSchools(): Promise<void> {
@@ -692,12 +710,13 @@ export async function seedSchools(): Promise<void> {
     { course: "check-in-class:pt", key: JARDIM.key, minutes: [7], who: ["Marina", "Alves"] },
   ]);
 
-  // Two of a town's, the second from the first, and one of a school's own.
+  // One classes are taking now, a town's and a school's own.
   for (const round of ROUNDS) {
-    // oxlint-disable-next-line no-await-in-loop -- The later one starts from the earlier.
+    // oxlint-disable-next-line no-await-in-loop -- Few, and each writes in many schools.
     await seedRound(round, practice);
   }
 
+  await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
   await payByCard(RIVERBEND);
   await seedCustomers();
 

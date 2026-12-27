@@ -89,6 +89,7 @@ function missesEnds({
 
 /** Answers a set of questions for these students. */
 export async function answerPractice({
+  answeredAt = new Date(),
   assignmentId,
   classId,
   db,
@@ -97,6 +98,7 @@ export async function answerPractice({
   students,
   timeZone,
 }: Given & {
+  answeredAt?: Date;
   assignmentId: string;
   isRight?: typeof missesEnds;
   students: readonly SeededName[];
@@ -123,7 +125,7 @@ export async function answerPractice({
           assignmentId,
           classId,
           enrollmentId: seededEnrollmentId(key, name),
-          finishedAt: new Date(),
+          finishedAt: answeredAt,
           id: workId(name),
           personId: seededPersonId(key, name),
           state: "finished" as const,
@@ -150,7 +152,7 @@ export async function answerPractice({
             answer: {
               selectedIndex: versions[FIRST_VERSION]?.[index]?.choices.indexOf(picked) ?? 0,
             },
-            answeredAt: new Date(),
+            answeredAt,
             durationMs: ANSWER_MS,
             questionId: question.id,
             submissionId: seededId(work.id, question.id),

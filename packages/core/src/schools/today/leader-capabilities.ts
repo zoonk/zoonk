@@ -13,8 +13,11 @@ import { countToTalk, seeToTalk } from "../attention/see-to-talk";
 import { seeHistory } from "../history/see-history";
 import { changeNoteKinds, seeNoteSettings } from "../notes/note-settings";
 import { exportResults } from "../results/export-results";
+import { exportTownResults, listTownRows } from "../results/export-town";
 import { seeResults } from "../results/see-results";
 import { seeResultSkills, seeStuckStudents } from "../results/see-skills";
+import { seeTownResults } from "../results/see-town";
+import { seeTownSquare } from "../results/see-town-square";
 import { seeFamiliesWaiting } from "./see-families-waiting";
 import { seeSchoolDay } from "./see-school-day";
 
@@ -26,6 +29,8 @@ export const LEADER_CAPABILITIES = [
   countToTalk,
   endTalk,
   exportResults,
+  exportTownResults,
+  listTownRows,
   listMySteps,
   planTalk,
   sayItHelped,
@@ -37,6 +42,8 @@ export const LEADER_CAPABILITIES = [
   seeResultSkills,
   seeSchoolDay,
   seeStuckStudents,
+  seeTownResults,
+  seeTownSquare,
   seeToTalk,
   tickTalk,
 ] as const satisfies readonly SchoolCapability[];
