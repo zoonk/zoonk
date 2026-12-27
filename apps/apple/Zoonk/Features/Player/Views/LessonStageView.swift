@@ -75,8 +75,12 @@ struct LessonStageView: View {
     BarNote.lessonCheck(failed: state.checkFailed, slow: isCheckSlow && state.phase == .checking)
   }
 
-  private func endsWithResult(_ step: LessonStep) -> Bool {
-    step.handsOn?.renderer?.endsWithResult == true
+  /// Where a try on a tool shows: the options it was picked from, or a result at the canvas's foot.
+  private func tryEnd(_ step: LessonStep) -> (id: String, anchor: UnitPoint?)? {
+    guard let tool = step.handsOn, state.practiceView != .bridge else { return nil }
+    if tool.renderer?.endsWithResult == true { return (Self.turnId, .bottom) }
+    if case .choice = tool.check { return (ActivityStepView.answerId, nil) }
+    return nil
   }
 
   private func visit(_ step: LessonStep) -> String {
@@ -326,13 +330,16 @@ struct LessonStageView: View {
             // under it, a screen come back to already checked included, once the bar has its
             // new height.
             .onChange(of: isChecked || said != nil, initial: true) { _, hasCome in
-              guard hasCome, isChecked || endsWithResult(step) else { return }
+              let end = tryEnd(step)
+              guard hasCome, isChecked || end != nil else { return }
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
-                  if endsWithResult(step) {
-                    scroll.scrollTo(Self.turnId, anchor: .bottom)
-                  } else if step.practice != nil || step.showsSortedBoard || shown?.isSolution == true {
+                  if let end {
+                    scroll.scrollTo(end.id, anchor: end.anchor)
+                  } else if step.practice != nil || step.showsSortedBoard
+                    || shown?.isSolution == true
+                  {
                     scroll.scrollTo(Self.screenId, anchor: .top)
                   } else {
                     scroll.scrollTo(ActivityStepView.answerId)

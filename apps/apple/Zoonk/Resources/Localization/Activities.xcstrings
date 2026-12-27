@@ -100,36 +100,6 @@
         }
       }
     },
-    "%@. Your guess: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@. Your guess: %2$@"
-          }
-        }
-      }
-    },
-    "%lld of %lld clues found" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld clues found"
-          }
-        }
-      }
-    },
-    "%lld of %lld events placed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld events placed"
-          }
-        }
-      }
-    },
     "%lld of %lld in the right group" : {
       "localizations" : {
         "en" : {
@@ -187,17 +157,6 @@
     },
     "+%lld" : {
       "comment" : "On a group: how many more cards are in it besides the one shown"
-    },
-    "A timeline from %@ to %@. %@." : {
-      "comment" : "VoiceOver: a timeline's range, then each date on it",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A timeline from %1$@ to %2$@. %3$@."
-          }
-        }
-      }
     },
     "about %lld years" : {
       "comment" : "A rounded number of years between two dates",
@@ -326,10 +285,6 @@
     "Parthian Empire" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Place %@ on the timeline" : {},
-    "Problem" : {
-      "comment" : "[exercise-heading] Above the problem of a worked answer"
-    },
     "Right" : {
       "comment" : "[tile-placement] VoiceOver: a tile the learner placed right"
     },
@@ -342,9 +297,7 @@
     "Serbia" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Show the real dates" : {},
     "Simplified street plan, after John Snow’s 1854 map." : {},
-    "Someone asked an AI assistant" : {},
     "South America" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
@@ -383,8 +336,6 @@
         }
       }
     },
-    "The AI’s answer. One step is wrong: spot the AI’s mistake." : {},
-    "The right order" : {},
     "The wrong step" : {
       "comment" : "VoiceOver after the check: the step of a worked answer that was wrong"
     },
@@ -430,20 +381,8 @@
     "Wrong" : {
       "comment" : "[tile-placement] VoiceOver: a tile the learner placed wrong"
     },
-    "You had it at %lld" : {},
     "Your pick" : {
       "comment" : "VoiceOver after the check: the step the learner picked"
-    },
-    "Before" : {
-      "comment" : "The original wording before a rewrite",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Before"
-          }
-        }
-      }
     },
     "Example" : {
       "comment" : "Sample answer for a writing task",
@@ -467,32 +406,40 @@
         }
       }
     },
-    "Result" : {
-      "comment" : "Heading for a written practice result without an observation",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Result"
-          }
-        }
-      }
-    },
-    "Your answer" : {
-      "comment" : "The learner’s submitted work",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Your answer"
-          }
-        }
-      }
-    },
     "“%@”" : {
       "comment" : "A quoted card in the explanation of a missed placement"
     },
-    "Map of Brazil by region" : {}
+    "Map of Brazil by region" : {},
+    "A timeline from %@ to %@." : {
+      "comment" : "VoiceOver: the first and last year of a timeline",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A timeline from %1$@ to %2$@."
+          }
+        }
+      }
+    },
+    "It happened earlier" : {
+      "comment" : "The learner placed an event too late on a timeline."
+    },
+    "It happened later" : {
+      "comment" : "The learner placed an event too early on a timeline."
+    },
+    "One thing to change" : {
+      "comment" : "Over the one thing to improve in a text the learner wrote or said."
+    },
+    "Put it here" : {
+      "comment" : "Drops an event where the learner moved it on a timeline."
+    },
+    "Something comes first" : {
+      "comment" : "Said when the learner picked a step of a process too early: other steps come before it."
+    },
+    "The AI assistant’s answer" : {},
+    "This works" : {
+      "comment" : "Over what works well in a text the learner wrote or said."
+    }
   },
   "version" : "1.0"
 }

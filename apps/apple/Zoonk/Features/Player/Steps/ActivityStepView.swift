@@ -18,9 +18,12 @@ extension ActivityStepContent {
 
 struct ActivityStepView: View {
   static let answerId = "activity-answer"
+  private static let titleId = "activity-title"
 
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
+  @Environment(\.scrollIntoView) private var scrollIntoView
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var acceptsTap = false
 
   @Environment(ActivityWork.self) private var work
@@ -136,6 +139,12 @@ struct ActivityStepView: View {
       if content.practice != nil, showsDebrief || content.isHandsOn {
         QuestionTitle(text: title, isMuted: false)
           .fixedSize(horizontal: false, vertical: true)
+          .id(Self.titleId)
+          // A question that takes the title's place once the canvas is done brings its answers up.
+          .onChange(of: canvasQuestion) { before, _ in
+            guard before == .filling, content.askedQuestion != nil else { return }
+            scrollIntoView(Self.titleId, anchor: .top, reduceMotion: reduceMotion)
+          }
       } else {
         LessonQuestionText(text: title)
       }

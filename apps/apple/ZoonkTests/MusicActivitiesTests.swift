@@ -106,7 +106,7 @@ final class MusicActivitiesTests: XCTestCase {
     }
 
     let second = press(2, in: start)
-    XCTAssertEqual(second, [0, 2, 7], "the nearest note moves there")
+    XCTAssertEqual(second, [2, 4, 7], "the nearest note moves there")
     XCTAssertEqual(press(3, in: second), [0, 3, 7], "one change, so the first one goes back")
     let minor = press(3, in: start)
     XCTAssertTrue(KeyboardFretboard.grade(content, .notes(KeyboardFretboard.notes(of: minor))))

@@ -84,9 +84,9 @@ private struct StaysOverKeyboard: ViewModifier {
       }
       .onReceive(Self.keyboardShown) { _ in
         guard isFocused else { return }
-        // Once the page has its new, shorter height.
+        // iOS brings the caret's own line up as the keyboard arrives, and would undo this before.
         Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(50))
+          try? await Task.sleep(for: .milliseconds(350))
           scrollIntoView(id, anchor: .bottom, reduceMotion: reduceMotion)
         }
       }

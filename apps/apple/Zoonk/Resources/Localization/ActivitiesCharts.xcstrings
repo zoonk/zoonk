@@ -45,70 +45,6 @@
         }
       }
     },
-    "%lld of %lld examples pass." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@passing@"
-          },
-          "substitutions" : {
-            "passing" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg of %2$lld examples pass."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg of %2$lld examples pass."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld of %lld pass" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg of %2$lld pass"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg of %2$lld pass"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "A formula that works" : {},
     "A line chart of %@ by %@, from %@ at %@ to %@ at %@." : {
       "localizations" : {
@@ -121,9 +57,6 @@
       }
     },
     "A pattern that works" : {},
-    "A text box for a formula, tested live against examples." : {},
-    "A text box for a regular expression, tested live against examples that should and shouldn’t match." : {},
-    "A text box for a spreadsheet formula, tested live against example cells." : {},
     "Any character" : {},
     "Any digit" : {},
     "Any letter, digit or underscore" : {},
@@ -134,7 +67,6 @@
     "Can’t read what comes after “%@”." : {
       "comment" : "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read."
     },
-    "Close the bracket to see your results." : {},
     "Correct answer: %@" : {},
     "Divided by" : {},
     "doesn’t match" : {},
@@ -142,8 +74,6 @@
     "End of the text" : {},
     "Endings for %@" : {},
     "Examples for your formula" : {},
-    "Finish the formula to see your results." : {},
-    "Finish the pattern" : {},
     "For comparison, at %@ it’s %@." : {
       "localizations" : {
         "en" : {
@@ -157,10 +87,8 @@
     "Group" : {
       "comment" : "[noun] A noun on a palette of pattern parts: a group of characters."
     },
-    "matched" : {},
     "matches" : {},
     "Minus" : {},
-    "no match" : {},
     "No what ifs switched on." : {},
     "Now" : {},
     "One of these characters" : {},
@@ -173,12 +101,7 @@
     "Parts of the chart to measure" : {},
     "Plus sign" : {},
     "Repeat a number of times" : {},
-    "Results show as you type." : {},
     "Should give" : {},
-    "Should match" : {},
-    "Should not match" : {},
-    "Show a hint" : {},
-    "Show another hint" : {},
     "Sliders and a chart of %@ across %@." : {
       "localizations" : {
         "en" : {
@@ -210,7 +133,45 @@
     "Your formula" : {},
     "Your pattern" : {},
     "Your result" : {},
-    "Zero or more" : {}
+    "Zero or more" : {},
+    "%@ got in, and it should stay out." : {
+      "comment" : "The learner's pattern let through a text it has to keep out"
+    },
+    "%@ stayed out, and it should get in." : {
+      "comment" : "The learner's pattern kept out a text it has to let through"
+    },
+    "A text box for a formula, tested against examples." : {},
+    "A text box for a regular expression, tested against examples that should and shouldn’t match." : {},
+    "A text box for a spreadsheet formula, tested against example cells." : {},
+    "Close the bracket, then test it again." : {
+      "comment" : "The learner's formula has a bracket that was never closed"
+    },
+    "It stops halfway. Finish it, then test it again." : {
+      "comment" : "The learner's pattern or formula isn't complete"
+    },
+    "Show me" : {
+      "comment" : "Shows how something is measured on a chart, before the learner does the next one."
+    },
+    "Test it" : {
+      "comment" : "Tries the pattern or formula the learner wrote on the examples."
+    },
+    "These get in" : {
+      "comment" : "Over the texts a pattern has to let through."
+    },
+    "These stay out" : {
+      "comment" : "Over the texts a pattern has to keep out."
+    },
+    "With %@ it should give %@. Yours gives %@." : {
+      "comment" : "The first example the learner's formula got wrong, like: With p = 2 it should…",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "With %1$@ it should give %2$@. Yours gives %3$@."
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }
