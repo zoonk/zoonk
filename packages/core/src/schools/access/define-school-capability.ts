@@ -46,6 +46,8 @@ type Given = {
   mayUntil: (until: Date | null) => (action: SchoolAction, area: SchoolArea) => boolean;
   now: Date;
   school: SchoolFacts;
+  /** They teach what it's about, and don't only answer for the whole school. */
+  teaches: boolean;
 };
 
 type LoadSpec<Input extends z.ZodObject, Loaded> = {
@@ -132,14 +134,19 @@ type ChangeSpec<
     target: (input: z.output<Input>) => SchoolTarget;
   };
 
+/**
+ * The school the page was opened for, a town with the schools it has today, for whoever answers for the town
+ * itself, or every school this person is in.
+ */
+export type ListedFrom = { school: string } | { town: string } | "everySchool";
+
 type ListSpec<
   Area extends SchoolArea,
   Input extends z.ZodObject,
   Output extends z.ZodType,
 > = CompleteSpec<Input, Output> &
   Shape<Area, Input, Output> & {
-    /** The school the page was opened for, or every school this person is in. */
-    from: (input: z.output<Input>) => { school: string } | "everySchool";
+    from: (input: z.output<Input>) => ListedFrom;
     run: (given: AboutMany, input: z.output<Input>) => Promise<z.input<Output>>;
   };
 
@@ -226,11 +233,7 @@ export type ListCapability<
     sent: unknown,
   ) =>
     | Invalid
-    | Ready<{
-        complete: Complete;
-        from: { school: string } | "everySchool";
-        run: (given: AboutMany) => Promise<unknown>;
-      }>;
+    | Ready<{ complete: Complete; from: ListedFrom; run: (given: AboutMany) => Promise<unknown> }>;
 };
 
 export type SchoolCapability = ChangeCapability | ListCapability | SeeCapability;

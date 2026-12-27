@@ -30,7 +30,8 @@ export const SCHOOL_AREAS = {
   money: { secondStep: "change" },
   notes: {},
   people: {},
-  results: {},
+  /** Changing it is taking the numbers out. */
+  results: { secondStep: "change" },
   roles: { secondStep: "change" },
   settings: {},
   /** Plans and the class diary. */

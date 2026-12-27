@@ -12,10 +12,13 @@ import { readWorkColumns } from "../marks/work-columns";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { mayReadResults } from "../tests/may-read-results";
 import { findOpensOn } from "../tests/opens-on";
+import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "./class-course";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
+import { findStuck } from "./find-stuck";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { nameLessons } from "./name-lessons";
@@ -23,8 +26,6 @@ import { findLatestTry } from "./work-decision";
 
 /** Newest first, more than a class gets in a month. */
 const MOST_WORK = 60;
-const MOST_STUCK = 3;
-const FEWEST_STUCK = 2;
 
 /** What a class was given, newest first, with how many did it. Never who's behind. */
 export const seeClassWork = defineSchoolRead({
@@ -140,8 +141,12 @@ export const seeAssignment = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeAssignment",
   output: assignmentSchema,
-  run: async ({ db, may, now, school }, { assignmentId }) => {
-    const { classSubject, works, ...row } = await db.query.assignments
+  run: async ({ db, may, now, school, teaches }, { assignmentId }) => {
+    const {
+      classSubject,
+      works: every,
+      ...row
+    } = await db.query.assignments
       .findFirst({
         where: { id: assignmentId },
         with: {
@@ -156,6 +161,17 @@ export const seeAssignment = defineSchoolRead({
         },
       })
       .then(foundRow);
+
+    const { timeZone } = school;
+
+    const mayRead = mayReadResults({ now, teaches, test: row, timeZone });
+
+    // In the middle of a test, what they said is nobody's to read either.
+    const works = every.map((work) =>
+      mayRead && (row.kind !== "test" || isTryOver({ closesAt: row.dueAt, now, work }))
+        ? work
+        : { ...work, answers: [] },
+    );
 
     const { schoolClass, subjectKey } = classSubject;
     const { year } = schoolClass;
@@ -179,20 +195,6 @@ export const seeAssignment = defineSchoolRead({
 
     const task = await readHandInTask(db, assignmentId);
     const texts = listQuestionTexts(row);
-
-    // How a test went is only `seeTest`'s to say, which knows when it may be read.
-    const answered = row.kind === "test" ? [] : works;
-
-    const missed = Map.groupBy(
-      answered.flatMap(({ answers, personId, try: nth }) =>
-        nth === 1
-          ? answers.flatMap(({ questionKey, verdict }) =>
-              verdict === "wrong" ? [{ personId, questionKey }] : [],
-            )
-          : [],
-      ),
-      ({ questionKey }) => questionKey,
-    );
 
     const isYearOpen = year.state === "open";
     const mayCheck = may("change", "work") && isYearOpen;
@@ -219,15 +221,7 @@ export const seeAssignment = defineSchoolRead({
       mayCheck,
       mayHandInFor: mayCheck && task !== null,
       prompt: task?.prompt ?? null,
-      stuck: [...missed]
-        .filter(([key, who]) => who.length >= FEWEST_STUCK && texts.has(key))
-        .toSorted(([, a], [, b]) => b.length - a.length)
-        .slice(0, MOST_STUCK)
-        .map(([key, who]) => ({
-          id: key,
-          personIds: who.map(({ personId }) => personId),
-          text: texts.get(key) ?? "",
-        })),
+      stuck: findStuck({ texts, works }),
       students: inClass
         // Whoever showed no card owes nothing, so only who answered is here.
         .filter(({ enrollmentId }) =>
@@ -241,9 +235,7 @@ export const seeAssignment = defineSchoolRead({
           const state = findWorkState({ asked: row, now, tries });
 
           const count = (verdict: string) =>
-            answered
-              .find(({ id }) => id === latest?.id)
-              ?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;
+            latest?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;
 
           return {
             enrollmentId,

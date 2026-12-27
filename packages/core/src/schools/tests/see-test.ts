@@ -18,6 +18,7 @@ import { findLatestTry } from "../work/work-decision";
 import { type ReadTest, readTest } from "./hold-test";
 import { keepsResults } from "./keeps-results";
 import { listAway } from "./list-away";
+import { mayReadResults } from "./may-read-results";
 import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
@@ -176,7 +177,7 @@ export const seeTest = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeTest",
   output: testSchema.nullable(),
-  run: async ({ actor, db, may, now, school, target }, { assignmentId }) => {
+  run: async ({ actor, db, may, now, school, target, teaches }, { assignmentId }) => {
     const test = await readTest(db, assignmentId);
     const { classId, classSubjectId } = target;
 
@@ -187,7 +188,6 @@ export const seeTest = defineSchoolRead({
     const { content, isGiven, row, rules } = test;
     const { year, ...schoolClass } = row.classSubject.schoolClass;
     const given = await readClassToGive({ classId, db, now, school });
-
     const students = await listWhoTakes({ db, now, school, test });
 
     const works = await db.query.works.findMany({
@@ -197,6 +197,9 @@ export const seeTest = defineSchoolRead({
     });
 
     const days = toDays({ now, school, test });
+    const { timeZone } = school;
+    const mayRead = mayReadResults({ now, teaches, test: row, timeZone });
+    const isOut = mayReadResults({ now, teaches: false, test: row, timeZone });
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
 
     /** Each student's latest try, which is the one that counts, and where they are with it. */
@@ -204,12 +207,8 @@ export const seeTest = defineSchoolRead({
       students.map(({ enrollmentId }) => {
         const tries = triesOf.get(enrollmentId) ?? [];
         const state = findWorkState({ asked: row, now, tries });
-        const isOver = state === "done" || state === "toCheck";
-
-        return [
-          enrollmentId,
-          { isOver: isOver && !days.keepsResults, state, work: findLatestTry(tries) },
-        ];
+        const isOver = mayRead && (state === "done" || state === "toCheck");
+        return [enrollmentId, { isOver, state, work: findLatestTry(tries) }];
       }),
     );
 
@@ -259,7 +258,7 @@ export const seeTest = defineSchoolRead({
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
-      mayShare: may("change", "marks") && !rules.isFirst,
+      mayShare: may("change", "marks") && !rules.isFirst && isOut,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.

@@ -4,7 +4,11 @@ import { writeSchoolHistory } from "../history/write-history";
 import { isPrivateArea } from "./areas";
 import { checkOpen } from "./check-open";
 import { givesArea } from "./covers";
-import { type ListCapability, type SeeCapability } from "./define-school-capability";
+import {
+  type ListCapability,
+  type ListedFrom,
+  type SeeCapability,
+} from "./define-school-capability";
 import {
   findAllowed,
   isPastSecondStep,
@@ -18,6 +22,7 @@ import { type OpenedSchools, openSchools } from "./in-schools";
 import { getReach } from "./reach";
 import { type Asking, type SchoolReader } from "./reader";
 import { NOT_FOUND, type Outcome } from "./school-answer";
+import { type SchoolFacts } from "./school-facts";
 import { toSchoolTarget } from "./targets";
 
 type OpenRead = {
@@ -113,6 +118,26 @@ function cutToSchools(grant: Grant, schoolIds: readonly string[]): Grant {
     : grant;
 }
 
+function listFrom(from: ListedFrom, schools: readonly SchoolFacts[]): readonly SchoolFacts[] {
+  if (from === "everySchool") {
+    return schools;
+  }
+
+  if ("school" in from) {
+    return schools.filter(({ id }) => id === from.school);
+  }
+
+  return schools.some(({ id, kind }) => id === from.town && kind === "network")
+    ? schools.filter(({ id, parentId }) => id === from.town || parentId === from.town)
+    : [];
+}
+
+/** A town's numbers are for a job at the town, and not for one at a school of it. */
+const isGivenAt = (from: ListedFrom, grant: Grant) =>
+  from === "everySchool" ||
+  "school" in from ||
+  (grant.audience === "staff" && grant.schoolId === from.town);
+
 async function runList({ capability, reader, sent }: Asking<ListCapability>): Promise<Outcome> {
   const prepared = capability.prepare(sent);
 
@@ -123,10 +148,8 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
   const { from } = prepared;
   const asked = toAsked(capability);
 
-  const schools = reader.schools.filter(
-    (school) =>
-      (from === "everySchool" || school.id === from.school) &&
-      checkOpen(school, asked) !== "absent",
+  const schools = listFrom(from, reader.schools).filter(
+    (school) => checkOpen(school, asked) !== "absent",
   );
 
   const [only] = schools;
@@ -143,7 +166,7 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
   const isPast = await isPastSecondStep({ capability, needed: false, reader });
   const now = new Date();
 
-  return readInSchools({ isPrivate, prepared, reader }, async ({ db, narrow }) => {
+  return readInSchools({ isPrivate, prepared, reader }, async ({ db, narrow, narrowTo }) => {
     const every =
       reader.pageGrants ??
       (await listGrants({ caller: reader.caller, db, now, schools: reader.schools }));
@@ -154,6 +177,7 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
       .filter(
         (grant) =>
           givesArea({ asked, grant, schools: reader.schools }) &&
+          isGivenAt(from, grant) &&
           listed.some((id) => isOfSchool(grant, id)),
       )
       .map((grant) => cutToSchools(grant, listed));
@@ -170,7 +194,9 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
 
     const name = isPrivate && grant ? await readActorName({ db, personId: grant.personId }) : "";
 
-    if (from !== "everySchool" && only) {
+    if (from !== "everySchool" && "town" in from) {
+      await narrowTo(listed);
+    } else if (from !== "everySchool" && only) {
       await narrow(only);
     }
 

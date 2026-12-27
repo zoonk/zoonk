@@ -19,11 +19,13 @@ export function toLinkPath({ link }: Pick<Copy, "link">, language?: string): str
 
 const KEY_BYTES = 32;
 
-/** As `seal.ts` in core does, which only a server may import. */
-function digestSecret(secret: string): string {
-  const key = hkdfSync("sha256", getAuthSecret() ?? "", "", "zoonk-schools-records", KEY_BYTES);
-  return createHmac("sha256", Buffer.from(key)).update(secret).digest("hex");
-}
+/** As core's `seal.ts` makes its key, from the login secret the tests' servers share. */
+const recordsKey = Buffer.from(
+  hkdfSync("sha256", getAuthSecret() ?? "", "", "zoonk-schools-records", KEY_BYTES),
+);
+
+const digestSecret = (secret: string) =>
+  createHmac("sha256", recordsKey).update(secret).digest("hex");
 
 /** Makes `code` the one just sent to somebody who typed this email, which only their mailbox reads. */
 export async function setTypedCode({ code, email }: { code: string; email: string }) {

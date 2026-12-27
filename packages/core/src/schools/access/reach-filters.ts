@@ -93,10 +93,13 @@ export type Listed =
   | "meetingSlots"
   | "messageDeliveries"
   | "ownLessons"
+  | "resultTallies"
+  | "roundTests"
   | "schoolClasses"
   | "schoolMessages"
   | "schoolPeople"
   | "termResults"
+  | "testRounds"
   | "trainingLessons"
   | "workAnswers"
   | "works";
@@ -283,6 +286,9 @@ export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[]
   messageDeliveries: byMessage,
   // Everyone who teaches there may use it, whichever class it was made for.
   ownLessons: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
+  // Counts of a whole school, which nobody has for a class alone.
+  resultTallies: ({ schoolIds }) => [{ schoolId: { in: schoolIds } }],
+  roundTests: ({ schoolIds }) => [{ schoolId: { in: schoolIds } }],
   schoolClasses: (scope) => [
     { schoolId: { in: scope.schoolIds } },
     { id: { in: taughtClassIds(scope) } },
@@ -295,6 +301,7 @@ export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[]
     ...bySubject(scope, (where) => where),
     { enrollment: { personId: { in: scope.personIds } } },
   ],
+  testRounds: ({ schoolIds }) => [{ schoolId: { in: schoolIds } }],
   // What someone answered is in `place`, sealed: a list never selects it.
   trainingLessons: ({ schoolIds }) => [{ schoolId: { in: schoolIds } }],
   workAnswers: (scope) => [

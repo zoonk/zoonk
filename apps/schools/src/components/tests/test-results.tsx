@@ -269,7 +269,6 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
       <TestStudents
         assignmentId={assignmentId}
         isFirst={isFirst}
-        keepsResults={test.keepsResults}
         mayChange={mayChange}
         mayCountLate={test.mayCountLate}
         students={students}

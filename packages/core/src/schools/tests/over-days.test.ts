@@ -4,10 +4,12 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANA, BO, CY, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { seeOwnResults } from "../ask/see-own-results";
 import { seeClassLearning } from "../day/see-class-learning";
 import { closeTerm } from "../marks/close-term";
 import { addMarkColumn } from "../marks/columns";
 import { seeGrades } from "../marks/see-grades";
+import { seeResults } from "../results/see-results";
 import { listMyWork } from "../student/list-my-work";
 import { seeAssignment, seeClassWork } from "../work/see-class-work";
 import { readYear } from "../years/saved-year";
@@ -54,7 +56,7 @@ describe("a test open over several days", () => {
   const start = (assignmentId: string, name: Name) =>
     school.asStudent(name, () => ready(changeSchool(startTest, { assignmentId })));
 
-  /** Every question wrong, and handed in. */
+  /** The same answer to every question, which is wrong in two of the three, and handed in. */
   const takeWrong = (assignmentId: string, name: Name) =>
     school.asStudent(name, async () => {
       const { workId } = await ready(changeSchool(startTest, { assignmentId }));
@@ -112,47 +114,52 @@ describe("a test open over several days", () => {
       const { keepsResults, lastDay, students: takers } = await see(assignmentId);
       const { students: given, stuck } = await ready(askSchool(seeAssignment, { assignmentId }));
 
-      // Work of any other kind says this at once. A test's own page is the only one that knows when.
-      expect({ stuck, wrong: given.map(({ wrong }) => wrong) }).toStrictEqual({
-        stuck: [],
-        wrong: [0, 0, 0],
-      });
+      const answers = { measure: "answers", termKey: null } as const;
+      const { parts } = await ready(askSchool(seeOwnResults, { ...answers, classSubjectId }));
+      const results = await ready(askSchool(seeResults, { ...answers, schoolId: school.schoolId }));
 
       return {
+        counted: { byClass: parts.length, bySchool: results?.cells.length ?? 0 },
         keepsResults,
         lastDay,
         mark: students.find((one) => one.enrollmentId === enrollmentId)?.cells[columnId]?.state,
         rows: sheet.status === "ready" ? (sheet.data?.rows.length ?? 0) : null,
         scores: takers.flatMap(({ score }) => score?.of ?? []),
         states: Object.fromEntries(takers.map(({ name, state }) => [name.short, state])),
-        stuck: group?.personIds.length ?? 0,
+        // The groups of their class's page, and the hardest questions of the work's own.
+        stuck: [group?.personIds.length ?? 0, stuck.length],
+        wrong: given.reduce((sum, { wrong }) => sum + wrong, 0),
       };
     };
 
     await on(WEDNESDAY);
 
     await expect(look()).resolves.toStrictEqual({
+      counted: { byClass: 0, bySchool: 0 },
       keepsResults: true,
       lastDay: FRIDAY,
       mark: "notYet",
       rows: 0,
       scores: [],
       states: { Ana: "done", Bo: "done", Cy: "notYet" },
-      stuck: 0,
+      stuck: [0, 0],
+      wrong: 0,
     });
 
     await expect(changeSchool(shareTest, { assignmentId })).resolves.toMatchObject({
-      reason: "stillOpen",
+      reason: "notOver",
     });
 
     await on("2026-09-19");
 
     await expect(look()).resolves.toMatchObject({
+      counted: { byClass: 1, bySchool: 1 },
       keepsResults: false,
       mark: "given",
       rows: 3,
       scores: [3, 3],
-      stuck: 2,
+      stuck: [2, 2],
+      wrong: 4,
     });
 
     await ready(changeSchool(shareTest, { assignmentId }));

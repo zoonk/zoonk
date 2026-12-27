@@ -1,10 +1,11 @@
 "use client";
 
-import { type SchoolAction } from "@zoonk/core/schools/access/areas";
+import { type SchoolAction, type SchoolArea } from "@zoonk/core/schools/access/areas";
 import { cn } from "@zoonk/ui/lib/utils";
-import { EyeIcon, type LucideIcon, MinusIcon, PencilIcon } from "lucide-react";
+import { DownloadIcon, EyeIcon, type LucideIcon, MinusIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { isTakenOut } from "./taken-out";
 
 export type Level = SchoolAction | "none";
 
@@ -17,12 +18,14 @@ const RANK: Record<Level, number> = { change: 2, none: 0, see: 1 };
  * the role has it already.
  */
 export function LevelChoice({
+  area,
   label,
   most,
   onChange,
   saved,
   value,
 }: {
+  area: SchoolArea;
   label: string;
   most: Level;
   onChange: (level: Level) => void;
@@ -34,10 +37,12 @@ export function LevelChoice({
   const highest = Math.max(RANK[most], RANK[saved]);
 
   const words: Record<Level, string> = {
-    change: t({
-      description: "What a role may do with part of a school's records.",
-      message: "Change",
-    }),
+    change: isTakenOut(area)
+      ? t("Download")
+      : t({
+          description: "What a role may do with part of a school's records.",
+          message: "Change",
+        }),
     none: t({ description: "A role doesn't see part of a school's records.", message: "Nothing" }),
     see: t({ description: "What a role may do with part of a school's records.", message: "See" }),
   };
@@ -46,7 +51,7 @@ export function LevelChoice({
     <fieldset className="flex shrink-0 gap-1">
       <legend className="sr-only">{label}</legend>
       {ORDER.map((level) => {
-        const Icon = ICONS[level];
+        const Icon = level === "change" && isTakenOut(area) ? DownloadIcon : ICONS[level];
 
         // Its room stays, so each column of the page is one level from top to bottom.
         if (RANK[level] > highest) {

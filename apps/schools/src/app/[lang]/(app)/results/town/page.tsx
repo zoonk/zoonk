@@ -1,0 +1,73 @@
+import { ListPage } from "@/components/app/list-page";
+import { SignInGate } from "@/components/app/sign-in-gate";
+import { ExportTown } from "@/components/results/export-results";
+import { getTownPath, getTownSquarePath, readTownSquare } from "@/components/results/results-path";
+import { getResultsTitle } from "@/components/results/results-title";
+import { TownReadout } from "@/components/results/square-readout";
+import { TownSquareView } from "@/components/results/town-square-view";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { getTownSquare } from "@zoonk/core/schools/results/get-results";
+import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { notFound } from "next/navigation";
+
+type Props = PageProps<"/[lang]/results/town">;
+
+export { getResultsMetadata as generateMetadata } from "@/components/results/results-title";
+
+async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
+  const asked = readTownSquare(await searchParams) ?? notFound();
+  const { gradeKey, schoolId, subjectKey } = asked;
+
+  const [answer, areas, label, locale] = await Promise.all([
+    getTownSquare(asked),
+    getMyAreas({ schoolId }),
+    getResultsTitle(),
+    getAppLocale(),
+  ]);
+
+  if (answer.status === "signedOut") {
+    return <SignInGate next="/results" />;
+  }
+
+  const square = readyOrMissing(answer) ?? notFound();
+  const { change, grade, languages, school, schools, share, source, subject } = square;
+  const say = (name: typeof grade.name) => readName({ language: locale, languages, name });
+  const place = { gradeKey, schoolId, source, subjectKey };
+
+  return (
+    <PlaceChildPage
+      actions={
+        !school &&
+        areas.results === "change" && (
+          <ExportTown schoolId={schoolId} source={source} square={{ gradeKey, subjectKey }} />
+        )
+      }
+      back={
+        school
+          ? { href: getTownSquarePath({ ...place, insideId: null }), label: say(subject.name) }
+          : { href: getTownPath({ source }), label }
+      }
+      readout={<TownReadout change={change} share={share} />}
+      subtitle={say(grade.name)}
+      title={school ? school.name : say(subject.name)}
+    >
+      <TownSquareView
+        square={square}
+        toPath={Object.fromEntries(
+          schools.map(({ id }) => [id, getTownSquarePath({ ...place, insideId: id })]),
+        )}
+      />
+    </PlaceChildPage>
+  );
+}
+
+export default async function TownSquarePage({ searchParams }: Props) {
+  return (
+    <ListPage back={{ href: "/results", label: await getResultsTitle() }}>
+      <TownSquare searchParams={searchParams} />
+    </ListPage>
+  );
+}

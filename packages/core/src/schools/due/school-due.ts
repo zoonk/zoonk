@@ -26,6 +26,8 @@ type SchoolDueKind =
   | "sendUrgent"
   /** A phone or address a family added, to tell the ones they had. */
   | "tellNewContact"
+  /** A class's subject whose answers moved, to count its grades again for whoever reads the school from above. */
+  | "tallyResults"
   /** A term's results a family may see now, to tell them once. */
   | "tellReport"
   /** How a year ended, once a family may see it, to tell them it's there. */
@@ -65,7 +67,7 @@ export async function oweSchoolWork(
 
 /** The same for many rows at once, such as a message's copies. */
 export async function oweSchoolWorks(
-  client: SchoolsDb,
+  client: Pick<SchoolsDb, "insert">,
   { dueAt, kind, rowIds }: { dueAt: Date; kind: SchoolDueKind; rowIds: readonly string[] },
 ): Promise<void> {
   for (const some of chunk(rowIds, ROWS_A_WRITE)) {

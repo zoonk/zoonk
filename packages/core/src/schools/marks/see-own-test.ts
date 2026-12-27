@@ -10,6 +10,7 @@ import { shaped } from "../access/shaped";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { askedSkillSchema, withSkillNames } from "../tests/by-skill";
+import { mayReadResults } from "../tests/may-read-results";
 import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
@@ -119,6 +120,11 @@ export const seeOwnTest = defineSchoolRead({
     }
 
     const { classId, classSubject, content, dueAt, kind, title } = assignment;
+    const rules = readTestRules(assignment.rules);
+
+    if (!mayReadResults({ now, teaches: false, test: assignment, timeZone: school.timeZone })) {
+      return null;
+    }
 
     const works = await db.query.works.findMany({
       where: { assignmentId, personId },
@@ -171,7 +177,6 @@ export const seeOwnTest = defineSchoolRead({
     const sum = (key: "outOf" | "points") =>
       questions.reduce((total, question) => total + question[key], 0);
 
-    const rules = readTestRules(assignment.rules);
     const state = findOwnTestState({ now, rules, test: assignment, works });
 
     // Another try is for whoever is still in its class.

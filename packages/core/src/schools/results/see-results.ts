@@ -13,9 +13,7 @@ import { isMarked, toShare } from "../places/scale-values";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { pickCurrentYear } from "../years/current-year";
 import { type ResultRow, countAnswers, countMarks, hasResults } from "./count-results";
-
-/** Fewer than this and a number is a child's, not a group's. */
-export const FEWEST_STUDENTS = 5;
+import { FEWEST_STUDENTS, listShown } from "./small-groups";
 
 /** The first is what a page opens with. */
 const MEASURES = ["marks", "answers"] as const;
@@ -27,7 +25,8 @@ const shareSchema = z.object({
   before: z.number().nullable(),
   /** From 0 to 1: of the scale for marks, and of the questions for answers. Null for a handful of students. */
   share: z.number().nullable(),
-  students: z.int(),
+  /** How many it's from. Null with its share, or it would say how small a group is. */
+  students: z.int().nullable(),
 });
 
 const cellSchema = shareSchema.extend({ gradeKey: z.string(), subjectKey: z.string() });
@@ -57,7 +56,6 @@ const resultsSchema = z.object({
   terms: z.array(namedSchema),
 });
 export type Results = z.output<typeof resultsSchema>;
-export type ResultCell = Results["cells"][number];
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
 
@@ -128,22 +126,11 @@ const keyOf = ({ gradeKey, subjectKey }: ResultRow) => `${gradeKey}:${subjectKey
 const countStudents = (rows: readonly ResultRow[]) =>
   new Set(rows.flatMap(({ people }) => people)).size;
 
-/**
- * The classes that are shown, square by square. A handful of students stays out, and so does the next smallest
- * class while what's left out is still a handful, since the square's own number would give it away.
- */
-function listShown(rows: readonly ResultRow[]): ResultRow[] {
-  return [...Map.groupBy(rows, keyOf).values()].flatMap((own) => {
-    // The same one each time when two are as small, or two looks would show both.
-    const bySize = own.toSorted(
-      (a, b) => a.people.length - b.people.length || a.classId.localeCompare(b.classId),
-    );
-
-    const few = bySize.filter(({ people }) => people.length < FEWEST_STUDENTS);
-    const isGivenAway = few.length > 0 && countStudents(few) < FEWEST_STUDENTS;
-    return bySize.slice(few.length + (isGivenAway ? 1 : 0));
-  });
-}
+/** The classes that are shown, square by square. */
+const listClasses = (rows: readonly ResultRow[]) =>
+  [...Map.groupBy(rows, keyOf).values()].flatMap((own) =>
+    listShown({ count: countStudents, idOf: ({ classId }) => classId, rows: own }),
+  );
 
 /**
  * The whole school in one picture, by grade and subject, beside the term before. It never says who teaches
@@ -169,12 +156,12 @@ export async function readResults({
 
   const { id: yearId, rules, terms } = year;
   const { timeZone } = school;
-  const has = await hasResults(db, { term, timeZone, yearId });
+  const has = await hasResults(db, { now, term, timeZone, yearId });
   const measures = MEASURES.filter((one) => has[one]);
   const by = measures.find((one) => one === asked.measure) ?? measures[0] ?? "marks";
   const last = terms[terms.indexOf(term) - 1];
   const count = by === "marks" ? countMarks : countAnswers;
-  const counted = await count(db, { last, term, timeZone, yearId });
+  const counted = await count(db, { last, now, term, timeZone, yearId });
   const rows = counted.filter(({ isNow }) => isNow);
   const before = counted.filter(({ isNow }) => !isNow);
 
@@ -188,8 +175,8 @@ export async function readResults({
   const share = (some: readonly ResultRow[]) => toShareOf({ measure: by, rows: some, rules });
   const beforeOf = Map.groupBy(before, keyOf);
 
-  const shown = listShown(rows);
-  const shownBefore = listShown(before);
+  const shown = listClasses(rows);
+  const shownBefore = listClasses(before);
 
   const present = {
     grades: new Set(rows.map(({ gradeKey }) => gradeKey)),
@@ -208,7 +195,7 @@ export async function readResults({
               before: share(beforeOf.get(key) ?? []),
               gradeKey: one.gradeKey,
               share: share(own),
-              students: countStudents(own),
+              students: share(own) === null ? null : countStudents(own),
               subjectKey: one.subjectKey,
             },
           ]
@@ -223,7 +210,7 @@ export async function readResults({
         id: row.classId,
         name: names.get(row.classId) ?? "",
         share: shown.includes(row) ? share([row]) : null,
-        students: row.people.length,
+        students: shown.includes(row) ? row.people.length : null,
         subjectKey: row.subjectKey,
       }))
       .toSorted((a, b) => byClassName(a.name, b.name)),

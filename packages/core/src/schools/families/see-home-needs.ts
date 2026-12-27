@@ -37,7 +37,13 @@ export const seeHomeNeeds = defineSchoolRead({
     const age = grades.find(({ key }) => key === enrollment.gradeKey)?.age;
 
     // What a test still open asks would say how they did in it.
-    const running = await listRunningTries({ db, now, where: { works: { personId } } });
+    const running = await listRunningTries({
+      db,
+      now,
+      school,
+      teaches: false,
+      where: { works: { personId } },
+    });
 
     const asked = await db.query.workAnswers.findMany({
       columns: { skillId: true },

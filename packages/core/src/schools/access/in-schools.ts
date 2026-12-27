@@ -58,6 +58,8 @@ export type OpenedSchools = {
   db: SchoolsDb;
   /** From here on only this school is there to read, and to change when the transaction writes. */
   narrow: (school: OpenSchool) => Promise<void>;
+  /** The same for several, to read alone. */
+  narrowTo: (schoolIds: readonly string[]) => Promise<void>;
 };
 
 function openTransaction<T>(
@@ -102,6 +104,9 @@ export function openSchools<T>(
       db: tx,
       narrow: async (school) => {
         await tx.execute(nameSchools({ read: [school.id], ...(writes && { change: school }) }));
+      },
+      narrowTo: async (schoolIds) => {
+        await tx.execute(nameSchools({ isReadOnly: true, read: schoolIds }));
       },
     }),
   );

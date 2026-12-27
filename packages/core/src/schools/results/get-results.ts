@@ -4,6 +4,8 @@ import { askSchool } from "../access/run-school-capability";
 import { getSchoolTag } from "../access/school-tags";
 import { type Measure, seeResults } from "./see-results";
 import { seeResultSkills, seeStuckStudents } from "./see-skills";
+import { seeTownResults } from "./see-town";
+import { seeTownSquare } from "./see-town-square";
 
 export type AskedSquare = {
   gradeKey: string;
@@ -45,4 +47,32 @@ export async function getStuckStudents(asked: AskedSquare & { skillId: string })
 
   cacheTag(getSchoolTag({ area: "work", schoolId: asked.schoolId }));
   return askSchool(seeStuckStudents, asked);
+}
+
+/** `source` is a test the town gave, or `days`. */
+export type AskedTown = { schoolId: string; source: string | null };
+
+export async function getTownResults({ schoolId, source }: AskedTown) {
+  "use cache: private";
+
+  return askSchool(seeTownResults, { schoolId, source });
+}
+
+export type AskedTownSquare = AskedTown & {
+  gradeKey: string;
+  /** One of its schools. */
+  insideId: string | null;
+  subjectKey: string;
+};
+
+export async function getTownSquare({
+  gradeKey,
+  insideId,
+  schoolId,
+  source,
+  subjectKey,
+}: AskedTownSquare) {
+  "use cache: private";
+
+  return askSchool(seeTownSquare, { gradeKey, insideId, schoolId, source, subjectKey });
 }
