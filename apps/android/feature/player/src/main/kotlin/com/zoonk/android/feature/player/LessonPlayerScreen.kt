@@ -1268,7 +1268,7 @@ private fun drawnBand(
 ): (@Composable () -> Unit)? {
     val result = play?.play?.result
     if (result != null) return { DrawnVerdict(result, play) }
-    return shown?.takeIf { it.step.isDrawnBoard }?.let { { EndingsVerdict(it.result.feedback) } }
+    return shown?.takeIf { it.step.isDrawnBoard }?.let { { EndingsVerdict(it.result) } }
 }
 
 /** Moves once each time the learner touches the drawing where this button is what does something. */

@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -58,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.MissNote
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.player.drawing.DrawingPart
@@ -68,12 +68,13 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.story.LocalStoryHost
+import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.missDip
 import com.zoonk.android.ui.components.reservesRoom
-import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.animationsOff
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.DrawnBoardEndingsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
@@ -153,8 +154,7 @@ internal fun EndingsView(
                                         label = fields.groups.first { it.id == ending.groupId }.label,
                                         landed = play.landedOn(ending.groupId).map { things[it].shown },
                                         landsNow = taps.lastOrNull() == ending.groupId && play.missed.isEmpty() && !isChecked,
-                                        missedAt = play.missed.indexOf(ending.groupId),
-                                        isLast = play.missed.lastOrNull() == ending.groupId,
+                                        isMissed = ending.groupId in play.missed,
                                         isDone = play.isDone,
                                         isWide = groups.size > THREE,
                                         room = room,
@@ -164,7 +164,9 @@ internal fun EndingsView(
                             }
                         }
                     }
-                    if (asked != null && play.missed.isNotEmpty()) MissedWhy(asked.why, room)
+                    if (asked != null && play.missed.isNotEmpty()) {
+                        MissNote(asked.why, miss = play.missed, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
                 }
             }
         }
@@ -238,24 +240,23 @@ private fun RowScope.EndingTile(
     label: String,
     landed: List<NamedIcon>,
     landsNow: Boolean,
-    missedAt: Int,
-    isLast: Boolean,
+    isMissed: Boolean,
     isDone: Boolean,
     isWide: Boolean,
     room: DrawnRoom,
     onTap: () -> Unit,
 ) {
     val tight = room == DrawnRoom.Tight
-    val isMissed = missedAt >= 0
     val shape = RoundedCornerShape(ZoonkRadius.xl)
-    val edge =
+    val result =
         when {
-            landed.isNotEmpty() -> MaterialTheme.zoonk.vizAccent
-            isMissed -> MaterialTheme.zoonk.destructive.copy(alpha = 0.5f)
-            else -> MaterialTheme.colorScheme.outlineVariant
+            landed.isNotEmpty() -> AnswerResult.Right
+            isMissed -> AnswerResult.Wrong
+            else -> null
         }
+    val tone = answerTone(picked = false, result)
     val wrong = stringResource(R.string.player_verdict_incorrect)
-    val shake = rememberShake(isLast, missedAt)
+    val dip = missDip(isMissed)
     val drawingHeight =
         when {
             isWide -> if (tight) 44.dp else 60.dp
@@ -266,10 +267,13 @@ private fun RowScope.EndingTile(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .graphicsLayer { translationX = shake().dp.toPx() }
-            .clip(shape)
+            .graphicsLayer {
+                scaleX = dip()
+                scaleY = dip()
+            }.clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(2.dp, edge, shape)
+            .background(tone.container)
+            .border(tone.border, shape)
             .clickable(enabled = !isDone && !isMissed, role = Role.Button, onClick = onTap)
             .semantics(mergeDescendants = true) { if (isMissed) stateDescription = wrong }
             .padding(horizontal = 4.dp, vertical = 8.dp),
@@ -313,7 +317,6 @@ private fun RowScope.EndingTile(
                         .align(Alignment.TopEnd)
                         .size(CROSS)
                         .background(MaterialTheme.colorScheme.surface, CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                         .padding(4.dp),
                 tint = MaterialTheme.colorScheme.error,
             )
@@ -330,7 +333,6 @@ private fun Landings(
     tight: Boolean,
 ) {
     val size = if (tight) 28.dp else 36.dp
-    val accent = MaterialTheme.zoonk.vizAccent
     val waiting = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
     Row(Modifier.heightIn(min = size), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         landed.forEachIndexed { index, thing ->
@@ -344,8 +346,8 @@ private fun Landings(
                             scaleX = 1 + LAND_GROWS * left
                             scaleY = 1 + LAND_GROWS * left
                         }.size(size)
-                        .background(MaterialTheme.zoonk.vizAccentSoft, CircleShape)
-                        .border(2.dp, accent, CircleShape)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .border(answerTone(picked = false, AnswerResult.Right).border, CircleShape)
                         .semantics { contentDescription = thing.name },
                     contentAlignment = Alignment.Center,
                 ) { DrawnIcon(thing, size * LANDED_ICON) }
@@ -363,26 +365,6 @@ private fun Landings(
     }
 }
 
-@Composable
-private fun MissedWhy(
-    why: String,
-    room: DrawnRoom,
-) {
-    val container = MaterialTheme.colorScheme.errorContainer
-    val corner = ZoonkRadius.xl
-    Text(
-        stringResource(R.string.activities_solver_not_quite, why),
-        Modifier
-            .fillMaxWidth()
-            .revealWhenShown(why)
-            .drawBehind { drawRoundRect(container, cornerRadius = CornerRadius(corner.toPx())) }
-            .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = 12.dp, vertical = if (room == DrawnRoom.Tight) 4.dp else 8.dp),
-        color = MaterialTheme.colorScheme.onErrorContainer,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
 /** From 0 to 1 once as it comes in, or 1 at once for what was already there. */
 @Composable
 private fun rememberArrival(
@@ -395,24 +377,6 @@ private fun rememberArrival(
     return { shown.value }
 }
 
-/** How far to the side a wrong pick is as it says no, in dp. */
-@Composable
-private fun rememberShake(
-    isWrong: Boolean,
-    times: Int,
-): () -> Float {
-    val still = animationsOff()
-    val shift = remember { Animatable(0f) }
-    LaunchedEffect(isWrong, times) {
-        if (isWrong &&
-            !still
-        ) {
-            listOf(-SHAKE, SHAKE, 0f).forEach { shift.animateTo(it, tween(SHAKE_MILLIS, easing = ZoonkMotion.EaseSwing)) }
-        }
-    }
-    return { shift.value }
-}
-
 private val WIDEST: Dp = 360.dp
 private const val THREE = 3
 private val ASKED_ICON = 40.dp
@@ -422,6 +386,4 @@ private const val NEXT_WAITS = 250
 private val LAND_FALL = 46.dp
 private const val LAND_GROWS = 0.2f
 private const val LANDED_ICON = 0.72f
-private const val SHAKE = 5f
-private const val SHAKE_MILLIS = 100
 private const val ARRIVE_MILLIS = 400

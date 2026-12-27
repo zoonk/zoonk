@@ -53,6 +53,17 @@ class DrawnPlayTest {
         assertEquals(DrawnWork(watch.place), after.work)
     }
 
+    /** Before that, a screen reader would tell what comes out of it. */
+    @Test
+    fun aDrawingSaysWhatItShowsOnlyOnceItHasRun() {
+        val running = opened(watch).press().wait()
+        val label = watch.drawing.places[watch.place].label
+
+        assertNull(watch.drawing.label(opened(watch).show))
+        assertNull(watch.drawing.label(running.show))
+        assertEquals(label, watch.drawing.label(running.wait().show))
+    }
+
     @Test
     fun seenAgainItGoesSlowerWithItsWordsStillThere() {
         val again =

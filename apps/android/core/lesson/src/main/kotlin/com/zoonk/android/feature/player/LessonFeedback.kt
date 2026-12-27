@@ -381,13 +381,15 @@ data class ResultNext(
     val willReturn: Boolean,
 )
 
+internal val StepResult.save: VerdictSave? get() = VerdictSave.Saved.takeIf { savedMistake && !isCorrect && !disputed }
+
 fun resultNext(
     state: LessonPlayerState,
     stepId: String,
     result: StepResult,
 ): ResultNext =
     ResultNext(
-        save = VerdictSave.Saved.takeIf { result.savedMistake && !result.isCorrect && !result.disputed },
+        save = result.save,
         willReturn = !result.isCorrect && !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
     )
 

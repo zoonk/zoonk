@@ -12,6 +12,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.feature.player.steps.renderer
+import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.TaskSegment
 
 enum class PrimaryLabel { Start, SeeResult, Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
@@ -143,7 +144,7 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     return when (verdict) {
         null -> TaskSegment.Done
         true -> TaskSegment.Right
-        false -> if ((shown?.score ?: 0.0) > 0.0) TaskSegment.Almost else TaskSegment.Wrong
+        false -> if ((shown?.score ?: 0.0) > 0.0 || firstTaps(stepId).orEmpty().any { it }) TaskSegment.Almost else TaskSegment.Wrong
     }
 }
 
@@ -178,33 +179,45 @@ private fun LessonPlayerState.exerciseSegments(
     return partSegments(parts.size, current)
 }
 
-private fun LessonPlayerState.segments(): List<TaskSegment> =
-    queue.indices.flatMap { index ->
-        val id = queue[index]
-        val status = segment(index)
-        when {
-            steps[id]?.practice == null || queue.indexOf(id) != index -> {
-                listOf(status)
-            }
-
-            status == TaskSegment.Ahead -> {
-                listOf(status) + exerciseSegments(id, status) + status
-            }
-
-            status == TaskSegment.Current && bridge -> {
-                listOf(status) + exerciseSegments(id, TaskSegment.Ahead) + TaskSegment.Ahead
-            }
-
-            status == TaskSegment.Current -> {
-                listOf(TaskSegment.Done) + exerciseSegments(id, status) + TaskSegment.Ahead
-            }
-
-            else -> {
-                listOf(TaskSegment.Done) + exerciseSegments(id, status) +
-                    if (index == position && phase != LessonPhase.Completed) TaskSegment.Current else TaskSegment.Done
-            }
+private fun LessonPlayerState.segments(index: Int): List<TaskSegment> {
+    val id = queue[index]
+    val status = segment(index)
+    return when {
+        steps[id]?.practice == null || queue.indexOf(id) != index -> {
+            listOf(status)
         }
-    } + listOfNotNull(TaskSegment.Ahead.takeIf { isMapAhead && phase != LessonPhase.Completed })
+
+        status == TaskSegment.Ahead -> {
+            listOf(status) + exerciseSegments(id, status) + status
+        }
+
+        status == TaskSegment.Current && bridge -> {
+            listOf(status) + exerciseSegments(id, TaskSegment.Ahead) + TaskSegment.Ahead
+        }
+
+        status == TaskSegment.Current -> {
+            listOf(TaskSegment.Done) + exerciseSegments(id, status) + TaskSegment.Ahead
+        }
+
+        else -> {
+            listOf(TaskSegment.Done) + exerciseSegments(id, status) +
+                if (index == position && phase != LessonPhase.Completed) TaskSegment.Current else TaskSegment.Done
+        }
+    }
+}
+
+/** How the lesson went. A drawn board asks about several things on one screen, so each of its first taps counts. */
+fun LessonPlayerState.score(): MomentScore {
+    val answers =
+        queue.indices.flatMap { index ->
+            val answered = segments(index).filter { it == TaskSegment.Right || it == TaskSegment.Almost || it == TaskSegment.Wrong }
+            if (answered.isEmpty()) emptyList() else firstTaps(queue[index]) ?: answered.map { it == TaskSegment.Right }
+        }
+    return MomentScore(answered = answers.size, correct = answers.count { it })
+}
+
+private fun LessonPlayerState.segments(): List<TaskSegment> =
+    queue.indices.flatMap(::segments) + listOfNotNull(TaskSegment.Ahead.takeIf { isMapAhead && phase != LessonPhase.Completed })
 
 fun LessonPlayerState.screen(): LessonScreen {
     val step = if (phase == LessonPhase.Completed) null else currentStep

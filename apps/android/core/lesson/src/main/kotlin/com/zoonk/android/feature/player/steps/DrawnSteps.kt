@@ -43,6 +43,10 @@ import com.zoonk.android.feature.player.drawing.LocalDrawnPlay
 import com.zoonk.android.feature.player.drawing.NamedIcon
 import com.zoonk.android.feature.player.drawing.id
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.save
+import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -50,6 +54,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.VerdictSaveMark
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.richtext.RichText
@@ -186,7 +191,13 @@ internal fun DrawnExplanationView(
                 if (part.showsTurn) {
                     DrawnPanel(DrawnRoom.current()) {
                         val show = DrawingShow(screen.content.place.toInt())
-                        DrawingBoard(screen.drawing, show, activityCanvasColor(), marks = screen.content.marks)
+                        DrawingBoard(
+                            screen.drawing,
+                            show,
+                            activityCanvasColor(),
+                            name = spokenItemLine(title ?: screen.content.text),
+                            marks = screen.content.marks,
+                        )
                     }
                 }
                 if (part.showsScreen) TeachingText(title, screen.content.text, marks = null, marksTerms = true)
@@ -196,7 +207,7 @@ internal fun DrawnExplanationView(
         is DrawnScreen.Watch -> {
             ReadScene {
                 if (part.showsScreen) DrawnStrip(step, marking)
-                if (part.showsTurn) PlayedDrawing(screen)
+                if (part.showsTurn) PlayedDrawing(screen, name = spokenItemLine(title ?: screen.content.text))
                 if (part.showsScreen) TeachingText(title, screen.content.text, marks = null, marksTerms = true)
             }
         }
@@ -211,7 +222,7 @@ internal fun DrawnExplanationView(
                 }
             QuestionScene(spacing) {
                 if (part.showsScreen) DrawnStrip(step, marking)
-                if (part.showsTurn) PlayedDrawing(screen)
+                if (part.showsTurn) PlayedDrawing(screen, name = spokenItemLine(screen.content.ask))
                 if (part.showsScreen) DrawnTask(screen.content.ask, screen.content.text, room)
             }
         }
@@ -227,7 +238,7 @@ internal fun DrawnTask(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(if (room == DrawnRoom.Tight) 4.dp else 8.dp)) {
         ContextText(text)
-        QuestionText(ask)
+        QuestionTitle(ask)
     }
 }
 
@@ -248,7 +259,10 @@ private fun UseRows(rows: List<NamedIcon>) {
 
 /** The drawing of a watch or a try. Like a film, a tap on one they only watch plays it. */
 @Composable
-private fun PlayedDrawing(screen: DrawnScreen.Played) {
+private fun PlayedDrawing(
+    screen: DrawnScreen.Played,
+    name: String,
+) {
     val held = LocalDrawnPlay.current
     val play = held?.play
     val allowed = (screen as? DrawnScreen.Try)?.content?.moves
@@ -259,6 +273,7 @@ private fun PlayedDrawing(screen: DrawnScreen.Played) {
             screen.drawing,
             play?.show ?: DrawingShow(screen.start),
             activityCanvasColor(),
+            name = name,
             marks = play?.marks.orEmpty(),
             moves =
                 if (play?.canMove == true) {
@@ -313,10 +328,10 @@ private fun DrawnReason(text: String) {
 
 /** The board of the lesson's endings once each item is on its own, however many tries that took. */
 @Composable
-fun EndingsVerdict(explanation: String?) {
+fun EndingsVerdict(result: StepResult) {
     VerdictBar(FeedbackTone.Right) {
-        VerdictHeader(stringResource(R.string.player_all_in_place))
-        explanation?.let { DrawnReason(it) }
+        VerdictHeader(stringResource(R.string.player_all_in_place)) { result.save?.let { VerdictSaveMark(it) } }
+        result.feedback?.let { DrawnReason(it) }
     }
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
@@ -131,7 +133,7 @@ private fun MindMap(
                 else -> ideaSlots(ideas.size)
             }
         val rows = slotRows(slots)
-        val pill = measurables.first().measure(Constraints(maxWidth = (width * PILL_SHARE).toInt()))
+        val center = measurables.first().measure(Constraints(maxWidth = width))
         val cardParts = measurables.drop(1)
         val widths = slots.map { if (it.isWide) width else cardWidth }
         val heights = cardParts.mapIndexed { index, item -> item.minIntrinsicHeight(widths[index]) }
@@ -143,34 +145,25 @@ private fun MindMap(
         val tops = mutableMapOf<Int, Int>()
         val height =
             rows.fold(0) { top, row ->
-                val spacing =
-                    if (row == rows.first) {
-                        0
-                    } else if (row == 0 || row == 1) {
-                        PILL_GAP.roundToPx()
-                    } else {
-                        MIND_MAP_ROW_GAP.roundToPx()
-                    }
+                val spacing = if (row == rows.first) 0 else (if (twoColumns) MIND_MAP_ROW_GAP else ONE_COLUMN_GAP).roundToPx()
                 tops[row] = top + spacing
                 top + spacing +
-                    if (row == 0) pill.height else cards.filterIndexed { index, _ -> slots[index].row == row }.maxOf { it.height }
+                    if (row == 0) center.height else cards.filterIndexed { index, _ -> slots[index].row == row }.maxOf { it.height }
             }
         val cardX = { slot: IdeaSlot -> if (slot.isWide) 0 else (width - cardWidth) / 2 * (slot.column + 1) }
-        val hubTop = Offset(width / 2f, tops.getValue(0).toFloat())
-        val hubBottom = hubTop.copy(y = hubTop.y + pill.height)
+        // From middle to middle: what's drawn over the branches hides the rest.
+        val hub = Offset(width / 2f, tops.getValue(0) + center.height / 2f)
         val mirror = layoutDirection == LayoutDirection.Rtl
 
         branches =
             cards.mapIndexed { index, card ->
                 val slot = slots[index]
                 val middle = cardX(slot) + card.width / 2f
-                val top = tops.getValue(slot.row)
-                (if (slot.row < 0) hubTop else hubBottom) to
-                    Offset(if (mirror) width - middle else middle, (if (slot.row < 0) top + card.height else top).toFloat())
+                hub to Offset(if (mirror) width - middle else middle, tops.getValue(slot.row) + card.height / 2f)
             }
 
         layout(width, height) {
-            pill.placeRelative((width - pill.width) / 2, tops.getValue(0))
+            center.placeRelative((width - center.width) / 2, tops.getValue(0))
             cards.forEachIndexed { index, card -> card.placeRelative(cardX(slots[index]), tops.getValue(slots[index].row)) }
         }
     }
@@ -185,15 +178,16 @@ private fun MapCenter(
     Column(
         Modifier
             .semantics(mergeDescendants = true) { traversalIndex = -1f }
-            .background(MaterialTheme.colorScheme.background, MaterialTheme.shapes.large)
-            .padding(12.dp, 6.dp),
+            .widthIn(max = CENTER_WIDTH)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(16.dp, 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         val balanced = LineBreak.Heading
         Text(
             title,
-            style = MaterialTheme.typography.titleLarge.copy(lineBreak = balanced),
+            style = MaterialTheme.typography.headlineMedium.copy(lineBreak = balanced),
             textAlign = TextAlign.Center,
         )
         what?.let {
@@ -223,10 +217,20 @@ private fun MindMapIdea(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            idea.icon?.let { LessonIconImage(it, CARD_ICON) }
+            idea.icon?.let {
+                LessonIconImage(
+                    it,
+                    CARD_ICON,
+                    Modifier.layout { measurable, constraints ->
+                        val icon = measurable.measure(constraints)
+                        val out = ICON_OUT.roundToPx()
+                        layout(icon.width - out, icon.height) { icon.placeRelative(-out, 0) }
+                    },
+                )
+            }
             Column {
                 Text(count(number), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
-                idea.label?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+                idea.label?.let { Text(it, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) }
             }
         }
         RichInlineText(
@@ -261,7 +265,10 @@ private fun MapCases(
                     Text(case.word, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                     case.realName?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)) }
                     case.line?.let {
-                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        RichInlineText(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+                        )
                     }
                 }
             }
@@ -269,11 +276,11 @@ private fun MapCases(
     }
 }
 
-private const val PILL_SHARE = 0.8f
+private val CENTER_WIDTH = 288.dp
 
 private val CASE_WIDTH = 100.dp
 
-private val CASE_HEIGHT = 48.dp
+private val CASE_HEIGHT = 56.dp
 
 private val HAIRLINE = 1.dp
 
@@ -284,8 +291,10 @@ private val TWO_SHORT_COLUMNS = 312.dp
 
 private val MIND_MAP_GAP = 12.dp
 
-private val MIND_MAP_ROW_GAP = 12.dp
+private val MIND_MAP_ROW_GAP = 28.dp
 
-private val PILL_GAP = 20.dp
+private val ONE_COLUMN_GAP = 20.dp
 
-private val CARD_ICON = 32.dp
+private val CARD_ICON = 36.dp
+
+private val ICON_OUT = 4.dp

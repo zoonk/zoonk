@@ -84,6 +84,9 @@ internal fun Drawing.steps(
     return listOf(DrawingStep(picture(settled(show), dark), SLIDE_MILLIS * show.pace))
 }
 
+/** What [show] shows, said only once nothing is left to play there: its words tell what comes out. */
+fun Drawing.label(show: DrawingShow): String? = places[show.place].run { label.takeIf { film.isEmpty() || show.run == DrawingRun.Done } }
+
 /** The picture it rests on: the film's last once it has run. */
 internal fun Drawing.settled(show: DrawingShow): Int =
     if (show.run == DrawingRun.Done) ending(show.place) else places[show.place].picture.toInt()

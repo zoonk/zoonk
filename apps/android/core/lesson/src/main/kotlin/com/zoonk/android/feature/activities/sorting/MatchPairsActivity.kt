@@ -1,34 +1,23 @@
 package com.zoonk.android.feature.activities.sorting
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.MissNote
 import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.restoredWork
@@ -46,10 +35,7 @@ import com.zoonk.android.feature.questions.MatchTry
 import com.zoonk.android.feature.questions.MatchWork
 import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.feature.questions.rememberMatchBoardState
-import com.zoonk.android.ui.components.revealWhenShown
-import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichText
-import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMatchPairsValue as MatchPairsContent
 
 val matchPairsRenderer =
@@ -144,39 +130,6 @@ private fun MatchPairsActivity(props: ActivityProps) {
             board.lastMiss.takeUnless { ended }?.let { miss -> (right[miss.right].why ?: left[miss.left].why)?.let { MissNote(it, miss) } }
         }
         board.Announcement()
-    }
-}
-
-/** Why a [miss] doesn't go together, brought into view above the bar for each new miss. */
-@Composable
-private fun MissNote(
-    explanation: String,
-    miss: MatchTry,
-) {
-    val shape = RoundedCornerShape(ZoonkRadius.xl)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .revealWhenShown(miss)
-            .background(MaterialTheme.colorScheme.errorContainer, shape)
-            .semantics(mergeDescendants = true) {}
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        LineMarker(MaterialTheme.typography.bodyMedium) {
-            Icon(
-                painterResource(R.drawable.ic_cancel),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.error,
-            )
-        }
-        FeedbackLine(
-            R.string.activities_solver_not_quite,
-            itemLine(explanation),
-            label = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold),
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }
 

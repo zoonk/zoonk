@@ -19,8 +19,11 @@ import com.zoonk.android.feature.player.drawing.DrawnLessons
 import com.zoonk.android.feature.player.drawing.DrawnScreen
 import com.zoonk.android.feature.player.engine.drawnPlay
 import com.zoonk.android.feature.player.engine.isDrawnBoard
+import com.zoonk.android.feature.player.engine.score
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.ui.components.MomentScore
+import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.DrawingMove
 import com.zoonk.api.models.LessonStepAnswer
@@ -108,6 +111,9 @@ class DrawnLessonTest {
                 .queue
                 .count { it == step.id },
         )
+        val state = harness.viewModel.state.value!!
+        assertEquals(TaskSegment.Almost, state.screen().segments.first())
+        assertEquals(MomentScore(answered = fields.items.size, correct = fields.items.size - 1), state.score())
     }
 
     private companion object {

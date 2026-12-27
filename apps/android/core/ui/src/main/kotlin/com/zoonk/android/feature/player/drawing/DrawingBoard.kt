@@ -75,13 +75,15 @@ private data class Held(
 /**
  * A lesson's drawing at [show], sliding into each new place and playing its film. [moves] are what a finger can do to it now:
  * something tapped is a button, and something dragged goes along its stops and settles on the nearest one. [marks] are the ids of
- * the words to highlight on it, and [panel] is the color it's drawn over.
+ * the words to highlight on it, and [panel] is the color it's drawn over. [name] is what the screen says of it, for TalkBack while the
+ * drawing's own words would tell what comes out.
  */
 @Composable
 fun DrawingBoard(
     drawing: Drawing,
     show: DrawingShow,
     panel: Color,
+    name: String,
     modifier: Modifier = Modifier,
     marks: List<String> = emptyList(),
     moves: List<DrawingMove> = emptyList(),
@@ -143,8 +145,8 @@ fun DrawingBoard(
         Canvas(
             Modifier.fillMaxSize().semantics {
                 role = Role.Image
-                contentDescription = place.label
-                if (moves.isNotEmpty()) liveRegion = LiveRegionMode.Polite
+                contentDescription = drawing.label(show) ?: name
+                liveRegion = LiveRegionMode.Polite
             },
         ) {
             inDrawing(Rect(Offset.Zero, drawing.size)) {
