@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -53,11 +52,13 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.player.drawing.BoardProgress
 import com.zoonk.android.feature.player.drawing.Drawing
 import com.zoonk.android.feature.player.drawing.DrawingPart
 import com.zoonk.android.feature.player.drawing.DrawnEndings
 import com.zoonk.android.feature.player.drawing.EndingsPlay
 import com.zoonk.android.feature.player.drawing.NamedIcon
+import com.zoonk.android.feature.player.engine.firstTaps
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -68,21 +69,16 @@ import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.missDip
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.animationsOff
 import com.zoonk.api.models.DrawnBoardEndingsInner
+import kotlinx.serialization.json.Json
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
-
-/** The groups tapped on a drawn board so far, which the lesson keeps for both pages of a spread. */
-class BoardTaps(
-    val made: List<String>,
-    val keep: (List<String>) -> Unit,
-)
-
-val LocalBoardTaps = compositionLocalOf { BoardTaps(emptyList()) {} }
 
 /**
  * A drawn lesson's last question: one new situation at a time over the lesson's own endings, drawn small. They tap the one it goes
@@ -94,6 +90,8 @@ internal fun EndingsView(
     step: LessonStep,
     content: StepContent.Activity,
     endings: DrawnEndings,
+    /** What the lesson keeps of the board, so leaving halfway neither clears a miss nor starts it over. */
+    kept: String?,
     isChecked: Boolean,
     isLocked: Boolean,
     actions: StepActions,
@@ -109,9 +107,14 @@ internal fun EndingsView(
             }
         }
     val homes = remember(things) { things.map { it.id to it.home } }
-    val kept = LocalBoardTaps.current
-    val taps = kept.made
-    val play = if (isChecked) EndingsPlay.done(homes) else EndingsPlay(homes, taps)
+    val made =
+        remember(kept) {
+            kept?.let { runCatching { Json.decodeFromString<BoardProgress>(it) }.getOrNull() } ?: BoardProgress.NothingTapped
+        }
+    val play = if (isChecked) EndingsPlay.done(homes) else EndingsPlay(homes, made)
+    // What was in its place already is there when the screen opens, without landing again.
+    val opened = remember(step.id) { play.landed }
+    val landsNow = play.landed > opened && play.missed.isEmpty()
     val room = DrawnRoom.current()
     val asked = things.getOrNull(play.landed)
     val host = LocalStoryHost.current
@@ -120,10 +123,10 @@ internal fun EndingsView(
 
     val afterTap = { group: String -> if (isLocked) null else play.tap(group) }
     val tap = { next: EndingsPlay ->
-        kept.keep(next.taps)
+        actions.editPractice(step.id, BoardProgress.KEY, Json.encodeToString(next.made))
         host.sounds?.play(if (next.landed > play.landed) SoundCue.Right else SoundCue.Select, view, silent)
         if (next.isDone) {
-            actions.select(LessonAnswer.Activity(assignmentAnswer(next.firstTaps)))
+            actions.select(LessonAnswer.Activity(assignmentAnswer(next.made.firstTaps)))
             actions.runPrimary()
         }
     }
@@ -150,7 +153,7 @@ internal fun EndingsView(
                     Modifier.widthIn(max = WIDEST).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(if (room == DrawnRoom.Tight) 6.dp else 12.dp),
                 ) {
-                    AskedCard(things, play.landed, arrives = taps.isNotEmpty() && play.missed.isEmpty(), room)
+                    AskedCard(things, play.landed, arrives = landsNow, room)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         groups.forEach { ending ->
                             key(ending.groupId) {
@@ -160,7 +163,7 @@ internal fun EndingsView(
                                     box = drawingRoom(groups.size, room),
                                     label = fields.groups.first { it.id == ending.groupId }.label,
                                     landed = play.landedOn(ending.groupId).map { things[it].shown },
-                                    landsNow = taps.lastOrNull() == ending.groupId && play.missed.isEmpty() && !isChecked,
+                                    landsNow = landsNow && !isChecked && homes[play.landed - 1].second == ending.groupId,
                                     isMissed = ending.groupId in play.missed,
                                     why = asked?.why?.takeIf { play.missed.lastOrNull() == ending.groupId },
                                     isDone = play.isDone,
@@ -197,10 +200,17 @@ private fun AskedCard(
     ) {
         // The room of the tallest, so the drawings under it never move as one situation follows another.
         things.forEach { SituationCard(it, room, Modifier.reservesRoom()) }
-        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            // The last one stays with its question once everything is in place.
-            val at = index.coerceAtMost(things.lastIndex)
-            val asked = things.getOrNull(at) ?: return@Box
+        // The last one stays with its question once everything is in place.
+        val at = index.coerceAtMost(things.lastIndex)
+        val asked = things.getOrNull(at) ?: return@Box
+        val said = joinSentences(plainText(asked.ask), plainText(asked.shown.name))
+        // One place that changes, so each new situation is said with its question.
+        Box(
+            Modifier.semantics(mergeDescendants = true) {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = said
+            },
+        ) {
             key(at) {
                 val shown = rememberArrival(arrives, NEXT_WAITS)
                 SituationCard(
@@ -226,7 +236,6 @@ private fun SituationCard(
     val vertical = if (room == DrawnRoom.Tight) 4.dp else 8.dp
     Row(
         modifier
-            .semantics(mergeDescendants = true) {}
             .background(MaterialTheme.colorScheme.surface, shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .padding(start = 8.dp, end = 14.dp, top = vertical, bottom = vertical),

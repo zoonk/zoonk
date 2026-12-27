@@ -9,8 +9,8 @@ import org.junit.Test
 class TimelineScaleTest {
     @Test
     fun aDateCloseEnoughIsTheRightOneUnlessSomethingCameBetween() {
-        assertTrue(isCloseTo(1969, guess = 1601, others = listOf(-51), start = -3000, end = 2000))
-        assertFalse(isCloseTo(1969, guess = 1501, others = emptyList(), start = -3000, end = 2000))
+        assertTrue(isCloseTo(1969, guess = 1751, others = listOf(-51), start = -3000, end = 2000))
+        assertFalse(isCloseTo(1969, guess = 1701, others = emptyList(), start = -3000, end = 2000))
         assertFalse(isCloseTo(1969, guess = 1801, others = listOf(1914), start = -3000, end = 2000))
         assertTrue(isCloseTo(1915, guess = 1914, others = emptyList(), start = 1914, end = 1918))
     }

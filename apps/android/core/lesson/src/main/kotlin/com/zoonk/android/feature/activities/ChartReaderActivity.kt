@@ -137,7 +137,8 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 formatAmount(pointAt(fields, xDomain.endInclusive), locale, fields.yUnit),
                 formatX(xDomain.endInclusive),
             ),
-        ) + measures.map { (span, measure) -> stringResource(R.string.activities_chart_span, span.label, measure) }
+        ) + shown.flatMap { listOf(it.from, it.to) }.map { "${formatX(it)}: ${readingAt(it)}." } +
+            measures.map { (span, measure) -> stringResource(R.string.activities_chart_span, span.label, measure) }
 
     ActivityCanvas(description = description.joinSentences()) {
         val ink = MaterialTheme.colorScheme.onSurface

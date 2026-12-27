@@ -14,6 +14,7 @@ import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.activities.isDrawn
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.player.drawing.BoardProgress
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
@@ -206,7 +207,17 @@ fun StepView(
                 if (endings == null) {
                     ActivityView(step, content, answer, result, state, actions, navigator, part)
                 } else {
-                    EndingsView(step, content, endings, isChecked = result != null, locked, actions, part, marking)
+                    EndingsView(
+                        step,
+                        content,
+                        endings,
+                        state.practiceWork[BoardProgress.KEY],
+                        isChecked = result != null,
+                        locked,
+                        actions,
+                        part,
+                        marking,
+                    )
                 }
             }
 

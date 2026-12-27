@@ -5,6 +5,7 @@ import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.code.revealedAnswer
 import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.sketchAnswer
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -98,6 +99,21 @@ class PracticeTest {
             )
         assertEquals(edit.practiceWork, started.practiceWork)
         assertTrue(started.round(id) > opened.round(id))
+    }
+
+    @Test
+    fun aWrongTouchIsNeverAnAnswerToComeBackTo() {
+        val step = ActivityFixtures.step("findError", id)
+        val task = step.content as StepContent.Activity
+        val hunt = step.copy(content = task.copy(frame = task.frame.copy(practice = email.practice)))
+        val initial = LessonPlayerState.initial("lesson", listOf(hunt), 0)
+        val touched =
+            initial
+                .copy(startedPractices = setOf(id))
+                .act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(selectionAnswer(listOf("s1")))))
+
+        assertTrue(id in touched.answers)
+        assertFalse(id in initial.resume(emptyList(), 1, requireNotNull(touched.localPlace)).answers)
     }
 
     @Test

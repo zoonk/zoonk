@@ -45,6 +45,10 @@ val LessonPlayerState.isDrawn: Boolean
 /** A screen of the lesson's own that shows a real tool at work. */
 val LessonStep.shownTool: DrawnScreen.Tool? get() = (content as? StepContent.Explanation)?.drawn as? DrawnScreen.Tool
 
+/** What's kept of a drawing or a tool that was played, on a device that doesn't know how; null on a screen with none. */
+val LessonStep.playedThrough: DrawnWork?
+    get() = if (shownTool != null) DrawnWork(place = 0) else drawnPlay?.let { DrawnWork(it.donePlace) }
+
 /** A screen to watch or try waits for it to be done, except one they already went past. */
 fun LessonPlayerState.waitsForDrawing(step: LessonStep): Boolean {
     val work = drawnWork[step.id]

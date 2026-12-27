@@ -238,7 +238,7 @@ internal data class TryPlay(
         ): TryPlay {
             val places = screen.drawing.places.indices
             val left = work?.takeIf { it.place in places }
-            val place = left?.place ?: if (isPast) screen.answered else screen.start
+            val place = left?.place ?: if (isPast) screen.donePlace else screen.start
             val isTried = isPast || left?.isTried == true
             return TryPlay(
                 screen,
@@ -248,17 +248,6 @@ internal data class TryPlay(
                 turn = 0,
             )
         }
-
-        /** Where a try they passed ended, when this device doesn't know what they did. */
-        private val DrawnScreen.Try.answered: Int
-            get() =
-                if (start.toLong() in content.works.places) {
-                    start
-                } else {
-                    content.works.places
-                        .first()
-                        .toInt()
-                }
     }
 }
 

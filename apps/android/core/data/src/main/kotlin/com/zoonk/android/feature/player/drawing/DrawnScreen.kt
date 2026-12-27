@@ -57,6 +57,9 @@ sealed interface DrawnScreen {
         /** Where the drawing is before anything is done. */
         val start: Int
 
+        /** Where it ends once it's done, for one played where this device didn't see it. */
+        val donePlace: Int
+
         /** The button that makes it happen. */
         val press: String
 
@@ -71,6 +74,7 @@ sealed interface DrawnScreen {
         override val start get() = content.start.toInt()
         override val press get() = content.press
         val place get() = content.place.toInt()
+        override val donePlace get() = place
 
         override fun isDoneAt(place: Int) = place == this.place
     }
@@ -81,6 +85,14 @@ sealed interface DrawnScreen {
     ) : Played {
         override val start get() = content.start.toInt()
         override val press get() = content.press
+        override val donePlace get() =
+            if (isDoneAt(start)) {
+                start
+            } else {
+                content.works.places
+                    .first()
+                    .toInt()
+            }
 
         /** What a finger can do at [place]; on a surprise the move is already made, so there's only the button. */
         fun movesAt(place: Int): List<DrawingMove> =

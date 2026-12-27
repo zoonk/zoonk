@@ -47,6 +47,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.answersOnTouch
 import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
@@ -652,10 +653,12 @@ class LessonPlayerViewModel(
         // Until a run starts it holds none of the saved work, so what's saved waits for the run that restores it.
         if (state.run !is LessonRun.Started) return
         val checked = state.results.keys
+        val touched = state.answers.keys.filterTo(mutableSetOf()) { state.steps[it]?.answersOnTouch == true }
         saved[ROUNDS] = HashMap(state.rounds + checked.associateWith { state.round(it) + 1 })
         saved[REVEALED] = HashMap(state.revealed - checked)
         saved[DRAWN] = savedJson(ApiJson, DRAWN_WORK, state.drawnWork)
-        saved[ANSWERS] = HashMap((state.answers - checked).mapNotNull { (id, answer) -> answerJson(id, answer)?.let { id to it } }.toMap())
+        saved[ANSWERS] =
+            HashMap((state.answers - checked - touched).mapNotNull { (id, answer) -> answerJson(id, answer)?.let { id to it } }.toMap())
     }
 
     /** An answer's saved JSON, encoded again only when the answer changes: a slider dispatches on every step it moves. */

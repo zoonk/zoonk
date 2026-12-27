@@ -146,14 +146,12 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.steps.BoardTaps
 import com.zoonk.android.feature.player.steps.DrawnVerdict
 import com.zoonk.android.feature.player.steps.EndingsVerdict
 import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LessonMapView
 import com.zoonk.android.feature.player.steps.LocalAppliedFigures
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
-import com.zoonk.android.feature.player.steps.LocalBoardTaps
 import com.zoonk.android.feature.player.steps.LocalBuddyLook
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenArrival
@@ -942,9 +940,6 @@ private fun Content(
             // here, each for its round.
             var openRecaps by rememberSaveable { mutableStateOf(emptyList<String>()) }
             val round = "${step.id}:${state.round(step.id)}"
-            // A drawn board's question is on the page before the fold and its endings on the other, so what was tapped is kept here too.
-            var boardTaps by rememberSaveable { mutableStateOf(emptyMap<String, List<String>>()) }
-            val taps = BoardTaps(boardTaps[round].orEmpty()) { boardTaps = boardTaps + (round to it) }
             val recap = @Composable {
                 LessonRecap(state, screen, round in openRecaps) {
                     openRecaps =
@@ -992,7 +987,6 @@ private fun Content(
             CompositionLocalProvider(
                 LocalScreenWork provides work,
                 LocalBoardMisses provides boardMisses,
-                LocalBoardTaps provides taps,
                 LocalCanvasQuestion provides canvasQuestion,
                 LocalScreenArrival provides arrived,
             ) {

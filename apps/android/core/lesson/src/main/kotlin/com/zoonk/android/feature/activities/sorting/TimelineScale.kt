@@ -106,5 +106,5 @@ private const val TICK_COUNT = 5
 private const val ROUND_FROM = 100
 
 /** How far from its date an event may be put, as a part of the whole line. */
-private const val CLOSE_SHARE = 0.08
+private const val CLOSE_SHARE = 0.05
 private val STEPS = listOf(1L, 2L, 5L, 10L, 20L, 25L, 50L, 100L, 200L, 250L, 500L, 1000L)
