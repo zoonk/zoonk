@@ -16,7 +16,6 @@ import {
   openActivityToResume,
   press,
   pressOnSlider,
-  valueInput,
 } from "../_test-utils/activity-player";
 import {
   buildAdapters,
@@ -50,33 +49,12 @@ const chainQuestion = {
 };
 
 const { scenario } = engineModeFixtures.formulaModel;
-const { breakEven } = engineModeFixtures.lineCrossing;
 
 function timelineMarks(result: "check" | "x") {
   return document.querySelectorAll(`[data-slot="timeline-event"] .lucide-${result}`);
 }
 
 describe("money and society activities", () => {
-  it("line crossing: moving the cost line up gives the new break-even", async () => {
-    openActivity({ content: breakEven, template: "lineCrossing" });
-
-    await expect.element(page.getByRole("slider", { name: "Move the line Cost" })).toBeVisible();
-
-    const plot = document.querySelector('[data-slot="activity-plot"]');
-
-    expect(
-      [...(plot?.querySelectorAll("text") ?? [])].map((text) => text.textContent),
-    ).toStrictEqual(expect.arrayContaining(["0", "100", "200", "300", "2,000", "4,000"]));
-
-    await pressOnSlider("Move the line Cost", "ArrowUp", 4);
-
-    await expect.element(page.getByText("Lamps sold: up", { exact: true })).toBeVisible();
-    await expect.element(valueInput()).toHaveValue("250");
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-  });
-
   it("timeline: with a question, the real dates show before answering", async () => {
     openActivity({ content: timelineQuestion, template: "timeline" });
     await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
@@ -144,16 +122,6 @@ describe("money and society activities by dragging", () => {
 
     await expect.element(placed).toBeVisible();
     await expect.element(placed).toHaveAttribute("aria-valuetext", expect.stringMatching(/BCE/u));
-  });
-
-  it("line crossing: dragging the supply handle left raises the price", async () => {
-    openActivity({ template: "lineCrossing" });
-    await dragBy(page.getByRole("slider", { name: "Move the line Supply" }), { x: -60, y: 0 });
-
-    await expect.element(page.getByText("Price per dozen: up", { exact: true })).toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
   });
 });
 
@@ -343,18 +311,6 @@ describe("money and society activities reopened from their saved answer", () => 
     await expect
       .poll(() => page.getByRole("list", { name: "Your links" }).getByRole("listitem").elements())
       .toHaveLength(2);
-  });
-
-  it("unit circle: the wheel comes back at the angle it was checked at", async () => {
-    const { reopenSaved } = openActivityToResume(fixtures.unitCircle);
-    await pressOnSlider("Point on the circle", "ArrowRight", 6);
-    await checkActivity();
-    await expectVerdict("Correct!");
-    await reopenSaved();
-
-    await expect
-      .element(page.getByRole("slider", { name: "Point on the circle" }))
-      .toHaveAttribute("aria-valuetext", expect.stringContaining("30°"));
   });
 
   it("formula model what-ifs: the checked inputs come back, so the right answer sits on the curve", async () => {

@@ -14,8 +14,6 @@ const answerIdsSchema = z.array(answerTextSchema).max(MAX_ANSWER_ITEMS);
 const programTextSchema = z.string().max(MAX_PROGRAM_OUTPUT_LENGTH);
 const cellSchema = z.union([programTextSchema, z.number(), z.null()]);
 
-export const solverPicksSchema = z.record(answerTextSchema, answerIdsSchema);
-
 export const activityAnswerSchema = z
   .discriminatedUnion("kind", [
     sketchAnswerSchema,
@@ -28,13 +26,6 @@ export const activityAnswerSchema = z
       })
       .strict(),
     z.object({ kind: z.literal("choice"), optionId: answerTextSchema }).strict(),
-    z
-      .object({
-        curve: answerTextSchema.meta({ description: "The id of the line the learner moved" }),
-        direction: z.enum(["down", "left", "right", "up"]),
-        kind: z.literal("curveShift"),
-      })
-      .strict(),
     z.object({ cells: answerIdsSchema, kind: z.literal("grid") }).strict(),
     z
       .object({
@@ -64,13 +55,7 @@ export const activityAnswerSchema = z
       inputs: z.array(namedValueSchema).min(1).max(MAX_ANSWER_ITEMS),
       kind: z.literal("inputs"),
     }),
-    z
-      .object({
-        kind: z.literal("numeric"),
-        operations: solverPicksSchema.optional(),
-        value: z.number(),
-      })
-      .strict(),
+    z.object({ kind: z.literal("numeric"), value: z.number() }).strict(),
     z.object({ ids: answerIdsSchema, kind: z.literal("order") }).strict(),
     z
       .object({

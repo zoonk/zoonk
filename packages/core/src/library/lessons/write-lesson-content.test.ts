@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { mockDraft, mockFix, withScreen } from "../quality/_test-utils/lesson-writer-mocks";
-import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
+import { temperatureActivity } from "../quality/_test-utils/temperature-activity";
 import {
   explanation,
   temperatureSpec,
@@ -196,9 +196,9 @@ describe(writeLessonContent, () => {
 
     const draft = mockDraft(
       withScreen(withScreen(written, 1, framed), 5, {
-        content: JSON.stringify({ ...numberLineActivity, prompt: "Move the dot to 5." }),
+        content: JSON.stringify({ ...temperatureActivity, prompt: "Move the dot to 5." }),
         kind: "activity",
-        template: "numberLine",
+        template: "formulaModel",
       }),
     );
 
@@ -234,7 +234,7 @@ describe(writeLessonContent, () => {
     const broken = withScreen(written, 5, {
       content: "{}",
       kind: "activity",
-      template: "numberLine",
+      template: "formulaModel",
     });
 
     const draft = mockDraft(broken);
@@ -268,7 +268,7 @@ describe(writeLessonContent, () => {
     ).resolves.toMatchObject([
       {
         blocking: [
-          { reason: "invalidContent", screen: 5, stage: "repair", template: "numberLine" },
+          { reason: "invalidContent", screen: 5, stage: "repair", template: "formulaModel" },
         ],
         phase: "practiceLoss",
         writerRunId: fixed.runId,
@@ -414,7 +414,7 @@ describe(writeLessonContent, () => {
           screen: 5,
           skill: expect.any(String),
           stage: "write",
-          template: "numberLine",
+          template: "formulaModel",
         },
       ],
     });
@@ -533,7 +533,7 @@ describe(writeLessonContent, () => {
       withScreen(withScreen(written, 4, diagram), 5, {
         content: "{}",
         kind: "activity",
-        template: "numberLine",
+        template: "formulaModel",
       }),
     );
 
@@ -573,7 +573,7 @@ describe(writeLessonContent, () => {
     const broken = withScreen(
       withScreen(writtenTemperatureLesson(), 4, explanation("Move the dot to zero.")),
       5,
-      { content: "{}", kind: "activity", template: "numberLine" },
+      { content: "{}", kind: "activity", template: "formulaModel" },
     );
 
     mockDraft(broken);

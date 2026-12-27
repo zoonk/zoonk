@@ -26,7 +26,6 @@ function interactionAnswer({
         placements: expected.targets.map(({ id, year }) => ({ id, year })),
       };
     case "assignment":
-    case "curveShift":
     case "grid":
     case "links":
     case "order":
@@ -167,8 +166,6 @@ function missedInteraction(
         pairs: Object.fromEntries(keys.map((key, index) => [key, turned[index] ?? ""])),
       };
     }
-    case "curveShift":
-      return { ...answer, direction: answer.direction === "left" ? "right" : "left" };
     case "grid": {
       const [first, ...rest] = answer.cells;
       const other = answer.cells.find((cell) => cell !== first);

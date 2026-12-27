@@ -332,7 +332,7 @@ describe(checkWrittenLesson, () => {
       ...original,
       screens: original.screens.map((screen) =>
         screen.kind === "application"
-          ? { ...screen, activityTemplate: "numberLine", visualKind: "template" as const }
+          ? { ...screen, activityTemplate: "formulaModel", visualKind: "template" as const }
           : screen,
       ),
     };
@@ -384,24 +384,20 @@ describe(checkWrittenLesson, () => {
           tolerance: { kind: "absolute", value: 0 },
         },
         fields: {
-          label: "Temperature",
-          max: 7,
-          min: -5,
-          moves: [{ by: 3 }, { by: 5 }],
-          start: -3,
-          step: 1,
+          outputs: [{ formula: "-3 + rise", id: "noon", label: "At noon" }],
+          variables: [{ initial: 0, label: "Rise", max: 10, min: 0, name: "rise", step: 1 }],
         },
-        prompt: "Move the dot.",
+        prompt: "Move the rise.",
       }),
       kind: "activity",
-      template: "numberLine",
+      template: "formulaModel",
     } as const;
 
     expect(codesOf(withScreen(3, twoCorrect))).toContainEqual([3, "invalidContent"]);
     expect(codesOf(withScreen(5, wrongActivityAnswer))).toContainEqual([5, "invalidContent"]);
 
     expect(
-      codesOf(withScreen(5, { content: "{ not json", kind: "activity", template: "numberLine" })),
+      codesOf(withScreen(5, { content: "{ not json", kind: "activity", template: "formulaModel" })),
     ).toContainEqual([5, "invalidContent"]);
   });
 

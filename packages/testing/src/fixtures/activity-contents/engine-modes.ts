@@ -8,26 +8,6 @@ import { playModes } from "./play";
 import { repotting } from "./repotting";
 import { indicators, response, rods } from "./scene";
 
-function moneyGuess(actual: number, max: number) {
-  return {
-    check: numericCheck(actual, { explanation: "Cost", question: "Your guess", unit: "R$" }),
-    fields: {
-      max,
-      min: 0,
-      scale: "linear",
-      takeaway: "Cost",
-      truth: {
-        expression: String(actual),
-        kind: "computed",
-        workings: [{ expression: String(actual), label: "Cost" }],
-      },
-      unit: "R$",
-    },
-    prompt: "Guess the cost.",
-    template: "guessReveal",
-  } as const;
-}
-
 export const engineModeFixtures = {
   board: boardModes,
   combinationGrid: combinationGridModes,
@@ -145,32 +125,6 @@ export const engineModeFixtures = {
       template: "formulaModel",
     },
   },
-  guessReveal: {
-    cited: {
-      check: {
-        ...numericCheck(14, {
-          explanation:
-            "Africa covers about 30 million km² and Greenland about 2.2 million, so about 14 Greenlands fit.",
-          question: "How many Greenlands fit in Africa?",
-        }),
-        tolerance: { kind: "absolute", value: 2 },
-      },
-      data: { source: { title: "The True Size of Africa", year: 2010 } },
-      fields: {
-        max: 30,
-        min: 1,
-        scale: "linear",
-        takeaway:
-          "The usual world map stretches land near the poles, so Greenland looks far bigger than it is.",
-        truth: { kind: "cited", value: 14 },
-        unit: "times",
-      },
-      prompt: "How many Greenlands fit in Africa?",
-      template: "guessReveal",
-    },
-    money: moneyGuess(1200, 2000),
-    moneyMillions: moneyGuess(1_200_000, 2_000_000),
-  },
   keyboardFretboard: {
     byEar: {
       check: explained("The sound is C followed by G."),
@@ -205,35 +159,6 @@ export const engineModeFixtures = {
       fields: { instruments: ["guitar"], target: { kind: "chord", quality: "major", root: "G" } },
       prompt: "Play a G major chord.",
       template: "keyboardFretboard",
-    },
-  },
-  lineCrossing: {
-    breakEven: {
-      check: {
-        ...numericCheck(250, {
-          explanation:
-            "The rent adds $500 to the cost at every quantity, so Cost moves up to start at $2,500. Each lamp brings in $10 more than it costs, so it takes 250 lamps to cover that.",
-          question: "How many lamps does the workshop sell to break even now?",
-        }),
-        output: "x",
-      },
-      data: exampleData,
-      fields: {
-        change: "The rent for the workshop goes up by $500 a month.",
-        feedback: {
-          wrongDirection: "Higher rent costs more at every quantity.",
-          wrongLine: "The price of each lamp didn't change.",
-        },
-        lines: [
-          { id: "cost", intercept: 2000, label: "Cost", slope: 5 },
-          { id: "revenue", intercept: 0, label: "Revenue", slope: 15 },
-        ],
-        shift: { amount: 500, direction: "up", line: "cost" },
-        xLabel: "Lamps sold",
-        yLabel: "Dollars per month",
-      },
-      prompt: "Move a line to show the new rent.",
-      template: "lineCrossing",
     },
   },
   patternTester: patternTesterModes,

@@ -1,7 +1,7 @@
 import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { numericCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
-import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
+import { temperatureActivity } from "../quality/_test-utils/temperature-activity";
 import {
   drawnScreen,
   writtenTemperatureLesson,
@@ -35,7 +35,7 @@ function convertSort(labels: string[], language: string) {
   const content = JSON.stringify({
     ...fixtures.categorize,
     fields,
-    practice: numberLineActivity.practice,
+    practice: temperatureActivity.practice,
     prompt: "Sort the cards.",
   });
 
@@ -46,15 +46,15 @@ function convertSort(labels: string[], language: string) {
 }
 
 function convertPracticePrompt(prompt: string) {
-  const content = JSON.stringify({ ...numberLineActivity, prompt });
-  const screen = drawnScreen({ content, kind: "activity", template: "numberLine" });
+  const content = JSON.stringify({ ...temperatureActivity, prompt });
+  const screen = drawnScreen({ content, kind: "activity", template: "formulaModel" });
   return toStepContent(screen, { allowImage: false, language: "pt" });
 }
 
 describe(toStepContent, () => {
   it("refuses a newly written activity without its bridge and hints", () => {
-    const content = JSON.stringify({ ...numberLineActivity, practice: undefined });
-    const activity = { content, kind: "activity", template: "numberLine" } as const;
+    const content = JSON.stringify({ ...temperatureActivity, practice: undefined });
+    const activity = { content, kind: "activity", template: "formulaModel" } as const;
 
     expect(
       toStepContent(drawnScreen(activity), { allowImage: false, language: "en" }),
@@ -83,7 +83,7 @@ describe(toStepContent, () => {
 
     function convert(text: string) {
       const practice = {
-        ...numberLineActivity.practice,
+        ...temperatureActivity.practice,
         hints: [{ text: "Mova o controle." }, { text }],
       };
 
@@ -129,7 +129,7 @@ describe(toStepContent, () => {
         }),
         fields,
         practice: {
-          ...numberLineActivity.practice,
+          ...temperatureActivity.practice,
           hints: [{ text: "Slide the guide." }, { text }],
         },
         prompt: "Measure the length.",
@@ -154,10 +154,9 @@ describe(toStepContent, () => {
     expect(convertSort(["Store A", "Moved B", "Stores C", "Sold D"], "en").ok).toBe(false);
   });
 
-  it("rejects practice cues and choices that give away the target", () => {
-    const practice = numberLineActivity.practice;
+  it("rejects practice cues that give away the target", () => {
+    const practice = temperatureActivity.practice;
     const groups = fixtures.categorize.fields;
-    const solver = fixtures.stepSolver.fields;
 
     const cases = [
       {
@@ -179,27 +178,6 @@ describe(toStepContent, () => {
         practice,
         prompt: "Group the changes.",
       })),
-      {
-        ...fixtures.stepSolver,
-        check: { ...numberLineActivity.check, answer: solver.steps.at(-1)?.value },
-        practice,
-        prompt: "Choose each operation.",
-      },
-      {
-        ...fixtures.stepSolver,
-        fields: {
-          ...solver,
-          steps: solver.steps.map((step) => ({
-            ...step,
-            choices: step.choices.map((choice) => ({
-              ...choice,
-              text: choice.isCorrect ? `${step.expression} = ${step.value}` : choice.text,
-            })),
-          })),
-        },
-        practice,
-        prompt: "Choose each operation.",
-      },
     ];
 
     for (const content of cases) {
@@ -218,7 +196,7 @@ describe(toStepContent, () => {
 
   it("keeps the correct choice out of the invitation", () => {
     const practice = {
-      ...numberLineActivity.practice,
+      ...temperatureActivity.practice,
       bridge: { text: "It moves BY STEPS. Listen for the change.", title: "Listen to the tune" },
     };
 
@@ -321,19 +299,11 @@ describe(toStepContent, () => {
       throw new Error("Screen 2 is an explanation");
     }
 
-    const fields = {
-      label: "Temperature",
-      max: 7,
-      min: -5,
-      moves: [{ by: 3 }, { by: 5 }],
-      start: -3,
-      step: 1,
-      unit: "°C",
-    };
+    const { fields } = temperatureActivity;
 
     const withExplore = (content: object) => ({
       ...explanation,
-      explore: { content: JSON.stringify(content), template: "numberLine" },
+      explore: { content: JSON.stringify(content), template: "formulaModel" },
     });
 
     const valid = toStepContent(drawnScreen(withExplore({ check: { kind: "numeric" }, fields })), {
@@ -341,13 +311,13 @@ describe(toStepContent, () => {
       language: "en",
     });
 
-    const invalid = toStepContent(drawnScreen(withExplore({ fields: { ...fields, moves: [] } })), {
-      allowImage: false,
-      language: "en",
-    });
+    const invalid = toStepContent(
+      drawnScreen(withExplore({ fields: { ...fields, variables: [] } })),
+      { allowImage: false, language: "en" },
+    );
 
     expect(valid).toMatchObject({
-      content: { explore: { fields, template: "numberLine" } },
+      content: { explore: { fields, template: "formulaModel" } },
       kind: "explanation",
       ok: true,
     });

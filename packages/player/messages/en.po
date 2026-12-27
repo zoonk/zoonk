@@ -12,35 +12,14 @@ msgid "Before and after"
 msgstr "Before and after"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "RYBVb_"
-msgid "Move a corner"
-msgstr "Move a corner"
-
-#: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
 msgstr "Ear training"
-
-#. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
-#: src/activities/_components/activity-badge.tsx
-msgctxt "rI0jil"
-msgid "Your guess counts"
-msgstr "Your guess counts"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "s80KEd"
-msgid "Move a line"
-msgstr "Move a line"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "a2AaWv"
 msgid "Predict first"
 msgstr "Predict first"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "kUkIDR"
-msgid "Step by step"
-msgstr "Step by step"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "S-w423"
@@ -51,11 +30,6 @@ msgstr "Step through"
 msgctxt "4M_1qG"
 msgid "Tap along"
 msgstr "Tap along"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "82b3Fd"
-msgid "Turn it"
-msgstr "Turn it"
 
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
@@ -459,26 +433,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note} minor seventh"
 
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "hL2YKx"
-msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
-msgstr "Split into {count, plural, one {# part} other {# parts}}: {parts}."
-
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "zXtGVv"
-msgid "Together they make {total}."
-msgstr "Together they make {total}."
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "TU390E"
-msgid "Split across the width"
-msgstr "Split across the width"
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "SsDv5j"
-msgid "Split across the height"
-msgstr "Split across the height"
-
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "6Sj2lN"
 msgid "Claim"
@@ -559,91 +513,6 @@ msgstr "Strong"
 msgctxt "fx99AL"
 msgid "Weak"
 msgstr "Weak"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "zgPGAm"
-msgid "Heavier"
-msgstr "Heavier"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "p3Hw_t"
-msgid "A balance. Left pan: {left}. Right pan: {right}."
-msgstr "A balance. Left pan: {left}. Right pan: {right}."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "CE_wwX"
-msgid "The pans are level."
-msgstr "The pans are level."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "rThoLk"
-msgid "The right pan is heavier."
-msgstr "The right pan is heavier."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "W-KN6c"
-msgid "The left pan is heavier."
-msgstr "The left pan is heavier."
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "pRG68u"
-msgid "Take off the left side: {object}"
-msgstr "Take off the left side: {object}"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "25Rxqx"
-msgid "Take off the right side: {object}"
-msgstr "Take off the right side: {object}"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "USdP8A"
-msgid "Left side"
-msgstr "Left side"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "GJJVI4"
-msgid "Right side"
-msgstr "Right side"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "YYdpRM"
-msgid "Split both sides into {count} equal groups"
-msgstr "Split both sides into {count} equal groups"
-
-#: src/activities/balance/balance-controls.tsx
-#: src/activities/categorize/categorize-sorting.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-#: src/activities/molecule-builder/molecule-palette.tsx
-#: src/activities/sketch/sketch-activity.tsx
-#: src/questions/teaching-decision.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "Undo"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "B2kJuH"
-msgid "Solution steps"
-msgstr "Solution steps"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "32MJKA"
-msgid "Done:"
-msgstr "Done:"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "SDH7T9"
-msgid "Next:"
-msgstr "Next:"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "kmBasd"
-msgid "{move}: {equation}"
-msgstr "{move}: {equation}"
-
-#: src/activities/balance/balance-symbolic.tsx
-msgctxt "pkx25K"
-msgid "Pick the next move"
-msgstr "Pick the next move"
 
 #: src/activities/before-after/before-after-activity.tsx
 msgctxt "yZD_N2"
@@ -770,6 +639,15 @@ msgstr "{right} of {total} in the right group"
 msgctxt "6BdpHo"
 msgid "{sorted} of {total} sorted"
 msgstr "{sorted} of {total} sorted"
+
+#: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+#: src/activities/molecule-builder/molecule-palette.tsx
+#: src/activities/sketch/sketch-activity.tsx
+#: src/questions/teaching-decision.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Undo"
 
 #. Under the card being sorted, above the groups to choose from.
 #: src/activities/categorize/categorize-sorting.tsx
@@ -1309,7 +1187,6 @@ msgid "Now"
 msgstr "Now"
 
 #: src/activities/formula-model/formula-model-events.tsx
-#: src/activities/line-crossing/line-crossing-chart.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 msgctxt "VWGEKN"
 msgid "Before"
@@ -1324,91 +1201,6 @@ msgstr "At the start"
 msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "{value} before"
-
-#: src/activities/geometry-board/board-corner.tsx
-msgctxt "TNTtw-"
-msgid "movable corner"
-msgstr "movable corner"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "PK1K3a"
-msgid "Tear off the corners and put them side by side"
-msgstr "Tear off the corners and put them side by side"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "EcZVnZ"
-msgid "a straight line"
-msgstr "a straight line"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "HvHccD"
-msgid "a full turn"
-msgstr "a full turn"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "8o8Qs2"
-msgid "Area"
-msgstr "Area"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "DOQwme"
-msgid "Corner {name}"
-msgstr "Corner {name}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "ai7p3b"
-msgid "At {x}, {y}. {summary}"
-msgstr "At {x}, {y}. {summary}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "RB6TJL"
-msgid "Drag it, or use the arrow keys to move it one grid step."
-msgstr "Drag it, or use the arrow keys to move it one grid step."
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "OyUBP2"
-msgid "Back to the start"
-msgstr "Back to the start"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "dur2gx"
-msgid "A shape with {count} corners on a grid. {movable, plural, one {# corner moves} other {# corners move}}."
-msgstr "A shape with {count} corners on a grid. {movable, plural, one {# corner moves} other {# corners move}}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "YMzgTd"
-msgid "Angles: {parts}."
-msgstr "Angles: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "8Y7R49"
-msgid "Angles: {parts}, adding up to {total}."
-msgstr "Angles: {parts}, adding up to {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "Oohq36"
-msgid "Sides: {parts}."
-msgstr "Sides: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "gz7lgF"
-msgid "Sides: {parts}, adding up to a perimeter of {total}."
-msgstr "Sides: {parts}, adding up to a perimeter of {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "NiayTH"
-msgid "Area: {total}."
-msgstr "Area: {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "_BW9WR"
-msgid "Squares on the two shorter sides: {parts}."
-msgstr "Squares on the two shorter sides: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "R7SakI"
-msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
-msgstr "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 
 #: src/activities/keyboard-fretboard/by-ear-choice.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
@@ -1566,75 +1358,6 @@ msgstr "Names left over"
 msgctxt "vhw8-j"
 msgid "Names"
 msgstr "Names"
-
-#. [chart-label] Actual path.
-#: src/activities/line-crossing/line-crossing-chart.tsx
-#: src/lesson/drawn/drawn-result.tsx
-msgctxt "Xup5P8"
-msgid "What happened"
-msgstr "What happened"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "IHxN7y"
-msgid "{axis}: down"
-msgstr "{axis}: down"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "wEr5qf"
-msgid "{axis}: no change"
-msgstr "{axis}: no change"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "cwnIuM"
-msgid "{axis}: up"
-msgstr "{axis}: up"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "m3ASYj"
-msgid "Move the line {line}"
-msgstr "Move the line {line}"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "M-HS9V"
-msgid "{line} hasn’t moved."
-msgstr "{line} hasn’t moved."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "uEOFW8"
-msgid "{line} moved right."
-msgstr "{line} moved right."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "48N5WA"
-msgid "{line} moved left."
-msgstr "{line} moved left."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "y7wEbI"
-msgid "{line} moved up."
-msgstr "{line} moved up."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Vw4Ib6"
-msgid "{line} moved down."
-msgstr "{line} moved down."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "QqIq-i"
-msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
-msgstr "A chart of two lines, {first} and {second}, with {y} against {x}."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "1eICpE"
-msgid "Neither line has moved yet."
-msgstr "Neither line has moved yet."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "dSVAFh"
-msgid "The new crossing is at {value}."
-msgstr "The new crossing is at {value}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "D4Ki1f"
@@ -2176,31 +1899,6 @@ msgstr "{bars, plural, one {# bar} other {# bars}}"
 msgctxt "VA8KqT"
 msgid "Bar {bar}: {notes}."
 msgstr "Bar {bar}: {notes}."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "6EheS7"
-msgid "{label} ({unit})"
-msgstr "{label} ({unit})"
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "BDKQJ4"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}."
-msgstr "A number line for {label} from {min} to {max}. It starts at {start}."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "iidOXi"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}, and your dot is at {position}."
-msgstr "A number line for {label} from {min} to {max}. It starts at {start}, and your dot is at {position}."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "dzkrMe"
-msgid "The jumps go {jumps} and land at {landing}."
-msgstr "The jumps go {jumps} and land at {landing}."
-
-#: src/activities/number-line/number-line-drawing.tsx
-msgctxt "r-rNo2"
-msgid "Your answer on the number line"
-msgstr "Your answer on the number line"
 
 #: src/activities/pattern-table/pattern-row.tsx
 msgctxt "mgXw7n"
@@ -3182,23 +2880,6 @@ msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "Table {name}"
 
-#: src/activities/step-solver/step-solver-activity.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "Steps"
-
-#: src/activities/step-solver/step-solver-activity.tsx
-msgctxt "VVjt1M"
-msgid "Step {current} of {total}."
-msgstr "Step {current} of {total}."
-
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "LjV93h"
-msgid "Your first pick: <choice></choice>"
-msgstr "Your first pick: <choice></choice>"
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -3287,57 +2968,6 @@ msgstr "{year} BCE"
 msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "{year} CE"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "Btkcyy"
-msgid "Point on the circle"
-msgstr "Point on the circle"
-
-#. [text-pair] Joins an angle and its trigonometric values for screen readers.
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "AviZe3"
-msgid "{angle}. {values}"
-msgstr "{angle}. {values}"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "fo4EKZ"
-msgid "A circle of radius 1 with a point at {angle}. Its height is the sine and its sideways distance from the center is the cosine: {values}."
-msgstr "A circle of radius 1 with a point at {angle}. Its height is the sine and its sideways distance from the center is the cosine: {values}."
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "4zcuoK"
-msgid "The question asks about {angle}, where {name} = {value}."
-msgstr "The question asks about {angle}, where {name} = {value}."
-
-#: src/activities/unit-circle/unit-circle-wave.tsx
-msgctxt "eakClH"
-msgid "As the point turns"
-msgstr "As the point turns"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "dNr7Av"
-msgid "cos"
-msgstr "cos"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "PIW04E"
-msgid "sin"
-msgstr "sin"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "tsyVyN"
-msgid "tan"
-msgstr "tan"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "sJUY8u"
-msgid "{value} rad"
-msgstr "{value} rad"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "FqMy6J"
-msgid "undefined"
-msgstr "undefined"
 
 #: src/components/alphabet-step.tsx
 msgctxt "V08Uj0"
@@ -3722,6 +3352,11 @@ msgid "Got it"
 msgstr "Got it"
 
 #: src/lesson/drawn/drawn-result.tsx
+msgctxt "Xup5P8"
+msgid "What happened"
+msgstr "What happened"
+
+#: src/lesson/drawn/drawn-result.tsx
 msgctxt "Gtv9C1"
 msgid "See it again"
 msgstr "See it again"
@@ -3768,7 +3403,7 @@ msgctxt "pxTzWR"
 msgid "This question was already checked a few times today, so this answer doesn’t count."
 msgstr "This question was already checked a few times today, so this answer doesn’t count."
 
-#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#. Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "UYup71"
 msgid "First try"
@@ -3825,6 +3460,12 @@ msgstr "Try sending again"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Change your answer, then check it again."
+
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "Steps"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx

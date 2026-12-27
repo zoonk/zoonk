@@ -27,13 +27,6 @@ const activityExpectedAnswerSchema = z
       .meta({ id: "ActivityExpectedAssignment" }),
     z
       .object({
-        curve: z.string().meta({ description: "The id of the line that moves" }),
-        direction: z.enum(["down", "left", "right", "up"]),
-        kind: z.literal("curveShift"),
-      })
-      .meta({ id: "ActivityExpectedCurveShift" }),
-    z
-      .object({
         examples: z
           .array(formulaExampleSchema)
           .meta({ description: "Inputs a right formula turns into these outputs" }),

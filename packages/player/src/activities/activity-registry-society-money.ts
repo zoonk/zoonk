@@ -4,7 +4,7 @@ import {
 } from "./_utils/define-activity-renderer";
 
 export const societyMoneyRenderers: ActivityRendererMap<
-  "causeEffectChain" | "lineCrossing" | "mapExplorer" | "sourceComparison" | "timeline"
+  "causeEffectChain" | "mapExplorer" | "sourceComparison" | "timeline"
 > = {
   causeEffectChain: defineActivityRenderer({
     explain: {
@@ -19,21 +19,6 @@ export const societyMoneyRenderers: ActivityRendererMap<
         (module) => module.CauseEffectChainActivity,
       ),
     template: "causeEffectChain",
-  }),
-  lineCrossing: defineActivityRenderer({
-    badge: "moveLine",
-    explain: {
-      load: () =>
-        import("./line-crossing/line-crossing-explain").then(
-          (module) => module.LineCrossingExplain,
-        ),
-      when: ({ isCorrect }) => !isCorrect,
-    },
-    load: () =>
-      import("./line-crossing/line-crossing-activity").then(
-        (module) => module.LineCrossingActivity,
-      ),
-    template: "lineCrossing",
   }),
   mapExplorer: defineActivityRenderer({
     canvasAnswer: ({ fields }, answer) =>

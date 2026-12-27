@@ -53,24 +53,6 @@ export const geometryProbabilityActivities = {
     prompt: "Drag the handles to cover 2 standard deviations.",
     template: "distributionExplorer",
   },
-  geometryBoard: {
-    check: numericCheck(180, {
-      explanation: "When one corner opens up, the other two together close by just as much.",
-      question: "What do the three angles add up to?",
-      unit: "°",
-    }),
-    fields: {
-      invariant: "The angles always add to 180°.",
-      measure: "angleSum",
-      points: [
-        { id: "a", movable: true, x: 0, y: 0 },
-        { id: "b", movable: false, x: 4, y: 0 },
-        { id: "c", movable: true, x: 1, y: 3 },
-      ],
-    },
-    prompt: "Move a corner and watch the angles.",
-    template: "geometryBoard",
-  },
   randomSimulation: {
     check: reasonedChoice("How often do you get exactly 5 heads?", [
       {
@@ -112,24 +94,5 @@ export const geometryProbabilityActivities = {
     },
     prompt: "Flip a coin 10 times.",
     template: "randomSimulation",
-  },
-  unitCircle: {
-    check: {
-      ...numericCheck(0.5, {
-        explanation:
-          "At 30° the seat is half the wheel's radius above the middle, so sin 30° = 0.5.",
-        question: "What is sin at 30°?",
-      }),
-      inputs: [{ name: "angle", value: 30 }],
-      output: "sin",
-    },
-    fields: {
-      angleUnit: "degrees",
-      frame: "A Ferris wheel seat.",
-      show: ["sin", "cos"],
-      startAngle: 0,
-    },
-    prompt: "Turn the wheel to 30°.",
-    template: "unitCircle",
   },
 };

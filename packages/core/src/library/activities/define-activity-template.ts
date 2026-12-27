@@ -9,7 +9,6 @@ import { type ActivityReadings } from "./activity-readings";
 import {
   type ActivityCheck,
   type ActivityCheckKind,
-  type ActivityTolerance,
   activityCheckSchema,
   activityDataSchema,
   practiceSchema,
@@ -131,7 +130,6 @@ type ActivityTemplateDefinition<
   fields: TFields;
   writtenFields?: z.ZodType<z.output<TFields>>;
   id: TId;
-  minTolerance?: ActivityTolerance;
   needsData: FieldsRule<z.output<TFields>>;
 };
 

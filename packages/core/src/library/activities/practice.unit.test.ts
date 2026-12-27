@@ -72,14 +72,9 @@ describe("practice controls", () => {
     expect(validateActivity({ ...content, fields: { ...model.fields, variables } }).ok).toBe(false);
   });
 
-  it("uses the handle and angle steps chosen by the canvases", () => {
+  it("uses the handle steps chosen by the canvas", () => {
     const distribution = activityContentSchema.parse({
       ...fixtures.distributionExplorer,
-      practice: sheet.practice,
-    });
-
-    const circle = activityContentSchema.parse({
-      ...fixtures.unitCircle,
       practice: sheet.practice,
     });
 
@@ -106,19 +101,6 @@ describe("practice controls", () => {
         ],
         kind: "inputs",
       }),
-    ).toBe(false);
-
-    expect(
-      checkActivityAnswer(circle, { inputs: [{ name: "angle", value: 30 }], kind: "inputs" }),
-    ).toBe(true);
-
-    expect(checkActivityAnswer(circle, { kind: "numeric", value: 0.5 })).toBe(false);
-
-    expect(
-      validateActivity({
-        ...circle,
-        check: { ...fixtures.unitCircle.check, inputs: [{ name: "angle", value: 30.01 }] },
-      }).ok,
     ).toBe(false);
   });
 

@@ -118,6 +118,10 @@ msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "含まれている点：{arg1}"
 
+msgctxt "0mDVVm"
+msgid "At {arg1}, {arg2}. {arg3}"
+msgstr "座標は{arg1}、{arg2}です。{arg3}"
+
 #. A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many.
 msgctxt "0mKWLi"
 msgid "{count, plural, one {{arg1} lesson gets written first and counts toward your free lessons.} other {{arg1} lessons get written first and count toward your free lessons.}}"
@@ -335,6 +339,10 @@ msgctxt "4eKZ5I"
 msgid "Purchase linked to another account"
 msgstr "購入情報は別のアカウントに関連付けられています"
 
+msgctxt "4mRk42"
+msgid "{arg1} moved left."
+msgstr "{arg1}は左に移動しました。"
+
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1}日学習（過去{arg2}か月）"
@@ -475,6 +483,10 @@ msgctxt "6hGMij"
 msgid "Doesn’t match the expected output"
 msgstr "正しい出力と一致していません"
 
+msgctxt "6k3MGS"
+msgid "The pans are level."
+msgstr "左右の皿がつり合っています。"
+
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
 msgid "Upload the notice"
@@ -511,6 +523,10 @@ msgctxt "78bt0P"
 msgid "Speaking: not in this test"
 msgstr "スピーキング：このテストの対象外"
 
+msgctxt "7ALdsp"
+msgid "Right side"
+msgstr "右の皿"
+
 #. A minimum this mock couldn't check, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points the objective tests need together, with decimals.
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
@@ -535,6 +551,10 @@ msgstr "自分の例：{arg1}"
 msgctxt "7KGuQX"
 msgid "Missed: {arg1}."
 msgstr "見落とした箇所は{arg1}です。"
+
+msgctxt "7So_q1"
+msgid "Together they make {arg1}."
+msgstr "合わせると{arg1}です。"
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -674,6 +694,10 @@ msgctxt "9aNmfK"
 msgid "Lesson not found"
 msgstr "レッスンが見つかりません"
 
+msgctxt "9edAFD"
+msgid "{arg1} moved right."
+msgstr "{arg1}は右に移動しました。"
+
 #. IRT coherence: easy questions answered wrong
 msgctxt "9gyYPs"
 msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
@@ -725,6 +749,10 @@ msgctxt "A7pdgR"
 msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
 msgstr "公式資料の読み取りが終わるまでは、この試験の通常の構成に沿った学習計画です。資料の内容に応じて計画を変える必要があれば、「今日」画面で変更するかどうかを選べます。"
 
+msgctxt "AA4Q5f"
+msgid "Neither line has moved yet."
+msgstr "どちらの線もまだ動いていません。"
+
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -752,6 +780,10 @@ msgstr "{count, plural, other {自信がないのは#}}"
 msgctxt "AiTF4M"
 msgid "{count, plural, one {{arg1} day studied} other {{arg1} days studied}}"
 msgstr "{count, plural, other {{arg1}日学習}}"
+
+msgctxt "AoFz-o"
+msgid "Pick the next move"
+msgstr "次の操作を選ぶ"
 
 #. [android-permission] The microphone permission was denied; the character's name.
 msgctxt "B-EqWd"
@@ -922,6 +954,11 @@ msgctxt "EfTssp"
 msgid "Loading more lessons…"
 msgstr "レッスンを追加で読み込んでいます…"
 
+#. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
+msgctxt "EgFxlS"
+msgid "{arg1}: down"
+msgstr "{arg1}：下がる"
+
 #. VoiceOver: a trace's input box and how many of its lines the program has read
 msgctxt "EhR2l5"
 msgid "Input, {arg1} of {arg2} lines read"
@@ -982,6 +1019,10 @@ msgctxt "Gaz9J_"
 msgid "That link expired. Log in again."
 msgstr "リンクの有効期限が切れました。もう一度ログインしてください。"
 
+msgctxt "GdJ5Xq"
+msgid "Squares on the two shorter sides: {arg1}."
+msgstr "短い2辺をそれぞれ1辺とする正方形の面積は{arg1}です。"
+
 #. Title when catalog content cannot load because the device is offline.
 #. Title when a practice screen can't load offline.
 msgctxt "GglBUU"
@@ -1013,6 +1054,10 @@ msgctxt "HBGN9C"
 msgid "{arg1} is now step {arg2}."
 msgstr "{arg1}はステップ{arg2}になりました。"
 
+msgctxt "HJE5Fd"
+msgid "cos"
+msgstr "cos"
+
 #. Title when a course cannot be loaded.
 msgctxt "HJ_N56"
 msgid "Course unavailable"
@@ -1027,6 +1072,10 @@ msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "全{count, plural, other {#ステップ}}で、{arg1}ステップごとに拍があるリズムです。拍ごとに鳴るクリック音を聞きながら、ステップ{arg2}をタップします。"
 
+msgctxt "HY4mtY"
+msgid "The right pan is heavier."
+msgstr "右の皿のほうが重いです。"
+
 #. A triple bond
 msgctxt "HZjlOw"
 msgid "triple bond"
@@ -1035,6 +1084,10 @@ msgstr "三重結合"
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
 msgstr "名前は学習者がZoonkアカウントに登録したもので、Zoonkでは身分証明書による確認はしていません。"
+
+msgctxt "Hcksof"
+msgid "tan"
+msgstr "tan"
 
 #. Asks the learner to confirm the exam's day
 msgctxt "HdOOQV"
@@ -1123,6 +1176,10 @@ msgctxt "JJhVIQ"
 msgid "{arg1} added to your plan."
 msgstr "{arg1}が学習計画に加わります。"
 
+msgctxt "JJr_5-"
+msgid "Area"
+msgstr "面積"
+
 msgctxt "JPZF9T"
 msgid "Read the license"
 msgstr "ライセンスを読む"
@@ -1206,6 +1263,10 @@ msgstr "回答は保存されています。質問に答え終わるまでに学
 msgctxt "KaBSk2"
 msgid "Not quite: {arg1}"
 msgstr "少し違います：{arg1}"
+
+msgctxt "KbB0OF"
+msgid "Split both sides into {arg1} equal groups"
+msgstr "両側をそれぞれ{arg1}等分する"
 
 #. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
 msgctxt "KiVjR7"
@@ -1361,6 +1422,10 @@ msgctxt "N6RGzd"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # minute of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # minutes of study.}}"
 msgstr "{count, plural, other {Zoonkで{arg1}を修了しました（{arg2}、学習時間は約#分）。}}"
 
+msgctxt "N7LwAW"
+msgid "Your answer on the number line"
+msgstr "数直線上の答え"
+
 #. Says several subjects come later in the plan
 msgctxt "NB9i0K"
 msgid "{arg1} come later in your plan."
@@ -1437,10 +1502,18 @@ msgctxt "O1L5Ru"
 msgid "It’s a record of completion on Zoonk, not academic credit."
 msgstr "Zoonkでの修了記録で、学校の単位にはなりません。"
 
+msgctxt "O1nPQN"
+msgid "The jumps go {arg1} and land at {arg2}."
+msgstr "{arg1}の順に移動し、{arg2}に着きます。"
+
 #. An item once checked, for TalkBack, like "Melting ice, wrong group".
 msgctxt "O9Mbwq"
 msgid "{arg1}, wrong group"
 msgstr "{arg1}、グループが違います"
+
+msgctxt "OH7Uu_"
+msgid "Move a line"
+msgstr "線を動かす"
 
 #. [single-topic] Says one topic or subject joined the plan
 #. [single-topic] Says one topic or subject joined the plan. %1$s is its name.
@@ -1501,9 +1574,17 @@ msgctxt "P6a1jp"
 msgid "Week"
 msgstr "週"
 
+msgctxt "P7FGdk"
+msgid "Split across the width"
+msgstr "幅の分割位置"
+
 msgctxt "PT6F1r"
 msgid "The certificate didn’t load. Try again."
 msgstr "証明書を読み込めませんでした。もう一度試してください。"
+
+msgctxt "PTpoJI"
+msgid "Heavier"
+msgstr "重いほう"
 
 #. VoiceOver: the trumpet valves to press together, by number: "1 and 2".
 msgctxt "PcXU2d"
@@ -1524,6 +1605,10 @@ msgstr "ピストン{arg1}"
 msgctxt "PhKe5F"
 msgid "{arg1}, {arg2}"
 msgstr "{arg1}、{arg2}"
+
+msgctxt "PvWR6L"
+msgid "Move a corner"
+msgstr "角を動かす"
 
 #. Finishing the round failed
 msgctxt "Q06Jyk"
@@ -1565,6 +1650,10 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "スキップ"
 
+msgctxt "Q_hTDb"
+msgid "Angles: {arg1}."
+msgstr "各角の大きさは{arg1}です。"
+
 #. VoiceOver action that links this cause to an effect
 msgctxt "QecA4G"
 msgid "Led to {arg1}"
@@ -1598,6 +1687,10 @@ msgstr "すべて"
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "模試を選ぶ"
+
+msgctxt "RBlY4k"
+msgid "Next:"
+msgstr "次："
 
 #. Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%".
 msgctxt "RF2mzz"
@@ -1689,6 +1782,10 @@ msgstr "これをもとに、学習計画の目標を決めます。"
 msgctxt "SVc1h6"
 msgid "Ask for help"
 msgstr "相談する"
+
+msgctxt "SVvXYH"
+msgid "Angles: {arg1}, adding up to {arg2}."
+msgstr "各角の大きさは{arg1}で、合計は{arg2}です。"
 
 #. After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file.
 msgctxt "SWJoOx"
@@ -1889,6 +1986,10 @@ msgctxt "VAexMN"
 msgid "Loading chapter"
 msgstr "章を読み込んでいます"
 
+msgctxt "VOLzf4"
+msgid "Sides: {arg1}, adding up to a perimeter of {arg2}."
+msgstr "各辺の長さは{arg1}で、周りの長さは{arg2}です。"
+
 #. Eyebrow of the Plan while the goal's plan is being built
 msgctxt "VOMed5"
 msgid "{arg1} · Building your plan"
@@ -1897,6 +1998,12 @@ msgstr "{arg1}・学習計画を作成しています"
 msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "見直し：回答はもう変更できません。"
+
+#. An area or bar model's parts, for VoiceOver
+#. The parts a rectangle or bar is split into, for TalkBack, like "Split into 4 parts: 200, 30, 80, 12."
+msgctxt "VVSAt3"
+msgid "Split into {count, plural, one {# part} other {# parts}}: {arg1}."
+msgstr "{count, plural, other {#個の部分に分かれています}}：{arg1}。"
 
 #. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
 msgctxt "VbiBi3"
@@ -1944,6 +2051,10 @@ msgctxt "Wah6a6"
 msgid "Day"
 msgstr "日付"
 
+msgctxt "WbGpWn"
+msgid "Done:"
+msgstr "完了："
+
 msgctxt "Wg-MWl"
 msgid "Go to the chapter’s next lesson"
 msgstr "章の次のレッスンに進む"
@@ -1988,6 +2099,15 @@ msgstr "今日のミッション：{arg1}/{arg2}"
 msgctxt "XHDGmU"
 msgid "You opened a lot of lessons quickly. This one opens on its own in {arg1}."
 msgstr "短時間にたくさんのレッスンを開きました。このレッスンは{arg1}後に自動で開きます。"
+
+#. A geometry board, for VoiceOver
+msgctxt "XJVWyg"
+msgid "A shape with {arg1} corners on a grid. {count, plural, one {# corner moves.} other {# corners move.}}"
+msgstr "マス目の上にある、頂点が{arg1}個の図形です。{count, plural, other {#個の頂点を動かせます}}。"
+
+msgctxt "XMshBb"
+msgid "The question asks about {arg1}, where {arg2} = {arg3}."
+msgstr "問題の角度は{arg1}です。このとき、{arg2} = {arg3}です。"
 
 #. The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every second until they can try again.
 msgctxt "Xm6IYO"
@@ -2240,6 +2360,10 @@ msgctxt "aXZVew"
 msgid "Verification code"
 msgstr "確認コード"
 
+msgctxt "aZ1_Gu"
+msgid "A number line for {arg1} from {arg2} to {arg3}. It starts at {arg4}."
+msgstr "{arg1}を表す数直線で、範囲は{arg2}から{arg3}です。開始位置は{arg4}です。"
+
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
 msgctxt "a_ylNW"
@@ -2372,6 +2496,14 @@ msgctxt "c98vUI"
 msgid "We couldn’t save that. Try again."
 msgstr "保存できませんでした。もう一度お試しください。"
 
+msgctxt "c99_b8"
+msgid "Solution steps"
+msgstr "解く手順"
+
+msgctxt "c9JHUk"
+msgid "A chart of two lines, {arg1} and {arg2}, with {arg3} against {arg4}."
+msgstr "{arg1}と{arg2}の2本の線を示すグラフです。縦軸は{arg3}、横軸は{arg4}です。"
+
 #. How many pairs of glasses the buddy owns, read out on the collection's button.
 msgctxt "c9OP8Y"
 msgid "{count, plural, one {{arg1} pair of glasses} other {{arg1} pairs of glasses}}"
@@ -2427,6 +2559,10 @@ msgstr "手順を選び、次に新しい位置を選びます。"
 msgctxt "cvMtSo"
 msgid "Paid until {arg1}."
 msgstr "{arg1}までの料金は支払い済みです。"
+
+msgctxt "cwFkXY"
+msgid "{arg1} moved down."
+msgstr "{arg1}は下に移動しました。"
 
 msgctxt "cyNpWq"
 msgid "The microphone is off"
@@ -2525,6 +2661,10 @@ msgctxt "eaTIC0"
 msgid "Course outline"
 msgstr "コースの構成"
 
+msgctxt "ecccli"
+msgid "The new crossing is at {arg1}."
+msgstr "新しい交点は{arg1}です。"
+
 #. A margin of error in percentage points with a decimal, like ±3.5 points
 #. A margin of error in percentage points with decimals, like "±9.8 points", in the form a language gives decimal numbers (Polish "±9,8 punktu").
 msgctxt "ehVEd3"
@@ -2583,6 +2723,11 @@ msgctxt "fUIFSX"
 msgid "6-digit code"
 msgstr "6桁のコード"
 
+#. How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.
+msgctxt "fYxpp-"
+msgid "{arg1}: up"
+msgstr "{arg1}：上がる"
+
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number.
 msgctxt "fdGGA3"
 msgid "{count, plural, one {{arg1} fixed} other {{arg1} fixed}}"
@@ -2596,6 +2741,10 @@ msgstr "「{arg1}」について"
 msgctxt "flt2fw"
 msgid "An extra mock exam"
 msgstr "追加の模試"
+
+msgctxt "fttCLd"
+msgid "A circle of radius 1 with a point at {arg1}. Its height is the sine and its sideways distance from the center is the cosine: {arg2}."
+msgstr "半径1の円周上に点があり、角度は{arg1}です。点の高さがサイン、中心からの横方向の距離がコサインです。値は{arg2}です。"
 
 #. Shown for a chapter that isn't in the learner's plan
 msgctxt "g0nkQx"
@@ -2611,6 +2760,10 @@ msgstr "すべて分類できました。移動したいカードを選んでく
 msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。"
+
+msgctxt "gE_Eyo"
+msgid "{arg1} rad"
+msgstr "{arg1}ラジアン"
 
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
@@ -2671,6 +2824,10 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "解答を読み込めませんでした"
 
+msgctxt "h3W5mZ"
+msgid "Take off the right side: {arg1}"
+msgstr "右の皿から{arg1}を取り除く"
+
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
@@ -2714,6 +2871,10 @@ msgctxt "hly6uN"
 msgid "Edit lines {arg1}"
 msgstr "{arg1}行目を編集する"
 
+msgctxt "i-_P12"
+msgid "Point on the circle"
+msgstr "円周上の点"
+
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"
 msgid "Purchase couldn’t be verified"
@@ -2747,6 +2908,10 @@ msgstr "チャットを開きます"
 msgctxt "ihMAbH"
 msgid "username"
 msgstr "ユーザー名"
+
+msgctxt "ivoIqs"
+msgid "a straight line"
+msgstr "一直線"
 
 #. Suggested text for sharing a course certificate: the course or its level (Python · Beginner), the lessons studied, then about how long they took, such as "41 hours"
 msgctxt "j-5DYg"
@@ -2789,6 +2954,10 @@ msgctxt "jg-QYd"
 msgid "**{arg1}** study progress"
 msgstr "学習の進捗 **{arg1}**"
 
+msgctxt "jl1buk"
+msgid "Step by step"
+msgstr "順を追って解く"
+
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
@@ -2818,6 +2987,10 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, other {このレッスンで覚えておきたい{arg1}個のポイント}}"
 
+msgctxt "kXuEWG"
+msgid "Move the line {arg1}"
+msgstr "{arg1}の線を動かす"
+
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -2846,6 +3019,14 @@ msgctxt "l7BdiR"
 msgid "In ~{arg1} days"
 msgstr "あと約{arg1}日"
 
+msgctxt "lDCk73"
+msgid "A balance. Left pan: {arg1}. Right pan: {arg2}."
+msgstr "てんびんです。左の皿は{arg1}、右の皿は{arg2}です。"
+
+msgctxt "lO_gUw"
+msgid "Area: {arg1}."
+msgstr "面積は{arg1}です。"
+
 #. A minimum this mock couldn't check. %1$s is the points the objective tests need together, possibly a decimal.
 msgctxt "lRzrBW"
 msgid "{count, plural, one {The objective tests together need {arg1} point, and this mock exam doesn’t have them all.} other {The objective tests together need {arg1} points, and this mock exam doesn’t have them all.}}"
@@ -2864,6 +3045,10 @@ msgstr "**{arg1}**に追加"
 msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "そのユーザー名はすでに使われています。"
+
+msgctxt "la6kFY"
+msgid "A number line for {arg1} from {arg2} to {arg3}. It starts at {arg4}, and your dot is at {arg5}."
+msgstr "{arg1}を表す数直線で、範囲は{arg2}から{arg3}です。開始位置は{arg4}で、置いた点は{arg5}にあります。"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
@@ -2955,6 +3140,10 @@ msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "まだ学習していない場合、Zoonkから1日1回リマインダーが届きます。"
 
+msgctxt "o5gThi"
+msgid "As the point turns"
+msgstr "点が回ると"
+
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
 msgstr "{arg1}にこのスピーキング模試について質問する"
@@ -2964,15 +3153,27 @@ msgctxt "oTkvTa"
 msgid "Remove date"
 msgstr "日付を削除する"
 
+msgctxt "o_Tk_R"
+msgid "Split across the height"
+msgstr "高さの分割位置"
+
 #. Identifies Google Play as the owner of subscription billing
 msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Google Playで管理"
 
+msgctxt "ojVHEv"
+msgid "Turn it"
+msgstr "回す"
+
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
 msgid "{count, plural, one {Topics shared with {arg1} count for both exams, so you study them once.} other {Topics shared with {arg1} count for every exam that has them, so you study them once.}}"
 msgstr "{count, plural, other {{arg1}と共通するトピックは、一度学べばそれぞれの試験の学習状況に反映されます。}}"
+
+msgctxt "os8Xwr"
+msgid "Tear off the corners and put them side by side"
+msgstr "角を切り取って横に並べる"
 
 #. Words said out loud. %1$s is the number that sounded right, drawn large; %2$s is how many were said.
 msgctxt "osY9fP"
@@ -2997,6 +3198,10 @@ msgctxt "pJ5ocS"
 msgid "{count, plural, one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, other {#レッスンをスキップ}}"
 
+msgctxt "pRAjPF"
+msgid "sin"
+msgstr "sin"
+
 #. A plan change: topics came back after missed questions; their names
 msgctxt "pYMkF4"
 msgid "{arg1} are back in your plan: you missed questions on them."
@@ -3012,6 +3217,10 @@ msgstr "公式の要項が見つかりませんでした"
 msgctxt "phIYTU"
 msgid "I’ll use it for examples, money and units in your lessons."
 msgstr "レッスンの例や金額、単位に使います。"
+
+msgctxt "pigKyg"
+msgid "Step {arg1} of {arg2}."
+msgstr "{arg1}ステップ目です（全{arg2}ステップ）。"
 
 #. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”.
 msgctxt "pmjBNN"
@@ -3037,6 +3246,10 @@ msgctxt "qW7mXy"
 msgid "We couldn’t put the lessons back. Try again."
 msgstr "レッスンを学習計画に戻せませんでした。もう一度試してください。"
 
+msgctxt "q_jGme"
+msgid "{arg1} moved up."
+msgstr "{arg1}は上に移動しました。"
+
 #. What TalkBack says a tap on a mission does: "Double tap to go to today's review".
 msgctxt "qcdodA"
 msgid "Go to today’s review"
@@ -3058,6 +3271,14 @@ msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "メールアドレスとメッセージを確認して、もう一度お試しください。"
 
+msgctxt "qqbII3"
+msgid "{arg1} hasn’t moved."
+msgstr "{arg1}は移動していません。"
+
+msgctxt "r3C7uk"
+msgid "a full turn"
+msgstr "1回転"
+
 msgctxt "r5Pjhu"
 msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 msgstr "今日始めた新しい目標の数が、ご利用のプランの上限に達しました。明日もう一度試してください。"
@@ -3069,6 +3290,10 @@ msgstr "今日の小論文に進む"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "ウェブサイトで管理する"
+
+msgctxt "rOmlDr"
+msgid "Corner {arg1}"
+msgstr "頂点{arg1}"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
@@ -3085,6 +3310,10 @@ msgstr "{count, plural, other {**#**レッスン}}"
 msgctxt "rhcVj4"
 msgid "Move later"
 msgstr "1つ後ろに移動する"
+
+msgctxt "rifyG0"
+msgid "Sides: {arg1}."
+msgstr "各辺の長さは{arg1}です。"
 
 #. Said after the title of a lesson that is being made ready
 msgctxt "sFG3YC"
@@ -3110,6 +3339,14 @@ msgstr "この章から始める"
 msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "学習計画では{arg1}レッスンごとに練習し、下書きは毎回採点されました。"
+
+msgctxt "soIdma"
+msgid "Squares on the two shorter sides: {arg1}. Square on the longest side: {arg2}."
+msgstr "短い2辺をそれぞれ1辺とする正方形の面積は{arg1}です。最も長い辺を1辺とする正方形の面積は{arg2}です。"
+
+msgctxt "spuxYC"
+msgid "Left side"
+msgstr "左側"
 
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
@@ -3191,6 +3428,10 @@ msgstr "{count, plural, other {{arg1}年}}"
 msgctxt "uAFdEo"
 msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
 msgstr "{count, plural, other {{arg1} / {arg2}レッスン}}"
+
+msgctxt "uBBKu8"
+msgid "undefined"
+msgstr "未定義"
 
 #. An empty answer field's line count, against the question's limit.
 msgctxt "uFGOyt"
@@ -3311,6 +3552,10 @@ msgstr "確認コードを送信する"
 msgctxt "vtH27K"
 msgid "The call didn’t load"
 msgstr "会話を読み込めませんでした"
+
+msgctxt "vw-bBB"
+msgid "Back to the start"
+msgstr "最初の位置に戻す"
 
 #. After a subject's chapters done, on the line they fold under: how many more the learner skipped because they already knew them
 msgctxt "vwiYE-"
@@ -3459,6 +3704,11 @@ msgctxt "xV1VaG"
 msgid "{count, plural, one {{arg1} of {arg2} tap on time.} other {{arg1} of {arg2} taps on time.}}"
 msgstr "{count, plural, other {タイミングが合ったタップは{arg1}回でした（全{arg2}回）。}}"
 
+#. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
+msgctxt "xYuMWx"
+msgid "Your guess counts"
+msgstr "予想も採点対象"
+
 #. Button that opens the app's store page to install the latest version.
 msgctxt "xcgV-v"
 msgid "Update"
@@ -3502,6 +3752,12 @@ msgctxt "y4s2GS"
 msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
 msgstr "{count, plural, other {スピーカーやヘッドホンでは、音が少し遅れることがあります。#回のクリック音に合わせてタップして、タイミングを調整してください。}}"
 
+#. [chart-label] Labels the dashed line showing the actual movement.
+#. [chart-label] Beside the dashed line showing how the line really moved, after checking the answer.
+msgctxt "y5ejY6"
+msgid "What happened"
+msgstr "実際の動き"
+
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "週間スコアの推移：{arg1}。{arg2}"
@@ -3509,6 +3765,10 @@ msgstr "週間スコアの推移：{arg1}。{arg2}"
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"
 msgstr "{arg1}行目。この行の記号の使い方を確認し、引用符が正しく対になっているかも確かめてください。{arg2}"
+
+msgctxt "yElBBn"
+msgid "The left pan is heavier."
+msgstr "左の皿のほうが重いです。"
 
 #. [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done.
 msgctxt "yHbGwD"
@@ -3590,6 +3850,10 @@ msgctxt "zKV78J"
 msgid "{count, plural, one {**#** lesson done} other {**#** lessons done}}"
 msgstr "{count, plural, other {**#**レッスン完了}}"
 
+msgctxt "zMp1gz"
+msgid "Take off the left side: {arg1}"
+msgstr "左の皿から{arg1}を取り除く"
+
 #. A shared plan failed to load
 msgctxt "zQ_2mw"
 msgid "We couldn’t load this plan"
@@ -3619,6 +3883,10 @@ msgstr "{count, plural, other {うち#章はもともと知っていた}}"
 msgctxt "zlsvfD"
 msgid "Couldn’t load more courses."
 msgstr "続きのコースを読み込めませんでした。"
+
+msgctxt "zo8Bcl"
+msgid "{arg1}: no change"
+msgstr "{arg1}：変化なし"
 
 #. The white belt's color, under it on the belt rack
 #. Each belt's one-word name under its drawing in the row of every belt.

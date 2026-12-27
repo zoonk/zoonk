@@ -321,20 +321,6 @@ describe("coming back to a lesson", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
-  it("shows a reopened step solver with the learner's wrong first pick", async () => {
-    const adapters = await reopenAnswered({
-      answer: {
-        answer: { kind: "assignment", pairs: { discount: "b", tax: "b" } },
-        kind: "activity",
-      },
-      isCorrect: false,
-      step: activityStep({ content: activityContentFixtures.stepSolver }),
-    });
-
-    await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
-    expect(adapters.checkStep).not.toHaveBeenCalled();
-  });
-
   it("reopens the saved SQL query read-only with the rows it returned", async () => {
     const query = "SELECT 7 AS answer";
     const editor = await reopenSql(query);

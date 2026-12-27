@@ -165,10 +165,7 @@ const CHART_PARTS = [
 ].join(", ");
 
 function chartArrives(content: ActivityStepProps["content"]) {
-  return (
-    !content.practice &&
-    (content.template === "lineCrossing" || content.template === "formulaModel")
-  );
+  return !content.practice && content.template === "formulaModel";
 }
 
 function ActivityTitle({

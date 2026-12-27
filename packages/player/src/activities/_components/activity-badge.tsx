@@ -1,45 +1,23 @@
 "use client";
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
-import {
-  ArrowLeftRight,
-  Dices,
-  Ear,
-  Footprints,
-  GitCompareArrows,
-  Hand,
-  ListOrdered,
-  type LucideIcon,
-  Move,
-  RotateCw,
-  Target,
-} from "lucide-react";
+import { Dices, Ear, Footprints, GitCompareArrows, Hand, type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { opensTitle } from "../_utils/badge-title";
 
 export type ActivityBadgeKind =
   | "beforeAfter"
-  | "dragCorner"
   | "earTraining"
-  | "estimateFirst"
-  | "moveLine"
   | "predictFirst"
-  | "stepByStep"
   | "stepThrough"
-  | "tapAlong"
-  | "turnIt";
+  | "tapAlong";
 
 const BADGE_ICONS: Record<ActivityBadgeKind, LucideIcon> = {
   beforeAfter: GitCompareArrows,
-  dragCorner: Move,
   earTraining: Ear,
-  estimateFirst: Target,
-  moveLine: ArrowLeftRight,
   predictFirst: Dices,
-  stepByStep: ListOrdered,
   stepThrough: Footprints,
   tapAlong: Hand,
-  turnIt: RotateCw,
 };
 
 function useBadgeLabel(kind: ActivityBadgeKind): string {
@@ -47,26 +25,17 @@ function useBadgeLabel(kind: ActivityBadgeKind): string {
 
   const labels: Record<ActivityBadgeKind, string> = {
     beforeAfter: t("Before and after"),
-    dragCorner: t("Move a corner"),
     earTraining: t("Ear training"),
-    estimateFirst: t({
-      description:
-        "A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.",
-      message: "Your guess counts",
-    }),
-    moveLine: t("Move a line"),
     predictFirst: t("Predict first"),
-    stepByStep: t("Step by step"),
     stepThrough: t("Step through"),
     tapAlong: t("Tap along"),
-    turnIt: t("Turn it"),
   };
 
   return labels[kind];
 }
 
 /** Chips that say what a question asks for first: a screen that only explores asks for nothing. */
-const ASKS_FIRST: ReadonlySet<ActivityBadgeKind> = new Set(["estimateFirst", "predictFirst"]);
+const ASKS_FIRST: ReadonlySet<ActivityBadgeKind> = new Set(["predictFirst"]);
 
 export function isExploreBadge(kind: ActivityBadgeKind): boolean {
   return !ASKS_FIRST.has(kind);

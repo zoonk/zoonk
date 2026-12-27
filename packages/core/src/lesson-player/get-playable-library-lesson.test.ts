@@ -243,7 +243,7 @@ describe(getPlayableLibraryLesson, () => {
 
   it("lays out an activity's choice check for the sitting", async () => {
     const { lesson } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.areaModel, kind: "activity" }, "summary"],
+      steps: [{ content: activityContentFixtures.notationPlayer, kind: "activity" }, "summary"],
     });
 
     const readOrder = async () => {
@@ -253,7 +253,7 @@ describe(getPlayableLibraryLesson, () => {
       return check?.kind === "choice" ? check.options.map((option) => option.id) : [];
     };
 
-    const stored = activityContentFixtures.areaModel.check.options.map((option) => option.id);
+    const stored = activityContentFixtures.notationPlayer.check.options.map((option) => option.id);
     const shown = await readOrder();
 
     expect(shown.toSorted()).toStrictEqual(stored.toSorted());
@@ -405,19 +405,6 @@ describe(getPlayableLibraryLesson, () => {
     ).toStrictEqual([null, null]);
   });
 
-  it("sends each activity's tolerance floor from its template, so apps grade a guess as core does", async () => {
-    const { lesson } = await playableLessonFixture({
-      steps: [{ content: activityContentFixtures.guessReveal, kind: "activity" }, "activity"],
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = result?.status === "ready" ? result.lesson.steps : [];
-
-    expect(
-      steps.map((step) => (step.kind === "activity" ? step.minTolerance : undefined)),
-    ).toStrictEqual([{ kind: "relative", value: 0.1 }, null]);
-  });
-
   it("offers a worked solution for a setup but keeps the private boards closed after the last hint", async () => {
     const { scene, fillTable, categorize, sheet } = activityContentFixtures;
 
@@ -436,22 +423,6 @@ describe(getPlayableLibraryLesson, () => {
       false,
       false,
       true,
-    ]);
-  });
-
-  it("sends each numeric activity's answer as it's written, a scale guess with its picture's places, so every app writes it alike", async () => {
-    const { lesson } = await playableLessonFixture({
-      steps: [{ content: activityContentFixtures.guessReveal, kind: "activity" }, "activity"],
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = result?.status === "ready" ? result.lesson.steps : [];
-
-    expect(
-      steps.map((step) => (step.kind === "activity" ? step.roundedAnswer : undefined)),
-    ).toStrictEqual([
-      { places: 1, value: 11.6 },
-      { places: null, value: 5 },
     ]);
   });
 

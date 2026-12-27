@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Locator, page } from "vitest/browser";
+import { page } from "vitest/browser";
 import { pictured } from "../_test-utils/lesson-steps";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { swipeFrom, tap } from "../_test-utils/touch-screen";
@@ -33,11 +33,6 @@ function previewScreen(id: string) {
   }
 
   return entry.screen("answering");
-}
-
-function middleOf(locator: Locator) {
-  const { left, width } = locator.element().getBoundingClientRect();
-  return left + width / 2;
 }
 
 function sidewaysScroller(element: Element): Element | null {
@@ -141,42 +136,31 @@ describe("turning lesson screens with a finger", () => {
     await expect.element(heading(OCCIPITAL.title)).not.toBeInTheDocument();
   });
 
-  it.each([
-    { from: "dot", x: 0, y: 0 },
-    { from: "axis at the dot's slide-in position", x: 32, y: 0 },
-    { from: "track beside the dot", x: 60, y: -12 },
-  ])(
-    "moves the answer without turning the lesson when dragging from the $from",
-    async ({ x, y }) => {
-      renderLessonPlayer({
-        lesson: buildLesson([pictured(FRONTAL), previewScreen("activity-numberLine")]),
-      });
+  it("moves the answer without turning the lesson when dragging a slider", async () => {
+    renderLessonPlayer({
+      lesson: buildLesson([pictured(FRONTAL), previewScreen("activity-formulaModel")]),
+    });
 
-      await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
+    await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
 
-      const slider = page.getByRole("slider");
-      const prompt = page.getByText("By noon it's 8 degrees warmer.");
+    const slider = page.getByRole("slider");
+    const prompt = page.getByText("Move the rate and watch $1,000 grow over 20 years.");
 
-      await expect.element(slider).toHaveAttribute("aria-valuenow", "-3");
+    await expect.element(slider).toHaveAttribute("aria-valuenow", "5");
 
-      await expect
-        .poll(() => slider.element().closest('[data-slot="lesson-screen"]')?.getAnimations().length)
-        .toBe(0);
+    await expect
+      .poll(() => slider.element().closest('[data-slot="lesson-screen"]')?.getAnimations().length)
+      .toBe(0);
 
-      await swipeFrom(slider, {
-        offset: { x, y },
-        x: middleOf(page.getByText("5", { exact: true })) - middleOf(slider) - x,
-      });
+    await swipeFrom(slider, { x: SWIPE_PX / 2 });
 
-      await expect.element(prompt).toBeVisible();
-      await expect.element(slider).toHaveAttribute("aria-valuenow", "5");
-      await expect.element(page.getByRole("textbox")).toHaveValue("5");
+    await expect.element(prompt).toBeVisible();
+    await expect.element(slider).not.toHaveAttribute("aria-valuenow", "5");
 
-      await swipeFrom(slider, { offset: { x: -SWIPE_PX, y: -56 }, x: SWIPE_PX });
+    await swipeFrom(prompt, { x: SWIPE_PX });
 
-      await expect.element(heading(FRONTAL.title)).toBeVisible();
-    },
-  );
+    await expect.element(heading(FRONTAL.title)).toBeVisible();
+  });
 
   it("leaves a wide table's sideways swipe to the table", async () => {
     const table = [

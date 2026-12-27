@@ -59,28 +59,6 @@ export const scienceMoneyActivities = {
     prompt: "Put each name on its spot in the heart.",
     template: "labeledDiagram",
   },
-  lineCrossing: {
-    check: explained(
-      "Fewer hens lay fewer eggs at every price, so Supply moves left. Along Demand, the price goes up and fewer eggs are sold.",
-    ),
-    data: { source: { publisher: "USDA", title: "Egg Markets Overview", year: 2022 } },
-    fields: {
-      change: "Bird flu cut the number of laying hens.",
-      feedback: {
-        wrongDirection: "Fewer hens means less supply.",
-        wrongLine: "People didn't want more eggs.",
-      },
-      lines: [
-        { id: "supply", intercept: 1, label: "Supply", slope: 0.5 },
-        { id: "demand", intercept: 10, label: "Demand", slope: -1 },
-      ],
-      shift: { amount: 2, direction: "left", line: "supply" },
-      xLabel: "Eggs sold",
-      yLabel: "Price per dozen",
-    },
-    prompt: "Drag a line to explain the 2022 egg price spike.",
-    template: "lineCrossing",
-  },
   moleculeBuilder: {
     check: explained(
       "Carbon makes four bonds and oxygen two, so each oxygen joins the carbon with a double bond: O=C=O.",

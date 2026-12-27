@@ -183,7 +183,6 @@ function sentLists(expected: ActivityExpectedAnswer): readonly (readonly unknown
     case "rows":
       return [expected.rows, ...expected.rows];
     case "assignment":
-    case "curveShift":
     case "formula":
     case "molecule":
     case "output":

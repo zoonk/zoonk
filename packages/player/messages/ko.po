@@ -12,35 +12,14 @@ msgid "Before and after"
 msgstr "전후 비교"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "RYBVb_"
-msgid "Move a corner"
-msgstr "모서리 이동"
-
-#: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
 msgstr "청음 연습"
-
-#. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
-#: src/activities/_components/activity-badge.tsx
-msgctxt "rI0jil"
-msgid "Your guess counts"
-msgstr "예상도 점수에 반영"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "s80KEd"
-msgid "Move a line"
-msgstr "선 옮기기"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "a2AaWv"
 msgid "Predict first"
 msgstr "먼저 예상하기"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "kUkIDR"
-msgid "Step by step"
-msgstr "단계별로 풀기"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "S-w423"
@@ -51,11 +30,6 @@ msgstr "한 단계씩 실행하기"
 msgctxt "4M_1qG"
 msgid "Tap along"
 msgstr "박자에 맞춰 누르기"
-
-#: src/activities/_components/activity-badge.tsx
-msgctxt "82b3Fd"
-msgid "Turn it"
-msgstr "돌리기"
 
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
@@ -459,26 +433,6 @@ msgctxt "21DLs1"
 msgid "{note} minor seventh"
 msgstr "{note} 마이너 세븐스"
 
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "hL2YKx"
-msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
-msgstr "{count, plural, other {#개}}로 나뉘어 있어요: {parts}."
-
-#: src/activities/area-model/area-model-activity.tsx
-msgctxt "zXtGVv"
-msgid "Together they make {total}."
-msgstr "모두 합하면 {total}만큼 돼요."
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "TU390E"
-msgid "Split across the width"
-msgstr "너비를 나누는 위치"
-
-#: src/activities/area-model/area-model-grid.tsx
-msgctxt "SsDv5j"
-msgid "Split across the height"
-msgstr "높이를 나누는 위치"
-
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "6Sj2lN"
 msgid "Claim"
@@ -559,91 +513,6 @@ msgstr "설득력 있음"
 msgctxt "fx99AL"
 msgid "Weak"
 msgstr "설득력 부족"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "zgPGAm"
-msgid "Heavier"
-msgstr "더 무거움"
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "p3Hw_t"
-msgid "A balance. Left pan: {left}. Right pan: {right}."
-msgstr "양팔저울이에요. 왼쪽 접시: {left}. 오른쪽 접시: {right}."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "CE_wwX"
-msgid "The pans are level."
-msgstr "양쪽 접시의 높이가 같아요."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "rThoLk"
-msgid "The right pan is heavier."
-msgstr "오른쪽 접시가 더 무거워요."
-
-#: src/activities/balance/balance-activity.tsx
-msgctxt "W-KN6c"
-msgid "The left pan is heavier."
-msgstr "왼쪽 접시가 더 무거워요."
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "pRG68u"
-msgid "Take off the left side: {object}"
-msgstr "왼쪽에서 빼기: {object}"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "25Rxqx"
-msgid "Take off the right side: {object}"
-msgstr "오른쪽에서 빼기: {object}"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "USdP8A"
-msgid "Left side"
-msgstr "왼쪽"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "GJJVI4"
-msgid "Right side"
-msgstr "오른쪽"
-
-#: src/activities/balance/balance-controls.tsx
-msgctxt "YYdpRM"
-msgid "Split both sides into {count} equal groups"
-msgstr "양쪽을 각각 {count}묶음으로 똑같이 나누기"
-
-#: src/activities/balance/balance-controls.tsx
-#: src/activities/categorize/categorize-sorting.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-#: src/activities/molecule-builder/molecule-palette.tsx
-#: src/activities/sketch/sketch-activity.tsx
-#: src/questions/teaching-decision.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "실행 취소"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "B2kJuH"
-msgid "Solution steps"
-msgstr "풀이 과정"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "32MJKA"
-msgid "Done:"
-msgstr "완료:"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "SDH7T9"
-msgid "Next:"
-msgstr "다음:"
-
-#: src/activities/balance/balance-steps.tsx
-msgctxt "kmBasd"
-msgid "{move}: {equation}"
-msgstr "{move}: {equation}"
-
-#: src/activities/balance/balance-symbolic.tsx
-msgctxt "pkx25K"
-msgid "Pick the next move"
-msgstr "다음에 할 일 고르기"
 
 #: src/activities/before-after/before-after-activity.tsx
 msgctxt "yZD_N2"
@@ -770,6 +639,15 @@ msgstr "올바르게 분류한 항목 {right}/{total}개"
 msgctxt "6BdpHo"
 msgid "{sorted} of {total} sorted"
 msgstr "{sorted}/{total}개 분류 완료"
+
+#: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+#: src/activities/molecule-builder/molecule-palette.tsx
+#: src/activities/sketch/sketch-activity.tsx
+#: src/questions/teaching-decision.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "실행 취소"
 
 #. Under the card being sorted, above the groups to choose from.
 #: src/activities/categorize/categorize-sorting.tsx
@@ -1309,7 +1187,6 @@ msgid "Now"
 msgstr "현재"
 
 #: src/activities/formula-model/formula-model-events.tsx
-#: src/activities/line-crossing/line-crossing-chart.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 msgctxt "VWGEKN"
 msgid "Before"
@@ -1324,91 +1201,6 @@ msgstr "처음 상태"
 msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "변경 전 {value}"
-
-#: src/activities/geometry-board/board-corner.tsx
-msgctxt "TNTtw-"
-msgid "movable corner"
-msgstr "움직일 수 있는 꼭짓점"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "PK1K3a"
-msgid "Tear off the corners and put them side by side"
-msgstr "꼭짓점 부분을 떼어 나란히 놓아 보세요"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "EcZVnZ"
-msgid "a straight line"
-msgstr "일직선"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "HvHccD"
-msgid "a full turn"
-msgstr "한 바퀴"
-
-#: src/activities/geometry-board/board-summary.tsx
-msgctxt "8o8Qs2"
-msgid "Area"
-msgstr "넓이"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "DOQwme"
-msgid "Corner {name}"
-msgstr "꼭짓점 {name}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "ai7p3b"
-msgid "At {x}, {y}. {summary}"
-msgstr "좌표: {x}, {y}. {summary}"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "RB6TJL"
-msgid "Drag it, or use the arrow keys to move it one grid step."
-msgstr "드래그하거나 방향키로 한 칸씩 움직이세요."
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "OyUBP2"
-msgid "Back to the start"
-msgstr "처음으로 되돌리기"
-
-#: src/activities/geometry-board/geometry-board-activity.tsx
-msgctxt "dur2gx"
-msgid "A shape with {count} corners on a grid. {movable, plural, one {# corner moves} other {# corners move}}."
-msgstr "격자 위에 꼭짓점이 {count}개인 도형이 있어요. {movable, plural, other {꼭짓점 #개를 움직일 수 있어요}}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "YMzgTd"
-msgid "Angles: {parts}."
-msgstr "각도: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "8Y7R49"
-msgid "Angles: {parts}, adding up to {total}."
-msgstr "각도: {parts}, 합계: {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "Oohq36"
-msgid "Sides: {parts}."
-msgstr "변의 길이: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "gz7lgF"
-msgid "Sides: {parts}, adding up to a perimeter of {total}."
-msgstr "변의 길이: {parts}, 둘레: {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "NiayTH"
-msgid "Area: {total}."
-msgstr "넓이: {total}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "_BW9WR"
-msgid "Squares on the two shorter sides: {parts}."
-msgstr "짧은 두 변에 그린 정사각형의 넓이: {parts}."
-
-#: src/activities/geometry-board/use-describe-board.ts
-msgctxt "R7SakI"
-msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
-msgstr "짧은 두 변에 그린 정사각형: {parts}. 가장 긴 변에 그린 정사각형: {total}."
 
 #: src/activities/keyboard-fretboard/by-ear-choice.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
@@ -1566,75 +1358,6 @@ msgstr "남은 이름"
 msgctxt "vhw8-j"
 msgid "Names"
 msgstr "이름"
-
-#. [chart-label] Actual path.
-#: src/activities/line-crossing/line-crossing-chart.tsx
-#: src/lesson/drawn/drawn-result.tsx
-msgctxt "Xup5P8"
-msgid "What happened"
-msgstr "실제 변화"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "IHxN7y"
-msgid "{axis}: down"
-msgstr "{axis}: 감소"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "wEr5qf"
-msgid "{axis}: no change"
-msgstr "{axis}: 변화 없음"
-
-#. How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "cwnIuM"
-msgid "{axis}: up"
-msgstr "{axis}: 증가"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "m3ASYj"
-msgid "Move the line {line}"
-msgstr "{line} 선 옮기기"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "M-HS9V"
-msgid "{line} hasn’t moved."
-msgstr "{line}은(는) 이동하지 않았어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "uEOFW8"
-msgid "{line} moved right."
-msgstr "{line}은(는) 오른쪽으로 이동했어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "48N5WA"
-msgid "{line} moved left."
-msgstr "{line}은(는) 왼쪽으로 이동했어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "y7wEbI"
-msgid "{line} moved up."
-msgstr "{line}은(는) 위로 이동했어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Vw4Ib6"
-msgid "{line} moved down."
-msgstr "{line}은(는) 아래로 이동했어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "QqIq-i"
-msgid "A chart of two lines, {first} and {second}, with {y} against {x}."
-msgstr "{first}와(과) {second} 두 선이 있는 그래프예요. 세로축에는 {y}, 가로축에는 {x} 값이 표시돼요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "1eICpE"
-msgid "Neither line has moved yet."
-msgstr "아직 어느 선도 움직이지 않았어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "dSVAFh"
-msgid "The new crossing is at {value}."
-msgstr "새 교점은 {value}에 있어요."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "D4Ki1f"
@@ -2176,31 +1899,6 @@ msgstr "{bars, plural, other {#마디}}"
 msgctxt "VA8KqT"
 msgid "Bar {bar}: {notes}."
 msgstr "{bar}번째 마디: {notes}."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "6EheS7"
-msgid "{label} ({unit})"
-msgstr "{label} ({unit})"
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "BDKQJ4"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}."
-msgstr "{label}의 수직선은 {min}부터 {max}까지예요. {start}에서 시작해요."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "iidOXi"
-msgid "A number line for {label} from {min} to {max}. It starts at {start}, and your dot is at {position}."
-msgstr "{label} 수직선으로, 범위는 {min}부터 {max}까지예요. 시작점은 {start}이고, 답을 나타내는 점은 {position}에 있어요."
-
-#: src/activities/number-line/number-line-activity.tsx
-msgctxt "dzkrMe"
-msgid "The jumps go {jumps} and land at {landing}."
-msgstr "{jumps}만큼 차례로 이동해 {landing}에 도착해요."
-
-#: src/activities/number-line/number-line-drawing.tsx
-msgctxt "r-rNo2"
-msgid "Your answer on the number line"
-msgstr "수직선 위의 내 답"
 
 #: src/activities/pattern-table/pattern-row.tsx
 msgctxt "mgXw7n"
@@ -3182,23 +2880,6 @@ msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "{name} 테이블"
 
-#: src/activities/step-solver/step-solver-activity.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "풀이 과정"
-
-#: src/activities/step-solver/step-solver-activity.tsx
-msgctxt "VVjt1M"
-msgid "Step {current} of {total}."
-msgstr "현재 {current}단계예요(전체 {total}단계)."
-
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "LjV93h"
-msgid "Your first pick: <choice></choice>"
-msgstr "처음 고른 답: <choice></choice>"
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -3287,57 +2968,6 @@ msgstr "기원전 {year}년"
 msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "서기 {year}년"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "Btkcyy"
-msgid "Point on the circle"
-msgstr "원 위의 점"
-
-#. [text-pair] Joins an angle and its trigonometric values for screen readers.
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "AviZe3"
-msgid "{angle}. {values}"
-msgstr "{angle}. {values}"
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "fo4EKZ"
-msgid "A circle of radius 1 with a point at {angle}. Its height is the sine and its sideways distance from the center is the cosine: {values}."
-msgstr "반지름이 1인 원 위의 {angle} 위치에 점이 있어요. 점의 높이는 사인 값이고, 중심에서 가로로 떨어진 거리는 코사인 값이에요: {values}."
-
-#: src/activities/unit-circle/unit-circle-activity.tsx
-msgctxt "4zcuoK"
-msgid "The question asks about {angle}, where {name} = {value}."
-msgstr "문제에서 묻는 각도는 {angle}이고, 이때 {name} = {value} 관계가 성립해요."
-
-#: src/activities/unit-circle/unit-circle-wave.tsx
-msgctxt "eakClH"
-msgid "As the point turns"
-msgstr "점이 회전할 때"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "dNr7Av"
-msgid "cos"
-msgstr "cos"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "PIW04E"
-msgid "sin"
-msgstr "sin"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "tsyVyN"
-msgid "tan"
-msgstr "tan"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "sJUY8u"
-msgid "{value} rad"
-msgstr "{value} rad"
-
-#: src/activities/unit-circle/use-unit-circle-format.ts
-msgctxt "FqMy6J"
-msgid "undefined"
-msgstr "정의되지 않음"
 
 #: src/components/alphabet-step.tsx
 msgctxt "V08Uj0"
@@ -3722,6 +3352,11 @@ msgid "Got it"
 msgstr "확인"
 
 #: src/lesson/drawn/drawn-result.tsx
+msgctxt "Xup5P8"
+msgid "What happened"
+msgstr "실제 변화"
+
+#: src/lesson/drawn/drawn-result.tsx
 msgctxt "Gtv9C1"
 msgid "See it again"
 msgstr "다시 보기"
@@ -3768,7 +3403,7 @@ msgctxt "pxTzWR"
 msgid "This question was already checked a few times today, so this answer doesn’t count."
 msgstr "오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요."
 
-#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#. Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "UYup71"
 msgid "First try"
@@ -3825,6 +3460,12 @@ msgstr "다시 보내기"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "답을 바꾼 다음 다시 확인해 보세요."
+
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "풀이 과정"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx

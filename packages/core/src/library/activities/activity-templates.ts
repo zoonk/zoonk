@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { exploreActivitySchema } from "./explore-activity-schema";
 import { beforeAfterTemplate } from "./templates/any-subject";
-import { balanceTemplate } from "./templates/balance";
 import { boardTemplate } from "./templates/board";
 import { combinationGridTemplate } from "./templates/combination-grid";
 import {
@@ -11,8 +10,6 @@ import {
 } from "./templates/computing";
 import { fillTableTemplate, visibleTable } from "./templates/fill-table";
 import { formulaModelTemplate } from "./templates/formula-model";
-import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry";
-import { guessRevealTemplate } from "./templates/guess-reveal";
 import {
   causeEffectChainTemplate,
   sourceComparisonTemplate,
@@ -20,7 +17,6 @@ import {
 } from "./templates/history-society";
 import { labeledDiagramTemplate } from "./templates/labeled-diagram";
 import { patternTableTemplate } from "./templates/languages";
-import { lineCrossingTemplate } from "./templates/line-crossing";
 import { mapExplorerTemplate } from "./templates/map-explorer";
 import { markTextTemplate } from "./templates/mark-text";
 import {
@@ -28,11 +24,6 @@ import {
   notationPlayerTemplate,
   rhythmTapperTemplate,
 } from "./templates/music";
-import {
-  areaModelTemplate,
-  numberLineTemplate,
-  stepSolverTemplate,
-} from "./templates/numbers-algebra";
 import { patternTesterTemplate } from "./templates/pattern-tester";
 import { playTemplate } from "./templates/play";
 import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
@@ -55,13 +46,6 @@ export const activityTemplates = [
   formulaModelTemplate,
   fillTableTemplate,
   sceneTemplate,
-  numberLineTemplate,
-  areaModelTemplate,
-  balanceTemplate,
-  stepSolverTemplate,
-  guessRevealTemplate,
-  geometryBoardTemplate,
-  unitCircleTemplate,
   randomSimulationTemplate,
   distributionExplorerTemplate,
   chartReaderTemplate,
@@ -69,7 +53,6 @@ export const activityTemplates = [
   processOrderTemplate,
   moleculeBuilderTemplate,
   combinationGridTemplate,
-  lineCrossingTemplate,
   codeRunnerTemplate,
   codeTracerTemplate,
   sqlPlaygroundTemplate,

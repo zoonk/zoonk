@@ -241,20 +241,17 @@ describe(validateActivity, () => {
   );
 
   it("rejects an unknown template and a missing check", () => {
-    expect(issueCodes({ ...fixtures.numberLine, template: "confetti" })).toContain(
+    expect(issueCodes({ ...fixtures.processOrder, template: "confetti" })).toContain(
       "unknownTemplate",
     );
 
-    expect(issueCodes({ ...fixtures.numberLine, check: undefined })).toContain("missingCheck");
+    expect(issueCodes({ ...fixtures.processOrder, check: undefined })).toContain("missingCheck");
     expect(issueCodes("not an activity")).toContain("invalidSchema");
   });
 
   it("rejects decorative activities with nothing to move", () => {
     const flatSlider = structuredClone(fixtures.formulaModel);
     flatSlider.fields.variables = [{ ...flatSlider.fields.variables[0]!, max: 0, min: 0 }];
-
-    const noJumps = structuredClone(fixtures.numberLine);
-    noJumps.fields.moves = [{ by: 0 }];
 
     const nothingToFind = structuredClone(fixtures.sourceComparison);
 
@@ -264,7 +261,6 @@ describe(validateActivity, () => {
     }));
 
     expect(issueCodes(flatSlider)).toContain("missingInteraction");
-    expect(issueCodes(noJumps)).toContain("missingInteraction");
     expect(issueCodes(nothingToFind)).toContain("missingInteraction");
   });
 
@@ -290,28 +286,13 @@ describe(validateActivity, () => {
   });
 
   it("rejects a check kind the template can't tie to its interaction", () => {
-    expect(issueCodes({ ...fixtures.timeline, check: fixtures.numberLine.check })).toContain(
+    expect(issueCodes({ ...fixtures.timeline, check: fixtures.formulaModel.check })).toContain(
       "checkNotAllowed",
     );
 
     expect(issueCodes({ ...fixtures.codeRunner, check: fixtures.notationPlayer.check })).toContain(
       "checkNotAllowed",
     );
-  });
-
-  it("marks bare solver calculations once and keeps ordinary prices and percentages readable", () => {
-    const stored = structuredClone(fixtures.stepSolver);
-    stored.fields.steps[0]!.math = "R$ 60{,}00 - 25% = R$ 45{,}00";
-    const parsed = parseStepContent("activity", stored);
-
-    expect(parsed.fields).toMatchObject({
-      steps: [
-        { math: String.raw`$$ R\$ 60{,}00 - 25\% = R\$ 45{,}00 $$` },
-        { math: "8% of $45 = $3.60" },
-      ],
-    });
-
-    expect(parseStepContent("activity", parsed)).toStrictEqual(parsed);
   });
 
   it("rejects answers written by the model that code computes differently", () => {
@@ -321,13 +302,6 @@ describe(validateActivity, () => {
         check: { ...fixtures.formulaModel.check, answer: 4000 },
       }),
     ).toContain("answerMismatch");
-
-    expect(issueCodes({ ...fixtures.balance, check: numericCheck(4) })).toContain("answerMismatch");
-
-    const wrongStep = structuredClone(fixtures.stepSolver);
-    wrongStep.fields.steps[1] = { ...wrongStep.fields.steps[1]!, value: 4.8 };
-
-    expect(issueCodes(wrongStep)).toContain("answerMismatch");
 
     const wrongGuess = choiceCheck("How often?", [
       ["About half the time", true, 0.5],
@@ -547,15 +521,6 @@ describe(validateActivity, () => {
   });
 
   it("rejects inconsistent template data", () => {
-    const partsOff = structuredClone(fixtures.areaModel);
-
-    partsOff.fields = {
-      height: { parts: [10, 4], total: 14 },
-      model: "area",
-      unit: "m",
-      width: { parts: [20, 4], total: 23 },
-    };
-
     const sameYear = structuredClone(fixtures.timeline);
 
     sameYear.fields.events = [
@@ -575,82 +540,11 @@ describe(validateActivity, () => {
     const slowRegex = structuredClone(fixtures.patternTester);
     slowRegex.fields = { ...fixtures.patternTester.fields, solution: String.raw`^(\d+)+$` };
 
-    expect(issueCodes(partsOff)).toContain("inconsistentFields");
     expect(issueCodes(sameYear)).toContain("inconsistentFields");
     expect(issueCodes(loop)).toContain("inconsistentFields");
     expect(issueCodes(unbuildable)).toContain("inconsistentFields");
     expect(issueCodes(wrongRegex)).toContain("answerMismatch");
     expect(issueCodes(slowRegex)).toContain("inconsistentFields");
-  });
-
-  it("asks a geometry board only for numbers that stay the same as corners move", () => {
-    const board = fixtures.geometryBoard;
-
-    const triangle = [
-      { id: "a", movable: false, x: 0, y: 0 },
-      { id: "b", movable: false, x: 6, y: 0 },
-      { id: "c", movable: true, track: "horizontal", x: 2, y: 4 },
-    ];
-
-    const slidingArea = {
-      ...board,
-      check: numericCheck(12),
-      fields: { ...board.fields, measure: "area", points: triangle },
-    };
-
-    const freeArea = structuredClone(slidingArea);
-    freeArea.fields.points[2] = { id: "c", movable: true, x: 2, y: 4 };
-
-    expect(validateActivity(slidingArea).ok).toBe(true);
-    expect(issueCodes(freeArea)).toContain("answerMismatch");
-
-    expect(issueCodes({ ...board, fields: { ...board.fields, measure: "perimeter" } })).toContain(
-      "answerMismatch",
-    );
-  });
-
-  it("keeps a Pythagoras board's right angle as its corners move", () => {
-    const board = {
-      ...fixtures.geometryBoard,
-      check: choiceCheck("What stays true?", [
-        ["The two small squares fill the big one", true],
-        ["All three squares grow", false],
-      ]),
-      fields: {
-        invariant: "a² + b² = c²",
-        measure: "pythagoras",
-        points: [
-          { id: "a", movable: false, x: 0, y: 0 },
-          { id: "b", movable: true, track: "horizontal", x: 4, y: 0 },
-          { id: "c", movable: true, track: "vertical", x: 0, y: 3 },
-        ],
-      },
-    };
-
-    const freeCorner = structuredClone(board);
-    freeCorner.fields.points[1] = { id: "b", movable: true, x: 4, y: 0 };
-
-    const movingRightAngle = structuredClone(board);
-    movingRightAngle.fields.points[0] = { id: "a", movable: true, x: 0, y: 0 };
-
-    expect(validateActivity(board).ok).toBe(true);
-    expect(issueCodes(freeCorner)).toContain("inconsistentFields");
-    expect(issueCodes(movingRightAngle)).toContain("inconsistentFields");
-  });
-
-  it("keeps unit circle angles within one turn", () => {
-    const circle = fixtures.unitCircle;
-
-    expect(issueCodes({ ...circle, fields: { ...circle.fields, startAngle: 400 } })).toContain(
-      "inconsistentFields",
-    );
-
-    expect(
-      issueCodes({
-        ...circle,
-        check: { ...circle.check, inputs: [{ name: "angle", value: 390 }] },
-      }),
-    ).toContain("answerMismatch");
   });
 
   it("numbers a labeled picture's parts once each, with names it offers", () => {
@@ -739,38 +633,6 @@ describe(validateActivity, () => {
         ]),
       }),
     ).toStrictEqual([]);
-  });
-
-  it("asks for a source only when a guess reveals cited data", () => {
-    const cited = engineModeFixtures.guessReveal.cited;
-    const { data: _data, ...uncited } = cited;
-    const computed = validateActivity({ ...fixtures.guessReveal, data: exampleData });
-
-    expect(issueCodes(uncited)).toContain("missingDataSource");
-    expect(computed.ok && computed.content.data).toBeUndefined();
-  });
-
-  it("keeps two lines crossing, before and after the change", () => {
-    const market = fixtures.lineCrossing;
-
-    const parallel = structuredClone(market);
-    parallel.fields.lines = market.fields.lines.map((line) => ({ ...line, slope: 1 }));
-
-    const flatSideways = structuredClone(engineModeFixtures.lineCrossing.breakEven);
-
-    flatSideways.fields.lines = [
-      { id: "cost", intercept: 2000, label: "Cost", slope: 0 },
-      { id: "revenue", intercept: 0, label: "Revenue", slope: 15 },
-    ];
-
-    flatSideways.fields.shift = { amount: 100, direction: "right", line: "cost" };
-
-    const unknownLine = structuredClone(market);
-    unknownLine.fields.shift = { ...market.fields.shift, line: "taxes" };
-
-    expect(issueCodes(parallel)).toContain("inconsistentFields");
-    expect(issueCodes(flatSideways)).toContain("missingInteraction");
-    expect(issueCodes(unknownLine)).toContain("inconsistentFields");
   });
 
   it("keeps one gene's letter across a Punnett grid", () => {

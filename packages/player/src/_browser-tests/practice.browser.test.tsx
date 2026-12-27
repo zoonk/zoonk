@@ -14,7 +14,6 @@ import {
   openExplain,
   pressOnSlider,
   sortCard,
-  valueInput,
 } from "../_test-utils/activity-player";
 import {
   buildAdapters,
@@ -851,43 +850,6 @@ describe("Hands-on practice", () => {
     await button(/^Continue/u).click();
 
     await expect.element(page.getByText("R$200 left to allocate.")).toBeVisible();
-  });
-
-  it("grades a typed number without crediting skipped operations or replacing the entry", async () => {
-    const content = {
-      ...activityContentFixtures.stepSolver,
-      check: {
-        ...activityContentFixtures.balance.check,
-        answer: 3.6,
-        question: "How much tax?",
-        unit: "$",
-      },
-      practice: activityContentFixtures.sheet.practice,
-    };
-
-    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-    await button(/^Start/u).click();
-    await valueInput().fill("3.6");
-    await button("Add the tax").click();
-
-    await expect.element(valueInput()).toHaveValue("$3.6");
-
-    await button(/^Check/u).click();
-
-    await expect.element(button(/^Continue/u)).toBeVisible();
-    expect(page.getByText("Tax is charged on the sale price.").query()).toBeNull();
-
-    await button("Try again").click();
-    await button("Take 25% off").click();
-    await button("$45").click();
-
-    await expect.element(valueInput()).toHaveValue("");
-    expect(page.getByText(/8% of .45 =/u).query()).toBeNull();
-
-    await valueInput().fill("3.6");
-    await button(/^Check/u).click();
-
-    await expect.element(page.getByText("Tax is charged on the sale price.")).toBeVisible();
   });
 
   it("reopens the same allocation and hint without starting another visit on load", async () => {

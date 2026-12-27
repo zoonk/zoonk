@@ -41,14 +41,6 @@ function gradeAssignment(expected: ExpectedOf<"assignment">, answer: ActivityAns
   );
 }
 
-function gradeCurveShift(expected: ExpectedOf<"curveShift">, answer: ActivityAnswer): boolean {
-  return (
-    answer.kind === "curveShift" &&
-    answer.curve === expected.curve &&
-    answer.direction === expected.direction
-  );
-}
-
 function gradeGrid(expected: ExpectedOf<"grid">, answer: ActivityAnswer): boolean {
   return (
     answer.kind === "grid" &&
@@ -153,8 +145,6 @@ export function matchesExpectedAnswer(
       );
     case "assignment":
       return gradeAssignment(expected, answer);
-    case "curveShift":
-      return gradeCurveShift(expected, answer);
     case "formula":
     case "regex":
       return gradePattern(expected, answer);

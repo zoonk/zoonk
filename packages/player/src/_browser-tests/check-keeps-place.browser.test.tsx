@@ -485,8 +485,6 @@ const MORE_MISSES: Readonly<Record<string, { held: LessonPlayerAnswer; try: stri
 /** Variants whose check runs through the same code as another entry here. */
 const SAME_CHECK_AS_ANOTHER = new Set([
   "activity-formulaModel-calculator",
-  "activity-guessReveal-money",
-  "activity-guessReveal-moneyMillions",
   "activity-patternTester-spreadsheet",
   "language-listening-sound",
 ]);

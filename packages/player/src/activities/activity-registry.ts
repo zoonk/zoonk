@@ -11,11 +11,6 @@ import { societyMoneyRenderers } from "./activity-registry-society-money";
 export const activityRenderers: {
   [TId in ActivityTemplateId]: ActivityRendererEntry<TId>;
 } = {
-  areaModel: defineActivityRenderer({
-    load: () =>
-      import("./area-model/area-model-activity").then((module) => module.AreaModelActivity),
-    template: "areaModel",
-  }),
   argumentBuilder: defineActivityRenderer({
     explain: {
       load: () =>
@@ -29,14 +24,6 @@ export const activityRenderers: {
         (module) => module.ArgumentBuilderActivity,
       ),
     template: "argumentBuilder",
-  }),
-  balance: defineActivityRenderer({
-    explain: {
-      load: () => import("./balance/balance-explain").then((module) => module.BalanceExplain),
-      when: () => true,
-    },
-    load: () => import("./balance/balance-activity").then((module) => module.BalanceActivity),
-    template: "balance",
   }),
   beforeAfter: defineActivityRenderer({
     badge: "beforeAfter",
@@ -121,33 +108,6 @@ export const activityRenderers: {
     restoreOnServer: true,
     template: "formulaModel",
   }),
-  geometryBoard: defineActivityRenderer({
-    badge: "dragCorner",
-    explain: {
-      load: () =>
-        import("./geometry-board/geometry-board-explain").then(
-          (module) => module.GeometryBoardExplain,
-        ),
-      when: () => true,
-    },
-    load: () =>
-      import("./geometry-board/geometry-board-activity").then(
-        (module) => module.GeometryBoardActivity,
-      ),
-    template: "geometryBoard",
-  }),
-  guessReveal: defineActivityRenderer({
-    answersOnCanvas: true,
-    badge: "estimateFirst",
-    explain: {
-      load: () =>
-        import("./guess-reveal/guess-reveal-explain").then((module) => module.GuessRevealExplain),
-      when: () => true,
-    },
-    load: () =>
-      import("./guess-reveal/guess-reveal-activity").then((module) => module.GuessRevealActivity),
-    template: "guessReveal",
-  }),
   markText: defineActivityRenderer({
     explain: {
       load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextResults),
@@ -166,11 +126,6 @@ export const activityRenderers: {
     load: () =>
       import("./match-pairs/match-pairs-activity").then((module) => module.MatchPairsActivity),
     template: "matchPairs",
-  }),
-  numberLine: defineActivityRenderer({
-    load: () =>
-      import("./number-line/number-line-activity").then((module) => module.NumberLineActivity),
-    template: "numberLine",
   }),
   patternTester: defineActivityRenderer({
     canvasAnswer: ({ fields, practice }, answer) =>
@@ -251,18 +206,6 @@ export const activityRenderers: {
       ),
     sandbox: true,
     template: "sqlPlayground",
-  }),
-  stepSolver: defineActivityRenderer({
-    badge: "stepByStep",
-    load: () =>
-      import("./step-solver/step-solver-activity").then((module) => module.StepSolverActivity),
-    template: "stepSolver",
-  }),
-  unitCircle: defineActivityRenderer({
-    badge: "turnIt",
-    load: () =>
-      import("./unit-circle/unit-circle-activity").then((module) => module.UnitCircleActivity),
-    template: "unitCircle",
   }),
   ...languageRenderers,
   ...musicRenderers,
