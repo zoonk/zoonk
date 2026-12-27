@@ -9,14 +9,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.DeviceFontFamilyName
@@ -40,7 +40,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.Switch
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -118,6 +121,7 @@ private fun StageSample(stage: SeeWritingRoadOutputStagesInner) {
     val sample = stage.sample
     Text(
         sample ?: stage.shownName(),
+        Modifier.clearAndSetSemantics {},
         maxLines = 1,
         style = MaterialTheme.typography.bodyLarge.let { if (sample == null) it else it.copy(fontFamily = HANDWRITING) },
     )
@@ -178,14 +182,16 @@ private fun FamilySwitch(
 ) {
     val scope = rememberCoroutineScope()
     var isSaving by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.school_student_family_sees)
+    val isOn = check.isShown != isSaving
     ListRow(
-        headline = { Text(label) },
-        modifier = Modifier.fillMaxWidth(),
-        trailing = {
-            Switch(
-                checked = check.isShown != isSaving,
-                onCheckedChange = { next ->
+        headline = { Text(stringResource(R.string.school_student_family_sees)) },
+        trailing = { Switch(checked = isOn, onCheckedChange = null, enabled = !isSaving) },
+        modifier =
+            Modifier.bleed(LIST_ITEM_INSET).toggleable(
+                value = isOn,
+                role = Role.Switch,
+                enabled = !isSaving,
+                onValueChange = { next ->
                     isSaving = true
                     scope.launch {
                         val result = app.classes.showWriting(check.workId, road.classSubjectId, next)
@@ -193,9 +199,6 @@ private fun FamilySwitch(
                         if (result is MutationResult.Failed) app.snackbars.show(R.string.school_not_saved)
                     }
                 },
-                modifier = Modifier.semantics { contentDescription = label },
-                enabled = !isSaving,
-            )
-        },
+            ),
     )
 }
