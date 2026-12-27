@@ -47,7 +47,7 @@ struct DrawnLessonTests {
       case .attempt(let attempt):
         #expect(finish(attempt, on: book), "\(attempt.ask) has no way to its end")
         played.insert("try")
-      case nil: break
+      case .tool, nil: break
       }
 
       if case .activity(let content) = step.content, let board = content.drawn {

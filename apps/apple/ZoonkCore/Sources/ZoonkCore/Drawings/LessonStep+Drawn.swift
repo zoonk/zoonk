@@ -24,8 +24,10 @@ extension LessonStep {
   }
 
   /// The screen as this version can show it: without the lesson's drawing, or with a place the
-  /// drawing doesn't have, it keeps to its own words. Pictures and a tool need no drawing.
-  public func drawable(on book: DrawingBook?) -> LessonStep {
+  /// drawing doesn't have, it keeps to its own words. A tool needs none, and pictures only need their
+  /// icons, which a lesson without a drawing keeps itself (`hasIcons`).
+  public func drawable(on book: DrawingBook?, hasIcons: Bool = false) -> LessonStep {
+    let hasIcons = hasIcons || book != nil
     let has = { (drawing: String, places: [Int]) in
       guard let book else { return false }
       return drawing == book.id && places.allSatisfy(book.places.indices.contains)
@@ -36,10 +38,12 @@ extension LessonStep {
       case .watch(let watch): has(watch.drawing, [watch.start, watch.place])
       case .attempt(let attempt):
         has(attempt.drawing, [attempt.start] + attempt.works.places.prefix(1))
-      case .uses: true
+      case .uses: hasIcons
       case .tool(let tool):
         tool.rhythm != nil || shownTemplate.map(Self.shownTools.contains) == true
-      case nil: drawnBoard.map { has($0.drawing, $0.endings.map(\.place)) } ?? true
+      case nil:
+        drawnBoard.map { has($0.drawing, $0.endings.map(\.place)) }
+          ?? (drawnOpening == nil || hasIcons)
       }
 
     return fits ? self : withoutDrawn

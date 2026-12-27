@@ -49,7 +49,7 @@ final class DrawnPlayer {
     switch step.drawnExplanation {
     case .watch(let watch): screen = .watching(DrawnWatching(watch, isSeen: isPast))
     case .attempt(let attempt): screen = .trying(DrawnTrying(attempt, isPast: isPast))
-    case .still, .uses, nil: return nil
+    case .still, .tool, .uses, nil: return nil
     }
     self.book = book
     self.isPast = isPast

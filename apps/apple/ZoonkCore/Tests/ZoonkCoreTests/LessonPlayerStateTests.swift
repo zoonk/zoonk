@@ -32,6 +32,36 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertNil(state.missedTry, "the next touch clears it")
   }
 
+  /// A lesson that already ran the program for the learner opens the try on the work, and offers
+  /// nothing to read again before it's made.
+  func testATryOpensOnTheWorkOnceTheLessonShowedItsTool() throws {
+    func lesson(_ shown: String, _ template: String) throws -> LessonPlayerState {
+      let json = """
+        [{"kind":"explanation","position":0,"id":"shown","content":{"title":"It runs","text":"Look.",
+          "drawn":{"kind":"tool","text":"Look.","word":"it said Hi","after":"It ran."\(shown)}},
+         {"kind":"activity","position":1,"id":"try","content":{"template":"\(template)",
+          "prompt":"Your turn","fields":{"starterCode":""},"check":{"kind":"interaction","explanation":"Why"},
+          "practice":{"bridge":{"title":"Now","text":"The shop opened."},"hints":[{"text":"A"},{"text":"B"}]}}}]
+        """
+      let steps = try JSONDecoder().decode([LessonStep].self, from: Data(json.utf8))
+      var state = LessonPlayerState(lessonId: "lesson", steps: steps.map { $0.drawable(on: nil) })
+      XCTAssertNotNil(state.currentStep?.shownTool, "a tool needs no drawing")
+      state.continueLesson()
+      return state
+    }
+
+    let program = try lesson(#"},"explore":{"template":"codeRunner","fields":{}}"#, "codeRunner")
+    XCTAssertEqual(program.practiceView, .exercise)
+    XCTAssertEqual(program.segments, [.done, .current])
+    XCTAssertEqual(
+      program.currentStep?.handsOn?.problem(in: program.steps.values), "The shop opened.")
+    XCTAssertNil(program.recap)
+
+    let rhythm = try lesson(
+      #","rhythm":{"pattern":"x..x","stepsPerBeat":4,"tempo":90}}"#, "rhythmTapper")
+    XCTAssertEqual(rhythm.practiceView, .bridge, "each rhythm is a new one to hear")
+  }
+
   func testWritingRestoresUnfinishedWorkAndCompletesWithoutAMissOrRetry() throws {
     let json = """
       [{"kind":"activity","position":0,"id":"old","content":{"template":"codeRunner",

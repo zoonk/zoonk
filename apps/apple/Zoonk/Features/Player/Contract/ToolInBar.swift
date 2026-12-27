@@ -36,10 +36,10 @@ final class ToolInBar {
       self.init(tone: tone, word: word, line: text.map { LessonRichText.typeset($0).text })
     }
 
-    var spoken: String {
+    @MainActor var spoken: String {
       [
         word ?? String(localized: LessonVerdict.notQuite.title),
-        told.map(LessonRichText.spoken) ?? line.map { String($0.characters) },
+        told.map { LessonRichText.spoken($0) } ?? line.map { String($0.characters) },
       ]
       .compactMap(\.self).joinedSentences()
     }

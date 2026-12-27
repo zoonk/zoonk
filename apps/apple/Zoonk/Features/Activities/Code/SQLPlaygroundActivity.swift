@@ -364,7 +364,7 @@ private struct SQLPlaygroundCanvas: View {
     case .done, .unavailable:
       return nil
     case .error(let message):
-      return RunFailure.code(message)
+      return QueryError.line(message)
     case .timeout:
       return AttributedString(
         localized:
@@ -452,6 +452,29 @@ private struct SQLPlaygroundCanvas: View {
   }
 }
 
+/// Why a query didn't run, in the learner's language when it's a mistake a beginner makes, and in
+/// SQLite's own words when it isn't.
+enum QueryError {
+  static func line(_ message: String) -> AttributedString {
+    if let name = message.firstMatch(of: /^no such column: (.+)$/)?.output.1 {
+      return AttributedString(
+        localized: "No table after FROM has a column called \(String(name)).",
+        table: "ActivitiesCode", locale: .appLanguage)
+    }
+    if let name = message.firstMatch(of: /^no such table: (.+)$/)?.output.1 {
+      return AttributedString(
+        localized: "There’s no table called \(String(name)).", table: "ActivitiesCode",
+        locale: .appLanguage)
+    }
+    if let word = message.firstMatch(of: /^near "([^"]+)": syntax error$/)?.output.1 {
+      return AttributedString(
+        localized: "The query stops making sense at \(String(word)).", table: "ActivitiesCode",
+        locale: .appLanguage)
+    }
+    return RunFailure.code(message)
+  }
+}
+
 /// Tables narrow enough to share a row do, so the query under them starts on a phone's screen.
 private struct SQLTables: View {
   private static let gap: CGFloat = 8
@@ -482,7 +505,7 @@ private struct SQLTables: View {
           .frame(width: spare.map { $0 + (needed[index] ?? 0) })
       }
     }
-    .environment(\.sqlCellInset, tables.count > 1 ? 10 : 12)
+    .environment(\.sqlCells, tables.count > 1 ? .tight : .roomy)
     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     .background {
@@ -504,14 +527,22 @@ private struct SQLTables: View {
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { needed[index] = $0.rounded(.up) }
       }
     }
-    .environment(\.sqlCellInset, 10)
+    .environment(\.sqlCells, .tight)
     .hidden()
     .accessibilityHidden(true)
   }
 }
 
+/// The room around a table's words. Several tables take less, for the query under them.
+private struct SQLCells {
+  static let roomy = Self(inset: 12, row: 8, header: 6)
+  static let tight = Self(inset: 10, row: 4, header: 4)
+
+  let inset, row, header: CGFloat
+}
+
 extension EnvironmentValues {
-  @Entry fileprivate var sqlCellInset: CGFloat = 12
+  @Entry fileprivate var sqlCells = SQLCells.roomy
 }
 
 /// A table the learner asks things of. A long one folds, so the query stays on the screen.
@@ -587,7 +618,7 @@ private struct SQLRowsTable: View {
   var marks: [Mark]?
   var isEmbedded = false
 
-  @Environment(\.sqlCellInset) private var inset
+  @Environment(\.sqlCells) private var cells
 
   var body: some View {
     let table = HorizontalScroll(keyboardScroll: true) {
@@ -613,8 +644,8 @@ private struct SQLRowsTable: View {
           SQLCellLayout {
             Text(verbatim: column).typeStyle(.data).foregroundStyle(.mutedForeground)
           }
-          .padding(.horizontal, inset)
-          .padding(.vertical, 6)
+          .padding(.horizontal, cells.inset)
+          .padding(.vertical, cells.header)
           .gridColumnAlignment(digits[index] != nil ? .trailing : .leading)
         }
       }
@@ -631,8 +662,8 @@ private struct SQLRowsTable: View {
             SQLCellLayout {
               SQLCell(value: value, digits: digits.indices.contains(column) ? digits[column] : nil)
             }
-            .padding(.horizontal, inset)
-            .padding(.vertical, 8)
+            .padding(.horizontal, cells.inset)
+            .padding(.vertical, cells.row)
           }
         }
         .anchorPreference(key: SQLRowBounds.self, value: .bounds) { [index: [$0]] }

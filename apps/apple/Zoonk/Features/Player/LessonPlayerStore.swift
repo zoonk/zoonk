@@ -815,7 +815,7 @@ final class LessonPlayerStore {
   var playable: (LessonStep) -> LessonStep = ActivityRendererRegistry.app.playable
 
   private func playableSteps(of lesson: PlayableLesson) -> [LessonStep] {
-    lesson.steps.map { playable($0.drawable(on: drawing?.book)) }
+    lesson.steps.map { playable($0.drawable(on: drawing?.book, hasIcons: lesson.icons != nil)) }
   }
 
   /// The screen's own play on the drawing, kept while the lesson is open. One passed on an earlier
