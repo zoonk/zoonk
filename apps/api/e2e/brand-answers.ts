@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 /**
  * What the models would answer on a company's page, so its screens and tests run without AI. The
  * words typed choose the outcome: "beyond", "unclear" and "unsafe" get those, "broken" fails its
- * reading, and anything else is a need the company's first two products help with.
+ * reading, the names of our test files get what they hold, and anything else is a need the company's first two products help with.
  */
 
 const FIELD = /<untrusted_input name="(?<name>[\w-]+)">\n(?<value>[\s\S]*?)\n<\/untrusted_input>/gu;
@@ -60,8 +60,16 @@ const NOTHING = {
   title: "",
 };
 
-function understand({ FILE = "", PRODUCTS = "", WORDS = "" }: Record<string, string>) {
+function understand(
+  { FILE = "", PRODUCTS = "", WORDS = "" }: Record<string, string>,
+  opened: string[] | null,
+) {
   const words = WORDS.toLowerCase();
+
+  if (opened) {
+    const title = opened.join("; ");
+    return { ...NOTHING, outcome: "beyond", summary: title, title };
+  }
 
   if (words.includes("broken")) {
     return null;
@@ -160,11 +168,14 @@ function nameTerms({ ITEMS = "" }: Record<string, string>) {
 }
 
 /** Undefined for a call that isn't about a company's page; null for one that fails on purpose. */
-export function answerForBrands(prompt: string): object | null | undefined {
+export function answerForBrands(
+  prompt: string,
+  opened: string[] | null,
+): object | null | undefined {
   const fields = readFields(prompt);
 
   if (fields.WORDS !== undefined && fields.COMPANY !== undefined) {
-    return understand(fields);
+    return understand(fields, opened);
   }
 
   if (fields.NEED !== undefined) {
