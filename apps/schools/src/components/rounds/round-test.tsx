@@ -211,7 +211,13 @@ export function RoundTestScreen({
         renderMark={({ isAgain }) => !isGiven && isAgain && <AgainMark />}
         skillNames={test.skillNames}
       />
-      {isAdding && making && <AddQuestion making={making} onClose={() => setIsAdding(false)} />}
+      {isAdding && making && (
+        <AddQuestion
+          hasLessons={test.hasLessons}
+          making={making}
+          onClose={() => setIsAdding(false)}
+        />
+      )}
       {fixing && (
         <KeySheet
           action={t("Give everyone the point")}

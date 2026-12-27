@@ -81,8 +81,19 @@ function AddFromBank({
   );
 }
 
+type Adding = { making: TestMaking; onClose: () => void };
+
+/** One more question: from our bank or a new one, and a school without our lessons writes its own. */
+export function AddQuestion({ hasLessons, ...adding }: Adding & { hasLessons: boolean }) {
+  return hasLessons ? (
+    <FindQuestion {...adding} />
+  ) : (
+    <OwnQuestionSheet {...adding} draft={EMPTY_QUESTION} skillId={null} />
+  );
+}
+
 /** From the bank with a press, or a new one: written here, or by a model for the teacher to take or leave. */
-export function AddQuestion({ making, onClose }: { making: TestMaking; onClose: () => void }) {
+function FindQuestion({ making, onClose }: Adding) {
   const t = useExtracted();
   const why = useTestReasons();
   const { change } = useChange(why);

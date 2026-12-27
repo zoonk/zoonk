@@ -18,8 +18,6 @@ import { AddQuestionButton } from "./add-question-button";
 import { DraftQuestions } from "./draft-questions";
 import { DraftTestMenu } from "./draft-test-menu";
 import { FitStudents } from "./fit-students";
-import { EMPTY_QUESTION } from "./own-question-form";
-import { OwnQuestionSheet } from "./own-question-sheet";
 import { TestWays } from "./test-ways";
 import { TestWhen, type When, isGoodWhen, toSentWhen } from "./test-when";
 import { useTestDays } from "./use-test-days";
@@ -201,16 +199,8 @@ export function TestDraft({
           )}
         </div>
       </div>
-      {isAdding && making && hasLessons && (
-        <AddQuestion making={making} onClose={() => setIsAdding(false)} />
-      )}
-      {isAdding && making && !hasLessons && (
-        <OwnQuestionSheet
-          draft={EMPTY_QUESTION}
-          making={making}
-          onClose={() => setIsAdding(false)}
-          skillId={null}
-        />
+      {isAdding && making && (
+        <AddQuestion hasLessons={hasLessons} making={making} onClose={() => setIsAdding(false)} />
       )}
     </PlaceChildPage>
   );

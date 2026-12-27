@@ -9,6 +9,7 @@ import { shaped } from "../access/shaped";
 import { listSubjectKeys } from "../classes/subject-keys";
 import { localizedSchema } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
+import { hasLessons } from "../plans/school-plan";
 import { showAsked } from "../tests/show-asked";
 import { toSchoolDay } from "../work/given-rows";
 import { isRoundOver } from "./give-round";
@@ -26,6 +27,8 @@ const gradeSubjectSchema = z.object({
 
 const daysSchema = {
   firstDay: z.iso.date().nullable(),
+  /** It can ask our questions too. Without our lessons an office writes its own. */
+  hasLessons: z.boolean(),
   isGiven: z.boolean(),
   /** Its last day went by. */
   isOver: z.boolean(),
@@ -116,6 +119,7 @@ export const seeRound = defineSchoolRead({
             key: subjectKey,
           })),
         })),
+      hasLessons: hasLessons(school.plan),
       id: roundId,
       isFromBefore: beforeId !== null,
       isGiven: givenAt !== null,
@@ -227,6 +231,7 @@ export const seeRoundTest = defineSchoolRead({
       firstDay: firstDay && toIsoDay(firstDay),
       gradeKey,
       gradeName: grades.find(({ key }) => key === gradeKey)?.name ?? { en: gradeKey },
+      hasLessons: hasLessons(school.plan),
       id: roundTestId,
       isGiven: givenAt !== null,
       isOver: isRoundOver({ lastDay, now, timeZone }),

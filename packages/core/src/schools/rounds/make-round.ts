@@ -43,7 +43,7 @@ async function pickForGrade({
   });
 }
 
-/** Adds a test for each of these grades in one subject, with its questions picked. */
+/** Adds a test for each of these grades in one subject, with its questions picked where they can be ours. */
 export async function addTestsToRound({
   gradeKeys,
   roundId,
@@ -59,12 +59,15 @@ export async function addTestsToRound({
     return answer;
   }
 
+  const hasBank = answer.data?.hasLessons ?? false;
   const grades = answer.data?.grades.filter(({ key }) => gradeKeys.includes(key)) ?? [];
 
   const picked = await Promise.all(
     grades.map(async ({ age, key: gradeKey, subjects }) => {
       const { curriculum = null } = subjects.find(({ key }) => key === subjectKey) ?? {};
-      const itemIds = await pickForGrade({ age, curriculum, gradeKey, subjectKey });
+
+      const itemIds = hasBank ? await pickForGrade({ age, curriculum, gradeKey, subjectKey }) : [];
+
       return { asks: itemIds.map((itemId) => ({ itemId })), gradeKey };
     }),
   );
