@@ -1473,7 +1473,7 @@ msgstr "예상이 맞았어요!"
 #: src/_components/verdict-bar.tsx
 msgctxt "xZQpJt"
 msgid "Everything’s in place"
-msgstr ""
+msgstr "모두 제자리에 있어요"
 
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.

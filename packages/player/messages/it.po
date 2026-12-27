@@ -3724,7 +3724,7 @@ msgstr "Capito"
 #: src/lesson/drawn/drawn-result.tsx
 msgctxt "Gtv9C1"
 msgid "See it again"
-msgstr ""
+msgstr "Rivedi"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"

@@ -1473,7 +1473,7 @@ msgstr "Dobry strzał!"
 #: src/_components/verdict-bar.tsx
 msgctxt "xZQpJt"
 msgid "Everything’s in place"
-msgstr ""
+msgstr "Wszystko na swoim miejscu"
 
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.

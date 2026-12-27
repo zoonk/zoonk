@@ -3724,7 +3724,7 @@ msgstr "확인"
 #: src/lesson/drawn/drawn-result.tsx
 msgctxt "Gtv9C1"
 msgid "See it again"
-msgstr ""
+msgstr "다시 보기"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"

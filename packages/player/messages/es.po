@@ -3724,7 +3724,7 @@ msgstr "Entendido"
 #: src/lesson/drawn/drawn-result.tsx
 msgctxt "Gtv9C1"
 msgid "See it again"
-msgstr ""
+msgstr "Verlo de nuevo"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
