@@ -152,7 +152,6 @@ describe("An app in a store loses a screen or an action", () => {
       { Exam: { ...exam, properties: { ...exam.properties, day: ALWAYS_NULL } } },
       "exam/day",
     ],
-    ["the API refuses a field it sends", { Start: { ...released.Start, properties: {} } }, "note"],
     [
       "the API asks for a field it doesn't send",
       { Start: { ...released.Start, required: ["note"] } },
@@ -308,6 +307,39 @@ describe("Someone reads the release's code", () => {
     });
 
     expect(found.map(({ asked }) => asked)).toStrictEqual(["request matches maxItems 50"]);
+  });
+
+  it("when the API refuses a field or a kind of answer, which breaks an app that still sends it", async () => {
+    const { get, post } = contract({}).paths["/today"];
+
+    const kind = (name: string, extra: object = {}) => ({
+      additionalProperties: false,
+      properties: { kind: { enum: [name], type: "string" }, ...extra },
+      required: ["kind"],
+      type: "object",
+    });
+
+    const sending = (oneOf: object[]) => {
+      const schema = { properties: { answer: { oneOf } }, type: "object" };
+      const requestBody = { content: { "application/json": { schema } } };
+      return contract(released, { "/today": { get, post: { ...post, requestBody } } });
+    };
+
+    const picks = { picks: { type: "string" } };
+
+    const found = await contractChanges({
+      current: sending([kind("choice"), kind("number")]),
+      released: sending([kind("choice"), kind("number", picks), kind("grid"), kind("scene")]),
+    });
+
+    const refused = await changes({ Start: { ...released.Start, properties: {} } });
+
+    expect(refused.map(({ asked }) => asked)).toStrictEqual(["request note removed"]);
+
+    expect(found.map(({ asked }) => asked).toSorted()).toStrictEqual([
+      "request answer kind=grid, kind=scene removed",
+      "request picks removed",
+    ]);
   });
 
   it("when one error takes another's place, which an app that acts on the first ignores", async () => {

@@ -141,5 +141,16 @@ export function question(change: Difference, contract: Node): string | null {
     return `request ${first.split("/").at(-1)} maxItems ${second}`;
   }
 
+  if (id === "request-property-one-of-removed") {
+    const tags = [...first.matchAll(/subschema #\d+: (?<tag>[^,]+)/gu)].map(([, tag]) => tag);
+    return tags.length > 0
+      ? `request ${second.split("/").at(-1)} ${tags.join(", ")} removed`
+      : null;
+  }
+
+  if (id === "request-property-removed") {
+    return `request ${first.split("/").at(-1)} removed`;
+  }
+
   return /^api-(?:path-)?removed/u.test(id) ? REMOVED : null;
 }
