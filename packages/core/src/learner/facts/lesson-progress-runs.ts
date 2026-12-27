@@ -1,6 +1,4 @@
-import { db, jsonAt } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getString } from "@zoonk/utils/json";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import "server-only";
 import { getLibraryLessonCacheTag, getUserProgressCacheTag } from "../../cache/tags";
@@ -22,9 +20,6 @@ import {
 } from "../../lesson-player/_utils/unchecked-answers";
 import { getRequestInstant } from "./request-instant";
 
-/** A device keeps an unsent answer for a week, and the guest may have started its lessons well before. */
-const LINKED_GUEST_WINDOW_MS = 30 * MS_PER_DAY;
-
 export async function readLastLessonFinish(
   userId: string,
   lessonId: string,
@@ -37,24 +32,17 @@ export async function readLastLessonFinish(
   return findLastLessonFinish({ lessonId, organizationId, userId });
 }
 
-/** The guests whose progress moved to this learner lately: their unsent answers on a device are the learner's. */
 export async function readLinkedGuestIds(userId: string) {
   "use cache: private";
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  const until = await getRequestInstant();
-
-  const runs = await db.query.learningEvents.findMany({
-    columns: { contentIds: true },
-    where: {
-      RAW: (row) => jsonAt(row.contentIds, ["guestId"]).isNotNull(),
-      startedAt: { gte: new Date(until.getTime() - LINKED_GUEST_WINDOW_MS) },
-      userId,
-    },
+  const account = await db.query.users.findFirst({
+    columns: { guestIds: true },
+    where: { id: userId },
   });
 
-  return [...new Set(runs.flatMap(({ contentIds }) => getString(contentIds, "guestId") ?? []))];
+  return account?.guestIds ?? [];
 }
 
 async function readLessonProgressRuns(userId: string, lessonId: string, organizationId?: string) {

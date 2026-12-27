@@ -86,6 +86,10 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
   const ownedByAccount = { ownerId: userId };
 
   await Promise.all([
+    transaction.execute(sql`
+      UPDATE users SET guest_ids = array_append(guest_ids, ${guestUserId}::uuid)
+      WHERE id = ${userId}::uuid
+    `),
     // Sign-in keeps goals already started on either side. The combined count limits the next start or resume.
     transaction.update(tables.goals).set(toAccount).where(matching.goals(fromGuest)),
     transaction

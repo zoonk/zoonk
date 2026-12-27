@@ -26,6 +26,11 @@ export const users = pgTable(
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     email: text().notNull(),
     emailVerified: boolean("email_verified").default(false).notNull(),
+    /** The guests who became this account, so work a device still holds for one is the learner's. */
+    guestIds: uuid("guest_ids")
+      .array()
+      .default(sql`ARRAY[]::uuid[]`)
+      .notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
