@@ -9,7 +9,6 @@ struct HeardStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
   @Environment(\.lessonScreenHeight) private var screenHeight
   @Environment(\.lessonPageHeight) private var pageHeight
-  @ScaledMetric private var earSize: CGFloat = 80
 
   let step: LessonStep
   let context: LessonStepContext
@@ -17,6 +16,10 @@ struct HeardStepView: View {
   let isReviewing: Bool
   let part: LessonStepPart
   @Binding var cantListen: Bool
+
+  /// A phone on its side has no height for more.
+  private var isShort: Bool { screenHeight < PaneSpace.shortWindowHeight }
+  private var earSize: CGFloat { isShort ? 48 : 80 }
 
   /// The sound of a verdict comes first, and what it means after it.
   private static let afterVerdict = Duration.milliseconds(550)
@@ -32,7 +35,7 @@ struct HeardStepView: View {
   }
 
   private var turn: some View {
-    VStack(spacing: 20) {
+    VStack(spacing: isShort ? 8 : 20) {
       if let words = step.heard?.words {
         Text(verbatim: words)
           .typeStyle(.heroTitle)
@@ -60,7 +63,7 @@ struct HeardStepView: View {
             HeardAnswer(
               option: option, picture: HeardPicture(step.optionPictures[option.id], .option),
               isPicked: option.id == pickedId, result: result(option), showsName: showsWords,
-              maxHeight: screenHeight < 480 ? 112 : 208
+              maxHeight: isShort ? 112 : 208
             ) {
               pick(option.id)
             }
@@ -95,9 +98,9 @@ struct HeardStepView: View {
         .resizable()
         .scaledToFit()
         .frame(width: earSize * 0.45)
-        .foregroundStyle(Color(isSpeaking ? .primary : .foreground))
+        .foregroundStyle(isSpeaking ? Color.successText : Color(.foreground))
         .frame(width: earSize, height: earSize)
-        .background(isSpeaking ? Color.selectedTint : .muted, in: .circle)
+        .background(isSpeaking ? Color.success.opacity(0.1) : .muted, in: .circle)
         .contentShape(.circle)
     }
     .buttonStyle(.plain)
@@ -165,7 +168,9 @@ struct HeardStepView: View {
 
   private var pictureHeight: CGFloat {
     if isPaneSplit { return pageHeight * 0.8 }
-    return check == nil ? min(screenHeight * 0.52, 416) : min(screenHeight * 0.34, 256)
+    // The picture gives up height first, so its answers are never under the bar.
+    return check == nil
+      ? min(screenHeight * 0.52, 416) : min(max(screenHeight - 640, 112), 256)
   }
 }
 
@@ -221,7 +226,7 @@ private struct HeardAnswer: View {
       }
       .contentShape(.rect(cornerRadius: Radius.xl, style: .continuous))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(HeardAnswerStyle())
     .accessibilityLabel(Text(verbatim: LessonRichText.spoken(option.text)))
     .accessibilityAddTraits(isPicked ? .isSelected : [])
     .accessibilityValue(verdict)
@@ -241,6 +246,13 @@ private struct HeardAnswer: View {
     case .wrong: Text("Your answer", tableName: "Player")
     default: Text(verbatim: "")
     }
+  }
+}
+
+/// A plain button fades once it's locked, and a checked answer is what a child looks at.
+private struct HeardAnswerStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
   }
 }
 
