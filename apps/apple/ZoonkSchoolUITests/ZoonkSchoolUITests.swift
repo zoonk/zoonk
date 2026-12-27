@@ -36,7 +36,9 @@ struct ZoonkSchoolUITests {
     #expect(app.staticTexts["here, in the 2 schools counted so far"].exists)
     look("town-1-schools")
 
-    try press("Alder Elementary")
+    // A row's label is all of its words, the crest's letters too.
+    app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Alder Elementary")).firstMatch
+      .tap()
     try #require(app.staticTexts["Dana Whitlock"].waitForExistence(timeout: 10))
     #expect(app.staticTexts["here, in the 9 classes counted so far"].exists)
     #expect(app.buttons["Email Dana Whitlock"].exists)
