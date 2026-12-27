@@ -3,15 +3,15 @@ import XCTest
 @testable import ZoonkCore
 
 final class LessonPlayerStateTests: XCTestCase {
-  func testBudgetRestoresUnfinishedWorkAndCompletesWithoutAMissOrRetry() throws {
+  func testWritingRestoresUnfinishedWorkAndCompletesWithoutAMissOrRetry() throws {
     let json = """
       [{"kind":"activity","position":0,"id":"old","content":{"template":"codeRunner",
         "prompt":"Run","fields":{},"check":{"kind":"interaction","explanation":"Output"}}},
-       {"kind":"activity","position":1,"id":"new","content":{"template":"sheet",
-        "prompt":"Split","fields":{"total":300,"unit":"BRL","rows":[
-          {"id":"save","label":"Savings","initial":0,"edit":{"min":0,"max":600,"step":50}},
-          {"id":"spend","label":"Leisure","initial":0,"edit":{"min":0,"max":600,"step":50}}]},"check":{"kind":"explore","explanation":"Total"},
-        "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]}}},
+       {"kind":"activity","position":1,"id":"new","content":{"template":"shortWriting",
+        "prompt":"Write","fields":{"situation":"A friend waits for you.","parts":[
+          {"id":"late","label":"Say you're late","sample":"I'm running late."},
+          {"id":"when","label":"Say when","sample":"I'll be there at six."}]},"check":{"kind":"explore","explanation":"Both"},
+        "practice":{"bridge":{"title":"Try","text":"Message"},"hints":[{"text":"A"},{"text":"B"}]}}},
        {"kind":"activity","position":2,"id":"future","content":{"template":"codeRunner",
         "prompt":"Run","fields":{},"check":{"kind":"future","explanation":"Output"}}}]
       """
@@ -32,14 +32,15 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(restored.segments, [.done, .current, .ahead])
     XCTAssertTrue(restored.helped.contains("new"))
     XCTAssertEqual(restored.drafts["new"]?.work["state"], "partial")
-    for values in [
-      ["save": 300.0], ["save": 125, "spend": 175], ["save": 300, "spend": 50],
-      ["save": 100, "spend": 50],
+    for pairs in [
+      ["late": "Late, sorry"], ["late": "Late, sorry", "when": ""],
+      ["late": "Late, sorry", "when": "A friend waits for you."],
     ] {
       XCTAssertNil(
-        LessonGrading.grade(.activity(.controls(values)), step: steps[1], locale: .current))
+        LessonGrading.grade(.activity(.assignment(pairs)), step: steps[1], locale: .current))
     }
-    let answer = LessonAnswer.activity(.controls(["save": 200, "spend": 100]))
+    let answer = LessonAnswer.activity(
+      .assignment(["late": "Late, sorry", "when": "See you at six"]))
     restored.select(answer, for: "new")
     let grade = try XCTUnwrap(LessonGrading.grade(answer, step: steps[1], locale: .current))
     let result = LessonStepResult(grade)
@@ -358,13 +359,11 @@ final class LessonGradingTests: XCTestCase {
   func testANumberRoundedToThePlacesTypedIsRightWithTwoSignificantDigits() {
     let rise = { (typed: Double) in
       LessonGrading.isNumericAnswerRight(
-        typed, expected: 11.88, tolerance: .init(kind: .absolute, value: 0.1),
-        minTolerance: nil)
+        typed, expected: 11.88, tolerance: .init(kind: .absolute, value: 0.1))
     }
     let share = { (typed: Double) in
       LessonGrading.isNumericAnswerRight(
-        typed, expected: 0.38, tolerance: .init(kind: .absolute, value: 0.001),
-        minTolerance: nil)
+        typed, expected: 0.38, tolerance: .init(kind: .absolute, value: 0.001))
     }
 
     XCTAssertEqual([12, 11.9, 11.88].map(rise), [true, true, true])
@@ -380,24 +379,6 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertFalse(LessonGrading.isRoundedAnswer(1200, expected: 1234))
     XCTAssertEqual(
       [2, 0.667, 11.9, -3.25, 1e-7].map(LessonGrading.countDecimalPlaces), [0, 3, 1, 2, 7])
-  }
-
-  func testAGuessOnTheScaleCountsWithinATenthOrTheChecksWiderTolerance() {
-    let guess = { (typed: Double, tolerance: Double) in
-      LessonGrading.isNumericAnswerRight(
-        typed, expected: 700_000, tolerance: .init(kind: .relative, value: tolerance),
-        minTolerance: .init(kind: .relative, value: 0.1))
-    }
-
-    XCTAssertTrue(guess(710_000, 0.01))
-    XCTAssertTrue(guess(660_000, 0.01))
-    XCTAssertFalse(guess(790_000, 0.01))
-    XCTAssertTrue(guess(790_000, 0.25))
-    XCTAssertFalse(
-      LessonGrading.isNumericAnswerRight(
-        710_000, expected: 700_000, tolerance: .init(kind: .relative, value: 0.01),
-        minTolerance: nil),
-      "without a floor, the check's own tolerance decides")
   }
 
   func testANumericVerdictWritesTheRightAnswerAtTheRoundingItsHintNames() throws {
@@ -479,48 +460,6 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(try written(0.8762, 0.0005, hundredthsOf(0.88), 0.8791), "0.8791")
   }
 
-  func testAnActivityIsGradedWithTheToleranceFloorItsScreenCarries() throws {
-    let guess = { (floor: String) in
-      try step(
-        teaching(
-          "guess", kind: "activity", minTolerance: floor,
-          content: #"""
-            {"template": "guessReveal", "prompt": "Guess", "fields": {},
-             "check": {"kind": "numeric", "question": "How many?", "answer": 700000,
-               "explanation": "Atoms.", "tolerance": {"kind": "relative", "value": 0.01}}}
-            """#))
-    }
-    let floored = try guess(#"{"kind": "relative", "value": 0.1}"#)
-    let strict = try guess("null")
-
-    XCTAssertEqual(
-      LessonGrading.grade(.activity(.numeric(710_000)), step: floored)?.isCorrect, true)
-    XCTAssertEqual(
-      LessonGrading.grade(.activity(.numeric(790_000)), step: floored)?.isCorrect, false)
-    XCTAssertEqual(
-      LessonGrading.grade(.activity(.numeric(710_000)), step: strict)?.isCorrect, false,
-      "a screen without a floor holds the guess to its check's tolerance")
-  }
-
-  func testAGuessExactlyATenthAwayCountsDespiteFloatingPoint() {
-    let guess = { (typed: Double, expected: Double) in
-      LessonGrading.isNumericAnswerRight(
-        typed, expected: expected, tolerance: .init(kind: .relative, value: 0.01),
-        minTolerance: .init(kind: .relative, value: 0.1))
-    }
-
-    XCTAssertTrue(guess(1.1, 1))
-    XCTAssertTrue(guess(0.9, 1))
-    XCTAssertFalse(guess(1.1001, 1))
-
-    for expected in [1e-8, 1e-7] {
-      XCTAssertTrue(guess(expected * 1.1, expected))
-      XCTAssertTrue(guess(expected * 0.9, expected))
-      XCTAssertFalse(guess(expected * 1.2, expected))
-      XCTAssertFalse(guess(expected * 0.8, expected))
-    }
-  }
-
   func testInteractionActivityIsGradedByItsRendererOrTheServer() throws {
     let step = try step(interactionActivity)
     let answer = LessonAnswer.activity(
@@ -537,14 +476,12 @@ private func step(_ json: String) throws -> LessonStep {
 }
 
 private func teaching(
-  _ id: String, kind: String, minTolerance: String? = nil, roundedAnswer: String? = nil,
-  content: String
+  _ id: String, kind: String, roundedAnswer: String? = nil, content: String
 ) -> String {
-  let floor = minTolerance.map { #""minTolerance": \#($0), "# } ?? ""
   let rounded = roundedAnswer.map { #""roundedAnswer": \#($0), "# } ?? ""
   return """
     {"id": "\(id)", "position": 0, "skillId": null, "citation": null, "image": null,
-     "imagePending": false, "kind": "\(kind)", \(floor)\(rounded)"content": \(content)}
+     "imagePending": false, "kind": "\(kind)", \(rounded)"content": \(content)}
     """
 }
 
@@ -645,7 +582,7 @@ private func japaneseExercise(kind: String) -> String {
 private let numericActivity = teaching(
   "numeric", kind: "activity",
   content: #"""
-    {"template": "numberLine", "prompt": "Move it", "fields": {"start": 0},
+    {"template": "formulaModel", "prompt": "Move it", "fields": {},
      "check": {"kind": "numeric", "question": "Where?", "answer": 10, "explanation": "Ten.",
        "tolerance": {"kind": "relative", "value": 0.05}}}
     """#)
@@ -740,16 +677,6 @@ final class LocalizedNumberTests: XCTestCase {
       let lessons = formattingLocale(courseCatalogLanguage(preferredLocalizations: [device]))
       XCTAssertEqual(parseLocalizedNumber(text, locale: lessons), number, "\(device): \(text)")
     }
-  }
-
-  func testReadsATableAmountWithThousandsMarks() {
-    let portuguese = Locale(identifier: "pt_BR")
-
-    XCTAssertEqual(readTableAmount("1.200", locale: portuguese), "120000")
-    XCTAssertEqual(readTableAmount("1.200,50", locale: portuguese), "120050")
-    XCTAssertEqual(readTableAmount("1200,", locale: portuguese), "120000")
-    XCTAssertNil(readTableAmount("1,200", locale: portuguese))
-    XCTAssertNil(readTableAmount("10.000.000", locale: portuguese))
   }
 
   // Mirrors main's `localized-number.test.ts`.

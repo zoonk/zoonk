@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let codeTracer = ActivityRenderer(
-    template: "codeTracer", badge: .always(.stepThrough),
+    template: "codeTracer",
     expected: { .assignment($0.expectedPairs) },
     explain: { (checked: ActivityChecked, fields: CodeTracerFields) in
       checked.isCorrect

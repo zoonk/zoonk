@@ -65,16 +65,3 @@ struct ActivityExplainNumber: View {
       .frame(minWidth: width, alignment: .leading)
   }
 }
-
-/// A right or wrong mark before a line.
-struct ActivityExplainMark: View {
-  let isRight: Bool
-
-  var body: some View {
-    Image(systemName: isRight ? "checkmark" : "xmark")
-      .typeStyle(.body.weight(.semibold))
-      .foregroundStyle(isRight ? Color.successText : .destructiveText)
-      .accessibilityLabel(
-        (isRight ? ActivityTileMark.right : .wrong).verdict ?? Text(verbatim: ""))
-  }
-}

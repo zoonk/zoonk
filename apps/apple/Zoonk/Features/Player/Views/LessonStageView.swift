@@ -662,8 +662,6 @@ struct LessonActionBar: View {
     let primary = primaryAction
     return BusyButton(isBusy: primary.isBusy, icon: primary.icon) {
       switch primary.action {
-      case .advance(let answer):
-        store.select(.activity(answer))
       case .check:
         Task { await store.check(gradeActivity: activityGrade) }
       case .continueLesson:
@@ -709,7 +707,6 @@ struct LessonActionBar: View {
   }
 
   enum PrimaryKind: Equatable {
-    case advance(ActivityAnswer)
     case check, continueLesson, dontKnow, playDrawing, tryAgain
   }
 
@@ -798,12 +795,6 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
-    if let next = state.practiceAdvance {
-      return PrimaryAction(
-        action: .advance(next.answer), title: next.title,
-        isDisabled: step.isRequiredPictureDrawing(openedAt: store.openedAt))
-    }
-
     // The opening guess reveals with or without a pick, under one label. The reveal often points at
     // the picture, so it waits for one still being drawn, as the options do.
     if state.revealsWithoutGuess {
@@ -874,8 +865,6 @@ extension LessonStep {
     }
 
     if case .activity(let activity) = content, case .activity(let value) = answer {
-      if activity.template == "fillTable" { return tableComplete(activity, value) }
-      if activity.template == "scene" { return sceneComplete(activity, value) }
       if value.kind == "revealed" { return !activity.check.isExplore }
       if let tool = activity.tool { return tool.complete(value) }
       if activity.usesControls { return activity.reading(value) != nil }

@@ -3,7 +3,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let rhythmTapper = ActivityRenderer(
-    template: "rhythmTapper", badge: .always(.tapAlong), grade: Rhythm.grade
+    template: "rhythmTapper", grade: Rhythm.grade
   ) { context, fields in
     if context.preview {
       RhythmGrid(fields: fields, position: nil, results: nil)

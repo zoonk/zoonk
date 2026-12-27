@@ -249,7 +249,6 @@
     "because" : {
       "comment" : "Screen reader words for a reason in a formula."
     },
-    "Before and after" : {},
     "Blank %lld" : {
       "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers."
     },
@@ -326,7 +325,6 @@
     "Each level sits inside the next one." : {
       "comment" : "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population."
     },
-    "Ear training" : {},
     "Enlarge map" : {
       "comment" : "Opens a lesson's map full screen"
     },
@@ -451,8 +449,6 @@
     "modulo" : {
       "comment" : "Screen reader words for a remainder operation in a formula."
     },
-    "Move a corner" : {},
-    "Move a line" : {},
     "Move earlier" : {
       "comment" : "VoiceOver action that moves a placed word one place earlier"
     },
@@ -498,7 +494,6 @@
         }
       }
     },
-    "Predict first" : {},
     "Previous screen" : {},
     "Pronunciation tip:" : {},
     "Quick check · %lld of %lld" : {
@@ -588,8 +583,6 @@
       "comment" : "[start-button] Opens the learner's own lesson 1\n[start-button] Starts a lesson from its wait screen.\n[start-button] Starts a practice\n[start-button] Starts the lesson once it is ready."
     },
     "Stated: %@" : {},
-    "Step by step" : {},
-    "Step through" : {},
     "Still checking. This is taking longer than usual." : {},
     "Stop" : {},
     "sub %@" : {
@@ -599,7 +592,6 @@
     "Take a short break" : {},
     "Taking your time? %@ can explain it another way." : {},
     "Taking your time? Your buddy can explain it another way." : {},
-    "Tap along" : {},
     "The conversation so far" : {
       "comment" : "VoiceOver: the conversation before a reply"
     },
@@ -638,7 +630,6 @@
       "comment" : "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.\nRepeat a completed practice without changing the original answer"
     },
     "Turn back on" : {},
-    "Turn it" : {},
     "Undo" : {},
     "unknown symbol" : {
       "comment" : "Screen reader words for an unsupported math command in a formula."
@@ -685,9 +676,6 @@
     "Your drawing" : {},
     "Your example: %@" : {
       "comment" : "VoiceOver label of the learner's personal example"
-    },
-    "Your guess counts" : {
-      "comment" : "A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count."
     },
     "Your lesson isn’t saved yet" : {
       "comment" : "Title at a lesson's end when saving it failed"

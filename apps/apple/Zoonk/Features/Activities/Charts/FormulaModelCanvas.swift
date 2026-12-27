@@ -379,7 +379,7 @@ struct FormulaModelCanvas: View {
         verdict: verdict,
         accepts: {
           LessonGrading.acceptsReading(
-            $0, expected: answer, tolerance: tolerance, minTolerance: context.minTolerance,
+            $0, expected: answer, tolerance: tolerance,
             places: context.roundedAnswer?.places)
         }),
       let label = answerLabel(target.y)
@@ -585,7 +585,7 @@ private struct FormulaLabels {
       let padded = box.insetBy(dx: -gap, dy: -gap)
       let touches = curves.contains { points in
         zip(points, points.dropFirst()).contains { from, to in
-          LineCrossingLabelLayout.touches(padded, .init(from: from, to: to))
+          padded.isCrossed(from: from, to: to)
         }
       }
       if !touches && placed?.intersects(box.insetBy(dx: -4, dy: -4)) != true { break }
@@ -597,5 +597,21 @@ private struct FormulaLabels {
     }
     canvas.drawChartsLabel(text, at: CGPoint(x: box.midX, y: box.midY))
     placed = box
+  }
+}
+
+extension CGRect {
+  /// Whether the segment passes through it.
+  fileprivate func isCrossed(from: CGPoint, to: CGPoint) -> Bool {
+    let low = max(minY, min(from.y, to.y))
+    let high = min(maxY, max(from.y, to.y))
+    guard low <= high else { return false }
+    if from.y == to.y {
+      return max(from.x, to.x) >= minX && min(from.x, to.x) <= maxX
+    }
+    let slope = (to.x - from.x) / (to.y - from.y)
+    let first = from.x + (low - from.y) * slope
+    let last = from.x + (high - from.y) * slope
+    return max(first, last) >= minX && min(first, last) <= maxX
   }
 }

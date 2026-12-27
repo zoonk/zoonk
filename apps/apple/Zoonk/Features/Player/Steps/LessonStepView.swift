@@ -322,11 +322,6 @@ struct ExplanationStepView: View {
   let part: LessonStepPart
   var applied: Components.Schemas.AppliedFigure?
 
-  /// A labeled diagram's key means nothing without the picture it labels.
-  private var isExploredPictureLost: Bool {
-    content.explore?.template == "labeledDiagram" && step.image == nil && !step.imagePending
-  }
-
   var body: some View {
     switch part {
     case .screen:
@@ -359,7 +354,7 @@ struct ExplanationStepView: View {
         if isPaneSplit { LessonFigureView(content: applied.content) }
       } else {
         if isPaneSplit { StepMedia(step: step, visual: content.visual, hero: true) }
-        if let explore = content.explore, !isExploredPictureLost {
+        if let explore = content.explore {
           LessonFigureView(content: explore)
         }
       }

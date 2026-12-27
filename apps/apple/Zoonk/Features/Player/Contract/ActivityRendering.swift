@@ -23,8 +23,6 @@ struct ActivityCanvasContext {
   var baseMap: ActivityBaseMap?
   /// A numeric check's answer as the verdict writes it.
   var roundedAnswer: ActivityRoundedAnswer? = nil
-  /// The template's tolerance floor, which a numeric check also accepts.
-  var minTolerance: ActivityCheck.Tolerance? = nil
   var codeLanguage: CodeLanguageDescriptor? = nil
   /// Set only for `play`.
   var score: PlayScore? = nil
@@ -58,7 +56,6 @@ enum CanvasQuestion {
 struct ActivityRenderer: Sendable {
   let question: @MainActor @Sendable (ActivityStepContent, ActivityWork) -> CanvasQuestion
   let template: String
-  let advanceTitle: LocalizedStringResource?
   let personalHints: Bool
   let continuesAfterCheck: Bool
   let checksEachPair: Bool
@@ -73,10 +70,6 @@ struct ActivityRenderer: Sendable {
   typealias ReadingText =
     @Sendable (ActivityStepContent, ActivityAnswer, Double) -> (answer: String?, correct: String?)?
   let resultTitle: @MainActor @Sendable (ActivityStepContent, LessonStepResult) -> String?
-  /// Mirrors main's `badge`: none for most templates.
-  let badge: ActivityBadge.Rule?
-  /// Mirrors main's `checkFirst`.
-  let showsCheckFirst: @Sendable (ActivityStepContent) -> Bool
   /// Mirrors main's `answersOnCanvas`: the canvas takes the numeric answer itself, so the step asks
   /// no second question with a field of its own.
   let answersOnCanvas: Bool
@@ -93,11 +86,8 @@ struct ActivityRenderer: Sendable {
 
   init<Fields: Decodable & Sendable, Canvas: View>(
     template: String,
-    badge: ActivityBadge.Rule? = nil,
-    showsCheckFirst: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     answersOnCanvas: Bool = false,
     panel: Bool = true,
-    advanceTitle: LocalizedStringResource? = nil,
     personalHints: Bool = false,
     continuesAfterCheck: Bool = false,
     checksEachPair: Bool = false,
@@ -126,7 +116,6 @@ struct ActivityRenderer: Sendable {
       guard let question, let fields = try? content.fields(as: Fields.self) else { return .ready }
       return question(fields, content.check, work)
     }
-    self.advanceTitle = advanceTitle
     self.personalHints = personalHints
     self.continuesAfterCheck = continuesAfterCheck
     self.checksEachPair = checksEachPair
@@ -147,8 +136,6 @@ struct ActivityRenderer: Sendable {
       guard let resultTitle, let fields = try? content.fields(as: Fields.self) else { return nil }
       return resultTitle(fields, result)
     }
-    self.badge = badge
-    self.showsCheckFirst = showsCheckFirst
     self.answersOnCanvas = answersOnCanvas
     self.grade = grade ?? expected.map { ActivityExpectedAnswer.grader(Fields.self, expected: $0) }
     self.drawing = { payload in

@@ -134,7 +134,8 @@ public enum TimelineScale {
 
   public static func roundedGap(_ gap: Int) -> Int {
     let size = abs(gap)
-    return size < 100 ? size : Int(FactChange.twoDigits(Double(size)))
+    // Two significant digits, as JavaScript's `Number(value.toPrecision(2))`.
+    return size < 100 ? size : Double(String(format: "%.1e", Double(size))).map { Int($0) } ?? size
   }
 
   /// Round year ticks along the axis (main's `yearTicks`). There was no year 0, so the turn of the

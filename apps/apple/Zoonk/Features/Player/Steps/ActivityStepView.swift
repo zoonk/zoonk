@@ -50,7 +50,7 @@ struct ActivityStepView: View {
         }
         LessonRichText(practice.bridge.text).typeStyle(.body)
         source
-      } else if content.template != "labeledDiagram" {
+      } else {
         canvas.disabled(true).allowsHitTesting(false)
       }
     } else {
@@ -87,13 +87,6 @@ struct ActivityStepView: View {
   @ViewBuilder private var task: some View {
     switch part {
     case .screen:
-      if content.practice == nil,
-        let badge = activityRenderers.renderer(for: content.template)?.badge?.badge(for: content),
-        badge.isShown(over: content.prompt)
-      {
-        Chip(Text(badge.title), systemImage: badge.systemImage)
-      }
-
       if content.practice != nil, showsDebrief {
         QuestionTitle(text: title, isMuted: false)
       } else {
@@ -148,21 +141,11 @@ struct ActivityStepView: View {
   /// The question keeps its place through a fold, so a number half typed ("0,") stays as it is.
   @ViewBuilder
   private var turn: some View {
-    let checkLeads =
-      !isCanvasOnScreen
-      && activityRenderers.renderer(for: content.template)?.showsCheckFirst(content) == true
-
-    if checkLeads {
-      checkArea
-    }
-
     if !isCanvasOnScreen {
       canvas
     }
 
-    if !checkLeads {
-      checkArea
-    }
+    checkArea
   }
 
   private var locksPractice: Bool { content.practice != nil && context.isLocked }
@@ -186,7 +169,7 @@ struct ActivityStepView: View {
           context.complete(.activity(value))
         }
       }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
-      minTolerance: content.minTolerance, codeLanguage: content.codeLanguage,
+      codeLanguage: content.codeLanguage,
       score: content.score)
 
     // As on main, nothing on the canvas answers (taps, menus, number keys) until a required
