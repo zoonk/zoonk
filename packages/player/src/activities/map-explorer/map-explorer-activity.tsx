@@ -11,13 +11,13 @@ import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
-import { TryResult } from "../_components/try-result";
 import { useCanvasQuestion } from "../_utils/canvas-question";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -128,12 +128,13 @@ function questionReferences(check: MapExplorerProps["content"]["check"]): string
 }
 
 function MapCanvas({
+  answer,
   content,
   drawing,
   labelId,
   missed = false,
   phase,
-}: Pick<MapExplorerProps, "content" | "labelId" | "missed" | "phase"> & {
+}: Pick<MapExplorerProps, "answer" | "content" | "labelId" | "missed" | "phase"> & {
   drawing: BaseMapDrawing;
 }) {
   const t = useExtracted();
@@ -173,7 +174,12 @@ function MapCanvas({
   }
 
   // The clues come first: a question about them waits until every one was read.
-  const [isAsked, setIsAsked] = usePracticeState("isAsked", isAskedSchema, phase !== "answering");
+  const [isAsked, setIsAsked] = usePracticeState(
+    "isAsked",
+    isAskedSchema,
+    answer !== null || phase !== "answering",
+  );
+
   const hasAll = visited.length >= fields.places.length;
   const isSearching = phase === "answering" && !isAsked;
   useCanvasQuestion(isSearching);
@@ -262,6 +268,7 @@ export function MapExplorerActivity(props: MapExplorerProps) {
     <RegionPractice {...props} drawing={drawing} target={content.fields.target} />
   ) : (
     <MapCanvas
+      answer={props.answer}
       content={content}
       drawing={drawing}
       labelId={labelId}

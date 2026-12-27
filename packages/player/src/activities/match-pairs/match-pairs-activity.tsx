@@ -6,11 +6,11 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ToolHand } from "../_components/tool-hand";
-import { TryResult } from "../_components/try-result";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { isHandsOn } from "../_utils/hands-on-tools";
 import { usePracticeState } from "../_utils/use-practice-state";
@@ -46,7 +46,7 @@ export function MatchPairsActivity({
   const isChecked = phase === "checked";
   const spoken = useSpokenText();
   const interactionState = usePlayerInteractionState();
-  const checkWhenAnswered = useCheckWhenAnswered(answer !== null);
+  const checkWhenAnswered = useCheckWhenAnswered(answer);
   const cardsOf = (side: "left" | "right") => (side === "left" ? left : right);
 
   const whyOf = ({ left: leftIndex, right: rightIndex }: MatchTry) =>

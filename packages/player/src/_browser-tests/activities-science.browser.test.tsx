@@ -3,16 +3,13 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   checkActivity,
-  expectCount,
   expectVerdict,
   focusOn,
   openActivity,
-  openExplain,
   press,
   readTheQuestion,
   valueInput,
 } from "../_test-utils/activity-player";
-import { moveWithKeyboard } from "../_test-utils/keyboard";
 
 const HEART_SPOTS = ["Right atrium", "Left atrium", "Right ventricle", "Left ventricle", "Aorta"];
 
@@ -39,48 +36,8 @@ async function fillSquare(values: readonly string[]) {
   }
 }
 
-function stepText(button: Element): string {
-  const words = button.cloneNode(true);
-
-  if (!(words instanceof Element)) {
-    return "";
-  }
-
-  for (const hidden of words.querySelectorAll("[aria-hidden='true']")) {
-    hidden.remove();
-  }
-
-  return words.textContent.trim();
-}
-
-function stepOrder(): string[] {
-  return page
-    .getByRole("list", { name: "Steps, in your order" })
-    .getByRole("button")
-    .elements()
-    .map((button) => stepText(button));
-}
-
-async function moveStep({ from, step, to }: { from: number; step: string; to: number }) {
-  await moveWithKeyboard({ from, item: step, to });
-
-  await expect.poll(() => stepOrder()[to - 1]).toBe(step);
-}
-
-async function sortSteps(expected: readonly string[]) {
-  await expectCount(
-    page.getByRole("list", { name: "Steps, in your order" }).getByRole("button"),
-    PHOTOSYNTHESIS.length,
-  );
-
-  for (const [index, step] of expected.entries()) {
-    const current = stepOrder().indexOf(step);
-
-    if (current !== index) {
-      // oxlint-disable-next-line no-await-in-loop -- Each move depends on the order the last one left.
-      await moveStep({ from: current + 1, step, to: index + 1 });
-    }
-  }
+function waitingStep(text: string) {
+  return page.getByRole("button", { name: text });
 }
 
 async function buildCarbonDioxide({ doubleBonds }: { doubleBonds: boolean }) {
@@ -95,16 +52,26 @@ async function buildCarbonDioxide({ doubleBonds }: { doubleBonds: boolean }) {
 }
 
 describe("science activities", () => {
-  it("process order: sorting the steps with the keyboard is right", async () => {
+  it("process order: a step too early says what comes first, and the keyboard finishes it", async () => {
     openActivity({ template: "processOrder" });
-    await sortSteps(PHOTOSYNTHESIS);
-    await checkActivity();
-    await expectVerdict("Correct!");
-    const explain = await openExplain();
+    await focusOn(waitingStep("The Calvin cycle builds sugar from CO₂"));
+    await press("Enter");
+
+    await expect.element(page.getByText("Something comes first")).toBeVisible();
 
     await expect
-      .element(explain.getByText("The Calvin cycle runs on the ATP and NADPH that light made."))
+      .element(page.getByText("The Calvin cycle runs on the ATP and NADPH that light made."))
       .toBeVisible();
+
+    // The last step has nothing left to choose, so it takes its place by itself.
+    for (const step of PHOTOSYNTHESIS.slice(0, -1)) {
+      // oxlint-disable-next-line no-await-in-loop -- Each step is there to tap once the one before it is placed.
+      await focusOn(waitingStep(step));
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await press("Enter");
+    }
+
+    await expectVerdict("Correct!");
   });
 
   it("molecule builder: two double bonds make carbon dioxide", async () => {

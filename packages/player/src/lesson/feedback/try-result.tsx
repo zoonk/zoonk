@@ -15,8 +15,8 @@ import { Button } from "@zoonk/ui/components/button";
 import { capitalizeFirst } from "@zoonk/utils/string";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTermHighlighter } from "../../lesson/_components/lesson-step-text";
-import { useLessonPlayer } from "../../lesson/lesson-player-context";
+import { useTermHighlighter } from "../_components/lesson-step-text";
+import { useLessonPlayer } from "../lesson-player-context";
 
 /**
  * What came out of something the learner pressed or tried, on a drawing or a tool: what it was

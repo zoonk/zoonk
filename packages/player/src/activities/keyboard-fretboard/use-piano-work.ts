@@ -21,7 +21,7 @@ type Props = ActivityRendererProps<"keyboardFretboard">;
 /** The keys the learner has down, or a tune's places as they fill. */
 export function usePianoWork(props: Props) {
   const { content, onAnswerChange } = props;
-  const { check, fields } = content;
+  const { fields } = content;
   const isTune = isKeyboardMelody(fields);
   const target = targetPitches(fields.target);
   const count = target.length;
@@ -37,9 +37,7 @@ export function usePianoWork(props: Props) {
     const notes = next.filter((note): note is number => note !== null);
     const isWhole = notes.length > 0 && notes.length === next.length;
 
-    if (check.kind === "interaction") {
-      onAnswerChange(isWhole ? { kind: "notes", notes: pitchesToNotes(notes) } : null);
-    }
+    onAnswerChange(isWhole ? { kind: "notes", notes: pitchesToNotes(notes) } : null);
   }
 
   function update(next: (number | null)[]) {

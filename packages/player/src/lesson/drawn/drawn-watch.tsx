@@ -3,11 +3,11 @@
 import { type DrawnExplanationOf } from "@zoonk/core/library/drawings/drawn-contract";
 import { useId, useState } from "react";
 import { ActivityBarAction } from "../../activities/_components/activity-bar-action";
-import { TryResult } from "../../activities/_components/try-result";
 import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { getEndPicture } from "../../drawings/_utils/painted-shapes";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { isDrawnDone } from "../_utils/drawn-steps";
+import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
 import { DrawnPicture } from "./drawn-figure";

@@ -55,7 +55,11 @@ export function useCodeRun({
   onAnswerChange: (answer: ActivityAnswer | null) => void;
 }) {
   const { adapters, lesson, track } = useLessonPlayerConfig();
-  const check = useCheckWhenAnswered(answer?.kind === "output" || answer?.kind === "revealed");
+
+  const check = useCheckWhenAnswered(
+    answer?.kind === "output" || answer?.kind === "revealed" ? answer : null,
+  );
+
   const runsOnServer = isSandboxLanguage(language);
   const runtime = useSandboxRuntime(runsOnServer ? null : language);
   const [run, setRun] = useState<ProgramRun | null>(() => runFromAnswer(answer));
@@ -65,7 +69,7 @@ export function useCodeRun({
   const limit = useLiveLimit(refusal);
   const retry = useRef<{ code: string; requestId: string } | null>(null);
   const reducedMotion = useReducedMotion();
-  const [isJudged, setIsJudged] = useState(answer !== null);
+  const [isJudged, setIsJudged] = useState(true);
   const editorRun = useEditorRun({ isChecked, onAnswerChange });
 
   async function runProgramOnce(code: string, started: number): Promise<RunOutcome> {

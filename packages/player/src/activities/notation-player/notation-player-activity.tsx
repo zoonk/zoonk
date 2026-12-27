@@ -3,11 +3,11 @@
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundButton, ActivitySoundNote } from "../_components/activity-sound-button";
 import { ListenAgain } from "../_components/listen-action";
-import { TryResult } from "../_components/try-result";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { notationHeader } from "./notation-text";

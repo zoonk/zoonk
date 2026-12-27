@@ -3,7 +3,7 @@ import { type SoundEvent } from "./sound-events";
 
 const MS = 1000;
 /** How long a note or a chord is left to ring before anything is said about it. */
-export const RING_MS = 1000;
+const RING_MS = 1000;
 
 /** How long a sound lasts until its last note has rung. */
 export function soundTime(events: readonly SoundEvent[]): number {

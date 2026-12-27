@@ -162,7 +162,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
   }: CheckContext & { graded: NonNullable<ReturnType<typeof gradeStepAnswer>> }) => {
     const result = fromLocalGrade(graded);
 
-    if (isMissedTry({ answer, isCorrect: graded.isCorrect, step })) {
+    if (isMissedTry({ answer, graded, step })) {
       dispatch({ counts: false, isTry: true, result, stepId: step.id, type: "checkResolved" });
       return;
     }

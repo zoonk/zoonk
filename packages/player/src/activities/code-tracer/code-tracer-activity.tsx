@@ -10,6 +10,7 @@ import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityBarAction } from "../_components/activity-bar-action";
@@ -20,7 +21,6 @@ import {
 } from "../_components/activity-canvas";
 import { ActivityCheckQuestion } from "../_components/activity-check-question";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
-import { TryResult } from "../_components/try-result";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -143,7 +143,7 @@ export function CodeTracerActivity({
   const isAnswering = phase === "answering";
   const start = firstStep(fields);
   const lastStep = fields.trace.length - 1;
-  const check = useCheckWhenAnswered(answer !== null);
+  const check = useCheckWhenAnswered(answer);
 
   const [step, setStep] = usePracticeState("step", stepSchema, () =>
     phase === "checked" ? lastStep : start,

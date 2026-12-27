@@ -5,8 +5,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 import { openActivity } from "../_test-utils/activity-player";
 import { TestIntl } from "../_test-utils/render";
-import { lessonPlayerElement, renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { previewEntries } from "../preview/preview-catalog";
+import { lessonPlayerElement } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
@@ -147,11 +146,10 @@ describe("lesson drawings with classic scrollbars", () => {
       board.querySelector(".abcjs-container svg")?.getBoundingClientRect().height,
     ).toBeGreaterThan(0);
 
-    const title = page.getByText("Ode to Joy", { exact: true }).element().getBoundingClientRect();
+    const title = page.getByText("Ode to Joy · Beethoven, 1824").element().getBoundingClientRect();
 
     expect(title.bottom).toBeLessThanOrEqual(
-      page.getByRole("radiogroup", { name: "Show the music as" }).element().getBoundingClientRect()
-        .top,
+      page.getByRole("img", { name: "Ode to Joy" }).element().getBoundingClientRect().top,
     );
   });
 
@@ -160,11 +158,7 @@ describe("lesson drawings with classic scrollbars", () => {
     async (width) => {
       await page.viewport(width, 812);
 
-      const chord = previewEntries.find(
-        (entry) => entry.id === "activity-keyboardFretboard-byEarChoice",
-      )!;
-
-      renderLessonPlayer({ lesson: buildLesson([chord.screen("explore")]) });
+      openActivity({ template: "keyboardFretboard" });
       const piano = page.getByRole("group", { name: "Piano keys" });
 
       await expect.element(piano).toBeVisible();

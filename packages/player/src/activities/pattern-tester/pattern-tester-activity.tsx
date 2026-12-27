@@ -7,6 +7,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityBarAction } from "../_components/activity-bar-action";
@@ -17,7 +18,6 @@ import {
 } from "../_components/activity-canvas";
 import { CODE_INPUT_TEXT } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
-import { TryResult } from "../_components/try-result";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
 import { usePracticeState } from "../_utils/use-practice-state";
@@ -130,7 +130,7 @@ export function PatternTesterActivity({
   const isRegex = fields.mode === "regex";
   const names = inputNames(fields);
   const textFor = useMissText(names);
-  const check = useCheckWhenAnswered(answer !== null);
+  const check = useCheckWhenAnswered(answer);
 
   const [pattern, setPattern] = usePracticeState("pattern", patternSchema, () => {
     if (isExploring) {
@@ -225,13 +225,12 @@ export function PatternTesterActivity({
           </span>
         </div>
 
-        {!isChecked && (
-          <ActivitySnippetBar
-            label={t("Symbols")}
-            onInsert={insert}
-            snippets={inSolution(isRegex ? regexSnippets : formulaSnippets, fields.solution)}
-          />
-        )}
+        <ActivitySnippetBar
+          isDone={isChecked}
+          label={t("Symbols")}
+          onInsert={insert}
+          snippets={inSolution(isRegex ? regexSnippets : formulaSnippets, fields.solution)}
+        />
       </div>
 
       {fields.mode === "formula" ? (

@@ -370,7 +370,8 @@ describe("coming back to a lesson", () => {
       step: activityStep({ content: activityContentFixtures.codeTracer }),
     });
 
-    await expect.element(page.getByText("Step 4 of 4", { exact: true })).toBeVisible();
+    await expect.element(page.getByText(/^Line \d+ ran\. .*mid is 6/u)).toBeInTheDocument();
+    await expect.element(page.getByText("What will mid be on pass 3?")).not.toBeInTheDocument();
   });
 
   it("continues a lesson left days ago, with Hyperdrive counting only this sitting's answers", async () => {

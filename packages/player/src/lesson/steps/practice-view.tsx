@@ -1,7 +1,6 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { TryResult } from "../../activities/_components/try-result";
 import { HintNote } from "../../activities/_sandbox/hint-surface";
 import { PracticeHintsContext, usePracticeHints } from "../../activities/_sandbox/practice-hints";
 import { getProblem } from "../../activities/_utils/hands-on-tools";
@@ -11,6 +10,7 @@ import { type ActivityStepProps } from "../../activities/activity-renderer";
 import { ActivityStep } from "../../activities/activity-step";
 import { LessonBody, LessonContext } from "../_components/lesson-step-text";
 import { exerciseDraft } from "../_utils/lesson-place";
+import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer } from "../lesson-player-context";
 
 type Props = ActivityStepProps & { stepId: string };

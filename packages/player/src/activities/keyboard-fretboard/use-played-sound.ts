@@ -13,7 +13,7 @@ import { useKeyboardListening } from "./use-keyboard-listening";
  */
 export function usePlayedSound({
   answer,
-  content: { check, fields },
+  content: { fields },
   instrument,
   phase,
   report,
@@ -27,7 +27,7 @@ export function usePlayedSound({
   const [touched, setTouched] = useState(false);
   const [hasHeard, setHasHeard] = useState(answer !== null);
   const tried = useTimedCheck(soundTime(sound));
-  const isAnswering = check.kind === "interaction" && phase !== "checked";
+  const isAnswering = phase !== "checked";
 
   const listening = useKeyboardListening({
     byEar: fields.byEar,

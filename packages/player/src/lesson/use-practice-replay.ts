@@ -123,7 +123,7 @@ export function usePracticeReplay({
 
       const graded = gradeStepAnswer({ answer, language, step });
 
-      if (graded && isMissedTry({ answer, isCorrect: graded.isCorrect, step })) {
+      if (graded && isMissedTry({ answer, graded, step })) {
         setReplay({ ...replay, failed: false, missed: fromLocalGrade(graded) });
         return;
       }

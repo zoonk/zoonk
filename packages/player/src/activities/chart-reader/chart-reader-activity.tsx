@@ -8,6 +8,7 @@ import { niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import {
@@ -18,7 +19,6 @@ import {
 } from "../_components/activity-plot";
 import { ActivityPlotAxisX } from "../_components/activity-plot-axis";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
-import { TryResult } from "../_components/try-result";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { hidesAskedTotal } from "../_utils/hides-asked-total";
 import { usePracticeState } from "../_utils/use-practice-state";

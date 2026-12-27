@@ -2,6 +2,7 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
+import { mapRegions } from "@zoonk/core/library/activities/map-regions";
 import { findMoleculeStructure } from "@zoonk/core/library/activities/templates/_utils/molecule-structure";
 import { sceneSolution } from "@zoonk/core/library/activities/templates/scene";
 
@@ -212,6 +213,12 @@ function missedPick(content: ActivityStepContent): ActivityAnswer | null {
     return other && right?.kind === "selection"
       ? { ids: [other.id, ...right.ids.slice(1)], kind: "selection" }
       : null;
+  }
+
+  if (content.template === "mapExplorer" && content.fields.target) {
+    const { baseMapId, target } = content.fields;
+    const other = mapRegions(baseMapId).find(({ id }) => !target.ids.includes(id));
+    return other ? { ids: [other.id, ...target.ids.slice(1)], kind: "selection" } : null;
   }
 
   if (content.template === "argumentBuilder") {

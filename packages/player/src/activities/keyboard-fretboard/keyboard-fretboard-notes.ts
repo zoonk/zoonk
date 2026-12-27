@@ -20,7 +20,6 @@ import {
 } from "../_utils/guitar-voicing";
 import { chordMidis, midiToNote, nameChord } from "../_utils/music-notes";
 import { type SoundEvent, oneByOne, together } from "../_utils/sound-events";
-import { type ActivityPhase } from "../activity-renderer";
 
 const OCTAVE = 12;
 
@@ -198,6 +197,11 @@ export function voicingFor(pitches: readonly number[], single?: string): GuitarV
     : findGuitarVoicing({ bass: bassOf(pitches), pitchClasses: pitches });
 }
 
+/** The first note as written, which keeps its string; a chord names none. */
+export function writtenNote(target: NoteTarget | undefined): string | undefined {
+  return target?.kind === "notes" ? target.notes[0] : undefined;
+}
+
 export function voicingPitches(voicing: GuitarVoicing): number[] {
   const pitches = voicing.flatMap((fret, index) =>
     fret === null ? [] : [stringNoteMidi(index, fret) % OCTAVE],
@@ -224,35 +228,18 @@ export function expectedPitches(
   return expectedInteraction(expected, "pitchClasses")?.pitchClasses ?? [...fallback];
 }
 
+/** Where the learner's notes begin: what they answered, or the sound they start from. */
 export function initialPitches({
   answer,
-  content,
-  phase,
+  content: { fields },
 }: {
   answer: ActivityAnswer | null;
-  content: {
-    check: { kind: string };
-    fields: { byEar?: boolean; start?: NoteTarget; target: NoteTarget };
-  };
-  phase: ActivityPhase;
+  content: { fields: { byEar?: boolean; start?: NoteTarget; target: NoteTarget } };
 }): number[] {
   const answered = answer?.kind === "notes" ? notesPitchClasses(answer.notes) : null;
+  const pitches = answered ?? targetPitches(fields.start);
 
-  if (answered) {
-    return isKeyboardMelody(content.fields) ? answered : sortedUnique(answered);
-  }
-
-  const { check, fields } = content;
-
-  // An explanation shows the solved end; without the prompt, a change's start would read as its end.
-  if (phase === "explore") {
-    return targetPitches(fields.target);
-  }
-
-  const showsTarget = !fields.byEar && check.kind !== "interaction";
-
-  const initial = targetPitches(fields.start ?? (showsTarget ? fields.target : undefined));
-  return isKeyboardMelody(fields) ? initial : sortedUnique(initial);
+  return isKeyboardMelody(fields) ? pitches : sortedUnique(pitches);
 }
 
 const MELODY_GAP = 0.7;

@@ -3,7 +3,7 @@
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { TryResult } from "./try-result";
+import { TryResult } from "../../lesson/feedback/try-result";
 
 type Feedback = NonNullable<
   Extract<ActivityReadings, { kind: "shortWriting" | "speak" }>["feedback"]

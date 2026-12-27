@@ -11,12 +11,12 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityCodeEditor } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
-import { TryResult } from "../_components/try-result";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type QueryRun, runQuery } from "../_sandbox/run-query";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
@@ -91,7 +91,7 @@ function useQueryRun({ answer, content, onAnswerChange, phase }: SqlPlaygroundPr
 
   const editorRun = useEditorRun({ isChecked: phase === "checked", onAnswerChange });
 
-  const check = useCheckWhenAnswered(answer !== null);
+  const check = useCheckWhenAnswered(answer);
 
   async function run(query: string, onMiss: (error: boolean) => void) {
     const started = editorRun.start();
@@ -250,76 +250,78 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
   const { fieldRef, insert } = useInsertSnippet({ onChange: change, value: query });
 
   return (
-    <ActivityCanvas className="gap-3" labelId={labelId}>
-      {fields.tables.map((table) => (
-        <SqlTableViewer key={table.name} table={table} />
-      ))}
+    <>
+      <ActivityCanvas className="gap-3" labelId={labelId}>
+        {fields.tables.map((table) => (
+          <SqlTableViewer key={table.name} table={table} />
+        ))}
 
-      <div className="flex flex-col gap-2">
-        <ActivityCodeEditor
-          aria-label={t("Query")}
-          editorRef={fieldRef}
-          label={t("Query")}
-          language="sql"
-          onChange={change}
-          onSubmit={handleRun}
-          placeholder="SELECT … FROM …"
-          readOnly={isChecked}
-          value={isChecked && revealed ? fields.solution : query}
-        />
+        {/* An answer saved before queries were kept has only its rows to show. */}
+        <div className="flex flex-col gap-2" hidden={isChecked && !revealed && query === ""}>
+          <ActivityCodeEditor
+            aria-label={t("Query")}
+            editorRef={fieldRef}
+            label={t("Query")}
+            language="sql"
+            onChange={change}
+            onSubmit={handleRun}
+            placeholder="SELECT … FROM …"
+            readOnly={isChecked}
+            value={isChecked && revealed ? fields.solution : query}
+          />
 
-        {!isChecked && (
           <ActivitySnippetBar
+            isDone={isChecked}
             label={t("SQL words, tables and columns")}
             onInsert={insert}
             snippets={sqlSnippets(fields)}
           />
+        </div>
+
+        {isExploring && (
+          <SandboxRunButton
+            hasRun={shown !== null}
+            isRunning={isRunning}
+            onRetry={runtime.retry}
+            onRun={handleRun}
+            runtimeStatus={runtime.status}
+          />
         )}
-      </div>
 
-      {isExploring && (
-        <SandboxRunButton
-          hasRun={shown !== null}
+        <QueryOutcome
+          content={content}
+          failure={isExploring ? failure : null}
           isRunning={isRunning}
-          onRetry={runtime.retry}
-          onRun={handleRun}
-          runtimeStatus={runtime.status}
+          phase={phase}
+          revealed={revealed}
+          runtime={runtime}
+          shown={shown}
         />
-      )}
 
-      <QueryOutcome
-        content={content}
-        failure={isExploring ? failure : null}
-        isRunning={isRunning}
-        phase={phase}
-        revealed={revealed}
-        runtime={runtime}
-        shown={shown}
-      />
+        {isMissed && <TryResult line={failure ?? content.practice?.hints.at(-1)?.text} />}
 
+        {phase === "answering" && (
+          <SandboxRunAction
+            canRun={query.trim() !== ""}
+            isRunning={isRunning}
+            onRetry={runtime.retry}
+            onRun={handleRun}
+            runtimeStatus={runtime.status}
+          />
+        )}
+
+        <ActivityTextAlternative>
+          {t("Tables to query: {tables}. Write a SQL query, run it, and read the result.", {
+            tables: fields.tables
+              .map(
+                (table) =>
+                  `${table.name} (${table.columns.map((column) => column.name).join(", ")})`,
+              )
+              .join("; "),
+          })}
+        </ActivityTextAlternative>
+      </ActivityCanvas>
       {hints.note}
-
-      {isMissed && <TryResult line={failure ?? content.practice?.hints.at(-1)?.text} />}
-
-      {phase === "answering" && (
-        <SandboxRunAction
-          canRun={query.trim() !== ""}
-          isRunning={isRunning}
-          onRetry={runtime.retry}
-          onRun={handleRun}
-          runtimeStatus={runtime.status}
-        />
-      )}
-
-      <ActivityTextAlternative>
-        {t("Tables to query: {tables}. Write a SQL query, run it, and read the result.", {
-          tables: fields.tables
-            .map(
-              (table) => `${table.name} (${table.columns.map((column) => column.name).join(", ")})`,
-            )
-            .join("; "),
-        })}
-      </ActivityTextAlternative>
-    </ActivityCanvas>
+    </>
   );
 }

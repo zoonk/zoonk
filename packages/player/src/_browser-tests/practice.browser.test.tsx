@@ -11,7 +11,9 @@ import { page } from "vitest/browser";
 import {
   dragOnto,
   expectVerdict,
+  focusOn,
   openExplain,
+  press,
   pressOnSlider,
   sortCard,
   valueInput,
@@ -23,6 +25,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { chooseScreenOption } from "../_test-utils/screen-options";
 import { shownPreviewStep } from "../preview/preview-answers";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, teachingStep } from "../preview/preview-steps";
@@ -201,7 +204,7 @@ describe("Hands-on practice", () => {
 
     await button("Undo").click();
 
-    await expect.element(button("Undo")).toBeDisabled();
+    await expect.element(button("Undo")).not.toBeInTheDocument();
   });
 
   it("reuses a lost sketch submission only until the reopened drawing changes", async () => {
@@ -356,8 +359,7 @@ describe("Hands-on practice", () => {
     );
 
     renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
-    await button(/^Start/u).click();
-    await button(/^Not now/u).click();
+    await chooseScreenOption("I can’t talk now");
 
     await expect.element(page.getByText(/What does the electron/u)).toBeVisible();
     expect(microphone).not.toHaveBeenCalled();
@@ -387,7 +389,6 @@ describe("Hands-on practice", () => {
     });
 
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-    await button(/^Start/u).click();
     await pressOnSlider("Resistance", "ArrowLeft", 1);
 
     await expect
@@ -509,7 +510,6 @@ describe("Hands-on practice", () => {
     };
 
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-    await button(/^Start/u).click();
 
     await expect.element(page.getByText("How long?", { exact: true })).toBeVisible();
 
@@ -538,7 +538,7 @@ describe("Hands-on practice", () => {
     await expect.element(page.getByText("Two and a half guide lengths.")).toBeVisible();
   });
 
-  it("offers a tiny district by position and accessible name before checking, keeps a partial map ungraded and shows both picks on a miss", async () => {
+  it("offers a tiny district by position and accessible name before checking, keeps a partial map ungraded and goes on from a miss", async () => {
     const content = {
       ...regionPractice,
       fields: {
@@ -550,7 +550,6 @@ describe("Hands-on practice", () => {
     };
 
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-    await button(/^Start/u).click();
     const first = page.getByRole("combobox", { name: "Your answer 1/2" });
     const second = page.getByRole("combobox", { name: "Your answer 2/2" });
 
@@ -570,11 +569,12 @@ describe("Hands-on practice", () => {
     await second.selectOptions("BR-SP");
     await button(/^Check/u).click();
 
-    await expect.element(page.getByText("Federal District and São Paulo")).toBeVisible();
+    await expect.element(page.getByRole("region", { name: "What happened" })).toBeVisible();
 
-    await expect
-      .element(page.getByText("São Paulo and Minas Gerais", { exact: true }))
-      .toBeVisible();
+    await button(/^Try again/u).click();
+    await first.selectOptions("BR-MG");
+    await button(/^Check/u).click();
+    await expectVerdict("Correct!");
   });
 
   it("keeps the learner’s writing and retries a lost revision under one attempt", async () => {
@@ -582,7 +582,6 @@ describe("Hands-on practice", () => {
     const lesson = buildLesson([activityStep({ content }), teachingStep("check")]);
     const adapters = buildAdapters(lesson);
     renderLessonPlayer({ adapters, lesson });
-    await button(/^Start/u).click();
     const field = page.getByRole("textbox", { name: "Team message" });
     const submit = button(/^See result/u);
     await field.fill("Anyone free?");
@@ -674,7 +673,6 @@ describe("Hands-on practice", () => {
     const field = page.getByRole("textbox", { name: "Team message" });
     const first = "Sam, do you have a minute?";
     const revision = "Sam, could you send me the updated prices?";
-    await button(/^Start/u).click();
     await field.fill(first);
     await button(/^See result/u).click();
     await button("Try again").click();
@@ -731,7 +729,6 @@ describe("Hands-on practice", () => {
 
     await expect.element(result).toHaveAttribute("aria-disabled", "true");
 
-    await button("Hint").click();
     const add = button("Increase Savings");
     await add.click();
     await add.click();
@@ -745,9 +742,7 @@ describe("Hands-on practice", () => {
     await expect.element(page.getByText("Savings after six months")).toBeVisible();
     expect(page.getByLabelText("Answer feedback").query()).toBeNull();
 
-    expect(adapters.checkStep).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ usedHelp: true }),
-    );
+    expect(adapters.checkStep).toHaveBeenCalledOnce();
 
     await button(/^Continue/u).click();
     await button("Previous screen").click();
@@ -807,16 +802,11 @@ describe("Hands-on practice", () => {
     await expect.element(page.getByRole("cell", { name: "Liquid water" })).toBeVisible();
 
     await sortCard({ group: "Same substance", item: "Melting ice" });
-    await button("Hint").click();
     first.unmount();
     localStorage.clear();
     renderLessonPlayer({ adapters, lesson, place: update.mock.lastCall?.[0].place });
 
     await expect.element(page.getByText("1 of 3 sorted", { exact: true })).toBeVisible();
-
-    await expect
-      .element(page.getByText("Use plus and minus to adjust either amount."))
-      .toBeVisible();
 
     await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
   });
@@ -876,32 +866,36 @@ describe("Hands-on practice", () => {
 
     await expect.element(button(/^Continue/u)).toBeVisible();
     expect(page.getByText("Tax is charged on the sale price.").query()).toBeNull();
-
-    await button("Try again").click();
-    await button("Take 25% off").click();
-    await button("$45").click();
-
-    await expect.element(valueInput()).toHaveValue("");
-    expect(page.getByText(/8% of .45 =/u).query()).toBeNull();
-
-    await valueInput().fill("3.6");
-    await button(/^Check/u).click();
-
-    await expect.element(page.getByText("Tax is charged on the sale price.")).toBeVisible();
   });
 
-  it("reopens the same allocation and hint without starting another visit on load", async () => {
-    const step = activityStep({ content: activityContentFixtures.sheet });
+  it("reopens the same work and the hint asked for after a miss, without starting another visit on load", async () => {
+    const content = activityContentSchema.parse({
+      ...activityContentFixtures.formulaModel,
+      practice: activityContentFixtures.sheet.practice,
+    });
+
+    const step = activityStep({ content });
     const lesson = buildLesson([step]);
+    const cue = page.getByText("Use plus and minus to adjust either amount.");
+    const slider = page.getByRole("slider").first();
 
     const first = renderLessonPlayer({
       adapters: buildAdapters(lesson, { updateLessonPlace: async () => null }),
       lesson,
     });
 
-    await button(/^Start/u).click();
-    await button("Increase Savings").click();
+    await expect.element(slider).toBeVisible();
+    expect(button("Hint").query()).toBeNull();
+
+    await focusOn(slider);
+    await press("Home");
+    await button(/^Check/u).click();
+    await button("Try again").click();
     await button("Hint").click();
+
+    await expect.element(cue).toBeVisible();
+
+    const work = slider.element().getAttribute("aria-valuenow");
     first.unmount();
     const adapters = buildAdapters(lesson, { updateLessonPlace });
 
@@ -911,11 +905,8 @@ describe("Hands-on practice", () => {
       place: lessonPlace({ stepId: step.id, view: "exercise" }),
     });
 
-    await expect
-      .element(page.getByText("Use plus and minus to adjust either amount."))
-      .toBeVisible();
-
-    await expect.element(button("Decrease Savings")).toBeEnabled();
+    await expect.element(cue).toBeVisible();
+    await expect.element(slider).toHaveAttribute("aria-valuenow", String(work));
     expect(adapters.startLesson).not.toHaveBeenCalled();
   });
 
@@ -942,7 +933,6 @@ describe("Hands-on practice", () => {
       expect(cue.query()).toBeNull();
 
       const top = button("Increase Savings").element().getBoundingClientRect().top;
-      const hint = button("Hint").element().getBoundingClientRect();
       await vi.advanceTimersByTimeAsync(31_000);
 
       await expect.element(cue).toBeVisible();
@@ -950,8 +940,6 @@ describe("Hands-on practice", () => {
       await vi.advanceTimersByTimeAsync(1000);
 
       expect(button("Increase Savings").element().getBoundingClientRect().top).toBe(top);
-
-      expect(button("Hint").element().getBoundingClientRect().top).toBe(hint.top);
     } finally {
       vi.useRealTimers();
     }

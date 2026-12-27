@@ -23,6 +23,7 @@ import {
   targetSound,
   voicingFor,
   voicingPitches,
+  writtenNote,
 } from "./keyboard-fretboard-notes";
 import { NoteSlots, markSlot } from "./note-slots";
 import { PlayActions } from "./play-actions";
@@ -72,14 +73,13 @@ export function GuitarBoard(props: Props) {
   const t = useExtracted();
   const { display, spoken } = useNoteNames();
   const { answer, content, expected, labelId, missed = false, phase } = props;
-  const { check, fields } = content;
+  const { fields } = content;
   const guitar = useInstrument("guitar");
   const { isTune, midis, press, remove, report, slots, target, voicing } = useGuitarWork(props);
   const spell = pitchSpelling([fields.target, fields.start]);
   const labels = useFretboardLabels(spell);
   const { nameOf } = useSoundName(spell);
   const isChecked = phase === "checked";
-  const isPlayed = check.kind === "interaction";
   const right = new Set(isChecked ? expectedPitches(expected, target) : target);
   const played = isTune ? midis.map((midi) => midi % OCTAVE) : voicingPitches(voicing);
   const sound = isTune ? melodySound(midis) : together(midis, { gap: STRUM_GAP });
@@ -89,7 +89,7 @@ export function GuitarBoard(props: Props) {
   // The neck opens where the sound can be played, so its other frets are rarely needed.
   const needed = isTune
     ? fretOf(Math.max(...targetSound(fields.target).map(({ midi }) => midi)))
-    : voicingFor(target);
+    : voicingFor(target, writtenNote(fields.target));
 
   const neededFret = fretWindowStart(needed, FRETBOARD_SPAN);
   const [firstFret, setFirstFret] = useState(neededFret);
@@ -116,7 +116,7 @@ export function GuitarBoard(props: Props) {
 
   return (
     <ActivityCanvas labelId={labelId}>
-      {isTune && isPlayed && (
+      {isTune && (
         <NoteSlots
           count={slots.length}
           disabled={play.isBusy}

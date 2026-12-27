@@ -10,14 +10,15 @@ import { ShownPiano } from "./shown-piano";
 /** One instrument at a time: where the fields name both, it's the piano. */
 export function KeyboardFretboardActivity(props: ActivityRendererProps<"keyboardFretboard">) {
   const { check, fields } = props.content;
-  const isShown = props.preview || props.phase === "explore";
+  const isPlayed = check.kind === "interaction";
+  const isShown = props.preview || props.phase === "explore" || !(isPlayed || fields.byEar);
   const isPiano = fields.instruments.includes("piano");
 
   if (isShown) {
     return isPiano ? <ShownPiano {...props} /> : <ShownGuitar {...props} />;
   }
 
-  if (fields.byEar && check.kind === "choice") {
+  if (!isPlayed) {
     return <ByEarChoice {...props} />;
   }
 

@@ -43,15 +43,14 @@ export function PianoBoard(props: Props) {
   const t = useExtracted();
   const { spoken, display } = useNoteNames();
   const { answer, content, expected, labelId, missed = false, phase } = props;
-  const { check, fields } = content;
+  const { fields } = content;
   const piano = useInstrument("piano");
   const { count, isTune, press, pressed, remove, report, slots, target } = usePianoWork(props);
   const start = targetPitches(fields.start);
   const spell = pitchSpelling([fields.target, fields.start]);
   const { nameOf } = useSoundName(spell);
   const isChecked = phase === "checked";
-  const isPlayed = check.kind === "interaction";
-  const showsAnswer = isChecked && isPlayed && !isTune;
+  const showsAnswer = isChecked && !isTune;
   const midis = pressed.map((pitch) => KEYBOARD_FROM + pitch);
 
   const sound: SoundEvent[] = isTune ? melodySound(midis) : together(midis, { gap: CHORD_GAP });
@@ -79,7 +78,7 @@ export function PianoBoard(props: Props) {
 
   return (
     <ActivityCanvas labelId={labelId}>
-      {isTune && isPlayed && (
+      {isTune && (
         <NoteSlots
           count={count}
           disabled={play.isBusy}

@@ -11,6 +11,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { z } from "zod";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import {
@@ -18,7 +19,6 @@ import {
   ActivityCanvas,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
-import { TryResult } from "../_components/try-result";
 import { RunFailure } from "../_sandbox/run-failure";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
 import {
@@ -41,7 +41,7 @@ type CodeRunnerProps = ActivityRendererProps<"codeRunner">;
 
 const NO_INPUT: readonly string[] = [];
 
-/** A refused run's notice, which stays once the answer is checked. */
+/** A refused run's notice. */
 function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: boolean }) {
   return (
     <>
@@ -183,9 +183,11 @@ function useRunnableProgram(props: CodeRunnerProps) {
 /** What a run did, on the program's screen, and anything that kept it from running. */
 function RunOutcome({
   content,
+  isChecked,
   isShown,
   program: { codeRun, expected, shownRun, words },
 }: Pick<CodeRunnerProps, "content"> & {
+  isChecked: boolean;
   /** Only watched, so the screen holds the room of what it'll print. */
   isShown: boolean;
   program: ReturnType<typeof useRunnableProgram>;
@@ -206,7 +208,7 @@ function RunOutcome({
         status={status}
       />
 
-      <RunLimit limit={codeRun.limit} shortBreak={codeRun.shortBreak} />
+      {!isChecked && <RunLimit limit={codeRun.limit} shortBreak={codeRun.shortBreak} />}
 
       {problem && (
         <RunFailure role="alert" tone={problem.tone}>
@@ -263,44 +265,53 @@ export function CodeRunnerActivity(props: CodeRunnerProps) {
   }
 
   return (
-    <ActivityCanvas className="gap-3" labelId={labelId}>
-      <CodeRunnerEditor
-        code={code}
-        errorLine={settledRun?.error?.line}
-        fields={content.fields}
-        focus={hints.focus}
-        hasFields={!preview}
-        isEditable={phase !== "checked" && !preview}
-        onEdit={edit}
-        onRun={handleRun}
-        showsHand={isAnswering && !touched && Object.keys(edits).length === 0}
-        showsSolution={phase === "checked" && revealed}
-      />
-
-      {input.length > 0 && <ProgramInput lines={input} />}
-
-      {phase === "explore" && (
-        <SandboxRunButton
-          hasRun={codeRun.run !== null}
-          isRunning={codeRun.isRunning}
-          onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
+    <>
+      <ActivityCanvas className="gap-3" labelId={labelId}>
+        <CodeRunnerEditor
+          code={code}
+          errorLine={settledRun?.error?.line}
+          fields={content.fields}
+          focus={hints.focus}
+          hasFields={!preview}
+          isEditable={phase !== "checked" && !preview}
+          onEdit={edit}
           onRun={handleRun}
-          problem={codeRun.problem}
-          runtimeStatus={codeRun.runtimeStatus}
+          showsHand={isAnswering && !touched && Object.keys(edits).length === 0}
+          showsSolution={phase === "checked" && revealed}
         />
-      )}
 
-      <RunOutcome content={content} isShown={preview} program={program} />
+        {input.length > 0 && <ProgramInput lines={input} />}
 
+        {phase === "explore" && (
+          <SandboxRunButton
+            hasRun={codeRun.run !== null}
+            isRunning={codeRun.isRunning}
+            onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
+            onRun={handleRun}
+            problem={codeRun.problem}
+            runtimeStatus={codeRun.runtimeStatus}
+          />
+        )}
+
+        <RunOutcome
+          content={content}
+          isChecked={phase === "checked"}
+          isShown={preview}
+          program={program}
+        />
+
+        {words && isAnswering && !preview && <TryResult {...words} />}
+        {isAnswering && !(preview && settledRun) && (
+          <RunAction codeRun={codeRun} onRun={handleRun} />
+        )}
+
+        <ProgramAlternative
+          count={code.split("\n").length}
+          expected={expected}
+          language={PROGRAM_LANGUAGES[content.fields.language].name}
+        />
+      </ActivityCanvas>
       {!preview && hints.note}
-      {words && isAnswering && !preview && <TryResult {...words} />}
-      {isAnswering && !(preview && settledRun) && <RunAction codeRun={codeRun} onRun={handleRun} />}
-
-      <ProgramAlternative
-        count={code.split("\n").length}
-        expected={expected}
-        language={PROGRAM_LANGUAGES[content.fields.language].name}
-      />
-    </ActivityCanvas>
+    </>
   );
 }

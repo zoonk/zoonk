@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useRef } from "react";
 import { type CodeSnippet, insertAtCursor } from "../_utils/insert-at-cursor";
 
@@ -53,10 +54,13 @@ export function useInsertSnippet({
 
 /** Words and symbols that are hard to type on a phone, each one press away and all in sight. */
 export function ActivitySnippetBar({
+  isDone,
   label,
   onInsert,
   snippets,
 }: {
+  /** Nothing is left to type: they leave, and their room stays so nothing under them moves. */
+  isDone: boolean;
   label: string;
   onInsert: (snippet: CodeSnippet) => void;
   snippets: readonly (CodeSnippet & { label: string; name: string })[];
@@ -64,8 +68,9 @@ export function ActivitySnippetBar({
   return (
     <div
       aria-label={label}
-      className="flex flex-wrap gap-2"
+      className={cn("flex flex-wrap gap-2", isDone && "invisible")}
       data-slot="activity-snippet-bar"
+      inert={isDone}
       role="group"
     >
       {snippets.map((snippet) => (

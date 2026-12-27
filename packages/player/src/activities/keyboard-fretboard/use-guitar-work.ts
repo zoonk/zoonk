@@ -18,6 +18,7 @@ import {
   tuneSlots,
   voicingFor,
   voicingMidis,
+  writtenNote,
 } from "./keyboard-fretboard-notes";
 
 const LOOSE_STRINGS: GuitarVoicing = GUITAR_TUNING.map(() => 0);
@@ -33,7 +34,7 @@ function withFret(voicing: GuitarVoicing, stringIndex: number, fret: number | nu
 /** Where the learner's fingers are, or a tune's places as they fill. */
 export function useGuitarWork(props: Props) {
   const { answer, content, onAnswerChange } = props;
-  const { check, fields } = content;
+  const { fields } = content;
   const isTune = isKeyboardMelody(fields);
   const target = targetPitches(fields.target);
   const saved = answer?.kind === "notes" ? answer.notes : [];
@@ -52,20 +53,20 @@ export function useGuitarWork(props: Props) {
       return NO_STRINGS;
     }
 
-    return voicingFor(initialPitches(props)) ?? LOOSE_STRINGS;
+    return (
+      voicingFor(initialPitches(props), saved[0] ?? writtenNote(fields.start)) ?? LOOSE_STRINGS
+    );
   });
 
   const melody = slots.filter((midi): midi is number => midi !== null);
   const midis = isTune ? melody : voicingMidis(voicing);
 
   function answerWith(notes: readonly number[], isWhole: boolean) {
-    if (check.kind === "interaction") {
-      onAnswerChange(
-        isWhole && notes.length > 0
-          ? { kind: "notes", notes: notes.map((midi) => midiToNote(midi)) }
-          : null,
-      );
-    }
+    onAnswerChange(
+      isWhole && notes.length > 0
+        ? { kind: "notes", notes: notes.map((midi) => midiToNote(midi)) }
+        : null,
+    );
   }
 
   function updateSlots(next: (number | null)[]) {

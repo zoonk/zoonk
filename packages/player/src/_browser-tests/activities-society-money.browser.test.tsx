@@ -8,7 +8,6 @@ import { page } from "vitest/browser";
 import {
   checkActivity,
   dragBy,
-  dragOnto,
   expectCount,
   expectVerdict,
   focusOn,
@@ -16,6 +15,7 @@ import {
   openActivityToResume,
   press,
   pressOnSlider,
+  readTheQuestion,
   valueInput,
 } from "../_test-utils/activity-player";
 import {
@@ -52,6 +52,8 @@ const chainQuestion = {
 const { scenario } = engineModeFixtures.formulaModel;
 const { breakEven } = engineModeFixtures.lineCrossing;
 
+const putItHere = () => page.getByRole("button", { name: "Put it here" });
+
 function timelineMarks(result: "check" | "x") {
   return document.querySelectorAll(`[data-slot="timeline-event"] .lucide-${result}`);
 }
@@ -77,14 +79,18 @@ describe("money and society activities", () => {
     await expectVerdict("Correct!");
   });
 
-  it("timeline: with a question, the real dates show before answering", async () => {
+  it("timeline: with a question, every event goes to its date before the question", async () => {
     openActivity({ content: timelineQuestion, template: "timeline" });
-    await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
-    await page.getByRole("button", { name: "Place Cleopatra rules Egypt on the timeline" }).click();
+    const event = page.getByRole("slider", { name: "Moon landing" });
 
-    await page.getByRole("button", { name: "Show the real dates" }).click();
+    await expect.element(page.getByText("Cleopatra lived closer")).not.toBeInTheDocument();
 
-    await expect.element(page.getByText("about 2,000 years")).toBeVisible();
+    await focusOn(event);
+    await press("End");
+    await putItHere().click();
+    await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
+    await press("ArrowDown", 9);
+    await putItHere().click();
 
     await page.getByRole("radio", { name: /The Moon landing/u }).click();
     await checkActivity();
@@ -93,7 +99,7 @@ describe("money and society activities", () => {
 });
 
 describe("money and society activities by dragging", () => {
-  it("timeline: fine adjustments cross directly from 1 BCE to 1 CE", async () => {
+  it("timeline: years cross directly from 1 BCE to 1 CE", async () => {
     openActivity({
       content: {
         ...fixtures.timeline,
@@ -110,40 +116,33 @@ describe("money and society activities by dragging", () => {
       template: "timeline",
     });
 
-    await page.getByRole("button", { name: "Place First on the timeline" }).click();
-    await page.getByRole("button", { name: /First · 1\sBCE/u }).click();
-    await page.getByRole("button", { name: "Place Second on the timeline" }).click();
-    await press("ArrowUp");
+    const first = page.getByRole("slider", { name: "First" });
+    await focusOn(first);
+    await press("Home");
+    await press("ArrowDown");
 
-    await expect
-      .element(page.getByRole("slider", { name: "Second" }))
-      .toHaveAttribute("aria-valuenow", "-1");
+    await expect.element(first).toHaveAttribute("aria-valuenow", "-1");
 
-    await page.getByRole("button", { name: /Second · 1\sCE/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
+    await press("ArrowDown");
+
+    await expect.element(first).toHaveAttribute("aria-valuenow", "1");
   });
 
-  it("timeline: dragging an event onto the axis places it where it's dropped", async () => {
+  it("timeline: an event dragged to its place on the line goes to its real date", async () => {
     openActivity({ template: "timeline" });
-    const figure = page.getByRole("figure");
+    const event = page.getByRole("slider", { name: "Moon landing" });
 
-    await expect.element(figure).toBeVisible();
+    await expect.element(event).toHaveAttribute("aria-valuetext", expect.stringMatching(/BCE/u));
 
-    const track = page.elementLocator(
-      figure.element().querySelector('[data-slot="timeline-track"]')!,
-    );
+    await dragBy(event, { x: 0, y: 130 });
 
-    await dragOnto(
-      page.getByRole("button", { name: "Place Moon landing on the timeline" }),
-      track,
-      { targetPosition: { x: track.element().getBoundingClientRect().width / 2, y: 40 } },
-    );
+    await expect
+      .element(event)
+      .toHaveAttribute("aria-valuetext", expect.stringMatching(/ CE|\u00A0CE/u));
 
-    const placed = page.getByRole("slider", { name: "Moon landing" });
+    await putItHere().click();
 
-    await expect.element(placed).toBeVisible();
-    await expect.element(placed).toHaveAttribute("aria-valuetext", expect.stringMatching(/BCE/u));
+    await expect.element(page.getByText(/^1969\sCE/u).first()).toBeVisible();
   });
 
   it("line crossing: dragging the supply handle left raises the price", async () => {
@@ -158,58 +157,53 @@ describe("money and society activities by dragging", () => {
 });
 
 describe("money and society activities with a keyboard only", () => {
-  it("timeline rejects the right order thousands of years off", async () => {
+  it("timeline: an event thousands of years off says which way to go and stays to be moved", async () => {
     openActivity({ template: "timeline" });
-    await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
+    const event = page.getByRole("slider", { name: "Moon landing" });
+    await focusOn(event);
     await press("Home");
-    await press("ArrowDown", 20);
-    await page.getByRole("button", { name: "Place Cleopatra rules Egypt on the timeline" }).click();
-    await press("Home");
+    await focusOn(putItHere());
+    await press("Enter");
 
-    await expect
-      .element(page.getByRole("slider", { name: "Moon landing" }))
-      .toHaveAttribute("aria-valuenow", "-2000");
+    await expect.element(page.getByText("It happened later")).toBeVisible();
+    await expect.element(event).toHaveAccessibleDescription("Incorrect");
 
-    await expect
-      .element(page.getByRole("slider", { name: "Cleopatra rules Egypt" }))
-      .toHaveAttribute("aria-valuenow", "-3000");
+    await focusOn(event);
+    await press("End");
+    await focusOn(putItHere());
+    await press("Enter");
 
-    await checkActivity();
-
-    await expect.poll(() => timelineMarks("x").length).toBe(2);
-
-    await expect
-      .element(page.getByRole("slider", { name: "Moon landing" }))
-      .toHaveAccessibleDescription("Incorrect");
-
-    await expectVerdict("Not quite");
+    await expect.element(page.getByRole("slider", { name: "Cleopatra rules Egypt" })).toBeVisible();
   });
 
   it("timeline", async () => {
     openActivity({ template: "timeline" });
-    await focusOn(page.getByRole("button", { name: "Place Moon landing on the timeline" }));
-    await press("Enter");
-
-    await expect.element(page.getByRole("slider", { name: "Moon landing" })).toHaveFocus();
-
+    await focusOn(page.getByRole("slider", { name: "Moon landing" }));
     await press("End");
-    await press("Tab");
     await press("Enter");
 
-    await expect.element(page.getByRole("slider", { name: "Cleopatra rules Egypt" })).toHaveFocus();
-
+    await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
     await press("ArrowDown", 9);
     await press("Enter");
     await expectVerdict("Correct!");
   });
 
-  it("map explorer", async () => {
+  it("map explorer: every clue is read before its question", async () => {
     openActivity({ template: "mapExplorer" });
+    const goOn = page.getByRole("button", { name: "Continue" });
     await focusOn(page.getByRole("button", { name: "Broad Street pump" }));
     await press("Enter");
 
     await expect.element(page.getByText(/Most of the deaths were in houses/u)).toBeVisible();
+    await expect.element(goOn).toBeDisabled();
 
+    await focusOn(page.getByRole("button", { name: "Brewery on Broad Street" }));
+    await press("Enter");
+    await focusOn(page.getByRole("button", { name: "Poland Street workhouse" }));
+    await press("Enter");
+    await focusOn(goOn);
+    await press("Enter");
+    await readTheQuestion();
     await press("1");
     await focusOn(page.getByRole("button", { name: "Check" }));
     await press("Enter");
@@ -417,31 +411,20 @@ describe("money and society activities reopened from their saved answer", () => 
     await expect.element(page.getByText(/Your guess:/u)).not.toBeInTheDocument();
   });
 
-  it("timeline: keeps the actual guesses and their marks on return", async () => {
+  it("timeline: every event is at its date on return", async () => {
     const { reopenSaved } = openActivityToResume(fixtures.timeline);
-    await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
+    await focusOn(page.getByRole("slider", { name: "Moon landing" }));
     await press("End");
-    await page.getByRole("button", { name: "Place Cleopatra rules Egypt on the timeline" }).click();
+    await putItHere().click();
+    await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
     await press("ArrowDown", 9);
-    const cleo = page.getByRole("slider", { name: "Cleopatra rules Egypt" });
-
-    await expect.element(cleo).toHaveAttribute("aria-valuenow", "-50");
-
-    await expect
-      .poll(() => cleo.element().closest('[data-slot="timeline-event"]')?.getAnimations().length)
-      .toBe(0);
-
-    await dragBy(cleo, { x: 18, y: 0 });
-
-    await expect.element(cleo).toHaveAttribute("aria-valuenow", "-50");
-
-    await checkActivity();
+    await putItHere().click();
     await expectVerdict("Correct!");
     await reopenSaved();
 
     await expect
       .element(page.getByRole("slider", { name: "Moon landing" }))
-      .toHaveAttribute("aria-valuetext", "1969\u00A0CE. Your guess: 2000\u00A0CE");
+      .toHaveAttribute("aria-valuetext", "1969\u00A0CE");
 
     await expect.poll(() => timelineMarks("check")).toHaveLength(2);
     expect(timelineMarks("x")).toHaveLength(0);

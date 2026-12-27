@@ -7,11 +7,11 @@ import {
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ListenAction, ListenAgain } from "../_components/listen-action";
-import { TryResult } from "../_components/try-result";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { RhythmGrid } from "./rhythm-grid";
 import { type HitResult, rhythmResults, worstHit } from "./rhythm-results";
@@ -116,7 +116,7 @@ function TappedRhythm({
   const { fields } = content;
   const isChecked = phase === "checked";
   const padRef = useRef<HTMLButtonElement>(null);
-  const check = useCheckWhenAnswered(answer !== null);
+  const check = useCheckWhenAnswered(answer);
 
   const run = useRhythmRun({
     fields,

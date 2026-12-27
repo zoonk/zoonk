@@ -8,6 +8,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import {
@@ -18,7 +19,6 @@ import {
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { ToolHand } from "../_components/tool-hand";
-import { TryResult } from "../_components/try-result";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -123,7 +123,7 @@ export function ProcessOrderActivity({
   const { onPick } = useAnswerFeel();
   const { soundsEnabled } = useLessonPlayerConfig();
   const { steps } = content.fields;
-  const check = useCheckWhenAnswered(answer !== null);
+  const check = useCheckWhenAnswered(answer);
   const [kept, setKept] = usePracticeState("placed", placedSchema, 0);
   const [missedId, setMissedId] = useState<string | null>(null);
   const placed = phase === "answering" ? kept : steps.length;

@@ -55,7 +55,7 @@ export function isShownFirst(content: ActivityStepContent): boolean {
 
   if (content.template === "keyboardFretboard") {
     const { byEar, start } = content.fields;
-    return !byEar && (start !== undefined || content.check.kind === "choice");
+    return !byEar && start !== undefined;
   }
 
   return SHOWN_FIRST.has(content.template);
@@ -98,18 +98,22 @@ export function getProblem(content: ActivityStepContent): string | undefined {
   return isShownFirst(content) ? undefined : content.practice?.bridge.text;
 }
 
-/** Whether what was checked is only a try: a solution the learner asked to see isn't one. */
+/**
+ * Whether what was checked is only a try. A solution the learner asked to see isn't one, and neither
+ * is an answer with no right or wrong (`checked` false), such as a message in their own words.
+ */
 export function isMissedTry({
   answer,
-  isCorrect,
+  graded,
   step,
 }: {
   answer: LessonStepAnswer;
-  isCorrect: boolean;
+  graded: { checked?: false; isCorrect: boolean };
   step: PlayableLibraryStep;
 }): boolean {
   return (
-    !isCorrect &&
+    !graded.isCorrect &&
+    graded.checked !== false &&
     step.kind === "activity" &&
     isHandsOn(step.content) &&
     answer.kind === "activity" &&

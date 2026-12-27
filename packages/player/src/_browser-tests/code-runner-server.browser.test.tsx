@@ -1,7 +1,6 @@
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { MAX_CODE_BYTES } from "@zoonk/core/library/activities/programs/program-languages";
 import { type CodeRunResult } from "@zoonk/core/library/activities/programs/sandbox-contract";
-import { gluedIndent } from "@zoonk/learn/code/code-listing";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -98,14 +97,10 @@ async function reveal() {
   await hint.click();
   await hint.click();
   await page.getByRole("button", { exact: true, name: "Solution" }).click();
-
-  await expect.element(page.getByRole("button", { name: "Show your code" })).toBeVisible();
 }
 
-const STALE = "You changed the code. Run it again to see the new output.";
-
 describe("a code runner in a language our servers run", () => {
-  it("uses Enter to run and shows either program after a reveal", async () => {
+  it("uses Enter to run, says what to change, and shows the solution when asked", async () => {
     const adapters = openJava(async () => printed("Hello?\n"), {
       ...javaRunner,
       fields: {
@@ -118,7 +113,6 @@ describe("a code runner in a language our servers run", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getByText("Add Java to the greeting.")).toBeVisible();
-    expect(page.getByText("Not quite", { exact: true }).query()).toBeNull();
 
     await reveal();
 
@@ -126,13 +120,9 @@ describe("a code runner in a language our servers run", () => {
     expect(adapters.checkStep).toHaveBeenCalledOnce();
 
     await expect.element(page.getByText('"Hello, Java"', { exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Show your code" }).click();
-
-    await expect.element(page.getByText('"Hello?"', { exact: true })).toBeVisible();
   });
 
-  it("names the language's file, shows each phase once a run takes a moment, and checks the run it graded", async () => {
+  it("shows each phase once a run takes a moment, and checks the run it graded", async () => {
     const compiled = Promise.withResolvers<null>();
     const ran = Promise.withResolvers<null>();
     const finished = Promise.withResolvers<CodeRunOutcome>();
@@ -145,8 +135,6 @@ describe("a code runner in a language our servers run", () => {
       onPhase("running");
       return finished.promise;
     });
-
-    await expect.element(page.getByText("Main.java", { exact: true })).toBeVisible();
 
     await lineThree().fill('        System.out.println("Hello, Java");');
     await runButton().click();
@@ -229,7 +217,7 @@ describe("a code runner in a language our servers run", () => {
     expect(requests[2]).not.toBe(requests[0]);
   });
 
-  it("sends the input lines, and asks under a new request once the input changed", async () => {
+  it("sends the activity's input lines, and again under the same request", async () => {
     const sent: { input: readonly string[]; requestId: string }[] = [];
     const outcomes: CodeRunOutcome[] = [{ status: "offline" }];
 
@@ -245,13 +233,12 @@ describe("a code runner in a language our servers run", () => {
 
     await expect.element(page.getByText("Running Java code needs a connection.")).toBeVisible();
 
-    await page.getByRole("textbox", { name: "Input" }).fill("Bo");
     await page.getByRole("button", { name: "Try again" }).click();
 
     await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
 
-    expect(sent.map((request) => request.input)).toStrictEqual([["Ana"], ["Bo"]]);
-    expect(sent[1]?.requestId).not.toBe(sent[0]?.requestId);
+    expect(sent.map((request) => request.input)).toStrictEqual([["Ana"], ["Ana"]]);
+    expect(sent[1]?.requestId).toBe(sent[0]?.requestId);
   });
 
   it("asks again under the same request after the server failed, and under a new one once it answered", async () => {
@@ -291,7 +278,6 @@ describe("a code runner in a language our servers run", () => {
     finished.resolve(printed("Hello, Java\n"));
 
     await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
-    await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
 
     await expectVerdict("Correct!");
 
@@ -385,14 +371,17 @@ describe("a code runner in a language our servers run", () => {
 
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
 
-    const output = page.getByText("Expected", { exact: true });
-    const before = output.element().getBoundingClientRect().top;
+    const screen = page.getByText("It printed", { exact: true });
+    const before = screen.element().getBoundingClientRect().top;
 
     await reveal();
 
-    await expect.element(page.getByRole("button", { name: "Show your code" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
-    expect(output.element().getBoundingClientRect().top).toBe(before);
+
+    const solved = page.getByText("It should print", { exact: true });
+
+    expect(solved.element().getBoundingClientRect().top).toBe(before);
   });
 
   it("offers no plan for the day's run ceiling, which every plan shares, and turns Run off", async () => {
@@ -464,43 +453,34 @@ describe("a code runner in a language our servers run", () => {
       expect(lineRows(3)).toStrictEqual(rows);
     });
 
-    it("holds Run in place and clears the result when starting over", async () => {
+    it("holds Run and the code in place from one run to the next", async () => {
       await page.viewport(393, 852);
       openJava(async () => printed("Hellp, Java\n"));
 
-      const code = '        System.out.println("Hellp, Java");';
-      await lineThree().fill(code);
+      await lineThree().fill('        System.out.println("Hellp, Java");');
 
-      const runPosition = () => {
-        const { x, y } = runButton().element().getBoundingClientRect();
-        return { x, y };
+      const position = () => {
+        const run = runButton().element().getBoundingClientRect();
+        const line = lineThree().element().getBoundingClientRect();
+        return { lineY: line.y, runY: run.bottom };
       };
 
-      const position = runPosition();
+      const before = position();
       await runButton().click();
 
-      await expect.poll(() => document.querySelector("pre mark")?.textContent).toBe("p");
+      await expect.element(page.getByText("Hellp, Java", { exact: true })).toBeVisible();
 
-      expect(runPosition()).toStrictEqual(position);
+      await expect
+        .element(page.getByText("Output line 1 is Hellp, Java, but Hello, Java is expected."))
+        .toBeVisible();
+
+      expect(position()).toStrictEqual(before);
 
       await lineThree().fill('        System.out.println("Hello, Java");');
 
-      await expect.element(page.getByText(STALE)).toBeVisible();
-      expect(runPosition()).toStrictEqual(position);
+      await expect.element(page.getByText("Hellp, Java", { exact: true })).not.toBeInTheDocument();
 
-      await page.getByRole("button", { name: "Start over" }).click();
-
-      await expect
-        .element(lineThree())
-        .toHaveValue(gluedIndent('        System.out.println("Hello");'));
-
-      await expect.element(page.getByText("Run the code to see it")).toBeVisible();
-      expect(page.getByText("Hellp, Java", { exact: true }).query()).toBeNull();
-      expect(page.getByText(STALE).query()).toBeNull();
-
-      await expect
-        .element(page.getByRole("button", { exact: true, name: "Continue" }))
-        .toBeDisabled();
+      expect(position()).toStrictEqual(before);
     });
   });
 });
