@@ -577,7 +577,17 @@ class StartGoalViewModel(
         val started = visit.number
         viewModelScope.launch {
             val replacement = replacing?.let { SetupReplacement(UUID.fromString(it.draftId), it.goalIds.map(UUID::fromString)) }
-            val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent, replacement, answersFrom = answersFrom)
+            val outcome =
+                store.sendAttempt(
+                    attempt,
+                    analytics,
+                    goal,
+                    language,
+                    sourceIds,
+                    materialIntent,
+                    replacement,
+                    answersFrom = answersFrom,
+                )
 
             fun isCurrentAttempt() =
                 flow.screen is StartScreen.Sending && flow.attemptId == attempt.attemptId && (sentBy == null || sessionKey == sentBy)
