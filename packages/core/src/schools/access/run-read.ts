@@ -202,7 +202,14 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
 
     const personIds = [...new Set(grants.map(({ personId }) => personId))];
     const reach = getReach({ area: capability.area, db, grants, now, schools });
-    const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
+
+    const wholeIds = grants.flatMap((one) =>
+      one.audience === "staff" && one.reach.kind === "school" ? one.reach.schoolIds : [],
+    );
+
+    const data = capability.output.parse(
+      await prepared.run({ now, personIds, reach, schools, wholeIds }),
+    );
 
     if (isPrivate && grant && only) {
       await writeSchoolHistory({

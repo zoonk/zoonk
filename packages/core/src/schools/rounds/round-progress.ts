@@ -30,6 +30,8 @@ export type Progress = {
   /** The class's tests, for a school that made it. Empty for a town, which never opens one. */
   assignmentIds: string[];
   done: number;
+  /** Classes whose teacher picked how and when they take it. */
+  given: number;
   id: string;
   name: string;
   of: number;
@@ -54,10 +56,20 @@ export function readProgress({
     copies.flatMap((one) => (one.isIn ? [`${one.classId}:${one.roundTestId}`] : [])),
   );
 
+  const given = new Set(copies.flatMap(({ classId, isGiven }) => (isGiven ? [classId] : [])));
+
   const each = classes.map((one) => {
     const own = listTestsOf(one, round.tests);
     const done = own.filter(({ id }) => isIn.has(`${one.id}:${id}`)).length;
-    return { done, id: one.id, name: one.name, of: own.length, schoolId: one.schoolId };
+
+    return {
+      done,
+      given: given.has(one.id) ? 1 : 0,
+      id: one.id,
+      name: one.name,
+      of: own.length,
+      schoolId: one.schoolId,
+    };
   });
 
   const isDone = ({ done, of }: Pick<Progress, "done" | "of">) => done === of;
@@ -66,7 +78,11 @@ export function readProgress({
     ? rooms.schools.flatMap(({ id, name }) => {
         const own = each.filter(({ schoolId }) => schoolId === id);
         const done = own.filter((one) => isDone(one)).length;
-        return own.length > 0 ? [{ assignmentIds: [], done, id, name, of: own.length }] : [];
+        const givenHere = own.reduce((sum, one) => sum + one.given, 0);
+
+        return own.length > 0
+          ? [{ assignmentIds: [], done, given: givenHere, id, name, of: own.length }]
+          : [];
       })
     : each
         .map(({ schoolId: _school, ...one }) => ({

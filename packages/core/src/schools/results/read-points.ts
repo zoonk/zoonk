@@ -120,14 +120,16 @@ export function toWritingPoints(
 const keyOf = ({ gradeKey, subjectKey }: { gradeKey: string; subjectKey: string }) =>
   `${gradeKey}:${subjectKey}`;
 
-/** Squares with writing to show and no number, such as a first grade's, which would have no way in. */
+/** Squares with writing to show and no number, such as a first grade's, which would have no way in. In one school, its own. */
 export function addWriting<
   Square extends { gradeKey: string; share: number | null; subjectKey: string },
->(squares: readonly Square[], rows: readonly PointRow[]) {
+>(squares: readonly Square[], rows: readonly PointRow[], schoolId: string | null = null) {
   const numbered = new Set(squares.flatMap((one) => (one.share === null ? [] : [keyOf(one)])));
 
   const writing = [...Map.groupBy(rows, (row) => keyOf(row))].flatMap(([key, [first, ...more]]) =>
-    first && !numbered.has(key) && toWritingPoints([first, ...more]).length > 0 ? [first] : [],
+    first && !numbered.has(key) && toWritingPoints([first, ...more], { schoolId }).length > 0
+      ? [first]
+      : [],
   );
 
   const written = new Set(writing.map((one) => keyOf(one)));

@@ -80,7 +80,8 @@ const CASES: Record<string, TaskCase> = {
     input: (world) => ({ ...inSubject(world), classId: world.home.classId }),
   },
   openTestRoom: { ...TEACHER, input: inWork },
-  openTownTests: { as: "townOffice" },
+  openTown: { as: "townOffice" },
+  openTownSchool: { as: "townOffice", input: ({ home: { schoolId } }) => ({ schoolId }) },
   proveNewContact: {
     ...MOTHER,
     input: ({ home: { personId } }) => ({ address: "maya@example.com", code: "123456", personId }),

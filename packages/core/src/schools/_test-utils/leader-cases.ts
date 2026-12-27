@@ -123,6 +123,11 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     ...OF_THE_TOWN,
     input: (place, world) => ({ ...ofTown(place, world), square: null }),
   },
+  listTownSchools: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({ schoolId: ofTown(place, world).schoolId }),
+    shows: ({ schoolId }) => schoolId,
+  },
   planTalk: {
     ...TALKS_ABOUT,
     input: ({ personId }, { staffId }) => ({
@@ -185,6 +190,13 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeToTalk: { can: SEES_TALKS, canElsewhere: SEES_TALKS, input: ({ schoolId }) => ({ schoolId }) },
   seeTownResults: { ...OF_THE_TOWN, input: ofTown },
+  seeTownSchool: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({
+      insideId: place.schoolId,
+      schoolId: ofTown(place, world).schoolId,
+    }),
+  },
   seeTownSquare: {
     ...OF_THE_TOWN,
     input: (place, world) => ({

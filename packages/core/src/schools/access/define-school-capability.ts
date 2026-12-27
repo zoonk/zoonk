@@ -164,6 +164,8 @@ type AboutMany = {
   personIds: readonly string[];
   reach: SchoolReach;
   schools: readonly SchoolFacts[];
+  /** Of these schools, the ones this person has all of. Whoever works at a town and not at its office has only the town. */
+  wholeIds: readonly string[];
 };
 
 type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {
