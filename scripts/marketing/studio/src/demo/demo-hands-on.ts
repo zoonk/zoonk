@@ -1,74 +1,8 @@
 import "server-only";
-import { sceneLabels, sceneView } from "@zoonk/core/library/activities/templates/scene";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { activityContentFixtures, sceneFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { getExtracted } from "next-intl/server";
 import { type DemoLessonStory } from "./demo-exam-lesson";
 import strokes from "./mug-strokes.json";
-
-export async function getRodsLesson(): Promise<DemoLessonStory> {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
-  const title = t("Electric charge");
-  const explanation = t("With the fan off, only the charged rod pulls the paper closer.");
-  const hint = t("Compare each strip with its position when the rods were far away.");
-  const { rounds } = sceneFixtures.rods.fields;
-
-  const view = sceneView(
-    {
-      rounds,
-      switches: [
-        {
-          kind: "fan",
-          label: t("Fan"),
-          options: [
-            t({
-              description: "[fan] The fan is switched off in a physics experiment.",
-              message: "Off",
-            }),
-            t({ description: "[fan] The fan is blowing in a physics experiment.", message: "On" }),
-          ],
-        },
-        { kind: "distance", label: t("Rods"), options: [t("Far"), t("Close, no contact")] },
-      ],
-      things: [
-        { item: "strip", name: t("Rod A") },
-        { item: "strip", name: t("Rod B") },
-      ],
-      timing: "observe",
-    },
-    sceneLabels(locale),
-  );
-
-  return {
-    steps: [
-      {
-        content: {
-          check: { explanation, kind: "interaction" },
-          fields: {
-            ...view,
-            rounds: rounds.map((round, index) => ({ ...round, views: view.rounds[index]?.views })),
-          },
-          practice: {
-            bridge: {
-              text: t("One rod is charged. Watch the paper strips to find out which one."),
-              title,
-            },
-            hints: [{ text: hint }, { text: t("The fan can move the paper too.") }],
-          },
-          prompt: t("Test the rods and mark the charged one."),
-          template: "scene",
-        },
-        kind: "activity",
-      },
-    ],
-    title,
-    tutor: {
-      deeper: explanation,
-      example: t("A balloon rubbed on your hair can pick up tiny pieces of paper."),
-      simpler: hint,
-    },
-  };
-}
 
 export async function getSpeechLesson(): Promise<DemoLessonStory> {
   const t = await getExtracted("marketing");

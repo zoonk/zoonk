@@ -34,33 +34,6 @@ export async function getSpeechIdea(): Promise<ToolIdea> {
   };
 }
 
-export async function getExperimentIdea(): Promise<ToolIdea> {
-  const t = await getExtracted("marketing");
-
-  return {
-    headline: t.rich({
-      description:
-        "Over a physics experiment in a lesson: two rods, one of them charged, near strips of paper. <em> marks the part on its own line.",
-      message: "Which rod <em>attracts the paper?</em>",
-      values: { em },
-    }),
-    lead: t(
-      "The fan moves the paper too. Turn it off, bring the rods closer and compare the two strips.",
-    ),
-    scene: (
-      <Scene height={980} phone={730}>
-        <Piece
-          alt={t("An experiment with the fan off and two rods held close to strips of paper.")}
-          at={[90, 90, 440, -3]}
-          name="lessonRods"
-          phone={[25, 30, 320, -2]}
-        />
-        <Cast at={[470, 640, 230, 7]} layer={4} name="beep-wow" phone={[262, 590, 125, 7]} />
-      </Scene>
-    ),
-  };
-}
-
 /** Two sounds that cancel out: the learner slides one wave along the other. */
 export async function getWavesIdea(): Promise<ToolIdea> {
   const t = await getExtracted("marketing");

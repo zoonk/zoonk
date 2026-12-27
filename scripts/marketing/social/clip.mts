@@ -182,13 +182,13 @@ function draw(lang: Lang, format: Format, source: string) {
     words(4, ["zoonk.com", ""], 66),
     ...(wide
       ? [
-          art("geometryBoard", { id: "tool-1", width: 118, x: -40, y: 236 }),
-          art("numberLine", { id: "tool-2", width: 150, x: 200, y: 268 }),
+          art("perspective", { id: "tool-1", width: 118, x: -40, y: 236 }),
+          art("vaccine", { id: "tool-2", width: 150, x: 200, y: 268 }),
           art("balance", { id: "tool-3", width: 159, x: 540, y: 4 }),
         ]
       : [
-          art("geometryBoard", { id: "tool-1", width: 141, x: -33, y: top + 124 }),
-          art("numberLine", { id: "tool-2", width: 144, x: 115, y: top + 142 }),
+          art("perspective", { id: "tool-1", width: 141, x: -33, y: top + 124 }),
+          art("vaccine", { id: "tool-2", width: 144, x: 115, y: top + 142 }),
           art("balance", { id: "tool-3", width: 159, x: 270, y: top + 127 }),
         ]),
     `<section id="goal">${stack("goal", goal.length + 1, { ...goalPlace, y: top + (wide ? 280 : 188) })}</section>`,

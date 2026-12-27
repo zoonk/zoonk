@@ -25,7 +25,7 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
   "mock-exams": <Piece at={[30, 205, 290]} name="mock" phone={[30, 195, 290]} />,
   "personal-tutor": (
     <>
-      <Piece at={[10, 200, 240, -8]} name="molecule" phone={[10, 190, 230, -8]} />
+      <Piece at={[10, 200, 240, -8]} name="drawingMolecule" phone={[10, 190, 230, -8]} />
       <Cast at={[170, 170, 190, 8]} layer={3} name="zu-kind" phone={[170, 155, 180, 8]} />
       <Piece at={[20, 365, 310]} layer={4} name="tutorMolecule" phone={[20, 335, 310]} />
     </>

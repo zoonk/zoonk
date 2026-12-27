@@ -13,9 +13,9 @@ export function plan(
   const row =
     name === "languagePlan"
       ? buddy("happy", 113, y - 31, 176, -9)
-      : piece("geometryBoard", -30, y, 166, -12, 16) +
+      : piece("perspective", -30, y, 166, -12, 16) +
         piece("balance", 274, y + 8, 166, 12, 14) +
-        piece("numberLine", 99, y + 11, 206, 5, 13);
+        piece("vaccine", 99, y + 11, 206, 5, 13);
 
   const input = y + Math.max(86, (spanHeight - y) * 0.185);
   const spanWidth = Math.min(364, (spanHeight - input - 12) * 0.625);

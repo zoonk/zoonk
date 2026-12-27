@@ -112,7 +112,7 @@ export async function LearnGroup() {
       >
         <Piece at={[40, 250, 270, -6]} name="keys" phone={null} />
         <Piece
-          alt={t("A lesson on the layers of Earth, with names to place on a diagram.")}
+          alt={t("A lesson on the layers of Earth: match each number on the picture to its name.")}
           at={[360, 40, 300, 2]}
           name="earth"
           phone={[30, 160, 290, 2]}

@@ -126,8 +126,8 @@ export const SCENES = {
   plan: {
     ground: "blue",
     loose: ({ art }) =>
-      art("geometryBoard", { turn: -12, width: 141, x: -33, y: 124 }) +
-      art("numberLine", { turn: 6, width: 144, x: 115, y: 142 }) +
+      art("perspective", { turn: -12, width: 141, x: -33, y: 124 }) +
+      art("vaccine", { turn: 6, width: 144, x: 115, y: 142 }) +
       art("balance", { turn: -7, width: 159, x: 270, y: 127 }),
     tall: ({ piece, zu }) =>
       piece("goal", { cut: 59, width: 347, x: 27, y: 188 }) +
@@ -135,7 +135,7 @@ export const SCENES = {
       zu("cheer", { turn: 6, width: 167, x: 253, y: 324 }),
     wide: ({ art, piece, zu }) =>
       art("balance", { turn: -10, width: 172, x: -24, y: 256 }) +
-      art("geometryBoard", { turn: 10, width: 118, x: 250, y: 240 }) +
+      art("perspective", { turn: 10, width: 118, x: 250, y: 240 }) +
       zu("cheer", { turn: -3, width: 192, x: 112, y: 156 }) +
       piece("goal", { cut: 59, turn: 2, width: 236, x: 382, y: 30 }) +
       piece("ready", { width: 228, x: 386, y: 88 }),
@@ -157,17 +157,15 @@ export const SCENES = {
       pt: ["Tire uma folga.", "Nada se acumula."],
     },
   },
-  triangle: {
+  silence: {
     ground: "purple",
     tall: ({ art, zu }) =>
-      art("geometryBoard", { turn: -6, width: 174, x: 17, y: 130 }) +
-      art("triangle", { turn: 4, width: 274, x: 102, y: 247 }) +
-      zu("think", { turn: 6, width: 133, x: 237, y: 127 }),
+      zu("think", { turn: 6, width: 143, x: 237, y: 96 }) +
+      art("waves", { turn: -4, width: 300, x: 36, y: 212 }),
     wide: ({ art, zu }) =>
       zu("think", { turn: -4, width: 188, x: 48, y: 160 }) +
-      art("geometryBoard", { turn: -7, width: 160, x: 360, y: 16 }) +
-      art("triangle", { turn: 4, width: 240, x: 380, y: 136 }),
-    words: { en: ["Move a corner.", "Still 180°."], pt: ["Mova uma ponta.", "Continua 180°."] },
+      art("waves", { turn: 4, width: 276, x: 344, y: 62 }),
+    words: { en: ["Add two sounds.", "Get silence."], pt: ["Some dois sons.", "Dá silêncio."] },
   },
   trickster: {
     ground: "purple",
@@ -184,13 +182,13 @@ export const SCENES = {
   },
   tutor: {
     ground: "mint",
-    loose: ({ art }) => art("moleculeBuilder", { turn: -7, width: 252, x: -15, y: 162 }),
+    loose: ({ art }) => art("molecule", { turn: -7, width: 252, x: -15, y: 162 }),
     tall: ({ piece, zu }) =>
       zu("kind", { turn: 6, width: 190, x: 210, y: 133 }) +
       piece("tutor", { turn: 1, width: 356, x: 22, y: 315 }),
     wide: ({ art, piece, zu }) =>
       zu("kind", { turn: -4, width: 192, x: 70, y: 154 }) +
-      art("moleculeBuilder", { turn: 5, width: 250, x: 356, y: 34 }) +
+      art("molecule", { turn: 5, width: 250, x: 356, y: 34 }) +
       piece("tutor", { turn: -2, width: 284, x: 338, y: 170 }),
     words: { en: ["Stuck?", "Just ask."], pt: ["Travou?", "Pergunte."] },
   },
@@ -215,12 +213,12 @@ export function crossing({ art }: Kit) {
   return {
     /** Behind the first slide's goal, in place of its own loose tools. */
     first:
-      art("geometryBoard", { turn: -12, width: 141, x: -33, y: 124 }) +
+      art("perspective", { turn: -12, width: 141, x: -33, y: 124 }) +
       art("balance", { turn: 5, width: 152, x: 122, y: 130 }),
     /** By where each starts on the whole strip, 400 units a slide. */
     strip: [
-      { name: "numberLine", turn: -7, width: 159, x: 322, y: 130 },
-      { name: "moleculeBuilder", turn: -6, width: 274, x: 722, y: 174 },
+      { name: "vaccine", turn: -7, width: 159, x: 322, y: 130 },
+      { name: "molecule", turn: -6, width: 274, x: 722, y: 174 },
       { name: "formulaModel-simulation", turn: -6, width: 167, x: 1158, y: 145 },
     ] as const,
   };

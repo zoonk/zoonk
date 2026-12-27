@@ -17,7 +17,7 @@ export const fr: StoreSample = {
   },
   earth: {
     goal: "étudier la Terre",
-    labels: ["Croûte", "Manteau", "Noyau", "Atmosphère"],
+    labels: ["Croûte", "Manteau", "Noyau"],
     prompt: "Nomme les couches de la Terre.",
     title: "L’intérieur de la Terre",
   },

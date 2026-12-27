@@ -3529,9 +3529,9 @@ msgstr "Lekcje, które naprawdę ukończysz."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3gPL0I"
-msgid "A lesson on the layers of Earth, with names to place on a diagram."
-msgstr "Lekcja o warstwach Ziemi, z nazwami do umieszczenia na schemacie."
+msgctxt "marketing.dxRYMT"
+msgid "A lesson on the layers of Earth: match each number on the picture to its name."
+msgstr ""
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
@@ -4393,22 +4393,6 @@ msgstr "Wygłoś przemówienie <em>na głos.</em>"
 msgctxt "marketing.gj1HXR"
 msgid "Record what you’d say to your team. See which words made it clear how someone could help."
 msgstr "Nagraj, co powiesz swojemu zespołowi. Sprawdź, które słowa jasno pokazały, jak ktoś może pomóc."
-
-#. Over a physics experiment in a lesson: two rods, one of them charged, near strips of paper. <em> marks the part on its own line.
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.OXCiFA"
-msgid "Which rod <em>attracts the paper?</em>"
-msgstr "Który pręt <em>przyciąga papier?</em>"
-
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.iGxfKC"
-msgid "The fan moves the paper too. Turn it off, bring the rods closer and compare the two strips."
-msgstr "Wentylator też porusza papierem. Wyłącz go, przysuń do siebie pręty i porównaj oba paski papieru."
-
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.DUuLRu"
-msgid "An experiment with the fan off and two rods held close to strips of paper."
-msgstr "Doświadczenie z wyłączonym wentylatorem i dwoma prętami trzymanymi blisko pasków papieru."
 
 #. Over a lesson on sound waves: two equal sounds, one half a wave later, cancel out. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
