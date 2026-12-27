@@ -55,6 +55,7 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
     !facts.hasYear ||
     facts.isYearOver ||
     facts.classToPlan !== null ||
+    facts.needsCurriculum ||
     facts.students === 0 ||
     facts.needsRest ||
     facts.needsAgreement ||
@@ -68,6 +69,7 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
 /** What lets a school with its students in it work every day: a team, hours, and somebody to answer a student. */
 async function listTeamJobs({
   classToPlan,
+  needsCurriculum,
   needsHelpers,
   needsHours,
   needsTeam,
@@ -88,6 +90,12 @@ async function listTeamJobs({
       href: getClassPlanPath(classToPlan),
       icon: BookOpenIcon,
       label: t("Get your first lesson ready"),
+    },
+    needsCurriculum && {
+      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      href: "/settings/grading/curriculum",
+      icon: BookOpenIcon,
+      label: t("Pick the curriculum your lessons follow"),
     },
     needsTeam && {
       action: t({
@@ -184,6 +192,7 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
   // A school that ran for a year has its own day first, such as a family that waits.
   const canWait =
     facts.classToPlan === null &&
+    !facts.needsCurriculum &&
     facts.hasYear &&
     facts.students > 0 &&
     (facts.isSolo || facts.isYearOver);

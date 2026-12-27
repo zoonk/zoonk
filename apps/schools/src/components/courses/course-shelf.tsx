@@ -20,6 +20,7 @@ function Cards({
 /** The courses one grade can have, its official ones first. */
 export function CourseShelf({
   canGiveGrade,
+  empty,
   grade,
   grades,
   official,
@@ -27,6 +28,8 @@ export function CourseShelf({
   schoolId,
 }: {
   canGiveGrade: boolean;
+  /** In place of the courses, for a grade that has none. */
+  empty: React.ReactNode;
   grade: string;
   grades: { key: string; name: string }[];
   official: CourseView[];
@@ -59,11 +62,7 @@ export function CourseShelf({
             <Cards courses={others} {...given} />
           </PageSection>
         )}
-        {official.length + others.length === 0 && (
-          <p className="text-muted-foreground text-sm">
-            {t("Pick a curriculum for this grade’s subjects, and their courses show up here.")}
-          </p>
-        )}
+        {official.length + others.length === 0 && empty}
       </div>
     </PageTabsGroup>
   );

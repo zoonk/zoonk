@@ -7,6 +7,8 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
+import { isForGrownUps } from "../places/grown-ups";
+import { yearRulesSchema } from "../places/year-schema";
 import { hadNoDays } from "../plans/had-no-days";
 import { type SchoolPlan, hasLessons } from "../plans/school-plan";
 import { liveRole } from "../roles/role-rules";
@@ -26,6 +28,8 @@ const firstDaySchema = z.object({
   /** The last day of its newest year is past, and the next one isn't open. */
   isYearOver: z.boolean(),
   needsAgreement: z.boolean(),
+  /** No subject follows a curriculum, so there are no topics to plan a lesson on. */
+  needsCurriculum: z.boolean(),
   /** Someone students could ask for, who doesn't work here anymore. The others answer meanwhile. */
   needsHelperFor: z.string().nullable(),
   /** Nobody was named to answer when a student asks for a person, so no student gets in yet. */
@@ -85,6 +89,25 @@ async function findClassToPlan({ db, plan }: { db: SchoolsDb; plan: SchoolPlan }
   ]);
 
   return planned ? null : (schoolClass?.id ?? null);
+}
+
+/** Where a school that planned nothing yet starts: a class's topics, or the curriculum they'd come from. */
+function leadToTopics({
+  classId,
+  rules,
+}: {
+  classId: string | null;
+  rules: unknown;
+}): Pick<FirstDay, "classToPlan" | "needsCurriculum"> {
+  if (classId === null || rules === undefined) {
+    return { classToPlan: null, needsCurriculum: false };
+  }
+
+  const { curricula, stages } = yearRulesSchema.parse(rules);
+
+  return curricula.length > 0
+    ? { classToPlan: classId, needsCurriculum: false }
+    : { classToPlan: null, needsCurriculum: !isForGrownUps({ stages }) };
 }
 
 /** Somebody besides whoever opened it logged in, or was invited to. */
@@ -164,12 +187,13 @@ export const seeFirstDay = defineSchoolRead({
       (!confirmedAt || now.getTime() - confirmedAt.getTime() < NEW_FOR_DAYS * MS_PER_DAY);
 
     const isAccepted = agreements > 0;
+    const isSolo = school.kind === "solo";
 
     return {
-      classToPlan: isNew || school.kind === "solo" ? classToPlan : null,
+      ...leadToTopics({ classId: isNew || isSolo ? classToPlan : null, rules: newest?.rules }),
       hasYear: newest !== undefined,
       isChecking: !school.isConfirmed && isAccepted,
-      isSolo: school.kind === "solo",
+      isSolo,
       isYearOver: newest !== undefined && newest.endsOn < today,
       needsAgreement: !school.isConfirmed && !isAccepted,
       needsHelperFor,

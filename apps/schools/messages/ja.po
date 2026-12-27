@@ -308,12 +308,6 @@ msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
 msgstr "クラスの各科目にカリキュラムを設定すると、次の予定がここに表示されます。"
 
-#. Opens the page where a school picks the curriculum of its subjects.
-#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-msgctxt "-zKSU0"
-msgid "Pick a curriculum"
-msgstr "カリキュラムを選ぶ"
-
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
@@ -462,6 +456,11 @@ msgstr "確認問題"
 msgctxt "xjC_4f"
 msgid "Add courses"
 msgstr "コースを追加"
+
+#: src/app/[lang]/(app)/library/courses/page.tsx
+msgctxt "eLphsq"
+msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
+msgstr "この学年の科目にカリキュラムを選ぶと、ここにコースが表示されます。"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "wivscR"
@@ -3514,11 +3513,6 @@ msgctxt "MiEnAy"
 msgid "More from Zoonk"
 msgstr "Zoonkのほかのコース"
 
-#: src/components/courses/course-shelf.tsx
-msgctxt "eLphsq"
-msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "この学年の科目にカリキュラムを選ぶと、ここにコースが表示されます。"
-
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
 msgid "Take your records"
@@ -4883,6 +4877,12 @@ msgstr "合格ライン"
 msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
 msgstr "進級には関係しない"
+
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/components/grading/no-curriculum.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr "カリキュラムを選ぶ"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -12660,6 +12660,11 @@ msgstr "テーマを選ぶ"
 msgctxt "6ouZ1w"
 msgid "Get your first lesson ready"
 msgstr "最初の授業を準備する"
+
+#: src/components/today/first-day.tsx
+msgctxt "93yYjx"
+msgid "Pick the curriculum your lessons follow"
+msgstr "授業のもとになるカリキュラムを選ぶ"
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"

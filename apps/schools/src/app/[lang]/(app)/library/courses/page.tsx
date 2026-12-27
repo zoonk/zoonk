@@ -1,5 +1,6 @@
 import { NoClasses } from "@/components/classes/no-classes";
 import { CourseShelf, CourseShelfSkeleton } from "@/components/courses/course-shelf";
+import { NoCurriculum } from "@/components/grading/no-curriculum";
 import { LibraryListPage } from "@/components/library/library-list-page";
 import { canKeepClasses, canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -45,6 +46,11 @@ async function Shelf({
   return (
     <CourseShelf
       canGiveGrade={canGiveGrade}
+      empty={
+        <NoCurriculum>
+          {t("Pick a curriculum for this grade’s subjects, and their courses show up here.")}
+        </NoCurriculum>
+      }
       grade={grade}
       grades={grades.map(({ key, name }) => ({ key, name: read(name) }))}
       official={official.map((course) => ({

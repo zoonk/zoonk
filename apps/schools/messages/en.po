@@ -308,12 +308,6 @@ msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
 msgstr "Give this class’s subjects a curriculum, and what comes next shows up here."
 
-#. Opens the page where a school picks the curriculum of its subjects.
-#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-msgctxt "-zKSU0"
-msgid "Pick a curriculum"
-msgstr "Pick a curriculum"
-
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
@@ -462,6 +456,11 @@ msgstr "Quick check"
 msgctxt "xjC_4f"
 msgid "Add courses"
 msgstr "Add courses"
+
+#: src/app/[lang]/(app)/library/courses/page.tsx
+msgctxt "eLphsq"
+msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
+msgstr "Pick a curriculum for this grade’s subjects, and their courses show up here."
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "wivscR"
@@ -3514,11 +3513,6 @@ msgctxt "MiEnAy"
 msgid "More from Zoonk"
 msgstr "More from Zoonk"
 
-#: src/components/courses/course-shelf.tsx
-msgctxt "eLphsq"
-msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "Pick a curriculum for this grade’s subjects, and their courses show up here."
-
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
 msgid "Take your records"
@@ -4883,6 +4877,12 @@ msgstr "To pass"
 msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
 msgstr "Doesn’t decide who passes"
+
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/components/grading/no-curriculum.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr "Pick a curriculum"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -12660,6 +12660,11 @@ msgstr "Pick a topic"
 msgctxt "6ouZ1w"
 msgid "Get your first lesson ready"
 msgstr "Get your first lesson ready"
+
+#: src/components/today/first-day.tsx
+msgctxt "93yYjx"
+msgid "Pick the curriculum your lessons follow"
+msgstr "Pick the curriculum your lessons follow"
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"

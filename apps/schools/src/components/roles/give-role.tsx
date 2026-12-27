@@ -143,10 +143,7 @@ export function GiveRoleSheet({
     <FormSheet
       action={
         email.trim()
-          ? t({
-              description: "Opens the page that lets staff and families in.",
-              message: "Invite",
-            })
+          ? t({ description: "Opens the page that lets staff and families in.", message: "Invite" })
           : t({ description: "Gives someone a role.", message: "Add" })
       }
       busy={pending}

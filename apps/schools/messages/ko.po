@@ -308,12 +308,6 @@ msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
 msgstr "이 반의 과목에 교육과정을 지정하면 다음 내용이 여기에 표시돼요."
 
-#. Opens the page where a school picks the curriculum of its subjects.
-#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-msgctxt "-zKSU0"
-msgid "Pick a curriculum"
-msgstr "교육과정 고르기"
-
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
@@ -462,6 +456,11 @@ msgstr "확인 문제"
 msgctxt "xjC_4f"
 msgid "Add courses"
 msgstr "코스 추가"
+
+#: src/app/[lang]/(app)/library/courses/page.tsx
+msgctxt "eLphsq"
+msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
+msgstr "이 학년 과목의 교육과정을 고르면 여기에 코스가 나와요."
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "wivscR"
@@ -3514,11 +3513,6 @@ msgctxt "MiEnAy"
 msgid "More from Zoonk"
 msgstr "Zoonk의 다른 코스"
 
-#: src/components/courses/course-shelf.tsx
-msgctxt "eLphsq"
-msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "이 학년 과목의 교육과정을 고르면 여기에 코스가 나와요."
-
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
 msgid "Take your records"
@@ -4883,6 +4877,12 @@ msgstr "합격 기준"
 msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
 msgstr "진급을 정하지 않음"
+
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/components/grading/no-curriculum.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr "교육과정 고르기"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -12660,6 +12660,11 @@ msgstr "주제 고르기"
 msgctxt "6ouZ1w"
 msgid "Get your first lesson ready"
 msgstr "첫 수업 준비하기"
+
+#: src/components/today/first-day.tsx
+msgctxt "93yYjx"
+msgid "Pick the curriculum your lessons follow"
+msgstr "수업에서 따를 교육과정 고르기"
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"
