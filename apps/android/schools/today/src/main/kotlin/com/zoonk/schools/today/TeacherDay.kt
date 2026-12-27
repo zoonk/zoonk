@@ -176,7 +176,7 @@ private fun ToCheck(
                 DayRow(
                     it.title,
                     R.drawable.ic_assignment,
-                    it.className,
+                    factsLine(it.className, showDays(it)),
                     inBrowser = true,
                     onOpen = { openSchoolPage("tests/${it.assignmentId}") },
                 )
@@ -228,6 +228,20 @@ private fun ToCheck(
     DaySection(stringResource(R.string.school_today_waiting), rows) { it() }
 }
 
+/** The days a class can still take it on. */
+@Composable
+private fun showDays(test: RoundTestToGive): String {
+    val locale = currentLocale()
+    val today = test.today.toJavaLocalDate()
+    val first = test.firstDay.toJavaLocalDate()
+    val last = showComingDay(test.lastDay.toJavaLocalDate(), today, locale)
+    return if (first > today) {
+        "${showComingDay(first, today, locale)} – $last"
+    } else {
+        stringResource(R.string.school_today_test_until, last)
+    }
+}
+
 /** A test many classes take: its days, its class, and the page where its teacher says how. */
 @Composable
 private fun RoundTestCard(
@@ -235,10 +249,6 @@ private fun RoundTestCard(
     school: ShownSchool?,
 ) {
     val locale = currentLocale()
-    val today = test.today.toJavaLocalDate()
-    val first = test.firstDay.toJavaLocalDate()
-    val last = showComingDay(test.lastDay.toJavaLocalDate(), today, locale)
-    val days = if (first > today) "${showComingDay(first, today, locale)} – $last" else stringResource(R.string.school_today_test_until, last)
     val openSchoolPage = rememberOpenSchoolPage()
     TopCard {
         FlowRow(
@@ -247,7 +257,7 @@ private fun RoundTestCard(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             MarkIcon(R.drawable.ic_assignment)
-            Text(days, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text(showDays(test), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
         }
         Text(test.title, style = MaterialTheme.typography.headlineSmall)

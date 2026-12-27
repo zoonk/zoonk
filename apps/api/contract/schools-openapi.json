@@ -11218,6 +11218,22 @@
         ],
         "additionalProperties": false
       },
+      "AskedSkill": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "AssignmentKind": {
         "type": "string",
         "enum": [
@@ -42432,20 +42448,11 @@
                 },
                 "skill": {
                   "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AskedSkill"
                     }
-                  },
-                  "required": [
-                    "id",
-                    "name"
-                  ],
-                  "additionalProperties": false
+                  ]
                 },
                 "steps": {
                   "type": "array",
@@ -44816,38 +44823,7 @@
           "skills": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "outOf": {
-                  "type": "number"
-                },
-                "points": {
-                  "type": "number"
-                },
-                "skill": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "outOf",
-                "points",
-                "skill"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/SkillPoints"
             }
           },
           "subjectKey": {
@@ -45456,6 +45432,31 @@
         "required": [
           "kind",
           "strokes"
+        ],
+        "additionalProperties": false
+      },
+      "SkillPoints": {
+        "type": "object",
+        "properties": {
+          "outOf": {
+            "type": "number"
+          },
+          "points": {
+            "type": "number"
+          },
+          "skill": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AskedSkill"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outOf",
+          "points",
+          "skill"
         ],
         "additionalProperties": false
       },

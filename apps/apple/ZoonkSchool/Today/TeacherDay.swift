@@ -302,20 +302,23 @@ private struct ClassCard: View {
   }
 }
 
-/// A test many classes take: its days, its class, and the page where its teacher says how.
-private struct RoundTestCard: View {
-  let test: RoundTest
-  let school: ClassCard.School?
-
-  private var days: String {
-    let last = SchoolDay.coming(test.lastDay, today: test.today)
-    guard test.firstDay > test.today else {
+extension RoundTest {
+  /// The days a class can still take it on.
+  fileprivate var days: String {
+    let last = SchoolDay.coming(lastDay, today: today)
+    guard firstDay > today else {
       return String(
         localized: "Until \(last)", table: "Today",
         comment: "How long a test stays open. The value is a weekday or a date.")
     }
-    return "\(SchoolDay.coming(test.firstDay, today: test.today)) – \(last)"
+    return "\(SchoolDay.coming(firstDay, today: today)) – \(last)"
   }
+}
+
+/// A test many classes take: its days, its class, and the page where its teacher says how.
+private struct RoundTestCard: View {
+  let test: RoundTest
+  let school: ClassCard.School?
 
   private var about: String {
     let subject = test.subjectName.map {
@@ -328,7 +331,7 @@ private struct RoundTestCard: View {
     TopCard {
       FlowLayout(spacing: 10) {
         Label {
-          Text(verbatim: days).foregroundStyle(.mutedForeground)
+          Text(verbatim: test.days).foregroundStyle(.mutedForeground)
         } icon: {
           Image(systemName: "list.clipboard")
         }
@@ -376,7 +379,8 @@ private struct ToCheck: View {
     Section {
       ForEach(roundTests, id: \.assignmentId) { test in
         WebPageRow(
-          words: Text(verbatim: test.title), symbol: "list.clipboard", detail: test.className,
+          words: Text(verbatim: test.title), symbol: "list.clipboard",
+          detail: [test.className, test.days].joinedFacts(),
           page: WebAddress.school("tests/\(test.assignmentId)"))
       }
       ForEach(untaken.indices, id: \.self) { index in

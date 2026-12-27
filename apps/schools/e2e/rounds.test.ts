@@ -47,6 +47,7 @@ test("a school gives one test to every class, and each teacher picks how without
 
   await expect(page.getByText("0 of 1 class", { exact: true })).toBeVisible();
 
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
   await runInCore("follow-round.ts", { rowId: page.url().split("/").at(-1), schoolId });
 
   const phone = await browser.newContext({ baseURL });
@@ -70,7 +71,7 @@ test("a school gives one test to every class, and each teacher picks how without
 
   const teacher = await phone.newPage();
   await teacher.goto("/today");
-  await teacher.getByRole("link", { name: /Choose how/u }).click();
+  await teacher.getByRole("link", { name: title }).click();
 
   await expect(teacher.getByRole("list", { name: "Questions" })).toContainText(QUESTION);
   await expect(teacher.getByRole("button", { name: "Remove this question" })).toBeHidden();

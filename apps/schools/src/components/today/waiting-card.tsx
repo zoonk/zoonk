@@ -3,6 +3,7 @@
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -66,7 +67,7 @@ export function WaitingCard({
 }
 
 export function WaitingRow({
-  line: { end, href, icon: Icon, kind, school, title },
+  line: { end, href, icon: Icon, kind, school, title, until },
 }: {
   line: WaitingLine;
 }) {
@@ -77,6 +78,7 @@ export function WaitingRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
+        {until && <ListRowDescription>{until}</ListRowDescription>}
       </ListRowContent>
       <ListRowTrailing>
         {end}
