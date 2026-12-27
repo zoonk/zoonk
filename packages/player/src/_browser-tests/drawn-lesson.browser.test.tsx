@@ -102,6 +102,23 @@ describe("a lesson on its drawing", () => {
     await expect.element(page.getByText("suas pernas estão girando demais")).toBeVisible();
   });
 
+  it("tells a screen reader how a try came out only once it has played", async () => {
+    const lesson = gearsFrom(TRY);
+    const [step] = lesson.steps;
+    const drawn = step?.kind === "explanation" ? step.content.drawn : undefined;
+    const start = drawn?.kind === "try" ? drawn.start : -1;
+    const drawing = page.getByRole("img", { name: lesson.drawing?.places[start]?.label });
+
+    renderLessonPlayer({ lesson });
+
+    await expect.element(pedal()).toBeVisible();
+    await expect.element(drawing).not.toBeInTheDocument();
+
+    await pedal().click();
+
+    await expect.element(drawing).toBeVisible();
+  });
+
   it("moves with the arrow keys, and says what no other answer is for", async () => {
     renderLessonPlayer({ lesson: dragLesson({ press: "Let go" }) });
     const ball = page.getByRole("slider", { name: "Move the ball" });

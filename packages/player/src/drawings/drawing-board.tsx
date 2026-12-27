@@ -13,6 +13,7 @@ import {
   getDragPosition,
   getDragWay,
   getSpot,
+  getSpotsPicture,
   haveRoomForRings,
 } from "./_utils/drawing-moves";
 import { playDrawingTone } from "./_utils/drawing-tones";
@@ -59,10 +60,12 @@ const NO_MOVES: readonly DrawingMove[] = [];
 
 /**
  * The lesson's drawing on a screen. `moves` are what a finger can do now, and `hints` shows them:
- * a ring to tap, arrows to drag. They're touched where `spotsPicture` has them.
+ * a ring to tap, arrows to drag. What a place shows once its film has run (`hasPlayed`) isn't told
+ * before, or somebody listening would hear how it ends.
  */
 export function DrawingBoard({
   drawing,
+  hasPlayed = false,
   hints = false,
   marks = NO_MARKS,
   moves = NO_MOVES,
@@ -70,9 +73,9 @@ export function DrawingBoard({
   onSettled,
   place,
   run,
-  spotsPicture,
 }: {
   drawing: LessonDrawing;
+  hasPlayed?: boolean;
   hints?: boolean;
   marks?: readonly string[];
   moves?: readonly DrawingMove[];
@@ -80,7 +83,6 @@ export function DrawingBoard({
   onSettled?: (runId: string) => void;
   place: number;
   run: DrawingRun;
-  spotsPicture?: number;
 }) {
   const { soundsEnabled } = useLessonPlayerConfig();
   const picture = useRef<SVGSVGElement>(null);
@@ -109,8 +111,10 @@ export function DrawingBoard({
   });
 
   const shapes = holding.shapes ?? motion.shapes;
-  const { label = "", picture: ownPicture = 0 } = drawing.places[place] ?? {};
-  const spotOf = (id: string) => getSpot(drawing, spotsPicture ?? ownPicture, id);
+  const { film = [], label = "", picture: ownPicture = 0 } = drawing.places[place] ?? {};
+  const told = film.length === 0 || hasPlayed ? label : "";
+  const spotsPicture = getSpotsPicture({ drawing, hasPlayed, place });
+  const spotOf = (id: string) => getSpot(drawing, spotsPicture, id);
 
   const taps = moves.filter((move): move is TapMove => move.kind === "tap");
 
@@ -140,7 +144,8 @@ export function DrawingBoard({
   return (
     <div className="relative mx-auto w-full max-w-90 select-none">
       <svg
-        aria-label={label}
+        aria-hidden={!told}
+        aria-label={told}
         className="block w-full overflow-visible [--drawing-panel:color-mix(in_oklab,var(--muted)_50%,var(--background))]"
         data-place={place}
         data-slot="lesson-drawing"
@@ -199,7 +204,7 @@ export function DrawingBoard({
       ))}
 
       <span aria-live="polite" className="sr-only">
-        {moves.length > 0 && label}
+        {moves.length > 0 && told}
       </span>
     </div>
   );

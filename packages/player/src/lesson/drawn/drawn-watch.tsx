@@ -53,6 +53,7 @@ export function DrawnWatch({
         <DrawnFigure labelId={labelId} onClick={play}>
           <DrawingBoard
             drawing={drawing}
+            hasPlayed={isEnded}
             marks={isEnded ? afterMarks : (!isPlaying && marks) || []}
             onSettled={settle}
             place={isEnded ? place : start}

@@ -7,7 +7,6 @@ import { playSound } from "@zoonk/ui/lib/sounds";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { InteractiveStepLayout } from "../../components/step-layouts";
-import { getSpotsPicture } from "../../drawings/_utils/drawing-moves";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { type DrawingFrame, type DrawingRun } from "../../drawings/use-drawing-run";
 import { isDrawnDone } from "../_utils/drawn-steps";
@@ -146,13 +145,13 @@ export function DrawnTry({
           >
             <DrawingBoard
               drawing={drawing}
+              hasPlayed={isSaid}
               hints={!isSaid && !isFilmOn}
               moves={allowed}
               onMove={(to) => act({ drawn, place: to, type: "moved" })}
               onSettled={settle}
               place={place}
               run={toRun({ attempt, drawing, touches: press === null })}
-              spotsPicture={getSpotsPicture({ drawing, hasPlayed: isSaid, place })}
             />
           </DrawnFigure>
         </QuestionPages>
