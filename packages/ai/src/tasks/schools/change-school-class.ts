@@ -5,7 +5,12 @@ import promptTemplate from "./change-school-class.prompt.md";
 import { type SchoolTaskOptions, runSchoolTask } from "./run-school-task";
 import { type SchoolClass, schoolClassSchema } from "./school-class-schema";
 
-/** The two that write the best classes: this one also has to be right the first time, with a teacher waiting. */
+/**
+ * The two that write the best classes: this one also has to be right the first time, with a teacher waiting. On
+ * eight changes in five languages read blind (27 Dec 2026), Opus was first in six and never wrong. Sonnet 5.6, at
+ * half the cost, lost to it in seven. GPT-6.1 Sol, at a quarter, put cooking oil in every group's tray when the
+ * school had no water, and Terra, at an eighth, was last in five.
+ */
 const CHAIN = ["anthropic/claude-opus-5.6", "google/gemini-4-neon"] as const;
 
 const { activity, behind, bring, goal, mistakes, steps } = schoolClassSchema.shape;
