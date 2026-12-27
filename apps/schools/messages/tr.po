@@ -11021,6 +11021,16 @@ msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
 msgstr "Bunlar en yaygın olanlar. Okulunuz karar verir."
 
+#: src/components/setup/country-row.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr "Başka bir ülke"
+
+#: src/components/setup/country-row.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "Ülke"
+
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
 msgid "What is {name}?"
@@ -11092,6 +11102,12 @@ msgstr "Zoonk’u kim kullanacak?"
 msgctxt "2Di06q"
 msgid "Your school’s name"
 msgstr "Okulunuzun adı"
+
+#. Under a full list of schools with the name somebody typed, when theirs isn't one of them.
+#: src/components/setup/name-step.tsx
+msgctxt "vSnvKp"
+msgid "Not here? Type the town too."
+msgstr "Burada yok mu? İlçeyi de yazın."
 
 #. The name a teacher alone starts with in place of a school's. They can change it.
 #: src/components/setup/new-school.tsx
@@ -11326,16 +11342,6 @@ msgstr "{school}: burada zaten biri var"
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "Hangi ilçede?"
-
-#: src/components/setup/town-step.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr "Başka bir ülke"
-
-#: src/components/setup/town-step.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "Ülke"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"

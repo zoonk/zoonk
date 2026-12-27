@@ -21,6 +21,8 @@ import { StepPage } from "./step-page";
 import { type FoundSchool, useOfficialSchools } from "./use-official-schools";
 
 const MAX_LENGTH = 120;
+/** As many as the list shows, so theirs may be past them. */
+const FULL = 6;
 
 /** The school's name. Whoever sees theirs in the official list is done, and any other name goes on just the same. */
 export function NameStep({
@@ -122,6 +124,15 @@ export function NameStep({
               </ListRowButton>
             ))}
           </ListGroup>
+        )}
+        {schools.length === FULL && (
+          <p className="text-muted-foreground text-sm">
+            {t({
+              description:
+                "Under a full list of schools with the name somebody typed, when theirs isn't one of them.",
+              message: "Not here? Type the town too.",
+            })}
+          </p>
         )}
       </form>
       <ListGroup>

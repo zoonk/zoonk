@@ -11021,6 +11021,16 @@ msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
 msgstr "Queste sono le più comuni. Decide la tua scuola."
 
+#: src/components/setup/country-row.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr "Un altro Paese"
+
+#: src/components/setup/country-row.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "Paese"
+
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
 msgid "What is {name}?"
@@ -11092,6 +11102,12 @@ msgstr "Chi userà Zoonk?"
 msgctxt "2Di06q"
 msgid "Your school’s name"
 msgstr "Il nome della tua scuola"
+
+#. Under a full list of schools with the name somebody typed, when theirs isn't one of them.
+#: src/components/setup/name-step.tsx
+msgctxt "vSnvKp"
+msgid "Not here? Type the town too."
+msgstr "Non c’è? Scrivi anche il comune."
 
 #. The name a teacher alone starts with in place of a school's. They can change it.
 #: src/components/setup/new-school.tsx
@@ -11326,16 +11342,6 @@ msgstr "Qualcuno di {school} è già qui"
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "In quale comune si trova?"
-
-#: src/components/setup/town-step.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr "Un altro Paese"
-
-#: src/components/setup/town-step.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "Paese"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"

@@ -11021,6 +11021,16 @@ msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
 msgstr "보통 쓰는 기준이에요. 학교에서 정하면 돼요."
 
+#: src/components/setup/country-row.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr "다른 나라"
+
+#: src/components/setup/country-row.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "국가"
+
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
 msgid "What is {name}?"
@@ -11092,6 +11102,12 @@ msgstr "누가 Zoonk를 쓰나요?"
 msgctxt "2Di06q"
 msgid "Your school’s name"
 msgstr "학교 이름"
+
+#. Under a full list of schools with the name somebody typed, when theirs isn't one of them.
+#: src/components/setup/name-step.tsx
+msgctxt "vSnvKp"
+msgid "Not here? Type the town too."
+msgstr "여기에 없나요? 지역도 입력해 보세요."
 
 #. The name a teacher alone starts with in place of a school's. They can change it.
 #: src/components/setup/new-school.tsx
@@ -11326,16 +11342,6 @@ msgstr "{school}: 이미 쓰는 분이 있어요"
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "어느 지역에 있나요?"
-
-#: src/components/setup/town-step.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr "다른 나라"
-
-#: src/components/setup/town-step.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "국가"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"
