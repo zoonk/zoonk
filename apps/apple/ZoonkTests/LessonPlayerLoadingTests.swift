@@ -630,7 +630,10 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let film = try XCTUnwrap(watching.drawnPlayer(for: watch))
     XCTAssertFalse(film.isDone)
     film.press(soundsEnabled: false)
-    film.leave()
+    watching.leave()
+    XCTAssertFalse(film.isDone, "cut short, so nobody saw it")
+    XCTAssertFalse(film.isBusy)
+    watching.played(watch)
     try await waitForTestCondition { await !transport.places.isEmpty }
 
     let tapping = openingPlayer(lesson, transport: transport)
@@ -655,6 +658,19 @@ final class LessonPlayerLoadingTests: XCTestCase {
       reopened.place(on: situation.groupId, in: board)
     }
     XCTAssertEqual(reopened.placing(on: board)?.answer?.pairs?[asked.id], wrong)
+  }
+
+  /// Its play is the only way on, so a figure in its place would hold the learner there.
+  func testAFigureTheBuddyDrewNeverTakesTheLessonsOwnDrawingsPlace() async throws {
+    var lesson = try drawnLesson()
+    let watch = lesson.steps[0].id
+    let table = try JSONDecoder().decode(
+      ActivityExploreContent.self,
+      from: Data(#"{"template":"table","fields":{"headings":["x","y"],"rows":[["2","7"]]}}"#.utf8))
+    lesson.appliedFigures = [.init(changeId: "change", content: table, stepId: watch)]
+    let store = openingPlayer(lesson, transport: OpeningStartTransport(holds: false))
+    await store.load()
+    XCTAssertNil(store.appliedFigure(for: watch))
   }
 
   func testASetSendsItsLatestSoundAsItStopsWithoutARequestForEachOne() async throws {

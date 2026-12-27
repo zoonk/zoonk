@@ -156,13 +156,7 @@ struct DrawnExplanationView: View {
         )
         .drawnGround(isTouched: player.isTouched)
         .contentShape(.rect)
-        .onTapGesture {
-          if case .watch = drawn {
-            player.press(soundsEnabled: soundsEnabled)
-          } else {
-            player.pointAtButton()
-          }
-        }
+        .onTapGesture { player.tap(soundsEnabled: soundsEnabled) }
       }
     case .tool, .uses: EmptyView()
     }

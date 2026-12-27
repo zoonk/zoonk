@@ -31,8 +31,6 @@ final class DrawnPlayer {
   let book: DrawingBook
   private(set) var screen: Screen
   private(set) var held: Held?
-  /// Grows each time they press a drawing that only the button moves, which then points at itself.
-  private(set) var pointsAtButton = 0
   private var running: Running?
   private(set) var isMoving = false
   private var soundsEnabled = true
@@ -233,29 +231,30 @@ final class DrawnPlayer {
     return track.place(nearest: CGPoint(x: spot.frame.midX, y: spot.frame.midY))
   }
 
-  func pointAtButton() {
-    guard case .trying(let trying) = screen, trying.isSet, !trying.isDone, !trying.isBusy else {
-      return
+  /// With nothing on it to move, a tap anywhere on the drawing does what the button does.
+  func tap(soundsEnabled: Bool) {
+    guard !isTouched else { return }
+
+    if isDone {
+      seeAgain(soundsEnabled: soundsEnabled)
+    } else {
+      press(soundsEnabled: soundsEnabled)
     }
-    pointsAtButton += 1
   }
 
-  /// They left the screen, so nothing goes on by itself behind it.
+  /// They left the screen, so nothing goes on by itself behind it, and a film cut short isn't seen.
   func leave() {
     held = nil
     stop()
 
     switch screen {
-    case .watching(var watching) where watching.isRunning:
-      watching.finish()
+    case .watching(var watching):
+      watching.interrupt()
       screen = .watching(watching)
     case .trying(var trying):
-      trying.finish()
+      trying.interrupt()
       screen = .trying(trying)
-    default: break
     }
-
-    if isDone { finished?() }
   }
 
   private func touch() {

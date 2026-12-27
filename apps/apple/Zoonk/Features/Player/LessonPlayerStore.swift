@@ -282,8 +282,11 @@ final class LessonPlayerStore {
     }
   }
 
+  /// The figure the buddy drew for this screen. A drawn screen keeps its own, as on main.
   func appliedFigure(for stepId: String) -> Components.Schemas.AppliedFigure? {
-    guard case .ready(let current) = lessonResource.value else { return nil }
+    guard case .ready(let current) = lessonResource.value,
+      state?.steps[stepId]?.drawnExplanation == nil
+    else { return nil }
     // One this version can't draw leaves the screen as the lesson has it.
     return current.appliedFigures.first {
       $0.stepId == stepId && $0.changeId != deferredChange
@@ -497,6 +500,7 @@ final class LessonPlayerStore {
     hasLeft = true
     scriptSwitch?.cancel()
     settingSaveFailed = false
+    for player in drawnPlayers.values { player.leave() }
     guard localPlace == nil || state?.runId != nil else { return }
     starting?.cancel()
     stopOpening?.cancel()
@@ -717,8 +721,11 @@ final class LessonPlayerStore {
       }
       start(&state)
       if originalPractice != nil { start(&originalPractice) }
+      // A drawing they haven't touched opens as it ended on another device.
+      drawnPlayers = drawnPlayers.filter { id, player in
+        player.hasTouched || player.isDone || state?.hasPlayed(id) != true
+      }
       if !acted {
-        drawnPlayers = [:]
         placings = [:]
         works = works.filter { key, _ in drafts[key.stepId] == state?.drafts[key.stepId] }
       }

@@ -610,7 +610,6 @@ struct LessonActionBar: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
   @Environment(ToolInBar.self) private var toolInBar: ToolInBar?
 
@@ -708,14 +707,6 @@ struct LessonActionBar: View {
       store.continueLesson()
     }
     .buttonStyle(.mainAction)
-    .keyframeAnimator(
-      initialValue: 1.0, trigger: reduceMotion ? 0 : player?.pointsAtButton ?? 0
-    ) { view, scale in
-      view.scaleEffect(scale)
-    } keyframes: { _ in
-      CubicKeyframe(1.035, duration: 0.18)
-      CubicKeyframe(1, duration: 0.27)
-    }
   }
 
   /// A written answer's way to see a good answer, left of Check, when "Explain first" isn't offered.

@@ -175,6 +175,44 @@ struct DrawnLessonTests {
     #expect(again.answer?.pairs?[second.id] == alsoWrong)
   }
 
+  @Test func aBoardLeftBeforeItsAnswerWasKeptAsksOnlyItsLastSituationAgain() throws {
+    var (step, placing) = try board()
+    let (first, wrong) = try missable(placing)
+    _ = placing.tap(wrong)
+    while let situation = placing.inHand { _ = placing.tap(situation.groupId) }
+
+    guard case .activity(let content) = step.content else { return }
+    var again = DrawnPlacing(
+      try #require(content.drawn), fields: try content.fields(),
+      saved: placing.draft[DrawnPlacing.draftKey])
+    let last = try #require(again.inHand, "there's something to tap")
+    #expect(last == placing.situations.last)
+    _ = again.tap(last.groupId)
+    #expect(again.answer == placing.answer)
+    #expect(again.answer?.pairs?[first.id] == wrong, "the miss still counts")
+  }
+
+  @Test func aStartThatComesLateBringsWhatAnotherDeviceDid() throws {
+    var (step, placing) = try board()
+    let watch = try #require(
+      SentLesson.named(SentLesson.names[0]).steps.first {
+        if case .watch = $0.drawnExplanation { true } else { false }
+      })
+    _ = placing.tap(try missable(placing).1)
+
+    var other = LessonPlayerState(lessonId: "lesson", steps: [watch, step])
+    other.play(watch.id)
+    other.continueLesson()
+    other.editPractice(work: placing.draft)
+
+    var here = LessonPlayerState(lessonId: "lesson", steps: [watch, step])
+    here.startRun(runId: "run", answers: [], place: other.place(), keepsScreen: true)
+    #expect(here.currentStep?.id == watch.id, "they stay where they are")
+    #expect(here.hasPlayed(watch.id))
+    here.continueLesson()
+    #expect(here.drafts[step.id]?.work == placing.draft)
+  }
+
   @Test func aBoardReadsWhatWebKept() throws {
     let given = try board()
     guard case .activity(let content) = given.step.content else { return }

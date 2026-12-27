@@ -31,6 +31,13 @@ public struct DrawnWatching: Equatable, Sendable {
     isRunning = false
     isSeen = true
   }
+
+  /// They left halfway, so it wasn't seen, and the next press is no replay.
+  public mutating func interrupt() {
+    guard isRunning else { return }
+    isRunning = false
+    times -= 1
+  }
 }
 
 enum DrawnPace {
@@ -113,6 +120,11 @@ public struct DrawnTrying: Equatable, Sendable {
     phase = .resting
   }
 
+  /// They left halfway, so what comes out hasn't been seen.
+  public mutating func interrupt() {
+    phase = .resting
+  }
+
   private func answer(at place: Int) -> DrawnAnswer? {
     let isSurprise = attempt.surprise == true
 
@@ -176,9 +188,11 @@ public struct DrawnPlacing: Equatable, Sendable {
       let progress = try? JSONDecoder().decode(Progress.self, from: Data(saved.utf8)),
       (0...situations.count).contains(progress.landed)
     {
-      landed = progress.landed
-      tried = progress.tried
       firstTaps = progress.firstTaps
+      // Left right after the last tap, before its answer was kept: only that tap is asked again.
+      let isAnswered = progress.landed == situations.count
+      landed = isAnswered ? max(0, situations.count - 1) : progress.landed
+      tried = isAnswered ? [] : progress.tried
     }
   }
 
