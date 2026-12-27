@@ -102,10 +102,13 @@ async function firstSteps(decision: { newGoal: boolean; search: boolean }) {
   await getInstructions("exam");
   const prepareStep = vi.mocked(generateText).mock.lastCall?.[0].prepareStep;
 
-  return (stepNumber: number, toolNames: string[]) =>
+  return (stepNumber: number, toolNames: string[], status = "unavailable") =>
     prepareStep?.({
       stepNumber,
-      steps: toolNames.map((toolName) => ({ toolCalls: [{ toolName }] })),
+      steps: toolNames.map((toolName) => ({
+        staticToolResults: [{ output: { status }, toolName }],
+        toolCalls: [{ toolName }],
+      })),
     } as unknown as Parameters<NonNullable<typeof prepareStep>>[0]);
 }
 
@@ -260,6 +263,16 @@ describe(generateGoalTutorAnswer, () => {
     await expect(step(1, ["lookUp"])).resolves.toStrictEqual(withoutSearch);
     await expect(step(1, ["searchWeb"])).resolves.toStrictEqual(withoutSearch);
     await expect(step(1, ["offerAppTool"])).resolves.toStrictEqual({});
+  });
+
+  it("thinks less only once a search found sources to answer from", async () => {
+    const step = await firstSteps({ newGoal: false, search: true });
+    const reasoning = "low";
+
+    await expect(step(1, ["searchWeb"], "found")).resolves.toMatchObject({ reasoning });
+    await expect(step(4, ["searchWeb", "lookUp"], "found")).resolves.toMatchObject({ reasoning });
+    await expect(step(1, ["searchWeb"])).resolves.not.toHaveProperty("reasoning");
+    await expect(step(1, ["lookUp"], "found")).resolves.not.toHaveProperty("reasoning");
   });
 
   const CARD_FIRST = { activeTools: ["offerAppTool", "proposePlanChange"], toolChoice: "required" };

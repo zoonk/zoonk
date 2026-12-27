@@ -36,7 +36,8 @@ import { LOOKUP_DEADLINE_MS, type LookUpGoalData, createLookUpTool } from "./goa
 import { createGoalTutorMessages, serializeGoalTutorMessages } from "./goal-tutor-messages";
 import mockScreenPrompt from "./goal-tutor-mock.prompt.md";
 import { type GoalTutorLinks, formatGoalTutorPageGuide } from "./goal-tutor-pages";
-import { type FirstStep, decideFirstStep } from "./goal-tutor-search";
+import { decideFirstStep } from "./goal-tutor-search";
+import { LOOKUP_TOOL, MAX_STEPS, SEARCH_TOOL, createPrepareStep } from "./goal-tutor-steps";
 import subjectScreenPrompt from "./goal-tutor-subject.prompt.md";
 import { SEARCH_DEADLINE_MS, createSearchWebTool } from "./goal-tutor-web-search";
 import systemPrompt from "./goal-tutor.prompt.md";
@@ -52,14 +53,6 @@ export const GOAL_TUTOR_MODEL = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.6"] as const;
 const GOAL_TUTOR_TASK = "goal-tutor";
 
-/**
- * A search, a lookup, a round of card tools, the answer, and one more round for an app tool after a
- * change (`changeFirst`). A search is a step of its own: its tool runs in the app.
- */
-const MAX_STEPS = 5;
-
-const SEARCH_TOOL = "searchWeb";
-const LOOKUP_TOOL = "lookUp";
 const EMPTY_ANSWER_MESSAGE = "AI provider returned an empty goal tutor answer";
 
 type GoalTutorInput = {
@@ -104,52 +97,6 @@ function createTools(input: GoalTutorInput) {
  * wait for core, whose result the card shows.
  */
 const TOOL_TIMEOUT = { tools: { lookUpMs: LOOKUP_DEADLINE_MS, searchWebMs: SEARCH_DEADLINE_MS } };
-
-const CARD_TOOLS = ["offerAppTool", "proposePlanChange"] as const;
-
-type PreparedStep = {
-  stepNumber: number;
-  steps: readonly { toolCalls: readonly { toolName: string }[] }[];
-};
-
-function calledAny({ names, steps }: { names: readonly string[]; steps: PreparedStep["steps"] }) {
-  return steps.some((step) => step.toolCalls.some((call) => names.includes(call.toolName)));
-}
-
-/**
- * Every step sends the same tools and thinking, which a provider's cache keys on, except that steps
- * after a search or a lookup can't search: after a lookup, this keeps the model from even proposing
- * what it found. A request for a new goal gets its card before any words and never searches, even
- * when the search classifier would: setup reads the exam's notice, not the buddy. The last step only answers, so a message never ends on
- * tool calls.
- */
-function createPrepareStep({
-  firstStep,
-  toolNames,
-}: {
-  firstStep: Promise<FirstStep>;
-  toolNames: (keyof ReturnType<typeof createTools>)[];
-}) {
-  return async ({ stepNumber, steps }: PreparedStep) => {
-    if (stepNumber === MAX_STEPS - 1) {
-      return { toolChoice: "none" as const };
-    }
-
-    const { newGoal, search } = await firstStep;
-
-    if (newGoal && !calledAny({ names: CARD_TOOLS, steps })) {
-      return { activeTools: [...CARD_TOOLS], toolChoice: "required" as const };
-    }
-
-    if (stepNumber === 0 && search) {
-      return { toolChoice: { toolName: SEARCH_TOOL, type: "tool" } as const };
-    }
-
-    const noSearch = newGoal || calledAny({ names: [SEARCH_TOOL, LOOKUP_TOOL], steps });
-
-    return noSearch ? { activeTools: toolNames.filter((name) => name !== SEARCH_TOOL) } : {};
-  };
-}
 
 /** A goal's kind stays the same for a whole conversation, so its messages share a cached prompt. */
 const examSystemPrompt = `${systemPrompt}\n${examGoalPrompt}`;
@@ -272,6 +219,7 @@ function createGenerationOptions({
     model,
     prepareStep: createPrepareStep({
       firstStep,
+      reasoning,
       toolNames: Object.keys(tools).filter((name): name is keyof typeof tools => name in tools),
     }),
     providerOptions: buildProviderOptions({ fallbackModels, model, serviceTier, useFallback }),
