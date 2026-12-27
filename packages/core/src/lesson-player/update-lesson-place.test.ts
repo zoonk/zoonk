@@ -145,8 +145,10 @@ describe(updateLessonPlace, () => {
 
     const watch = {
       after: "It fell.",
+      afterMarks: [],
       drawing,
       kind: "watch" as const,
+      marks: [],
       place: 1,
       press: "Let go",
       start: 0,
