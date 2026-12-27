@@ -1048,6 +1048,7 @@ msgstr "Arrastra la pila de Carla hasta que a cada quien le toquen 8"
 
 #. The title of a math lesson, on a public page.
 #: src/demo/demo-drawn-lessons.ts
+#: src/demo/demo-exam-lesson.ts
 msgctxt "marketing.uogCSb"
 msgid "What an average is"
 msgstr "Qué es un promedio"
@@ -1339,6 +1340,30 @@ msgstr "El precio sube {up} y luego baja {down}. ¿Con qué precio termina?"
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Cambio porcentual"
+
+#. Why an answer to an exam question on averages is right, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eHnqt7"
+msgid "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+msgstr "Correcto: 3 números con un promedio de 7 suman 21, y 5 + 6 suman 11. Quedan 10."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.iBbK-s"
+msgid "7 is the average. The other two are below it, so the third is above."
+msgstr "7 es el promedio. Los otros dos están por debajo, así que el tercero está por encima."
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.Xo-don"
+msgid "5, 6 and 8 make 19, and an average of 7 needs 21."
+msgstr "5, 6 y 8 suman 19, y para que el promedio sea 7 se necesitan 21."
+
+#. An example exam question on averages, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.F1M9RR"
+msgid "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
+msgstr "El promedio de tres números es 7. Dos de ellos son 5 y 6. ¿Cuál es el tercero?"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"

@@ -249,3 +249,39 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
     tutor,
   };
 }
+
+/** What an exam asks after the lesson on averages: three numbers, one of them missing. */
+export async function getAverageQuestion(): Promise<DemoLessonStory> {
+  const [t, tutor] = await Promise.all([getExtracted("marketing"), getPercentTutor()]);
+
+  const question = {
+    feedback: [
+      t({
+        description: "Why an answer to an exam question on averages is right, on a public page.",
+        message: "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10.",
+      }),
+      t({
+        description: "Why an answer to an exam question on averages is wrong, on a public page.",
+        message: "7 is the average. The other two are below it, so the third is above.",
+      }),
+      t({
+        description: "Why an answer to an exam question on averages is wrong, on a public page.",
+        message: "5, 6 and 8 make 19, and an average of 7 needs 21.",
+      }),
+    ],
+    options: ["10", "7", "8"],
+    question: t({
+      description: "An example exam question on averages, on a public page.",
+      message: "The average of three numbers is 7. Two of them are 5 and 6. What is the third?",
+    }),
+  } satisfies DemoQuestion;
+
+  return {
+    steps: toCheckSteps([question]),
+    title: t({
+      description: "The title of a math lesson, on a public page.",
+      message: "What an average is",
+    }),
+    tutor,
+  };
+}

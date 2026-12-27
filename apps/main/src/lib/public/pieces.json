@@ -1342,6 +1342,128 @@
         }
       }
     },
+    "lessonAverageQuestion": {
+      "de": {
+        "dark": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/de-dark-4535ba7b.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/de-light-36e13d57.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/en-dark-46a51c78.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/en-light-0f05794a.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/es-dark-82478eae.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/es-light-bca9f2fd.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/fr-dark-86975205.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/fr-light-5fb010ad.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/it-dark-f449d0c4.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/it-light-d23595a3.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/ja-dark-bce16792.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1164,
+          "src": "/marketing/stills/lessonAverageQuestion/ja-light-643c1e0d.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/ko-dark-665dff27.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/ko-light-2df3b329.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/pl-dark-003173cf.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/pl-light-05fe1945.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/pt-dark-0076a10b.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/pt-light-9df7e9bb.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/tr-dark-e8388149.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 1083,
+          "src": "/marketing/stills/lessonAverageQuestion/tr-light-7f02bd8c.webp",
+          "width": 1080
+        }
+      }
+    },
     "lessonAverageTry": {
       "de": {
         "dark": {
