@@ -200,3 +200,24 @@ function hasVisibleBox(element: Element | null) {
   const box = element.getBoundingClientRect();
   return box.width > 0 && box.height > 0;
 }
+
+/** From the middle of the line to where Cleopatra belongs. */
+const CLEOPATRA_STEPS = 9;
+
+/** Puts both events of the timeline fixture at their dates, letting go of each with `drop`. */
+export async function placeTimelineEvents(drop: () => Promise<unknown>) {
+  await focusOn(page.getByRole("slider", { name: "Moon landing" }));
+  await press("End");
+  await drop();
+  await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
+  await press("ArrowDown", CLEOPATRA_STEPS);
+  await drop();
+}
+
+export async function startTapping() {
+  await page.getByRole("button", { name: "Start tapping" }).click();
+
+  await expect
+    .element(page.getByRole("button", { name: /Get ready…|Tap here/u }))
+    .toHaveAttribute("aria-disabled", "false");
+}

@@ -3531,7 +3531,7 @@ msgstr "Lekcje, które naprawdę ukończysz."
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.dxRYMT"
 msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr ""
+msgstr "Lekcja o warstwach Ziemi: dopasuj każdy numer na ilustracji do jego nazwy."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"

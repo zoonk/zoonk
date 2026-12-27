@@ -12,6 +12,7 @@ import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ListenAction, ListenAgain } from "../_components/listen-action";
+import { ShownResult } from "../_components/shown-result";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { RhythmGrid } from "./rhythm-grid";
 import { type HitResult, rhythmResults, worstHit } from "./rhythm-results";
@@ -62,12 +63,13 @@ function useTryWords(hits: readonly HitResult[]) {
 }
 
 /** The rhythm to hear, each of its hits lighting as it sounds. */
-function ShownRhythm({ content: { fields }, labelId }: RhythmTapperProps) {
+function ShownRhythm({ content: { fields }, labelId, shown }: RhythmTapperProps) {
   const t = useExtracted();
   const [hasHeard, setHasHeard] = useState(false);
   const run = useRhythmRun({ fields, onFinish: nothing });
   const isListening = run.phase === "listening";
-  const isDone = hasHeard && !isListening;
+  const isDone = (hasHeard || Boolean(shown?.isDone)) && !isListening;
+  const listenAgain = () => void listen();
 
   async function listen() {
     await run.start("listen");
@@ -84,9 +86,9 @@ function ShownRhythm({ content: { fields }, labelId }: RhythmTapperProps) {
         stepsPerBeat={fields.stepsPerBeat}
       />
       {isDone ? (
-        <TryResult
-          onReplay={() => void listen()}
-          tone="neutral"
+        <ShownResult
+          onReplay={listenAgain}
+          shown={shown}
           word={t({
             description: "How many times a rhythm is tapped, once the learner has heard it.",
             message: "{count, plural, one {# tap} other {# taps}}",
@@ -94,7 +96,7 @@ function ShownRhythm({ content: { fields }, labelId }: RhythmTapperProps) {
           })}
         />
       ) : (
-        <ListenAction busy={isListening} onPress={() => void listen()} />
+        <ListenAction busy={isListening} onPress={listenAgain} />
       )}
     </ActivityCanvas>
   );

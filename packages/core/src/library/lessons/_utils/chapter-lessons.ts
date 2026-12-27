@@ -20,7 +20,7 @@ const EXAMPLE_FIELDS: Partial<Record<StepKind, readonly string[]>> = {
   workedExample: ["problem"],
 };
 
-const DRAWN_CASE_FIELDS = ["title", "text"] as const;
+const SHOWN_CASE_FIELDS = ["title", "text"] as const;
 
 const EXAMPLE_SCREENS: ReadonlySet<LessonSpec["screens"][number]["kind"]> = new Set([
   "application",
@@ -38,9 +38,9 @@ const WRITTEN_SCREENS = {
 
 type StoredStep = { content: unknown; kind: StepKind };
 
-/** A drawn lesson's cases are screens that explain, and what each one shows is in its text. */
-function isDrawnCase({ drawn }: Record<string, unknown>): boolean {
-  return isJsonObject(drawn) && drawn.kind === "watch";
+/** A lesson's cases on its drawing or its tool are screens that explain, and what each shows is in its text. */
+function isShownCase({ drawn }: Record<string, unknown>): boolean {
+  return isJsonObject(drawn) && (drawn.kind === "watch" || drawn.kind === "tool");
 }
 
 function describeStep({ content, kind }: StoredStep): string | null {
@@ -48,7 +48,7 @@ function describeStep({ content, kind }: StoredStep): string | null {
     return null;
   }
 
-  const fields = isDrawnCase(content) ? DRAWN_CASE_FIELDS : (EXAMPLE_FIELDS[kind] ?? []);
+  const fields = isShownCase(content) ? SHOWN_CASE_FIELDS : (EXAMPLE_FIELDS[kind] ?? []);
 
   const text = fields
     .map((field) => content[field])

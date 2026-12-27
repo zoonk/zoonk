@@ -112,16 +112,10 @@ export function PianoBoard(props: Props) {
         })}
       </ActivityTextAlternative>
 
-      {play.isAnswering && (
-        <PlayActions
-          asksToListen={play.asksToListen}
-          canListen={play.canListen}
-          disabled={pressed.length === 0 || (isTune && pressed.length < count)}
-          isBusy={play.isSounding}
-          onListen={play.listen}
-          onPlay={play.tryIt}
-        />
-      )}
+      <PlayActions
+        disabled={pressed.length === 0 || (isTune && pressed.length < count)}
+        play={play}
+      />
 
       {missed && <PlayedTry content={content} name={isTune ? null : nameOf(pressed)} />}
     </ActivityCanvas>

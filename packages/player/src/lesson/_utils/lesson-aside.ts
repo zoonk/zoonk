@@ -1,5 +1,6 @@
 import { findCodeFenceLines } from "@zoonk/utils/code-fence";
 import { findMarkdownTableLines } from "@zoonk/utils/markdown-table";
+import { isHandsOn } from "../../activities/_utils/hands-on-tools";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
 import { isDrawnBoard } from "./drawn-steps";
@@ -59,13 +60,18 @@ export function getLessonRecap(
     return null;
   }
 
+  const isChecked = state.phase === "feedback" && current.id in state.results;
+
+  // Nothing offers help with a try before it's made.
+  if (current.kind === "activity" && isHandsOn(current.content) && !isChecked) {
+    return null;
+  }
+
   const read = state.queue
     .slice(0, state.position)
     .map((id) => state.steps[id])
     .filter((step) => isExplaining(step))
     .toSorted((a, b) => a.position - b.position);
-
-  const isChecked = state.phase === "feedback" && current.id in state.results;
 
   // A screen written after the question was written knowing it and may answer it.
   const step =

@@ -16,6 +16,7 @@ import { countDecimalPlaces } from "@zoonk/utils/rounded-answer";
 import { useEffect, useId, useState } from "react";
 import { InteractiveStepLayout } from "../components/step-layouts";
 import { LessonContext, LessonQuestion } from "../lesson/_components/lesson-step-text";
+import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { ActivityBoard } from "./_components/activity-board";
 import { ActivityCanvasSkeleton } from "./_components/activity-canvas";
 import { ActivityCheckArea, numericValue } from "./_components/activity-check-area";
@@ -59,12 +60,14 @@ function chartArrives(content: ActivityStepProps["content"]) {
 
 /** What the learner has to know, over the line that asks for it, so the two are read in order. */
 function Problem({ content }: Pick<ActivityStepProps, "content">) {
+  const { state } = useLessonPlayer();
+
   return content.template === "patternTester" ? (
     <p className="text-base leading-relaxed">
       <PatternTask literalNumbers={content.fields.mode === "regex"} text={content.fields.task} />
     </p>
   ) : (
-    <LessonContext>{getProblem(content)}</LessonContext>
+    <LessonContext>{getProblem(content, state.steps)}</LessonContext>
   );
 }
 

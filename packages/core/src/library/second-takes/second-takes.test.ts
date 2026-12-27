@@ -358,7 +358,17 @@ describe(ensureSecondTake, () => {
       db
         .update(tables.lessons)
         .set({
-          spec: { ...temperatureSpec(), drawn: { facts, goal: "", learner: "" }, screens: [] },
+          spec: {
+            ...temperatureSpec(),
+            brief: {
+              facts,
+              goal: "",
+              learner: "",
+              made: "drawing",
+              practice: { does: "", tool: null },
+            },
+            screens: [],
+          },
         })
         .where(eq(tables.lessons.id, source.id)),
       libraryStepFixture({

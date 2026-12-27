@@ -11,6 +11,7 @@ export function wordsOfDrawn(drawn: DrawnExplanation): string {
       return [drawn.text, ...drawn.rows.map(({ does, name }) => `- **${name}**: ${does}`)].join(
         "\n",
       );
+    case "tool":
     case "watch":
       return `${drawn.text}\n\n${drawn.after}`;
     default:

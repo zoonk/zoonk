@@ -74,7 +74,7 @@ export const TEST_CASES: LessonBriefCase[] = [
   ),
   lesson(
     "pt-juncoes-sql",
-    { made: "tool" },
+    { made: "tool", tool: "sqlPlayground" },
     {
       chapterTitle: "Consultas",
       country: "BR",
@@ -89,7 +89,7 @@ export const TEST_CASES: LessonBriefCase[] = [
   ),
   lesson(
     "pt-carta-de-apresentacao",
-    { made: "tool" },
+    { made: "tool", tool: "shortWriting" },
     {
       chapterTitle: "Procurar emprego",
       country: "BR",
@@ -100,6 +100,52 @@ export const TEST_CASES: LessonBriefCase[] = [
       lessonTitle: "Sua carta de apresentação",
       level: "beginner",
       skills: ["Escrever uma carta de apresentação pra uma vaga"],
+    },
+  ),
+  lesson(
+    "pt-discordar-do-chefe",
+    { lessons: 1, made: "tool", tool: "speak" },
+    {
+      chapterTitle: "Com quem manda",
+      country: "BR",
+      courseTitle: "Conversas difíceis no trabalho",
+      language: "pt",
+      lessonCanDo: "Discordar do chefe numa reunião sem virar briga",
+      lessonDescription: "Dizer que você vê de outro jeito sem virar briga.",
+      lessonTitle: "Discordar do chefe",
+      level: "beginner",
+      skills: ["Discordar em voz alta propondo outro caminho"],
+    },
+  ),
+  lesson(
+    "es-acorde-menor",
+    { lessons: 1, made: "tool", tool: "keyboardFretboard" },
+    {
+      chapterTitle: "Los primeros acordes",
+      country: "MX",
+      courseTitle: "Piano desde cero",
+      language: "es",
+      lessonCanDo: "Convertir un acorde mayor en menor",
+      lessonDescription: "Cómo una sola nota hace que un acorde alegre suene triste.",
+      lessonTitle: "Acorde menor",
+      level: "beginner",
+      skills: ["Formar un acorde menor a partir de uno mayor"],
+    },
+  ),
+  // A drawing that fails leaves this to questions: sorting headlines isn't something a tool does.
+  lesson(
+    "es-correlacion-y-causa",
+    { lessons: 1, made: "drawing", tool: null },
+    {
+      chapterTitle: "Datos y opiniones",
+      country: "MX",
+      courseTitle: "Leer las noticias",
+      language: "es",
+      lessonCanDo: "Reconocer cuándo una noticia confunde coincidencia con causa",
+      lessonDescription: "Que dos cosas pasen juntas no quiere decir que una cause la otra.",
+      lessonTitle: "Correlación y causa",
+      level: "beginner",
+      skills: ["Distinguir una correlación de una causa"],
     },
   ),
   ...KIND_CASES,

@@ -12,12 +12,12 @@ A lesson taught on one drawing: how it's made, kept and sent. How it should feel
 
 `apps/api/src/workflows/lessons/draw-lesson.ts`, one model call per step:
 
-1. **Brief** (`lesson-brief`): the one idea, what's true about it, and whether a drawing can teach it. When it can't, the lesson is planned with screens. A company's lessons, languages, products and data tables are always planned that way (`canBeDrawn`).
+1. **Brief** (`lesson-brief`): the one idea, what's true about it, whether a drawing teaches it, and what the learner would do with their own hands on a tool. When a drawing can't teach it, the lesson is [on that tool](../tool-lessons/README.md). A company's lessons, languages, products and data tables have no brief: their screens are planned one by one (`startsFromBrief`).
 2. **The drawing** (`draw-lesson`): a plan and a small program. One that doesn't work, or where a ruler finds words on top of each other, cut or too small, goes back with what's wrong, twice at most, and a change that makes it worse is dropped.
 3. **The words** (`write-drawn-lesson`), checked against every place of the drawing by `check-drawn-lesson.ts`: what's broken stops the lesson, what's weak goes back once more and never does.
 4. **A last read** (`read-drawn-lesson`) by somebody who knows the subject and sees the drawing, while `crop-endings` looks at the drawing on a ruler: which part shows each ending when it's small, and which part each opening screen is about.
 
-If no drawing or no words come out whole, the same run plans the lesson with screens, so a learner never waits for nothing.
+If no drawing or no words come out whole, the same run teaches the same brief [on a tool](../tool-lessons/README.md), with no new plan, so a learner never waits for nothing.
 
 ## Kinds of lesson
 

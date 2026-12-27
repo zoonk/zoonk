@@ -84,7 +84,7 @@ export function changeWords(lesson: unknown, changes: readonly WordsChange[]): u
 
 export const REPAIR_FORMAT = `Return only one json block, a list of { "find": "text that's in the program exactly once, copied as it is", "replace": "what goes in its place" }.`;
 
-export function toBulletList(lines: readonly string[], most: number): string {
+export function toBulletList(lines: readonly string[], most = lines.length): string {
   return lines
     .slice(0, most)
     .map((line) => `- ${line}`)

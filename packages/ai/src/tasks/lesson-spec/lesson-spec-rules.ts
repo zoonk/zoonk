@@ -1,4 +1,5 @@
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type BriefedLesson, type LESSON_MAKINGS } from "../drawn-lesson/lesson-brief";
 import { type LessonVisualKind } from "./lesson-visuals";
 
 /**
@@ -66,14 +67,16 @@ export type LessonSpec = {
   /** Computed from the screen plan, never written by a model. */
   estimatedMinutes: number;
   /**
-   * What a lesson taught on a drawing starts from, in place of `screens`: whoever draws it decides
-   * those. `needs` is what this lesson does that an ordinary one doesn't.
+   * What a lesson taught on a drawing or on one tool starts from, in place of `screens`: whoever makes
+   * it decides those. `needs` is what this lesson does that an ordinary one doesn't.
    */
-  drawn?: { facts: string[]; goal: string; learner: string; needs?: string[] };
+  brief?: Pick<BriefedLesson, "facts" | "goal" | "learner" | "needs" | "practice"> & {
+    made: (typeof LESSON_MAKINGS)[number];
+  };
 };
 
-/** Watching the cases, trying them and placing the last question's situations. */
-export const DRAWN_LESSON_MINUTES = 5;
+/** Watching the cases, trying them and the last question. */
+export const BRIEFED_LESSON_MINUTES = 5;
 
 /** Screens are a tweet long, so a lesson goes deep in more of them rather than longer ones. */
 export const LESSON_SIZE = {

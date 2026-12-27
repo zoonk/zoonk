@@ -46,20 +46,38 @@ async function readPicture(url: string): Promise<Buffer> {
   return Buffer.from(await response.arrayBuffer());
 }
 
+async function findPictureRows(names: readonly string[]) {
+  const wanted = [...new Set(names.map((name) => pictureName(name)))];
+
+  return db.query.lessonIcons.findMany({
+    columns: { id: true, name: true, url: true },
+    where: { name: { in: wanted }, status: { ne: "failed" } },
+  });
+}
+
+function toIds(names: readonly string[], rows: readonly { id: string; name: string }[]) {
+  const byName = new Map(rows.map(({ id, name }) => [name, id]));
+
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const id = byName.get(pictureName(name));
+      return id ? [[name, id]] : [];
+    }),
+  );
+}
+
+/** `lesson_icons.id` by the name a screen uses, for pictures nobody has to look at yet. */
+export async function findPictureIds(names: readonly string[]): Promise<Record<string, string>> {
+  return names.length === 0 ? {} : toIds(names, await findPictureRows(names));
+}
+
 /**
  * The library's pictures these names stand for. One that another lesson is drawing now has its id and
  * nothing to load yet, and one that couldn't be drawn is left out.
  */
 export async function findPictures(names: readonly string[]): Promise<FoundPictures> {
-  const wanted = [...new Set(names.map((name) => pictureName(name)))];
-
-  const rows = await db.query.lessonIcons.findMany({
-    columns: { id: true, name: true, url: true },
-    where: { name: { in: wanted }, status: { ne: "failed" } },
-  });
-
+  const rows = await findPictureRows(names);
   const drawn = rows.flatMap(({ id, name, url }) => (url ? [{ id, name, url }] : []));
-  const byName = new Map(rows.map(({ id, name }) => [name, id]));
 
   // Read before any page asks, so one that doesn't answer stops the step instead of going missing.
   const read = new Map(
@@ -67,12 +85,7 @@ export async function findPictures(names: readonly string[]): Promise<FoundPictu
   );
 
   return {
-    ids: Object.fromEntries(
-      names.flatMap((name) => {
-        const id = byName.get(pictureName(name));
-        return id ? [[name, id]] : [];
-      }),
-    ),
+    ids: toIds(names, rows),
     load: (name) => Promise.resolve(read.get(pictureName(name)) ?? null),
   };
 }

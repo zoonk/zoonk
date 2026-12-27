@@ -23,7 +23,7 @@ import {
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
-import { loadLessonDrawing } from "../library/drawings/load-lesson-drawing";
+import { loadLessonDrawing, loadScreenIcons } from "../library/drawings/load-lesson-drawing";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { getLearnerSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
@@ -124,6 +124,8 @@ async function toLoadedPlayableLesson(
     loadLessonDrawing(playable),
   ]);
 
+  const icons = drawing ? null : await loadScreenIcons(playable);
+
   return {
     access,
     result: {
@@ -132,6 +134,7 @@ async function toLoadedPlayableLesson(
         canDo: lesson.canDo,
         chapter: lesson.homeChapter,
         ...(drawing && { drawing }),
+        ...(icons && { icons }),
         level: lesson.level,
         skills: lesson.skills.map((item) => item.skill),
         steps,

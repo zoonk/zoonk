@@ -117,7 +117,7 @@ function toTry({
   };
 }
 
-function toExplanation({
+export function toExplanation({
   drawn,
   ideaIndex,
   title,
@@ -127,6 +127,29 @@ function toExplanation({
   title: string;
 }): DrawnScreenToSave {
   return { content: { drawn, text: wordsOfDrawn(drawn), title }, ideaIndex, kind: "explanation" };
+}
+
+/** What it is and what it's for, which every lesson opens with. */
+export function toOpeningScreens({
+  opening,
+  uses,
+}: Pick<DrawnLesson, "opening" | "uses">): DrawnScreenToSave[] {
+  return [
+    {
+      content: {
+        drawn: { kind: "pictures", pictures: opening.picture },
+        text: opening.text,
+        variant: "text",
+      },
+      ideaIndex: null,
+      kind: "hook",
+    },
+    toExplanation({
+      drawn: { kind: "uses", rows: uses.rows, text: uses.text },
+      ideaIndex: 0,
+      title: uses.title,
+    }),
+  ];
 }
 
 function wholePanel({ book }: PackedDrawing): DrawingArea {
@@ -215,20 +238,7 @@ export function toDrawnScreens(input: LessonParts): DrawnScreenToSave[] {
   const last = lesson.ideas.length - 1;
 
   return [
-    {
-      content: {
-        drawn: { kind: "pictures", pictures: lesson.opening.picture },
-        text: lesson.opening.text,
-        variant: "text",
-      },
-      ideaIndex: null,
-      kind: "hook",
-    },
-    toExplanation({
-      drawn: { kind: "uses", rows: lesson.uses.rows, text: lesson.uses.text },
-      ideaIndex: 0,
-      title: lesson.uses.title,
-    }),
+    ...toOpeningScreens(lesson),
     ...lesson.first.map(({ state, text, title }, index) => {
       const look = looks[index];
 

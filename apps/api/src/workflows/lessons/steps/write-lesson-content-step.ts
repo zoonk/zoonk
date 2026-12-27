@@ -40,6 +40,8 @@ export type LessonWriteOutcome =
       check: LessonCheckPlan | null;
       imageScope: ImageScope;
       isLanguage: boolean;
+      /** Its screens and its map were saved with their ideas and icons, so only pictures are left. */
+      isMarked?: true;
       status: "published";
     }
   | { redraft: boolean; status: "heldBack" }

@@ -43,7 +43,8 @@ const drawnTrySchema = z.object({
   works: triedSchema,
 });
 
-const examQuestionSchema = z.object({
+/** A situation, what's asked about it and its answers, one of them right. */
+export const examQuestionSchema = z.object({
   answers: z
     .array(z.object({ right: z.boolean(), text: z.string(), why: z.string() }))
     .min(2)
@@ -79,13 +80,35 @@ const questionSchema = z.object({
   text: z.string().default(""),
 });
 
-/** What the writer returns: a whole lesson's words, each tied to the drawing's own states. */
-export const drawnLessonSchema = z.object({
-  cases: z.array(drawnCaseSchema).min(2),
-  first: z.array(z.object({ state: stateSchema, text: z.string(), title: z.string() })).default([]),
+/** What a lesson says before anything is shown, whatever it's taught on. */
+export const lessonStartShape = {
   ideas: z
     .array(z.object({ about: z.string(), icon: z.string(), label: z.string(), text: z.string() }))
     .min(3),
+  opening: z.object({
+    picture: z.array(z.object({ icon: z.string(), label: z.string() })).min(2),
+    text: z.string(),
+  }),
+  title: z.string(),
+  uses: z.object({
+    rows: z.array(z.object({ does: z.string(), icon: z.string(), name: z.string() })).min(2),
+    text: z.string(),
+    title: z.string(),
+  }),
+};
+
+/** The last screens of a lesson for an exam, whatever it's taught on. */
+export const examEndShape = {
+  questions: z.array(examQuestionSchema).optional(),
+  written: z.array(writtenQuestionSchema).optional(),
+};
+
+/** What the writer returns: a whole lesson's words, each tied to the drawing's own states. */
+export const drawnLessonSchema = z.object({
+  ...lessonStartShape,
+  ...examEndShape,
+  cases: z.array(drawnCaseSchema).min(2),
+  first: z.array(z.object({ state: stateSchema, text: z.string(), title: z.string() })).default([]),
   map: z.object({
     names: z
       .array(
@@ -99,20 +122,8 @@ export const drawnLessonSchema = z.object({
       .min(1),
     what: z.string(),
   }),
-  opening: z.object({
-    picture: z.array(z.object({ icon: z.string(), label: z.string() })).min(2),
-    text: z.string(),
-  }),
   practice: z.array(drawnTrySchema).default([]),
   question: questionSchema.optional(),
-  questions: z.array(examQuestionSchema).optional(),
-  title: z.string(),
-  uses: z.object({
-    rows: z.array(z.object({ does: z.string(), icon: z.string(), name: z.string() })).min(2),
-    text: z.string(),
-    title: z.string(),
-  }),
-  written: z.array(writtenQuestionSchema).optional(),
 });
 
 export type DrawnLesson = z.infer<typeof drawnLessonSchema>;

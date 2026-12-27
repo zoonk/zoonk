@@ -99,13 +99,14 @@ function ScreenBody({
   screen: SnapshotScreen;
   snapshot: ScreenSnapshot;
 }) {
-  const drawn = readDrawnScreen(screen);
+  const drawingId = drawingOfScreens(snapshot.screens);
+  const drawn = drawingId === null ? null : readDrawnScreen(screen);
 
   return (
     <div className={cn("flex flex-col gap-3 text-sm leading-6", className)}>
       {drawn ? (
         <DrawnScreen
-          drawing={context.drawings.get(drawingOfScreens(snapshot.screens) ?? "")}
+          drawing={context.drawings.get(drawingId ?? "")}
           lang={context.lang}
           screen={drawn}
         />

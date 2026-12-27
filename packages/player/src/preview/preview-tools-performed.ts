@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Preview content is literal lesson data. */
 import { type PreviewTool, choice, explained } from "./preview-tool";
 
 /** What the learner plays, says, writes or draws themselves. */
