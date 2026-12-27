@@ -6,8 +6,6 @@ struct TestCard<Beside: View>: View {
   let days: String
   let title: String
   let about: Text
-  /// How far it is, from 0 to 1.
-  var share: Double?
   let action: Text
   let page: URL
   /// Beside its days.
@@ -26,8 +24,6 @@ struct TestCard<Beside: View>: View {
       }
       Text(verbatim: title).typeStyle(.heroTitle)
       about.typeStyle(.body).foregroundStyle(.mutedForeground)
-      // The words above say the same.
-      if let share { Meter(value: share).accessibilityHidden(true) }
       WebPageButton(words: action, page: page)
         .buttonStyle(.mainAction)
         .controlSize(.large)

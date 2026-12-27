@@ -83,15 +83,16 @@ private fun AdultDay(
     val scope = rememberCoroutineScope()
     val worksHere = who.schools.any { it.roles.isNotEmpty() }
     val hasFamily = who.schools.any { it.isFamily }
-    val followsTownTests = who.schools.any { it.kind == WhoAmIOutputSchoolsInner.Kind.NETWORK && "rounds" in it.areas }
-    val town = if (followsTownTests) store.town.collectShown().value else null
+    val hasTown =
+        who.schools.any { it.kind == WhoAmIOutputSchoolsInner.Kind.NETWORK && ("classes" in it.areas || "rounds" in it.areas) }
+    val town = if (hasTown) store.town.collectShown().value else null
     // An empty day says so only once the town's own is empty too.
-    val hasMore = town != null && (town as? LoadState.Loaded)?.value?.tests?.isEmpty() != true
-    val beside = listOfNotNull(store.town.takeIf { followsTownTests }, store.family.takeIf { hasFamily })
+    val hasMore = town != null && (town as? LoadState.Loaded)?.value?.run { schools.isEmpty() && tests.isEmpty() } != true
+    val beside = listOfNotNull(store.town.takeIf { hasTown }, store.family.takeIf { hasFamily })
     val ownDay: @Composable (ListTodayOutput) -> Unit = {
         TeacherDay(it, onPhone, isOffline, howItWent, navigator, hasMore)
         when (town) {
-            is LoadState.Loaded -> TownDay(town.value)
+            is LoadState.Loaded -> TownDay(town.value, navigator)
             is LoadState.Failed -> DidNotLoad(onRetry = { scope.launch { store.town.refresh() } })
             else -> Unit
         }
