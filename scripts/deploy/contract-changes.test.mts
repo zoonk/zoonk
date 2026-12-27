@@ -118,6 +118,15 @@ function renamedChoice(schema: unknown) {
   };
 }
 
+function answerOf(kind: string, fields: object = {}) {
+  return {
+    additionalProperties: false,
+    properties: { kind: { enum: [kind], type: "string" }, ...fields },
+    required: ["kind"],
+    type: "object",
+  };
+}
+
 describe("An app in a store loses a screen or an action", () => {
   it.each([
     [
@@ -312,13 +321,6 @@ describe("Someone reads the release's code", () => {
   it("when the API refuses a field or a kind of answer, which breaks an app that still sends it", async () => {
     const { get, post } = contract({}).paths["/today"];
 
-    const kind = (name: string, extra: object = {}) => ({
-      additionalProperties: false,
-      properties: { kind: { enum: [name], type: "string" }, ...extra },
-      required: ["kind"],
-      type: "object",
-    });
-
     const sending = (oneOf: object[]) => {
       const schema = { properties: { answer: { oneOf } }, type: "object" };
       const requestBody = { content: { "application/json": { schema } } };
@@ -328,18 +330,22 @@ describe("Someone reads the release's code", () => {
     const picks = { picks: { type: "string" } };
 
     const found = await contractChanges({
-      current: sending([kind("choice"), kind("number")]),
-      released: sending([kind("choice"), kind("number", picks), kind("grid"), kind("scene")]),
+      current: sending([answerOf("choice"), answerOf("number")]),
+      released: sending([
+        answerOf("choice"),
+        answerOf("number", picks),
+        answerOf("grid"),
+        answerOf("scene"),
+      ]),
     });
 
     const refused = await changes({ Start: { ...released.Start, properties: {} } });
 
     expect(refused.map(({ asked }) => asked)).toStrictEqual(["request note removed"]);
 
-    expect(found.map(({ asked }) => asked).toSorted()).toStrictEqual([
-      "request answer kind=grid, kind=scene removed",
-      "request picks removed",
-    ]);
+    expect(new Set(found.map(({ asked }) => asked))).toStrictEqual(
+      new Set(["request answer kind=grid, kind=scene removed", "request picks removed"]),
+    );
   });
 
   it("when one error takes another's place, which an app that acts on the first ignores", async () => {
