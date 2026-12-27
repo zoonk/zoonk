@@ -90,7 +90,9 @@ private struct TownSchools: View {
             if group == nil {
               Text(
                 "All", tableName: "Today",
-                comment: "[town-schools-filter] Every school of a town, beside only those that need its office.")
+                comment:
+                  "[town-schools-filter] Every school of a town, beside only those that need its office."
+              )
               Text(schools.count, format: .number)
             } else {
               Text(
