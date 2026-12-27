@@ -1615,7 +1615,7 @@ msgstr "Sua escola vê quem mudou os registros de um aluno e quem abriu as parte
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "FAQsFf"
 msgid "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. Children log in with a class code, a printed card or pictures. Older students can use an email, if their school writes it down for them."
-msgstr "Não, mas podem usar. As aulas abrem no celular do aluno ou em um computador ou tablet da escola. As crianças entram com o código da turma, um cartão impresso ou imagens. Alunos mais velhos podem usar um e-mail, se a escola cadastrar o endereço."
+msgstr "Não, mas pode usar. As aulas abrem no celular do aluno ou em um computador ou tablet da escola. As crianças entram com o código da turma, um cartão impresso ou imagens. Alunos mais velhos podem usar um e-mail, se a escola cadastrar o endereço."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0NOKVS"

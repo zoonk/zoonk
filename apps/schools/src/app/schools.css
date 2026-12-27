@@ -33,20 +33,14 @@
     margin-top: 28px;
   }
 
-  & .st-price {
-    --price: calc(88 * var(--u));
+  /* Side by side, one digit less never makes a price look bigger. */
+  & .st-price,
+  & .st-price[data-long] {
+    --price: calc(58 * var(--u));
     margin-top: calc(20 * var(--u));
 
-    &[data-long] {
-      --price: calc(58 * var(--u));
-    }
-
     @media (width < 64rem) {
-      --price: 76px;
-
-      &[data-long] {
-        --price: 52px;
-      }
+      --price: 52px;
     }
   }
 
