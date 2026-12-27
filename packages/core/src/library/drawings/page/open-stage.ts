@@ -1,55 +1,18 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { type Browser, type Page, type Route } from "playwright-core";
+import { type Browser, type Page } from "playwright-core";
 import { launchBrowser } from "./launch-browser";
 import { loadPageScripts } from "./load-scripts";
 import { type FlatPicture } from "./scripts/flat-picture";
 import { type Finding } from "./scripts/measure";
 import { type Point } from "./scripts/svg-path";
-import { stylesFor } from "./stylesheet";
+import { type Layout, type LoadPicture, PANEL, type Shown, layOut, serve } from "./sheet";
 
-/** The room a lesson gives its drawing on a phone. */
-export const PANEL = { height: 230, width: 329 } as const;
-
-const CORE_DIR = join(process.cwd(), "../../packages/core/src");
-const ORIGIN = "https://drawing.invalid";
-const EDGE = 12;
-const VIEW_HEIGHT = 900;
 const MOST_PAGE_HEIGHT = 16_000;
 const FLAT_COLUMNS = 6;
+const ONE_COLUMN = { columns: 1 };
 
-/** Geist first, as in the app, then a font for each script it doesn't draw. */
-const FONTS = [
-  { family: "Geist", file: "images/fonts/Geist-Variable.ttf", weight: "100 900" },
-  {
-    family: "Geist Mono",
-    file: "library/drawings/page/fonts/geist-mono-latin.woff2",
-    weight: "100 900",
-  },
-  { family: "Noto Sans", file: "images/fonts/NotoSans-650.ttf", weight: "100 900" },
-  { family: "Noto Sans CJK", file: "images/fonts/NotoSansCJK-650.otf", weight: "100 900" },
-  { family: "Noto Sans Math", file: "images/fonts/NotoSansMath-Regular.ttf", weight: "100 900" },
-] as const;
-
-const FONT_STYLES = `${FONTS.map(
-  ({ family, weight }, index) =>
-    `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url("${ORIGIN}/font/${String(index)}"); }`,
-).join("\n")}
-body { font-family: Geist, "Noto Sans", "Noto Sans CJK", "Noto Sans Math"; margin: 0; }
-#sheet { align-items: start; display: grid; gap: 12px; padding: 12px; }
-figure { box-sizing: border-box; margin: 0; padding: ${String(EDGE)}px; }
-figure > div { margin: -${String(EDGE)}px; padding: ${String(EDGE)}px; }
-figcaption { padding-top: 16px; }
-[data-ring] { border-radius: 10px; outline: 3px solid var(--viz-accent); outline-offset: 3px; }`;
-
-/** One picture on a sheet, what it's called, and what gets a ring because it can be touched. */
-export type Shown = { label?: string; markup: string; touched?: readonly string[] };
-
-type Layout = { columns: number; scale?: number; scheme?: "dark" | "light"; width?: number };
-
-/** The bytes of a picture by its name, or null when there's none. */
-export type LoadPicture = (name: string) => Promise<Buffer | null>;
+/** The largest drawings take a few seconds here, and a server is slower. */
+const LIMIT_MS = 60_000;
 
 export type Stage = {
   /** Every picture as plain shapes, by day and by night. */
@@ -64,85 +27,24 @@ export type Stage = {
 
 type PageCall = "flattenPage" | "hintsOfPage" | "measurePage" | "middlesOf";
 
-async function serve(route: Route, loadPicture: LoadPicture): Promise<void> {
-  const { origin, pathname } = new URL(route.request().url());
-  const [, kind = "", name = ""] = pathname.split("/").map((part) => decodeURIComponent(part));
+function toItems(markups: readonly string[]): Shown[] {
+  return markups.map((markup) => ({ markup }));
+}
 
-  if (origin !== ORIGIN) {
-    await route.abort();
-    return;
+/** A page stuck in a loop answers nothing, not even a close, so its browser goes with it. */
+async function withinLimit<T>(browser: Browser, work: () => Promise<T>): Promise<T> {
+  const late = Promise.withResolvers<never>();
+
+  const timer = setTimeout(() => {
+    late.reject(new Error(`A drawing's page took more than ${String(LIMIT_MS / 1000)} seconds`));
+    void browser.close();
+  }, LIMIT_MS);
+
+  try {
+    return await Promise.race([work(), late.promise]);
+  } finally {
+    clearTimeout(timer);
   }
-
-  const font = kind === "font" ? FONTS[Number(name)] : undefined;
-  const body = font ? await readFile(join(CORE_DIR, font.file)) : await loadPicture(name);
-
-  await (body
-    ? route.fulfill({ body, headers: { "access-control-allow-origin": "*" } })
-    : route.fulfill({ status: 404 }));
-}
-
-/** The app's pictures get their address here, so a program can't name one of its own. */
-function withPictures(markup: string): string {
-  return markup.replaceAll(
-    /<(?<tag>img|image)(?<rest>[^>]*) data-icon="(?<name>[^"]*)"/gu,
-    (_, tag: string, rest: string, name: string) =>
-      `<${tag}${rest} ${tag === "img" ? "src" : "href"}="${ORIGIN}/picture/${encodeURIComponent(name.replaceAll("&amp;", "&"))}" data-icon="${name}"`,
-  );
-}
-
-function sheetOf(items: readonly Shown[], { columns, width = PANEL.width }: Layout): string {
-  const figures = items.map(
-    ({ label, markup }, index) =>
-      `<figure><div class="bg-muted/50 rounded-2xl"><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(markup)}</div></div>${label ? `<figcaption class="text-muted-foreground text-xs">${label}</figcaption>` : ""}</figure>`,
-  );
-
-  return `<div id="sheet" style="grid-template-columns:repeat(${String(columns)},${String(width + EDGE * 2)}px)">${figures.join("")}</div>`;
-}
-
-async function layOut({
-  items,
-  layout,
-  page,
-}: {
-  items: readonly Shown[];
-  layout: Layout;
-  page: Page;
-}): Promise<void> {
-  const { columns, scheme = "light", width = PANEL.width } = layout;
-  const styles = await stylesFor(items.map(({ markup }) => markup));
-
-  await page.setViewportSize({ height: VIEW_HEIGHT, width: columns * (width + EDGE * 3) + 16 });
-
-  await page.setContent(
-    `<!doctype html><html class="${scheme}" style="color-scheme:${scheme}"><head><style>${styles}</style><style>${FONT_STYLES}</style></head><body class="bg-background text-foreground">${sheetOf(items, layout)}</body></html>`,
-    { waitUntil: "load" },
-  );
-
-  await page.evaluate(
-    async (touched) => {
-      for (const [index, ids] of touched.entries()) {
-        for (const id of ids) {
-          document
-            .querySelector(`[data-picture="${String(index)}"] [id="${CSS.escape(id)}"]`)
-            ?.setAttribute("data-ring", "");
-        }
-      }
-
-      const pictures = [
-        ...document.querySelectorAll<Element & { decode: () => Promise<void> }>("[data-icon]"),
-      ];
-
-      await Promise.all([
-        document.fonts.ready,
-        ...pictures.map((picture) =>
-          picture.decode().catch(() => {
-            picture.setAttribute("data-missing", "");
-          }),
-        ),
-      ]);
-    },
-    items.map(({ touched = [] }) => [...touched]),
-  );
 }
 
 function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
@@ -172,8 +74,13 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
   let line: Promise<unknown> = Promise.resolve();
 
   const inLine = <T>(work: () => Promise<T>): Promise<T> => {
-    const mine = line.then(work);
-    line = mine.catch(() => null);
+    const mine = line.then(() => withinLimit(browser, work));
+
+    line = mine.then(
+      () => null,
+      () => null,
+    );
+
     return mine;
   };
 
@@ -206,21 +113,18 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
     return page.evaluate<T>(`drawingPage.${name}(${JSON.stringify(argument) ?? ""})`);
   };
 
-  const oneColumn = { columns: 1 };
-  const toItems = (markups: readonly string[]) => markups.map((markup) => ({ markup }));
+  const flattenIn = (scheme: "dark" | "light", markups: readonly string[]) =>
+    call<FlatPicture[]>({
+      items: toItems(markups),
+      layout: { columns: FLAT_COLUMNS, scheme },
+      name: "flattenPage",
+    });
 
   return {
     flatten: (markups) =>
       inLine(async () => {
-        const side = (scheme: "dark" | "light") =>
-          call<FlatPicture[]>({
-            items: toItems(markups),
-            layout: { columns: FLAT_COLUMNS, scheme },
-            name: "flattenPage",
-          });
-
-        const day = await side("light");
-        const night = await side("dark");
+        const day = await flattenIn("light", markups);
+        const night = await flattenIn("dark", markups);
 
         return day.flatMap((one, index) => {
           const other = night[index];
@@ -231,7 +135,7 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
       inLine(async () => {
         const found = await call<Finding[]>({
           items: toItems(markups),
-          layout: oneColumn,
+          layout: ONE_COLUMN,
           name: "hintsOfPage",
           tall: true,
         });
@@ -248,7 +152,7 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
         const found = await call<Finding[]>({
           argument: PANEL,
           items: toItems(markups),
-          layout: oneColumn,
+          layout: ONE_COLUMN,
           name: "measurePage",
         });
 
@@ -259,7 +163,7 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
         call<(Point | null)[]>({
           argument: id,
           items: toItems(markups),
-          layout: oneColumn,
+          layout: ONE_COLUMN,
           name: "middlesOf",
         }),
       ),

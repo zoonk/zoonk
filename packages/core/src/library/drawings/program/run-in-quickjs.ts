@@ -2,7 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type * as QuickJsModule from "quickjs-wasi";
+import { type QuickJS } from "quickjs-wasi";
 
 const MEMORY_BYTES = 201_326_592;
 
@@ -11,17 +11,23 @@ type QuickJsRun =
   | { message: string; stack: string; status: "failed" }
   | { status: "timeout" };
 
+type EngineModule = { QuickJS: typeof QuickJS };
+
+function importEngine(entry: string): Promise<EngineModule> {
+  return import(/* turbopackIgnore: true */ pathToFileURL(entry).href);
+}
+
 /** Resolved through Node's own loader, because bundlers replace an imported `require.resolve`. */
 async function loadQuickJs() {
   const { createRequire } = process.getBuiltinModule("node:module");
   const entry = createRequire(import.meta.url).resolve("quickjs-wasi");
 
-  const [{ QuickJS }, bytes] = await Promise.all([
-    import(/* turbopackIgnore: true */ pathToFileURL(entry).href) as Promise<typeof QuickJsModule>,
+  const [engine, bytes] = await Promise.all([
+    importEngine(entry),
     readFile(join(dirname(dirname(entry)), "quickjs.wasm")),
   ]);
 
-  return { QuickJS, wasm: await WebAssembly.compile(bytes) };
+  return { ...engine, wasm: await WebAssembly.compile(bytes) };
 }
 
 let loaded: ReturnType<typeof loadQuickJs> | null = null;
@@ -40,10 +46,10 @@ export async function runInQuickJs({
   sources: readonly { code: string; name: string }[];
 }): Promise<QuickJsRun> {
   loaded ??= loadQuickJs();
-  const { QuickJS, wasm } = await loaded;
+  const { QuickJS: Engine, wasm } = await loaded;
   const deadline = Date.now() + limitMs;
 
-  const engine = await QuickJS.create({
+  const engine = await Engine.create({
     interruptHandler: () => Date.now() > deadline,
     memoryLimit: MEMORY_BYTES,
     wasm,

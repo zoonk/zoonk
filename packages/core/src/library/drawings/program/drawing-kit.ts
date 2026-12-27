@@ -1,52 +1,20 @@
-/** What a program may write down. Anything else it draws with is refused, so no page ever runs or loads what it says. */
-const TAGS = [
-  "b",
-  "br",
-  "circle",
-  "clipPath",
-  "defs",
-  "div",
-  "ellipse",
-  "g",
-  "hr",
-  "i",
-  "image",
-  "img",
-  "li",
-  "line",
-  "ol",
-  "p",
-  "path",
-  "polygon",
-  "polyline",
-  "rect",
-  "span",
-  "strong",
-  "sub",
-  "sup",
-  "svg",
-  "table",
-  "tbody",
-  "td",
-  "text",
-  "th",
-  "thead",
-  "title",
-  "tr",
-  "tspan",
-  "ul",
-];
-
-const LIMITS = { film: 60, pictures: 2000, places: 400 } as const;
+/** The most a drawing can be. `markup` and `picture` count letters. */
+export const DRAWING_LIMITS = {
+  film: 60,
+  markup: 10_000_000,
+  picture: 100_000,
+  pictures: 2000,
+  places: 400,
+} as const;
 
 /**
  * Runs inside QuickJS, which reaches no file, network or page. A drawing's program calls
  * `tool({...})`; `record` then plays every move there is and writes down each picture as markup,
- * which a browser lays out with the app's own styles.
+ * which a browser lays out with the app's own styles. The program can change all of this, so it only
+ * helps: `recordDrawing` checks what comes out, limits included.
  */
 export const DRAWING_KIT = String.raw`"use strict";
-var LIMITS = ${JSON.stringify(LIMITS)};
-var TAGS = new Set(${JSON.stringify(TAGS)});
+var LIMITS = ${JSON.stringify(DRAWING_LIMITS)};
 var made = null;
 var problems = [];
 var icons = new Set();
@@ -65,7 +33,6 @@ var escaped = (value) => String(value).replace(/[&<>"]/g, (letter) => NAMED[lett
 var KEPT_NAMES = new Set(["viewBox", "preserveAspectRatio", "clipPathUnits", "pathLength", "textLength", "lengthAdjust"]);
 var VOID_TAGS = new Set(["br", "hr", "img"]);
 var UNITLESS = new Set(["opacity", "zIndex", "flex", "flexGrow", "flexShrink", "fontWeight", "lineHeight", "order", "gridRow", "gridColumn", "gridRowStart", "gridColumnStart", "scale", "strokeWidth", "strokeDashoffset", "strokeOpacity", "fillOpacity", "aspectRatio"]);
-var LOADS = /url\s*\(|expression\s*\(|@import|javascript:/i;
 var dashed = (name) => name.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase());
 var isNothing = (value) => value === undefined || value === null || value === false;
 
@@ -88,10 +55,9 @@ function inside(value) {
 var Fragment = ({ children }) => new Markup(inside(children));
 
 function attribute(tag, name, value) {
-  if (["children", "key", "ref", "href", "src", "srcSet", "srcset", "xlinkHref", "xlink:href", "dangerouslySetInnerHTML"].includes(name) || isNothing(value) || typeof value === "function" || /^on/i.test(name)) return "";
+  if (["children", "key", "ref"].includes(name) || isNothing(value) || typeof value === "function") return "";
   if (typeof value === "number" && !Number.isFinite(value)) note("<" + tag + "> has " + name + " = " + value);
   const text = name === "style" ? styleText(value) : typeof value === "number" ? Math.round(value * 100) / 100 : value === true ? "" : value;
-  if (LOADS.test(String(text))) { note("<" + tag + "> loads something in " + name + ": draw it, or use a picture by its name"); return ""; }
   const as = name === "className" ? "class" : KEPT_NAMES.has(name) || name.includes("-") ? name : dashed(name);
   return " " + as + '="' + escaped(text) + '"';
 }
@@ -100,7 +66,6 @@ var h = (type, props, ...children) => {
   const all = Object.assign({}, props || {});
   if (children.length) all.children = children.length === 1 ? children[0] : children;
   if (typeof type === "function") return new Markup(inside(type(all)));
-  if (!TAGS.has(type)) { note("there's no <" + type + "> here"); return new Markup(""); }
   const open = "<" + type + Object.entries(all).map(([name, value]) => attribute(type, name, value)).join("") + ">";
   return new Markup(VOID_TAGS.has(type) ? open : open + inside(all.children) + "</" + type + ">");
 };
@@ -175,7 +140,7 @@ function record(from) {
     if (!seen.has(text)) {
       seen.set(text, pictures.length);
       pictures.push(text);
-      if (pictures.length > LIMITS.pictures) throw new Error("more than " + LIMITS.pictures + " pictures");
+      if (pictures.length > LIMITS.pictures) throw new Error("too many pictures");
     }
     return seen.get(text);
   };
@@ -183,7 +148,6 @@ function record(from) {
   const play = (state, where) => {
     const film = attempt(where, "the film", null, () => made.act.film(copied(state)));
     if (!Array.isArray(film) || !film.length) { note(where + ": the film is empty"); return { end: state, film: [] }; }
-    if (film.length > LIMITS.film) note(where + ": the film has " + film.length + " pictures, the most is " + LIMITS.film);
     let end = state;
     const frames = film.map(({ ease, ms, sound, ...changed }, index) => {
       end = Object.assign({}, end, changed);
@@ -226,7 +190,7 @@ function record(from) {
     let line = [made.start, ...[...listOf(made.cases), ...listOf(made.tries), ...from].map((state) => Object.assign({}, made.start, state))];
     while (line.length) {
       line = line.flatMap(visit);
-      if (Object.keys(places).length > LIMITS.places) { note("more than " + LIMITS.places + " places to be: make it smaller"); break; }
+      if (Object.keys(places).length > LIMITS.places) break;
     }
   } catch (error) { note(String(error.message)); }
 

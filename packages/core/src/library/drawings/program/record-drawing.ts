@@ -1,12 +1,15 @@
 import "server-only";
+import { parseJsonOrNull } from "@zoonk/utils/json";
 import { transform } from "sucrase";
 import { z } from "zod";
 import { DRAWING_SOUNDS } from "../drawing-contract";
-import { DRAWING_KIT } from "./drawing-kit";
+import { DRAWING_KIT, DRAWING_LIMITS } from "./drawing-kit";
+import { findForbidden } from "./find-forbidden";
 import { runInQuickJs } from "./run-in-quickjs";
 
 const LIMIT_MS = 6000;
 const SHOWN_LINE = 140;
+const MOST_FORBIDDEN = 20;
 
 export type DrawingState = Record<string, boolean | number | string>;
 
@@ -20,15 +23,23 @@ const recordedMoveSchema = z.object({
   to: z.string().optional(),
 });
 
+/** A sound no app plays is left out. */
+const soundSchema = z
+  .string()
+  .transform((name) => DRAWING_SOUNDS.find((sound) => sound === name))
+  .optional();
+
 const recordedPlaceSchema = z.object({
-  film: z.array(
-    z.object({
-      ms: z.number(),
-      picture: pictureIndexSchema,
-      sound: z.enum(DRAWING_SOUNDS).optional().catch(undefined),
-      steady: z.boolean().optional(),
-    }),
-  ),
+  film: z
+    .array(
+      z.object({
+        ms: z.number(),
+        picture: pictureIndexSchema,
+        sound: soundSchema,
+        steady: z.boolean().optional(),
+      }),
+    )
+    .max(DRAWING_LIMITS.film, `has more than ${String(DRAWING_LIMITS.film)} pictures`),
   label: z.string(),
   moves: z.array(recordedMoveSchema),
   picture: pictureIndexSchema,
@@ -40,9 +51,23 @@ const recordedSchema = z.object({
   action: z.string().nullable(),
   cases: z.array(stateSchema),
   icons: z.array(z.string()),
-  pictures: z.array(z.string()),
+  pictures: z
+    .array(z.string().max(DRAWING_LIMITS.picture, "is too much markup for one picture"))
+    .max(
+      DRAWING_LIMITS.pictures,
+      `has more than ${String(DRAWING_LIMITS.pictures)}: make it smaller`,
+    )
+    .refine(
+      (pictures) => pictures.reduce((sum, { length }) => sum + length, 0) <= DRAWING_LIMITS.markup,
+      "is too much markup: make it smaller",
+    ),
   /** By the state's own key (`stateKey`). */
-  places: z.record(z.string(), recordedPlaceSchema),
+  places: z
+    .record(z.string(), recordedPlaceSchema)
+    .refine(
+      (places) => Object.keys(places).length <= DRAWING_LIMITS.places,
+      `has more than ${String(DRAWING_LIMITS.places)} to be at: make it smaller`,
+    ),
   problems: z.array(z.string()),
   start: stateSchema,
   tries: z.array(stateSchema),
@@ -71,14 +96,14 @@ export function lastPicture(place: RecordedPlace): number | null {
   return place.film.at(-1)?.picture ?? place.picture;
 }
 
-function failed(problem: string): RecordedDrawing {
+function failed(...problems: readonly string[]): RecordedDrawing {
   return {
     action: null,
     cases: [],
     icons: [],
     pictures: [],
     places: {},
-    problems: [problem],
+    problems: [...problems],
     start: {},
     tries: [],
     wanted: {},
@@ -158,14 +183,21 @@ export async function recordDrawing(
     );
   }
 
-  const recorded = recordedSchema.safeParse(JSON.parse(run.value));
+  const recorded = recordedSchema.safeParse(parseJsonOrNull(run.value));
 
-  return recorded.success
-    ? { ...recorded.data, problems: withLines(recorded.data.problems, code) }
-    : failed(
-        `the tool isn't as asked: ${recorded.error.issues
-          .slice(0, 3)
-          .map((issue) => `${issue.path.map(String).join(".")} ${issue.message}`)
-          .join("; ")}`,
-      );
+  if (!recorded.success) {
+    const issues = recorded.error.issues
+      .slice(0, 3)
+      .map(({ message, path }) => `${path.map(String).join(".")} ${message}`);
+
+    return failed(`the tool isn't as asked: ${issues.join("; ")}`);
+  }
+
+  const problems = withLines(recorded.data.problems, code);
+  const forbidden = new Set(recorded.data.pictures.flatMap((markup) => findForbidden(markup)));
+
+  // Without its pictures, so none of them can reach a page.
+  return forbidden.size > 0
+    ? failed(...[...forbidden].slice(0, MOST_FORBIDDEN), ...problems)
+    : { ...recorded.data, problems };
 }

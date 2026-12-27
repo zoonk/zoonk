@@ -55,7 +55,9 @@ function classesIn(markup: string): string[] {
 /** The styles of every class these pictures use. */
 export async function stylesFor(markups: readonly string[]): Promise<string> {
   compiled ??= compile(SOURCE, { base: UI_STYLES_DIR, loadStylesheet });
-  const { build } = await compiled;
+  const styles = await compiled;
 
-  return build([...new Set([...PAGE_CLASSES, ...markups.flatMap((markup) => classesIn(markup))])]);
+  return styles.build([
+    ...new Set([...PAGE_CLASSES, ...markups.flatMap((markup) => classesIn(markup))]),
+  ]);
 }
