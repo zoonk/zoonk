@@ -163,7 +163,7 @@ export function PlayableTides() {
   const [last, setLast] = useState(UNTRIED);
   const [isPulling, setIsPulling] = useState(false);
 
-  const isStill = last.place === STILL_PLACE;
+  const canReplay = last.place !== STILL_PLACE && !isPulling;
   const { ask, line, word } = useTidesTelling(isPulling ? STILL_PLACE : last.place);
 
   const pull = () => {
@@ -201,25 +201,27 @@ export function PlayableTides() {
           {ask && <p className="st-playable-ask">{ask}</p>}
         </div>
         <button
-          className={isStill || isPulling ? "st-button" : "st-button st-button-ghost"}
+          aria-label={
+            canReplay
+              ? t({
+                  description: "A button that plays a lesson's drawing from its start once more.",
+                  message: "See it again",
+                })
+              : undefined
+          }
+          className={canReplay ? "st-button st-button-ghost st-playable-again" : "st-button"}
           onClick={pull}
           type="button"
         >
-          {isStill || isPulling ? (
+          {canReplay ? (
+            <RotateCcwIcon aria-hidden="true" />
+          ) : (
             <>
               <PlayIcon aria-hidden="true" />
               {t({
                 description:
                   "A button in a lesson on tides: the visitor makes the Moon pull the sea. A verb.",
                 message: "Pull the water",
-              })}
-            </>
-          ) : (
-            <>
-              <RotateCcwIcon aria-hidden="true" />
-              {t({
-                description: "A button that plays a lesson's drawing from its start once more.",
-                message: "See it again",
               })}
             </>
           )}

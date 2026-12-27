@@ -490,6 +490,15 @@
   @media (width < 22rem) {
     min-height: 292px;
   }
+
+  & .st-playable-again {
+    width: 52px;
+    padding: 0;
+
+    & svg {
+      margin: 0;
+    }
+  }
 }
 
 .st-playable-word {
