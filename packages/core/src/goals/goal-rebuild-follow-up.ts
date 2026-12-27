@@ -45,6 +45,11 @@ export function getCoveredRebuildTarget(goalId: string): string {
   return getHashedUuid(`rebuildGoalCurriculum:${goalId}`);
 }
 
+/** Where that row moves when its rebuild breaks: later ones before the reveal pay for a build. */
+export function getBrokenRebuildTarget(goalId: string): string {
+  return getHashedUuid(`brokenRebuildGoalCurriculum:${goalId}`);
+}
+
 type RebuildRefusal = "limitReached" | "signUpRequired";
 
 /** What admission's refusal asks of the learner: a guest makes an account, an account waits for a new day. */
@@ -292,9 +297,9 @@ export async function finishGoalRebuild({
             .returning({ id: tables.followUps.id }),
         );
 
-        // A run that broke before its graph gave the learner nothing, so its retry is covered again.
         await tx
-          .delete(tables.usageRecords)
+          .update(tables.usageRecords)
+          .set({ targetId: getBrokenRebuildTarget(goalId) })
           .where(
             matching.usageRecords({
               kind: "assist",

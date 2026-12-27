@@ -203,7 +203,7 @@ export async function requestMindMap(input: MindMapRequestInput): Promise<MindMa
 /**
  * A failed map's request sent again as the learner first sent it: its words and material, read
  * again only if the learner can still read every file, under its first identity, so a map they
- * already paid for is drawn again for nothing. A map that didn't fail answers as it is.
+ * already claimed is drawn again without using another. A map that didn't fail answers as it is.
  */
 export async function retryMindMap({
   clientKey,

@@ -152,6 +152,9 @@ const ACTIVE_GOAL_LIMITS: Record<EntitlementTier, number | null> = {
 
 const GOAL_COST_MICROS = 1_800_000;
 
+/** One more run of work a goal already paid for once, after its last one failed. */
+export const NEW_ATTEMPT_COST_MICROS = { build: 300_000, explanation: 20_000, research: 1_000_000 };
+
 const GENERATED_LESSON_COST_MICROS = 200_000;
 
 const MIND_MAP_COST_MICROS = 15_000;

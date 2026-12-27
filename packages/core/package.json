@@ -350,6 +350,7 @@
     "./follow-ups/follow-up-starter": "./src/follow-ups/follow-up-starter.ts",
     "./goals/admit-goal-rebuild": "./src/goals/admit-goal-rebuild.ts",
     "./goals/audience-contract": "./src/goals/audience-contract.ts",
+    "./goals/claim-new-attempt": "./src/goals/claim-new-attempt.ts",
     "./goals/continue-goal-at-next-level": "./src/goals/continue-goal-at-next-level.ts",
     "./goals/country-catalog": "./src/goals/country-catalog.ts",
     "./goals/country-contract": "./src/goals/country-contract.ts",

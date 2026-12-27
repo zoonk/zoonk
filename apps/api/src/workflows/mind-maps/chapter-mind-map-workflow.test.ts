@@ -158,6 +158,11 @@ describe(chapterMindMapWorkflow, () => {
 
     const forCompany = { chapterId: chapter.id, goalId: goal.id, userId: user.id };
 
+    // An earlier try the learner's own plan paid for, before the company did.
+    await db
+      .insert(tables.usageRecords)
+      .values({ kind: "mindMap", targetId: chapter.id, userId: user.id });
+
     failNextDrawing();
 
     await expect(askAndDraw(forCompany)).rejects.toThrow("down");
