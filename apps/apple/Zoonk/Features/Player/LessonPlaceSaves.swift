@@ -83,7 +83,8 @@ final class LessonPlaceSaves {
     // The server never heard of a place kept without a run, so all of it counts, not only its work.
     let unknown = pending.filter { $0.input.runId == nil && order.contains($0.input.place.stepId) }
       .map(\.input.place)
-    var kept = (local ?? server).map { $0.adding(unknown, order: order) }
+    var kept =
+      (local ?? server).map { $0.adding(unknown, order: order) }
       ?? unknown.last.map { $0.adding(unknown.dropLast(), order: order) }
       ?? (latest?.retry == nil ? nil : latest)
     kept?.retry = [server?.retry, latest?.retry].compactMap { $0 }.max { $0.revision < $1.revision }
@@ -149,7 +150,8 @@ final class LessonPlaceSaves {
         let result = await cache.mutate(invalidating: [.userProgress], wrote: { $0 }) { current in
           guard current == identity else { throw CancellationError() }
           return try await api.updatePlace(
-            id: lessonId, input: .init(place: next.input.place, runId: runId), token: current.bearerToken)
+            id: lessonId, input: .init(place: next.input.place, runId: runId),
+            token: current.bearerToken)
         }
         switch result {
         case .done: pending.removeAll { $0 == next }
