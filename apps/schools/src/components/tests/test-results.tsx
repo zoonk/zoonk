@@ -2,8 +2,6 @@
 
 import { SchoolLink } from "@/components/app/school-link";
 import { getClassWorkPath, getScanPath } from "@/lib/school-paths";
-import { endTestAction } from "@/lib/tests/test-actions";
-import { useChange } from "@/lib/use-change";
 import { type ClassForTest, type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
@@ -32,9 +30,9 @@ import { TestDay } from "./test-day";
 import { TestQuestions } from "./test-questions";
 import { TestSteps, isPileUnread } from "./test-steps";
 import { TestStudents } from "./test-students";
+import { useEndTest } from "./use-end-test";
 import { useTestDays } from "./use-test-days";
 import { useTestLength } from "./use-test-length";
-import { useTestReasons } from "./use-test-reasons";
 
 /** The class's part of all the points, once somebody has some. */
 function getShare({ students }: TestPage): { count: number; share: number } | null {
@@ -88,7 +86,7 @@ function GivenMenu({
   test,
 }: Pick<ResultsProps, "assignmentId" | "classes" | "test">) {
   const t = useExtracted();
-  const { change, pending } = useChange(useTestReasons());
+  const { end, name, pending } = useEndTest(assignmentId);
   const [open, setOpen] = useState<"class" | "day" | "until" | null>(null);
   const close = () => setOpen(null);
   const { mayChange, shown, way } = test;
@@ -116,16 +114,9 @@ function GivenMenu({
           </DropdownMenuItem>
         )}
         {canEnd && (
-          <DropdownMenuItem
-            disabled={pending}
-            onClick={() => change(() => endTestAction({ assignmentId }))}
-          >
+          <DropdownMenuItem disabled={pending} onClick={end}>
             <CircleStopIcon aria-hidden="true" />
-            {t({
-              description:
-                "[button] Closes a test for the class, with what each student said so far.",
-              message: "End the test",
-            })}
+            {name}
           </DropdownMenuItem>
         )}
         {classes.length > 0 && (
