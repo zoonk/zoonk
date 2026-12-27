@@ -118,6 +118,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "mistake-cause": "Names why a mistake happened",
   "mistake-pattern": "Names a pattern in a learner's language mistakes",
   "name-data": "Names the official figures a lesson needs",
+  "own-material": "Notices a goal about material the learner already has",
   "past-questions": "Copies real past exam questions where allowed",
   "pick-company-pages": "Picks the help pages an answer is written from",
   "picture-need": "Decides whether a lesson needs a picture",

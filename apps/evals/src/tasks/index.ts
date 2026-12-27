@@ -113,6 +113,7 @@ import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
+import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
@@ -166,6 +167,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     name: "Goals and plans",
     tasks: [
       understandGoalTask,
+      ownMaterialTask,
       unsafePromptTask,
       brandPageKindTask,
       understandBrandNeedTask,
