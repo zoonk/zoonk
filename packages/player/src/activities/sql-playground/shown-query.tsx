@@ -10,7 +10,7 @@ import { SandboxRunAction } from "../_sandbox/sandbox-run-bar";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { SqlResult } from "./sql-result";
-import { SqlTableViewer } from "./sql-table";
+import { SqlTables } from "./sql-table";
 
 /** A finished query that runs in front of the learner, on the tables it asks. */
 export function ShownQuery({
@@ -36,9 +36,7 @@ export function ShownQuery({
 
   return (
     <ActivityCanvas className="gap-3" labelId={labelId}>
-      {fields.tables.map((table) => (
-        <SqlTableViewer key={table.name} table={table} />
-      ))}
+      <SqlTables tables={fields.tables} />
 
       <ActivityCodeEditor
         aria-label={t("Query")}

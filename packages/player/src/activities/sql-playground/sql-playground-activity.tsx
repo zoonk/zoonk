@@ -34,7 +34,7 @@ import { type ActivityRendererProps } from "../activity-renderer";
 import { ShownQuery } from "./shown-query";
 import { ExpectedSqlResult, SqlResult } from "./sql-result";
 import { sqlSnippets } from "./sql-snippets";
-import { SqlTableViewer } from "./sql-table";
+import { SqlTables } from "./sql-table";
 
 const querySchema = z.string();
 
@@ -253,9 +253,7 @@ function WrittenQuery(props: SqlPlaygroundProps) {
   return (
     <>
       <ActivityCanvas className="gap-3" labelId={labelId}>
-        {fields.tables.map((table) => (
-          <SqlTableViewer key={table.name} table={table} />
-        ))}
+        <SqlTables tables={fields.tables} />
 
         {/* An answer saved before queries were kept has only its rows to show. */}
         <div className="flex flex-col gap-2" hidden={isChecked && !revealed && query === ""}>
