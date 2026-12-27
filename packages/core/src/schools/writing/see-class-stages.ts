@@ -16,7 +16,9 @@ export function getRoundStart(now: Date): Date {
   return new Date(now.getTime() - ROUND_DAYS * MS_PER_DAY);
 }
 
-export const stagePhotoSchema = z.object({ name: z.string(), workId: uuidSchema() });
+export const stagePhotoSchema = z
+  .object({ name: z.string(), workId: uuidSchema() })
+  .meta({ id: "WrittenPage" });
 
 const classStagesSchema = z.object({
   className: z.string(),

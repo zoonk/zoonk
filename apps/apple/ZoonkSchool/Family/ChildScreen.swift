@@ -202,7 +202,7 @@ private struct ChildDetailRows: View {
       let words = SchoolSubject.name(writing.about.additionalProperties, in: child.languages)
 
       Section {
-        if let photo = writing.photo {
+        if let photo = writing.photo?.value1 {
           StagePhoto(name: photo.name, workID: photo.workId)
             .listBlock()
         }

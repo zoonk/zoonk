@@ -38,7 +38,7 @@ struct WritingRoadView: View {
           .typeStyle(.rowTitle)
           .listBlock()
 
-        if let photo = open.photo {
+        if let photo = open.photo?.value1 {
           StagePhoto(name: photo.name, workID: photo.workId)
             .listBlock()
         }
