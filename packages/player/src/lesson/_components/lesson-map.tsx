@@ -161,7 +161,11 @@ function MindMap({
           style={{ "--map-row": 1 - first } as CSSPropertiesWithVariables}
         >
           <p className="text-title">{title}</p>
-          {what && <p className="text-muted-foreground mt-1 text-sm leading-snug">{what}</p>}
+          {what && (
+            <p className="text-muted-foreground mx-auto mt-1 max-w-56 text-sm leading-snug">
+              {what}
+            </p>
+          )}
         </div>
 
         <ol className="contents">
