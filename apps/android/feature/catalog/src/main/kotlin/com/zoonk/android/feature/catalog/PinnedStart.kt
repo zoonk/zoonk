@@ -19,21 +19,19 @@ import androidx.compose.ui.layout.LayoutBoundsHolder
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.TaskActions
 
 /** A page's own starts ([pageStart]) and which of them are on screen, inside [viewport], where the page scrolls. */
 @Stable
 internal class PageStarts(
-    met: Boolean = false,
+    areAway: Boolean = false,
 ) {
     val viewport = LayoutBoundsHolder()
     private val onScreen = mutableStateSetOf<Any>()
 
     // Until the page's own start first shows, there's nothing to stand in for.
-    private var met by mutableStateOf(met)
+    private var met by mutableStateOf(areAway)
 
     val areAway: Boolean get() = met && onScreen.isEmpty()
 
@@ -50,7 +48,7 @@ internal class PageStarts(
     }
 
     companion object {
-        val Saver: Saver<PageStarts, Boolean> = Saver(save = { it.met }, restore = { PageStarts(it) })
+        val Saver: Saver<PageStarts, Boolean> = Saver(save = { it.areAway }, restore = { PageStarts(it) })
     }
 }
 
@@ -75,17 +73,16 @@ internal fun Modifier.pageStart(): Modifier {
 @Composable
 internal fun pinnedStart(
     app: AppContainer,
-    navigator: AppNavigator,
     starts: PageStarts,
-    route: AppRoute,
     @StringRes label: Int,
     icon: (@Composable () -> Unit)? = null,
+    onStart: () -> Unit,
 ): (@Composable ColumnScope.() -> Unit)? {
     if (!isVisitor(app) || !starts.areAway) return null
 
     return {
         TaskActions { main ->
-            Button(onClick = { navigator.open(route) }, modifier = main, trailingIcon = icon) { Text(stringResource(label)) }
+            Button(onClick = onStart, modifier = main, trailingIcon = icon) { Text(stringResource(label)) }
         }
     }
 }

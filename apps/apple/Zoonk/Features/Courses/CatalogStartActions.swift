@@ -37,7 +37,6 @@ struct CatalogStartActions: View {
         .buttonSizing(.flexible)
       }
       .controlSize(.large)
-      .pageStart()
 
       if let note {
         note
@@ -72,6 +71,7 @@ struct CatalogStartActions: View {
     } else {
       StartCourseButton(courseID: courseID, chapterID: chapterID)
         .buttonStyle(planStyle)
+        .pageStart()
     }
 
     if let tryLessonID, catalog.lessonStarted(id: tryLessonID).value != true {

@@ -244,7 +244,6 @@ internal fun StartActions(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(
-            Modifier.pageStart(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -270,7 +269,16 @@ internal fun StartActions(
                 }
             }
 
-            val target = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}")
+            val target =
+                Modifier.pageStart().layoutTarget(
+                    if (goal ==
+                        null
+                    ) {
+                        "course-start:$courseId:${chapterId.orEmpty()}"
+                    } else {
+                        "goal:${goal.id}"
+                    },
+                )
             val label = stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course)
             if (secondary) {
                 OutlinedButton(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }

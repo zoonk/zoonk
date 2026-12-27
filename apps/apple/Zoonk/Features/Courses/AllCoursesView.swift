@@ -49,7 +49,8 @@ struct AllCoursesView: View {
     .loads(catalog.courses(category: category), catalog.categoryCounts)
     .pinnedStart {
       Button {
-        router.open(.startGoal())
+        let words = goal.words.trimmingCharacters(in: .whitespacesAndNewlines)
+        router.open(.startGoal(goal: words.isEmpty ? nil : words))
       } label: {
         Text(
           "Build my plan", tableName: "Onboarding",

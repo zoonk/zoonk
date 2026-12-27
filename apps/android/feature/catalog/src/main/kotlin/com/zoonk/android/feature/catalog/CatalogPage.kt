@@ -102,7 +102,13 @@ internal fun <T : Any> CatalogPage(
                 if (shareUrl != null && state is LoadState.Loaded) ShareButton(shareUrl, title)
                 if (report != null && state is LoadState.Loaded) ReportProblemMenu(app, report)
             },
-            bottomBar = pinnedStart(app, navigator, starts, start, R.string.catalog_start_course, ForwardIcon),
+            // Until the page is read, a chapter's start isn't known.
+            bottomBar =
+                if (state is LoadState.Loaded) {
+                    pinnedStart(app, starts, R.string.catalog_start_course, ForwardIcon) { navigator.open(start) }
+                } else {
+                    null
+                },
         ) { padding ->
             PullToRefreshBox(
                 isRefreshing = isRefreshing,

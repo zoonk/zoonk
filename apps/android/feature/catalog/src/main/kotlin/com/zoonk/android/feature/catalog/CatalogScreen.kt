@@ -134,7 +134,10 @@ fun CatalogScreen(
         onBack = { navigator.back() },
         title = { Text(title ?: stringResource(R.string.catalog_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         actions = { VisitorBarLinks(app, navigator, beside = CATALOG_BAR_BESIDE) },
-        bottomBar = pinnedStart(app, navigator, starts, AppRoute.StartGoal(), R.string.goal_box_submit),
+        bottomBar =
+            pinnedStart(app, starts, R.string.goal_box_submit) {
+                navigator.open(AppRoute.StartGoal(goal = goal.text.toString().ifBlank { null }))
+            },
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = isRefreshing,
