@@ -20,6 +20,7 @@ import {
 import { hearMyAnswer, sendAnswerFile } from "../messages/message-tasks";
 import { sendPieceOfVoice } from "../reading/hear-piece";
 import { openRoom, openTestRoom } from "../room/get-room";
+import { openTownTests } from "../rounds/town-tests";
 import { writeToZoonk } from "../schools/ask-zoonk";
 import { whoAmI } from "../schools/who-am-i";
 import { openMyDay } from "../student/get-my-day";
@@ -49,6 +50,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   openReport,
   openRoom,
   openTestRoom,
+  openTownTests,
   proveNewContact,
   readPhotoText,
   seeFamilyDoor,

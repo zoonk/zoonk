@@ -14,7 +14,7 @@ import { canSeeContract } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
-import { getRoundsUnderWay } from "@zoonk/core/schools/rounds/get-round";
+import { getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
@@ -52,9 +52,12 @@ async function readFirstDay(current: CurrentSchool | null) {
 
 /** The tests a town's schools are taking. Whoever leads one school has theirs in Results, beside a full day. */
 async function readTownTests(current: CurrentSchool | null) {
-  return current?.school.kind === "network" && current.areas.rounds
-    ? getRoundsUnderWay(current.school.id)
-    : null;
+  if (current?.school.kind !== "network" || !current.areas.rounds) {
+    return null;
+  }
+
+  const town = await getTownTests(current.school.id);
+  return town.tests.length > 0 ? town : null;
 }
 
 /** Only someone with classes has a week to look at. */

@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { type KeyToCheck, listKeysToCheck } from "./keys-to-check";
 import { listRoundCopies } from "./list-copies";
 import { listRoundRooms } from "./list-rooms";
 import { listClassesOf, readProgress } from "./round-progress";
@@ -11,6 +12,8 @@ import { type RunningRounds, seeRounds } from "./see-rounds";
 export type RoundPage = {
   /** How many classes get it as it is now. */
   classes: number;
+  /** Its grades and subjects with a key a teacher says is wrong. */
+  keysToCheck: KeyToCheck[];
   progress: ReturnType<typeof readProgress> | null;
   round: SeenRound;
   /** The grades and subjects some class has, and how many. */
@@ -77,6 +80,12 @@ export async function getRound(roundId: string): Promise<SchoolAnswer<RoundPage 
   return {
     data: {
       classes: listClassesOf(round, rooms.data).length,
+      keysToCheck: listKeysToCheck({
+        round,
+        wrongTestIds: new Set(
+          own.flatMap(({ roundTestId, saysWrong }) => (saysWrong.length > 0 ? [roundTestId] : [])),
+        ),
+      }),
       progress: isGiven ? readProgress({ copies: own, rooms: rooms.data, round }) : null,
       rooms: countRooms(round, rooms.data.classes),
       round,
@@ -95,24 +104,6 @@ export async function getRoundTest(
   "use cache: private";
 
   return askSchool(seeRoundTest, { roundTestId });
-}
-
-/** What a town's schools are taking now, each with how far it is. Null when there's nothing. */
-export async function getRoundsUnderWay(
-  schoolId: string,
-): Promise<{ pages: RoundPage[]; rounds: RunningRounds } | null> {
-  const answer = await getRunningRounds(schoolId);
-
-  if (answer.status !== "ready" || answer.data.running.length === 0) {
-    return null;
-  }
-
-  const seen = await Promise.all(answer.data.running.map(({ id }) => getRound(id)));
-
-  return {
-    pages: seen.flatMap((one) => (one.status === "ready" && one.data ? [one.data] : [])),
-    rounds: answer.data,
-  };
 }
 
 export async function getRunningRounds(schoolId: string): Promise<SchoolAnswer<RunningRounds>> {

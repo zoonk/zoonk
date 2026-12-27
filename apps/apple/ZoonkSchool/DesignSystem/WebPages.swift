@@ -37,6 +37,7 @@ struct WebPageRow: View {
   let words: Text
   let symbol: String
   var detail: String?
+  var detailStyle = TypeStyle.data
   let page: URL
 
   var body: some View {
@@ -45,7 +46,7 @@ struct WebPageRow: View {
         RowSymbol(symbol)
       } trailing: {
         HStack(spacing: 8) {
-          if let detail { DayDetail(words: detail) }
+          if let detail { DayDetail(words: detail, style: detailStyle) }
           OutsideMark().foregroundStyle(.mutedForeground)
         }
       }

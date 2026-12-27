@@ -10,7 +10,7 @@ import { WrongKeys } from "./wrong-keys";
 /** A key a teacher says is wrong in the test whose results are shown, for its office to look at. */
 export async function RoundKeys({ source }: { source: string }) {
   const answer = isUuid(source) ? await getRound(source) : null;
-  return answer?.status === "ready" && answer.data && <WrongKeys page={answer.data} />;
+  return answer?.status === "ready" && answer.data && <WrongKeys keys={answer.data.keysToCheck} />;
 }
 
 /** From what a grade got in a subject to what it was asked. Nothing for ordinary work. */

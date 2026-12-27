@@ -26,11 +26,14 @@ import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.WhoAmIOutput
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -51,7 +54,7 @@ fun TodayScreen(
     TabRootScaffold { padding ->
         val modifier = Modifier.padding(padding)
         when (who.kind) {
-            WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier, studentDay)
+            WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier, content = studentDay)
 
             WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
 
@@ -76,21 +79,35 @@ private fun AdultDay(
     val onPhone by attendance.onPhone.collectAsStateWithLifecycle(emptyList())
     val fresh by store.teacher.freshState.collectAsStateWithLifecycle()
     val isOffline = fresh == LoadState.Failed(ApiError.Network)
+    val howItWent = viewModel { HowItWentViewModel(store) }
+    val scope = rememberCoroutineScope()
     val worksHere = who.schools.any { it.roles.isNotEmpty() }
     val hasFamily = who.schools.any { it.isFamily }
-    val howItWent = viewModel { HowItWentViewModel(store) }
+    val followsTownTests = who.schools.any { it.kind == WhoAmIOutputSchoolsInner.Kind.NETWORK && "rounds" in it.areas }
+    val town = if (followsTownTests) store.town.collectShown().value else null
+    // An empty day says so only once the town's own is empty too.
+    val hasMore = town != null && (town as? LoadState.Loaded)?.value?.tests?.isEmpty() != true
+    val beside = listOfNotNull(store.town.takeIf { followsTownTests }, store.family.takeIf { hasFamily })
+    val ownDay: @Composable (ListTodayOutput) -> Unit = {
+        TeacherDay(it, onPhone, isOffline, howItWent, navigator, hasMore)
+        when (town) {
+            is LoadState.Loaded -> TownDay(town.value)
+            is LoadState.Failed -> DidNotLoad(onRetry = { scope.launch { store.town.refresh() } })
+            else -> Unit
+        }
+    }
     when {
         worksHere && hasFamily -> {
             // Collected out here so both are asked for at once.
             val children by store.family.collectShown()
-            OwnDay(store.teacher, modifier) {
-                TeacherDay(it, onPhone, isOffline, howItWent, navigator)
+            OwnDay(store.teacher, modifier, beside) {
+                ownDay(it)
                 (children as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, family, isOnly = false) }
             }
         }
 
         worksHere -> {
-            OwnDay(store.teacher, modifier) { TeacherDay(it, onPhone, isOffline, howItWent, navigator) }
+            OwnDay(store.teacher, modifier, beside) { ownDay(it) }
         }
 
         hasFamily -> {
@@ -123,12 +140,14 @@ private fun NoSchool(modifier: Modifier) {
 private fun <T : Any> OwnDay(
     day: Resource<T>,
     modifier: Modifier,
+    /** What else the page shows, read again with it. */
+    beside: List<Resource<*>> = emptyList(),
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     val state by day.collectShown()
     val isRefreshing by day.isRefreshing.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val refresh: () -> Unit = { scope.launch { day.refresh() } }
+    val refresh: () -> Unit = { (listOf(day) + beside).forEach { scope.launch { it.refresh() } } }
 
     PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, modifier.fillMaxSize()) {
         ResourceContent(state, onRetry = refresh) { shown ->

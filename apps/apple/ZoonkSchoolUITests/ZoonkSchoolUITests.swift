@@ -10,7 +10,7 @@ struct ZoonkSchoolUITests {
 
   @Test(arguments: [
     ("teacher", ["Today", "Classes", "Messages"]), ("student", ["Today", "Subjects"]),
-    ("family", ["Today", "Messages"]),
+    ("family", ["Today", "Messages"]), ("town", ["Today", "Classes"]),
   ])
   func eachPersonHasTheirOwnPlaces(person: String, places: [String]) throws {
     try start(as: person)
@@ -24,6 +24,15 @@ struct ZoonkSchoolUITests {
       app.tabBars.buttons[place].tap()
       #expect(app.navigationBars[place].waitForExistence(timeout: 5))
     }
+  }
+
+  @Test func aTownsOfficeOpensOnTheTestItsSchoolsAreTaking() throws {
+    try start(as: "town")
+    defer { app.terminate() }
+
+    #expect(app.staticTexts["Winter math test"].waitForExistence(timeout: 30))
+    #expect(app.staticTexts["3 of 7 classes"].exists)
+    #expect(!app.staticTexts["Nothing waiting for you"].exists)
   }
 
   @Test func aChildGetsInWithTheirClassesCodeAndPictures() throws {

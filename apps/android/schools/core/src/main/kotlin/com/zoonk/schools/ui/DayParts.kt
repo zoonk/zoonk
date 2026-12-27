@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListDivider
@@ -65,6 +66,8 @@ fun DayRow(
     words: String,
     @DrawableRes icon: Int,
     detail: String? = null,
+    /** Numbers and codes line up in the data style. Plain words take a text one. */
+    detailStyle: TextStyle = MaterialTheme.zoonkType.data,
     inBrowser: Boolean = false,
     onOpen: (() -> Unit)? = null,
 ) {
@@ -72,17 +75,9 @@ fun DayRow(
         headline = { Text(words) },
         onClick = onOpen,
         leading = { MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        trailing =
-            if (detail == null && !inBrowser) {
-                null
-            } else {
-                {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        detail?.let { DayDetail(it) }
-                        if (inBrowser) OutsideMark()
-                    }
-                }
-            },
+        // Under the words when both don't fit, as in large text.
+        meta = detail?.let { { Text(it, style = detailStyle) } },
+        trailing = if (inBrowser) ({ OutsideMark() }) else null,
         chevron = onOpen != null && !inBrowser,
     )
 }

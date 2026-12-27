@@ -41,7 +41,8 @@ function ProgressRow({ row }: { row: Progress["rows"][number] }) {
       </ListRowContent>
       <ListRowTrailing>
         {done === of ? (
-          <DoneMark />
+          // The check is drawn inside its box, and ends where the bars do.
+          <DoneMark className="-me-0.5" />
         ) : (
           <Meter as="span" className="w-24 sm:w-40">
             <MeterFill as="span" className="bg-success" share={done / of} />
@@ -91,7 +92,7 @@ export function GivenRound({
           <MeterFill className="bg-success" share={of > 0 ? done / of : 0} />
         </Meter>
       </div>
-      <WrongKeys page={page} />
+      <WrongKeys keys={page.keysToCheck} />
       <PageSection>
         <PageSectionTitle>
           {isTown

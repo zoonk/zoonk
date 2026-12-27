@@ -13,6 +13,7 @@ import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.OpenMyDayOutput
+import com.zoonk.schools.api.models.OpenTownTestsOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
 import com.zoonk.schools.api.models.SendBoardPhotoInput
 import com.zoonk.schools.files.FileToSend
@@ -42,9 +43,11 @@ enum class HowItWent {
     Skipped,
 }
 
-/** One read for each kind of Today. Whoever is signed in has one or, a parent who teaches, two. */
+/** One read for each kind of Today. Whoever is signed in has one, or two with children at a school or a job at a town's office. */
 interface TodayApi {
     suspend fun teacher(session: AuthenticatedSession): ListTodayOutput
+
+    suspend fun town(session: AuthenticatedSession): OpenTownTestsOutput
 
     suspend fun student(session: AuthenticatedSession): OpenMyDayOutput
 
@@ -72,6 +75,10 @@ class TodayStore(
 ) {
     val teacher: Resource<ListTodayOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.Day), FRESH) { api.teacher(it!!) }
+
+    /** The tests a town's schools are taking, for whoever works at its office. */
+    val town: Resource<OpenTownTestsOutput> =
+        cache.resource(Audience.SignedIn, setOf(SchoolDomain.Day), FRESH) { api.town(it!!) }
 
     val student: Resource<OpenMyDayOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.OwnWork), FRESH) { api.student(it!!) }

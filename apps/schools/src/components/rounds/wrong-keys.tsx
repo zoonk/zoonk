@@ -1,7 +1,8 @@
 "use client";
 
 import { getRoundTestPath } from "@/lib/rounds/round-paths";
-import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { type KeyToCheck } from "@zoonk/core/schools/rounds/keys-to-check";
 import {
   ListGroup,
   ListRowContent,
@@ -10,21 +11,20 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { KeyRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useRoundNames } from "./use-round-names";
 
 /** The tests with a question whose key a teacher says is wrong, until their office looks at it. */
-export function WrongKeys({ page: { round, wrongKeys } }: { page: RoundPage }) {
+export function WrongKeys({ keys }: { keys: readonly KeyToCheck[] }) {
   const t = useExtracted();
-  const { sayGrade, saySubject } = useRoundNames(round);
-  const tests = round.tests.filter(({ id }) => wrongKeys.some((one) => one.roundTestId === id));
+  const language = useAppLocale();
 
   return (
-    tests.length > 0 && (
+    keys.length > 0 && (
       <ListGroup>
-        {tests.map(({ gradeKey, id, subjectKey }) => (
-          <ListRowLink href={getRoundTestPath({ roundId: round.id, roundTestId: id })} key={id}>
+        {keys.map(({ gradeName, languages, roundId, roundTestId, subjectName }) => (
+          <ListRowLink href={getRoundTestPath({ roundId, roundTestId })} key={roundTestId}>
             <ListRowIcon>
               <KeyRoundIcon aria-hidden="true" className="text-warning" />
             </ListRowIcon>
@@ -38,7 +38,9 @@ export function WrongKeys({ page: { round, wrongKeys } }: { page: RoundPage }) {
               </ListRowTitle>
             </ListRowContent>
             <ListRowTrailing className="font-sans">
-              {`${saySubject(subjectKey)}, ${sayGrade(gradeKey)}`}
+              {[subjectName, gradeName]
+                .map((name) => readName({ language, languages, name }))
+                .join(", ")}
             </ListRowTrailing>
           </ListRowLink>
         ))}

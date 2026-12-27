@@ -5,6 +5,7 @@ import ZoonkSchoolsAPI
 typealias TeacherToday = ZoonkSchoolsAPI.Components.Schemas.ListTodayOutput
 typealias TeacherMeeting = TeacherToday.MeetingsPayloadPayload
 typealias RoundTest = ZoonkSchoolsAPI.Components.Schemas.RoundTestToGive
+typealias TownToday = ZoonkSchoolsAPI.Components.Schemas.OpenTownTestsOutput
 typealias StudentToday = ZoonkSchoolsAPI.Components.Schemas.OpenMyDayOutput
 typealias StudentItem = ZoonkSchoolsAPI.Components.Schemas.DayItem
 typealias FamilyChild = ZoonkSchoolsAPI.Components.Schemas.ListChildrenOutputPayload
@@ -37,11 +38,14 @@ extension DataDomain {
   static let today = DataDomain.school("today")
 }
 
-/// One read for each kind of Today. Whoever is signed in has one or, a parent who teaches, two.
+/// One read for each kind of Today. Whoever is signed in has one, or two when they have children
+/// at a school or work at a town's office too.
 @MainActor
 @Observable
 final class TodayStore {
   let teacher: Resource<TeacherToday>
+  /// The tests a town's schools are taking, for whoever works at its office.
+  let town: Resource<TownToday>
   let student: Resource<StudentToday>
   let family: Resource<FamilyToday>
 
@@ -60,6 +64,11 @@ final class TodayStore {
     teacher = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
       try await client.ask(session) {
         try await $0.listToday(body: .json(.init(bringsTomorrow: true))).ok.body.json.data
+      }
+    }
+    town = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
+      try await client.ask(session) {
+        try await $0.openTownTests(body: .json(.init())).ok.body.json.data
       }
     }
     student = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
@@ -91,6 +100,10 @@ final class TodayStore {
         readAt: readAt)
     }
   }
+
+  /// True until a town says none of its schools is taking a test.
+  var mayHaveTownTests: Bool { town.value?.tests.isEmpty != true }
+
   /// Writes a class in the diary, and its day asks no more about it.
   func said(_ how: HowItWent, of meeting: TeacherMeeting) {
     teacher.update { today in
