@@ -11,5 +11,4 @@ export type DrawnLessonCase = {
 };
 
 /** Lessons the app's own workflow briefed and drew (27 Dec 2026), from unrelated subjects. */
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Recorded from the tasks that return these.
 export const DRAWN_LESSONS = lessons as unknown as DrawnLessonCase[];

@@ -33,6 +33,11 @@ vi.mock("@zoonk/ai/tasks/images/image-scene", async (importOriginal) => ({
   generateImageScene: vi.fn().mockRejectedValue(new Error("Pictures unavailable")),
 }));
 
+vi.mock("@zoonk/ai/tasks/drawn-lesson/lesson-brief", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  briefLesson: vi.fn(async () => ({ data: { lessons: [], made: "tool" } })),
+}));
+
 vi.mock("@zoonk/ai/tasks/lesson-spec/lesson-spec", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   generateLessonSpec: vi.fn(),

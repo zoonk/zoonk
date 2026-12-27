@@ -13,7 +13,7 @@ const stateSchema = z.record(z.string(), z.unknown());
 const plannedTrySchema = z.object({ get: z.string(), right: z.union([z.string(), stateSchema]) });
 
 /** What a drawing teaches, as whoever drew it decided, for whoever fixes it and writes its words. */
-export const drawingPlanSchema = z.object({
+const drawingPlanSchema = z.object({
   cases: z.array(plannedCaseSchema).min(2),
   difference: z.string(),
   facts: z.array(z.string()),

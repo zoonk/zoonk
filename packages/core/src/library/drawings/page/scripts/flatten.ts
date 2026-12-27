@@ -122,11 +122,12 @@ function flattenPicture(box: Element): FlatPicture {
   };
 }
 
+/** Called in the page by its name. @public */
 export function flattenPage(): FlatPicture[] {
   return [...document.querySelectorAll("[data-picture]")].map((box) => flattenPicture(box));
 }
 
-/** The middle of something in each picture, or null where it isn't. */
+/** The middle of something in each picture, or null where it isn't. @public */
 export function middlesOf(id: string): (Point | null)[] {
   return [...document.querySelectorAll("[data-picture]")].map((box) => {
     const rect = box.querySelector(`[id="${CSS.escape(id)}"]`)?.getBoundingClientRect();

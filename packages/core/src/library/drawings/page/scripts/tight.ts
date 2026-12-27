@@ -183,6 +183,7 @@ function crossedLines(box: Element, words: readonly PlacedWords[]): string[] {
   });
 }
 
+/** Called in the page by its name. @public */
 export function hintsOfPage(): Finding[] {
   return [...document.querySelectorAll<HTMLElement>("[data-picture]")].flatMap((box) => {
     const words = drawnWords(box, LEAST_SEEN).flatMap(({ parent, rects, text }) =>

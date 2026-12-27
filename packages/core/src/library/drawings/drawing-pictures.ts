@@ -7,7 +7,7 @@ import { type RecordedDrawing } from "./program/record-drawing";
 const FETCH_TIMEOUT_MS = 10_000;
 
 /** One name for a picture however a program wrote it. */
-export function pictureName(name: string): string {
+function pictureName(name: string): string {
   return normalizeIconName(name) ?? name;
 }
 

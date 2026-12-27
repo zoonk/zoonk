@@ -10,7 +10,6 @@ const CHECKS = 3;
 
 /** Whether it runs and does what its plan says. What it looks like takes a person or a model with eyes. */
 async function checkDrawing({ output }: { output: string }): Promise<CodeCheckResult> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What this task's `generate` returned.
   const { answer } = JSON.parse(output) as DrawLessonOutput;
   const draft = readDraft(answer);
 

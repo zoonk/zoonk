@@ -165,6 +165,7 @@ function crossedWords(words: readonly DrawnWords[]): string[] {
   );
 }
 
+/** Called in the page by its name. @public */
 export function measurePage({ height, width }: { height: number; width: number }): Finding[] {
   return [...document.querySelectorAll<HTMLElement>("[data-picture]")].flatMap((box) => {
     const frame = box.getBoundingClientRect();

@@ -72,7 +72,7 @@ function addFilm(pages: Album, places: readonly RecordedPlace[]): void {
  * What there is to see of a drawing in as few pictures as it takes: as it opens, how each case ends,
  * where the learner tries alone, the other results, and the way there in its longest film.
  */
-export function mainPictures(
+function mainPictures(
   drawing: RecordedDrawing,
   { hasSurprise }: { hasSurprise: boolean },
 ): (Required<Pick<Shown, "label" | "markup">> & { touched: string[] })[] {

@@ -24,7 +24,6 @@ export const lessonBriefTask: Task<
     waits: "A learner may be waiting for the lesson",
   },
   score: ({ output, testCase }) => {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What this task's `generate` returned.
     const { lessons, made } = JSON.parse(output) as LessonBriefOutput;
     const { expected } = testCase;
 

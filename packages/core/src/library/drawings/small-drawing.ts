@@ -3,7 +3,7 @@ import { type DrawingArea, type DrawingBook, type DrawingShape } from "./drawing
 import { edgesOf, endingShapes } from "./drawing-shapes";
 
 /** The box a small drawing gets where the endings sit side by side. */
-export const SMALL_BOX = { height: 72, width: 92 } as const;
+const SMALL_BOX = { height: 72, width: 92 } as const;
 
 const LEAST_TEXT = 12;
 const RULER_STEP = 20;
