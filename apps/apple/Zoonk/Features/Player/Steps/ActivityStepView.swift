@@ -24,6 +24,8 @@ struct ActivityStepView: View {
   @State private var acceptsTap = false
 
   @Environment(ActivityWork.self) private var work
+  /// A screen that's watched, or a solution, starts from nothing and keeps nothing.
+  @State private var shownWork = ActivityWork()
   let step: LessonStep
   let content: ActivityStepContent
   let context: LessonStepContext
@@ -45,11 +47,16 @@ struct ActivityStepView: View {
     if let practice = content.practice, context.practiceView == .bridge {
       if part == .screen {
         VStack(alignment: .leading, spacing: 8) {
-          Chip(Text("In practice", tableName: "Player", comment: "Introduction to a hands-on task"))
+          if !content.isHandsOn {
+            Chip(
+              Text("In practice", tableName: "Player", comment: "Introduction to a hands-on task"))
+          }
           LessonQuestionText(text: practice.bridge.title)
         }
-        LessonRichText(practice.bridge.text).typeStyle(.body)
+        LessonRichText(practice.bridge.text).typeStyle(content.isHandsOn ? .lessonText : .body)
         source
+      } else if content.isHandsOn {
+        canvas
       } else {
         canvas.disabled(true).allowsHitTesting(false)
       }
@@ -76,6 +83,9 @@ struct ActivityStepView: View {
         return title
       }
     }
+    if canvasQuestion != .filling, let question = content.askedQuestion {
+      return question
+    }
     if case .numeric(let question, _, _, _, _, _, _) = content.check,
       content.renderer?.numericQuestionAsTitle(content) == true
     {
@@ -87,14 +97,7 @@ struct ActivityStepView: View {
   @ViewBuilder private var task: some View {
     switch part {
     case .screen:
-      if content.practice != nil, showsDebrief {
-        QuestionTitle(text: title, isMuted: false)
-      } else {
-        LessonQuestionText(text: title)
-      }
-      if let practice = content.practice, context.practiceView == nil, !showsDebrief {
-        LessonRichText(practice.bridge.text).typeStyle(.body).foregroundStyle(.mutedForeground)
-      }
+      head
       source
 
       if isCanvasOnScreen {
@@ -110,6 +113,33 @@ struct ActivityStepView: View {
         }
       }
     }
+  }
+
+  /// What the learner has to know, over the one line that asks for something. The notebook brings a
+  /// practice back days later, so there it always tells its problem again.
+  @ViewBuilder private var head: some View {
+    let problem =
+      content.isHandsOn
+      ? content.problem ?? (context.practiceView == nil ? content.practice?.bridge.text : nil)
+      : context.practiceView == nil && !showsDebrief ? content.practice?.bridge.text : nil
+
+    VStack(alignment: .leading, spacing: 12) {
+      if let problem, content.practice != nil {
+        if content.template == "patternTester" {
+          PatternTaskText(task: problem, content: content)
+        } else {
+          LessonContextText(problem)
+        }
+      }
+
+      if content.practice != nil, showsDebrief || content.isHandsOn {
+        QuestionTitle(text: title, isMuted: false)
+          .fixedSize(horizontal: false, vertical: true)
+      } else {
+        LessonQuestionText(text: title)
+      }
+    }
+    .padding(.bottom, content.isHandsOn ? 6 : 0)
   }
 
   @ViewBuilder private var source: some View {
@@ -154,7 +184,7 @@ struct ActivityStepView: View {
   private var canvas: some View {
     let canvasContext = ActivityCanvasContext(
       optionPictures: step.optionPictures, imagePending: step.imagePending,
-      preview: context.practiceView == .bridge, showsDebrief: showsDebrief,
+      preview: context.practiceView == .bridge, missed: context.missed, showsDebrief: showsDebrief,
       result: context.result, template: content.template,
       payload: content.payload, check: content.check,
       phase: context.result.map { .checked(isCorrect: $0.isCorrect) } ?? .answering,
@@ -170,7 +200,8 @@ struct ActivityStepView: View {
         }
       }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
       codeLanguage: content.codeLanguage,
-      score: content.score)
+      score: content.score, lastHint: content.practice?.hints.last?.text,
+      answersOnTouch: content.answersOnTouch && context.practiceView != nil)
 
     // As on main, nothing on the canvas answers (taps, menus, number keys) until a required
     // picture is drawn.
@@ -185,7 +216,7 @@ struct ActivityStepView: View {
     .allowsHitTesting(!locksPractice)
     .environment(
       canvasContext.preview || (answer?.kind == "revealed" && content.practice != nil)
-        ? ActivityWork() : work)
+        ? shownWork : work)
   }
 
   private var canvasQuestion: CanvasQuestion {
@@ -210,18 +241,32 @@ struct ActivityStepView: View {
     }
   }
 
+  /// Where touching one thing is the whole answer, what's touched is checked at once. In the notebook
+  /// a try counts, so there the learner still presses Check.
+  private func pick(_ optionId: String) {
+    let answer = LessonAnswer.activity(.choice(optionId: optionId))
+    if content.answersOnTouch, context.practiceView != nil {
+      context.complete(answer)
+    } else {
+      context.select(answer)
+    }
+  }
+
   @ViewBuilder
   private var question: some View {
     switch content.check {
     case .choice(let question, let options, _, _):
-      LessonRichText(question)
-        .activityCheckQuestion()
+      if !content.isHandsOn {
+        LessonRichText(question)
+          .activityCheckQuestion()
+      }
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: answer?.optionId,
         isChecked: context.result != nil,
-        isLocked: context.isLocked, takesNumberKeys: canvasQuestion != .editing
-      ) { context.select(.activity(.choice(optionId: $0))) }
+        isLocked: context.isLocked, takesNumberKeys: canvasQuestion != .editing,
+        missedId: context.missed ? answer?.optionId : nil
+      ) { pick($0) }
       .padding(.bottom, 16)
       .id(Self.answerId)
     case .numeric:
@@ -238,8 +283,10 @@ struct ActivityStepView: View {
   @ViewBuilder
   private var numericQuestion: some View {
     if case .numeric(let question, let expected, let tolerance, let unit, _, _, _) = content.check {
-      LessonRichText(question)
-        .activityCheckQuestion()
+      if !content.isHandsOn {
+        LessonRichText(question)
+          .activityCheckQuestion()
+      }
       NumericAnswerField(
         question: question, value: answer?.number, expected: expected, tolerance: tolerance,
         unit: unit, rule: content.roundedAnswer?.places.map { decimalEntryRule($0) },

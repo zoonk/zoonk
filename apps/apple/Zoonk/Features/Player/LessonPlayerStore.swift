@@ -1425,6 +1425,15 @@ final class LessonPlayerStore {
 
     act()
     writeExampleLinesOnce()
+
+    if step.handsOn != nil, case .activity(let tried) = answer, tried.kind != "revealed",
+      let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity),
+      !grade.isCorrect, grade.unscored != true
+    {
+      self.state?.missTry(LessonStepResult(grade))
+      return
+    }
+
     let durationMs = Int(Date.now.timeIntervalSince(state.stepStartedAt) * 1000)
 
     if !reportedFirstAnswer, let goalID {

@@ -132,7 +132,9 @@ struct LessonStepView: View {
       practiceView: state.practiceView,
       lessonId: state.lessonId,
       answer: state.answers[step.id],
-      result: state.results[step.id] ?? (step.id == state.currentStep?.id ? state.missedTry : nil),
+      result: state.results[step.id]
+        ?? (step.id == state.currentStep?.id && step.handsOn == nil ? state.missedTry : nil),
+      missed: step.id == state.currentStep?.id && step.handsOn != nil && state.missedTry != nil,
       isLocked: state.phase != .playing,
       opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
@@ -199,6 +201,8 @@ struct LessonStepContext {
   let lessonId: String
   let answer: LessonAnswer?
   let result: LessonStepResult?
+  /// The last try on this screen's tool isn't it, and the learner goes on from it.
+  var missed = false
   let isLocked: Bool
   /// A written answer's field takes focus as its screen opens, unless a notice shows over the
   /// screen: the rising keyboard would scroll it away before the learner reads it.

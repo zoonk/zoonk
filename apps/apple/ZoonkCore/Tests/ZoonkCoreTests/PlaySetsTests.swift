@@ -57,16 +57,16 @@ final class PlaySetsTests: XCTestCase {
       return XCTFail("The guitar set isn't playable")
     }
     var state = LessonPlayerState(lessonId: "lesson", steps: [step])
-    XCTAssertEqual(state.segments, [.current, .ahead, .ahead, .ahead, .ahead])
+    XCTAssertEqual(state.segments, [.current, .ahead, .ahead, .ahead])
 
     state.continueLesson()
-    XCTAssertEqual(state.segments, [.done, .current, .ahead, .ahead, .ahead])
+    XCTAssertEqual(state.segments, [.done, .current, .ahead, .ahead])
 
     var work = PlayWork(score)
     work.part = 1
     let draft = String(decoding: try JSONEncoder().encode(work), as: UTF8.self)
     state.editPractice(work: [PlayWork.draftKey: draft])
-    XCTAssertEqual(state.segments, [.done, .done, .current, .ahead, .ahead])
+    XCTAssertEqual(state.segments, [.done, .done, .current, .ahead])
   }
 
   func testASetIsFinishedByEarOrInPlayAlongButNotHalfway() throws {

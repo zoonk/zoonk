@@ -5,7 +5,10 @@ import SwiftUI
 struct ActivityCanvasContext {
   var optionPictures: [String: LessonStepImage] = [:]
   var imagePending = false
+  /// The tool shows what it does before it's the learner's turn.
   var preview = false
+  /// Their last try isn't it: what they did stays on the canvas, marked, for them to go on from.
+  var missed = false
   var showsDebrief = false
   var result: LessonStepResult?
   var isPractice: Bool { payload["practice"] != nil }
@@ -26,6 +29,11 @@ struct ActivityCanvasContext {
   var codeLanguage: CodeLanguageDescriptor? = nil
   /// Set only for `play`.
   var score: PlayScore? = nil
+
+  /// What a try that didn't work can look at next, nil outside a practice.
+  var lastHint: String?
+  /// Whether touching one thing is the whole answer, so nothing waits for a Check.
+  var answersOnTouch = false
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
     try payload.activityFields(as: type)
@@ -59,6 +67,8 @@ struct ActivityRenderer: Sendable {
   let personalHints: Bool
   let continuesAfterCheck: Bool
   let checksEachPair: Bool
+  /// Whether the canvas says itself what a try that didn't work came to.
+  let saysMiss: Bool
   let showsSortedBoard: Bool
   let firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
   let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)?
@@ -91,6 +101,7 @@ struct ActivityRenderer: Sendable {
     personalHints: Bool = false,
     continuesAfterCheck: Bool = false,
     checksEachPair: Bool = false,
+    saysMiss: Bool = false,
     showsSortedBoard: Bool = false,
     firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
     mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)? =
@@ -119,6 +130,7 @@ struct ActivityRenderer: Sendable {
     self.personalHints = personalHints
     self.continuesAfterCheck = continuesAfterCheck
     self.checksEachPair = checksEachPair
+    self.saysMiss = saysMiss
     self.showsSortedBoard = showsSortedBoard
     self.firstTryCount = firstTryCount
     self.mistakeReason = mistakeReason
@@ -164,7 +176,9 @@ struct ActivityRenderer: Sendable {
         ActivityDataNote(data: context.data)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      return panel ? AnyView(body.activityPanel()) : AnyView(body)
+      // A tool that's only watched is part of the page: the panel says hands go there.
+      if panel, !context.preview { return AnyView(body.activityPanel()) }
+      return AnyView(body.groupBoxStyle(PanelGroupBoxStyle(isActivityBox: true)))
     }
   }
 }

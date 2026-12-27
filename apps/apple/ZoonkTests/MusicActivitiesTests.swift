@@ -8,26 +8,6 @@ import XCTest
 /// Mirrors main's music tests and the fixtures its browser tests play: each grade must agree with
 /// core's `checkActivityAnswer`.
 final class MusicActivitiesTests: XCTestCase {
-  func testOnlyOneNoteMovesByAHalfStepIncludingAcrossTheOctave() {
-    let major = NoteTarget.chord(root: "C", quality: .major).pitches
-    let minor = NoteTarget.chord(root: "C", quality: .minor).pitches
-    XCTAssertTrue(KeyboardFretboard.changesOneHalfStep(start: major, target: minor))
-    XCTAssertTrue(KeyboardFretboard.changesOneHalfStep(start: [4, 7, 11], target: major))
-    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: major, target: [0, 2, 7]))
-    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: major, target: [0, 3, 6]))
-    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: major, target: [0, 4, 7, 11]))
-    XCTAssertFalse(KeyboardFretboard.changesOneHalfStep(start: [], target: minor))
-  }
-
-  func testMarksKeptNewAndRemovedThenRightWrongAndMissing() {
-    XCTAssertEqual(
-      KeyboardFretboard.answeringMarks(pressed: [0, 3, 7], start: [0, 4, 7]),
-      [64: .removed, 60: .kept, 63: .new, 67: .kept])
-    XCTAssertEqual(
-      KeyboardFretboard.checkedMarks(expected: [0, 3, 7], pressed: [0, 2, 7]),
-      [63: .missed, 60: .correct, 62: .wrong, 67: .correct])
-  }
-
   private let changeOneNote = #"""
     {"template":"keyboardFretboard","prompt":"Change one note to turn C major into C minor.",
      "check":{"kind":"interaction","explanation":"Moving the middle note down a half step makes it minor."},
@@ -118,18 +98,22 @@ final class MusicActivitiesTests: XCTestCase {
   func testChangingOneNoteTurnsCMajorIntoCMinor() throws {
     let content = try content(changeOneNote)
     let fields = try content.fields(as: KeyboardFretboardFields.self)
-    let start = KeyboardFretboard.initialPitches(
-      answer: nil, fields: fields, isInteraction: true, phase: .answering)
+    let start = KeyboardFretboard.initialPitches(answer: nil, fields: fields)
     XCTAssertEqual(start, [0, 4, 7])
 
-    let minor = KeyboardFretboard.toggle(KeyboardFretboard.toggle(start, 4), 3)
-    XCTAssertTrue(KeyboardFretboard.grade(content, .notes(KeyboardFretboard.notes(of: minor))))
+    func press(_ pitch: Int, in pitches: [Int]) -> [Int] {
+      KeyboardFretboard.press(pitch, in: pitches, start: start, target: fields.target.pitches)
+    }
 
-    let both = KeyboardFretboard.toggle(start, 3)
+    let second = press(2, in: start)
+    XCTAssertEqual(second, [0, 2, 7], "the nearest note moves there")
+    XCTAssertEqual(press(3, in: second), [0, 3, 7], "one change, so the first one goes back")
+    let minor = press(3, in: start)
+    XCTAssertTrue(KeyboardFretboard.grade(content, .notes(KeyboardFretboard.notes(of: minor))))
+    XCTAssertFalse(KeyboardFretboard.grade(content, .notes(KeyboardFretboard.notes(of: second))))
     XCTAssertEqual(
-      both.map { KeyboardFretboard.spelling([fields.target, fields.start])($0) },
-      ["C", "Eb", "E", "G"])
-    XCTAssertFalse(KeyboardFretboard.grade(content, .notes(KeyboardFretboard.notes(of: both))))
+      minor.map { KeyboardFretboard.spelling([fields.target, fields.start])($0) },
+      ["C", "Eb", "G"])
   }
 
   private let byEar = #"""
@@ -142,13 +126,7 @@ final class MusicActivitiesTests: XCTestCase {
     let content = try content(byEar)
     let fields = try content.fields(as: KeyboardFretboardFields.self)
 
-    XCTAssertEqual(
-      KeyboardFretboard.initialPitches(
-        answer: nil, fields: fields, isInteraction: true, phase: .answering), [])
-    XCTAssertEqual(
-      KeyboardFretboard.initialPitches(
-        answer: nil, fields: fields, isInteraction: false, phase: .explore),
-      [0, 7])
+    XCTAssertEqual(KeyboardFretboard.initialPitches(answer: nil, fields: fields), [])
     XCTAssertTrue(KeyboardFretboard.grade(content, .notes(["C3", "G4"])))
     XCTAssertFalse(KeyboardFretboard.grade(content, .notes(["G3", "C4"])))
     XCTAssertFalse(KeyboardFretboard.grade(content, .notes(["C4", "F4"])))
@@ -171,8 +149,7 @@ final class MusicActivitiesTests: XCTestCase {
       """#)
     let fields = try content.fields(as: KeyboardFretboardFields.self)
     XCTAssertFalse(fields.isMelody)
-    let pitches = KeyboardFretboard.initialPitches(
-      answer: nil, fields: fields, isInteraction: true, phase: .answering)
+    let pitches = KeyboardFretboard.initialPitches(answer: nil, fields: fields)
     var shape = try XCTUnwrap(KeyboardFretboard.voicing(for: pitches, single: "E2"))
     XCTAssertEqual(shape, [0, nil, nil, nil, nil, nil])
     shape[0] = 1

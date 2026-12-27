@@ -35,6 +35,7 @@ struct LessonStageView: View {
   /// A spoken answer's Record button is the bar's main action, where Check is on other steps, with
   /// what to do with it right over the bar.
   @State private var recordInBar = RecordInBar()
+  @State private var toolInBar = ToolInBar()
 
   let store: LessonPlayerStore
   let state: LessonPlayerState
@@ -100,6 +101,11 @@ struct LessonStageView: View {
     if let player = store.drawnPlayer(for: step) {
       return player.band(arrives: !player.isPast, soundsEnabled: store.soundsEnabled)
     }
+    if let said = said(on: step) {
+      return BarBand(tone: said.tone, arrives: !state.reviewing) {
+        ToolResult(said: said, replay: toolInBar.canReplay ? toolInBar.replayed : nil)
+      }
+    }
     guard let shown else { return nil }
 
     let save: VerdictSave? =
@@ -128,6 +134,19 @@ struct LessonStageView: View {
         streak: state.hyperdriveStreak(for: step.id), dispute: dispute,
         explain: explains ? { openExplain(shown, step: step) } : nil)
     }
+  }
+
+  /// What the last press or try on a tool came to: in the tool's own words, or why it isn't it.
+  private func said(on step: LessonStep) -> ToolInBar.Said? {
+    if let said = toolInBar.said { return said }
+    guard state.phase == .playing, state.missedTry != nil, let tool = step.handsOn,
+      tool.renderer?.saysMiss != true
+    else {
+      return nil
+    }
+    let answer: ActivityAnswer? =
+      if case .activity(let answer) = state.currentAnswer { answer } else { nil }
+    return ToolInBar.Said(text: tool.missLine(answer))
   }
 
   private static let boardDone = LocalizedStringResource(
@@ -160,6 +179,7 @@ struct LessonStageView: View {
       let shown = ShownVerdict(state)
       let sound = step.drawnBoard == nil ? state.countedVerdict(step.id) : nil
       let player = store.drawnPlayer(for: step)
+      let said = said(on: step)
       let work = store.work(for: step.id, round: state.rounds[step.id] ?? 0)
       let explains =
         step.drawnBoard == nil
@@ -285,7 +305,7 @@ struct LessonStageView: View {
                 announce(shown, step: step)
               }
             }
-            .announcesStatus(player?.said)
+            .announcesStatus(player?.said ?? said?.spoken)
             // What came out rises over the page's foot, so a drawing left under it comes back up.
             .onChange(of: player?.said) { _, said in
               guard said != nil else { return }
@@ -379,6 +399,14 @@ struct LessonStageView: View {
         .environment(\.replyLine, reply)
         .environment(\.sentReplies, state.sentReplies(in: step))
         .environment(recordInBar)
+        .environment(toolInBar)
+        .environment(
+          \.uploadSketch,
+          SketchUpload { image, _ in
+            await store.uploadSketch(image, stepId: step.id, reopened: nil)
+          }
+        )
+        .modifier(LeavesSketch(store: store, state: state, step: step))
         .environment(store.promptAudio)
         .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in
@@ -425,6 +453,11 @@ struct LessonStageView: View {
       )
       .onChange(of: shown?.fixing == true) { _, isFixing in
         if isFixing, !state.reviewing {
+          Sounds.shared.play(.miss, silent: !store.soundsEnabled)
+        }
+      }
+      .onChange(of: said) { _, said in
+        if said?.tone == .almost, state.phase == .playing {
           Sounds.shared.play(.miss, silent: !store.soundsEnabled)
         }
       }
@@ -551,8 +584,6 @@ struct LessonAskButton: View {
 
 /// Return does what the main button says, as on main.
 struct LessonActionBar: View {
-  @State private var deferring = false
-  @State private var failedDeferral = false
   let store: LessonPlayerStore
   let state: LessonPlayerState
   /// Nil on the lesson map, which is read like a screen.
@@ -565,6 +596,7 @@ struct LessonActionBar: View {
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
+  @Environment(ToolInBar.self) private var toolInBar: ToolInBar?
 
   var body: some View {
     Group {
@@ -586,40 +618,8 @@ struct LessonActionBar: View {
 
       recordInBar?.resendButton
 
-      if state.practiceView == .debrief {
+      if state.practiceView == .debrief, !isSolved {
         PracticeRetryButton(action: store.repeatPractice)
-      } else if state.practiceView == .exercise, let step,
-        case .activity(let content) = step.content, content.template == SketchFields.template
-      {
-        SketchPhotoButton(
-          store: store, stepId: step.id, remove: SketchFields.hasPhoto(state.answers[step.id])
-        ) { photo in
-          guard store.state?.currentStep?.id == step.id, store.state?.phase == .playing else {
-            return
-          }
-          store.select(photo.map(LessonAnswer.activity))
-        }.disabled(state.phase != .playing)
-        BusyButton(
-          isBusy: deferring,
-          action: {
-            if state.practicingAgain {
-              store.goBack()
-              return
-            }
-            deferring = true
-            Task {
-              failedDeferral =
-                await store.submitPractice(._defer, stepId: step.id, reopened: nil) == nil
-              deferring = false
-            }
-          }
-        ) { Text("Not now", tableName: "Player") }.buttonStyle(.outline).disabled(
-          state.phase != .playing
-        )
-        .alert(
-          Text("Something went wrong. Try again.", tableName: "Player"),
-          isPresented: $failedDeferral
-        ) {}
       }
 
       if showsDontKnow {
@@ -636,6 +636,8 @@ struct LessonActionBar: View {
 
       if let promptAudio {
         LessonAudioButton(url: promptAudio, style: .bar)
+      } else if state.phase == .playing, let toolInBar, toolInBar.hasSound {
+        ToolSoundButton(listen: toolInBar.listened)
       }
 
       Group {
@@ -644,7 +646,7 @@ struct LessonActionBar: View {
         {
           record
         } else {
-          primaryButton.disabled(deferring)
+          primaryButton
         }
       }
       .barMainAction()
@@ -654,6 +656,11 @@ struct LessonActionBar: View {
         LessonAskButton(store: store, isInExplain: isInExplain)
       }
     }
+  }
+
+  /// What came out right has nothing to try again.
+  private var isSolved: Bool {
+    state.currentResult.map { $0.checked && $0.isCorrect } ?? false
   }
 
   private var player: DrawnPlayer? { step.flatMap(store.drawnPlayer(for:)) }
@@ -670,6 +677,8 @@ struct LessonActionBar: View {
         store.dontKnow()
       case .playDrawing:
         player?.press(soundsEnabled: store.soundsEnabled)
+      case .tool:
+        toolInBar?.pressed()
       case .tryAgain:
         store.tryAgain()
       }
@@ -707,7 +716,7 @@ struct LessonActionBar: View {
   }
 
   enum PrimaryKind: Equatable {
-    case check, continueLesson, dontKnow, playDrawing, tryAgain
+    case check, continueLesson, dontKnow, playDrawing, tool, tryAgain
   }
 
   /// Main's `EnterButton`: Return presses it, so its label stands alone.
@@ -728,6 +737,12 @@ struct LessonActionBar: View {
       self.isDisabled = isDisabled
     }
 
+    init(_ tool: ToolInBar.Action) {
+      self.init(
+        action: .tool, title: tool.title, isBusy: tool.isBusy, isDisabled: tool.isDisabled)
+      icon = tool.plays ? .play : nil
+    }
+
     /// The lesson's own words for what the press does to its drawing.
     init(plays press: String, isDisabled: Bool) {
       action = .playDrawing
@@ -744,6 +759,15 @@ struct LessonActionBar: View {
 
     if state.phase == .playing, recordInBar?.isChecking == true {
       return PrimaryAction(action: .check, title: checkTitle(step), isBusy: true)
+    }
+
+    if state.phase == .playing, let action = toolInBar?.action {
+      return PrimaryAction(action)
+    }
+
+    // Where touching is the answer, touching again is the next try: there's nothing to press first.
+    if state.phase == .playing, state.isSelfCorrecting, step.handsOn?.answersOnTouch == true {
+      return PrimaryAction(action: .check, title: Self.continueTitle, isDisabled: true)
     }
 
     if state.phase == .playing, state.isSelfCorrecting {
@@ -774,8 +798,10 @@ struct LessonActionBar: View {
     if state.practiceView == .bridge {
       return PrimaryAction(
         action: .continueLesson,
-        title: LocalizedStringResource(
-          "Start", table: "Player", comment: "[start-button] Starts a practice"))
+        title: step.handsOn != nil
+          ? Self.continueTitle
+          : LocalizedStringResource(
+            "Start", table: "Player", comment: "[start-button] Starts a practice"))
     }
 
     if let player, !player.isDone {
@@ -821,7 +847,7 @@ struct LessonActionBar: View {
     }
 
     if case .activity(let activity) = step.content,
-      activity.renderer?.continuesAfterCheck == true
+      activity.answersOnTouch || activity.renderer?.continuesAfterCheck == true
     {
       return Self.continueTitle
     }
@@ -887,6 +913,55 @@ extension LessonStep {
     }
   }
 
+}
+
+/// Leaving a drawing for later is off the way to the work, so it waits in the screen's menu.
+private struct LeavesSketch: ViewModifier {
+  @State private var failed = false
+
+  let store: LessonPlayerStore
+  let state: LessonPlayerState
+  let step: LessonStep
+
+  private var isDrawing: Bool {
+    step.handsOn?.template == SketchFields.template && state.practiceView == .exercise
+      && state.phase == .playing
+  }
+
+  func body(content: Content) -> some View {
+    content
+      // Beside the screen, so the option its own question offers isn't replaced.
+      .background {
+        Color.clear.lessonAnswerOption(isDrawing ? .notNow : nil) {
+          if state.practicingAgain {
+            store.goBack()
+            return
+          }
+          Task {
+            failed = await store.submitPractice(._defer, stepId: step.id, reopened: nil) == nil
+          }
+        }
+      }
+      .alert(
+        Text("Something went wrong. Try again.", tableName: "Player"), isPresented: $failed
+      ) {}
+  }
+}
+
+/// The sound a tool's question is about, once the learner is finding its notes.
+private struct ToolSoundButton: View {
+  let listen: () -> Void
+
+  var body: some View {
+    Button(action: listen) {
+      Image(systemName: "speaker.wave.2")
+    }
+    .buttonStyle(.outline)
+    .accessibilityLabel(
+      Text(
+        "Listen", tableName: "ActivitiesMusic",
+        comment: "Button that plays the sound, tune or rhythm the lesson's screen is about"))
+  }
 }
 
 private struct LessonNotice: View {

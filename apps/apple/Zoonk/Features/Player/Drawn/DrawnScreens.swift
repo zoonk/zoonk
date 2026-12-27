@@ -198,21 +198,7 @@ struct DrawnResult: View {
         EmptyView()
       } action: {
         if let seeAgain {
-          Button(action: seeAgain) {
-            Image(systemName: "arrow.counterclockwise")
-              .typeStyle(.reading.weight(.medium).symbol())
-              .foregroundStyle(Color(.foreground))
-              .contentShape(MinimumHitArea())
-          }
-          .buttonStyle(.plain)
-          .disabled(isRunning)
-          .opacity(isRunning ? 0.4 : 1)
-          .accessibilityLabel(
-            Text(
-              "See it again", tableName: "Player",
-              comment:
-                "VoiceOver name of the replay icon beside what came out of a lesson's drawing: it moves once more, slower."
-            ))
+          SeeAgainButton(isRunning: isRunning, action: seeAgain)
         }
       }
 

@@ -86,54 +86,6 @@ struct ProgramInputTests {
         == true)
   }
 
-  /// A field's text is the lines a run sends, an empty line included, cut to what a run may send.
-  @Test func aFieldsTextIsTheLinesARunSends() {
-    #expect(ProgramInput.lines("tea\n3") == ["tea", "3"])
-    #expect(ProgramInput.lines("tea\r\n\n3\n") == ["tea", "", "3", ""])
-    #expect(ProgramInput.lines("") == [""])
-    #expect(
-      ProgramInput.lines(Array(repeating: "x", count: 150).joined(separator: "\n")).count == 100)
-    #expect(
-      ProgramInput.lines(String(repeating: "x", count: 1500)) == [
-        String(repeating: "x", count: 1000)
-      ])
-    #expect(ProgramInput.lines(String(repeating: "😀", count: 600)).first?.utf16.count == 1000)
-  }
-
-  /// A Return pressed after the last line leaves the activity's input, so its run still answers;
-  /// any other change is the learner's own input.
-  @Test func blankLinesAtTheEndLeaveTheActivitysInput() {
-    let activity = ["tea", "3"]
-
-    #expect(ProgramInput.runLines(["tea", "3"], activity: activity) == activity)
-    #expect(ProgramInput.runLines(["tea", "3", ""], activity: activity) == activity)
-    #expect(ProgramInput.runLines(["tea", "3", "", ""], activity: activity) == activity)
-    #expect(ProgramInput.runLines(["tea", "", "3"], activity: activity) == ["tea", "", "3"])
-    #expect(ProgramInput.runLines(["", "tea", "3"], activity: activity) == ["", "tea", "3"])
-    #expect(ProgramInput.runLines(["tea", "3", " "], activity: activity) == ["tea", "3", " "])
-    #expect(ProgramInput.runLines(["tea"], activity: activity) == ["tea"])
-  }
-
-  /// The output on screen belongs to the program and the input it ran on: changing either makes it
-  /// stale, and the note names the input when only the input changed.
-  @Test func aRunIsStaleOnceItsCodeOrItsInputChanges() {
-    var run = EditorRun()
-    run.show(
-      ran: "print(input())", input: ["tea"], current: "print(input())", currentInput: ["tea"])
-    #expect(!run.isStale)
-
-    run.edit("print(input())", input: ["coffee"])
-    #expect(run.isStale)
-    #expect(run.isInputStale)
-
-    run.edit("print(input() * 2)", input: ["coffee"])
-    #expect(run.isStale)
-    #expect(!run.isInputStale)
-
-    run.edit("print(input())", input: ["tea"])
-    #expect(!run.isStale)
-  }
-
   /// A run sent again goes under its request only with the same program and the same input, so the
   /// server never answers it with a run made on other input.
   @Test func aRequestIsSentAgainOnlyForTheSameInput() {

@@ -9,7 +9,7 @@ extension ActivityRenderer {
     canvas: { context, fields in
       SketchCanvas(
         fields: fields, pictures: context.optionPictures, pending: context.imagePending,
-        preview: context.preview, result: context.result != nil,
+        result: context.result != nil,
         answer: context.result?.sketch ?? context.answer,
         edit: context.setAnswer)
     })
@@ -19,10 +19,13 @@ struct SketchCanvas: View {
   let fields: SketchFields
   let pictures: [String: LessonStepImage]
   let pending: Bool
-  var preview = false
   var result = false
+  /// The run of a drawing left for later, whose lesson is over.
+  var reopened: String?
   let answer: ActivityAnswer?
   let edit: (ActivityAnswer?) -> Void
+
+  @Environment(\.uploadSketch) private var upload
 
   var body: some View {
     let strokes = SketchFields.strokes(answer)
@@ -53,14 +56,34 @@ struct SketchCanvas: View {
 
     } else {
       VStack(spacing: 12) {
-        picture("reference", fields.reference, preview ? 160 : 128)
-        if !preview {
+        picture("reference", fields.reference, 112).frame(minHeight: 112)
+        Group {
           if case .string(let path) = answer?.value["pathname"] {
-            SketchPhotoPreview(path: path).frame(width: 240, height: 240)
+            SketchPhotoPreview(path: path)
+              .aspectRatio(1, contentMode: .fit)
+              .overlay(alignment: .bottomTrailing) {
+                Button {
+                  edit(nil)
+                } label: {
+                  Label {
+                    Text("Remove photo", tableName: "Player")
+                  } icon: {
+                    Image(systemName: "xmark")
+                  }
+                  .labelStyle(.iconOnly)
+                }
+                .buttonStyle(.outline.icon)
+                .padding(6)
+              }
           } else {
-            SketchPad(strokes: strokes, edit: edit)
+            SketchPad(strokes: strokes, edit: edit) {
+              if let upload {
+                SketchPhotoButton(reopened: reopened, upload: upload, change: edit)
+              }
+            }
           }
         }
+        .frame(maxWidth: 320)
       }.frame(maxWidth: .infinity)
     }
   }
@@ -94,20 +117,25 @@ private struct SketchInk: View {
   }
 }
 
-private struct SketchPad: View {
+private struct SketchPad<Corner: View>: View {
   let strokes: SketchFields.Strokes
   let edit: (ActivityAnswer?) -> Void
+  /// What's in the pad's other corner.
+  @ViewBuilder let corner: Corner
   @State private var line: [SketchFields.Point] = []
   @GestureState private var drawing = false
   private var room: Int { min(512, 1600 - strokes.reduce(0) { $0 + $1.count }) }
   private var full: Bool { strokes.count >= 64 || room < 2 }
 
   var body: some View {
-    VStack(spacing: 0) {
+    VStack(spacing: 8) {
       GeometryReader { box in
         SketchInk(strokes: strokes + [line])
-          .background(.background, in: .rect(cornerRadius: Radius.md))
-          .overlay(RoundedRectangle(cornerRadius: Radius.md).stroke(.secondary.opacity(0.3)))
+          .background(.background, in: .rect(cornerRadius: Radius.xl, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+              .strokeBorder(Color(.border))
+          }
           .contentShape(Rectangle())
           .accessibilityElement()
           .accessibilityLabel(Text("Drawing pad", tableName: "Player"))
@@ -124,16 +152,33 @@ private struct SketchPad: View {
               }
           )
           .onChange(of: drawing) { _, active in if !active { line = [] } }
-      }.aspectRatio(1, contentMode: .fit).frame(maxWidth: 256)
-      Button {
-        edit(SketchFields.answer(Array(strokes.dropLast())))
-      } label: {
-        Label {
-          Text("Undo", tableName: "Player")
-        } icon: {
-          Image(systemName: "arrow.uturn.backward")
+
+        if strokes.isEmpty, line.isEmpty {
+          // A stroke around, as a pencil goes.
+          ToolHand(through: [CGPoint(x: 90, y: 20), CGPoint(x: 60, y: 90)])
+            .offset(x: box.size.width / 3, y: box.size.height / 3)
         }
-      }.disabled(strokes.isEmpty || drawing)
+      }
+      .aspectRatio(1, contentMode: .fit)
+      .overlay(alignment: .bottomLeading) { corner.padding(6) }
+      .overlay(alignment: .bottomTrailing) {
+        if !strokes.isEmpty {
+          Button {
+            edit(SketchFields.answer(Array(strokes.dropLast())))
+          } label: {
+            Label {
+              Text("Undo", tableName: "Player")
+            } icon: {
+              Image(systemName: "arrow.uturn.backward")
+            }
+            .labelStyle(.iconOnly)
+          }
+          .buttonStyle(.ghost.icon)
+          .disabled(drawing)
+          .padding(6)
+        }
+      }
+
       if full {
         Text("Drawing pad full. Undo a stroke to keep drawing.", tableName: "Player").typeStyle(
           .note)
@@ -186,10 +231,15 @@ struct ReopenSketch: View {
           LessonQuestionText(text: result ? fields.comparison : content.prompt)
           SketchCanvas(
             fields: fields, pictures: step.optionPictures, pending: step.imagePending,
-            result: result, answer: answer, edit: edit
+            result: result, reopened: runId, answer: answer, edit: edit
           )
-          .disabled(busy).allowsHitTesting(!busy).padding().background(
-            .muted, in: .rect(cornerRadius: Radius.lg))
+          .environment(
+            \.uploadSketch,
+            SketchUpload { image, reopened in
+              await store.uploadSketch(image, stepId: step.id, reopened: reopened)
+            }
+          )
+          .disabled(busy).allowsHitTesting(!busy).activityPanel()
           if result {
             Text(verbatim: content.check.explanation ?? "")
           } else if let hints = step.practice?.hints {
@@ -219,19 +269,11 @@ struct ReopenSketch: View {
           Text("Try again", tableName: "Player")
         }.buttonStyle(.outline)
       } else {
-        if opened {
-          SketchPhotoButton(
-            store: store, stepId: step.id, reopened: runId,
-            remove: answer?.value["pathname"] != nil, change: edit
-          ).disabled(busy)
-        }
-        Button(action: review) {
-          if opened {
-            Text("Not now", tableName: "Player")
-          } else {
+        if !opened {
+          Button(action: review) {
             Text("Review lesson", tableName: "Player")
-          }
-        }.buttonStyle(.outline).disabled(busy)
+          }.buttonStyle(.outline)
+        }
       }
       BusyButton(isBusy: busy, action: press) {
         if !opened {
@@ -245,6 +287,7 @@ struct ReopenSketch: View {
         opened && !result && fields.distance(answer) > 0)
       LessonAskButton(store: store, canOffer: false)
     }.lonePage().onAppear { store.isSpread = false }
+      .lessonAnswerOption(opened && !result && !busy ? .notNow : nil, choose: { review() })
   }
   private func edit(_ next: ActivityAnswer?) {
     guard !busy, !result || next == nil else { return }
@@ -278,13 +321,6 @@ struct ReopenSketch: View {
   }
 }
 
-extension SketchFields {
-  static func hasPhoto(_ answer: LessonAnswer?) -> Bool {
-    guard case .activity(let sample) = answer else { return false }
-    return sample.value["pathname"] != nil
-  }
-}
-
 private struct SketchPhotoPreview: View {
   let path: String
   @Environment(\.imageLoader) private var images
@@ -299,11 +335,20 @@ private struct SketchPhotoPreview: View {
   }
 }
 
-struct SketchPhotoButton: View {
-  let store: LessonPlayerStore
-  let stepId: String
+/// Sends a photo of a drawing made on paper.
+struct SketchUpload {
+  let send: @MainActor (UIImage, _ reopened: String?) async -> ActivityAnswer?
+}
+
+extension EnvironmentValues {
+  /// Nil where a drawing can't be sent.
+  @Entry var uploadSketch: SketchUpload?
+}
+
+/// For a drawing made on paper.
+private struct SketchPhotoButton: View {
   var reopened: String?
-  let remove: Bool
+  let upload: SketchUpload
   let change: (ActivityAnswer?) -> Void
   @State private var selected: PhotosPickerItem?
   @State private var choosing = false
@@ -311,62 +356,67 @@ struct SketchPhotoButton: View {
   @State private var failed = false
   @State private var busy = false
   var body: some View {
-    Group {
-      if remove {
+    Menu {
+      if UIImagePickerController.isSourceTypeAvailable(.camera) {
         Button {
-          change(nil)
-        } label: {
-          Text("Remove photo", tableName: "Player")
-        }
-      } else {
-        Menu {
-          if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            Button {
-              Task {
-                if await AVCaptureDevice.requestAccess(for: .video) {
-                  camera = true
-                } else {
-                  failed = true
-                }
-              }
-            } label: {
-              Text("Take Photo", tableName: "Onboarding")
+          Task {
+            if await AVCaptureDevice.requestAccess(for: .video) {
+              camera = true
+            } else {
+              failed = true
             }
           }
-          Button {
-            choosing = true
-          } label: {
-            Text("Photo Library", tableName: "Onboarding")
-          }
         } label: {
-          if busy {
-            Text("Adding photo…", tableName: "Player")
-          } else {
-            Text("Add photo", tableName: "Player")
+          Label {
+            Text("Take Photo", tableName: "Onboarding")
+          } icon: {
+            Image(systemName: "camera")
           }
-        }.disabled(busy)
+        }
       }
-    }.buttonStyle(.outline)
-      .photosPicker(isPresented: $choosing, selection: $selected, matching: .images)
-      .onChange(of: selected) { _, item in
-        guard let item else { return }
-        selected = nil
-        upload { try? await item.loadTransferable(type: PickedImage.self)?.image }
+      Button {
+        choosing = true
+      } label: {
+        Label {
+          Text("Photo Library", tableName: "Onboarding")
+        } icon: {
+          Image(systemName: "photo.on.rectangle")
+        }
       }
-      .fullScreenCover(isPresented: $camera) {
-        CameraPicker { image in upload { image } }.ignoresSafeArea()
+    } label: {
+      if busy {
+        ProgressView()
+          .accessibilityLabel(Text("Adding photo…", tableName: "Player"))
+      } else {
+        Label {
+          Text("Add photo", tableName: "Player")
+        } icon: {
+          Image(systemName: "camera")
+        }
+        .labelStyle(.iconOnly)
       }
-      .alert(
-        Text("Couldn’t add the photo. Try again or draw on the pad.", tableName: "Player"),
-        isPresented: $failed
-      ) {}
+    }
+    .disabled(busy)
+    .buttonStyle(.ghost.icon)
+    .photosPicker(isPresented: $choosing, selection: $selected, matching: .images)
+    .onChange(of: selected) { _, item in
+      guard let item else { return }
+      selected = nil
+      add { try? await item.loadTransferable(type: PickedImage.self)?.image }
+    }
+    .fullScreenCover(isPresented: $camera) {
+      CameraPicker { image in add { image } }.ignoresSafeArea()
+    }
+    .alert(
+      Text("Couldn’t add the photo. Try again or draw on the pad.", tableName: "Player"),
+      isPresented: $failed
+    ) {}
   }
-  private func upload(_ load: @escaping () async -> UIImage?) {
+  private func add(_ load: @escaping () async -> UIImage?) {
     busy = true
     Task {
       defer { busy = false }
-      guard let image = await load(),
-        let answer = await store.uploadSketch(image, stepId: stepId, reopened: reopened)
+      guard let image = await load(), let answer = await upload.send(image, reopened)
       else {
         failed = true
         return

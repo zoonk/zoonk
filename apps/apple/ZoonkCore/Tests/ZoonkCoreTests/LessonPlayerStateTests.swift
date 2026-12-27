@@ -3,6 +3,35 @@ import XCTest
 @testable import ZoonkCore
 
 final class LessonPlayerStateTests: XCTestCase {
+  func testATryOnAToolStaysAndNeverCounts() throws {
+    let json = """
+      [{"kind":"activity","position":0,"id":"tool","content":{"template":"notationPlayer",
+        "prompt":"Listen","fields":{},"check":{"kind":"choice","question":"How do they move?",
+        "options":[{"id":"a","text":"By steps","isCorrect":true,"reason":"Yes"},
+          {"id":"b","text":"By leaps","isCorrect":false,"reason":"A leap skips notes."}]},
+        "practice":{"bridge":{"title":"A tune","text":"Hear it"},"hints":[{"text":"A"},{"text":"B"}]}}}]
+      """
+    let step = try XCTUnwrap(
+      JSONDecoder().decode([LessonStep].self, from: Data(json.utf8)).first)
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    XCTAssertEqual(state.segments, [.current, .ahead], "heard first, and no part for the result")
+    state.continueLesson()
+
+    let leaps = ActivityAnswer.choice(optionId: "b")
+    state.select(.activity(leaps), for: "tool")
+    let miss = try XCTUnwrap(
+      LessonGrading.grade(.activity(leaps), step: step, locale: .current))
+    state.missTry(LessonStepResult(miss))
+    XCTAssertEqual(step.handsOn?.missLine(leaps), "A leap skips notes.")
+    XCTAssertEqual(state.phase, .playing)
+    XCTAssertTrue(state.firstVerdicts.isEmpty)
+    XCTAssertEqual(state.queue, ["tool"])
+
+    let steps = ActivityAnswer.choice(optionId: "a")
+    state.select(.activity(steps), for: "tool")
+    XCTAssertNil(state.missedTry, "the next touch clears it")
+  }
+
   func testWritingRestoresUnfinishedWorkAndCompletesWithoutAMissOrRetry() throws {
     let json = """
       [{"kind":"activity","position":0,"id":"old","content":{"template":"codeRunner",
@@ -19,8 +48,8 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(steps.map(\.kind), [.activity, .activity, .unsupported])
     XCTAssertEqual(steps.map(\.id), ["old", "new", "future"])
     var state = LessonPlayerState(lessonId: "lesson", steps: [steps[1]])
-    XCTAssertEqual(state.segments, [.current, .ahead, .ahead])
-    state.continueLesson()
+    XCTAssertEqual(state.segments, [.current])
+    XCTAssertEqual(state.practiceView, .exercise, "nothing to watch, so the work comes first")
     state.nextHint()
     state.editPractice(work: ["state": "partial"])
     let place = try XCTUnwrap(state.place())
@@ -29,7 +58,7 @@ final class LessonPlayerStateTests: XCTestCase {
     restored.resume(
       from: [], place: try JSONDecoder().decode(LessonPlace.self, from: JSONEncoder().encode(place))
     )
-    XCTAssertEqual(restored.segments, [.done, .current, .ahead])
+    XCTAssertEqual(restored.segments, [.current])
     XCTAssertTrue(restored.helped.contains("new"))
     XCTAssertEqual(restored.drafts["new"]?.work["state"], "partial")
     for pairs in [
@@ -47,7 +76,7 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertFalse(result.checked)
     restored.resolve("new", result: result, counts: false)
     XCTAssertNil(restored.place()?.draft)
-    XCTAssertEqual(restored.segments, [.done, .done, .current])
+    XCTAssertEqual(restored.segments, [.done])
     state.startRun(
       runId: "a",
       answers: [LessonRunAnswer(stepId: "new", answeredAt: .now, answer: answer, result: result)],

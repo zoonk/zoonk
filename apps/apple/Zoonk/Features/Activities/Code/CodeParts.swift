@@ -93,110 +93,41 @@ extension CodeRunPhase {
   static let shownAfter = Duration.milliseconds(400)
 }
 
-struct CodeRunBar: View {
-  let status: CodeRuntimeStatus
-  let hasRun: Bool
-  let isExploring: Bool
-  let isRunning: Bool
-  var canRun = true
-  let run: () -> Void
-  let retry: () -> Void
-  var reset: (() -> Void)?
-  let checked: Bool
-  let showsWorkingCode: Binding<Bool>?
-  let offersWorkingCode: Bool
-  var primary = false
-  var limit: HelpLimit?
-  var shortcut: KeyboardShortcut? = .init(.return, modifiers: .command)
-
-  var body: some View {
-    ZStack {
-      HStack(alignment: .top, spacing: 8) {
-        if let limit, limit.hasWayOn {
-          LimitNotice(limit: limit, kind: .runs, actionSize: .large)
-        } else {
-          runButton.buttonSizing(.flexible)
-        }
-        if showsWorkingCode != nil && limit?.hasWayOn != true {
-          Button {
-            reset?()
-          } label: {
-            Label {
-              Text("Start over", tableName: "ActivitiesCode")
-            } icon: {
-              Image(systemName: "arrow.counterclockwise")
-            }
-            .labelStyle(.iconOnly)
-          }
-          .buttonStyle(.outline.icon)
-          .disabled(isRunning || checked || reset == nil)
-        }
-      }
-      .opacity(offersWorkingCode ? 0 : 1)
-      .disabled(offersWorkingCode)
-      .accessibilityHidden(offersWorkingCode)
-
-      if let showsWorkingCode {
-        WorkingCodeToggle(showsWorkingCode: showsWorkingCode)
-          .buttonSizing(.flexible)
-          .disabled(!offersWorkingCode)
-          .opacity(offersWorkingCode ? 1 : 0)
-          .accessibilityHidden(!offersWorkingCode)
-      }
-    }
-    .controlSize(.large)
-  }
-
-  @ViewBuilder
-  private var runButton: some View {
-    if status == .failed {
-      BusyButton(isBusy: false, icon: .retry, action: retry) {
-        Text("Try again", tableName: "ActivitiesCode")
-      }
-      .buttonStyle(.outline)
-      .disabled(checked)
-    } else {
-      BusyButton(isBusy: isRunning, icon: .play, action: run) {
-        if isExploring && hasRun {
-          Text("Run again", tableName: "ActivitiesCode")
-        } else {
-          Text("Run", tableName: "ActivitiesCode")
-        }
-      }
-      .buttonStyle(primary && !checked ? .mainAction : .outline)
-      .disabled(!canRun)
-      .keyboardShortcut(shortcut)
-    }
+extension ToolInBar.Action {
+  /// Run as the screen's main action, where the learner's thumb is. A run that didn't happen
+  /// through no fault of the program's is tried again.
+  static func run(isBusy: Bool, isDisabled: Bool = false, retries: Bool) -> Self {
+    retries
+      ? .init(
+        title: LocalizedStringResource("Try again", table: "ActivitiesCode"), isBusy: isBusy,
+        isDisabled: isDisabled)
+      : .init(
+        title: LocalizedStringResource("Run", table: "ActivitiesCode"), plays: true,
+        isBusy: isBusy, isDisabled: isDisabled)
   }
 }
 
-/// Its two labels share one room, so switching between them moves nothing.
-private struct WorkingCodeToggle: View {
-  @Binding var showsWorkingCode: Bool
-  /// The symbol is wider than the others, so it's fitted to the button's icon box, as main's is.
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+/// Run inside an explanation, whose main action is Continue.
+struct SandboxRunButton: View {
+  let hasRun: Bool
+  let isRunning: Bool
+  let retries: Bool
+  let run: () -> Void
+  let retry: () -> Void
 
   var body: some View {
-    Button {
-      showsWorkingCode.toggle()
-    } label: {
-      Label {
-        ZStack(alignment: .leading) {
-          Text("Show working code", tableName: "ActivitiesCode")
-            .opacity(showsWorkingCode ? 0 : 1)
-            .accessibilityHidden(showsWorkingCode)
-          Text("Show your code", tableName: "ActivitiesCode")
-            .opacity(showsWorkingCode ? 1 : 0)
-            .accessibilityHidden(!showsWorkingCode)
-        }
-      } icon: {
-        Image(systemName: "chevron.left.forwardslash.chevron.right")
-          .resizable()
-          .scaledToFit()
-          .frame(width: ZoonkButtonStyle.iconBox(at: dynamicTypeSize))
+    BusyButton(isBusy: isRunning, icon: retries ? .retry : .play, action: retries ? retry : run) {
+      if retries {
+        Text("Try again", tableName: "ActivitiesCode")
+      } else if hasRun {
+        Text("Run again", tableName: "ActivitiesCode")
+      } else {
+        Text("Run", tableName: "ActivitiesCode")
       }
     }
     .buttonStyle(.outline)
+    .buttonSizing(.flexible)
+    .controlSize(.large)
   }
 }
 
@@ -237,23 +168,21 @@ struct CodeSnippetBar: View {
   let insert: (SnippetKey) -> Void
 
   var body: some View {
-    HorizontalScroll {
-      HStack(spacing: 8) {
-        ForEach(snippets) { snippet in
-          Button {
-            insert(snippet)
-          } label: {
-            Text(verbatim: snippet.label)
-              .typeStyle(.code)
-          }
-          .buttonStyle(SnippetKeyStyle())
-          .accessibilityLabel(
-            Text(
-              verbatim: snippet.name.flatMap {
-                $0 == snippet.label ? nil : "\(snippet.label), \($0)"
-              }
-                ?? snippet.label))
+    FlowLayout(spacing: 8) {
+      ForEach(snippets) { snippet in
+        Button {
+          insert(snippet)
+        } label: {
+          Text(verbatim: snippet.label)
+            .typeStyle(.code)
         }
+        .buttonStyle(SnippetKeyStyle())
+        .accessibilityLabel(
+          Text(
+            verbatim: snippet.name.flatMap {
+              $0 == snippet.label ? nil : "\(snippet.label), \($0)"
+            }
+              ?? snippet.label))
       }
     }
     .disabled(!isEnabled)

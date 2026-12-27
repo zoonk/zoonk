@@ -13,7 +13,6 @@ public final class ActivityWork {
   public private(set) var fields: [String: String]
   public private(set) var milestone = 0
   public private(set) var failed = false
-  public var runHint: String?
   private let template: String?
   private let changed: (@MainActor ([String: String]) -> Void)?
 
@@ -42,8 +41,6 @@ public final class ActivityWork {
   private func field(_ key: String) -> String {
     switch (template, key) {
     case ("categorize", "sorting"): "state"
-    case ("timeline", "placements"): "draft"
-    case ("codeRunner", "input"): "text"
     case ("patternTester", "hintsShown"): "shown"
     default: key
     }
@@ -80,8 +77,7 @@ public final class ActivityWork {
     values[key] = value
     guard template != nil,
       ![
-        "run", "editorRun", "queryRun", "isCalibrating", "simulated", "revealed", "picking",
-        "missNote",
+        "run", "editorRun", "queryRun", "picking",
       ].contains(key),
       !key.hasPrefix("isExpanded-")
     else { return }

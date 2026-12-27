@@ -4,11 +4,6 @@ extension ActivityRenderer {
   static let shortWriting = ActivityRenderer(
     template: ShortWritingFields.template, answersOnCanvas: true,
     panel: false,
-    resultTitle: { _, _ in
-      String(
-        localized: "Result", table: "Activities",
-        comment: "Heading for a written practice result without an observation")
-    },
     canvas: { context, fields in
       ShortWritingCanvas(context: context, fields: fields)
     })
@@ -18,59 +13,61 @@ private struct ShortWritingCanvas: View {
   let context: ActivityCanvasContext
   let fields: ShortWritingFields
   @State private var focused: String?
-  @Environment(\.stacksContent) private var isStacked
   @Environment(\.scrollIntoView) private var scrollIntoView
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
 
+  private var isFilled: Bool {
+    fields.parts.allSatisfy {
+      !(pairs[$0.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if context.phase.isChecked {
-        comparison
-        if let note = context.result?.practiceFeedback {
-          Text(verbatim: note.explanation).typeStyle(.lessonText).foregroundStyle(.primary)
-        } else {
-          VStack(alignment: .leading, spacing: 4) {
-            Text("Example", tableName: "Activities", comment: "Sample answer for a writing task")
-              .typeStyle(.body).foregroundStyle(.mutedForeground)
-            ForEach(fields.parts) { part in Text(verbatim: part.sample).typeStyle(.reading) }
+      ForEach(fields.parts) { part in
+        VStack(alignment: .leading, spacing: 8) {
+          if let original = part.original {
+            Text(verbatim: original)
+              .strikethrough()
+              .foregroundStyle(.mutedForeground)
+              .padding(.horizontal, 12)
+              .padding(.vertical, 8)
+              .background(.muted, in: .rect(cornerRadius: Radius.xl, style: .continuous))
           }
-        }
-      } else {
-        Text(verbatim: fields.situation)
-        VStack(alignment: .leading, spacing: 16) {
-          ForEach(fields.parts) { part in
-            if !context.preview || part.original != nil {
-              VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: part.label).typeStyle(.note).foregroundStyle(.mutedForeground)
-                if let original = part.original { Text(verbatim: original) }
-                if !context.preview { editor(part) }
-              }
-            }
-          }
-        }
-        if let answer = context.answer, !fields.complete(answer),
-          fields.parts.allSatisfy({
-            !(pairs[$0.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-          })
-        {
-          Text(
-            "In your own words", tableName: "Activities",
-            comment: "Ask for an original attempt in each field"
-          )
-          .typeStyle(.note).foregroundStyle(.mutedForeground)
+          Text(verbatim: part.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
+          if context.phase.isChecked { sent(part) } else { editor(part) }
         }
       }
-    }.typeStyle(.body)
-      // The field in use, not the canvas's end, shows over the keyboard, the bar and its note.
-      .onReceive(Self.keyboardShown) { _ in
-        if let focused { scrollIntoView(Self.fieldId(focused), reduceMotion: reduceMotion) }
+
+      if !context.phase.isChecked, isFilled, let answer = context.answer, !fields.complete(answer) {
+        Text(
+          "In your own words", tableName: "Activities",
+          comment: "Ask for an original attempt in each field"
+        )
+        .typeStyle(.note).foregroundStyle(.mutedForeground)
       }
+    }
+    .typeStyle(.reading)
+    .toolSaid(
+      context.result.map { result in
+        .feedback(
+          result.practiceFeedback, sample: fields.parts.map(\.sample).joined(separator: "\n\n"))
+      }
+    )
+    // The field in use, not the canvas's end, shows over the keyboard, the bar and its note.
+    .onReceive(Self.keyboardShown) { _ in
+      if let focused { scrollIntoView(Self.fieldId(focused), reduceMotion: reduceMotion) }
+    }
   }
 
   private static let keyboardShown = NotificationCenter.default.publisher(
     for: UIResponder.keyboardDidShowNotification)
+
+  /// Three lines, so there's room to see it's a text and not a word.
+  private static let fieldHeight: CGFloat = 96
 
   private static func fieldId(_ part: String) -> String { "writing-\(part)" }
 
@@ -91,63 +88,22 @@ private struct ShortWritingCanvas: View {
         })
     )
     .padding(.horizontal, 12).padding(.vertical, 8).fieldBorder(
-      isFocused: focused == part.id, minHeight: 48
+      isFocused: focused == part.id, minHeight: Self.fieldHeight
     )
     .id(Self.fieldId(part.id))
   }
 
-  private func markedAnswer(_ text: String) -> Text {
-    var answer = AttributedString(text)
-    guard let note = context.result?.practiceFeedback, let range = answer.range(of: note.quote)
-    else {
-      return Text(answer)
-    }
-    let color: Color =
-      switch note.kind {
-      case .strength: .success
-      case .revision: .warning
-      case .conflict: .destructive
-      }
-    answer[range].swiftUI.backgroundColor = color.opacity(0.15)
-    answer[range].swiftUI.underlineStyle = .single
-    if note.kind == .revision { return Text(answer) }
+  /// The text stays where it was written, in the room its field had.
+  private func sent(_ part: ShortWritingFields.Part) -> some View {
+    let text = pairs[part.id] ?? ""
 
-    let right = note.kind == .strength
-    let mark = Text(Image(systemName: right ? "checkmark" : "xmark"))
-      .accessibilityLabel(
-        right ? Text("Correct answer", tableName: "Player") : Text("Incorrect", tableName: "Player")
-      )
-    let symbol = mark.foregroundStyle(right ? Color.successText : .destructiveText)
-    return Text("\(answer[..<range.lowerBound])\(symbol) \(answer[range.lowerBound...])")
-  }
-
-  private var comparison: some View {
-    let rewrite = fields.parts.contains { $0.original != nil }
-    return VStack(alignment: .leading, spacing: 12) {
-      // At an accessibility size the two columns would break words: each original sits over the
-      // learner's version instead.
-      if rewrite && !isStacked {
-        HStack(spacing: 16) {
-          Text("Before", tableName: "Activities", comment: "The original wording before a rewrite")
-            .frame(maxWidth: .infinity, alignment: .leading)
-          Text("Your answer", tableName: "Activities", comment: "The learner’s submitted work")
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }.typeStyle(.body).foregroundStyle(.mutedForeground)
+    return Text(context.result?.markedWords(text) ?? AttributedString(text))
+      .frame(maxWidth: .infinity, minHeight: Self.fieldHeight - 16, alignment: .topLeading)
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+      .overlay {
+        RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(Color(.border))
       }
-      ForEach(fields.parts) { part in
-        if (rewrite && !isStacked) || part.id != fields.parts.first?.id { Divider() }
-        let single = !rewrite && fields.parts.count == 1
-        let layout =
-          single || isStacked
-          ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-          : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-        layout {
-          Text(verbatim: part.original ?? part.label).typeStyle(single ? .body : .reading)
-            .foregroundStyle(.mutedForeground).frame(maxWidth: .infinity, alignment: .leading)
-          markedAnswer(pairs[part.id] ?? "").typeStyle(.reading.weight(.medium))
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }.accessibilityElement(children: .combine)
-      }
-    }
+      .accessibilityLabel(Text(verbatim: "\(part.label), \(text)"))
   }
 }
