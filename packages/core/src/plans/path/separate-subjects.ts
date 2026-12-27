@@ -57,8 +57,8 @@ function joinAreas({ areas, share }: { areas: readonly Area[]; share: number }):
 
 /**
  * The subject each skill belongs to, for a goal made of subjects that don't build on each other,
- * such as general knowledge; null when the goal is one subject. An area that only proves the rest,
- * such as a job search, belongs to none.
+ * such as general knowledge; null when the goal is one subject, as one whose projects or job
+ * search put everything else to use.
  */
 export function findSeparateSubjects({
   prerequisites,
@@ -67,15 +67,14 @@ export function findSeparateSubjects({
   prerequisites: Prerequisites;
   skills: readonly PlanGraphSkill[];
 }): ReadonlyMap<string, string> | null {
-  const taught = [...Map.groupBy(skills, (skill) => getSkillArea(skill))].filter(([, own]) =>
-    own.some((skill) => !skill.outcome),
-  );
+  const byArea = [...Map.groupBy(skills, (skill) => getSkillArea(skill))];
 
-  const areaOf = new Map(
-    taught.flatMap(([name, own]) => own.map((skill) => [skill.skillId, name] as const)),
-  );
+  if (byArea.some(([, own]) => own.every((skill) => skill.outcome))) {
+    return null;
+  }
 
-  const areas = taught.map(([name, own]) => toArea({ areaOf, name, prerequisites, skills: own }));
+  const areaOf = new Map(skills.map((skill) => [skill.skillId, getSkillArea(skill)]));
+  const areas = byArea.map(([name, own]) => toArea({ areaOf, name, prerequisites, skills: own }));
 
   if (joinAreas({ areas, share: RELATED_SHARE }).length < 2) {
     return null;

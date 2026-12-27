@@ -313,7 +313,6 @@ describe(buildPath, () => {
       skill("heat", { area: "Science", lessons: 4, round: 1 }),
       skill("forces", { area: "Science", lessons: 4, round: 1 }),
       skill("prices", { area: "Economics", lessons: 5, round: 2 }),
-      skill("quiz", { area: "Final quiz", lessons: 2, outcome: true, round: 2 }),
     ];
 
     const input = pathInput({
@@ -330,7 +329,6 @@ describe(buildPath, () => {
       prerequisites: new Map([
         // One topic that borrows from another subject keeps neither subject waiting for the other.
         ["eclipses", ["planets", "maps"]],
-        ["quiz", ["prices"]],
       ]),
     });
 
@@ -339,14 +337,13 @@ describe(buildPath, () => {
     const listAreas = (items: BuiltPath["items"]) =>
       items.flatMap(({ skillId }) => (skillId ? [areaOf.get(skillId)] : []));
 
-    it("teaches a block of each in turn from the first stage, and what proves them last", () => {
+    it("teaches a block of each in turn from the first stage", () => {
       const { items } = buildPath(input);
       const areas = listAreas(items);
       const opening = new Set(listAreas(items.filter(({ stage }) => stage === 1)));
 
       expect(opening).toStrictEqual(new Set(["Geography", "History", "Science"]));
       expect(areas.indexOf("Economics")).toBeLessThan(15);
-      expect(areas.slice(-2)).toStrictEqual(["Final quiz", "Final quiz"]);
     });
 
     function endBlock(built: BuiltPath, status: "done" | "skipped") {
@@ -369,6 +366,47 @@ describe(buildPath, () => {
       const studied = statuses.reduce((built, status) => endBlock(built, status), first);
 
       expect(listLessons(studied)).toStrictEqual(listLessons(first));
+    });
+
+    it("keeps a started stage's subjects once a lesson is added to one of them", () => {
+      const lessons = ["map-1", "map-2"].map((lessonId) => ({
+        chapterId: null,
+        lessonId,
+        minutes: 3,
+        skillIds: ["maps"],
+        title: lessonId,
+      }));
+
+      const started = pathInput({
+        graph: {
+          skills: [
+            skill("maps", { area: "Geography", lessons: 13 }),
+            skill("prices", { area: "Economics", lessons: 10 }),
+          ],
+        },
+        lessons: lessons.slice(0, 1),
+        prerequisites: new Map(),
+      });
+
+      const first = buildPath(started);
+
+      const rebuild = (built: BuiltPath) =>
+        buildPath({
+          ...started,
+          items: save(built).map((item) =>
+            item.lessonId === "map-1" ? { ...item, status: "done" } : item,
+          ),
+          lastStage: built.lastStage,
+          lessons,
+        });
+
+      const settled = rebuild(rebuild(first));
+
+      expect(
+        listSkills({ ...settled, items: settled.items.filter(({ stage }) => stage === 1) }),
+      ).toStrictEqual(["maps", "prices"]);
+
+      expect(listKeys(rebuild(settled))).toStrictEqual(listKeys(settled));
     });
 
     it("keeps a subject's own order when most of it builds on what comes before", () => {

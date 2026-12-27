@@ -52,10 +52,20 @@ function replacements<Item extends ChapterLesson>({
   );
 
   for (const [id, slices] of Map.groupBy(estimates, (stop) => stop.skillId)) {
-    const blocks = lessonBlocks(topics.get(id) ?? []);
+    const own = topics.get(id) ?? [];
+    const grew = own.some((item) => item.lessons === null);
 
-    for (const [index, slice] of slices.entries()) {
-      slots.set(slice.key, blocks[index] ?? []);
+    // With nothing written since, a slice stays itself: cutting them again would pull later ones in.
+    const isSame = (item: Item, slice: ChapterLesson) =>
+      !grew && item.key === slice.key && item.lessons === slice.lessons;
+
+    const changed = slices.filter((slice) => !own.some((item) => isSame(item, slice)));
+
+    const blocks = lessonBlocks(own.filter((item) => !slices.some((slice) => isSame(item, slice))));
+
+    for (const slice of slices) {
+      const same = own.filter((item) => isSame(item, slice));
+      slots.set(slice.key, same.length > 0 ? same : (blocks[changed.indexOf(slice)] ?? []));
     }
   }
 

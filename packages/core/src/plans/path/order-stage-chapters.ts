@@ -219,27 +219,6 @@ function orderMixedBlocks<Item extends ChapterLesson>({
   });
 }
 
-function splitMixed<Item extends ChapterLesson>({
-  items,
-  order,
-}: {
-  items: readonly Item[];
-  order: ChapterOrder;
-}): { mixed: Item[]; rest: Item[] } {
-  const skillIds = new Set(
-    order.kind === "mixed" ? order.skills.map(({ skillId }) => skillId) : [],
-  );
-
-  const chapters = new Set(
-    items.flatMap((item) => (skillIds.has(item.skillId ?? "") ? [chapterKey(item)] : [])),
-  );
-
-  return {
-    mixed: items.filter((item) => chapters.has(chapterKey(item))),
-    rest: items.filter((item) => !chapters.has(chapterKey(item))),
-  };
-}
-
 export function orderStageChapters<Item extends ChapterLesson>({
   items,
   opening = [],
@@ -249,10 +228,15 @@ export function orderStageChapters<Item extends ChapterLesson>({
   opening?: readonly { key: string; round: number }[];
   order: ChapterOrder;
 }): Item[] {
-  const { mixed, rest } = splitMixed({ items, order });
-  const rounds = Map.groupBy(rest, (item) => item.round);
+  if (order.kind === "mixed") {
+    const keys = opening.map(({ key }) => key);
+    const path = orderMixedBlocks({ ...input, items, opening: keys, order });
+    return prerequisitesFirst({ ...input, items: path });
+  }
 
-  const inRounds = [...rounds]
+  const rounds = Map.groupBy(items, (item) => item.round);
+
+  const path = [...rounds]
     .toSorted(([a], [b]) => a - b)
     .flatMap(([round, lessons]) =>
       orderGroups({
@@ -263,19 +247,6 @@ export function orderStageChapters<Item extends ChapterLesson>({
         order,
       }),
     );
-
-  const path =
-    order.kind === "mixed"
-      ? [
-          ...orderMixedBlocks({
-            ...input,
-            items: mixed,
-            opening: opening.map(({ key }) => key),
-            order,
-          }),
-          ...inRounds,
-        ]
-      : inRounds;
 
   return prerequisitesFirst({ ...input, items: path });
 }

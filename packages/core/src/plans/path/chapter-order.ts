@@ -25,12 +25,15 @@ export function mixSubjects({
   return (
     subjects && {
       kind: "mixed",
-      skills: graph.skills.flatMap((skill) => {
+      skills: graph.skills.map((skill) => {
         const { skillId } = skill;
-        const subject = subjects.get(skillId);
-        const steer = getSteer({ area: getSkillArea(skill), settings, skillId });
+        const area = getSkillArea(skill);
 
-        return subject === undefined ? [] : [{ skillId, subject, ...steer }];
+        return {
+          skillId,
+          subject: subjects.get(skillId) ?? area,
+          ...getSteer({ area, settings, skillId }),
+        };
       }),
     }
   );

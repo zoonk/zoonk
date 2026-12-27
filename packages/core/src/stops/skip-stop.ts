@@ -14,6 +14,7 @@ import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
+import { exemptKnownClosers } from "../plans/path/known-closers";
 import { hasMoreToAsk, isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
@@ -221,6 +222,8 @@ async function skipPathStop(
   if (empty.length > 0) {
     await tx.delete(tables.planItems).where(matching.planItems({ id: { in: [...empty] } }));
   }
+
+  await exemptKnownClosers(tx, { goalId: goal.id });
 
   const after = await loadPathFacts({ client: tx, goal, now, timeZone: input.timeZone });
 
