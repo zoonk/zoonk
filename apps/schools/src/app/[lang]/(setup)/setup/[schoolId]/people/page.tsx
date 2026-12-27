@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** "6º ano A": of the grade in the middle, whose lessons most people picture. Where there's only one, it says nothing. */
 function nameExampleClass({ grades, languages }: SchoolStart, language: string): string {
   const middle = grades[Math.floor(grades.length / 2)];
+
   return middle && grades.length > 1
     ? `${readName({ language, languages, name: middle.name })} A`
     : "A";

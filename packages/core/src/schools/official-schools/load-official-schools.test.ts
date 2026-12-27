@@ -38,6 +38,7 @@ describe(loadOfficialSchools, () => {
       loaded: 5,
       removed: 1,
     });
+
     await expect(listNumbers()).resolves.toStrictEqual(["A1", "A2", "A3", "A4", "A5"]);
   });
 });
