@@ -161,7 +161,6 @@ export const seeTest = defineSchoolRead({
     const { content, isGiven, row, rules } = test;
     const { year, ...schoolClass } = row.classSubject.schoolClass;
     const given = await readClassToGive({ classId, db, now, school });
-
     const students = await listWhoTakes({ db, now, school, test });
 
     const works = await db.query.works.findMany({
@@ -170,8 +169,7 @@ export const seeTest = defineSchoolRead({
       with: { answers: { where: { round: 1 } } },
     });
 
-    const clock = { now, rules, timeZone: school.timeZone };
-    const mayRead = mayReadResults({ ...clock, teaches });
+    const isOut = mayReadResults({ now, rules, teaches: false, timeZone: school.timeZone });
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
 
     /** Each student's latest try, which is the one that counts, and where they are with it. */
@@ -179,7 +177,7 @@ export const seeTest = defineSchoolRead({
       students.map(({ enrollmentId }) => {
         const tries = triesOf.get(enrollmentId) ?? [];
         const state = findWorkState({ asked: row, now, tries });
-        const isOver = mayRead && (state === "done" || state === "toCheck");
+        const isOver = (teaches || isOut) && (state === "done" || state === "toCheck");
         return [enrollmentId, { isOver, state, work: findLatestTry(tries) }];
       }),
     );
@@ -242,8 +240,7 @@ export const seeTest = defineSchoolRead({
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
-      mayShare:
-        may("change", "marks") && !rules.isFirst && mayReadResults({ ...clock, teaches: false }),
+      mayShare: may("change", "marks") && !rules.isFirst && isOut,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.

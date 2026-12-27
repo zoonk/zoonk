@@ -58,7 +58,10 @@ describe("a test many classes take, until its last day ends", () => {
         .set({
           resultsAt: DURING,
           roundTestId: randomUUID(),
-          rules: { ...Object(rules), window: { firstDay: "2026-09-14", lastDay: "2026-09-18" } },
+          rules: {
+            ...readTestRules(rules),
+            window: { firstDay: "2026-09-14", lastDay: "2026-09-18" },
+          },
         })
         .where(eq(tables.assignments.id, assignmentId));
     });
