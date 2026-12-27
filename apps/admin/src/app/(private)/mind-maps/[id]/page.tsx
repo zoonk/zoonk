@@ -75,7 +75,6 @@ function MindMapOrigin({ map }: { map: AdminMindMap }) {
             makerName
           )}
         </DetailField>
-        {map.words ? <DetailField label="Asked for">{map.words}</DetailField> : null}
         {map.course ? (
           <DetailField label="Course">
             <Link className={LINK_CLASS} href={`/courses/${map.course.id}`}>

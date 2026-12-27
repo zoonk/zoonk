@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { asc, db, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { findMadeMindMaps } from "./_utils/made-mind-maps";
 
 export type AdminMindMap = NonNullable<Awaited<ReturnType<typeof getMindMap>>>;
@@ -17,7 +17,7 @@ export async function getMindMap(id: string) {
 
   const { chapterId, makerId } = map;
 
-  const [maker, chapter, request] = await Promise.all([
+  const [maker, chapter] = await Promise.all([
     makerId
       ? db.query.users.findFirst({
           columns: { email: true, id: true, isAnonymous: true, name: true, username: true },
@@ -31,14 +31,7 @@ export async function getMindMap(id: string) {
           with: { homeCourse: { columns: { id: true, title: true } } },
         })
       : undefined,
-    makerId && !chapterId
-      ? db.query.learnerMindMaps.findFirst({
-          columns: { words: true },
-          orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-          where: { mindMapId: id, origin: "made", userId: makerId },
-        })
-      : undefined,
   ]);
 
-  return { ...map, course: chapter?.homeCourse ?? null, maker, words: request?.words ?? null };
+  return { ...map, course: chapter?.homeCourse ?? null, maker };
 }

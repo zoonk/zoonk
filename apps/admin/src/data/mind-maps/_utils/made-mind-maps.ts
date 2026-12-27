@@ -3,7 +3,7 @@ import { EXAMPLE_MIND_MAP_VERSION } from "@zoonk/core/mind-maps/example-mind-map
 import { type SQL, db, sql } from "@zoonk/db";
 
 type MadeMindMapRow = {
-  /** Set for a chapter's map; a map someone asked for by topic or from their material has none. */
+  /** The chapter it was drawn for; a map someone asked for by topic or from their material has none. */
   chapterId: string | null;
   height: number | null;
   id: string;
@@ -12,6 +12,7 @@ type MadeMindMapRow = {
   madeAt: Date;
   /** Null once the account is gone. */
   makerId: string | null;
+  /** Its public page, while there's one to open. */
   slug: string | null;
   thumbnailUrl: string | null;
   title: string;
@@ -20,15 +21,20 @@ type MadeMindMapRow = {
 
 /**
  * Every map with a picture that a person had drawn: the ones they asked for and their chapters'.
- * Our marketing examples are nobody's, and a map copied from a chapter's shows that same picture.
+ * Our marketing examples are nobody's. A map copied from a chapter's is listed only once the
+ * chapter's own picture is another one.
  */
 const MADE_MAPS = sql`(
-  SELECT id, id AS target_id, NULL::uuid AS chapter_id, title, language, slug, created_at,
+  SELECT id, COALESCE(chapter_id, id) AS target_id, chapter_id, title, language,
+    CASE WHEN status = 'completed' THEN slug END AS slug, created_at,
     image_url, thumbnail_url, image_width, image_height
   FROM mind_maps
   WHERE image_url IS NOT NULL
-    AND chapter_id IS NULL
     AND prompt_version IS DISTINCT FROM ${EXAMPLE_MIND_MAP_VERSION}
+    AND NOT EXISTS (
+      SELECT 1 FROM chapter_mind_maps original
+      WHERE original.chapter_id = mind_maps.chapter_id AND original.image_url = mind_maps.image_url
+    )
   UNION ALL
   SELECT map.id, chapter.id, chapter.id, chapter.title, map.language, NULL, map.created_at,
     map.image_url, map.thumbnail_url, map.image_width, map.image_height
