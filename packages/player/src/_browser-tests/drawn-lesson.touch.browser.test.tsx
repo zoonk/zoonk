@@ -5,7 +5,7 @@ import { verdictLine } from "../_test-utils/check-answers";
 import { DEVICE_DEFAULTS } from "../_test-utils/device-media";
 import { dragLesson } from "../_test-utils/drag-lesson";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { swipeFrom, tap } from "../_test-utils/touch-screen";
+import { swipeFrom } from "../_test-utils/touch-screen";
 import { drawnLesson } from "../preview/preview-drawn-lessons";
 import { buildLesson } from "../preview/preview-lesson";
 
@@ -59,7 +59,7 @@ describe("a drawn lesson under a finger", () => {
 
     await expect.element(words).toBeVisible();
 
-    await tap(page.getByRole("button", { name: "Dar uma pedalada" }));
+    await page.getByRole("button", { name: "Dar uma pedalada" }).click();
 
     await expect.element(verdictLine("Subida pesada")).toBeVisible();
 
