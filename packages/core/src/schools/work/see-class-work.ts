@@ -12,6 +12,7 @@ import { readWorkColumns } from "../marks/work-columns";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { listRoundTakers } from "../rounds/round-takers";
 import { findOpensOn } from "../tests/opens-on";
 import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "./class-course";
@@ -82,6 +83,11 @@ export const seeClassWork = defineSchoolRead({
       with: { works: WORK_STATE_FIELDS },
     });
 
+    const takers = await listRoundTakers(
+      db,
+      rows.flatMap(({ id, roundTestId }) => (roundTestId ? [id] : [])),
+    );
+
     return {
       className: name,
       languages: rules.languages,
@@ -95,7 +101,8 @@ export const seeClassWork = defineSchoolRead({
       })),
       today: toSchoolDay(now, school.timeZone),
       work: rows.map((row) => {
-        const receivers = row.enrollmentIds.length > 0 ? row.enrollmentIds : [...inClass];
+        const named = [...(takers.get(row.id) ?? row.enrollmentIds)];
+        const receivers = named.length > 0 || row.roundTestId ? named : [...inClass];
         const present = receivers.filter((id) => inClass.has(id));
 
         const states = present.map((id) =>
@@ -168,7 +175,8 @@ export const seeAssignment = defineSchoolRead({
       where: inClassNow({ classId: row.classId, now, timeZone: school.timeZone, year }),
     });
 
-    const receivers = new Set(row.enrollmentIds);
+    const takers = row.roundTestId ? await listRoundTakers(db, [assignmentId]) : null;
+    const receivers = takers?.get(assignmentId) ?? new Set(row.enrollmentIds);
 
     const roll = { day: { eq: givenDay } };
 
@@ -230,7 +238,7 @@ export const seeAssignment = defineSchoolRead({
         .filter(({ enrollmentId }) =>
           isRoom
             ? hasAnswered.has(enrollmentId)
-            : receivers.size === 0 || receivers.has(enrollmentId),
+            : (!takers && receivers.size === 0) || receivers.has(enrollmentId),
         )
         .map(({ enrollmentId, name, personId }) => {
           const tries = works.filter((work) => work.enrollmentId === enrollmentId);

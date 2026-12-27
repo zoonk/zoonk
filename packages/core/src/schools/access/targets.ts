@@ -12,9 +12,14 @@ export type SchoolTarget =
   | { enrollment: string }
   /** What someone does for themselves at the school they work at, whatever their role reaches there. */
   | { ownAt: string }
+  /** The same for whoever has the whole of it, such as a town's office: never one of the schools inside. */
+  | { officeOf: string }
   | { person: string }
   /** A student for whoever has the whole school, and not for each of their teachers. */
   | { personOfSchool: string }
+  /** A test many classes take, which is only its own office's: a town's never changes one of a school's. */
+  | { round: string }
+  | { roundTest: string }
   | { school: string }
   | { session: string }
   /** A time a teacher has for families, which is that teacher's alone. */
@@ -29,6 +34,8 @@ export type FoundTarget = {
   classSubjectId: string | null;
   /** The enrollments a given work is for. Empty when it's for the whole class. */
   forEnrollmentIds: string[];
+  /** The one grade a given work is for, in a class that may have several. */
+  forGradeKey: string | null;
   id: string;
   /** About whoever is asking and nobody else. */
   isOwn?: true;
@@ -62,6 +69,7 @@ const NOTHING = {
   classId: null,
   classSubjectId: null,
   forEnrollmentIds: [],
+  forGradeKey: null,
   message: null,
   ownerId: null,
   personId: null,
@@ -69,7 +77,7 @@ const NOTHING = {
 };
 
 const FINDERS: Record<
-  Exclude<TargetKind, "ownAt" | "school">,
+  Exclude<TargetKind, "officeOf" | "ownAt" | "school">,
   (db: SchoolsDb, id: string) => Promise<FoundTarget | null>
 > = {
   assignment: async (db, id) => {
@@ -78,6 +86,7 @@ const FINDERS: Record<
         classId: true,
         classSubjectId: true,
         enrollmentIds: true,
+        gradeKey: true,
         id: true,
         schoolId: true,
       },
@@ -88,8 +97,8 @@ const FINDERS: Record<
       return null;
     }
 
-    const { enrollmentIds, ...found } = row;
-    return { ...NOTHING, ...found, forEnrollmentIds: enrollmentIds };
+    const { enrollmentIds, gradeKey, ...found } = row;
+    return { ...NOTHING, ...found, forEnrollmentIds: enrollmentIds, forGradeKey: gradeKey };
   },
   class: async (db, id) => {
     const row = await db.query.schoolClasses.findFirst({
@@ -151,6 +160,22 @@ const FINDERS: Record<
   personOfSchool: async (db, id) => {
     const found = await FINDERS.person(db, id);
     return found && { ...found, isWholeSchool: true };
+  },
+  round: async (db, id) => {
+    const row = await db.query.testRounds.findFirst({
+      columns: { id: true, schoolId: true },
+      where: { id },
+    });
+
+    return row ? { ...toOfficeTarget(row.schoolId), id: row.id } : null;
+  },
+  roundTest: async (db, id) => {
+    const row = await db.query.roundTests.findFirst({
+      columns: { id: true, schoolId: true },
+      where: { id },
+    });
+
+    return row ? { ...toOfficeTarget(row.schoolId), id: row.id } : null;
   },
   session: async (db, id) => {
     const row = await db.query.classSessions.findFirst({
@@ -224,6 +249,11 @@ export function toSchoolTarget(schoolId: string): FoundTarget {
   return { ...NOTHING, id: schoolId, schoolId };
 }
 
+/** About what the whole of a school or a town does itself, for whoever has all of it. */
+function toOfficeTarget(schoolId: string): FoundTarget {
+  return { ...toSchoolTarget(schoolId), isOwn: true, isWholeSchool: true };
+}
+
 /** A class whose school is known already, from the list that found it. */
 export function toClassTarget({
   classId,
@@ -251,6 +281,19 @@ export async function findTarget({
   if ("ownAt" in target) {
     const id = target.ownAt;
     return schoolIds.includes(id) ? { ...toSchoolTarget(id), isOwn: true } : null;
+  }
+
+  if ("officeOf" in target) {
+    const id = target.officeOf;
+    return schoolIds.includes(id) ? toOfficeTarget(id) : null;
+  }
+
+  if ("round" in target) {
+    return FINDERS.round(db, target.round);
+  }
+
+  if ("roundTest" in target) {
+    return FINDERS.roundTest(db, target.roundTest);
   }
 
   if ("assignment" in target) {

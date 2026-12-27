@@ -1,6 +1,7 @@
 import "server-only";
 import { type Assignment, type Work, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { listRoundTakers } from "../rounds/round-takers";
 import { keepsResults } from "../tests/keeps-results";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
@@ -14,7 +15,15 @@ import { type ColumnKind, type WorkSays } from "./cell";
 
 export type AskedWork = Pick<
   Assignment,
-  "classSubjectId" | "createdAt" | "dueAt" | "enrollmentIds" | "id" | "kind" | "opensAt" | "rules"
+  | "classSubjectId"
+  | "createdAt"
+  | "dueAt"
+  | "enrollmentIds"
+  | "id"
+  | "kind"
+  | "opensAt"
+  | "roundTestId"
+  | "rules"
 > &
   /** Read only for a test, which is worth what its questions are. */
   Partial<Pick<Assignment, "content">>;
@@ -44,9 +53,22 @@ export function toColumnKind({ kind }: Pick<Assignment, "kind">): ColumnKind | n
   return kind === "file" || kind === "writing" || kind === "readAloud" ? "handIn" : null;
 }
 
-/** Whether it can be a column of marks. The year's first test says what a class knows, and is never a mark. */
-export function canBeColumn({ kind, rules }: Pick<Assignment, "kind" | "rules">): boolean {
-  return toColumnKind({ kind }) !== null && !(kind === "test" && readTestRules(rules).isFirst);
+/**
+ * Whether it can be a column of marks. The year's first test says what a class knows, and is never a mark. One that
+ * many classes take can be once its last day ended, since a school's marks are read by more than its teacher.
+ */
+export function canBeColumn(
+  asked: Pick<Assignment, "dueAt" | "kind" | "rules">,
+  now: Date,
+): boolean {
+  const { kind, rules } = asked;
+
+  if (kind !== "test") {
+    return toColumnKind({ kind }) !== null;
+  }
+
+  const { isFirst, round } = readTestRules(rules);
+  return !isFirst && !(round && keepsResults(asked, now));
 }
 
 async function readScores(db: SchoolsDb, testIds: readonly string[]): Promise<Map<string, Score>> {
@@ -121,6 +143,13 @@ export async function readWorkSays({
 }): Promise<WorkReader> {
   const tests = asked.filter(({ kind }) => kind === "test");
 
+  const copies = tests.filter(({ roundTestId }) => roundTestId !== null);
+
+  const takers = await listRoundTakers(
+    db,
+    copies.map(({ id }) => id),
+  );
+
   const [works, scores] = await Promise.all([
     readTries(
       db,
@@ -151,8 +180,9 @@ export async function readWorkSays({
     return parsed;
   }
 
-  const isFor = ({ enrollmentIds }: AskedWork, enrollmentId: string) =>
-    enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
+  const isFor = ({ enrollmentIds, id }: AskedWork, enrollmentId: string) =>
+    takers.get(id)?.has(enrollmentId) ??
+    (enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId));
 
   // Papers and cards are the teacher's to read, so their day going by says nothing of who handed one in.
   const isLate = ({ dueAt, kind, rules }: AskedWork) =>

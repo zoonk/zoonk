@@ -37,11 +37,13 @@ const sourceSchema = z.discriminatedUnion("is", [
 async function toKey({
   classSubjectId,
   db,
+  now,
   source,
   termKey,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
+  now: Date;
   source: z.output<typeof sourceSchema>;
   termKey: string;
 }): Promise<{ assignmentId: string | null; key: string }> {
@@ -59,7 +61,9 @@ async function toKey({
     where: { classSubjectId, id: assignmentId },
   });
 
-  return given && canBeColumn(given) ? { assignmentId, key: assignmentId } : refuse("notFound");
+  return given && canBeColumn(given, now)
+    ? { assignmentId, key: assignmentId }
+    : refuse("notFound");
 }
 
 /** Work that marks itself or that a teacher reads, everything done at home, or one written by hand. */
@@ -84,7 +88,7 @@ export const addMarkColumn = defineSchoolChange({
       return refuse("termClosed");
     }
 
-    const { assignmentId, key } = await toKey({ classSubjectId, db, source, termKey });
+    const { assignmentId, key } = await toKey({ classSubjectId, db, now, source, termKey });
 
     await db
       .insert(tables.markColumns)

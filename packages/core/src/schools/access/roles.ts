@@ -48,6 +48,7 @@ const READY_ROLES = {
     health: "see",
     history: "see",
     results: "see",
+    rounds: "change",
   },
   counselor: {
     attendance: "see",
@@ -76,7 +77,7 @@ const READY_ROLES = {
     people: "change",
     settings: "see",
   },
-  principal: EVERYTHING,
+  principal: { ...EVERYTHING, rounds: "change" },
   substitute: {
     attendance: "change",
     classes: "see",
@@ -91,7 +92,14 @@ const READY_ROLES = {
   /** A teacher alone answers for everything in their own space. */
   teacherAlone: EVERYTHING,
   /** The education office of a town, over its schools. */
-  townOffice: { classes: "see", history: "see", people: "see", results: "see", settings: "see" },
+  townOffice: {
+    classes: "see",
+    history: "see",
+    people: "see",
+    results: "see",
+    rounds: "change",
+    settings: "see",
+  },
 } as const satisfies Record<string, RoleAccess>;
 
 export type ReadyRole = keyof typeof READY_ROLES;

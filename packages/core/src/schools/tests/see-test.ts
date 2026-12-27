@@ -22,8 +22,9 @@ import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
+import { teachesIt } from "./teaches-it";
 import { findTestDays } from "./test-days";
-import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
+import { TEST_WAYS, type TestRules, isKeptByOffice, madeFromExamSchema } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
 
 const choiceTallySchema = z.object({
@@ -101,6 +102,20 @@ const testSchema = z.object({
   nextDay: z.iso.date().nullable(),
   offersCards: z.boolean(),
   questions: z.array(questionSchema),
+  /**
+   * Set for a class's copy of a test many classes take: what it asks is its office's, and its teacher picks how and
+   * on which of these days.
+   */
+  round: z
+    .object({
+      firstDay: z.iso.date(),
+      /** It's still this school's own or its town's, so a wrong key is theirs to put right. */
+      isKept: z.boolean(),
+      lastDay: z.iso.date(),
+      /** The questions this class already told them about. */
+      toldIds: z.array(z.string()),
+    })
+    .nullable(),
   schoolId: z.string(),
   /** When students and then families see what they got. Null until its teacher shares it. */
   shown: shownSchema.nullable(),
@@ -137,10 +152,13 @@ export type SeenTest = z.output<typeof testSchema>;
 
 /** When it opens and closes, as its page says it. */
 function toDays({
+  isTheirs,
   now,
   school: { timeZone },
   test: { isGiven, row, rules },
 }: {
+  /** Whoever is asking teaches this class. */
+  isTheirs: boolean;
   now: Date;
   school: Pick<SchoolFacts, "timeZone">;
   test: ReadTest;
@@ -150,9 +168,22 @@ function toDays({
   return {
     day: opensAt && toSchoolDay(opensAt, timeZone),
     isOpen: isGiven && rules.way === "screens" && !(dueAt && dueAt <= now),
-    keepsResults: keepsResults(row, now),
+    keepsResults: keepsResults(row, now, { teachesIt: isTheirs }),
     lastDay: rules.isOverDays && dueAt ? toSchoolDay(dueAt, timeZone) : null,
   };
+}
+
+function showRound({ rules, school }: { rules: TestRules; school: SchoolFacts }) {
+  const { round } = rules;
+
+  return (
+    round && {
+      firstDay: round.firstDay,
+      isKept: isKeptByOffice({ rules, school }),
+      lastDay: round.lastDay,
+      toldIds: round.saysWrong.map(({ questionId }) => questionId),
+    }
+  );
 }
 
 /** A test, from its first draft to what its class answered. */
@@ -196,7 +227,8 @@ export const seeTest = defineSchoolRead({
       with: { answers: { where: { round: 1 } } },
     });
 
-    const days = toDays({ now, school, test });
+    const isTheirs = await teachesIt({ db, now, personId: actor.personId, target });
+    const days = toDays({ isTheirs, now, school, test });
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
 
     /** Each student's latest try, which is the one that counts, and where they are with it. */
@@ -259,7 +291,7 @@ export const seeTest = defineSchoolRead({
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
-      mayShare: may("change", "marks") && !rules.isFirst,
+      mayShare: may("change", "marks") && !rules.isFirst && !keepsResults(row, now),
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.
@@ -289,6 +321,7 @@ export const seeTest = defineSchoolRead({
           text,
         };
       }),
+      round: showRound({ rules, school }),
       schoolId: school.id,
       shown: row.resultsAt && showShown({ now, studentSeesAt: row.resultsAt }),
       skillNames: {},

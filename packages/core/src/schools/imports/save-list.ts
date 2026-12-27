@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { isUuid } from "@zoonk/utils/uuid";
+import { followRoundsAgain } from "../rounds/follow-round";
 import { type Filled } from "./import-content";
 import { saveClasses, saveEnrollments } from "./save-classes";
 import {
@@ -76,6 +77,7 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
   const contacts = can.contacts ? await saveContacts({ adults, ids, saving }) : [];
   const guardians = can.custody ? await saveGuardians({ ids, saving }) : [];
   const enrollments = await saveEnrollments({ classes, ids, saving });
+  await followRoundsAgain(saving.db, new Date());
 
   return {
     filled,

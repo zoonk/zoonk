@@ -15,6 +15,7 @@ import { readTest } from "./hold-test";
 import { keepsResults } from "./keeps-results";
 import { toTallied } from "./tallied-answer";
 import { scoreStudent, tallyQuestion } from "./tally-test";
+import { teachesIt } from "./teaches-it";
 import { readClock } from "./test-clock";
 
 const sheetRowSchema = z.object({
@@ -61,7 +62,7 @@ export const seeStudentTest = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "seeStudentTest",
   output: studentSheetSchema.nullable(),
-  run: async ({ db, now, school, target }, { assignmentId, enrollmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId, enrollmentId }) => {
     const test = await readTest(db, assignmentId);
 
     const tries = await db.query.works.findMany({
@@ -84,8 +85,11 @@ export const seeStudentTest = defineSchoolRead({
 
     const state = findWorkState({ asked: test.row, now, tries });
 
+    const isTheirs = await teachesIt({ db, now, personId: actor.personId, target });
+    const isKept = keepsResults(test.row, now, { teachesIt: isTheirs });
+
     // One still answering can change any of it.
-    if (keepsResults(test.row, now) || (state !== "done" && state !== "toCheck")) {
+    if (isKept || (state !== "done" && state !== "toCheck")) {
       return null;
     }
 

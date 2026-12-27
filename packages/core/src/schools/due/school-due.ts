@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolDue, db, matching, sql, tables } from "@zoonk/db";
+import { type SchoolDue, db, gt, matching, sql, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { type SchoolsDb } from "../access/in-schools";
 import { ROWS_A_WRITE } from "./rows-a-write";
@@ -8,6 +8,8 @@ import { ROWS_A_WRITE } from "./rows-a-write";
 type SchoolDueKind =
   /** A school whose time to take its records is ending, to delete it. */
   | "deleteSchool"
+  /** A test many classes take, whose copies in a school have to match it. Looked at again each day until its last. */
+  | "followRound"
   /** A student whose family asked us to forget them. */
   | "forgetChild"
   /** A first draft of one student's report comment, which a teacher asked for. */
@@ -77,17 +79,27 @@ export async function oweSchoolWorks(
   }
 }
 
-/** The same for what can't wait anymore: one that was to be looked at later is taken now. */
+/**
+ * The same for what can't wait anymore: one that was to be looked at later is taken now. One that somebody is just
+ * ending is waited for and owed again, since what it did may not have seen this change.
+ */
 export async function hurrySchoolWorks(
   client: SchoolsDb,
   { dueAt, kind, rowIds }: { dueAt: Date; kind: SchoolDueKind; rowIds: readonly string[] },
 ): Promise<void> {
-  await oweSchoolWorks(client, { dueAt, kind, rowIds });
+  const { schoolDues } = tables;
 
-  await client
-    .update(tables.schoolDues)
-    .set({ dueAt, tries: 0 })
-    .where(matching.schoolDues({ dueAt: { gt: dueAt }, kind, rowId: { in: [...rowIds] } }));
+  for (const some of chunk([...new Set(rowIds)], ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await client
+      .insert(schoolDues)
+      .values(some.map((rowId) => ({ dueAt, kind, rowId })))
+      .onConflictDoUpdate({
+        set: { dueAt, tries: 0 },
+        setWhere: gt(schoolDues.dueAt, dueAt),
+        target: [schoolDues.schoolId, schoolDues.kind, schoolDues.rowId],
+      });
+  }
 }
 
 /** In the transaction that did the work, or that found there was nothing left to do. False when nobody owed it anymore. */

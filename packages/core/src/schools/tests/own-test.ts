@@ -7,6 +7,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
 import { type FoundTarget } from "../access/targets";
 import { signedQuestionsSchema } from "../places/signing-schema";
+import { listRoundTakers } from "../rounds/round-takers";
 import { readSignedQuestions } from "../signing/read-signing";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
@@ -67,6 +68,14 @@ export async function findOwnTest(
     await findStudentInClass({ classId, db, now, personId, school }),
     await readTest(db, assignmentId),
   ];
+
+  const takers =
+    test?.row.roundTestId && (await listRoundTakers(db, [assignmentId])).get(assignmentId);
+
+  // Another grade's of the same class, or one they sat in the class they came from.
+  if (found && takers && !takers.has(found.student.id)) {
+    return null;
+  }
 
   const sheet = test?.rules.sheets.find(({ enrollmentId }) => enrollmentId === found?.student.id);
 

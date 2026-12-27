@@ -5,6 +5,7 @@ import { toInstant } from "../day/school-time";
 import { buildCalendar } from "../places/calendar";
 import { type ClassToGive } from "../work/given-to";
 import { type ReadTest } from "./hold-test";
+import { readTestRules } from "./test-rules";
 
 const DAY_ENDS = "23:59";
 
@@ -28,7 +29,7 @@ export function toClosing({
 export async function findTestDays({
   db,
   given: { rules, schoolClass, today },
-  row: { classSubject, enrollmentIds },
+  row: { classSubject, enrollmentIds, rules: testRules },
 }: {
   db: SchoolsDb;
   given: ClassToGive;
@@ -43,13 +44,16 @@ export async function findTestDays({
       : [];
 
   const starts = coming.map(({ startsOn }) => toIsoDay(startsOn));
-  const firstDay = [today, ...starts].toSorted().at(-1) ?? today;
+  const { round } = readTestRules(testRules);
+  const from = [today, ...starts, ...(round ? [round.firstDay] : [])];
+  const firstDay = from.toSorted().at(-1) ?? today;
   const calendar = buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules });
 
   const next = calendar.find(
     ({ date }) =>
       date > today &&
       date >= firstDay &&
+      (!round || date <= round.lastDay) &&
       listMeetings({ calendar, date, meets: classSubject.meets, rules }).length > 0,
   );
 

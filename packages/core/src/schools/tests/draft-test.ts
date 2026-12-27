@@ -36,7 +36,7 @@ export const testTitleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
 type Copied = Awaited<ReturnType<typeof copyBankQuestions>>;
 
-function refuseTooOld(copied: Copied, youngest: number | null) {
+export function refuseTooOld(copied: Copied, youngest: number | null) {
   const isFine =
     copied.length === 0 ||
     (youngest !== null && copied.every(({ stage }) => isOldEnough({ age: youngest, stage })));
@@ -150,7 +150,7 @@ const changeSchema = z.discriminatedUnion("kind", [
 type Change = z.output<typeof changeSchema>;
 export type TestChange = z.input<typeof changeSchema>;
 
-function changeQuestions({
+export function changeQuestions({
   byId,
   change,
   copied,
@@ -158,8 +158,8 @@ function changeQuestions({
   questions,
   skill,
 }: {
-  /** Whoever is changing it. */
-  byId: string;
+  /** Whoever is changing it. Null for an office's, which a school's copy never names. */
+  byId: string | null;
   change: Change;
   copied: Copied;
   language: string;
@@ -254,6 +254,10 @@ export const changeTest = defineSchoolChange({
     const { content, row, rules } = await holdDraftTest(db, assignmentId);
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
+    if (rules.round && change.kind !== "fit" && change.kind !== "way") {
+      return refuse("officeKeeps");
+    }
+
     if (change.kind === "add" || change.kind === "swap") {
       if (copied.length === 0) {
         return refuse("noQuestions");
@@ -320,6 +324,10 @@ export const dropTest = defineSchoolChange({
   output: z.object({ classId: uuidSchema() }),
   run: async ({ db }, { assignmentId }) => {
     const { row } = await holdDraftTest(db, assignmentId);
+
+    if (row.roundTestId) {
+      return refuse("officeKeeps");
+    }
 
     foundRow(
       await db

@@ -10,6 +10,7 @@ import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
 import { endTry } from "../tests/end-try";
 import { keepsResults } from "../tests/keeps-results";
+import { teachesIt } from "../tests/teaches-it";
 import { isTryOver } from "../tests/test-clock";
 import { findPointsProblem } from "../writing/points-problem";
 import { MOST_POINTS, stepsSchema } from "../writing/rubric-point";
@@ -73,10 +74,13 @@ export const seeToCheck = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema().optional() }),
   name: "seeToCheck",
   output: toCheckSchema,
-  run: async ({ db, now, school, target }, { assignmentId, personId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId, personId }) => {
     const assignment = foundRow(
       await db.query.assignments.findFirst({ where: { id: assignmentId } }),
     );
+
+    const isTheirs = await teachesIt({ db, now, personId: actor.personId, target });
+    const isKept = keepsResults(assignment, now, { teachesIt: isTheirs });
 
     const task = await readHandInTask(db, assignmentId);
 
@@ -94,7 +98,7 @@ export const seeToCheck = defineSchoolRead({
         const latest = findLatestTry(tries.filter((one) => !isHandIn || one.state !== "started"));
 
         // For one student, also what they handed in and was read already.
-        if (!latest || (state !== "toCheck" && !(isHandIn && personId))) {
+        if (!latest || isKept || (state !== "toCheck" && !(isHandIn && personId))) {
           return [];
         }
 
@@ -194,7 +198,10 @@ export const checkAnswer = defineSchoolChange({
   name: "checkAnswer",
   needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ verdict: z.enum(["right", "waiting", "wrong"]) }),
-  run: async ({ actor, db, may, now, school }, { answerId, verdict, why, words, workId }) => {
+  run: async (
+    { actor, db, may, now, school, target },
+    { answerId, verdict, why, words, workId },
+  ) => {
     const held = await holdWork(db, workId);
     const answer = await db.query.workAnswers.findFirst({ where: { id: answerId, workId } });
 
@@ -208,7 +215,12 @@ export const checkAnswer = defineSchoolChange({
 
     // Until a test is over, what they wrote can still become something else.
     if (assignment.kind === "test") {
-      if (keepsResults(assignment, now) || !isTryOver({ closesAt: assignment.dueAt, now, work })) {
+      const isTheirs = await teachesIt({ db, now, personId: actor.personId, target });
+
+      if (
+        keepsResults(assignment, now, { teachesIt: isTheirs }) ||
+        !isTryOver({ closesAt: assignment.dueAt, now, work })
+      ) {
         return refuse("notHandedIn");
       }
 

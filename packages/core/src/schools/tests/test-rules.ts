@@ -60,8 +60,8 @@ const testRulesSchema = z.object({
     .array(
       z.object({
         at: z.iso.datetime(),
-        /** Us, when it was the bank's own question and its teacher hears of it from us. */
-        by: z.enum(["teacher", "zoonk"]),
+        /** Us or the office, when it was their question and its teacher hears of it from them. */
+        by: z.enum(["office", "teacher", "zoonk"]),
         questionId: uuidSchema(),
       }),
     )
@@ -88,6 +88,23 @@ const testRulesSchema = z.object({
   levels: z.record(z.string(), z.int()).default({}),
   /** Null for as long as they need. */
   minutes: z.int().min(1).max(MOST_MINUTES).nullable().default(null),
+  /** What a class's copy of a test many classes take follows. Null for any other test. */
+  round: z
+    .object({
+      /** When its last day ends by the school's clock. Until then only whoever teaches the class sees results. */
+      endsAt: z.iso.datetime(),
+      firstDay: z.iso.date(),
+      lastDay: z.iso.date(),
+      /** The town's or the school's office, which alone changes what it asks. */
+      ownerId: uuidSchema(),
+      roundId: uuidSchema(),
+      /** Keys its teacher says are wrong, for the office to see, as `fixKey` takes them. */
+      saysWrong: z
+        .array(z.object({ questionId: uuidSchema(), right: z.int().min(0).nullable() }))
+        .default([]),
+    })
+    .nullable()
+    .default(null),
   /** Whose sheet is whose and which version each one gets, from the moment it's given. */
   sheets: z.array(sheetSchema).default([]),
   tries: z.int().min(1).max(MOST_TRIES).default(1),
@@ -102,6 +119,17 @@ export type TestRules = z.infer<typeof testRulesSchema>;
 /** The year's first test on a screen asks each student what their last answer calls for: a short one already. */
 export function picksItself({ isFirst, way }: Pick<TestRules, "isFirst" | "way">): boolean {
   return isFirst && way === "screens";
+}
+
+/** Whether what a class's copy asks is still its office's to change: this school's own, or the town's it's in now. */
+export function isKeptByOffice({
+  rules: { round },
+  school: { id, parentId },
+}: {
+  rules: Pick<TestRules, "round">;
+  school: { id: string; parentId: string | null };
+}): boolean {
+  return round !== null && (round.ownerId === id || round.ownerId === parentId);
 }
 
 export function readTestRules(rules: unknown): TestRules {

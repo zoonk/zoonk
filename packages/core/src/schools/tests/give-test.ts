@@ -74,6 +74,17 @@ function isForCards(questions: TestContent["questions"]): boolean {
   return questions.length <= MOST_WITH_CARDS && questions.every((question) => fitsCard(question));
 }
 
+/** A class's copy of a test many classes take has a day of its own, inside the days its office set. */
+function isOutOfRound(
+  { round }: Pick<TestRules, "round">,
+  when: { day: string; lastDay?: string } | null,
+): boolean {
+  return (
+    round !== null &&
+    (!when || when.day < round.firstDay || (when.lastDay ?? when.day) > round.lastDay)
+  );
+}
+
 /** When it opens and closes. One with no hours has its whole day, and one for any day has neither. */
 function toOpening(when: z.output<typeof whenSchema> | null, timeZone: string) {
   return {
@@ -103,6 +114,10 @@ export const giveTest = defineSchoolChange({
 
     if (when && when.day < today) {
       return refuse("dayPassed");
+    }
+
+    if (isOutOfRound(rules, when)) {
+      return refuse("outOfRound");
     }
 
     const { questions } = content;
@@ -194,6 +209,10 @@ export const changeTestDay = defineSchoolChange({
 
     if (day && day < today) {
       return refuse("dayPassed");
+    }
+
+    if (isOutOfRound(rules, day ? { day } : null)) {
+      return refuse("outOfRound");
     }
 
     foundRow(

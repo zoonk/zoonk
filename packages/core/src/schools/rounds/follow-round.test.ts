@@ -1,0 +1,326 @@
+import { randomUUID } from "node:crypto";
+import { eq, tables } from "@zoonk/db";
+import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
+import { ANA, BO, CY, DEE, ready } from "../_test-utils/test-school";
+import { DURING, LAST_DAY, ROUND_DAY, type TownSchool, makeTown } from "../_test-utils/town";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { addClassSubject, changeClass } from "../classes/change-class";
+import { makeClass } from "../classes/make-class";
+import { listMyWork } from "../student/list-my-work";
+import { giveTest } from "../tests/give-test";
+import { seeTestToTake } from "../tests/own-test";
+import { seeTest } from "../tests/see-test";
+import { handInTest, startTest } from "../tests/take-test";
+import { readTestRules } from "../tests/test-rules";
+import { fixRoundKey } from "./correct-round";
+import { draftRound } from "./draft-round";
+import { followRound, takeRoundsToFollow } from "./follow-round";
+import { giveRound, moveRound, takeBackRound } from "./give-round";
+
+type Town = Awaited<ReturnType<typeof makeTown>>;
+
+const SIXTH = { grade: "6", name: "6A", students: [ANA, BO], subjects: ["math"] } as const;
+const OTHER = { grade: "6", name: "6B", students: [CY], subjects: ["math"] } as const;
+const SEVENTH = { grade: "7", name: "7A", students: [DEE], subjects: ["math"] } as const;
+const WHEN = { day: ROUND_DAY, ends: null, starts: null };
+
+/** Every class's copy, as "class and grade". */
+const namesOf = async (school: TownSchool) =>
+  (await school.copies()).map(({ className, gradeKey }) => `${className} ${gradeKey}`).toSorted();
+
+/** Its teacher picks screens, today. */
+async function giveCopy(school: TownSchool, className = "6A") {
+  const copy = (await school.copies()).find((one) => one.className === className);
+  const assignmentId = copy?.id ?? "";
+
+  await school.within((db) =>
+    db
+      .update(tables.assignments)
+      .set({ rules: { ...readTestRules(copy?.rules), way: "screens" } })
+      .where(eq(tables.assignments.id, assignmentId)),
+  );
+
+  await school.asPrincipal();
+  await ready(changeSchool(giveTest, { assignmentId, when: WHEN }));
+  return assignmentId;
+}
+
+async function sit(school: TownSchool, student: typeof ANA, assignmentId: string) {
+  await school.asStudent(student);
+  const { workId } = await ready(changeSchool(startTest, { assignmentId }));
+  await ready(changeSchool(handInTest, { workId }));
+}
+
+describe("a test many classes take", () => {
+  let town: Town;
+  let school: TownSchool;
+
+  beforeEach(async () => {
+    forbidAi();
+    freezeClock(DURING);
+    town = await makeTown();
+    school = await town.addSchool("Riverside", [SIXTH, OTHER, SEVENTH]);
+    await town.signIn();
+  });
+
+  it("reaches each class of its grades once, however often or how many at once it's given and followed", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    const again = await changeSchool(giveRound, { roundId });
+    expect(again).toMatchObject({ reason: "given", status: "refused" });
+
+    await town.follow();
+
+    const both = { now: new Date(), rowId: roundId, schoolId: school.schoolId };
+    await Promise.all([followRound(both), followRound(both), followRound(both)]);
+
+    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6"]);
+  });
+
+  it("gives only one of two people who press at the same moment", async () => {
+    const { roundId } = await ready(
+      changeSchool(draftRound, { schoolId: town.townId, title: "March test" }),
+    );
+
+    const twice = await Promise.all([
+      changeSchool(draftRound, { schoolId: town.townId, title: "March test" }),
+      changeSchool(draftRound, { schoolId: town.townId, title: "Another" }),
+    ]);
+
+    expect(twice.map((one) => one.status === "ready" && one.data.roundId)).toStrictEqual([
+      roundId,
+      roundId,
+    ]);
+  });
+
+  it("reaches a class that's new on the last day, one with a new subject, and lets go of one whose grade changed", async () => {
+    await town.giveRoundTo(town.townId, ["6", "7"]);
+    await town.follow();
+
+    vi.setSystemTime(new Date(`${LAST_DAY}T15:00:00Z`));
+    await school.asPrincipal();
+    const { schoolId } = school;
+
+    const { classId } = await ready(
+      changeSchool(makeClass, { gradeKeys: ["6"], name: "6C", schoolId, subjectKeys: ["science"] }),
+    );
+
+    await town.follow();
+    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6", "7A 7"]);
+
+    await ready(changeSchool(addClassSubject, { classId, subjectKey: "math" }));
+
+    // Nobody is in the sixth grade of a class that has nobody.
+    await school.within((db) =>
+      db.delete(tables.enrollments).where(eq(tables.enrollments.classId, school.classId("6B"))),
+    );
+
+    await ready(changeSchool(changeClass, { classId: school.classId("6B"), gradeKeys: ["7"] }));
+    await town.follow();
+    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 7", "6C 6", "7A 7"]);
+  });
+
+  it("gives a class of two grades a test for each, and a student only ever their own", async () => {
+    await school.within((db) =>
+      db
+        .update(tables.schoolClasses)
+        .set({ gradeKeys: ["6", "7"] })
+        .where(eq(tables.schoolClasses.id, school.classId("6A"))),
+    );
+
+    await school.within((db) =>
+      db
+        .update(tables.enrollments)
+        .set({ gradeKey: "7" })
+        .where(eq(tables.enrollments.id, school.enrollmentId(BO))),
+    );
+
+    await town.giveRoundTo(town.townId, ["6", "7"]);
+    await town.follow();
+    expect(await namesOf(school)).toStrictEqual(["6A 6", "6A 7", "6B 6", "7A 7"]);
+
+    const copies = (await school.copies()).filter(({ className }) => className === "6A");
+    const idOf = (grade: string) => copies.find(({ gradeKey }) => gradeKey === grade)?.id ?? "";
+    await school.asPrincipal();
+
+    for (const { id: assignmentId } of copies) {
+      // oxlint-disable-next-line no-await-in-loop -- One after another, as a teacher gives them.
+      await ready(changeSchool(giveTest, { assignmentId, when: WHEN }));
+    }
+
+    const seen = await ready(askSchool(seeTest, { assignmentId: idOf("7") }));
+    expect(seen.students.map(({ personId }) => personId)).toStrictEqual([school.personId(BO)]);
+
+    await school.asStudent(BO);
+    const mine = await ready(askSchool(listMyWork, {}));
+    expect(mine.work.map(({ id }) => id)).toStrictEqual([idOf("7")]);
+    expect(await askSchool(seeTestToTake, { assignmentId: idOf("6") })).toMatchObject({
+      status: "notFound",
+    });
+  });
+
+  it("puts a key right in classes that sat it, that didn't yet, and that were getting theirs at that moment", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    const sat = await giveCopy(school);
+    await sit(school, ANA, sat);
+
+    const [test] = await town.testsOf(town.townId, roundId);
+    const { questions } = test?.content as { questions: { id: string }[] };
+    const [{ id: questionId } = { id: "" }] = questions;
+
+    // One more school, whose copies are made from what the office said before.
+    const late = await town.addSchool("Hilltop", [SIXTH]);
+    await town.signIn();
+
+    await Promise.all([
+      followRound({ now: new Date(), rowId: roundId, schoolId: late.schoolId }),
+      changeSchool(fixRoundKey, { questionId, right: 3, roundTestId: test?.id ?? "" }),
+    ]);
+
+    await town.follow();
+    const all = [...(await school.copies()), ...(await late.copies())];
+    expect(all).toHaveLength(3);
+
+    for (const { content, roundRevision, rules } of all) {
+      const { questions: asked } = content as {
+        questions: { content: { options: { isCorrect: boolean }[] }; everyoneGetsPoints?: true }[];
+      };
+
+      expect(asked[0]?.content.options.findIndex(({ isCorrect }) => isCorrect)).toBe(3);
+      expect(asked[0]?.everyoneGetsPoints).toBe(true);
+      expect(readTestRules(rules).fixed).toMatchObject([{ by: "office", questionId }]);
+      expect(roundRevision).toBe(2);
+    }
+  });
+
+  it("never puts back what a slower run knew before", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    await ready(changeSchool(moveRound, { lastDay: "2026-09-25", roundId }));
+    await town.follow();
+
+    await school.within((db) =>
+      db
+        .update(tables.assignments)
+        .set({ roundRevision: 9 })
+        .where(eq(tables.assignments.kind, "test")),
+    );
+
+    await ready(changeSchool(moveRound, { lastDay: LAST_DAY, roundId }));
+    await town.follow();
+    const days = (await school.copies()).map(({ rules }) => readTestRules(rules).round?.lastDay);
+    expect(days).toStrictEqual(["2026-09-25", "2026-09-25"]);
+  });
+
+  it("reaches a school that joins within a day, and leaves what a school that left has alone", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    await giveCopy(school);
+
+    const joined = await town.addSchool("Hilltop", [SIXTH]);
+    await town.follow(new Date(DURING.getTime() + 25 * 60 * 60 * 1000));
+    expect(await namesOf(joined)).toStrictEqual(["6A 6"]);
+
+    await school.leave();
+    await town.signIn();
+    await ready(changeSchool(moveRound, { lastDay: "2026-09-25", roundId }));
+    await town.follow();
+
+    const lastDays = async (one: TownSchool) =>
+      (await one.copies()).map(({ rules }) => readTestRules(rules).round?.lastDay);
+
+    expect(await lastDays(school)).toStrictEqual([LAST_DAY, LAST_DAY]);
+    expect(await lastDays(joined)).toStrictEqual(["2026-09-25"]);
+
+    // Nothing new reaches it either.
+    await school.asPrincipal();
+    const { schoolId } = school;
+    await ready(changeSchool(makeClass, { gradeKeys: ["6"], name: "6C", schoolId }));
+    await town.follow();
+    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6"]);
+  });
+
+  it("asks a student who changed class once", async () => {
+    await town.giveRoundTo(town.townId);
+    await town.follow();
+    await sit(school, ANA, await giveCopy(school));
+    const other = await giveCopy(school, "6B");
+
+    await school.within(async (db) => {
+      const id = school.enrollmentId(ANA);
+      await db
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2026-09-14"), whyEnded: "moved" })
+        .where(eq(tables.enrollments.id, id));
+
+      await db
+        .insert(tables.enrollments)
+        .values({
+          classId: school.classId("6B"),
+          gradeKey: "6",
+          id: randomUUID(),
+          personId: school.personId(ANA),
+          startsOn: new Date(ROUND_DAY),
+        });
+    });
+
+    await school.asStudent(ANA);
+    expect((await ready(askSchool(listMyWork, {}))).work).toStrictEqual([]);
+    expect(await changeSchool(startTest, { assignmentId: other })).toMatchObject({
+      reason: "notForYou",
+    });
+
+    await school.asPrincipal();
+    const { students } = await ready(askSchool(seeTest, { assignmentId: other }));
+    expect(students.map(({ personId }) => personId)).toStrictEqual([school.personId(CY)]);
+  });
+
+  it("moves its last day for a class that has it, and gives a day that's now outside back to its teacher", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    const [first, second] = await school.copies();
+    await school.asPrincipal();
+
+    await ready(changeSchool(giveTest, { assignmentId: first?.id ?? "", when: WHEN }));
+
+    await ready(
+      changeSchool(giveTest, { assignmentId: second?.id ?? "", when: { ...WHEN, day: LAST_DAY } }),
+    );
+
+    await town.signIn();
+    await ready(changeSchool(moveRound, { lastDay: "2026-09-16", roundId }));
+    await town.follow();
+
+    const after = await school.copies();
+    expect(after.map(({ givenById }) => givenById !== null)).toStrictEqual([true, false]);
+    expect(after.map(({ rules }) => readTestRules(rules).round?.lastDay)).toStrictEqual([
+      "2026-09-16",
+      "2026-09-16",
+    ]);
+  });
+
+  it("leaves a class nothing once it's taken back, and lets go after its last day", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    await ready(changeSchool(takeBackRound, { roundId }));
+    await town.follow();
+    expect(await namesOf(school)).toStrictEqual([]);
+
+    await ready(changeSchool(giveRound, { roundId }));
+    await town.follow();
+    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6"]);
+
+    const after = new Date("2026-09-20T15:00:00Z");
+    vi.setSystemTime(after);
+    await town.follow(after);
+    const owed = await takeRoundsToFollow(new Date("2026-10-20T15:00:00Z"));
+    expect(owed.filter(({ rowId }) => rowId === roundId)).toStrictEqual([]);
+
+    await town.signIn();
+    expect(await changeSchool(moveRound, { lastDay: "2026-09-25", roundId })).toMatchObject({
+      reason: "roundOver",
+    });
+  });
+});
