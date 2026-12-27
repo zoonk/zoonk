@@ -2,6 +2,7 @@
 
 import {
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowLink,
   ListRowTitle,
@@ -50,12 +51,15 @@ export function ShareBar({
 export function GroupRow({
   change,
   href,
+  isBesideLinks = false,
   name,
   share,
 }: {
   change: number | null;
   /** What it opens. A group too small to say opens nothing. */
   href?: string;
+  /** Others in its list open something, so its end lines up with theirs. */
+  isBesideLinks?: boolean;
   name: string;
   share: number | null;
 }) {
@@ -68,6 +72,7 @@ export function GroupRow({
           <ListRowTitle>{name}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing>{t("Too few students to say")}</ListRowTrailing>
+        {isBesideLinks && <ListRowChevronSpace />}
       </ListRow>
     );
   }

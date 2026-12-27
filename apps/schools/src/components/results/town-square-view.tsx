@@ -1,7 +1,7 @@
 "use client";
 
 import { type getTownSquare } from "@zoonk/core/schools/results/get-results";
-import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRow, ListRowChevronSpace } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { GroupRow, ShareBar } from "./share-row";
@@ -30,6 +30,7 @@ export function TownSquareView({
             {skills.map(({ change, name, share, skillId }) => (
               <ListRow key={skillId}>
                 <ShareBar change={change} name={name} share={share} />
+                {schools.length > 0 && <ListRowChevronSpace />}
               </ListRow>
             ))}
           </ListGroup>
@@ -40,7 +41,14 @@ export function TownSquareView({
           <PageSectionTitle>{t("Schools")}</PageSectionTitle>
           <ListGroup>
             {schools.map(({ change, id, name, share }) => (
-              <GroupRow change={change} href={toPath[id]} key={id} name={name} share={share} />
+              <GroupRow
+                change={change}
+                href={toPath[id]}
+                isBesideLinks
+                key={id}
+                name={name}
+                share={share}
+              />
             ))}
           </ListGroup>
         </PageSection>

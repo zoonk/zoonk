@@ -65,6 +65,7 @@ export function RoleAreas({
                   <ListRowTitle>{names[area]}</ListRowTitle>
                 </ListRowContent>
                 <LevelChoice
+                  area={area}
                   label={names[area]}
                   most={own[area] ?? "none"}
                   onChange={(level) => pick(area, level)}
