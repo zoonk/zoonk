@@ -158,6 +158,10 @@ msgctxt "0sGlTF"
 msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
 msgstr "{count, plural, other {{arg1} 남음}}"
 
+msgctxt "0setwc"
+msgid "A scale from {arg1} to {arg2}. The real value is {arg3}."
+msgstr "{arg1}부터 {arg2}까지의 눈금이에요. 실제 값은 {arg3}에 해당해요."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "답안 작성 완료"
@@ -213,6 +217,10 @@ msgstr "염소"
 msgctxt "1_c0VN"
 msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
 msgstr "코드를 보내지 못했어요. 다시 시도해 보거나 hello@zoonk.com으로 문의해 주세요."
+
+msgctxt "1liliq"
+msgid "Real value: {arg1}"
+msgstr "실제 값: {arg1}"
 
 msgctxt "1qh8X2"
 msgid "{arg1} of values fall between {arg2} and {arg3}, {arg4} below and {arg5} above."
@@ -479,6 +487,12 @@ msgstr "완료"
 msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "아직 궁금한 점이 있나요? {arg1}."
+
+#. [slider-label] VoiceOver: the slider the learner guesses with
+#. [slider-label] The guess slider's name, for TalkBack.
+msgctxt "5auhlV"
+msgid "Your guess"
+msgstr "내 예상"
 
 #. Over the full view of a certificate whose picture didn't load
 msgctxt "5coPPK"
@@ -1111,6 +1125,10 @@ msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
 msgstr "목표를 이루기 위해 배울 내용과 그 범위예요."
 
+msgctxt "FG1Czq"
+msgid "Your guess is about {arg1} times too small."
+msgstr "실제 값이 예상한 값의 약 {arg1}배예요."
+
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1403,6 +1421,10 @@ msgstr "{arg1}에서 {arg2}(으)로 이어지는 연결 고리를 만들었어�
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
 msgstr "이 과목은 계획에 없어요"
+
+msgctxt "K8EZCb"
+msgid "Your guess is close to the real value."
+msgstr "예상한 값이 실제 값에 가까워요."
 
 #. Recovery guidance when restore finds no eligible App Store purchases
 msgctxt "K9TQWN"
@@ -2466,6 +2488,10 @@ msgctxt "YZHyjy"
 msgid "Pick a name"
 msgstr "이름 고르기"
 
+msgctxt "Yawo5C"
+msgid "Move the slider to guess"
+msgstr "슬라이더를 움직여 예상해 보세요"
+
 #. [unmarked-passage] Legend: a passage the learner should have marked
 #. [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked.
 msgctxt "YiHe8Y"
@@ -2757,6 +2783,10 @@ msgstr "여기서는 {arg1}에서 {arg2}(으)로 바로 이어지지 않았어�
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "트릭스터에게 가기"
+
+msgctxt "bYG8vT"
+msgid "A scale from {arg1} to {arg2}."
+msgstr "{arg1}부터 {arg2}까지의 눈금이에요."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
@@ -3660,6 +3690,10 @@ msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
 msgstr "목표와 함께 자료를 보내려면 {arg1}을(를) 눌러 주세요."
 
+msgctxt "pnx3cy"
+msgid "No guess yet"
+msgstr "아직 예상하지 않았어요"
+
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "인증서에 이 이름이 표시돼요. 짝꿍도 이 이름으로 불러요."
@@ -3712,6 +3746,11 @@ msgstr "이 답변을 바탕으로 계획의 속도를 조절할게요."
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "이메일 주소와 메시지를 확인하고 다시 시도해 보세요."
+
+#. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
+msgctxt "qmNGon"
+msgid "Unit: {arg1}"
+msgstr "단위: {arg1}"
 
 msgctxt "qqbII3"
 msgid "{arg1} hasn’t moved."
@@ -3986,6 +4025,10 @@ msgctxt "ux3OzJ"
 msgid "Wrong mark"
 msgstr "잘못 표시한 부분"
 
+msgctxt "uycPEP"
+msgid "Your guess is about {arg1} times too big."
+msgstr "예상한 값이 실제 값의 약 {arg1}배예요."
+
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -4144,6 +4187,10 @@ msgstr "시험마다 내용이 달라서 계획을 세우려면 어떤 시험인
 msgctxt "wl0TkT"
 msgid "later today"
 msgstr "오늘 늦게"
+
+msgctxt "wlOxXo"
+msgid "Your guess is off by {arg1}."
+msgstr "예상한 값과 실제 값은 {arg1}만큼 차이가 나요."
 
 #. Points language errors take off an answer, as a range, like '−0.3 to −0.6'
 #. Points language errors take away, as a range, such as "−0.3 to −0.6".

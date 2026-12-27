@@ -2563,6 +2563,7 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Tamam"
 
+#. [result-label] Names the bar with a try's result, for screen readers.
 #: src/lesson/drawn/drawn-result.tsx
 msgctxt "Xup5P8"
 msgid "What happened"

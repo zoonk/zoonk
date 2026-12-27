@@ -158,6 +158,10 @@ msgctxt "0sGlTF"
 msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
 msgstr "{count, plural, one {{arg1} kaldı} other {{arg1} kaldı}}"
 
+msgctxt "0setwc"
+msgid "A scale from {arg1} to {arg2}. The real value is {arg3}."
+msgstr "{arg1} ile {arg2} arasında bir ölçek. Gerçek değer {arg3}."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "cevaplandı"
@@ -213,6 +217,10 @@ msgstr "Klor"
 msgctxt "1_c0VN"
 msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
 msgstr "Kodu gönderemedik. Tekrar dene veya hello@zoonk.com adresine e-posta gönder."
+
+msgctxt "1liliq"
+msgid "Real value: {arg1}"
+msgstr "Gerçek değer: {arg1}"
 
 msgctxt "1qh8X2"
 msgid "{arg1} of values fall between {arg2} and {arg3}, {arg4} below and {arg5} above."
@@ -479,6 +487,12 @@ msgstr "Tamamlandı"
 msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "Hâlâ kararsız mısın? {arg1}."
+
+#. [slider-label] VoiceOver: the slider the learner guesses with
+#. [slider-label] The guess slider's name, for TalkBack.
+msgctxt "5auhlV"
+msgid "Your guess"
+msgstr "Tahminin"
 
 #. Over the full view of a certificate whose picture didn't load
 msgctxt "5coPPK"
@@ -1111,6 +1125,10 @@ msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
 msgstr "Hedefine ulaşmak için neler çalışacağını ve planın neleri kapsadığını burada görebilirsin."
 
+msgctxt "FG1Czq"
+msgid "Your guess is about {arg1} times too small."
+msgstr "Gerçek değer tahmininin yaklaşık {arg1} katı."
+
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1403,6 +1421,10 @@ msgstr "İlişki kuruldu: {arg1}, {arg2} sonucuna yol açtı."
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
 msgstr "Bu branş planında yok"
+
+msgctxt "K8EZCb"
+msgid "Your guess is close to the real value."
+msgstr "Tahminin gerçek değere yakın."
 
 #. Recovery guidance when restore finds no eligible App Store purchases
 msgctxt "K9TQWN"
@@ -2466,6 +2488,10 @@ msgctxt "YZHyjy"
 msgid "Pick a name"
 msgstr "Bir ad seç"
 
+msgctxt "Yawo5C"
+msgid "Move the slider to guess"
+msgstr "Tahmin için kaydırıcıyı oynat"
+
 #. [unmarked-passage] Legend: a passage the learner should have marked
 #. [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked.
 msgctxt "YiHe8Y"
@@ -2757,6 +2783,10 @@ msgstr "{arg1} burada doğrudan {arg2} sonucuna yol açmadı. Başka bir ilişki
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Hilebaz’a git"
+
+msgctxt "bYG8vT"
+msgid "A scale from {arg1} to {arg2}."
+msgstr "{arg1} ile {arg2} arasında bir ölçek."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
@@ -3660,6 +3690,10 @@ msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
 msgstr "Materyalini hedefinle birlikte göndermek için {arg1}."
 
+msgctxt "pnx3cy"
+msgid "No guess yet"
+msgstr "Henüz tahmin yok"
+
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir."
@@ -3712,6 +3746,11 @@ msgstr "Bu, planının temposunu nasıl ayarlayacağımı gösterir."
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "E-posta adresini ve mesajını kontrol edip tekrar dene."
+
+#. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
+msgctxt "qmNGon"
+msgid "Unit: {arg1}"
+msgstr "Birim: {arg1}"
 
 msgctxt "qqbII3"
 msgid "{arg1} hasn’t moved."
@@ -3986,6 +4025,10 @@ msgctxt "ux3OzJ"
 msgid "Wrong mark"
 msgstr "Yanlış işaretlenen"
 
+msgctxt "uycPEP"
+msgid "Your guess is about {arg1} times too big."
+msgstr "Tahminin gerçek değerin yaklaşık {arg1} katı."
+
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -4144,6 +4187,10 @@ msgstr "Her biri farklı bir sınav. Planını hazırlayabilmem için seninkini 
 msgctxt "wl0TkT"
 msgid "later today"
 msgstr "bugün daha sonra"
+
+msgctxt "wlOxXo"
+msgid "Your guess is off by {arg1}."
+msgstr "Tahmininle gerçek değer arasında {arg1} fark var."
 
 #. Points language errors take off an answer, as a range, like '−0.3 to −0.6'
 #. Points language errors take away, as a range, such as "−0.3 to −0.6".

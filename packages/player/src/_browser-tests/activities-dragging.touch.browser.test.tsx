@@ -29,13 +29,17 @@ async function withPausedTimers(gesture: () => Promise<void>) {
   }
 }
 
+async function openSorted() {
+  openActivity({ template: "categorize" });
+  await sortCard({ group: "Same substance", item: "Melting ice" });
+  await sortCard({ group: "Same substance", item: "Rusting iron" });
+  await sortCard({ group: "New substance", item: "Burning wood" });
+}
+
 describe("dragging activity items with a finger", () => {
   it("categorize: a quick swipe over a sorted card scrolls instead of dragging", async () => {
     await page.viewport(375, 480);
-    openActivity({ template: "categorize" });
-    await sortCard({ group: "Same substance", item: "Melting ice" });
-    await sortCard({ group: "Same substance", item: "Rusting iron" });
-    await sortCard({ group: "New substance", item: "Burning wood" });
+    await openSorted();
 
     const card = sortedCard({ group: "Same substance", item: "Rusting iron" });
     const scroller = page.getByRole("main").element();
@@ -73,10 +77,7 @@ describe("dragging activity items with a finger", () => {
   });
 
   it("categorize: holding a Move to choice moves the card instead of lifting its row", async () => {
-    openActivity({ template: "categorize" });
-    await sortCard({ group: "Same substance", item: "Melting ice" });
-    await sortCard({ group: "Same substance", item: "Rusting iron" });
-    await sortCard({ group: "New substance", item: "Burning wood" });
+    await openSorted();
     await tap(sortedCard({ group: "Same substance", item: "Rusting iron" }));
     await holdFinger(page.getByRole("menuitem", { name: "New substance" }));
     await liftFinger();
@@ -87,10 +88,7 @@ describe("dragging activity items with a finger", () => {
   });
 
   it("categorize: a row still held when Check is pressed leaves the checked groups alone", async () => {
-    openActivity({ template: "categorize" });
-    await sortCard({ group: "Same substance", item: "Melting ice" });
-    await sortCard({ group: "Same substance", item: "Rusting iron" });
-    await sortCard({ group: "New substance", item: "Burning wood" });
+    await openSorted();
 
     const finger = await holdFinger(sortedCard({ group: "Same substance", item: "Rusting iron" }));
     await slideFinger(finger, page.getByRole("region", { name: "New substance" }));

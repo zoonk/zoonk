@@ -158,6 +158,10 @@ msgctxt "0sGlTF"
 msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
 msgstr "{count, plural, one {Noch {arg1}} other {Noch {arg1}}}"
 
+msgctxt "0setwc"
+msgid "A scale from {arg1} to {arg2}. The real value is {arg3}."
+msgstr "Eine Skala von {arg1} bis {arg2}. Der tatsächliche Wert ist {arg3}."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "beantwortet"
@@ -213,6 +217,10 @@ msgstr "Chlor"
 msgctxt "1_c0VN"
 msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
 msgstr "Wir konnten den Code nicht schicken. Versuch es noch einmal oder schreib an hello@zoonk.com."
+
+msgctxt "1liliq"
+msgid "Real value: {arg1}"
+msgstr "Tatsächlicher Wert: {arg1}"
 
 msgctxt "1qh8X2"
 msgid "{arg1} of values fall between {arg2} and {arg3}, {arg4} below and {arg5} above."
@@ -479,6 +487,12 @@ msgstr "Geschafft"
 msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "Noch unsicher? {arg1}."
+
+#. [slider-label] VoiceOver: the slider the learner guesses with
+#. [slider-label] The guess slider's name, for TalkBack.
+msgctxt "5auhlV"
+msgid "Your guess"
+msgstr "Deine Schätzung"
 
 #. Over the full view of a certificate whose picture didn't load
 msgctxt "5coPPK"
@@ -1111,6 +1125,10 @@ msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
 msgstr "Was du lernst, um dein Ziel zu erreichen, und welche Inhalte dazugehören."
 
+msgctxt "FG1Czq"
+msgid "Your guess is about {arg1} times too small."
+msgstr "Deine Schätzung ist etwa {arg1}-mal zu klein."
+
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1403,6 +1421,10 @@ msgstr "Verbunden: {arg1} führte zu {arg2}."
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
 msgstr "Dieses Fach ist nicht in deinem Plan"
+
+msgctxt "K8EZCb"
+msgid "Your guess is close to the real value."
+msgstr "Deine Schätzung liegt nah am tatsächlichen Wert."
 
 #. Recovery guidance when restore finds no eligible App Store purchases
 msgctxt "K9TQWN"
@@ -2466,6 +2488,10 @@ msgctxt "YZHyjy"
 msgid "Pick a name"
 msgstr "Bezeichnung auswählen"
 
+msgctxt "Yawo5C"
+msgid "Move the slider to guess"
+msgstr "Schätze mit dem Regler"
+
 #. [unmarked-passage] Legend: a passage the learner should have marked
 #. [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked.
 msgctxt "YiHe8Y"
@@ -2757,6 +2783,10 @@ msgstr "Hier gab es keine direkte Verbindung von „{arg1}“ zu „{arg2}“. V
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Zum Trickser"
+
+msgctxt "bYG8vT"
+msgid "A scale from {arg1} to {arg2}."
+msgstr "Eine Skala von {arg1} bis {arg2}."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
@@ -3660,6 +3690,10 @@ msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
 msgstr "{arg1}, um dein Material zusammen mit deinem Ziel zu senden."
 
+msgctxt "pnx3cy"
+msgid "No guess yet"
+msgstr "Noch keine Schätzung"
+
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Dieser Name steht auf deinen Zertifikaten. Dein Buddy nennt dich auch so."
@@ -3712,6 +3746,11 @@ msgstr "Daran erkenne ich, wie ich deinen Plan einteilen soll."
 msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "Prüf deine E-Mail-Adresse und deine Nachricht und versuch es noch einmal."
+
+#. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
+msgctxt "qmNGon"
+msgid "Unit: {arg1}"
+msgstr "Einheit: {arg1}"
 
 msgctxt "qqbII3"
 msgid "{arg1} hasn’t moved."
@@ -3986,6 +4025,10 @@ msgctxt "ux3OzJ"
 msgid "Wrong mark"
 msgstr "Falsch markiert"
 
+msgctxt "uycPEP"
+msgid "Your guess is about {arg1} times too big."
+msgstr "Deine Schätzung ist etwa {arg1}-mal zu groß."
+
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -4144,6 +4187,10 @@ msgstr "Jede davon ist eine andere Prüfung. Ich brauche also deine, um deinen P
 msgctxt "wl0TkT"
 msgid "later today"
 msgstr "später heute"
+
+msgctxt "wlOxXo"
+msgid "Your guess is off by {arg1}."
+msgstr "Deine Schätzung weicht um {arg1} ab."
 
 #. Points language errors take off an answer, as a range, like '−0.3 to −0.6'
 #. Points language errors take away, as a range, such as "−0.3 to −0.6".

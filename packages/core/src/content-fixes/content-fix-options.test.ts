@@ -220,7 +220,7 @@ describe("option pictures", () => {
   });
 });
 
-const activity = activityContentFixtures.chartReader;
+const activity = { ...activityContentFixtures.chartReader, data: { isExample: true as const } };
 const hook = playableStepContent.hook;
 const exercise = playableStepContent.multipleChoice;
 

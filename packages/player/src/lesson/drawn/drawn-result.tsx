@@ -37,7 +37,13 @@ export function DrawnResult({
 
   return (
     <BottomBarBand arrives={!state.reviewing} tone={tone}>
-      <VerdictBar aria-label={t("What happened")} tone={tone}>
+      <VerdictBar
+        aria-label={t({
+          description: "[result-label] Names the bar with a try's result, for screen readers.",
+          message: "What happened",
+        })}
+        tone={tone}
+      >
         <VerdictBarHeader>
           <VerdictBarWord>{capitalizeFirst(word)}</VerdictBarWord>
           {onReplay && (
