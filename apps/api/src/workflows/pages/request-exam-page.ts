@@ -1,5 +1,6 @@
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { type PageRequest } from "@zoonk/db";
+import { claimRunToken, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { prepareExamAhead } from "../goals/exam-graph";
@@ -7,7 +8,7 @@ import { readRequestedExam } from "../research/read-requested-exam";
 import { lookUpSharedExamFacts } from "../research/shared-exam";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { type PageRunContext, writePageDetails } from "./page-details";
-import { findOrCreateExamPageStep, publishExamPageStep } from "./steps/page-request-steps";
+import { findOrCreateExamPageStep, publishPageStep } from "./steps/page-request-steps";
 
 export async function makeExamPage({
   context: { workflowRunId },
@@ -24,6 +25,13 @@ export async function makeExamPage({
     return null;
   }
 
+  // Staff can ask for one exam by two names at once: the second finds everything the first wrote.
+  using claim = await claimRunToken(`exam-page:${examBlueprintId}:${language}`);
+
+  if (claim.conflict) {
+    await waitForRun(claim.conflict.runId);
+  }
+
   await settle("requestedExamFacts", lookUpSharedExamFacts({ analytics, examBlueprintId }));
   await ensureExamWords({ analytics, examBlueprintId, language, wait: "learner" });
 
@@ -34,7 +42,7 @@ export async function makeExamPage({
     prepareExamAhead({ context: { analytics: {}, workflowRunId }, examBlueprintId, language }),
   ]);
 
-  await publishExamPageStep(courseId);
+  await publishPageStep(courseId);
   await scheduleFreshnessChecksStep([{ examBlueprintId, kind: "exam" }]);
 
   return courseId;

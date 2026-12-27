@@ -38,19 +38,22 @@ function findActiveGoals(db: TransactionClient, { organizationId, userId }: Lear
       userId,
     },
     with: {
-      examBlueprint: {
-        columns: {},
-        with: {
-          pages: {
-            columns: { id: true },
-            with: { family: { columns: {}, with: { courses: { columns: { id: true } } } } },
-          },
-        },
-      },
+      examBlueprint: { columns: { identityKey: true } },
       primaryCourse: membership,
       sourceCourse: membership,
     },
   });
+}
+
+/** An exam's pages, whichever language's reading of its notice each was made from. */
+async function listExamPages(db: TransactionClient, identityKeys: readonly string[]) {
+  return identityKeys.length === 0
+    ? []
+    : db.query.courses.findMany({
+        columns: { id: true },
+        where: { examBlueprint: { identityKey: { in: [...identityKeys] } }, format: "exam" },
+        with: { examBlueprint: { columns: { identityKey: true } } },
+      });
 }
 
 type Membership = NonNullable<Awaited<ReturnType<typeof findActiveGoals>>[number]["primaryCourse"]>;
@@ -83,10 +86,15 @@ export async function getCourseGoalIds(db: TransactionClient, learner: Learner) 
     ),
   );
 
+  const pages = await listExamPages(
+    db,
+    goals.flatMap((goal) => goal.examBlueprint?.identityKey ?? []),
+  );
+
   const exams = goals.flatMap((goal) =>
-    (goal.examBlueprint?.pages ?? []).flatMap((page) =>
-      (page.family?.courses ?? [page]).map(({ id }) => [id, goal.id] as const),
-    ),
+    pages
+      .filter((page) => page.examBlueprint?.identityKey === goal.examBlueprint?.identityKey)
+      .map((page) => [page.id, goal.id] as const),
   );
 
   return new Map([

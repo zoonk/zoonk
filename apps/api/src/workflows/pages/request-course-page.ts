@@ -1,17 +1,19 @@
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type PageRequest } from "@zoonk/db";
 import { start } from "workflow/api";
-import { waitForRun } from "../_shared/run-token";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
+import { waitForOutline } from "../courses/wait-for-outline";
 import {
   findGoalCourseStep,
   writeGoalCourseSearchTermsStep,
 } from "../goals/steps/goal-course-steps";
 import { type PageRunContext, writePageDetails } from "./page-details";
 import {
+  findInstrumentPageStep,
   findLanguagePageStep,
   getStaffProvenanceStep,
   listPageLevelsStep,
+  publishPageStep,
 } from "./steps/page-request-steps";
 
 type NamedCourse = { courseId: string; targetLanguage: string | null };
@@ -58,6 +60,12 @@ export async function makeCoursePage({
   context: PageRunContext;
   request: PageRequest;
 }): Promise<string> {
+  const instrumentCourseId = await findInstrumentPageStep(request);
+
+  if (instrumentCourseId) {
+    return instrumentCourseId;
+  }
+
   const { courseId, targetLanguage } = await findCourse({ context, request });
 
   const scope: CurriculumScope = {
@@ -74,8 +82,10 @@ export async function makeCoursePage({
     { background: true, bands: await listPageLevelsStep(), courseId, scope },
   ]);
 
-  await waitForRun(outline.runId);
+  await waitForOutline(outline.runId);
   await writePageDetails(courseId);
+  // An earlier outline can have died between its last chapter and publishing it.
+  await publishPageStep(courseId);
 
   return courseId;
 }

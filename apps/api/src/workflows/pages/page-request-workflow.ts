@@ -57,6 +57,15 @@ export async function pageRequestWorkflow({
   }
 
   const settled = { requestId, runId };
+  const forExam = request.kind === "exam";
+
+  // The page is up and an earlier run died writing its first lesson.
+  if (request.state === "ready" && request.courseId) {
+    const { courseId } = request;
+    await settle("pageOpening", [writeOpening({ courseId, forExam })]);
+    await settlePageRequestStep({ ...settled, state: "ready" });
+    return { courseId, status: "ready" };
+  }
 
   try {
     const courseId = await makePage({ request, workflowRunId: runId });
@@ -73,7 +82,7 @@ export async function pageRequestWorkflow({
     }
 
     await settlePageRequestStep({ ...settled, courseId: page.id, owes: true, state: "ready" });
-    await settle("pageOpening", [writeOpening({ courseId, forExam: request.kind === "exam" })]);
+    await settle("pageOpening", [writeOpening({ courseId, forExam })]);
     await settlePageRequestStep({ ...settled, courseId: page.id, state: "ready" });
 
     return { courseId: page.id, status: "ready" };

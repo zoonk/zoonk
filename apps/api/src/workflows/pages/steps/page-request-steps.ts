@@ -1,17 +1,20 @@
 import { MASTERY_LEVELS } from "@zoonk/core/library/courses/course-levels";
 import { findOrCreateLanguageCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
+import { publishInstrumentCourse } from "@zoonk/core/library/instruments/publish-instrument-course";
+import { findNamedInstrument } from "@zoonk/core/page-requests/_utils/named-instrument";
 import { findNamedLanguage } from "@zoonk/core/page-requests/_utils/named-language";
 import {
   type RequestedPage,
   readRequestedPage,
 } from "@zoonk/core/page-requests/_utils/page-course";
-import { findOrCreateExamPage, publishExamPage } from "@zoonk/core/page-requests/exam-page-row";
+import { findOrCreateExamPage } from "@zoonk/core/page-requests/exam-page-row";
 import { findPageOpening } from "@zoonk/core/page-requests/find-page-opening";
 import {
   beginPageRequest,
   listOwedPageRequests,
   settlePageRequest,
 } from "@zoonk/core/page-requests/page-request-runs";
+import { publishPage } from "@zoonk/core/page-requests/publish-page";
 import { type PageRequest } from "@zoonk/db";
 
 type PageProvenance = Parameters<typeof findOrCreateLanguageCourse>[0]["provenance"];
@@ -36,6 +39,22 @@ export async function settlePageRequestStep(input: Parameters<typeof settlePageR
 export async function listOwedPageRequestsStep(): Promise<string[]> {
   "use step";
   return listOwedPageRequests();
+}
+
+/** The course of the instrument staff named, which code writes whole; null for anything else. */
+export async function findInstrumentPageStep({
+  language,
+  name,
+}: {
+  language: string;
+  name: string;
+}): Promise<string | null> {
+  "use step";
+
+  const instrument = findNamedInstrument({ language, name });
+  const course = instrument && (await publishInstrumentCourse({ instrument, language }));
+
+  return course ? course.courseId : null;
 }
 
 /** The one course of the language staff named; null when they named anything else. */
@@ -87,9 +106,9 @@ export async function findOrCreateExamPageStep(
   return findOrCreateExamPage(input);
 }
 
-export async function publishExamPageStep(courseId: string): Promise<void> {
+export async function publishPageStep(courseId: string): Promise<void> {
   "use step";
-  await publishExamPage(courseId);
+  await publishPage(courseId);
 }
 
 export async function findPageOpeningStep(courseId: string): Promise<string | null> {

@@ -9,7 +9,7 @@ import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/s
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
 import { type RequestedPage } from "./_utils/page-course";
-import { findRequestedPage } from "./find-requested-page";
+import { bringsNewNotice, findRequestedPage } from "./find-requested-page";
 import { getLatestLostStart } from "./lost-page-run";
 import { type PageRequestInput, pageRequestInputSchema } from "./page-request-contract";
 import { failPageRequest } from "./page-request-runs";
@@ -86,7 +86,11 @@ export async function requestPage({
 
   const page = await findRequestedPage(parsed.data);
 
-  if (page && (page.complete || !finish)) {
+  if (
+    page &&
+    (page.complete || !finish) &&
+    !(await bringsNewNotice({ input: parsed.data, page }))
+  ) {
     return { page, status: "exists" };
   }
 

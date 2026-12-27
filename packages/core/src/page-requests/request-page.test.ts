@@ -13,8 +13,9 @@ import { signInStaffWithPasskey, withApproval } from "../_test-utils/staff-appro
 import { askApi } from "../follow-ups/ask-api";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
 import { checkFreshness } from "../library/exams/check-freshness";
-import { findOrCreateExamPage, publishExamPage } from "./exam-page-row";
+import { findOrCreateExamPage } from "./exam-page-row";
 import { beginPageRequest, listOwedPageRequests, settlePageRequest } from "./page-request-runs";
+import { publishPage } from "./publish-page";
 import { requestPage } from "./request-page";
 
 vi.mock("../follow-ups/ask-api", () => ({ askApi: vi.fn(async () => ({ started: true })) }));
@@ -153,7 +154,7 @@ describe("an exam's page", () => {
 
     expect(second).toBe(first);
 
-    await publishExamPage(first);
+    await publishPage(first);
 
     const read = () => db.query.courses.findFirst({ where: { id: first } }).then(foundRow);
 
@@ -164,7 +165,7 @@ describe("an exam's page", () => {
       .set({ description: "Everything the exam asks." })
       .where(eq(tables.courses.id, first));
 
-    await publishExamPage(first);
+    await publishPage(first);
 
     await expect(read()).resolves.toMatchObject({ format: "exam", isPublished: true });
   });

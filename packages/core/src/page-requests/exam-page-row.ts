@@ -1,17 +1,8 @@
 import "server-only";
-import {
-  type ExamBlueprint,
-  type TransactionClient,
-  db,
-  foundRow,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type ExamBlueprint, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
-import { revalidateCourseContent } from "../cache/revalidate-course-content";
-import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
 import { formatExamName } from "../exams/exam-name";
 import { getAvailableCourseSlug } from "../library/_utils/available-course-slug";
 import { getContentCountryScope } from "../library/content-country";
@@ -96,34 +87,4 @@ export async function findOrCreateExamPage({
 
     return page.id;
   });
-}
-
-/** Internal workflow bridge. A page with no copy yet stays hidden: it would say only a name. */
-export async function publishExamPage(courseId: string): Promise<void> {
-  const [page] = await db
-    .update(tables.courses)
-    .set({ isPublished: true })
-    .where(
-      matching.courses({
-        description: { isNotNull: true },
-        examBlueprintId: { isNotNull: true },
-        id: courseId,
-        isPublished: false,
-      }),
-    )
-    .returning({ familyId: tables.courses.familyId, slug: tables.courses.slug });
-
-  if (!page) {
-    return;
-  }
-
-  const editions = page.familyId
-    ? await db.query.courses.findMany({ columns: { id: true }, where: { familyId: page.familyId } })
-    : [];
-
-  revalidateCourseContent([
-    COURSE_LIST_CACHE_TAG,
-    getCourseRouteCacheTag({ brandSlug: AI_ORG_SLUG, courseSlug: page.slug }),
-    ...new Set([courseId, ...editions.map(({ id }) => id)].map((id) => getCourseCacheTag(id))),
-  ]);
 }

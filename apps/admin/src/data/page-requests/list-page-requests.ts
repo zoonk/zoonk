@@ -1,11 +1,20 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { type PageRequestKind, db } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 
-/** What staff asked for that isn't a page yet, newest first; a page that's up is in the list itself. */
+const READY_DAYS = 2;
+
+/**
+ * What staff asked for lately, newest first. A finished page stays a couple of days with its link:
+ * the list below sorts by the exam's official name, which can be another than the one staff typed.
+ */
 export async function listPageRequests(kind: PageRequestKind) {
   "use cache: private";
   await requireAdminRouteAccess();
+
+  const now = await getRequestInstant();
 
   return db.query.pageRequests.findMany({
     columns: {
@@ -19,7 +28,18 @@ export async function listPageRequests(kind: PageRequestKind) {
       state: true,
     },
     orderBy: { updatedAt: "desc" },
-    where: { kind, state: { ne: "ready" } },
+    where: {
+      OR: [
+        { state: { ne: "ready" } },
+        { updatedAt: { gt: new Date(now.getTime() - READY_DAYS * MS_PER_DAY) } },
+      ],
+      kind,
+    },
+    with: {
+      course: {
+        columns: { examBlueprintId: true, id: true, language: true, slug: true, title: true },
+      },
+    },
   });
 }
 

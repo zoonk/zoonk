@@ -105,7 +105,9 @@ describe("starting an exam from its page", () => {
     expect([first.status, second.status].toSorted()).toStrictEqual(["created", "existing"]);
 
     const learner = await signInLearner();
-    const typed = await typeExam(blueprint.id);
+    const { identityKey } = blueprint;
+    const inPortuguese = await examBlueprintFixture({ identityKey, language: "pt" });
+    const typed = await typeExam(inPortuguese.id);
 
     await expect(findCoursePathStart(page.id)).resolves.toMatchObject({ goalId: typed });
 

@@ -49,10 +49,12 @@ export async function readRequestedPage(courseId: string): Promise<RequestedPage
   return {
     complete:
       isListedCourse(course) &&
-      course.landingPage !== null &&
-      // A language course shows its flag.
-      (course.imageUrl !== null || course.targetLanguage !== null) &&
-      teachesEveryLevel(course, course.courseChapters),
+      // Code writes an instrument's page and draws its art.
+      (course.instrument !== null ||
+        (course.landingPage !== null &&
+          // A language course shows its flag.
+          (course.imageUrl !== null || course.targetLanguage !== null) &&
+          teachesEveryLevel(course, course.courseChapters))),
     id: course.id,
     language: course.language,
     open: course.isPublished,
