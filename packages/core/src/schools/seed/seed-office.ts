@@ -3,7 +3,7 @@ import { tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { workInSchool } from "../access/work-in-school";
 import { toJson } from "../work/to-json";
-import { type SeededName, seededId, seededPersonId } from "./seeded-ids";
+import { type SeededName, seededClassId, seededId, seededPersonId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
 /** One talk between somebody at a school and a child's adult, the first words first. */
@@ -85,7 +85,7 @@ export async function seedTalks(
 }
 
 /** Who joined each school and with what job, which is where every school's history begins: our team asks the first in. */
-export async function seedHistory({ key, staff }: SeededSchool): Promise<void> {
+export async function seedHistory({ classes, key, staff }: SeededSchool): Promise<void> {
   const [first, ...others] = staff;
 
   if (!first) {
@@ -110,6 +110,18 @@ export async function seedHistory({ key, staff }: SeededSchool): Promise<void> {
           id: seededId(key, "history", "first"),
           personId: seededPersonId(key, first.name),
         },
+        ...classes.map(({ name }, index) => ({
+          ...row,
+          actorId: seededPersonId(key, first.name),
+          actorName: fullName(first.name),
+          actorRole: first.role ?? "",
+          after: toJson({ name }),
+          area: "classes",
+          capability: "makeClass",
+          classId: seededClassId(key, name),
+          createdAt: new Date(started + MS_PER_DAY + index * MS_PER_HOUR),
+          id: seededId(key, "history", "class", name),
+        })),
         ...others.map(({ name, role = "" }, index) => ({
           ...row,
           actorId: seededPersonId(key, first.name),

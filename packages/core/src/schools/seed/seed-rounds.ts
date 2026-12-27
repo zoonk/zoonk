@@ -128,6 +128,26 @@ export async function seedRound(
       })
       .onConflictDoNothing();
 
+    const [giver] = office.staff;
+
+    if (giver) {
+      await db
+        .insert(tables.schoolHistories)
+        .values({
+          action: "change",
+          actorId: seededPersonId(office.key, giver.name),
+          actorName: giver.name.join(" "),
+          actorRole: giver.role ?? "",
+          after: toJson({ title }),
+          area: "rounds",
+          capability: "giveRound",
+          createdAt: now,
+          id: seededId(roundId, "history"),
+          targetId: roundId,
+        })
+        .onConflictDoNothing();
+    }
+
     await db
       .insert(tables.roundTests)
       .values(

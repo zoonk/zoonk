@@ -760,6 +760,9 @@ const HARBOR: SeededSchool = {
         ["Ode", ""],
         ["Runa", ""],
         ["Tam", ""],
+        ["Ilse", ""],
+        ["Joss", ""],
+        ["Pell", ""],
       ],
       subjects: ["sea", "sky"],
     },
@@ -1145,6 +1148,7 @@ export async function seedSchools(): Promise<void> {
 
   await seedClassYear(YEAR_AT_JARDIM);
   await seedClassYear({ className: "6.º A", school: ACACIAS });
+  await seedClassYear({ className: "Ring 4 East", school: HARBOR });
 
   await seedPractice({
     ...practice,
