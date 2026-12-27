@@ -172,7 +172,12 @@ private fun CodeTracerActivity(props: ActivityProps) {
     }
 
     if (isAnswering && asked == null && step < lastStep) {
-        BarAction(stringResource(R.string.activities_code_next_line), onPress = { runTo(step + 1) }, plays = true, enabled = !props.isLocked)
+        BarAction(
+            stringResource(R.string.activities_code_next_line),
+            onPress = { runTo(step + 1) },
+            plays = true,
+            enabled = !props.isLocked,
+        )
     }
     if (asked != null && missed != null) BarResult(ToolResult(line = props.lastHint?.let(::AnnotatedString)))
 }
