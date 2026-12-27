@@ -104,21 +104,15 @@ async function loadSameTitleLinks({
     columns: { id: true },
     where: { id: { in: lessonIds } },
     with: {
-      chapters: {
-        columns: {},
-        with: { chapter: { columns: {}, with: { courses: { columns: { courseId: true } } } } },
-      },
+      homeChapter: { columns: { homeCourseId: true } },
       skills: { columns: { skillId: true } },
     },
   });
 
   return new Map(
-    rows.map(({ chapters, id, skills }) => [
+    rows.map(({ homeChapter, id, skills }) => [
       id,
-      [
-        ...chapters.flatMap(({ chapter }) => chapter.courses.map(({ courseId }) => courseId)),
-        ...skills.map(({ skillId }) => skillId),
-      ],
+      [homeChapter?.homeCourseId ?? [], skills.map(({ skillId }) => skillId)].flat(),
     ]),
   );
 }

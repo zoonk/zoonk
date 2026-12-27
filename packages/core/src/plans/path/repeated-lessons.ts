@@ -2,7 +2,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { type ExistingPlanItem } from "./plan-items";
 import { type QueueUnit } from "./plan-units";
 
-/** The courses and skills of each lesson whose title another one of the plan's has. */
+/** The home course and skills of each lesson whose title another one of the plan's has. */
 export type SameTitleLinks = ReadonlyMap<string, readonly string[]>;
 
 export function listSameTitleLessons(

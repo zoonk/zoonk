@@ -142,7 +142,8 @@ describe(createGoalPath, () => {
 
     await Promise.all(
       subjects.map(async ({ infer, subject }) => {
-        const [chapter, course] = await Promise.all([libraryChapterFixture(), courseFixture()]);
+        const course = await courseFixture();
+        const chapter = await libraryChapterFixture({ homeCourseId: course.id });
 
         const [inference, linking] = await Promise.all([
           libraryLessonFixture({ homeChapterId: chapter.id, title: "Textual inference" }),
