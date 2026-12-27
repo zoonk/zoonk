@@ -60,3 +60,4 @@ apps/android/gradle/wrapper/gradle-wrapper.jar linguist-generated=true
 
 # PDFs are binary even when their bytes are ASCII; their cross-reference lines end in a space.
 *.pdf binary
+packages/core/src/geography/generated/*.json linguist-generated=true

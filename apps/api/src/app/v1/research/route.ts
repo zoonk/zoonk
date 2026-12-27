@@ -95,7 +95,7 @@ async function createResearch(request: NextRequest) {
 
   const runId = access.pendingUploadAnswer
     ? await startResearchUploadAnswer(access.pendingUploadAnswer)
-    : await startResearch({ goalId: access.goalId, sourceIds: access.sourceIds });
+    : await startResearch(access.goalId);
 
   return researchResponse({ onboardingMissions, runId, status: await getRun(runId).status });
 }

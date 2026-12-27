@@ -1003,6 +1003,58 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun notesAGuestWroteForTheirGoalGoWithItsWordsOnceTheyHaveAnAccount() {
+        hasAccount = false
+        api.draft = understoodDraft(prompt = "get on top of my geology notes", understanding = naming(goalsUnderstanding()))
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
+        rule.onNodeWithText(appString(R.string.own_material_title)).assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).performTextInput("Igneous rocks form from cooling magma.")
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_attach_material)).assertIsDisplayed()
+        next.performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_attach_sign_in)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_create_account)).assertIsDisplayed()
+        assertTrue(api.attachRequests.isEmpty())
+
+        session.session = AuthenticatedSession("bia", "token-b", "local-b")
+        cache.followSession()
+        sessionKey = "local-b"
+        hasAccount = true
+        next.performClick()
+        rule.waitForIdle()
+
+        val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value
+        assertEquals("Igneous rocks form from cooling magma.", text.text)
+        val sent = api.understandCalls.single()
+        assertEquals("get on top of my geology notes", sent.goal)
+        assertEquals(UUID.fromString(DRAFT_ID), sent.answersFrom)
+        assertEquals(listOf(UUID.fromString(UPLOAD_ID)), sent.sourceIds)
+    }
+
+    @Test
+    fun goingOnWithoutTheNotesIsNotAskedAgainAfterTheNextAnswer() {
+        val question = "Which class are the notes from?"
+        api.draft = understoodDraft(prompt = "study my notes", understanding = naming(clarifyingUnderstanding(question, listOf("Geology"))))
+        api.understood = {
+            understoodDraft(prompt = it, understanding = naming(goalsUnderstanding()))
+                .copy(id = UUID.fromString("7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"))
+                .also { next -> api.draft = next }
+        }
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        rule.onNodeWithText(question).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_not_now)).performClick()
+
+        rule.onNodeWithText("Geology").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+
+        personalize().assertIsDisplayed()
+        assertEquals(null, api.understandCalls.single().sourceIds)
+    }
+
+    /** [understanding] of words that name material the learner has. */
+    private fun naming(understanding: String) = understanding.replaceFirst("{", "{\"offersMaterial\":true,")
+
+    @Test
     fun backWhileSendingKeepsTheEditedGoalWhenTheDraftArrives() {
         val reply = CompletableDeferred<Unit>()
         api.understood = {

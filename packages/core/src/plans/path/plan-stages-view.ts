@@ -2,6 +2,7 @@ import { countLessonProgress } from "../_utils/work-progress";
 import { type PlanPathFields } from "../plan-path-view-contract";
 import { type PlanUnitCallView } from "../plan-view-contract";
 import { chapterKey } from "./chapter-turns";
+import { runsOf } from "./lesson-blocks";
 import { type PathItem, isCloser } from "./path-item";
 import {
   type PathBlock,
@@ -149,14 +150,14 @@ export function toPlanStages({
       return first ? [{ block, key: chapterKey(first) }] : [];
     });
 
-    const chapters = Map.groupBy(taught, ({ key }) => key);
+    const visits = runsOf(taught, ({ key }) => key);
 
     const open = stage.items.some((item) => item === next) ? "current" : "upcoming";
 
     return [
       {
         ...view,
-        chapters: [...chapters.values()].flatMap((parts) =>
+        chapters: visits.flatMap((parts) =>
           toChapter({
             blocks: parts.map(({ block }) => block),
             context: { ...context, next },

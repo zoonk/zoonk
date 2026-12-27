@@ -480,10 +480,11 @@ fun ComposerAnnouncements(composer: MaterialComposer) {
 }
 
 /**
- * What shows under a box that holds material: the uploads left once a file or link is in it, the one line that says
- * why the last add didn't work, a refusal, an account for a guest's material past their bounds, and what a learner
- * whose box can't take material ([canAttach] false: a guest's goal box) does to add it. With none of them it draws
- * nothing, so the space under the box stays the same.
+ * What shows under a box that holds material: the uploads left ([showsLeft]: a goal's box says it once a file or link is
+ * in it, a box only for material from the start), the one line that says why the last add didn't work ([showsFailure]), a
+ * refusal, an account for a guest's material past their bounds, and what a learner whose box can't take material
+ * ([canAttach] false: a guest's goal box) does to add it. With none of them it draws nothing, so the space under the box
+ * stays the same.
  */
 @Composable
 fun ComposerNotes(
@@ -493,12 +494,14 @@ fun ComposerNotes(
     signUpAsked: Boolean,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
+    showsLeft: Boolean = composer.hasUpload,
+    showsFailure: Boolean = true,
 ) {
-    val failure = composer.failure?.takeUnless { limitLifted(it.uploadLimit?.reached) }
+    val failure = composer.failure?.takeIf { showsFailure }?.takeUnless { limitLifted(it.uploadLimit?.reached) }
     val refused = failure.uploadLimit != null
     val capped = uploads?.limit?.takeIf { canAttach && !refused }
     val signUp = !canAttach && (signUpAsked || composer.chips.isNotEmpty())
-    val left = uploads?.takeIf { canAttach && !refused && capped == null && composer.hasUpload }
+    val left = uploads?.takeIf { canAttach && !refused && capped == null && showsLeft }
     val overBound = composer.overBound
     // A box that holds one piece says so by giving its words' room to it: no count to read.
     val full = composer.isFull && composer.capacity > 1

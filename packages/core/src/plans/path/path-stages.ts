@@ -79,6 +79,15 @@ export function findNextItem<Item extends Pick<PathItem, "status">>(
   return items.find((item) => item.status === "todo");
 }
 
+/**
+ * What closes these blocks asks about what the last one taught, or about several together. With the
+ * last one skipped whole and one other kept, that one's own practice already asks about it.
+ */
+export function hasMoreToAsk(blocks: readonly (readonly Pick<PathItem, "status">[])[]): boolean {
+  const kept = blocks.filter((lessons) => lessons.some((lesson) => lesson.status !== "skipped"));
+  return kept.length > 1 || (kept.length === 1 && kept[0] === blocks.at(-1));
+}
+
 /** A plan keeps at least one lesson, so its only one left can't be skipped. */
 export function isOnlyPathLesson({
   item,

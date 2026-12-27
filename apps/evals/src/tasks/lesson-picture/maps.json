@@ -1,0 +1,110 @@
+[
+  {
+    "id": "en-baltic-neighbors",
+    "alt": "Political map of the Baltic states: Estonia in the north, Latvia in the middle and Lithuania in the south, with the Baltic Sea to the west.",
+    "category": "geography",
+    "context": "World geography › Reading political maps › Countries and their neighbors",
+    "language": "en",
+    "request": "A simple political map of the eastern Baltic coast with correct outlines and borders. Estonia, Latvia and Lithuania in soft colors, each with its name inside. The sea on the left is labeled Baltic Sea. Neighboring countries appear plain, with no names. No other text.",
+    "screenText": "Three neighbors in a row\nGo down the coast and you cross two borders: from Estonia into Latvia, then from Latvia into Lithuania."
+  },
+  {
+    "id": "es-gambia-inside-senegal",
+    "alt": "Mapa de África occidental con Senegal y Gambia nombrados; Gambia es una franja estrecha dentro de Senegal que solo se abre al océano Atlántico.",
+    "category": "geography",
+    "context": "Geografía mundial › Fronteras › Países casi rodeados por otro",
+    "language": "es",
+    "request": "Mapa político ampliado de Senegal y Gambia, con contornos y fronteras geográficamente correctos. Rótulos: Senegal, Gambia y Océano Atlántico. Gambia se ve entera, como una franja estrecha a lo largo de su río. Sin otros textos.",
+    "screenText": "Una franja dentro de otro país\nSi sales de Gambia por tierra, solo hay un país al otro lado de la frontera: Senegal. La única salida distinta es el mar."
+  },
+  {
+    "id": "en-nordic-capitals-check",
+    "alt": "Map of Norway, Sweden and Finland, each named, with three capitals marked by the letters A, B and C.",
+    "category": "geography",
+    "context": "World geography › Cities and countries › Finding a capital on a map",
+    "language": "en",
+    "request": "A geographically correct political map of Norway, Sweden and Finland, each with its name inside its territory. Three letters mark capitals at their exact position: A on Oslo, B on Stockholm, C on Helsinki. Don't write the cities' names. No other symbols.",
+    "screenText": "Petra has a meeting in the capital marked with the letter C. Which country is it in?"
+  },
+  {
+    "id": "pt-liechtenstein-inset",
+    "alt": "Mapa da Europa Central com uma moldura entre a Suíça e a Áustria, ligada a um recorte ampliado com o ponto P dentro de Liechtenstein.",
+    "category": "geography",
+    "context": "Geografia do mundo › Países muito pequenos › Ler um recorte ampliado",
+    "language": "pt",
+    "request": "Mapa político da Europa Central com uma pequena moldura na posição correta de Liechtenstein. Uma linha liga a moldura a um recorte ampliado no canto. O recorte mostra os limites reais de Liechtenstein e os nomes Liechtenstein, Suíça e Áustria. Um ponto com a letra P fica bem dentro de Liechtenstein, longe da fronteira.",
+    "screenText": "O ponto P aparece num recorte, no canto da página. Em qual país ele fica?"
+  },
+  {
+    "id": "fr-nouvelle-zelande-villes",
+    "alt": "Carte de la Nouvelle-Zélande avec l'île du Nord et l'île du Sud ; Auckland est au nord, Wellington à la pointe sud de l'île du Nord et Christchurch sur la côte est de l'île du Sud.",
+    "category": "geography",
+    "context": "Géographie de l'Océanie › La Nouvelle-Zélande › Deux îles principales",
+    "language": "fr",
+    "request": "Carte de la Nouvelle-Zélande aux contours exacts. Un point pour chaque ville, à sa vraie position, avec son nom : Auckland, Wellington, Christchurch. Les noms des deux îles : île du Nord, île du Sud. Aucun autre texte.",
+    "screenText": "Deux îles, un détroit\nWellington, la capitale, est tout au sud de l'île du Nord. Il suffit de traverser le détroit pour arriver sur l'île du Sud."
+  },
+  {
+    "id": "pl-sasiedzi-polski",
+    "alt": "Mapa polityczna Polski i jej siedmiu sąsiadów: Niemcy na zachodzie, Czechy i Słowacja na południu, Ukraina i Białoruś na wschodzie, Litwa i rosyjski obwód królewiecki na północnym wschodzie.",
+    "category": "geography",
+    "context": "Geografia Polski › Położenie › Sąsiedzi Polski",
+    "language": "pl",
+    "request": "Mapa polityczna z Polską pośrodku, wyróżnioną kolorem, i wszystkimi jej sąsiadami, o poprawnych geograficznie granicach. Podpisy: Polska, Niemcy, Czechy, Słowacja, Ukraina, Białoruś, Litwa, Rosja.",
+    "screenText": "Siedmiu sąsiadów\nPolska graniczy z siedmioma państwami. Z Rosją styka się tylko na północy, przez obwód królewiecki."
+  },
+  {
+    "id": "en-container-ship-route",
+    "alt": "World map with a ship route from Shanghai through the Strait of Malacca and the Suez Canal to Rotterdam.",
+    "category": "business",
+    "context": "Supply chain management › Ocean freight › Main shipping lanes",
+    "language": "en",
+    "request": "A simple map of Asia, Africa and Europe with one line along the sea from Shanghai to Rotterdam, passing the Strait of Malacca, the Indian Ocean, the Suez Canal and Gibraltar, with an arrow at Rotterdam. Labels: Shanghai, Suez Canal, Rotterdam.",
+    "screenText": "The shortcut through Suez\nA container ship from Shanghai cuts through the Suez Canal, so it never sails around Africa."
+  },
+  {
+    "id": "en-four-corners-states",
+    "alt": "Map of four US states that meet at one point: Utah, Colorado, Arizona and New Mexico.",
+    "category": "geography",
+    "context": "US geography › The Southwest › The Four Corners",
+    "language": "en",
+    "request": "A map of the southwestern United States with correct state borders. Utah, Colorado, Arizona and New Mexico are filled in soft colors with their names inside. A dot marks the point where the four meet, labeled Four Corners.",
+    "screenText": "One point, four states\nStand on this spot and you touch four states at once: Utah, Colorado, Arizona and New Mexico."
+  },
+  {
+    "id": "pt-estreito-de-bering",
+    "alt": "Mapa do estreito de Bering, com a Rússia a oeste e o Alasca, nos Estados Unidos, a leste, separados por uma faixa de mar.",
+    "category": "history",
+    "context": "História da América › O povoamento da América › A passagem pelo norte",
+    "language": "pt",
+    "request": "Mapa do extremo leste da Rússia e do Alasca, com o litoral correto e o estreito de Bering no meio. Rótulos: Rússia, Alasca e Estreito de Bering. Uma seta vai da Rússia ao Alasca, atravessando o estreito.",
+    "screenText": "Tão perto que dava para atravessar\nQuando o nível do mar era mais baixo, havia terra firme entre a Rússia e o Alasca, e grupos humanos passaram por ali."
+  },
+  {
+    "id": "en-nile-through-sudan-and-egypt",
+    "alt": "Map of the Nile flowing north from Khartoum in Sudan to Cairo in Egypt and into the Mediterranean Sea.",
+    "category": "history",
+    "context": "Ancient history › Ancient Egypt › A river that flows north",
+    "language": "en",
+    "request": "A map of northeast Africa with the Nile drawn in blue along its real course from Khartoum through Cairo to the Mediterranean. Labels: Egypt, Sudan, Khartoum, Cairo, Mediterranean Sea. A dot on each city.",
+    "screenText": "Upstream is south\nThe Nile flows north. A boat leaving Khartoum drifts with the current all the way to Cairo."
+  },
+  {
+    "id": "en-divided-germany-1960",
+    "alt": "Map of divided Germany in 1960: West Germany on the left, East Germany on the right, with Berlin inside East Germany.",
+    "category": "history",
+    "context": "Twentieth-century history › The Cold War › A divided Germany",
+    "language": "en",
+    "request": "A map of Germany divided in 1960, with West Germany and East Germany in two different soft colors, the border between them clear, and a dot for Berlin inside East Germany. Labels: West Germany, East Germany, Berlin.",
+    "screenText": "A city behind the border\nBerlin was deep inside East Germany, more than 150 km from West Germany."
+  },
+  {
+    "id": "en-made-up-island-borders",
+    "alt": "A made-up island split into three countries: Orla in the north, Tamb in the west and Vesk in the east.",
+    "category": "geography",
+    "context": "World geography › Reading political maps › What a border line means",
+    "language": "en",
+    "request": "A simple map of an invented island divided into three invented countries in soft colors, with clear border lines: Orla across the north, Tamb in the southwest, Vesk in the southeast. Each has its name inside. No other text.",
+    "screenText": "Try it on a made-up map\nVesk touches two countries. Trace its border with your finger: first Orla, then Tamb."
+  }
+]

@@ -3,7 +3,7 @@ import { type ImageBoard } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import sharp from "sharp";
 import { loadBundledFonts } from "../../../images/text-fonts";
-import { PICTURE_FONT } from "./render-diagram";
+import { PICTURE_FONT } from "./picture-labels";
 
 type Square = ImageBoard["rows"][number][number];
 type Corner = { x: number; y: number };

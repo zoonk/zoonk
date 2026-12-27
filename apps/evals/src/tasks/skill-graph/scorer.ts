@@ -16,6 +16,8 @@ import {
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { findMissingLanguageBands } from "@zoonk/core/language/aims/language-bands";
+import { mixSubjects } from "@zoonk/core/plans/path/chapter-order";
+import { parsePlanGraph, parsePlanSettings } from "@zoonk/core/plans/path/plan-state";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
@@ -373,8 +375,40 @@ function checkPractitionerCourse({
   };
 }
 
-/** A narrow goal's learner reaches what they asked in their first sessions, in a path its size. */
-function checkNarrowShape({
+function checkSeparateSubjects({
+  expected,
+  graph,
+}: {
+  expected: boolean;
+  graph: SkillGraphOutput;
+}): ExpectedCheck {
+  const mixed = mixSubjects({
+    graph: parsePlanGraph({
+      skills: graph.skills.map((skill) => ({
+        area: skill.area,
+        lessons: skill.estimatedLessons,
+        name: skill.name,
+        outcome: skill.outcome,
+        round: skill.phase - 1,
+        skillId: skill.key,
+      })),
+    }),
+    prerequisites: new Map(graph.skills.map((skill) => [skill.key, skill.prerequisites])),
+    settings: parsePlanSettings({}),
+  });
+
+  const problem = expected
+    ? "The areas build on each other, so the plan teaches one subject to its end before the next."
+    : "The areas don't build on each other, so the plan mixes the parts of one subject.";
+
+  return {
+    criterion: "orderAndPrerequisites",
+    problem: (mixed !== null) === expected ? null : problem,
+  };
+}
+
+/** A learner reaches what they asked in their first sessions, in a path the goal's size and shape. */
+function checkShape({
   expected,
   graph,
 }: {
@@ -389,6 +423,7 @@ function checkNarrowShape({
     noSkillTerms,
     outcomeWithinLessons,
     practitionerCourse,
+    separateSubjects,
   } = expected;
 
   const hours = graph.estimatedHours;
@@ -406,6 +441,9 @@ function checkNarrowShape({
     ...(practitionerCourse === undefined
       ? []
       : [checkPractitionerCourse({ expected: practitionerCourse, graph })]),
+    ...(separateSubjects === undefined
+      ? []
+      : [checkSeparateSubjects({ expected: separateSubjects, graph })]),
     ...(maxHours === undefined
       ? []
       : [
@@ -584,7 +622,7 @@ function checkExpected({
       ? [
           ...checkReuse({ expected, graph }),
           ...checkCourses({ expected, graph }),
-          ...checkNarrowShape({ expected, graph }),
+          ...checkShape({ expected, graph }),
           ...checkLevels({ expected, graph }),
         ]
       : []),

@@ -183,7 +183,11 @@ describe("source writes", () => {
       const write = () =>
         kind === "dismiss"
           ? dismissGoalUploadRequest({ goalId: goal.id })
-          : recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "classMaterial" });
+          : recordGoalResearchOutcome({
+              goalId: goal.id,
+              runId: "run",
+              uploadReason: "classMaterial",
+            });
 
       const writes = Promise.all([write(), write()]);
 

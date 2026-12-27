@@ -30,12 +30,13 @@ function lastRun({ exists = true, status }: { exists?: boolean; status: string }
   } as unknown as ReturnType<typeof getRun>);
 }
 
-function goalWithRun(researchRunId: string | null, sourceIds: string[] = []) {
+function goalWithRun(researchRunId: string | null, answerId?: string) {
   vi.mocked(answerGoalUploadRequest).mockResolvedValue({
     goalId: GOAL_ID,
     onboardingMissions: null,
+    ...(answerId && { pendingUploadAnswer: { answerId, userId: "learner" } }),
     researchRunId,
-    sourceIds,
+    sourceIds: answerId ? [SOURCE_ID] : [],
     status: "ready",
   });
 }
@@ -81,7 +82,7 @@ describe("POST /v1/research", () => {
     expect([retried.status, first.status]).toStrictEqual([202, 202]);
     expect(start).toHaveBeenCalledTimes(2);
 
-    expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID, sourceIds: [] }], {
+    expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID }], {
       hook: { token: `research-goal:${GOAL_ID}` },
     });
   });
@@ -127,11 +128,9 @@ describe("POST /v1/research", () => {
 
     expect(response.headers.get("Location")).toBe("/v1/research/wrun_new");
 
-    expect(start).toHaveBeenCalledExactlyOnceWith(
-      researchWorkflow,
-      [{ goalId: GOAL_ID, sourceIds: [] }],
-      { hook: { token: `research-goal:${GOAL_ID}` } },
-    );
+    expect(start).toHaveBeenCalledExactlyOnceWith(researchWorkflow, [{ goalId: GOAL_ID }], {
+      hook: { token: `research-goal:${GOAL_ID}` },
+    });
   });
 
   it("follows a run that's asleep until its next check, however long ago it went to sleep", async () => {
@@ -151,7 +150,7 @@ describe("POST /v1/research", () => {
   });
 
   it("reads the uploads that answer the goal's ask in a new run, even beside a running one", async () => {
-    goalWithRun("wrun_first", [SOURCE_ID]);
+    goalWithRun("wrun_first", "answer");
     lastRun({ status: "running" });
 
     const response = await createResearch(
@@ -160,9 +159,11 @@ describe("POST /v1/research", () => {
 
     expect(response.status).toBe(202);
 
-    expect(start).toHaveBeenCalledExactlyOnceWith(researchWorkflow, [
-      { goalId: GOAL_ID, sourceIds: [SOURCE_ID] },
-    ]);
+    expect(start).toHaveBeenCalledExactlyOnceWith(
+      expect.any(Function),
+      [{ answerId: "answer", userId: "learner" }],
+      { hook: { token: "research-upload-answer:answer" } },
+    );
   });
 
   it.each([

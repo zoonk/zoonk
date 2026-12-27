@@ -331,6 +331,7 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -3480,6 +3481,7 @@ msgstr "공식 시험일 유지하기"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
@@ -8940,6 +8942,7 @@ msgid "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "이 파일은 읽을 수 없어요. PDF, 사진, Word, PowerPoint 또는 텍스트 파일로 다시 시도해 보세요."
 
 #: src/onboarding/entry/attach-notices.tsx
+#: src/onboarding/entry/own-material-step.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "내 자료를 추가하려면 계정을 만드세요."
@@ -9274,10 +9277,23 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "물어보기"
 
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/entry/paperclip.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "파일 또는 사진 추가"
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "hGbX1p"
+msgid "Add your notes, slides or book"
+msgstr "노트, 슬라이드 또는 책 추가하기"
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "ul-B3E"
+msgid "Your plan and lessons will follow them."
+msgstr "계획과 레슨이 이 자료를 바탕으로 구성돼요."
 
 #. [material] On the sheet that shows a pasted text: takes it out of the goal's material.
 #: src/onboarding/entry/pasted-text-sheet.tsx

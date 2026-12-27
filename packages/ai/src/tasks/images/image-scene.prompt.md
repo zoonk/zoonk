@@ -83,10 +83,11 @@ When the picture is squares in rows (a game board, a path of squares, a row of b
 {{/things}}
 # Who draws it
 
-Last, set `kind` from the scene you planned:
+Last, set `kind` from the scene you planned. A map of real places is always a `map`, whatever else it shows.
 
 - `standardSymbol` overrides all other choices when the request or scene includes a standardized sign, hazard pictogram or notation mark, even in the background. These must use approved artwork. The app will withhold the drawing.
 
+- `map`: the picture shows where real places are: countries, states, seas, islands, continents or cities on a map, a route across them, a border today. The app draws it from real map data, with true coasts and today's borders. So `focalObject` names the part of the world and the places the map shows, colors or marks, and which one it singles out ("a map of the Baltic coast with Estonia, Latvia and Lithuania colored"), and never describes an outline or a border from memory. A map holds only places, names, dots, lines with arrows, one enlarged part and a legend, so `supportingObjects` names none but those last two, and nothing else is pictured on it: a voyage is its line, never a ship, and a crop or an animal is its name. Not for an invented place, for past borders that today's countries and states don't make up (an empire, a kingdom; East and West Germany or the Soviet Union are fine), for the streets of a town, or for relief, climate or anything else only a special map shows.
 - `diagram`: the learner would be misled if a mark moved. They count it, measure it, read a position, a number or an angle off it, or follow where an arrow goes or what connects to what: grids, plotted points and lines, number lines, arrays, trees, networks, circuits, circles with their angles, shapes compared by size or alignment, solids cut by a plane, forces on an object, an instrument's strings and frets, lines of text that must come out exactly the same size. Code draws it exactly from flat shapes, so any thing in it is a plain silhouette.
 - `illustration`: the learner has to recognize how a real thing looks: anatomy (an organ, a tooth, a cell, a bone) with or without its parts labeled, an animal, a person, a place, food, a machine, an artwork, a tissue under a microscope, a medical scan, a poster's design. An illustrator paints it, and can't count or place things exactly.
 

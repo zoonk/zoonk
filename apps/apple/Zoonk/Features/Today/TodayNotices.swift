@@ -403,7 +403,7 @@ private struct TodayUploadForm: View {
     }
     .disabled(dismissal.isRunning)
 
-    MaterialBoxNotes(composer: composer)
+    MaterialBoxNotes(composer: composer, isMaterialOnly: true)
   }
 
   private var canSend: Bool {
@@ -493,6 +493,8 @@ extension TodayView.UploadRequest {
 
   fileprivate var title: String {
     switch (reason, goalKind) {
+    case (.classMaterial, let kind) where kind != .exam:
+      String(localized: OwnMaterialCopy.title)
     case (.classMaterial, _):
       String(
         localized: "Add your class material", table: "Today",
@@ -518,6 +520,8 @@ extension TodayView.UploadRequest {
 
   fileprivate var description: String {
     switch (reason, goalKind) {
+    case (.classMaterial, let kind) where kind != .exam:
+      String(localized: OwnMaterialCopy.line)
     case (.classMaterial, _):
       String(
         localized:

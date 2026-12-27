@@ -1,7 +1,6 @@
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import {
   type ImageAssetCheck,
-  type PictureRedraw,
   checkImageAsset,
   planImageAssetAgain,
   redrawImageAsset,
@@ -29,7 +28,7 @@ export async function planPictureAgainStep(
 
 export async function redrawPictureStep(
   input: Parameters<typeof redrawImageAsset>[0],
-): Promise<PictureRedraw> {
+): ReturnType<typeof redrawImageAsset> {
   "use step";
 
   return redrawImageAsset(input);

@@ -94,6 +94,8 @@ data class StartFlowState(
     val material: List<KeptChip> = emptyList(),
     val owner: String? = null,
     val editingMaterial: Boolean = false,
+    /** The words the learner went on with without the material they name, so their next reading doesn't ask again. */
+    val withoutMaterial: String? = null,
     val firstQuestion: String? = null,
     /** When the wait for the draft's read began on this device: its send, a Try again that starts it over or the screen opening on it. */
     val waitStartedAt: Long? = null,
@@ -268,6 +270,10 @@ class StartGoalViewModel(
     val intentVisit = visit.opening()
     val materialEditVisit = visit.opening()
     val materialWords = handle.saveable(key = "materialWords", saver = TextFieldState.Saver) { TextFieldState() }
+
+    /** The draft's material was sent while some was still being added: it goes once that's in. */
+    var isMaterialHeld by mutableStateOf(false)
+        private set
 
     var isRegistering by mutableStateOf(false)
         private set
@@ -520,13 +526,17 @@ class StartGoalViewModel(
 
     /**
      * One goal on its way at a time; a goal that isn't read gives the entry back its [words], what the learner typed. Only
-     * a pick on the intent screen says what the material is for ([intent]); typed words say it themselves.
+     * a pick on the intent screen says what the material is for ([intent]); typed words say it themselves. A draft's
+     * material that couldn't be sent goes back to the box it was in ([returnsTo]), and is read with what the learner
+     * answered on that draft ([answersFrom]).
      */
     fun send(
         goal: String,
         language: String,
         words: String = goal,
         intent: MaterialIntent? = null,
+        returnsTo: StartFlowState? = null,
+        answersFrom: UUID? = null,
     ) {
         if (flow.screen is StartScreen.Sending) return
         val card = (flow.screen as? StartScreen.Draft)?.takeIf { confirmed != null }
@@ -551,7 +561,6 @@ class StartGoalViewModel(
             return
         }
         val sentBy = sessionKey
-        val editor = flow.takeIf { it.editingMaterial }
         val attempt = AnalyticsEvent.GoalTyped(hasAttachment = sourceIds != null)
         draftId?.let(store::forgetSent)
         entryError = null
@@ -568,7 +577,17 @@ class StartGoalViewModel(
         val started = visit.number
         viewModelScope.launch {
             val replacement = replacing?.let { SetupReplacement(UUID.fromString(it.draftId), it.goalIds.map(UUID::fromString)) }
-            val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent, replacement)
+            val outcome =
+                store.sendAttempt(
+                    attempt,
+                    analytics,
+                    goal,
+                    language,
+                    sourceIds,
+                    materialIntent,
+                    replacement,
+                    answersFrom = answersFrom,
+                )
 
             fun isCurrentAttempt() =
                 flow.screen is StartScreen.Sending && flow.attemptId == attempt.attemptId && (sentBy == null || sessionKey == sentBy)
@@ -604,10 +623,10 @@ class StartGoalViewModel(
                 else -> {
                     val missing = ((outcome as? WriteOutcome.Refused)?.refusal as? Refusal.MaterialUnavailable)?.sourceIds
                     val error = outcome.startError().takeIf { missing == null }
-                    if (editor == null) {
+                    if (returnsTo == null) {
                         showEntry(words, error)
                     } else {
-                        update { editor }
+                        update { returnsTo }
                         entryError = error
                     }
                     gone = missing.orEmpty().toSet()
@@ -711,6 +730,7 @@ class StartGoalViewModel(
         update { it.copy(owner = owner) }
         if (previous != key) unsent = null
         if (previous != null && previous != key && !upgradesGuest) {
+            update { it.copy(withoutMaterial = null) }
             turns = emptyList()
             signUpAsked = false
             composer.clear()
@@ -731,24 +751,58 @@ class StartGoalViewModel(
 
     fun editMaterial(draft: PathOnboardingDraft) {
         edit(null)
-        composer.clearFailure()
         composer.restore(draft.sources.filterNot { it.readStatus == SourceReadStatus.UNREADABLE })
         update { it.copy(editingMaterial = true) }
     }
 
     fun dismissMaterial(draft: PathOnboardingDraft) {
-        materialWords.clearText()
         entryError = null
         gone = emptySet()
+        isMaterialHeld = false
         restoreDraftMaterial(draft)
         update { it.copy(editingMaterial = false) }
     }
 
+    /** Main's `asksMaterial`: the words name material they can still add; an earlier question's screen is its own. */
+    fun asksMaterial(draft: PathOnboardingDraft): Boolean {
+        val screen = flow.screen as? StartScreen.Draft ?: return false
+        return screen.id == draft.id.toString() && screen.turn == null && flow.withoutMaterial != draft.prompt && draft.offersMaterial()
+    }
+
+    fun goOnWithoutMaterial(draft: PathOnboardingDraft) {
+        dismissMaterial(draft)
+        update { it.copy(withoutMaterial = draft.prompt) }
+    }
+
+    private fun takesMaterial(draft: PathOnboardingDraft) = flow.editingMaterial || asksMaterial(draft)
+
+    fun pasteMaterial(
+        material: PastedMaterial,
+        hasAccount: Boolean,
+        canUpload: Boolean,
+        language: String,
+    ) = composer.pasteOverWords(materialWords, material, hasAccount, canUpload, language)
+
+    /** Material sent while some was being added goes once it is; if it couldn't be, nothing is sent and the box says why. */
+    fun sendHeldMaterial(
+        draft: PathOnboardingDraft,
+        language: String,
+    ) {
+        if (!isMaterialHeld || composer.isAdding) return
+        isMaterialHeld = false
+        if (composer.failure == null) saveMaterial(draft, language)
+    }
+
+    /** The draft's words are read again with the box's material in place of the draft's. */
     fun saveMaterial(
         draft: PathOnboardingDraft,
         language: String,
     ) {
-        if (composer.isAdding || isRegistering || !flow.editingMaterial) return
+        if (isRegistering || !takesMaterial(draft)) return
+        if (composer.isAdding) {
+            isMaterialHeld = true
+            return
+        }
         val typed = materialWords.text.trim().toString()
         if (typed.isNotEmpty()) {
             if (composer.isFull) return
@@ -762,7 +816,9 @@ class StartGoalViewModel(
                 PathOnboardingDraft.MaterialIntent.UNKNOWN_DEFAULT_OPEN_API, null -> null
             }
         registerThen(language, materialEditVisit) {
-            if (flow.editingMaterial && composer.sourceIds.isNotEmpty()) send(draft.prompt, language, intent = intent)
+            if (takesMaterial(draft) && composer.sourceIds.isNotEmpty()) {
+                send(draft.prompt, language, intent = intent, returnsTo = flow, answersFrom = draft.id)
+            }
         }
     }
 
@@ -853,7 +909,11 @@ class StartGoalViewModel(
     }
 
     /** A draft's material back in the box. What it was for isn't: words say it again, or the learner picks it again. */
-    private fun restoreDraftMaterial(draft: PathOnboardingDraft) = composer.restore(draft.sources)
+    private fun restoreDraftMaterial(draft: PathOnboardingDraft) {
+        materialWords.clearText()
+        composer.clearFailure()
+        composer.restore(draft.sources)
+    }
 
     private suspend fun verifyConfirmation(card: ConfirmedCard) {
         val draft = store.drafts[card.draftId]
@@ -1024,6 +1084,7 @@ class StartGoalViewModel(
         readFailed = false
         draftLimit = null
         editing = null
+        composer.clearFailure()
         editCard(false)
         update { it.copy(screen = StartScreen.Draft(draft.id.toString())) }
     }
@@ -1050,6 +1111,7 @@ class StartGoalViewModel(
     /** Leaving the questions or the screen stops what still waits: nothing is answered or sent for no one, and a question goes back to the box. */
     private fun stopWaiting() {
         heldGoal = null
+        isMaterialHeld = false
         askJob?.cancel()
         asking?.let { if (question.text.isEmpty()) question.setTextAndPlaceCursorAtEnd(it) }
         asking = null

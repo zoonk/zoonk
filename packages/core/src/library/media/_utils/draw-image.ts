@@ -6,6 +6,8 @@ import { type ImageBoard, type ImageScene } from "@zoonk/ai/tasks/images/image-s
 import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { type LessonImageParams, generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { generateLessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { checkLessonMap } from "@zoonk/ai/tasks/images/lesson-map-check";
 import { safeAsync } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { isNearSolidImage } from "../../../images/image-quality";
@@ -15,10 +17,12 @@ import { DiagramFlawError } from "./diagram-shapes";
 import { renderBoard } from "./render-board";
 import { renderCounted } from "./render-counted";
 import { renderDiagram } from "./render-diagram";
+import { renderMap } from "./render-map";
 
 type ImageAnalytics = LessonImageParams["analytics"];
 
-export type DrawnImage = { image: Uint8Array; provenance: LibraryProvenance };
+/** `scene` is the one asked for, with what a map shows. */
+export type DrawnImage = { image: Uint8Array; provenance: LibraryProvenance; scene: ImageScene };
 
 type ImageReview = { usable: boolean; problems: string[] };
 
@@ -58,14 +62,11 @@ export async function reviewImage({
     return { problems: [BLANK_FRAME], usable: false };
   }
 
-  const { data: verdict } = await checkLessonImage({
-    alt,
-    analytics,
-    image,
-    language,
-    scene,
-    serviceTier,
-  });
+  const input = { alt, analytics, language, scene, serviceTier };
+
+  const { data: verdict } = scene.map
+    ? await checkLessonMap({ ...input, map: scene.map })
+    : await checkLessonImage({ ...input, image });
 
   if (!verdict.passed) {
     logInfo("[images] Generated image failed its check", {
@@ -87,7 +88,7 @@ async function drawBoard({
 }: {
   accent: string;
   board: ImageBoard;
-}): Promise<DrawnImage> {
+}): Promise<Omit<DrawnImage, "scene">> {
   const looks = new Set(board.rows.flat().flatMap(({ thing }) => thing ?? []));
   const icons = await readIconFiles([...looks]);
 
@@ -108,7 +109,7 @@ async function drawCounted({
 }: {
   canvas: ImageCanvas;
   counted: CountedThings;
-}): Promise<DrawnImage> {
+}): Promise<Omit<DrawnImage, "scene">> {
   const icon = (await readIconFiles([counted.look])).get(counted.look);
 
   if (!icon) {
@@ -127,23 +128,38 @@ async function drawCounted({
 }
 
 async function drawScene({ alt, ...input }: DrawImageInput): Promise<DrawnImage> {
-  if (input.scene.board) {
-    return drawBoard({ accent: input.palette.accent, board: input.scene.board });
-  }
-
-  if (input.scene.counted) {
-    return drawCounted({ canvas: input.canvas ?? "landscape", counted: input.scene.counted });
-  }
-
-  if (input.scene.kind !== "diagram") {
-    const { data, provenance } = await generateLessonImage(input);
-    return { image: data.image.uint8Array, provenance };
-  }
-
   const { canvas = "landscape", language, scene } = input;
-  const { data: diagram, provenance } = await generateLessonDiagram({ alt, ...input });
 
-  return { image: await renderDiagram({ canvas, diagram, language, scene }), provenance };
+  if (scene.board) {
+    return { ...(await drawBoard({ accent: input.palette.accent, board: scene.board })), scene };
+  }
+
+  if (scene.counted) {
+    return { ...(await drawCounted({ canvas, counted: scene.counted })), scene };
+  }
+
+  if (scene.kind === "diagram") {
+    const { data: diagram, provenance } = await generateLessonDiagram({ alt, ...input });
+    return { image: await renderDiagram({ canvas, diagram, language, scene }), provenance, scene };
+  }
+
+  if (scene.kind === "map") {
+    const { analytics, corrections, useFallback } = input;
+
+    const { data: map, provenance } = await generateLessonMap({
+      alt,
+      analytics,
+      corrections,
+      scene,
+      useFallback,
+    });
+
+    const image = await renderMap({ canvas, language, map, scene });
+    return { image, provenance, scene: { ...scene, map } };
+  }
+
+  const { data, provenance } = await generateLessonImage(input);
+  return { image: data.image.uint8Array, provenance, scene };
 }
 
 /** A drawing that can't be used says why, so the next one is drawn without that flaw. */

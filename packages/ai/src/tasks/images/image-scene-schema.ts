@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { type LessonThing } from "../_utils/lesson-curriculum";
 import { type CountedThings, countedThingsSchema, describeCounted } from "./counted-things";
+import { lessonMapSchema } from "./lesson-map-schema";
 
 const IMAGE_SCENE_LIMITS = { maxLabels: 12, maxSupportingObjects: 2 } as const;
 
 const IMAGE_SCENE_LAYOUTS = ["single", "comparison", "sequence"] as const;
 
-const IMAGE_KINDS = ["diagram", "illustration", "standardSymbol"] as const;
+const IMAGE_KINDS = ["diagram", "illustration", "map", "standardSymbol"] as const;
 
 const imageKindSchema = z.enum([...IMAGE_KINDS, "board"]);
 
@@ -56,10 +57,15 @@ export const imageSceneSchema = z.object({
   /** Drawn by code from one picture of the thing, never planned by a model. */
   counted: countedThingsSchema.nullish(),
   focalObject: z.string(),
-  /** A diagram is calculated and drawn by code, an illustration by an image model, as are scenes without it. */
+  /**
+   * A diagram is calculated and drawn by code, a map drawn by code from real map data, and an
+   * illustration by an image model, as are scenes without it.
+   */
   kind: imageKindSchema.optional(),
   labels: z.array(imageLabelSchema),
   layout: z.enum(IMAGE_SCENE_LAYOUTS),
+  /** What a drawn map shows. */
+  map: lessonMapSchema.optional(),
   motion: z.string().nullable(),
   relation: z.string().nullable(),
   supportingObjects: z.array(z.string()),
@@ -79,6 +85,7 @@ export function imageSceneAnswerSchema({
     board: true,
     counted: true,
     kind: true,
+    map: true,
     ...(!textAllowed && { labels: true }),
   });
 
@@ -197,6 +204,7 @@ export function describeImageScene(scene: ImageScene): string {
 
   return [
     scene.kind === "diagram" && "Drawn as an exact diagram.",
+    scene.kind === "map" && "Drawn from real map data.",
     `Layout: ${scene.layout}.`,
     `Focal object: ${scene.focalObject}.`,
     scene.supportingObjects.length > 0 &&
@@ -207,4 +215,30 @@ export function describeImageScene(scene: ImageScene): string {
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+/** The scene as the models that draw it in code read it, its labels listed apart from the rest. */
+export function describeSceneInput({
+  alt,
+  corrections = [],
+  palette,
+  scene,
+}: {
+  alt?: string | null;
+  corrections?: readonly string[];
+  palette?: string;
+  scene: ImageScene;
+}): string {
+  const text = scene.labels.map((label) => `- "${label.text}" ${label.target}`).join("\n");
+
+  return [
+    `SCENE: ${describeImageScene({ ...scene, labels: [] }).replace(/ No text\.$/u, "")}`,
+    `ALT: ${alt || "none"}`,
+    text ? `TEXT:\n${text}` : "TEXT: none",
+    palette && `PALETTE:\n${palette}`,
+    corrections.length > 0 &&
+      `The last drawing was rejected for:\n${corrections.map((problem) => `- ${problem}`).join("\n")}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { useState } from "react";
 import { useFollowSavedDraft } from "./entry/use-follow-saved-draft";
 import { type useGoalCreation } from "./entry/use-goal-creation";
 import { type useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
 import { type OnboardingNavigation } from "./onboarding-actions";
-import { type StartState, toDraftState } from "./start-state";
+import { type StartState, asksMaterial, toDraftState } from "./start-state";
 
 export function useStartDraft({
   confirmed,
@@ -23,9 +24,11 @@ export function useStartDraft({
   setState: React.Dispatch<React.SetStateAction<StartState>>;
   state: StartState;
 }) {
+  const [declinedFor, setDeclinedFor] = useState<string | null>(null);
+
   const takeDraft = (draft: OnboardingDraftView) => {
     creation.clearActiveGoalsError(draft);
-    setState((current) => toDraftState({ current, draft }));
+    setState((current) => toDraftState({ current, declinedFor, draft }));
   };
 
   const shown = state.kind === "draft" ? state.draft : null;
@@ -62,5 +65,15 @@ export function useStartDraft({
     void send({ answering: { answer, draftId: draft.id, turn }, goal: draft.prompt, material: {} });
   }
 
-  return { clarify, draft: shown, restoreCard, showDraft };
+  /** The same words sent again, or read again after a question's answer, aren't asked twice. */
+  const declineMaterial = () => {
+    if (state.kind === "draft") {
+      setDeclinedFor(state.draft.prompt);
+      setState({ ...state, withoutMaterial: true });
+    }
+  };
+
+  const materialOffer = asksMaterial(state) ? declineMaterial : null;
+
+  return { clarify, draft: shown, materialOffer, restoreCard, showDraft };
 }

@@ -19,6 +19,10 @@ import { createPathGoals } from "../../goals/create-goals";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { loadExplainGoal } from "../../library/explanations/explain-goal";
 import { loadGoalMaterial } from "../../library/sources/goal-material";
+import {
+  dismissGoalUploadRequest,
+  recordGoalResearchOutcome,
+} from "../../library/sources/goal-upload-request";
 import { isInputRangeError } from "../../plans/target-date-range";
 import { getSession } from "../../users/get-session";
 import { getLearnerToday } from "./_utils/understanding-view";
@@ -555,6 +559,29 @@ describe(createPathGoals, () => {
 
       await expect(readMaterialIds(goalId)).resolves.toStrictEqual([shared.id]);
     });
+  });
+
+  it("asks later for the material a learner named and started without, until they answer", async () => {
+    const user = await userFixture();
+
+    const card = await onboardingDraftFixture({
+      understanding: { goals: [], offersMaterial: true, status: "goals" },
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+    const [goalId = ""] = await confirm([cardGoal(card.id)]);
+    await recordGoalResearchOutcome({ goalId, runId: "run", uploadReason: null });
+
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({ researchUploadReason: "classMaterial" });
+
+    await dismissGoalUploadRequest({ goalId });
+
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({ researchUploadReason: null });
   });
 
   it("links the material a client sends with an explanation", async () => {
