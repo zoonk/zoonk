@@ -177,9 +177,12 @@ describe("PostHog in the browser", () => {
     const url = "https://zoonk.test/start?goal=live%20with%20my%20diagnosis&plan=1#top";
     const maskedUrl = "https://zoonk.test/start?goal=[words]&plan=1#top";
 
-    expect(replay?.maskAttributeFn("href", "/login?next=%2Fstart%3Fgoal%3Dmy%2Bdiagnosis")).toBe(
-      "/login?next=%2Fstart%3Fgoal%3D[words]",
-    );
+    expect(
+      replay?.maskAttributeFn(
+        "href",
+        "/login?next=%2Fstart%3Fgoal%3Dask%2Bana%2540example.com%2Bmy%2Bdiagnosis",
+      ),
+    ).toBe("/login?next=%2Fstart%3Fgoal%3D[words]");
 
     expect(
       maskEvent?.({

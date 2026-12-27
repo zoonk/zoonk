@@ -19,7 +19,7 @@ const TYPED_WORDS = new RegExp(
 const STYLESHEET_ATTRIBUTE = "_cssText";
 
 export function maskPrivateText(text: string): string {
-  return text.replaceAll(EMAIL, "[email]").replaceAll(TYPED_WORDS, "$1[words]");
+  return text.replaceAll(TYPED_WORDS, "$1[words]").replaceAll(EMAIL, "[email]");
 }
 
 /** A heatmap keys its clicks by the page's address. */

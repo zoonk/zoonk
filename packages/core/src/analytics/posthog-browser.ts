@@ -31,6 +31,8 @@ function loadClient(config: NonNullable<ReturnType<typeof getPostHogConfig>>) {
       }
 
       module.default.init(config.projectToken, {
+        // We use no flags, and their request sends the visit's first address without `before_send`.
+        advanced_disable_feature_flags: true,
         api_host: config.host,
         defaults: config.defaults,
         disable_session_recording: true,
