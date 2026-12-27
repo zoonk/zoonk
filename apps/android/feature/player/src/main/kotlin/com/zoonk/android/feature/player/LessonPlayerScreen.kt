@@ -67,7 +67,10 @@ fun LessonPlayer(
                 menu =
                     LessonMenu(
                         report = stepReport?.let { sheet -> { close -> ReportProblemItem(sheet, close) } },
-                        settings = soundsEnabled?.let { enabled -> { _ -> SoundsItem(enabled, viewModel::setSoundsEnabled, viewModel.savingSounds) } },
+                        settings =
+                            soundsEnabled?.let { enabled ->
+                                { _ -> SoundsItem(enabled, viewModel::setSoundsEnabled, viewModel.savingSounds) }
+                            },
                         leave = skipItem(blockSkip),
                     ),
                 onReportSaveFailure = onReportSaveFailure,

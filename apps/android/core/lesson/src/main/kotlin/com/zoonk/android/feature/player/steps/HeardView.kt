@@ -379,7 +379,11 @@ private fun HeardAnswerCard(
                     word = answer.name.takeUnless { showsNames },
                 )
             }
-            if (showsNames || answer.id !in step.optionPictures) Text(answer.name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            if (showsNames ||
+                answer.id !in step.optionPictures
+            ) {
+                Text(answer.name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            }
         }
         result?.let {
             Badge(
