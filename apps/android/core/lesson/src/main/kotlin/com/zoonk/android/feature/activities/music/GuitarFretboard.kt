@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +50,9 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityLegendItem
 import com.zoonk.android.ui.components.fadingHorizontalScroll
+import com.zoonk.android.ui.components.keyboardRing
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
@@ -211,7 +214,10 @@ private fun StringPicker(
     ) {
         options.forEachIndexed { column, fret ->
             val isPicked = current == fret
-            val input = Modifier.semantics { contentDescription = labels.position(string, fret, spell) }
+            val input =
+                Modifier
+                    .keyboardRing(RoundedCornerShape(ZoonkRadius.md), insetBy = 3.dp)
+                    .semantics { contentDescription = labels.position(string, fret, spell) }
             val pick =
                 if (isMelody) {
                     input.rovingFocus(roving, column).clickable(enabled = enabled, role = Role.Button) { onPick(fret) }

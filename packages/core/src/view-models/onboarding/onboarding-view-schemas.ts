@@ -133,9 +133,21 @@ const understoodGoalSchema = z
   })
   .meta({ id: "PathUnderstoodGoal" }) satisfies z.ZodType<UnderstoodGoalView>;
 
+const offersMaterialSchema = z
+  .literal(true)
+  .optional()
+  .meta({
+    description:
+      "The words name material the learner has (notes, slides, a textbook), none was sent in `sourceIds` and the goal's plan would follow it. The same words started again with `sourceIds` are read together with it. A learn goal created without it gets an upload request. Absent otherwise",
+  });
+
 export const goalUnderstandingViewSchema = z
   .discriminatedUnion("status", [
-    z.object({ goals: z.array(understoodGoalSchema).min(1), status: z.literal("goals") }),
+    z.object({
+      goals: z.array(understoodGoalSchema).min(1),
+      offersMaterial: offersMaterialSchema,
+      status: z.literal("goals"),
+    }),
     z.object({
       question: z.string().meta({ description: "The question as a short title" }),
       status: z.literal("explain"),
@@ -160,6 +172,7 @@ export const goalUnderstandingViewSchema = z
       choices: z
         .array(z.string())
         .meta({ description: "Suggested answers. Empty for a free-text answer." }),
+      offersMaterial: offersMaterialSchema,
       question: z
         .string()
         .meta({

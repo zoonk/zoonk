@@ -38,7 +38,7 @@ export async function getPathLink(
   ]);
 
   // The count, the time and the stages all describe the plan a newcomer gets from this graph.
-  const stages = await cutLinkStages(graph);
+  const stages = await cutLinkStages({ graph, kind: plan.goal.kind });
   const lessons = stages.reduce((total, stage) => total + stage.lessons, 0);
 
   return {

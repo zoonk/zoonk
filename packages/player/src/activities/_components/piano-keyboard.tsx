@@ -105,11 +105,12 @@ export function PianoKeyboard({
               })}
               className={cn(
                 "@container flex items-end justify-center pb-2 outline-none",
-                "focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:ring-inset forced-colors:focus-visible:ring-[5px]",
+                "focus-visible:ring-[3px] focus-visible:ring-inset forced-colors:focus-visible:ring-[5px]",
                 isInteractive && !disabled && "cursor-pointer",
+                // Keys keep their shade in dark mode, so each one's focus ring is in the other's shade.
                 key.isBlack
-                  ? "absolute top-0 z-10 h-[45%] rounded-b-lg bg-neutral-900 pb-1.5 dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-600 forced-colors:focus-visible:ring-white"
-                  : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg dark:border-neutral-500 dark:bg-neutral-200 forced-colors:border-neutral-900 forced-colors:focus-visible:ring-neutral-900",
+                  ? "absolute top-0 z-10 h-[45%] rounded-b-lg bg-neutral-900 pb-1.5 focus-visible:ring-white/50 dark:bg-neutral-950 dark:not-focus-visible:ring-1 dark:not-focus-visible:ring-neutral-600 forced-colors:focus-visible:ring-white"
+                  : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg focus-visible:ring-neutral-900/50 dark:border-neutral-500 dark:bg-neutral-200 forced-colors:border-neutral-900 forced-colors:focus-visible:ring-neutral-900",
                 isInteractive &&
                   !key.isBlack &&
                   "active:bg-neutral-100 motion-safe:transition-colors",

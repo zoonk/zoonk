@@ -88,6 +88,14 @@ function useAskCopy({
 }: Pick<GoalUploadRequest, "examDocument" | "goalKind" | "reason">) {
   const t = useExtracted();
 
+  if (reason === "classMaterial" && goalKind !== "exam") {
+    return {
+      action: t("Upload your material"),
+      body: t("Your plan and lessons will follow them."),
+      title: t("Add your notes, slides or book"),
+    };
+  }
+
   if (reason === "classMaterial") {
     return {
       action: t("Upload your material"),

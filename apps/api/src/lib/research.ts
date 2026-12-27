@@ -1,18 +1,8 @@
 import "server-only";
 import { startOnce } from "@/workflows/_shared/run-token";
-import {
-  type ResearchInput,
-  getGoalResearchToken,
-  researchWorkflow,
-} from "@/workflows/research/research-workflow";
-import { start } from "workflow/api";
+import { getGoalResearchToken, researchWorkflow } from "@/workflows/research/research-workflow";
 
-/** A goal's own research runs once at a time; reading new uploads always starts its own run. */
-export async function startResearch(input: ResearchInput): Promise<string> {
-  if (input.sourceIds?.length) {
-    const run = await start(researchWorkflow, [input]);
-    return run.runId;
-  }
-
-  return startOnce(researchWorkflow, [input], getGoalResearchToken(input.goalId));
+/** A goal's own research runs once at a time; an upload that answers its ask starts a run of its own. */
+export function startResearch(goalId: string): Promise<string> {
+  return startOnce(researchWorkflow, [{ goalId }], getGoalResearchToken(goalId));
 }

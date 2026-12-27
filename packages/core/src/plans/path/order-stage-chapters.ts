@@ -1,5 +1,6 @@
 import { isWorkFinished } from "../_utils/work-progress";
 import { type ChapterLesson, type ChapterOrder, chapterKey, chapterTurns } from "./chapter-turns";
+import { lessonBlocks } from "./lesson-blocks";
 import { listBuiltOnSkills } from "./skill-order";
 
 type Prerequisites = ReadonlyMap<string, readonly string[]>;
@@ -130,11 +131,14 @@ export function orderGroups<Item extends ChapterLesson>({
   group,
   opening = [],
   order,
+  visit = (chapter) => chapter,
   ...input
 }: OrderInput<Item> & {
   group: (item: Item) => string;
   opening?: readonly string[];
   order: ChapterOrder;
+  /** How much of a chapter one turn takes: all of it by default. */
+  visit?: (chapter: Item[]) => Item[];
 }): Item[] {
   const pending = Map.groupBy(prerequisitesFirst(input), (item: Item) => group(item));
 
@@ -154,7 +158,10 @@ export function orderGroups<Item extends ChapterLesson>({
   const ready = (item: Item) => required.get(item)?.every((other) => placed.has(other));
 
   while (pending.size > 0) {
-    const whole = [...pending.values()].filter((chapter) => chapter.every((item) => ready(item)));
+    const whole = [...pending.values()]
+      .map((chapter) => visit(chapter))
+      .filter((run) => run.every((item) => ready(item)));
+
     const open = new Set(whole.flatMap(([first]) => (first ? [chapterKey(first)] : [])));
 
     const run =
@@ -190,6 +197,28 @@ export function orderGroups<Item extends ChapterLesson>({
   return [...placed];
 }
 
+function firstBlock<Item extends ChapterLesson>(chapter: Item[]): Item[] {
+  return chapter.slice(0, lessonBlocks(chapter)[0]?.length);
+}
+
+/** Subjects take turns by block, not by chapter: a chapter can fill a learner's whole first day. */
+function orderMixedBlocks<Item extends ChapterLesson>({
+  items,
+  ...input
+}: OrderInput<Item> & {
+  opening: readonly string[];
+  order: Extract<ChapterOrder, { kind: "mixed" }>;
+}): Item[] {
+  const chapters = [...Map.groupBy(items, (item) => chapterKey(item)).values()];
+
+  return orderGroups({
+    ...input,
+    group: (item) => chapterKey(item),
+    items: chapters.flatMap((chapter) => lessonBlocks(chapter).flat()),
+    visit: firstBlock,
+  });
+}
+
 export function orderStageChapters<Item extends ChapterLesson>({
   items,
   opening = [],
@@ -199,6 +228,12 @@ export function orderStageChapters<Item extends ChapterLesson>({
   opening?: readonly { key: string; round: number }[];
   order: ChapterOrder;
 }): Item[] {
+  if (order.kind === "mixed") {
+    const keys = opening.map(({ key }) => key);
+    const path = orderMixedBlocks({ ...input, items, opening: keys, order });
+    return prerequisitesFirst({ ...input, items: path });
+  }
+
   const rounds = Map.groupBy(items, (item) => item.round);
 
   const path = [...rounds]

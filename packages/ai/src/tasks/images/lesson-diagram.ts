@@ -3,7 +3,7 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { runObjectTask } from "../_utils/run-object-task";
-import { type ImageScene, describeImageScene } from "./image-scene-schema";
+import { type ImageScene, describeSceneInput } from "./image-scene-schema";
 import { IMAGE_SIZES, type ImageCanvas, type ImagePalette } from "./image-style";
 import promptTemplate from "./lesson-diagram.prompt.md";
 
@@ -70,26 +70,6 @@ function describePalette({ accent, colors, lines }: ImagePalette): string {
     .join("\n");
 }
 
-function buildUserPrompt({
-  alt,
-  corrections = [],
-  palette,
-  scene,
-}: Pick<LessonDiagramParams, "alt" | "corrections" | "palette" | "scene">): string {
-  const text = scene.labels.map((label) => `- "${label.text}" ${label.target}`).join("\n");
-
-  return [
-    `SCENE: ${describeImageScene({ ...scene, labels: [] }).replace(/ No text\.$/u, "")}`,
-    `ALT: ${alt || "none"}`,
-    text ? `TEXT:\n${text}` : "TEXT: none",
-    `PALETTE:\n${describePalette(palette)}`,
-    corrections.length > 0 &&
-      `The last drawing was rejected for:\n${corrections.map((problem) => `- ${problem}`).join("\n")}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
-
 /** The drawing as data: core checks it, sets its labels and turns it into a picture. */
 export async function generateLessonDiagram({
   alt,
@@ -108,7 +88,12 @@ export async function generateLessonDiagram({
     .replace("{{WIDTH}}", String(width))
     .replace("{{HEIGHT}}", String(height));
 
-  const userPrompt = buildUserPrompt({ alt, corrections, palette, scene });
+  const userPrompt = describeSceneInput({
+    alt,
+    corrections,
+    palette: describePalette(palette),
+    scene,
+  });
 
   const { provenance, result } = await runObjectTask({
     analytics,

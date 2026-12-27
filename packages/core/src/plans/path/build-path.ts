@@ -7,6 +7,7 @@ import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanGraph } from "../path/plan-state";
 import { type QueueUnit } from "../path/plan-units";
 import { withoutRepeatedTitles } from "../path/repeated-titles";
+import { getChapterOrder } from "./chapter-order";
 import { type ChapterOrder, chapterKey } from "./chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
@@ -118,18 +119,6 @@ function toItem({
     status: previous.status,
     title,
   };
-}
-
-function getChapterOrder({
-  goal,
-  graph,
-  skills,
-}: Pick<BuildPathInput, "goal" | "graph"> & {
-  skills: Extract<ChapterOrder, { kind: "exam" }>["skills"];
-}): ChapterOrder {
-  return goal.kind === "exam"
-    ? { graph, kind: "exam", skills }
-    : { kind: goal.kind, plays: Boolean(graph.courseOutline?.instrument) };
 }
 
 function createRoundOf({
@@ -268,7 +257,13 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   return {
     lessons: addChosenLessons({ additions, lessons: path }),
     openingKey: startLessonId && lead?.lessonId === startLessonId ? lead.key : null,
-    order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
+    order: getChapterOrder({
+      goal: input.goal,
+      graph: input.graph,
+      prerequisites,
+      settings: input.settings,
+      skills: ordered,
+    }),
     prerequisites,
     roundOf,
   };

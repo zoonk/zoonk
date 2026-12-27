@@ -3454,11 +3454,6 @@ msgctxt "xCtZxO"
 msgid "Enter a number."
 msgstr "数値を入力してください。"
 
-#. Title over adding material: a guest's way to an account, or the uploads limit
-msgctxt "xEIzQS"
-msgid "Study your own material"
-msgstr "自分の資料で学ぶ"
-
 #. Title of a block opened again with every answer in.
 msgctxt "xSLFLb"
 msgid "Every question is answered"

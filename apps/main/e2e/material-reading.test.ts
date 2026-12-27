@@ -413,6 +413,62 @@ test.describe("Material that's read after it's added", () => {
     expect(next.sourceIds).not.toContain(source.id);
   });
 
+  test("material a goal's words name is added to it before it's planned", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const words = `learn what my notes say ${uniqueTag()}`;
+
+    const [link, notes] = await Promise.all(
+      ["Slides", "Notes"].map((title) =>
+        addUpload({ extractedText: NOTES, title, userId: user.id }),
+      ),
+    );
+
+    const resumeReads = await stopRuns({ page });
+
+    await page.route("**/v1/uploads", (route) => {
+      const source = route.request().postDataJSON().kind === "link" ? link : notes;
+      return route.fulfill({ json: { source: { ...source, readStatus: "readable" } } });
+    });
+
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(words);
+    await page.getByRole("textbox", { name: "I want to" }).press("Enter");
+
+    const retry = page.getByRole("button", { name: "Try again" });
+
+    await expect(retry).toBeVisible();
+
+    await resumeReads();
+
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
+        status: "understood",
+        understanding: { choices: [], offersMaterial: true, question: "Which?", status: "unclear" },
+      })
+      .where(eq(tables.onboardingDrafts.prompt, words));
+
+    await retry.click();
+    const box = page.getByRole("textbox", { name: "Your material" });
+    await pasteInto(box, "https://example.com");
+
+    await expect(page.getByRole("button", { name: /^Remove/u })).toBeVisible();
+
+    // Typed for as long as reading the page again takes, which would start this step over.
+    await box.pressSequentially("Week 2: meiosis, and what its checkpoints stop.", { delay: 40 });
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect
+      .poll(() =>
+        db.query.onboardingDrafts
+          .findFirst({ orderBy: { createdAt: "desc" }, where: { prompt: words } })
+          .then((draft) => draft?.sourceIds),
+      )
+      .toStrictEqual([link?.id, notes?.id]);
+  });
+
   test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
     userWithoutProgress: page,
   }) => {

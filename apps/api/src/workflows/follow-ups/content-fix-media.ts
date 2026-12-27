@@ -37,20 +37,20 @@ async function drawAndCheck({
 }) {
   const scene = await planFixPictureStep({ findings, holdId, need });
   const drawn = await drawFixPictureStep({ findings, fixId, holdId, need, scene });
-  const review = await checkFixPictureStep({ drawn, holdId, need, scene });
+  const review = await checkFixPictureStep({ drawn, holdId, need });
 
   if (!review.usable) {
     await discardUnshownFileStep({ url: drawn.file.url });
   }
 
-  return { drawn, review, scene };
+  return { drawn, review };
 }
 
 /** Like a lesson's own picture, one its check rejects is drawn once more from what it found. */
 async function preparePicture({ fixId, holdId }: Work, need: PictureNeed) {
   const first = await drawAndCheck({ findings: [], fixId, holdId, need });
 
-  const { drawn, review, scene } = first.review.usable
+  const { drawn, review } = first.review.usable
     ? first
     : await drawAndCheck({ findings: first.review.problems, fixId, holdId, need });
 
@@ -59,7 +59,7 @@ async function preparePicture({ fixId, holdId }: Work, need: PictureNeed) {
     return;
   }
 
-  await saveFixPictureStep({ drawn, fixId, need, scene });
+  await saveFixPictureStep({ drawn, fixId, need });
 }
 
 /** A clip no voice could read fails the fix's need, which staff see on the fix. */

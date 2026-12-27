@@ -89,6 +89,8 @@ import { lessonFixTask } from "./lesson-fix/task";
 import { lessonIconTask } from "./lesson-icon/task";
 import { lessonImageTask } from "./lesson-image/task";
 import { lessonLawsTask } from "./lesson-laws/task";
+import { lessonMapCheckTask } from "./lesson-map-check/task";
+import { lessonMapTask } from "./lesson-map/task";
 import { lessonMarksTask } from "./lesson-marks/task";
 import { lessonPictureTask } from "./lesson-picture/task";
 import { lessonQualityCheckTask } from "./lesson-quality-check/task";
@@ -115,6 +117,7 @@ import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
+import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
@@ -169,6 +172,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     name: "Goals and plans",
     tasks: [
       understandGoalTask,
+      ownMaterialTask,
       unsafePromptTask,
       brandPageKindTask,
       understandBrandNeedTask,
@@ -272,6 +276,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       imageInputSafetyRewriteTask,
       imageSceneTask,
       lessonDiagramTask,
+      lessonMapTask,
+      lessonMapCheckTask,
       lessonImageTask,
       imageCheckTask,
       imageChoiceTask,

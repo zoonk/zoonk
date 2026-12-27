@@ -601,7 +601,7 @@
 
     },
     "Not now" : {
-      "comment" : "Leaves the test taken from the plan, or a lesson's offer to check the level, for now"
+      "comment" : "Goes on without the notes, slides or book the learner's goal names\nLeaves the test taken from the plan, or a lesson's offer to check the level, for now"
     },
     "Not sure, give me a short test" : {
       "comment" : "Level choice"
@@ -894,9 +894,6 @@
     },
     "Stop the message" : {
       "comment" : "Stops a listening question's message while it loads or plays"
-    },
-    "Study your own material" : {
-      "comment" : "Title over adding material: a guest's way to an account, or the uploads limit"
     },
     "Subjects" : {
       "comment" : "Exam subjects to choose or review"
@@ -1395,6 +1392,12 @@
     },
     "Never" : {
       "comment" : "[played-level] An answer to “Have you played before?”, about an instrument or singing."
+    },
+    "Add your notes, slides or book" : {
+      "comment" : "Title over the box where a learner adds the material their goal names, such as “get on top of my sociology notes”"
+    },
+    "Your plan and lessons will follow them." : {
+      "comment" : "Under “Add your notes, slides or book”; them is that material"
     }
   },
   "version" : "1.0"

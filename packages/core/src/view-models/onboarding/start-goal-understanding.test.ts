@@ -110,6 +110,36 @@ describe(startGoalUnderstanding, () => {
     ]);
   });
 
+  it("keeps what the learner answered when they add material to the same words", async () => {
+    const user = await signInLearner();
+    const source = await uploadFixture({ title: "My notes", userId: user.id });
+    const answered = { answer: "Meiosis, from my notes", choices: [], question: "Which topic?" };
+
+    const draft = await onboardingDraftFixture({
+      clarifications: [answered],
+      prompt: "Help me prepare",
+      userId: user.id,
+    });
+
+    const send = (goal: string) =>
+      startGoalUnderstanding({
+        answersFrom: draft.id,
+        goal,
+        language: "en",
+        sourceIds: [source.id],
+      });
+
+    await expect(send(draft.prompt)).resolves.toMatchObject({
+      draft: { clarifications: [answered], sources: [{ id: source.id }] },
+    });
+
+    await send("Learn chess");
+
+    await expect(
+      db.query.onboardingDrafts.findFirst({ where: { prompt: "Learn chess", userId: user.id } }),
+    ).resolves.toMatchObject({ clarifications: [] });
+  });
+
   it("follows the draft an answer made when the same answer is sent again, and refuses another", async () => {
     const user = await signInLearner();
     const pending = { choices: [], question: "What work do you do?" };

@@ -35787,6 +35787,12 @@
               }
             ]
           },
+          "answersFrom": {
+            "description": "The learner's draft of these same words whose answered questions are read again with them, so material added after an answer keeps it. Ignored when its words differ or the draft is gone",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "goal": {
             "type": "string",
             "minLength": 1,
@@ -103715,6 +103721,13 @@
                   "$ref": "#/components/schemas/PathUnderstoodGoal"
                 }
               },
+              "offersMaterial": {
+                "description": "The words name material the learner has (notes, slides, a textbook), none was sent in `sourceIds` and the goal's plan would follow it. The same words started again with `sourceIds` are read together with it. A learn goal created without it gets an upload request. Absent otherwise",
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
               "status": {
                 "type": "string",
                 "enum": [
@@ -103786,6 +103799,13 @@
                   "type": "string"
                 },
                 "description": "Suggested answers. Empty for a free-text answer."
+              },
+              "offersMaterial": {
+                "description": "The words name material the learner has (notes, slides, a textbook), none was sent in `sourceIds` and the goal's plan would follow it. The same words started again with `sourceIds` are read together with it. A learn goal created without it gets an upload request. Absent otherwise",
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
               },
               "question": {
                 "type": "string",

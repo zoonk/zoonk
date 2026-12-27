@@ -796,6 +796,7 @@
     "./library/media/_utils/draw-library-image": "./src/library/media/_utils/draw-library-image.ts",
     "./library/media/_utils/plan-library-image": "./src/library/media/_utils/plan-library-image.ts",
     "./library/media/_utils/render-diagram": "./src/library/media/_utils/render-diagram.ts",
+    "./library/media/_utils/render-map": "./src/library/media/_utils/render-map.ts",
     "./library/media/_utils/step-image-request": "./src/library/media/_utils/step-image-request.ts",
     "./library/media/check-image-asset": "./src/library/media/check-image-asset.ts",
     "./library/media/lesson-images": "./src/library/media/lesson-images.ts",
@@ -997,6 +998,7 @@
     "./plans/own-level-contract": "./src/plans/own-level-contract.ts",
     "./plans/path-plan-contract": "./src/plans/path-plan-contract.ts",
     "./plans/path-stage-contract": "./src/plans/path-stage-contract.ts",
+    "./plans/path/chapter-order": "./src/plans/path/chapter-order.ts",
     "./plans/path/cut-path-stages": "./src/plans/path/cut-path-stages.ts",
     "./plans/path/decide-path-change": "./src/plans/path/decide-path-change.ts",
     "./plans/path/edit-path": "./src/plans/path/edit-path.ts",
@@ -1206,7 +1208,8 @@
     "test:watch": "vitest",
     "typecheck": "tsrs --noEmit",
     "stripe:company-price": "tsx scripts/stripe-company-price.ts",
-    "maps:build": "tsx scripts/base-maps/build-base-maps.ts"
+    "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
+    "maps:data": "tsx scripts/geography/build-map-data.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",

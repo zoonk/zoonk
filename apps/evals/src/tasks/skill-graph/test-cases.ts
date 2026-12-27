@@ -374,6 +374,44 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations: `
       - MUST be in US English
+      - The learner wants to practise general knowledge: areas are the subjects people mean by it, such as geography, history, science, the arts, society and technology, each with several skills and none taking most of the path
+      - The subjects don't build on each other: a skill lists one from another area only when its lessons can't be followed without it, so nearly every area can start on day one
+      - Skills are concrete things to know and tell apart, never study tips or how to do well in a quiz
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { separateSubjects: true },
+    id: "en-general-knowledge-separate-subjects",
+    userInput: {
+      courseLevel: "beginner",
+      goal: "General knowledge",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "none",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - The learner wants to practise general knowledge: areas are the subjects people mean by it, such as geography, history, science, the arts, society and technology, Brazil's own history and institutions included, each with several skills and none taking most of the path
+      - The subjects don't build on each other: a skill lists one from another area only when its lessons can't be followed without it, so nearly every area can start on day one
+      - Skills are concrete things to know and tell apart, never study tips or how to do well in a quiz
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { separateSubjects: true },
+    id: "pt-general-knowledge-separate-subjects",
+    userInput: {
+      courseLevel: "beginner",
+      goal: "Conhecimentos gerais",
+      goalKind: "learn",
+      language: "pt",
+      ownLevel: "none",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
       - A one-word goal from someone with no background who wants depth, written one band at a time: this path is physics at the \`beginner\` band only (COURSE_LEVEL), and the learner continues to the intermediate band later as a new path
       - Every skill is at \`beginner\` (or an earlier band); no intermediate or advanced physics such as Lagrangian mechanics, Maxwell's equations in differential form, quantum mechanics or relativity
       - It reaches forces and motion early instead of opening with weeks of algebra drills: supporting math comes just before the physics that uses it
@@ -381,6 +419,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
 
       ${SHARED_EXPECTATIONS}
     `,
+    expected: { separateSubjects: false },
     id: "en-physics-one-band",
     userInput: {
       courseLevel: "beginner",

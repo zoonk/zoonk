@@ -1,5 +1,12 @@
 import "server-only";
-import { type Goal, type OnboardingDraft, type TransactionClient, sameAs } from "@zoonk/db";
+import {
+  type Goal,
+  type OnboardingDraft,
+  type ResearchUploadReason,
+  type TransactionClient,
+  sameAs,
+} from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { composeGoalWords, readClarifications } from "../goal-clarifications";
 import { type GoalDraft } from "../goal-contract";
 
@@ -52,10 +59,31 @@ function withCardFacts({
   return material ? withCardMaterialIntent({ draft, material }) : draft;
 }
 
+/**
+ * A learner who said they have material and started without it is asked for it on Today. Research
+ * asks for a class test's.
+ */
+function getMaterialAsk({
+  draft,
+  understanding,
+}: {
+  draft: GoalDraft;
+  understanding: OnboardingDraft["understanding"];
+}): ResearchUploadReason | null {
+  const offered = isJsonObject(understanding) && understanding.offersMaterial === true;
+  return offered && draft.kind === "learn" ? "classMaterial" : null;
+}
+
 type CardGoal =
   | { goalId: string; status: "existing" }
   | { status: "invalidReference" }
-  | { card?: CardPlace; draft: GoalDraft; sourceIds?: readonly string[]; status: "new" };
+  | {
+      card?: CardPlace;
+      draft: GoalDraft;
+      researchUploadReason?: ResearchUploadReason | null;
+      sourceIds?: readonly string[];
+      status: "new";
+    };
 
 /**
  * The goal already started at the card's place, or the goal to start there as the card reads it.
@@ -76,7 +104,13 @@ export async function findCardGoal(
   }
 
   const saved = await tx.query.onboardingDrafts.findFirst({
-    columns: { clarifications: true, materialIntent: true, prompt: true, sourceIds: true },
+    columns: {
+      clarifications: true,
+      materialIntent: true,
+      prompt: true,
+      sourceIds: true,
+      understanding: true,
+    },
     where: {
       id: card.draftId,
       ...(organizationId !== undefined && { organizationId: sameAs(organizationId) }),
@@ -96,7 +130,7 @@ export async function findCardGoal(
     return { status: "invalidReference" };
   }
 
-  const { clarifications, goals, prompt, ...material } = saved;
+  const { clarifications, goals, prompt, understanding, ...material } = saved;
   const [started] = goals;
 
   if (started) {
@@ -109,6 +143,7 @@ export async function findCardGoal(
   return {
     card,
     draft: withCardFacts({ draft, material: main, words }),
+    researchUploadReason: card.place === 0 ? getMaterialAsk({ draft, understanding }) : null,
     sourceIds: main?.sourceIds,
     status: "new",
   };

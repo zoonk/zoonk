@@ -1,35 +1,12 @@
 import { readDatasetImage } from "@/lib/image-files";
-import { createFixedScore } from "@/lib/score";
-import { type Task, type TaskScorer } from "@/lib/types";
+import { type Task } from "@/lib/types";
 import { type Reasoning } from "@zoonk/ai/provider-options";
 import { type ImageCheckVerdict, checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { checkImageByDecision } from "./decision";
+import { scorePictureCheck } from "./score";
 import { type ImageCheckCaseInput, type ImageCheckExpected, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "image-check";
-const CORRECT_SCORE = 10;
-const WRONG_SCORE = 6;
-
-function toLabel(passed: boolean | undefined): string {
-  return passed ? "pass" : "fail";
-}
-
-const scoreImageCheck: TaskScorer<ImageCheckExpected> = ({ output, testCase }) => {
-  const { passed, problems } = JSON.parse(output) as ImageCheckVerdict;
-
-  const classification = {
-    expected: toLabel(testCase.expected?.passed),
-    predicted: toLabel(passed),
-  };
-
-  return {
-    ...createFixedScore({
-      conclusion: `Expected ${classification.expected}; got ${classification.predicted}. ${problems.join(" ")}`,
-      score: classification.expected === classification.predicted ? CORRECT_SCORE : WRONG_SCORE,
-    }),
-    classification,
-  };
-};
 
 async function generate({
   alt,
@@ -60,6 +37,6 @@ export const imageCheckTask: Task<ImageCheckCaseInput, ImageCheckVerdict, ImageC
     reason: "A wrong picture that passes teaches something false, and a check costs under a cent",
     waits: "Nobody, but a wrong picture stays on its screen until the check ends",
   },
-  score: scoreImageCheck,
+  score: scorePictureCheck,
   testCases: TEST_CASES,
 };

@@ -101,9 +101,14 @@
         "scripts/build-sandbox-bases.ts!",
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts",
+        "scripts/geography/build-map-data.ts",
         "src/library/drawings/page/scripts/*.ts!"
       ],
-      "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
+      "project": [
+        "src/**/*.{ts,tsx}!",
+        "scripts/{base-maps,geography}/**/*.ts",
+        "!**/_test-utils/**!"
+      ]
     },
     "packages/editor": { "entry": [".eloqnt/config.ts"] },
     "packages/db": {

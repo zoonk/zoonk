@@ -21,6 +21,9 @@
     <string name="navigation_statistics">Statistics</string>
     <string name="navigation_back">Back</string>
     <string name="navigation_user_menu">User menu</string>
+    <!-- Where a learner adds the material their goal or their plan follows. -->
+    <string name="own_material_title">Add your notes, slides or book</string>
+    <string name="own_material_body">Your plan and lessons will follow them.</string>
     <string name="task_leave">Leave</string>
     <string name="gate_sign_in_title">Log in to continue</string>
     <!-- Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session. -->

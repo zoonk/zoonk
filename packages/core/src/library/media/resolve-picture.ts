@@ -5,6 +5,24 @@ import {
   type renderLibraryImage,
 } from "./_utils/draw-library-image";
 
+/** A drawing that can't be used is drawn once more, told what was wrong with it. */
+export async function drawWithoutFlaw<Drawing extends object | null>({
+  corrections,
+  draw,
+}: {
+  corrections: readonly string[];
+  draw: (corrections: readonly string[]) => Promise<Drawing | { flaw: string }>;
+}): Promise<Drawing | null> {
+  const first = await draw(corrections);
+
+  if (!first || !("flaw" in first)) {
+    return first;
+  }
+
+  const second = await draw([...corrections, first.flaw]);
+  return second && "flaw" in second ? null : second;
+}
+
 export async function resolvePicture(
   input: LibraryImageRequest,
   { prepare, render }: { prepare: typeof prepareLibraryImage; render: typeof renderLibraryImage },
@@ -17,12 +35,8 @@ export async function resolvePicture(
 
   const request = { alt: input.alt, category: input.category, plan };
 
-  const picture = await render({ ...request, corrections: [] });
-
-  if (!picture || !("flaw" in picture)) {
-    return picture;
-  }
-
-  const corrected = await render({ ...request, corrections: [picture.flaw] });
-  return corrected && "flaw" in corrected ? null : corrected;
+  return drawWithoutFlaw({
+    corrections: [],
+    draw: (corrections) => render({ ...request, corrections }),
+  });
 }

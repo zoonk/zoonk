@@ -96,6 +96,8 @@ export const TASK_WAITS = {
   "lesson-icon": "soon",
   "lesson-image": "soon",
   "lesson-laws": "soon",
+  "lesson-map": "soon",
+  "lesson-map-check": "soon",
   "lesson-marks": "learner",
   /** The whole picture pipeline, planned, drawn, checked and redrawn as production does; each call keeps its own task's tier. */
   "lesson-picture": "soon",
@@ -124,6 +126,7 @@ export const TASK_WAITS = {
   "mistake-cause": "later",
   "mistake-pattern": "later",
   "name-data": "learner",
+  "own-material": "learner",
   "past-questions": "soon",
   // The answer it's for has someone waiting for its plan.
   "pick-company-pages": "learner",

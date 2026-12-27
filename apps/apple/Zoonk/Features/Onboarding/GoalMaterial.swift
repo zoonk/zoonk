@@ -41,6 +41,9 @@ struct MaterialBox<Send: View>: View {
   var returnKey = UIReturnKeyType.go
   var uploadLabel: Text?
   var picker: Binding<MaterialPick?>?
+  /// The screen's main action opens the ways to attach while the box holds nothing, so the
+  /// paperclip only adds more.
+  var attachesFromBar = false
   /// While a goal waits on its material, the words it went with can't change under it.
   var isReadOnly = false
   /// Without a composer: takes a paste elsewhere, as a box that carries it to Start.
@@ -79,6 +82,12 @@ struct MaterialBox<Send: View>: View {
           }
 
           wordsField
+            .frame(minHeight: hasControls ? nil : 48, alignment: .top)
+            .background {
+              Color.clear
+                .contentShape(.rect)
+                .onTapGesture { isFocused = true }
+            }
         }
         // Main's goal box gives its words a control's room above them, so they sit as far under
         // the top edge as the paperclip sits over the bottom one.
@@ -89,30 +98,32 @@ struct MaterialBox<Send: View>: View {
         MaterialChips(composer: composer)
       }
 
-      HStack(alignment: .bottom, spacing: 4) {
-        if uploadLabel == nil, let composer, showsPaperclip(composer) {
-          MaterialPaperclip(composer: composer, language: language)
-            .buttonStyle(.borderless)
+      if hasControls {
+        HStack(alignment: .bottom, spacing: 4) {
+          if uploadLabel == nil, let composer, showsPaperclip(composer) {
+            MaterialPaperclip(composer: composer, language: language, picker: picker)
+              .buttonStyle(.borderless)
+              .focused($keyboard, equals: .paperclip)
+              .accessibilityFocused($voiceOver, equals: .paperclip)
+          }
+
+          Spacer(minLength: 0)
+
+          if let uploadLabel, let composer, showsPaperclip(composer),
+            words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+          {
+            MaterialPaperclip(
+              composer: composer, language: language, label: uploadLabel, picker: picker
+            )
+            .mainActionUnlessBarHoldsOne()
             .focused($keyboard, equals: .paperclip)
             .accessibilityFocused($voiceOver, equals: .paperclip)
-        }
-
-        Spacer(minLength: 0)
-
-        if let uploadLabel, let composer, showsPaperclip(composer),
-          words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        {
-          MaterialPaperclip(
-            composer: composer, language: language, label: uploadLabel, picker: picker
-          )
-          .mainActionUnlessBarHoldsOne()
-          .focused($keyboard, equals: .paperclip)
-          .accessibilityFocused($voiceOver, equals: .paperclip)
-        } else {
-          send
-            .focused($keyboard, equals: .send)
-            .accessibilityFocused($voiceOver, equals: .send)
-            .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
+          } else {
+            send
+              .focused($keyboard, equals: .send)
+              .accessibilityFocused($voiceOver, equals: .send)
+              .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
+          }
         }
       }
     }
@@ -205,6 +216,11 @@ struct MaterialBox<Send: View>: View {
     .accessibilityFocused($voiceOver, equals: .words)
   }
 
+  /// Main's empty words are 48pt tall, which a row of controls under them makes up for elsewhere.
+  private var hasControls: Bool {
+    !attachesFromBar || composer?.items.isEmpty == false || composer?.canSendMaterial == true
+  }
+
   /// The words give way to the one piece a box with room for one holds.
   private var showsWords: Bool {
     guard let composer, composer.capacity == 1 else {
@@ -218,6 +234,7 @@ struct MaterialBox<Send: View>: View {
   /// in it; a goal at the most it holds keeps it, off, with the line that says why.
   private func showsPaperclip(_ composer: MaterialComposer) -> Bool {
     !atUploadsLimit && (composer.capacity > 1 || composer.hasRoom)
+      && hasControls
   }
 
   /// An account adds material; a guest only in a box that takes theirs, as a free tool's.
@@ -526,7 +543,7 @@ private struct MaterialChip: View {
 
 /// Main's paperclip: for an account, the ways to add a photo or a file; for a guest, how to get
 /// an account.
-private struct MaterialPaperclip: View {
+struct MaterialPaperclip: View {
   let composer: MaterialComposer
   let language: String?
   var label: Text?
@@ -1001,6 +1018,9 @@ private struct MaterialTextSheet: View {
 /// holds, what adding failed with and what couldn't be read.
 struct MaterialBoxNotes: View {
   let composer: MaterialComposer
+  /// As on main, a box for material alone counts the uploads left before anything is in it.
+  var isMaterialOnly = false
+  var signsUpFromBar = false
 
   @Environment(\.legibilityWeight) private var legibility
   @Environment(AppRouter.self) private var router
@@ -1020,11 +1040,8 @@ struct MaterialBoxNotes: View {
 
         if let uploads = shownUploads {
           if let limit = uploads.limit {
-            VStack(alignment: .leading, spacing: 4) {
-              studyYourOwn
-              LimitNotice(
-                limit: limit, kind: .uploads, allowance: uploads.allowance, mark: "paperclip")
-            }
+            LimitNotice(
+              limit: limit, kind: .uploads, allowance: uploads.allowance, mark: "paperclip")
           } else {
             UploadsLeft(allowance: uploads.allowance)
           }
@@ -1056,7 +1073,7 @@ struct MaterialBoxNotes: View {
   }
 
   private var showsSignUp: Bool {
-    Self.showsSignUp(composer, learner: learner)
+    !signsUpFromBar && Self.showsSignUp(composer, learner: learner)
   }
 
   /// A guest who reached for the paperclip, or holds material, in a box that doesn't take theirs.
@@ -1079,16 +1096,8 @@ struct MaterialBoxNotes: View {
       return nil
     }
 
-    let usesUploads = composer.items.contains(where: \.takesUpload)
+    let usesUploads = isMaterialOnly || composer.items.contains(where: \.takesUpload)
     return uploads.limit != nil || usesUploads ? uploads : nil
-  }
-
-  private var studyYourOwn: some View {
-    Text(
-      "Study your own material", tableName: "Onboarding",
-      comment: "Title over adding material: a guest's way to an account, or the uploads limit"
-    )
-    .typeStyle(.body.weight(.semibold))
   }
 
   /// One sentence, whose bold words read as main's link: the whole line opens sign-up.
@@ -1359,13 +1368,6 @@ struct MaterialEditor: View {
 
   @Environment(OnboardingStore.self) private var onboarding
 
-  private var canSave: Bool {
-    if !composer.words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      return composer.hasRoom
-    }
-    return composer.items.contains { $0.kind != .sent }
-  }
-
   var body: some View {
     DetailsSheet(
       title: Text(
@@ -1380,22 +1382,18 @@ struct MaterialEditor: View {
           isReadOnly: composer.isSending, onSubmit: save
         ) { EmptyView() }
         .disabled(composer.isSending)
-        MaterialBoxNotes(composer: composer)
+        MaterialBoxNotes(composer: composer, isMaterialOnly: true)
       }
     } footer: {
       BusyButton(isBusy: composer.isSending, action: save) {
         Text("Save", tableName: "Onboarding", comment: "Reads the goal with the new material")
       }
       .buttonStyle(.mainAction)
-      .disabled(!canSave)
+      .disabled(!composer.canSendMaterial)
     }
   }
 
   private func save() {
-    guard canSave, !composer.isSending else { return }
-    composer.holdWords()
-    composer.send(onboarding: onboarding) { _ in
-      onSave()
-    }
+    composer.sendMaterial(onboarding: onboarding) { onSave() }
   }
 }

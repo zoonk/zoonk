@@ -35,6 +35,11 @@ vi.mock("@zoonk/ai/tasks/material/transcribe-material", async (importOriginal) =
   transcribeMaterial: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/goals/own-material", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  namesOwnMaterial: vi.fn(async () => ({ ownMaterial: false })),
+}));
+
 vi.mock("@zoonk/ai/tasks/goals/understand-goal", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   understandGoal: vi.fn(),

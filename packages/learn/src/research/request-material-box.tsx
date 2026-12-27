@@ -46,11 +46,16 @@ function useMaterialFocus() {
   return { field, submitButton };
 }
 
+/** With `retained`, even empty, the box takes as many pieces as a goal can; without, one. */
 export function useMaterialDraft({
   attach,
+  canAttach = true,
   language,
   retained,
-}: Pick<RequestMaterialBoxProps, "attach" | "language" | "retained">) {
+}: Pick<RequestMaterialBoxProps, "attach" | "language"> & {
+  canAttach?: boolean;
+  retained?: StartAttachment[];
+}) {
   const [items, setItems] = useState<StartAttachment[]>(retained ?? []);
   const [added, setAdded] = useState<AttachedSource | null>(null);
   const [words, setWords] = useState("");
@@ -59,7 +64,7 @@ export function useMaterialDraft({
 
   const material = useAttachMaterial({
     attach,
-    canAttach: true,
+    canAttach,
     items,
     language,
     maxSources: retained ? MAX_GOAL_SOURCES : 1,
@@ -87,7 +92,7 @@ export function useMaterialDraft({
     }
   };
 
-  return { added, canSend, canType, items, material, send, sending, setWords, words };
+  return { added, canSend, canType, items, material, send, sending, setItems, setWords, words };
 }
 
 export function RequestMaterialBox(props: RequestMaterialBoxProps) {
@@ -95,43 +100,29 @@ export function RequestMaterialBox(props: RequestMaterialBoxProps) {
   return <MaterialField {...props} draft={draft} />;
 }
 
-export function MaterialField({
-  action,
-  busy,
+/** The words, files and links that are the material, with what it couldn't take said under them. */
+export function MaterialBox({
+  children,
+  compact = false,
   draft,
-  instructions,
-  onReady,
-  retained,
-}: Omit<RequestMaterialBoxProps, "attach" | "language"> & {
+  field,
+  formId,
+  onSubmit,
+}: {
+  /** The box's own row of controls. */
+  children?: React.ReactNode;
+  compact?: boolean;
   draft: ReturnType<typeof useMaterialDraft>;
+  field?: React.Ref<HTMLFormElement>;
+  formId: string;
+  onSubmit: () => void;
 }) {
   const t = useExtracted();
   const inputId = useId();
-  const formId = useId();
-  const { field, submitButton } = useMaterialFocus();
-  const { added, canSend, canType, items, material, send, sending, setWords, words } = draft;
+  const { added, canType, items, material, setWords, words } = draft;
   const kept = useKeptTyping({ value: words });
-  const mainVariant = useMainActionVariant();
-  const panel = !retained && use(PresentationContext) === "panel";
-  const variant = retained ? "default" : mainVariant;
-  const size = panel ? "sm" : "lg";
 
-  const submit = (
-    <Button
-      variant={variant}
-      size={size}
-      form={formId}
-      ref={submitButton}
-      busy={busy || sending}
-      disabled={!canSend}
-      focusableWhenDisabled
-      type="submit"
-    >
-      {retained ? action : t("Send")}
-    </Button>
-  );
-
-  const box = (
+  return (
     <div className="flex flex-col gap-3">
       <GoalField
         id={formId}
@@ -150,7 +141,7 @@ export function MaterialField({
         }}
         onSubmit={(event) => {
           event.preventDefault();
-          void send({ busy, onReady });
+          onSubmit();
         }}
       >
         {items.length > 0 && <AttachedChips items={items} onRemove={material.remove} />}
@@ -162,7 +153,7 @@ export function MaterialField({
             <textarea
               className={cn(
                 "placeholder:text-muted-foreground field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent outline-none",
-                panel ? "text-xs" : "text-base",
+                compact ? "text-xs" : "text-base",
               )}
               id={inputId}
               maxLength={MAX_PASTED_TEXT_LENGTH}
@@ -198,38 +189,86 @@ export function MaterialField({
           </>
         )}
 
-        <div className={cn("flex items-center gap-2", !retained && "justify-end")}>
-          {retained && !material.capped && material.left > 0 && (
-            <Paperclip
-              canAttach
-              full={false}
-              onAsk={material.askAccount}
-              onFiles={material.addFiles}
-            />
-          )}
-          {!retained &&
-            (canSend || material.capped ? (
-              submit
-            ) : (
-              <Paperclip
-                canAttach
-                full={busy || sending}
-                multiple={false}
-                onAsk={material.askAccount}
-                onFiles={material.addFiles}
-                size={size}
-                variant={variant}
-              >
-                {action}
-              </Paperclip>
-            ))}
-        </div>
+        {children}
       </GoalField>
 
       <AddedAnnouncement added={added} attached={items} />
       <AttachFailureNotice failure={material.failure} />
       <UploadAllowance capped={material.capped} failure={material.failure} />
     </div>
+  );
+}
+
+export function MaterialField({
+  action,
+  busy,
+  draft,
+  instructions,
+  onReady,
+  retained,
+}: Omit<RequestMaterialBoxProps, "attach" | "language"> & {
+  draft: ReturnType<typeof useMaterialDraft>;
+}) {
+  const t = useExtracted();
+  const formId = useId();
+  const { field, submitButton } = useMaterialFocus();
+  const { canSend, material, send, sending } = draft;
+  const mainVariant = useMainActionVariant();
+  const panel = !retained && use(PresentationContext) === "panel";
+  const variant = retained ? "default" : mainVariant;
+  const size = panel ? "sm" : "lg";
+
+  const submit = (
+    <Button
+      variant={variant}
+      size={size}
+      form={formId}
+      ref={submitButton}
+      busy={busy || sending}
+      disabled={!canSend}
+      focusableWhenDisabled
+      type="submit"
+    >
+      {retained ? action : t("Send")}
+    </Button>
+  );
+
+  const box = (
+    <MaterialBox
+      compact={panel}
+      draft={draft}
+      field={field}
+      formId={formId}
+      onSubmit={() => void send({ busy, onReady })}
+    >
+      <div className={cn("flex items-center gap-2", !retained && "justify-end")}>
+        {retained && !material.capped && material.left > 0 && (
+          <Paperclip
+            canAttach
+            edge="start"
+            full={false}
+            onAsk={material.askAccount}
+            onFiles={material.addFiles}
+          />
+        )}
+        {!retained &&
+          (canSend || material.capped ? (
+            submit
+          ) : (
+            <Paperclip
+              canAttach
+              full={busy || sending}
+              multiple={false}
+              onAsk={material.askAccount}
+              onFiles={material.addFiles}
+              size={size}
+              variant={variant}
+            >
+              {action}
+            </Paperclip>
+          ))}
+      </div>
+    </MaterialBox>
   );
 
   return retained ? (
