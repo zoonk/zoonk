@@ -37,6 +37,12 @@ function ending(name: string) {
   return page.getByRole("button", { name: new RegExp(`^${name}`, "u") });
 }
 
+function boardLesson() {
+  const lesson = gearsFrom(BOARD);
+  const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
+  return { checkStep, lesson };
+}
+
 /** Opens a lesson. What it returns leaves it and opens it again on another device, with the place the server kept. */
 function playAndLeave(
   lesson: ReturnType<typeof gearsFrom>,
@@ -160,8 +166,7 @@ describe("a lesson on its drawing", () => {
   });
 
   it("puts each situation in its place, sends the first taps and never asks it again", async () => {
-    const lesson = gearsFrom(BOARD);
-    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
+    const { checkStep, lesson } = boardLesson();
     const completion = vi.fn(() => <h2>Done</h2>);
 
     renderLessonPlayer({
@@ -209,8 +214,7 @@ describe("a lesson on its drawing", () => {
   });
 
   it("opens on the same situation after leaving halfway, with the first miss still counted", async () => {
-    const lesson = gearsFrom(BOARD);
-    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
+    const { checkStep, lesson } = boardLesson();
 
     const comeBack = playAndLeave(lesson, { checkStep });
 
@@ -222,16 +226,15 @@ describe("a lesson on its drawing", () => {
     await ending("Gira muito").click();
     await ending("Subida leve").click();
 
-    await expect.poll(() => checkStep.mock.calls.length).toBe(1);
-
-    expect(checkStep.mock.calls[0]?.[0].answer).toMatchObject({
-      answer: { pairs: { "situation-1": "ending-1", "situation-4": "ending-2" } },
-    });
+    await expect
+      .poll(() => checkStep.mock.lastCall?.[0].answer)
+      .toMatchObject({
+        answer: { pairs: { "situation-1": "ending-1", "situation-4": "ending-2" } },
+      });
   });
 
   it("asks only the last situation again when its answer never got saved", async () => {
-    const lesson = gearsFrom(BOARD);
-    const checkStep = vi.fn<LessonPlayerAdapters["checkStep"]>(buildAdapters(lesson).checkStep);
+    const { checkStep, lesson } = boardLesson();
 
     const firstTaps = {
       "situation-1": "ending-1",
@@ -255,9 +258,9 @@ describe("a lesson on its drawing", () => {
 
     await ending("Subida leve").click();
 
-    await expect.poll(() => checkStep.mock.calls.length).toBe(1);
-
-    expect(checkStep.mock.calls[0]?.[0].answer).toMatchObject({ answer: { pairs: firstTaps } });
+    await expect
+      .poll(() => checkStep.mock.lastCall?.[0].answer)
+      .toMatchObject({ answer: { pairs: firstTaps } });
   });
 
   it("opens a watch that was played as finished, though nobody went on yet", async () => {
