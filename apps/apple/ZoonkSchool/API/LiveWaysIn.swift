@@ -61,6 +61,41 @@ struct LiveWaysIn: WaysIn {
       sharedByClass: isShared == false ? nil : started.classCode)
   }
 
+  func sendStudentCode(to email: StudentEmail) async throws {
+    _ = try await client.ask(nil) {
+      try await $0.askForStudentCode(
+        body: .json(
+          .init(address: email.address, attemptId: email.attempt.uuidString.lowercased()))
+      ).ok
+    }
+  }
+
+  func student(_ email: StudentEmail, code: String, isShared: Bool?, schoolId: String?) async throws
+    -> StudentAnswer
+  {
+    let answer = try await client.ask(nil) {
+      try await $0.signInStudentByEmail(
+        body: .json(
+          .init(
+            address: email.address, attemptId: email.attempt.uuidString.lowercased(), code: code,
+            isSharedDevice: isShared, schoolId: schoolId))
+      ).ok.body.json.data
+    }
+
+    if let started = answer.session?.value1 {
+      return .started(
+        NewSchoolSession(token: started.token, door: .school, endsAt: started.endsAt))
+    }
+
+    return .pickSchool(
+      answer.schools.map {
+        .init(
+          id: $0.id,
+          school: .init(
+            name: $0.name, color: $0.color, crestURL: $0.crestUrl.flatMap(URL.init)))
+      })
+  }
+
   func familyCodeReachesPhones() async throws -> Bool {
     try await client.ask(nil) {
       try await $0.seeFamilyDoor(body: .json(.init())).ok.body.json.data.takesPhones

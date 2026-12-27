@@ -81,6 +81,37 @@ struct EnterFlowTests {
     #expect(flow.path == [.askTeacher(schoolLeft: false)])
   }
 
+  @Test func aStudentsOneCodeGoesWithTheSchoolTheyPickAndThenWithWhoseDeviceItIs() async throws {
+    let flow = flow()
+    let schools = ["one", "two"].map { StudentsSchool(id: $0, school: .init(name: $0)) }
+    ways.schools = schools
+    try await openStudentCode(flow)
+
+    flow.check("246810")
+    try await until { flow.step == .pickSchool(schools) }
+    flow.pick(schoolId: "two")
+    try await until { flow.step == .device }
+    flow.say(isShared: false)
+    try await until { api.sessions?.current?.token == "student" }
+    #expect(ways.given == ["246810 nil nil", "246810 two nil", "246810 two false"])
+  }
+
+  @Test func aStudentsCodeThatEndedMeanwhileIsSentAgainToTheSameEmail() async throws {
+    let flow = flow()
+    let email = try await openStudentCode(flow)
+
+    flow.check("246810")
+    try await until { flow.step == .device }
+    ways.refusals = [SchoolRefusal(code: "REFUSED", reason: "gone")]
+    flow.say(isShared: false)
+    try await until { flow.problem == .gone }
+    #expect(flow.step == .studentCode(email))
+
+    flow.sendAgain()
+    try await until { ways.studentCodes.count == 2 }
+    #expect(ways.studentCodes == [email, email])
+  }
+
   @Test func aFamilyTypesTheirAddressAndTheCodeAndAWrongOneEmptiesTheBoxes() async throws {
     let flow = flow()
     flow.go(.familyAddress)
@@ -151,6 +182,19 @@ struct EnterFlowTests {
       api: api, store: PeopleHereInMemory(PeopleHere(classCodes: codes)))
     api.sessions = sessions
     return EnterFlow(waysIn: ways, sessions: sessions)
+  }
+
+  /// An older student's email typed, and its code on the way.
+  @discardableResult
+  private func openStudentCode(_ flow: EnterFlow) async throws -> StudentEmail {
+    flow.go(.studentEmail)
+    flow.studentEmail = " ava@uni.example "
+    flow.sendStudentCode()
+    try await until { flow.step != .studentEmail && !flow.isBusy }
+    let email = try #require(ways.studentCodes.first)
+    #expect(email.address == "ava@uni.example")
+    #expect(flow.step == .studentCode(email))
+    return email
   }
 
   /// A family's link opened on a teacher's phone, its code typed, and now whose the children are.
@@ -227,6 +271,23 @@ private final class FakeWays: WaysIn {
   func card(_ link: String, isShared: Bool?) async throws -> NewSchoolSession {
     given.append(link)
     return try await answer(NewSchoolSession(token: "student", door: .school))
+  }
+
+  var schools: [StudentsSchool] = []
+  private(set) var studentCodes: [StudentEmail] = []
+
+  func sendStudentCode(to email: StudentEmail) async throws {
+    studentCodes.append(email)
+    try await answer(())
+  }
+
+  func student(_ email: StudentEmail, code: String, isShared: Bool?, schoolId: String?) async throws
+    -> StudentAnswer
+  {
+    given.append("\(code) \(schoolId ?? "nil") \(isShared.map(String.init) ?? "nil")")
+    if schoolId == nil, !schools.isEmpty { return .pickSchool(schools) }
+    if isShared == nil { throw SchoolRefusal(code: "REFUSED", reason: "askDevice") }
+    return try await answer(.started(NewSchoolSession(token: "student", door: .school)))
   }
 
   func familyCodeReachesPhones() async throws -> Bool { false }

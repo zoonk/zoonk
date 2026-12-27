@@ -43,6 +43,34 @@ public struct ClassNumbers: Hashable, Sendable {
   }
 }
 
+/// The email an older student typed. `attempt` is one for each time somebody starts, as a family's is.
+public struct StudentEmail: Hashable, Sendable {
+  public let address: String
+  public let attempt: UUID
+
+  public init(address: String, attempt: UUID) {
+    self.address = address
+    self.attempt = attempt
+  }
+}
+
+public struct StudentsSchool: Hashable, Sendable {
+  public let id: String
+  public let school: ClassNumbers.School
+
+  public init(id: String, school: ClassNumbers.School) {
+    self.id = id
+    self.school = school
+  }
+}
+
+/// What a right code sent to a student's own email leads to.
+public enum StudentAnswer: Sendable {
+  case started(NewSchoolSession)
+  /// They study at more than one. The same code goes again with the one they pick.
+  case pickSchool([StudentsSchool])
+}
+
 /// Where a family's code goes: to what a message's link was sent to, or to the address they typed.
 public enum FamilyAddress: Hashable, Sendable {
   case link(String)
@@ -63,6 +91,12 @@ public protocol WaysIn {
     -> NewSchoolSession
   /// `link` is what the square on their card holds.
   func card(_ link: String, isShared: Bool?) async throws -> NewSchoolSession
+
+  /// Nobody is told whether a school has it.
+  func sendStudentCode(to email: StudentEmail) async throws
+  /// `schoolId` is the one they picked.
+  func student(_ email: StudentEmail, code: String, isShared: Bool?, schoolId: String?) async throws
+    -> StudentAnswer
 
   /// Whether a code can reach a phone yet; an email until then.
   func familyCodeReachesPhones() async throws -> Bool
