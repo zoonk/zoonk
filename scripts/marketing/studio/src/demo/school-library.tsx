@@ -246,6 +246,7 @@ export function ClassPlan() {
           classSubjectId: toId(1),
           gradeKey: "6",
           gradeName: {},
+          hasLessons: true,
           languages: [language],
           place: "US",
           readsPlans: false,

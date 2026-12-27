@@ -117,6 +117,7 @@ export function AiSettings() {
         <SchoolAiSettings
           schoolId={toId(1)}
           settings={{
+            hasLessons: true,
             languages: [language],
             law: null,
             mayTellFamilies: false,

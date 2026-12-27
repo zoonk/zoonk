@@ -63,6 +63,7 @@ export function StudentToday() {
     <SchoolApp at="/today" who="student">
       <SchoolRoot person={{ buddy: BUDDY, name: student }} title={t("Today")}>
         <StudentDay
+          hasLessons
           day={{
             catchUp: null,
             due: [
@@ -132,6 +133,7 @@ export function ClassGoal() {
     <SchoolApp at="/today" who="student">
       <SchoolRoot person={{ buddy: BUDDY, name: student }} title={t("Today")}>
         <StudentDay
+          hasLessons
           day={{
             catchUp: null,
             due: [],

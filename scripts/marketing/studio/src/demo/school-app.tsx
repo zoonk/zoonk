@@ -38,7 +38,7 @@ export function SchoolApp({
   children: ReactNode;
   who?: Who;
 }) {
-  const places = useSchoolPlaces(MENUS[who]);
+  const places = useSchoolPlaces({ ...MENUS[who], hasLessons: true });
 
   return (
     <SchoolProviders>
