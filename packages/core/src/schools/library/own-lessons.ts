@@ -8,6 +8,7 @@ import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { getOwnLessonState, loadOwnLesson } from "../content/own-lesson-work";
 import { oweSchoolWork } from "../due/school-due";
+import { startWritingLessons } from "../due/start-due-work";
 import { readPlannedClass } from "../teaching/plan-place";
 
 const MOST_SHOWN = 30;
@@ -206,6 +207,7 @@ export const keepOwnLessons = defineSchoolChange({
       output: { added: added.length },
     };
   },
+  starts: () => startWritingLessons(),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
@@ -245,5 +247,6 @@ export const askOwnLessonAgain = defineSchoolChange({
     await oweSchoolWork(db, { dueAt: now, kind: "writeOwnLesson", rowId: lesson.id });
     return { after: { titles: [lesson.title] }, before: null, output: {} };
   },
+  starts: () => startWritingLessons(),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

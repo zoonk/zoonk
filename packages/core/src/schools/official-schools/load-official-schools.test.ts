@@ -34,7 +34,10 @@ describe(loadOfficialSchools, () => {
 
     await expect(listNumbers()).resolves.toStrictEqual(["A1", "A2", "A3", "A4", "A5", "A6"]);
 
-    await expect(load(["A1", "A2", "A3", "A4", "A5"])).resolves.toStrictEqual({ loaded: 5, removed: 1 });
+    await expect(load(["A1", "A2", "A3", "A4", "A5"])).resolves.toStrictEqual({
+      loaded: 5,
+      removed: 1,
+    });
     await expect(listNumbers()).resolves.toStrictEqual(["A1", "A2", "A3", "A4", "A5"]);
   });
 });

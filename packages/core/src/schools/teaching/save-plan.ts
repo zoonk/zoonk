@@ -8,6 +8,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { oweNextUnit } from "../content/owe-content";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { startWritingLessons } from "../due/start-due-work";
 import { type SharedPlan } from "../library/library-contract";
 import { getSharedPlan } from "../library/shared-items";
 import { toJson } from "../work/to-json";
@@ -160,6 +161,7 @@ export const savePlans = defineSchoolChange({
       },
     };
   },
+  starts: () => startWritingLessons(),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 

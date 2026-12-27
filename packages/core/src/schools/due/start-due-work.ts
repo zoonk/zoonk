@@ -6,6 +6,7 @@ import { askApi } from "../../follow-ups/ask-api";
 
 type DuePath =
   | "school-asks"
+  | "school-content"
   | "school-drafts"
   | "school-messages"
   | "school-rounds"
@@ -42,6 +43,11 @@ export function startDraftingComments(): void {
 /** A test many classes take was given, moved or put right, so every class's copy has to match it. */
 export function startFollowingRounds(): void {
   startDueWork("school-rounds");
+}
+
+/** The lessons a class needs next, which its teacher may be waiting for on the page. */
+export function startWritingLessons(): void {
+  startDueWork("school-content");
 }
 
 export function startFirstRead(): void {

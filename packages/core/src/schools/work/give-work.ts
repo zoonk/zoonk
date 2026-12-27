@@ -11,6 +11,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { isToolForGrades } from "../ai/may-use-ai";
 import { oweNextUnit } from "../content/owe-content";
 import { toInstant } from "../day/school-time";
+import { startWritingLessons } from "../due/start-due-work";
 import { mayUseLesson } from "../library/own-lessons";
 import { dropWorkColumns, readWorkColumns } from "../marks/work-columns";
 import { readReadingText } from "../reading/reading-texts";
@@ -294,6 +295,11 @@ export const giveWork = defineSchoolChange({
       before: null,
       output: { assignmentId: id },
     };
+  },
+  starts: (_done, { work }) => {
+    if (work.kind === "lesson") {
+      startWritingLessons();
+    }
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

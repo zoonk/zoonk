@@ -13,6 +13,7 @@ type Asked = {
     | "outline-run"
     | "school-asks"
     | "school-billing"
+    | "school-content"
     | "school-diaries"
     | "school-drafts"
     | "school-messages"
