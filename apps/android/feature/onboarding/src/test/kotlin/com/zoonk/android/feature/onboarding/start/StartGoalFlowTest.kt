@@ -1010,7 +1010,9 @@ class StartGoalFlowTest {
         val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
         rule.onNodeWithText(appString(R.string.own_material_title)).assertIsDisplayed()
         rule.onNode(hasSetTextAction()).performTextInput("Igneous rocks form from cooling magma.")
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_attach_material)).assertIsDisplayed()
         next.performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_attach_sign_in)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.onboarding_create_account)).assertIsDisplayed()
         assertTrue(api.attachRequests.isEmpty())
 
