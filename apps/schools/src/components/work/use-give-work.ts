@@ -1,6 +1,7 @@
 "use client";
 
 import { getClassWorkPath } from "@/lib/school-paths";
+import { useSentKey } from "@/lib/use-sent-key";
 import { takeBackWork } from "@/lib/work/take-back-work";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -8,7 +9,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { type z } from "zod";
 import { giveWorkAction } from "./work-actions";
 
@@ -26,7 +27,7 @@ export function useGiveWork(classId: string): {
   const failed = useChangeSaveFailed();
   const [problem, setProblem] = useState<{ words: string | undefined } | null>(null);
   const [isGiving, startGiving] = useTransition();
-  const sent = useRef<{ key: string; words: string } | null>(null);
+  const keyOf = useSentKey();
 
   const wordsOf = (reason: string | null) =>
     new Map([
@@ -49,10 +50,7 @@ export function useGiveWork(classId: string): {
   };
 
   const give = (input: Input) => {
-    // Sent again after a lost answer, it's the same work.
-    const said = JSON.stringify(input);
-    const key = sent.current?.words === said ? sent.current.key : crypto.randomUUID();
-    sent.current = { key, words: said };
+    const key = keyOf(input);
 
     startGiving(async () => {
       setProblem(null);

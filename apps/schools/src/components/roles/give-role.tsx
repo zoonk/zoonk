@@ -4,6 +4,7 @@ import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
 import { giveJobAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
+import { useSentKey } from "@/lib/use-sent-key";
 import { splitName } from "@zoonk/core/schools/people/split-name";
 import { type RoleReach } from "@zoonk/core/schools/roles/role-list";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -102,6 +103,7 @@ export function GiveRoleSheet({
   const why = useRoleProblems();
   const saySent = useSaySent();
   const { change, pending } = useChange();
+  const keyOf = useSentKey();
   const [person, setPerson] = useState<Picked | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -129,7 +131,10 @@ export function GiveRoleSheet({
       who: person ? { personId: person.id } : splitName(name),
     };
 
-    change(() => giveJobAction({ email: email.trim() || null, role }), {
+    // Another address is still for the same person.
+    const key = keyOf(role);
+
+    change(() => giveJobAction({ email: email.trim() || null, key, role }), {
       onDone: (done) => {
         saySent(done);
         onClose();

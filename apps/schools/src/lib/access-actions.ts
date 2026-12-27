@@ -1,5 +1,6 @@
 "use server";
 
+import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { exportHistory } from "@zoonk/core/schools/history/see-history";
 import { emailInvitations } from "@zoonk/core/schools/invitations/email-invitations";
 import { inviteFamilies, inviteStaff } from "@zoonk/core/schools/invitations/invite";
@@ -13,6 +14,8 @@ import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { dropRole, saveRole } from "@zoonk/core/schools/roles/school-roles";
 import { endRole, giveRole } from "@zoonk/core/schools/roles/staff-roles";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -98,7 +101,12 @@ export async function closeJoinAskAction(sent: Unchecked<z.input<typeof closeJoi
   return runChange(closeJoinAsk, sent);
 }
 
-const giveJobSchema = z.strictObject({ email: z.email().nullable(), role: giveRole.input });
+const giveJobSchema = z.strictObject({
+  email: z.email().nullable(),
+  /** The form's own, so sent again after a lost answer it goes on with the person it added. */
+  key: uuidSchema(),
+  role: giveRole.input,
+});
 
 /** Gives somebody their role here and, with an email, their invitation in the same press. */
 export async function giveJobAction(sent: Unchecked<z.input<typeof giveJobSchema>>) {
@@ -108,8 +116,8 @@ export async function giveJobAction(sent: Unchecked<z.input<typeof giveJobSchema
     return { status: "invalid" as const };
   }
 
-  const { email, role } = parsed.data;
-  const given = await runChange(giveRole, role);
+  const { email, key, role } = parsed.data;
+  const given = await changeSchool(giveRole, role, { key });
 
   if (given.status !== "ready") {
     return given;
@@ -140,13 +148,18 @@ export async function sendAgreementAction(sent: Unchecked<z.input<typeof agreeme
   const { email, name, schoolId } = parsed.data;
   const [givenName = "", ...rest] = name.split(/\s+/u);
 
-  const given = await runChange(giveRole, {
-    classId: null,
-    role: "principal",
-    schoolId,
-    studentId: null,
-    who: { familyName: rest.join(" "), givenName },
-  });
+  const given = await changeSchool(
+    giveRole,
+    {
+      classId: null,
+      role: "principal",
+      schoolId,
+      studentId: null,
+      who: { familyName: rest.join(" "), givenName },
+    },
+    // Sent again the same day, it's the same person.
+    { key: getHashedUuid(JSON.stringify([schoolId, name, email, toIsoDay(new Date())])) },
+  );
 
   return given.status === "ready"
     ? emailInvitationsAction({ people: [{ email, personId: given.data.personId }], schoolId })
