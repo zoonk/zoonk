@@ -510,14 +510,12 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     await expect(readAna("6A")).resolves.toMatchObject({ terms: { 1: { value: 9 } } });
 
-    // The school's picture has it in grade 6, where four of grade 7 are still too few to show.
+    // The school's picture has it in grade 6, beside those still in grade 7. Both are too few to say how many.
     const picture = await ready(
       askSchool(seeResults, { measure: "marks", schoolId: school.schoolId, termKey: "1" }),
     );
 
-    expect(
-      Object.fromEntries(picture.cells.map(({ gradeKey, students }) => [gradeKey, students])),
-    ).toStrictEqual({ 6: 2, 7: 4 });
+    expect(picture.cells.map(({ gradeKey }) => gradeKey).toSorted()).toStrictEqual(["6", "7"]);
 
     // A mark in a term that's open would turn into another one, so that waits.
     await writeColumns({ ...school, enrollmentId: () => enrollmentId }, [

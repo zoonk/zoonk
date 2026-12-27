@@ -21,7 +21,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ClockIcon, KeyRoundIcon, PlusIcon, HistoryIcon, Trash2Icon } from "lucide-react";
+import { ClockIcon, HistoryIcon, KeyRoundIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Choices } from "../app/choices";

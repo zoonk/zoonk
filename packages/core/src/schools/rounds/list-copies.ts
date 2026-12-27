@@ -14,9 +14,9 @@ const copiesSchema = z.object({
       /** Most of the class's are in, as its own page says it. Whoever is away never holds a class back. */
       isIn: z.boolean(),
       roundTestId: z.string(),
-      schoolId: z.string(),
       /** The questions its teacher says have a wrong key, with the choice they say is right. */
       saysWrong: z.array(z.object({ questionId: z.string(), right: z.int().nullable() })),
+      schoolId: z.string(),
     }),
   ),
 });
@@ -43,7 +43,14 @@ export const listRoundCopies = defineSchoolList({
   output: copiesSchema,
   run: async ({ now, reach }, { roundId }) => {
     const rows = await reach.assignments.findMany({
-      columns: { classId: true, givenById: true, id: true, roundTestId: true, rules: true, schoolId: true },
+      columns: {
+        classId: true,
+        givenById: true,
+        id: true,
+        roundTestId: true,
+        rules: true,
+        schoolId: true,
+      },
       extras: { done: (row) => COUNTS.done(row, { now }), of: COUNTS.of },
       where: {
         RAW: ({ rules }) => sql`${rules} #>> '{round,roundId}' = ${roundId}::text`,

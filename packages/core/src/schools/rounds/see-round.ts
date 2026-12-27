@@ -14,7 +14,7 @@ import { toSchoolDay } from "../work/given-rows";
 import { showQuestion } from "../work/show-question";
 import { isRoundOver } from "./give-round";
 import { readRoundTest, readRoundTests } from "./hold-round";
-import { findGradeCurriculum, findGradeAge, readOfficeRules } from "./office";
+import { findGradeAge, findGradeCurriculum, readOfficeRules } from "./office";
 import { type ReadRoundTest } from "./round-rules";
 
 const namedSchema = z.object({ key: z.string(), name: localizedSchema });

@@ -68,6 +68,7 @@ describe("a test many classes take", () => {
   it("reaches each class of its grades once, however often or how many at once it's given and followed", async () => {
     const roundId = await town.giveRoundTo(town.townId);
     const again = await changeSchool(giveRound, { roundId });
+
     expect(again).toMatchObject({ reason: "given", status: "refused" });
 
     await town.follow();
@@ -75,7 +76,7 @@ describe("a test many classes take", () => {
     const both = { now: new Date(), rowId: roundId, schoolId: school.schoolId };
     await Promise.all([followRound(both), followRound(both), followRound(both)]);
 
-    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6"]);
+    await expect(namesOf(school)).resolves.toStrictEqual(["6A 6", "6B 6"]);
   });
 
   it("gives only one of two people who press at the same moment", async () => {
@@ -107,7 +108,8 @@ describe("a test many classes take", () => {
     );
 
     await town.follow();
-    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6", "7A 7"]);
+
+    await expect(namesOf(school)).resolves.toStrictEqual(["6A 6", "6B 6", "7A 7"]);
 
     await ready(changeSchool(addClassSubject, { classId, subjectKey: "math" }));
 
@@ -118,7 +120,8 @@ describe("a test many classes take", () => {
 
     await ready(changeSchool(changeClass, { classId: school.classId("6B"), gradeKeys: ["7"] }));
     await town.follow();
-    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 7", "6C 6", "7A 7"]);
+
+    await expect(namesOf(school)).resolves.toStrictEqual(["6A 6", "6B 7", "6C 6", "7A 7"]);
   });
 
   it("gives a class of two grades a test for each, and a student only ever their own", async () => {
@@ -138,7 +141,8 @@ describe("a test many classes take", () => {
 
     await town.giveRoundTo(town.townId, ["6", "7"]);
     await town.follow();
-    expect(await namesOf(school)).toStrictEqual(["6A 6", "6A 7", "6B 6", "7A 7"]);
+
+    await expect(namesOf(school)).resolves.toStrictEqual(["6A 6", "6A 7", "6B 6", "7A 7"]);
 
     const copies = (await school.copies()).filter(({ className }) => className === "6A");
     const idOf = (grade: string) => copies.find(({ gradeKey }) => gradeKey === grade)?.id ?? "";
@@ -150,11 +154,14 @@ describe("a test many classes take", () => {
     }
 
     const seen = await ready(askSchool(seeTest, { assignmentId: idOf("7") }));
+
     expect(seen.students.map(({ personId }) => personId)).toStrictEqual([school.personId(BO)]);
 
     await school.asStudent(BO);
     const mine = await ready(askSchool(listMyWork, {}));
+
     expect(mine.work.map(({ id }) => id)).toStrictEqual([idOf("7")]);
+
     expect(await askSchool(seeTestToTake, { assignmentId: idOf("6") })).toMatchObject({
       status: "notFound",
     });
@@ -181,6 +188,7 @@ describe("a test many classes take", () => {
 
     await town.follow();
     const all = [...(await school.copies()), ...(await late.copies())];
+
     expect(all).toHaveLength(3);
 
     for (const { content, roundRevision, rules } of all) {
@@ -211,6 +219,7 @@ describe("a test many classes take", () => {
     await ready(changeSchool(moveRound, { lastDay: LAST_DAY, roundId }));
     await town.follow();
     const days = (await school.copies()).map(({ rules }) => readTestRules(rules).window?.lastDay);
+
     expect(days).toStrictEqual(["2026-09-25", "2026-09-25"]);
   });
 
@@ -221,7 +230,8 @@ describe("a test many classes take", () => {
 
     const joined = await town.addSchool("Hilltop", [SIXTH]);
     await town.follow(new Date(DURING.getTime() + 25 * 60 * 60 * 1000));
-    expect(await namesOf(joined)).toStrictEqual(["6A 6"]);
+
+    await expect(namesOf(joined)).resolves.toStrictEqual(["6A 6"]);
 
     await school.leave();
     await town.signIn();
@@ -231,15 +241,16 @@ describe("a test many classes take", () => {
     const lastDays = async (one: TownSchool) =>
       (await one.copies()).map(({ rules }) => readTestRules(rules).window?.lastDay);
 
-    expect(await lastDays(school)).toStrictEqual([LAST_DAY, LAST_DAY]);
-    expect(await lastDays(joined)).toStrictEqual(["2026-09-25"]);
+    await expect(lastDays(school)).resolves.toStrictEqual([LAST_DAY, LAST_DAY]);
+    await expect(lastDays(joined)).resolves.toStrictEqual(["2026-09-25"]);
 
     // Nothing new reaches it either.
     await school.asPrincipal();
     const { schoolId } = school;
     await ready(changeSchool(makeClass, { gradeKeys: ["6"], name: "6C", schoolId }));
     await town.follow();
-    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6"]);
+
+    await expect(namesOf(school)).resolves.toStrictEqual(["6A 6", "6B 6"]);
   });
 
   it("asks a student who changed class once", async () => {
@@ -250,6 +261,7 @@ describe("a test many classes take", () => {
 
     await school.within(async (db) => {
       const id = school.enrollmentId(ANA);
+
       await db
         .update(tables.enrollments)
         .set({ endsOn: new Date("2026-09-14"), whyEnded: "moved" })
@@ -267,13 +279,16 @@ describe("a test many classes take", () => {
     });
 
     await school.asStudent(ANA);
+
     expect((await ready(askSchool(listMyWork, {}))).work).toStrictEqual([]);
+
     expect(await changeSchool(startTest, { assignmentId: other })).toMatchObject({
       reason: "notForYou",
     });
 
     await school.asPrincipal();
     const { students } = await ready(askSchool(seeTest, { assignmentId: other }));
+
     expect(students.map(({ personId }) => personId)).toStrictEqual([school.personId(CY)]);
   });
 
@@ -294,7 +309,9 @@ describe("a test many classes take", () => {
     await town.follow();
 
     const after = await school.copies();
+
     expect(after.map(({ givenById }) => givenById !== null)).toStrictEqual([true, false]);
+
     expect(after.map(({ rules }) => readTestRules(rules).window?.lastDay)).toStrictEqual([
       "2026-09-16",
       "2026-09-16",
@@ -306,21 +323,25 @@ describe("a test many classes take", () => {
     await town.follow();
     await ready(changeSchool(takeBackRound, { roundId }));
     await town.follow();
-    expect(await namesOf(school)).toStrictEqual([]);
+
+    await expect(namesOf(school)).resolves.toStrictEqual([]);
 
     await ready(changeSchool(giveRound, { roundId }));
     await town.follow();
-    expect(await namesOf(school)).toStrictEqual(["6A 6", "6B 6"]);
+
+    await expect(namesOf(school)).resolves.toStrictEqual(["6A 6", "6B 6"]);
 
     const after = new Date("2026-09-20T15:00:00Z");
     vi.setSystemTime(after);
     await town.follow(after);
     const owed = await takeRoundsToFollow(new Date("2026-10-20T15:00:00Z"));
+
     expect(owed.filter(({ rowId }) => rowId === roundId)).toStrictEqual([]);
 
     await town.signIn();
-    expect(await changeSchool(moveRound, { lastDay: "2026-09-25", roundId })).toMatchObject({
-      reason: "roundOver",
-    });
+
+    await expect(
+      changeSchool(moveRound, { lastDay: "2026-09-25", roundId }),
+    ).resolves.toMatchObject({ reason: "roundOver" });
   });
 });

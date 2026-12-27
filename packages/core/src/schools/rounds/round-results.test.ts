@@ -48,9 +48,11 @@ describe("what a town's test shows, and to whom", () => {
 
   const giveOnScreens = async () => {
     await school.asTeacher();
+
     await ready(
       changeSchool(changeTest, { assignmentId, change: { kind: "way", way: "screens" } }),
     );
+
     await ready(changeSchool(giveTest, { assignmentId, when: WHEN }));
   };
 
@@ -84,6 +86,7 @@ describe("what a town's test shows, and to whom", () => {
       const { mayShare, students } = await ready(askSchool(seeTest, { assignmentId }));
       const sheet = await askSchool(seeStudentTest, { assignmentId, enrollmentId });
       const one = students.find((student) => student.enrollmentId === enrollmentId);
+
       return {
         hasSheet: sheet.status === "ready" && sheet.data !== null,
         mayShare,
@@ -93,11 +96,19 @@ describe("what a town's test shows, and to whom", () => {
     };
 
     await school.asTeacher();
-    expect(await look()).toMatchObject({ hasSheet: true, mayShare: false, score: { of: 3 } });
-    expect(await changeSchool(shareTest, { assignmentId })).toMatchObject({ reason: "notOver" });
+
+    await expect(look()).resolves.toMatchObject({
+      hasSheet: true,
+      mayShare: false,
+      score: { of: 3 },
+    });
+    await expect(changeSchool(shareTest, { assignmentId })).resolves.toMatchObject({
+      reason: "notOver",
+    });
 
     await school.asPrincipal();
-    expect(await look()).toStrictEqual({
+
+    await expect(look()).resolves.toStrictEqual({
       hasSheet: false,
       mayShare: false,
       score: null,
@@ -106,9 +117,11 @@ describe("what a town's test shows, and to whom", () => {
 
     // What the answers say a student knows is a result too.
     const personId = school.personId(ANA);
+
     const listLearned = async () =>
       (await ready(askSchool(seeStudentLearning, { personId }))).subjects;
-    expect(await listLearned()).toStrictEqual([]);
+
+    await expect(listLearned()).resolves.toStrictEqual([]);
 
     // More people read a class's marks than teach it.
     await ready(
@@ -126,11 +139,17 @@ describe("what a town's test shows, and to whom", () => {
       return students.flatMap(({ cells }) => Object.values(cells).map(({ from }) => from));
     };
 
-    expect(await listPoints()).toStrictEqual([null, null]);
+    await expect(listPoints()).resolves.toStrictEqual([null, null]);
+
     vi.setSystemTime(new Date("2026-09-19T15:00:00Z"));
-    expect(await listPoints()).toContainEqual({ outOf: 3, points: expect.any(Number) });
-    expect(await listLearned()).toMatchObject([{ key: "math", met: 1 }]);
-    expect(await look()).toMatchObject({ hasSheet: true, mayShare: true, score: { of: 3 } });
+
+    await expect(listPoints()).resolves.toContainEqual({ outOf: 3, points: expect.any(Number) });
+    await expect(listLearned()).resolves.toMatchObject([{ key: "math", met: 1 }]);
+    await expect(look()).resolves.toMatchObject({
+      hasSheet: true,
+      mayShare: true,
+      score: { of: 3 },
+    });
   });
 
   it("tells its office who started and finished, and nothing of how anyone did", async () => {
@@ -165,21 +184,23 @@ describe("what a town's test shows, and to whom", () => {
   it("waits on its teacher's Today until it's given, on one of its days", async () => {
     await school.asTeacher();
     const { roundTests } = await ready(askSchool(listToday, {}));
+
     expect(roundTests).toMatchObject([{ assignmentId, className: "6A", lastDay: LAST_DAY }]);
 
     for (const when of [null, { ...WHEN, day: "2026-09-19" }]) {
       // oxlint-disable-next-line no-await-in-loop -- One refusal after the other.
-      expect(await changeSchool(giveTest, { assignmentId, when })).toMatchObject({
+      await expect(changeSchool(giveTest, { assignmentId, when })).resolves.toMatchObject({
         reason: "outOfRound",
       });
     }
 
     await ready(changeSchool(giveTest, { assignmentId, when: WHEN }));
+
     expect((await ready(askSchool(listToday, {}))).roundTests).toStrictEqual([]);
 
-    expect(await changeSchool(changeTestDay, { assignmentId, day: "2026-09-21" })).toMatchObject({
-      reason: "outOfRound",
-    });
+    await expect(
+      changeSchool(changeTestDay, { assignmentId, day: "2026-09-21" }),
+    ).resolves.toMatchObject({ reason: "outOfRound" });
   });
 
   it("keeps its questions from being changed, copied out or dropped, and its key with its office", async () => {
@@ -202,14 +223,18 @@ describe("what a town's test shows, and to whom", () => {
     const fit = { enrollmentId, isLarge: true, isShort: false, kind: "fit" as const };
     await ready(changeSchool(changeTest, { assignmentId, change: fit }));
     await ready(changeSchool(giveTest, { assignmentId, when: WHEN }));
+
     expect((await ready(askSchool(listOwnTests, {}))).tests).toStrictEqual([]);
 
     const wrong = { assignmentId, questionId, right: 2 };
-    expect(await changeSchool(fixKey, wrong)).toMatchObject({ reason: "officeKeeps" });
+
+    await expect(changeSchool(fixKey, wrong)).resolves.toMatchObject({ reason: "officeKeeps" });
+
     await ready(changeSchool(tellOffice, wrong));
 
     await town.signIn();
     const { copies } = await ready(askSchool(listRoundCopies, { roundId }));
+
     expect(copies[0]?.saysWrong).toStrictEqual([{ questionId, right: 2 }]);
 
     // A school that left has nobody to tell.
@@ -220,7 +245,8 @@ describe("what a town's test shows, and to whom", () => {
 
   it("stays its own office's: a town never makes one inside a school, and a school never opens the town's", async () => {
     const { schoolId } = school;
-    expect(await changeSchool(draftRound, { schoolId, title: "Ours" })).toMatchObject({
+
+    await expect(changeSchool(draftRound, { schoolId, title: "Ours" })).resolves.toMatchObject({
       status: "notFound",
     });
 
@@ -243,13 +269,15 @@ describe("what a town's test shows, and to whom", () => {
     );
 
     await town.signIn();
-    expect(await askSchool(seeRound, { roundId: mine.roundId })).toMatchObject({
+
+    await expect(askSchool(seeRound, { roundId: mine.roundId })).resolves.toMatchObject({
       status: "notFound",
     });
 
     // A teacher makes tests for their own classes, never for everybody's.
     await school.asTeacher();
-    expect(await changeSchool(draftRound, { schoolId, title: "Ours" })).toMatchObject({
+
+    await expect(changeSchool(draftRound, { schoolId, title: "Ours" })).resolves.toMatchObject({
       status: "notFound",
     });
   });
@@ -270,6 +298,7 @@ describe("what a town's test shows, and to whom", () => {
 
     // Taken out and put back from the bank, it's still the same question.
     const [first] = seen.questions;
+
     const change = (made: object) =>
       ready(changeSchool(changeRoundTest, { change: made, roundTestId: seen.id } as never));
 
@@ -277,6 +306,7 @@ describe("what a town's test shows, and to whom", () => {
     await change({ itemId: first?.itemId, kind: "add" });
 
     const after = await ready(askSchool(seeRoundTest, { roundTestId: seen.id }));
+
     expect(after.questions.at(-1)).toMatchObject({ id: first?.id, isAgain: true });
   });
 });

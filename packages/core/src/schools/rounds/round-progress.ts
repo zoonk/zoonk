@@ -49,6 +49,7 @@ export function readProgress({
   round: Pick<SeenRound, "forSchoolIds" | "isTown" | "tests">;
 }): { done: number; hasStarted: boolean; of: number; rows: Progress[] } {
   const classes = listClassesOf(round, rooms);
+
   const isIn = new Set(
     copies.flatMap((one) => (one.isIn ? [`${one.classId}:${one.roundTestId}`] : [])),
   );

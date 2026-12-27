@@ -360,7 +360,7 @@ async function matchCopies(
     SELECT parent_id AS "parentId" FROM schools WHERE id = ${school.id}::uuid FOR SHARE`)
   ).rows;
 
-  const officeIds = [school.id, held?.parentId ?? null];
+  const officeIds = new Set([school.id, held?.parentId ?? null]);
 
   const all = await db.query.assignments.findMany({
     columns: { givenById: true, id: true, roundTestId: true, rules: true },
@@ -373,10 +373,10 @@ async function matchCopies(
 
   // What came from a town this school left stays as it was: nobody there reaches it, or changes it, anymore.
   const copies = all.filter(({ rules }) =>
-    officeIds.includes(readTestRules(rules).round?.ownerId ?? null),
+    officeIds.has(readTestRules(rules).round?.ownerId ?? null),
   );
 
-  const isTheirs = payload !== null && officeIds.includes(payload.round.schoolId);
+  const isTheirs = payload !== null && officeIds.has(payload.round.schoolId);
   const window = isTheirs ? toWindow(payload.round) : null;
 
   if (!isTheirs || !window || !isForSchool(payload, school.id)) {

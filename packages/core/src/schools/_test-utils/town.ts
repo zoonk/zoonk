@@ -179,11 +179,11 @@ export async function makeTown() {
       return roundId;
     },
     signIn: () => signInToSchool(office),
-    townId,
     /** The tests of a round, as its office's own records have them. */
     testsOf: (officeId: string, roundId: string) =>
       withinSchool(officeId, (client) =>
         client.query.roundTests.findMany({ orderBy: { gradeKey: "asc" }, where: { roundId } }),
       ),
+    townId,
   };
 }
