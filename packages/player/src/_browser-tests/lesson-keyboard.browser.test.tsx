@@ -737,14 +737,14 @@ describe("lesson by keyboard", () => {
     });
   });
 
-  it("returns from Screen options to the first event until Check is ready, then to the action", async () => {
+  it("returns from Screen options to the tool until Check is ready, then to the action", async () => {
     await atViewport(SHORT_DESKTOP, async () => {
-      openLesson({ steps: [activityStep({ content: activityContentFixtures.timeline })] });
+      openLesson({ steps: [activityStep({ content: activityContentFixtures.categorize })] });
 
-      const event = page.getByRole("button", { name: "Place Moon landing on the timeline" });
+      const group = page.getByRole("button", { name: "New substance" });
       const content = page.getByRole("main", { name: "Lesson content" }).element();
 
-      await expect.element(event).toBeVisible();
+      await expect.element(group).toBeVisible();
 
       content.scrollTop = content.scrollHeight;
       const position = content.scrollTop;
@@ -753,14 +753,13 @@ describe("lesson by keyboard", () => {
 
       await dismissOptions();
 
-      await expect.element(event).toHaveFocus();
+      await expect.element(group).toHaveFocus();
       expect(content.scrollTop).toBe(position);
 
-      await event.click();
-
-      await page
-        .getByRole("button", { name: "Place Cleopatra rules Egypt on the timeline" })
-        .click();
+      // Its three cards, all in the first group.
+      await group.click();
+      await group.click();
+      await group.click();
 
       await dismissOptions();
 

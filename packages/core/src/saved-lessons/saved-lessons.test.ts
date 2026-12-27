@@ -61,9 +61,28 @@ describe("Saved lessons", () => {
     });
 
     await db
-      .update(tables.steps)
-      .set({ retiredAt: new Date() })
-      .where(eq(tables.steps.lessonId, lesson.id));
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, lesson.id));
+
+    await expect(listCurrentUserSavedLessons(input)).resolves.toMatchObject({
+      lessons: [{ available: true, lessonId: lesson.id }],
+    });
+
+    await expect(completed()).resolves.toMatchObject({
+      lessons: [{ available: true, lessonId: lesson.id, saved: true }],
+    });
+
+    await Promise.all([
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, lesson.id)),
+      db
+        .update(tables.steps)
+        .set({ retiredAt: new Date() })
+        .where(eq(tables.steps.lessonId, lesson.id)),
+    ]);
 
     await expect(saveLesson({ ...input, saved: true })).resolves.toStrictEqual({
       status: "notFound",

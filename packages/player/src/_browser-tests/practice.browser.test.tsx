@@ -688,7 +688,6 @@ describe("Hands-on practice", () => {
 
     try {
       renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
-      await button(/^Start/u).click();
       const cue = page.getByText("Start with the part you know.");
       const slider = page.getByRole("slider", { name: "Rate per year" });
       await vi.advanceTimersByTimeAsync(60_000);
