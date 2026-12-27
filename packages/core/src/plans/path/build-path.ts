@@ -6,7 +6,7 @@ import { LEARN_KINDS, isStandIn } from "../path/plan-item-rules";
 import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanGraph } from "../path/plan-state";
 import { type QueueUnit } from "../path/plan-units";
-import { withoutRepeatedTitles } from "../path/repeated-titles";
+import { type SameTitleSkills, withoutRepeatedLessons } from "../path/repeated-lessons";
 import { getChapterOrder } from "./chapter-order";
 import { type ChapterOrder, chapterKey } from "./chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
@@ -25,6 +25,7 @@ export type BuildPathInput = Omit<TeachingInput, "items"> & {
   /** A practice an earlier release's set opened is still under way, so the path owes a practice. */
   oldPracticeOpen?: boolean;
   quickLessons?: Parameters<typeof withBaseChoices>[0]["input"]["quickLessons"];
+  sameTitleSkills?: SameTitleSkills;
   startedItemIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
 };
@@ -220,8 +221,9 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
     settled.filter((item) => isWorkFinished(item.status)).map((item) => item.id),
   );
 
-  const unique = withoutRepeatedTitles({
+  const unique = withoutRepeatedLessons({
     kept: input.items.filter((item) => finishedIds.has(item.id)),
+    sameTitleSkills: input.sameTitleSkills ?? new Map(),
     units: putOpeningFirst({ lessonId: startLessonId, units }),
   });
 

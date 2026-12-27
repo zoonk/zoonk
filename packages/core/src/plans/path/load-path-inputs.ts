@@ -21,6 +21,7 @@ import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
+import { type SameTitleSkills, listSameTitleLessons } from "./repeated-lessons";
 
 export async function loadStartedItemIds(
   client: TransactionClient,
@@ -84,6 +85,31 @@ async function loadHeldLessons({
   });
 
   return new Set(rows.map((lesson) => lesson.id));
+}
+
+async function loadSameTitleSkills({
+  client,
+  lessons,
+}: {
+  client: TransactionClient;
+  lessons: Parameters<typeof listSameTitleLessons>[0];
+}): Promise<SameTitleSkills> {
+  const lessonIds = listSameTitleLessons(lessons);
+
+  if (lessonIds.length === 0) {
+    return new Map();
+  }
+
+  const rows = await client.query.lessonSkills.findMany({
+    columns: { lessonId: true, skillId: true },
+    where: { lessonId: { in: lessonIds } },
+  });
+
+  const byLesson = Map.groupBy(rows, (row) => row.lessonId);
+
+  return new Map(
+    [...byLesson].map(([lessonId, own]) => [lessonId, own.map(({ skillId }) => skillId)]),
+  );
 }
 
 export async function loadSavedPathBases({
@@ -235,21 +261,31 @@ export async function loadPathInputs({
     topicLevels: loaded.topicLevels ?? [],
   });
 
-  const heldLessonIds = await loadHeldLessons({
-    client,
-    lessonIds: [
-      ...items.flatMap((item) => item.lessonId ?? []),
-      ...inputs.lessons.map((lesson) => lesson.lessonId),
-      ...[...quickLessons.values()].map((lesson) => lesson.lessonId),
-    ],
-  });
+  const lessonRows = [...inputs.lessons, ...quickLessons.values()];
+
+  const [heldLessonIds, sameTitleSkills] = await Promise.all([
+    loadHeldLessons({
+      client,
+      lessonIds: [
+        ...items.flatMap((item) => item.lessonId ?? []),
+        ...lessonRows.map((lesson) => lesson.lessonId),
+      ],
+    }),
+    loadSameTitleSkills({
+      client,
+      lessons: [
+        ...items.flatMap(({ lessonId, titleSnapshot }) =>
+          lessonId ? [{ lessonId, title: titleSnapshot }] : [],
+        ),
+        ...lessonRows,
+      ],
+    }),
+  ]);
 
   const planned = new Set(items.map((item) => item.lessonId));
 
   const finishedLessons = await findLessonFinishes({
-    lessonIds: [...inputs.lessons, ...quickLessons.values()].flatMap(({ lessonId }) =>
-      planned.has(lessonId) ? [] : [lessonId],
-    ),
+    lessonIds: lessonRows.flatMap(({ lessonId }) => (planned.has(lessonId) ? [] : [lessonId])),
     planId: context.plan.id,
     tx: db,
   });
@@ -265,6 +301,7 @@ export async function loadPathInputs({
     lastStage: context.plan.lastStage,
     oldPracticeOpen,
     quickLessons,
+    sameTitleSkills,
     settings,
     startedItemIds: new Set(startedItemIds),
     unitCallMinutes,
