@@ -14,7 +14,7 @@ import { toSchoolDay } from "../work/given-rows";
 import { isRoundOver } from "./give-round";
 import { readRoundTest, readRoundTests } from "./hold-round";
 import { findGradeAge, findGradeCurriculum, readOfficeRules } from "./office";
-import { type ReadRoundTest } from "./round-rules";
+import { type ReadRoundTest, keptKeySchema } from "./round-rules";
 
 const namedSchema = z.object({ key: z.string(), name: localizedSchema });
 
@@ -55,7 +55,14 @@ const roundSchema = z.object({
   schoolId: z.string(),
   subjects: z.array(namedSchema),
   tests: z.array(
-    z.object({ gradeKey: z.string(), id: z.string(), questions: z.int(), subjectKey: z.string() }),
+    z.object({
+      gradeKey: z.string(),
+      id: z.string(),
+      /** Keys it looked at after a teacher said they're wrong. */
+      kept: z.array(keptKeySchema),
+      questions: z.int(),
+      subjectKey: z.string(),
+    }),
   ),
 });
 
@@ -119,12 +126,15 @@ export const seeRound = defineSchoolRead({
       mayChange: may("change", "rounds"),
       schoolId: school.id,
       subjects: rules.subjects.map(({ key, name }) => ({ key, name })),
-      tests: sortTests(tests, rules).map(({ gradeKey, id, questions, subjectKey }) => ({
-        gradeKey,
-        id,
-        questions: questions.length,
-        subjectKey,
-      })),
+      tests: sortTests(tests, rules).map(
+        ({ gradeKey, id, questions, rules: { kept }, subjectKey }) => ({
+          gradeKey,
+          id,
+          kept,
+          questions: questions.length,
+          subjectKey,
+        }),
+      ),
       title,
       today: toSchoolDay(now, timeZone),
     };

@@ -4,6 +4,7 @@ import {
   changeRoundAction,
   changeRoundTestAction,
   fixRoundKeyAction,
+  keepRoundKeyAction,
 } from "@/lib/rounds/round-actions";
 import { getRoundPath } from "@/lib/rounds/round-paths";
 import { makeRoundTest } from "@/lib/tests/test-making";
@@ -215,6 +216,11 @@ export function RoundTestScreen({
         <KeySheet
           action={t("Give everyone the point")}
           onClose={() => setFixing(null)}
+          onKeep={
+            countWrong(fixing.id) > 0
+              ? () => keepRoundKeyAction({ questionId: fixing.id, roundTestId: id })
+              : undefined
+          }
           question={fixing}
           send={({ right }) => fixRoundKeyAction({ questionId: fixing.id, right, roundTestId: id })}
         />

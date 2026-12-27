@@ -136,7 +136,7 @@ export async function seedRound(
           gradeKey,
           id: seededId(roundId, gradeKey),
           roundId,
-          rules: toJson({ fixed: [], minutes: 45 } satisfies RoundRules),
+          rules: toJson({ fixed: [], kept: [], minutes: 45 } satisfies RoundRules),
           subjectKey: "math",
         })),
       )

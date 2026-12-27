@@ -19,6 +19,7 @@ export function useRoundHistoryWords(): Partial<Record<string, string>> {
     dropRound: t("Test for many classes deleted"),
     fixRoundKey: t("Answer key of a test corrected"),
     giveRound: t("Test given to many classes"),
+    keepRoundKey: t("Answer key of a test kept"),
     moveRound: t("Last day of a test moved"),
     takeBackRound: t("Test for many classes taken back"),
     tellOffice: t("Answer key of a test reported"),

@@ -106,6 +106,42 @@ export const fixRoundKey = defineSchoolChange({
   target: ({ roundTestId }) => ({ roundTest: roundTestId }),
 });
 
+/** A teacher said a key is wrong, and it isn't. It stays, nobody's points move, and their word is answered. */
+export const keepRoundKey = defineSchoolChange({
+  area: "rounds",
+  input: z.strictObject({ questionId: uuidSchema(), roundTestId: uuidSchema() }),
+  name: "keepRoundKey",
+  output: z.object({}),
+  run: async ({ db, now }, { questionId, roundTestId }) => {
+    const { round, test } = await holdRoundTest(db, roundTestId);
+    const { gradeKey, questions, rules, subjectKey } = test;
+
+    if (!round.givenAt) {
+      return refuse("notGiven");
+    }
+
+    if (!questions.some(({ id }) => id === questionId)) {
+      return refuse("otherQuestion");
+    }
+
+    await saveRoundTest(db, {
+      id: roundTestId,
+      rules: toJson({
+        ...rules,
+        kept: [
+          ...rules.kept.filter((one) => one.questionId !== questionId),
+          { at: now.toISOString(), questionId },
+        ],
+      } satisfies RoundRules),
+    });
+
+    await moveRoundOn(db, { now, round });
+    return { after: { gradeKey, subjectKey, title: round.title }, before: null, output: {} };
+  },
+  starts: () => startFollowingRounds(),
+  target: ({ roundTestId }) => ({ roundTest: roundTestId }),
+});
+
 /** The rounds of one office that ask a question of the bank. */
 function listAsking(db: SchoolsDb, itemId: string): Promise<{ id: string }[]> {
   const asked = JSON.stringify([{ itemId }]);

@@ -61,11 +61,17 @@ export function DraftRound({
                 })
               }
             >
-              {t({
-                description: "[button] Gives a test to every class of the grades it's for.",
-                message: "{count, plural, one {Give to # class} other {Give to # classes}}",
-                values: { count: classes },
-              })}
+              {classes > 0
+                ? t({
+                    description: "[button] Gives a test to every class of the grades it's for.",
+                    message: "{count, plural, one {Give to # class} other {Give to # classes}}",
+                    values: { count: classes },
+                  })
+                : t({
+                    description:
+                      "In place of the button that gives a test, when no class has school on the days picked for it.",
+                    message: "No classes on these days",
+                  })}
             </EnterButton>
           </BottomBar>
         )

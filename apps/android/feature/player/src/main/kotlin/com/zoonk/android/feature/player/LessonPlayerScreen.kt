@@ -1,19 +1,6 @@
 package com.zoonk.android.feature.player
 
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import com.zoonk.android.R
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -80,7 +67,7 @@ fun LessonPlayer(
                 menu =
                     LessonMenu(
                         report = stepReport?.let { sheet -> { close -> ReportProblemItem(sheet, close) } },
-                        settings = soundsEnabled?.let { enabled -> { _ -> SoundsItem(enabled, viewModel) } },
+                        settings = soundsEnabled?.let { enabled -> { _ -> SoundsItem(enabled, viewModel::setSoundsEnabled, viewModel.savingSounds) } },
                         leave = skipItem(blockSkip),
                     ),
                 onReportSaveFailure = onReportSaveFailure,
@@ -97,23 +84,4 @@ private fun skipItem(blockSkip: StudyBlockSkipAction): (@Composable (close: () -
             skip()
         })
     }
-}
-
-@Composable
-private fun SoundsItem(
-    enabled: Boolean,
-    viewModel: LessonPlayerViewModel,
-) {
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.settings_preferences_sounds)) },
-        onClick = { viewModel.setSoundsEnabled(!enabled) },
-        enabled = !viewModel.savingSounds,
-        modifier =
-            Modifier.semantics {
-                role = Role.Switch
-                toggleableState = ToggleableState(enabled)
-            },
-        leadingIcon = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
-        trailingIcon = { Switch(checked = enabled, onCheckedChange = null, enabled = !viewModel.savingSounds) },
-    )
 }

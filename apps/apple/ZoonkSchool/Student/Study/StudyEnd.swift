@@ -104,7 +104,8 @@ struct StudyEndMarks: View {
 }
 
 struct DoneLabel: View {
-  var body: some View {
-    Text("Done", tableName: "Lesson", comment: "[button] Leaves a finished lesson.")
-  }
+  static let words = Text(
+    "Done", tableName: "Lesson", comment: "[button] Leaves a finished lesson.")
+
+  var body: some View { Self.words }
 }

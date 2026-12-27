@@ -218,8 +218,8 @@ export const setStagePhoto = defineSchoolChange({
     foundRow(
       await db
         .update(tables.works)
-        // Nobody showed their family this one yet.
-        .set({ fileUrls: [...fileUrls, ...replaced], sentAt: null })
+        // What's there stays first, and shown, until the new one is stored.
+        .set({ fileUrls: [...replaced, ...fileUrls], ...(!claimed && { sentAt: null }) })
         .where(eq(tables.works.id, work.id))
         .returning({ id: tables.works.id }),
     );

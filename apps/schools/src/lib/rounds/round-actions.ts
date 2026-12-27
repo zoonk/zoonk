@@ -2,7 +2,7 @@
 
 import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
-import { fixRoundKey } from "@zoonk/core/schools/rounds/correct-round";
+import { fixRoundKey, keepRoundKey } from "@zoonk/core/schools/rounds/correct-round";
 import {
   type RoundChange,
   type RoundTestChange,
@@ -113,6 +113,12 @@ export async function takeBackRoundAction(
   roundId: Unchecked<string>,
 ): Promise<SchoolAnswer<unknown>> {
   return isUuid(roundId) ? takeBackIfFree(roundId) : INVALID;
+}
+
+export async function keepRoundKeyAction(
+  input: Unchecked<z.input<typeof keepRoundKey.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(keepRoundKey, input);
 }
 
 export async function fixRoundKeyAction(

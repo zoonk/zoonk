@@ -32,7 +32,10 @@ async function unclaimFile({ pathname, schoolId, workId }: Claimed & { workId: s
   );
 }
 
-/** Lets go of what a stored file took the place of. One that was itself replaced meanwhile goes too. */
+/**
+ * Lets go of what a stored file took the place of, and nobody showed their family this one yet. One that was itself
+ * replaced meanwhile goes too.
+ */
 async function settleReplaced({
   pathname,
   replaced,
@@ -44,7 +47,7 @@ async function settleReplaced({
       UPDATE works SET file_urls = ARRAY(
         SELECT one.url FROM unnest(file_urls) WITH ORDINALITY AS one (url, place)
         WHERE one.url <> ALL (${sql.param([...replaced])}::text[]) ORDER BY one.place
-      )
+      ), sent_at = NULL
       WHERE id = ${workId}::uuid RETURNING file_urls AS "fileUrls"`);
 
     return rows[0]?.fileUrls ?? [];

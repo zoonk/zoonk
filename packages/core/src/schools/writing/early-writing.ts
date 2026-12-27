@@ -38,6 +38,19 @@ export function findStages({
     : null;
 }
 
+/** The stages a key was made of, in whichever of these places has them still. */
+export function findStagesOf(
+  key: string,
+  places: readonly Pick<Place, "earlyWriting">[],
+): WritingStage[] | null {
+  const [language = ""] = key.slice(EARLY_KEY.length).split(".");
+
+  return (
+    places.flatMap((place) => findStages({ language, place }) ?? []).find((one) => one.key === key)
+      ?.stages ?? null
+  );
+}
+
 type StagesRow = RubricRow & { key: string; stages: WritingStage[] };
 
 function isStages(row: RubricRow | undefined): row is StagesRow {

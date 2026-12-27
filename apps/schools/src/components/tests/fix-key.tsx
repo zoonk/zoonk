@@ -35,6 +35,7 @@ export function FixKeySheet({
             })
           : t("Give everyone the point")
       }
+      isNews={isKept}
       onClose={onClose}
       question={question}
       send={({ right, why }) =>

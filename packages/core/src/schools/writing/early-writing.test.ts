@@ -154,7 +154,7 @@ describe("how a child learns to write", () => {
     await expect(seeAsMother()).resolves.toMatchObject({ data: null });
   });
 
-  it("keeps the photo that was there until another is stored", async () => {
+  it("keeps the photo that was there, and who sees it, until another is stored", async () => {
     const blobs = keepBlobStoreInMemory();
 
     const bytes = await sharp({
@@ -170,11 +170,6 @@ describe("how a child learns to write", () => {
         upload: { bytes, name: "page.png" },
       });
 
-    const photoOf = async () => {
-      const { students } = (await seeClass()) ?? { students: [] };
-      return students.find(({ name }) => name.short === "Anita")?.photo;
-    };
-
     // The first of two taken in a row arrives last, and is nobody's by then.
     const store = vi.mocked(put).getMockImplementation();
 
@@ -184,19 +179,26 @@ describe("how a child learns to write", () => {
     });
 
     await takePhoto();
-    const [first, ...left] = blobs.keys();
+    const [first = "", ...left] = blobs.keys();
+
     expect(left).toStrictEqual([]);
+
+    const { workId } = await save(ANITA, "syllabic");
+    await show(true, [workId]);
     vi.mocked(put).mockRejectedValueOnce(new Error("The line dropped"));
 
     await expect(takePhoto()).rejects.toThrow("The line dropped");
+    await expect(seeAsMother()).resolves.toMatchObject({ data: { photo: { workId } } });
+
     expect([...blobs.keys()]).toStrictEqual([first]);
-    expect(first).toContain((await photoOf())?.name ?? "nothing");
 
     await takePhoto();
     const [second, ...others] = blobs.keys();
+
+    await expect(seeAsMother()).resolves.toMatchObject({ data: null });
+
     expect(others).toStrictEqual([]);
     expect(second).not.toBe(first);
-    expect(second).toContain((await photoOf())?.name ?? "nothing");
   });
 
   it("is nothing a child was given, hands in or is told", async () => {

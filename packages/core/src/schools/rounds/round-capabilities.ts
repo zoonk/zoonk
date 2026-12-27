@@ -1,4 +1,4 @@
-import { fixRoundKey } from "./correct-round";
+import { fixRoundKey, keepRoundKey } from "./correct-round";
 import { addRoundTests, changeRound, changeRoundTest, draftRound, dropRound } from "./draft-round";
 import { giveRound, moveRound, takeBackRound } from "./give-round";
 import { listRoundCopies } from "./list-copies";
@@ -15,6 +15,7 @@ export const ROUND_CAPABILITIES = [
   dropRound,
   fixRoundKey,
   giveRound,
+  keepRoundKey,
   listRoundCopies,
   listRoundRooms,
   moveRound,

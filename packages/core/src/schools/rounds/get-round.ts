@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { type KeyToCheck, listKeysToCheck } from "./keys-to-check";
+import { type KeyToCheck, listKeysToCheck, listSaidWrong } from "./keys-to-check";
 import { listRoundCopies } from "./list-copies";
 import { listRoundRooms } from "./list-rooms";
 import { listClassesOf, readProgress } from "./round-progress";
@@ -70,21 +70,16 @@ export async function getRound(roundId: string): Promise<SchoolAnswer<RoundPage 
 
   const own = copies?.status === "ready" ? copies.data.copies : [];
 
-  const told = Map.groupBy(
-    own.flatMap(({ roundTestId, saysWrong }) =>
-      saysWrong.map(({ questionId }) => ({ questionId, roundTestId })),
-    ),
-    ({ questionId, roundTestId }) => `${roundTestId}:${questionId}`,
-  );
+  const said = listSaidWrong({ copies: own, tests: round.tests });
+
+  const told = Map.groupBy(said, ({ questionId, roundTestId }) => `${roundTestId}:${questionId}`);
 
   return {
     data: {
       classes: listClassesOf(round, rooms.data).length,
       keysToCheck: listKeysToCheck({
         round,
-        wrongTestIds: new Set(
-          own.flatMap(({ roundTestId, saysWrong }) => (saysWrong.length > 0 ? [roundTestId] : [])),
-        ),
+        wrongTestIds: new Set(said.map(({ roundTestId }) => roundTestId)),
       }),
       progress: isGiven ? readProgress({ copies: own, rooms: rooms.data, round }) : null,
       rooms: countRooms(round, rooms.data.classes),

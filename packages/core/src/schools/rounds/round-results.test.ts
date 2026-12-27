@@ -1,5 +1,5 @@
 import { forbidAi } from "@zoonk/testing/forbid-ai";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { answerFirst } from "../_test-utils/answer-first";
@@ -20,7 +20,10 @@ import { seeTest } from "../tests/see-test";
 import { shareTest } from "../tests/share-test";
 import { handInTest } from "../tests/take-test";
 import { tellOffice } from "../tests/tell-office";
+import { readTestRules } from "../tests/test-rules";
+import { keepRoundKey } from "./correct-round";
 import { changeRoundTest, draftRound } from "./draft-round";
+import { getRound } from "./get-round";
 import { moveRound } from "./give-round";
 import { listRoundCopies } from "./list-copies";
 import { listRoundRooms } from "./list-rooms";
@@ -292,12 +295,46 @@ describe("what a town's test shows, and to whom", () => {
     await town.signIn();
     const { copies } = await ready(askSchool(listRoundCopies, { roundId }));
 
-    expect(copies[0]?.saysWrong).toStrictEqual([{ questionId, right: 2 }]);
+    expect(copies[0]?.saysWrong).toMatchObject([{ questionId, right: 2 }]);
 
     // A school that left has nobody to tell.
     await school.leave();
     await school.asTeacher();
     await ready(changeSchool(fixKey, wrong));
+  });
+
+  it("lets its office answer a teacher whose key was right, and nobody's points move", async () => {
+    await school.asTeacher();
+    await ready(changeSchool(giveTest, { assignmentId, when: WHEN }));
+    const { questions } = await ready(askSchool(seeTest, { assignmentId }));
+    const questionId = questions[0]?.id ?? "";
+    const tell = () => ready(changeSchool(tellOffice, { assignmentId, questionId, right: 2 }));
+    await tell();
+    const [before] = await school.copies();
+
+    await town.signIn();
+    const toCheck = async () => (await ready(getRound(roundId)))?.keysToCheck.length;
+
+    await expect(toCheck()).resolves.toBe(1);
+
+    const [test] = await town.testsOf(town.townId, roundId);
+    await ready(changeSchool(keepRoundKey, { questionId, roundTestId: test?.id ?? "" }));
+
+    await expect(toCheck()).resolves.toBe(0);
+
+    await town.follow();
+    const [copy] = await school.copies();
+
+    expect(copy?.content).toStrictEqual(before?.content);
+    expect(readTestRules(copy?.rules)).toMatchObject({ fixed: [], round: { saysWrong: [] } });
+
+    // Said again later, it's looked at again.
+    freezeClock(new Date(DURING.getTime() + MS_PER_HOUR));
+    await school.asTeacher();
+    await tell();
+    await town.signIn();
+
+    await expect(toCheck()).resolves.toBe(1);
   });
 
   it("stays its own office's: a town never makes one inside a school, and a school never opens the town's", async () => {

@@ -4,7 +4,11 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { readTestRules } from "../tests/test-rules";
 
-const wrongKeySchema = z.object({ questionId: z.string(), right: z.int().nullable() });
+const wrongKeySchema = z.object({
+  at: z.string(),
+  questionId: z.string(),
+  right: z.int().nullable(),
+});
 
 const copiesSchema = z.object({
   copies: z.array(

@@ -6,7 +6,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** What teachers call a stage, in the reader's language or the class's. */
-export function useStageName(languages: string[]): (stage: WritingStage) => string {
+export function useStageName(languages: string[]): (stage: Pick<WritingStage, "name">) => string {
   const language = useAppLocale();
   return ({ name }) => readName({ language, languages, name });
 }
@@ -19,7 +19,7 @@ export function StageSample({
 }: {
   className?: string;
   name: string;
-  stage: WritingStage;
+  stage: Pick<WritingStage, "sample">;
 }) {
   return sample ? (
     <span className={cn("wrap-anywhere", className)}>

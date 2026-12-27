@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
+import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
 import { pointSchema, toWritingPoints } from "./read-points";
 import { askedTownSchema, readTown } from "./read-town";
@@ -85,8 +86,13 @@ export const seeTownSquare = defineSchoolList({
     const parts = toParts(whole);
     const school = insideId && inside.find(({ id }) => id === insideId);
     const part = (school ? parts.get(school.id) : toPart(whole)) ?? NOTHING;
-    const pointsOf = (id: string) => toWritingPoints(written, { schoolId: id });
-    const points = school ? pointsOf(school.id) : toWritingPoints(written);
+
+    const places = [read.town, ...inside].map(({ place: code, settings }) =>
+      findPlace({ changes: settings.place, code }),
+    );
+
+    const pointsOf = (id: string | null) => toWritingPoints(written, { places, schoolId: id });
+    const points = pointsOf(school ? school.id : null);
     const isEmpty = part.share === null && points.length === 0;
 
     if (!grade || !subject || (insideId && (!school || isEmpty))) {

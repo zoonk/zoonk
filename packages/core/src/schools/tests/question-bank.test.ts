@@ -102,9 +102,10 @@ describe("the question bank", () => {
     );
 
     const { addsTo } = await ready(getItemQuestions(at));
+    const room = await ready(askSchool(seeToGive, { classSubjectId }));
+
     expect(addsTo?.draft?.itemIds.toSorted()).toStrictEqual([first, second].toSorted());
-    const { testDrafts = [] } = (await ready(askSchool(seeToGive, { classSubjectId }))) ?? {};
-    expect(testDrafts).toHaveLength(1);
+    expect(room?.testDrafts).toHaveLength(1);
   });
 
   it("never shows a student a question with its answer", async () => {

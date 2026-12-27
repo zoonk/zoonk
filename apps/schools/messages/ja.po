@@ -6005,6 +6005,11 @@ msgid "Test given to many classes"
 msgstr "複数クラスにテストを実施"
 
 #: src/components/history/use-round-history-words.ts
+msgctxt "Na7hGu"
+msgid "Answer key of a test kept"
+msgstr "テストの正答を維持"
+
+#: src/components/history/use-round-history-words.ts
 msgctxt "t70avq"
 msgid "Last day of a test moved"
 msgstr "テストの最終日を変更"
@@ -9252,6 +9257,12 @@ msgctxt "xQr81T"
 msgid "{count, plural, one {Give to # class} other {Give to # classes}}"
 msgstr "{count, plural, other {#クラスに配る}}"
 
+#. In place of the button that gives a test, when no class has school on the days picked for it.
+#: src/components/rounds/draft-round.tsx
+msgctxt "Ii0UvM"
+msgid "No classes on these days"
+msgstr "この日に授業のあるクラスはありません"
+
 #. [button] Picks a test's first and last day.
 #: src/components/rounds/draft-round.tsx
 #: src/components/rounds/round-days.tsx
@@ -11938,6 +11949,12 @@ msgstr "{name}がもう知っていること"
 msgctxt "2RTdum"
 msgid "Keep it open"
 msgstr "開いたままにする"
+
+#. [button] A teacher said a question's answer key is wrong. Whoever made the test looked, and it's right.
+#: src/components/tests/key-sheet.tsx
+msgctxt "KV0tx0"
+msgid "The key is right"
+msgstr "正答に誤りはありません"
 
 #: src/components/tests/key-sheet.tsx
 msgctxt "fuUo0s"

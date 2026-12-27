@@ -21,7 +21,7 @@ export const tellOffice = defineSchoolChange({
   }),
   name: "tellOffice",
   output: z.object({}),
-  run: async ({ db, school }, { assignmentId, questionId, right }) => {
+  run: async ({ db, now, school }, { assignmentId, questionId, right }) => {
     const { content, row, rules } = await holdTest(db, assignmentId);
     const { round } = rules;
 
@@ -41,7 +41,10 @@ export const tellOffice = defineSchoolChange({
         .set({
           rules: toJson({
             ...rules,
-            round: { ...round, saysWrong: [...others, { questionId, right }] },
+            round: {
+              ...round,
+              saysWrong: [...others, { at: now.toISOString(), questionId, right }],
+            },
           } satisfies TestRules),
         })
         .where(eq(tables.assignments.id, assignmentId))

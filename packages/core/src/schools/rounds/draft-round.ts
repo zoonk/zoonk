@@ -54,7 +54,7 @@ async function copyTests(db: SchoolsDb, { from, to }: { from: string; to: string
           content: toDraftContent(questions),
           gradeKey,
           roundId: to,
-          rules: toJson({ fixed: [], minutes } satisfies RoundRules),
+          rules: toJson({ fixed: [], kept: [], minutes } satisfies RoundRules),
           subjectKey,
         })),
       );

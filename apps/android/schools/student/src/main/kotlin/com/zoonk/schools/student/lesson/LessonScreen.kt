@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -22,6 +25,7 @@ import com.zoonk.android.feature.player.LessonMenu
 import com.zoonk.android.feature.player.LessonRunScreen
 import com.zoonk.android.feature.player.LessonSlots
 import com.zoonk.android.feature.player.LocalLessonSpeech
+import com.zoonk.android.feature.player.SoundsItem
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.round
@@ -118,10 +122,11 @@ private fun PlayedLesson(
     val result = active?.missedTry ?: stepId?.takeIf { active.phase == LessonPhase.Feedback }?.let(active.results::get)
     // The Solution a student asked for is no miss to hear.
     val isRevealed = (stepId?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
+    var sounds by rememberSaveable { mutableStateOf(true) }
     val pick =
         rememberAnswerCues(
             app.sounds,
-            silent = false,
+            silent = !sounds,
             isCorrect = result?.isCorrect?.takeUnless { isRevealed || !result.checked },
             checkKey = result?.attemptId ?: stepId?.let { Triple(it, active.round(it), active.missedTry != null) },
         )
@@ -154,6 +159,7 @@ private fun PlayedLesson(
                                     signing?.let { SigningItem(it, close) }
                                     TalkItem(navigator, close)
                                 },
+                                settings = { _ -> SoundsItem(sounds, onChange = { sounds = it }) },
                             ),
                         showsStreak = false,
                     ),
@@ -199,25 +205,40 @@ private fun LessonEnd(
     val after = model.after ?: return PageLoading()
     val certificate = after.certificate
     val next = after.next
+    val heard = given.lesson.steps.any { it.isHeard }
     val done: @Composable () -> Unit = {
-        OutlinedButton(onClick = onClose) { Text(stringResource(ZoonkR.string.player_done)) }
+        OutlinedButton(onClick = onClose) {
+            EndLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
+        }
     }
     when {
         certificate != null -> {
-            CourseEnd(certificate, navigator, onClose, unsaved, done, onOpen = { navigator.open(CertificatePage(certificate.code)) })
+            CourseEnd(
+                certificate,
+                navigator,
+                onClose,
+                unsaved,
+                done,
+                heard,
+                onOpen = { navigator.open(CertificatePage(certificate.code)) },
+            )
         }
 
         next != null -> {
             StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, next = next.title) { main ->
                 done()
                 Button(onClick = model::openNext, modifier = main, busy = model.isOpeningNext) {
-                    Text(stringResource(ZoonkR.string.player_next_lesson))
+                    EndLabel(stringResource(ZoonkR.string.player_next_lesson), ZoonkR.drawable.ic_arrow_forward, heard)
                 }
             }
         }
 
         else -> {
-            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved)
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved) { main ->
+                Button(onClick = onClose, modifier = main) {
+                    EndLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
+                }
+            }
         }
     }
 }

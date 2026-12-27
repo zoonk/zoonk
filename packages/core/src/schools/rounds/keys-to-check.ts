@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { localizedSchema } from "../places/place-schema";
+import { type RoundCopies } from "./list-copies";
+import { isUnread } from "./round-rules";
 import { type SeenRound } from "./see-round";
 
 /** A test with a question whose key a teacher says is wrong. */
@@ -14,6 +16,23 @@ export const keyToCheckSchema = z
   .meta({ id: "KeyToCheck" });
 
 export type KeyToCheck = z.output<typeof keyToCheckSchema>;
+
+/** The keys teachers say are wrong and their office has yet to look at. */
+export function listSaidWrong({
+  copies,
+  tests,
+}: {
+  copies: RoundCopies;
+  tests: SeenRound["tests"];
+}): { questionId: string; roundTestId: string }[] {
+  const keptOf = new Map(tests.map(({ id, kept }) => [id, kept]));
+
+  return copies.flatMap(({ roundTestId, saysWrong }) =>
+    saysWrong
+      .filter((said) => isUnread(said, keptOf.get(roundTestId) ?? []))
+      .map(({ questionId }) => ({ questionId, roundTestId })),
+  );
+}
 
 /** The grades and subjects of a test with a key to look at, by the names its place gives them. */
 export function listKeysToCheck({

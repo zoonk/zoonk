@@ -6,6 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { byClassAndName } from "../classes/class-order";
 import { getFullName, getInitials } from "../day/shown-name";
+import { findPlace } from "../places/find-place";
 import { listRunningTries } from "../tests/list-running-tries";
 import { countSkills, countStudentsOfSkill } from "./count-results";
 import { POINT_COLUMNS, pointSchema, pointsBetween, toWritingPoints } from "./read-points";
@@ -76,7 +77,9 @@ export const seeResultSkills = defineSchoolRead({
 
     return {
       canSeeStudents: may("see", "learning") && may("see", "people"),
-      points: toWritingPoints(written),
+      points: toWritingPoints(written, {
+        places: [findPlace({ changes: school.settings.place, code: school.place })],
+      }),
       skills: rows
         .filter(({ students }) => students >= FEWEST_STUDENTS)
         .map(({ count, right, skillId, students }) => ({

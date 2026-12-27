@@ -7,6 +7,8 @@ struct SchoolLessonEnd: View {
   @State private var opening = OneChange()
 
   let title: String
+  /// For a child who doesn't read yet, whose buttons are marks to the end.
+  let isHeard: Bool
   let completion: LessonPlayerState.Completion
   let finish: () -> Void
   let close: () -> Void
@@ -56,7 +58,7 @@ struct SchoolLessonEnd: View {
         Button {
           router.open(CertificatePage(code: certificate.code))
         } label: {
-          Text("Open certificate", tableName: "Study")
+          label(Text("Open certificate", tableName: "Study"), mark: "rosette")
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -65,12 +67,12 @@ struct SchoolLessonEnd: View {
         BusyButton(isBusy: opening.running != nil) {
           open(next)
         } label: {
-          Text("Next lesson", tableName: "Player")
+          label(Text("Next lesson", tableName: "Player"), mark: "arrow.right")
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       } else {
-        Button(action: close) { DoneLabel() }
+        Button(action: close) { label(DoneLabel.words, mark: "house") }
           .buttonStyle(.mainAction)
           .keyboardShortcut(.defaultAction)
       }
@@ -78,8 +80,16 @@ struct SchoolLessonEnd: View {
   }
 
   private var doneBeside: some View {
-    Button(action: close) { DoneLabel() }
+    Button(action: close) { label(DoneLabel.words, mark: "house") }
       .buttonStyle(.outline)
+  }
+
+  @ViewBuilder private func label(_ words: Text, mark: String) -> some View {
+    if isHeard {
+      Image(systemName: mark).fontWeight(.semibold).accessibilityLabel(words)
+    } else {
+      words
+    }
   }
 
   private func open(_ next: LessonCompletionSummary.Next) {

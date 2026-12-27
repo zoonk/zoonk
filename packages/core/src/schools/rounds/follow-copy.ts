@@ -8,7 +8,7 @@ import { toClosing } from "../tests/test-days";
 import { type TestRules, readTestRules } from "../tests/test-rules";
 import { toJson } from "../work/to-json";
 import { type RoundPlace } from "./list-places";
-import { type ReadRoundTest } from "./round-rules";
+import { type ReadRoundTest, isUnread } from "./round-rules";
 
 /** What an office gives, as its own records say it. */
 export type GivenRound = { round: TestRound; tests: ReadRoundTest[] };
@@ -33,7 +33,9 @@ function toRules({
       ownerId: round.schoolId,
       roundId: round.id,
       saysWrong: (rules.round?.saysWrong ?? []).filter(
-        ({ questionId }) => !test.rules.fixed.some((one) => one.questionId === questionId),
+        (said) =>
+          isUnread(said, test.rules.kept) &&
+          !test.rules.fixed.some(({ questionId }) => questionId === said.questionId),
       ),
     },
     window,

@@ -117,6 +117,10 @@ export const ROUND_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   giveRound: ofRound,
+  keepRoundKey: {
+    ...MAKES,
+    input: (place) => ({ questionId: randomUUID(), roundTestId: getRoundIds(place).roundTestId }),
+  },
   listRoundCopies: { ...LISTS, input: ofRound.input, shows: ({ classId }) => classId },
   listRoundRooms: {
     ...LISTS,

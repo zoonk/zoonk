@@ -4,6 +4,7 @@ import { type LessonEnd as End, createStudentAdapters } from "@/lib/lesson/stude
 import { type StudentLesson } from "@zoonk/core/schools/work/student-lesson";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { isHeardStep } from "@zoonk/player/lesson/heard/heard-step";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useCallback, useMemo, useState } from "react";
 import { renderTalkMenuItem } from "../safety/talk-menu";
@@ -23,6 +24,7 @@ function StudentLessonVisit({
   version,
 }: StudentLesson) {
   const [end, setEnd] = useState<End | null>(null);
+  const isHeard = lesson.steps.some((step) => isHeardStep(step));
 
   const adapters = useMemo(
     () =>
@@ -43,10 +45,11 @@ function StudentLessonVisit({
         completion: saved,
         courseId,
         end,
+        isHeard,
         onRetry,
         title: lesson.title,
       }),
-    [classSubjectId, courseId, end, lesson.title],
+    [classSubjectId, courseId, end, isHeard, lesson.title],
   );
 
   return (

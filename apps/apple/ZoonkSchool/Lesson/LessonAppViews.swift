@@ -41,7 +41,9 @@ struct LessonAppViews {
     finish: @escaping () -> Void, close: @escaping () -> Void
   ) -> some View {
     SchoolLessonEnd(
-      title: store.lesson?.title ?? "", completion: completion, finish: finish, close: close)
+      title: store.lesson?.title ?? "",
+      isHeard: store.lesson?.steps.contains(where: \.isHeard) == true, completion: completion,
+      finish: finish, close: close)
   }
 
   func leave(_ dismiss: DismissAction) { dismiss() }

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { eq, foundRow, sql, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -11,6 +11,7 @@ import { isOldEnough } from "../work/old-enough";
 import { type copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
 import { holdDraftTest, toDraftContent } from "./hold-test";
+import { refuseSecondDraft } from "./only-draft";
 import { toQuestion } from "./own-question";
 import { type LoadedQuestion, QUESTION_CHANGES, loadQuestionChange } from "./question-change";
 import {
@@ -26,13 +27,10 @@ import {
   TEST_WAYS,
   type TestRules,
   madeFromExamSchema,
-  readTestRules,
   sayWhichTest,
 } from "./test-rules";
 
 const MAX_TITLE = 120;
-
-export const MAKING_ONE = "makingOne";
 
 export const testTitleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
@@ -96,23 +94,7 @@ export const draftTest = defineSchoolChange({
     refuseTooOld(copied, getYoungestInClass(given));
 
     if (isOnlyOne) {
-      await db.execute(
-        sql`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`,
-      );
-
-      const drafts = await db.query.assignments.findMany({
-        columns: { rules: true },
-        where: {
-          classSubjectId,
-          givenById: { isNull: true },
-          kind: "test",
-          roundTestId: { isNull: true },
-        },
-      });
-
-      if (drafts.some(({ rules }) => !readTestRules(rules).isFirst)) {
-        return refuse(MAKING_ONE);
-      }
+      await refuseSecondDraft(db, classSubjectId);
     }
 
     const id = randomUUIDv7();

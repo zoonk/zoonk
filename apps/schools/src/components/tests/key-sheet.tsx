@@ -4,6 +4,7 @@ import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
+import { Button } from "@zoonk/ui/components/button";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -13,24 +14,29 @@ import { useTestReasons } from "./use-test-reasons";
 
 const NONE = "none";
 
+type Send = Promise<{ data?: unknown; reason?: string; status: string }>;
+
 /** Which answer is right, for a question whose key was wrong. Null when none of them is. */
 export function KeySheet({
   action,
+  isNews = false,
   onClose,
+  onKeep,
   question: { choices, found = null, language, support, text },
   send,
 }: {
   action: string;
+  /** What goes to somebody else, who already knows what the key says. */
+  isNews?: boolean;
   onClose: () => void;
+  /** Leaves the key as it is, where somebody said it's wrong. */
+  onKeep?: () => Send;
   question: Pick<TestPage["questions"][number], "language" | "support" | "text"> & {
-    choices: readonly { text: string | null }[];
+    choices: readonly { isRight: boolean; text: string | null }[];
     /** The one we found is right, with whose test it changes. */
     found?: TestPage["questions"][number]["found"];
   };
-  send: (asked: {
-    right: number | null;
-    why?: string;
-  }) => Promise<{ data?: unknown; reason?: string; status: string }>;
+  send: (asked: { right: number | null; why?: string }) => Send;
 }) {
   const t = useExtracted();
   const choiceText = useChoiceText();
@@ -49,7 +55,24 @@ export function KeySheet({
     <FormSheet
       action={action}
       busy={pending}
-      canSave={right !== null}
+      beside={
+        onKeep && (
+          <Button
+            disabled={pending}
+            onClick={() => change(onKeep, { onDone: onClose })}
+            size="lg"
+            type="button"
+            variant="outline"
+          >
+            {t({
+              description:
+                "[button] A teacher said a question's answer key is wrong. Whoever made the test looked, and it's right.",
+              message: "The key is right",
+            })}
+          </Button>
+        )
+      }
+      canSave={right !== null && !(isNews && choices[Number(right)]?.isRight)}
       onClose={onClose}
       onSubmit={() =>
         change(

@@ -2,7 +2,8 @@ import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { type Filter, type ResultTally } from "@zoonk/db";
 import { z } from "zod";
 import { localizedSchema } from "../places/place-schema";
-import { EARLY_KEY } from "../writing/early-writing";
+import { writingStageSchema } from "../places/writing-stages-schema";
+import { EARLY_KEY, findStagesOf } from "../writing/early-writing";
 import { READY_POINTS } from "../writing/rubrics";
 import { FEWEST_STUDENTS, listShown } from "./small-groups";
 
@@ -16,6 +17,8 @@ export const pointSchema = z.object({
   levels: z.array(z.int()),
   /** Null for how children come to write, whose steps are stages. */
   name: localizedSchema.nullable(),
+  /** What each step of that looks like, where their place still has them. */
+  stages: z.array(writingStageSchema.pick({ name: true, sample: true })).nullable(),
   /** Who stands higher than in their own text before. */
   up: z.int(),
 });
@@ -31,6 +34,8 @@ export const POINT_COLUMNS = {
   subjectKey: true,
   up: true,
 } as const;
+
+type StagePlace = Parameters<typeof findStagesOf>[1][number];
 
 export type PointRow = Pick<ResultTally, keyof typeof POINT_COLUMNS>;
 
@@ -62,7 +67,10 @@ function pickMonths(rows: readonly PointRow[]): PointRow[] {
   });
 }
 
-function toPoint(key: string, rows: readonly PointRow[]): WritingPoint | null {
+function toPoint(
+  key: string,
+  { places, rows }: { places: readonly StagePlace[]; rows: readonly PointRow[] },
+): WritingPoint | null {
   const place = READY_POINTS.find((point) => point.key === key);
   const isEarly = key.startsWith(EARLY_KEY);
   const students = count(rows);
@@ -78,6 +86,9 @@ function toPoint(key: string, rows: readonly PointRow[]): WritingPoint | null {
           ),
         ),
         name: place?.criterion ?? null,
+        stages: isEarly
+          ? (findStagesOf(key, places)?.map(({ name, sample }) => ({ name, sample })) ?? null)
+          : null,
         up: rows.reduce((sum, { up }) => sum + up, 0),
       }
     : null;
@@ -91,14 +102,17 @@ const placeOf = ({ key }: WritingPoint) => READY_POINTS.findIndex((point) => poi
  */
 export function toWritingPoints(
   rows: readonly PointRow[],
-  { schoolId = null }: { schoolId?: string | null } = {},
+  {
+    places = [],
+    schoolId = null,
+  }: { places?: readonly StagePlace[]; schoolId?: string | null } = {},
 ): WritingPoint[] {
   return [...Map.groupBy(rows, ({ aboutKey }) => aboutKey)]
     .flatMap(([key, own]) => {
       const each = pickMonths(own);
       const shown = listShown({ count, idOf: (row) => row.schoolId, rows: each });
       const asked = schoolId ? shown.filter((row) => row.schoolId === schoolId) : each;
-      return toPoint(key, asked) ?? [];
+      return toPoint(key, { places, rows: asked }) ?? [];
     })
     .toSorted((a, b) => placeOf(a) - placeOf(b));
 }

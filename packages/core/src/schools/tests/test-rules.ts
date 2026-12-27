@@ -96,9 +96,15 @@ const testRulesSchema = z.object({
       /** The town's or the school's office, which alone changes what it asks. */
       ownerId: uuidSchema(),
       roundId: uuidSchema(),
-      /** Keys its teacher says are wrong, for the office to see, as `fixKey` takes them. */
+      /** Keys its teacher says are wrong, for the office to see, as `fixKey` takes them, and when. */
       saysWrong: z
-        .array(z.object({ questionId: uuidSchema(), right: z.int().min(0).nullable() }))
+        .array(
+          z.object({
+            at: z.iso.datetime(),
+            questionId: uuidSchema(),
+            right: z.int().min(0).nullable(),
+          }),
+        )
         .default([]),
     })
     .nullable()

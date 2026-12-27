@@ -5,21 +5,22 @@ import { type LessonEnd as End, openNextLesson } from "@/lib/lesson/student-less
 import { getStudentCertificatePath } from "@/lib/school-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
 import { safeAsync } from "@zoonk/utils/error";
+import { ArrowRightIcon, AwardIcon, HomeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { BuddyCheer } from "../buddy/school-buddy";
-import { CourseEnd, DoneLink } from "./course-end";
+import { CourseEnd, DoneLink, EndLabel } from "./course-end";
 import { LessonResult } from "./lesson-result";
 
 function EndActions({
   classSubjectId,
   courseId,
+  isHeard,
   next,
-}: Pick<End, "next"> & { classSubjectId: string; courseId: string | null }) {
+}: Pick<End, "next"> & { classSubjectId: string; courseId: string | null; isHeard: boolean }) {
   const t = useExtracted();
   const router = useRouter();
   const saveFailed = useChangeSaveFailed();
@@ -28,12 +29,12 @@ function EndActions({
   if (!next || !courseId) {
     return (
       <EnterLink href="/today" link={SchoolLink}>
-        <TaskActionLabel>
+        <EndLabel icon={HomeIcon} isHeard={isHeard}>
           {t({
             description: "[button] Leaves a finished lesson for the Today page.",
             message: "Done",
           })}
-        </TaskActionLabel>
+        </EndLabel>
       </EnterLink>
     );
   }
@@ -53,22 +54,32 @@ function EndActions({
 
   return (
     <>
-      <DoneLink href="/today" />
+      <DoneLink href="/today" isHeard={isHeard} />
       <EnterButton busy={isOpening} onClick={open}>
-        <TaskActionLabel>{t("Next lesson")}</TaskActionLabel>
+        <EndLabel icon={ArrowRightIcon} isHeard={isHeard}>
+          {t("Next lesson")}
+        </EndLabel>
       </EnterButton>
     </>
   );
 }
 
-function LastLessonEnd({ certificate }: { certificate: NonNullable<End["certificate"]> }) {
+function LastLessonEnd({
+  certificate,
+  isHeard,
+}: {
+  certificate: NonNullable<End["certificate"]>;
+  isHeard: boolean;
+}) {
   const t = useExtracted();
   const { code, personId } = certificate;
 
   return (
-    <CourseEnd certificate={certificate} cheer={<BuddyCheer />} href="/today">
+    <CourseEnd certificate={certificate} cheer={<BuddyCheer />} href="/today" isHeard={isHeard}>
       <EnterLink href={getStudentCertificatePath({ code, personId })} link={SchoolLink}>
-        <TaskActionLabel>{t("Open certificate")}</TaskActionLabel>
+        <EndLabel icon={AwardIcon} isHeard={isHeard}>
+          {t("Open certificate")}
+        </EndLabel>
       </EnterLink>
     </CourseEnd>
   );
@@ -79,16 +90,19 @@ export function renderLessonEnd({
   completion,
   courseId,
   end,
+  isHeard,
   onRetry,
   title,
 }: Pick<LessonEndSlotProps, "completion" | "onRetry"> & {
   classSubjectId: string;
   courseId: string | null;
   end: End | null;
+  /** For a child who doesn't read yet. */
+  isHeard: boolean;
   title: string;
 }) {
   if (completion.status === "saved" && end?.certificate) {
-    return <LastLessonEnd certificate={end.certificate} />;
+    return <LastLessonEnd certificate={end.certificate} isHeard={isHeard} />;
   }
 
   const next = end?.next ?? null;
@@ -102,7 +116,12 @@ export function renderLessonEnd({
       onRetry={onRetry}
       title={title}
     >
-      <EndActions classSubjectId={classSubjectId} courseId={courseId} next={next} />
+      <EndActions
+        classSubjectId={classSubjectId}
+        courseId={courseId}
+        isHeard={isHeard}
+        next={next}
+      />
     </LessonResult>
   );
 }
