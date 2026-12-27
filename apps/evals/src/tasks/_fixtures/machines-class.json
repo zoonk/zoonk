@@ -1,0 +1,375 @@
+{
+  "atHome": {
+    "do": "Com uma porta bem aberta, você e seu filho ou sua filha empurram devagar, com um dedo: primeiro perto da maçaneta, depois no meio da porta.",
+    "ask": "Onde o dedo fez menos força?"
+  },
+  "plan": {
+    "title": "Máquinas simples, ontem e hoje",
+    "goal": "Explicar como máquinas simples ajudaram pessoas em outras épocas e desenhar uma que resolva uma tarefa do dia a dia.",
+    "bring": [
+      { "who": "class", "thing": "Giz" },
+      { "who": "class", "thing": "1 régua de 30 cm, 1 lápis e 1 estojo cheio para você mostrar" },
+      {
+        "who": "group",
+        "thing": "1 régua rígida de 30 cm, ou uma tira de papelão bem grosso com marcas em 8, 15, 22 e 29 cm"
+      },
+      { "who": "group", "thing": "1 lápis para servir de apoio, ou uma caneta" },
+      { "who": "group", "thing": "1 estojo cheio e fechado, ou um saquinho amarrado com feijão" },
+      { "who": "pair", "thing": "1 folha para o desenho" },
+      { "who": "student", "thing": "1 folha de caderno e 1 lápis para escrever" }
+    ],
+    "steps": [
+      {
+        "kind": "start",
+        "title": "Onde fica o lápis?",
+        "minutes": 4,
+        "do": "Mostre a régua com o estojo numa ponta e o dedo na outra. Peça que cada um escreva A, B ou C, conte as mãos de cada letra e anote os votos no quadro.",
+        "say": "Quero levantar este estojo com um dedo, fazendo pouca força. Onde ponho o lápis?",
+        "board": "Desenho: régua deitada, estojo no 0 e dedo no 30.\nLápis embaixo, no: A) 8 cm  B) 15 cm  C) 22 cm",
+        "watch": "Todos têm uma letra no papel. Não diga qual é a certa."
+      },
+      {
+        "kind": "activity",
+        "title": "Um dedo contra o estojo",
+        "minutes": 17,
+        "do": "Forme grupos de 3 e copie a tabela no quadro. Dê o sinal para testar só depois que todos escreverem a previsão.",
+        "say": null,
+        "board": "Lápis no | Força do dedo | Ponta que anda mais\n8 |  | \n15 |  | \n22 |  | ",
+        "watch": "Tabela com \"pouca\" no 8 e \"muita\" no 22 está certa. Se veio trocada, veja se o estojo está no 0."
+      },
+      {
+        "kind": "discuss",
+        "title": "Quem já usava isso?",
+        "minutes": 10,
+        "do": "Compare no quadro o 8 e o 22 de dois grupos e escreva a frase. Cada grupo escolhe um caso antigo e conversa por 3 minutos; depois, ouça um grupo por caso.",
+        "say": "O que essa máquina facilitou, e onde a mesma ideia aparece hoje?",
+        "board": "Máquina simples é uma ferramenta que muda o tamanho ou a direção da força.\nAlavanca: Egito, há mais de 3 mil anos. Vara apoiada, com balde e contrapeso, tira água do rio.\nRampa: Egito, há cerca de 4.500 anos. Blocos sobem nas pirâmides.\nRoldana: Grécia, há cerca de 2.500 anos. Corda e roda erguem blocos de templos.",
+        "watch": "Serve a resposta com a tarefa antiga e um uso atual: gangorra, rampa de caminhão, roldana de obra."
+      },
+      {
+        "kind": "practice",
+        "title": "Inventem uma saída",
+        "minutes": 10,
+        "do": "Dê 7 minutos para cada dupla escolher uma tarefa e desenhar sua invenção. Depois, as duplas trocam as folhas e anotam uma melhoria no desenho recebido.",
+        "say": "Sem motor: que máquina vocês inventam para essa tarefa?",
+        "board": "1. Soltar a tampa presa de uma lata de tinta\n2. Levar uma mochila pesada à casa na árvore\n3. Subir um saco de ração num degrau alto\n4. Outra tarefa, escolhida pela dupla\nMostrem: o peso, a mão, a máquina e o que muda na força.",
+        "watch": "Uma seta sai da mão e chega ao peso passando pela máquina. Sem seta, peça que mostrem com o dedo."
+      },
+      {
+        "kind": "check",
+        "title": "Agora, a resposta",
+        "minutes": 9,
+        "do": "Leia cada pergunta em voz alta: todos mostram a resposta ao mesmo tempo. Depois, repita a votação do início, e um estudante prova com a régua. A folha de exercícios fica para casa.",
+        "say": null,
+        "board": "Lápis no: A) 8 cm  B) 15 cm  C) 22 cm\nPor quê?",
+        "watch": "Quem entendeu escolhe A e fala da força e do caminho do dedo."
+      }
+    ],
+    "activity": {
+      "title": "Um dedo contra o estojo",
+      "groupSize": 3,
+      "groups": "Um pressiona, um segura o lápis pelas duas pontas e um guia o estojo e anota. Trocam até todos pressionarem. Num grupo de 2, quem segura o lápis também anota.",
+      "prepare": null,
+      "steps": [
+        "Deitem o estojo atravessado na régua, entre o 0 e o 5.",
+        "Cada um escreve sua previsão: 8, 15 e 22, da menor para a maior força.",
+        "Ponham o lápis sob a régua, no 8. Pressionem o 29 devagar, com um dedo, até a ponta tocar a mesa.",
+        "Anotem a força (pouca, média ou muita) e a ponta que anda mais (dedo, estojo ou igual).",
+        "Repitam com o lápis no 15 e no 22.",
+        "Troquem as funções. Quando todos tiverem testado, comparem a tabela com as previsões."
+      ],
+      "question": "O que vocês ganharam com o lápis no 8, e o que deram em troca?",
+      "answer": "\"Fiz menos força, mas meu dedo andou mais do que o estojo subiu.\"",
+      "trouble": "O estojo escorrega, principalmente no 22. Quem guia encosta a mão de lado, sem erguer o estojo.",
+      "safety": "Pressionar devagar, sem bater, para o estojo não voar. Quem não puder pressionar decide onde vai o lápis e compara as pontas."
+    },
+    "mistakes": [
+      {
+        "seen": "\"O 22 é melhor, porque o estojo sobe mais.\"",
+        "ask": "Pressione no 8 e depois no 22: em qual deles seu dedo faz mais força?",
+        "noticed": "Subir mais custou mais força."
+      },
+      {
+        "seen": "\"Com o lápis no 8, o estojo fica mais leve.\"",
+        "ask": "Tire o estojo da régua e segure: ele pesa menos do que antes?",
+        "noticed": "O peso é o mesmo; mudou a força do dedo."
+      }
+    ],
+    "behind": "Na invenção, deixe a régua montada na mesa e desenhe o peso na folha. Falta só decidir onde entram a máquina e a mão.",
+    "ahead": "Com um apoio mais alto, no 10, o dedo na ponta 30 desce 6 cm. Quanto sobe a ponta 0? Resposta: 3 cm, porque ela está à metade da distância do apoio.",
+    "rooms": {
+      "projector": [
+        {
+          "step": 3,
+          "change": "Projete uma foto de cada máquina antiga. Os grupos apontam na imagem onde a pessoa faz força e onde está o peso."
+        },
+        {
+          "step": 4,
+          "change": "Nos últimos 3 minutos, em vez da troca de folhas, fotografe dois desenhos e projete. A turma sugere uma melhoria para cada um."
+        }
+      ],
+      "tablets": [
+        {
+          "step": 2,
+          "change": "Quem anota também filma a régua de lado, na altura da mesa. O grupo pausa o vídeo no começo e no fim para comparar quanto cada ponta andou."
+        }
+      ]
+    }
+  },
+  "questions": {
+    "check": [
+      {
+        "parts": [2],
+        "question": "Um grupo precisa levar uma caixa de som pesada, com rodinhas, até o palco. Qual saída sem motor pede menos força?",
+        "board": null,
+        "figure": null,
+        "options": [
+          {
+            "text": "Erguer direto com as mãos",
+            "isCorrect": false,
+            "shows": "Acha que o caminho mais curto também pede menos força."
+          },
+          {
+            "text": "Empurrar por uma rampa",
+            "isCorrect": true,
+            "shows": "Escolhe uma máquina simples que diminui a força nessa tarefa."
+          },
+          {
+            "text": "Puxar com corda para cima",
+            "isCorrect": false,
+            "shows": "Acha que a corda sozinha já diminui a força. Puxando reto para cima, ela não diminui."
+          }
+        ]
+      },
+      {
+        "parts": [1],
+        "question": "Há milhares de anos, pessoas moviam pedras com uma vara apoiada em outra pedra. Onde a mesma ideia aparece hoje?",
+        "board": "Desenho: pedra grande, vara com uma ponta embaixo dela e uma pedra pequena de apoio sob a vara.",
+        "figure": null,
+        "options": [
+          {
+            "text": "Martelo que arranca prego",
+            "isCorrect": true,
+            "shows": "Reconhece a alavanca num uso atual: um cabo que gira sobre um apoio."
+          },
+          {
+            "text": "Rampa de skate",
+            "isCorrect": false,
+            "shows": "Sabe que é máquina simples, mas confunde a alavanca com a rampa."
+          },
+          {
+            "text": "Corda que sobe bandeira",
+            "isCorrect": false,
+            "shows": "Sabe que é máquina simples, mas confunde a alavanca com a roldana."
+          }
+        ]
+      },
+      {
+        "parts": [1, 2],
+        "question": "A mão empurra a tábua para baixo para levantar a pedra. Em qual ponto o apoio deixa a força da mão menor?",
+        "board": "Desenho: tábua deitada, mão sobre a ponta esquerda e pedra sobre a direita. Embaixo da tábua, os três pontos numerados: um perto da mão, um no meio e um perto da pedra.",
+        "figure": {
+          "kind": "grid",
+          "columns": 13,
+          "rows": 5,
+          "lines": [
+            { "from": { "column": 0, "row": 3 }, "to": { "column": 13, "row": 3 }, "label": null }
+          ],
+          "marks": [
+            { "column": 0, "row": 2, "text": null, "look": "hand pointing down" },
+            { "column": 12, "row": 2, "text": null, "look": "gray stone" },
+            { "column": 3, "row": 3, "text": "1", "look": null },
+            { "column": 6, "row": 3, "text": "2", "look": null },
+            { "column": 9, "row": 3, "text": "3", "look": null }
+          ]
+        },
+        "options": [
+          {
+            "text": "Ponto 1",
+            "isCorrect": false,
+            "shows": "Acha que o apoio ajuda mais perto da mão. Ali a pedra sobe mais, mas a força aumenta."
+          },
+          {
+            "text": "Ponto 2",
+            "isCorrect": false,
+            "shows": "Acha que equilibrar os dois lados já dá a menor força."
+          },
+          {
+            "text": "Ponto 3",
+            "isCorrect": true,
+            "shows": "Põe o apoio perto do peso, mesmo com o desenho virado em relação ao da aula."
+          }
+        ]
+      },
+      {
+        "parts": [1],
+        "question": "Num poço antigo, a corda do balde passa por uma roda fixa no alto. O que essa roda facilita?",
+        "board": "Desenho: roda presa no alto, corda passando por cima dela, balde numa ponta e a outra ponta solta.",
+        "figure": null,
+        "options": [
+          {
+            "text": "O balde fica mais leve",
+            "isCorrect": false,
+            "shows": "Confunde o peso do balde com a força da pessoa. O peso não muda."
+          },
+          {
+            "text": "Dá para puxar para baixo",
+            "isCorrect": true,
+            "shows": "Entende que uma máquina simples também pode mudar só a direção da força."
+          },
+          {
+            "text": "O balde sobe sem força",
+            "isCorrect": false,
+            "shows": "Acha que a máquina faz o trabalho sozinha."
+          }
+        ]
+      },
+      {
+        "parts": [2],
+        "question": "João inventou a rampa 1 para subir um carrinho e depois testou a rampa 2. O que muda na rampa 2?",
+        "board": "Mesma altura: 1 m\nRampa 1: 2 m de comprimento\nRampa 2: 4 m de comprimento",
+        "figure": null,
+        "options": [
+          {
+            "text": "Menos força, carrinho mais leve",
+            "isCorrect": false,
+            "shows": "Percebe a força menor, mas acha que o peso do carrinho diminuiu."
+          },
+          {
+            "text": "Mesma força, caminho maior",
+            "isCorrect": false,
+            "shows": "Acha que só a altura decide a força e ignora a inclinação."
+          },
+          {
+            "text": "Mais força, caminho maior",
+            "isCorrect": false,
+            "shows": "Acha que andar mais exige empurrar com mais força."
+          },
+          {
+            "text": "Menos força, caminho maior",
+            "isCorrect": true,
+            "shows": "Entende a troca: a força diminui, mas o caminho aumenta."
+          }
+        ]
+      }
+    ],
+    "worksheet": {
+      "title": "Menos força: que máquina ajuda?",
+      "exercises": [
+        {
+          "parts": [1],
+          "text": "Uma máquina simples muda o tamanho ou a direção da força. Marque a máquina usada em cada tarefa de outras épocas.",
+          "items": [
+            {
+              "text": "Marinheiros passavam a corda por uma roda no alto do mastro para subir a vela.",
+              "options": ["Alavanca", "Rampa", "Roldana"]
+            },
+            {
+              "text": "Trabalhadores do porto rolavam barris por uma tábua inclinada até o navio.",
+              "options": ["Alavanca", "Rampa", "Roldana"]
+            },
+            {
+              "text": "Agricultores apoiavam uma vara numa pedra para soltar um tronco do chão.",
+              "options": ["Alavanca", "Rampa", "Roldana"]
+            }
+          ],
+          "figure": null,
+          "room": "none",
+          "answer": "a) Roldana. b) Rampa. c) Alavanca.",
+          "watch": "Quem marca alavanca no item b pode ter olhado só para a tábua, sem ver que ela serve de caminho inclinado."
+        },
+        {
+          "parts": [1],
+          "text": "Pedro escreveu: “Com a alavanca, os pedreiros antigos deixavam a pedra mais leve.” Há um erro nessa frase. Escreva a frase de novo, sem o erro.",
+          "items": [],
+          "figure": null,
+          "room": "lines",
+          "answer": "Exemplo: “Com a alavanca, os pedreiros antigos levantavam a pedra fazendo menos força.” Toda resposta certa deixa o peso da pedra igual e diz que a força da pessoa diminui.",
+          "watch": "Quem troca só “leve” por outra palavra parecida ainda pode achar que a máquina muda o peso."
+        },
+        {
+          "parts": [2],
+          "text": "Proponha uma solução sem motor para cada tarefa. Escreva a máquina simples e, em poucas palavras, como ela ajuda.",
+          "items": [
+            {
+              "text": "Passar uma bicicleta por três degraus. Máquina: ____ Como ajuda: ____",
+              "options": []
+            },
+            {
+              "text": "Erguer um pouco um tronco para soltar uma bola presa. Máquina: ____ Como ajuda: ____",
+              "options": []
+            }
+          ],
+          "figure": null,
+          "room": "none",
+          "answer": "Exemplos: a) Rampa; a bicicleta sobe aos poucos, com menos força. b) Alavanca; com o apoio perto do tronco, a mão faz menos força. Aceite outra máquina se a explicação mostrar como ela muda o tamanho ou a direção da força.",
+          "watch": "Quem escreve só o nome da máquina ainda não mostrou como ela ajuda."
+        },
+        {
+          "parts": [2],
+          "text": "Lucas desenhou três rampas para subir o mesmo carrinho até a mesma altura. As rodinhas giram bem em todas. Compare as rampas e complete.",
+          "items": [
+            {
+              "text": "Da que pede menos força para a que pede mais: ____, ____, ____",
+              "options": []
+            },
+            {
+              "text": "Na rampa que pede menos força, o carrinho anda um caminho ____ do que nas outras.",
+              "options": []
+            }
+          ],
+          "figure": {
+            "kind": "grid",
+            "columns": 14,
+            "rows": 4,
+            "lines": [
+              { "from": { "column": 0, "row": 3 }, "to": { "column": 4, "row": 1 }, "label": null },
+              { "from": { "column": 4, "row": 1 }, "to": { "column": 4, "row": 3 }, "label": null },
+              { "from": { "column": 0, "row": 3 }, "to": { "column": 4, "row": 3 }, "label": null },
+              { "from": { "column": 5, "row": 3 }, "to": { "column": 7, "row": 1 }, "label": null },
+              { "from": { "column": 7, "row": 1 }, "to": { "column": 7, "row": 3 }, "label": null },
+              { "from": { "column": 5, "row": 3 }, "to": { "column": 7, "row": 3 }, "label": null },
+              {
+                "from": { "column": 8, "row": 3 },
+                "to": { "column": 14, "row": 1 },
+                "label": null
+              },
+              {
+                "from": { "column": 14, "row": 1 },
+                "to": { "column": 14, "row": 3 },
+                "label": null
+              },
+              { "from": { "column": 8, "row": 3 }, "to": { "column": 14, "row": 3 }, "label": null }
+            ],
+            "marks": [
+              { "column": 2, "row": 3, "text": "1", "look": null },
+              { "column": 6, "row": 3, "text": "2", "look": null },
+              { "column": 11, "row": 3, "text": "3", "look": null }
+            ]
+          },
+          "room": "none",
+          "answer": "a) 3, 1, 2. As três têm a mesma altura, e a mais longa é a menos inclinada. b) Maior (ou mais longo).",
+          "watch": "A ordem 2, 1, 3 mostra que o estudante ligou caminho curto a pouca força."
+        },
+        {
+          "parts": [2],
+          "text": "Um cesto cheio de bolas está no chão da quadra. Ele precisa chegar a um depósito com a porta a 1 m de altura. Desenhe uma invenção sem motor e mostre o peso, a máquina, a mão e o que muda na força.",
+          "items": [],
+          "figure": null,
+          "room": "box",
+          "answer": "Exemplo: uma rampa longa do chão até a porta, com o cesto sobre um carrinho. Uma seta sai da mão e segue a rampa até o cesto. Ao lado: “menos força, caminho maior”. Outro exemplo: uma roldana presa acima da porta, com o cesto numa ponta da corda e a mão puxando a outra para baixo. Ao lado: “muda a direção da força”. Todo desenho certo leva o cesto até a porta, usa uma máquina simples, mostra onde a mão age e diz o que muda na força.",
+          "watch": "Uma roldana fixa com a legenda “menos força” mostra confusão entre mudar a direção e mudar o tamanho da força."
+        },
+        {
+          "parts": [1],
+          "text": "Crie um problema para um colega sobre uma tarefa de outra época: descarregar um navio, erguer um sino ou tirar uma pedra do caminho. Conte que máquina simples as pessoas usavam e faça uma pergunta sobre a força ou o caminho. Escreva também a resposta.",
+          "items": [],
+          "figure": null,
+          "room": "lines",
+          "answer": "Exemplo: “Uma pedra fechava um caminho antigo. Duas pessoas usaram uma vara e um apoio para movê-la. O apoio devia ficar perto da pedra ou perto das mãos, para fazer menos força?” Resposta: perto da pedra; em troca, as mãos andam mais do que a pedra. Todo problema certo tem uma tarefa antiga, uma máquina simples que serve para ela, uma pergunta que dá para responder e a resposta correta.",
+          "watch": "Uma pergunta como “que máquina era?”, com o nome já no texto, mostra que falta perguntar sobre a força ou o caminho."
+        }
+      ]
+    }
+  }
+}

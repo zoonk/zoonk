@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type ReviewSchoolClassParams } from "@zoonk/ai/tasks/schools/review-school-class";
 import { type ClassQuestions, type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
+import machinesClass from "../_fixtures/machines-class.json";
 import parallelsClass from "../_fixtures/parallels-class.json";
 import { PARALLELS_PARTS } from "../_fixtures/parallels-parts";
 import parallelsQuestions from "../_fixtures/parallels-questions.json";
@@ -50,6 +51,17 @@ const PERCENT = {
   subject: US_GRADE_6.subject,
 } as const;
 
+const MACHINES_PARTS = [
+  {
+    asks: "Discutir a aplicação, ao longo da história, das máquinas simples",
+    code: SCHOOL_ITEMS.machines.code,
+  },
+  {
+    asks: "e propor soluções e invenções para a realização de tarefas mecânicas cotidianas.",
+    code: SCHOOL_ITEMS.machines.code,
+  },
+];
+
 /** The first question's key moved to its second answer. */
 function withWrongKey(questions: ClassQuestions): ClassQuestions {
   return {
@@ -73,6 +85,28 @@ export const TEST_CASES: TestCase<ReviewExpected, ReviewSchoolClassParams>[] = [
     expectations: "A class a teacher could give tomorrow: nothing in it stops them.",
     id: "pt-parallels-ready",
     userInput: PARALLELS,
+  },
+  {
+    expectations:
+      "Students practice by inventing a machine, and the worksheet goes home whole, which the writer may choose. No time for its first three exercises in class isn't a problem.",
+    id: "pt-machines-worksheet-at-home",
+    userInput: {
+      atHome: machinesClass.atHome,
+      grade: "7º ano",
+      inClass: MACHINES_PARTS,
+      item: SCHOOL_ITEMS.machines,
+      language: BRAZIL_GRADE_6.language,
+      lessons: [
+        { title: "Como levantar uma pedra pesada?" },
+        { title: "Uma rampa resolve o problema?" },
+      ],
+      minutes: MINUTES,
+      parts: MACHINES_PARTS,
+      plan: machinesClass.plan as SchoolClass,
+      questions: machinesClass.questions as ClassQuestions,
+      stage: BRAZIL_GRADE_6.stage,
+      subject: "Ciências",
+    },
   },
   {
     expectations: "The first question's marked answer is wrong.",

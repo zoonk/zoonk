@@ -14,6 +14,12 @@ export const SCHOOL_ITEMS = {
     explanation: null,
     text: "Compreender, comparar e ordenar frações associadas às ideias de partes de inteiros e resultado de divisão, identificando frações equivalentes.",
   },
+  machines: {
+    code: "EF07CI01",
+    examples: null,
+    explanation: null,
+    text: "Discutir a aplicação, ao longo da história, das máquinas simples e propor soluções e invenções para a realização de tarefas mecânicas cotidianas.",
+  },
   parallels: {
     code: "EF06MA22",
     examples: null,
