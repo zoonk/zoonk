@@ -9,16 +9,18 @@ import { pickKey, shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { XIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useId } from "react";
+import { PracticeWorkContext, usePracticeState } from "../../activities/_utils/use-practice-state";
 import { NotQuite } from "../../components/not-quite";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { SmallDrawing } from "../../drawings/small-drawing";
 import { usePlayerInteractionState } from "../../player-context";
 import { type DrawnBoardStep } from "../_utils/drawn-steps";
-import { useLessonPlayerConfig } from "../lesson-player-context";
+import { exerciseDraft } from "../_utils/lesson-place";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps } from "../steps/lesson-step-view-props";
 import { useCheckWhenAnswered } from "../use-check-when-answered";
-import { type BoardProgress, tapEnding } from "./drawn-board-state";
+import { type BoardProgress, boardProgressSchema, tapEnding } from "./drawn-board-state";
 import { DrawnFigure } from "./drawn-figure";
 import { DrawnIcon } from "./drawn-icon";
 import { DrawnTask } from "./drawn-task";
@@ -52,6 +54,8 @@ function getRowSize(endings: number): RowSize {
 
   return endings === 3 ? ROWS.three : ROWS.many;
 }
+
+const NOTHING_TAPPED: BoardProgress = { firstTaps: {}, landed: 0, tried: [] };
 
 type Situation = { groupId: string; icon: string; id: string; text: string };
 
@@ -120,7 +124,7 @@ function EndingRow({
       aria-disabled={!isOpen || isTried || undefined}
       aria-keyshortcuts={isOpen ? shortcutKeys("pick", index) : undefined}
       className={cn(
-        "bg-background press focus-visible:outline-ring/50 flex w-full min-w-0 items-center gap-3 rounded-xl p-2 text-start outline-none focus-visible:outline-3 focus-visible:outline-solid",
+        "bg-background press focus-visible:outline-ring/50 flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl p-2 text-start outline-none focus-visible:outline-3 focus-visible:outline-solid",
         ANSWER_TONE[getTone({ hasLanded: landed.length > 0, isTried })],
         size.row,
         arrives && why && "animate-dip",
@@ -132,7 +136,7 @@ function EndingRow({
       {!why && (
         <span
           className={cn(
-            "flex shrink-0 items-center justify-center overflow-hidden",
+            "flex max-w-full shrink-0 items-center justify-center overflow-hidden",
             size.picture,
             isTried && "opacity-40",
           )}
@@ -141,7 +145,7 @@ function EndingRow({
         </span>
       )}
 
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+      <span className="flex min-w-20 flex-1 flex-col items-start gap-1.5">
         <span className="flex w-full items-start justify-between gap-2">
           <span className="text-base leading-tight font-semibold text-balance">
             <LessonRichText text={label} />
@@ -181,7 +185,7 @@ function SituationCard({ situation: { icon, text } }: { situation: Situation }) 
  * The lesson's own endings, drawn small, and one new situation at a time to put on one of them. A
  * wrong tap says why and they tap again, so it ends with every situation in its place.
  */
-export function DrawnBoardView({
+function DrawnBoard({
   answer,
   isLocked,
   onAnswer,
@@ -199,7 +203,7 @@ export function DrawnBoardView({
   const { endings } = fields.drawn;
   const situations = getSituations(fields);
 
-  const [made, setMade] = useState<BoardProgress>({ firstTaps: {}, landed: 0, tried: [] });
+  const [made, setMade] = usePracticeState("board", boardProgressSchema, NOTHING_TAPPED);
   const progress = answer ? { ...made, landed: situations.length, tried: [] } : made;
 
   const { landed, tried } = progress;
@@ -274,9 +278,31 @@ export function DrawnBoardView({
 
           <p aria-live="polite" className="sr-only">
             {missed && asked?.why}
+            {!missed && landed > 0 && asked && (
+              <>
+                <LessonRichText text={ask} /> <LessonRichText text={asked.text} />
+              </>
+            )}
           </p>
         </div>
       </DrawnFigure>
     </InteractiveStepLayout>
+  );
+}
+
+/** Keeps what was tapped with the learner's place, so leaving halfway neither clears a miss nor starts it over. */
+export function DrawnBoardView(props: LessonStepViewProps<DrawnBoardStep>) {
+  const { actions, state } = useLessonPlayer();
+  const { id } = props.step;
+
+  return (
+    <PracticeWorkContext
+      value={{
+        edit: (key, value) => actions.editPractice?.(id, key, value),
+        work: exerciseDraft(state, id)?.work,
+      }}
+    >
+      <DrawnBoard {...props} />
+    </PracticeWorkContext>
   );
 }
