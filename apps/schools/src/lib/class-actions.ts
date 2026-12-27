@@ -11,6 +11,7 @@ import {
   setSubjectHours,
 } from "@zoonk/core/schools/classes/change-class";
 import { makeClass } from "@zoonk/core/schools/classes/make-class";
+import { addNamedSubject } from "@zoonk/core/schools/classes/own-subjects";
 import { setClassTeacher, setSubjectTeacher } from "@zoonk/core/schools/classes/teachers";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
@@ -33,6 +34,12 @@ export async function addStudentsAction(sent: Unchecked<z.input<typeof addStuden
 
 export async function addSubjectAction(sent: Unchecked<z.input<typeof addClassSubject.input>>) {
   return runChange(addClassSubject, sent);
+}
+
+export async function addNamedSubjectAction(
+  sent: Unchecked<z.input<typeof addNamedSubject.input>>,
+) {
+  return runChange(addNamedSubject, sent);
 }
 
 export async function removeSubjectAction(classSubjectId: Unchecked<string>) {

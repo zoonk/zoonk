@@ -276,7 +276,7 @@ private fun Notes(
         if (read.notes.isNotEmpty()) DayRows(read.notes) { NoteRow(it, read) }
     }
     if (isWriting) {
-        QuickNote(page.personId, page.name, read.kinds, model, onClose = {
+        QuickNote(page.personId, page.name, read.kinds, read.hasFamilies, model, onClose = {
             isWriting = false
             model.open()
         })

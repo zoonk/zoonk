@@ -1,10 +1,11 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { addWriting } from "./read-points";
 import { askedTownSchema, readTown } from "./read-town";
-import { nameTown, partSchema, toPart } from "./town-parts";
+import { nameTown, partSchema, toPart, toParts } from "./town-parts";
 import { EVERY_DAY } from "./town-source";
 
 const nameSchema = z.object({ key: z.string(), name: localizedSchema });
@@ -28,16 +29,42 @@ const townSchema = z.object({
 
 export type TownResults = z.output<typeof townSchema>;
 
-/** A town's schools in one picture, by grade and subject. */
+type Town = Awaited<ReturnType<typeof readTown>>;
+
+/** The grades and subjects this school has, and nothing of another's. */
+const keepSchool = ({ counted, points, ...town }: Town, insideId: string): Town => ({
+  ...town,
+  counted: counted.filter(({ schoolId }) => schoolId === insideId),
+  points: points.filter(({ schoolId }) => schoolId === insideId),
+});
+
+/** One school's number is left out where the town's own would give a smaller school away. */
+function readOne({
+  insideId,
+  rows,
+  square: { gradeKey, subjectKey },
+}: {
+  insideId: string;
+  rows: Town["counted"];
+  square: Town["counted"][number];
+}) {
+  const alike = rows.filter((row) => row.gradeKey === gradeKey && row.subjectKey === subjectKey);
+  return toParts(alike).get(insideId) ?? { change: null, share: null };
+}
+
+/** A town's schools in one picture, by grade and subject, or one of them by itself. */
 export const seeTownResults = defineSchoolList({
   area: "results",
   complete: async (seen) => ({ ...seen, subjects: await nameCourses(seen.subjects) }),
   from: ({ schoolId }) => ({ town: schoolId }),
-  input: askedTownSchema,
+  input: askedTownSchema.extend({
+    insideId: uuidSchema().nullable().default(null).describe("One of the town's schools"),
+  }),
   name: "seeTownResults",
   output: townSchema,
-  run: async (reading, asked) => {
-    const read = await readTown(reading, { ...asked, isClose: false, square: null });
+  run: async (reading, { insideId, ...asked }) => {
+    const town = await readTown(reading, { ...asked, isClose: false, square: null });
+    const read = insideId ? keepSchool(town, insideId) : town;
 
     const { squares, writing } = addWriting(
       [
@@ -49,7 +76,9 @@ export const seeTownResults = defineSchoolList({
         first
           ? [
               {
-                ...toPart([first, ...rest]),
+                ...(insideId
+                  ? readOne({ insideId, rows: town.counted, square: first })
+                  : toPart([first, ...rest])),
                 gradeKey: first.gradeKey,
                 isWriting: false,
                 subjectKey: first.subjectKey,
@@ -57,7 +86,8 @@ export const seeTownResults = defineSchoolList({
             ]
           : [],
       ),
-      read.points,
+      town.points,
+      insideId,
     );
 
     return {

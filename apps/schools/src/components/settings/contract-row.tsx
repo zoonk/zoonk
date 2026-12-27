@@ -8,6 +8,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { FileTextIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { Need } from "../app/need";
 import { getPlanName } from "./plan-words";
 
 /** The plan it has. What the other one adds is on its page. */
@@ -18,7 +19,8 @@ export async function ContractRow({ schoolId }: { schoolId: string }) {
     return null;
   }
 
-  const { ends, plan } = answer.data;
+  const { contract, ends, plan } = answer.data;
+  const isLate = contract?.payments.some(({ state }) => state === "late");
   const name = await getPlanName(plan);
 
   return (
@@ -29,6 +31,14 @@ export async function ContractRow({ schoolId }: { schoolId: string }) {
       <ListRowContent>
         <ListRowTitle>{t("Plan and billing")}</ListRowTitle>
         <ListRowDescription>{ends ? t("Your plan ended") : name}</ListRowDescription>
+        {isLate && (
+          <Need>
+            {t({
+              description: "A payment whose day passed and that hasn't come.",
+              message: "Overdue",
+            })}
+          </Need>
+        )}
       </ListRowContent>
     </ListRowLink>
   );

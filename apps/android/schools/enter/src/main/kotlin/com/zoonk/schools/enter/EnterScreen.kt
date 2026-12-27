@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,9 +61,11 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FindClassOutput
 import com.zoonk.schools.data.FamilyProof
+import com.zoonk.schools.data.StudentsSchool
 import com.zoonk.schools.ui.CodeEntry
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.ProblemLine
+import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.StepPage
 import com.zoonk.schools.ui.cursorHere
@@ -126,6 +129,18 @@ fun EnterScreen(
 
         is EnterStep.Card -> {
             CardStep(model, leave)
+        }
+
+        EnterStep.StudentAddress -> {
+            StudentAddressStep(model, leave)
+        }
+
+        is EnterStep.StudentCode -> {
+            StudentCodeStep(model, step, leave)
+        }
+
+        is EnterStep.PickSchool -> {
+            PickSchoolStep(model, step.schools, leave)
         }
 
         EnterStep.Device -> {
@@ -222,37 +237,77 @@ private fun FamilyAddressStep(
         } else {
             codeProblem(model.problem)
         }
-    StepPage(
+    AddressStep(
         title = title,
+        field = model.address,
+        label = stringResource(if (takesPhones) R.string.school_enter_address else ZoonkR.string.account_email),
+        fills = if (takesPhones) ContentType.EmailAddress + ContentType.PhoneNumber else ContentType.EmailAddress,
+        problem = problem,
+        isBusy = model.isBusy,
+        onSend = model::sendCodeToAddress,
         onBack = onBack,
-        bar = {
-            TaskActions { main ->
-                Button(
-                    onClick = model::sendCodeToAddress,
-                    modifier = main,
-                    enabled = model.address.text.isNotBlank(),
-                    busy = model.isBusy,
-                ) { Text(stringResource(R.string.school_enter_send_code)) }
-            }
+    )
+}
+
+/** An older student's own email. Whether a school has it is never said. */
+@Composable
+private fun StudentAddressStep(
+    model: EnterViewModel,
+    onBack: (() -> Unit)?,
+) = AddressStep(
+    title = stringResource(R.string.school_enter_student_email_title),
+    field = model.studentEmail,
+    label = stringResource(ZoonkR.string.account_email),
+    fills = ContentType.EmailAddress,
+    problem =
+        if (model.problem == EnterProblem.Unreadable) {
+            stringResource(R.string.school_enter_email_unreadable)
+        } else {
+            codeProblem(model.problem)
         },
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(
-                state = model.address,
-                modifier =
-                    Modifier.fillMaxWidth().cursorHere().semantics {
-                        contentType = if (takesPhones) ContentType.EmailAddress + ContentType.PhoneNumber else ContentType.EmailAddress
-                        if (problem != null) error(problem)
-                    },
-                label = stringResource(if (takesPhones) R.string.school_enter_address else ZoonkR.string.account_email),
-                isError = problem != null,
-                lineLimits = TextFieldLineLimits.SingleLine,
-                readOnly = model.isBusy,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Go),
-                onKeyboardAction = { model.sendCodeToAddress() },
-            )
-            problem?.let { ProblemLine(it) }
+    isBusy = model.isBusy,
+    onSend = model::sendStudentCode,
+    onBack = onBack,
+)
+
+/** What a school wrote for somebody, and a code sent there. */
+@Composable
+private fun AddressStep(
+    title: String,
+    field: TextFieldState,
+    label: String,
+    fills: ContentType,
+    problem: String?,
+    isBusy: Boolean,
+    onSend: () -> Unit,
+    onBack: (() -> Unit)?,
+) = StepPage(
+    title = title,
+    onBack = onBack,
+    bar = {
+        TaskActions { main ->
+            Button(onClick = onSend, modifier = main, enabled = field.text.isNotBlank(), busy = isBusy) {
+                Text(stringResource(R.string.school_enter_send_code))
+            }
         }
+    },
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            state = field,
+            modifier =
+                Modifier.fillMaxWidth().cursorHere().semantics {
+                    contentType = fills
+                    if (problem != null) error(problem)
+                },
+            label = label,
+            isError = problem != null,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            readOnly = isBusy,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Go),
+            onKeyboardAction = { onSend() },
+        )
+        problem?.let { ProblemLine(it) }
     }
 }
 
@@ -290,6 +345,8 @@ private fun ClassCodeStep(
         CodeOf(model, CodeKind.Letters, stringResource(R.string.school_enter_class_code), problem, model::findClass)
         Ways {
             WayRow(R.drawable.ic_qr_code_scanner, stringResource(R.string.school_enter_use_card)) { model.go(EnterStep.Camera) }
+            ListDivider()
+            WayRow(ZoonkR.drawable.ic_mail, stringResource(R.string.school_enter_use_email)) { model.go(EnterStep.StudentAddress) }
             ListDivider()
             WayRow(ZoonkR.drawable.ic_login, stringResource(R.string.school_enter_not_student)) { model.go(EnterStep.Email) }
         }
@@ -488,22 +545,11 @@ private fun FamilyStep(
         }
 
         sentTo != null && problem != EnterProblem.Gone && problem != EnterProblem.TooMany -> {
-            val isTyped = step.proof is FamilyProof.Address
-            StepPage(
-                title =
-                    if (isTyped) {
-                        stringResource(R.string.school_enter_code_title)
-                    } else {
-                        stringResource(R.string.school_enter_code_sent, sentTo)
-                    },
-                onBack = onBack,
-            ) {
-                if (isTyped) {
-                    Text(stringResource(R.string.school_enter_code_if_known, sentTo), style = MaterialTheme.typography.bodyLarge)
-                }
-                CodeOf(model, CodeKind.Digits, stringResource(R.string.school_enter_code), codeProblem(problem), model::checkFamilyCode)
-                TextButton(onClick = model::sendFamilyCode, enabled = !model.isBusy, edge = ButtonEdge.Start) {
-                    Text(stringResource(R.string.school_enter_send_new_code))
+            if (step.proof is FamilyProof.Address) {
+                TypedCodeStep(model, sentTo, onBack, model::checkFamilyCode, model::sendFamilyCode)
+            } else {
+                StepPage(title = stringResource(R.string.school_enter_code_sent, sentTo), onBack = onBack) {
+                    CodeWithAnother(model, model::checkFamilyCode, model::sendFamilyCode)
                 }
             }
         }
@@ -538,6 +584,83 @@ private fun FamilyStep(
                         }
                     },
             ) { codeProblem(problem)?.let { ProblemLine(it) } }
+        }
+    }
+}
+
+/** The code sent to an address somebody typed, which is never said to be anybody's. */
+@Composable
+private fun TypedCodeStep(
+    model: EnterViewModel,
+    address: String,
+    onBack: (() -> Unit)?,
+    onTyped: (String) -> Unit,
+    onAgain: () -> Unit,
+) = StepPage(title = stringResource(R.string.school_enter_code_title), onBack = onBack) {
+    Text(stringResource(R.string.school_enter_code_if_known, address), style = MaterialTheme.typography.bodyLarge)
+    CodeWithAnother(model, onTyped, onAgain)
+}
+
+@Composable
+private fun CodeWithAnother(
+    model: EnterViewModel,
+    onTyped: (String) -> Unit,
+    onAgain: () -> Unit,
+) {
+    CodeOf(model, CodeKind.Digits, stringResource(R.string.school_enter_code), codeProblem(model.problem), onTyped)
+    TextButton(onClick = onAgain, enabled = !model.isBusy, edge = ButtonEdge.Start) {
+        Text(stringResource(R.string.school_enter_send_new_code))
+    }
+}
+
+@Composable
+private fun StudentCodeStep(
+    model: EnterViewModel,
+    step: EnterStep.StudentCode,
+    onBack: (() -> Unit)?,
+) {
+    val problem = model.problem
+    if (problem != EnterProblem.Gone && problem != EnterProblem.TooMany) {
+        TypedCodeStep(model, step.email.address, onBack, model::checkStudentCode, model::sendStudentCodeAgain)
+        return
+    }
+    StepPage(
+        title = stringResource(R.string.school_enter_code_title),
+        onBack = onBack,
+        bar =
+            if (problem == EnterProblem.TooMany) {
+                null
+            } else {
+                {
+                    TaskActions { main ->
+                        Button(onClick = model::sendStudentCodeAgain, modifier = main, busy = model.isBusy) {
+                            Text(stringResource(R.string.school_enter_send_code))
+                        }
+                    }
+                }
+            },
+    ) { codeProblem(problem)?.let { ProblemLine(it) } }
+}
+
+/** For somebody who studies at more than one, once their code was right. */
+@Composable
+private fun PickSchoolStep(
+    model: EnterViewModel,
+    schools: List<StudentsSchool>,
+    onBack: (() -> Unit)?,
+) {
+    StepPage(title = stringResource(R.string.school_enter_pick_school), onBack = onBack) {
+        model.problem?.let { ProblemLine(stringResource(R.string.school_enter_failed)) }
+        Ways {
+            schools.forEachIndexed { at, one ->
+                if (at > 0) ListDivider()
+                ListRow(
+                    headline = { Text(one.name) },
+                    onClick = { model.pickSchool(one.id) },
+                    enabled = !model.isBusy,
+                    leading = { SchoolCrest(ShownSchool(one.name, one.color, one.crestUrl)) },
+                )
+            }
         }
     }
 }

@@ -20,6 +20,8 @@ import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.data.NewSession
 import com.zoonk.schools.data.SchoolSessionState
 import com.zoonk.schools.data.SchoolSessions
+import com.zoonk.schools.data.StudentAnswer
+import com.zoonk.schools.data.StudentEmail
 import com.zoonk.schools.data.WaysIn
 import com.zoonk.schools.data.isTooManyTries
 import com.zoonk.schools.data.nameInRefusal
@@ -50,6 +52,9 @@ class EnterViewModel(
     /** The phone or email a family's school has. */
     val address = handle.saveable(key = "address", saver = TextFieldState.Saver) { TextFieldState() }
 
+    /** What an older student's school has for them. Never a grown-up's box, whose email is another account's. */
+    val studentEmail = handle.saveable(key = "studentEmail", saver = TextFieldState.Saver) { TextFieldState() }
+
     /** Until the school's side says a phone can get a code, a family is asked for their email alone. */
     var takesPhones by handle.saveable { mutableStateOf(false) }
         private set
@@ -74,6 +79,9 @@ class EnterViewModel(
 
     /** What a child tapped or typed, or the card they showed, held in memory while they say whose device it is. */
     private var given: ((isShared: Boolean?) -> Unit)? = null
+
+    /** The same for a right code that opens more than one school. */
+    private var picking: ((schoolId: String) -> Unit)? = null
     private var asking: Job? = null
 
     /** Everybody a student's session would end on this phone, by name. */
@@ -131,6 +139,7 @@ class EnterViewModel(
         code.clearText()
         tapped.clear()
         if (next !is EnterStep.Device) given = null
+        if (next !is EnterStep.PickSchool) picking = null
         step = next
         if (next.needsClasses && classes == null) loadClasses()
         sendCard()
@@ -146,6 +155,8 @@ class EnterViewModel(
                 EnterStep.Number -> if (known.isEmpty()) EnterStep.ClassCode else null
                 is EnterStep.Pictures, is EnterStep.CardCode -> EnterStep.Number
                 EnterStep.Camera, is EnterStep.Card -> studentStart
+                EnterStep.StudentAddress -> EnterStep.ClassCode
+                is EnterStep.StudentCode, is EnterStep.PickSchool -> EnterStep.StudentAddress
                 EnterStep.Device -> studentStart
                 is EnterStep.AskTeacher -> if (now.schoolLeft) EnterStep.ClassCode else studentStart
                 EnterStep.FamilyAddress -> EnterStep.Email
@@ -318,6 +329,67 @@ class EnterViewModel(
         }
         given = attempt
         attempt(null)
+    }
+
+    /** The answer is the same for an email no school has, so the next step says "if". */
+    fun sendStudentCode() {
+        val typed = studentEmail.text.toString().trim()
+        if (typed.isEmpty()) return
+        ask {
+            val email = StudentEmail(typed)
+            waysIn.studentCode(email)
+            go(EnterStep.StudentCode(email))
+        }
+    }
+
+    fun sendStudentCodeAgain() {
+        val now = step as? EnterStep.StudentCode ?: return
+        ask { waysIn.studentCode(now.email) }
+    }
+
+    fun checkStudentCode(typed: String) {
+        val now = step as? EnterStep.StudentCode ?: return
+        code.clearText()
+        // A tablet classes share doesn't ask whose it is.
+        passStudent(now.email, typed, isShared = true.takeIf { known.isNotEmpty() }, schoolId = null)
+    }
+
+    /** The app was reclaimed since the code was right, so it's asked for again. */
+    fun pickSchool(id: String) {
+        picking?.invoke(id) ?: go(EnterStep.StudentAddress)
+    }
+
+    /** Each question a right code leads to sends that same code again with its answer. */
+    private fun passStudent(
+        email: StudentEmail,
+        typed: String,
+        isShared: Boolean?,
+        schoolId: String?,
+    ) {
+        ask(
+            onRefused = {
+                val isAsked = it.reason == "askDevice"
+                if (isAsked) {
+                    given = { shared -> passStudent(email, typed, shared, schoolId) }
+                    step = EnterStep.Device
+                } else if (step !is EnterStep.StudentCode && it.problem() == EnterProblem.Gone) {
+                    go(EnterStep.StudentCode(email))
+                }
+                isAsked
+            },
+        ) {
+            when (val answer = waysIn.student(email, typed, isShared, schoolId)) {
+                is StudentAnswer.In -> {
+                    sessions.open(answer.session)
+                    onEntered()
+                }
+
+                is StudentAnswer.PickSchool -> {
+                    picking = { picked -> passStudent(email, typed, isShared, picked) }
+                    step = EnterStep.PickSchool(email, answer.schools)
+                }
+            }
+        }
     }
 
     // A family.

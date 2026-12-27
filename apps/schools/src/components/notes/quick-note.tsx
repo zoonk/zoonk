@@ -24,10 +24,12 @@ import { useNoteKindName } from "./note-kind-name";
 const MAX_WORDS = 1000;
 
 function NoteForm({
+  hasFamilies,
   kinds,
   onSaved,
   personId,
 }: {
+  hasFamilies: boolean;
   kinds: readonly NoteKind[];
   onSaved: () => void;
   personId: string;
@@ -106,30 +108,33 @@ function NoteForm({
           placeholder={t("Say more")}
           value={words}
         />
-        <Choices label={t("Who can read it")}>
-          <Toggle
-            onPressedChange={() => setFamilySees(false)}
-            pressed={!familySees}
-            size="lg"
-            variant="outline"
-          >
-            {t({
-              description: "Who can read a note about a student: only the people who teach them.",
-              message: "Their teachers",
-            })}
-          </Toggle>
-          <Toggle
-            onPressedChange={() => setFamilySees(true)}
-            pressed={familySees}
-            size="lg"
-            variant="outline"
-          >
-            {t({
-              description: "Who can read a note about a student: their teachers and their family.",
-              message: "Their family too",
-            })}
-          </Toggle>
-        </Choices>
+        {hasFamilies && (
+          <Choices label={t("Who can read it")}>
+            <Toggle
+              onPressedChange={() => setFamilySees(false)}
+              pressed={!familySees}
+              size="lg"
+              variant="outline"
+            >
+              {t({
+                description: "Who can read a note about a student: only the people who teach them.",
+                message: "Their teachers",
+              })}
+            </Toggle>
+            <Toggle
+              onPressedChange={() => setFamilySees(true)}
+              pressed={familySees}
+              size="lg"
+              variant="outline"
+            >
+              {t({
+                description:
+                  "Who can read a note about a student: their teachers and their family.",
+                message: "Their family too",
+              })}
+            </Toggle>
+          </Choices>
+        )}
       </DrawerContent>
       <DrawerFooter
         note={
@@ -155,10 +160,13 @@ type Person = { id: string; name: string };
 
 /** Something that just happened, in two taps from a student's face. */
 export function QuickNote({
+  hasFamilies,
   kinds,
   onClose,
   person,
 }: {
+  /** Whether a family could read it, which is asked only then. */
+  hasFamilies: boolean;
   kinds: readonly NoteKind[];
   onClose: () => void;
   /** Whom it's about. Null while it's closed. */
@@ -172,7 +180,13 @@ export function QuickNote({
             <SheetHeader>
               <DrawerTitle>{person.name}</DrawerTitle>
             </SheetHeader>
-            <NoteForm key={person.id} kinds={kinds} onSaved={onClose} personId={person.id} />
+            <NoteForm
+              hasFamilies={hasFamilies}
+              key={person.id}
+              kinds={kinds}
+              onSaved={onClose}
+              personId={person.id}
+            />
           </>
         )}
       </DrawerPopup>

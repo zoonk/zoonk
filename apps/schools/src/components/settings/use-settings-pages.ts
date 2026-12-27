@@ -61,11 +61,12 @@ export function useSettingsPages({
       icon: HeartHandshakeIcon,
       label: t("Who students can ask for"),
     },
-    isTheirs && {
-      href: "/settings/messages",
-      icon: MessageCircleIcon,
-      label: t("Messages to families"),
-    },
+    isTheirs &&
+      areas.messages && {
+        href: "/settings/messages",
+        icon: MessageCircleIcon,
+        label: t("Messages to families"),
+      },
     isTheirs && {
       href: "/settings/notes",
       icon: NotebookPenIcon,

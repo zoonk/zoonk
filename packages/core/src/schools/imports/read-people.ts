@@ -4,6 +4,7 @@ import { type TableRow } from "./find-tables";
 import { HEADING_WORDS, type HeadingMeaning } from "./heading-words";
 import {
   type ListAdult,
+  type ListContact,
   type ListStaff,
   type ListStudent,
   type RowDoubt,
@@ -17,6 +18,7 @@ import {
   readNameCells,
   toReader,
 } from "./read-cells";
+import { readEmails } from "./read-contacts";
 import { type DayOrder, findDayOrder, readBirthDate } from "./read-dates";
 import { LINE_MARK, type PersonName } from "./read-person-name";
 import { hasLostLetter } from "./repair-text";
@@ -31,11 +33,16 @@ const FEWEST_ROWS = 5;
 /** A class as the line said it, for the caller to match with the others. */
 export type SaidClass = { gradeText: string; shiftText: string; text: string };
 
+type ReadStudent = Omit<ListStudent, "adults" | "classKeys" | "grades"> & {
+  /** Emails that may be theirs or their family's: the heading only says "Email". */
+  unsaid: string[];
+};
+
 export type ReadRow = {
   adults: { adult: ListAdult; relation: string }[];
   classes: SaidClass[];
   staff: (Omit<ListStaff, "teaches"> & { subjects: string[] }) | null;
-  student: Omit<ListStudent, "adults" | "classKeys" | "grades"> | null;
+  student: ReadStudent | null;
   /** Of the class, as the line says it. It only tells one class from another. */
   teacher: string;
 };
@@ -210,10 +217,20 @@ function readStudentLine(
   { birthDate, name }: { birthDate: string | null; name: PersonName },
 ): { row: ReadRow; unread: string[] } {
   const { context, read } = line;
-  const own = readContactCells({ context, of: "person", read });
+  const own = readContactCells({ context, isNamed: false, of: "person", read });
+  const areTheirs = context.answers.emails === "students";
+
+  const isTheirs = ({ channel }: ListContact) => areTheirs && channel === "email";
+
+  const named = read({ isNamed: true, of: "person", what: "email" }).flatMap((text) =>
+    readEmails(text),
+  );
+
+  const emails = [...named, ...own.contacts.filter((contact) => isTheirs(contact))];
   const parents = readAdults(line);
   const adults = parents.flatMap((entry) => entry.adults);
-  const loose = [...own.contacts, ...parents.flatMap(({ contacts }) => contacts)];
+  const home = own.contacts.filter((contact) => !isTheirs(contact));
+  const loose = [...home, ...parents.flatMap(({ contacts }) => contacts)];
   // A phone in a list of children is their home's.
   const reachable = adults.find(({ adult }) => adult.contacts.length === 0);
   const rollNumber = read({ of: "person", what: "rollNumber" }).join(" ");
@@ -229,9 +246,11 @@ function readStudentLine(
         ...readOwn(line, name),
         birthDate,
         contacts: reachable ? [] : loose,
+        emails: [...new Set(emails.map(({ address }) => address))],
         homeAddress:
           read({ of: "person", what: "address" }).join(", ").slice(0, MAX_HOME_ADDRESS) || null,
         rollNumber: /^\d{1,3}$/u.test(rollNumber) ? Number(rollNumber) : null,
+        unsaid: home.flatMap(({ address, channel }) => (channel === "email" ? [address] : [])),
       },
       teacher: TEACHER_NAMES.flatMap((what) => read({ of: "teacher", what })).join(" "),
     },

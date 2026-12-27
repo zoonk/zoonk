@@ -23,6 +23,7 @@ import { QuickNote } from "../notes/quick-note";
 /** What happened and what was said, newest first. */
 export function StudentNotes({
   canWrite,
+  hasFamilies,
   kinds,
   name,
   notes,
@@ -30,6 +31,7 @@ export function StudentNotes({
   today,
 }: {
   canWrite: boolean;
+  hasFamilies: boolean;
   kinds: readonly NoteKind[];
   name: string;
   notes: readonly PersonNoteView[];
@@ -82,6 +84,7 @@ export function StudentNotes({
         </ListGroup>
       )}
       <QuickNote
+        hasFamilies={hasFamilies}
         kinds={kinds}
         onClose={() => setIsWriting(false)}
         person={isWriting ? { id: personId, name } : null}

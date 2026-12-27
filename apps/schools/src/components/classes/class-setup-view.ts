@@ -16,7 +16,16 @@ export type SubjectView = Omit<SavedSubject, "others" | "teacher"> & {
 
 export type ClassView = Pick<
   SavedSetup,
-  "cycle" | "gradeKeys" | "id" | "name" | "room" | "schoolId" | "shift" | "students" | "takesNames"
+  | "cycle"
+  | "gradeKeys"
+  | "id"
+  | "name"
+  | "namesSubjects"
+  | "room"
+  | "schoolId"
+  | "shift"
+  | "students"
+  | "takesNames"
 > & {
   canAdd: Named[];
   curricula: { counts: { grade: string; subject: string }[]; name: string; publisherId: string }[];

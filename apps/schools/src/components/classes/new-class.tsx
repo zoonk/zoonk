@@ -37,7 +37,10 @@ export function NewClass({
   const formId = useId();
   const { change, pending } = useChange();
   const [name, setName] = useState("");
-  const [gradeKeys, setGradeKeys] = useState<string[]>([]);
+  const [onlyGrade, ...otherGrades] = grades;
+  // A university has one, so there's nothing to pick.
+  const hasOneGrade = onlyGrade !== undefined && otherGrades.length === 0;
+  const [gradeKeys, setGradeKeys] = useState(hasOneGrade ? [onlyGrade.key] : []);
   const [teaches, setTeaches] = useState<string[]>([]);
   const [students, setStudents] = useState(NOBODY);
 
@@ -101,16 +104,18 @@ export function NewClass({
             })}
             maxLength={MAX_NAME}
             onChange={setName}
-            placeholder="6A"
+            placeholder={hasOneGrade ? undefined : "6A"}
             required
             value={name}
           />
-          <PickChips
-            label={t("Grade")}
-            onChange={setGradeKeys}
-            options={grades}
-            picked={gradeKeys}
-          />
+          {!hasOneGrade && (
+            <PickChips
+              label={t("Grade")}
+              onChange={setGradeKeys}
+              options={grades}
+              picked={gradeKeys}
+            />
+          )}
           {isAlone && offered.length > 0 && (
             <PickChips
               label={t("What do you teach them?")}

@@ -70,6 +70,9 @@
   "schoolTrialEndingNote": "Hiçbir şey kaybolmaz. Paket olmadan 90 gün boyunca her şeyi okuyup indirebilirsiniz, bir paket seçince hepsi geri gelir.",
   "schoolTrialEndingPrices": "{school}: Deneme süresi {day} tarihinde bitiyor. Bugünkü öğrenci sayısıyla ({students}) Okul ayda {only}, Okul ve dersler {all}.",
   "schoolTrialEndingSubject": "{school}: Deneme süreniz {day} tarihinde bitiyor",
+  "schoolWayInAction": "Giriş yap",
+  "schoolWayInIntro": "{school} ile Zoonk’u kullanabilirsiniz. Bu e-posta adresiyle giriş yapın, size bir kod gönderelim.",
+  "schoolWayInSubject": "{school}: Zoonk’a giriş yapın",
   "schoolWordsAction": "Oku",
   "schoolWordsIntro": "{school}: Bir aile, bugün okulda olmayan bir öğrenci hakkında yazdı.",
   "schoolWordsSubject": "Bir aile devamsızlık hakkında yazdı"

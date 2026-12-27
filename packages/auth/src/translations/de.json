@@ -70,6 +70,9 @@
   "schoolTrialEndingNote": "Nichts geht verloren. Ohne Tarif können Sie 90 Tage lang alles lesen und herunterladen, und mit einem Tarif ist alles wieder da.",
   "schoolTrialEndingPrices": "{school}: Die Testphase endet am {day}. Für die {students} Kinder von heute kostet Schule {only} im Monat und Schule und Lektionen {all}.",
   "schoolTrialEndingSubject": "{school}: Ihre Testphase endet am {day}",
+  "schoolWayInAction": "Anmelden",
+  "schoolWayInIntro": "Sie können Zoonk mit {school} nutzen. Melden Sie sich mit dieser E-Mail-Adresse an, und wir senden Ihnen einen Code.",
+  "schoolWayInSubject": "{school}: bei Zoonk anmelden",
   "schoolWordsAction": "Lesen",
   "schoolWordsIntro": "{school}: Eine Familie hat wegen eines Kindes geschrieben, das heute nicht in der Schule ist.",
   "schoolWordsSubject": "Eine Familie hat wegen einer Fehlzeit geschrieben"

@@ -12,7 +12,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
 import { ClassDoubts, NoClassDoubt } from "./class-doubts";
-import { GradeDoubts, PairDoubt, SharedNameDoubt } from "./grade-doubts";
+import { EmailDoubt, GradeDoubts, PairDoubt, SharedNameDoubt } from "./grade-doubts";
 import { RowDoubts } from "./row-doubts";
 import { SamePersonDoubts } from "./same-person-doubts";
 import { StepPage, type StepSchool } from "./step-page";
@@ -134,6 +134,7 @@ export function PeopleFound({
   const isWaiting =
     doubts.pair !== null ||
     doubts.sharedName !== null ||
+    doubts.emails !== null ||
     doubts.noClass > 0 ||
     doubts.classes.length + doubts.grades.length > 0;
 
@@ -158,6 +159,9 @@ export function PeopleFound({
       {doubts.pair && !answered.has("pair") && <PairDoubt {...shared} doubt={doubts.pair} />}
       {doubts.sharedName && !answered.has("name") && (
         <SharedNameDoubt name={doubts.sharedName.name} onAnswer={answer} />
+      )}
+      {doubts.emails && !answered.has("emails") && (
+        <EmailDoubt email={doubts.emails} onAnswer={answer} />
       )}
       <ClassDoubts {...shared} classes={classes} />
       <GradeDoubts {...shared} doubts={grades} />

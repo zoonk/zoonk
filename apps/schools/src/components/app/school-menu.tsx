@@ -35,6 +35,8 @@ type Props = {
   current: Pick<MenuSchool, "color" | "crestUrl" | "id" | "name">;
   /** False for a family's phone, which joins by what the school sends it. */
   hasAccount: boolean;
+  /** A school opened here would be on its own, and a town's office wants one in the town, which our team adds. */
+  isTown: boolean;
   schools: readonly MenuSchool[];
 };
 
@@ -59,7 +61,13 @@ function SchoolOption({ school }: { school: MenuSchool }) {
   );
 }
 
-function Menu({ current, hasAccount, pathname, schools }: Props & { pathname: string | null }) {
+function Menu({
+  current,
+  hasAccount,
+  isTown,
+  pathname,
+  schools,
+}: Props & { pathname: string | null }) {
   const t = useExtracted();
   const router = useRouter();
   const onFailed = useChangeSaveFailed();
@@ -114,13 +122,15 @@ function Menu({ current, hasAccount, pathname, schools }: Props & { pathname: st
         {hasAccount && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem render={<LearnLink href="/new" />}>
-              <PlusIcon aria-hidden="true" />
-              {t({
-                description: "Starts setting up the person's own school.",
-                message: "Add a school",
-              })}
-            </DropdownMenuItem>
+            {!isTown && (
+              <DropdownMenuItem render={<LearnLink href="/new" />}>
+                <PlusIcon aria-hidden="true" />
+                {t({
+                  description: "Starts setting up the person's own school.",
+                  message: "Add a school",
+                })}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem render={<LearnLink href="/join" />}>
               <KeyRoundIcon aria-hidden="true" />
               {t("I have a code")}

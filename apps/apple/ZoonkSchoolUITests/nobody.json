@@ -66,6 +66,47 @@
       "status": 409,
       "body": { "error": { "code": "REFUSED", "message": "", "details": { "reason": "wrong" } } }
     },
+    { "operation": "askForStudentCode", "body": { "data": {} } },
+    {
+      "operation": "signInStudentByEmail",
+      "sent": { "isSharedDevice": false, "schoolId": "0199a1f0-0000-7000-8000-000000000002" },
+      "body": {
+        "data": {
+          "schools": [],
+          "session": { "token": "stored", "endsAt": "2099-01-01T00:00:00.000Z" }
+        }
+      }
+    },
+    {
+      "operation": "signInStudentByEmail",
+      "sent": { "schoolId": "0199a1f0-0000-7000-8000-000000000002" },
+      "status": 409,
+      "body": {
+        "error": { "code": "REFUSED", "message": "", "details": { "reason": "askDevice" } }
+      }
+    },
+    {
+      "operation": "signInStudentByEmail",
+      "body": {
+        "data": {
+          "schools": [
+            {
+              "id": "0199a1f0-0000-7000-8000-000000000001",
+              "name": "Harbor Academy",
+              "color": "#0f766e",
+              "crestUrl": null
+            },
+            {
+              "id": "0199a1f0-0000-7000-8000-000000000002",
+              "name": "Riverbend School",
+              "color": "#1d4ed8",
+              "crestUrl": null
+            }
+          ],
+          "session": null
+        }
+      }
+    },
     { "operation": "seeFamilyDoor", "body": { "data": { "takesPhones": false } } },
     {
       "operation": "askForCodeByAddress",

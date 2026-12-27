@@ -7,6 +7,7 @@ import { getSchoolDay } from "../access/school-day";
 import { holdYears } from "../years/saved-year";
 import { endPlaces, holdPerson, holdPlaces, isEnrollmentUsed, restoreEnd } from "./enroll";
 import { endsSchema, toEnd } from "./place-ends";
+import { listSharedEmails } from "./student-emails";
 
 const alsoChanges = ["attendance", "classes", "contacts", "custody", "learning", "marks"] as const;
 
@@ -75,6 +76,11 @@ export const joinPeople = defineSchoolChange({
         .where(eq(tables.schoolPeople.id, otherId))
         .returning({ id: tables.schoolPeople.id }),
     );
+
+    // What one of them logs in with is an address of the other's family.
+    if ((await listSharedEmails(db, personId)).length > 0) {
+      return refuse("sharedEmail");
+    }
 
     return {
       after: { mergedIntoId: personId, otherId },

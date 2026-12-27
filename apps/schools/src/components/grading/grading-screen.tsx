@@ -90,10 +90,12 @@ function useToPassMark() {
 
 function PassingRules({
   group,
+  hasGrades,
   onOpen,
   words,
 }: {
   group: GradingGroup;
+  hasGrades: boolean;
   onOpen?: (sheet: Sheet) => void;
   words: GradingWords;
 }) {
@@ -161,7 +163,8 @@ function PassingRules({
               label={t("If they don’t pass")}
               onOpen={open("passing")}
               value={
-                secondChances.length > 0 ? secondChances.join(", ") : t("They repeat the grade")
+                secondChances.join(", ") ||
+                (hasGrades ? t("They repeat the grade") : t("They take it again"))
               }
             />
           </>
@@ -197,11 +200,14 @@ function findWidest(groups: readonly GradingGroup[]): number {
 export function GradingScreen({
   canChange,
   groups,
+  hasGrades,
   words,
   yearId,
 }: {
   canChange: boolean;
   groups: GradingGroup[];
+  /** False at a university, where someone takes a subject again and never a year. */
+  hasGrades: boolean;
   words: GradingWords;
   yearId: string;
 }) {
@@ -252,7 +258,12 @@ export function GradingScreen({
           yearId={yearId}
         />
       </PageSection>
-      <PassingRules group={group} onOpen={canChange ? setSheet : undefined} words={words} />
+      <PassingRules
+        hasGrades={hasGrades}
+        group={group}
+        onOpen={canChange ? setSheet : undefined}
+        words={words}
+      />
       {sheet === "scale" && (
         <ScaleSheet {...sheetProps} title={groups.length > 1 ? group.name : words.marks} />
       )}

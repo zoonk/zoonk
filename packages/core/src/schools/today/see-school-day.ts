@@ -7,10 +7,10 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOnDay } from "../access/school-day";
 import { EXPECTED, IS_AWAY, WAS_DUE } from "../attendance/days-away";
-import { type RollSlot, listRollSlots } from "../attendance/roll-slots";
+import { listRollSlots } from "../attendance/roll-slots";
+import { getRollStart } from "../attendance/roll-start";
 import { byClassName } from "../classes/class-order";
 import { nameTeachersToday } from "../classes/name-teachers";
-import { listMeetings } from "../day/class-meets";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
@@ -18,9 +18,6 @@ import { liveRole } from "../roles/role-rules";
 
 /** How late a class may be with its attendance before anybody else hears about it. */
 const MINUTES_TO_TAKE = 10;
-/** When a class with no timetable is taken to have begun, for the first time of the day and the second. */
-const USUAL_STARTS = ["09:00", "13:00"] as const;
-const NOON = "12:00";
 const DAYS_SHOWN = 10;
 
 const schoolDaySchema = z.object({
@@ -63,35 +60,6 @@ function countDays({ db, today }: { db: SchoolsDb; today: Date }): Promise<Schoo
 
 type SchoolDayRow = { day: Date; here: number; of: number };
 
-/** When the class begins the part of the day a roll is for, by the school's clock. */
-function getStart({
-  calendar,
-  day,
-  rules,
-  slot: { slot, starts },
-  subjects,
-}: {
-  calendar: Parameters<typeof listMeetings>[0]["calendar"];
-  day: string;
-  rules: YearRules;
-  slot: RollSlot;
-  subjects: readonly { meets: unknown }[];
-}): string {
-  if (starts !== null) {
-    return starts;
-  }
-
-  const isSecond = slot > 1;
-
-  const [first] = subjects
-    .flatMap(({ meets }) => listMeetings({ calendar, date: day, meets, rules }))
-    .flatMap((meeting) => meeting.starts ?? [])
-    .filter((time) => !isSecond || time >= NOON)
-    .toSorted();
-
-  return first ?? USUAL_STARTS[isSecond ? 1 : 0];
-}
-
 /** The day of a whole school: who came, and which classes haven't said. */
 export const seeSchoolDay = defineSchoolRead({
   area: "attendance",
@@ -132,7 +100,7 @@ export const seeSchoolDay = defineSchoolRead({
       return listRollSlots({ calendar, date: today, grade, rules, subjects })
         .filter(({ slot }) => !taken.has(`${classId}:${slot}`))
         .map((slot) => {
-          const start = getStart({ calendar, day: today, rules, slot, subjects });
+          const start = getRollStart({ calendar, day: today, rules, slot, subjects });
           const subject = subjects.find(({ id }) => id === slot.classSubjectId);
 
           return {

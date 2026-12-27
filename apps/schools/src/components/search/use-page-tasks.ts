@@ -260,7 +260,7 @@ export function usePageTasks({
   school,
 }: {
   menu: SchoolMenu;
-  school: Pick<MySchool, "id" | "keepsRecords" | "name">;
+  school: Pick<MySchool, "id" | "keepsRecords" | "kind" | "name">;
 }): PageTask[] {
   const t = useExtracted();
   const { areas = {}, hasLessons = false, hasMessages = false, hasTraining = false } = menu;
@@ -280,7 +280,7 @@ export function usePageTasks({
   ];
 
   const named = [
-    ...(canAsk(areas)
+    ...(canAsk(areas, school)
       ? [
           {
             href: "/ask",

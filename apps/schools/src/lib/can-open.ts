@@ -8,6 +8,10 @@ export const canTakeRecords = ({ exports }: SchoolAreas) => exports !== undefine
 
 export const canSeeContract = ({ money }: SchoolAreas) => money !== undefined;
 
+/** Whoever only pays has nothing else on Today, and once a plan is over nothing is more pressing. */
+export const showsPlanToday = (areas: SchoolAreas) =>
+  canSeeContract(areas) && areas.classes !== "change";
+
 /** Whether the settings have any page for this person. */
 export const canOpenSettings = (areas: SchoolAreas) =>
   canChangeRules(areas) ||
@@ -24,8 +28,12 @@ export const canUseLibrary = (
 ) => hasLessons && teaching === "change";
 
 /** Whether there's any number of the school they may hear. */
-export const canAsk = ({ attendance, marks, people, results }: SchoolAreas) =>
-  [attendance, people, results].some(Boolean) || marks === "change";
+export function canAsk(areas: SchoolAreas | undefined, { kind }: Pick<MySchool, "kind">) {
+  const { attendance, marks, people, results } = areas ?? {};
+
+  // Each question is about one school's own classes, and a town has none.
+  return kind !== "network" && ([attendance, people, results].some(Boolean) || marks === "change");
+}
 
 /** A family has two pages, and nothing on them to look for. */
 export const canSearch = ({

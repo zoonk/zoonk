@@ -77,7 +77,7 @@ async function TownQuestions() {
             description:
               "Answers “Can the education office see every school at once?” on the page for towns.",
             message:
-              "Yes. Give every school the same test, and see how each grade is doing in each subject, school by school. Never a student.",
+              "Yes. Every morning it sees how many students came to each school, and which school needs a call. Give every school the same test, and see each grade’s results. It never sees a student’s name.",
           }),
           question: t("Can the education office see every school at once?"),
         },
@@ -127,29 +127,30 @@ export default async function TownsPage() {
     <SitePage closing={<TownClosing />} current="/towns" tone="violet">
       <SplitHero
         lead={t({
-          description: "Under “One contract. Every school.” on the page for towns.",
+          description: "Under “Every school. One page.” on the page for towns.",
           message:
-            "Lessons for your curriculum, attendance, tests, grades and messages to families, in every school of your town, district or network.",
+            "See who came today, how each grade is learning and which school needs you, in every school of your town, district or network. One contract covers them all.",
         })}
         scene={
           <Scene height={720} phone={500}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "A town’s contract: 14 schools, one plan and its invoices.",
+                message:
+                  "A town’s morning: who came to each school, and the one that hasn’t taken attendance.",
               })}
               at={[130, 60, 380, 4]}
               cut={520}
               eager
-              name="contract"
+              name="town"
               phone={[50, 20, 290, 4]}
             />
           </Scene>
         }
         title={t.rich({
           description:
-            "The headline of the page for towns: they sign once for all their schools. <em> marks the part on its own line.",
-          message: "One contract. <em>Every school.</em>",
+            "The headline of the page for towns: they see all their schools at once. <em> marks the part on its own line.",
+          message: "Every school. <em>One page.</em>",
           values: { em },
         })}
         tone="violet"

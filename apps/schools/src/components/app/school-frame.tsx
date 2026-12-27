@@ -35,9 +35,9 @@ async function getMenu(): Promise<SchoolMenu> {
     hasLessons: current?.school.hasLessons,
     hasMessages:
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
-    // A town's own place has no classes: it sees its schools' training there, and the rest in each of them.
     hasResults: current?.areas.results !== undefined,
     isStudent,
+    isTown: current?.school.kind === "network",
     myMarks:
       isStudent && current && !current.school.hasLessons
         ? await readMyMarks(current.school.id)
@@ -61,7 +61,7 @@ async function Search() {
     return null;
   }
 
-  const { hasLessons, id, keepsRecords, name, timeZone } = current.school;
+  const { hasLessons, id, keepsRecords, kind, name, timeZone } = current.school;
 
   const training =
     current.school.hasLessons && current.areas.teaching === "change"
@@ -71,7 +71,7 @@ async function Search() {
   return (
     <SchoolSearch
       menu={{ ...menu, hasTraining: training.length > 0 }}
-      school={{ hasLessons, id, keepsRecords, name, timeZone }}
+      school={{ hasLessons, id, keepsRecords, kind, name, timeZone }}
     />
   );
 }

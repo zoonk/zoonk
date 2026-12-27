@@ -55,9 +55,10 @@
       }
     },
     {
-      "operation": "openTownTests",
+      "operation": "openTown",
       "body": {
         "data": {
+          "asOf": "2026-12-27T05:45:07.000Z",
           "keysToCheck": [
             {
               "gradeName": { "en": "Grade 6", "es": "6.º grado" },
@@ -65,6 +66,52 @@
               "roundId": "fb4ae946-8138-77b5-8766-18420387d70f",
               "roundTestId": "2a17a6dd-863f-7f52-88fd-1fc3c527db84",
               "subjectName": { "en": "Mathematics", "es": "Matemáticas" }
+            }
+          ],
+          "schools": [
+            {
+              "color": "#0f766e",
+              "crestUrl": null,
+              "here": { "here": 201, "of": 212 },
+              "id": "5d0c7f0a-6b1e-7c55-9a10-000000000001",
+              "lateAt": null,
+              "name": "Alder Elementary",
+              "start": "ready",
+              "students": 212,
+              "testToGive": null
+            },
+            {
+              "color": "#7c3aed",
+              "crestUrl": null,
+              "here": null,
+              "id": "5d0c7f0a-6b1e-7c55-9a10-000000000002",
+              "lateAt": "2026-12-27T04:00:00.000Z",
+              "name": "Birch Middle School",
+              "start": "ready",
+              "students": 184,
+              "testToGive": null
+            },
+            {
+              "color": "#475569",
+              "crestUrl": null,
+              "here": null,
+              "id": "5d0c7f0a-6b1e-7c55-9a10-000000000003",
+              "lateAt": null,
+              "name": "Cedar Ridge School",
+              "start": "nobodyIn",
+              "students": null,
+              "testToGive": null
+            },
+            {
+              "color": "#b45309",
+              "crestUrl": null,
+              "here": { "here": 90, "of": 96 },
+              "id": "5d0c7f0a-6b1e-7c55-9a10-000000000004",
+              "lateAt": null,
+              "name": "Dogwood Elementary",
+              "start": "ready",
+              "students": 96,
+              "testToGive": "Fractions check"
             }
           ],
           "tests": [
@@ -111,17 +158,56 @@
       }
     },
     {
-      "operation": "listClasses",
-      "sent": { "schoolId": "14cb5865-bff5-755a-8bd3-549e9ab3f42f" },
+      "operation": "openTownSchool",
+      "sent": { "schoolId": "5d0c7f0a-6b1e-7c55-9a10-000000000001" },
       "body": {
         "data": {
-          "classes": [],
-          "grades": [],
-          "languages": [],
-          "own": [],
-          "subjects": [],
-          "titles": {},
-          "year": null
+          "color": "#0f766e",
+          "crestUrl": null,
+          "here": { "here": 201, "of": 212 },
+          "id": "5d0c7f0a-6b1e-7c55-9a10-000000000001",
+          "lateAt": null,
+          "name": "Alder Elementary",
+          "students": 212,
+          "asOf": "2026-12-27T05:45:07.000Z",
+          "classes": [
+            {
+              "gradeKeys": ["5"],
+              "here": { "here": 24, "of": 26 },
+              "id": "c5",
+              "name": "5A",
+              "students": 26
+            },
+            { "gradeKeys": ["6"], "here": null, "id": "c6", "name": "6A", "students": null }
+          ],
+          "counted": 9,
+          "grades": [
+            { "key": "5", "name": { "en": "Grade 5" } },
+            { "key": "6", "name": { "en": "Grade 6" } }
+          ],
+          "hasResults": true,
+          "languages": ["en"],
+          "leaders": [
+            {
+              "email": "dana@example.com",
+              "id": "p1",
+              "isIn": true,
+              "name": "Dana Whitlock",
+              "phone": "+15555550123"
+            }
+          ],
+          "tests": [
+            {
+              "done": 1,
+              "firstDay": "2026-12-23",
+              "lastDay": "2027-01-04",
+              "of": 2,
+              "roundId": "fb4ae946-8138-77b5-8766-18420387d70f",
+              "title": "Winter math test",
+              "today": "2026-12-27"
+            }
+          ],
+          "trainingMinutes": 140
         }
       }
     }

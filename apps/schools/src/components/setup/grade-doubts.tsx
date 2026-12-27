@@ -83,6 +83,27 @@ export function SharedNameDoubt({ name, onAnswer }: Pick<Shared, "onAnswer"> & {
   );
 }
 
+/** "Email" beside older students may be theirs or their parents', and it's asked once for the whole list. */
+export function EmailDoubt({ email, onAnswer }: Pick<Shared, "onAnswer"> & { email: string }) {
+  const t = useExtracted();
+
+  return (
+    <PageSection>
+      <PageSectionTitle className="wrap-anywhere">
+        {t("Whose emails are these, like {email}?", { email })}
+      </PageSectionTitle>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => onAnswer("emails", { emails: "students" })} variant="outline">
+          {t("The students’ own")}
+        </Button>
+        <Button onClick={() => onAnswer("emails", { emails: "family" })} variant="outline">
+          {t("Their families’")}
+        </Button>
+      </div>
+    </PageSection>
+  );
+}
+
 function ClassGrades({ doubt, onAnswer, ...shared }: Shared & { doubt: GradeDoubt }) {
   const t = useExtracted();
   const toNames = useGradeNames(shared);

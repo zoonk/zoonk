@@ -11,8 +11,10 @@ import {
   signInFamilyByAddress,
 } from "../families/sign-in-tasks";
 import {
+  askForStudentCode,
   findClass,
   leaveDevice,
+  signInStudentByEmail,
   signInWithPictures,
   signInWithScan,
   signOutEverywhere,
@@ -20,11 +22,11 @@ import {
 import { hearMyAnswer, sendAnswerFile } from "../messages/message-tasks";
 import { sendPieceOfVoice } from "../reading/hear-piece";
 import { openRoom, openTestRoom } from "../room/get-room";
-import { openTownTests } from "../rounds/town-tests";
 import { writeToZoonk } from "../schools/ask-zoonk";
 import { whoAmI } from "../schools/who-am-i";
 import { openMyDay } from "../student/get-my-day";
 import { openMySubject, openMySubjects } from "../student/get-my-subjects";
+import { openTown, openTownSchool } from "../town/town-tasks";
 import { sendTestSheet, sendWorkFile } from "../work/store-work-file";
 import { checkLessonAnswer } from "../work/student-lesson";
 import { readPhotoText } from "../writing/read-photo";
@@ -38,6 +40,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   askForCodeByAddress,
   askForFamilyCode,
   askForNewContact,
+  askForStudentCode,
   askWhyWrong,
   checkLessonAnswer,
   findClass,
@@ -50,7 +53,8 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   openReport,
   openRoom,
   openTestRoom,
-  openTownTests,
+  openTown,
+  openTownSchool,
   proveNewContact,
   readPhotoText,
   seeFamilyDoor,
@@ -61,6 +65,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   sendWorkFile,
   signInFamily,
   signInFamilyByAddress,
+  signInStudentByEmail,
   signInWithPictures,
   signInWithScan,
   signOutEverywhere,

@@ -15,9 +15,9 @@ import { answerPractice } from "./seed-class-work";
 import { type SeededName, seededClassId, seededId, seededPersonId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
-/** Classes have it since a few days ago, and for a week more. */
-const DAYS_SINCE = 4;
-const DAYS_LEFT = 8;
+/** Half of its days are gone, so whoever hasn't begun it is asked to. */
+const DAYS_SINCE = 7;
+const DAYS_LEFT = 6;
 const NOON = 12;
 
 type RoundSchool = {
@@ -127,6 +127,26 @@ export async function seedRound(
         title,
       })
       .onConflictDoNothing();
+
+    const [giver] = office.staff;
+
+    if (giver) {
+      await db
+        .insert(tables.schoolHistories)
+        .values({
+          action: "change",
+          actorId: seededPersonId(office.key, giver.name),
+          actorName: giver.name.join(" "),
+          actorRole: giver.role ?? "",
+          after: toJson({ title }),
+          area: "rounds",
+          capability: "giveRound",
+          createdAt: now,
+          id: seededId(roundId, "history"),
+          targetId: roundId,
+        })
+        .onConflictDoNothing();
+    }
 
     await db
       .insert(tables.roundTests)

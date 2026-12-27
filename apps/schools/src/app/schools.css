@@ -1,4 +1,4 @@
-/* What only the schools' site has: three prices for the size a visitor picks, and its promises. */
+/* What only the schools' site has: two prices for the size a visitor picks, and its promises. */
 
 .schools-size {
   width: min(calc(620 * var(--u)), 100%);
@@ -21,13 +21,15 @@
 
 .schools-plans {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(20 * var(--u));
-  margin-top: calc(40 * var(--u));
+  width: min(calc(860 * var(--u)), 100%);
+  margin: calc(40 * var(--u)) auto 0;
 
   @media (width < 64rem) {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
+    width: 100%;
     margin-top: 28px;
   }
 
@@ -69,7 +71,7 @@
   letter-spacing: -0.03em;
 }
 
-.schools-year {
+.schools-month {
   margin-top: 12px;
   font-size: 17px;
   line-height: 24px;

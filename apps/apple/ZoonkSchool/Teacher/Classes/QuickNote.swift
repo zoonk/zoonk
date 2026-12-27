@@ -38,6 +38,8 @@ final class NoteWriting {
     let personID: String
     let name: String
     let kinds: [NoteKind]
+    /// False at a university, where a note is for nobody's family.
+    let hasFamilies: Bool
     var id: String { personID }
   }
 
@@ -137,24 +139,26 @@ private struct QuickNote: View {
           .listBlock()
       }
 
-      Section {
-        ChipChoices(title: Text("Who can read it", tableName: "Teacher")) {
-          ToggleChip(isOn: !familySees, kind: .one) {
-            familySees = false
-          } label: {
-            Text(
-              "Their teachers", tableName: "Teacher",
-              comment: "Who can read a note about a student: only the people who teach them.")
+      if about.hasFamilies {
+        Section {
+          ChipChoices(title: Text("Who can read it", tableName: "Teacher")) {
+            ToggleChip(isOn: !familySees, kind: .one) {
+              familySees = false
+            } label: {
+              Text(
+                "Their teachers", tableName: "Teacher",
+                comment: "Who can read a note about a student: only the people who teach them.")
+            }
+            ToggleChip(isOn: familySees, kind: .one) {
+              familySees = true
+            } label: {
+              Text(
+                "Their family too", tableName: "Teacher",
+                comment: "Who can read a note about a student: their teachers and their family.")
+            }
           }
-          ToggleChip(isOn: familySees, kind: .one) {
-            familySees = true
-          } label: {
-            Text(
-              "Their family too", tableName: "Teacher",
-              comment: "Who can read a note about a student: their teachers and their family.")
-          }
+          .listBlock()
         }
-        .listBlock()
       }
     } footer: {
       BusyButton(isBusy: change.running != nil, action: save) {

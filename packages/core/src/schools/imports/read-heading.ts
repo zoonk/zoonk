@@ -8,7 +8,13 @@ import {
 } from "./heading-words";
 
 /** What one column holds. `nth` tells "Guardian 1" from "Guardian 2". */
-export type ListColumn = { nth: number; of: HeadingPerson; what: HeadingMeaning };
+export type ListColumn = {
+  /** The heading itself names the person, as "Student email" does and "Email" doesn't. */
+  isNamed?: boolean;
+  nth: number;
+  of: HeadingPerson;
+  what: HeadingMeaning;
+};
 
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 /** The later ones only say what the first one is of: "class name", "phone number". */
@@ -115,9 +121,13 @@ export function readHeading(heading: string): ListColumn | null {
 
   const of = readWhose(said.filter((meaning) => isHeadingPerson(meaning)));
 
+  const isNamed = said.includes("person") || said.includes("ownEmail");
+
   const what = readWhat(
-    said.filter((meaning): meaning is HeadingMeaning => !isHeadingPerson(meaning)),
+    said
+      .map((meaning) => (meaning === "ownEmail" ? "email" : meaning))
+      .filter((meaning): meaning is HeadingMeaning => !isHeadingPerson(meaning)),
   );
 
-  return of && what && { nth: Number(number ?? 1), of, what };
+  return of && what && { nth: Number(number ?? 1), of, what, ...(isNamed && { isNamed }) };
 }

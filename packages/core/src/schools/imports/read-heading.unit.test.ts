@@ -50,6 +50,7 @@ describe("a column's heading", () => {
 
   it.each([
     "Nome da escola",
+    "School address book",
     "Ano letivo",
     "Blood type",
     "Mãe / Pai",

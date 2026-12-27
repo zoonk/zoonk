@@ -55,6 +55,19 @@ export async function sendSchoolInvitation({
   });
 }
 
+/** To a student whose school wrote this address as their own, with the page they log in on. */
+export async function sendSchoolWayIn({ email, language, school, url }: ToSchool): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolWayInAction, url },
+    email,
+    intro: t.schoolWayInIntro,
+    subject: t.schoolWayInSubject,
+    values: { school },
+  });
+}
+
 /** To whoever accepted to answer for a school's records, once our team checked it's them. */
 export async function sendSchoolConfirmed({
   email,

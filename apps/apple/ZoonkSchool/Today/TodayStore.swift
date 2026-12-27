@@ -5,7 +5,8 @@ import ZoonkSchoolsAPI
 typealias TeacherToday = ZoonkSchoolsAPI.Components.Schemas.ListTodayOutput
 typealias TeacherMeeting = TeacherToday.MeetingsPayloadPayload
 typealias RoundTest = ZoonkSchoolsAPI.Components.Schemas.RoundTestToGive
-typealias TownToday = ZoonkSchoolsAPI.Components.Schemas.OpenTownTestsOutput
+typealias TownToday = ZoonkSchoolsAPI.Components.Schemas.OpenTownOutput
+typealias SeenTownSchool = ZoonkSchoolsAPI.Components.Schemas.OpenTownSchoolOutput
 typealias StudentToday = ZoonkSchoolsAPI.Components.Schemas.OpenMyDayOutput
 typealias StudentItem = ZoonkSchoolsAPI.Components.Schemas.DayItem
 typealias FamilyChild = ZoonkSchoolsAPI.Components.Schemas.ListChildrenOutputPayload
@@ -44,8 +45,10 @@ extension DataDomain {
 @Observable
 final class TodayStore {
   let teacher: Resource<TeacherToday>
-  /// The tests a town's schools are taking, for whoever works at its office.
+  /// A town's schools today and the tests they're taking, for whoever works at its office.
   let town: Resource<TownToday>
+  /// One of its schools, by that school.
+  let townSchools: SchoolReads<String, SeenTownSchool>
   let student: Resource<StudentToday>
   let family: Resource<FamilyToday>
 
@@ -68,8 +71,11 @@ final class TodayStore {
     }
     town = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
       try await client.ask(session) {
-        try await $0.openTownTests(body: .json(.init())).ok.body.json.data
+        try await $0.openTown(body: .json(.init())).ok.body.json.data
       }
+    }
+    townSchools = SchoolReads(client, cache, domains: [.today]) {
+      try await $0.openTownSchool(body: .json(.init(schoolId: $1))).ok.body.json.data
     }
     student = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
       let day = try await client.ask(session) {
@@ -101,8 +107,11 @@ final class TodayStore {
     }
   }
 
-  /// True until a town says none of its schools is taking a test.
-  var mayHaveTownTests: Bool { town.value?.tests.isEmpty != true }
+  /// True until a town says it has nothing to show.
+  var mayHaveTown: Bool {
+    guard let day = town.value else { return true }
+    return !day.schools.isEmpty || !day.tests.isEmpty
+  }
 
   /// Writes a class in the diary, and its day asks no more about it.
   func said(_ how: HowItWent, of meeting: TeacherMeeting) {

@@ -68,20 +68,79 @@
     "Add a school" : {
       "comment" : "Starts setting up the person's own school."
     },
+    "All" : {
+      "comment" : "Every school of a town, beside only those that need its office."
+    },
     "All done" : {},
     "Answer key to check" : {
       "comment" : "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
     },
     "At school" : {},
     "Attendance" : {},
+    "Attendance not taken" : {},
     "Attendance not taken, %@" : {},
+    "Call %@" : {},
     "Came in late" : {},
     "Choose how" : {
       "comment" : "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."
     },
+    "Email %@" : {},
+    "Fewer than 5 students" : {},
     "For next class" : {},
     "From your teacher" : {},
     "Getting ready…" : {},
+    "Hasn’t given “%@”" : {
+      "comment" : "[school-need] None of a school's classes began a test its town gave them. The title is the town's own."
+    },
+    "Hasn’t signed in yet" : {
+      "comment" : "Of a school's principal who was invited and never came in."
+    },
+    "here, in the %lld classes counted so far" : {
+      "comment" : "Under how many students are at school. Not every class has said yet.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "here, in the one class counted so far"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "here, in the %lld classes counted so far"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "here, in the %lld schools counted so far" : {
+      "comment" : "Under how many of a town's students are at school. Not every school has said yet.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "here, in the one school counted so far"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "here, in the %lld schools counted so far"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "How did it go?" : {},
     "I have a code" : {},
     "Later today" : {},
@@ -90,6 +149,16 @@
     "No classes coming up" : {},
     "No classes today" : {},
     "No internet" : {},
+    "No principal yet" : {
+      "comment" : "A school whose town never invited who runs it."
+    },
+    "No school by that name" : {},
+    "No students yet" : {
+      "comment" : "[school-need] A school that brought no list of its students yet."
+    },
+    "Nobody signed in yet" : {
+      "comment" : "[school-need] Nobody who works at this school ever signed in."
+    },
     "Not at school" : {},
     "Not known yet" : {},
     "Nothing coming up" : {
@@ -103,14 +172,28 @@
     "Open the class" : {
       "comment" : "Opens the class's own page."
     },
+    "Principal" : {
+      "comment" : "A job at a school."
+    },
+    "Results" : {
+      "comment" : "How the whole school is doing."
+    },
     "Same time as another class" : {},
     "Save" : {},
+    "School name" : {},
+    "Schools" : {},
     "Students’ work to read" : {},
     "Take attendance" : {},
+    "Teacher training, last 12 months" : {
+      "comment" : "The courses a school's teachers took, and for how long."
+    },
     "Tests" : {},
     "That didn’t save. Try again." : {},
     "That photo can’t be used. Take it again." : {},
     "To do" : {},
+    "To look at" : {
+      "comment" : "Only the schools that need something from their town's office."
+    },
     "Tomorrow" : {},
     "Try again" : {},
     "Waiting for you" : {},

@@ -129,6 +129,16 @@ export async function findSchoolsWithAddress(address: string): Promise<string[]>
   return rows.map(({ id }) => id);
 }
 
+/** The schools that wrote down this very email as a student's own. Never whose it is. */
+export async function findSchoolsWithStudentEmail(address: string): Promise<string[]> {
+  const rows = (
+    await db.execute<{ id: string }>(sql`
+    SELECT find_schools_with_student_email(${address}) AS id`)
+  ).rows;
+
+  return rows.map(({ id }) => id);
+}
+
 export async function readSchoolFacts(id: string): Promise<SchoolFacts | null> {
   const row = await db.query.schools.findFirst({ ...WITH_NETWORK, where: { id } });
   const [facts] = await readFacts(row ? [row] : []);

@@ -13,7 +13,8 @@ import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.OpenMyDayOutput
-import com.zoonk.schools.api.models.OpenTownTestsOutput
+import com.zoonk.schools.api.models.OpenTownOutput
+import com.zoonk.schools.api.models.OpenTownSchoolOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
 import com.zoonk.schools.api.models.SendBoardPhotoInput
 import com.zoonk.schools.files.FileToSend
@@ -47,7 +48,12 @@ enum class HowItWent {
 interface TodayApi {
     suspend fun teacher(session: AuthenticatedSession): ListTodayOutput
 
-    suspend fun town(session: AuthenticatedSession): OpenTownTestsOutput
+    suspend fun town(session: AuthenticatedSession): OpenTownOutput
+
+    suspend fun townSchool(
+        session: AuthenticatedSession,
+        schoolId: String,
+    ): OpenTownSchoolOutput
 
     suspend fun student(session: AuthenticatedSession): OpenMyDayOutput
 
@@ -76,9 +82,17 @@ class TodayStore(
     val teacher: Resource<ListTodayOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.Day), FRESH) { api.teacher(it!!) }
 
-    /** The tests a town's schools are taking, for whoever works at its office. */
-    val town: Resource<OpenTownTestsOutput> =
+    /** A town's schools today and the tests they're taking, for whoever works at its office. */
+    val town: Resource<OpenTownOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.Day), FRESH) { api.town(it!!) }
+
+    private val townSchools =
+        cache.keyed<String, OpenTownSchoolOutput>(Audience.SignedIn, setOf(SchoolDomain.Day)) { session, schoolId ->
+            api.townSchool(session!!, schoolId)
+        }
+
+    /** One school of the town. */
+    fun townSchool(schoolId: String): Resource<OpenTownSchoolOutput> = townSchools[schoolId]
 
     val student: Resource<OpenMyDayOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.OwnWork), FRESH) { api.student(it!!) }

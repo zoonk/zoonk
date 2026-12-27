@@ -1,3 +1,4 @@
+import { isForGrownUps } from "../places/grown-ups";
 import { rulesFor } from "../places/rule-for";
 import { type YearRules } from "../places/year-schema";
 
@@ -10,6 +11,11 @@ export function listSubjectKeys({ gradeKeys, rules }: { gradeKeys: string[]; rul
   );
 
   return rules.subjects.map(({ key }) => key).filter((key) => keys.has(key));
+}
+
+/** What a new class starts with: every subject of its grades. At a university each class has its own, so none. */
+export function listFirstSubjects(asked: Parameters<typeof listSubjectKeys>[0]): string[] {
+  return isForGrownUps(asked.rules) ? [] : listSubjectKeys(asked);
 }
 
 export function hasGrade({ gradeKey, rules }: { gradeKey: string; rules: YearRules }): boolean {

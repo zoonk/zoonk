@@ -12,7 +12,8 @@ enum SchoolPlace: Hashable, CaseIterable {
       case .subjects: person.kind == .student && school?.hasLessons != false
       // With no lessons there are no subjects to find them in.
       case .marks: person.kind == .student && school?.hasLessons == false
-      case .classes: school?.areas["classes"] != nil
+      // A town's office has its schools on Today, and the classes are each school's.
+      case .classes: school?.areas["classes"] != nil && school?.isTown == false
       // A family has them everywhere, and the staff where the school keeps families.
       case .messages:
         person.hasFamily || (school?.keepsRecords == true && school?.areas["messages"] != nil)

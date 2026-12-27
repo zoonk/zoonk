@@ -70,6 +70,9 @@
   "schoolTrialEndingNote": "아무것도 사라지지 않아요. 요금제가 없어도 90일 동안 모두 읽고 내려받을 수 있고, 요금제를 고르면 모두 다시 쓸 수 있어요.",
   "schoolTrialEndingPrices": "{school}: 무료 체험이 {day}에 끝나요. 오늘 학생 수({students}명)로 학교 요금제는 한 달에 {only}, 학교와 레슨 요금제는 {all}이에요.",
   "schoolTrialEndingSubject": "{school}: 무료 체험이 {day}에 끝나요",
+  "schoolWayInAction": "로그인",
+  "schoolWayInIntro": "{school}에서 Zoonk를 사용할 수 있어요. 이 이메일로 로그인하면 코드를 보내 드려요.",
+  "schoolWayInSubject": "{school}: Zoonk 로그인",
   "schoolWordsAction": "읽기",
   "schoolWordsIntro": "{school}: 오늘 학교에 오지 않은 학생에 대해 보호자가 글을 남겼어요.",
   "schoolWordsSubject": "결석에 대해 보호자가 글을 남겼어요"

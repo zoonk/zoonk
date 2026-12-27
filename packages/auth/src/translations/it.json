@@ -70,6 +70,9 @@
   "schoolTrialEndingNote": "Non si perde niente. Senza una formula puoi leggere e scaricare tutto per 90 giorni, e sceglierne una riporta tutto.",
   "schoolTrialEndingPrices": "{school}: la prova finisce il {day}. Per i {students} studenti di oggi, Scuola costa {only} al mese e Scuola e lezioni {all}.",
   "schoolTrialEndingSubject": "{school}: la tua prova finisce il {day}",
+  "schoolWayInAction": "Accedi",
+  "schoolWayInIntro": "Puoi usare Zoonk con {school}. Accedi con questo indirizzo email e ti invieremo un codice.",
+  "schoolWayInSubject": "{school}: accedi a Zoonk",
   "schoolWordsAction": "Leggi",
   "schoolWordsIntro": "{school}: una famiglia ha scritto di uno studente che oggi non è a scuola.",
   "schoolWordsSubject": "Una famiglia ha scritto di un’assenza"

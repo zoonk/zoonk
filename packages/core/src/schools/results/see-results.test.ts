@@ -58,6 +58,12 @@ describe("a school's results in one picture", () => {
     }
 
     await close({ className: "6A", students: SIX_A, termKey: before, value: 7 });
+
+    // A new term has nothing until its marks close, so the one before it opens first.
+    await expect(
+      askSchool(seeResults, { measure: null, schoolId, termKey: null }),
+    ).resolves.toMatchObject({ data: { termKey: before } });
+
     await close({ className: "6A", students: SIX_A, termKey: now, value: 9 });
     await close({ className: "6B", students: SIX_B, termKey: now, value: 7.9 });
     await close({ className: "6B", closedAt: null, students: SIX_B, termKey: before, value: 1 });

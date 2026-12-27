@@ -20,19 +20,20 @@ export async function OfficeParts({ areas, person }: { areas: SchoolAreas; perso
     getExtracted(),
     getClassChoices({ schoolId }),
     getContacts({ personId: id }),
-    person.keepsRecords ? getAiNoes({ personId: id }) : null,
+    person.keepsRecords && person.hasFamilies ? getAiNoes({ personId: id }) : null,
   ]);
 
   return (
     <>
       <PersonClasses classes={classes.status === "ready" ? classes.data : []} person={person} />
       <PersonFacts
-        canChangeAddress={areas.contacts === "change" && person.keepsRecords}
+        canChangeReach={areas.contacts === "change" && person.keepsRecords}
+        emails={contacts.status === "ready" ? contacts.data.studentEmails : []}
         homeAddress={contacts.status === "ready" ? contacts.data.homeAddress : null}
         isStudent
         person={person}
       />
-      {person.keepsRecords && contacts.status === "ready" && (
+      {person.keepsRecords && person.hasFamilies && contacts.status === "ready" && (
         <PersonFamily
           adults={contacts.data.adults}
           canChange={areas.custody === "change"}
@@ -51,7 +52,13 @@ export async function OfficeParts({ areas, person }: { areas: SchoolAreas; perso
       )}
       {noes?.status === "ready" && <PersonAi {...noes.data} personId={id} />}
       {areas.exports && person.keepsRecords && (
-        <FamilyAsks hasLeft={person.hasLeft} name={person.name} personId={id} schoolId={schoolId} />
+        <FamilyAsks
+          hasFamily={person.hasFamilies}
+          hasLeft={person.hasLeft}
+          name={person.name}
+          personId={id}
+          schoolId={schoolId}
+        />
       )}
       <SamePerson person={person} />
     </>

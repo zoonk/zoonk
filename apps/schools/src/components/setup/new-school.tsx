@@ -17,10 +17,10 @@ import { NameStep, TownStep } from "./text-step";
 export type ChosenSchool =
   | { from: "alone"; name: string; place: string }
   | { from: "list"; id: string; name: string; town: string | null }
-  | { from: "typed"; name: string; place: string; town: string };
+  | { from: "typed"; isUniversity: boolean; name: string; place: string; town: string };
 
 type Step =
-  | { at: "name"; name: string }
+  | { at: "name"; isUniversity: boolean; name: string }
   | { at: "ready"; chosen: ChosenSchool }
   | { at: "search"; name: string }
   | {
@@ -31,8 +31,8 @@ type Step =
       name: string;
       schoolId: string;
     }
-  | { at: "country"; alone: boolean; name: string }
-  | { at: "town"; name: string; place: string };
+  | { at: "country"; alone: boolean; isUniversity: boolean; name: string }
+  | { at: "town"; isUniversity: boolean; name: string; place: string };
 
 function toInput(chosen: ChosenSchool, { apart, key }: { apart: boolean; key: string }) {
   const shared = { key, timeZone: getLocalTimeZone() };
@@ -46,6 +46,7 @@ function toInput(chosen: ChosenSchool, { apart, key }: { apart: boolean; key: st
     : ({
         ...shared,
         from: "typed",
+        isUniversity: chosen.isUniversity,
         name: chosen.name,
         place: chosen.place,
         town: chosen.town,
@@ -100,7 +101,9 @@ export function NewSchool({
         <NameStep
           name={step.name}
           onBack={() => setStep({ at: "search", name: step.name })}
-          onNext={(typed) => setStep({ alone: false, at: "country", name: typed })}
+          onNext={(typed) =>
+            setStep({ alone: false, at: "country", isUniversity: step.isUniversity, name: typed })
+          }
         />
       );
     case "ready":
@@ -120,13 +123,17 @@ export function NewSchool({
       return (
         <CountryStep
           onBack={() =>
-            setStep(step.alone ? { at: "search", name: "" } : { at: "name", name: step.name })
+            setStep(
+              step.alone
+                ? { at: "search", name: "" }
+                : { at: "name", isUniversity: step.isUniversity, name: step.name },
+            )
           }
           onPick={(place) => {
             if (step.alone) {
               open({ from: "alone", name: step.name, place });
             } else {
-              setStep({ at: "town", name: step.name, place });
+              setStep({ at: "town", isUniversity: step.isUniversity, name: step.name, place });
             }
           }}
           opening={opening}
@@ -135,8 +142,23 @@ export function NewSchool({
     case "town":
       return (
         <TownStep
-          onBack={() => setStep({ alone: false, at: "country", name: step.name })}
-          onNext={(town) => open({ from: "typed", name: step.name, place: step.place, town })}
+          onBack={() =>
+            setStep({
+              alone: false,
+              at: "country",
+              isUniversity: step.isUniversity,
+              name: step.name,
+            })
+          }
+          onNext={(town) =>
+            open({
+              from: "typed",
+              isUniversity: step.isUniversity,
+              name: step.name,
+              place: step.place,
+              town,
+            })
+          }
           opening={opening}
         />
       );
@@ -144,8 +166,8 @@ export function NewSchool({
       return (
         <SearchStep
           name={step.name}
-          onAlone={(own) => setStep({ alone: true, at: "country", name: own })}
-          onMissing={(typed) => setStep({ at: "name", name: typed })}
+          onAlone={(own) => setStep({ alone: true, at: "country", isUniversity: false, name: own })}
+          onMissing={(typed, isUniversity) => setStep({ at: "name", isUniversity, name: typed })}
           onPick={open}
           opening={opening}
         />

@@ -8,6 +8,7 @@ import { type Grant, HELPER_ROLE } from "../access/grants";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 import { toClassTarget } from "../access/targets";
+import { isForGrownUps } from "../places/grown-ups";
 import { hasLessons } from "../plans/school-plan";
 import { getSchoolRole } from "../roles/role-list";
 
@@ -20,6 +21,8 @@ export type MySchool = Pick<
 > & {
   /** Its plan has our lessons, and all that comes with them. */
   hasLessons: boolean;
+  /** False at a university, whose students are grown-ups. */
+  hasFamilies: boolean;
 };
 
 /** What someone is at a school, for the menu that goes from one to another. */
@@ -43,11 +46,13 @@ function toMySchool({
   name,
   place,
   plan,
+  settings,
   timeZone,
 }: SchoolFacts): MySchool {
   return {
     color,
     crestUrl,
+    hasFamilies: !isForGrownUps(settings.place),
     hasLessons: hasLessons(plan),
     id,
     keepsRecords,

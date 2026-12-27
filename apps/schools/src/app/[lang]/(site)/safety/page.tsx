@@ -100,7 +100,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Does a child need an email or a phone?”",
             message:
-              "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. A child without an email logs in with a class code, a printed card or pictures.",
+              "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. Children log in with a class code, a printed card or pictures. Older students can use an email, if their school writes it down for them.",
           }),
           question: t("Does a child need an email or a phone?"),
         },

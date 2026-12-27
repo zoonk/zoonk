@@ -1,7 +1,7 @@
 import "server-only";
 import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { writeSchoolHistory } from "../history/write-history";
-import { isPrivateArea } from "./areas";
+import { type SchoolArea, isPrivateArea } from "./areas";
 import { checkOpen } from "./check-open";
 import { givesArea } from "./covers";
 import {
@@ -173,13 +173,20 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
 
     const listed = schools.map(({ id }) => id);
 
-    const grants = every
-      .filter(
+    const here = every.filter(
+      (grant) => isGivenAt(from, grant) && listed.some((id) => isOfSchool(grant, id)),
+    );
+
+    // One same job gives the area and reaches the school: what two of them give is never added up.
+    const maySee = (area: SchoolArea, schoolId: string) =>
+      here.some(
         (grant) =>
-          givesArea({ asked, grant, schools: reader.schools }) &&
-          isGivenAt(from, grant) &&
-          listed.some((id) => isOfSchool(grant, id)),
-      )
+          isOfSchool(grant, schoolId) &&
+          givesArea({ asked: { ...asked, action: "see", area }, grant, schools: reader.schools }),
+      );
+
+    const grants = here
+      .filter((grant) => givesArea({ asked, grant, schools: reader.schools }))
       .map((grant) => cutToSchools(grant, listed));
 
     const [grant] = grants;
@@ -202,7 +209,14 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
 
     const personIds = [...new Set(grants.map(({ personId }) => personId))];
     const reach = getReach({ area: capability.area, db, grants, now, schools });
-    const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
+
+    const wholeIds = grants.flatMap((one) =>
+      one.audience === "staff" && one.reach.kind === "school" ? one.reach.schoolIds : [],
+    );
+
+    const data = capability.output.parse(
+      await prepared.run({ maySee, now, personIds, reach, schools, wholeIds }),
+    );
 
     if (isPrivate && grant && only) {
       await writeSchoolHistory({

@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Grading({ schoolId }: { schoolId: string }) {
+async function Grading({ hasFamilies, schoolId }: { hasFamilies: boolean; schoolId: string }) {
   const [language, yearId] = await Promise.all([getAppLocale(), readCurrentYearId(schoolId)]);
 
   const [curricula, grading, words, calm] = await Promise.all([
@@ -70,12 +70,14 @@ async function Grading({ schoolId }: { schoolId: string }) {
           const keys = grades.map(({ key }) => key);
           return { ...group, grades: keys, name: toGrades(keys) };
         })}
+        hasGrades={hasFamilies}
         words={words}
         yearId={yearId}
       />
       <CalmTime
         calmTime={readyOrMissing(calm).calmTime}
         canChange={canChange}
+        hasFamilies={hasFamilies}
         schoolId={schoolId}
       />
     </>
@@ -95,7 +97,7 @@ export default async function GradingPage() {
     >
       <Suspense fallback={<GradingScreenSkeleton />}>
         <SchoolOnly can={canChangeRules} next="/settings/grading">
-          {({ school }) => <Grading schoolId={school.id} />}
+          {({ school }) => <Grading hasFamilies={school.hasFamilies} schoolId={school.id} />}
         </SchoolOnly>
       </Suspense>
     </SettingsPage>

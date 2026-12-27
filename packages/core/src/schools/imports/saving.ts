@@ -11,6 +11,7 @@ export type MadeRows = {
   guardians: string[];
   people: string[];
   roles: string[];
+  studentEmails: string[];
   subjects: string[];
 };
 
@@ -21,6 +22,7 @@ export type Saving = {
   keepsRecords: boolean;
   list: UnderstoodList;
   place: Place;
+  schoolId: string;
   today: Date;
   /** Held until the list is saved, and never a closed one. */
   year: { endsOn: Date; id: string; startsOn: Date; state: SchoolYearState };

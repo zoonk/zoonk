@@ -4,7 +4,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { normalizeString } from "@zoonk/utils/string";
 import { refuse } from "../access/define-school-capability";
-import { listSubjectKeys } from "../classes/subject-keys";
+import { listFirstSubjects } from "../classes/subject-keys";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { goingPast } from "../people/enroll";
 import { type Place } from "../places/find-place";
@@ -68,7 +68,7 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
   }
 
   const subjects = [...made, ...grown].flatMap(({ gradeKeys, id: classId }) =>
-    listSubjectKeys({ gradeKeys, rules }).map((subjectKey) => ({
+    listFirstSubjects({ gradeKeys, rules }).map((subjectKey) => ({
       classId,
       id: randomUUIDv7(),
       subjectKey,

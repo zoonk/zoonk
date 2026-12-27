@@ -23,6 +23,7 @@ export const DELETED_IN_ORDER = [
   "person_notes",
   "school_consents",
   "contacts",
+  "student_emails",
   "guardians",
   "school_receipts",
   "school_roles",

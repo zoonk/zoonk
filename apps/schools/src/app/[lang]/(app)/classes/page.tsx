@@ -78,7 +78,10 @@ export default async function ClassesPage() {
       title={t({ description: "The groups of students a school teaches.", message: "Classes" })}
     >
       <Suspense fallback={<ClassListSkeleton />}>
-        <SchoolOnly can={({ classes }) => classes !== undefined} next="/classes">
+        <SchoolOnly
+          can={({ classes }, { kind }) => classes !== undefined && kind !== "network"}
+          next="/classes"
+        >
           {({ areas, school }) => <Classes canAdd={canKeepClasses(areas)} schoolId={school.id} />}
         </SchoolOnly>
       </Suspense>

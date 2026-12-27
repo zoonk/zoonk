@@ -28,6 +28,8 @@ export type SchoolMenu = {
   isStudent?: boolean;
   /** What a student's own marks are called here, where they have no lessons and so no subjects to find them in. */
   myMarks?: string;
+  /** A town's office, whose Today is its schools. Classes are each school's. */
+  isTown?: boolean;
 };
 
 const NOWHERE: SchoolAreas = {};
@@ -40,6 +42,7 @@ export function useSchoolPlaces({
   hasResults = false,
   isStudent = false,
   myMarks,
+  isTown = false,
 }: SchoolMenu): FramePlace[] {
   const t = useExtracted();
 
@@ -48,7 +51,7 @@ export function useSchoolPlaces({
   const isLong = hasResults || (areas.people === "change" && areas.teaching === "change");
 
   const places: (FramePlace | undefined)[] = [
-    { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
+    { covers: ["/schools"], href: "/today", icon: SunIcon, label: t("Today"), tab: true },
     myMarks ? { href: "/my-marks", icon: ChartColumnIcon, label: myMarks, tab: true } : undefined,
     isStudent && hasLessons
       ? {
@@ -59,12 +62,14 @@ export function useSchoolPlaces({
           tab: true,
         }
       : undefined,
-    areas.classes && {
-      href: "/classes",
-      icon: PresentationIcon,
-      label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
-      tab: true,
-    },
+    areas.classes && !isTown
+      ? {
+          href: "/classes",
+          icon: PresentationIcon,
+          label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+          tab: true,
+        }
+      : undefined,
     hasLessons && areas.teaching === "change"
       ? {
           href: "/library",

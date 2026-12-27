@@ -193,6 +193,11 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
       db.delete(tables.schoolRoles).where(matching.schoolRoles({ studentId: { in: ids } })),
   },
   school_years: "nobodys",
+  student_emails: {
+    forget: (db, { ids }) =>
+      db.delete(tables.studentEmails).where(matching.studentEmails({ personId: { in: ids } })),
+    whenOld: true,
+  },
   teaching_plans: "nobodys",
   term_results: {
     // What was never sent isn't their report.
