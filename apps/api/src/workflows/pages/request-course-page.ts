@@ -1,3 +1,4 @@
+import { MASTERY_LEVELS } from "@zoonk/core/library/courses/course-levels";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type PageRequest } from "@zoonk/db";
 import { start } from "workflow/api";
@@ -12,7 +13,6 @@ import {
   findInstrumentPageStep,
   findLanguagePageStep,
   getStaffProvenanceStep,
-  listPageLevelsStep,
   publishPageStep,
 } from "./steps/page-request-steps";
 
@@ -78,11 +78,19 @@ export async function makeCoursePage({
     teamId: null,
   };
 
-  const outline = await start(courseOutlineWorkflow, [
-    { background: true, bands: await listPageLevelsStep(), courseId, scope },
-  ]);
+  // One at a time: a level written beside another can't see its chapters, and repeats them.
+  for (const level of MASTERY_LEVELS) {
+    const bands = [{ level, skills: [] }];
 
-  await waitForOutline(outline.runId);
+    // oxlint-disable-next-line no-await-in-loop -- Each level is outlined after the one before it.
+    const outline = await start(courseOutlineWorkflow, [
+      { background: true, bands, courseId, scope },
+    ]);
+
+    // oxlint-disable-next-line no-await-in-loop -- The next level reads the chapters this one saved.
+    await waitForOutline(outline.runId);
+  }
+
   await writePageDetails(courseId);
   // An earlier outline can have died between its last chapter and publishing it.
   await publishPageStep(courseId);
