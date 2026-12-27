@@ -5976,17 +5976,17 @@ msgctxt "homePlay.yglbBD"
 msgid "Why the tide rises and falls"
 msgstr "Perché la marea sale e scende"
 
-#. A button in a lesson on tides: the visitor makes the Moon pull the sea. A verb.
-#: src/components/marketing/playables/playable-tides.tsx
-msgctxt "homePlay.wf5DYT"
-msgid "Pull the water"
-msgstr "Attira l’acqua"
-
 #. A button that plays a lesson's drawing from its start once more.
 #: src/components/marketing/playables/playable-tides.tsx
 msgctxt "homePlay.Gtv9C1"
 msgid "See it again"
 msgstr "Rivedi"
+
+#. A button in a lesson on tides: the visitor makes the Moon pull the sea. A verb.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.wf5DYT"
+msgid "Pull the water"
+msgstr "Attira l’acqua"
 
 #. Heading over a solution page's last features: more of what a study plan includes.
 #: src/components/marketing/solution-page.tsx
