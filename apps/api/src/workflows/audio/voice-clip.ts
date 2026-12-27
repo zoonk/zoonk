@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/audio/clip-voicing-plan";
 import {
   type ClipHearing,
+  type ClipReading,
   PRONUNCIATION_LISTENS,
   judgeClip,
   pickFallbackClip,
@@ -22,6 +23,8 @@ import {
   discardClipCandidatesStep,
   hearCandidateEndingStep,
   hearCandidateReadingStep,
+  hearCandidateSoundsStep,
+  matchCandidateReadingStep,
   planClipStep,
   voiceClipCandidateStep,
 } from "./steps/voice-clip-steps";
@@ -84,22 +87,58 @@ type Walk = {
   voiced: ClipCandidate[];
 };
 
+/**
+ * A listener writes down what a word's clip says, then that is matched to the wanted reading. Its
+ * `otherSounds` doesn't decide: untold which reading is wanted, it calls a rarer one, like 好 read
+ * hào, wrong.
+ */
+async function hearWantedReading({
+  clip,
+  reading,
+  url,
+}: {
+  clip: Clip;
+  reading: WordReading;
+  url: string;
+}): Promise<ClipReading> {
+  const { heard, reading: said } = await hearCandidateSoundsStep({ ...clip, url });
+
+  return said === "otherWords" || !heard
+    ? "nonNative"
+    : matchCandidateReadingStep({ ...clip, heard, reading });
+}
+
+function hearReadings({
+  clip,
+  lookAlike,
+  url,
+}: {
+  clip: Clip;
+  lookAlike: ClipVoicingPlan["lookAlike"];
+  url: string;
+}): Promise<ClipReading>[] {
+  if (clip.reading) {
+    return [hearWantedReading({ clip, reading: clip.reading, url })];
+  }
+
+  return lookAlike
+    ? Array.from({ length: PRONUNCIATION_LISTENS }, () =>
+        hearCandidateReadingStep({ ...clip, lookAlike, url }),
+      )
+    : [];
+}
+
 async function hear(
   { clip, plan, strictEnding = false }: Context,
   candidate: ClipCandidate,
 ): Promise<Heard> {
-  const { lookAlike } = plan;
   const { url } = candidate;
-
-  const listens = lookAlike ? PRONUNCIATION_LISTENS : 0;
 
   const [ending, ...readings] = await Promise.all([
     plan.owesEndingCheck
       ? hearCandidateEndingStep({ ...clip, strict: strictEnding, url })
       : ("clean" as const),
-    ...Array.from({ length: clip.reading ? 1 : listens }, () =>
-      hearCandidateReadingStep({ ...clip, lookAlike, url }),
-    ),
+    ...hearReadings({ clip, lookAlike: plan.lookAlike, url }),
   ]);
 
   return { clip: candidate, ending, readings, verdict: judgeClip({ ending, readings }) };
@@ -122,6 +161,7 @@ async function walkModels(
     ...clip,
     lookAlike: plan.lookAlike,
     model,
+    readingClearly: Boolean(clip.reading) && walk.voiced.length % 2 === 1,
     requestedModel,
     ...(usage ? { usage } : {}),
   });

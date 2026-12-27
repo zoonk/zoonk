@@ -2,6 +2,8 @@ import {
   discardClipCandidates,
   hearCandidateEnding,
   hearCandidateReading,
+  hearCandidateSounds,
+  matchCandidateReading,
   planClip,
   voiceClipCandidate,
 } from "@zoonk/core/audio/voice-clip";
@@ -28,6 +30,20 @@ export async function hearCandidateReadingStep(input: Parameters<typeof hearCand
   "use step";
 
   return hearCandidateReading(input);
+}
+
+export async function hearCandidateSoundsStep(input: Parameters<typeof hearCandidateSounds>[0]) {
+  "use step";
+
+  return hearCandidateSounds(input);
+}
+
+export async function matchCandidateReadingStep(
+  input: Parameters<typeof matchCandidateReading>[0],
+) {
+  "use step";
+
+  return matchCandidateReading(input);
 }
 
 export async function discardClipCandidatesStep(urls: readonly string[]): Promise<void> {

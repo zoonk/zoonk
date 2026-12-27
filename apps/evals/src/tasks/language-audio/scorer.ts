@@ -4,6 +4,7 @@ import { createFixedScore } from "@/lib/score";
 import { type TaskScorer, type TokenUsage, toTokenUsage } from "@/lib/types";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
+import { matchClipReading } from "@zoonk/ai/tasks/audio/match-clip-reading";
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import {
   type WordPronunciationCheck,
@@ -69,35 +70,27 @@ function collectVerdicts<const T extends readonly Promise<unknown>[]>(listeners:
   });
 }
 
-async function compareReadings(
-  audio: Uint8Array,
-  { language, opposite, reading, text }: LanguageAudioInput,
-) {
-  if (!reading || !opposite) {
+async function checkReading(audio: Uint8Array, { language, reading, text }: LanguageAudioInput) {
+  if (!reading) {
     return;
   }
 
-  const request = {
+  const said = await checkClipReading({
     audio,
     language,
     mediaType: "audio/mpeg",
     model: PRONUNCIATION_MODEL,
     text,
     useFallback: false,
-  };
+  });
 
-  const [same, swapped] = await collectVerdicts([
-    checkClipReading({ ...request, reading }),
-    checkClipReading({ ...request, reading: opposite }),
-  ]);
+  const { heard } = said.data;
+  const match = await matchClipReading({ heard, language, reading, text, useFallback: false });
 
   return {
-    conclusion: ` Requested /${reading.ipa}/, heard /${same.data.heard}/. Matching verdict ${same.data.reading}, swapped verdict ${swapped.data.reading}.`,
-    matches:
-      same.data.reading === "right" &&
-      Boolean(same.data.heard) &&
-      swapped.data.reading === "otherSounds",
-    usage: addUsage(toTokenUsage(same.usage), toTokenUsage(swapped.usage)),
+    conclusion: ` Requested /${reading.ipa}/, heard /${heard}/ (${said.data.reading}).`,
+    matches: said.data.reading !== "otherWords" && match.data.matches,
+    usage: addUsage(toTokenUsage(said.usage), toTokenUsage(match.usage)),
   };
 }
 
@@ -131,7 +124,7 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
           text: input.text,
         })
       : Promise.resolve(null),
-    compareReadings(audio, input),
+    checkReading(audio, input),
   ]);
 
   const match = matchSpokenAnswer({

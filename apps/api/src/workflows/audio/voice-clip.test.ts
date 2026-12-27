@@ -1,6 +1,7 @@
 import { del, put } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
+import { matchClipReading } from "@zoonk/ai/tasks/audio/match-clip-reading";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkWordPronunciation } from "@zoonk/ai/tasks/language/check-word-pronunciation";
 import { writeWordIpa } from "@zoonk/ai/tasks/language/word-ipa";
@@ -10,6 +11,7 @@ import { serveStoredFiles } from "../_test-utils/stored-files";
 import { voiceClip } from "./voice-clip";
 
 vi.mock("@zoonk/ai/tasks/audio/check-clip-reading", () => ({ checkClipReading: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/audio/match-clip-reading", () => ({ matchClipReading: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/language/word-ipa", () => ({ writeWordIpa: vi.fn() }));
 
@@ -36,7 +38,6 @@ const lookAlike = {
 const updateReading = {
   ipa: "ˈʌpdeɪt",
   learnerLanguage: "pt",
-  pronunciation: "ÂP-deit",
   romanization: null,
   translation: "a atualização",
 };
@@ -125,28 +126,54 @@ describe(voiceClip, () => {
 
   it("discards the other native reading of a homograph before keeping the intended one", async () => {
     const reading = {
+      ipa: "lɛd",
       learnerLanguage: "pt",
-      pronunciation: "léd",
       romanization: null,
       translation: "chumbo",
     };
 
     vi.mocked(checkClipReading)
-      .mockResolvedValueOnce(taskResult({ heard: "liːd", reading: "otherSounds" }))
+      .mockResolvedValueOnce(taskResult({ heard: "liːd", reading: "right" }))
       .mockResolvedValueOnce(taskResult({ heard: "lɛd", reading: "right" }));
+
+    vi.mocked(matchClipReading).mockImplementation(async ({ heard, reading: wanted }) =>
+      taskResult({ matches: heard === wanted.ipa }),
+    );
 
     const result = await voiceClip({ ...openPhrase, language: "en", reading, text: "lead" });
 
     expect(result).toMatchObject({ candidate: { url: uploaded[1]?.url }, status: "voiced" });
     expect(del).toHaveBeenCalledExactlyOnceWith(uploaded[0]?.url);
-    expect(vi.mocked(voiceClipWithModel).mock.calls[0]?.[0].reading).toStrictEqual(reading);
-    expect(vi.mocked(checkClipReading).mock.calls[0]?.[0].reading).toStrictEqual(reading);
+
+    expect(vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input)).toMatchObject([
+      { reading, readingClearly: false },
+      { reading, readingClearly: true },
+    ]);
+  });
+
+  it("keeps a rarer reading the listener called wrong, never telling it which one was wanted", async () => {
+    vi.mocked(checkClipReading).mockResolvedValue(
+      taskResult({ heard: "xaʊ˥˩", reading: "otherSounds" }),
+    );
+
+    vi.mocked(matchClipReading).mockResolvedValue(taskResult({ matches: true }));
+
+    const reading = { learnerLanguage: "pt", romanization: "hào", translation: "gostar de" };
+    const result = await voiceClip({ ...openPhrase, language: "zh", reading, text: "好" });
+
+    expect(result).toMatchObject({ passed: true, status: "voiced" });
+    expect(voiceClipWithModel).toHaveBeenCalledOnce();
+
+    // Told the wanted stress, the listener reports the other one, which left "overhead" silent.
+    expect(JSON.stringify(vi.mocked(checkClipReading).mock.calls)).not.toContain("hào");
   });
 
   it("leaves the reading unvoiced when every clip says another meaning", async () => {
     vi.mocked(checkClipReading).mockResolvedValue(
-      taskResult({ heard: "ʌpˈdeɪt", reading: "otherSounds" }),
+      taskResult({ heard: "ʌpˈdeɪt", reading: "right" }),
     );
+
+    vi.mocked(matchClipReading).mockResolvedValue(taskResult({ matches: false }));
 
     await expect(
       voiceClip({ ...openPhrase, language: "en", reading: updateReading, text: "update" }),
