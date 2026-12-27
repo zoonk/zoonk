@@ -42,6 +42,8 @@ export const classSchema = z
     classSubjectId: z.string(),
     gradeKey: z.string(),
     gradeName: localizedSchema,
+    /** The school has our plans and lessons. Without them a class has its topic, its day and what was taught. */
+    hasLessons: z.boolean(),
     languages: z.array(z.string()),
     place: z.string(),
     readsPlans: z.boolean(),
@@ -119,6 +121,7 @@ async function readPlanClass({
     classSubjectId,
     gradeKey: key,
     gradeName: grade?.name ?? { en: key },
+    hasLessons: hasLessons(school.plan),
     languages: rules.languages,
     place: school.place,
     readsPlans: school.settings.readsPlans,

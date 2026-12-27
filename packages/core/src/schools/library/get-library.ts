@@ -1,4 +1,5 @@
 import "server-only";
+import { type z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
@@ -52,14 +53,14 @@ export type OwnLibraryLesson = {
 };
 
 async function readOwnLessons({
+  lessons,
   schoolId,
   tracks,
 }: {
+  lessons: z.output<typeof listOwnLessons.output>["lessons"];
   schoolId: string;
   tracks: readonly TeachingTrack[];
 }): Promise<OwnLibraryLesson[]> {
-  const answer = await askSchool(listOwnLessons, { schoolId });
-  const lessons = answer.status === "ready" ? answer.data.lessons : [];
   const states = await listOwnLessonStates({ lessons, schoolId });
 
   return lessons.map(({ gradeKey, id, subjectKey, title }) => ({
@@ -85,7 +86,14 @@ function listClassesToWriteFor({
 export async function getFileClasses({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId });
+  const [answer, own] = await Promise.all([
+    askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId }),
+    askSchool(listOwnLessons, { schoolId }),
+  ]);
+
+  if (own.status !== "ready") {
+    return own;
+  }
 
   return answer.status === "ready"
     ? {
@@ -98,11 +106,18 @@ export async function getFileClasses({ schoolId }: { schoolId: string }) {
     : answer;
 }
 
-/** What's next for each class of one school, in its curriculum's order. */
+/** What's next for each class of one school, in its curriculum's order. It isn't there without our lessons. */
 export async function getLibraryHome({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const answer = await askSchool(listTeaching, { range: AHEAD, schoolId });
+  const [answer, made] = await Promise.all([
+    askSchool(listTeaching, { range: AHEAD, schoolId }),
+    askSchool(listOwnLessons, { schoolId }),
+  ]);
+
+  if (made.status !== "ready") {
+    return made;
+  }
 
   if (answer.status !== "ready") {
     return answer;
@@ -111,7 +126,7 @@ export async function getLibraryHome({ schoolId }: { schoolId: string }) {
   const { tracks } = answer.data;
 
   const [own, next] = await Promise.all([
-    readOwnLessons({ schoolId, tracks }),
+    readOwnLessons({ lessons: made.data.lessons, schoolId, tracks }),
     Promise.all(
       tracks.map(async (track): Promise<NextForClass[]> => {
         const [first] = listSuggestions({ items: await listTrackItems(track), track });
@@ -241,6 +256,10 @@ export async function getLibraryPage({
     askSchool(listOwnLessons, { schoolId }),
   ]);
 
+  if (made.status !== "ready") {
+    return made;
+  }
+
   if (found.status !== "ready") {
     return found;
   }
@@ -260,9 +279,7 @@ export async function getLibraryPage({
   const task = pickPlan({ age, language, plans: tasks });
 
   const own = await listWrittenLessons(
-    made.status === "ready"
-      ? made.data.lessons.filter((lesson) => lesson.itemId === itemId).map(({ id }) => id)
-      : [],
+    made.data.lessons.filter((lesson) => lesson.itemId === itemId).map(({ id }) => id),
   );
 
   const isAsked = tracks

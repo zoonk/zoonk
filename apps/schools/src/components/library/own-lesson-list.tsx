@@ -25,10 +25,10 @@ function useWhyNot(state: OwnLibraryLesson["state"]): string | null {
   const t = useExtracted();
 
   switch (state) {
-    case "noneLeft":
+    case "needsPlan":
       return t({
-        description: "A lesson waits because the school's plan has no new lessons left.",
-        message: "No new lessons left",
+        description: "A lesson from a teacher's own file waits until the school picks a plan.",
+        message: "Waits for your school’s plan",
       });
     case "ready":
       return null;

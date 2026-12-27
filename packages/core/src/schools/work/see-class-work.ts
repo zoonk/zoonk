@@ -11,6 +11,7 @@ import { readTheirSubjects } from "../day/their-subjects";
 import { readWorkColumns } from "../marks/work-columns";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
+import { hasLessons } from "../plans/school-plan";
 import { countHands, tallyRoom } from "../room/tally-room";
 import { listRoundTakers } from "../rounds/round-takers";
 import { mayReadResults } from "../tests/may-read-results";
@@ -91,6 +92,7 @@ export const seeClassWork = defineSchoolRead({
 
     return {
       className: name,
+      hasLessons: hasLessons(school.plan),
       languages: rules.languages,
       mayGive: may("change", "work") && year.state === "open",
       subjects: own.map(({ grades, id, mayGoAhead, subjectKey }) => ({

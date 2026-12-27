@@ -7,12 +7,18 @@ import { PlanChangeButton } from "./plan-change-button";
 /** From School to School and lessons, with what's charged now said before it is. */
 export function AddLessons({
   dueNow,
+  has,
   monthly,
+  name,
   schoolId,
 }: {
   /** Null when nothing is, such as during a trial. */
   dueNow: string | null;
+  /** What the other plan adds. */
+  has: string;
   monthly: string;
+  /** The other plan's. */
+  name: string;
   schoolId: string;
 }) {
   const t = useExtracted();
@@ -20,7 +26,8 @@ export function AddLessons({
   return (
     <Surface className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1">
-        <h2 className="text-sm font-medium">{t("Lessons each student does on their own")}</h2>
+        <h2 className="text-sm font-medium">{name}</h2>
+        <p className="text-muted-foreground text-sm">{has}</p>
         <p className="text-muted-foreground text-sm">
           {t({
             description: "What a school would pay a month if it added lessons to its plan.",

@@ -6,6 +6,7 @@ import { WrittenWith } from "@/components/library/written-with";
 import { ActivityWords } from "@/components/plan/activity-words";
 import { CheckQuestions } from "@/components/plan/check-questions";
 import { PrintPage, SheetView } from "@/components/plan/sheet-view";
+import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -259,10 +260,7 @@ async function PieceOf({ params, searchParams }: Props) {
   const piece = PIECES.find((one) => one === askedPiece) ?? notFound();
 
   return (
-    <SchoolOnly
-      can={({ teaching }) => teaching === "change"}
-      next={getPiecePath({ itemId, piece })}
-    >
+    <SchoolOnly can={canUseLibrary} next={getPiecePath({ itemId, piece })}>
       {({ school }) => (
         <Piece
           gradeKey={typeof query.grade === "string" ? query.grade : undefined}

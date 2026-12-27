@@ -6,6 +6,7 @@ import { letsStudentsIn } from "../access/grants";
 import { getSchoolDay } from "../access/school-day";
 import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
+import { hasLessons } from "../plans/school-plan";
 import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
 import { listRoundTests, roundTestToGiveSchema } from "../tests/list-round-tests";
@@ -79,6 +80,8 @@ export const todaySchema = z.object({
     z.object({
       color: z.string().nullable(),
       crestUrl: z.string().nullable(),
+      /** Its classes have our plans and lessons to start from. */
+      hasLessons: z.boolean(),
       id: z.string(),
       /** Its students log in, so a photo of the board has somebody to see it. */
       letsStudentsIn: z.boolean(),
@@ -227,7 +230,11 @@ export const listToday = defineSchoolList({
       roundTests,
       schools: schools
         .filter(({ id }) => taughtSchools.has(id))
-        .map((school) => ({ ...school, letsStudentsIn: letsStudentsIn(school) })),
+        .map((school) => ({
+          ...school,
+          hasLessons: hasLessons(school.plan),
+          letsStudentsIn: letsStudentsIn(school),
+        })),
       toCheck,
     };
   },

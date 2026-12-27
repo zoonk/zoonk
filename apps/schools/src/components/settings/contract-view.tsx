@@ -248,7 +248,6 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
           firstChargeOn={contract.firstChargeOn}
           offers={contract.offers}
           schoolId={schoolId}
-          state={contract.state}
           until={contract.until}
         />
       )}

@@ -108,12 +108,22 @@ export function AiToolSwitches({
     { icon: <LanguagesIcon />, label: t("Translates messages with families"), tool: "messages" },
   ];
 
-  return (
-    <>
-      {[
+  const groups = settings.hasLessons
+    ? [
         { note: offIn, rows: ofStudents, title: t("For students") },
         { note: null, rows: ofTeachers, title: t("For teachers") },
-      ].map(({ note, rows, title }) => (
+      ]
+    : [
+        {
+          note: null,
+          rows: ofTeachers.filter(({ tool }) => tool === "messages"),
+          title: t("For teachers"),
+        },
+      ];
+
+  return (
+    <>
+      {groups.map(({ note, rows, title }) => (
         <PageSection key={title}>
           <PageSectionTitle>{title}</PageSectionTitle>
           <ListGroup>

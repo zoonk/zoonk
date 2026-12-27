@@ -111,11 +111,13 @@ export async function getPlan({
     return { status: "notFound" };
   }
 
+  const { hasLessons } = seen.class;
+
   const [item, plans, lessons, mine, names] = await Promise.all([
     readLibraryItem({ itemId, schoolId: seen.class.school.id }),
-    listItemPlans(itemId),
-    listItemLessons(itemId),
-    seen.planId ? getSharedPlan(seen.planId) : null,
+    hasLessons ? listItemPlans(itemId) : [],
+    hasLessons ? listItemLessons(itemId) : [],
+    hasLessons && seen.planId ? getSharedPlan(seen.planId) : null,
     nameItems(seen.class.times.map((time) => time.itemId)),
   ]);
 
@@ -140,9 +142,9 @@ export async function getPlan({
       own: null,
       seen,
       shared,
-      // A class that was taught waits for nothing.
+      // A class that was taught waits for nothing, and neither does one with no plans of ours.
       wait:
-        seen.state === "taught"
+        seen.state === "taught" || !hasLessons
           ? null
           : await readWait({ isAsked: true, item: item.data, schoolClass, shared }),
     },
@@ -211,11 +213,13 @@ export async function getPlanDraft({
     return found;
   }
 
+  const { hasLessons } = found.data;
+
   const [item, plans, lessons, versions] = await Promise.all([
     readLibraryItem({ itemId, schoolId: found.data.school.id }),
-    listItemPlans(itemId),
-    listItemLessons(itemId),
-    readOwnVersions(itemId),
+    hasLessons ? listItemPlans(itemId) : [],
+    hasLessons ? listItemLessons(itemId) : [],
+    hasLessons ? readOwnVersions(itemId) : [],
   ]);
 
   if (item.status !== "ready") {
@@ -242,7 +246,9 @@ export async function getPlanDraft({
       otherLanguages: listOtherLanguages({ plans, shared }),
       own: own && { className: own.version.className, isUsed, versionId: own.version.sessionId },
       shared,
-      wait: await readWait({ isAsked: false, item: item.data, schoolClass, shared }),
+      wait: hasLessons
+        ? await readWait({ isAsked: false, item: item.data, schoolClass, shared })
+        : null,
     },
     status: "ready",
   };

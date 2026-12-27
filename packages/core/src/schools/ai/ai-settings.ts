@@ -9,6 +9,7 @@ import { limitAiHelp } from "../places/ai-help";
 import { findPlace } from "../places/find-place";
 import { AI_HELP, type Stage, localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { hasLessons } from "../plans/school-plan";
 import { AI_TOOLS } from "../schools/school-settings";
 import { changeSettings } from "../settings/change-settings";
 import { toJson } from "../work/to-json";
@@ -25,6 +26,8 @@ const gradeSchema = z.object({
 });
 
 const settingsSchema = z.object({
+  /** Without our lessons a model only puts messages in a family's language, so that's all there is to choose. */
+  hasLessons: z.boolean(),
   languages: z.array(z.string()),
   /** The country's own rule, when it has one. */
   law: z.url().nullable(),
@@ -83,6 +86,7 @@ export const seeAiSettings = defineSchoolRead({
     const law = limited.flatMap(({ grades }) => grades.flatMap(({ source }) => source ?? []))[0];
 
     return {
+      hasLessons: hasLessons(school.plan),
       languages,
       law: law?.url ?? null,
       mayTellFamilies: school.keepsRecords && may("change", "messages"),

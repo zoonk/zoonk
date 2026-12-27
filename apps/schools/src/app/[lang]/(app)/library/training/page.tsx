@@ -1,6 +1,7 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { LibraryRowsSkeleton } from "@/components/library/library-home";
 import { TrainingView } from "@/components/training/training-view";
+import { canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getTraining } from "@zoonk/core/schools/training/get-training";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -39,7 +40,7 @@ export default async function TrainingPage() {
       title={await getTitle()}
     >
       <Suspense fallback={<LibraryRowsSkeleton />}>
-        <SchoolOnly can={({ teaching }) => teaching === "change"} next="/library/training">
+        <SchoolOnly can={canUseLibrary} next="/library/training">
           {({ school }) => <Courses schoolId={school.id} />}
         </SchoolOnly>
       </Suspense>

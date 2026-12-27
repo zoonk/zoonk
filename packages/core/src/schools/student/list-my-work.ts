@@ -10,6 +10,7 @@ import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
+import { hasLessons } from "../plans/school-plan";
 import { findOpensOn } from "../tests/opens-on";
 import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
@@ -194,6 +195,8 @@ export const listMyWork = defineSchoolList({
       return { ...NOTHING, now: now.toISOString(), today: toIsoDay(today) };
     }
 
+    // Without our lessons a student has the days of their tests here, and their marks on their own page.
+    const isWithLessons = schools.some(({ plan }) => hasLessons(plan));
     const rules = yearRulesSchema.parse(main.schoolClass.year.rules);
     const since = new Date(today.getTime() - CATCH_UP_DAYS * MS_PER_DAY);
 
@@ -214,7 +217,10 @@ export const listMyWork = defineSchoolList({
       columns: { content: false },
       orderBy: { createdAt: "asc" },
       // A test the teacher is still making is nobody's yet, not even by its title, nor is a check of early writing.
-      where: { NOT: { givenById: { isNull: true }, kind: { in: ["test", "writing"] } } },
+      where: {
+        ...(!isWithLessons && { kind: "test" }),
+        NOT: { givenById: { isNull: true }, kind: { in: ["test", "writing"] } },
+      },
     });
 
     const works = await reach.works.findMany({
@@ -271,11 +277,11 @@ export const listMyWork = defineSchoolList({
 
           return {
             age: grades.find(({ key }) => key === gradeKey)?.age ?? null,
-            courseId: readSubjectGrades(follows).get(gradeKey) ?? null,
+            courseId: isWithLessons ? (readSubjectGrades(follows).get(gradeKey) ?? null) : null,
             id,
             isOpen: own.some(({ openUntil }) => openUntil !== null && openUntil > now),
             key: subjectKey,
-            mayGoAhead,
+            mayGoAhead: isWithLessons && mayGoAhead,
             name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
             // Another grade of the same class was taught something else.
             taught: [...own, ...before].flatMap((session) =>

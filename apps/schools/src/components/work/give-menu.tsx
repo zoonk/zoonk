@@ -33,7 +33,7 @@ export function GiveMenu({
 }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { canListen, hasCourse, languages, lessons, skills } = menu;
+  const { canListen, hasCourse, hasLessons, languages, lessons, skills } = menu;
 
   const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
     getGivePath({ classId, subjectId: current, ...what });
@@ -53,7 +53,7 @@ export function GiveMenu({
           ))}
         </PageTabs>
       )}
-      {!hasCourse && (
+      {hasLessons && !hasCourse && (
         <ListGroup>
           <ListRowLink href={COURSES_PATH}>
             <ListRowIcon>
@@ -107,44 +107,49 @@ export function GiveMenu({
         </PageSection>
       )}
       <GiveTest classSubjectId={current} menu={menu} />
-      <PageSection>
-        <PageSectionTitle>{t("Your own")}</PageSectionTitle>
-        <ListGroup>
-          <ListRowLink href={to({ make: "file" })}>
-            <ListRowIcon>
-              <CameraIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("Something to hand in")}</ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-          <ListRowLink href={to({ make: "writing" })}>
-            <ListRowIcon>
-              <PenLineIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({ description: "A text for students to write.", message: "Something to write" })}
-              </ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-          {canListen && (
-            <ListRowLink href={to({ make: "readAloud" })}>
+      {hasLessons && (
+        <PageSection>
+          <PageSectionTitle>{t("Your own")}</PageSectionTitle>
+          <ListGroup>
+            <ListRowLink href={to({ make: "file" })}>
               <ListRowIcon>
-                <MicIcon />
+                <CameraIcon />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>{t("Something to hand in")}</ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+            <ListRowLink href={to({ make: "writing" })}>
+              <ListRowIcon>
+                <PenLineIcon />
               </ListRowIcon>
               <ListRowContent>
                 <ListRowTitle>
                   {t({
-                    description: "[noun] A text a child reads out loud.",
-                    message: "Reading aloud",
+                    description: "A text for students to write.",
+                    message: "Something to write",
                   })}
                 </ListRowTitle>
               </ListRowContent>
             </ListRowLink>
-          )}
-        </ListGroup>
-      </PageSection>
+            {canListen && (
+              <ListRowLink href={to({ make: "readAloud" })}>
+                <ListRowIcon>
+                  <MicIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>
+                    {t({
+                      description: "[noun] A text a child reads out loud.",
+                      message: "Reading aloud",
+                    })}
+                  </ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            )}
+          </ListGroup>
+        </PageSection>
+      )}
     </>
   );
 }

@@ -67,10 +67,11 @@ function useSharing({ assignmentId, test }: { assignmentId: string; test: TestPa
 /** What's left to do with a test, first things first. A bar holds the first two. */
 function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage }): Step[] {
   const t = useExtracted();
-  const { classId, classSubjectId, isFirst, mayChange, skills, students, way } = test;
+  const { classId, classSubjectId, hasLessons, isFirst, mayChange, skills, students, way } = test;
   const waiting = students.filter(({ score }) => score && score.waiting > 0).length;
   const isUnread = isPileUnread(test);
-  const needs = isFirst ? null : findNeeds(skills);
+  // What teaches it again is ours.
+  const needs = isFirst || !hasLessons ? null : findNeeds(skills);
   const { share, takeBack } = useSharing({ assignmentId, test });
   const { end, name, pending } = useEndTest(assignmentId);
 

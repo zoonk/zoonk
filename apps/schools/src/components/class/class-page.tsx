@@ -23,7 +23,7 @@ export async function ClassPage({
   action,
   bar,
   children,
-  seen: { id, may, name, schoolId, subjects },
+  seen: { hasLessons, id, may, name, schoolId, subjects },
   subjectId,
   tab,
 }: {
@@ -37,7 +37,7 @@ export async function ClassPage({
   /** The subject on screen, which giving work starts from. */
   subjectId?: string;
   tab: "grades" | "plan" | "students" | "work";
-  seen: Pick<SeenClass, "id" | "may" | "name" | "schoolId" | "subjects">;
+  seen: Pick<SeenClass, "hasLessons" | "id" | "may" | "name" | "schoolId" | "subjects">;
 }) {
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
   const words = await getSchoolWords({ language, schoolId });
@@ -59,10 +59,12 @@ export async function ClassPage({
           href={getGivePath({ classId: id, subjectId })}
         >
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "[button] A teacher gives a class something to do.",
-            message: "Give work",
-          })}
+          {hasLessons
+            ? t({
+                description: "[button] A teacher gives a class something to do.",
+                message: "Give work",
+              })
+            : t("New test")}
         </LearnLink>
       )}
     </>
@@ -94,7 +96,9 @@ export async function ClassPage({
           )}
           {may.seeWork && (
             <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
-              {t({ description: "What a class was given to do.", message: "Work" })}
+              {hasLessons
+                ? t({ description: "What a class was given to do.", message: "Work" })
+                : t("Tests")}
             </PageTab>
           )}
           {may.seeMarks && words && (

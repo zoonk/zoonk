@@ -1,3 +1,4 @@
+import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { type SchoolContract } from "@zoonk/core/schools/plans/see-contract";
 import { getExtracted } from "next-intl/server";
 
@@ -21,17 +22,21 @@ export async function getPlanName(plan: SchoolContract["plan"]): Promise<string>
 }
 
 /**
- * The one line about what the plan leaves out. It's only here, for whoever handles the money: on every other
- * page, what a plan doesn't have isn't there.
+ * What's in a plan, in one line. It's only on the page about the plan, for whoever handles the money: on every
+ * other page, what a plan doesn't have isn't there.
  */
-export async function getLeftOut(plan: SchoolContract["plan"]): Promise<string | null> {
+export async function getPlanHas(plan: SchoolPlanName): Promise<string> {
   const t = await getExtracted();
 
-  if (plan === "schoolAndLessons") {
-    return null;
-  }
-
-  return plan === "school"
-    ? t("Lessons students do on their own aren’t in it.")
-    : t("Attendance, grades and messages to families aren’t open.");
+  return plan === "schoolAndLessons"
+    ? t({
+        description: "[plan-has] What the plan School and lessons adds to the plan School.",
+        message:
+          "Everything in School, with lesson plans, worksheets, questions, lessons for each student, and AI.",
+      })
+    : t({
+        description: "[plan-has] What the plan School has.",
+        message:
+          "Attendance, grades, report cards, messages to families, results, and your own tests on paper.",
+      });
 }

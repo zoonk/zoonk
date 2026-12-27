@@ -86,7 +86,8 @@ async function listFirstSkills(room: Room): Promise<string[]> {
 async function pickItems({ isFirst, room }: { isFirst: boolean; room: Room }): Promise<string[]> {
   const age = getYoungest(room);
 
-  if (age === null) {
+  // Without our questions its teacher writes them all.
+  if (age === null || !room.hasLessons) {
     return [];
   }
 

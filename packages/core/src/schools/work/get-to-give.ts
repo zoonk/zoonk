@@ -105,7 +105,10 @@ function keepOldEnough({ stage, students }: { stage: ContentStage | null; studen
   return students.filter(({ age }) => age !== null && isOldEnough({ age, stage }));
 }
 
-/** What a teacher could give next: the course's next lessons, and practice on what they did lately. */
+/**
+ * What a teacher could give next: the course's next lessons, and practice on what they did lately. Without our
+ * lessons, only a test of their own.
+ */
 export async function getGiveMenu({
   classSubjectId,
 }: {
@@ -114,6 +117,15 @@ export async function getGiveMenu({
   "use cache: private";
 
   return withData(await askSchool(seeToGive, { classSubjectId }), async (room) => {
+    if (!room.hasLessons) {
+      const ownTests = await listTestsFor({ classSubjectId, room });
+
+      return {
+        data: { ...toRoom(room), exams: [], hasCourse: false, lessons: [], ownTests, skills: [] },
+        status: "ready",
+      };
+    }
+
     const given = new Set(room.lessonIds);
     const age = getOldest(room);
 
@@ -231,6 +243,10 @@ export async function getToGive({
   return withData(
     await askSchool(seeToGive, { classSubjectId }),
     async (room): Promise<SchoolAnswer<ToGive>> => {
+      if (!room.hasLessons) {
+        return { status: "notFound" };
+      }
+
       const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
 
       if (skillId && age !== null) {

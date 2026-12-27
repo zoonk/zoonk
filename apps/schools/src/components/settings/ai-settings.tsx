@@ -220,30 +220,32 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
 
   return (
     <>
-      <PageSection>
-        <PageSectionTitle>{t("Students can use AI")}</PageSectionTitle>
-        <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-[repeat(auto-fit,minmax(--spacing(36),1fr))]">
-          {groupGrades(shown).map((grades) => (
-            <GradeCard
-              grades={grades}
-              key={grades.map(({ key }) => key).join(":")}
-              languages={shown.languages}
-              onSave={save}
-            />
-          ))}
-        </div>
-        {shown.law && (
-          <PageSectionFooter>
-            <a href={shown.law} rel="noreferrer" target="_blank">
-              {t({
-                description:
-                  "A link to the law that limits what AI may do with students of some grades.",
-                message: "Your country’s rules set the most each grade can have",
-              })}
-            </a>
-          </PageSectionFooter>
-        )}
-      </PageSection>
+      {shown.hasLessons && (
+        <PageSection>
+          <PageSectionTitle>{t("Students can use AI")}</PageSectionTitle>
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-[repeat(auto-fit,minmax(--spacing(36),1fr))]">
+            {groupGrades(shown).map((grades) => (
+              <GradeCard
+                grades={grades}
+                key={grades.map(({ key }) => key).join(":")}
+                languages={shown.languages}
+                onSave={save}
+              />
+            ))}
+          </div>
+          {shown.law && (
+            <PageSectionFooter>
+              <a href={shown.law} rel="noreferrer" target="_blank">
+                {t({
+                  description:
+                    "A link to the law that limits what AI may do with students of some grades.",
+                  message: "Your country’s rules set the most each grade can have",
+                })}
+              </a>
+            </PageSectionFooter>
+          )}
+        </PageSection>
+      )}
       <AiToolSwitches onSave={save} schoolId={schoolId} settings={shown} />
       <AiNever />
     </>

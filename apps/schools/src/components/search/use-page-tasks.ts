@@ -40,9 +40,12 @@ type OtherPage = Omit<PageTask, "isPlace">;
 /** Pages the sidebar has no room for, which open from another one: a teacher's. */
 function useTeachingPages({
   areas,
+  hasLessons,
   hasTraining,
 }: {
   areas: SchoolAreas;
+  /** What the library has is there only with our lessons. */
+  hasLessons: boolean;
   hasTraining: boolean;
 }): OtherPage[] {
   const t = useExtracted();
@@ -59,7 +62,7 @@ function useTeachingPages({
         message: "week, my week, schedule, timetable, tomorrow",
       }),
     },
-    {
+    hasLessons && {
       href: "/plans",
       icon: FileTextIcon,
       id: "plans",
@@ -70,18 +73,19 @@ function useTeachingPages({
         message: "lesson plans, class plans, my plans, approve plans, read plans, taught",
       }),
     },
-    areas.work === "change" && {
-      href: "/library/tests",
-      icon: ClipboardCheckIcon,
-      id: "own-tests",
-      label: t("Tests"),
-      words: t({
-        description:
-          "[search-words] What teachers type to find the tests they gave before, to give one again. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "tests, my tests, exams, quizzes, old tests",
-      }),
-    },
-    {
+    hasLessons &&
+      areas.work === "change" && {
+        href: "/library/tests",
+        icon: ClipboardCheckIcon,
+        id: "own-tests",
+        label: t("Tests"),
+        words: t({
+          description:
+            "[search-words] What teachers type to find the tests they gave before, to give one again. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+          message: "tests, my tests, exams, quizzes, old tests",
+        }),
+      },
+    hasLessons && {
       href: "/library/questions",
       icon: ClipboardListIcon,
       id: "question-bank",
@@ -92,7 +96,7 @@ function useTeachingPages({
         message: "question bank, questions, test bank, item bank, exam questions",
       }),
     },
-    {
+    hasLessons && {
       href: "/library/courses",
       icon: BookOpenIcon,
       id: "courses",
@@ -103,7 +107,7 @@ function useTeachingPages({
         message: "add course, courses, programming, English course, elective",
       }),
     },
-    {
+    hasLessons && {
       href: "/library/from-file",
       icon: FileTextIcon,
       id: "from-file",
@@ -256,20 +260,16 @@ export function usePageTasks({
   school,
 }: {
   menu: SchoolMenu;
-  school: Pick<MySchool, "id" | "keepsRecords" | "kind" | "name">;
+  school: Pick<MySchool, "id" | "keepsRecords" | "name">;
 }): PageTask[] {
   const t = useExtracted();
-  const { areas = {}, hasMessages = false, hasTraining = false } = menu;
+  const { areas = {}, hasLessons = false, hasMessages = false, hasTraining = false } = menu;
   const words = usePageWords();
   const places = useSchoolPlaces(menu);
 
-  const settings = useSettingsPages({
-    areas,
-    hasTools: school.kind !== "solo",
-    schoolName: school.name,
-  });
+  const settings = useSettingsPages({ areas, schoolName: school.name });
 
-  const teaching = useTeachingPages({ areas, hasTraining });
+  const teaching = useTeachingPages({ areas, hasLessons, hasTraining });
   const office = useOfficePages({ areas, hasMessages, schoolId: school.id });
 
   const listed = [

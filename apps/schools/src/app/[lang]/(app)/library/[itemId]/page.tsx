@@ -2,6 +2,7 @@ import { SchoolOnly } from "@/components/app/school-only";
 import { ClassStanding } from "@/components/library/class-standing";
 import { ItemView } from "@/components/library/item-view";
 import { ReadPage } from "@/components/library/page-skeleton";
+import { canUseLibrary } from "@/lib/can-open";
 import { getGradeNames } from "@/lib/grade-names";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -26,7 +27,7 @@ async function Item({ params, searchParams }: Props) {
   const itemId = readId(asked) ?? notFound();
 
   return (
-    <SchoolOnly can={({ teaching }) => teaching === "change"} next={getItemPath({ itemId })}>
+    <SchoolOnly can={canUseLibrary} next={getItemPath({ itemId })}>
       {async ({ school }) => {
         const page = readyOrMissing(
           await getLibraryPage({

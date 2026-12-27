@@ -4,6 +4,7 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ReportProblemItem } from "@zoonk/learn/feedback/report-problem-item";
+import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { PrintNow } from "@zoonk/print/print-now";
 import { Button } from "@zoonk/ui/components/button";
@@ -98,6 +99,18 @@ function PlanMenu({
   );
 }
 
+/** With none of our plans, a class is its topic, as the curriculum says it. */
+function PlannedTopic({ item: { code, language, title } }: Pick<PlanView["page"], "item">) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-reading">
+        <ItemLine locale={language} text={title} />
+      </p>
+      {code && <span className="text-muted-foreground font-mono text-sm">{code}</span>}
+    </div>
+  );
+}
+
 /** The class itself, with what to bring and who needs it another way beside it. */
 function PlanBody({
   actions,
@@ -117,6 +130,10 @@ function PlanBody({
   const language = shared?.language ?? item.language;
   const linkChanges = usePlanLinks(view);
   const links = useStepLinks({ page, planId: seen?.id ?? null, schoolClass });
+
+  if (!schoolClass.hasLessons) {
+    return <PlannedTopic item={item} />;
+  }
 
   if (!content) {
     return wait && <NotWritten isWriting={item.isWriting} wait={wait} />;

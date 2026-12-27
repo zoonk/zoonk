@@ -7,9 +7,9 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { BookOpenIcon } from "lucide-react";
-import { getLeftOut, getPlanName } from "./plan-words";
+import { getPlanHas, getPlanName } from "./plan-words";
 
-/** The plan a school has and what isn't in it. */
+/** The plan a school has and what's in it. */
 export async function PlanRow({
   children,
   detail,
@@ -20,7 +20,7 @@ export async function PlanRow({
   detail?: React.ReactNode;
   plan: SchoolContract["plan"];
 }) {
-  const [name, leftOut] = await Promise.all([getPlanName(plan), getLeftOut(plan)]);
+  const [name, has] = await Promise.all([getPlanName(plan), plan && getPlanHas(plan)]);
 
   return (
     <ListRow>
@@ -29,7 +29,7 @@ export async function PlanRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
-        {leftOut && <ListRowDescription>{leftOut}</ListRowDescription>}
+        {has && <ListRowDescription>{has}</ListRowDescription>}
         {detail && <ListRowDescription>{detail}</ListRowDescription>}
       </ListRowContent>
       {children}

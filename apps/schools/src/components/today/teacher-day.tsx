@@ -124,6 +124,11 @@ function MeetingRow({
   );
 }
 
+/** Whether a class's school has our plans and lessons. */
+function hasOurs(schools: readonly School[], schoolId: string): boolean {
+  return schools.some(({ hasLessons, id }) => id === schoolId && hasLessons);
+}
+
 /** After the day's last class: the next one, whenever it is. */
 function ComingClass({
   meeting,
@@ -150,6 +155,7 @@ function ComingClass({
           ? t("Tomorrow")
           : showComingDay({ day: meeting.day, locale, today })
       }
+      hasLessons={hasOurs(schools, meeting.schoolId)}
       meeting={meeting}
       next={next}
       school={school}
@@ -236,6 +242,7 @@ export function TeacherDay({
         <div className="flex flex-col gap-3">
           {current.map((meeting) => (
             <ClassCard
+              hasLessons={hasOurs(today.schools, meeting.schoolId)}
               isKept={isKept}
               key={getMeetingKey(meeting)}
               meeting={meeting}

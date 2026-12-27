@@ -1,7 +1,7 @@
 import { NoClasses } from "@/components/classes/no-classes";
 import { CourseShelf, CourseShelfSkeleton } from "@/components/courses/course-shelf";
 import { LibraryListPage } from "@/components/library/library-list-page";
-import { canKeepClasses } from "@/lib/can-open";
+import { canKeepClasses, canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { COURSES_PATH } from "@/lib/school-paths";
 import { getCourseShelf } from "@zoonk/core/schools/courses/get-course-shelf";
@@ -75,7 +75,7 @@ export default async function CoursesPage({ searchParams }: Search) {
 
   return (
     <LibraryListPage
-      can={({ teaching }) => teaching === "change"}
+      can={canUseLibrary}
       fallback={<CourseShelfSkeleton />}
       next={COURSES_PATH}
       title={t("Add courses")}

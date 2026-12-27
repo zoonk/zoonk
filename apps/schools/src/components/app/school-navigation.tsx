@@ -18,6 +18,8 @@ import { useExtracted } from "next-intl";
 
 export type SchoolMenu = {
   areas?: SchoolAreas;
+  /** The school has our lessons, and the library they're in. */
+  hasLessons?: boolean;
   /** A family has them everywhere, and the staff where the school keeps families. */
   hasMessages?: boolean;
   hasResults?: boolean;
@@ -31,6 +33,7 @@ const NOWHERE: SchoolAreas = {};
 /** Everyone has Today. The rest is what this person may open at the school the menu shows. */
 export function useSchoolPlaces({
   areas = NOWHERE,
+  hasLessons = false,
   hasMessages = false,
   hasResults = false,
   isStudent = false,
@@ -58,7 +61,7 @@ export function useSchoolPlaces({
       label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       tab: true,
     },
-    areas.teaching === "change"
+    hasLessons && areas.teaching === "change"
       ? {
           href: "/library",
           icon: BookOpenIcon,

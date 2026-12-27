@@ -6,7 +6,10 @@ import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useState } from "react";
 import { type SchoolMenu } from "../app/school-navigation";
 
-export type SearchSchool = Pick<MySchool, "id" | "keepsRecords" | "kind" | "name" | "timeZone">;
+export type SearchSchool = Pick<
+  MySchool,
+  "hasLessons" | "id" | "keepsRecords" | "name" | "timeZone"
+>;
 
 const dialog = createOnDemand(() => import("./search-dialog"));
 

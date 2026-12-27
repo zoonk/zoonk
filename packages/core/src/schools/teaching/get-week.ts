@@ -90,11 +90,13 @@ export async function getWeek({
       const suggestions = all.filter(({ time }) => time.day >= from && time.day <= until);
       const school = schools.find(({ id }) => id === track.schoolId);
 
-      const plans = await findSuggestedPlans({
-        language: getTeachingLanguage(school?.languages ?? []),
-        suggestions,
-        track,
-      });
+      const plans = school?.hasLessons
+        ? await findSuggestedPlans({
+            language: getTeachingLanguage(school.languages),
+            suggestions,
+            track,
+          })
+        : new Map<string, string>();
 
       const shownTimes = track.times.filter((time) => time.day >= from && time.day <= until);
 

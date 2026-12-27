@@ -28,7 +28,7 @@ export default async function OwnTestsPage() {
 
   return (
     <LibraryListPage
-      can={({ work }) => work === "change"}
+      can={({ work }, { hasLessons }) => hasLessons && work === "change"}
       fallback={<LibraryRowsSkeleton />}
       next={OWN_TESTS_PATH}
       title={t("Tests")}

@@ -18,6 +18,8 @@ import { AddQuestionButton } from "./add-question-button";
 import { DraftQuestions } from "./draft-questions";
 import { DraftTestMenu } from "./draft-test-menu";
 import { FitStudents } from "./fit-students";
+import { EMPTY_QUESTION } from "./own-question-form";
+import { OwnQuestionSheet } from "./own-question-sheet";
 import { TestWays } from "./test-ways";
 import { TestWhen, type When, isGoodWhen, toSentWhen } from "./test-when";
 import { useTestDays } from "./use-test-days";
@@ -111,6 +113,7 @@ export function TestDraft({
   const {
     classId,
     classSubjectId,
+    hasLessons,
     isFirst,
     isForAll,
     offersCards,
@@ -148,7 +151,10 @@ export function TestDraft({
       back={
         round
           ? { href: "/today", label: t("Today") }
-          : { href: getGivePath({ classId, subjectId: classSubjectId }), label: t("Give work") }
+          : {
+              href: getGivePath({ classId, subjectId: classSubjectId }),
+              label: hasLessons ? t("Give work") : t("New test"),
+            }
       }
       bar={
         <BottomBar>
@@ -172,6 +178,7 @@ export function TestDraft({
         <div className={cn("flex flex-col gap-9", round && "max-lg:order-first")}>
           <TestWays
             assignmentId={assignmentId}
+            hasScreens={hasLessons}
             isFirst={isFirst}
             isForAll={isForAll}
             isLocked={round !== null}
@@ -194,7 +201,17 @@ export function TestDraft({
           )}
         </div>
       </div>
-      {isAdding && making && <AddQuestion making={making} onClose={() => setIsAdding(false)} />}
+      {isAdding && making && hasLessons && (
+        <AddQuestion making={making} onClose={() => setIsAdding(false)} />
+      )}
+      {isAdding && making && !hasLessons && (
+        <OwnQuestionSheet
+          draft={EMPTY_QUESTION}
+          making={making}
+          onClose={() => setIsAdding(false)}
+          skillId={null}
+        />
+      )}
     </PlaceChildPage>
   );
 }

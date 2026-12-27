@@ -20,6 +20,8 @@ const givenSchema = z.object({
 
 export const classWorkSchema = z.object({
   className: z.string(),
+  /** The school has our lessons, and all that comes with them. */
+  hasLessons: z.boolean(),
   languages: z.array(z.string()),
   mayGive: z.boolean(),
   subjects: z.array(

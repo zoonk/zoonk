@@ -6,6 +6,7 @@ import { LibrarySearch } from "@/components/library/library-search";
 import { ListCredits } from "@/components/library/official-text";
 import { QuestionBankRow } from "@/components/library/question-bank-row";
 import { TrainingRow } from "@/components/training/training-row";
+import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
 import { getGradeNames } from "@/lib/grade-names";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -90,7 +91,7 @@ export default async function LibraryPage({ searchParams }: Search) {
       title={t({ description: "A school's official topics.", message: "Library" })}
     >
       <Suspense fallback={<LibraryRowsSkeleton />}>
-        <SchoolOnly can={({ teaching }) => teaching === "change"} next="/library">
+        <SchoolOnly can={canUseLibrary} next="/library">
           {(current) => <Library {...current} searchParams={searchParams} />}
         </SchoolOnly>
       </Suspense>

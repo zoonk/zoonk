@@ -27,9 +27,11 @@ export function useLibrarySaid({
 }): LibrarySaid {
   const locale = useAppLocale();
   const today = useTodayInZone(school.timeZone);
-  const classTasks = useClassTasks({ keepsRecords: school.keepsRecords, staff });
+
+  const classTasks = useClassTasks({ ...school, staff });
+
   const { small } = useClassWords(staff?.words ?? null);
-  const enabled = menu.areas?.teaching === "change";
+  const enabled = menu.hasLessons === true && menu.areas?.teaching === "change";
 
   const plan = enabled
     ? readPlanSaid({

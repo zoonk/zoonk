@@ -8,9 +8,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { FileTextIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { getLeftOut, getPlanName } from "./plan-words";
+import { getPlanName } from "./plan-words";
 
-/** The plan it has, and what that leaves out: the one place anybody at the school reads it. */
+/** The plan it has. What the other one adds is on its page. */
 export async function ContractRow({ schoolId }: { schoolId: string }) {
   const [t, answer] = await Promise.all([getExtracted(), getSchoolContract({ schoolId })]);
 
@@ -19,7 +19,7 @@ export async function ContractRow({ schoolId }: { schoolId: string }) {
   }
 
   const { ends, plan } = answer.data;
-  const [name, leftOut] = await Promise.all([getPlanName(plan), getLeftOut(plan)]);
+  const name = await getPlanName(plan);
 
   return (
     <ListRowLink href="/settings/contract">
@@ -28,9 +28,7 @@ export async function ContractRow({ schoolId }: { schoolId: string }) {
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{t("Plan and billing")}</ListRowTitle>
-        <ListRowDescription>
-          {ends ? t("Your plan ended") : [name, leftOut].filter(Boolean).join(". ")}
-        </ListRowDescription>
+        <ListRowDescription>{ends ? t("Your plan ended") : name}</ListRowDescription>
       </ListRowContent>
     </ListRowLink>
   );

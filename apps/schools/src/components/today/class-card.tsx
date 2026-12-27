@@ -77,10 +77,13 @@ function CardHead({
 
 /** What's next for a class with nothing else to do: start what's planned, plan it, or look at the class. */
 function OpenClass({
+  hasLessons,
   isRead = false,
   meeting: { classId, classSubjectId, day, plans, sessionSlot },
   next,
 }: {
+  /** With none of our plans there's nothing to start: a class has its topic and its page. */
+  hasLessons: boolean;
   /** Nothing to start: it isn't today's, or somebody already said how it went. */
   isRead?: boolean;
   meeting: Shown & Pick<TodayMeeting, "classSubjectId" | "day" | "sessionSlot">;
@@ -89,7 +92,7 @@ function OpenClass({
   const t = useExtracted();
   const [plan] = plans;
 
-  if (plan) {
+  if (plan && hasLessons) {
     return isRead ? (
       <EnterLink href={getPlanPath(plan.id)} size="lg">
         {t({ description: "[button] Opens the plan of a class.", message: "Open the plan" })}
@@ -104,7 +107,7 @@ function OpenClass({
     );
   }
 
-  return next && classSubjectId ? (
+  return next && classSubjectId && !plan ? (
     <EnterLink
       href={getNewPlanPath({
         day,
@@ -129,6 +132,7 @@ function OpenClass({
 
 /** The class that's on, with its one next step. */
 export function ClassCard({
+  hasLessons,
   isKept,
   meeting,
   next,
@@ -137,6 +141,7 @@ export function ClassCard({
   step,
   takesPhotos,
 }: {
+  hasLessons: boolean;
   isKept: boolean;
   meeting: TodayMeeting;
   /** What this class would do next, when nobody planned it. */
@@ -179,7 +184,12 @@ export function ClassCard({
         <HowItWent meeting={meeting} onSaved={onSaidHowItWent} takesPhotos={takesPhotos} />
       )}
       {step === null && !isKept && (
-        <OpenClass isRead={meeting.state !== "planned"} meeting={meeting} next={next} />
+        <OpenClass
+          hasLessons={hasLessons}
+          isRead={meeting.state !== "planned"}
+          meeting={meeting}
+          next={next}
+        />
       )}
     </CardFrame>
   );
@@ -188,11 +198,13 @@ export function ClassCard({
 /** After the last class of the day: the next one, whenever it is. */
 export function NextClassCard({
   day,
+  hasLessons,
   meeting,
   next,
   school,
 }: {
   day: string;
+  hasLessons: boolean;
   meeting: NonNullable<Today["next"]>;
   next: NextPlan | null;
   school: School | null;
@@ -204,7 +216,7 @@ export function NextClassCard({
           <span className="text-muted-foreground text-base">{next.title}</span>
         )}
       </CardHead>
-      <OpenClass isRead meeting={meeting} next={next} />
+      <OpenClass hasLessons={hasLessons} isRead meeting={meeting} next={next} />
     </CardFrame>
   );
 }

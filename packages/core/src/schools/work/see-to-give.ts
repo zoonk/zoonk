@@ -10,6 +10,7 @@ import { shownNameSchema } from "../day/see-class";
 import { listOwnLessonIds } from "../library/own-lessons";
 import { buildCalendar } from "../places/calendar";
 import { localizedSchema } from "../places/place-schema";
+import { hasLessons } from "../plans/school-plan";
 import { readTestRules } from "../tests/test-rules";
 import { listClassCourses } from "./class-course";
 import { listAskedItems, listClassLessons } from "./class-place";
@@ -28,6 +29,8 @@ const toGiveSchema = z.object({
   gradeKeys: z.array(z.string()),
   /** The year's first test was given here already. */
   hadFirstTest: z.boolean(),
+  /** The school has our lessons, and all that comes with them. */
+  hasLessons: z.boolean(),
   languages: z.array(z.string()),
   /** The last day of the year. */
   lastDay: z.iso.date(),
@@ -128,6 +131,7 @@ export const seeToGive = defineSchoolRead({
       }),
       gradeKeys: schoolClass.gradeKeys,
       hadFirstTest: tests.some((test) => isGiven(test) && isFirst(test)),
+      hasLessons: hasLessons(school.plan),
       languages: rules.languages,
       lastDay: rules.ends,
       lessonIds: await listClassLessons({ classSubjectId, db }),

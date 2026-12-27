@@ -3,7 +3,7 @@ import { LibraryRowsSkeleton } from "@/components/library/library-home";
 import { ListCredits } from "@/components/library/official-text";
 import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { PlansToRead } from "@/components/plan/plans-to-read";
-import { canKeepClasses } from "@/lib/can-open";
+import { canKeepClasses, canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
@@ -61,7 +61,7 @@ export default async function PlansPage() {
       title={t("Lesson plans")}
     >
       <Suspense fallback={<LibraryRowsSkeleton />}>
-        <SchoolOnly can={({ teaching }) => teaching === "change"} next="/plans">
+        <SchoolOnly can={canUseLibrary} next="/plans">
           {({ areas, school }) => <Plans readsFor={canKeepClasses(areas) ? school.id : null} />}
         </SchoolOnly>
       </Suspense>

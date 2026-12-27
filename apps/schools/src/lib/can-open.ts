@@ -1,4 +1,4 @@
-import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
+import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 
 /** How the school works is the principal's, and its year is whoever keeps its classes'. */
 export const canChangeRules = ({ settings }: SchoolAreas) => settings === "change";
@@ -16,6 +16,12 @@ export const canOpenSettings = (areas: SchoolAreas) =>
   canTakeRecords(areas) ||
   areas.roles !== undefined ||
   areas.history !== undefined;
+
+/** What we write is there only with the plan that has it. */
+export const canUseLibrary = (
+  { teaching }: SchoolAreas,
+  { hasLessons }: Pick<MySchool, "hasLessons">,
+) => hasLessons && teaching === "change";
 
 /** Whether there's any number of the school they may hear. */
 export const canAsk = ({ attendance, marks, people, results }: SchoolAreas) =>

@@ -7,6 +7,7 @@ import { shaped } from "../access/shaped";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
 import { listCameAfter } from "../marks/settle-test";
+import { hasLessons } from "../plans/school-plan";
 import { fitsCard } from "../room/room-set";
 import { findSchoolPlace } from "../schools/school-place";
 import { listAskedItems } from "../work/class-place";
@@ -77,6 +78,8 @@ const testSchema = z.object({
   exam: madeFromExamSchema.nullable(),
   /** The first day it could be: today, or when whoever takes it alone comes. */
   firstDay: z.iso.date(),
+  /** The school has our lessons, and all that comes with them. */
+  hasLessons: z.boolean(),
   isFirst: z.boolean(),
   /** False for one that a few students take alone, such as somebody new. */
   isForAll: z.boolean(),
@@ -239,6 +242,7 @@ export const seeTest = defineSchoolRead({
       className: schoolClass.name,
       classSubjectId,
       exam: rules.exam,
+      hasLessons: hasLessons(school.plan),
       isFirst: rules.isFirst,
       isForAll,
       isGiven,

@@ -63,6 +63,7 @@ function NumberChoices({
  */
 export function TestWays({
   assignmentId,
+  hasScreens,
   isFirst,
   isForAll,
   isLocked,
@@ -70,6 +71,8 @@ export function TestWays({
   rules,
 }: {
   assignmentId: string;
+  /** Students have lessons on a screen here, so a test may be on one too. */
+  hasScreens: boolean;
   isFirst: boolean;
   /** Somebody alone has no neighbor to need another version from. */
   isForAll: boolean;
@@ -93,11 +96,18 @@ export function TestWays({
       name: t("On paper"),
       way: "paper",
     },
-    {
-      icon: <MonitorIcon aria-hidden="true" data-icon="inline-start" />,
-      name: t({ description: "Students answer a test on their screens.", message: "On screens" }),
-      way: "screens",
-    },
+    ...(hasScreens
+      ? [
+          {
+            icon: <MonitorIcon aria-hidden="true" data-icon="inline-start" />,
+            name: t({
+              description: "Students answer a test on their screens.",
+              message: "On screens",
+            }),
+            way: "screens" as const,
+          },
+        ]
+      : []),
     ...(offersCards
       ? [
           {

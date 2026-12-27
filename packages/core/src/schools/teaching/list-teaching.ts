@@ -109,6 +109,8 @@ const teachingSchema = z.object({
         asksAi: z.boolean(),
         color: z.string().nullable(),
         crestUrl: z.string().nullable(),
+        /** Its classes have our plans and lessons to start from. */
+        hasLessons: z.boolean(),
         id: z.string(),
         languages: z.array(z.string()),
         name: z.string(),
@@ -248,6 +250,7 @@ export const listTeaching = defineSchoolList({
               {
                 ...school,
                 asksAi: isAiToolOn(settings, "plansAndTests"),
+                hasLessons: hasLessons(school.plan),
                 languages: rules.languages,
                 readsPlans: settings.readsPlans,
                 today: todayAt(school.timeZone),

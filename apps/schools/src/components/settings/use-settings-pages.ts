@@ -24,12 +24,9 @@ type SettingsRow = { href: `/settings/${string}`; icon: LucideIcon; label: strin
 /** Each page of the settings this person may open, for the settings and for the search box. */
 export function useSettingsPages({
   areas,
-  hasTools,
   schoolName,
 }: {
   areas: SchoolAreas;
-  /** Whether the school has parts of the app to turn off. */
-  hasTools: boolean;
   schoolName: string;
 }): SettingsRow[] {
   const t = useExtracted();
@@ -50,7 +47,7 @@ export function useSettingsPages({
       icon: CalendarDaysIcon,
       label: t({ description: "The months a school teaches in.", message: "School year" }),
     },
-    hasTools && {
+    isTheirs && {
       href: "/settings/tools",
       icon: ToggleRightIcon,
       label: t({

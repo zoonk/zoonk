@@ -25,6 +25,7 @@ async function getMenu(): Promise<SchoolMenu> {
 
   return {
     areas: current?.areas,
+    hasLessons: current?.school.hasLessons,
     hasMessages:
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
     // A town's own place has no classes: it sees its schools' training there, and the rest in each of them.
@@ -49,15 +50,17 @@ async function Search() {
     return null;
   }
 
-  const { id, keepsRecords, kind, name, timeZone } = current.school;
+  const { hasLessons, id, keepsRecords, name, timeZone } = current.school;
 
   const training =
-    current.areas.teaching === "change" ? await listTrainingCourses(await getAppLocale()) : [];
+    current.school.hasLessons && current.areas.teaching === "change"
+      ? await listTrainingCourses(await getAppLocale())
+      : [];
 
   return (
     <SchoolSearch
       menu={{ ...menu, hasTraining: training.length > 0 }}
-      school={{ id, keepsRecords, kind, name, timeZone }}
+      school={{ hasLessons, id, keepsRecords, name, timeZone }}
     />
   );
 }

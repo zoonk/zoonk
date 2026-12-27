@@ -57,14 +57,31 @@ export type ClassTask = {
 
 const seesMarks = ({ areas, subjects }: SearchClass) => Boolean(areas.marks) && subjects.length > 0;
 
+/** What a class is given: anything, or without our lessons its teacher's own tests. */
+function useWorkNames(hasLessons: boolean): { give: string; work: string } {
+  const t = useExtracted();
+
+  return hasLessons
+    ? {
+        give: t({
+          description: "[button] A teacher gives a class something to do.",
+          message: "Give work",
+        }),
+        work: t({ description: "What a class was given to do.", message: "Work" }),
+      }
+    : { give: t("New test"), work: t("Tests") };
+}
+
 /**
  * What's done in one class, by the words people use for it. Each opens its own page with what the sentence
  * said filled in: nothing here changes, sends or prints by itself.
  */
 export function useClassTasks({
+  hasLessons,
   keepsRecords,
   staff,
 }: {
+  hasLessons: boolean;
   /** Whether it has families to write to and hear from. */
   keepsRecords: boolean;
   staff: Known["staff"];
@@ -72,6 +89,7 @@ export function useClassTasks({
   const t = useExtracted();
   const words = staff?.words ?? null;
   const said = useClassWords(words);
+  const named = useWorkNames(hasLessons);
 
   const tasks: (ClassTask | false | null)[] = [
     {
@@ -147,10 +165,7 @@ export function useClassTasks({
       fills: ["subjectId"],
       icon: PlusIcon,
       id: "give",
-      label: t({
-        description: "[button] A teacher gives a class something to do.",
-        message: "Give work",
-      }),
+      label: named.give,
       toPath: ({ id }, { subjectId }) => getGivePath({ classId: id, subjectId }),
       words: said.give,
     },
@@ -158,11 +173,11 @@ export function useClassTasks({
       canIn: ({ areas }) => areas.work !== undefined,
       icon: ClipboardListIcon,
       id: "work",
-      label: t({ description: "What a class was given to do.", message: "Work" }),
+      label: named.work,
       toPath: ({ id }) => getClassWorkPath(id),
       words: said.work,
     },
-    {
+    hasLessons && {
       canIn: ({ areas }) => areas.teaching === "change",
       fills: ["subjectId"],
       icon: HandIcon,

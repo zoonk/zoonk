@@ -1,6 +1,7 @@
 import { LibraryRowsSkeleton } from "@/components/library/library-home";
 import { LibraryListPage } from "@/components/library/library-list-page";
 import { QuestionShelfView } from "@/components/library/question-shelf";
+import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
 import { getGradeNames } from "@/lib/grade-names";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -55,7 +56,7 @@ export default async function QuestionBankPage({ searchParams }: Search) {
 
   return (
     <LibraryListPage
-      can={({ teaching }) => teaching === "change"}
+      can={canUseLibrary}
       fallback={<LibraryRowsSkeleton />}
       next={getQuestionShelfPath()}
       title={t("Question bank")}

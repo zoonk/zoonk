@@ -32,7 +32,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
   const language = useAppLocale();
   const { change, pending } = useChange(useTestReasons());
   const showLength = useTestLength();
-  const { className, exams, hadFirstTest, hasCourse, languages, ownTests } = menu;
+  const { className, exams, hadFirstTest, hasCourse, hasLessons, languages, ownTests } = menu;
   const { subjectName, testDrafts } = menu;
   const subject = readName({ language, languages, name: subjectName });
   const hasFirst = hadFirstTest || testDrafts.some(({ isFirst }) => isFirst);
@@ -81,7 +81,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
             <PlusIcon />
           </ListRowIcon>
           <ListRowContent>
-            <ListRowTitle>{t("New test")}</ListRowTitle>
+            <ListRowTitle>{hasLessons ? t("New test") : t("With your own questions")}</ListRowTitle>
           </ListRowContent>
         </ListRowButton>
         {exams.map(({ key, minutes, name, part, questions, realQuestions }) => (

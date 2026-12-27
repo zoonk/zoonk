@@ -2,7 +2,6 @@
 
 import { useLookAgain } from "@/lib/use-look-again";
 import { type ItemWait } from "@zoonk/core/schools/library/library-contract";
-import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 
 /** `isWriting`: something for the class to write comes with it too. */
@@ -11,7 +10,6 @@ export function useWaitWords(): (
   isWriting?: boolean,
 ) => { more: string; title: string } {
   const t = useExtracted();
-  const formatDay = useFormatIsoDate();
 
   const notYet = t({
     description: "Nobody has written the class for this official code yet.",
@@ -40,9 +38,9 @@ export function useWaitWords(): (
           more: t("We don’t write for this age yet. You can still plan it."),
           title: notYet,
         };
-      case "noneLeft":
+      case "needsPlan":
         return {
-          more: t("Your school has no new lesson plans left. You can still plan this one."),
+          more: t("We write it once your school picks a plan. You can still plan it."),
           title: notYet,
         };
       case "notWritten": {
@@ -52,17 +50,10 @@ export function useWaitWords(): (
             )
           : t("We write the lesson plan, an activity and a worksheet as soon as you plan it.");
 
-        return {
-          more: wait.opensOn
-            ? t("Plan it, and we write it from {day}.", {
-                day: formatDay(wait.opensOn, "sentence"),
-              })
-            : asSoon,
-          title: notYet,
-        };
+        return { more: asSoon, title: notYet };
       }
       default:
-        return wait satisfies never;
+        return wait.kind satisfies never;
     }
   };
 }

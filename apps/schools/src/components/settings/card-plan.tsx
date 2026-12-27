@@ -20,6 +20,7 @@ import { AddLessons } from "./add-lessons";
 import { BillToPay } from "./bill-to-pay";
 import { CardRow } from "./card-row";
 import { PlanRow } from "./plan-row";
+import { getPlanHas, getPlanName } from "./plan-words";
 
 type Running = NonNullable<SchoolBill["running"]>;
 
@@ -132,7 +133,9 @@ export async function CardPlan({
       {upgrade && (
         <AddLessons
           dueNow={upgrade.dueNow > 0 ? toPrice(upgrade.dueNow) : null}
+          has={await getPlanHas("schoolAndLessons")}
           monthly={toPrice(upgrade.monthly)}
+          name={await getPlanName("schoolAndLessons")}
           schoolId={schoolId}
         />
       )}

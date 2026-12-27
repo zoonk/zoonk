@@ -122,7 +122,9 @@ function useSearchGroups({
   const locale = useAppLocale();
   const today = useTodayInZone(school.timeZone);
   const classes = staff?.classes ?? [];
-  const classTasks = useClassTasks({ keepsRecords: school.keepsRecords, staff });
+
+  const classTasks = useClassTasks({ ...school, staff });
+
   const pageTasks = usePageTasks({ menu, school });
   const ownPages = useOwnPages(own?.words ?? null);
 

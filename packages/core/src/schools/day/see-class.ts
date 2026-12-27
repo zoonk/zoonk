@@ -8,6 +8,7 @@ import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
+import { hasLessons } from "../plans/school-plan";
 import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
 import { readTheirSubjects } from "./their-subjects";
@@ -23,6 +24,8 @@ export const shownNameSchema = z
   .meta({ id: "ShownName" });
 
 const classSchema = z.object({
+  /** The school has our lessons, and all that comes with them. */
+  hasLessons: z.boolean(),
   id: z.string(),
   languages: z.array(z.string()),
   /** What this person may also do here, so the page offers only that. */
@@ -115,16 +118,17 @@ export const seeClass = defineSchoolRead({
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
 
     return {
+      hasLessons: hasLessons(school.plan),
       id: classId,
       languages,
       may: {
-        askRoom: !isClosed && may("change", "teaching"),
+        askRoom: !isClosed && hasLessons(school.plan) && may("change", "teaching"),
         changeClass: !isClosed && may("change", "classes"),
         giveWork: !isClosed && may("change", "work"),
         plan: !isClosed && may("change", "teaching"),
         seeAttendance: may("see", "attendance"),
         seeKeys: !isClosed && may("see", "keys"),
-        seeLearning: may("see", "learning"),
+        seeLearning: hasLessons(school.plan) && may("see", "learning"),
         seeMarks,
         seePapers: seeMarks && marksAre(""),
         seeWork: may("see", "work"),

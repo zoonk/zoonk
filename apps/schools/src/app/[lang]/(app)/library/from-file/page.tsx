@@ -1,6 +1,7 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { TeacherFile } from "@/components/library/teacher-file";
+import { canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getFileClasses } from "@zoonk/core/schools/library/get-library";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -39,7 +40,7 @@ async function FromFile({ schoolId }: { schoolId: string }) {
 export default function FromFilePage() {
   return (
     <ReadPage from="library">
-      <SchoolOnly can={({ teaching }) => teaching === "change"} next="/library/from-file">
+      <SchoolOnly can={canUseLibrary} next="/library/from-file">
         {({ school }) => <FromFile schoolId={school.id} />}
       </SchoolOnly>
     </ReadPage>

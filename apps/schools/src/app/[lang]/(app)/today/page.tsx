@@ -10,7 +10,6 @@ import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
 import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
 import { TownTests } from "@/components/today/town-tests";
-import { canSeeContract } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
@@ -129,8 +128,7 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
     return <NoSchool />;
   }
 
-  const paysFor = canSeeContract(current.areas);
-  const firstDay = facts && hasFirstDay({ facts, paysFor }) ? facts : null;
+  const firstDay = facts && hasFirstDay(facts) ? facts : null;
 
   const { counts, day, steps } = waiting;
 
@@ -158,7 +156,7 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
       </Suspense>
       {tests && <TownTests {...tests} />}
       <MySteps steps={steps} />
-      {firstDay && <FirstDay facts={firstDay} paysFor={paysFor} schoolId={current.school.id} />}
+      {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
       {day && <SchoolPicture day={day} />}
     </div>
   );

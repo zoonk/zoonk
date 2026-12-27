@@ -5,7 +5,7 @@ import { type PlanTime } from "@/components/plan/plan-parts";
 import { PlanScreen } from "@/components/plan/plan-screen";
 import { readDay, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getItemPath, getNewPlanPath } from "@/lib/school-paths";
+import { getClassPlanPath, getItemPath, getNewPlanPath } from "@/lib/school-paths";
 import { getPlanDraft } from "@zoonk/core/schools/teaching/get-plan";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -51,7 +51,11 @@ async function Draft({ params, searchParams }: Props) {
 
   return (
     <PlanScreen
-      back={{ href: getItemPath({ itemId, subjectId: classSubjectId }), label: page.item.title }}
+      back={
+        schoolClass.hasLessons
+          ? { href: getItemPath({ itemId, subjectId: classSubjectId }), label: page.item.title }
+          : { href: getClassPlanPath(schoolClass.classId), label: schoolClass.className }
+      }
       draft={{ gradeKey, isAgain: query.again === "1", itemId, time }}
       fit={
         <Suspense fallback={null}>

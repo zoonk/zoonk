@@ -107,7 +107,7 @@ async function Give({ params, searchParams }: Props) {
     return <SignInGate next={getGivePath({ classId })} />;
   }
 
-  const { may, name, subjects } = readyOrMissing(seen);
+  const { hasLessons, may, name, subjects } = readyOrMissing(seen);
   const asked = readId(query.subject);
   const subject = subjects.find(({ id }) => id === asked) ?? subjects[0];
 
@@ -143,7 +143,7 @@ async function Give({ params, searchParams }: Props) {
     return (
       <PlaceChildPage
         back={{ href: getClassWorkPath(classId), label: name }}
-        title={t("Give work")}
+        title={hasLessons ? t("Give work") : t("New test")}
       >
         <GiveMenu classId={classId} current={classSubjectId} menu={menu} subjects={subjects} />
       </PlaceChildPage>
