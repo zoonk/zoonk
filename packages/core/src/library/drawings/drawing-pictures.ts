@@ -1,0 +1,80 @@
+import "server-only";
+import { type IconNeed, normalizeIconName, toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { db } from "@zoonk/db";
+import { type LoadPicture } from "./page/open-stage";
+import { type RecordedDrawing } from "./program/record-drawing";
+
+const FETCH_TIMEOUT_MS = 10_000;
+
+/** One name for a picture however a program wrote it. */
+export function pictureName(name: string): string {
+  return normalizeIconName(name) ?? name;
+}
+
+/** What to draw for each picture: the drawing's own say what they look like, the library's only their name. */
+export function toPictureNeeds({
+  names,
+  wanted = {},
+}: {
+  names: readonly string[];
+  wanted?: RecordedDrawing["wanted"];
+}): IconNeed[] {
+  const looks = new Map(
+    Object.entries(wanted).map(([name, look]) => [pictureName(name), look.split(",")]),
+  );
+
+  const needs = names.flatMap(
+    (name) => toIconNeed({ name, searchWords: looks.get(pictureName(name)) ?? [] }) ?? [],
+  );
+
+  return [...new Map(needs.map((need) => [need.name, need])).values()];
+}
+
+export type FoundPictures = {
+  /** `lesson_icons.id` by the name the drawing uses. */
+  ids: Record<string, string>;
+  load: LoadPicture;
+};
+
+async function readPicture(url: string): Promise<Buffer> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+
+  if (!response.ok) {
+    throw new Error(`The icon library answered ${String(response.status)} for a picture`);
+  }
+
+  return Buffer.from(await response.arrayBuffer());
+}
+
+/** The library's pictures these names stand for. One that isn't drawn yet, or never was, is left out. */
+export async function findPictures(names: readonly string[]): Promise<FoundPictures> {
+  const wanted = [...new Set(names.map((name) => pictureName(name)))];
+
+  const rows = await db.query.lessonIcons.findMany({
+    columns: { id: true, name: true, url: true },
+    where: { name: { in: wanted }, status: "completed" },
+  });
+
+  const byName = new Map(rows.map((row) => [row.name, row]));
+  const read = new Map<string, Promise<Buffer>>();
+
+  return {
+    ids: Object.fromEntries(
+      names.flatMap((name) => {
+        const row = byName.get(pictureName(name));
+        return row ? [[name, row.id]] : [];
+      }),
+    ),
+    load: async (name) => {
+      const url = byName.get(pictureName(name))?.url;
+
+      if (!url) {
+        return null;
+      }
+
+      const bytes = read.get(url) ?? readPicture(url);
+      read.set(url, bytes);
+      return bytes;
+    },
+  };
+}

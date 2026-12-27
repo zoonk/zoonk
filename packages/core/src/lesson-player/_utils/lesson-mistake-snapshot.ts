@@ -22,6 +22,16 @@ export function getAnsweredKind({
   return kind === "spokenAnswer" ? (SPOKEN_FALLBACK_KINDS[answer.kind] ?? kind) : kind;
 }
 
+/** The notebook keeps one screen without its lesson's drawing, so a drawn board is asked in words. */
+function withoutDrawing(step: PlayableLibraryStep): PlayableLibraryStep {
+  if (step.kind !== "activity" || step.content.template !== "categorize") {
+    return step;
+  }
+
+  const { drawn: _drawn, ...fields } = step.content.fields;
+  return { ...step, content: { ...step.content, fields } };
+}
+
 /** Null for a screen that asks no question, which never becomes a mistake. */
 export function lessonMistakeSnapshot({
   answeredKind,
@@ -56,7 +66,7 @@ export function lessonMistakeSnapshot({
         language: lesson.language,
         lessonId: lesson.id,
         level: lesson.level,
-        step,
+        step: withoutDrawing(step),
         targetLanguage: lesson.targetLanguage,
       },
     },

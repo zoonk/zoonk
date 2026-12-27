@@ -21,12 +21,15 @@ function savedVisualKind(screen: Omit<LessonScreen, "visualKind">): LessonScreen
 }
 
 /** `Lesson.spec` holds the normalized spec `generateLessonSpec` returns: skill indexes are 0-based. */
-const storedLessonSpecSchema: z.ZodType<LessonSpec> = z.object({
-  canDo: z.string(),
-  description: z.string(),
-  estimatedMinutes: z.number(),
-  screens: z
-    .array(
+const storedLessonSpecSchema: z.ZodType<LessonSpec> = z
+  .object({
+    canDo: z.string(),
+    description: z.string(),
+    drawn: z
+      .object({ facts: z.array(z.string()), goal: z.string(), learner: z.string() })
+      .optional(),
+    estimatedMinutes: z.number(),
+    screens: z.array(
       z
         .object({
           activityTemplate: z.string().nullable(),
@@ -40,22 +43,24 @@ const storedLessonSpecSchema: z.ZodType<LessonSpec> = z.object({
           ...screen,
           visualKind: visualKind ?? savedVisualKind(screen),
         })),
-    )
-    .min(1),
-  skills: z
-    .array(
-      z.object({
-        description: z.string(),
-        example: z.string(),
-        hard: z.boolean(),
-        name: z.string(),
-        topic: z.string(),
-        useCase: z.string(),
-      }),
-    )
-    .min(1),
-  title: z.string(),
-});
+    ),
+    skills: z
+      .array(
+        z.object({
+          description: z.string(),
+          example: z.string(),
+          hard: z.boolean(),
+          name: z.string(),
+          topic: z.string(),
+          useCase: z.string(),
+        }),
+      )
+      .min(1),
+    title: z.string(),
+  })
+  .refine((spec) => spec.drawn !== undefined || spec.screens.length > 0, {
+    error: "A plan without a drawing needs its screens",
+  });
 
 export function parseStoredLessonSpec(spec: unknown): LessonSpec | null {
   const parsed = storedLessonSpecSchema.safeParse(spec);

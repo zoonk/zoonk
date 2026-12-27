@@ -29,6 +29,8 @@ import { type CurriculumScope } from "./curriculum-scope";
 type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback">;
 
 export type LessonSpecInputs = {
+  /** A company's lesson, which its people can change line by line. */
+  forCompany: boolean;
   prompt: SpecPrompt;
   homeChapterId: string | null;
   scope: CurriculumScope;
@@ -71,6 +73,7 @@ async function loadSecondTakeSpecInputs({
   const wrongAnswers = await loadSecondTakeWrongAnswers({ lessonId: source.id, skillId });
 
   return {
+    forCompany: getContentOwner(lesson).organizationId !== null,
     homeChapterId: null,
     prompt: {
       activityTemplates: listPlannerTemplates(),
@@ -161,6 +164,7 @@ async function loadDeepeningSpecInputs({
   const audience = getLessonAudience(place);
 
   return {
+    forCompany: getContentOwner(lesson).organizationId !== null,
     homeChapterId: null,
     prompt: {
       activityTemplates: listPlannerTemplates(),
@@ -252,6 +256,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     ]);
 
   return {
+    forCompany: getContentOwner(lesson).organizationId !== null,
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,
