@@ -69,24 +69,26 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
         </PageSectionTitle>
         <PageSectionDetail>{say(minutes)}</PageSectionDetail>
       </PageSectionHeader>
-      <ListGroup as="ul">
-        {isTown
-          ? schools.map((school) => (
-              <li key={school.id}>
-                <SchoolRow hours={say(school.minutes)} name={school.name} />
-              </li>
-            ))
-          : finished.map((one) => (
-              <li key={one.code}>
-                <CertificateRow
-                  code={one.code}
-                  detail={one.title}
-                  minutes={one.minutes}
-                  title={one.name}
-                />
-              </li>
-            ))}
-      </ListGroup>
+      {(isTown || finished.length > 0) && (
+        <ListGroup as="ul">
+          {isTown
+            ? schools.map((school) => (
+                <li key={school.id}>
+                  <SchoolRow hours={say(school.minutes)} name={school.name} />
+                </li>
+              ))
+            : finished.map((one) => (
+                <li key={one.code}>
+                  <CertificateRow
+                    code={one.code}
+                    detail={one.title}
+                    minutes={one.minutes}
+                    title={one.name}
+                  />
+                </li>
+              ))}
+        </ListGroup>
+      )}
     </PageSection>
   );
 }

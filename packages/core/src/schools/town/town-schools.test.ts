@@ -3,6 +3,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import { DURING, LAST_DAY, ROUND_DAY, type TownSchool, makeTown } from "../_test-utils/town";
@@ -191,6 +192,26 @@ describe("a town's schools", () => {
 
     await expect(ready(getTownSchools(town.townId))).resolves.toMatchObject({ schools: [] });
     await expect(getTownSchool(taken.schoolId)).resolves.toStrictEqual({ status: "notFound" });
+
+    // Beside an office's job cut down to classes, their other one still opens nobody's name inside.
+    await setSettings(town.townId, { roles: { townOffice: { access: { classes: "see" } } } });
+
+    await withinSchool(town.townId, (client) =>
+      client
+        .insert(tables.schoolRoles)
+        .values({
+          personId,
+          reach: "network",
+          role: "townOffice",
+          startsAt: new Date("2026-01-01"),
+        }),
+    );
+
+    await signInToSchool(helper);
+    const { school } = await ready(getTownSchool(taken.schoolId));
+    await setSettings(town.townId, { roles: {} });
+
+    expect(school).toMatchObject({ here: { here: 15, of: 18 }, leaders: null });
   });
 
   it("lets go of a school that left the town", async () => {

@@ -32,18 +32,22 @@ export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
   ),
   grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
   languages: z.array(z.string()),
-  /** Who runs it. Empty for whoever may not see its people. */
-  leaders: z.array(
-    z.object({
-      /** As their school wrote them. */
-      email: z.string().nullable(),
-      id: z.string(),
-      /** False for somebody who was invited and never signed in. */
-      isIn: z.boolean(),
-      name: z.string(),
-      phone: z.string().nullable(),
-    }),
-  ),
+  /** Classes that took attendance today. */
+  counted: z.int(),
+  /** Who runs it. Null for whoever may not see its people. */
+  leaders: z
+    .array(
+      z.object({
+        /** As their school wrote them. */
+        email: z.string().nullable(),
+        id: z.string(),
+        /** False for somebody who was invited and never signed in. */
+        isIn: z.boolean(),
+        name: z.string(),
+        phone: z.string().nullable(),
+      }),
+    )
+    .nullable(),
 });
 
 export type SeenTownSchool = z.output<typeof oneSchoolSchema>;
@@ -77,7 +81,7 @@ export const seeTownSchool = defineSchoolList({
       countStudents({ ...counting, by: "classId" }),
       countHere({ ...everyday, by: "schoolId" }),
       countHere({ ...everyday, by: "classId" }),
-      maySee("people")
+      maySee("people", insideId)
         ? reach.schoolPeople.findMany({
             orderBy: { searchName: "asc" },
             where: {
@@ -94,7 +98,7 @@ export const seeTownSchool = defineSchoolList({
               logins: { columns: { id: true } },
             },
           })
-        : [],
+        : null,
       reach.schoolClasses.findMany({
         columns: { gradeKeys: true, id: true, name: true },
         where: { schoolId: insideId, year: { state: { ne: "closed" } } },
@@ -127,19 +131,21 @@ export const seeTownSchool = defineSchoolList({
         }))
         .toSorted((a, b) => byClassName(a.name, b.name)),
       color: school.color,
+      counted: came.get(insideId)?.classes ?? 0,
       crestUrl: school.crestUrl,
       grades: place.stages.flatMap(({ grades }) => grades),
       here: showCame(came.get(insideId)),
       id: insideId,
       languages: place.languages,
       lateAt: lateAt.get(insideId) ?? null,
-      leaders: leaders.map((person) => ({
-        email: person.contacts.find(({ channel }) => channel === "email")?.address ?? null,
-        id: person.id,
-        isIn: person.logins.length > 0,
-        name: getFullName(person),
-        phone: person.contacts.find(({ channel }) => channel !== "email")?.address ?? null,
-      })),
+      leaders:
+        leaders?.map((person) => ({
+          email: person.contacts.find(({ channel }) => channel === "email")?.address ?? null,
+          id: person.id,
+          isIn: person.logins.length > 0,
+          name: getFullName(person),
+          phone: person.contacts.find(({ channel }) => channel !== "email")?.address ?? null,
+        })) ?? null,
       name: school.name,
       students: hideFew(bySchool.get(insideId) ?? 0),
     };

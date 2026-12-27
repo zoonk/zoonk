@@ -177,9 +177,12 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
       (grant) => isGivenAt(from, grant) && listed.some((id) => isOfSchool(grant, id)),
     );
 
-    const maySee = (area: SchoolArea) =>
-      here.some((grant) =>
-        givesArea({ asked: { ...asked, action: "see", area }, grant, schools: reader.schools }),
+    // One same job gives the area and reaches the school: what two of them give is never added up.
+    const maySee = (area: SchoolArea, schoolId: string) =>
+      here.some(
+        (grant) =>
+          isOfSchool(grant, schoolId) &&
+          givesArea({ asked: { ...asked, action: "see", area }, grant, schools: reader.schools }),
       );
 
     const grants = here

@@ -2,6 +2,11 @@ export function getClassPath(classId: string) {
   return `/classes/${classId}` as const;
 }
 
+/** One school of a town, as the town's office sees it, by a test it gave or by every day. */
+export function getTownSchoolPath(schoolId: string, source?: string) {
+  return `/schools/${schoolId}${source ? (`?show=${source}` as const) : ""}` as const;
+}
+
 /** The class page for one of the subjects someone teaches there. */
 export function getClassSubjectPath({
   classId,

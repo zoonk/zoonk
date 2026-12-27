@@ -1454,6 +1454,8 @@
     "./schools/today/get-school-day": "./src/schools/today/get-school-day.ts",
     "./schools/today/see-families-waiting": "./src/schools/today/see-families-waiting.ts",
     "./schools/today/see-school-day": "./src/schools/today/see-school-day.ts",
+    "./schools/town/get-town": "./src/schools/town/get-town.ts",
+    "./schools/town/see-town-school": "./src/schools/town/see-town-school.ts",
     "./schools/training/get-training": "./src/schools/training/get-training.ts",
     "./schools/training/play-training": "./src/schools/training/play-training.ts",
     "./schools/work/check-work": "./src/schools/work/check-work.ts",

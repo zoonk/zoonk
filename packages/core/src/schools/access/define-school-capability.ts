@@ -159,8 +159,8 @@ type RunOne<Result> = (given: AboutOne) => Promise<Result>;
 type Complete = (answer: unknown) => Promise<unknown>;
 
 type AboutMany = {
-  /** Whether they may see this of the same schools too, for what a list adds from another area. */
-  maySee: (area: SchoolArea) => boolean;
+  /** Whether they may see this of one of these schools too, for what a list adds from another area. */
+  maySee: (area: SchoolArea, schoolId: string) => boolean;
   now: Date;
   /** The ids this person goes by at these schools, for what's theirs and not only within their reach. */
   personIds: readonly string[];

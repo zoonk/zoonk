@@ -10,6 +10,7 @@ import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
 import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
 import { TownTests } from "@/components/today/town-tests";
+import { TownSchools } from "@/components/town/town-schools";
 import { canSeeContract } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
@@ -19,6 +20,7 @@ import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
+import { getTownSchools } from "@zoonk/core/schools/town/get-town";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -50,14 +52,21 @@ async function readFirstDay(current: CurrentSchool | null) {
   return answer?.status === "ready" ? answer.data : null;
 }
 
-/** The tests a town's schools are taking. Whoever leads one school has theirs in Results, beside a full day. */
-async function readTownTests(current: CurrentSchool | null) {
-  if (current?.school.kind !== "network" || !current.areas.rounds) {
+/** A town's schools and the tests they're taking. Whoever leads one school has theirs in Results, beside a full day. */
+async function readTown(current: CurrentSchool | null) {
+  if (current?.school.kind !== "network") {
     return null;
   }
 
-  const town = await getTownTests(current.school.id);
-  return town.tests.length > 0 ? town : null;
+  const { areas, school } = current;
+
+  const [answer, tests] = await Promise.all([
+    areas.classes ? getTownSchools(school.id) : null,
+    areas.rounds ? getTownTests(school.id) : null,
+  ]);
+
+  const schools = answer?.status === "ready" && answer.data.schools.length > 0 ? answer.data : null;
+  return schools || tests?.tests.length ? { schools, tests } : null;
 }
 
 /** Only someone with classes has a week to look at. */
@@ -114,10 +123,10 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   // Which school it is takes no trip of its own, so all that's read here leaves at once.
   const current = await getCurrentSchool();
 
-  const [{ answer, news, nextPlans }, facts, tests, waiting] = await Promise.all([
+  const [{ answer, news, nextPlans }, facts, town, waiting] = await Promise.all([
     readTeacher(),
     readFirstDay(current),
-    readTownTests(current),
+    readTown(current),
     mine && readWaiting(mine),
   ]);
 
@@ -146,7 +155,7 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   const own = { news, nextPlans, schools, today: answer.data };
 
   const isNew = firstDay !== null && !answer.data.hasClasses;
-  const hasMore = isNew || steps.length > 0 || tests !== null;
+  const hasMore = isNew || steps.length > 0 || town !== null;
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
@@ -156,7 +165,8 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
       <Suspense fallback={<TeacherDay hasMore {...own} />}>
         <TeacherDay counts={counts} hasMore={hasMore} {...own} />
       </Suspense>
-      {tests && <TownTests {...tests} />}
+      {town?.tests && <TownTests {...town.tests} />}
+      {town?.schools && <TownSchools town={town.schools} />}
       <MySteps steps={steps} />
       {firstDay && <FirstDay facts={firstDay} paysFor={paysFor} schoolId={current.school.id} />}
       {day && <SchoolPicture day={day} />}
