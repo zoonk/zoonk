@@ -36,6 +36,21 @@ class PracticeTest {
         savings: Double,
     ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("leisure" to leisure, "savings" to savings)))))
 
+    @Test fun workKeptBeforeAStartIsNewerThanTheServersOnTheSamePracticeScreen() {
+        fun place(
+            revision: Long,
+            work: String,
+        ) = ApiJson.decodeFromString<LessonPlace>(
+            """{"atMap":false,"examples":[],"guesses":[],"missing":[],"samples":[],"stepId":"$STEP","round":0,"view":"exercise",
+               "draft":{"answer":null,"revision":$revision,"shown":0,"work":{"canvas":"$work"}}}""",
+        )
+
+        val merged = place(1, "saved").adding(place(2, "kept"), listOf(STEP))
+
+        assertEquals(mapOf("canvas" to "kept"), merged?.draft?.work)
+        assertEquals(mapOf("canvas" to "kept"), place(2, "kept").adding(place(1, "saved"), listOf(STEP))?.draft?.work)
+    }
+
     @Test
     fun sketchDraftKeepsPenLiftsOnReturn() {
         val step = ActivityFixtures.step(PracticeFixtures.mug, id)
@@ -183,5 +198,9 @@ class PracticeTest {
         val resumed = initial.resume(listOf(miss), 1, edited.localPlace)
         assertEquals(hit, resumed.answers[id])
         assertEquals(miss.answer, resumed.act(LessonAction.GoBack).showAttemptInView().answers[id])
+    }
+
+    private companion object {
+        const val STEP = "00000000-0000-4000-8000-000000000301"
     }
 }

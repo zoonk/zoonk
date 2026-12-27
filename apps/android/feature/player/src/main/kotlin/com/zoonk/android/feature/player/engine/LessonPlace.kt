@@ -200,7 +200,9 @@ internal fun LessonPlace?.adding(
     if (this == null) return other
     val reached = compareBy<LessonPlace>({ it.atMap }, { it.round ?: 0 }, { steps.indexOf(it.stepId.toString()) })
     val (ahead, behind) = if (reached.compare(other, this) > 0) other to this else this to other
-    return ahead.copy(
+    val worked = ahead.withPendingExercise(behind, steps) ?: ahead
+    return worked.copy(
+        retry = listOfNotNull(ahead.retry, behind.retry).maxByOrNull { it.revision },
         examples = (ahead.examples + behind.examples).distinctBy { it.stepId },
         guesses = (ahead.guesses + behind.guesses).distinctBy { it.stepId },
         samples = (ahead.samples + behind.samples).distinct(),
