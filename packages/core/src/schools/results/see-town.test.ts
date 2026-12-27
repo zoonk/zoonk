@@ -192,6 +192,11 @@ describe("a town's results", () => {
   const seeSquare = (more: { insideId?: string | null; source?: string } = {}) =>
     ready(askSchool(seeTownSquare, { ...everyDay(), ...MATH, insideId: null, ...more }));
 
+  const seeOne = async (insideId: string) => {
+    const { cells } = await ready(askSchool(seeTownResults, { ...everyDay(), insideId }));
+    return cells.map(({ share }) => share);
+  };
+
   it("shows each school by name, and hides the next smallest when it would give a small one away", async () => {
     const { change, schools, share, skills } = await seeSquare();
 
@@ -230,11 +235,6 @@ describe("a town's results", () => {
 
   it("draws one school by itself, with no number where it would give a smaller one away", async () => {
     const [cedar = "", birch = ""] = town.ids;
-
-    const seeOne = async (insideId: string) => {
-      const { cells } = await ready(askSchool(seeTownResults, { ...everyDay(), insideId }));
-      return cells.map(({ share }) => share);
-    };
 
     await expect(seeOne(cedar)).resolves.toStrictEqual([0.7]);
     await expect(seeOne(birch)).resolves.toStrictEqual([null]);

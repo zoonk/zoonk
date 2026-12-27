@@ -668,9 +668,10 @@ const ACACIAS: SeededSchool = {
   }),
   key: "seed-acacias",
   life: [
-    { className: "6.º A", subject: "math" },
-    { className: "1.º A", hasMarks: false, subject: "science" },
+    { ahead: DAYS_AHEAD, className: "6.º A", subject: "math" },
+    { ahead: DAYS_AHEAD, className: "1.º A", hasMarks: false, subject: "science" },
   ],
+  makeUpDays: TOWN_YEAR.makeUpDays,
   name: "Colegio Las Acacias",
   place: "MX",
   staff: [
@@ -712,7 +713,8 @@ const OAKFIELD: SeededSchool = {
   confirmed: true,
   contract: ENDING_TRIAL,
   key: "seed-oakfield",
-  life: [{ className: "5 Elm", subject: "math" }],
+  life: [{ ahead: DAYS_AHEAD, className: "5 Elm", subject: "math" }],
+  makeUpDays: TOWN_YEAR.makeUpDays,
   name: "Oakfield Primary",
   place: "GB-ENG",
   staff: [
@@ -1152,6 +1154,7 @@ export async function seedSchools(): Promise<void> {
     subject: "math",
     teacher: ["Alun", "Rees"],
   });
+
   await seedExam({ className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] });
 
   await seedFamilies({

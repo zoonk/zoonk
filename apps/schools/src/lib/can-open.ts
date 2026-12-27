@@ -1,4 +1,4 @@
-import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
+import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 
 /** How the school works is the principal's, and its year is whoever keeps its classes'. */
 export const canChangeRules = ({ settings }: SchoolAreas) => settings === "change";
@@ -22,8 +22,12 @@ export const canOpenSettings = (areas: SchoolAreas) =>
   areas.history !== undefined;
 
 /** Whether there's any number of the school they may hear. */
-export const canAsk = ({ attendance, marks, people, results }: SchoolAreas) =>
-  [attendance, people, results].some(Boolean) || marks === "change";
+export const canAsk = (
+  { attendance, marks, people, results }: SchoolAreas,
+  { kind }: Pick<MySchool, "kind">,
+) =>
+  // Each question is about one school's own classes, and a town has none.
+  kind !== "network" && ([attendance, people, results].some(Boolean) || marks === "change");
 
 /** A family has two pages, and nothing on them to look for. */
 export const canSearch = ({

@@ -280,7 +280,7 @@ export function usePageTasks({
   ];
 
   const named = [
-    ...(canAsk(areas)
+    ...(canAsk(areas, school)
       ? [
           {
             href: "/ask",
