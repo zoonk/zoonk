@@ -52,6 +52,13 @@ export const madeFromExamSchema = z.object({
   questions: z.int().min(1),
 });
 
+/** A key somebody found wrong, when, and which answer is right, as `fixKey` takes it. */
+const keyFoundSchema = z.object({
+  at: z.iso.datetime(),
+  questionId: uuidSchema(),
+  right: z.int().min(0).nullable(),
+});
+
 /** `Assignment.rules` of a test. */
 const testRulesSchema = z.object({
   exam: madeFromExamSchema.nullable().default(null),
@@ -72,16 +79,7 @@ const testRulesSchema = z.object({
    * Keys of ours that we found wrong once the test's term was closed. Nothing changed: its teacher sees whose
    * mark would move, and someone above them decides.
    */
-  found: z
-    .array(
-      z.object({
-        at: z.iso.datetime(),
-        questionId: uuidSchema(),
-        /** As `fixKey` takes it. */
-        right: z.int().min(0).nullable(),
-      }),
-    )
-    .default([]),
+  found: z.array(keyFoundSchema).default([]),
   /** The year's first: it says where to start and is never a mark. */
   isFirst: z.boolean().default(false),
   /** On screens, open from its first day to a later one, so what anyone got waits until it closes. */
@@ -97,15 +95,7 @@ const testRulesSchema = z.object({
       ownerId: uuidSchema(),
       roundId: uuidSchema(),
       /** Keys its teacher says are wrong, for the office to see, as `fixKey` takes them, and when. */
-      saysWrong: z
-        .array(
-          z.object({
-            at: z.iso.datetime(),
-            questionId: uuidSchema(),
-            right: z.int().min(0).nullable(),
-          }),
-        )
-        .default([]),
+      saysWrong: z.array(keyFoundSchema).default([]),
     })
     .nullable()
     .default(null),

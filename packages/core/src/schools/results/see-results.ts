@@ -13,7 +13,7 @@ import { isMarked, toShare } from "../places/scale-values";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { pickCurrentYear } from "../years/current-year";
 import { type ResultRow, countAnswers, countMarks, hasResults } from "./count-results";
-import { POINT_COLUMNS, listWritingSquares, pointsBetween } from "./read-points";
+import { POINT_COLUMNS, addWriting, pointsBetween } from "./read-points";
 import { FEWEST_STUDENTS, listShown } from "./small-groups";
 
 /** The first is what a page opens with. */
@@ -181,8 +181,6 @@ export async function readResults({
       })
     : [];
 
-  const writing = listWritingSquares(written, rows);
-
   const classes = await db.query.schoolClasses.findMany({
     columns: { id: true, name: true },
     where: { yearId },
@@ -196,6 +194,25 @@ export async function readResults({
   const shown = listClasses(rows);
   const shownBefore = listClasses(before);
 
+  const { squares, writing } = addWriting(
+    [...Map.groupBy(rows, keyOf)].flatMap(([key, own]) => {
+      const [one] = own;
+
+      return one
+        ? [
+            {
+              before: share(beforeOf.get(key) ?? []),
+              gradeKey: one.gradeKey,
+              share: share(own),
+              students: share(own) === null ? null : countStudents(own),
+              subjectKey: one.subjectKey,
+            },
+          ]
+        : [];
+    }),
+    written,
+  );
+
   const present = {
     grades: new Set([...rows, ...writing].map(({ gradeKey }) => gradeKey)),
     subjects: new Set([...rows, ...writing].map(({ subjectKey }) => subjectKey)),
@@ -204,24 +221,7 @@ export async function readResults({
   const known = new Set(rules.subjects.map(({ key }) => key));
 
   return {
-    cells: [
-      ...writing.map((one) => ({ ...one, before: null, share: null, students: null })),
-      ...[...Map.groupBy(rows, keyOf)].flatMap(([key, own]) => {
-        const [one] = own;
-
-        return one
-          ? [
-              {
-                before: share(beforeOf.get(key) ?? []),
-                gradeKey: one.gradeKey,
-                share: share(own),
-                students: share(own) === null ? null : countStudents(own),
-                subjectKey: one.subjectKey,
-              },
-            ]
-          : [];
-      }),
-    ],
+    cells: [...writing.map((one) => ({ ...one, before: null, students: null })), ...squares],
     classes: rows
       .map((row) => ({
         before: share(

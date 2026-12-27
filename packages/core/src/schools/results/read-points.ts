@@ -120,18 +120,25 @@ export function toWritingPoints(
 const keyOf = ({ gradeKey, subjectKey }: { gradeKey: string; subjectKey: string }) =>
   `${gradeKey}:${subjectKey}`;
 
-/** The squares with writing to show and nothing answered, such as a first grade's, which would have no way in. */
-export function listWritingSquares(
-  rows: readonly PointRow[],
-  answered: readonly { gradeKey: string; subjectKey: string }[],
-): { gradeKey: string; isWriting: true; subjectKey: string }[] {
-  const taken = new Set(answered.map((one) => keyOf(one)));
+/** Squares with writing to show and no number, such as a first grade's, which would have no way in. */
+export function addWriting<
+  Square extends { gradeKey: string; share: number | null; subjectKey: string },
+>(squares: readonly Square[], rows: readonly PointRow[]) {
+  const numbered = new Set(squares.flatMap((one) => (one.share === null ? [] : [keyOf(one)])));
 
-  return [...Map.groupBy(rows, (row) => keyOf(row))].flatMap(([key, own]) => {
-    const [first] = own;
+  const writing = [...Map.groupBy(rows, (row) => keyOf(row))].flatMap(([key, [first, ...more]]) =>
+    first && !numbered.has(key) && toWritingPoints([first, ...more]).length > 0 ? [first] : [],
+  );
 
-    return first && !taken.has(key) && toWritingPoints(own).length > 0
-      ? [{ gradeKey: first.gradeKey, isWriting: true, subjectKey: first.subjectKey }]
-      : [];
-  });
+  const written = new Set(writing.map((one) => keyOf(one)));
+
+  return {
+    squares: squares.filter((one) => !written.has(keyOf(one))),
+    writing: writing.map(({ gradeKey, subjectKey }) => ({
+      gradeKey,
+      isWriting: true as const,
+      share: null,
+      subjectKey,
+    })),
+  };
 }

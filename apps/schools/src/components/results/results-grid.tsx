@@ -40,20 +40,33 @@ function Square({
 }) {
   const toShare = useFormatShare();
 
+  const box = (
+    <span
+      className="bg-muted text-foreground flex h-14 flex-col justify-end gap-x-2 rounded-lg px-1.5 py-1.5 font-mono text-xs tabular-nums forced-color-adjust-none sm:h-16 sm:flex-row sm:items-end sm:justify-start sm:px-3 sm:py-2.5"
+      style={share === null ? undefined : { background: toFill(share) }}
+    >
+      {share !== null && <span className="font-medium">{toShare(share)}</span>}
+      {isWriting && <PenLineIcon aria-hidden="true" className="size-4" />}
+      {change && <span className="max-sm:hidden">{change}</span>}
+    </span>
+  );
+
+  // Too few students to say how they did, so there's nothing to open either.
+  if (share === null && !isWriting) {
+    return (
+      <span aria-label={`${name}, ${label}`} className="min-w-0" role="img">
+        {box}
+      </span>
+    );
+  }
+
   return (
     <LearnLink
       aria-label={`${name}, ${label}`}
       className="focus-visible:ring-ring/50 min-w-0 rounded-lg transition-opacity outline-none hover:opacity-80 focus-visible:ring-[3px]"
       href={href}
     >
-      <span
-        className="bg-muted text-foreground flex h-14 flex-col justify-end gap-x-2 rounded-lg px-1.5 py-1.5 font-mono text-xs tabular-nums forced-color-adjust-none sm:h-16 sm:flex-row sm:items-end sm:justify-start sm:px-3 sm:py-2.5"
-        style={share === null ? undefined : { background: toFill(share) }}
-      >
-        {share !== null && <span className="font-medium">{toShare(share)}</span>}
-        {isWriting && <PenLineIcon aria-hidden="true" className="size-4" />}
-        {change && <span className="max-sm:hidden">{change}</span>}
-      </span>
+      {box}
     </LearnLink>
   );
 }

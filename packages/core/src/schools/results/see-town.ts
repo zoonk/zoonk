@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
-import { listWritingSquares } from "./read-points";
+import { addWriting } from "./read-points";
 import { askedTownSchema, readTown } from "./read-town";
 import { nameTown, partSchema, toPart } from "./town-parts";
 import { EVERY_DAY } from "./town-source";
@@ -39,28 +39,30 @@ export const seeTownResults = defineSchoolList({
   run: async (reading, asked) => {
     const read = await readTown(reading, { ...asked, isClose: false, square: null });
 
+    const { squares, writing } = addWriting(
+      [
+        ...Map.groupBy(
+          read.counted,
+          ({ gradeKey, subjectKey }) => `${gradeKey}:${subjectKey}`,
+        ).values(),
+      ].flatMap(([first, ...rest]) =>
+        first
+          ? [
+              {
+                ...toPart([first, ...rest]),
+                gradeKey: first.gradeKey,
+                isWriting: false,
+                subjectKey: first.subjectKey,
+              },
+            ]
+          : [],
+      ),
+      read.points,
+    );
+
     return {
       ...nameTown(read),
-      cells: [
-        ...[
-          ...Map.groupBy(
-            read.counted,
-            ({ gradeKey, subjectKey }) => `${gradeKey}:${subjectKey}`,
-          ).values(),
-        ].flatMap(([first, ...rest]) =>
-          first
-            ? [
-                {
-                  ...toPart([first, ...rest]),
-                  gradeKey: first.gradeKey,
-                  isWriting: false,
-                  subjectKey: first.subjectKey,
-                },
-              ]
-            : [],
-        ),
-        ...listWritingSquares(read.points, read.counted).map((one) => ({ ...one, share: null })),
-      ],
+      cells: [...squares, ...writing],
       rounds: read.rounds.map(({ id, title }) => ({ id, title })),
       source: read.round?.id ?? EVERY_DAY,
     };
