@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Over the schools of a town, on its office's day. -->
     <string name="school_town_schools">Schools</string>
     <!-- Under how many of a town's students are at school. Not every school has said yet. -->
@@ -21,7 +21,7 @@
     <!-- [school-need] None of a school's classes began a test its town gave them. %1$s is the test's title, the town's own. -->
     <string name="school_town_test_to_give">Hasn’t given “%1$s”</string>
     <!-- On a school of a town, while only some of its classes took attendance: how many of its students they have. -->
-    <string name="school_town_counted">%1$d of %2$d students counted so far</string>
+    <string name="school_town_counted" tools:ignore="PluralsCandidate">%1$d of %2$d students counted so far</string>
     <string name="school_town_find">School name</string>
     <string name="school_town_not_found">No school by that name</string>
     <!-- [town-schools-filter] Every school of a town, beside only those that need its office. -->
