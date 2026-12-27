@@ -27,10 +27,6 @@ export async function dropRoleAction(sent: Unchecked<z.input<typeof dropRole.inp
   return runChange(dropRole, sent);
 }
 
-export async function giveRoleAction(sent: Unchecked<z.input<typeof giveRole.input>>) {
-  return runChange(giveRole, sent);
-}
-
 export async function endRoleAction(sent: Unchecked<z.input<typeof endRole.input>>) {
   return runChange(endRole, sent);
 }
@@ -100,6 +96,31 @@ export async function inviteWhoAskedAction(sent: Unchecked<z.input<typeof invite
 
 export async function closeJoinAskAction(sent: Unchecked<z.input<typeof closeJoinAsk.input>>) {
   return runChange(closeJoinAsk, sent);
+}
+
+const giveJobSchema = z.strictObject({ email: z.email().nullable(), role: giveRole.input });
+
+/** Gives somebody their role here and, with an email, their invitation in the same press. */
+export async function giveJobAction(sent: Unchecked<z.input<typeof giveJobSchema>>) {
+  const parsed = giveJobSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return { status: "invalid" as const };
+  }
+
+  const { email, role } = parsed.data;
+  const given = await runChange(giveRole, role);
+
+  if (given.status !== "ready") {
+    return given;
+  }
+
+  return email === null
+    ? { data: { sent: 0, unsent: [] }, status: "ready" as const }
+    : emailInvitationsAction({
+        people: [{ email, personId: given.data.personId }],
+        schoolId: role.schoolId,
+      });
 }
 
 const agreementSchema = z.strictObject({

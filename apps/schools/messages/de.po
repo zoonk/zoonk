@@ -308,6 +308,12 @@ msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
 msgstr "Legen Sie für die Fächer dieser Klasse einen Lehrplan fest. Dann steht hier, was als Nächstes drankommt."
 
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr ""
+
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
@@ -675,9 +681,11 @@ msgstr "Zu besprechen"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
+#. [button] Emails somebody the way into their school.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
 msgctxt "hYOE-U"
@@ -1085,7 +1093,7 @@ msgid "I’m a student"
 msgstr "Ich bin Schüler oder Schülerin"
 
 #: src/app/[lang]/(setup)/new/page.tsx
-#: src/components/setup/search-step.tsx
+#: src/components/setup/name-step.tsx
 msgctxt "f6-2FW"
 msgid "What’s your school called?"
 msgstr "Wie heißt Ihre Schule?"
@@ -1146,6 +1154,7 @@ msgstr "Ihr Name"
 #: src/app/[lang]/(site)/contact/page.tsx
 #: src/components/invite/invite-staff.tsx
 #: src/components/people/person-facts.tsx
+#: src/components/roles/give-role.tsx
 #: src/components/site/talk-field.tsx
 msgctxt "sy-pv5"
 msgid "Email"
@@ -2371,7 +2380,6 @@ msgstr "Deine Schule nutzt Zoonk gerade nicht. Frag deine Lehrkraft."
 #: src/components/app/sign-in-gate.tsx
 #: src/components/lesson/lesson-stops.tsx
 #: src/components/own-test/test-stops.tsx
-#: src/components/setup/ready-step.tsx
 msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Bitte anmelden, um fortzufahren"
@@ -4020,6 +4028,7 @@ msgstr "Der Code auf Ihrer Einladung"
 #: src/components/setup/agreement-step.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/setup/grade-doubts.tsx
+#: src/components/setup/name-step.tsx
 #: src/components/setup/ready-step.tsx
 #: src/components/setup/text-step.tsx
 #: src/components/student-app/start-item.tsx
@@ -6001,9 +6010,9 @@ msgid "Course taken back"
 msgstr "Kurs zurückgenommen"
 
 #: src/components/invite/add-staff.tsx
-msgctxt "P3xf8z"
-msgid "Add someone who works here"
-msgstr "Jemanden hinzufügen, der hier arbeitet"
+msgctxt "bIZl0u"
+msgid "Invite someone who works here"
+msgstr ""
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
@@ -6062,11 +6071,13 @@ msgstr "E-Mail-Adresse von {name}"
 
 #: src/components/invite/invite-staff.tsx
 #: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
 msgctxt "Ws3ymq"
 msgid "We couldn’t email {names}. Try again."
 msgstr "E-Mail an {names} nicht gesendet. Bitte noch einmal versuchen."
 
 #: src/components/invite/invite-staff.tsx
+#: src/components/roles/give-role.tsx
 msgctxt "G6Q2j7"
 msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
 msgstr "{count, plural, one {# Einladung gesendet} other {# Einladungen gesendet}}"
@@ -8287,14 +8298,14 @@ msgid "We write it once your school picks a plan. You can still plan it."
 msgstr "Wir erstellen das, sobald Ihre Schule einen Tarif auswählt. Planen können Sie es trotzdem."
 
 #: src/components/plan/not-written.tsx
-msgctxt "0j3Zb0"
-msgid "We write the lesson plan, an activity, a worksheet and something for the class to write as soon as you plan it."
-msgstr "Sobald Sie es planen, schreiben wir den Unterrichtsentwurf, eine Aktivität, ein Arbeitsblatt und eine Schreibaufgabe für die Klasse."
+msgctxt "YsH2wg"
+msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
+msgstr ""
 
 #: src/components/plan/not-written.tsx
-msgctxt "uWUuSX"
-msgid "We write the lesson plan, an activity and a worksheet as soon as you plan it."
-msgstr "Sobald Sie es planen, schreiben wir den Unterrichtsentwurf, eine Aktivität und ein Arbeitsblatt."
+msgctxt "EN8EYz"
+msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
+msgstr ""
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -8358,6 +8369,12 @@ msgstr "Um eine Änderung bitten"
 msgctxt "uHmZ4B"
 msgid "Looks good"
 msgstr "Passt so"
+
+#. [button] Has a lesson about a topic written, and puts it on the class's calendar.
+#: src/components/plan/plan-bar.tsx
+msgctxt "rCpmYD"
+msgid "Create this lesson"
+msgstr ""
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -8800,11 +8817,6 @@ msgstr "Schreiben lernen"
 msgctxt "pgm8ni"
 msgid "Step {step, number} of {all, number}: {share}"
 msgstr "Schritt {step, number} von {all, number}: {share}"
-
-#: src/components/roles/find-person.tsx
-msgctxt "UPIXEb"
-msgid "Add {name}"
-msgstr "{name} hinzufügen"
 
 #: src/components/roles/give-role.tsx
 msgctxt "Z_t_BM"
@@ -9296,7 +9308,7 @@ msgstr "Tage"
 
 #: src/components/rounds/draft-round.tsx
 #: src/components/settings/contract-view.tsx
-#: src/components/setup/search-step.tsx
+#: src/components/setup/name-step.tsx
 msgctxt "OiPVqi"
 msgid "{count, plural, one {# school} other {# schools}}"
 msgstr "{count, plural, one {# Schule} other {# Schulen}}"
@@ -10656,7 +10668,9 @@ msgid "Until then, add first names and classes. Families, birth dates and studen
 msgstr "Bis dahin können Sie Vornamen und Klassen hinzufügen. Familien, Geburtsdaten und Zugänge für die Kinder kommen danach."
 
 #. Goes on without agreeing yet. It's asked again later.
+#. Goes on without bringing the list of students yet.
 #: src/components/setup/agreement-step.tsx
+#: src/components/setup/bring-people.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "Jetzt nicht"
@@ -10791,6 +10805,12 @@ msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "Das hat nicht geklappt. Bitte noch einmal versuchen."
 
+#. First names of an invented class, for whoever tries Zoonk before bringing their own students. Common ones where this language is spoken, girls and boys. Keep the commas.
+#: src/components/setup/bring-people.tsx
+msgctxt "plGuyD"
+msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus"
+msgstr ""
+
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
@@ -10806,6 +10826,11 @@ msgstr "Anna\nBen\nClara"
 msgctxt "J-TQQI"
 msgid "Use these names"
 msgstr "Diese Namen verwenden"
+
+#: src/components/setup/bring-people.tsx
+msgctxt "-pSenm"
+msgid "Try it with an example class"
+msgstr ""
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
@@ -10864,26 +10889,17 @@ msgctxt "F6zB-x"
 msgid "The class’s grade"
 msgstr "Klassenstufe"
 
+#. How a school marks its students: from 0 to 10, or from F to A.
+#: src/components/setup/confirm-school.tsx
+msgctxt "2B8247"
+msgid "Marks from {lowest} to {highest}"
+msgstr ""
+
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
 msgstr "So ist es üblich. Ihre Schule entscheidet."
-
-#: src/components/setup/country-step.tsx
-msgctxt "5d2KQa"
-msgid "Which country is it in?"
-msgstr "In welchem Land liegt sie?"
-
-#: src/components/setup/country-step.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr "Anderes Land"
-
-#: src/components/setup/country-step.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "Land"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
@@ -10930,6 +10946,39 @@ msgctxt "g-GmuF"
 msgid "Which grade is each in?"
 msgstr "Welche Klassenstufe hat jede?"
 
+#: src/components/setup/kind-step.tsx
+msgctxt "KOgv-W"
+msgid "A school"
+msgstr ""
+
+#: src/components/setup/kind-step.tsx
+msgctxt "i6j7zA"
+msgid "A university or a college"
+msgstr ""
+
+#. A teacher who sets this up for their own classes, with no school behind them.
+#: src/components/setup/kind-step.tsx
+msgctxt "4XXw6U"
+msgid "Just me and my students"
+msgstr ""
+
+#. Asked of whoever sets Zoonk up: a school, a university, or one teacher.
+#: src/components/setup/kind-step.tsx
+msgctxt "8ekMID"
+msgid "Who’s going to use Zoonk?"
+msgstr ""
+
+#: src/components/setup/name-step.tsx
+msgctxt "2Di06q"
+msgid "Your school’s name"
+msgstr "Name Ihrer Schule"
+
+#. The name a teacher alone starts with in place of a school's. They can change it.
+#: src/components/setup/new-school.tsx
+msgctxt "L2M2E7"
+msgid "My classes"
+msgstr "Meine Klassen"
+
 #: src/components/setup/people-found.tsx
 msgctxt "64J6QL"
 msgid "{count, plural, one {student} other {students}}"
@@ -10974,12 +11023,6 @@ msgstr "Telefonnummern, die wir nicht lesen konnten: {phones}"
 msgctxt "itM5Mr"
 msgid "Add everyone"
 msgstr "Alle hinzufügen"
-
-#. Starts a school's own space.
-#: src/components/setup/ready-step.tsx
-msgctxt "QJSqf1"
-msgid "Open my school"
-msgstr "Meine Schule öffnen"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "hvEemP"
@@ -11060,33 +11103,6 @@ msgstr "Ja, {person}: eine Person"
 msgctxt "aWpBzj"
 msgid "Show more"
 msgstr "Mehr anzeigen"
-
-#: src/components/setup/search-step.tsx
-msgctxt "2Di06q"
-msgid "Your school’s name"
-msgstr "Name Ihrer Schule"
-
-#: src/components/setup/search-step.tsx
-msgctxt "QfVdAB"
-msgid "My school isn’t here"
-msgstr "Meine Schule ist nicht dabei"
-
-#: src/components/setup/search-step.tsx
-msgctxt "ZU3mLt"
-msgid "It’s a university or a college"
-msgstr "Es ist eine Universität oder Hochschule"
-
-#. The name a teacher alone starts with in place of a school's. They can change it.
-#: src/components/setup/search-step.tsx
-msgctxt "L2M2E7"
-msgid "My classes"
-msgstr "Meine Klassen"
-
-#. A teacher who sets this up for their own classes, with no school behind them.
-#: src/components/setup/search-step.tsx
-msgctxt "vKSsR3"
-msgid "It’s just me and my students"
-msgstr "Nur ich und meine Klasse"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "p58y2p"
@@ -11191,15 +11207,20 @@ msgctxt "pkrchj"
 msgid "Someone at {school} is already here"
 msgstr "Jemand von {school} ist schon hier"
 
-#: src/components/setup/text-step.tsx
-msgctxt "7-Qs3l"
-msgid "What’s its full name?"
-msgstr "Wie heißt sie genau?"
-
-#: src/components/setup/text-step.tsx
+#: src/components/setup/town-step.tsx
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "In welchem Ort liegt sie?"
+
+#: src/components/setup/town-step.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr "Anderes Land"
+
+#: src/components/setup/town-step.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "Land"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"
@@ -12631,6 +12652,17 @@ msgstr "An Sie"
 msgctxt "-bYgqC"
 msgid "To {name}"
 msgstr "An {name}"
+
+#. Opens what a class could learn next, to pick its first topic from.
+#: src/components/today/first-day.tsx
+msgctxt "FP_f_x"
+msgid "Pick a topic"
+msgstr ""
+
+#: src/components/today/first-day.tsx
+msgctxt "6ouZ1w"
+msgid "Get your first lesson ready"
+msgstr ""
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"

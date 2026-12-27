@@ -308,6 +308,12 @@ msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
 msgstr "クラスの各科目にカリキュラムを設定すると、次の予定がここに表示されます。"
 
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr ""
+
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
@@ -675,9 +681,11 @@ msgstr "話し合う生徒"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
+#. [button] Emails somebody the way into their school.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
 msgctxt "hYOE-U"
@@ -1085,7 +1093,7 @@ msgid "I’m a student"
 msgstr "生徒です"
 
 #: src/app/[lang]/(setup)/new/page.tsx
-#: src/components/setup/search-step.tsx
+#: src/components/setup/name-step.tsx
 msgctxt "f6-2FW"
 msgid "What’s your school called?"
 msgstr "学校名を教えてください"
@@ -1146,6 +1154,7 @@ msgstr "氏名"
 #: src/app/[lang]/(site)/contact/page.tsx
 #: src/components/invite/invite-staff.tsx
 #: src/components/people/person-facts.tsx
+#: src/components/roles/give-role.tsx
 #: src/components/site/talk-field.tsx
 msgctxt "sy-pv5"
 msgid "Email"
@@ -2371,7 +2380,6 @@ msgstr "学校は今、Zoonkを使っていません。先生に聞いてくだ�
 #: src/components/app/sign-in-gate.tsx
 #: src/components/lesson/lesson-stops.tsx
 #: src/components/own-test/test-stops.tsx
-#: src/components/setup/ready-step.tsx
 msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "ログインして続ける"
@@ -4020,6 +4028,7 @@ msgstr "招待状のコード"
 #: src/components/setup/agreement-step.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/setup/grade-doubts.tsx
+#: src/components/setup/name-step.tsx
 #: src/components/setup/ready-step.tsx
 #: src/components/setup/text-step.tsx
 #: src/components/student-app/start-item.tsx
@@ -6001,9 +6010,9 @@ msgid "Course taken back"
 msgstr "コースの割り当てを解除"
 
 #: src/components/invite/add-staff.tsx
-msgctxt "P3xf8z"
-msgid "Add someone who works here"
-msgstr "教職員を追加"
+msgctxt "bIZl0u"
+msgid "Invite someone who works here"
+msgstr ""
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
@@ -6062,11 +6071,13 @@ msgstr "{name}さんのメールアドレス"
 
 #: src/components/invite/invite-staff.tsx
 #: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
 msgctxt "Ws3ymq"
 msgid "We couldn’t email {names}. Try again."
 msgstr "{names}さんにメールを送れませんでした。もう一度お試しください。"
 
 #: src/components/invite/invite-staff.tsx
+#: src/components/roles/give-role.tsx
 msgctxt "G6Q2j7"
 msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
 msgstr "{count, plural, other {#件の招待を送りました}}"
@@ -8287,14 +8298,14 @@ msgid "We write it once your school picks a plan. You can still plan it."
 msgstr "学校がプランを選ぶと作成します。計画には入れられます。"
 
 #: src/components/plan/not-written.tsx
-msgctxt "0j3Zb0"
-msgid "We write the lesson plan, an activity, a worksheet and something for the class to write as soon as you plan it."
-msgstr "計画に入れると、授業計画、活動、ワークシート、書く課題をすぐに作成します。"
+msgctxt "YsH2wg"
+msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
+msgstr ""
 
 #: src/components/plan/not-written.tsx
-msgctxt "uWUuSX"
-msgid "We write the lesson plan, an activity and a worksheet as soon as you plan it."
-msgstr "計画に入れると、授業計画、活動、ワークシートをすぐに作成します。"
+msgctxt "EN8EYz"
+msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
+msgstr ""
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -8358,6 +8369,12 @@ msgstr "変更を頼む"
 msgctxt "uHmZ4B"
 msgid "Looks good"
 msgstr "問題なし"
+
+#. [button] Has a lesson about a topic written, and puts it on the class's calendar.
+#: src/components/plan/plan-bar.tsx
+msgctxt "rCpmYD"
+msgid "Create this lesson"
+msgstr ""
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -8800,11 +8817,6 @@ msgstr "書く力の習得"
 msgctxt "pgm8ni"
 msgid "Step {step, number} of {all, number}: {share}"
 msgstr "{all, number}段階中{step, number}段階：{share}"
-
-#: src/components/roles/find-person.tsx
-msgctxt "UPIXEb"
-msgid "Add {name}"
-msgstr "{name}を追加する"
 
 #: src/components/roles/give-role.tsx
 msgctxt "Z_t_BM"
@@ -9296,7 +9308,7 @@ msgstr "日程"
 
 #: src/components/rounds/draft-round.tsx
 #: src/components/settings/contract-view.tsx
-#: src/components/setup/search-step.tsx
+#: src/components/setup/name-step.tsx
 msgctxt "OiPVqi"
 msgid "{count, plural, one {# school} other {# schools}}"
 msgstr "{count, plural, other {#校}}"
@@ -10656,7 +10668,9 @@ msgid "Until then, add first names and classes. Families, birth dates and studen
 msgstr "それまでは、名前（姓なし）とクラスだけを追加してください。保護者、生年月日、生徒のログインは、確認が終わると使えます。"
 
 #. Goes on without agreeing yet. It's asked again later.
+#. Goes on without bringing the list of students yet.
 #: src/components/setup/agreement-step.tsx
+#: src/components/setup/bring-people.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "今はやめておく"
@@ -10791,6 +10805,12 @@ msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
 
+#. First names of an invented class, for whoever tries Zoonk before bringing their own students. Common ones where this language is spoken, girls and boys. Keep the commas.
+#: src/components/setup/bring-people.tsx
+msgctxt "plGuyD"
+msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus"
+msgstr ""
+
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
@@ -10806,6 +10826,11 @@ msgstr "あおい\nゆうと\nさくら"
 msgctxt "J-TQQI"
 msgid "Use these names"
 msgstr "この名前を使う"
+
+#: src/components/setup/bring-people.tsx
+msgctxt "-pSenm"
+msgid "Try it with an example class"
+msgstr ""
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
@@ -10864,26 +10889,17 @@ msgctxt "F6zB-x"
 msgid "The class’s grade"
 msgstr "クラスの学年"
 
+#. How a school marks its students: from 0 to 10, or from F to A.
+#: src/components/setup/confirm-school.tsx
+msgctxt "2B8247"
+msgid "Marks from {lowest} to {highest}"
+msgstr ""
+
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
 msgstr "一般的な設定です。学校に合わせて変更できます。"
-
-#: src/components/setup/country-step.tsx
-msgctxt "5d2KQa"
-msgid "Which country is it in?"
-msgstr "どの国にありますか？"
-
-#: src/components/setup/country-step.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr "ほかの国"
-
-#: src/components/setup/country-step.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "国"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
@@ -10930,6 +10946,39 @@ msgctxt "g-GmuF"
 msgid "Which grade is each in?"
 msgstr "それぞれ何年生ですか？"
 
+#: src/components/setup/kind-step.tsx
+msgctxt "KOgv-W"
+msgid "A school"
+msgstr ""
+
+#: src/components/setup/kind-step.tsx
+msgctxt "i6j7zA"
+msgid "A university or a college"
+msgstr ""
+
+#. A teacher who sets this up for their own classes, with no school behind them.
+#: src/components/setup/kind-step.tsx
+msgctxt "4XXw6U"
+msgid "Just me and my students"
+msgstr ""
+
+#. Asked of whoever sets Zoonk up: a school, a university, or one teacher.
+#: src/components/setup/kind-step.tsx
+msgctxt "8ekMID"
+msgid "Who’s going to use Zoonk?"
+msgstr ""
+
+#: src/components/setup/name-step.tsx
+msgctxt "2Di06q"
+msgid "Your school’s name"
+msgstr "学校の名前"
+
+#. The name a teacher alone starts with in place of a school's. They can change it.
+#: src/components/setup/new-school.tsx
+msgctxt "L2M2E7"
+msgid "My classes"
+msgstr "わたしのクラス"
+
 #: src/components/setup/people-found.tsx
 msgctxt "64J6QL"
 msgid "{count, plural, one {student} other {students}}"
@@ -10974,12 +11023,6 @@ msgstr "読み取れなかった電話番号：{phones}"
 msgctxt "itM5Mr"
 msgid "Add everyone"
 msgstr "全員を追加する"
-
-#. Starts a school's own space.
-#: src/components/setup/ready-step.tsx
-msgctxt "QJSqf1"
-msgid "Open my school"
-msgstr "学校を始める"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "hvEemP"
@@ -11060,33 +11103,6 @@ msgstr "はい、{person}さんは同じ人です"
 msgctxt "aWpBzj"
 msgid "Show more"
 msgstr "もっと見る"
-
-#: src/components/setup/search-step.tsx
-msgctxt "2Di06q"
-msgid "Your school’s name"
-msgstr "学校の名前"
-
-#: src/components/setup/search-step.tsx
-msgctxt "QfVdAB"
-msgid "My school isn’t here"
-msgstr "学校が見つかりません"
-
-#: src/components/setup/search-step.tsx
-msgctxt "ZU3mLt"
-msgid "It’s a university or a college"
-msgstr "大学または短期大学です"
-
-#. The name a teacher alone starts with in place of a school's. They can change it.
-#: src/components/setup/search-step.tsx
-msgctxt "L2M2E7"
-msgid "My classes"
-msgstr "わたしのクラス"
-
-#. A teacher who sets this up for their own classes, with no school behind them.
-#: src/components/setup/search-step.tsx
-msgctxt "vKSsR3"
-msgid "It’s just me and my students"
-msgstr "学校ではなく、自分のクラスだけで使う"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "p58y2p"
@@ -11191,15 +11207,20 @@ msgctxt "pkrchj"
 msgid "Someone at {school} is already here"
 msgstr "{school}の人がもう使っています"
 
-#: src/components/setup/text-step.tsx
-msgctxt "7-Qs3l"
-msgid "What’s its full name?"
-msgstr "学校の正式な名前は？"
-
-#: src/components/setup/text-step.tsx
+#: src/components/setup/town-step.tsx
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "どの市区町村にありますか？"
+
+#: src/components/setup/town-step.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr "ほかの国"
+
+#: src/components/setup/town-step.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "国"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"
@@ -12631,6 +12652,17 @@ msgstr "自分宛て"
 msgctxt "-bYgqC"
 msgid "To {name}"
 msgstr "{name}さん宛て"
+
+#. Opens what a class could learn next, to pick its first topic from.
+#: src/components/today/first-day.tsx
+msgctxt "FP_f_x"
+msgid "Pick a topic"
+msgstr ""
+
+#: src/components/today/first-day.tsx
+msgctxt "6ouZ1w"
+msgid "Get your first lesson ready"
+msgstr ""
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"

@@ -1,6 +1,6 @@
 import { MAIN_URL } from "@zoonk/utils/url";
 import { describe, expect, it } from "vitest";
-import { getReturnAppUrl, isSchoolsApp } from "./return-app";
+import { getReturnAppUrl, isOnTheirWay, isSchoolsApp } from "./return-app";
 
 describe(getReturnAppUrl, () => {
   it("goes back to the Zoonk app that started the sign-in", () => {
@@ -32,5 +32,24 @@ describe(isSchoolsApp, () => {
     ];
 
     expect(urls.map((url) => isSchoolsApp(url))).toStrictEqual([true, true, true, false, false]);
+  });
+});
+
+const toLogin = (next: string) =>
+  `https://schools.zoonk.com/auth/callback?${new URLSearchParams({ next }).toString()}`;
+
+describe(isOnTheirWay, () => {
+  it("knows who came only to log in: whoever opens a school or was invited to one", () => {
+    const pages = ["/pt/new?name=Aurora", "/new", "/pt/join", "/pt/today", "/newsletter"];
+
+    expect(pages.map((page) => isOnTheirWay(toLogin(page)))).toStrictEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+
+    expect(isOnTheirWay(null)).toBe(false);
   });
 });

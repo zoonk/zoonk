@@ -1,7 +1,7 @@
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { KeyRoundIcon, type LucideIcon, TicketIcon, UsersRoundIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { getReturnAppUrl, isOpeningSchool, isSchoolsApp } from "../../_utils/return-app";
+import { getReturnAppUrl, isOnTheirWay, isSchoolsApp } from "../../_utils/return-app";
 
 function Way({ href, icon: Icon, label }: { href: string; icon: LucideIcon; label: string }) {
   return (
@@ -21,7 +21,7 @@ export async function SchoolWays({ redirectTo }: { redirectTo: Promise<string | 
   const [t, address] = await Promise.all([getExtracted(), redirectTo]);
   const url = getReturnAppUrl(address);
 
-  if (!isSchoolsApp(url) || isOpeningSchool(address)) {
+  if (!isSchoolsApp(url) || isOnTheirWay(address)) {
     return null;
   }
 
