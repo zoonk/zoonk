@@ -246,6 +246,7 @@ msgstr "Program działa…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/map-explorer/map-explorer-activity.tsx
+#: src/activities/notation-player/notation-player-activity.tsx
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
@@ -1793,6 +1794,21 @@ msgstr "brak w twoim wyniku"
 msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "Tabela {name}"
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "xiuG9-"
+msgid "No table after FROM has a column called {name}."
+msgstr "Żadna tabela podana po FROM nie ma kolumny o nazwie {name}."
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "YWey42"
+msgid "There’s no table called {name}."
+msgstr "Nie ma tabeli o nazwie {name}."
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "3r4RHs"
+msgid "The query stops making sense at {word}."
+msgstr "Zapytanie traci sens przy {word}."
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"

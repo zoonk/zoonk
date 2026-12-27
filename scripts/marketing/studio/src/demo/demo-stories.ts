@@ -12,7 +12,7 @@ import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { getAverageLesson, getWavesLesson } from "./demo-drawn-lessons";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
-import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
+import { type DemoLessonStory, getAverageQuestion, getExamLesson } from "./demo-exam-lesson";
 import { getGuitarHoldLesson, getGuitarLesson } from "./demo-guitar-story";
 import { getSketchLesson, getSpeechLesson, getStoryLesson } from "./demo-hands-on";
 import { getDiscountLesson } from "./demo-lesson-practice";
@@ -119,6 +119,8 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "duel-won": async () => ({ duel: await getDuelStory({ won: true }), kind: "duel" }),
   "exam-question": async () => lessonStory(await getExamLesson()),
   "lesson-average": async () => lessonStory(await getAverageLesson("watch")),
+  "lesson-average-question": async () =>
+    lessonStory(await getAverageQuestion(), { answered: true }),
   "lesson-average-try": async () => lessonStory(await getAverageLesson("try")),
   "lesson-chart": async () => lessonStory(await getPercentLesson("chart")),
   "lesson-customers": async () => lessonStory(await getCustomersLesson()),

@@ -6378,9 +6378,9 @@ msgid "A lesson on averages: drag a pile of stickers until everyone gets 8."
 msgstr "평균 레슨. 모두 8장씩 갖도록 스티커 더미를 끌어요."
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.BjXoao"
-msgid "A question on percent change, with an answer picked."
-msgstr "백분율 변화 문제에서 답을 하나 고른 화면."
+msgctxt "marketing.CC0usC"
+msgid "An exam question on averages, answered right."
+msgstr "평균에 관한 시험 문제를 맞혔어요."
 
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx

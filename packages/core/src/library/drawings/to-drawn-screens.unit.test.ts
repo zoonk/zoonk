@@ -20,11 +20,18 @@ const CUPS = `tool({
     start: { left: 0, right: 0 },
   });`;
 
-const icon = { does: "", icon: "cup", label: "Cup", name: "Cup" };
-const idea = { about: "", icon: "cup", label: "Cup", text: "" };
+const icon = { does: "Said", icon: "cup", label: "Cup", name: "Cup" };
+const idea = { about: "Said", icon: "cup", label: "Cup", text: "Said" };
 
 function lessonWith(practice: Partial<DrawnTry>) {
-  const aCase = { after: "", name: "", press: "Pour", state: {}, text: "", title: "" };
+  const aCase = {
+    after: "Said",
+    name: "Said",
+    press: "Pour",
+    state: {},
+    text: "Said",
+    title: "Said",
+  };
 
   return drawnLessonSchema.parse({
     cases: [
@@ -32,18 +39,18 @@ function lessonWith(practice: Partial<DrawnTry>) {
       { ...aCase, id: "b" },
     ],
     ideas: [idea, idea, idea],
-    map: { names: [{ case: "a", word: "" }], what: "" },
-    opening: { picture: [icon, icon], text: "" },
+    map: { names: [{ case: "a", word: "Said" }], what: "Said" },
+    opening: { picture: [icon, icon], text: "Said" },
     practice: [
       {
         ask: "Fill both to 2",
         start: {},
-        works: { line: "", when: { total: 2 }, word: "Two" },
+        works: { line: "Said", when: { total: 2 }, word: "Two" },
         ...practice,
       },
     ],
-    title: "",
-    uses: { rows: [icon, icon], text: "", title: "" },
+    title: "Said",
+    uses: { rows: [icon, icon], text: "Said", title: "Said" },
   });
 }
 
@@ -83,11 +90,11 @@ async function playTry(practice: Partial<DrawnTry>) {
   };
 }
 
-const TOO_MUCH = { line: "", when: { total: [3, 4] }, word: "Too much" };
+const TOO_MUCH = { line: "Said", when: { total: [3, 4] }, word: "Too much" };
 
 describe(toDrawnScreens, () => {
   it("answers each place of a try once, with the first miss that fits it", async () => {
-    const leftFull = { line: "", when: { left: 2 }, word: "Left is full" };
+    const leftFull = { line: "Said", when: { left: 2 }, word: "Left is full" };
 
     await expect(playTry({ misses: [TOO_MUCH, leftFull] })).resolves.toStrictEqual({
       misses: [["Too much", ["1 2", "2 1", "2 2"]]],

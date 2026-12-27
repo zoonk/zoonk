@@ -246,6 +246,7 @@ msgstr "Executando…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/map-explorer/map-explorer-activity.tsx
+#: src/activities/notation-player/notation-player-activity.tsx
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
@@ -1793,6 +1794,21 @@ msgstr "faltando no seu resultado"
 msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "Tabela {name}"
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "xiuG9-"
+msgid "No table after FROM has a column called {name}."
+msgstr "Nenhuma tabela após FROM tem uma coluna chamada {name}."
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "YWey42"
+msgid "There’s no table called {name}."
+msgstr "Não existe uma tabela chamada {name}."
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "3r4RHs"
+msgid "The query stops making sense at {word}."
+msgstr "A consulta deixa de fazer sentido em {word}."
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"

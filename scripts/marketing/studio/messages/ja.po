@@ -1048,6 +1048,7 @@ msgstr "全員が8枚になるように、カーラの山を動かしましょ�
 
 #. The title of a math lesson, on a public page.
 #: src/demo/demo-drawn-lessons.ts
+#: src/demo/demo-exam-lesson.ts
 msgctxt "marketing.uogCSb"
 msgid "What an average is"
 msgstr "平均とは"
@@ -1339,6 +1340,30 @@ msgstr "価格が{up}上がってから{down}下がりました。最終的に�
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "増減率"
+
+#. Why an answer to an exam question on averages is right, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eHnqt7"
+msgid "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+msgstr "正解です。7が3つで21になり、5＋6は11です。残りは10です。"
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.iBbK-s"
+msgid "7 is the average. The other two are below it, so the third is above."
+msgstr "平均は7です。ほかの2つは7より小さいので、3つ目は7より大きくなります。"
+
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.Xo-don"
+msgid "5, 6 and 8 make 19, and an average of 7 needs 21."
+msgstr "5、6、8を足すと19ですが、平均を7にするには合計が21必要です。"
+
+#. An example exam question on averages, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.F1M9RR"
+msgid "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
+msgstr "3つの数の平均は7です。そのうち2つは5と6です。残りの数はいくつですか？"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"

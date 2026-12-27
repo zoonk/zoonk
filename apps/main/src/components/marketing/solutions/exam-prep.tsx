@@ -179,10 +179,10 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
               phone={[4, 24, 250, -4]}
             />
             <Piece
-              alt={t("A question on percent change, with an answer picked.")}
+              alt={t("An exam question on averages, answered right.")}
               at={[265, 455, 350, 3]}
               layer={3}
-              name="lessonMistake"
+              name="lessonAverageQuestion"
               phone={[130, 318, 246, 3]}
             />
           </Scene>

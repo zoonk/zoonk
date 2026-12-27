@@ -209,13 +209,13 @@ function SqlTableViewer({ table }: { table: Table }) {
   );
 }
 
-/** Tables narrow enough to share a row do, so the query under them starts on a phone's screen. */
+/** Tables narrow enough to share a row do, and several are drawn tighter, so the query under them starts on a phone's screen. */
 export function SqlTables({ tables }: { tables: readonly Table[] }) {
   return (
     <div
       className={cn(
         "flex flex-wrap items-start gap-2 *:max-w-full *:min-w-0 *:grow",
-        tables.length > 1 && "[&_:is(td,th,p)]:px-2.5",
+        tables.length > 1 && "[&_:is(td,th,p)]:px-2.5 [&_:is(td,th,p)]:py-1",
       )}
     >
       {tables.map((table) => (

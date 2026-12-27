@@ -246,6 +246,7 @@ msgstr "実行しています…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/map-explorer/map-explorer-activity.tsx
+#: src/activities/notation-player/notation-player-activity.tsx
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
@@ -1793,6 +1794,21 @@ msgstr "結果に含まれていません"
 msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "{name}テーブル"
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "xiuG9-"
+msgid "No table after FROM has a column called {name}."
+msgstr "FROM句の後に指定したテーブルに、{name}という列はありません。"
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "YWey42"
+msgid "There’s no table called {name}."
+msgstr "{name}というテーブルはありません。"
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "3r4RHs"
+msgid "The query stops making sense at {word}."
+msgstr "クエリは{word}のところから意味が通らなくなっています。"
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"

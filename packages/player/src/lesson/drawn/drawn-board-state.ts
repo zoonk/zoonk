@@ -1,9 +1,13 @@
+import { z } from "zod";
+
 /** `tried`: the endings already tapped for the situation being asked about, none of them its own. */
-export type BoardProgress = {
-  firstTaps: Readonly<Record<string, string>>;
-  landed: number;
-  tried: readonly string[];
-};
+export const boardProgressSchema = z.object({
+  firstTaps: z.record(z.string(), z.string()),
+  landed: z.int().nonnegative(),
+  tried: z.array(z.string()),
+});
+
+export type BoardProgress = z.infer<typeof boardProgressSchema>;
 
 export function tapEnding({
   groupId,

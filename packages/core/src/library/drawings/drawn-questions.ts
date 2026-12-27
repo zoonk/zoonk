@@ -24,7 +24,12 @@ export function toExamQuestions({
   questions = [],
 }: Pick<DrawnLesson, "questions">): DrawnQuestion[] {
   return questions.map(({ answers, ask, text }) => ({
-    content: { basis: null, context: text, options: toAnswerOptions(answers), question: ask },
+    content: {
+      basis: null,
+      ...(text && { context: text }),
+      options: toAnswerOptions(answers),
+      question: ask,
+    },
     ideaIndex: null,
     kind: "check",
   }));

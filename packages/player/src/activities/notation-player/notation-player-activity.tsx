@@ -1,6 +1,7 @@
 "use client";
 
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityBarAction } from "../_components/activity-bar-action";
@@ -10,9 +11,14 @@ import { ListenAgain } from "../_components/listen-action";
 import { ShownResult } from "../_components/shown-result";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { notationEngine } from "./notation-engine";
 import { notationHeader } from "./notation-text";
 import { useAbcNotation } from "./use-abc-notation";
 import { useNotationPlayback } from "./use-notation-playback";
+
+function reload() {
+  void notationEngine.load();
+}
 
 /**
  * A tune written down, its notes lit as they sound. The learner hears it through once (`preview`)
@@ -56,9 +62,18 @@ export function NotationPlayerActivity({
       )}
 
       {failed && (
-        <p className="text-muted-foreground text-sm">
-          {t("The music couldn’t load. Check your connection and try again.")}
-        </p>
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-muted-foreground text-sm">
+            {t("The music couldn’t load. Check your connection and try again.")}
+          </p>
+          {preview ? (
+            <ActivityBarAction onPress={reload}>{t("Try again")}</ActivityBarAction>
+          ) : (
+            <Button onClick={reload} variant="outline">
+              {t("Try again")}
+            </Button>
+          )}
+        </div>
       )}
 
       <div hidden={!tune}>

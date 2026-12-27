@@ -32,21 +32,29 @@ const placedSchema = z.int().nonnegative();
 const guessSchema = z.int().nullable();
 
 /** How far from its date an event may be put, as a part of the whole line. */
-const CLOSE_SHARE = 0.08;
+const CLOSE_SHARE = 0.05;
 
 type TimelineProps = ActivityRendererProps<"timeline">;
 type Fields = TimelineProps["content"]["fields"];
 
 const MIN_HEIGHT = 320;
+const REM = 16;
 const CHARACTER_WIDTH = 7.2;
 const CARD_CHROME = 150;
 const LINE_HEIGHT = 20;
 const CARD_BASE = 74;
 
+/** The room each card needs, which grows with the learner's text size. */
 function cardGap(labels: readonly string[], width: number): number {
+  const scale =
+    typeof document === "undefined"
+      ? 1
+      : Number(getComputedStyle(document.documentElement).fontSize.replace("px", "")) / REM;
+
   const longest = Math.max(...labels.map((label) => label.length), 1);
-  const lines = Math.ceil((longest * CHARACTER_WIDTH) / Math.max(width - CARD_CHROME, 1));
-  return CARD_BASE + LINE_HEIGHT * Math.max(lines, 1);
+  const room = Math.max(width / scale - CARD_CHROME, CHARACTER_WIDTH);
+  const lines = Math.ceil((longest * CHARACTER_WIDTH) / room);
+  return (CARD_BASE + LINE_HEIGHT * Math.max(lines, 1)) * scale;
 }
 
 function TimelineDescription({
