@@ -29,6 +29,8 @@ const givenQuestionSchema = z
     /** The bank's question it was copied from. Null for one the teacher wrote. */
     itemId: uuidSchema().nullable(),
     language: z.string(),
+    /** The question it was copied from in an earlier test for many classes, by the first one's id. */
+    originalId: uuidSchema().optional(),
     picture: itemImageSchema.nullable(),
     points: z.number().positive(),
     /** The passage, recording or case it shares with the questions beside it. */

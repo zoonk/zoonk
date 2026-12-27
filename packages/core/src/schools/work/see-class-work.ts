@@ -14,10 +14,12 @@ import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { mayReadResults } from "../tests/may-read-results";
 import { TEST_WAYS, readTestRules } from "../tests/test-rules";
 import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { assignmentKindSchema } from "./assignment-kind";
 import { readSubjectGrades } from "./class-course";
+import { findStuck } from "./find-stuck";
 import {
   WORK_STATES,
   WORK_STATE_FIELDS,
@@ -31,8 +33,6 @@ import { findLatestTry } from "./work-decision";
 
 /** Newest first, more than a class gets in a month. */
 const MOST_WORK = 60;
-const MOST_STUCK = 3;
-const FEWEST_STUCK = 2;
 
 const givenSchema = z.object({
   classSubjectId: z.string(),
@@ -220,8 +220,12 @@ export const seeAssignment = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeAssignment",
   output: oneSchema,
-  run: async ({ db, may, now, school }, { assignmentId }) => {
-    const { classSubject, works, ...row } = await db.query.assignments
+  run: async ({ db, may, now, school, teaches }, { assignmentId }) => {
+    const {
+      classSubject,
+      works: every,
+      ...row
+    } = await db.query.assignments
       .findFirst({
         where: { id: assignmentId },
         with: {
@@ -236,6 +240,14 @@ export const seeAssignment = defineSchoolRead({
         },
       })
       .then(foundRow);
+
+    const { timeZone } = school;
+
+    const mayRead =
+      row.kind !== "test" ||
+      mayReadResults({ now, rules: readTestRules(row.rules), teaches, timeZone });
+
+    const works = mayRead ? every : every.map((work) => ({ ...work, answers: [] }));
 
     const { schoolClass, subjectKey } = classSubject;
     const { year } = schoolClass;
@@ -259,17 +271,6 @@ export const seeAssignment = defineSchoolRead({
 
     const task = await readHandInTask(db, assignmentId);
     const texts = listQuestionTexts(row);
-
-    const missed = Map.groupBy(
-      works.flatMap(({ answers, personId, try: nth }) =>
-        nth === 1
-          ? answers.flatMap(({ questionKey, verdict }) =>
-              verdict === "wrong" ? [{ personId, questionKey }] : [],
-            )
-          : [],
-      ),
-      ({ questionKey }) => questionKey,
-    );
 
     const isYearOpen = year.state === "open";
     const mayCheck = may("change", "work") && isYearOpen;
@@ -296,15 +297,7 @@ export const seeAssignment = defineSchoolRead({
       mayCheck,
       mayHandInFor: mayCheck && task !== null,
       prompt: task?.prompt ?? null,
-      stuck: [...missed]
-        .filter(([key, who]) => who.length >= FEWEST_STUCK && texts.has(key))
-        .toSorted(([, a], [, b]) => b.length - a.length)
-        .slice(0, MOST_STUCK)
-        .map(([key, who]) => ({
-          id: key,
-          personIds: who.map(({ personId }) => personId),
-          text: texts.get(key) ?? "",
-        })),
+      stuck: findStuck({ texts, works }),
       students: inClass
         // Whoever showed no card owes nothing, so only who answered is here.
         .filter(({ enrollmentId }) =>

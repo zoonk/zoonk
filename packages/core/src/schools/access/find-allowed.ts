@@ -73,7 +73,25 @@ export type Found = {
   mayUntil: MayUntil;
   school: SchoolFacts;
   target: FoundTarget;
+  teaches: boolean;
 };
+
+/** In a small school a teacher may have the whole of it. Anybody else who has it leads it. */
+const WHOLE_SCHOOL_TEACHERS = new Set(["teacher", "teacherAlone"]);
+
+/** A class or a subject of theirs to teach, and not only to look after as a counselor does. */
+function isToTeach(grant: Grant, schools: readonly SchoolFacts[]): boolean {
+  return (
+    grant.audience === "staff" &&
+    grant.reach.kind !== "student" &&
+    (grant.reach.kind !== "school" || WHOLE_SCHOOL_TEACHERS.has(grant.role)) &&
+    givesArea({
+      asked: { action: "change", area: "teaching", audiences: ["staff"] },
+      grant,
+      schools,
+    })
+  );
+}
 
 function lastsUntil(grant: Grant, until: Date | null): boolean {
   return (
@@ -133,7 +151,13 @@ export async function findAllowed({
 
   const mayUntil: MayUntil = (until) => toMay(every.filter((grant) => lastsUntil(grant, until)));
 
-  return grants.length > 0 ? { grants, may: toMay(every), mayUntil, school, target } : null;
+  const teaches = every.some(
+    (grant) => isToTeach(grant, schools) && reaches({ grant, openClassIds, target }),
+  );
+
+  return grants.length > 0
+    ? { grants, may: toMay(every), mayUntil, school, target, teaches }
+    : null;
 }
 
 export function toActor(grant: Grant): SchoolActor {
@@ -168,12 +192,13 @@ type Given = {
   reach: SchoolReach;
   school: SchoolFacts;
   target: FoundTarget;
+  teaches: boolean;
 };
 
 export function toGiven({
   area,
   db,
-  found: { grants, may, mayUntil, school, target },
+  found: { may, mayUntil, grants, school, target, teaches },
   grant,
   now,
 }: {
@@ -184,5 +209,6 @@ export function toGiven({
   now: Date;
 }): Given {
   const reach = getReach({ area, db, grants, now, schools: [school] });
-  return { actor: toActor(grant), db, may, mayUntil, now, reach, school, target };
+
+  return { actor: toActor(grant), db, may, mayUntil, now, reach, school, target, teaches };
 }

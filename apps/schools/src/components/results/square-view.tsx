@@ -2,61 +2,18 @@
 
 import { type getResultSkills } from "@zoonk/core/schools/results/get-results";
 import { type Results } from "@zoonk/core/schools/results/see-results";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRow, ListRowLink } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useFormatShare } from "@zoonk/learn/_utils/percent";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
-import { useChangeText } from "./use-change-text";
+import { GroupRow, ShareBar } from "./share-row";
+import { getChange } from "./use-change-text";
 
 type Skills = Extract<Awaited<ReturnType<typeof getResultSkills>>, { status: "ready" }>["data"];
 type OneClass = Results["classes"][number];
 
-/** A name, how far it is, and the number. */
-function Bar({
-  change,
-  name,
-  share,
-  trailing,
-}: {
-  /** Since last term. */
-  change?: string;
-  name: string;
-  share: number;
-  trailing: string;
-}) {
-  return (
-    <>
-      <ListRowContent>
-        <ListRowTitle>{name}</ListRowTitle>
-      </ListRowContent>
-      {change !== undefined && (
-        <span className="text-muted-foreground w-8 shrink-0 self-center text-end font-mono text-xs tabular-nums">
-          {change}
-        </span>
-      )}
-      <Meter as="span" className="w-20 shrink-0 self-center sm:w-48">
-        <MeterFill as="span" share={share} />
-      </Meter>
-      <ListRowTrailing className="w-14 justify-end font-mono tabular-nums">
-        {trailing}
-      </ListRowTrailing>
-    </>
-  );
-}
-
 /** Each class beside itself last term, by its name and never by its number. */
 function Classes({ classes }: { classes: readonly OneClass[] }) {
   const t = useExtracted();
-  const toShare = useFormatShare();
-  const toChange = useChangeText();
 
   return (
     <PageSection>
@@ -64,25 +21,9 @@ function Classes({ classes }: { classes: readonly OneClass[] }) {
         {t({ description: "The groups of students a school teaches.", message: "Classes" })}
       </PageSectionTitle>
       <ListGroup>
-        {classes.map((one) =>
-          one.share === null ? (
-            <ListRow key={one.id}>
-              <ListRowContent>
-                <ListRowTitle>{one.name}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing>{t("Too few students to say")}</ListRowTrailing>
-            </ListRow>
-          ) : (
-            <ListRow key={one.id}>
-              <Bar
-                change={toChange(one)}
-                name={one.name}
-                share={one.share}
-                trailing={toShare(one.share)}
-              />
-            </ListRow>
-          ),
-        )}
+        {classes.map((one) => (
+          <GroupRow change={getChange(one)} key={one.id} name={one.name} share={one.share} />
+        ))}
       </ListGroup>
     </PageSection>
   );
@@ -97,7 +38,6 @@ function SkillRows({
   toPath: Record<string, string>;
 }) {
   const t = useExtracted();
-  const toShare = useFormatShare();
 
   return (
     <PageSection>
@@ -111,7 +51,7 @@ function SkillRows({
       <ListGroup>
         {skills.map(({ name, share, skillId }) => {
           const href = toPath[skillId];
-          const bar = <Bar name={name} share={share} trailing={toShare(share)} />;
+          const bar = <ShareBar name={name} share={share} />;
 
           return canSeeStudents && href ? (
             <ListRowLink href={href} key={skillId}>

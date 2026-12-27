@@ -73,7 +73,14 @@ describe("the day of a test on paper", () => {
 
     const says = await school.within(async (db) => {
       const row = foundRow(await db.query.assignments.findFirst({ where: { id: assignmentId } }));
-      const { says: sayOf } = await readWorkSays({ asked: [row], db, now: new Date() });
+
+      const { says: sayOf } = await readWorkSays({
+        asked: [row],
+        db,
+        now: new Date(),
+        timeZone: "UTC",
+      });
+
       return sayOf(school.enrollmentId(ANA), row);
     });
 

@@ -7,7 +7,8 @@ import { byClassAndName } from "../classes/class-order";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listRunningTries } from "../tests/list-running-tries";
 import { countSkills, countStudentsOfSkill } from "./count-results";
-import { FEWEST_STUDENTS, readResultsYear } from "./see-results";
+import { readResultsYear } from "./see-results";
+import { FEWEST_STUDENTS } from "./small-groups";
 
 const square = z.strictObject({
   gradeKey: z.string().min(1),
@@ -50,6 +51,7 @@ export const seeResultSkills = defineSchoolRead({
       year && term
         ? await countSkills(db, {
             gradeKey,
+            now,
             subjectKey,
             term,
             timeZone: school.timeZone,
@@ -106,11 +108,14 @@ export const seeStuckStudents = defineSchoolRead({
     const running = await listRunningTries({
       db,
       now,
+      school,
+      teaches: false,
       where: { classSubject: { schoolClass: { yearId: year.id }, subjectKey } },
     });
 
     const rows = await countStudentsOfSkill(db, {
       gradeKey,
+      now,
       running,
       skillId,
       subjectKey,

@@ -11,6 +11,7 @@ import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./se
 import { seedEarlyWriting } from "./seed-early-writing";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
+import { listTownClasses, seedTown } from "./seed-town";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
 import { seedWritingTasks } from "./seed-writing-tasks";
@@ -337,6 +338,29 @@ const TOWN: SeededSchool = {
   year: SPRING_YEAR,
 };
 
+/** Schools of the town, each with a class in every grade the town gives its tests to. */
+const TOWN_SCHOOLS = (
+  [
+    { name: "Escola Boa Vista", principal: ["Célia", "Prado"], sizes: [11, 12, 10] },
+    { name: "Escola Monte Alto", principal: ["Ivo", "Santana"], sizes: [9, 10, 9] },
+    { name: "Escola Porto Novo", principal: ["Rosana", "Teles"], sizes: [12, 9, 11] },
+  ] as const
+).map(({ name, principal, sizes }): SeededSchool => {
+  const key = `seed-${name.toLowerCase().replaceAll(" ", "-")}`;
+
+  return {
+    classes: listTownClasses(key, sizes),
+    confirmed: true,
+    key,
+    name,
+    parentKey: TOWN.key,
+    place: "BR",
+    staff: [{ name: principal, role: "principal" }],
+    timeZone: "America/Sao_Paulo",
+    year: SPRING_YEAR,
+  };
+});
+
 const IPE: SeededSchool = {
   classes: [
     {
@@ -580,6 +604,7 @@ export const SCHOOLS: SeededSchool[] = [
   TOWN,
   IPE,
   RIO_MANSO,
+  ...TOWN_SCHOOLS,
   ACACIAS,
   OAKFIELD,
   ORRIN,
@@ -608,7 +633,7 @@ function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | Seed
 }
 
 /**
- * Invented schools in five countries, one of them a town with two. Marina works in two of them and has a
+ * Invented schools in five countries, one of them a town with five. Marina works in two of them and has a
  * daughter in a third. The sign-ins are in the local app guide.
  */
 export async function seedSchools(): Promise<void> {
@@ -697,6 +722,7 @@ export async function seedSchools(): Promise<void> {
     { course: "check-in-class:pt", key: JARDIM.key, minutes: [7], who: ["Marina", "Alves"] },
   ]);
 
+  await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
   await payByCard(RIVERBEND);
   await seedCustomers();
 

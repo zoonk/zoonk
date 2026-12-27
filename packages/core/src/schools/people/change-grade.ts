@@ -8,6 +8,7 @@ import { haveOneScale } from "../marks/book-cell";
 import { closedTermSchema } from "../marks/closed-term";
 import { HABIT_COLUMN } from "../marks/mark-columns";
 import { type YearRules } from "../places/year-schema";
+import { oweTallies } from "../results/owe-tallies";
 import { getNextGrade } from "../years/move-up";
 import { holdYears, readYear } from "../years/saved-year";
 import { holdPerson } from "./enroll";
@@ -151,6 +152,13 @@ export const changeStudentGrade = defineSchoolChange({
         .where(eq(tables.enrollments.id, enrollmentId))
         .returning({ id: tables.enrollments.id }),
     );
+
+    const works = await db.query.works.findMany({
+      columns: { assignmentId: true },
+      where: { enrollmentId },
+    });
+
+    await oweTallies(db, { assignmentIds: works.map(({ assignmentId }) => assignmentId) });
 
     if (state === "open" && row.kind === "main") {
       await moveDraftUp({ db, gradeKey, personId, rules });

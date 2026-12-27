@@ -93,7 +93,15 @@ async function readSkillFacts({
   term: YearRules["terms"][number];
   timeZone: string;
 }): Promise<Map<string, SkillFact[]>> {
-  const running = await listRunningTries({ db, now, where: { classSubjectId } });
+  const running = await listRunningTries({
+    db,
+    now,
+    // What it's for goes home.
+    school: { timeZone },
+    teaches: false,
+    where: { classSubjectId },
+  });
+
   const ids = [...personIds];
   const { after, from } = getTermSpan({ term, timeZone });
 
