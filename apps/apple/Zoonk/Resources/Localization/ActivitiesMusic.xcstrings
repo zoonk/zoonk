@@ -173,6 +173,29 @@
     },
     "Tap %lld came late. Go a little sooner." : {
       "comment" : "A tap is one beat the learner taps in a rhythm activity."
+    },
+    "%lld extra taps." : {
+      "comment" : "Rhythm result: the learner's taps on the screen that matched no beat",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld extra tap."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld extra taps."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

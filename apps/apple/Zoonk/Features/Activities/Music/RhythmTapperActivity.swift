@@ -53,13 +53,12 @@ private struct TappedRhythm: View {
   let fields: RhythmTapperFields
   let context: ActivityCanvasContext
 
-  private var hits: [Rhythm.HitResult]? {
+  private var results: (hits: [Rhythm.HitResult], extraTaps: Int)? {
     guard !run.isRunning, let taps = context.answer?.tapTimesMs else { return nil }
 
     return Rhythm.results(
       beatMs: fields.beatMs, deviceDelayMs: context.answer?.deviceDelayMs,
-      expectedMs: fields.tapTimesMs, tapsMs: taps, toleranceMs: Double(fields.toleranceMs)
-    ).hits
+      expectedMs: fields.tapTimesMs, tapsMs: taps, toleranceMs: Double(fields.toleranceMs))
   }
 
   private var isAnswering: Bool { !context.phase.isChecked }
@@ -67,7 +66,7 @@ private struct TappedRhythm: View {
   var body: some View {
     MusicCanvas(audio: audio) {
       VStack(alignment: .leading, spacing: 16) {
-        RhythmStage(fields: fields, run: run, rounds: fields.rounds, results: hits)
+        RhythmStage(fields: fields, run: run, rounds: fields.rounds, results: results?.hits)
 
         TimelineView(.animation(minimumInterval: 0.05, paused: !run.isRunning)) { _ in
           let phase = run.phase(at: CACurrentMediaTime())
@@ -90,7 +89,10 @@ private struct TappedRhythm: View {
     .toolSound(isAnswering && !run.isRunning) {
       run.start(.listen, fields: fields, audio: audio) { _ in }
     }
-    .toolSaid(context.missed ? hits.map(RhythmWords.said) : nil)
+    .toolSaid(
+      context.missed
+        ? results.map { RhythmWords.said($0.hits, extraTaps: $0.extraTaps) } : nil
+    )
     .modifier(EndsWithTheScreen(audio: audio, run: run))
   }
 
@@ -119,14 +121,22 @@ private struct EndsWithTheScreen: ViewModifier {
 
 /// What the taps did, in words: how many were on the beat, and the one furthest from it.
 private enum RhythmWords {
-  static func said(_ hits: [Rhythm.HitResult]) -> ToolInBar.Said {
+  static func said(_ hits: [Rhythm.HitResult], extraTaps: Int) -> ToolInBar.Said {
     let onTime = hits.filter { $0.status == .onTime }.count
 
     return .init(
       word: String(
         localized: "\(onTime) of \(hits.count) taps on time.", table: "ActivitiesMusic",
         locale: .appLanguage, comment: "How many of the rhythm's taps were on time"),
-      text: Rhythm.worstHit(hits).flatMap { line($0.hit.status, tap: $0.index + 1) })
+      text: Rhythm.worstHit(hits).map { line($0.hit.status, tap: $0.index + 1) } ?? extra(extraTaps)
+    )
+  }
+
+  /// With every beat on time, what's wrong is a tap where there was none.
+  private static func extra(_ count: Int) -> String {
+    String(
+      localized: "\(count) extra taps.", table: "ActivitiesMusic", locale: .appLanguage,
+      comment: "Rhythm result: the learner's taps on the screen that matched no beat")
   }
 
   private static func line(_ status: Rhythm.TapStatus, tap: Int) -> String? {
