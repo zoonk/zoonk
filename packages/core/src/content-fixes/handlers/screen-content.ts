@@ -16,6 +16,7 @@ import {
   safeParseStepContent,
 } from "../../library/steps/contract/step-contract";
 import { type Json } from "../_utils/resolved-change";
+import { resolveDrawnScreen } from "./drawn-screen";
 import { resolveExplanationTip } from "./explanation-tip";
 import { romanizationProblem, screenScriptProblem } from "./screen-language";
 
@@ -200,7 +201,15 @@ export function prepareScreenContent(edit: ScreenContentEdit<Json>) {
     return { content: edit.content, problem: tip.problem };
   }
 
-  const { content } = tip;
+  const drawn = isJsonObject(tip.content)
+    ? resolveDrawnScreen({ ...edit, content: tip.content })
+    : tip;
+
+  if ("problem" in drawn) {
+    return { content: edit.content, problem: drawn.problem };
+  }
+
+  const { content } = drawn;
   return { content, problem: screenContentProblem({ ...edit, content }) };
 }
 

@@ -90,6 +90,34 @@ describe(checkScreenContentChange, () => {
     ).toStrictEqual({ changesAnswerKey: false, changesQuestion: false, ok: true });
   });
 
+  it("lets a fix correct what a drawn screen says, and refuses which places are right", () => {
+    const drawn = {
+      ask: "Turn the pedal lighter",
+      drawing: "01a122f1-9847-7909-9de3-8795c370380c",
+      kind: "try",
+      misses: [{ line: "That's heavier.", places: [1], word: "Heavier" }],
+      press: "Ride",
+      start: 0,
+      works: { line: "It turns easily.", places: [2], word: "Lighter" },
+    };
+
+    const before = { drawn, text: "It turns easily.", title: "Lighter" };
+
+    const change = (after: object) =>
+      checkScreenContentChange({ after: { ...before, ...after }, before, kind: "explanation" });
+
+    const line = "It turns with less force.";
+
+    expect(
+      change({ drawn: { ...drawn, works: { ...drawn.works, line } }, text: line }),
+    ).toStrictEqual({ changesAnswerKey: false, changesQuestion: false, ok: true });
+
+    expect(change({ drawn: { ...drawn, works: { ...drawn.works, places: [1] } } })).toHaveProperty(
+      "ok",
+      false,
+    );
+  });
+
   it("treats a typed answer's key points as its answer key", () => {
     const before = {
       basis: null,

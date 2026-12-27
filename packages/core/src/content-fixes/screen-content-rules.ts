@@ -2,6 +2,7 @@ import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isAnswerableStep } from "../lesson-player/lesson-run";
 import { isExerciseKind } from "../player/contracts/exercise-content";
+import { isDrawnWord } from "./handlers/drawn-screen";
 import { withoutTip } from "./handlers/explanation-tip";
 
 type FieldClass = "answerKey" | "prose" | "question" | "structure";
@@ -17,6 +18,7 @@ const STRUCTURE_KEYS = new Set([
   "ai",
   "audioText",
   "audioUrl",
+  "drawn",
   "fields",
   "from",
   "id",
@@ -186,7 +188,7 @@ function classify({
   kind?: StepKind;
   path: Path;
 }): FieldClass {
-  if (describesPicture(path)) {
+  if (describesPicture(path) || isDrawnWord(path)) {
     return "prose";
   }
 

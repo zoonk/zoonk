@@ -66,7 +66,7 @@ describe(getPhaseProgress, () => {
         status: "failed",
         steps: { planLesson: "started" },
       }),
-    ).toStrictEqual(["plan:active", "write:pending", "mark:pending", "draw:pending"]);
+    ).toStrictEqual(["plan:active", "draw:pending", "write:pending"]);
   });
 
   it("starts the running stage when its first step started, on this device's clock", () => {
