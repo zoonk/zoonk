@@ -19,7 +19,6 @@ import { courseLevelsWorkflow, courseOutlineWorkflow } from "./course-outline-wo
 
 const recorded = recordedOutput<CourseOutline>("course-outline");
 
-/** Runs each outline the workflow starts, and answers for it as the runtime would. */
 function runOutlinesInline() {
   const runs = new Map<string, "completed" | "failed">();
 

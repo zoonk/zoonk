@@ -11,7 +11,6 @@ export const MASTERY_LEVELS: readonly CourseLevel[] = ["beginner", "intermediate
  */
 export const MIN_LEVEL_CHAPTERS = 5;
 
-/** Whether a level asked for whole still needs writing, given how many chapters it has. */
 export function isLevelUnfinished({
   chapters,
   level,
