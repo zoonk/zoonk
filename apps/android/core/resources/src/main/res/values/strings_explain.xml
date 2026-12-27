@@ -11,8 +11,8 @@
     <!-- %1$s is a course's title. -->
     <string name="explain_deeper_course">Build a plan for %1$s</string>
     <string name="explain_deeper_subject">Build a plan for the whole subject</string>
-    <!-- A goal typed for the learner from the explanation's topic, which %1$s is, mid-sentence. -->
-    <string name="explain_deeper_goal">I want to understand %1$s in depth</string>
+    <!-- A goal written for the learner from a quick explanation. %1$s is the explanation's title, quoted whole: “I want to understand “How volcanoes form” in depth”. -->
+    <string name="explain_deeper_goal">I want to understand “%1$s” in depth</string>
     <string name="explain_slow">This is taking longer than usual.</string>
     <string name="explain_still_writing">Still getting your explanation ready.</string>
     <string name="explain_try_again">Try again</string>

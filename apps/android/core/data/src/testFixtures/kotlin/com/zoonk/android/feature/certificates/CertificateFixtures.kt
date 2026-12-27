@@ -15,6 +15,7 @@ fun ownedCertificate(
 ): OwnedCertificate {
     val picture = "https://www.zoonk.com/en/c/$code/image"
     return OwnedCertificate(
+        audience = null,
         canDo = emptyList(),
         category = null,
         code = code,

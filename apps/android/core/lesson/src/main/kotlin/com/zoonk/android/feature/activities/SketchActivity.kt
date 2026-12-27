@@ -71,7 +71,7 @@ val sketchRenderer =
         practice =
             PracticeTool(
                 title = { (it.content as SketchContent).value.fields.comparison },
-                ready = { _, answer ->
+                read = { _, answer ->
                     val remaining =
                         if (answer is SketchPhotoAnswerValue) {
                             0.0
@@ -80,7 +80,7 @@ val sketchRenderer =
                                 (answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
                             )
                         }
-                    remaining == 0.0
+                    PracticeReading(remaining == 0.0, remaining)
                 },
             ),
         canvas = { props ->
@@ -90,6 +90,7 @@ val sketchRenderer =
                 props.step,
                 fields.reference.alt,
                 fields.construction.alt,
+                props.preview,
                 props.isChecked,
                 reading?.strokes ?: (props.answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
                 props.isLocked,
@@ -106,6 +107,7 @@ fun SketchCanvas(
     step: LessonStep?,
     reference: String,
     construction: String,
+    preview: Boolean,
     result: Boolean,
     strokes: Strokes,
     locked: Boolean,
@@ -150,20 +152,22 @@ fun SketchCanvas(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Picture(step, "reference", reference, 128)
-                if (photo == null) {
-                    Pad(strokes, locked, edit)
-                } else {
-                    LocalPrivatePictures.current?.images?.fileUrl(photo)?.let { url ->
-                        PrivatePicture(
-                            url,
-                            stringResource(R.string.player_sketch_yours),
-                            null,
-                            null,
-                            PictureFrame.Question,
-                            Modifier.size(240.dp),
-                            PictureShape.Square,
-                        )
+                Picture(step, "reference", reference, if (preview) 160 else 128)
+                if (!preview) {
+                    if (photo == null) {
+                        Pad(strokes, locked, edit)
+                    } else {
+                        LocalPrivatePictures.current?.images?.fileUrl(photo)?.let { url ->
+                            PrivatePicture(
+                                url,
+                                stringResource(R.string.player_sketch_yours),
+                                null,
+                                null,
+                                PictureFrame.Question,
+                                Modifier.size(240.dp),
+                                PictureShape.Square,
+                            )
+                        }
                     }
                 }
             }

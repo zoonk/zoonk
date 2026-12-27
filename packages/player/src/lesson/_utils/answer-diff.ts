@@ -1,6 +1,6 @@
 import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
 import { type AnswerDiffPart } from "@zoonk/learn/_components/answer-diff-parts";
-import { joinUnchanged, narrowUnspaced } from "@zoonk/learn/_utils/narrow-unspaced";
+import { isUnspaced, joinUnchanged, narrowUnspaced } from "@zoonk/learn/_utils/narrow-unspaced";
 
 const EDGE_PUNCTUATION = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
 
@@ -30,6 +30,14 @@ function joinWords(parts: AnswerDiffPart[], kind: AnswerDiffPart["kind"]): strin
     .join(" ");
 }
 
+/** The punctuation at a run's ends belongs to its first and last words, so a mark that stands alone stays in the run. */
+function splitRun(text: string): { lead: string; right: string; trail: string } {
+  const words = toWords(text);
+  const { lead } = splitEdges(words.at(0) ?? "");
+  const { trail } = splitEdges(words.at(-1) ?? "");
+  return { lead, right: text.slice(lead.length, text.length - trail.length), trail };
+}
+
 type Stretch =
   | { kind: "same"; text: string }
   | { kind: "changed"; lead: string; right: string; trail: string; wrong: string };
@@ -37,7 +45,8 @@ type Stretch =
 /**
  * Words of one kind in a row become one stretch, and inside a changed stretch the learner's words
  * come first, then what belongs there, as a correction reads. The punctuation at a changed
- * stretch's ends is the right sentence's and stays out of what is struck and what is fixed.
+ * stretch's ends is the right sentence's and stays out of what is struck and what is fixed, unless
+ * it stands alone, as French writes " !".
  */
 function toStretches(parts: AnswerDiffPart[]): Stretch[] {
   const runs: AnswerDiffPart[][] = [];
@@ -57,14 +66,10 @@ function toStretches(parts: AnswerDiffPart[]): Stretch[] {
       return { kind: "same", text: joinWords(run, "same") };
     }
 
-    const right = splitEdges(joinWords(run, "right"));
-
     return {
       kind: "changed",
-      lead: right.lead,
-      right: right.core,
-      trail: right.trail,
-      wrong: splitEdges(joinWords(run, "wrong")).core,
+      ...splitRun(joinWords(run, "right")),
+      wrong: splitRun(joinWords(run, "wrong")).right,
     };
   });
 }
@@ -141,6 +146,51 @@ function isKept(wrong: string, right: string): boolean {
   return right === wrong || right === "";
 }
 
+const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
+
+/** Whether the text runs on across `index`, inside a word of a script that puts spaces between words. */
+function isInsideWord(text: string, index: number): boolean {
+  const before = text.slice(0, index).at(-1) ?? "";
+  const after = text.slice(index)[0] ?? "";
+
+  return [before, after].every((char) => WORD_CHARACTER.test(char) && !isUnspaced(char));
+}
+
+const CONTRACTION = /^['’]\p{L}/u;
+
+/**
+ * The first place `wrong` stands on its own, not as the start of a contraction ("you" in "you're"),
+ * or the first at all when it's only ever part of a word.
+ */
+function findWrong({
+  answer,
+  from,
+  wrong,
+}: {
+  answer: string;
+  from: number;
+  wrong: string;
+}): number {
+  const first = answer.indexOf(wrong, from);
+  let start = first;
+
+  while (start !== -1) {
+    const end = start + wrong.length;
+
+    if (
+      !isInsideWord(answer, start) &&
+      !isInsideWord(answer, end) &&
+      !CONTRACTION.test(answer.slice(end))
+    ) {
+      return start;
+    }
+
+    start = answer.indexOf(wrong, start + 1);
+  }
+
+  return first;
+}
+
 function placeEach({
   answer,
   corrections,
@@ -156,7 +206,7 @@ function placeEach({
     return [{ kind: "same", text: answer.slice(from) }];
   }
 
-  const start = correction.wrong ? answer.indexOf(correction.wrong, from) : -1;
+  const start = correction.wrong ? findWrong({ answer, from, wrong: correction.wrong }) : -1;
 
   const rest =
     start === -1

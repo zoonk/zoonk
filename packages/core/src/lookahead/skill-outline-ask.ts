@@ -1,5 +1,5 @@
 import "server-only";
-import { db, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
 import { getOutlineStaleBefore } from "./_utils/lessons-asked";
 
 /** `askedAt` tells this ask from a later one, so an earlier run ending never clears a new ask. */
@@ -26,15 +26,17 @@ export async function hasFreshSkillOutlineAsk({
 
 /** Null while another fresh ask for the topic is still being written, so only one request starts the run. */
 export async function takeSkillOutlineAsk({
+  db: client,
   goalId,
   now,
   skillId,
 }: {
+  db: TransactionClient;
   goalId: string;
   now: Date;
   skillId: string;
 }): Promise<SkillOutlineAskRef | null> {
-  const { rows: taken } = await db.execute<Record<string, unknown>>(sql`
+  const { rows: taken } = await client.execute<Record<string, unknown>>(sql`
     INSERT INTO skill_outline_asks (goal_id, skill_id, asked_at)
     VALUES (${goalId}::uuid, ${skillId}::uuid, ${now})
     ON CONFLICT (goal_id, skill_id) DO UPDATE SET asked_at = EXCLUDED.asked_at

@@ -16,6 +16,7 @@ import {
 } from "../_components/activity-canvas";
 import { CODE_INPUT_TEXT } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -122,13 +123,19 @@ function useRegexResults(
   return results;
 }
 
-export function PatternTesterActivity({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-}: PatternTesterProps) {
+export function PatternTesterActivity(props: PatternTesterProps) {
+  if (props.preview) {
+    return (
+      <ActivityCanvas labelId={props.labelId}>
+        <PatternExamples fields={props.content.fields} pattern="" regexResults={null} />
+      </ActivityCanvas>
+    );
+  }
+
+  return <PatternExercise {...props} />;
+}
+
+function PatternExercise({ answer, content, labelId, onAnswerChange, phase }: PatternTesterProps) {
   const t = useExtracted();
   const inputId = useId();
   const { fields } = content;
@@ -147,18 +154,18 @@ export function PatternTesterActivity({
   const regexSnippets = useRegexSnippets();
   const formulaSnippets = useFormulaSnippets(fields);
 
-  // A shown solution is drawn as the answer before it's checked, so it's never sent as the learner's.
-  const given = answer?.kind === "pattern" ? answer.pattern : null;
-
   const regexResults = useRegexResults(fields, pattern, (tested) => {
-    const isNew = tested === pattern && tested !== given && tested.trim() !== "";
-
-    if (!isChecked && !isExploring && isNew) {
+    if (!isChecked && !isExploring && tested === pattern && tested.trim()) {
       onAnswerChange({ kind: "pattern", pattern: tested });
     }
   });
 
   const summary = passingSummary(fields, pattern, regexResults);
+
+  usePracticeProgress(
+    summary?.passing ?? 0,
+    Boolean(pattern.trim() && summary && summary.passing < summary.total),
+  );
 
   const status = patternState({ fields, pattern, summary });
   const names = inputNames(fields);

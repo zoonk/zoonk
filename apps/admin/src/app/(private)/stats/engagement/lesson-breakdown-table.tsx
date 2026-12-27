@@ -46,7 +46,7 @@ function LessonBreakdownRow({ row }: { row: LessonBreakdownData }) {
       <TableCell>
         <CompletionBar rate={row.completionRate} />
       </TableCell>
-      <TableCell numeric>{row.completionCount.toLocaleString()}</TableCell>
+      <TableCell numeric>{row.completionCount.toLocaleString("en")}</TableCell>
     </AdminTableRow>
   );
 }

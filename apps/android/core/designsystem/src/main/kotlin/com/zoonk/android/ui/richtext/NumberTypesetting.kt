@@ -1,6 +1,8 @@
 package com.zoonk.android.ui.richtext
 
-import com.zoonk.android.ui.format.currencyFor
+import com.zoonk.android.ui.format.CURRENCY_SYMBOLS
+import com.zoonk.android.ui.format.isCurrency
+import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
@@ -35,8 +37,12 @@ internal fun moneySignGap(
     locale: Locale,
     sign: String,
 ): String? {
-    val currency = currencyFor(sign) ?: return null
-    val format = NumberFormat.getCurrencyInstance(locale).apply { this.currency = Currency.getInstance(currency) }
+    if (!isCurrency(sign)) return null
+    val format =
+        (NumberFormat.getCurrencyInstance(locale) as DecimalFormat).apply {
+            currency = Currency.getInstance(CURRENCY_SYMBOLS[sign] ?: sign)
+            decimalFormatSymbols = decimalFormatSymbols.apply { currencySymbol = sign }
+        }
     val formatted = format.formatToCharacterIterator(1)
     val text = format.format(1)
 

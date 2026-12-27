@@ -4,6 +4,8 @@ import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
+import { hasNonSensitiveBackground } from "../goals/_utils/goal-audience-evidence";
+import { oweAudienceBackgroundReview } from "../goals/_utils/owe-audience-judgments";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
@@ -46,10 +48,7 @@ export async function eraseMemoryFactForSupport({
   }
 
   const result = await writeLearnerChange({ userId: fact.userId }, async (transaction) => {
-    const current = await transaction.query.memoryFacts.findFirst({
-      columns: { status: true },
-      where: { id: factId },
-    });
+    const current = await transaction.query.memoryFacts.findFirst({ where: { id: factId } });
 
     if (!current) {
       return unchanged(null);
@@ -67,6 +66,10 @@ export async function eraseMemoryFactForSupport({
         .where(matching.memoryFacts({ id: { in: [factId, ...historyIds] }, userId: fact.userId })),
       forgetExampleLines({ client: transaction, userId: fact.userId }),
     ]);
+
+    if (current.status === "active" && hasNonSensitiveBackground([current])) {
+      await oweAudienceBackgroundReview({ tx: transaction, userId: fact.userId });
+    }
 
     return rowCount ? { erased: rowCount, userId: fact.userId } : unchanged(null);
   });

@@ -31,6 +31,8 @@ export type TranslateExamWordsParams = {
   /** The app language the candidate reads. */
   language: string;
   lines: readonly ExamWordLine[];
+  /** Such as "es-ES": how the notice writes its numbers. */
+  noticeLanguage?: string | null;
   /** The language a language certificate tests; null for any other exam. */
   testedLanguage?: string | null;
   model?: string;
@@ -71,6 +73,7 @@ export async function translateExamWords({
   language,
   lines,
   model = defaultModel,
+  noticeLanguage,
   reasoning,
   serviceTier,
   testedLanguage = null,
@@ -101,6 +104,7 @@ export async function translateExamWords({
   const { problems, words } = readExamWordTranslations({
     language,
     lines,
+    noticeLanguage,
     output: result.output,
     testedLanguage,
   });

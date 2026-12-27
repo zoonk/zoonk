@@ -90,6 +90,7 @@ export function usePracticeReplay({
     ? draft.answer && { answer: draft.answer, kind: "activity" }
     : replay.initial;
 
+  const count = draft?.shown ?? 0;
   const stepId = step.id;
 
   const attempt: LessonPlayerState = {
@@ -98,6 +99,7 @@ export function usePracticeReplay({
     checkFailed: Boolean(replay.failed),
     phase: checking ? "checking" : "playing",
     results: omitKeys(state.results, [step.id]),
+    revealed: { ...state.revealed, [step.id]: count },
     reviewing: true,
   };
 
@@ -128,7 +130,14 @@ export function usePracticeReplay({
     },
     editPractice: (_, key, value, waits) => {
       if (!checking) {
-        dispatch({ answer, edit: { key, value }, stepId, type: "retryEdited", waits });
+        dispatch({
+          answer,
+          edit: { key, value },
+          shown: count,
+          stepId,
+          type: "retryEdited",
+          waits,
+        });
       }
     },
     goBack: () => {
@@ -136,9 +145,11 @@ export function usePracticeReplay({
         setReplay(null);
       }
     },
+    hintShown: (_, nextCount) =>
+      dispatch({ answer, shown: nextCount ?? count, stepId, type: "retryEdited" }),
     selectAnswer: (_, value) => {
       if (!checking) {
-        dispatch({ answer: value, stepId, type: "retryEdited" });
+        dispatch({ answer: value, shown: count, stepId, type: "retryEdited" });
       }
     },
     tryAgain: start,

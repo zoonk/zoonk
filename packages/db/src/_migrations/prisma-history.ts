@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { type Client } from "pg";
+import { lockChangedTables, retryWhileBusy } from "./table-locks";
 
 /**
  * Databases made before Drizzle have their history in Prisma's table. Each one first gets the Prisma
@@ -47,10 +48,14 @@ function findProblems(migrations: Migration[], recorded: Map<string, Recorded>):
 }
 
 /** The migration and its record land together, so one that fails can run again. */
-async function apply(client: Client, { checksum, name, sql }: Migration): Promise<void> {
+async function apply(
+  client: Client,
+  { checksum, first, name, sql }: Migration & { first: readonly string[] },
+): Promise<void> {
   await client.query("BEGIN");
 
   try {
+    await lockChangedTables(client, { first, sql });
     await client.query(sql);
 
     await client.query(
@@ -80,7 +85,7 @@ export async function finishPrismaMigrations(client: Client): Promise<string[]> 
 
   for (const migration of missing) {
     // oxlint-disable-next-line no-await-in-loop -- Each migration builds on the one before it.
-    await apply(client, migration);
+    await retryWhileBusy((first) => apply(client, { ...migration, first }));
   }
 
   return missing.map(({ name }) => name);

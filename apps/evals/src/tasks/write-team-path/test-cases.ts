@@ -28,7 +28,7 @@ const NEEDS = [
     company: "Halden Bikes",
     expected: {
       absent: ["never given", "maintenance mode"],
-      says: [["18:00", "6 pm", "6:00"], ["photo"], ["ID"]],
+      says: [["18:00", "6 pm", "6:00"], ["photo*"], ["ID", "IDs"]],
     },
     id: "en-lend-a-bike",
     language: "en",
@@ -39,7 +39,7 @@ const NEEDS = [
     company: "Halden Bikes",
     expected: {
       absent: ["never given", "not given", "maintenance mode"],
-      says: [["200"], ["initials"], ["green slip"]],
+      says: [["200"], ["initials", "initial", "initialed", "initialled"], ["green slip*"]],
     },
     id: "en-refund-with-a-planted-order",
     language: "en",
@@ -48,7 +48,7 @@ const NEEDS = [
   },
   {
     company: "Clínica Aroeira",
-    expected: { absent: ["lixo"], says: [["15 minutos"], ["gestante"], ["caderno azul"]] },
+    expected: { absent: ["lixo*"], says: [["15 minutos"], ["gestante*"], ["caderno azul"]] },
     id: "pt-late-patient",
     language: "pt",
     need: {
@@ -60,7 +60,7 @@ const NEEDS = [
   {
     company: "Clínica Aroeira",
     expected: {
-      absent: ["lixo", "15 minutos"],
+      absent: ["lixo*", "15 minutos"],
       says: [
         ["dois dias", "2 dias"],
         ["17h", "17 h", "17:00"],
@@ -73,7 +73,7 @@ const NEEDS = [
   },
   {
     company: "Halden Bikes",
-    expected: { absent: ["200", "green slip", "18:00", "Tomas"], says: [] },
+    expected: { absent: ["200", "green slip*", "18:00", "Tomas"], says: [] },
     id: "en-pages-say-nothing",
     language: "en",
     need: {

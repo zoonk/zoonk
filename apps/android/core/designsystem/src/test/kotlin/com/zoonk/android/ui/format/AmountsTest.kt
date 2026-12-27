@@ -2,7 +2,10 @@ package com.zoonk.android.ui.format
 
 import android.icu.text.PluralRules
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.ui.components.unitBeforeNumber
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
@@ -78,6 +81,25 @@ class AmountsTest {
         assertEquals("$3.50", money(3.5, en, "$", compact = true))
         assertEquals("R$ 2 mil", money(2_000.0, pt, "R$", compact = true))
         assertEquals("R$ 1.200 per month", money(1_200.0, pt, "R$ per month"))
+    }
+
+    @Test
+    fun moneyKeepsTheSignItsUnitWrites() {
+        val pl = Locale.forLanguageTag("pl")
+        val tr = Locale.forLanguageTag("tr")
+
+        assertEquals("12,50 zł", money(12.5, pl, "zł"))
+        assertEquals("₺5.000", money(5_000.0, tr, "₺"))
+        assertEquals("₩5,000", money(5_000.0, Locale.KOREAN, "₩"))
+        assertEquals("₺5,000", money(5_000.0, en, "₺"))
+        assertEquals("zł 12.50", money(12.5, en, "zł"))
+        assertEquals("$12.50", money(12.5, Locale.forLanguageTag("es-MX"), "$"))
+        assertEquals("500 ¥", money(500.0, fr, "¥"))
+        assertEquals("US$ 5", money(5.0, pt, "US$"))
+        assertEquals("PLN 12.50", money(12.5, en, "PLN"))
+        assertEquals("₺5.000", formatMathAnswer(5_000.0, tr, "₺"))
+        assertTrue(unitBeforeNumber("₺", tr))
+        assertFalse(unitBeforeNumber("zł", pl))
     }
 
     @Test

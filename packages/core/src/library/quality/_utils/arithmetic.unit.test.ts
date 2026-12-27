@@ -24,6 +24,7 @@ describe(findArithmeticErrors, () => {
     expect(errorsIn("So 20 ÷ 80 = 0.4 of the old price.")).toHaveLength(1);
     expect(errorsIn(String.raw`\frac{2400 - 300}{2400} = 0.8`)).toHaveLength(1);
     expect(errorsIn("50 × 2 = 100 and 100 × 0.5 = 60")).toHaveLength(1);
+    expect(errorsIn("-3 + 5 = 8")).toHaveLength(1);
   });
 
   it("reads numbers the way the lesson's locale writes them", () => {
@@ -54,6 +55,7 @@ describe(findArithmeticErrors, () => {
   it("skips what it can't read with certainty", () => {
     expect(errorsIn("x + 3 = 7")).toStrictEqual([]);
     expect(errorsIn("3x = 12")).toStrictEqual([]);
+    expect(errorsIn("2x + 3 - 3 = 8, then x - 5 + 5 = 12")).toStrictEqual([]);
     expect(errorsIn("R$ 80 - R$ 20 = 70", "pt")).toStrictEqual([]);
     expect(errorsIn("1/4 = 25%")).toStrictEqual([]);
     expect(errorsIn("E = mc^2")).toStrictEqual([]);

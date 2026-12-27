@@ -25,7 +25,7 @@ export function readLessonShape({
   };
 }
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, and the tip before its practice and pattern. */
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, the tip before its practice and pattern, and the description after everything it describes. */
 const wordSchema = z.object({
   word: z.string(),
   translation: z.string(),
@@ -114,6 +114,7 @@ const schema = z.object({
     keyPoints: z.array(z.string()).min(1),
   }),
   summary: z.array(z.string()).min(1),
+  description: z.string(),
 });
 /* oxlint-enable eslint/sort-keys */
 

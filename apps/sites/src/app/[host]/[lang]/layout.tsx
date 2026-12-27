@@ -21,6 +21,7 @@ import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
+import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import "../../base.css";
 import "../../site.css";
@@ -51,6 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[host]/[lang]">) {
   // A file this app lacks (`/sounds/x.wav`) skips the proxy and reads as a host and a language, which this refuses.
   const locale = await getAppLocale();
+  const t = await getExtracted();
 
   return (
     // The hint and sidebar scripts mark `<html>` before React hydrates it.
@@ -66,7 +68,14 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
         <HeldPressScript />
       </head>
       <body className="font-sans antialiased">
-        <Toaster />
+        <Toaster
+          closeLabel={t("Close")}
+          label={t({
+            description:
+              "What a screen reader calls the place on every page where short messages show, such as “Saved.”",
+            message: "Notifications",
+          })}
+        />
         <SiteMessages locale={locale}>{children}</SiteMessages>
         <HeldPressCommit />
         <AuthChangeReload />

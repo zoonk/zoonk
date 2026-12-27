@@ -119,15 +119,19 @@ export function IdeaIcon({ item }: { item: MediaItem }) {
   const { result } = item;
 
   if (result === null) {
-    return <StateMark state="running">Drawing an icon for this idea</StateMark>;
+    return <StateMark state="running">Finding an icon for this idea</StateMark>;
   }
 
   if (result === "failed") {
-    return <StateMark state="failed">Couldn&apos;t draw an icon for this idea</StateMark>;
+    return <StateMark state="failed">Couldn&apos;t find an icon for this idea</StateMark>;
   }
 
   if (result.kind !== "ideaIcon") {
     return null;
+  }
+
+  if (!result.url) {
+    return <span className="text-muted-foreground">No icon for this idea</span>;
   }
 
   return (
@@ -140,7 +144,7 @@ export function IdeaIcon({ item }: { item: MediaItem }) {
         unoptimized
         width={ICON_SIZE}
       />
-      New icon for this idea
+      Icon for this idea
     </span>
   );
 }

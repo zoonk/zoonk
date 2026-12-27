@@ -17,6 +17,27 @@ class AnswerDiffTest {
     }
 
     @Test
+    fun showsAMissingMarkThatStandsAloneAsAdded() {
+        assertEquals(
+            listOf(
+                part(Same, "Bonjour "),
+                part(Right, "!"),
+                part(Same, " Je "),
+                part(Wrong, "m'appele"),
+                part(Same, " "),
+                part(Right, "m'appelle"),
+                part(Same, " Marie, et toi "),
+                part(Right, "?"),
+            ),
+            diffAnswer("Bonjour je m'appele Marie et toi", "Bonjour ! Je m'appelle Marie, et toi ?"),
+        )
+        assertEquals(
+            listOf(part(Same, "Bonjour "), part(Right, "! Je"), part(Same, " m'appelle Marie")),
+            diffAnswer("Bonjour m'appelle Marie", "Bonjour ! Je m'appelle Marie"),
+        )
+    }
+
+    @Test
     fun showsAWordTheLearnerLeftOutAndOneTheyAdded() {
         assertEquals(
             listOf(part(Same, "Eu "), part(Right, "não"), part(Same, " quero "), part(Wrong, "muito"), part(Same, " pão")),
@@ -39,6 +60,10 @@ class AnswerDiffTest {
         assertEquals(
             listOf(part(Same, "Dois "), part(Wrong, "pão"), part(Same, " "), part(Right, "pães"), part(Same, ", por favor.")),
             placeCorrections("Dois pão, por favor.", listOf(AnswerFix(wrong = "pão", right = "pães"))),
+        )
+        assertEquals(
+            listOf(part(Same, "I ate "), part(Wrong, "a"), part(Same, " "), part(Right, "an"), part(Same, " apple.")),
+            placeCorrections("I ate a apple.", listOf(AnswerFix(wrong = "a", right = "an"))),
         )
     }
 

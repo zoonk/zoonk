@@ -10,8 +10,8 @@
     "Build a plan for the whole subject" : {
       "comment" : "Under the in-depth row"
     },
-    "I want to understand %@ in depth" : {
-      "comment" : "A goal typed for the learner from a quick explanation's topic, mid-sentence"
+    "I want to understand “%@” in depth" : {
+      "comment" : "A goal written for the learner from a quick explanation. {title} is the explanation's title, quoted whole: “I want to understand “How volcanoes form” in depth”."
     },
     "In %lld sentences" : {
       "comment" : "Header over a quick explanation's summary; the number is its sentences",

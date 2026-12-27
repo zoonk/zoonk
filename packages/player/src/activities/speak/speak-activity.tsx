@@ -105,10 +105,10 @@ export function SpeakScreen(props: Props) {
   const finish = () => {
     if (dismiss) {
       dismiss();
-    } else if (unavailable && !retry) {
-      actions.skipSteps([stepId]);
     } else if (retry) {
       setRetry(false);
+    } else if (unavailable && !result) {
+      actions.skipSteps([stepId]);
     } else {
       actions.continue();
     }

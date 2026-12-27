@@ -74,7 +74,7 @@ class WebsiteSubscriptionReadsTest {
         rule.setContent {
             ZoonkTheme {
                 if (profile) {
-                    deletionPlusNotices(store.websiteSubscription, provider = null).forEach { Text(it) }
+                    deletionPlusNotices(store.websiteSubscription, provider = null, providerUnknown = false).forEach { Text(it) }
                 } else {
                     val state by store.websiteSubscription.collectShown()
                     AccountPlans(null, state, rememberAppNavigator(), {}, {})

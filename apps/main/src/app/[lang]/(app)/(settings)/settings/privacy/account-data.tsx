@@ -4,7 +4,7 @@ import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { DeleteAccountRow } from "./delete-account-row";
-import { DeletionPlusNotice } from "./deletion-plus-notice";
+import { DeletionPlusNotice, StoreCancelNotice } from "./deletion-plus-notice";
 import { ExportDataRow } from "./export-data-row";
 
 const YOUR_DATA_ID = "your-data";
@@ -25,7 +25,7 @@ export async function AccountData() {
         <ExportDataRow />
         <DeleteAccountRow
           plusNotice={
-            <Suspense>
+            <Suspense fallback={<StoreCancelNotice />}>
               <DeletionPlusNotice />
             </Suspense>
           }

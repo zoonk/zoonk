@@ -204,12 +204,15 @@ export async function waitForBoot({
   emulatorProcess,
   environment,
   expectedId,
+  onListed,
   serial,
   signal,
 }: Pick<AndroidToolchain, "adbPath" | "environment"> & {
   avdName: string;
   emulatorProcess?: ChildProcess;
   expectedId?: string;
+  /** Called on each check once `adb` lists the emulator, long before it finishes booting. */
+  onListed?: () => void;
   serial: string;
   signal?: AbortSignal;
 }): Promise<void> {
@@ -222,6 +225,18 @@ export async function waitForBoot({
     }
 
     assertEmulatorAlive(emulatorProcess, avdName, serial);
+
+    const devices = tryReadCommand({
+      arguments: ["devices"],
+      command: adbPath,
+      environment,
+      timeoutMs: COMMAND_TIMEOUT_MS,
+      workingDirectory: androidDirectory,
+    });
+
+    if (devices?.split(/\r?\n/u).some((line) => line.split(/\s+/u)[0] === serial)) {
+      onListed?.();
+    }
 
     const deviceState = tryReadCommand({
       arguments: ["-s", serial, "get-state"],

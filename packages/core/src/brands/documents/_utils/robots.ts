@@ -7,7 +7,7 @@ type Rule = { allow: boolean; path: string };
 /** `rules` go from the longest to the shortest, an allow before a disallow as long. */
 export type Robots = { rules: Rule[]; sitemaps: string[] };
 
-type Group = { agents: string[]; rules: Rule[] };
+type Group = { agents: string[]; isOpen: boolean; rules: Rule[] };
 
 function readLine(line: string): { field: string; value: string } | null {
   const [content = ""] = line.split("#");
@@ -26,15 +26,20 @@ function readGroups(lines: readonly { field: string; value: string }[]): Group[]
     const current = groups.at(-1);
 
     if (field === "user-agent") {
-      if (current && current.rules.length === 0) {
+      if (current?.isOpen) {
         current.agents.push(value.toLowerCase());
       } else {
-        groups.push({ agents: [value.toLowerCase()], rules: [] });
+        groups.push({ agents: [value.toLowerCase()], isOpen: true, rules: [] });
       }
     }
 
-    if ((field === "allow" || field === "disallow") && current && value) {
-      current.rules.push({ allow: field === "allow", path: value });
+    if ((field === "allow" || field === "disallow") && current) {
+      current.isOpen = false;
+
+      // An empty line allows everything, and still ends the list of agents.
+      if (value) {
+        current.rules.push({ allow: field === "allow", path: value });
+      }
     }
 
     return groups;

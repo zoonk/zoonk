@@ -40,6 +40,7 @@ class NumberTypesettingTest {
         assertEquals("ZIP 94103, ID 123456789: R$80", typesetMoney(english, "ZIP 94103, ID 123456789: R$${NBSP}80"))
         assertEquals("94103", typesetMoney(english, "94103"))
         assertEquals("R$${NBSP}80", typesetMoney(portuguese, "R$ 80"))
+        assertEquals("₺80", typesetMoney(Locale.forLanguageTag("tr"), "₺ 80"))
     }
 
     @Test

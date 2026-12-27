@@ -881,10 +881,13 @@ describe("lesson question answer route", () => {
     const confirmation =
       "I’ve put the change to your plan below. Nothing changes until you apply it.\n\nBelow is a short test on Citações diretas e autoria: passing it skips the lessons you already know.";
 
+    // The saved answer holds the same words, so only the streamed text counts.
+    const streamed = `"delta":${JSON.stringify(confirmation)}`;
+
     expect(body).toContain('"type":"data-plan-change"');
     expect(body).toContain('"type":"data-tool-offer"');
-    expect(body).toContain(JSON.stringify(confirmation).slice(1, -1));
-    expect(body.indexOf("I've put the change")).toBeLessThan(body.indexOf('"type":"finish"'));
+    expect(body).toContain(streamed);
+    expect(body.indexOf(streamed)).toBeLessThan(body.indexOf('"type":"finish"'));
     expect(failLessonQuestionAnswer).not.toHaveBeenCalled();
 
     expect(completeLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith(

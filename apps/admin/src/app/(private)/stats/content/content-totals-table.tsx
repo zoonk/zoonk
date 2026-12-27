@@ -27,12 +27,12 @@ function ContentRow({ row }: { row: ContentTotalRow }) {
   return (
     <AdminTableRow>
       <TableCell className="font-medium">{row.title}</TableCell>
-      <TableCell numeric>{row.total.toLocaleString()}</TableCell>
+      <TableCell numeric>{row.total.toLocaleString("en")}</TableCell>
       <TableCell numeric>
         {row.created === undefined ? (
           <span className="text-muted-foreground">—</span>
         ) : (
-          row.created.toLocaleString()
+          row.created.toLocaleString("en")
         )}
       </TableCell>
     </AdminTableRow>

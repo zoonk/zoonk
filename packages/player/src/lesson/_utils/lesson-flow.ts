@@ -1,4 +1,4 @@
-import { isAnswerableStep, isRetryStep, playedTurns } from "@zoonk/core/lesson-player/lesson-run";
+import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { hasAttemptAt } from "./lesson-attempts";
@@ -26,6 +26,7 @@ function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlay
     ...state,
     answers: omitKeys(state.answers, ids),
     firstAttempts: { ...state.firstAttempts, ...Object.fromEntries(attempts) },
+    helped: state.helped.filter((id) => !ids.includes(id)),
     results: omitKeys(state.results, ids),
     revealed: omitKeys(state.revealed, ids),
     rounds: { ...state.rounds, ...Object.fromEntries(rounds) },
@@ -284,7 +285,6 @@ export function resolveCheck(
     !state.quickCheck &&
     step &&
     isRetryStep(step) &&
-    !playedTurns(state.answers[stepId]) &&
     ![...state.retried, ...state.unavailableStepIds].includes(stepId);
 
   return {

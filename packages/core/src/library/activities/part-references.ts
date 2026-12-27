@@ -9,7 +9,6 @@ const REFERENCES = [
   "fields.derived.*.row",
   "fields.errorStepId",
   "fields.items.*.groupId",
-  "fields.items.*.misses.*.groupId",
   "fields.links.*.from",
   "fields.links.*.to",
   "fields.plot.y",

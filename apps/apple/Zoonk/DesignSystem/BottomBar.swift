@@ -219,8 +219,8 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
       .bottomSafeAreaBar {
         Group(subviews: actions) { buttons in
-          // A bar whose buttons all hide takes no room unless it has something to say.
-          if !buttons.isEmpty || note != nil || band != nil {
+          // A bar whose buttons all hide takes no room unless it has a note.
+          if !buttons.isEmpty || note != nil {
             VStack(spacing: 0) {
               if noteIsInBar, let note {
                 note.barNoteLines(isWide: isWide)
@@ -424,7 +424,13 @@ enum WideBar {
 extension EnvironmentValues {
   /// Main's lg breakpoint, before the readable column narrows the bar. A single page of a
   /// spread and accessibility text keep the phone layout.
-  var isWideBar: Bool { windowWidth >= 1024 && !isPaneSplit && !stacksContent }
+  var isWideBar: Bool {
+    windowWidth >= 1024 && (!isPaneSplit || paneKeepsWideBar) && !stacksContent
+  }
+
+  /// A page with only facts beside it, as setup's, keeps a wide window's bar: its actions on one
+  /// line.
+  @Entry var paneKeepsWideBar = false
 }
 
 extension View {

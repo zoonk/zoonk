@@ -33,24 +33,6 @@ describe(tallyLessonRun, () => {
       incorrectCount: 1,
       isComplete: true,
       mistakesFixed: 1,
-      shown: { correct: 2, total: 3 },
-    });
-  });
-
-  it("leaves a practice played in turns out of the count the lesson's end shows", () => {
-    const tally = tallyLessonRun({
-      attempts: [
-        { isCorrect: true, stepId: "check-1" },
-        { inTurns: true, isCorrect: false, stepId: "practice" },
-      ],
-      steps: [step("check-1", "check"), step("practice", "activity")],
-    });
-
-    expect(tally).toMatchObject({
-      correctCount: 1,
-      incorrectCount: 1,
-      isComplete: true,
-      shown: { correct: 1, total: 1 },
     });
   });
 
@@ -80,7 +62,6 @@ describe(tallyLessonRun, () => {
       incorrectCount: 0,
       isComplete: true,
       mistakesFixed: 0,
-      shown: { correct: 2, total: 2 },
     });
   });
 
@@ -99,7 +80,6 @@ describe(tallyLessonRun, () => {
       incorrectCount: 0,
       isComplete: false,
       mistakesFixed: 0,
-      shown: { correct: 0, total: 0 },
     });
   });
 
@@ -128,7 +108,6 @@ describe(tallyLessonRun, () => {
       incorrectCount: 0,
       isComplete: true,
       mistakesFixed: 0,
-      shown: { correct: 2, total: 2 },
     });
 
     expect(answered).toStrictEqual({
@@ -136,7 +115,6 @@ describe(tallyLessonRun, () => {
       incorrectCount: 1,
       isComplete: true,
       mistakesFixed: 0,
-      shown: { correct: 2, total: 3 },
     });
   });
 
@@ -151,7 +129,6 @@ describe(tallyLessonRun, () => {
       incorrectCount: 0,
       isComplete: true,
       mistakesFixed: 0,
-      shown: { correct: 0, total: 0 },
     });
   });
 });

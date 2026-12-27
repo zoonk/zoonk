@@ -1,6 +1,6 @@
 import { type Course, eq, foundRow, tables } from "@zoonk/db";
 import { pickAvailableSlug } from "@zoonk/utils/string";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { type GuestLinkContext } from "./move-rows";
 
 type CourseSlug = Pick<Course, "id" | "slug">;
 

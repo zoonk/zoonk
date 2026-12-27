@@ -7,6 +7,7 @@ async function stillReviewed(
 ): Promise<boolean> {
   switch (media.kind) {
     case "clip":
+    case "icon":
     case "marks":
       return true;
     case "picture": {
@@ -21,6 +22,10 @@ async function stillReviewed(
       return rows.length > 0;
     }
     case "ideaIcon": {
+      if (!media.iconId) {
+        return true;
+      }
+
       const rows = (
         await tx.execute<{ id: string }>(sql`
         SELECT id FROM lesson_icons

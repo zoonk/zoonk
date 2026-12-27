@@ -2,11 +2,13 @@ import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { OTP, OTPDescriptionSkeleton, OTPFormSkeleton } from "@/components/otp";
 import { getAuthPageLocale } from "@/i18n/page-locale";
+import { EmailAddress } from "@zoonk/ui/components/email-address";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getLoginHref, readRedirectTo } from "../../_utils/auth-redirect";
+import { readCodeEmail } from "../../_utils/code-email";
 import { type CompanyFrame } from "../../_utils/company-frame";
 import { getReturnAppUrl } from "../../_utils/return-app";
 import { OTPForm } from "./otp-form";
@@ -15,7 +17,9 @@ type OTPPageProps = PageProps<"/auth/[locale]/otp">;
 
 async function readCodeRequest(searchParams: OTPPageProps["searchParams"]) {
   const params = await searchParams;
-  const email = typeof params.email === "string" ? params.email : null;
+  // A code page the release before this one opened still names the email in its address.
+  const earlierEmail = typeof params.email === "string" ? params.email : null;
+  const email = (await readCodeEmail(params.code)) ?? earlierEmail;
 
   return { email, redirectTo: readRedirectTo(params.redirectTo) };
 }
@@ -27,29 +31,10 @@ export async function CodeSentTo({ email: sentTo }: { email: Promise<string | nu
   return (
     email &&
     t.rich("Enter the code we sent to <address>{email}</address>.", {
-      address: emailAddress(email),
+      address: () => <EmailAddress>{email}</EmailAddress>,
       email,
     })
   );
-}
-
-/** An address that has to wrap breaks only before its "@", never at a hyphen or dot inside it. */
-function emailAddress(email: string) {
-  const at = email.lastIndexOf("@");
-
-  return function EmailAddress() {
-    if (at <= 0) {
-      return <span className="whitespace-nowrap">{email}</span>;
-    }
-
-    return (
-      <>
-        <span className="whitespace-nowrap">{email.slice(0, at)}</span>
-        <wbr />
-        <span className="whitespace-nowrap">{email.slice(at)}</span>
-      </>
-    );
-  };
 }
 
 async function CodeForm({

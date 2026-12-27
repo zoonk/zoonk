@@ -1,5 +1,6 @@
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { readWriting } from "@zoonk/core/library/activities/templates/short-writing";
 import { useExtracted } from "next-intl";
 import { LessonQuestion } from "../../lesson/_components/lesson-step-text";
 import { type ActivityPractice } from "../_utils/define-activity-renderer";
@@ -39,4 +40,7 @@ function writingResult(content: ActivityContentFor<"shortWriting">, readings?: A
   };
 }
 
-export const practice: ActivityPractice<"shortWriting"> = { result: writingResult };
+export const practice: ActivityPractice<"shortWriting"> = {
+  distance: ({ fields }, answer) => readWriting(fields, answer).remaining,
+  result: writingResult,
+};

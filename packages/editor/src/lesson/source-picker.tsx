@@ -9,6 +9,7 @@ import {
   ListRowDescription,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { ListLoadError } from "@zoonk/learn/_components/list-load-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -26,7 +27,7 @@ import { BookOpenCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { type ScreenView } from "./draft-views";
-import { type ScreenChange } from "./draft-writes";
+import { type ScreenEdit } from "./draft-writes";
 import { useLessonActions } from "./lesson-actions";
 
 const WAIT_FOR_TYPING_MS = 250;
@@ -35,7 +36,7 @@ const MAX_PAGE_DIGITS = 5;
 /** What the company's own documents have for these words. Null while the first ones are read. */
 function useSources({ lessonId, words }: { lessonId: string; words: string }) {
   const { findSources } = useLessonActions();
-  const [found, setFound] = useState<LessonSourceChoice[] | null>(null);
+  const [found, setFound] = useState<LessonSourceChoice[] | "failed" | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -45,7 +46,7 @@ function useSources({ lessonId, words }: { lessonId: string; words: string }) {
         const { data } = await safeAsync(() => findSources(lessonId, words));
 
         if (isCurrent) {
-          setFound(data?.status === "ready" ? data.sources : []);
+          setFound(data?.status === "ready" ? data.sources : "failed");
         }
       },
       words ? WAIT_FOR_TYPING_MS : 0,
@@ -89,14 +90,39 @@ function PageField({
 }
 
 function SourceList({
-  found,
+  lessonId,
   onPick,
+  onRetry,
   pickedId,
+  words,
 }: {
-  found: readonly LessonSourceChoice[];
+  lessonId: string;
   onPick: (source: LessonSourceChoice) => void;
+  onRetry: () => void;
   pickedId: string | undefined;
+  words: string;
 }) {
+  const t = useExtracted();
+  const found = useSources({ lessonId, words });
+
+  if (found === null) {
+    return <Skeleton className="h-28 w-full rounded-xl" />;
+  }
+
+  if (found === "failed") {
+    return <ListLoadError onRetry={onRetry} />;
+  }
+
+  if (found.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        {words
+          ? t("Nothing in your sources has that name.")
+          : t("Add a source first, then type its name here.")}
+      </p>
+    );
+  }
+
   return (
     <ListGroup variant="panel">
       {found.map((source) => (
@@ -123,7 +149,7 @@ export function SourcePicker({
   view: { beside, sourceTitle },
 }: {
   lessonId: string;
-  onChange: (change: ScreenChange) => void;
+  onChange: (edit: ScreenEdit) => void;
   onClose: () => void;
   view: ScreenView;
 }) {
@@ -131,14 +157,14 @@ export function SourcePicker({
   const [words, setWords] = useState("");
   const [picked, setPicked] = useState<LessonSourceChoice | null>(null);
   const [page, setPage] = useState(beside.source?.page ?? null);
-  const found = useSources({ lessonId, words: words.trim() });
+  const [retries, setRetries] = useState(0);
   const title = t("Where does this screen come from?");
 
   function choose(source: LessonSourceChoice, from: number | null) {
-    onChange({
-      beside: { ...beside, source: { id: source.id, page: from } },
+    onChange((view) => ({
+      beside: { ...view.beside, source: { id: source.id, page: from } },
       sourceTitle: source.title,
-    });
+    }));
 
     onClose();
   }
@@ -175,17 +201,14 @@ export function SourcePicker({
                 type="search"
                 value={words}
               />
-              {found === null && <Skeleton className="h-28 w-full rounded-xl" />}
-              {found?.length === 0 && (
-                <p className="text-muted-foreground text-sm">
-                  {words.trim()
-                    ? t("Nothing in your sources has that name.")
-                    : t("Add a source first, then type its name here.")}
-                </p>
-              )}
-              {found && found.length > 0 && (
-                <SourceList found={found} onPick={pick} pickedId={beside.source?.id} />
-              )}
+              <SourceList
+                key={retries}
+                lessonId={lessonId}
+                onPick={pick}
+                onRetry={() => setRetries((count) => count + 1)}
+                pickedId={beside.source?.id}
+                words={words.trim()}
+              />
             </>
           )}
         </DrawerContent>
@@ -198,7 +221,11 @@ export function SourcePicker({
             ) : (
               <Button
                 onClick={() => {
-                  onChange({ beside: { ...beside, source: null }, sourceTitle: null });
+                  onChange((view) => ({
+                    beside: { ...view.beside, source: null },
+                    sourceTitle: null,
+                  }));
+
                   onClose();
                 }}
                 size="lg"

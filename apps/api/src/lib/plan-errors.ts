@@ -1,4 +1,5 @@
 import { type GoalRefusal } from "@zoonk/core/goals/create-goals";
+import { type PathEditRefusal } from "@zoonk/core/plans/path/edit-path";
 import { type z } from "zod";
 import { createErrorResponse, httpStatus, slowDownError } from "./api-errors";
 import { signUpRequiredError } from "./lesson-player-errors";
@@ -13,27 +14,31 @@ export const planErrorCodes = {
   targetRegionNotOffered: "TARGET_REGION_NOT_OFFERED",
 } as const;
 
+type PlanChangeRefusal = PathEditRefusal | "unknownOption";
+
 const OPERATION_MESSAGES = {
   audienceChangeUnavailable: "This plan cannot switch its lesson audience yet.",
+  badMockDay: "The exam has no paper for that day",
   baseChoiceClosed:
     "That prerequisite isn't open to that choice: one whose core the learner studied can only be studied in depth",
+  extraUnavailable: "That extra skill isn't one this plan offers",
   notExam: "Only an exam's plan goes on after its date: other goals study everything without one",
   notLanguage: "Only a language goal's plan has a level it goes up to",
   nothingLeft: "A plan can't skip every area",
   pastDate: "That date has already passed",
+  plusRequired: "Mock exams need Plus",
   retiredOperation: "This change cannot be applied to the lesson path",
+  tooCloseToExam: "That day is too close to the exam for a mock exam",
+  tooManyMocks: "This plan already has as many mock exams waiting as it can hold",
   unknownArea: "That area isn't in this plan",
   unknownOption: "That option isn't one of the exam's choices",
-} as const;
+} as const satisfies Record<PlanChangeRefusal, string>;
 
-export function planChangeInvalid({ error }: { error: string }) {
-  const entry = Object.entries(OPERATION_MESSAGES).find(([reason]) => reason === error);
-  const [reason, message] = entry ?? ["retiredOperation", OPERATION_MESSAGES.retiredOperation];
-
+export function planChangeInvalid({ error }: { error: PlanChangeRefusal }) {
   return createErrorResponse({
     code: planErrorCodes.planChangeInvalid,
-    details: { reason },
-    message,
+    details: { reason: error },
+    message: OPERATION_MESSAGES[error],
     status: httpStatus.unprocessableEntity,
   });
 }

@@ -104,6 +104,12 @@ android {
         }
     }
 
+    // Every install carries every language. Play otherwise sends only the phone's and downloads another once the learner
+    // picks it, and until then, then until the open screen is left, the app stays in English.
+    bundle {
+        language { enableSplit = false }
+    }
+
     androidResources {
         generateLocaleConfig = true
         // Keeps libraries' translations to the app's languages, so our strings that replace theirs (close_sheet)

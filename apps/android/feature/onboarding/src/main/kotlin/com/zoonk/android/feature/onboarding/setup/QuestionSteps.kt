@@ -59,11 +59,13 @@ import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.characters.customBuddyName
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SectionHeader
@@ -460,14 +462,11 @@ internal fun ColumnScope.DateStep(
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val examDay = exam?.days?.firstOrNull()?.toJavaLocalDate()
-    val gone =
-        problem is PathOnboardingDateProblem.PathOnboardingDateProblemPassedValue ||
-            problem is PathOnboardingDateProblem.PathOnboardingDateProblemTodayValue
-    val kept = initialDate.takeUnless { gone }
+    val today = LocalDate.now(goalZone(timeZone))
     val choices = exam?.choices.orEmpty().map { it.toJavaLocalDate() }
-    val keptChoice = kept?.takeIf { it in choices }
+    val keptChoice = initialDate?.takeIf { it in choices }
     var otherDate by rememberSaveable {
-        mutableStateOf(examDay == null || (kept != null && kept != examDay && keptChoice == null))
+        mutableStateOf(examDay == null || (initialDate != null && initialDate != examDay && keptChoice == null))
     }
     val answer = { date: LocalDate? ->
         onAnswer(
@@ -490,7 +489,6 @@ internal fun ColumnScope.DateStep(
     }
 
     if (exam != null && examDay != null && !otherDate) {
-        val today = LocalDate.now(goalZone(timeZone))
         StepForm(
             title =
                 stringResource(
@@ -510,10 +508,10 @@ internal fun ColumnScope.DateStep(
         return
     }
 
-    var date by rememberSaveable { mutableStateOf(kept?.toString()) }
+    var date by rememberSaveable { mutableStateOf(initialDate?.toString()) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    val today = LocalDate.now(goalZone(timeZone))
     val picked = date?.let(LocalDate::parse)
+    val passed = picked != null && picked <= today
     val noSitting =
         (problem as? PathOnboardingDateProblem.PathOnboardingDateProblemNoSittingValue)
             ?.value
@@ -522,7 +520,8 @@ internal fun ColumnScope.DateStep(
     StepForm(
         title = stringResource(R.string.onboarding_date_title_booked),
         pending = pending,
-        onContinue = { answer(picked?.takeIf { it > today }) },
+        onContinue = { answer(picked) },
+        canContinue = !passed,
         onSkip = { answer(null) },
         skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_date_dont_know),
     ) {
@@ -532,24 +531,27 @@ internal fun ColumnScope.DateStep(
         LaunchedEffect(presses) {
             presses.interactions.collect { if (it is PressInteraction.Release) picking = true }
         }
-        OutlinedTextField(
-            state = readOnlyFieldState(shown),
-            modifier =
-                Modifier.fillMaxWidth().clearAndSetSemantics {
-                    contentDescription = listOf(label, shown).filter(String::isNotEmpty).joinToString(", ")
-                    role = Role.Button
-                    onClick {
-                        picking = true
-                        true
-                    }
-                },
-            readOnly = true,
-            label = label,
-            trailingIcon = { Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null) },
-            interactionSource = presses,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                state = readOnlyFieldState(shown),
+                modifier =
+                    Modifier.fillMaxWidth().clearAndSetSemantics {
+                        contentDescription = listOf(label, shown).filter(String::isNotEmpty).joinToString(", ")
+                        role = Role.Button
+                        onClick {
+                            picking = true
+                            true
+                        }
+                    },
+                readOnly = true,
+                label = label,
+                trailingIcon = { Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null) },
+                interactionSource = presses,
+            )
+            if (passed) InlineFailure(stringResource(R.string.onboarding_date_passed))
+        }
         if (picked != null) {
-            TextButton(onClick = { date = null }, enabled = !pending) {
+            TextButton(onClick = { date = null }, enabled = !pending, edge = ButtonEdge.Start) {
                 Text(stringResource(R.string.onboarding_date_remove))
             }
         }

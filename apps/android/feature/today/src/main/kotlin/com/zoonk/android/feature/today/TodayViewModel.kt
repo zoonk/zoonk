@@ -399,24 +399,28 @@ class TodayViewModel(
     var changingMissions by mutableStateOf(false)
         private set
 
+    /** The missions sheet while it's open: a change that didn't save says so only on it. */
+    val missionsVisit = visits.opening()
+
+    private val missionsFailure = missionsVisit.outcome<Unit>()
+
+    val missionsFailed: Boolean get() = missionsFailure.value != null
+
     /** Skips onboarding missions or steps by [keys]; every mission key ends them all. */
-    fun skipMissions(keys: List<String>) {
-        val store = missions ?: return
-        if (changingMissions) return
-        changingMissions = true
-        viewModelScope.launch {
-            store.skip(keys)
-            changingMissions = false
-        }
-    }
+    fun skipMissions(keys: List<String>) = changeMissions { it.skip(keys) }
 
     /** Brings back a skipped mission or step. */
-    fun restoreMission(key: String) {
+    fun restoreMission(key: String) = changeMissions { it.restore(key) }
+
+    private fun changeMissions(change: suspend (OnboardingMissionStore) -> MutationResult<*>) {
         val store = missions ?: return
         if (changingMissions) return
         changingMissions = true
+        missionsFailure.clear()
+        val started = missionsVisit.number
+
         viewModelScope.launch {
-            store.restore(key)
+            if (change(store) is MutationResult.Failed) missionsFailure.send(started, Unit)
             changingMissions = false
         }
     }

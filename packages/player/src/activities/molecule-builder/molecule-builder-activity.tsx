@@ -94,14 +94,7 @@ function useChangeAnnouncement() {
   };
 }
 
-function MoleculeQuestion({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-  preview = false,
-}: MoleculeProps) {
+function MoleculeQuestion({ answer, content, labelId, onAnswerChange, phase }: MoleculeProps) {
   const t = useExtracted();
   const reducedMotion = useReducedMotion();
   const nameOf = useAtomName();
@@ -152,7 +145,7 @@ function MoleculeQuestion({
         />
       </div>
 
-      <div className="flex flex-col gap-3" hidden={preview}>
+      <div className="flex flex-col gap-3">
         <MoleculeStatus build={build} />
 
         <div className="flex items-center gap-3">
@@ -176,15 +169,13 @@ function MoleculeQuestion({
         </div>
       </div>
 
-      {!preview && (
-        <MoleculeElements
-          canAdd={build.atoms.length < MAX_ATOMS}
-          elements={elements}
-          isLocked={isChecked}
-          onAdd={builder.add}
-          selectedName={selected ? nameOf(selected) : null}
-        />
-      )}
+      <MoleculeElements
+        canAdd={build.atoms.length < MAX_ATOMS}
+        elements={elements}
+        isLocked={isChecked}
+        onAdd={builder.add}
+        selectedName={selected ? nameOf(selected) : null}
+      />
 
       <p aria-live="polite" className="sr-only">
         {announcement}

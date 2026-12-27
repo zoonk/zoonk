@@ -17,7 +17,14 @@ export async function getSkillUsage(skillId: string) {
       where: { skillId },
       with: {
         lesson: {
-          columns: { contentStatus: true, id: true, level: true, title: true, visibility: true },
+          columns: {
+            contentStatus: true,
+            id: true,
+            level: true,
+            setAsideAt: true,
+            title: true,
+            visibility: true,
+          },
         },
       },
     }),

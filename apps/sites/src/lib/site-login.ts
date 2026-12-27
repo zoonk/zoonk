@@ -3,8 +3,14 @@ import { SITE_SESSION_SECONDS } from "@zoonk/auth/site-login";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { type NextResponse } from "next/server";
 
-export const STATE_COOKIE = "__Host-zoonk-login";
+/** The release before this one kept every login of a browser here, so logins it started finish. */
+export const EARLIER_STATE_COOKIE = "__Host-zoonk-login";
 export const COOKIE_OPTIONS = { httpOnly: true, path: "/", sameSite: "lax", secure: true } as const;
+
+/** Each login has its own cookie, so one opened in another tab never replaces it. */
+export function getStateCookieName(state: string) {
+  return `__Host-zoonk-login-${state}`;
+}
 
 export function signIn(response: NextResponse, token: string) {
   response.headers.set("cache-control", "no-store");

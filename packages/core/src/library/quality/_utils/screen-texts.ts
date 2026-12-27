@@ -90,17 +90,30 @@ function mapActivityProse({
     return content;
   }
 
-  const { check } = parsed;
+  const { check, practice } = parsed;
 
   const hasQuestion = isJsonObject(check) && (check.kind === "choice" || check.kind === "numeric");
 
   const prose = {
-    ...mapProse(
-      mapProse(parsed, "opening", rewrites.prose),
-      "prompt",
-      hasQuestion ? rewrites.ask : rewrites.prose,
-    ),
+    ...mapProse(parsed, "prompt", hasQuestion ? rewrites.ask : rewrites.prose),
     ...(isJsonObject(check) && { check: mapCheckProse(check, rewrites) }),
+    ...(isJsonObject(practice) && {
+      practice: {
+        ...practice,
+        ...(isJsonObject(practice.bridge) && {
+          bridge: mapProse(
+            mapProse(practice.bridge, "title", rewrites.label),
+            "text",
+            rewrites.prose,
+          ),
+        }),
+        ...(Array.isArray(practice.hints) && {
+          hints: practice.hints.map((hint) =>
+            isJsonObject(hint) ? mapProse(hint, "text", rewrites.prose) : hint,
+          ),
+        }),
+      },
+    }),
   };
 
   const written = JSON.stringify(prose);

@@ -4,6 +4,8 @@ struct RecordingButton<Title: View>: View {
   let loading: Bool
   let playing: Bool
   let retries: Bool
+  /// A tap while it plays pauses it instead of ending it.
+  var pauses = false
   let action: () -> Void
   @ViewBuilder let label: () -> Title
 
@@ -18,7 +20,7 @@ struct RecordingButton<Title: View>: View {
         } else if retries {
           Image(systemName: "arrow.counterclockwise")
         } else {
-          Image(systemName: playing ? "stop.fill" : "play.fill")
+          Image(systemName: pauses ? "pause.fill" : playing ? "stop.fill" : "play.fill")
         }
       }
       .labelStyle(.iconOnly)

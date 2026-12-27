@@ -13,7 +13,6 @@ private fun LessonPlayerState.missedOnce(answers: List<RunAnswer>): List<String>
         val step = steps[stepId]
         val tries = answers.filter { it.stepId == stepId }
         step != null && step.isRetryStep && tries.size == 1 && tries.first().counted && !tries.first().isCorrect &&
-            !tries.first().answer.isPlayedTurns &&
             (step.practice == null || !tries.first().result.isCorrect)
     }
 
@@ -31,8 +30,7 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
     val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
     val id = queue.getOrNull(last)
-    val hasResult = steps[id]?.practice != null && !answers[id].isPlayedTurns
-    val keepFeedback = id != null && (id in skippedWritingStepIds || hasResult)
+    val keepFeedback = id != null && (id in skippedWritingStepIds || steps[id]?.practice != null)
     val afterScore = if (keepFeedback) last else last + 1
     return minOf(bound, maxOf(reached, afterScore))
 }

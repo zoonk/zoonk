@@ -426,6 +426,7 @@ class LevelTestStepFlowTest {
         override suspend fun play(
             file: File,
             rate: Float,
+            fromMs: Long,
             onStart: () -> Unit,
         ): PlaybackEnd {
             val play = CompletableDeferred<Unit>().also { playing = it }
@@ -443,6 +444,7 @@ class LevelTestStepFlowTest {
         override suspend fun play(
             file: File,
             rate: Float,
+            fromMs: Long,
             onStart: () -> Unit,
         ) = PlaybackEnd.Ended
 

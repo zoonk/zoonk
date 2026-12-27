@@ -14,6 +14,7 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadChapterNumbering } from "../view-models/syllabus/_utils/chapter-numbers";
 import {
+  type AdmittedMap,
   type ChapterMapAdmission,
   admitChapterMap,
   lockMindMapRows,
@@ -31,7 +32,7 @@ export type GoalMindMapsRequest =
   | { status: "notFound" | "unauthorized" };
 
 type Admitted = {
-  accepted: string[];
+  accepted: AdmittedMap[];
   joined: string[];
   refused: string[];
   stop: RefusedUsage | null;
@@ -47,7 +48,7 @@ function record({
   chapterId: string;
 }): Admitted {
   if (admission.status === "claimed") {
-    return { ...admitted, accepted: [...admitted.accepted, chapterId] };
+    return { ...admitted, accepted: [...admitted.accepted, admission.map] };
   }
 
   if (admission.status === "refused") {
@@ -63,7 +64,7 @@ function record({
 
 /**
  * Admits each chapter's map in course order against one ledger, so a refusal leaves only that
- * chapter unstarted: it writes nothing, and the next chapter may still be free, as a retry is.
+ * chapter unstarted: it writes nothing, and the next chapter may still fit, as a retry can.
  */
 async function admitInOrder(
   transaction: TransactionClient,
@@ -138,8 +139,8 @@ async function admitAll({
       }
 
       await oweMindMapLaunches(transaction, {
-        chapterIds: result.accepted,
         launch,
+        maps: result.accepted,
         userId: viewer.userId,
       });
 
@@ -206,7 +207,7 @@ export async function requestGoalMindMaps({
 
   return {
     generations: {
-      accepted: admitted.accepted,
+      accepted: admitted.accepted.map(({ chapterId }) => chapterId),
       joined: [...sorted.onItsWay, ...admitted.joined],
       stop: admitted.stop && toAllowanceStop({ decision: admitted.stop, now }),
       unstarted: [

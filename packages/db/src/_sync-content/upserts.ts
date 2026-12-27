@@ -5,54 +5,33 @@ import {
   type TableRows,
   getColumnValues,
   getRowKey,
-  getUpsertClause,
   insertRows,
   mapColumn,
   readRows,
 } from "./rows";
 import { type SourceCatalog } from "./source";
-
-export type IdMap = ReadonlyMap<string, string>;
+import { type IdMap, updateLocalKeys, upsertRows } from "./upsert-rows";
 
 export const PRODUCT_SOURCE_COLUMNS = ["website_source_id", "docs_source_id", "releases_source_id"];
 
-async function upsertRows({
-  conflict,
-  data,
+export const PRODUCT_DOCUMENT_COLUMN = "website_document_id";
+
+const PRODUCT_KEY = ["organization_id", "normalized_name"];
+
+/** Courses match their product by name, so run it before `matchLocalCourses`. */
+export async function renameLocalProducts({
+  catalog,
   destination,
-  keep,
-  keepWhenNull,
-  table,
 }: {
-  conflict: string[];
-  data: TableRows;
+  catalog: SourceCatalog;
   destination: Client;
-  keep: string[];
-  keepWhenNull?: string[];
-  table: string;
-}): Promise<IdMap> {
-  const returned = await insertRows({
-    data,
+}): Promise<void> {
+  await updateLocalKeys({
+    data: catalog.products,
     destination,
-    suffix: getUpsertClause({
-      columns: data.columns,
-      conflict,
-      keep: ["id", ...keep],
-      keepWhenNull,
-      returning: ["id", ...conflict],
-      table,
-    }),
-    table,
+    key: PRODUCT_KEY,
+    table: "products",
   });
-
-  const destinationIds = new Map(returned.map((row) => [getRowKey(row, conflict), row.id]));
-
-  return new Map(
-    data.rows.flatMap((row) => {
-      const destinationId = destinationIds.get(getRowKey(row, conflict));
-      return row.id && destinationId ? [[row.id, destinationId] as const] : [];
-    }),
-  );
 }
 
 function withOrganization({
@@ -140,7 +119,9 @@ export async function upsertOrganizations({
     items: remap(catalog.items),
     library_chapters: remap(catalog.library_chapters),
     library_lessons: remap(catalog.library_lessons),
+    media_assets: remap(catalog.media_assets),
     products: remap(catalog.products),
+    skills: remap(catalog.skills),
   };
 }
 
@@ -195,8 +176,8 @@ async function matchLocalSlugs({
 }
 
 /**
- * Sources aren't copied, so a page the destination doesn't know arrives as null and keeps the local
- * row's link to that page.
+ * Sources and a company's documents aren't copied, so one the destination doesn't know arrives as
+ * null and keeps the local row's link.
  */
 export async function upsertProducts({
   destination,
@@ -208,7 +189,7 @@ export async function upsertProducts({
   releases: TableRows;
 }): Promise<{ productIds: IdMap; releaseIds: IdMap }> {
   const productIds = await upsertRows({
-    conflict: ["organization_id", "normalized_name"],
+    conflict: PRODUCT_KEY,
     data: await matchLocalSlugs({
       data: products,
       destination,
@@ -217,7 +198,7 @@ export async function upsertProducts({
     }),
     destination,
     keep: ["created_at"],
-    keepWhenNull: PRODUCT_SOURCE_COLUMNS,
+    keepWhenNull: [...PRODUCT_SOURCE_COLUMNS, PRODUCT_DOCUMENT_COLUMN],
     table: "products",
   });
 

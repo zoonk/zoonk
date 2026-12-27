@@ -131,7 +131,10 @@ export const REAL_REVIEW_CASES: TestCase<LessonQualityCheckExpected, RealReviewI
                 text: "O laboratório perdeu as etiquetas. Compare os grupos de cada amostra para separar a água pura.",
                 title: "O que há nos frascos?",
               },
-              hints: [],
+              hints: [
+                { text: "Escolha um destino para cada frasco." },
+                { text: "Confira um grupo de cada vez." },
+              ],
             },
             prompt: "Separe as amostras de água pura das demais.",
             template: "categorize",

@@ -1,13 +1,20 @@
 import SwiftUI
 
 struct TestedOutChangeCard: View {
+  enum Undo {
+    case failed
+    case refused
+    case restored
+  }
+
   let change: GoalPlan.Change
-  let isUndone: Bool
+  let undo: Undo?
   let isSaving: Bool
-  let failed: Bool
   let onUndo: () -> Void
 
   @AccessibilityFocusState private var restoredFocused: Bool
+
+  private var isUndone: Bool { undo == .restored }
 
   var body: some View {
     Section {
@@ -29,7 +36,9 @@ struct TestedOutChangeCard: View {
             PlanEffectDiff(effect: change.effect, summary: false)
           }
 
-          if change.canUndo {
+          if undo == .refused {
+            UndoRefusedLine()
+          } else if change.canUndo {
             BusyButton(isBusy: isSaving, icon: .undo, action: onUndo) {
               Text("Undo", tableName: "Plan")
             }
@@ -38,7 +47,7 @@ struct TestedOutChangeCard: View {
           }
         }
 
-        if failed {
+        if undo == .failed {
           FailureLine(message: .didntSave)
         }
       }

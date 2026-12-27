@@ -27,8 +27,8 @@ export const enemMathItems: SeedItem[] = [
               "Subtraiu a porcentagem como se fosse em reais",
             ),
             reason: t(
-              "15% of R$ 120 isn't R$ 15: it's 0.15 × 120.",
-              "15% de R$ 120 não são R$ 15: são 0,15 × 120.",
+              "{rate}% of R$ {price} isn't R$ {rate}: it's {rate}/100 × {price}.",
+              "{rate}% de R$ {price} não são R$ {rate}: são {rate}/100 × {price}.",
             ),
           },
         ],

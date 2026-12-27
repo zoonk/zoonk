@@ -5,7 +5,6 @@ import { type StoryFacts, doneBeat } from "../../sessions/story-facts";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 import { type FinishFacts } from "../../stops/_utils/finish-facts";
-import { type LessonRunTally } from "../lesson-run";
 
 export async function recordLessonStoryFacts(
   tx: TransactionClient,
@@ -28,8 +27,13 @@ export async function recordLessonStoryFacts(
     earned: {
       brainPower: ProgressChange;
       certificateCodes: string[];
-      outcome: { brainPower: number };
-      tally: Pick<LessonRunTally, "mistakesFixed" | "shown">;
+      mistakesFixed: number;
+      outcome: {
+        brainPower: number;
+        correctAnswers: number;
+        incorrectAnswers: number;
+        seconds: number;
+      };
     };
     runId: string;
   },
@@ -40,9 +44,9 @@ export async function recordLessonStoryFacts(
   const opening = doneBeat({
     brainPower: earned.outcome.brainPower,
     completionId,
-    correct: earned.tally.shown.correct,
+    correct: earned.outcome.correctAnswers,
     taskKind: "learn",
-    total: earned.tally.shown.total,
+    total: earned.outcome.correctAnswers + earned.outcome.incorrectAnswers,
   });
 
   const facts: StoryFacts = {
@@ -53,7 +57,7 @@ export async function recordLessonStoryFacts(
     ...(finish?.finishedGoalId && { finishedGoalId: finish.finishedGoalId }),
     opening: {
       ...opening,
-      mistakesFixed: earned.tally.mistakesFixed,
+      mistakesFixed: earned.mistakesFixed,
       stage: block ? (finish?.stage ?? null) : null,
     },
     ...(finish?.stageWon && { stageWon: finish.stageWon }),

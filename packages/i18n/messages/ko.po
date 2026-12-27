@@ -109,6 +109,11 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "코스를 더 불러오고 있어요"
 
+#. A rhythm's tempo in beats per minute
+msgctxt "0lDYRB"
+msgid "{arg1} bpm"
+msgstr "분당 {arg1}박"
+
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "포함한 내용: {arg1}"
@@ -340,6 +345,10 @@ msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "{arg1}단계, 놓은 자리 그대로: {arg2}"
 
+msgctxt "55T1tE"
+msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
+msgstr "스피커나 헤드폰에서 소리가 조금 늦게 나올 수 있어요. 타이밍을 정확히 맞출 수 있도록 클릭 소리에 맞춰 {arg1}번 두드려 보세요."
+
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
@@ -394,6 +403,11 @@ msgstr "완료"
 msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "아직 궁금한 점이 있나요? {arg1}."
+
+#. Over the full view of a certificate whose picture didn't load
+msgctxt "5coPPK"
+msgid "This certificate didn’t load."
+msgstr "인증서를 불러오지 못했어요."
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -864,6 +878,7 @@ msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "런던 생활을 위해 영어로 대화하기"
 
+#. The list's next page didn't load
 msgctxt "Dlievc"
 msgid "That didn’t load. Try again."
 msgstr "불러오지 못했어요. 다시 시도해 보세요."
@@ -2154,6 +2169,7 @@ msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "공식 공고에 없는 내용"
 
+#. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
 #. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
 #. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
@@ -2849,6 +2865,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "이미 사용 중인 사용자 이름이에요."
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "이 지도를 표시할 수 없어요. 다음 화면으로 넘어가세요."
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
@@ -3123,11 +3143,6 @@ msgstr "첫 선택: {arg1}"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "현재"
-
-#. A rhythm's tempo in beats per minute
-msgctxt "te9lru"
-msgid "{arg1} beats a minute"
-msgstr "분당 {arg1}박"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
@@ -3487,6 +3502,10 @@ msgstr "{count, plural, other {과목 #개}}"
 msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "대화를 끝낼까요?"
+
+msgctxt "y4s2GS"
+msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
+msgstr "{count, plural, other {스피커나 헤드폰에서는 소리가 조금 늦게 들릴 수 있어요. 터치 타이밍을 맞추려면 클릭 소리에 맞춰 #번 탭하세요.}}"
 
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"

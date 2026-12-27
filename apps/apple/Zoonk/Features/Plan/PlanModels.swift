@@ -227,11 +227,12 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         scale ?? (points.range != nil || answers.contains { $0.range != nil } ? .points : .levels)
       }
 
-      /// When every task's grading is used up for today, the first day one returns.
+      /// When grading is used up for today on every task that waits for no exam choice, the first
+      /// day one returns.
       var returnsOn: String? {
-        guard let writeActions, !writeActions.isEmpty else { return nil }
-        let days = writeActions.compactMap(\.availability.returnsOn)
-        return days.count == writeActions.count ? days.min() : nil
+        let ready = (writeActions ?? []).filter { $0.availability.choiceGroups == nil }
+        let days = ready.compactMap(\.availability.returnsOn)
+        return days.count == ready.count ? days.min() : nil
       }
 
       /// The exam choices some tasks wait for, whether every task does, and the one waiting task's
@@ -562,6 +563,7 @@ struct PlanEnd: Decodable, Equatable, Sendable {
     struct Unclaimed: Decodable, Equatable, Sendable {
       /// Nil for the plan's own certificate.
       let courseLevel: CourseLevel?
+      let audience: String?
     }
 
     /// Level order, the plan's last, with a level certified in another goal.
@@ -1097,13 +1099,15 @@ enum PlanDate {
       from: DateComponents(year: 2000, month: 1, day: 1, hour: minutes / 60, minute: minutes % 60))
 
     return (time ?? .distantPast).formatted(
-      Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: .gmt))
+      Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: .gmt)
+    ).withFullSpaces
   }
 
   /// An instant's time of day in the learner's zone, written in the app's language.
   static func timeOfDay(_ moment: Date, in timeZone: TimeZone = .current) -> String {
     moment.formatted(
-      Date.FormatStyle(date: .omitted, time: .shortened, locale: .appLanguage, timeZone: timeZone))
+      Date.FormatStyle(date: .omitted, time: .shortened, locale: .appLanguage, timeZone: timeZone)
+    ).withFullSpaces
   }
 
   /// "07:30": a time of day as the server reads and writes it, never shown.
@@ -1240,11 +1244,9 @@ enum PlanDate {
   }
 
   static func hour(_ hour: Double, locale: Locale = .appLanguage) -> String {
-    // Geist draws the formatter's narrow no-break space almost shut ("10am"); a full one keeps
-    // "10 am" apart, as main shows it.
     Date(timeIntervalSince1970: hour * 3600).formatted(
       Date.FormatStyle(locale: locale, timeZone: .gmt).hour()
-    ).replacingOccurrences(of: "\u{202F}", with: "\u{00A0}")
+    ).withFullSpaces
   }
 
   /// A span of whole hours in the locale's clock: "06–12", or on a 12-hour clock each end as the
@@ -1343,6 +1345,14 @@ enum DateRole {
     case .year:
       return style.year()
     }
+  }
+}
+
+extension String {
+  /// Geist draws a time's narrow no-break space almost shut ("7:00PM"); a full one keeps "7:00 PM"
+  /// apart, as main shows it.
+  fileprivate var withFullSpaces: String {
+    replacingOccurrences(of: "\u{202F}", with: "\u{00A0}")
   }
 }
 

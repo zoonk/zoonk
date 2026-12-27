@@ -18,7 +18,7 @@ type PassageRange = { end: number; id: string; start: number };
 
 export type ExcerptSegment = { passageId: string | null; text: string };
 
-export function locatePassages(excerpt: string, passages: readonly Passage[]): PassageRange[] {
+function locatePassages(excerpt: string, passages: readonly Passage[]): PassageRange[] {
   return passages
     .map((passage) => ({
       id: passage.id,

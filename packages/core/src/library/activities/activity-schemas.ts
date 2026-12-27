@@ -83,6 +83,7 @@ export const writtenActivityDataSchema = z.union([
   z.object({ observations: z.array(z.string()).min(1), table: z.string() }).strict(),
 ]);
 
+export const MIN_WRITTEN_HINTS = 2;
 const MAX_HINTS = 3;
 export const practiceSchema = z
   .strictObject({
@@ -99,6 +100,11 @@ export const practiceSchema = z
       .meta({ description: "Empty when the activity helps by itself" }),
   })
   .meta({ id: "ActivityPractice" });
+
+export const writtenPracticeSchema = z.strictObject({
+  ...practiceSchema.shape,
+  hints: practiceSchema.shape.hints.min(MIN_WRITTEN_HINTS),
+});
 
 const checkTargetShape = {
   inputs: z.array(namedValueSchema).optional(),

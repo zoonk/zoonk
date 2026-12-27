@@ -36,7 +36,7 @@ export function sortBulkChapters(chapters: readonly BulkChapter[]) {
       .filter((chapter) => chapter.lessonsToWrite > 0)
       .map((chapter) => chapter.chapterId),
     onItsWay: chapters
-      .filter((chapter) => chapter.status === "drawing")
+      .filter((chapter) => chapter.status === "drawing" || chapter.status === "writingLessons")
       .map((chapter) => chapter.chapterId),
   };
 }

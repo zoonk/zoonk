@@ -2,12 +2,10 @@ import { db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";
+import { UNPAID_STATUSES } from "../active-subscription";
 import { stripeClient } from "./client";
 import { reportSubscriptionChange } from "./subscription-events";
 import type Stripe from "stripe";
-
-/** A renewal Stripe couldn't charge has no Plus left, but Stripe keeps trying to collect it. */
-export const UNPAID_STATUSES = ["past_due", "unpaid"];
 
 export function toDate(seconds: number): Date {
   return new Date(seconds * 1000);

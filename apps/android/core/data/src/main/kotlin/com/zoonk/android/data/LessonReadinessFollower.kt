@@ -6,6 +6,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 const val LESSON_CHECK_MILLIS = 5_000L
 
+/** A lesson that's gone is one nothing writes, so nobody waits on it. */
+private val GONE = LessonReadiness(alternative = null, generationId = null, setAside = false, status = LessonReadiness.Status.NOT_STARTED)
+
 /** Done or failed, a run's end only says to ask readiness now: readiness alone says what it wrote. */
 private val RUN_ENDS = setOf(GenerationRun.Status.Ready, GenerationRun.Status.Failed)
 
@@ -32,7 +35,9 @@ class LessonReadinessFollower(
                         return
                     }
 
-                    is MutationResult.Failed -> {}
+                    is MutationResult.Failed -> {
+                        if (result.error == ApiError.NotFound && !onAnswer(GONE)) return
+                    }
 
                     is MutationResult.Done -> {
                         val answer = result.value

@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-21T21:05:56.808Z",
+  "fetchedAt": "2026-12-25T18:35:34.386Z",
   "models": {
     "alibaba/qwen-3-14b": { "input": 1.2e-7, "output": 2.4e-7 },
     "alibaba/qwen-3-30b": { "input": 1.2e-7, "output": 5e-7 },
@@ -542,7 +542,7 @@
       "output": 0.000006,
       "perSecond": 0.0013334
     },
-    "elevenlabs/scribe-v2": { "input": 0, "output": 0, "perSecond": 0.000061112 },
+    "elevenlabs/scribe-v2": { "input": 0, "output": 0, "perSecond": 0.000055556 },
     "elorian/glimpse": { "input": 6e-7, "inputCacheRead": 6e-8, "output": 0.000003 },
     "fireworks/ember-1": { "input": 0.000003, "inputCacheRead": 3e-7, "output": 0.000015 },
     "fish-audio/transcribe-1": { "input": 1e-10, "output": 0, "perSecond": 0.0001 },
@@ -926,7 +926,7 @@
     "mixedbread/toast-1": { "input": 3e-7, "inputCacheRead": 3.6e-8, "output": 7.2e-7 },
     "moonshotai/kimi-k2": { "input": 5.7e-7, "output": 0.0000023 },
     "moonshotai/kimi-k2.5": { "input": 6e-7, "output": 0.000003 },
-    "moonshotai/kimi-k2.6": { "input": 9.5e-7, "inputCacheRead": 1.6e-7, "output": 0.000004 },
+    "moonshotai/kimi-k2.6": { "input": 9.5e-7, "inputCacheRead": 1.9e-7, "output": 0.000004 },
     "moonshotai/kimi-k2.7-code": { "input": 9.5e-7, "inputCacheRead": 1.9e-7, "output": 0.000004 },
     "moonshotai/kimi-k2.7-code-highspeed": {
       "input": 0.0000019,
@@ -1987,7 +1987,7 @@
     "tencent/hy-mt2-plus": { "input": 7.4e-8, "output": 2.95e-7 },
     "tencent/hy-mt2-pro": { "input": 7.4e-8, "output": 2.95e-7 },
     "tencent/hy3": { "input": 1.4e-7, "inputCacheRead": 3.5e-8, "output": 5.8e-7 },
-    "tencent/hy4": { "input": 4.17e-7, "inputCacheRead": 2.1e-8, "output": 0.0000012505 },
+    "tencent/hy4": { "input": 8.34e-7, "inputCacheRead": 4.2e-8, "output": 0.000002501 },
     "tencent/hy4-flash": { "input": 7e-8, "inputCacheRead": 3e-9, "output": 2.81e-7 },
     "tencent/hy4-preview": { "input": 8.34e-7, "inputCacheRead": 4.2e-8, "output": 0.000002501 },
     "thinkingmachines/inkling": {
@@ -2437,7 +2437,7 @@
       "output": 0.0000075,
       "perSecond": 0.0015
     },
-    "inworld/inworld-stt-1": { "input": 0, "output": 0, "perSecond": 0.0000416666 },
+    "inworld/inworld-stt-1": { "input": 0, "output": 0, "perSecond": 0.0000277777 },
     "juice/juice-1": { "input": 0.000004, "output": 0.000022 },
     "klingai/kling-image-4.0": {
       "input": 0,
@@ -2446,7 +2446,7 @@
       "perImageBySize": { "2k": 0.063, "4k": 0.094, "8k": 0.157 }
     },
     "meta/muse-image-2.0": { "input": 0, "output": 0, "perImage": 0.01 },
-    "nace-ai/drex-max-v2": { "input": 4e-8, "output": 0 },
+    "nace-ai/drex-max-v2": { "input": 3.5e-8, "output": 0 },
     "quiverai/arrow-2.5": {
       "input": 0.000004,
       "inputCacheRead": 4e-7,
@@ -2510,7 +2510,51 @@
     "meta/muse-realtime-voice-1.0": { "input": 0, "output": 0, "perSecond": 0.0003334 },
     "mistral/mistral-5-flash": { "input": 2.1e-7, "inputCacheRead": 2.5e-8, "output": 6e-7 },
     "mistral/mistral-5-nano": { "input": 1.05e-7, "inputCacheRead": 1.25e-8, "output": 3e-7 },
-    "subquadratic/subq-savant-1.5": { "input": 5e-8, "inputCacheRead": 5e-9, "output": 2.5e-7 }
+    "subquadratic/subq-savant-1.5": { "input": 5e-8, "inputCacheRead": 5e-9, "output": 2.5e-7 },
+    "assemblyai/tts-1": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "assemblyai/tts-1.1": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "deepgram/aura-2": { "input": 0, "output": 0, "perCharacter": 0.00003 },
+    "deepgram/flux-tts": { "input": 0, "output": 0, "perCharacter": 0.000045 },
+    "elevenlabs/eleven-flash-v2": { "input": 0, "output": 0, "perCharacter": 0.00004 },
+    "elevenlabs/eleven-flash-v2.5": { "input": 0, "output": 0, "perCharacter": 0.00004 },
+    "elevenlabs/eleven-multilingual-v2": { "input": 0, "output": 0, "perCharacter": 0.00008 },
+    "elevenlabs/eleven-v3": { "input": 0, "output": 0, "perCharacter": 0.00008 },
+    "elevenlabs/eleven-v3-conversational": { "input": 0, "output": 0, "perCharacter": 0.00004 },
+    "elevenlabs/eleven-v4": { "input": 0, "output": 0, "perCharacter": 0.00008 },
+    "elevenlabs/eleven-v4-turbo": { "input": 0, "output": 0, "perCharacter": 0.00004 },
+    "elevenlabs/music-v2": { "input": 0, "output": 0, "perSecond": 0.0025 },
+    "elevenlabs/music-v2.5": { "input": 0, "output": 0, "perSecond": 0.0025 },
+    "elevenlabs/sound-effects-v2": { "input": 0, "output": 0, "perSecond": 0.002 },
+    "fish-audio/drama-3": { "input": 0, "output": 0, "perCharacter": 0.00005 },
+    "fish-audio/s1": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "fish-audio/s2-pro": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "fish-audio/s2.1-pro": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "fish-audio/s3-pro": { "input": 0, "output": 0, "perCharacter": 0 },
+    "fish-audio/s3-pro-free": { "input": 0, "output": 0, "perCharacter": 0 },
+    "inworld/inworld-stt-1.5": { "input": 0, "output": 0, "perSecond": 0.0000277777 },
+    "inworld/inworld-tts-2": { "input": 0, "output": 0, "perCharacter": 0.00002 },
+    "inworld/inworld-tts-2-flash": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "microsoft/mai-voice-2": { "input": 0, "output": 0, "perCharacter": 0.000022 },
+    "microsoft/mai-voice-2-flash": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "microsoft/mai-voice-2.1": { "input": 0, "output": 0, "perCharacter": 0.000022 },
+    "microsoft/mai-voice-2.1-flash": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "mistral/voxtral-mini-transcribe-3.1": { "input": 0, "output": 0, "perSecond": 0.00005834 },
+    "mistral/voxtral-mini-tts-3": { "input": 0, "output": 0, "perCharacter": 0.000013 },
+    "mistral/voxtral-mini-tts-3.1": { "input": 0, "output": 0, "perCharacter": 0.000013 },
+    "mistral/voxtral-small-transcribe-3.1": { "input": 0, "output": 0, "perSecond": 0.00006667 },
+    "moonshotai/kimi-k3.2-flash": {
+      "input": 3e-7,
+      "inputCacheRead": 6e-9,
+      "inputCacheWrite": 3e-7,
+      "output": 0.0000012
+    },
+    "openai/gpt-live-1.2": { "input": 0, "output": 0, "perSecond": 0.0008334 },
+    "openai/tts-1": { "input": 0, "output": 0, "perCharacter": 0.000015 },
+    "openai/tts-1-hd": { "input": 0, "output": 0, "perCharacter": 0.00003 },
+    "tencent/hy4.1-flash": { "input": 7e-8, "inputCacheRead": 3e-9, "output": 2.81e-7 },
+    "upstage/solar-mini-4.5": { "input": 3e-8, "inputCacheRead": 3e-9, "output": 1.2e-7 },
+    "upstage/solar-pro-4": { "input": 1.5e-7, "inputCacheRead": 3e-8, "output": 6e-7 },
+    "spacexai/grok-tts": { "input": 0, "output": 0, "perCharacter": 0.000015 }
   },
   "released": {
     "alibaba/happywan": "2026-12-07",
@@ -3073,7 +3117,21 @@
     "zai/glm-5.3-flashx": "2026-09-18",
     "zai/glm-5.3-flashx-legal": "2026-11-02",
     "zai/glm-5.4": "2026-12-01",
-    "zai/glm-5v-turbo": "2026-04-01"
+    "zai/glm-5v-turbo": "2026-04-01",
+    "assemblyai/stt-3.7-realtime": "2026-12-22",
+    "assemblyai/stt-3.7-realtime-agent": "2026-12-22",
+    "assemblyai/universal-3.6-pro-realtime": "2026-12-22",
+    "bytedance/seedance-2.6-flash": "2026-12-22",
+    "inworld/inworld-stt-1.5": "2026-12-22",
+    "mistral/voxtral-mini-transcribe-3.1": "2026-12-21",
+    "mistral/voxtral-mini-transcribe-realtime-3.1": "2026-12-21",
+    "mistral/voxtral-mini-tts-3.1": "2026-12-21",
+    "mistral/voxtral-small-transcribe-3.1": "2026-12-21",
+    "moonshotai/kimi-k3.2-flash": "2026-12-25",
+    "openai/gpt-live-1.2": "2026-12-18",
+    "tencent/hy4.1-flash": "2026-12-23",
+    "upstage/solar-mini-4.5": "2026-12-03",
+    "upstage/solar-pro-4": "2026-08-06"
   },
   "source": "https://ai-gateway.vercel.sh/v1/models"
 }

@@ -45,7 +45,7 @@ const dateProblemSchema = z
   .nullable()
   .meta({
     description:
-      "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: always for `passed` and `today`, which no plan can be made for, and for `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned",
+      "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned, and also when it passed or is today: `steps` asks for `targetDate` again then",
   });
 
 export const onboardingFirstLessonSchema = z
@@ -178,7 +178,7 @@ export const onboardingViewSchema = z
       .optional()
       .meta({
         description:
-          "Only on an answer's response: the learner's onboarding missions after it, `finished` naming those the answer finished. Absent on GET",
+          "Only on an answer's response. Null unless the answer finished a mission. Absent on GET",
       }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({

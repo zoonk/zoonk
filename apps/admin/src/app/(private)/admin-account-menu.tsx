@@ -13,6 +13,7 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ACCOUNT_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
+import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { LogOutIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { CLI_LOGINS_PAGE } from "./admin-navigation";
@@ -35,7 +36,7 @@ export function AdminAccountMenu({ account }: { account: AdminAccount }) {
         <DropdownMenuTrigger className={SIDEBAR_ACCOUNT_CLASS}>
           <Avatar aria-hidden="true" className="size-6">
             <AvatarImage src={account.image ?? undefined} />
-            <AvatarFallback>{name[0]}</AvatarFallback>
+            <AvatarFallback>{firstCharacter(name)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1 truncate">{name}</span>
         </DropdownMenuTrigger>

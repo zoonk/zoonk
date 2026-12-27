@@ -133,6 +133,7 @@ export function HintLadder({
           loading={false}
           offer={false}
           onClick={next}
+          practice
           solution={false}
         />
       )}

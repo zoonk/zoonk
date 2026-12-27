@@ -83,6 +83,8 @@ class ActivityExpressionTest {
     fun readsSpreadsheetFormulasWithExplicitProductsAndCaseInsensitiveCells() {
         val cells = mapOf("A1" to 100.0, "B1" to 0.2)
         assertEquals(120.0, checkNotNull(written("a1*(1+b1)", cells)), 1e-12)
+        assertEquals(2.0, written("LOG(A1)", cells))
+        assertEquals(2.0, written("log(A1,10)", cells))
         for (formula in listOf("A1(1+B1)", "2A1", "A1×B1", "A1·B1", "A1⋅B1", "A1÷B1", "A1−B1", "π*A1", "A1²", "A1B1")) {
             assertEquals(formula, null, written(formula, cells))
         }

@@ -1,14 +1,22 @@
-import { existsSync, realpathSync } from "node:fs";
-import { userInfo } from "node:os";
-import { join } from "node:path";
+// Worktree setup starts this file with `node` before a new worktree has dependencies, so nothing it
+// imports may come from node_modules.
+
+import { spawn } from "node:child_process";
+import { closeSync, existsSync, mkdirSync, openSync, realpathSync } from "node:fs";
+import { homedir, userInfo } from "node:os";
+import { join, resolve } from "node:path";
 import { worktreeDatabasePrefix } from "../../packages/db/src/local-database-names.ts";
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
+import { localSource } from "./environment.mts";
 import { postgresEnvironment, query, run, sqlLiteral } from "./postgres.mts";
 
 /** Every copy a worktree owns, the ones an agent made by hand from its own included. */
 const WORKTREE_DATABASES = "'^zoonk_wt_[a-f0-9]{12}_'";
 
-export async function listRemovedWorktrees(source: URL): Promise<string[]> {
+/** Branches in review start from a few versions of the seed; an older template is built again. */
+const KEPT_TEMPLATES = 4;
+
+async function listRemovedWorktrees(source: URL): Promise<string[]> {
   const worktrees = await query({
     source,
     sql: String.raw`SELECT DISTINCT shobj_description(oid, 'pg_database')::jsonb->>'worktree'
@@ -85,7 +93,7 @@ export async function stopProcessesInRemovedDirectories(directories: string[]): 
  * registered worktree has its name, and goes after a week in which no client connected to it:
  * autovacuum moves the commit and row counts of databases nobody uses, so those can't tell.
  */
-export async function pruneDatabases({
+async function pruneDatabases({
   source,
   worktree,
 }: {
@@ -142,6 +150,13 @@ SELECT format('COMMENT ON DATABASE %I IS %L', datname,
 FROM zoonk_unowned_databases
 WHERE NOT unused
 \gexec
+
+SELECT format('DROP DATABASE %I', datname) FROM (
+  SELECT datname, row_number() OVER (PARTITION BY right(datname, 4) ORDER BY oid DESC) AS age
+  FROM pg_database WHERE datname ~ '^zoonk_template_[a-f0-9]{12}_(dev|test)$'
+) AS templates
+WHERE age > ${KEPT_TEMPLATES} AND pg_try_advisory_lock(hashtext(datname))
+\gexec
 \endif
 `;
 
@@ -151,4 +166,50 @@ WHERE NOT unused
     env: postgresEnvironment(source),
     input: script,
   });
+}
+
+function log(message: string): void {
+  process.stdout.write(`${new Date().toISOString()} ${message}\n`);
+}
+
+async function cleanUp(worktree: string): Promise<void> {
+  const [primary] = await listRegisteredWorktrees(worktree);
+  const source = primary && localSource(primary);
+
+  if (!source) {
+    return;
+  }
+
+  try {
+    const stopped = await stopProcessesInRemovedDirectories(await listRemovedWorktrees(source));
+
+    if (stopped.length > 0) {
+      log(`Stopped ${stopped.length} processes still running in removed worktrees.`);
+    }
+  } catch (error) {
+    log(`Skipped stopping processes in removed worktrees: ${String(error)}`);
+  }
+
+  // Another worktree's test run locks its database while copying it; a later setup prunes it.
+  await pruneDatabases({ source, worktree }).catch((error: unknown) => {
+    log(`Skipped pruning idle worktree databases: ${String(error)}`);
+  });
+}
+
+/** Dropping a database waits for the server's disk, so setup leaves removed worktrees' ones to a process of its own. */
+export function startCleanup(): void {
+  const directory = join(homedir(), ".cache", "zoonk");
+  mkdirSync(directory, { recursive: true });
+  const output = openSync(join(directory, "cleanup.log"), "a");
+
+  spawn(process.execPath, [import.meta.filename], {
+    detached: true,
+    stdio: ["ignore", output, output],
+  }).unref();
+
+  closeSync(output);
+}
+
+if (import.meta.main) {
+  await cleanUp(realpathSync(resolve(import.meta.dirname, "../..")));
 }

@@ -194,6 +194,8 @@ public enum ActivityExpression {
   }
 
   private static func resolve(_ name: String, names: [String], notation: Notation) -> [String] {
+    if notation == .spreadsheet, name.lowercased() == "log" { return ["log_base"] }
+
     if names.contains(name) || constant(name) != nil || functions[name.lowercased()] != nil {
       return [name]
     }
@@ -402,6 +404,11 @@ public enum ActivityExpression {
     "log": .unary(log),
     "log10": .unary(log10),
     "log2": .unary(log2),
+    "log_base": Function(minArguments: 1, maxArguments: 2) { arguments in
+      let base = arguments.count > 1 ? arguments[1] : 10
+      guard base > 0 else { return .nan }
+      return base == 10 ? log10(arguments[0]) : log(arguments[0]) / log(base)
+    },
     "max": Function(minArguments: 1, maxArguments: .max) { $0.max() ?? .nan },
     "min": Function(minArguments: 1, maxArguments: .max) { $0.min() ?? .nan },
     "rad": .unary { $0 * .pi / 180 },

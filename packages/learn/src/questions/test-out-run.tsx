@@ -89,9 +89,7 @@ function TestOutQuestions({
       header={{ closeHref, screen: "test-out", title: t("Test: {chapter}", { chapter: title }) }}
       hint={(question) => (question === test.questions[0] ? label : null)}
       renderMedia={(question) =>
-        question.set && (
-          <ItemSetStimulus askedIn={`${test.id}:${question.itemId}`} set={question.set} />
-        )
+        question.set && <ItemSetStimulus key={question.itemId} set={question.set} />
       }
       onAnswer={onAnswer}
       onFinish={onFinish}

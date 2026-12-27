@@ -1,4 +1,3 @@
-import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import {
   type LessonPlayerAnswer,
   type PlayableLanguageStep,
@@ -77,16 +76,6 @@ export function isQuestionStep(step: PlayableLibraryStep): boolean {
   return QUESTION_KINDS.has(step.kind);
 }
 
-/** An exploration and a shown solution are recorded without a grade of their own. */
-function isUngradedPractice({ answer, step }: Answered): boolean {
-  return (
-    step.kind === "activity" &&
-    step.content.practice !== undefined &&
-    !playedTurns(answer) &&
-    (step.content.check.kind === "explore" || isSolution(answer))
-  );
-}
-
 export function isServerGradedAnswer({
   answer,
   isCorrect,
@@ -102,7 +91,10 @@ export function isServerGradedAnswer({
 
   // A reply no listed answer matches may still be right where it was sent, which only the server judges.
   return (
-    (answer.kind === "activity" && isUngradedPractice({ answer, step })) ||
+    (step.kind === "activity" &&
+      step.content.practice !== undefined &&
+      answer.kind === "activity" &&
+      (step.content.check.kind === "explore" || answer.answer.kind === "revealed")) ||
     step.kind === "typedAnswer" ||
     (step.kind === "spokenAnswer" && answer.kind === "spokenAnswer") ||
     (isCorrect === false && answer.kind === "reply") ||

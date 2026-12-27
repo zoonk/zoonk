@@ -1,14 +1,11 @@
 package com.zoonk.android.feature.completedlessons
 
 import com.zoonk.android.data.ApiClients
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
-import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
@@ -51,7 +48,6 @@ class LiveCompletedLessonsApi(
 class CompletedLessonsStore(
     private val api: CompletedLessonsApi,
     cache: AppCache,
-    private val sessions: SessionSource,
 ) {
     /** Main's tags for the list: a save reads it again too, since a read out as it lands predates it. */
     val lessons: KeyedResources<CompletedLessonsQuery, CompletedLessonList> =
@@ -91,25 +87,9 @@ class CompletedLessonsStore(
     suspend fun more(query: CompletedLessonsQuery): Boolean =
         lessons[query].appendNext(
             cursor = { it.pagination.nextCursor },
-            read = { cursor -> sessions.current?.let { nextPage(it, query, cursor) } },
+            read = { session, cursor -> session?.let { api.page(it, query, cursor, PAGE_SIZE) } },
             append = { shown, next -> shown.append(next) },
         )
-
-    /** Null once another session took over. */
-    private suspend fun nextPage(
-        session: AuthenticatedSession,
-        query: CompletedLessonsQuery,
-        cursor: String,
-    ): CompletedLessonList? {
-        val page =
-            try {
-                api.page(session, query, cursor, PAGE_SIZE)
-            } catch (e: ApiException) {
-                if (e.error == ApiError.Unauthorized) sessions.expire(session)
-                throw e
-            }
-        return page.takeIf { sessions.current == session }
-    }
 
     private companion object {
         const val PAGE_SIZE = 50L

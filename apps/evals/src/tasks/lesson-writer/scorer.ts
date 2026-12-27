@@ -1,4 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
+import { getCalendarYearProblem } from "@/lib/calendar-years";
 import { type TaskCodeChecks } from "@/lib/types";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
@@ -43,11 +44,9 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
     spec: input.spec,
   });
 
-  const programs = await checkLessonPrograms(result.screens);
-
   const problems = [
     ...result.problems,
-    ...programs.problems,
+    ...(await checkLessonPrograms(result.screens)),
     ...findInLesson({ find: findEmDashes, lesson }),
     ...findInLesson({
       find: (value) =>
@@ -75,7 +74,19 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
     }
   }
 
-  if (testCase.expected) {
+  if (testCase.expected?.inventedDates) {
+    problems.push(
+      ...findInLesson({
+        find: (value) => {
+          const problem = getCalendarYearProblem(JSON.stringify(value));
+          return problem ? [problem] : [];
+        },
+        lesson,
+      }),
+    );
+  }
+
+  if (testCase.expected?.writesProse !== undefined) {
     const index = input.spec.screens.findIndex(
       (screen) => screen.activityTemplate === "shortWriting",
     );

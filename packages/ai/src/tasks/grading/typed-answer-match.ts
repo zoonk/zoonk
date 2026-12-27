@@ -1,4 +1,5 @@
 import { toGraphemes } from "@zoonk/utils/graphemes";
+import { groupingMark, joinDigitGroups } from "@zoonk/utils/localized-number";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { isRoundedAnswer } from "@zoonk/utils/rounded-answer";
 import { removeAccents } from "@zoonk/utils/string";
@@ -11,14 +12,56 @@ const STRAY_PERIOD = /\.(?!\d)/gu;
 const LOOSE_CONNECTORS = /(?<=^|\s)['-]+(?=\s|$)/gu;
 const WHITESPACE = /\s+/gu;
 const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/u;
-const DIGIT = /\d/u;
+const ONLY_WORDS = /^[\p{L}\p{M}\s'.-]*$/u;
 
-/** Below this length a one-letter change is usually a different word ("cat" and "car"). */
-const MIN_LENGTH_FOR_ONE_TYPO = 4;
-const MIN_LENGTH_FOR_TWO_TYPOS = 8;
+/**
+ * One spelling for each symbol. A minus between two terms becomes "−", so "n - 2" isn't "n 2", while
+ * a negative number keeps "-" and a dash between words means nothing.
+ */
+const SYMBOL_SPELLINGS: readonly (readonly [RegExp, string])[] = [
+  [APOSTROPHES, "'"],
+  [MINUS_SIGN, "-"],
+  [/<=|[≦⩽]/gu, "≤"],
+  [/>=|[≧⩾]/gu, "≥"],
+  [/!=|<>/gu, "≠"],
+  [/->/gu, "→"],
+  [/[×·⋅∙]/gu, "*"],
+  [/[÷∕⁄]/gu, "/"],
+  [/(?<=(?<!\p{L})\p{L}|[\d)\]])\s*-\s*(?=[\d.([]|\p{L}(?!\p{L}))/gu, "−"],
+  [/(?<=(?:^|[^\p{L}\p{N}\s])\s*)-\s+(?=[\d.])/gu, "-"],
+];
+
+/**
+ * Marks that make another answer when they change: operators ("x > 3", "2*3", "n % 2"), brackets
+ * ("[2, 5)"), a factorial or a negation ("n!", "!done"), and the "#" of "C#". "≈", "50%", units and
+ * currency aren't: leaving one out says the same thing.
+ */
+const OPERATOR = String.raw`(?![≈~])\p{Sm}|[*/^_&@()[\]]|(?<=[\p{L}\p{N})]\s*)%(?=\s*(?:\d|\p{L}[^\p{L}\p{N}]*$))`;
+
+const ATTACHED_SYMBOL = String.raw`(?<=\d|(?<!\p{L})\p{L}|\)\s*)!|(?<![\p{L}\p{N}])!(?=\p{L}|\s*\()|(?<=\p{L})#|#(?=\p{L})`;
+
+const PUNCTUATION = String.raw`[^\p{L}\p{N}\p{M}\s'.-]`;
+
+const ANY_SYMBOL = new RegExp(
+  `(?<operator>${OPERATOR})|(?<attached>${ATTACHED_SYMBOL})|${PUNCTUATION}`,
+  "gu",
+);
+
+/** The commas of "(1,200)" part two numbers, never thousands or decimals. */
+const BRACKETED_NUMBERS = /[([]\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)+\s*[)\]]/gu;
+
+const LEADING_PLUS = /^\+ (?=[\d.])/u;
+const WHOLE_IN_PARENTHESES = /^\( (?<inside>[^()]*) \)$/u;
+
+/** One letter changed in a shorter word often makes another one: "morality" and "mortality". */
+const MIN_LENGTH_FOR_PLAIN_SLIP = 10;
+const ALPHABETIC_WORD = /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{M}'-]+$/u;
+
+const MIN_LENGTH_FOR_ONE_EDIT = 4;
+const MIN_LENGTH_FOR_TWO_EDITS = 8;
 
 export type TypedAnswerMatch =
-  | { kind: "exact" | "typo" | "rounded"; acceptedAnswer: string }
+  | { kind: "exact" | "typo" | "slip" | "close" | "rounded"; acceptedAnswer: string }
   | { kind: "none"; acceptedAnswer: null };
 
 function spaces(match: string): string {
@@ -53,16 +96,48 @@ export function normalizeTypedAnswer(text: string, locale = "und"): string {
     .trim();
 }
 
+function separateListedNumbers(text: string): string {
+  return text.replaceAll(BRACKETED_NUMBERS, (list) => list.replaceAll(",", ", "));
+}
+
+function keepMeaningfulSymbols(text: string): string {
+  const spelled = SYMBOL_SPELLINGS.reduce(
+    (result, [pattern, symbol]) => result.replaceAll(pattern, symbol),
+    separateListedNumbers(text),
+  );
+
+  return spelled
+    .replaceAll(DECIMAL_SEPARATOR, ".")
+    .replaceAll(ANY_SYMBOL, (_, operator?: string, attached?: string) =>
+      operator ? ` ${operator} ` : (attached ?? " "),
+    )
+    .replaceAll(STRAY_PERIOD, " ")
+    .replaceAll(LOOSE_CONNECTORS, " ");
+}
+
+/**
+ * Which answer someone typed, for telling two answers apart: unlike `normalizeTypedAnswer`, which
+ * reads only words, "x > 3" and "x < 3" are two answers here. A key's own key is itself, since saved
+ * keys are read back as answers.
+ */
+export function toTypedAnswerKey(text: string, locale = "und"): string {
+  return keepMeaningfulSymbols(text.normalize("NFC").toLocaleLowerCase(locale))
+    .replaceAll(WHITESPACE, " ")
+    .trim()
+    .replace(WHOLE_IN_PARENTHESES, "$<inside>")
+    .replace(LEADING_PLUS, "");
+}
+
 function parseNumber(normalized: string): number | null {
   return NUMBER.test(normalized) ? Number(normalized) : null;
 }
 
-function getAllowedTypos(length: number): number {
-  if (length >= MIN_LENGTH_FOR_TWO_TYPOS) {
+function getAllowedEdits(length: number): number {
+  if (length >= MIN_LENGTH_FOR_TWO_EDITS) {
     return 2;
   }
 
-  return length >= MIN_LENGTH_FOR_ONE_TYPO ? 1 : 0;
+  return length >= MIN_LENGTH_FOR_ONE_EDIT ? 1 : 0;
 }
 
 function getCell(rows: number[][], row: number, column: number): number {
@@ -102,22 +177,54 @@ function getEditDistance(source: string, target: string): number {
   return getCell(rows, from.length, to.length);
 }
 
-/** Numbers never count as typos: "1985" and "1986" are different answers. */
+/** Every letter is the accepted one, or that letter without its accent. */
 function isTypo(answer: string, accepted: string): boolean {
-  if (DIGIT.test(answer) || DIGIT.test(accepted)) {
-    return false;
-  }
+  const typed = toGraphemes(answer);
+  const right = toGraphemes(accepted);
 
-  const plainAnswer = removeAccents(answer);
-  const plainAccepted = removeAccents(accepted);
+  return (
+    typed.length === right.length &&
+    right.every((letter, index) => [letter, removeAccents(letter)].includes(typed[index] ?? ""))
+  );
+}
 
-  if (plainAnswer === plainAccepted) {
-    return true;
-  }
+/** One letter missing, extra or swapped with its neighbor, after the first letter of a long word. */
+function isPlainSlip(answer: string, accepted: string): boolean {
+  const typed = toGraphemes(removeAccents(answer));
+  const right = toGraphemes(removeAccents(accepted));
+  const isSwap = [...typed].toSorted().join("") === [...right].toSorted().join("");
 
-  const allowed = getAllowedTypos(Math.min(plainAnswer.length, plainAccepted.length));
+  return (
+    ALPHABETIC_WORD.test(answer) &&
+    ALPHABETIC_WORD.test(accepted) &&
+    Math.min(typed.length, right.length) >= MIN_LENGTH_FOR_PLAIN_SLIP &&
+    typed[0] === right[0] &&
+    (typed.length !== right.length || isSwap) &&
+    getEditDistance(typed.join(""), right.join("")) === 1
+  );
+}
 
-  return allowed > 0 && getEditDistance(plainAnswer, plainAccepted) <= allowed;
+/** One slip in one long word, which another term rarely is ("immorality" for "immortality"). */
+function isSlip(answer: string, accepted: string): boolean {
+  const typed = answer.split(" ");
+  const right = accepted.split(" ");
+  const changed = right.flatMap((word, index) => (typed[index] === word ? [] : [index]));
+  const [slip] = changed;
+
+  return (
+    typed.length === right.length &&
+    slip !== undefined &&
+    changed.length === 1 &&
+    isPlainSlip(typed[slip] ?? "", right[slip] ?? "")
+  );
+}
+
+/** Spelled almost alike, as a slip and another term both are: "hypotension" and "hypertension". */
+function isClose(answer: string, accepted: string): boolean {
+  const typed = removeAccents(answer);
+  const right = removeAccents(accepted);
+
+  return getEditDistance(typed, right) <= getAllowedEdits(Math.min(typed.length, right.length));
 }
 
 function isRounded(answer: string, accepted: string): boolean {
@@ -131,15 +238,10 @@ function isRounded(answer: string, accepted: string): boolean {
   );
 }
 
-function isExact(answer: string, accepted: string): boolean {
-  if (answer === accepted) {
-    return true;
-  }
-
+function isSame(answer: string, accepted: string): boolean {
   const answerNumber = parseNumber(answer);
-  const acceptedNumber = parseNumber(accepted);
 
-  return answerNumber !== null && answerNumber === acceptedNumber;
+  return answer === accepted || (answerNumber !== null && answerNumber === parseNumber(accepted));
 }
 
 /**
@@ -149,7 +251,7 @@ function isExact(answer: string, accepted: string): boolean {
 const CASE_LOCALES = ["und", "tr"] as const;
 
 function toCaseKeys(text: string, locales: readonly string[] = CASE_LOCALES): string[] {
-  return locales.map((locale) => normalizeTypedAnswer(text, locale));
+  return locales.map((locale) => toTypedAnswerKey(text, locale));
 }
 
 const CYRILLIC_LETTER = /\p{Script=Cyrillic}/u;
@@ -166,9 +268,9 @@ function inSharedScript({
 }: {
   accepted: string;
   answer: string;
-  language?: string;
+  language: string;
 }): { accepted: string; answer: string; locales?: readonly string[] } {
-  if (!language || CYRILLIC_LETTER.test(answer) === CYRILLIC_LETTER.test(accepted)) {
+  if (CYRILLIC_LETTER.test(answer) === CYRILLIC_LETTER.test(accepted)) {
     return { accepted, answer };
   }
 
@@ -179,9 +281,17 @@ function inSharedScript({
   };
 }
 
+/** The other ways to match, in order. Numbers and symbols never count as slips: "1985" isn't "1986". */
+const WORD_MATCHES = [
+  { kind: "typo", matches: isTypo },
+  { kind: "slip", matches: isSlip },
+  { kind: "close", matches: isClose },
+] as const;
+
 /**
- * "typo" is a slip the caller may accept with a note; "rounded" a number rounded to the places
- * typed, which the caller may accept outside language practice.
+ * "typo" only misses accents, so code accepts it with a note. "slip" is almost always a misspelling
+ * and "close" could as well be another term: a model judges both, and with none to ask, only "slip"
+ * passes. "rounded" is a number rounded to the places typed, right outside language practice.
  */
 export function matchTypedAnswer({
   acceptedAnswers,
@@ -190,12 +300,20 @@ export function matchTypedAnswer({
 }: {
   acceptedAnswers: readonly string[];
   answer: string;
-  /** The practiced language, whose other script an answer may be typed in. */
-  language?: string;
+  /**
+   * The language the accepted answers are written in: whether "1,000" is a thousand, and which
+   * other script an answer may be typed in.
+   */
+  language: string;
 }): TypedAnswerMatch {
   if (!toCaseKeys(answer)[0]) {
     return { acceptedAnswer: null, kind: "none" };
   }
+
+  const mark = groupingMark(language);
+
+  const readKeys = (text: string, locales?: readonly string[]) =>
+    toCaseKeys(joinDigitGroups({ mark, text: separateListedNumbers(text) }), locales);
 
   const candidates = acceptedAnswers
     .map((accepted) => {
@@ -203,8 +321,8 @@ export function matchTypedAnswer({
 
       return {
         accepted,
-        answerKeys: toCaseKeys(compared.answer, compared.locales),
-        keys: toCaseKeys(compared.accepted, compared.locales),
+        answerKeys: readKeys(compared.answer, compared.locales),
+        keys: readKeys(compared.accepted, compared.locales),
       };
     })
     .filter((candidate) => Boolean(candidate.keys[0]));
@@ -214,16 +332,21 @@ export function matchTypedAnswer({
       candidate.answerKeys.some((key, index) => matches(key, candidate.keys[index] ?? "")),
     );
 
-  const exact = findCandidate(isExact);
+  const exact = findCandidate(isSame);
 
   if (exact) {
     return { acceptedAnswer: exact.accepted, kind: "exact" };
   }
 
-  const typo = findCandidate(isTypo);
+  for (const { kind, matches } of WORD_MATCHES) {
+    const found = findCandidate(
+      (key, accepted) =>
+        ONLY_WORDS.test(key) && ONLY_WORDS.test(accepted) && matches(key, accepted),
+    );
 
-  if (typo) {
-    return { acceptedAnswer: typo.accepted, kind: "typo" };
+    if (found) {
+      return { acceptedAnswer: found.accepted, kind };
+    }
   }
 
   const rounded = findCandidate(isRounded);

@@ -50,7 +50,7 @@ class CompletedLessonsStoreTest {
                 limits += limit
                 pages.getValue(cursor)()
             }
-        return CompletedLessonsStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)), session)
+        return CompletedLessonsStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)))
     }
 
     private fun CompletedLessonsStore.shown() =

@@ -144,9 +144,10 @@ async function updateBlueprint({
     const locked = await tx.query.examBlueprints.findFirst({ where: { id: current.id } });
 
     const written = toWrittenContent({
+      board,
       changes,
       content,
-      latest: examEditionSchema.safeParse(locked?.edition).data ?? read.edition,
+      latest: locked ? readBlueprintContent(locked) : read,
       next,
       read,
     });

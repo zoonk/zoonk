@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ is already taken" : {
-
-    },
+    "%@ is already taken" : {},
     "%@ is available" : {
       "comment" : "The typed username is free; the argument is the username"
     },
@@ -18,15 +16,11 @@
         }
       }
     },
-    "3–30 characters. Letters a–z, numbers, and underscores only." : {
-
-    },
+    "3–30 characters. Letters a–z, numbers, and underscores only." : {},
     "6-digit code" : {
       "comment" : "Placeholder for the account deletion verification code\nPlaceholder for the email sign-in code"
     },
-    "A copy of your data" : {
-
-    },
+    "A copy of your data" : {},
     "About you" : {
       "comment" : "Settings row for what the learner told Zoonk about themselves"
     },
@@ -59,27 +53,19 @@
     "Check the information and try again." : {
       "comment" : "Error shown when profile information is invalid"
     },
-    "Check your connection and try again." : {
-
-    },
+    "Check your connection and try again." : {},
     "Checking…" : {
       "comment" : "While a typed username is being checked"
     },
-    "Code from the email" : {
-
-    },
-    "Continue" : {
-
-    },
+    "Code from the email" : {},
+    "Continue" : {},
     "Continue with email" : {
       "comment" : "Email sign-in button label"
     },
     "Continue with Google" : {
       "comment" : "Visible label on the Google sign-in button"
     },
-    "Create a free account" : {
-
-    },
+    "Create a free account" : {},
     "Delete account" : {
       "comment" : "Account deletion navigation title\nConfirms permanent account deletion\nStarts permanent account deletion"
     },
@@ -107,9 +93,7 @@
     "Enter the code we sent to %@." : {
       "comment" : "Under the code field; the argument is the learner's email address"
     },
-    "For your security, log in again, then delete your account." : {
-
-    },
+    "For your security, log in again, then delete your account." : {},
     "Help" : {
       "comment" : "[support] Settings row that opens the form to write to Zoonk"
     },
@@ -169,9 +153,7 @@
     "Send a new code" : {
       "comment" : "Sends a replacement account deletion verification code"
     },
-    "Send again" : {
-
-    },
+    "Send again" : {},
     "Send verification code" : {
       "comment" : "Sends an email code for account deletion reauthorization"
     },
@@ -199,18 +181,14 @@
     "That username is already taken." : {
       "comment" : "Error shown when a chosen username is unavailable"
     },
-    "This code expired." : {
-
-    },
+    "This code expired." : {},
     "To finish, remove Zoonk from Sign in with Apple." : {
       "comment" : "Explains that Zoonk deletion succeeded but Apple authorization needs manual removal"
     },
     "Too many tries. Try again in a minute." : {
       "comment" : "Error shown when sign-in attempts are temporarily rate limited"
     },
-    "Too many wrong tries." : {
-
-    },
+    "Too many wrong tries." : {},
     "Try again" : {
       "comment" : "Retries loading the saved account"
     },
@@ -232,18 +210,14 @@
     "Verify and delete" : {
       "comment" : "Verifies the email code and permanently deletes the account"
     },
-    "We couldn’t delete your account. Try again or email hello@zoonk.com." : {
-
-    },
+    "We couldn’t delete your account. Try again or email hello@zoonk.com." : {},
     "We couldn’t log you in. Try again or email hello@zoonk.com." : {
       "comment" : "Generic sign-in failure message"
     },
     "We couldn’t send the code. Try again or email hello@zoonk.com." : {
       "comment" : "Generic email verification code delivery failure"
     },
-    "We emailed you again." : {
-
-    },
+    "We emailed you again." : {},
     "What should we call you?" : {
       "comment" : "Title of the profile setup after signing up",
       "localizations" : {
@@ -258,17 +232,14 @@
     "You’re still logged in. Check your connection and try again." : {
       "comment" : "Explains that a temporary account load failure did not remove the session"
     },
-    "Your account was deleted." : {
-
-    },
-    "Your buddy and all your certificates use this name." : {
-
-    },
-    "Your goals, plans, progress, memory and uploads are deleted for good. This can’t be undone." : {
-
-    },
+    "Your account was deleted." : {},
+    "Your buddy and all your certificates use this name." : {},
+    "Your goals, plans, progress, memory and uploads are deleted for good. This can’t be undone." : {},
     "Your name" : {
       "comment" : "Shown on a certificate where the learner's name goes, until they add one to their profile."
+    },
+    "We couldn’t save your profile. Try again." : {
+      "comment" : "The learner's name or username wasn't saved"
     }
   },
   "version" : "1.0"

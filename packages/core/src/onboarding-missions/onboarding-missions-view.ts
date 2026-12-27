@@ -29,6 +29,13 @@ type ViewInput = {
   userId: string;
 };
 
+/** Only for replies that play a celebration. Today and plan reveals need the whole view. */
+export function loadFinishedOnboardingMissions(
+  input: ViewInput & { finished: readonly OnboardingMissionKey[] },
+) {
+  return input.finished.length > 0 ? loadOnboardingMissionsView(input) : null;
+}
+
 /** The optional questions the goal's tailored setup would still ask, After-reveal included. */
 async function hasSetupQuestionsLeft({ goal, userId }: { goal: Goal; userId: string }) {
   const result = await readPathOnboarding({

@@ -20,6 +20,7 @@ import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { SECOND_TAKE_KEY_WHERE, getSecondTakeSkillId } from "../second-takes/second-take-identity";
 import { findSurvivingSkill } from "./_utils/find-surviving-skill";
 import { lockSkillMerge } from "./_utils/lock-skill-merge";
+import { sharesMergeScope } from "./skill-merge-scope";
 
 export type SkillMergeResult =
   | { learners: number; status: "merged"; survivorId: string }
@@ -31,11 +32,7 @@ function canMerge({ duplicate, survivor }: SkillPair): boolean {
   return (
     duplicate.id !== survivor.id &&
     duplicate.mergedIntoId === null &&
-    duplicate.language === survivor.language &&
-    duplicate.audience === survivor.audience &&
-    duplicate.targetLanguage === survivor.targetLanguage &&
-    duplicate.visibility === survivor.visibility &&
-    duplicate.ownerId === survivor.ownerId
+    sharesMergeScope(duplicate, survivor)
   );
 }
 

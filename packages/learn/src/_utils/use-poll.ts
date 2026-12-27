@@ -30,6 +30,7 @@ export function usePoll({
   /** A thrown error counts toward giving up; `signal` aborts once the round is over. */
   onPoll: (signal: AbortSignal) => unknown;
   startNow?: boolean;
+  /** No limit suits only a wait the server ends itself, with `active` off at the first other answer. */
   timeoutMs?: number;
 }): { restart: () => void; status: PollStatus } {
   const poll = useEffectEvent(onPoll);

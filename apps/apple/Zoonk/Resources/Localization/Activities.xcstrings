@@ -332,7 +332,7 @@
       }
     },
     "%lld. %@" : {
-      "comment" : "[numbered-label] VoiceOver: a numbered place on a map\n[numbered-label] VoiceOver: a step's place in the learner's order, then the step",
+      "comment" : "[numbered-label] A map place's number, then its name\n[numbered-label] VoiceOver: a numbered place on a map\n[numbered-label] VoiceOver: a step's place in the learner's order, then the step",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -452,6 +452,9 @@
     },
     "Led to %@" : {
       "comment" : "VoiceOver action that links this cause to an effect"
+    },
+    "Left to allocate" : {
+      "comment" : "Unassigned part of the total"
     },
     "Linked: %@ led to %@." : {
       "localizations" : {
@@ -733,6 +736,9 @@
     "Top right" : {
       "comment" : "Where a region is on an unlabeled map."
     },
+    "Total" : {
+      "comment" : "Amount available in a plan"
+    },
     "Triple Alliance" : {
       "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language."
     },
@@ -947,17 +953,7 @@
     "“%@”" : {
       "comment" : "A quoted card in the explanation of a missed placement"
     },
-    "%@ (%@)" : {
-      "comment" : "An event on a timeline, then its year",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ (%2$@)"
-          }
-        }
-      }
-    }
+    "Map of Brazil by region" : {}
   },
   "version" : "1.0"
 }

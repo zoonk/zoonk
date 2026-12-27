@@ -2,6 +2,7 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { withoutBold } from "@zoonk/utils/bold-parts";
 import { type JsonObject } from "@zoonk/utils/json";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -11,7 +12,7 @@ import { EditableLine, type RowTools } from "./editable-line";
 import { type Block, type Line, type Missing, type Row, type Rows, listLines } from "./layout";
 import { LessonWords, MarkedWords } from "./lesson-words";
 import { type LineMarks } from "./line-marks";
-import { RowMark, TrueOrFalse } from "./row-mark";
+import { RowMark, useTrueOrFalse } from "./row-mark";
 import { useAddWords, useHintWords } from "./use-hint-words";
 
 type AskLine = NonNullable<React.ComponentProps<typeof EditableLine>["ask"]>;
@@ -153,6 +154,8 @@ function BlockRow({
   const { canEdit, onEdit } = props;
   const { inner, mark, move, remove } = row;
   const lines = row.lines.filter((line) => !line.isHidden);
+  const toTrueOrFalse = useTrueOrFalse();
+  const name = lines[0] ? withoutBold(lines[0].text) : toTrueOrFalse(row.id === "true");
 
   const run = (edit: Edit | null | undefined, follow: () => void) =>
     edit
@@ -187,7 +190,7 @@ function BlockRow({
           canEdit={canEdit}
           isMany={marks === "many"}
           mark={mark}
-          name={lines[0]?.text ?? ""}
+          name={name}
           onEdit={onEdit}
         />
       )}
@@ -196,7 +199,7 @@ function BlockRow({
           // oxlint-disable-next-line next/no-img-element -- A stored lesson picture, already sized.
           <img alt="" className="mb-1.5 max-w-40 rounded-lg border" src={picture} />
         )}
-        {lines.length === 0 && <TrueOrFalse isTrue={row.id === "true"} />}
+        {lines.length === 0 && name}
         {lines.map((line, place) => (
           <BlockLine
             {...props}
@@ -244,6 +247,8 @@ function BlockRows({
   const { canEdit, missing, onEdit } = props;
   const { add, marks } = rows;
   const isUnmarked = missing?.kind === "mark" && marks !== "none";
+  const isMistake = rows.rows[0]?.mark?.of === "mistake";
+  const markName = isMistake ? t("The step with the mistake") : t("Right answer");
   const { forget, keyOf, swap } = useRowKeys(rows.rows);
 
   if (rows.rows.length === 0 && !canEdit) {
@@ -253,7 +258,7 @@ function BlockRows({
   return (
     <div className="flex flex-col items-start gap-3" data-missing={isUnmarked || undefined}>
       <ul
-        aria-label={marks === "one" ? t("Right answer") : undefined}
+        aria-label={marks === "one" ? markName : undefined}
         className="flex w-full flex-col gap-4"
         role={marks === "one" ? "radiogroup" : undefined}
       >
@@ -273,7 +278,9 @@ function BlockRows({
       </ul>
       {isUnmarked && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("Tap the circle beside the right answer.")}
+          {isMistake
+            ? t("Tap the circle beside the step with the mistake.")
+            : t("Tap the circle beside the right answer.")}
         </p>
       )}
       {canEdit && add && (

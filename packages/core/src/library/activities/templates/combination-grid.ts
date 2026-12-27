@@ -46,11 +46,7 @@ export function isDominantPhenotype(cell: string): boolean {
   return cell !== cell.toLowerCase();
 }
 
-export function combine(
-  fields: CombinationGridFields,
-  row: string | number,
-  column: string | number,
-) {
+function combine(fields: CombinationGridFields, row: string | number, column: string | number) {
   if (fields.rule === "alleles") {
     return genotype(String(row), String(column));
   }
@@ -116,9 +112,8 @@ export const combinationGridTemplate = defineActivityTemplate({
   id: "combinationGrid",
   needsData: false,
   presentation: {
-    exercise:
-      "The opening over the grid with its first squares filled. Then one screen per empty square, at most four: the app's “What goes here?” and three values as answers. Then the check's question under the full grid. A grid of more than 9 squares comes filled: only the question is asked.",
-    result: "What the row and the column make together. The full grid.",
+    exercise: "Row and column headings. Cells fill as the learner works.",
+    result: "Expected combinations and counts.",
   },
   value: (fields, target) => shareOf(fields, target.output ?? defaultOutput(fields)),
   verify: (fields) => {

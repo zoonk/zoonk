@@ -11,7 +11,9 @@ import {
   isSourceUploadContentType,
 } from "@zoonk/core/library/sources/source-limits";
 
-export type Material = { file: File; kind: "file" } | { kind: "address"; url: string };
+export type FileMaterial = { file: File; kind: "file" };
+
+export type Material = FileMaterial | { kind: "address"; url: string };
 
 /** Some systems give a Markdown file no type; storage checks what it gets either way. */
 export function isReadableFile(file: File): boolean {
@@ -29,12 +31,13 @@ async function sendFile({
   file: File;
   use: DocumentUse;
 }) {
-  const upload = await createDocumentUploadAction(file.name);
+  const answer = await createDocumentUploadAction(file.name);
 
-  if (!upload) {
-    return { status: "failed" as const };
+  if (answer.status !== "ready") {
+    return { status: answer.status };
   }
 
+  const { upload } = answer;
   const stored = await fetch(upload.url, { body: file, headers: upload.headers, method: "PUT" });
 
   return stored.ok

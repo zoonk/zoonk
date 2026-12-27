@@ -17,7 +17,11 @@ export const BINARY_OPERATORS = new Set([
   "∩",
   "∗",
   "⋆",
+  "∘",
 ]);
+
+/** Their scripts are where they start and end, never an index and a power. */
+export const LIMIT_OPERATORS = new Set(["∑", "∏", "∫", "∮"]);
 
 /** Marks an exponent attaches to its base, said as themselves ("90°", "f′"). */
 export const ATTACHED_MARKS = new Set(["°", "′", "″", "∗", "*", "+", "−"]);
@@ -53,18 +57,31 @@ export const FUNCTIONS = new Set([
   "arg",
 ]);
 
-export const UNSPOKEN_COMMANDS = new Set([
+/** Commands that size the bracket after them, where a dot means no bracket: `\left.`. */
+export const DELIMITER_COMMANDS = new Set([
   "left",
   "right",
+  "middle",
   "big",
   "Big",
+  "bigg",
+  "Bigg",
   "bigl",
   "bigr",
   "Bigl",
   "Bigr",
+  "biggl",
+  "biggr",
+  "Biggl",
+  "Biggr",
+]);
+
+export const UNSPOKEN_COMMANDS = new Set([
   "displaystyle",
-  "textstyle",
+  "hline",
   "limits",
+  "nolimits",
+  "textstyle",
 ]);
 
 export const TEXT_COMMANDS = new Set([
@@ -169,7 +186,7 @@ export const SYMBOLS = new Map(
     cdots: "⋯",
     checkmark: "✓",
     chi: "χ",
-    circ: "°",
+    circ: "∘",
     colon: ":",
     cong: "≅",
     cup: "∪",

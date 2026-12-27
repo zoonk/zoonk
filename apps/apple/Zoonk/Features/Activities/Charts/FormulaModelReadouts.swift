@@ -8,7 +8,7 @@ extension FormulaModelView {
       let digits = output.id == charted.id ? places : nil
       let format = { (value: Double) in
         ActivityNumberFormat.format(
-          value, unit: output.unit, digits: digits, rounding: .toNearestOrAwayFromZero)
+          value, unit: output.unit, digits: digits)
       }
       let value = outputAt(output, now)
       let reading = value.map(format)

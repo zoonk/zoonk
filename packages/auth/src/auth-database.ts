@@ -1,30 +1,12 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import { db, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type BetterAuthOptions, type DBAdapter, type Where } from "better-auth";
 
-const officialAdapter = drizzleAdapter(db, {
-  provider: "pg",
-  schema: {
-    account: tables.accounts,
-    deviceCode: tables.deviceCodes,
-    invitation: tables.invitations,
-    member: tables.members,
-    oauthAccessToken: tables.oauthAccessTokens,
-    oauthClient: tables.oauthClients,
-    oauthClientAssertion: tables.oauthClientAssertions,
-    oauthClientResource: tables.oauthClientResources,
-    oauthConsent: tables.oauthConsents,
-    oauthRefreshToken: tables.oauthRefreshTokens,
-    oauthResource: tables.oauthResources,
-    organization: tables.organizations,
-    passkey: tables.passkeys,
-    rateLimit: tables.rateLimits,
-    session: tables.sessions,
-    subscription: tables.subscriptions,
-    user: tables.users,
-    verification: tables.verifications,
-  },
-});
+/**
+ * Next bundles this file several times around one shared `db`, and a join on a `schema` table from
+ * another bundle costs a second query. `usePlural` finds each table by its name in `db` instead.
+ */
+const officialAdapter = drizzleAdapter(db, { provider: "pg", usePlural: true });
 
 /**
  * Store subscriptions share Better Auth's subscriptions table, and its Stripe plugin finds a

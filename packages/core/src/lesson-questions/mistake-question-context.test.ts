@@ -11,7 +11,6 @@ import { signInLearner } from "../_test-utils/sign-in-learner";
 import { parseMathItem } from "../learner/_utils/math-items";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
 import { withRecordedNumbers } from "../library/items/item-math";
-import { toSnapshotInput } from "../mistakes/_utils/answer-notebook";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { loadMistakeReplay } from "../mistakes/mistake-replay";
@@ -40,13 +39,7 @@ async function setup() {
 
   await db
     .update(tables.mistakes)
-    .set({
-      snapshot: toSnapshotInput({
-        answer: "Wrong",
-        question: playableStepContent.check.question,
-        replay,
-      }),
-    })
+    .set({ snapshot: { answer: "Wrong", question: playableStepContent.check.question, replay } })
     .where(eq(tables.mistakes.id, mistake.id));
 
   return { lesson, mistake, step, user };
@@ -280,9 +273,7 @@ describe("Original notebook questions", () => {
 
     await db
       .update(tables.mistakes)
-      .set({
-        snapshot: toSnapshotInput({ answer: "Wrong", question: "Original question", replay }),
-      })
+      .set({ snapshot: { answer: "Wrong", question: "Original question", replay } })
       .where(eq(tables.mistakes.id, mistake.id));
 
     await db

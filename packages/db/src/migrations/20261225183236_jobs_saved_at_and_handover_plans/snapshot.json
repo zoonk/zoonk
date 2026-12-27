@@ -1,0 +1,89 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5d9cba2d-72d3-468b-b2c4-e74071579179",
+  "prevIds": ["5680b42d-6aba-4328-86e7-74443397e88b"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_handovers", "archived_goal_ids"],
+      "writes": [
+        "s|col|public.brand_handovers.archived_goal_ids",
+        "n|col|public.brand_handovers.archived_goal_ids",
+        "e|col|public.brand_handovers.archived_goal_ids"
+      ],
+      "reads": ["n|tbl|public.brand_handovers", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_handovers", "completed_goal_ids"],
+      "writes": [
+        "s|col|public.brand_handovers.completed_goal_ids",
+        "n|col|public.brand_handovers.completed_goal_ids",
+        "e|col|public.brand_handovers.completed_goal_ids"
+      ],
+      "reads": ["n|tbl|public.brand_handovers", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_sites", "jobs_saved_at"],
+      "writes": [
+        "s|col|public.brand_sites.jobs_saved_at",
+        "n|col|public.brand_sites.jobs_saved_at",
+        "e|col|public.brand_sites.jobs_saved_at"
+      ],
+      "reads": ["n|tbl|public.brand_sites", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_handovers",
+        "name": "archived_goal_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_handovers",
+        "name": "completed_goal_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_sites",
+        "name": "jobs_saved_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

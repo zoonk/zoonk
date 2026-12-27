@@ -47,6 +47,20 @@ export function tryLockEmulatorSerial(
   return { release: () => closeSync(descriptor) };
 }
 
+/** Released as soon as `adb` lists the emulator, and again by whoever started it, however the boot ends. */
+function bootSlotLock(descriptor: number): EmulatorLock {
+  let held = true;
+
+  return {
+    release: () => {
+      if (held) {
+        held = false;
+        closeSync(descriptor);
+      }
+    },
+  };
+}
+
 function tryClaimBootSlotOnce({
   countRunning,
   lockDirectory,
@@ -57,9 +71,9 @@ function tryClaimBootSlotOnce({
   | { lock: EmulatorLock; pending: number; running: number }
   | { lock: undefined; pending: number; running: number } {
   return underChoosingLock(() => {
-    const running = countRunning();
-
     if (process.platform !== "darwin") {
+      const running = countRunning();
+
       return running < MAX_EMULATORS
         ? { lock: NOOP_LOCK, pending: 0, running }
         : { lock: undefined, pending: 0, running };
@@ -80,10 +94,11 @@ function tryClaimBootSlotOnce({
       }
     }
 
-    if (claimedDescriptor !== undefined && running + pending < MAX_EMULATORS) {
-      const descriptor = claimedDescriptor;
+    // Counted after the slots: a boot frees its slot once `adb` lists its emulator, so it's never in neither.
+    const running = countRunning();
 
-      return { lock: { release: () => closeSync(descriptor) }, pending, running };
+    if (claimedDescriptor !== undefined && running + pending < MAX_EMULATORS) {
+      return { lock: bootSlotLock(claimedDescriptor), pending, running };
     }
 
     if (claimedDescriptor !== undefined) {

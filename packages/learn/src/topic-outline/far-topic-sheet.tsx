@@ -78,6 +78,7 @@ function FarTopicBody({
   chapterHref: (chapterId: string) => string;
   outline: ReturnType<typeof useTopicOutline>;
 }) {
+  const t = useExtracted();
   const routes = useLearnRoutes();
   const { chapters, isPending, request, retry, shown } = outline;
   const limit = useLiveLimit(outline.limit);
@@ -85,7 +86,9 @@ function FarTopicBody({
   const copy = useStateCopy(shown);
 
   if (shown === "loading") {
-    return <Spinner className="text-muted-foreground mx-auto my-6 size-5" />;
+    return (
+      <Spinner aria-label={t("Loading")} className="text-muted-foreground mx-auto my-6 size-5" />
+    );
   }
 
   if (shown === "ready" && chapters.length > 0) {

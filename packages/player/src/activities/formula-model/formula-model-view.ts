@@ -19,19 +19,12 @@ type Fields = Content["fields"];
 type Variable = Fields["variables"][number];
 export type Output = Fields["outputs"][number];
 
-export function modelOutputFormat({
-  charted,
-  content,
-  places,
-}: {
-  charted: Output;
-  content: Content;
-  places: number | null;
-}) {
+export function modelOutputFormat({ charted, content }: { charted: Output; content: Content }) {
   const { check } = content;
+  const display = getActivityRoundedAnswer(content);
 
   return {
-    maximumFractionDigits: places ?? undefined,
+    maximumFractionDigits: display?.places ?? undefined,
     unit: charted.unit ?? (check.kind === "numeric" ? check.unit : undefined),
   };
 }

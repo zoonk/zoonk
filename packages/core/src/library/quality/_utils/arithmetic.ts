@@ -13,6 +13,8 @@ const LEADING_PUNCTUATION = /^[\s.,]*/u;
 const LEADING_NUMBER = /^\s*(?<number>-?\d[\d.,]*\d|-?\d)(?=(?<after>.?))/u;
 const NUMBER_TOKEN = /\d[\d.,]*\d|\d/gu;
 const BINARY_OPERATION = /[\d)]\s*[+\-*/^]\s*[\d(-]/u;
+/** The left side was something this can't read, as in "2x + 3 - 3". "-3 + 5" starts with a number. */
+const CONTINUES_UNREAD = /^(?:[*/^]|[+-]\s)/u;
 const ATTACHED_BEFORE = /[\p{L}^_\\%]/u;
 const ATTACHED_AFTER = /[\p{L}\d%^*/]/u;
 
@@ -66,7 +68,11 @@ function getLeftExpression(segment: string): string | null {
   const expression = run.slice(leading).trim();
   const before = segment[segment.length - run.length + leading - 1] ?? "";
 
-  if (!BINARY_OPERATION.test(expression) || ATTACHED_BEFORE.test(before)) {
+  if (
+    !BINARY_OPERATION.test(expression) ||
+    ATTACHED_BEFORE.test(before) ||
+    CONTINUES_UNREAD.test(expression)
+  ) {
     return null;
   }
 

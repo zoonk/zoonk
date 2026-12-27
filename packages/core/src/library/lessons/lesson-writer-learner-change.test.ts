@@ -26,10 +26,9 @@ import {
 const WRITERS = ["holdback", "publish", "version"] as const;
 type Writer = (typeof WRITERS)[number];
 
-function screen(invalidSource = false): LessonScreenToSave {
+function screen(invalid = false): LessonScreenToSave {
   return {
-    citation: invalidSource ? { page: 1, sourceId: crypto.randomUUID() } : null,
-    content: { text: "One whole is two halves.", title: "Halves" },
+    content: { text: invalid ? "\0" : "One whole is two halves.", title: "Halves" },
     kind: "explanation",
     mathItem: null,
     provenance: { ...generatedProvenance({ generatedAt: new Date() }), sources: [] },
@@ -199,7 +198,7 @@ describe("lesson writer plan marks", () => {
   it.each(WRITERS)("%s rolls back admission when the real domain write fails", async (writer) => {
     const context = await fixture(writer);
 
-    /** A missing source violates the step FK; NUL is invalid in PostgreSQL JSONB held-back drafts. */
+    /** NUL is invalid in PostgreSQL JSONB. */
     await expect(write({ ...context, invalid: true, writer })).rejects.toThrow();
 
     await unchanged(context);

@@ -10,10 +10,10 @@ import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { setupPlayableLesson } from "./_test-utils/playable-lesson-setup";
 import { getLessonVisit } from "./get-lesson-progress";
-import { getLibraryLessonOutline, getPlayableLibraryLesson } from "./get-playable-library-lesson";
+import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 
 describe("lesson render reads", () => {
-  it.each(["playable", "outline", "progress", "generation"] as const)(
+  it.each(["playable", "progress", "generation"] as const)(
     "reads %s without writing",
     async (name) => {
       const { plan, skills } = await signedInCourseGoal();
@@ -28,7 +28,6 @@ describe("lesson render reads", () => {
 
       const readers = {
         generation: () => getLessonGenerationState(lesson.id),
-        outline: () => getLibraryLessonOutline(input),
         playable: () => getPlayableLibraryLesson(input),
         progress: () => getLessonVisit(input),
       };
@@ -39,7 +38,6 @@ describe("lesson render reads", () => {
 
       const expected = {
         generation: { status: "ready" },
-        outline: expect.objectContaining({ id: lesson.id }),
         playable: expect.objectContaining({ status: "ready" }),
         progress: { resume: [], saved: false },
       };

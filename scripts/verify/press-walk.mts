@@ -47,6 +47,13 @@ type Pending = { after: Picture | null; number: number; press: Press | null };
 
 const PICTURE_DIGITS = 2;
 
+/** Only the overlap's marks: a press's moved boxes stay marked for its picture before. */
+function clearOverlaps() {
+  for (const element of document.querySelectorAll<HTMLElement>("[data-zoonk-overlap]")) {
+    delete element.dataset.zoonkOverlap;
+  }
+}
+
 /**
  * Judges the walk's presses on one page: each press against the screen before it, its undo
  * against the same screen, and every state it sees for text over text. A press inside what another
@@ -114,12 +121,7 @@ export function pressWalk(
 
     const shown = await picture(pictured, "overlap", targetId);
 
-    // Only the overlap's marks: a press's moved boxes stay marked for its picture before.
-    await page.evaluate(() => {
-      for (const element of document.querySelectorAll<HTMLElement>("[data-zoonk-overlap]")) {
-        delete element.dataset.zoonkOverlap;
-      }
-    });
+    await page.evaluate(clearOverlaps);
 
     const faults = overlapFindings(found, state);
     findings.push(...faults);
@@ -235,5 +237,6 @@ export function pressWalk(
         await reload();
       }
     },
+    waiting: () => pending.length,
   };
 }

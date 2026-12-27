@@ -7,6 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockAccountSession, mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
+import { setMessageLanguage } from "../users/set-message-language";
 import { claimStudyReminderOffer } from "./claim-study-reminder-offer";
 import { signStudyReminderUnsubscribeToken, turnOffStudyReminderEmail } from "./email-unsubscribe";
 import { getStudyReminder, getStudyReminderForAdmin } from "./get-study-reminder";
@@ -156,6 +157,21 @@ describe("study reminder settings", () => {
       reminder: { email: { address: null, on: false }, push: { on: true } },
       status: "updated",
     });
+  });
+
+  it("keeps the language the learner switched to when a device in another language saves", async () => {
+    const user = await accountLearner();
+    const device = phone();
+    await selectStudyReminderPhone(device);
+    await updateStudyReminder({ locale: "en", pushOn: true });
+    await setMessageLanguage({ locale: "pt" });
+
+    await selectStudyReminderPhone({ ...device, token: `token-${randomUUID()}` });
+    await updateStudyReminder({ locale: "en", time: "08:15" });
+
+    await expect(
+      db.query.studyReminders.findFirst({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ locale: "pt", pushOn: true, time: "08:15" });
   });
 
   it("goes quiet after 7 days without study, and studying wakes it", async () => {

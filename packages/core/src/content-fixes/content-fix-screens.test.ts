@@ -10,6 +10,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { asStoredJson } from "../_utils/stored-json";
+import { COMPANY_WRITER } from "../library/courses/whole-course";
 import { toStoredItem } from "../library/items/item-content";
 import { toScreenQuestion } from "../library/lessons/_utils/screen-question-item";
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
@@ -313,7 +314,12 @@ async function numericScreen() {
 describe("numeric screens", () => {
   it("fixes a screen's numbers with its practice question in one fix", async () => {
     const { item, lesson, step } = await numericScreen();
-    await answerExplanationFixture({ itemId: item.id });
+
+    const [, companys] = await Promise.all([
+      answerExplanationFixture({ itemId: item.id }),
+      answerExplanationFixture({ itemId: item.id, model: COMPANY_WRITER }),
+    ]);
+
     await signInProposer();
 
     const original = mathScreen();
@@ -362,6 +368,10 @@ describe("numeric screens", () => {
     await expect(
       db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
     ).resolves.toMatchObject({ content: fixed.item, retiredAt: null });
+
+    await expect(
+      db.query.answerExplanations.findMany({ columns: { id: true }, where: { itemId: item.id } }),
+    ).resolves.toStrictEqual([{ id: companys.id }]);
   });
 
   it("refuses the screen or its question changed alone, showing the screen the question draws", async () => {

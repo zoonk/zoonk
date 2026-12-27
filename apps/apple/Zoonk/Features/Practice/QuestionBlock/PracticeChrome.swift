@@ -73,7 +73,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   var body: some View {
     // A top bar around nothing takes the page's free height, so a screen without segments gets none.
     if let segments, !segments.isEmpty {
-      layout.taskProgressBar(PracticeSegments(segments: segments, index: index))
+      layout.taskProgressBar(segmentsBar(segments))
     } else {
       layout
     }
@@ -117,21 +117,8 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
-  @ViewBuilder private var actionsBar: some View {
-    if !actionsHidden {
-      VStack(spacing: 10) {
-        actions()
-      }
-    }
-  }
-}
-
-/// Where a run of questions is, over the one in view.
-struct PracticeSegments: View {
-  let segments: [TaskSegment]
-  let index: Int
-
-  var body: some View {
+  @ViewBuilder
+  private func segmentsBar(_ segments: [TaskSegment]) -> some View {
     let current = min(index + 1, segments.count)
     let label = questionProgressLabel(current, of: segments.count)
 
@@ -145,6 +132,14 @@ struct PracticeSegments: View {
       .accessibilityLabel(label)
     } else {
       TaskSegments(segments: segments, label: label)
+    }
+  }
+
+  @ViewBuilder private var actionsBar: some View {
+    if !actionsHidden {
+      VStack(spacing: 10) {
+        actions()
+      }
     }
   }
 }
@@ -216,6 +211,22 @@ extension PracticeTaskLayout where Response == EmptyView {
   }
 }
 
+/// A story's screen, in the middle of the room as main's stage unless it `startsAtTop`. On an open
+/// book its object takes the page before the hinge, its words and its way on the page after it.
+extension PracticeTaskLayout {
+  init<Screen: View>(
+    note: BarNote? = nil, startsAtTop: Bool = false,
+    @ViewBuilder stage: @escaping () -> Screen,
+    @ViewBuilder actions: @escaping () -> Actions
+  ) where Stimulus == StagePageContent<Screen>, Response == StagePageContent<Screen> {
+    self.init(
+      kind: .result, segments: nil, index: 0, note: note,
+      stimulus: { StagePageContent(page: .object, content: stage) },
+      response: { StagePageContent(page: .words, content: stage) }, actions: actions)
+    centersContent = !startsAtTop
+  }
+}
+
 /// Switching between a spread and one column recreates the pages, so the answer lives above the
 /// spread.
 struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: View>: View {
@@ -240,12 +251,16 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
 
   var body: some View {
     PaneSplit(isSpread: isSpread, atHingeOnly: atHingeOnly, reading: reading) {
-      ScrollingPage(readableWidth: readableWidth, spacing: spacing, content: stimulus)
-        .pageHeader(header)
+      ScrollingPage(
+        readableWidth: readableWidth, spacing: spacing, centersContent: centersContent,
+        content: stimulus
+      )
+      .pageHeader(header)
     } secondary: {
       QuestionColumn(
-        readableWidth: readableWidth, spacing: spacing, note: note, band: band,
-        usesPracticeBar: usesPracticeBar, header: { EmptyView() }, content: response,
+        readableWidth: readableWidth, spacing: spacing, centersContent: centersContent,
+        centersOnPage: true, note: note, band: band, usesPracticeBar: usesPracticeBar,
+        header: { EmptyView() }, content: response,
         actions: actions)
     } single: {
       QuestionColumn(
@@ -272,6 +287,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   let spacing: CGFloat
   var fillsHeight = false
   var centersContent = false
+  var centersOnPage = false
   var note: BarNote?
   var band: BarBand?
   var usesPracticeBar = false
@@ -282,7 +298,8 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   var body: some View {
     ScrollingPage(
       readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight && !isWide,
-      centersContent: centersContent, content: content
+      centersContent: centersContent, centersOnPage: centersContent && centersOnPage,
+      content: content
     )
     .pageHeader(header)
     .barNote(note, inBar: usesPracticeBar && band != nil, hairline: hasMoreBelow) {
@@ -346,10 +363,13 @@ private struct ScrollingPage<Content: View>: View {
   let spacing: CGFloat
   var fillsHeight = false
   var centersContent = false
+  var centersOnPage = false
   @ViewBuilder let content: () -> Content
 
   var body: some View {
-    FillingScrollView(fillsHeight: fillsHeight, centersContent: centersContent) {
+    FillingScrollView(
+      fillsHeight: fillsHeight, centersContent: centersContent, centersOnPage: centersOnPage
+    ) {
       VStack(alignment: .leading, spacing: passageBeside ? 8 : spacing) {
         content()
       }

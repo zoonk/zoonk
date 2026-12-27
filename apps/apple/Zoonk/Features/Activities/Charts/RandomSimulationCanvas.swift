@@ -205,28 +205,18 @@ private struct ChanceSimulationView: View {
       table: "ActivitiesCharts")
   }
 
-  /// Each bar almost touches the next, so they read as one shape.
-  private func histogramBar(at outcome: Double, count: Int) -> some ChartContent {
-    let from = PlottableValue.value(Text(verbatim: "from"), outcome - 0.41)
-    let to = PlottableValue.value(Text(verbatim: "to"), outcome + 0.41)
-    let floor = PlottableValue.value(Text(verbatim: "floor"), 0)
-    let top = PlottableValue.value(Text(verbatim: "count"), count)
-    return RectangleMark(xStart: from, xEnd: to, yStart: floor, yEnd: top)
-      .cornerRadius(3)
-  }
-
   private func histogram(all: [Int], shown: [Int]) -> some View {
     let allCounts = ChanceModel.outcomeCounts(all)
     let first = allCounts.first?.outcome ?? 0
     let last = allCounts.last?.outcome ?? 1
-    let isBinary = last - first == 1
+    let isYesNo = ChanceModel.isSingleTry(fields.model)
     let peak = max(allCounts.map(\.count).max() ?? 1, 1)
     let bars = ChanceModel.outcomeCounts(shown).filter { $0.count > 0 }
     let hitTicks = allCounts.map(\.outcome).filter { ChanceModel.isHit(fields.model, $0) }
     let ticks = Array(Set([first, last] + (hitTicks.count == 1 ? hitTicks : []))).sorted()
 
     return Chart(bars, id: \.outcome) { bar in
-      histogramBar(at: Double(bar.outcome), count: bar.count)
+      BarMark(x: .value(verbatim: "outcome", bar.outcome), y: .value(verbatim: "count", bar.count))
         .foregroundStyle(
           ChanceModel.isHit(fields.model, bar.outcome)
             ? Color.vizHighlight : Color.mutedForeground.opacity(0.4)
@@ -239,7 +229,7 @@ private struct ChanceSimulationView: View {
       AxisMarks(preset: .aligned, position: .bottom, values: ticks) { value in
         if let outcome = value.as(Int.self) {
           ChartsAxis.bottomLabel(value: Double(outcome)) {
-            if isBinary {
+            if isYesNo {
               ChanceModel.isHit(fields.model, outcome)
                 ? Text(
                   "Yes", tableName: "ActivitiesCharts", comment: "[chart-label] A run that hit")

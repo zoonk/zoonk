@@ -16,7 +16,7 @@ function stateOf({
   readAt?: Date | null;
   savedAt?: Date;
 }) {
-  const site = { jobsHash: hash, jobsReadAt: readAt, updatedAt: savedAt };
+  const site = { jobsHash: hash, jobsReadAt: readAt, jobsSavedAt: savedAt };
   return toJobsPageState({ hasJobs, now, site });
 }
 

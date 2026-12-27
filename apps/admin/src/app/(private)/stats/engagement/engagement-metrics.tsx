@@ -91,9 +91,9 @@ async function ActiveLearnerAnalysis({
       description={
         finishers
           ? "Learners who completed at least one lesson."
-          : `Learners who finished an activity, answered a question or logged study time. ${currentValue.repeat.toLocaleString()} studied on at least two different days.`
+          : `Learners who finished an activity, answered a question or logged study time. ${currentValue.repeat.toLocaleString("en")} studied on at least two different days.`
       }
-      value={currentValue[metric].toLocaleString()}
+      value={currentValue[metric].toLocaleString("en")}
     >
       <AdminMetricTrendChart
         dataPoints={dataPoints}

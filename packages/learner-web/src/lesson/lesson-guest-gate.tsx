@@ -98,7 +98,7 @@ export function LessonGuestGate({
           className="text-muted-foreground flex items-center gap-2 text-sm"
           role="status"
         >
-          <Spinner />
+          <Spinner aria-hidden="true" />
           {t("Opening your lesson")}
         </p>
       )}

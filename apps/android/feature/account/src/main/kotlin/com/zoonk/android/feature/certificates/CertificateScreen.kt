@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
@@ -46,7 +47,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.catalog.courseLevelName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -97,6 +97,7 @@ fun CertificateScreen(
 ) {
     val resource = app.certificates.certificates
     val state by resource.collectShown()
+    val fresh by resource.freshState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val wanted = normalizeCertificateCode(code)
     val certificate = state.value?.find { it.code == wanted }
@@ -136,11 +137,12 @@ fun CertificateScreen(
                     Certificate(app, certificate, actions)
                 }
 
-                state is LoadState.Failed -> {
+                state is LoadState.Failed || fresh is LoadState.Failed -> {
                     LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
                 }
 
-                state is LoadState.Loaded || state == LoadState.Empty -> {
+                // A list read before the certificate was earned lacks it, so only a fresh one says it isn't there.
+                fresh is LoadState.Loaded -> {
                     CertificateNotFound(onGoHome = { navigator.showRoot(AppTab.Today) })
                 }
 
@@ -455,7 +457,7 @@ private fun certificateFacts(certificate: OwnedCertificate): List<CertificateFac
     fun number(value: Long) = formatNumber(value.toDouble(), locale)
 
     return listOfNotNull(
-        certificate.courseLevel?.let { courseLevelName(it.value) }?.let {
+        certificate.naming.levelWord()?.let {
             CertificateFact(stringResource(R.string.certificates_detail_level), it, mono = false)
         },
         CertificateFact(

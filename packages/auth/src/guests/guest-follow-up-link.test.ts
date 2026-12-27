@@ -194,22 +194,25 @@ describe("guest follow-up linking", () => {
     ).resolves.toMatchObject({ input: { skillId, userId } });
   });
 
-  it("starts the account's owed work once the link commits", async () => {
-    const { guestUserId, userId } = await learners();
+  it.each(["writeLesson", "settleTestOutPlans"] as const)(
+    "starts the account's owed %s once the link commits",
+    async (kind) => {
+      const { guestUserId, userId } = await learners();
 
-    const starter = vi.fn(async (_userId: string) => {
-      await expect(
-        db.query.users.findFirst({ where: { id: guestUserId } }),
-      ).resolves.toBeUndefined();
-    });
+      const starter = vi.fn(async (_userId: string) => {
+        await expect(
+          db.query.users.findFirst({ where: { id: guestUserId } }),
+        ).resolves.toBeUndefined();
+      });
 
-    registerOwedWorkStarter(starter);
-    await owe({ kind: "writeLesson", userId: guestUserId });
+      registerOwedWorkStarter(starter);
+      await owe({ kind, userId: guestUserId });
 
-    await linkGuestAccount({ account: { id: userId }, guestUserId });
+      await linkGuestAccount({ account: { id: userId }, guestUserId });
 
-    expect(starter).toHaveBeenCalledExactlyOnceWith(userId);
-  });
+      expect(starter).toHaveBeenCalledExactlyOnceWith(userId);
+    },
+  );
 
   it.each(["no", "only failed"] as const)(
     "starts nothing when the guest owed %s work",

@@ -58,6 +58,7 @@ import { mockHookConflict } from "../../../mocks/workflow";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
 import * as noticeReconcile from "../freshness/reconcile-exam-notice";
 import { goalContentWorkflow } from "../goals/goal-content-workflow";
+import { goalAwaitingCountry } from "./_test-utils/goal-awaiting-country";
 import { researchWorkflow } from "./research-workflow";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { recordNoticeFormatsStep } from "./steps/notice-formats-step";
@@ -334,14 +335,7 @@ describe(researchWorkflow, () => {
   });
 
   it("waits for the learner's exam country and uses it to research the notice", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({
-      details: { answered: [], countryDependent: true, examName: "Civil service exam" },
-      kind: "exam",
-      planRevealedAt: null,
-      userId: user.id,
-    });
+    const goal = await goalAwaitingCountry();
 
     await replayTcdfResearch();
 
@@ -1248,6 +1242,42 @@ describe(researchWorkflow, () => {
     await expect(
       db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ examBlueprintId: blueprint.id });
+  });
+
+  it("links the notice the run it joined stored, though that run couldn't link its own learner's goal", async () => {
+    const { goal } = await examGoal();
+    const { plan } = await replayTcdfResearch();
+    const identityKey = sharedExamKey(plan);
+    otherRun("completed");
+
+    const storeWithoutLinking = async () => {
+      await examBlueprintFixture({
+        examDate: new Date(Date.now() + 30 * 86_400_000),
+        identityKey,
+        language: "pt",
+        name: plan.name,
+        role: plan.role,
+      });
+
+      return { reason: "noOfficialSource", status: "needsUpload" };
+    };
+
+    mockHookConflict(
+      {
+        get returnValue() {
+          return storeWithoutLinking();
+        },
+        runId: "other-learner",
+      },
+      { tokens: /^research:/u },
+    );
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
+    expect(findOfficialSources).not.toHaveBeenCalled();
+
+    await expect(
+      db.query.examBlueprints.findFirst({ where: { goals: { id: goal.id } } }).then(foundRow),
+    ).resolves.toMatchObject({ identityKey });
   });
 
   it("researches the exam itself when the run it joined fails, instead of failing with it", async () => {

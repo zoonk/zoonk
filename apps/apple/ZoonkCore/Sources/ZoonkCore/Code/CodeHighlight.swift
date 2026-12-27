@@ -13,15 +13,9 @@ public enum CodeHighlight {
     case builtin, comment, keyword, number, plain, string
   }
 
-  /// The part of a line a practice has the learner fill.
-  public enum Gap: Equatable, Sendable {
-    case filled, open, wrong
-  }
-
   public struct Token: Equatable, Sendable {
     public let kind: Kind
     public var text: String
-    public var gap: Gap?
 
     public init(kind: Kind, text: String) {
       self.kind = kind

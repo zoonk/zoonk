@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
   type LessonLimit,
@@ -57,7 +58,7 @@ function UnderTitle({ children, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-const LINE_CLASS = "text-muted-foreground text-base leading-6 lg:text-xl";
+const LINE_CLASS = "text-muted-foreground text-base leading-6 text-balance lg:text-xl";
 
 function StopFacts({ facts }: Pick<NextStopView, "facts">) {
   return (
@@ -131,10 +132,10 @@ export function StopWords({
   written,
 }: {
   children: React.ReactNode;
-  extra: React.ReactNode;
+  extra?: React.ReactNode;
   failed: boolean;
   isReady: boolean;
-  stop: NextStopView;
+  stop: Pick<NextStopView, "about" | "facts" | "kind" | "lessonId" | "line" | "title">;
   written: boolean;
 }) {
   const t = useExtracted();
@@ -150,17 +151,16 @@ export function StopWords({
 
         {(isReady || stop.kind === "mock") && <StopFacts facts={stop.facts} />}
 
-        {failed && (
-          <p className={LINE_CLASS} role="status">
-            {stop.lessonId
-              ? t("We couldn’t get this lesson ready")
-              : t("We couldn’t get this ready")}
-          </p>
-        )}
-
         {isReady && stop.about}
         {isReady && extra}
-        <StatusRegion className="sr-only">
+        <StatusRegion className={failed ? undefined : "sr-only"}>
+          {failed && (
+            <p className={cn(LINE_CLASS, "text-center")}>
+              {stop.lessonId
+                ? t("We couldn’t get this lesson ready")
+                : t("We couldn’t get this ready")}
+            </p>
+          )}
           {written && (stop.lessonId ? t("Your lesson is ready.") : t("Ready to start."))}
         </StatusRegion>
         {children}

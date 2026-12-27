@@ -1,7 +1,8 @@
 import "server-only";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { db, sql } from "@zoonk/db";
+import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
+import { db, matching, sql } from "@zoonk/db";
 
 export async function countSubscribersByPlan() {
   "use cache: private";
@@ -19,7 +20,9 @@ export async function countSubscribersByPlan() {
         ) AS subscription_rank
       FROM subscriptions
       JOIN users ON users.id = subscriptions.reference_id
-      WHERE ${registeredAnalyticsUserSql} AND subscriptions.status = 'active'
+      WHERE ${registeredAnalyticsUserSql}
+        AND subscriptions.status = 'active'
+        AND ${matching.subscriptions(getActiveSubscriptionFilter(new Date()))}
     )
     SELECT plan, COUNT(*) AS count
     FROM current_subscriptions

@@ -6,17 +6,18 @@ import { endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
 import { listPlanOutlineNeeds } from "@zoonk/core/lookahead/plan-outline-needs";
 import {
   type PlanGenerationManifest,
+  type PlanOpening,
   createPlanGenerationManifest,
   readPlanFirstLessonSkill,
-  readPlanOpeningToken,
+  readPlanOpening,
 } from "@zoonk/core/lookahead/speculative-lessons";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 
-export async function readPlanOpeningTokenStep(goalId: string): Promise<string | null> {
+export async function readPlanOpeningStep(goalId: string): Promise<PlanOpening> {
   "use step";
 
-  return readPlanOpeningToken(goalId);
+  return readPlanOpening(goalId);
 }
 
 export async function readGoalLearnerStep(goalId: string): Promise<GoalLearner | null> {

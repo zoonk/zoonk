@@ -2,7 +2,7 @@ import { getTestCaseLanguage } from "@/lib/case-languages";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { findVerbFormProblems } from "@/lib/verb-form";
-import { includesAny } from "@/lib/words";
+import { includesAny, usesAny } from "@/lib/words";
 import {
   type TopicSkillName,
   type TopicSkillNamesInput,
@@ -45,7 +45,7 @@ function listProblems({
 
   return {
     leaks: expected.personal
-      .filter((detail) => includesAny(text, [detail]))
+      .filter((detail) => usesAny(text, [detail]))
       .map((detail) => `"${detail}" leaked into "${skill.name}"`),
     misses: [
       ...copied,

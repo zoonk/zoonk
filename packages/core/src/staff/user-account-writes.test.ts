@@ -20,6 +20,12 @@ function sessionFor(userId: string) {
     .then(foundRow);
 }
 
+async function givePlus(userId: string) {
+  const { key } = await signInStaffWithPasskey();
+
+  return withApproval(key, (approval) => changePlanForAdmin({ approval, plan: "plus", userId }));
+}
+
 describe("account writes in Admin", () => {
   it("changes nothing until staff approve the write with their passkey", async () => {
     const learner = await userFixture();
@@ -153,5 +159,35 @@ describe("account writes in Admin", () => {
     await expect(
       db.query.subscriptions.findFirst({ where: { referenceId: learner.id } }).then(foundRow),
     ).resolves.toMatchObject({ provider: "stripe", status: "active" });
+  });
+
+  it("gives Plus to someone whose Apple period ended before its notice reached us", async () => {
+    const learner = await userFixture();
+
+    await subscriptionFixture({
+      periodEnd: new Date(Date.now() - 60_000),
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: learner.id,
+      userId: learner.id,
+    });
+
+    await expect(givePlus(learner.id)).resolves.toStrictEqual({ status: "done" });
+
+    await expect(
+      db.query.subscriptions.findFirst({ where: { provider: "zoonk", referenceId: learner.id } }),
+    ).resolves.toMatchObject({ plan: "plus", status: "active" });
+  });
+
+  it("gives no second Plus while Stripe may still charge a failed renewal", async () => {
+    const learner = await userFixture();
+
+    await subscriptionFixture({ provider: "stripe", referenceId: learner.id, status: "past_due" });
+
+    await expect(givePlus(learner.id)).resolves.toStrictEqual({ status: "storeManaged" });
+
+    await expect(
+      db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, learner.id)),
+    ).resolves.toBe(1);
   });
 });

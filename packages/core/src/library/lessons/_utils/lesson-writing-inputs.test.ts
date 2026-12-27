@@ -74,7 +74,6 @@ describe(loadLessonWritingInputs, () => {
     const written = writtenTemperatureLesson();
 
     const screens = toScreensToSave({
-      citations: [],
       inputs: state.inputs,
       screens: written.screens.map((screen) =>
         toStepContent(drawnScreen(screen), { allowImage: false, language: "en" }),

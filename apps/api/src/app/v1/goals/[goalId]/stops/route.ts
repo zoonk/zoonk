@@ -2,26 +2,30 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { signUpRequiredError } from "@/lib/lesson-player-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
-import { readBody, readPathParams } from "@/lib/request-input";
+import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
 import { respondWithStopWriting } from "@/lib/stop-writing";
 import { studySessionError } from "@/lib/study-session-errors";
-import { startStop } from "@zoonk/core/stops/start-stop";
-import { startStopBodySchema } from "@zoonk/core/stops/stop-action-contract";
+import { openStop, startStop } from "@zoonk/core/stops/start-stop";
+import { startStopBodySchema, startStopQuerySchema } from "@zoonk/core/stops/stop-action-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function startGoalStop(
   request: NextRequest,
   context: RouteContext<"/v1/goals/[goalId]/stops">,
 ) {
+  const { view } = readQueryParams(request, startStopQuerySchema);
+
   const [body, { goalId }] = await Promise.all([
     readBody(request, startStopBodySchema),
     readPathParams(context, goalPathParamsSchema),
   ]);
 
-  const result = await startStop({ ...body, goalId });
+  const input = { ...body, goalId };
+  const result = await (view === "opening" ? openStop(input) : startStop(input));
 
   switch (result.status) {
     case "started":
+    case "opened":
     case "changed":
       return NextResponse.json(result);
     case "writingNeeded":

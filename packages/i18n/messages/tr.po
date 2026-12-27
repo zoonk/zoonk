@@ -109,6 +109,11 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "Daha fazla kurs yüklüyoruz"
 
+#. A rhythm's tempo in beats per minute
+msgctxt "0lDYRB"
+msgid "{arg1} bpm"
+msgstr "Dakikada {arg1} vuruş"
+
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "Belirtildi: {arg1}"
@@ -340,6 +345,10 @@ msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "{arg1}. adım, koyduğun yerde: {arg2}"
 
+msgctxt "55T1tE"
+msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
+msgstr "Hoparlör ve kulaklıklardan ses biraz gecikmeli gelebilir. Vuruşlarının zamanlamasını ayarlamak için {arg1} tık sesinin her birinde dokun."
+
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
@@ -394,6 +403,11 @@ msgstr "Tamamlandı"
 msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "Hâlâ kararsız mısın? {arg1}."
+
+#. Over the full view of a certificate whose picture didn't load
+msgctxt "5coPPK"
+msgid "This certificate didn’t load."
+msgstr "Bu sertifika yüklenmedi."
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -864,6 +878,7 @@ msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "Londra'da yaşamak için İngilizce konuşmak"
 
+#. The list's next page didn't load
 msgctxt "Dlievc"
 msgid "That didn’t load. Try again."
 msgstr "Yüklenemedi. Tekrar dene."
@@ -2154,6 +2169,7 @@ msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "Resmi ilanda yok"
 
+#. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
 #. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
 #. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
@@ -2849,6 +2865,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Bu kullanıcı adı zaten kullanılıyor."
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
@@ -3123,11 +3143,6 @@ msgstr "İlk seçimin: {arg1}"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Mevcut"
-
-#. A rhythm's tempo in beats per minute
-msgctxt "te9lru"
-msgid "{arg1} beats a minute"
-msgstr "Dakikada {arg1} vuruş"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
@@ -3487,6 +3502,10 @@ msgstr "{count, plural, one {# konu} other {# konu}}"
 msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "Sohbeti bitirelim mi?"
+
+msgctxt "y4s2GS"
+msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
+msgstr "{count, plural, one {Hoparlör ve kulaklıklarda ses biraz gecikebilir. Dokunuşlarının zamanını doğru ölçebilmemiz için # tık sesine eşlik ederek dokun.} other {Hoparlör ve kulaklıklarda ses biraz gecikebilir. Dokunuşlarının zamanını doğru ölçebilmemiz için # tık sesine eşlik ederek dokun.}}"
 
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"

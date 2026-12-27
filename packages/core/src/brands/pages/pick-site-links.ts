@@ -5,7 +5,7 @@ import { isSamePage, toHost, toPath } from "../../library/products/site-addresse
 const ELSEWHERE =
   /(?:^|[/_.-])(?:account|auth|blog|career|careers|cart|changelog|checkout|contact|cookie|cookies|downloads?|events?|imprint|impressum|investors?|jobs?|legal|login|log-in|news|newsroom|podcast|press|privacy|register|search|security|sign-?in|sign-?up|status|support|terms|wp-admin|wp-login)(?:$|[/_.-])/iu;
 
-const FILE = /\.(?!html?$|php$|aspx?$)[a-z\d]{2,5}$/iu;
+const FILE = /\.(?!html?$|php$|aspx?$|\d+$)[a-z\d]{2,5}$/iu;
 const MAX_DEPTH = 3;
 
 function readDepth(url: string): number {

@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { exploreActivitySchema } from "./explore-activity-schema";
-import { withCasesInWords } from "./guide/case-in-words";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
 import { boardTemplate } from "./templates/board";
-import { categorizeTemplate } from "./templates/categorize";
 import { combinationGridTemplate } from "./templates/combination-grid";
-import { codeRunnerTemplate, codeTracerTemplate } from "./templates/computing";
+import {
+  codeRunnerTemplate,
+  codeTracerTemplate,
+  sqlPlaygroundTemplate,
+} from "./templates/computing";
 import { fillTableTemplate, visibleTable } from "./templates/fill-table";
 import { formulaModelTemplate } from "./templates/formula-model";
 import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry";
@@ -37,6 +39,7 @@ import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/p
 import { randomSimulationTemplate } from "./templates/random-simulation";
 import {
   argumentBuilderTemplate,
+  categorizeTemplate,
   findErrorTemplate,
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
@@ -47,7 +50,6 @@ import { sheetTemplate } from "./templates/sheet";
 import { shortWritingTemplate } from "./templates/short-writing";
 import { sketchTemplate } from "./templates/sketch";
 import { speakTemplate } from "./templates/speak";
-import { sqlPlaygroundTemplate } from "./templates/sql-playground";
 
 export const activityTemplates = [
   formulaModelTemplate,
@@ -195,7 +197,6 @@ export function showAssignment(
 
   if (content.template === "categorize") {
     const { fields } = content;
-    const { items } = withCasesInWords(content, language).fields;
 
     return {
       ...content,
@@ -203,7 +204,7 @@ export function showAssignment(
       fields: {
         ...fields,
         groups: fields.groups.map(({ id, label }) => ({ id, label, rule: " " })),
-        items: items.map(({ id, text }) => ({ groupId: " ", id, text, why: " " })),
+        items: fields.items.map(({ id, text }) => ({ groupId: " ", id, text, why: " " })),
       },
     };
   }

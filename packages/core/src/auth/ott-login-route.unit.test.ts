@@ -1,8 +1,8 @@
 import { API_URL } from "@zoonk/utils/url";
 import { USAGE_DATA_COOKIE } from "@zoonk/utils/usage-data";
 import { describe, expect, it, vi } from "vitest";
-import { getUsageDataSharing, startOneTimeTokenLogin } from "./ott-login-route";
-import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "./ott-state";
+import { getLoginReturnPath, getUsageDataSharing, startOneTimeTokenLogin } from "./ott-login-route";
+import { getLoginStateCookieName } from "./ott-state";
 import type * as NextServer from "next/server";
 
 const { NextRequest } = await vi.importActual<typeof NextServer>("next/server");
@@ -26,6 +26,16 @@ function getUsageDataParam(headers: Record<string, string>): string | null {
   });
 
   return getAuthUrl(response).searchParams.get("usageData");
+}
+
+function returnFrom({ login = "/login", page }: { login?: string; page?: string }) {
+  const headers = page ? { referer: new URL(page, "https://zoonk.com").href } : undefined;
+
+  return getLoginReturnPath(
+    new NextRequest(new URL(login, "https://zoonk.com"), {
+      headers: { host: "zoonk.com", ...headers },
+    }),
+  );
 }
 
 describe(startOneTimeTokenLogin, () => {
@@ -53,7 +63,7 @@ describe(startOneTimeTokenLogin, () => {
 
     expect(callbackUrl.searchParams.get("next")).toBe("/pt/today");
     expect(state).toMatch(/^[\da-f]{64}$/u);
-    expect(cookie).toContain(`${ONE_TIME_TOKEN_LOGIN_STATE_COOKIE}=${state};`);
+    expect(cookie).toContain(`${getLoginStateCookieName(state ?? "")}=${state};`);
     expect(cookie).toContain("Path=/;");
     expect(cookie).toContain("HttpOnly");
     expect(cookie).not.toContain("Secure");
@@ -110,5 +120,35 @@ describe(startOneTimeTokenLogin, () => {
     expect(response.status).toBe(204);
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe(getLoginReturnPath, () => {
+  it.each([
+    "/features/mind-maps",
+    "/pt/m/abc",
+    "/map/photosynthesis?view=text",
+    "/ask/1",
+    "/pricing",
+  ])("brings whoever signs up on %s back to it", (page) => {
+    expect(returnFrom({ page })).toBe(page);
+  });
+
+  it("comes back to the page its link names over the one it was on", () => {
+    expect(returnFrom({ login: "/login?next=%2Ftoday", page: "/pricing" })).toBe("/today");
+  });
+
+  it.each([
+    "/login",
+    "/pt/login",
+    "/auth/callback?ott=1",
+    "/api/site-login",
+    "https://evil.example/map/x",
+  ])("never comes back to %s", (page) => {
+    expect(returnFrom({ page })).toBeNull();
+  });
+
+  it("names no page when the browser sends none", () => {
+    expect(returnFrom({})).toBeNull();
   });
 });

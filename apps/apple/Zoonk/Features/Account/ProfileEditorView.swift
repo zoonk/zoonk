@@ -160,11 +160,7 @@ struct ProfileEditorView: View {
           }
         }
 
-        if !isRequiredSetup, let failure = saving.outcome?.failure {
-          Section {
-            AccountFailureMessage(failure: failure)
-          }
-        } else if isSaved {
+        if isSaved {
           Section {
             Label {
               Text(Self.savedLine)
@@ -177,7 +173,7 @@ struct ProfileEditorView: View {
         }
       }
     }
-    .bottomBar {
+    .bottomBar(note: failureNote) {
       if !isRequiredSetup {
         BusyButton(isBusy: session.isWorking, action: save) {
           Text("Save", tableName: "Account", comment: "Button that saves profile changes")
@@ -220,6 +216,12 @@ struct ProfileEditorView: View {
       if isRequiredSetup { saving.outcome = nil }
     }
     .announcesStatus(isSaved ? Self.savedLine : nil)
+  }
+
+  /// Over Save, where it shows whatever the page is scrolled to; setup says it under its buttons.
+  private var failureNote: BarNote? {
+    guard !isRequiredSetup, let failure = saving.outcome?.failure else { return nil }
+    return BarNote(AccountFailureMessage.message(for: failure), reports: failure.shown)
   }
 
   private var setupTitle: Text {

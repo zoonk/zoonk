@@ -63,7 +63,7 @@ struct PlanSummary: View {
       guard let preparation else { return nil }
 
       let percent = preparation.value.formatted(
-        .percent.precision(.fractionLength(0)).locale(.appLanguage))
+        .share())
 
       return AnyView(
         FigureLine(

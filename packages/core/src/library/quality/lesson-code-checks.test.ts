@@ -540,12 +540,11 @@ describe(checkWrittenLesson, () => {
 
     const flaws = ["markdown", "placeholder", "filler"].map((code) => [5, code]);
 
-    expect(inActivity({ prompt: flawed })).toStrictEqual([[5, "invalidContent"], ...flaws]);
+    expect(inActivity({ prompt: flawed })).toStrictEqual(flaws);
     expect(inActivity({ check: { ...content.check, question: flawed } })).toStrictEqual(flaws);
     expect(inActivity({ check: { ...content.check, explanation: flawed } })).toStrictEqual(flaws);
 
     expect(inActivity({ check: { ...content.check, explanation: long } })).toStrictEqual([
-      [5, "invalidContent"],
       [5, "longSentence"],
     ]);
 

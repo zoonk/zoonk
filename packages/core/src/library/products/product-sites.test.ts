@@ -48,8 +48,8 @@ function serve(pages: Record<string, Served>) {
   });
 }
 
-/** The brand-page judgment as a function of the page's address. */
-type Judge = (url: string) => BrandPageKind;
+/** The brand-page judgment as a function of the page's address and the brand it may belong to. */
+type Judge = (url: string, brandDomain: string) => BrandPageKind;
 
 const judgeNothing: Judge = () => "other";
 
@@ -78,7 +78,7 @@ async function tie({
   const kinds = Object.fromEntries(
     inspection.pages.map(({ brand, page }) => [
       toPageKindKey({ brand, url: page.url }),
-      judge(page.url),
+      judge(page.url, brand.domain),
     ]),
   );
 
@@ -182,9 +182,12 @@ describe(inspectProductSites, () => {
       "https://orbit.example/": ["https://lumen.example/"],
     });
 
-    await expect(tie({ brandUrl: "https://copycat.example/" })).resolves.toMatchObject({
-      sites: null,
-    });
+    await expect(
+      tie({
+        brandUrl: "https://copycat.example/",
+        judge: judgeAs({ "https://orbit.example/": "makesThisProduct" }),
+      }),
+    ).resolves.toMatchObject({ sites: null });
   });
 
   it("refuses a third-party site that links to a brand that never links back", async () => {
@@ -492,6 +495,8 @@ describe(inspectProductSites, () => {
     await expect(
       tie({
         brandUrl: "https://lumen.example/",
+        judge: (_url, brandDomain) =>
+          brandDomain === "lumen.example" ? "makesThisProduct" : "other",
         productUrls: ["https://code.example/lumen/orbit"],
       }),
     ).resolves.toMatchObject({ sites: null });

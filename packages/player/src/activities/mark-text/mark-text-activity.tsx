@@ -91,6 +91,7 @@ export function MarkTextActivity({
   labelId,
   onAnswerChange,
   phase,
+  preview,
   showsDebrief,
 }: Props) {
   const format = useFormatter();
@@ -115,17 +116,21 @@ export function MarkTextActivity({
           </header>
         )}
         <blockquote className="text-lg leading-9 whitespace-pre-wrap" dir="auto">
-          <MarkedExcerpt
-            excerpt={excerpt}
-            passages={passages.map((item) => ({ ...item, isTarget: Boolean(item.target) }))}
-            isChecked={checked}
-            showUnmarked={!checked}
-            marked={marked}
-            onToggle={toggle}
-          />
+          {preview ? (
+            excerpt
+          ) : (
+            <MarkedExcerpt
+              excerpt={excerpt}
+              passages={passages.map((item) => ({ ...item, isTarget: Boolean(item.target) }))}
+              isChecked={checked}
+              showUnmarked={!checked}
+              marked={marked}
+              onToggle={toggle}
+            />
+          )}
         </blockquote>
       </ActivityCanvas>
-      {!showsDebrief && total > 1 && (
+      {!preview && !showsDebrief && total > 1 && (
         <output
           className={cn(
             "text-sm tabular-nums",

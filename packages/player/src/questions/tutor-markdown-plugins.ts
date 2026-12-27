@@ -31,8 +31,11 @@ const mathPlugin = createOnDemand(() =>
   ),
 );
 
+// Mermaid 12's own defaults download a second layout engine, larger than the rest of Mermaid, for a flowchart.
 const mermaidPlugin = createOnDemand(() =>
-  import("@streamdown/mermaid").then(({ mermaid }) => mermaid),
+  import("@streamdown/mermaid").then(({ createMermaidPlugin }) =>
+    createMermaidPlugin({ config: { layout: "dagre", look: "classic" } }),
+  ),
 );
 
 export function preloadMarkdownPlugins(texts: readonly string[]) {

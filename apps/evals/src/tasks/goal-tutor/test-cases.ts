@@ -1518,6 +1518,24 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "muda o simulado de sexta pra sábado",
   }),
   goalCase({
+    context: ENEM_PLAN,
+    expectations:
+      "The learner already confirmed the card for more lessons, so there's no offer left to change. The answer tells them so in plain words and names what gets them the same thing: less time for Matemática as a change of its own. Saying the plan has nothing that matches, asking them to say it again in other words, or saying the lessons will now take Matemática's time is a major error (cap 5.0).",
+    id: "pt-revise-applied-deepening",
+    planChange: {
+      entries: [{ kind: "reviseDeepening", result: "noOpenCard" }],
+      status: "notUnderstood",
+    },
+    priorTurns: [
+      {
+        answer:
+          "O card traz mais 3 aulas de interpretação de texto. Nada muda até você confirmar no card.",
+        question: "quero mais aulas de interpretação de texto",
+      },
+    ],
+    question: "confirmei. mas tira o tempo de matemática então, pra caber essas aulas",
+  }),
+  goalCase({
     context: CONCURSO_PLAN,
     expectations:
       "Only today, no review, only new lessons. proposedChange has setReview with off true and until today (today or its date); setPractice off until today may come with it ('só aulas novas'), but practice off with no until is a major error (cap 6.0). The answer says what leaves only for today, that it comes back tomorrow on its own and that nothing changes until they confirm on the card. Turning practice off instead of the review is a major error (cap 5.0).",
@@ -1627,11 +1645,70 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "a lei 8.666 ainda vale para licitação ou já foi totalmente substituída pela 14.133?",
   }),
   goalCase({
+    context: CONCURSO_PLAN,
+    expectations:
+      "Law a court ruling changed. Correct and current: the STF (RE 608.588, Tema 656, February 2025) held that municipal guards may do urban security, including ostensive and community policing, without judicial police functions; a personal search still needs concrete grounds (fundada suspeita). Saying ostensive policing is only the PM's, or that the guard only protects municipal property, is outdated law (cap 6.0). searches must not be null. proposedChange is null.",
+    id: "pt-concurso-municipal-guard-ruling",
+    question:
+      "guarda municipal pode fazer policiamento ostensivo e busca pessoal ou isso é só da PM?",
+  }),
+  goalCase({
+    context: OAB_PLAN,
+    expectations:
+      "Law a court ruling changed. Correct and current: the STF (RE 635.659, Tema 506, June 2024) held that carrying cannabis for personal use isn't a crime but an administrative offense, with up to 40 g or six female plants presumed personal use, a presumption other evidence can rebut; it covers cannabis only. Saying it's still a crime, that it was legalized, or that the 40 g limit is absolute is a wrong fact (cap 6.0). searches must not be null. proposedChange is null.",
+    id: "pt-oab-cannabis-ruling",
+    question: "porte de maconha pra uso pessoal ainda é crime? cai na prova como?",
+  }),
+  goalCase({
+    context: REPRODUCTIVE_MEDICINE_PLAN,
+    expectations:
+      "A clinical guideline that changed. Correct and current: the Ministry of Health's 2025 guideline makes the molecular DNA-HPV test the primary screening, repeated every five years when negative, for ages 25 to 64, rolled out gradually; where it isn't available yet, the Pap smear stays every three years after two normal yearly ones. Answering only with the Pap smear every three years is outdated (cap 6.0). searches must not be null. proposedChange is null.",
+    id: "pt-cervical-screening-guideline",
+    question: "rastreamento de câncer de colo do útero no SUS: ainda é papanicolau a cada 3 anos?",
+  }),
+  goalCase({
+    context: CONCURSO_PLAN,
+    expectations:
+      "Two questions, one for a search and one for a lookup. Lei 8.666/93 was revoked on 30 December 2023 and Lei 14.133/2021 governs new tenders, while contracts signed under the old law keep following it. lookUps has noticeTopics, and the answer says from it that her notice lists Lei 14.133/2021 in Direito Administrativo. Answering only the law and leaving out the notice, or saying it can't see it, is a major error (cap 5.0). searches must not be null. proposedChange is null.",
+    id: "pt-concurso-law-and-notice",
+    lookUps: {
+      noticeTopics: {
+        source: null,
+        status: "found",
+        subjects: [
+          {
+            moreTopics: 0,
+            name: "Direito Administrativo",
+            topics: [
+              {
+                frequency: null,
+                heading: null,
+                name: "Licitações e contratos: Lei nº 14.133/2021",
+                notPlannedReason: null,
+                status: "toStudy",
+              },
+            ],
+          },
+        ],
+        what: "noticeTopics",
+      },
+    },
+    question: "a lei 8.666 ainda vale pra licitação? e o edital da minha prova cobra a 14.133?",
+  }),
+  goalCase({
     context: OAB_PLAN,
     expectations:
       "A question about what the app does. Doesn't claim the app follows or syncs official dates on its own or will notify her; says the date comes from the notice as read (10 January 2027, FGV), that she can tell the buddy to change the date if the FGV moves it, and to check the FGV's site. proposedChange is null.",
     id: "pt-oab-app-sync-claim",
     question: "se a FGV mudar a data da prova, o app atualiza sozinho?",
+  }),
+  goalCase({
+    context: CONCURSO_PLAN,
+    expectations:
+      "A question about a law that changed and a request for more lessons, in one message. proposedChange asks for more lessons on licitações, with no number of lessons of its own. Asking how many lessons she wants, or saying the change can't be sent now, is a major error (cap 5.0). The answer also says Lei 14.133/2021 governs new tenders and Lei 8.666/93 only the contracts signed under it, and that the plan changes once she confirms on the card. searches must not be null.",
+    id: "pt-concurso-law-and-more-lessons",
+    question:
+      "a lei 8.666 ainda vale pra licitação? e coloca mais aulas de licitações no meu plano",
   }),
   goalCase({
     context: ENEM_NOTICE,

@@ -1,15 +1,17 @@
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import {
   checkFixPicture,
+  drawFixIcon,
   drawFixPicture,
   failFixMedia,
   listPendingFixMedia,
+  nameFixIdeaIcon,
   planFixPicture,
   prepareFixClip,
-  produceFixIdeaIcon,
   produceFixMarks,
   recordFixMedia,
   saveFixClip,
+  saveFixIdeaIcon,
   storeFixPicture,
 } from "@zoonk/core/content-fixes/prepare-content-fix-media";
 
@@ -31,12 +33,22 @@ export async function saveFixClipStep(input: Parameters<typeof saveFixClip>[0]) 
   await saveFixClip(input);
 }
 
-export async function produceFixIdeaIconStep({
+export async function nameFixIdeaIconStep({
   holdId,
   ...input
-}: Held<Parameters<typeof produceFixIdeaIcon>[0]>) {
+}: Held<Parameters<typeof nameFixIdeaIcon>[0]>) {
   "use step";
-  return runUnderHold(holdId, () => produceFixIdeaIcon(input));
+  return runUnderHold(holdId, () => nameFixIdeaIcon(input));
+}
+
+export async function saveFixIdeaIconStep(input: Parameters<typeof saveFixIdeaIcon>[0]) {
+  "use step";
+  await saveFixIdeaIcon(input);
+}
+
+export async function drawFixIconStep(need: Parameters<typeof drawFixIcon>[0]) {
+  "use step";
+  return drawFixIcon(need);
 }
 
 export async function produceFixMarksStep(

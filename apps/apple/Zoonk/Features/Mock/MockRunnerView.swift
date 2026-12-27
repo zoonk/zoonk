@@ -303,7 +303,8 @@ private struct MockQuestionCard: View {
         question: practice, labels: view.trueFalseLabels,
         allowsBlank: allowsBlank,
         isLocked: isLocked, continuesSet: previous?.set?.id == question.set?.id,
-        askedIn: view.blockId, recordingQuestions: recordingQuestions, served: served,
+        askedIn: view.blockId,
+        mock: plays,
         draft: run.answerBinding(for: question))
 
       switch part {
@@ -335,16 +336,12 @@ private struct MockQuestionCard: View {
 
   /// The exam plays each recording a set number of times and gives none back, so the mock counts
   /// plays across devices.
-  private var served: ServedPlays? {
-    guard let set = question.set, set.listening != nil else { return nil }
+  private var plays: ServedPlays? {
+    guard let set = question.set, let listening = set.listening else { return nil }
     let played = run.current?.plays.first { $0.setId == set.id }?.played ?? 0
-    return ServedPlays(played: played) { [run] in await run.play(setId: set.id) }
-  }
-
-  private var recordingQuestions: (prompts: [String], current: Int)? {
-    guard let set = question.set, set.listening != nil else { return nil }
-    let onRecording = run.questions.filter { $0.set?.id == set.id }
-    return (onRecording.map(\.question), onRecording.firstIndex(of: question) ?? 0)
+    return ServedPlays(limit: listening.plays, played: played) { [run] in
+      await run.play(setId: set.id)
+    }
   }
 }
 

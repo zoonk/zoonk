@@ -1,5 +1,6 @@
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Flag, isFlagCode } from "@zoonk/ui/components/language-flag";
+import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getVarietyName } from "@zoonk/utils/language-regions";
 import { PlusIcon } from "lucide-react";
@@ -14,11 +15,6 @@ type GoalMarkGoal = {
   displayName: string;
   languageFlag: string | null;
 };
-
-function getFirstLetter(title: string): string {
-  const [first] = new Intl.Segmenter().segment(title.trim());
-  return first?.segment ?? "";
-}
 
 /**
  * Neutral, not a color per goal: every hue already means something. Server components draw it too.
@@ -47,7 +43,7 @@ export function GoalMark({ className, goal }: { className?: string; goal: GoalMa
 
   return (
     <span aria-hidden="true" className={cn(GOAL_TILE_CLASS, className)}>
-      {getFirstLetter(goal.displayName)}
+      {firstCharacter(goal.displayName)}
     </span>
   );
 }

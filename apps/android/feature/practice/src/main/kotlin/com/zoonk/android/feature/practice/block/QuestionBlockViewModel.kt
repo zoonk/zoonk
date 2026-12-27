@@ -416,9 +416,9 @@ class QuestionBlockViewModel(
 
     /** Continue after the say-it's verdict: the block finishes, as after its last question. */
     fun sayItDone() {
-        if (saying.value?.answered != true) return
+        val isCorrect = saying.value?.isCorrect ?: return
         saying.value = null
-        shownRead.update { it?.copy(sayItAnswered = true) }
+        shownRead.update { it?.copy(sayItAnswered = isCorrect) }
         run.update { it?.finishing() }
         finish()
     }

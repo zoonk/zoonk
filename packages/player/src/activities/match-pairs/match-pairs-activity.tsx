@@ -12,6 +12,7 @@ import { NotQuite } from "../../components/not-quite";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { arrangeMatchColumns } from "./match-pairs-columns";
@@ -88,6 +89,7 @@ export function MatchPairsActivity({
     say: (side, index) => spoken.inline(cardsOf(side)[index]?.text ?? ""),
   });
 
+  usePracticeProgress(board.paired, Boolean(board.missed));
   const missedWhy = !isChecked && board.missed && whyOf(board.missed);
 
   return (

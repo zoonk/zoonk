@@ -1,33 +1,17 @@
 "use client";
 import { type ActivityHintWorkInput } from "@zoonk/core/library/activities/hints/activity-hint-contract";
-import { timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useGuidedStep } from "../../guide/use-guided-step";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
+import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { initialHints, ladderSchema, nextHints } from "./hint-ladder";
 import { HintButton, HintNote, type Problem } from "./hint-surface";
+import { PracticeHintsContext } from "./practice-hints";
 import { useHintOffer } from "./use-hint-offer";
 
 type Sandbox = ActivityRendererProps<"codeRunner" | "sqlPlayground">;
-
-/** What the screen lets a stuck learner ask for: a hint, or only the solution. */
-function useHelp(phase: Sandbox["phase"]) {
-  const { adapters } = useLessonPlayerConfig();
-  const { screen } = useLessonPlayer();
-  const { step } = screen;
-  // A turn that hands the tool over asks nothing, so there's nothing to hint at.
-  const isAsked = useGuidedStep() === null && phase !== "explore";
-  const isPractice = step?.kind === "activity" && step.content.practice !== undefined;
-
-  return {
-    hint: isAsked && !screen.quickCheck && !screen.practicingAgain ? adapters.hint : undefined,
-    offersSolution: isAsked && isPractice && step.offersSolution,
-    stepId: step?.id,
-  };
-}
 
 export function useSandboxHints({
   answer,
@@ -43,22 +27,23 @@ export function useSandboxHints({
   work: () => ActivityHintWorkInput;
   authored?: string | null;
 }) {
-  const { lesson, track } = useLessonPlayerConfig();
-  const { actions, state } = useLessonPlayer();
-  const { hint: requestHint, offersSolution, stepId } = useHelp(phase);
+  const practice = use(PracticeHintsContext);
+  const { adapters, lesson, track } = useLessonPlayerConfig();
+  const { actions, screen, state } = useLessonPlayer();
+  const stepId = screen.step?.id;
+  const enabled = Boolean(adapters.hint && stepId && !screen.quickCheck && phase !== "explore");
   const checked = phase === "checked";
   const reveal = answer?.kind === "revealed";
   const check = useCheckWhenAnswered(reveal);
   const [ladder, setLadder] = usePracticeState("ladder", ladderSchema, initialHints);
-  const { previous, hint, written } = ladder;
-  const solution = ladder.solution || !requestHint;
+  const { previous, hint, solution, written } = ladder;
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState(false);
   const pending = useRef<{ stale: boolean } | null>(null);
   const [asked, setAsked] = useState(false);
 
   const { offered, finish } = useHintOffer({
-    enabled: requestHint !== undefined && !checked && !asked,
+    enabled: !practice && enabled && !checked && !asked,
     isRunning,
   });
 
@@ -100,14 +85,15 @@ export function useSandboxHints({
     }
   }
 
-  function showSolution() {
-    track({ name: "Activity Solution Shown", properties });
-    onAnswerChange({ kind: "revealed" });
-    check();
-  }
-
   async function ask() {
-    if (!requestHint || !stepId || pending.current) {
+    if (!adapters.hint || !stepId || pending.current || checked) {
+      return;
+    }
+
+    if (solution) {
+      track({ name: "Activity Solution Shown", properties });
+      onAnswerChange({ kind: "revealed" });
+      check();
       return;
     }
 
@@ -119,12 +105,9 @@ export function useSandboxHints({
     const numbered = { ...properties, hint_number: written + 1 };
     track({ name: "Activity Hint Asked", properties: numbered });
 
-    const result = await requestHint({
-      previousHint: previous,
-      requestId,
-      stepId,
-      work: work(),
-    }).catch(() => ({ status: "failed" as const }));
+    const result = await adapters
+      .hint({ previousHint: previous, requestId, stepId, work: work() })
+      .catch(() => ({ status: "failed" as const }));
 
     if (pending.current !== request) {
       return;
@@ -155,23 +138,44 @@ export function useSandboxHints({
     }
   }
 
-  const action = (requestHint ?? offersSolution) && (
-    <HintButton
-      disabled={checked || isRunning || loading}
-      loading={loading}
-      offer={offered}
-      solution={solution}
-      onClick={solution ? showSolution : () => void ask()}
-    />
-  );
+  function button() {
+    if (practice && !practice.personal) {
+      return practice.button;
+    }
+
+    return enabled ? (
+      <HintButton
+        practice={Boolean(practice)}
+        disabled={checked || isRunning || loading}
+        loading={loading}
+        offer={offered}
+        solution={solution}
+        onClick={() => void ask()}
+      />
+    ) : null;
+  }
+
+  const action = button();
 
   return {
     available: Boolean(action),
     change,
-    finish,
+    finish: (run: Parameters<typeof finish>[0]) => {
+      if (practice) {
+        practice.failed();
+      } else {
+        finish(run);
+      }
+    },
     focus: checked ? null : (hint?.focus ?? null),
     note: (
-      <HintNote action={action} checked={checked} hint={hint?.text ?? authored} problem={problem} />
+      <HintNote
+        action={action}
+        practice={Boolean(practice)}
+        checked={checked}
+        hint={hint?.text ?? practice?.chooseHint(authored) ?? authored}
+        problem={problem}
+      />
     ),
   };
 }

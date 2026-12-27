@@ -32,7 +32,7 @@
     "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
-    "botid": "1.5.16",
+    "botid": "1.5.17",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",

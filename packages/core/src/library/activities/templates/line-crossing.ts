@@ -109,9 +109,8 @@ export const lineCrossingTemplate = defineActivityTemplate({
   id: "lineCrossing",
   needsData: true,
   presentation: {
-    exercise:
-      "The opening over the chart. Then `change` with the app's “Which line moves?” and the lines' labels as answers. Then “Which way does it move?”. Then the check's question under the moved line.",
-    result: "The feedback for the wrong line or the wrong way. Last, the whole tool to try.",
+    exercise: "Original lines, change scenario and draggable lines.",
+    result: "Correct shift, crossing and feedback.",
   },
   value: (fields, target) => {
     const point = crossingOf(shiftedLines(fields));

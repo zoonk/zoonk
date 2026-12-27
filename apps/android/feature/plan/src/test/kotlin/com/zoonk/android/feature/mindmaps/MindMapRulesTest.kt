@@ -5,6 +5,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.text.Normalizer
 
 class MindMapRulesTest {
     @Test
@@ -23,9 +24,13 @@ class MindMapRulesTest {
     }
 
     @Test
-    fun aSavedPictureIsNamedForItsChapterInPlainLetters() {
+    fun aSavedPictureIsNamedForItsChapterAsItsLanguageSpellsIt() {
         assertEquals("ondas-e-som.png", mindMapFileName("Ondas e Som!"))
-        assertEquals("funcoes-e-graficos-1.png", mindMapFileName("Funções e Gráficos 1"))
+        assertEquals("funções-e-gráficos-1.png", mindMapFileName("Funções e Gráficos 1"))
+        assertEquals("がん遺伝子.png", mindMapFileName("がん遺伝子"))
+        assertEquals("हिन्दी.png", mindMapFileName("हिन्दी"))
+        assertEquals("한국어.png", mindMapFileName(Normalizer.normalize("한국어", Normalizer.Form.NFD)))
+        assertEquals("українська-мова.png", mindMapFileName("Українська мова"))
         assertEquals("mind-map.png", mindMapFileName("…"))
     }
 }

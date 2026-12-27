@@ -1,5 +1,6 @@
 import { type TransactionClient } from "@zoonk/db";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "../limits";
+import { type EntitlementViewer } from "./entitlement-viewer";
 import { claimSharedDay, readSharedDayLeft, refundSharedDay } from "./shared-guest-day";
 import { claimSiteGuestSpend, readSiteGuestLeft, refundSiteGuestSpend } from "./site-guest-spend";
 
@@ -82,6 +83,19 @@ export async function findGuestHome(
   });
 
   return goal?.organizationId ?? null;
+}
+
+/** Whose day a guest spends: the company's whose site they're on, or where their goal started. */
+export async function findGuestSiteId({
+  transaction,
+  viewer,
+}: {
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<string | null> {
+  return viewer.isGuest
+    ? (viewer.organizationId ?? findGuestHome(transaction, viewer.userId))
+    : null;
 }
 
 /**

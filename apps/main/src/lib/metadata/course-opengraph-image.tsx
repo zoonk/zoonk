@@ -9,11 +9,7 @@ import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage, isValidLocale } from "@zoonk/utils/locale";
 import { cacheLife } from "next/cache";
-import {
-  answerShareCard,
-  createCatalogOpenGraphImage,
-  readShareCard,
-} from "./catalog-opengraph-image";
+import { createCatalogOpenGraphImage } from "./catalog-opengraph-image";
 
 type CourseRoute = { brandSlug: string; courseSlug: string };
 type Course = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
@@ -39,7 +35,10 @@ async function getSubjectName({
   return label && !repeatsTitle ? label : null;
 }
 
-/** The course read's tags expire it when the course changes; its chapter and lesson pages share the entry. */
+/**
+ * The course read's tags expire it when the course changes; its chapter and lesson pages share the
+ * entry, which holds the picture's bytes because it can't hold a `Response`.
+ */
 async function getCourseCard(route: CourseRoute) {
   "use cache";
   cacheLife("catalog");
@@ -62,7 +61,7 @@ async function getCourseCard(route: CourseRoute) {
     tone: getCourseTone({ subject, title: course.title }),
   });
 
-  return readShareCard(image);
+  return new Uint8Array(await image.arrayBuffer());
 }
 
 /** A course that doesn't exist is sent to the site's card, drawn at build, so made-up slugs keep no image each. */
@@ -84,5 +83,6 @@ export async function createCourseOpenGraphImage({
     });
   }
 
-  return answerShareCard(card);
+  // Next adds the card's lifetime only to an answer without a `cache-control`, which `ImageResponse` has.
+  return new Response(card, { headers: { "content-type": "image/png" } });
 }

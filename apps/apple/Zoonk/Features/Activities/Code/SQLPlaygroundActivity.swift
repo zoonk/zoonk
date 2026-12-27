@@ -11,7 +11,11 @@ extension ActivityRenderer {
           isCorrect: checked.isCorrect))
     },
     canvas: { context, fields in
-      SQLPlaygroundCanvas(context: context, fields: fields)
+      if context.preview {
+        ForEach(fields.tables, id: \.name) { table in SQLTableViewer(table: table) }
+      } else {
+        SQLPlaygroundCanvas(context: context, fields: fields)
+      }
     }
   )
 }
@@ -22,29 +26,44 @@ struct SQLPlaygroundFields: Decodable, Sendable {
     let orderMatters: Bool
     let rows: [[JSONValue]]
 
-    /// Core's `gradeRows`: the same columns whatever their case, and the same rows, in order
-    /// when order matters.
+    /// Core's `gradeRows`: the same columns in any order, whatever their case, and the same rows,
+    /// in order when order matters.
     func matches(_ result: SQLResult) -> Bool {
       guard let difference = difference(from: result) else { return false }
       return difference.extra.isEmpty && difference.missing.isEmpty
-        && (!orderMatters || result.rows == rows)
+        && (!orderMatters
+          || Self.byName(result.columns, result.rows).rows == Self.byName(columns, rows).rows)
     }
 
     func difference(from result: SQLResult) -> (extra: IndexSet, missing: IndexSet)? {
-      guard result.columns.map({ $0.lowercased() }) == columns.map({ $0.lowercased() }) else {
-        return nil
-      }
+      let actual = Self.byName(result.columns, result.rows)
+      let target = Self.byName(columns, rows)
+      guard actual.names == target.names else { return nil }
 
-      var missing = IndexSet(rows.indices)
+      var missing = IndexSet(target.rows.indices)
       var extra = IndexSet()
-      for (index, row) in result.rows.enumerated() {
-        if let match = missing.first(where: { rows[$0] == row }) {
+      for (index, row) in actual.rows.enumerated() {
+        if let match = missing.first(where: { target.rows[$0] == row }) {
           missing.remove(match)
         } else {
           extra.insert(index)
         }
       }
       return (extra, missing)
+    }
+
+    /// Core's `columnsByName`: columns that share a heading keep the order they came in.
+    private static func byName(
+      _ columns: [String], _ rows: [[JSONValue]]
+    ) -> (names: [String], rows: [[JSONValue]]) {
+      let sorted = columns.map { $0.lowercased() }.enumerated()
+        .sorted { ($0.element, $0.offset) < ($1.element, $1.offset) }
+      return (
+        sorted.map(\.element),
+        rows.map { row in
+          sorted.map { row.indices.contains($0.offset) ? row[$0.offset] : .null }
+        }
+      )
     }
   }
 
@@ -110,6 +129,7 @@ private struct SQLPlaygroundCanvas: View {
   let context: ActivityCanvasContext
   let fields: SQLPlaygroundFields
 
+  @Environment(ActivityWork.self) private var work: ActivityWork?
   @Environment(CodeHints.self) private var hints: CodeHints?
   @ActivityState("toggled") private var toggled = false
   @State private var runner = CodeSQLRunner()
@@ -397,6 +417,9 @@ private struct SQLPlaygroundCanvas: View {
         queryRun = run
       }
       editorRun.show(ran: sql, current: query)
+      if !isStale, result.map(fields.expected.matches) != true, run != .unavailable {
+        work?.progress(0, failed: true)
+      }
       hints?.progress.finish(error: result == nil, matches: [])
       // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
       if run == .unavailable {
@@ -564,7 +587,8 @@ private struct SQLRowsTable: View {
       guard case .number(let value) = row[index] else { return nil }
       let plain = value.formatted(
         .number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(
-          .fractionLength(0...SQLCell.precision(value))))
+          .fractionLength(0...SQLCell.precision(value))
+        ).rounded(rule: ActivityNumberFormat.halfUp))
       let fraction = plain.split(separator: ".").dropFirst().first
       digits = max(digits ?? 0, fraction?.count ?? 0)
     }
@@ -638,6 +662,7 @@ private struct SQLCell: View {
         .number.locale(.appLanguage).precision(
           .fractionLength((digits ?? 0)...(digits ?? precision(number)))
         )
+        .rounded(rule: ActivityNumberFormat.halfUp)
         .grouping(.never))
     case .string(let text): text
     default: "NULL"

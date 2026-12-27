@@ -59,6 +59,14 @@ final class PlanEditor {
     }
   }
 
+  /// Why the last change saved nothing, for a sheet over the one that shows `latest`.
+  var refusal: String? {
+    switch latest {
+    case .unchanged, .invalid: PlanEditorLatestSection.announcement(of: latest)
+    default: nil
+    }
+  }
+
   /// Once the learner asks for something else, why their last ask saved nothing no longer holds.
   func forgetUnsaved() {
     switch latest {

@@ -497,6 +497,8 @@ final class MusicRenderer: @unchecked Sendable {
       voice.releaseFrames = Int(0.12 * sampleRate)
       startHeld(slot, frequency: voice.frequency)
     case .click:
+      // `clickSample` already sets how loud each kind of click is.
+      voice.gain = 1
       voice.click = event.click
       voice.length = Int(MusicRenderer.clickSeconds * sampleRate)
       voice.releaseFrames = 1

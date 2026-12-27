@@ -52,14 +52,12 @@ public struct CodeLineText {
         }
       }
 
-      var run = token
-      run.text = text
-      expanded.append(run)
+      expanded.append(CodeHighlight.Token(kind: token.kind, text: text))
     }
 
     var indent = 0
 
-    while let first = expanded.first, first.gap == nil, first.text.first == " " {
+    while let first = expanded.first, first.text.first == " " {
       let spaces = first.text.prefix { $0 == " " }.count
       indent += spaces
       expanded[0].text.removeFirst(spaces)

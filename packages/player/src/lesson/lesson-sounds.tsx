@@ -1,6 +1,5 @@
 "use client";
 
-import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useEffect, useRef } from "react";
 import { isSolution } from "./_utils/lesson-steps";
@@ -9,14 +8,15 @@ import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context"
 export function LessonSounds() {
   const { soundsEnabled } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
-  const previousPhase = useRef(state.phase);
   const missedTry = state.missedTry !== null;
+  const previousPhase = useRef(state.phase);
+  const previouslyMissed = useRef(missedTry);
   const stepId = screen.step?.id;
   const answer = stepId ? state.answers[stepId] : undefined;
-  const isSilent = isSolution(answer) || playedTurns(answer) !== null;
+  const revealed = isSolution(answer);
 
   const isCorrect =
-    stepId && !isSilent && !(screen.practice && !state.results[stepId]?.checked)
+    stepId && !revealed && !(screen.practice && !state.results[stepId]?.checked)
       ? state.results[stepId]?.isCorrect
       : undefined;
 
@@ -40,10 +40,14 @@ export function LessonSounds() {
   }, [isCorrect, soundsEnabled, state.phase, state.reviewing]);
 
   useEffect(() => {
-    if (missedTry) {
+    const justMissed = missedTry && !previouslyMissed.current;
+    previouslyMissed.current = missedTry;
+
+    // A reopened lesson brings its miss back before the learner does anything.
+    if (justMissed && state.engaged) {
       playSound("miss", { silent: !soundsEnabled });
     }
-  }, [missedTry, soundsEnabled]);
+  }, [missedTry, soundsEnabled, state.engaged]);
 
   return null;
 }

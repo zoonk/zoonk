@@ -66,14 +66,45 @@ export function getTypedCorrectAnswer(item: TypedItem): string {
   return item.content.acceptedAnswers[0] ?? item.content.sampleAnswer;
 }
 
-/** Rounded-number matches are excluded: a shared item may test the exact number heard in listening. */
+/** One groups thousands with a comma and the other with a point. */
+const NUMBER_CONVENTIONS = ["en", "pt"];
+
+/**
+ * The first check, before anyone knows the language the block practices: "1,000" matches only what
+ * reads the same whether it's a thousand or a one. A miss goes on to `gradeTypedItemAnswer`.
+ */
 export function matchesAcceptedAnswer({ item, text }: { item: TypedItem; text: string }): boolean {
+  return NUMBER_CONVENTIONS.every((language) => {
+    const { kind } = matchTypedAnswer({
+      acceptedAnswers: item.content.acceptedAnswers,
+      answer: text,
+      language,
+    });
+
+    return kind === "exact" || kind === "typo";
+  });
+}
+
+/**
+ * The last word when no model can grade it, so a plain misspelling passes. Rounded numbers don't: a
+ * shared item may test the exact number heard in listening.
+ */
+export function isAcceptedWithoutModel({
+  item,
+  practicedLanguage,
+  text,
+}: {
+  item: TypedItem;
+  practicedLanguage: string | null;
+  text: string;
+}): boolean {
   const { kind } = matchTypedAnswer({
     acceptedAnswers: item.content.acceptedAnswers,
     answer: text,
+    language: practicedLanguage ?? item.language,
   });
 
-  return kind === "exact" || kind === "typo";
+  return kind === "exact" || kind === "typo" || kind === "slip";
 }
 
 export function toTypedSnapshot({

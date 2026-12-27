@@ -26,6 +26,7 @@ import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 import { mistakeLearnerText } from "../../mistakes/_utils/mistake-script";
 import { chapterSelection } from "../../plans/_utils/chapter-selection";
 import { getLearnerSession } from "../../users/get-session";
+import { findNextChapterId } from "../_utils/next-chapter";
 import { buildPlanLessonRows } from "../_utils/plan-lesson-rows";
 import { readLessonSkills } from "./_utils/lesson-skills";
 import { loadGrammarTips, loadUnitMistakes, loadUnitWords } from "./_utils/unit-content";
@@ -285,7 +286,11 @@ export async function getLanguageUnitView({
         chapterId: chapter.id,
         description: chapter.description,
         levelRange: formatUnitLevels({ band: chapter.level, skills: unitSkills }),
-        nextChapterId: unitIndex === -1 ? null : (chapterIds[unitIndex + 1] ?? null),
+        nextChapterId: findNextChapterId({
+          chapterId: chapter.id,
+          chapterIds,
+          items: savedPlan?.items ?? [],
+        }),
         objectives: chapter.objectives,
         position: unitIndex === -1 ? null : unitIndex + 1,
         title: chapter.title,

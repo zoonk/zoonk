@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import * as decisionTask from "@zoonk/ai/tasks/identity/library-identity-decision";
-import * as searchTermsTask from "@zoonk/ai/tasks/identity/library-search-terms";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -8,6 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { holdUntilBothSearch, mockSearchTerms } from "../identity/_test-utils/identity-mocks";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import {
   type CreateLibraryLessonInput,
@@ -141,19 +141,8 @@ describe("one row per lesson identity", () => {
   it("gives two concurrent requests for the same lesson one row", async () => {
     const skill = await skillFixture();
 
-    const bothSearched = Promise.withResolvers<null>();
-    const arrivals: string[] = [];
-
-    vi.spyOn(searchTermsTask, "generateSearchTerms").mockImplementation(async ({ subjects }) => {
-      arrivals.push("searched");
-
-      if (arrivals.length === 2) {
-        bothSearched.resolve(null);
-      }
-
-      await bothSearched.promise;
-      return { data: { subjects: subjects.map(() => ({ terms: [] })) } } as never;
-    });
+    mockSearchTerms([]);
+    holdUntilBothSearch();
 
     vi.spyOn(decisionTask, "decideLibraryIdentity").mockImplementation(({ candidates }) =>
       Promise.resolve({

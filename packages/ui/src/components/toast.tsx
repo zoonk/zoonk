@@ -133,10 +133,9 @@ function ToastClose({
   children,
   render = DEFAULT_TOAST_CLOSE_RENDER,
   ...props
-}: ToastPrimitive.Close.Props) {
+}: ToastPrimitive.Close.Props & { "aria-label": string }) {
   return (
     <ToastPrimitive.Close
-      aria-label="Close toast"
       className={cn(
         "text-muted-foreground hover:text-foreground edge -my-0.5 -me-(--edge-pull) shrink-0 after:absolute after:-inset-2 after:content-['']",
         className,
@@ -165,7 +164,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   );
 }
 
-function ToastList() {
+function ToastList({ closeLabel }: { closeLabel: string }) {
   const { toasts } = ToastPrimitive.useToastManager();
 
   return toasts.map((toastItem) => (
@@ -176,19 +175,26 @@ function ToastList() {
           <ToastTitle />
         </div>
         <ToastAction disabled={toastItem.transitionStatus === "ending"} />
-        <ToastClose />
+        <ToastClose aria-label={closeLabel} />
       </ToastContent>
     </Toast>
   ));
 }
 
-/** Mount it once per app. */
-function Toaster(props: Omit<ToastPrimitive.Provider.Props, "children" | "toastManager">) {
+/** Mount it once per app. A screen reader says `label` for the place messages show and `closeLabel` for their ✕. */
+function Toaster({
+  closeLabel,
+  label,
+  ...props
+}: Omit<ToastPrimitive.Provider.Props, "children" | "toastManager"> & {
+  closeLabel: string;
+  label: string;
+}) {
   return (
     <ToastPrimitive.Provider toastManager={toast} {...props}>
       <ToastPrimitive.Portal>
-        <ToastViewport>
-          <ToastList />
+        <ToastViewport aria-label={label}>
+          <ToastList closeLabel={closeLabel} />
         </ToastViewport>
       </ToastPrimitive.Portal>
     </ToastPrimitive.Provider>

@@ -201,8 +201,8 @@ internal fun NotPlannedNotice(
 }
 
 @Composable
-private fun SaveFailed() {
-    InlineFailure(stringResource(R.string.goalcontent_save_failed))
+private fun SaveFailed(modifier: Modifier = Modifier) {
+    InlineFailure(stringResource(R.string.goalcontent_save_failed), modifier)
 }
 
 internal fun PathSyllabusSubject.hasDetails(written: WrittenPracticeSubjectsInner?): Boolean =
@@ -439,7 +439,7 @@ internal fun SubjectMore(
                 pending = writes.tappedCadence != null,
                 onChange = actions.setCadence,
             )
-            if (writes.cadenceFailed) SaveFailed()
+            if (writes.cadenceFailed) SaveFailed(Modifier.padding(horizontal = PAGE_PADDING))
         }
     }
 }

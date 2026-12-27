@@ -146,21 +146,22 @@ function commonMistakes(content: HintableContent) {
 
 function validFocus({
   focus,
-  reference,
+  inputs: { reference, work },
 }: {
   focus: ActivityHint["focus"];
-  reference: ActivityHintReference;
+  inputs: { reference: ActivityHintReference; work: ActivityHintWork };
 }): ActivityHint["focus"] {
   if (!focus) {
     return null;
   }
 
   // A SQL screen has no program lines or input to point at.
-  if (reference.kind === "sql") {
+  if (reference.kind === "sql" || work.kind === "sql") {
     return null;
   }
 
-  const limit = { input: reference.input.length, line: reference.starterCode.split("\n").length }[
+  // The learner can add or delete input lines, so theirs are the ones a hint points at.
+  const limit = { input: work.input.length, line: reference.starterCode.split("\n").length }[
     focus.kind
   ];
 
@@ -248,9 +249,5 @@ export async function hintActivityStep({
     return { status: "unavailable" };
   }
 
-  return {
-    focus: validFocus({ focus: data.focus, reference: inputs.reference }),
-    status: "hinted",
-    text: data.text,
-  };
+  return { focus: validFocus({ focus: data.focus, inputs }), status: "hinted", text: data.text };
 }

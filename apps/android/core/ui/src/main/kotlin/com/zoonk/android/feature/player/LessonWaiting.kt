@@ -2,7 +2,10 @@ package com.zoonk.android.feature.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -54,6 +57,25 @@ fun LessonNotWrittenNotice(
             if (writing == LessonWriting.SetAside) {
                 Notice(stringResource(R.string.player_set_aside_title), stringResource(R.string.player_set_aside_description))
             }
+        }
+    }
+}
+
+/** [LessonNotWrittenNotice] as a card under a stage's title: on Up next and on the lesson's own page. */
+@Composable
+fun LessonNotWrittenCard(
+    writing: LessonWriting,
+    onRetry: () -> Unit,
+    onOpen: (AppRoute) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LessonNotWrittenNotice(writing, onRetry = onRetry, onOpen = onOpen)
         }
     }
 }

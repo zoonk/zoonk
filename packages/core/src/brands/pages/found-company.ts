@@ -44,11 +44,17 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
     await lockBrandProducts(tx, organizationId);
 
     const row = await tx.query.brandSites.findFirst({
-      where: { organizationId, removedAt: { isNull: true }, runId, state: "reading" },
+      where: {
+        organizationId,
+        removedAt: { isNull: true },
+        runId,
+        state: { in: ["found", "reading"] },
+      },
     });
 
-    if (!row) {
-      return false;
+    // The step can run again after it committed, and the logo still follows.
+    if (!row || row.state === "found") {
+      return row !== undefined;
     }
 
     const identity = { identityKey: sourceKey(organizationId), language };

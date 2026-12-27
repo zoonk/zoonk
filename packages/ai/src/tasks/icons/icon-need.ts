@@ -1,6 +1,8 @@
-import { replaceEmDashes } from "@zoonk/utils/string";
-
-export type IconNeed = { description: string; name: string; searchWords: string[] };
+/**
+ * All a drawing is made from, since every lesson that asks for the name shares it: `searchWords`,
+ * which the library keeps as the icon's tags, say which thing the name means.
+ */
+export type IconNeed = { name: string; searchWords: string[] };
 
 const MAX_NAME_WORDS = 4;
 const MAX_SEARCH_WORDS = 5;
@@ -11,7 +13,7 @@ const LEADING_ARTICLE = /^(?:an?|the) /u;
  * Lowercase English words, so a name is the same key whoever wrote it. Null for anything else:
  * digits, another script or a long phrase can't be a shared icon's name.
  */
-function normalizeIconName(name: string): string | null {
+export function normalizeIconName(name: string): string | null {
   const cleaned = name
     .normalize("NFKC")
     .toLowerCase()
@@ -26,7 +28,7 @@ function normalizeIconName(name: string): string | null {
 }
 
 export function toIconNeed(
-  need: { description: string; name: string; searchWords: readonly string[] } | null | undefined,
+  need: { name: string; searchWords: readonly string[] } | null | undefined,
 ): IconNeed | null {
   const name = need ? normalizeIconName(need.name) : null;
 
@@ -38,11 +40,14 @@ export function toIconNeed(
     ...new Set(need.searchWords.flatMap((word) => normalizeIconName(word) ?? [])),
   ].filter((word) => word !== name);
 
-  const description = replaceEmDashes(need.description.trim());
+  return { name, searchWords: searchWords.slice(0, MAX_SEARCH_WORDS) };
+}
 
-  return {
-    description: description || name,
-    name,
-    searchWords: searchWords.slice(0, MAX_SEARCH_WORDS),
-  };
+/**
+ * The need under the first of its own words that says which one it is, such as "drawing compass"
+ * for a compass, when the library's icon of its name shows something else. Null without one.
+ */
+export function toExactNeed(need: IconNeed): IconNeed | null {
+  const exact = need.searchWords.find((words) => ` ${words} `.includes(` ${need.name} `));
+  return exact ? { ...need, name: exact } : null;
 }

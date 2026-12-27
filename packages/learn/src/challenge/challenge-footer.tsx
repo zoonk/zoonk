@@ -10,7 +10,7 @@ import { CallGate } from "../language/conversation/challenge-call-gate";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
 
-function useStartProblem(): React.ReactNode {
+export function useChallengeFooterNote(): React.ReactNode {
   const t = useExtracted();
   const { start } = useChallengeScreen();
 
@@ -100,12 +100,6 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
     default:
       return challenge.status satisfies never;
   }
-}
-
-export function useChallengeFooterNote(): React.ReactNode {
-  const { challenge } = useChallengeScreen();
-  const startProblem = useStartProblem();
-  return challenge.status === "ready" ? startProblem : null;
 }
 
 /** A finished challenge with no block to open has nothing to press or say. */

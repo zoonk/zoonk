@@ -1,4 +1,3 @@
-import { regionPractice } from "@zoonk/testing/fixtures/activity-contents";
 import {
   HUMAN_DEVELOPMENT_MAP,
   LITERACY_MAP,
@@ -7,7 +6,7 @@ import {
 } from "@zoonk/testing/fixtures/map-visuals";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type PreviewEntry, entry } from "./preview-entry";
-import { activityStep, contentStep, explanationStep } from "./preview-steps";
+import { contentStep, explanationStep } from "./preview-steps";
 
 const LITERACY_TEXT =
   "Em 2022, 7 em cada 100 brasileiros com 15 anos ou mais não sabiam ler nem escrever. Essa taxa muda muito de um estado para outro.";
@@ -109,11 +108,5 @@ export const mapEntries: PreviewEntry[] = [
         }),
         id,
       }),
-  }),
-  entry({
-    group: "Practice",
-    id: "practice-map-regions",
-    label: "A region to find on a map",
-    screen: (id) => activityStep({ content: regionPractice, id }),
   }),
 ];

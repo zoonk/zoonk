@@ -224,6 +224,15 @@ describe(listContentValueChanges, () => {
     ]);
   });
 
+  it("marks a match pair, which is what grades its screen", () => {
+    expect(
+      listContentValueChanges({
+        after: { pairs: [{ left: "cachorro", right: "cat" }] },
+        before: { pairs: [{ left: "cachorro", right: "dog" }] },
+      }),
+    ).toStrictEqual([{ after: "cat", before: "dog", isAnswerKey: true, path: "pairs.0.right" }]);
+  });
+
   it("marks what grades a practice question in every format", () => {
     const before = {
       acceptedAnswers: ["four"],

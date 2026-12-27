@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player
 
+import android.content.Context
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,8 +34,12 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
+import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.TakePlayback
@@ -47,6 +51,7 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
@@ -62,10 +67,118 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ActivityReadings.ActivityReadingsSpeakValue
 import com.zoonk.api.models.ActivityReadingsSpeak
 import com.zoonk.api.models.LessonStepCheckInput.PracticeAction
+import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LessonStepCheckResult.PracticeStatus
 import com.zoonk.api.models.PlayableLibraryStepActivityContentSpeak
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/**
+ * A speaking practice's take and what became of it, held through a rotation with its microphone. Leaving the screen ends the
+ * visit: an unfinished take is thrown away, and coming back starts over.
+ */
+internal class SpeakPracticeModel(
+    context: Context,
+    private val submit: suspend (PracticeAction, VoiceRecording?, Boolean) -> LessonStepCheckResult?,
+) : ViewModel() {
+    val recorder = VoiceRecorder(context.applicationContext, viewModelScope)
+
+    var clip by mutableStateOf<VoiceRecording?>(null)
+        private set
+
+    var status by mutableStateOf<PracticeStatus?>(null)
+        private set
+
+    var saved by mutableStateOf<ActivityReadingsSpeak?>(null)
+        private set
+
+    var opened by mutableStateOf(false)
+        private set
+
+    var hint by mutableIntStateOf(0)
+        private set
+
+    var failed by mutableStateOf(false)
+        private set
+
+    var sending by mutableStateOf<PracticeAction?>(PracticeAction.PREPARE)
+        private set
+
+    private var request: Job? = null
+    private var prepared = false
+
+    val visit = Visit(onEnd = ::clear)
+
+    /** Once a visit: the practice is asked for, unless it's [answered]. */
+    fun prepare(answered: Boolean) {
+        if (prepared) return
+        prepared = true
+        if (answered) sending = null else send(PracticeAction.PREPARE)
+    }
+
+    fun send(action: PracticeAction) {
+        val take = clip.takeIf { action == PracticeAction.RECORD }
+        failed = false
+        sending = action
+        request =
+            viewModelScope.launch {
+                val response = submit(action, take, hint > 0)
+                failed = response == null
+                status = response?.practiceStatus
+                saved = (response?.readings as? ActivityReadingsSpeakValue)?.value
+                sending = null
+            }
+    }
+
+    fun record() {
+        status = PracticeStatus.READY
+        // A take finishes closing after Stop, so one that lands once the learner left is dropped.
+        val started = visit.number
+        recorder.start { take ->
+            if (visit.number != started) return@start
+            clip = take
+            send(PracticeAction.RECORD)
+        }
+    }
+
+    fun retry() = send(if (clip == null) PracticeAction.PREPARE else PracticeAction.RECORD)
+
+    fun open() {
+        opened = true
+    }
+
+    fun nextHint() {
+        hint++
+    }
+
+    private fun clear() {
+        recorder.cancel()
+        request?.cancel()
+        clip = null
+        status = null
+        saved = null
+        opened = false
+        hint = 0
+        failed = false
+        sending = PracticeAction.PREPARE
+        prepared = false
+    }
+
+    override fun onCleared() = recorder.cancel()
+}
+
+/** The practice's take on [stepId]: as first asked, from a finished lesson ([reopened]) or tried again ([retried]). */
+@Composable
+internal fun speakPracticeModel(
+    stepId: String,
+    reopened: String?,
+    retried: Boolean,
+    submit: suspend (PracticeAction, VoiceRecording?, Boolean) -> LessonStepCheckResult?,
+): SpeakPracticeModel {
+    val context = LocalContext.current
+    return viewModel(key = "speak:$stepId:$reopened:$retried") { SpeakPracticeModel(context, submit) }
+}
 
 @Composable
 internal fun SpeakPractice(
@@ -75,66 +188,40 @@ internal fun SpeakPractice(
     content: PlayableLibraryStepActivityContentSpeak,
     previous: VoiceRecording?,
     dispatch: (LessonAction) -> Unit,
-    submit: suspend (PracticeAction, VoiceRecording?, Boolean) -> com.zoonk.api.models.LessonStepCheckResult?,
+    model: SpeakPracticeModel,
     close: () -> Unit,
     reopened: String?,
     backEnabled: Boolean,
     ask: @Composable () -> Unit,
     review: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    val recorder = remember { VoiceRecorder(context, scope) }
+    VisitOf(model.visit)
+    val recorder = model.recorder
     val microphone by recorder.state.collectAsStateWithLifecycle()
     val live = microphone is VoiceRecorder.Status.Recording
     val speech = LocalLessonSpeech.current
-    var clip by remember { mutableStateOf<VoiceRecording?>(null) }
-    var status by remember { mutableStateOf<PracticeStatus?>(null) }
-    var saved by remember { mutableStateOf<ActivityReadingsSpeak?>(null) }
-    var opened by remember { mutableStateOf(false) }
-    var hint by remember { mutableIntStateOf(0) }
-    var failed by remember { mutableStateOf(false) }
-    var sending by remember { mutableStateOf<PracticeAction?>(PracticeAction.PREPARE) }
-    val result = if (reopened != null) saved else (state.results[step.id]?.readings as? ActivityReadingsSpeakValue)?.value
-    val returning = reopened != null && !opened
+    val clip = model.clip
+    val status = model.status
+    val hint = model.hint
+    val failed = model.failed
+    val sending = model.sending
+    val result = if (reopened != null) model.saved else (state.results[step.id]?.readings as? ActivityReadingsSpeakValue)?.value
+    val returning = reopened != null && !model.opened
     val bridge = reopened == null && state.bridge
     val deferred = status == PracticeStatus.DEFERRED
     val busy = sending != null || microphone == VoiceRecorder.Status.Acquiring
 
-    fun send(
-        action: PracticeAction,
-        take: VoiceRecording? = null,
-    ) {
-        failed = false
-        sending = action
-        scope.launch {
-            val response = submit(action, take, hint > 0)
-            failed = response == null
-            status = response?.practiceStatus
-            saved = (response?.readings as? ActivityReadingsSpeakValue)?.value
-            sending = null
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (result == null) send(PracticeAction.PREPARE) else sending = null
-    }
+    LaunchedEffect(model) { model.prepare(answered = result != null) }
 
     fun leave() {
         when {
             reopened != null -> review()
             state.original != null -> dispatch(LessonAction.GoBack)
             deferred -> dispatch(LessonAction.SkipSteps(listOf(step.id)))
-            else -> send(PracticeAction.DEFER)
+            else -> model.send(PracticeAction.DEFER)
         }
     }
-    val record =
-        rememberRecordTap(recorder, onRefused = { leave() }, record = {
-            status = PracticeStatus.READY
-            recorder.start { take ->
-                clip = take
-                send(PracticeAction.RECORD, take)
-            }
-        })
+    val record = rememberRecordTap(recorder, onRefused = { leave() }, record = model::record)
     val label =
         when {
             returning && deferred -> R.string.player_close_return
@@ -151,8 +238,8 @@ internal fun SpeakPractice(
         when {
             deferred -> leave()
             result != null -> if (reopened != null) review() else dispatch(LessonAction.Continue)
-            failed -> if (clip == null) send(PracticeAction.PREPARE) else send(PracticeAction.RECORD, clip)
-            returning -> opened = true
+            failed -> model.retry()
+            returning -> model.open()
             bridge -> dispatch(LessonAction.Continue)
             live -> recorder.stop()
             else -> record()
@@ -305,7 +392,7 @@ internal fun SpeakPractice(
                     hints.getOrNull(hint - 1)?.let { Text(it.text) }
                     if (hint < hints.size) {
                         TextButton(
-                            onClick = { hint++ },
+                            onClick = model::nextHint,
                             leadingIcon = { ButtonIcon(R.drawable.ic_lightbulb) },
                             size = ButtonSize.Small,
                             edge = ButtonEdge.Start,

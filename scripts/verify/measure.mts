@@ -38,7 +38,7 @@ import { readStatements } from "./queries.mts";
 import { type Readable, readReadable } from "./readable.mts";
 import {
   classifyRequest,
-  inlineRscCharacters,
+  inlineRscPayload,
   pathOf,
   redactQuery,
   summarizePrefetches,
@@ -260,7 +260,7 @@ export async function measureLoad(
       pageErrors: seen.pageErrors,
       regularContrast: appearances.regularContrast,
       requests: seen.requests,
-      rscBytes: inlineRscCharacters(html),
+      rscBytes: inlineRscPayload(html).length,
       serverCpuMs,
       settled,
       ttfbMs: responseStart >= 0 ? responseStart : null,

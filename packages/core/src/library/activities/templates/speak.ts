@@ -12,9 +12,10 @@ export const speakTemplate = defineActivityTemplate({
   id: "speak",
   needsData: false,
   presentation: {
-    exercise: "The opening. Then one screen: the situation and a 30-second recorder.",
+    exercise:
+      "One situation and a 30-second recorder. The learner can leave the practice open before microphone permission.",
     result:
-      "The take, its transcript and a passage explained from the lesson. Only if that fails, the hidden example and its explanation.",
+      "The take, transcript and a passage explained from the lesson. Only if feedback fails, a hidden example and its explanation.",
   },
   readAnswer: (_, answer) => {
     const text = answer.kind === "assignment" ? (answer.pairs.transcript?.trim() ?? "") : "";

@@ -117,10 +117,11 @@ class CheckpointViewModel(
         closing.value = true
     }
 
-    /** The answer was saved elsewhere or the duel ended: start again from what the server has. */
+    /** The answer was saved elsewhere or the duel ended: start again from what the server has, once it can be read. */
     private fun reread() {
         viewModelScope.launch {
             checkpoint.refresh()
+            if (checkpoint.freshState.value !is LoadState.Loaded) return@launch
             val loaded = (checkpoint.state.value as? LoadState.Loaded)?.value ?: return@launch
             sent = null
             mutableDuel.value = Duel(loaded.read(), DuelState.of(loaded))

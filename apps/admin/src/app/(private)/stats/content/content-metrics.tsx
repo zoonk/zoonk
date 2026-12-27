@@ -37,7 +37,7 @@ function getMetricDescription({
   metric: ContentMetric;
 }): string {
   if (metric === "media") {
-    return `${created.images.toLocaleString()} images and ${created.audio.toLocaleString()} audio files created during the selected period.`;
+    return `${created.images.toLocaleString("en")} images and ${created.audio.toLocaleString("en")} audio files created during the selected period.`;
   }
 
   return METRIC_DESCRIPTIONS[metric];
@@ -145,7 +145,7 @@ async function ContentMetricAnalysis({
         previous: getMetricCount({ counts: sumContentCounts(previousContent), metric }),
       }}
       description={getMetricDescription({ created, metric })}
-      value={currentValue.toLocaleString()}
+      value={currentValue.toLocaleString("en")}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label={`New ${metric}`} valueFormat="number" />
     </AdminAnalysisTrend>

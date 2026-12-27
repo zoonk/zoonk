@@ -1,8 +1,8 @@
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { readPathUnder } from "../../../library/products/site-addresses";
 
-/** What a help page never is: a picture, a style, a download, a feed. */
-const FILE = /\.(?!html?$|md$|mdx$|txt$|pdf$|php$|aspx?$)[a-z\d]{2,5}$/iu;
+/** What a help page never is: a picture, a style, a download, a feed. "v2.10" is a version. */
+const FILE = /\.(?!html?$|md$|mdx$|txt$|pdf$|php$|aspx?$|\d+$)[a-z\d]{2,5}$/iu;
 /** The most a sitemap may say one address takes. */
 const MAX_LOCATION = 2048;
 const SITEMAP_INDEX = /<sitemapindex[\s>]/iu;

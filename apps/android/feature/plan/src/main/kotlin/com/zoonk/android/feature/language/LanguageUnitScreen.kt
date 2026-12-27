@@ -83,10 +83,12 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.everyLessonDone
 import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
@@ -291,8 +293,7 @@ internal fun UnitPage(
             item(key = "objectives") {
                 UnitObjectives(
                     unit.unit.objectives,
-                    finished =
-                        lessons.isNotEmpty() && lessons.all { it.done },
+                    finished = lessons.everyLessonDone(),
                 )
             }
         }
@@ -334,7 +335,7 @@ private fun UnitHero(
             lessons,
             place = info.position?.let { stringResource(R.string.language_unit_number, formatNumber(it.toDouble(), currentLocale())) },
             modifier = Modifier.padding(top = 12.dp),
-            chip = { LevelChip(info.levelRange) },
+            chip = { LevelChip(rangeText(info.levelRange.substringBefore("–"), info.levelRange.substringAfter("–"))) },
         )
     }
 }
@@ -426,7 +427,10 @@ private fun UnitMistakes(mistakes: List<LanguageUnitMistakesInner>) {
     Column {
         mistakes.forEachIndexed { index, mistake ->
             if (index > 0) HorizontalDivider()
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.padding(top = if (index > 0) 12.dp else 0.dp, bottom = if (index < mistakes.lastIndex) 12.dp else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
                     skillLabel(mistake.skill),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

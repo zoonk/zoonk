@@ -8,6 +8,7 @@ import {
   VerificationException,
   VerificationStatus,
 } from "@apple/app-store-server-library";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getAppStoreServerClient, getSignedDataVerifier } from "./apple-store-config";
 import { createVerifiedAppleSubscription, getRequiredDate } from "./apple-store-payload";
 import { AppleSubscriptionError } from "./apple-subscription-error";
@@ -187,6 +188,11 @@ export async function getAppleSubscriptionFromNotification({
     }
 
     const eventSignedDate = getRequiredDate(notification.signedDate);
+
+    // Kept as the subscription's latest event, a later date would hide every renewal and refund until it.
+    if (eventSignedDate.getTime() > Date.now() + MS_PER_MINUTE) {
+      throw new AppleSubscriptionError("invalidTransaction");
+    }
 
     const notificationSubscription = createVerifiedAppleSubscription({
       eventId: notification.notificationUUID,

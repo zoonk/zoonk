@@ -4,6 +4,7 @@ import {
   MAX_STROKES,
   MAX_STROKE_POINTS,
   type SketchPoint,
+  inkRemaining,
   pointCount,
 } from "@zoonk/core/library/activities/sketch-contract";
 import { Button } from "@zoonk/ui/components/button";
@@ -158,6 +159,7 @@ export function SketchCanvas({
   phase,
   labelId,
   onAnswerChange,
+  preview,
   step,
 }: Props & { step?: PlayableLibraryStep }) {
   const t = useExtracted();
@@ -216,25 +218,36 @@ export function SketchCanvas({
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <div className="flex min-h-32 items-center justify-center [&_img]:size-32">
+      <div
+        className={
+          preview
+            ? "flex min-h-40 items-center justify-center [&_img]:size-40"
+            : "flex min-h-32 items-center justify-center [&_img]:size-32"
+        }
+      >
         {picture("reference")}
       </div>
-      {answer?.kind === "sketchPhoto" ? (
-        <Image
-          alt={t("Your drawing")}
-          className="mx-auto size-64 object-contain"
-          unoptimized
-          width={256}
-          height={256}
-          src={`/api/files/${answer.pathname}`}
-        />
-      ) : (
-        <Pad strokes={strokes} onAnswerChange={onAnswerChange} />
-      )}
+      {!preview &&
+        (answer?.kind === "sketchPhoto" ? (
+          <Image
+            alt={t("Your drawing")}
+            className="mx-auto size-64 object-contain"
+            unoptimized
+            width={256}
+            height={256}
+            src={`/api/files/${answer.pathname}`}
+          />
+        ) : (
+          <Pad strokes={strokes} onAnswerChange={onAnswerChange} />
+        ))}
     </ActivityCanvas>
   );
 }
 export const practice: ActivityPractice<"sketch"> = {
+  distance: (_, answer) =>
+    answer?.kind === "sketchPhoto"
+      ? 0
+      : inkRemaining(answer?.kind === "sketch" ? answer.strokes : []),
   result: ({ fields }) => ({
     title: (id) => <LessonQuestion id={id}>{fields.comparison}</LessonQuestion>,
   }),

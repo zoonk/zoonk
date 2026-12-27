@@ -17,8 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zoonk.android.app.ZoonkApp
 import com.zoonk.android.app.ZoonkApplication
+import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.shownLocale
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.account.AccountFailure
+import com.zoonk.android.feature.account.accountFailure
 import com.zoonk.android.feature.reminders.reminderGoalId
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
@@ -36,7 +39,6 @@ class MainActivity : ComponentActivity() {
 
     // A device language Zoonk lacks stays first in Android's configuration while the strings fall back
     // to English, so dates, language names and plurals would follow that language inside English copy.
-    @SuppressLint("AppBundleLocaleChanges") // It picks the device's language whose split Play installed, or the base's English.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         applyOverrideConfiguration(Configuration().apply { setLocale(newBase.resources.configuration.shownLocale()) })
@@ -130,6 +132,7 @@ class MainActivity : ComponentActivity() {
         if (active != goalId) app.scope.launch { app.switchGoal(goalId) }
     }
 
+    /** The app may open on any page, so a sign-in that fails says so in a snackbar, as other account-wide work does. */
     private fun handleAppleLink(intent: Intent) {
         if (intent.action != Intent.ACTION_VIEW) return
         val callback = intent.dataString?.let(AppLink::appleCallback) ?: return
@@ -137,7 +140,10 @@ class MainActivity : ComponentActivity() {
         container.scope.launch {
             val sessions = container.sessions
             sessions.restore()
-            sessions.completeAppleSignIn(callback)
+            val result = sessions.completeAppleSignIn(callback)
+            if (result !is SignInResult.Failed) return@launch
+            val isOffline = accountFailure(result.error, result.code) == AccountFailure.Network
+            container.snackbars.show(if (isOffline) R.string.account_failure_network else R.string.account_failure_sign_in)
         }
     }
 }

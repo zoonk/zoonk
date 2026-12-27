@@ -276,7 +276,7 @@ function reduceLearnerAction(
     case "explainFirst":
       return explainFirst(state);
     case "hintShown":
-      return markHelped(state, action.stepId);
+      return markHelped(state, action.stepId, action.shown);
     case "knowThis":
       return startQuickCheck(state);
     case "checkStarted":

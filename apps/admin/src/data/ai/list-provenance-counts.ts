@@ -10,6 +10,7 @@ const provenanceTables = [
   "chapters",
   "mediaAssets",
   "answerExplanations",
+  "sharedGrades",
   "sourceChangeNotices",
   "memoryFacts",
   "planChanges",
@@ -41,6 +42,7 @@ export async function listProvenanceCounts(periodDays: number) {
       UNION ALL SELECT 'chapters', model, prompt_version, generated_at FROM library_chapters
       UNION ALL SELECT 'mediaAssets', model, prompt_version, generated_at FROM media_assets
       UNION ALL SELECT 'answerExplanations', model, prompt_version, generated_at FROM answer_explanations
+      UNION ALL SELECT 'sharedGrades', model, prompt_version, generated_at FROM shared_grades
       UNION ALL SELECT 'sourceChangeNotices', model, prompt_version, generated_at FROM source_change_notices
       UNION ALL SELECT 'memoryFacts', model, prompt_version, generated_at FROM memory_facts
       UNION ALL SELECT 'planChanges', model, prompt_version, generated_at FROM plan_changes

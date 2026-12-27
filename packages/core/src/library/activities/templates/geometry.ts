@@ -168,9 +168,8 @@ export const geometryBoardTemplate = defineActivityTemplate({
   id: "geometryBoard",
   needsData: false,
   presentation: {
-    exercise:
-      "The opening over the shape. Then the app moves one corner, and the check's question asks what stayed the same.",
-    result: "The measures, and the explanation. Last, the whole tool to try.",
+    exercise: "Points at given coordinates, movable corners and live measurements.",
+    result: "Result and invariant.",
   },
   value: (fields) => invariantMeasure(fields),
   verify: (fields) =>
@@ -267,9 +266,8 @@ export const unitCircleTemplate = defineActivityTemplate({
   id: "unitCircle",
   needsData: false,
   presentation: {
-    exercise:
-      "The opening over the circle at `startAngle`. With a numeric check, the learner turns it to the angle in `inputs`. Then the check's question.",
-    result: "The explanation. Last, the whole tool to try.",
+    exercise: "Point at startAngle with live trigonometric readings.",
+    result: "Result and explanation.",
   },
   value: circleValue,
   verify: (fields) => [

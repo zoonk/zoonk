@@ -176,20 +176,18 @@ private class NotationLayout(
 
     private fun breakLines(): List<List<Int>> {
         val lines = mutableListOf<List<Int>>()
-        var current = mutableListOf<Int>()
-        var used = headerWidth(isFirst = true)
+        var current = listOf<Int>()
 
         for (bar in tune.bars.indices.filter { tune.bars[it].elements.isNotEmpty() }) {
-            val barWidth = idealWidth(bar)
+            val line = current + bar
+            val used = headerWidth(isFirst = lines.isEmpty(), startKeys[line.first()]) + stretchingWidth(line) + fixedWidth(line)
 
-            if (current.isNotEmpty() && (current.size >= preferredBars || used + barWidth > width)) {
+            if (current.isNotEmpty() && (current.size >= preferredBars || used > width)) {
                 lines += current
-                current = mutableListOf()
-                used = headerWidth(isFirst = false)
+                current = listOf(bar)
+            } else {
+                current = line
             }
-
-            current += bar
-            used += barWidth
         }
 
         if (current.isNotEmpty()) lines += current
@@ -197,10 +195,11 @@ private class NotationLayout(
         return lines
     }
 
-    private val keyWidth: Float
-        get() = if (tune.fifths == 0) 0f else abs(tune.fifths) * space * 1.05f + space * 0.6f
-
-    private fun headerWidth(isFirst: Boolean): Float {
+    private fun headerWidth(
+        isFirst: Boolean,
+        fifths: Int,
+    ): Float {
+        val keyWidth = if (fifths == 0) 0f else abs(fifths) * space * 1.05f + space * 0.6f
         val meter = if (isFirst && tune.meter != AbcTune.Meter.None) space * 2.4f else 0f
         return space * 3.4f + keyWidth + meter
     }
@@ -216,14 +215,21 @@ private class NotationLayout(
 
     private fun elementWidth(element: AbcTune.Element): Float = max(idealSpace(element.written), minimumSpace(element))
 
-    private fun idealWidth(bar: Int): Float {
-        val data = tune.bars[bar]
-        return data.elements.fold(space * 1.6f) { total, element -> total + elementWidth(element) } +
-            (if (data.startsRepeat) space * 1.5f else 0f) +
-            data.elements.indices
-                .sumOf { keyChangeWidth(NotationElementId(bar, it)).toDouble() }
-                .toFloat()
-    }
+    /** The part of a line's bars that spreads to fill the width: the notes and the space around them. */
+    private fun stretchingWidth(bars: List<Int>): Float =
+        bars.fold(0f) { line, bar ->
+            tune.bars[bar].elements.fold(line + space * 1.6f) { total, element -> total + elementWidth(element) }
+        }
+
+    /** The part that never stretches: repeat signs and new keys. A key that changes at the line's first note is in its header. */
+    private fun fixedWidth(bars: List<Int>): Float =
+        bars.fold(0f) { line, bar ->
+            val data = tune.bars[bar]
+            val drawn = data.elements.indices.filterNot { bar == bars.first() && it == 0 }
+            drawn.fold(line + if (data.startsRepeat) space * 1.5f else 0f) { total, index ->
+                total + keyChangeWidth(NotationElementId(bar, index))
+            }
+        }
 
     /** Draws one line and returns how much it stretched its bars: full lines fill the width, and a short last line keeps the spacing of the line before it. */
     private fun drawLine(
@@ -232,21 +238,18 @@ private class NotationLayout(
         isLast: Boolean,
         previous: Float?,
     ): Float {
-        tune.bars[bars.first()]
-            .elements
-            .first()
-            .fifths
-            ?.let { fifths = it }
+        fifths = startKeys[bars.first()]
 
         val start = items.size
         var x = drawHeader(isFirst)
-        val natural = bars.sumOf { idealWidth(it).toDouble() }.toFloat()
-        val fill = (width - x) / max(natural, 1f)
+        val fixed = fixedWidth(bars)
+        val natural = stretchingWidth(bars)
+        val fill = (width - x - fixed) / max(natural, 1f)
         val stretch =
             when {
                 !isLast || fill <= 1 -> fill
                 previous != null -> min(fill, previous)
-                natural >= (width - x) * 0.6f -> fill
+                natural + fixed >= (width - x) * 0.6f -> fill
                 else -> 1f
             }
 
@@ -334,6 +337,16 @@ private class NotationLayout(
                         key = it
                     }
                 }
+            }
+        }
+
+    /** The key each bar's line would start in: a change at its first note counts. */
+    private val startKeys: List<Int> =
+        buildList {
+            var key = tune.fifths
+            for (bar in tune.bars) {
+                add(bar.elements.firstOrNull()?.fifths ?: key)
+                key = bar.elements.lastOrNull { it.fifths != null }?.fifths ?: key
             }
         }
 
@@ -432,7 +445,8 @@ private class NotationLayout(
                 if (change != null && !(startsLine && index == 0)) {
                     x = drawNaturals(change.first, change.second, x + space * 0.5f)
                     fifths = change.second
-                    x = drawKeySignature(x)
+                    // Clear of the note, so its last natural doesn't read as the note's own.
+                    x = drawKeySignature(x) + if (fifths == 0) space * 0.6f else 0f
                 }
 
                 val hasAccidental = element.pitches.any { it.accidental != null }
@@ -522,9 +536,12 @@ private class NotationLayout(
     private fun drawElements(placed: List<Placed>) {
         val beamUp = mutableMapOf<Int, Boolean>()
 
+        // Where the beam ends each stem it joins.
+        val beamEnds = mutableMapOf<Int, Float>()
+
         for (group in beamGroups(placed)) {
             val up = stemsUp(group.map { placed[it].element })
-            drawBeamGroup(group.map { placed[it] }, up)
+            beamEnds += group.zip(drawBeamGroup(group.map { placed[it] }, up))
             group.forEach { beamUp[it] = up }
         }
 
@@ -542,11 +559,12 @@ private class NotationLayout(
                 val last = placed[lastIndex]
                 val isUp = stemsUp(placed.subList(index, lastIndex + 1).map { it.element })
                 val centerX = (item.x + last.x + last.headWidth) / 2
+                val reaches = (index..lastIndex).map { reach(placed[it], beamEnds[it]) }
                 val edge =
                     if (isUp) {
-                        min(topOfNote(item), topOfNote(last)) - space * 1.6f
+                        min(reaches.minOf { it.start }, space * 4) - space * 1.6f
                     } else {
-                        max(bottomOfNote(item), bottomOfNote(last)) + space * 1.2f
+                        max(reaches.maxOf { it.endInclusive }, space * 4) + space * 1.6f
                     }
                 add(NotationDrawing.Mark.Text("${tuplet.number}", centerX, edge, NotationDrawing.TextKind.TupletNumber))
             }
@@ -575,9 +593,19 @@ private class NotationLayout(
         return if (isStemUp) min(headTop, stemEnd(item, up = true)) else min(headTop, 0f)
     }
 
-    private fun bottomOfNote(item: Placed): Float {
-        val headBottom = y(positions(item.element).firstOrNull() ?: 4) + space * 0.5f
-        return max(headBottom, space * 4)
+    /** From the top of a note to its bottom with its stem, which ends at [beamEnd] when a beam joins it. */
+    private fun reach(
+        item: Placed,
+        beamEnd: Float?,
+    ): ClosedFloatingPointRange<Float> {
+        val positions = positions(item.element)
+        val top = y(positions.lastOrNull() ?: 4) - space * 0.5f
+        val bottom = y(positions.firstOrNull() ?: 4) + space * 0.5f
+
+        if (item.element.isRest || noteType(item.element.written).base >= 1) return top..bottom
+
+        val end = beamEnd ?: stemEnd(item, up = stemsUp(listOf(item.element)))
+        return min(top, end)..max(bottom, end)
     }
 
     private fun stemLength(base: Double): Float = space * (3.5f + max(flagCount(base) - 1, 0) * 0.75f)
@@ -730,10 +758,11 @@ private class NotationLayout(
         return groups
     }
 
+    /** Returns where each note's stem ends. */
     private fun drawBeamGroup(
         group: List<Placed>,
         up: Boolean,
-    ) {
+    ): List<Float> {
         val first = group.first()
         val last = group.last()
         val firstX = stemX(first, up)
@@ -792,6 +821,8 @@ private class NotationLayout(
                 }
             }
         }
+
+        return group.map { beamY(stemX(it, up)) }
     }
 
     private fun flags(item: Placed): Int = flagCount(noteType(item.element.written).base)

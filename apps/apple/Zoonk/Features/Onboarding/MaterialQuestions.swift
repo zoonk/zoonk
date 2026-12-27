@@ -158,16 +158,10 @@ struct MaterialQuestionsView: View {
     pending = asked
   }
 
-  /// Waits while the material is still being read, then asks. Material still being read when it
-  /// asks makes it wait again.
+  /// Asks right away, and again while the server says the material is still being read, which it
+  /// says before it answers or counts anything.
   private func answer(_ asked: String) async {
-    var reading = sources.filter { $0.readStatus == .reading }.map(\.id)
-
     while true {
-      guard await settle(reading) else {
-        return
-      }
-
       do {
         let answer = try await onboarding.askMaterial(
           question: asked, sourceIDs: sources.map(\.id))
@@ -176,56 +170,15 @@ struct MaterialQuestionsView: View {
       } catch is CancellationError {
         return
       } catch OnboardingError.materialReading {
-        reading = sources.map(\.id)
-
-        guard await beat() else {
+        do {
+          try await Task.sleep(for: .seconds(3))
+        } catch {
           return
         }
       } catch {
         finish(asked, .failure(error))
         return
       }
-    }
-  }
-
-  /// Until none of these is still being read; false once the screen is left.
-  private func settle(_ ids: [String]) async -> Bool {
-    var waiting = ids
-
-    while !waiting.isEmpty {
-      var still: [String] = []
-
-      for id in waiting {
-        do {
-          if try await onboarding.readStatus(sourceID: id) == .reading {
-            still.append(id)
-          }
-        } catch APIError.notFound {
-          // Gone: nothing left to wait for, and the answer leaves it out.
-        } catch {
-          still.append(id)
-        }
-      }
-
-      waiting = still
-
-      if !waiting.isEmpty {
-        guard await beat() else {
-          return false
-        }
-      }
-    }
-
-    return !Task.isCancelled
-  }
-
-  /// The wait between checks; false once the screen is left.
-  private func beat() async -> Bool {
-    do {
-      try await Task.sleep(for: .seconds(3))
-      return true
-    } catch {
-      return false
     }
   }
 

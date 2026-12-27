@@ -2,7 +2,6 @@ import { activityContentSchema } from "@zoonk/core/library/activities/activity-t
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
-import { practiceStep } from "../_test-utils/practice-steps";
 import { recordLessonScenarios } from "./_test-utils/lesson-scenarios";
 import {
   checkStep,
@@ -17,11 +16,10 @@ import {
   typedAnswerStep,
   workedExampleStep,
 } from "./_test-utils/lesson-steps";
-import { countLessonAnswers } from "./_utils/lesson-answer-count";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { revealGuess } from "./_utils/lesson-results";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
-import { getLessonScreen } from "./lesson-player-screen";
+import { countLessonAnswers, getLessonScreen } from "./lesson-player-screen";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -1089,26 +1087,6 @@ describe(lessonPlayerReducer, () => {
     });
   });
 
-  it("leaves a practice played in turns out of the lesson's count, right or missed", () => {
-    const answer: LessonPlayerAnswer = {
-      answer: { kind: "turns", turns: [{ id: "case:basil", presses: ["wait"], shown: false }] },
-      kind: "activity",
-    };
-
-    const state = play(
-      [practiceStep("plants", { id: "practice" }), summaryStep("end")],
-      [
-        { answer, stepId: "practice", type: "selectAnswer" },
-        { counts: true, result: stepResult(false), stepId: "practice", type: "checkResolved" },
-      ],
-    );
-
-    expect(countLessonAnswers(getLessonScreen(state).segments)).toStrictEqual({
-      correctCount: 0,
-      incorrectCount: 0,
-    });
-  });
-
   it("marks a part-right miss apart from a wrong one, and counts it as a miss", () => {
     const partRight: LessonPlayerAction = {
       counts: true,
@@ -1198,7 +1176,7 @@ describe(lessonPlayerReducer, () => {
     expect([retried.checkIssue, failed.checkIssue]).toStrictEqual([null, null]);
   });
 
-  it('brings the explanation in front of a question with "Explain first" and marks it helped', () => {
+  it('brings the explanation in front of a question with "Explain first" and marks it helped until it starts over', () => {
     const steps = [
       checkStep("quiz"),
       explanationStep("e1"),
@@ -1210,6 +1188,19 @@ describe(lessonPlayerReducer, () => {
 
     expect(state.queue).toStrictEqual(["e1", "w", "quiz", "quiz2"]);
     expect([getCurrentStep(state)?.id, state.helped]).toStrictEqual(["e1", ["quiz"]]);
+
+    const retried = playOn(state, [
+      { type: "continue" },
+      { type: "continue" },
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("quiz", false),
+      { type: "continue" },
+      ...answerCheck("quiz2", true),
+      { type: "continue" },
+    ]);
+
+    expect([getCurrentStep(retried)?.id, retried.helped]).toStrictEqual(["quiz", []]);
 
     const noExplanation = play([checkStep("quiz"), checkStep("quiz2")], [{ type: "explainFirst" }]);
 

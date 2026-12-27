@@ -447,6 +447,7 @@ private fun failureMessage(failure: AccountFailure): String =
             AccountFailure.WrongCode -> R.string.account_failure_wrong_code
             AccountFailure.CodeExpired -> R.string.account_failure_code_expired
             AccountFailure.CodeLocked -> R.string.account_failure_code_locked
+            AccountFailure.CodeNotSent -> R.string.account_failure_code_not_sent
             else -> R.string.account_failure_sign_in
         },
     )

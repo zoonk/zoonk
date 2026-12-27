@@ -184,6 +184,8 @@ final class LessonPlayerStore {
   /// lesson, as the run started.
   private let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
   private var identity: AuthenticatedSession?
+  /// A visitor's Start, kept until the guest session it began opens the lesson again.
+  private var isAsked = false
   private(set) var openedAt = Date.now
   /// The lesson's example lines are written once, after the learner's first action.
   private var exampleLinesWriting: Task<Void, Never>?
@@ -389,7 +391,9 @@ final class LessonPlayerStore {
       return
     }
     self.identity = identity
-    screen = .loading
+    let isAsked = isAsked && identity != nil
+    self.isAsked = false
+    if !isAsked { screen = .loading }
 
     do {
       let revision = lessonResource.revision
@@ -420,6 +424,9 @@ final class LessonPlayerStore {
       switch load {
       case .sessionRequired(let outline):
         screen = .sessionRequired(outline)
+      case .notGenerated(let outline) where isAsked:
+        screen = .waiting(outline, .notStarted)
+        await writeLesson()
       case .notGenerated(let outline):
         await showWaiting(outline, identity: identity, refreshed: refresh)
       case .ready(let lesson):
@@ -846,8 +853,10 @@ final class LessonPlayerStore {
       return
     }
 
+    let shown = screen
     let lesson = await readiness(outline.id, identity: identity)
-    guard isCurrent(identity) else { return }
+    // A tap made during the read is newer than it.
+    guard isCurrent(identity), screen == shown else { return }
 
     alternative = lesson?.alternative?.value1
 
@@ -864,12 +873,24 @@ final class LessonPlayerStore {
     case .ready: await load(refresh: true)
     case .failed where lesson?.setAside == true: screen = .waiting(outline, .setAside)
     case .failed, .unrecognized: screen = .waiting(outline, .failed)
-    case .notStarted, nil: screen = .waiting(outline, .notStarted)
+    case .notStarted, nil:
+      if shown == .waiting(outline, .failed) { return }
+      screen = .waiting(outline, .notStarted)
     }
 
     if case .waiting(_, .writing) = screen {
       await followWriting(outline, run: lesson?.generationId, identity: identity)
     }
+  }
+
+  /// As the learner comes back to a lesson that couldn't be written, which another device may be
+  /// writing by now.
+  func readFailedWritingAgain() async {
+    guard case .waiting(let outline, .failed) = screen else {
+      return
+    }
+
+    await showWaiting(outline, identity: identity, refreshed: false)
   }
 
   /// Once a written lesson's wait moves on.
@@ -883,11 +904,24 @@ final class LessonPlayerStore {
 
   /// Only on the learner's tap.
   func writeLesson() async {
-    guard case .waiting(let outline, _) = screen, let identity else {
+    guard case .waiting(let outline, _) = screen else {
       return
     }
 
     waitForWriting(outline)
+
+    // The session it starts loads the lesson again, which writes it.
+    guard let identity else {
+      isAsked = true
+
+      if await !session.continueAsGuest() {
+        isAsked = false
+        screen = .waiting(outline, .failed)
+      }
+
+      return
+    }
+
     let api = api
     let written = await write { token in try await api.writeLesson(id: outline.id, token: token) }
     guard isCurrent(identity) else { return }
@@ -926,9 +960,10 @@ final class LessonPlayerStore {
     switch lesson?.status {
     case .ready where holdsWritten: screen = .waiting(outline, .written)
     case .ready: await load(refresh: true)
-    case .failed, .unrecognized, nil: screen = .waiting(outline, .failed)
-    // The follow returns only once no run writes it.
-    case .generating, .notStarted: screen = .waiting(outline, .notStarted)
+    case .failed where lesson?.setAside == true: screen = .waiting(outline, .setAside)
+    // The follow returns only once no run writes it, so whatever else it says, it wasn't written.
+    case .failed, .generating, .notStarted, .unrecognized, nil:
+      screen = .waiting(outline, .failed)
     }
   }
 
@@ -1088,6 +1123,14 @@ final class LessonPlayerStore {
     state?.repeatPractice(round: replayRound)
   }
 
+  func showPracticeHint() {
+    guard let step = state?.currentStep, state?.practiceView == .exercise else { return }
+    act()
+    workedHere.insert(step.id)
+    state?.nextHint()
+    savePlace()
+  }
+
   func tryAgain() {
     act()
     state?.tryAgain()
@@ -1221,34 +1264,6 @@ final class LessonPlayerStore {
     work(for: stepId, round: state?.rounds[stepId] ?? 0).set(set, for: PlayWork.draftKey)
     self.isMidPart = false
     if !isMidPart { placeSaves?.send() }
-  }
-
-  /// A practice's turns, kept as the learner plays them. `waits`: more follows in a row.
-  func keepTurns(_ turns: GuideWork, for stepId: String, waits: Bool) {
-    isMidPart = waits
-    work(for: stepId, round: state?.rounds[stepId] ?? 0).set(turns, for: GuideWork.draftKey)
-    isMidPart = false
-  }
-
-  func rereadNextTurn() {
-    state?.rereadNextTurn()
-  }
-
-  /// Every press was already judged, so leaving a practice's last turn sends them and goes on.
-  func finishTurns(_ turns: GuideWork) {
-    guard let step = state?.currentStep, let guide = step.guide else { return }
-    if state?.phase == .feedback {
-      continueLesson()
-      return
-    }
-    guard state?.phase == .playing, let answer = try? ActivityAnswer.turns(turns.played(guide))
-    else { return }
-    act()
-    state?.select(.activity(answer), for: step.id)
-    Task {
-      await check()
-      if state?.phase == .feedback, state?.currentStep?.id == step.id { continueLesson() }
-    }
   }
 
   func continueLesson() {
@@ -1767,8 +1782,6 @@ extension LessonAnswer: PickableAnswer {
   var isPick: Bool {
     switch self {
     case .typedAnswer, .spokenAnswer, .fillBlank, .reading, .reply, .listening: false
-    // Each press already sounded.
-    case .activity(let answer): answer.playedTurns == nil
     default: true
     }
   }

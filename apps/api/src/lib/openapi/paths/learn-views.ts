@@ -6,6 +6,7 @@ import {
   authenticatedErrors,
   authenticatedResourceErrors,
   errorResponse,
+  jsonBody,
   jsonResponse,
 } from "../schemas/responses";
 
@@ -15,7 +16,7 @@ export const learnViewPaths = {
       description:
         "Starts a practice block on studied skills in the selected area, with up to ten questions. A repeated request returns the unfinished block.",
       operationId: "createAreaPractice",
-      requestBody: { content: { "application/json": { schema: areaPracticeInputSchema } } },
+      requestBody: jsonBody(areaPracticeInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
         "201": jsonResponse(areaPracticeResponseSchema, "The practice block and its session"),

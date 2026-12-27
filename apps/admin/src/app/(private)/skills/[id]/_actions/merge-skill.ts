@@ -10,7 +10,8 @@ import { revalidatePath } from "next/cache";
 
 const ERRORS = {
   forbidden: "You can't merge skills.",
-  invalid: "These skills can't be merged: they need the same language and audience, and no loop.",
+  invalid:
+    "These skills can't be merged: they need the same language, country, audience and company, and no loop.",
   notFound: "That skill no longer exists. Search again.",
   unauthorized: "You can't merge skills.",
 } as const;

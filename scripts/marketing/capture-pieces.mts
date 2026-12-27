@@ -190,7 +190,7 @@ export async function captureScenePieces({
     THEMES.map((theme) =>
       inFolder(async (out) => {
         const only = Object.values(SCENE_PIECES);
-        await captureScenes({ base, browser, locale, markets: [], only, out, theme, tight: true });
+        await captureScenes({ base, browser, locale, markets: [], only, out, theme });
 
         return Promise.all(
           Object.entries(SCENE_PIECES).map(async ([name, scene]) => {

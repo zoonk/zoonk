@@ -77,17 +77,6 @@
     "%@ study progress" : {
       "comment" : "Study progress after a mock exam, like “18% study progress”."
     },
-    "%@–%@" : {
-      "comment" : "An estimated score range, low to high",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@–%2$@"
-          }
-        }
-      }
-    },
     "%@, not sure" : {
       "comment" : "A cell of the mock exam's answer sheet the learner marked with the \"Not sure\" button. %@ is \"Question 12\" or \"Written part\", so use a form that agrees with both."
     },

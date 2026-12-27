@@ -415,7 +415,7 @@ private struct CertificateDetails<Name: View, Link: View, Footer: View>: View {
         CertificateDetailRow(
           label: Text("Level", tableName: "Certificates", comment: "A course certificate's level")
         ) {
-          Text(level.localizedTitle)
+          Text(level.title(audience: facts.audience))
             .typeWeight(.medium)
         }
       }
@@ -619,6 +619,7 @@ private struct CertificateZoom: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.imageLoader) private var images
   @State private var image: UIImage?
+  @State private var hasFailed = false
 
   let certificate: Certificate
 
@@ -630,16 +631,32 @@ private struct CertificateZoom: View {
             .accessibilityElement()
             .accessibilityLabel(certificate.facts.spokenTitle)
             .accessibilityAddTraits(.isImage)
+        } else if hasFailed {
+          PageLoadFailure {
+            Label {
+              Text(
+                "This certificate didn’t load.", tableName: "Certificates",
+                comment: "Over the full view of a certificate whose picture didn't load")
+            } icon: {
+              Image(systemName: "wifi.exclamationmark")
+            }
+          } retry: {
+            hasFailed = false
+            await load()
+          }
         } else {
           ProgressView()
         }
       }
       .sheetClose(dismiss.callAsFunction)
     }
-    .task {
-      image = await images?.image(
-        for: certificate.pictures.screen, token: nil,
-        maxPixelSize: CertificatePicture.Size.page.rawValue)
-    }
+    .task { await load() }
+  }
+
+  private func load() async {
+    image = await images?.image(
+      for: certificate.pictures.screen, token: nil,
+      maxPixelSize: CertificatePicture.Size.page.rawValue)
+    hasFailed = image == nil && !Task.isCancelled
   }
 }

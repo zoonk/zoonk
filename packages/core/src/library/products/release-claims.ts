@@ -282,8 +282,13 @@ function toVersionPattern({ flags, version }: { flags: string; version: string }
   return new RegExp(`(?<![\\p{L}\\p{N}.])v?${escaped}(?![\\p{L}\\p{N}]|\\.\\p{N})`, flags);
 }
 
-export function hasVersionToken({ text, version }: { text: string; version: string }): boolean {
-  return toVersionPattern({ flags: "iu", version }).test(text);
+/** Where the version first stands alone, or -1. */
+export function findVersionToken({ text, version }: { text: string; version: string }): number {
+  return text.search(toVersionPattern({ flags: "iu", version }));
+}
+
+export function hasVersionToken(input: { text: string; version: string }): boolean {
+  return findVersionToken(input) !== -1;
 }
 
 /**

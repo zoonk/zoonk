@@ -3,6 +3,8 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { followUpSchema } from "../../../follow-ups/follow-up-contract";
+import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { toKey } from "../../../view-models/syllabus/_utils/syllabus-subjects";
 import { renameNamedValues } from "./rename-named-values";
 
@@ -16,8 +18,8 @@ const GOAL_DETAIL_KEYS = new Set(["areas", "focus", "knownSubjects", "name", "sh
 const OFFER_KEYS = new Set(["subject", "subjects"]);
 
 /** A requested paper is keyed by its kind, day and subject, as `mockPaperKey` writes it. */
-function renamePaperKey(key: unknown, names: Names): unknown {
-  if (typeof key !== "string" || !key.startsWith("[")) {
+function renamePaperKey(key: string, names: Names): string {
+  if (!key.startsWith("[")) {
     return key;
   }
 
@@ -36,7 +38,9 @@ function renameRequestedMock(request: unknown, names: Names): unknown {
   }
 
   const papers = Array.isArray(request.papers)
-    ? request.papers.map((key: unknown) => renamePaperKey(key, names))
+    ? request.papers.map((key: unknown) =>
+        typeof key === "string" ? renamePaperKey(key, names) : key,
+      )
     : request.papers;
 
   const shape = renameNamedValues(request.shape, names, new Set(["area"]));
@@ -76,6 +80,32 @@ async function renameGoals(tx: TransactionClient, input: Input) {
   }
 
   return goals.map((goal) => goal.id);
+}
+
+/** The jobs that wait to write these goals' mocks ask for a paper by the same key. */
+async function renameWaitingMocks(tx: TransactionClient, goalIds: string[], names: Names) {
+  const waiting = await tx.query.followUps.findMany({
+    columns: { input: true, kind: true, userId: true },
+    where: { failedAt: { isNull: true }, key: { in: [...goalIds] }, kind: "prepareMockSupply" },
+  });
+
+  for (const { userId, ...row } of waiting) {
+    const followUp = followUpSchema.parse(row);
+
+    if (followUp.kind === "prepareMockSupply" && followUp.input.paper) {
+      const { paper } = followUp.input;
+      const renamed = renamePaperKey(paper, names);
+
+      if (renamed !== paper) {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
+        await oweFollowUps({
+          db: tx,
+          followUps: [{ ...followUp, input: { ...followUp.input, paper: renamed } }],
+          userId,
+        });
+      }
+    }
+  }
 }
 
 /** A subject's question thread and the offers in its answers point at the subject's page by key. */
@@ -172,6 +202,7 @@ async function renameCourseAreas(
 export async function renameLearnerRecords(tx: TransactionClient, input: Input): Promise<void> {
   const goalIds = await renameGoals(tx, input);
 
+  await renameWaitingMocks(tx, goalIds, input.names);
   await renameSubjectQuestions(tx, goalIds, input.names);
   await renameCourseAreas(tx, input);
 }

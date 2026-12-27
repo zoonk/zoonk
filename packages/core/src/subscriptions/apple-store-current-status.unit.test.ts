@@ -5,10 +5,12 @@ import {
   type JWSRenewalInfoDecodedPayload,
   type JWSTransactionDecodedPayload,
   NotificationTypeV2,
+  type ResponseBodyV2DecodedPayload,
   type SignedDataVerifier,
   Status,
   Type,
 } from "@apple/app-store-server-library";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAppleSubscriptionFromNotification } from "./apple-store";
 import type * as AppleStoreConfig from "./apple-store-config";
@@ -143,6 +145,18 @@ describe(getAppleSubscriptionFromNotification, () => {
     });
 
     expect(getAllSubscriptionStatuses).toHaveBeenCalledExactlyOnceWith("notification-transaction");
+
+    // Dated a day from now, it would hide every renewal and refund until then.
+    vi.spyOn(verifier, "verifyAndDecodeNotification").mockResolvedValue({
+      data: { signedTransactionInfo: "notification-transaction" },
+      notificationType: NotificationTypeV2.DID_RENEW,
+      notificationUUID,
+      signedDate: Date.now() + MS_PER_DAY,
+    } as ResponseBodyV2DecodedPayload);
+
+    await expect(
+      getAppleSubscriptionFromNotification({ signedPayload: "forged-notification" }),
+    ).rejects.toMatchObject({ reason: "invalidTransaction" });
   });
 });
 

@@ -200,10 +200,23 @@ public enum BalanceModel {
   }
 
   public static func text(_ pan: Pan, symbol: String, format: (Double) -> String) -> String {
-    let unknown = pan.x == 0 ? "" : "\(pan.x == 1 ? "" : format(pan.x))\(symbol)"
-    let units = pan.units == 0 && !unknown.isEmpty ? "" : format(pan.units)
+    guard pan.x != 0 else {
+      return format(pan.units)
+    }
 
-    return [unknown, units].filter { !$0.isEmpty }.joined(separator: " + ")
+    let coefficient =
+      switch pan.x {
+      case 1: ""
+      case -1: "\u{2212}"
+      default: format(pan.x)
+      }
+    let unknown = coefficient + symbol
+
+    guard pan.units != 0 else {
+      return unknown
+    }
+
+    return "\(unknown) \(pan.units < 0 ? "\u{2212}" : "+") \(format(abs(pan.units)))"
   }
 
   /// The next step's move among the written wrong moves, in a stable order that varies by step.

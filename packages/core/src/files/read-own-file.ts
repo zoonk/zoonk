@@ -46,6 +46,21 @@ async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
   return Boolean(picture);
 }
 
+function findChapterMap({ pathname, ...learner }: FileRequest) {
+  const url = { like: `%/${escapeLike(pathname)}` };
+
+  return db.query.chapterMindMaps.findFirst({
+    columns: { chapterId: true },
+    where: { OR: [{ imageUrl: url }, { thumbnailUrl: url }], chapter: privateRowsOf(learner) },
+  });
+}
+
+/** On a company's site, only the map of a chapter that opens there. */
+async function isMindMapHere({ pathname, ...learner }: FileRequest) {
+  const map = await findChapterMap({ pathname, ...learner });
+  return map !== undefined && opensHere(learner, { id: map.chapterId, kind: "chapter" });
+}
+
 /** On a company's site, only a picture of a lesson or a question that opens there. */
 async function isPictureHere({ pathname, ...learner }: FileRequest & { organizationId: string }) {
   const picture = await db.query.mediaAssets.findFirst({
@@ -99,16 +114,12 @@ async function isUploadHere({ organizationId, pathname, userId }: FileRequest) {
 /** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
 async function ownsMovedMindMap({ pathname, ...learner }: FileRequest) {
   const url = { like: `%/${escapeLike(pathname)}` };
-  const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
 
   const [chapterMap, map] = await Promise.all([
-    db.query.chapterMindMaps.findFirst({
-      columns: { id: true },
-      where: { OR: picture, chapter: privateRowsOf(learner) },
-    }),
+    findChapterMap({ pathname, ...learner }),
     db.query.mindMaps.findFirst({
       columns: { id: true },
-      where: { OR: picture, ownerId: learner.userId },
+      where: { OR: [{ imageUrl: url }, { thumbnailUrl: url }], ownerId: learner.userId },
     }),
   ]);
 
@@ -141,7 +152,9 @@ async function canReadFile(request: FileRequest) {
   if (organizationId) {
     return isPrivateAudioPath(request.pathname)
       ? ownsMediaAsset(request)
-      : (await isUploadHere(request)) || isPictureHere({ ...request, organizationId });
+      : (await isUploadHere(request)) ||
+          (await isPictureHere({ ...request, organizationId })) ||
+          isMindMapHere(request);
   }
 
   if (isPrivateAudioPath(request.pathname)) {

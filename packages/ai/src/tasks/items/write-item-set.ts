@@ -20,7 +20,7 @@ import {
 } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import { formatPastQuestions } from "./past-question-lines";
-import { formatUsedSituations } from "./used-situations";
+import { formatUsedSituations, getSituationSeed } from "./used-situations";
 import taskPrompt from "./write-item-set.prompt.md";
 
 /**
@@ -178,7 +178,7 @@ function buildUserPrompt(params: WriteItemSetParams): string {
     FORMAT: ${format}
     QUESTION_COUNT: ${questionCount}${optionCount}${drawing}
     LANGUAGE: ${getPromptLanguageName({ language, region: params.country })}
-${formatItemSetting({ country: params.country, language, seed: skills.map((skill) => skill.name).join(":"), targetLanguage: params.targetLanguage })}
+${formatItemSetting({ country: params.country, language, seed: getSituationSeed(skills), targetLanguage: params.targetLanguage })}
     EXAM: ${examFormat?.name ?? "none"}
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatPastQuestions(examFormat)}${usedTitles}
     SKILLS:

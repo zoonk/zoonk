@@ -189,7 +189,12 @@ export function useMockDrafts({
     stopText: () => clearTimeout(textTimer.current ?? undefined),
   });
 
+  /** A draft holds the text typed so far, so the save typing left waiting is dropped, not sent after it. */
   function persist(draft: PendingMockDraft) {
+    if (unsavedText.current?.itemId === draft.itemId) {
+      unsavedText.current = null;
+    }
+
     setAllDrafts({ ...latestDrafts.current, [draft.itemId]: draft });
     keepUnsentMockDraft({ blockId, draft, keepPlace: queue.isWaiting(draft.itemId) });
     queue.add(draft);
@@ -270,7 +275,6 @@ export function useMockDrafts({
     },
     shown: shownQuestion,
     toggleUnsure: (itemId: string) => {
-      unsavedText.current = null;
       const draft = withTimeSpent(itemId);
       persist(nextEdit({ ...draft, flagged: !draft.flagged }));
     },

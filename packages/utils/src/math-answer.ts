@@ -1,4 +1,5 @@
 import { MAX_FRACTION_DIGITS, formatLocalizedNumber, getNumberFormatter } from "./localized-number";
+import { CURRENCY_MARKS } from "./money-marks";
 import { countDecimalPlaces, isRoundedAnswer } from "./rounded-answer";
 
 const EXACT_DECIMALS = 6;
@@ -9,43 +10,49 @@ const MINUS_SIGN = "−";
 const MONEY_FRACTION_DIGITS = 2;
 const WHOLE_MONEY_FROM = 1000;
 
-const CURRENCY_SYMBOLS: ReadonlyMap<string, string> = new Map([
-  ["$", "USD"],
-  ["A$", "AUD"],
-  ["C$", "CAD"],
-  ["R$", "BRL"],
-  ["US$", "USD"],
-  ["£", "GBP"],
-  ["¥", "JPY"],
-  ["€", "EUR"],
-  ["₹", "INR"],
-]);
-
 const ISO_CODE = /^[A-Z]{3}$/u;
 
 const ATTACHED_UNITS: ReadonlySet<string> = new Set(["%", "°", "‰"]);
 
 const NO_BREAK_SPACE = " ";
 
-function currencyFor(unit?: string | null): string | null {
+function isCurrency(unit: string): boolean {
+  return CURRENCY_MARKS.has(unit) || ISO_CODE.test(unit);
+}
+
+/** `currency` is the sign or code as the unit writes it, which `formatMoney` keeps. */
+export function splitMoneyUnit(unit?: string | null): { currency: string; rest: string } | null {
   if (!unit) {
     return null;
   }
 
-  return CURRENCY_SYMBOLS.get(unit) ?? (ISO_CODE.test(unit) ? unit : null);
+  const [currency = "", ...rest] = unit.split(" ");
+  return isCurrency(currency) ? { currency, rest: rest.join(" ") } : null;
 }
 
-export function splitMoneyUnit(unit?: string | null): { currency: string; rest: string } | null {
-  const whole = currencyFor(unit);
+/** A sign stays as written: by its code alone, "$" would read "USD" in Spanish and "₺" "TRY" in English. */
+function formatCurrencyParts({
+  currency,
+  locale,
+  value,
+  ...options
+}: Intl.NumberFormatOptions & {
+  currency: string;
+  locale: string;
+  value: number;
+}): Intl.NumberFormatPart[] {
+  const code = CURRENCY_MARKS.get(currency);
 
-  if (whole || !unit) {
-    return whole ? { currency: whole, rest: "" } : null;
-  }
+  const parts = getNumberFormatter(locale, {
+    ...options,
+    currency: code ?? currency,
+    ...(code && { currencyDisplay: "narrowSymbol" }),
+    style: "currency",
+  }).formatToParts(value);
 
-  const [head, ...rest] = unit.split(" ");
-  const currency = currencyFor(head);
-
-  return currency && rest.length > 0 ? { currency, rest: rest.join(" ") } : null;
+  return code
+    ? parts.map((part) => (part.type === "currency" ? { ...part, value: currency } : part))
+    : parts;
 }
 
 function isWhole(value: number, digits: number): boolean {
@@ -74,6 +81,7 @@ export function formatMoney({
   value,
 }: {
   compact?: boolean;
+  /** An ISO code, or a sign from `CURRENCY_MARKS`. */
   currency: string;
   locale: string;
   maximumFractionDigits?: number;
@@ -86,16 +94,20 @@ export function formatMoney({
   const minimum =
     minimumFractionDigits ?? (isWhole(value, digits) ? 0 : Math.min(digits, MONEY_FRACTION_DIGITS));
 
-  const formatted = getNumberFormatter(locale, {
+  const parts = formatCurrencyParts({
     currency,
+    locale,
     maximumFractionDigits: Math.max(digits, minimum),
     minimumFractionDigits: minimum,
     notation: compact ? "compact" : "standard",
     ...(signed && { signDisplay: "exceptZero" }),
-    style: "currency",
-  }).format(value);
+    value,
+  });
 
-  return formatted.replace("-", MINUS_SIGN);
+  return parts
+    .map((part) => part.value)
+    .join("")
+    .replace("-", MINUS_SIGN);
 }
 
 /** A sign written against the digits, with no space: "45%", "90°". */
@@ -154,8 +166,7 @@ export function getUnitPosition({
   language: string;
   unit: string;
 }): "prefix" | "suffix" {
-  const currency = currencyFor(unit);
-  return currency ? currencyLayout({ currency, language }).position : "suffix";
+  return isCurrency(unit) ? currencyLayout({ currency: unit, language }).position : "suffix";
 }
 
 /** Null for a sign that isn't money, or a language that writes money after the amount ("80 €"). */
@@ -166,13 +177,11 @@ export function moneySignGap({
   language: string;
   sign: string;
 }): string | null {
-  const currency = currencyFor(sign);
-
-  if (!currency) {
+  if (!isCurrency(sign)) {
     return null;
   }
 
-  const layout = currencyLayout({ currency, language });
+  const layout = currencyLayout({ currency: sign, language });
   return layout.position === "prefix" ? layout.gap : null;
 }
 
@@ -183,7 +192,7 @@ function currencyLayout({
   currency: string;
   language: string;
 }): { gap: string; position: "prefix" } | { position: "suffix" } {
-  const parts = getNumberFormatter(language, { currency, style: "currency" }).formatToParts(1);
+  const parts = formatCurrencyParts({ currency, locale: language, value: 1 });
   const symbol = parts.findIndex((part) => part.type === "currency");
   const number = parts.findIndex((part) => part.type === "integer");
 

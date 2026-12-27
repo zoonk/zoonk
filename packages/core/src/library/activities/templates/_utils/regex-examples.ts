@@ -1,22 +1,18 @@
 import { Script } from "node:vm";
-import { z } from "zod";
-import { acceptedSamples as testSamples } from "./regex-examples.browser";
+import { type RegexExamples, runRegexExamples as testExamples } from "./regex-examples.browser";
 
 const REGEX_TIME_LIMIT_MS = 50;
 
-const samplesScript = new Script("JSON.stringify(testSamples(new RegExp(source, flags), samples))");
+const examplesScript = new Script("testExamples(new RegExp(source, flags), examples)");
 
-const acceptedSchema = z.array(z.boolean());
-
-/** Whether a pattern accepts each sample, or null when it takes too long: a server runs it on every read. */
-export function acceptedSamples(regex: RegExp, samples: readonly string[]): boolean[] | null {
+export function runRegexExamples(regex: RegExp, examples: RegexExamples): boolean {
   try {
-    const accepted: unknown = samplesScript.runInNewContext(
-      { flags: regex.flags, samples, source: regex.source, testSamples },
-      { timeout: REGEX_TIME_LIMIT_MS },
+    return (
+      examplesScript.runInNewContext(
+        { examples, flags: regex.flags, source: regex.source, testExamples },
+        { timeout: REGEX_TIME_LIMIT_MS },
+      ) === true
     );
-
-    return acceptedSchema.parse(JSON.parse(String(accepted)));
   } catch (error) {
     if (
       typeof error === "object" &&
@@ -24,7 +20,7 @@ export function acceptedSamples(regex: RegExp, samples: readonly string[]): bool
       "code" in error &&
       error.code === "ERR_SCRIPT_EXECUTION_TIMEOUT"
     ) {
-      return null;
+      return false;
     }
 
     throw error;

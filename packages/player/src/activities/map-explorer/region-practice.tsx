@@ -13,7 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 import { useExtracted } from "next-intl";
 import { ActivityCanvas } from "../_components/activity-canvas";
-import { useWrongPart } from "../_utils/wrong-part";
+import { type ActivityPractice } from "../_utils/define-activity-renderer";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { useBaseMapLabels, useRegionPositions } from "./use-base-map-words";
 
@@ -98,18 +98,13 @@ function RegionResult({
   );
 }
 
-/** Land against the page, clear enough in dark to tell one region from the next. */
-const LAND_CLASS = "fill-foreground/15 dark:fill-foreground/25";
-
 function RegionPicker({
-  className,
   picked,
   regions,
   count,
   change,
   disabled,
 }: {
-  className?: string;
   disabled: boolean;
   picked: string[];
   regions: (Region & { option: string; accessibleName: string })[];
@@ -121,7 +116,7 @@ function RegionPicker({
   const slots = Array.from({ length: count }, (_, i) => i);
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className="flex flex-col gap-2">
       {slots.map((index) => {
         const id = picked[index] ?? "";
 
@@ -205,15 +200,14 @@ export function RegionPractice({
   const checked = phase === "checked";
   const positions = useRegionPositions();
   const format = useFormatNumber();
-  const editable = phase === "answering";
-  const wrong = useWrongPart();
+  const editable = !preview && phase === "answering";
 
   const {
     readings: { picked, correct },
   } = readRegions({ answer, baseMapId, target });
 
   const legend = useLegend(target);
-  const marked = new Set(checked ? [...correct, ...picked] : [...picked, wrong]);
+  const marked = new Set(checked ? [...correct, ...picked] : picked);
 
   function change(ids: string[]) {
     onAnswerChange(ids.length > 0 ? { ids, kind: "selection" } : null);
@@ -238,12 +232,8 @@ export function RegionPractice({
       return "fill-muted";
     }
 
-    if (id === wrong) {
-      return "fill-destructive/20";
-    }
-
     if (!checked) {
-      return picked.includes(id) ? "fill-viz-accent" : LAND_CLASS;
+      return picked.includes(id) ? "fill-viz-accent" : "fill-foreground/10";
     }
 
     const tone = legend.get(id)?.tone;
@@ -256,7 +246,7 @@ export function RegionPractice({
       return "fill-success/40";
     }
 
-    return picked.includes(id) ? "fill-destructive/20" : LAND_CLASS;
+    return picked.includes(id) ? "fill-destructive/20" : "fill-foreground/10";
   }
 
   return (
@@ -268,8 +258,7 @@ export function RegionPractice({
       <MapSurface
         className={cn(
           "w-full",
-          showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72",
-          preview && "max-h-[min(30rem,60dvh)]",
+          !preview && (showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72"),
         )}
         crop={{ height: drawing.height, width: drawing.width, x: 0, y: 0 }}
         tap={editable ? tap : undefined}
@@ -288,7 +277,7 @@ export function RegionPractice({
                 d={path}
                 className={cn(
                   "pointer-events-none fill-none",
-                  !checked && (id === wrong ? "stroke-destructive-text" : "stroke-viz-accent"),
+                  !checked && "stroke-viz-accent",
                   checked &&
                     (correct.includes(id) ? "stroke-success-text" : "stroke-destructive-text"),
                 )}
@@ -300,10 +289,8 @@ export function RegionPractice({
             ))}
         </MapShapes>
       </MapSurface>
-      {!showsDebrief && (
+      {!preview && !showsDebrief && (
         <RegionPicker
-          // Pressing the map answers a turn, so its list is only for a keyboard or a screen reader.
-          className={preview ? "sr-only focus-within:not-sr-only" : undefined}
           disabled={!editable}
           count={target.count}
           picked={picked}
@@ -328,3 +315,10 @@ export function RegionPractice({
     </ActivityCanvas>
   );
 }
+
+export const practice: ActivityPractice<"mapExplorer"> = {
+  distance: ({ fields }, answer) =>
+    fields.target
+      ? fields.target.count - (answer?.kind === "selection" ? answer.ids.length : 0)
+      : undefined,
+};

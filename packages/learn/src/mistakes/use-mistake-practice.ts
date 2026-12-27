@@ -1,6 +1,5 @@
 "use client";
 
-import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { type MistakePlaceInput } from "@zoonk/core/mistakes/contract";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -21,11 +20,7 @@ import {
   practiceReducer,
   toPracticeAnswer,
 } from "./mistake-practice-state";
-import {
-  type RecordMistakeAction,
-  disputeTake,
-  usePracticeRecording,
-} from "./use-practice-recording";
+import { type RecordMistakeAction, usePracticeRecording } from "./use-practice-recording";
 
 const NOT_SURE: PracticeAnswer = { dontKnow: true };
 
@@ -207,11 +202,13 @@ export function useMistakePractice({
   });
 
   const { clearAttempts, startAttempt } = useAnswerAttempts();
+  const helped = useRef(Boolean(step?.entry.draft?.shown));
 
   const savePlace = practicePlace(actions, step, roundId);
 
   function replaceBatch(next: PracticeBatch) {
     clearAttempts();
+    helped.current = false;
     staleRef.current = false;
     recording.reset();
     clock.restart();
@@ -221,13 +218,6 @@ export function useMistakePractice({
   const refresh = usePracticeRefresh({ actions, dispatch, replaceBatch, staleRef, state });
 
   usePracticeFinish({ actions, dayBlock, dispatch, disputes, replaceBatch, state });
-
-  const next = () => {
-    savePlace(null);
-    recording.reset();
-    clock.restart();
-    dispatch({ type: "next" });
-  };
 
   const send = async ({ answer, durationMs }: SentPracticeAnswer) => {
     if (!step) {
@@ -251,7 +241,7 @@ export function useMistakePractice({
           roundId,
           runAnswerIds: state.answerIds,
           ...(practiceRetry && { practiceRetry: true }),
-          ...(step.entry.draft?.shown && { usedHelp: true }),
+          ...(helped.current && { usedHelp: true }),
           step,
         }),
       )
@@ -269,11 +259,6 @@ export function useMistakePractice({
 
     sent.confirm();
     dispatch({ feedback, type: "answered" });
-
-    // Every press of a practice's turns was judged as it was made, so no result follows them.
-    if ("kind" in answer && playedTurns(answer)) {
-      next();
-    }
   };
 
   const check = (answer: PracticeAnswer, sender: AnswerSender) => {
@@ -293,13 +278,39 @@ export function useMistakePractice({
     void send(sent);
   };
 
+  const dispute = () => {
+    const { phase } = state;
+    const request = actions.spokenTakes?.dispute;
+
+    if (phase.kind !== "feedback" || !phase.dispute || !request) {
+      return;
+    }
+
+    const { index } = state;
+    const { takeId } = phase.dispute;
+
+    disputes.send({
+      dispute: phase.dispute,
+      request,
+      update: (changed) => dispatch({ dispute: changed, index, takeId, type: "disputeChanged" }),
+    });
+  };
+
   return {
     again: usePracticeAgain({ actions, replaceBatch }),
     check: (answer: PracticeAnswer) => check(answer, "check"),
-    dispute: () =>
-      disputeTake({ dispatch, disputes, request: actions.spokenTakes?.dispute, state }),
+    dispute,
     end: () => dispatch({ type: "end" }),
-    next,
+    hintShown: () => {
+      helped.current = true;
+    },
+    next: () => {
+      savePlace(null);
+      helped.current = false;
+      recording.reset();
+      clock.restart();
+      dispatch({ type: "next" });
+    },
     notSure: () => check(NOT_SURE, "notSure"),
     practiceRetry,
     record: recording.record,

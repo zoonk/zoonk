@@ -4,6 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
+import { UnusableOutputError } from "../../unusable-output";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./goal-connections.prompt.md";
@@ -86,7 +87,9 @@ function normalizeGoalConnections({
       // Every skill of a narrow goal's path is there for its question, so a blank one is a bad
       // answer: the step throws and runs again instead of leaving that lesson unexplained.
       if (text.length === 0) {
-        throw new Error(`The goal connections left skill ${skill.key} without a sentence.`);
+        throw new UnusableOutputError(
+          `The goal connections left skill ${skill.key} without a sentence.`,
+        );
       }
 
       return [skill.key, text];

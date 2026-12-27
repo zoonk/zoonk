@@ -9,11 +9,10 @@ import {
 } from "../../../library/exams/words/learner-exam";
 import { type listWrittenTasks } from "../../../library/exams/written-tasks";
 import { type PlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
-import { planWritingScope } from "../../../plans/path/plan-writing-scope";
 import { type ExamPicks, readExamPicks } from "../../choices/exam-choices";
 import { type PlannedProduce } from "../produce-block";
+import { keepWritingTasks } from "./kept-writing-tasks";
 import { listPracticeWritingTasks } from "./practice-writing-tasks";
-import { getWritingScope } from "./writing-scope";
 
 const SHARED_CLOCK_PRACTICE_MINUTES = 45;
 const CLASS_TEST_PRACTICE_MINUTES = 8;
@@ -43,24 +42,24 @@ function getEstimatedMinutes({
 
 async function rankWritingTasks({
   examBlueprintId,
-  keepsTask,
+  graph,
   picks,
   privateExam,
+  skippedAreas,
   structure,
   userId,
 }: {
   examBlueprintId: string;
-  keepsTask?: (task: Task) => boolean;
+  graph?: PlanGraph;
   picks: ExamPicks;
   privateExam: boolean;
+  skippedAreas: readonly string[];
   structure: ExamStructure;
   userId: string;
 }) {
   const tasks = listPracticeWritingTasks({ classTest: privateExam, structure });
 
-  const available = tasks.filter(
-    (task) => (keepsTask?.(task) ?? true) && getWritingScope({ picks, structure, task }).available,
-  );
+  const available = keepWritingTasks({ graph, picks, skippedAreas, structure, tasks });
 
   if (available.length === 0) {
     return [];
@@ -113,17 +112,13 @@ export async function loadProduce({
   }
 
   const { structure } = readLearnerExamContent(blueprint);
-  const settings = parsePlanSettings(planSettings);
-
-  const scope =
-    planGraph &&
-    planWritingScope({ graph: planGraph, skippedAreas: settings.skippedAreas, structure });
 
   const ordered = await rankWritingTasks({
     examBlueprintId: blueprint.id,
-    keepsTask: scope?.keepsTask,
+    graph: planGraph,
     picks: readExamPicks(planSettings),
     privateExam: Boolean(blueprint.ownerId),
+    skippedAreas: parsePlanSettings(planSettings).skippedAreas,
     structure,
     userId,
   });

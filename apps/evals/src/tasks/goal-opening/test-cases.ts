@@ -244,7 +244,7 @@ export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
     `,
     expected: {
       firstLessons: {
-        none: ["http request", "http method", "status code", "what is an api", "rest api"],
+        none: ["http request*", "http method*", "status code*", "what is an api", "rest api*"],
         terms: ["customer", "ticket", "troubleshoot", "diagnos", "triage", "issue", "problem"],
       },
     },

@@ -30,7 +30,14 @@ function NewTabLink({ children, ...props }: EnterLinkHostProps) {
 
 type LinkedInCertificate = Pick<
   CertificateFacts,
-  "code" | "completedOn" | "courseLevel" | "kind" | "level" | "targetLanguage" | "title"
+  | "audience"
+  | "code"
+  | "completedOn"
+  | "courseLevel"
+  | "kind"
+  | "level"
+  | "targetLanguage"
+  | "title"
 >;
 
 /** "Python · Beginner" wraps before its last words, never leaving the level alone on a line. */

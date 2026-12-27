@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +30,7 @@ import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.awaited
 import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.plan.WhileShown
-import com.zoonk.android.feature.player.LessonNotWrittenNotice
+import com.zoonk.android.feature.player.LessonNotWrittenCard
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.story.StoryDots
@@ -66,7 +65,6 @@ import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
-import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -199,13 +197,6 @@ internal fun UpNextScreen(
                     null
                 }
             }
-        val writingShare =
-            writingRun?.takeUnless { it.status == GenerationRun.Status.Failed }?.let {
-                rememberGenerationProgress(
-                    waitKind,
-                    it,
-                )
-            }
         // A practice and a test wait for questions as a fight does, each under its own name.
         val writingLabel =
             stringResource(
@@ -216,6 +207,8 @@ internal fun UpNextScreen(
                     else -> waitKind.label
                 },
             )
+        val writing =
+            writingRun?.takeUnless { it.status == GenerationRun.Status.Failed }?.let { rememberStopWriting(waitKind, it, writingLabel) }
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
         val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed }
         if (waiting) {
@@ -249,7 +242,7 @@ internal fun UpNextScreen(
         }
         val followed = stop.lessonId?.takeIf { (lesson != StopLesson.Ready) }
         if (followed != null) {
-            WhileShown(active = true, key = followed) { viewModel.followLesson(followed, shown.asked, shown.generationId) }
+            WhileShown(active = true, key = followed) { viewModel.followLesson(followed, shown.generationId) }
         }
         LaunchedEffect(wait, viewModel.stopAttempt) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
@@ -356,88 +349,89 @@ internal fun UpNextScreen(
                             waiting -> NextStopState.Waiting
                             else -> NextStopState.Ready
                         }
-                    UpNextStop(shown.next, state, stop, writing = writingShare?.let { StopWriting(writingLabel, it) })
-                    if (wait == StopWait.Mock && waiting) {
-                        val paper = stopRun ?: GenerationRun()
-                        if (paper.status == GenerationRun.Status.Failed) {
-                            StopWritingLine(
-                                GenerationKind.MockPaper,
-                                paper,
-                                writing = null,
-                                onReconnect = viewModel::reconnectStop,
-                                barHasMainAction = alternative != null,
-                                modifier = Modifier.padding(top = 24.dp),
-                            )
-                        } else {
-                            Column(Modifier.padding(top = 12.dp)) {
-                                MockWritingProgress(stringResource(R.string.mock_preparing_title), paper)
+                    UpNextStop(shown.next, state, stop, writing = writing) {
+                        if (wait == StopWait.Mock && waiting) {
+                            val paper = stopRun ?: GenerationRun()
+                            if (paper.status == GenerationRun.Status.Failed) {
+                                StopWritingLine(
+                                    GenerationKind.MockPaper,
+                                    paper,
+                                    writing = null,
+                                    onReconnect = viewModel::reconnectStop,
+                                    barHasMainAction = alternative != null,
+                                    modifier = Modifier.padding(top = 24.dp),
+                                )
+                            } else {
+                                Column(Modifier.padding(top = 12.dp)) {
+                                    MockWritingProgress(stringResource(R.string.mock_preparing_title), paper)
+                                }
                             }
                         }
-                    }
-                    stop.paper?.takeIf { it.canDefer }?.let { paper ->
-                        OutlinedButton(
-                            onClick = { viewModel.deferMock(stop.ref(goalId), paper.day) },
-                            enabled = !busy,
-                            busy = viewModel.moving,
-                            modifier = Modifier.padding(top = 16.dp),
-                        ) {
-                            // A mock the learner dated moves to their next day; the plan's own comes after the next lessons.
+                        stop.paper?.takeIf { it.canDefer }?.let { paper ->
+                            OutlinedButton(
+                                onClick = { viewModel.deferMock(stop.ref(goalId), paper.day) },
+                                enabled = !busy,
+                                busy = viewModel.moving,
+                                modifier = Modifier.padding(top = 16.dp),
+                            ) {
+                                // A mock the learner dated moves to their next day; the plan's own comes after the next lessons.
+                                Text(
+                                    stringResource(
+                                        if (stop.key ==
+                                            shown.next.datedMock?.key
+                                        ) {
+                                            R.string.session_defer_dated_mock
+                                        } else {
+                                            R.string.session_defer_mock
+                                        },
+                                    ),
+                                )
+                            }
+                            if (viewModel.moveFailed) {
+                                InlineFailure(stringResource(R.string.today_save_failed), Modifier.padding(top = 8.dp))
+                            }
+                        }
+                        // An instrument's Review is a set to play, which no question explains.
+                        if (ready && stop.kind == StopKind.Review && stop.questions != null) ReviewIntro(Modifier.padding(top = 24.dp))
+                        if (written && stop.kind == StopKind.Lesson) {
                             Text(
-                                stringResource(
-                                    if (stop.key ==
-                                        shown.next.datedMock?.key
-                                    ) {
-                                        R.string.session_defer_dated_mock
-                                    } else {
-                                        R.string.session_defer_mock
-                                    },
-                                ),
+                                stringResource(R.string.session_next_lesson_ready),
+                                Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
-                        if (viewModel.moveFailed) {
-                            InlineFailure(stringResource(R.string.today_save_failed), Modifier.padding(top = 8.dp))
-                        }
-                    }
-                    // An instrument's Review is a set to play, which no question explains.
-                    if (ready && stop.kind == StopKind.Review && stop.questions != null) ReviewIntro(Modifier.padding(top = 24.dp))
-                    if (written && stop.kind == StopKind.Lesson) {
-                        Text(
-                            stringResource(R.string.session_next_lesson_ready),
-                            Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    refusal?.let { NotWritten(it, onRetry = { start(stop) }, onOpen = navigator::open) }
-                    when {
-                        failed -> {
-                            StageText(
-                                stringResource(
-                                    if (stop.kind ==
-                                        StopKind.Lesson
-                                    ) {
-                                        R.string.session_next_lesson_failed
-                                    } else {
-                                        R.string.session_next_stop_failed
-                                    },
-                                ),
-                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                        }
+                        refusal?.let { LessonNotWrittenCard(it, { start(stop) }, navigator::open, Modifier.padding(top = 24.dp)) }
+                        when {
+                            failed -> {
+                                StageText(
+                                    stringResource(
+                                        if (stop.kind ==
+                                            StopKind.Lesson
+                                        ) {
+                                            R.string.session_next_lesson_failed
+                                        } else {
+                                            R.string.session_next_stop_failed
+                                        },
+                                    ),
+                                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                )
+                            }
 
-                        writingRun != null -> {
-                            StopWritingLine(
-                                waitKind,
-                                writingRun,
-                                writing = writingShare?.let { StopWriting(writingLabel, it) },
-                                onReconnect = if (stopRun != null) viewModel::reconnectStop else null,
-                                barHasMainAction = alternative != null,
-                                modifier = Modifier.padding(top = 24.dp),
-                            )
+                            writingRun != null -> {
+                                StopWritingLine(
+                                    waitKind,
+                                    writingRun,
+                                    writing = writing,
+                                    onReconnect = if (stopRun != null) viewModel::reconnectStop else null,
+                                    barHasMainAction = alternative != null,
+                                    modifier = Modifier.padding(top = 12.dp),
+                                )
+                            }
                         }
-                    }
-                    lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
-                    if (ready && extra != null) {
-                        Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
+                        lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
+                        if (ready && extra != null) {
+                            Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
+                        }
                     }
                 }
             }
@@ -463,24 +457,7 @@ private fun StopWritingLine(
             barHasMainAction = barHasMainAction,
         )
     } else {
-        WritingSteps(kind, run, writing.share, writing.label, modifier)
-    }
-}
-
-@Composable
-private fun NotWritten(
-    refusal: LessonWriting,
-    onRetry: () -> Unit,
-    onOpen: (AppRoute) -> Unit,
-) {
-    Surface(
-        Modifier.padding(top = 24.dp).fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LessonNotWrittenNotice(refusal, onRetry = onRetry, onOpen = onOpen)
-        }
+        WritingSteps(kind, run, writing.label, modifier)
     }
 }
 

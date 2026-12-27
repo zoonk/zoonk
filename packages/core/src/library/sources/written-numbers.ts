@@ -1,11 +1,11 @@
 const NUMBER = /[-−]?\d(?:[\d.,\u00A0\u202F']*\d)?/gu;
 
 const GROUPED =
-  /^[-−]?\d{1,3}(?:(?<group>[.,\u00A0\u202F'])\d{3})(?:\k<group>\d{3})*(?:[.,]\d+)?$/u;
+  /^[-−]?[1-9]\d{0,2}(?:(?<group>[.,\u00A0\u202F'])\d{3})(?:\k<group>\d{3})*(?:[.,]\d+)?$/u;
 
 /**
  * A number as a file writes it, in either convention: "12,600" and "12.600" are both twelve thousand
- * six hundred, "3,5" and "3.5" both three and a half. Null when it reads as neither.
+ * six hundred, "3,5" and "3.5" both three and a half, and "0.125" an eighth. Null when it reads as neither.
  */
 export function parseWrittenNumber(text: string): number | null {
   const compact = text.trim().replace("−", "-");

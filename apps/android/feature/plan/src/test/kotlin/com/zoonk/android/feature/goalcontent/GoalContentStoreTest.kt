@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -74,6 +73,6 @@ class GoalContentStoreTest {
 
     private fun TestScope.store(api: GoalContentApi): GoalContentStore {
         val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-        return GoalContentStore(api, AppCache(FakeSession(ana), scope), timeZone = { TimeZone.of("America/Sao_Paulo") })
+        return GoalContentStore(api, AppCache(FakeSession(ana), scope), timeZone = { "America/Sao_Paulo" })
     }
 }

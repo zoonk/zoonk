@@ -13,10 +13,9 @@ export function toMindMapDownloadHref(url: string): string {
 
 export function toMindMapFileName(title: string, extension: "png" | "webp" = "webp"): string {
   const words = title
-    .normalize("NFD")
-    .replaceAll(/\p{M}/gu, "")
+    .normalize("NFC")
     .toLowerCase()
-    .match(/[\p{L}\p{N}]+/gu);
+    .match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu);
 
   return `${(words ?? ["mind-map"]).join("-")}.${extension}`;
 }

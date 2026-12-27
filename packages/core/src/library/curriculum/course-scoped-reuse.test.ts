@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow, inArray, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
@@ -123,6 +123,29 @@ describe("reuse across courses", () => {
     expect(
       asked?.candidates.find((candidate) => candidate.id === english.chapterId)?.item.courses,
     ).toStrictEqual([foreign.title]);
+  });
+
+  it("writes new lessons into a chapter whose lessons were all set aside", async () => {
+    const word = uniqueWord();
+    const course = await courseFixture({ language: "pt", title: `Contabilidade ${word}` });
+    mockSearchTerms([word]);
+
+    const chapter = outlineChapter({
+      lessons: [{ skills: [`Ler um balanço ${word}`], title: `O que é um ativo ${word}` }],
+      title: `Lendo um balanço ${word}`,
+    });
+
+    const first = await outlineIn({ chapter, courseId: course.id });
+
+    await db
+      .update(tables.lessons)
+      .set({ setAsideAt: new Date() })
+      .where(inArray(tables.lessons.id, first.lessonIds));
+
+    const again = await outlineIn({ chapter, courseId: course.id });
+
+    expect(again).toMatchObject({ chapterId: first.chapterId, lessonIds: [expect.any(String)] });
+    expect(again.lessonIds).not.toStrictEqual(first.lessonIds);
   });
 
   it("never reuses another subject's lesson because it teaches the same shared skills", async () => {

@@ -47,7 +47,7 @@ export type StopWritingKind = z.infer<typeof writingSchema>["kind"];
 export type StopStartOutcome =
   | { generationId: string | null; kind: StopWritingKind; status: "writing" }
   | { limit: LessonLimit; status: "refused" }
-  | { next: GoalNext; opening: StudyBlockOpening; status: "started" }
+  | { opening: StudyBlockOpening; status: "started" }
   | { next: GoalNext; status: "changed" }
   | { status: "failed" | "needsChoice" | "plusRequired" | "questionsNeeded" | "setAside" };
 
@@ -86,7 +86,7 @@ export async function startStopAction(input: Unchecked<StartStopInput>): Promise
   }
 
   const { goalId, ...body } = parsed.data;
-  const response = await postAsLearner({ body, path: `/v1/goals/${goalId}/stops` });
+  const response = await postAsLearner({ body, path: `/v1/goals/${goalId}/stops?view=opening` });
 
   if (!response.ok) {
     return readRefusal(response);
@@ -97,7 +97,14 @@ export async function startStopAction(input: Unchecked<StartStopInput>): Promise
     return writing.success ? { ...writing.data, status: "writing" } : { status: "failed" };
   }
 
-  return startedStopSchema.safeParse(response.json).data ?? { status: "failed" };
+  const { data: started } = startedStopSchema.safeParse(response.json);
+
+  if (!started) {
+    return { status: "failed" };
+  }
+
+  // During a release the API can still be the one before `view`, which answers `started`.
+  return started.status === "changed" ? started : { opening: started.opening, status: "started" };
 }
 
 /** Asks for what comes next to be prepared. Null when the ask didn't get through. */

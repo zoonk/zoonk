@@ -154,9 +154,8 @@ export const randomSimulationTemplate = defineActivityTemplate({
   id: "randomSimulation",
   needsData: (fields) => fields.mode === "sampling",
   presentation: {
-    exercise:
-      "Chance: the opening, then the prompt over the check's question as a guess, then the prompt over the simulation to run. Sampling: the opening over the simulation, then the prompt over it, then the check's question.",
-    result: "The answer's reason.",
+    exercise: "Trial setup to run and compare. Sampling starts at the last sample size.",
+    result: "Result and explanation.",
   },
   value: (fields, target) =>
     fields.mode === "chance" ? hitProbability(fields.model) : samplingValue(fields, target),

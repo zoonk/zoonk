@@ -153,9 +153,10 @@ export const scoreLessonFix: TaskScorer<LessonFixExpected> = async ({ output, te
   }
 
   const checked = checkLesson(input, lesson);
+
   const programs = await checkLessonPrograms(checked.screens);
 
-  const problems = newProblems(input, [...checked.problems, ...programs.problems]);
+  const problems = newProblems(input, [...checked.problems, ...programs]);
 
   problems.push(
     ...findKeptClaims({ absent: expected.absent ?? [], lesson }),

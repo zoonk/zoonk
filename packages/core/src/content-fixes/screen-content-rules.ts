@@ -41,6 +41,7 @@ const ANSWER_KEY_KEYS = new Set([
   "change",
   "isCorrect",
   "keyPoints",
+  "pairs",
   "quality",
   "sampleAnswer",
   "start",
@@ -62,10 +63,7 @@ const PROSE_KEYS = new Set([
   "source",
 ]);
 
-/**
- * Language exercises reuse field names with their own meaning: a blank's `template` is the
- * sentence learners read, and a match's pairs are both what they read and how they're graded.
- */
+/** Language exercises reuse field names: a blank's `template` is the sentence learners read. */
 const EXERCISE_FIELDS: Partial<Record<StepKind, Readonly<Record<string, FieldClass>>>> = {
   fillBlank: {
     answers: "answerKey",
@@ -73,7 +71,6 @@ const EXERCISE_FIELDS: Partial<Record<StepKind, Readonly<Record<string, FieldCla
     romanizations: "prose",
     template: "question",
   },
-  matchColumns: { pairs: "answerKey" },
 };
 
 export type ScreenContentVerdict =

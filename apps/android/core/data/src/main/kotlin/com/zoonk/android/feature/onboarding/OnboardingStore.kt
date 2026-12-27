@@ -541,10 +541,10 @@ class OnboardingStore(
     ): WriteOutcome<AttachedSource> {
         val uri =
             try {
-                URI(url).takeIf { it.scheme == "http" || it.scheme == "https" }
+                URI(url)
             } catch (e: URISyntaxException) {
-                null
-            } ?: return WriteOutcome.Refused(Refusal.UnreadableLink)
+                return WriteOutcome.Refused(Refusal.UnreadableLink)
+            }
         val outcome =
             attach(
                 CreateUploadRequest.CreateUploadRequestLinkValue(

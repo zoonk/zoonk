@@ -59,6 +59,11 @@ function useNotationWords() {
         message: "{value} choose {base}",
         values: { base, value },
       }),
+    composed: t({
+      description:
+        'Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".',
+      message: "composed with",
+    }),
     either: t({
       description: "Screen reader words for logical disjunction in a formula.",
       message: "or",
@@ -67,10 +72,24 @@ function useNotationWords() {
       description: "Screen reader words for the opening floor bracket, rounding down in a formula.",
       message: "floor of",
     }),
+    fromTo: ({ lower, upper }) =>
+      t({
+        description:
+          'Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".',
+        message: "from {lower} to {upper}",
+        values: { lower, upper },
+      }),
     modulo: t({
       description: "Screen reader words for a remainder operation in a formula.",
       message: "modulo",
     }),
+    over: (lower) =>
+      t({
+        description:
+          'Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: "∑ over i".',
+        message: "over {lower}",
+        values: { lower },
+      }),
     overbrace: (value) =>
       t({
         description: "Screen reader words for a brace above a group in a formula.",
@@ -97,6 +116,13 @@ function useNotationWords() {
       description: "Screen reader words for an unsupported math command in a formula.",
       message: "unknown symbol",
     }),
+    upTo: (upper) =>
+      t({
+        description:
+          'Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: "∑ up to n".',
+        message: "up to {upper}",
+        values: { upper },
+      }),
     xor: t({
       description: "Screen reader words for exclusive disjunction in a formula.",
       message: "exclusive or",

@@ -186,6 +186,10 @@ export async function addStudyElsewhere({
     learningEventFixture({ brainPower: 40, contentIds: { lessonId }, goalId, userId }),
     attemptFixture({ stepId: step.id, userId }),
     db.insert(tables.savedLessons).values({ goalId, lessonId, title: "Saved for later", userId }),
+    db.insert(tables.savedMindMaps).values([
+      { goalId, kind: "chapter", targetId: company.answer.chapter.id, title: "Saved", userId },
+      { goalId, kind: "lesson", targetId: lessonId, title: "Saved", userId },
+    ]),
   ]);
 }
 

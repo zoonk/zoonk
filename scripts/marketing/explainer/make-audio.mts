@@ -1,4 +1,3 @@
-/* oxlint-disable no-await-in-loop -- Each worker makes one recording at a time. */
 /**
  * Records a video's voices from its `video.json`: one clip for each scene, one more for anyone else
  * who speaks in it, named `scene-speaker`. A playlist's videos share one track, so `music` is
@@ -10,12 +9,12 @@
  * the words of each one.
  */
 import { existsSync } from "node:fs";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 import { gateway } from "../film/gateway.mts";
+import { recordAll, saveRecording } from "../film/recordings.mts";
 
-const WORKERS = 4;
 const MS = 1000;
 const MUSIC = "music";
 
@@ -123,31 +122,16 @@ function request(name: string) {
 async function record(name: string) {
   // A retry the SDK makes on its own is paid for too, so a failed clip waits for the next run.
   const { audio } = await generateSpeech({ ...request(name), maxRetries: 0 });
-  const type = audio.mediaType === "audio/wav" ? "wav" : "mp3";
-
-  await Promise.all(filesOf(name).map((file) => rm(join(out, file))));
-  await writeFile(join(out, `${name}.${type}`), audio.uint8Array);
+  await saveRecording({ audio, folder: out, name });
 
   if (name !== MUSIC) {
     said[name] = saying(name);
   }
-
-  process.stdout.write(`${name}.${type}\n`);
 }
 
-const failed: string[] = [];
-
-await Promise.all(
-  Array.from({ length: WORKERS }, async () => {
-    for (let name = jobs.shift(); name; name = jobs.shift()) {
-      try {
-        await record(name);
-      } catch (error) {
-        failed.push(name);
-        process.stderr.write(`${name} failed: ${String(error)}\n`);
-      }
-    }
-  }),
+await recordAll(
+  jobs.map((id) => ({ id })),
+  async ({ id }) => record(id),
 );
 
 if (Object.keys(said).length > 0) {
@@ -158,9 +142,4 @@ if (!only && filesOf(MUSIC).length === 0) {
   process.stdout.write(
     "No music yet. Copy the playlist's track to audio/, or add `music` to record its first one.\n",
   );
-}
-
-if (failed.length > 0) {
-  process.stderr.write(`Run it again to make only what's missing: ${failed.join(", ")}\n`);
-  process.exitCode = 1;
 }

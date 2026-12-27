@@ -90,21 +90,6 @@ export async function createCatalogOpenGraphImage({
   });
 }
 
-/**
- * A `"use cache"` entry can't hold a `Response`, so a cached card keeps its bytes and headers and
- * answers with a new one each time.
- */
-export async function readShareCard(image: Response) {
-  const headers: [string, string][] = [];
-  image.headers.forEach((value, key) => headers.push([key, value]));
-
-  return { headers, png: new Uint8Array(await image.arrayBuffer()) };
-}
-
-export function answerShareCard({ headers, png }: Awaited<ReturnType<typeof readShareCard>>) {
-  return new Response(png, { headers });
-}
-
 function getEmWidth(text: string): number {
   return countEms({ narrow: NARROW_EM, text });
 }

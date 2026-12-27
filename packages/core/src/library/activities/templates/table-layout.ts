@@ -1,3 +1,5 @@
+import { getFormattingLocale } from "@zoonk/utils/locale";
+import { getNumberFormatter } from "@zoonk/utils/localized-number";
 import { z } from "zod";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 
@@ -81,7 +83,7 @@ type Row = TableKey["rows"][number];
 function display(value: Value, language: string, bare = false) {
   switch (value.kind) {
     case "date":
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(getFormattingLocale(language), {
         day: "2-digit",
         month: "2-digit",
         timeZone: "UTC",
@@ -90,7 +92,7 @@ function display(value: Value, language: string, bare = false) {
     case "label":
       return value.text;
     case "amount":
-      return `${bare ? "" : `${value.unit} `}${(value.minor / SCALE).toLocaleString(language, { maximumFractionDigits: 2, minimumFractionDigits: !bare && value.minor % SCALE === 0 ? 0 : 2 })}`;
+      return `${bare ? "" : `${value.unit} `}${getNumberFormatter(language, { maximumFractionDigits: 2, minimumFractionDigits: !bare && value.minor % SCALE === 0 ? 0 : 2 }).format(value.minor / SCALE)}`;
     default:
       return value satisfies never;
   }

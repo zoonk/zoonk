@@ -5,6 +5,7 @@ import {
   mistakeFixture,
 } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   itemFixture,
   skillFixture,
@@ -200,6 +201,33 @@ describe(mergeSkillForAdmin, () => {
     await expect(
       db.query.skills.findFirst({ where: { id: english.id } }).then(foundRow),
     ).resolves.toMatchObject({ mergedIntoId: null });
+  });
+
+  it("refuses merging another company's skill or one written for another country", async () => {
+    const [acme, lumen] = await Promise.all([organizationFixture(), organizationFixture()]);
+
+    const [acmes, lumens, british, american] = await Promise.all([
+      skillFixture({ organizationId: acme.id, visibility: "private" }),
+      skillFixture({ organizationId: lumen.id, visibility: "private" }),
+      skillFixture({ country: "GB" }),
+      skillFixture({ country: "US" }),
+    ]);
+
+    const merge = await signInAdmin();
+
+    await expect(
+      Promise.all([
+        merge({ duplicateId: acmes.id, survivorId: lumens.id }),
+        merge({ duplicateId: british.id, survivorId: american.id }),
+      ]),
+    ).resolves.toStrictEqual([{ status: "invalid" }, { status: "invalid" }]);
+
+    await expect(
+      db.query.skills.findMany({
+        columns: { mergedIntoId: true },
+        where: { id: { in: [acmes.id, british.id] } },
+      }),
+    ).resolves.toStrictEqual([{ mergedIntoId: null }, { mergedIntoId: null }]);
   });
 
   it("is only for staff who approve it with their passkey", async () => {

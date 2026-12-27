@@ -51,16 +51,6 @@
         }
       }
     },
-    "%@–%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@–%2$@"
-          }
-        }
-      }
-    },
     "%lld errors" : {
       "comment" : "Language errors in an answer",
       "localizations" : {

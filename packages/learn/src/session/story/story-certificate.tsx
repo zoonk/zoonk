@@ -42,6 +42,6 @@ export function useCertificateTitle(facts: OwnedCertificateFacts): string {
   }
 
   return facts.courseLevel
-    ? t("{level} complete!", { level: levelName(facts.courseLevel) })
+    ? t("{level} complete!", { level: levelName(facts.courseLevel, facts.audience) })
     : t("Course complete!");
 }

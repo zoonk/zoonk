@@ -4,7 +4,12 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { OFFERED_PRODUCT } from "../../problems/_utils/answered-problem";
-import { type AskedProblem, askedProblems } from "../../problems/_utils/asked-problems";
+import {
+  type AskedProblem,
+  askedProblems,
+  countedProblems,
+} from "../../problems/_utils/asked-problems";
+import { problemRoots } from "../../problems/_utils/merged-problems";
 import { listWords } from "../../problems/_utils/problem-words";
 import {
   CUSTOMER_TEXT_KEY,
@@ -95,11 +100,12 @@ export const getProblem = defineCapability({
   path: "/problems/{problemId}",
   role: "member",
   run: async ({ organizationId }, { days, page, problemId }) => {
-    const [[asked], problem, { pages, words }] = await Promise.all([
+    const [[counted], problem, { pages, words }] = await Promise.all([
       db
         .execute<AskedProblem>(sql`
-        SELECT * FROM (${askedProblems(organizationId, daysAgo(days))}) asked
-        WHERE id = ${problemId}::uuid`)
+        SELECT counted.* FROM (${countedProblems(organizationId, daysAgo(days))}) counted
+        JOIN (${problemRoots(organizationId)}) root ON root.root_id = counted.id
+        WHERE root.id = ${problemId}::uuid`)
         .then(({ rows }) => rows),
       db.query.brandProblems.findFirst({
         where: { id: problemId, organizationId },
@@ -121,19 +127,19 @@ export const getProblem = defineCapability({
     return {
       data: {
         courseId: problem.courseId,
-        hasLesson: asked?.hasLesson ?? false,
+        hasLesson: counted?.hasLesson ?? false,
         id: problem.id,
         language: problem.language,
         nextPage: toNextPage({ page, pages }),
         notice: CUSTOMER_TEXT_NOTICE,
-        people: asked?.people ?? 0,
+        people: counted?.people ?? 0,
         products: problem.products.map(({ line, product, productId }) => ({
           id: productId,
           line,
           name: product.name,
         })),
         summary: problem.summary,
-        tickets: asked?.tickets ?? 0,
+        tickets: counted?.tickets ?? 0,
         title: problem.title,
         wrote: words.map(({ askedAt, person, words: wrote }) => ({
           [CUSTOMER_TEXT_KEY]: { name: person.name, words: wrote },

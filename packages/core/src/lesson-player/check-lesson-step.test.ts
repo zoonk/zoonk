@@ -7,7 +7,6 @@ import { type Filter, db, eq, foundRow, matching, sql, tables } from "@zoonk/db"
 import {
   activityContentFixtures,
   engineModeFixtures,
-  writtenPracticeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -21,9 +20,10 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isJsonObject } from "@zoonk/utils/json";
 import { settleWithin } from "@zoonk/utils/timeout";
 import sharp from "sharp";
-import { assert, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { LEARNER_LOCK, holdLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
@@ -32,7 +32,6 @@ import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
-import { validateWrittenActivity } from "../library/activities/validate-activity";
 import { readUploadedBlob } from "../library/sources/upload-blob";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
@@ -436,104 +435,6 @@ describe(checkLessonStep, () => {
     });
   });
 
-  it("closes a guided practice on its first answer and brings back only the screens missed", async () => {
-    const practice = validateWrittenActivity(writtenPracticeFixtures.plants);
-    assert(practice.ok);
-
-    const { run, steps, user } = await setupRun({
-      steps: [{ content: practice.content, kind: "activity" }],
-    });
-
-    const { id: stepId } = stepOfKind(steps, "activity");
-
-    const send = (presses: Record<string, string[]>) =>
-      check({
-        answer: {
-          answer: {
-            kind: "turns",
-            turns: Object.entries(presses).map(([id, pressed]) => ({
-              id,
-              presses: pressed,
-              shown: false,
-            })),
-          },
-          kind: "activity",
-        },
-        runId: run.id,
-        stepId,
-      });
-
-    const right = {
-      "case:basil": ["water"],
-      "case:fern": ["wait"],
-      "case:ivy": ["water"],
-      "case:lily": ["wait"],
-    };
-
-    const missed = { ...right, "case:basil": ["wait", "water"], "case:fern": ["water", "wait"] };
-
-    await expect(send(missed)).resolves.toMatchObject({
-      result: { isCorrect: false, savedMistake: true, score: 0.5 },
-    });
-
-    await send(right);
-
-    // The same practice still open in an app from before turns, which sends the tool's own answer.
-    await check({
-      answer: {
-        answer: {
-          kind: "assignment",
-          pairs: { basil: "water", fern: "wait", ivy: "water", lily: "wait" },
-        },
-        kind: "activity",
-      },
-      runId: run.id,
-      stepId,
-    });
-
-    await expect(
-      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-    ).resolves.toBe(1);
-
-    await db
-      .update(tables.mistakes)
-      .set({ missedAt: new Date(Date.now() - MS_PER_DAY) })
-      .where(eq(tables.mistakes.userId, user.id));
-
-    const notebook = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
-    assert(notebook.status === "ready");
-
-    const [entry] = notebook.practice;
-    const asked = entry?.lesson?.step.kind === "activity" ? entry.lesson.step.guide?.turns : null;
-
-    expect(asked?.map(({ id }) => id)).toStrictEqual(["case:fern", "case:basil"]);
-
-    await answerMistakePractice({
-      input: {
-        answer: {
-          answer: {
-            kind: "turns",
-            turns: [
-              { id: "case:fern", presses: ["wait"], shown: true },
-              { id: "case:basil", presses: ["water"], shown: false },
-            ],
-          },
-          kind: "activity",
-        },
-        attemptId: randomUUID(),
-        durationMs: 2000,
-        stepId,
-        timeZone: "UTC",
-      },
-      mistakeId: entry?.mistakeId ?? "",
-    });
-
-    // The app did one of them for the learner, so it comes back another day.
-    await expect(
-      db.query.mistakes.findFirst({ where: { userId: user.id } }).then(foundRow),
-    ).resolves.toMatchObject({ status: "open" });
-  });
-
   it.each(["never sent", "lost reply"])(
     "keeps a guest miss once after signup (%s)",
     async (delivery) => {
@@ -654,7 +555,7 @@ describe(checkLessonStep, () => {
       loaded?.status === "ready" && loaded.lesson.steps.find((step) => step.id === send.stepId);
 
     expect(shown).toMatchObject({ content: { fields: { grid: expect.any(Array) } } });
-    expect(JSON.stringify({ ...shown, guide: undefined })).not.toMatch(/rowOrder|chip|Cada linha/u);
+    expect(JSON.stringify(shown)).not.toMatch(/rowOrder|chip|Cada linha/u);
 
     const pairs = { r1c0: "p5", r1c1: "p2", r2c0: "p1", r2c1: "p0" };
     const answer = { answer: { kind: "assignment", pairs }, kind: "activity" } as const;
@@ -1525,6 +1426,63 @@ describe(checkLessonStep, () => {
     ]);
 
     expect([attempts, mistakes]).toStrictEqual([1, 0]);
+  });
+
+  it("gives the next learner the saved grade of the same answer, until the question changes", async () => {
+    const { lesson, run, steps } = await setupRun();
+    const step = stepOfKind(steps, "typedAnswer");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValue(
+      taskResult(typedGrade({ feedback: "That's another idea.", isCorrect: false, score: 0 }).data),
+    );
+
+    const first = await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell" },
+      runId: run.id,
+      stepId: step.id,
+    });
+
+    const next = await signInLearner();
+    const nextRun = await lessonRunFixture({ lessonId: lesson.id, userId: next.id });
+
+    await db
+      .insert(tables.modelGrades)
+      .values(Array.from({ length: 5 }, () => ({ questionId: step.id, userId: next.id })));
+
+    const reused = await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell " },
+      runId: nextRun.id,
+      stepId: step.id,
+    });
+
+    expect(first).toMatchObject({ result: { checked: true, isCorrect: false } });
+
+    expect(reused).toMatchObject({
+      result: { checked: true, feedback: "That's another idea.", isCorrect: false },
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    await db
+      .update(tables.steps)
+      .set({
+        content: {
+          ...(isJsonObject(step.content) && step.content),
+          keyPoints: ["Says it's a hard shell"],
+        },
+      })
+      .where(eq(tables.steps.id, step.id));
+
+    const last = await signInLearner();
+    const lastRun = await lessonRunFixture({ lessonId: lesson.id, userId: last.id });
+
+    await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell" },
+      runId: lastRun.id,
+      stepId: step.id,
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
   });
 
   it("grades written answers sent at once with the model no more than a screen's daily cap", async () => {

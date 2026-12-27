@@ -117,6 +117,7 @@ async function wordClaimedExam(request: WordingRequest, latest: WordingState, ow
           known,
           language,
           lines: unwritten,
+          noticeLanguage: `${blueprint.language}-${blueprint.country}`,
           serviceTier,
           testedLanguage: readTestedLanguage(exam.structure),
         })

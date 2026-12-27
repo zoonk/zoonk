@@ -1,4 +1,4 @@
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type Item, type TransactionClient, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -59,7 +59,7 @@ export async function resolveAnswers(
     answers: answers.map(({ after, answer }) => ({
       after,
       answer,
-      before: now.get(normalizeTypedAnswer(answer)) ?? null,
+      before: now.get(toTypedAnswerKey(answer)) ?? null,
     })),
   };
 }
@@ -72,7 +72,7 @@ export async function revertAnswers(
   const now = await readByAnswer(db, itemId);
 
   return answers.flatMap(({ after, answer, before }) =>
-    after !== before && (now.get(normalizeTypedAnswer(answer)) ?? null) === after
+    after !== before && (now.get(toTypedAnswerKey(answer)) ?? null) === after
       ? [{ after: before, answer }]
       : [],
   );
@@ -106,9 +106,7 @@ export async function moveCompanyAnswers(
     where: { itemId: from.id, model: COMPANY_WRITER },
   });
 
-  const changed = new Map(
-    answers.map(({ after, answer }) => [normalizeTypedAnswer(answer), after]),
-  );
+  const changed = new Map(answers.map(({ after, answer }) => [toTypedAnswerKey(answer), after]));
 
   const kept = written.filter((row) => !changed.has(row.normalizedAnswer));
 

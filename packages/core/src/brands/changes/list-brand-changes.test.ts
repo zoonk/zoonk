@@ -44,10 +44,23 @@ describe(listBrandChanges, () => {
     const staff = await appliedFixFixture({ changes: [], unit: "course", unitId: world.courseId });
     await appliedFixFixture({ changes: [], unit: "course", unitId: other.courseId });
 
+    // The same correction, of another of its lessons and of another company's.
+    await db.insert(tables.contentFixes).values(
+      [world.lessonId, other.lessonId].map((unitId) => {
+        const { id: _id, ...fix } = staff;
+        return { ...fix, unit: "lesson" as const, unitId };
+      }),
+    );
+
     const done = await history(world);
 
     expect(done.changes).toMatchObject([
-      { batchId: null, id: staff.id, proposer: null, reason: "" },
+      {
+        batchId: null,
+        changed: [{ unit: "course" }, { unit: "lesson" }],
+        proposer: null,
+        reason: "",
+      },
       { changed: [{ title: "Ours" }, { title: "Ours" }], isYours: true, statuses: ["applied"] },
     ]);
 

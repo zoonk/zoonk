@@ -33,5 +33,5 @@ export function randomWord() {
 }
 
 export function iconNeed(name: string) {
-  return { description: `A drawing of a ${name}`, name, searchWords: [] };
+  return { name, searchWords: [] };
 }

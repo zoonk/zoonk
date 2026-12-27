@@ -1,6 +1,7 @@
 "use client";
 
 import { type SkillOutline } from "@zoonk/core/lookahead/skill-outline-contract";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import {
   type TopicOutlineActions,
   type TopicOutlineRequestOutcome,
@@ -36,7 +37,7 @@ async function requestOutline({
   const limit = readRefusedLimit({ body, status: response.status });
 
   if (limit) {
-    return { limit, status: "refused" };
+    return { limit: timedSlowDown(limit), status: "refused" };
   }
 
   if (response.status === httpStatus.unprocessableEntity) {

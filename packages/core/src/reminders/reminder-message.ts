@@ -1,9 +1,6 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type GoalStop } from "../stops/goal-next-contract";
 
-const REMINDER_TITLE_VARIANTS = 7;
-const REMINDER_BODY_VARIANTS = 3;
-
 type ReminderSituation = "continue" | "exam" | "next";
 
 export type GoalWithNext = {
@@ -16,9 +13,8 @@ export type GoalWithNext = {
 };
 
 export type ReminderMessage = Omit<GoalWithNext, "started"> & {
-  bodyVariant: number;
+  day: number;
   situation: ReminderSituation;
-  titleVariant: number;
 };
 
 function getSituation({ daysToExam, started }: GoalWithNext): ReminderSituation {
@@ -29,10 +25,6 @@ function getSituation({ daysToExam, started }: GoalWithNext): ReminderSituation 
   return daysToExam === null ? "next" : "exam";
 }
 
-/**
- * Names what comes next in the first goal. Wording rotates by the learner's local day, so a title
- * doesn't repeat within a week.
- */
 export function pickReminderMessage({
   goals,
   localDate,
@@ -42,15 +34,13 @@ export function pickReminderMessage({
 }): ReminderMessage {
   const [goal] = goals;
   const { daysToExam, goalId, goalTitle, next } = goal;
-  const day = Math.round(localDate.getTime() / MS_PER_DAY);
 
   return {
-    bodyVariant: day % REMINDER_BODY_VARIANTS,
+    day: Math.round(localDate.getTime() / MS_PER_DAY),
     daysToExam,
     goalId,
     goalTitle,
     next,
     situation: getSituation(goal),
-    titleVariant: day % REMINDER_TITLE_VARIANTS,
   };
 }

@@ -60,7 +60,8 @@ final class CertificatesStoreTests: XCTestCase {
   ) -> CertificateFacts {
     CertificateFacts(
       code: code, kind: .course, recipientName: "Ana Souza", completedOn: completedOn,
-      title: "Quantum physics from scratch", courseLevel: nil, targetLanguage: nil, level: nil,
+      title: "Quantum physics from scratch", courseLevel: nil, audience: nil, targetLanguage: nil,
+      level: nil,
       topics: [], canDo: [], lessonsStudied: 148, lessonsTestedOut: 0, minutes: 2460,
       locked: locked)
   }

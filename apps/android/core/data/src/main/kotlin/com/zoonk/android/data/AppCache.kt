@@ -68,6 +68,11 @@ class AppCache(
         live().filter { it !in except && it.domains.any(domains::contains) }.forEach { it.invalidate() }
     }
 
+    /** Every read is stale once the app shows another language: the API writes part of its answers (countries, questions) in it. */
+    fun followLanguage() {
+        live().forEach { it.invalidate() }
+    }
+
     fun followSession() {
         live().forEach { it.followSession() }
     }

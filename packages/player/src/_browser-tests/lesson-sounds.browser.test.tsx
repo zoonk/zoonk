@@ -122,7 +122,7 @@ describe("lesson sounds", () => {
     const steps = lesson();
     const saveSounds = vi.fn(async (enabled: boolean) => !enabled).mockResolvedValueOnce(false);
 
-    render(<Toaster />);
+    render(<Toaster closeLabel="Close" label="Notifications" />);
 
     renderLessonPlayer({
       adapters: buildAdapters(steps, { saveSounds }),
@@ -150,7 +150,7 @@ describe("lesson sounds", () => {
     const steps = lesson();
     const save = Promise.withResolvers<boolean>();
     const saveSounds = vi.fn(() => save.promise);
-    render(<Toaster />);
+    render(<Toaster closeLabel="Close" label="Notifications" />);
 
     const view = renderLessonPlayer({
       adapters: buildAdapters(steps, { saveSounds }),

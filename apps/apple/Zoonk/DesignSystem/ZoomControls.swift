@@ -23,7 +23,7 @@ struct ZoomControls: View {
 
       Button(action: onFit) {
         Label {
-          Text(scale, format: .percent.precision(.fractionLength(0)))
+          Text(scale, format: .share())
             .monospacedDigit()
         } icon: {
           Image(systemName: "viewfinder")
@@ -31,7 +31,7 @@ struct ZoomControls: View {
       }
       .buttonStyle(.outline)
       .accessibilityLabel(Text("Fit to screen", tableName: "ZoomControls"))
-      .accessibilityValue(Text(scale, format: .percent.precision(.fractionLength(0))))
+      .accessibilityValue(Text(scale, format: .share()))
       .disabled(!canFit)
 
       Button(action: onZoomIn) {

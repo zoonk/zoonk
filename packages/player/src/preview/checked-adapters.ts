@@ -61,7 +61,7 @@ export function checkedAdapters({
 
       if (
         step &&
-        (needsPrivateCheck(step, answer) ||
+        (needsPrivateCheck(step) ||
           isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step }))
       ) {
         return askServer({ answer, stepId });

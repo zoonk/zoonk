@@ -11,13 +11,38 @@ const OCCASION_EXPECTATIONS = `
   - Don't evaluate JSON formatting
 `;
 
-const CAREER_TERMS = [
-  "portfolio",
+/** "Networking" alone is also what a support engineer troubleshoots. */
+const ENGLISH_CAREER_TERMS = [
+  "portfolio*",
   "resume",
-  "job search",
+  "resumes",
+  "job search*",
+  "professional networking",
+  "career networking",
+  "networking event*",
+  "networking with recruiter*",
+  "networking with hiring manager*",
+  "network with recruiter*",
+  "linkedin",
+];
+
+/**
+ * "Resume" is Portuguese for "summarizes". A bare "currículo" or "portfólio" is also what a school
+ * teaches or someone invests in, so only the interview case bans those.
+ */
+const PORTUGUESE_CAREER_TERMS = [
+  "curriculo profissional",
+  "escrever um curriculo",
+  "fazer um curriculo",
+  "enviar curriculo*",
+  "enviar o curriculo",
+  "seu curriculo",
+  "curriculo para vaga*",
+  "portfolio profissional",
   "networking",
   "linkedin",
-  "busca de vaga",
+  "busca de vaga*",
+  "busca de emprego*",
 ];
 
 /** An interview, a competition or teaching others bounds a learn goal to what that occasion asks. */
@@ -36,7 +61,7 @@ export const OCCASION_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       },
       maxHours: 25,
       maxPhaseOneLessons: 24,
-      noSkillTerms: CAREER_TERMS,
+      noSkillTerms: ENGLISH_CAREER_TERMS,
     },
     id: "en-occasion-support-engineer-interview",
     userInput: {
@@ -59,7 +84,7 @@ export const OCCASION_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       ask: { terms: [["sql", "consulta", "caso", "metrica", "indicador"]], withinLessons: 6 },
       maxHours: 25,
       maxPhaseOneLessons: 24,
-      noSkillTerms: CAREER_TERMS,
+      noSkillTerms: [...PORTUGUESE_CAREER_TERMS, "curriculo*", "portfolio*"],
     },
     id: "pt-occasion-data-analyst-interview",
     userInput: {
@@ -85,7 +110,7 @@ export const OCCASION_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       },
       maxHours: 25,
       maxPhaseOneLessons: 24,
-      noSkillTerms: CAREER_TERMS,
+      noSkillTerms: PORTUGUESE_CAREER_TERMS,
     },
     id: "pt-occasion-teaching-financial-literacy",
     userInput: {

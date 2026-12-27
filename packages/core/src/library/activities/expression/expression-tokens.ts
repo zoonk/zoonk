@@ -16,8 +16,8 @@ export function isSymbol(token: Token, symbol: string): boolean {
 /**
  * A formula a learner types, read with the names it may use. `math` reads it as written by hand:
  * `5(p + 2)`, `5p`, `2lw`, `(p + 2)(p - 1)`, `5 × p`, `πr²`, and `lw` as l times w when there's no
- * input named `lw`. `spreadsheet` reads it as a spreadsheet does, which needs `*` between factors.
- * Both match a name typed in the other case when only one input fits (`a1` for `A1`).
+ * input named `lw`. `spreadsheet` reads it as a spreadsheet does, which needs `*` between factors
+ * and whose `LOG` is in base 10. Both match a name typed in the other case when only one input fits (`a1` for `A1`).
  */
 export type WrittenMath = { names: readonly string[]; notation: "math" | "spreadsheet" };
 
@@ -148,6 +148,10 @@ function splitsFrom(start: number, split: NameSplit): string[][] {
 
 /** A name the formula can't use as written, read as the one input it can only mean. */
 function resolveName(name: string, { names, notation }: WrittenMath): string[] {
+  if (notation === "spreadsheet" && name.toLowerCase() === "log") {
+    return ["log_base"];
+  }
+
   if (names.includes(name) || isReservedName(name)) {
     return [name];
   }

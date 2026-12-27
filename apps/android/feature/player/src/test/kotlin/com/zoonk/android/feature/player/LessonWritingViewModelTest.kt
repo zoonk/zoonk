@@ -81,6 +81,20 @@ class LessonWritingViewModelTest {
         runCurrent()
     }
 
+    /** Taps Start with the month's free lessons used up, which the server refuses. */
+    private fun TestScope.startPastTheFreeLimit(): LessonWritingViewModel {
+        val limit = Json.parseToJsonElement("""{"limit":{"tier":"free","period":"rolling30Days","resource":"lessonStart"}}""")
+        api.writeResponse = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, limit) }
+        val writing = writing()
+
+        open(writing)
+        settle()
+        writing.start()
+        settle()
+
+        return writing
+    }
+
     @Test
     fun openingALessonNotWrittenYetWritesNothingUntilTheLearnerTaps() =
         runTest(dispatcher) {
@@ -152,14 +166,7 @@ class LessonWritingViewModelTest {
     fun aFreeLearnerOutOfLessonsIsToldWhyAndASetAsideLessonSaysSo() =
         runTest(dispatcher) {
             api.readinessStates += listOf("notStarted", "notStarted")
-            val limit = Json.parseToJsonElement("""{"limit":{"tier":"free","period":"rolling30Days","resource":"lessonStart"}}""")
-            api.writeResponse = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, limit) }
-            val writing = writing()
-
-            open(writing)
-            settle()
-            writing.start()
-            settle()
+            val writing = startPastTheFreeLimit()
             assertEquals(
                 LessonWriting.Refused(LessonRefusal.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days))),
                 writing.writing.value,
@@ -172,6 +179,19 @@ class LessonWritingViewModelTest {
             setAside.start()
             settle()
             assertEquals(LessonWriting.SetAside, setAside.writing.value)
+        }
+
+    @Test
+    fun aFreeLimitCanBeStartedAgainOnceItRenews() =
+        runTest(dispatcher) {
+            api.readinessStates += "notStarted"
+            val writing = startPastTheFreeLimit()
+
+            api.writeResponse =
+                { Json.decodeFromString(LessonGeneration.serializer(), """{"generationId":"gen-1","status":"generating"}""") }
+            writing.start()
+            settle()
+            assertEquals(LessonWriting.Writing, writing.writing.value)
         }
 
     @Test
@@ -233,7 +253,7 @@ class LessonWritingViewModelTest {
         }
 
     @Test
-    fun aFailedLessonKeepsAskingSoAnotherDevicesRetryIsFollowed() =
+    fun aFailedLessonIsReadAgainOnlyOnComingBackWhichFollowsAnotherDevicesRetry() =
         runTest(dispatcher) {
             api.readinessStates += "failed"
             events += GenerationEvent(status = "completed", step = "lessonReady")
@@ -245,8 +265,13 @@ class LessonWritingViewModelTest {
 
             api.readinessStates += "generating"
             api.readinessGenerationId = "gen-2"
-            advanceTimeBy(LESSON_CHECK_MILLIS)
+            advanceTimeBy(LESSON_CHECK_MILLIS * 12)
             runCurrent()
+
+            assertEquals(LessonWriting.Failed, writing.writing.value)
+
+            open(writing)
+            settle()
 
             assertEquals(LessonWriting.Writing, writing.writing.value)
             assertEquals("gen-2", writing.run.value.id)

@@ -27,7 +27,12 @@ const LEVEL: StoryBeat = {
   level: 3,
 };
 
-const ENERGY: StoryBeat = { id: "energy", kind: "energy", reached: 80 };
+const ENERGY: StoryBeat = {
+  change: { after: 80, before: 62 },
+  id: "energy",
+  kind: "energy",
+  reached: 80,
+};
 
 const MISSION: StoryBeat = {
   completed: ["somethingNew"],
@@ -68,6 +73,7 @@ const BUDDY_STAGE: StoryBeat = {
 };
 
 const CERTIFICATE: Extract<StoryBeat, { kind: "certificate" }>["certificate"] = {
+  audience: null,
   canDo: [],
   category: "science",
   code: "ZK7Q2M9X4T",

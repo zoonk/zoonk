@@ -214,7 +214,7 @@ private fun ChanceSimulation(
                     if (fields.model is SharedBirthdayModel) {
                         RunningShareChart(hits, runs, guess, guessLabel.orEmpty(), isGuessRight = props.isCorrect == true)
                     } else {
-                        OutcomeHistogram(outcomes, shown) { isHit(fields.model, it) }
+                        OutcomeHistogram(outcomes, shown, isYesNo = isSingleTry(fields.model)) { isHit(fields.model, it) }
                     }
                 }
                 RunRow(enabled = done, onRunAgain = { runIndex += 1 }, modifier = if (done) Modifier else Modifier.reservesRoom()) {
@@ -267,16 +267,16 @@ private fun RunRow(
 private fun OutcomeHistogram(
     all: List<Int>,
     shown: List<Int>,
+    isYesNo: Boolean,
     isHit: (Int) -> Boolean,
 ) {
     val locale = currentLocale()
     val counts = outcomeCounts(all)
     val first = counts.firstOrNull()?.first ?: 0
     val last = counts.lastOrNull()?.first ?: 1
-    val binary = last - first == 1
     val bars = outcomeCounts(shown).filter { it.second > 0 }
     val hitTicks = counts.filter { isHit(it.first) }.map { it.first }
-    val ticks = if (binary) listOf(first, last) else (listOf(first, last) + hitTicks.takeIf { it.size == 1 }.orEmpty()).distinct()
+    val ticks = (listOf(first, last) + hitTicks.takeIf { it.size == 1 }.orEmpty()).distinct()
     val yes = stringResource(R.string.activities_math_chance_yes)
     val no = stringResource(R.string.activities_math_chance_no)
     val highlight = MaterialTheme.zoonk.vizHighlight
@@ -290,7 +290,7 @@ private fun OutcomeHistogram(
         formatY = { "" },
         formatX = { value ->
             when {
-                !binary -> formatAmount(value, locale)
+                !isYesNo -> formatAmount(value, locale)
                 isHit(value.toInt()) -> yes
                 else -> no
             }

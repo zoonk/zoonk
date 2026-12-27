@@ -596,6 +596,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     reviewFlags: r.many.contentReviewFlags({ from: r.items.id, to: r.contentReviewFlags.itemId }),
     set: r.one.itemSets({ from: r.items.setId, to: r.itemSets.id }),
+    sharedGrades: r.many.sharedGrades({ from: r.items.id, to: r.sharedGrades.itemId }),
     skill: r.one.skills({ from: r.items.skillId, optional: false, to: r.skills.id }),
     source: r.one.sources({ from: r.items.sourceId, to: r.sources.id }),
     steps: r.many.steps({ from: r.items.id, to: r.steps.itemId }),
@@ -1117,6 +1118,10 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     user: r.one.users({ from: r.sessions.userId, optional: false, to: r.users.id }),
   },
+  sharedGrades: {
+    item: r.one.items({ from: r.sharedGrades.itemId, to: r.items.id }),
+    step: r.one.steps({ from: r.sharedGrades.stepId, to: r.steps.id }),
+  },
   skillOutlineAsks: {
     goal: r.one.goals({ from: r.skillOutlineAsks.goalId, optional: false, to: r.goals.id }),
   },
@@ -1246,6 +1251,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     questions: r.many.lessonQuestions({ from: r.steps.id, to: r.lessonQuestions.libraryStepId }),
     sentence: r.one.sentences({ from: r.steps.sentenceId, to: r.sentences.id }),
+    sharedGrades: r.many.sharedGrades({ from: r.steps.id, to: r.sharedGrades.stepId }),
     sharedTutorAnswers: r.many.tutorSharedAnswers({
       from: r.steps.id,
       to: r.tutorSharedAnswers.stepId,

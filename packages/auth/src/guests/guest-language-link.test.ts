@@ -51,6 +51,7 @@ describe("guest language linking", () => {
           .insert(tables.languageSkillLevels)
           .values({
             language: "en",
+            livingPlanWindow: { closed: null, correct: 3, total: 4 },
             score: 2,
             skill: "speaking",
             startScore: 1.5,
@@ -190,6 +191,7 @@ describe("guest language linking", () => {
       expect(levels).toContainEqual(
         expect.objectContaining({
           language: source.language,
+          livingPlanWindow: source.livingPlanWindow,
           raisedAt: source.raisedAt,
           score: source.score,
           skill: source.skill,

@@ -56,7 +56,23 @@ export function canLookUpSource(source: SourceRequest): boolean {
   );
 }
 
-/** `domains` are bare, as research plans keep them: "planalto.gov.br" takes "www4.planalto.gov.br". */
+/** The address's path is part of the site for agencies that share a host, such as "gov.br/anpd". */
+function isOnSite({ domain, url }: { domain: string; url: string }): boolean {
+  const host = getSiteHost(url);
+  const [siteHost, ...path] = domain.split("/");
+
+  if (path.length === 0) {
+    return host === domain || Boolean(host?.endsWith(`.${domain}`));
+  }
+
+  const { pathname } = new URL(url);
+  return host === siteHost && `${pathname.toLowerCase()}/`.startsWith(`/${path.join("/")}/`);
+}
+
+/**
+ * `domains` carry no scheme or `www.`, as research plans keep them: "planalto.gov.br" takes
+ * "www4.planalto.gov.br", and "gov.br/anpd" only its own pages on "gov.br".
+ */
 export function isOfficialSite({
   domains,
   url,
@@ -64,7 +80,9 @@ export function isOfficialSite({
   domains: readonly string[];
   url: string | null;
 }): boolean {
-  const host = getSiteHost(url);
-
-  return Boolean(host) && domains.some((domain) => host === domain || host?.endsWith(`.${domain}`));
+  return (
+    url !== null &&
+    URL.canParse(url) &&
+    domains.some((domain) => isOnSite({ domain: domain.toLowerCase(), url }))
+  );
 }

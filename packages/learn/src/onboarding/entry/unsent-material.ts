@@ -1,5 +1,4 @@
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
-import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import {
   type StartMaterial,
   type StartMaterialInput,
@@ -7,6 +6,7 @@ import {
 import { isJsonObject } from "@zoonk/utils/json";
 import { tabStorage } from "../../_utils/device-storage";
 import { type StartAttachment } from "./material-goal";
+import { isSavedItem, toSavedItems } from "./saved-items";
 
 export type MaterialStorage = StartMaterial & {
   owner: string;
@@ -17,16 +17,6 @@ function registered(items: readonly StartAttachment[]) {
   return items
     .filter((item) => !item.held && !item.adding && !item.overBound)
     .map((item) => item.id);
-}
-
-function isSavedItem(value: unknown): value is StartAttachment {
-  return (
-    isJsonObject(value) &&
-    typeof value.id === "string" &&
-    typeof value.title === "string" &&
-    isSourceReadStatus(value.readStatus) &&
-    (!value.held || typeof value.text === "string" || typeof value.url === "string")
-  );
 }
 
 /** Words and unsubmitted pastes stay in this tab. Only registered uploads follow the account. */
@@ -103,17 +93,7 @@ export function keepStartMaterial(storage: MaterialStorage, restoreEntry = true)
   }
 
   function save(items: StartAttachment[], words: string) {
-    const kept = items
-      .filter((item) => !item.adding && !item.overBound)
-      .map(({ held, id, kind, readStatus, text, title, url }) => ({
-        held,
-        id,
-        kind,
-        readStatus,
-        text,
-        title,
-        url,
-      }));
+    const kept = toSavedItems(items);
 
     snapshot = kept.length > 0 ? { items: kept, words } : null;
     const sourceIds = registered(kept);

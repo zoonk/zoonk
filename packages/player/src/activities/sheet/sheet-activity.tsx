@@ -115,7 +115,7 @@ function Allocation({
   );
 }
 
-export function SheetActivity({ answer, content, labelId, onAnswerChange, phase }: Props) {
+export function SheetActivity({ answer, content, labelId, onAnswerChange, phase, preview }: Props) {
   const t = useExtracted();
   const formatter = useFormatter();
   const { fields } = content;
@@ -164,7 +164,7 @@ export function SheetActivity({ answer, content, labelId, onAnswerChange, phase 
     const value = inputs[row.id] ?? row.initial;
 
     const amount =
-      row.edit && !checked ? (
+      row.edit && !checked && !preview ? (
         <AmountControl
           row={row}
           value={value}
@@ -186,7 +186,9 @@ export function SheetActivity({ answer, content, labelId, onAnswerChange, phase 
     <ActivityCanvas className="gap-5 bg-transparent p-0 tabular-nums" labelId={labelId}>
       {checked && bar}
       <dl className="divide-y">
-        {rows.map((row) => line(row))}
+        {preview && <Amount label={t("Total")} amount={format(fields.total)} />}
+        {rows.filter((row) => !preview || !row.edit || row.initial !== 0).map((row) => line(row))}
+        {preview && <Amount label={t("Left to allocate")} amount={format(remainder)} />}
         {checked &&
           derived.map(({ label, value }, index) => (
             <Amount
@@ -197,8 +199,8 @@ export function SheetActivity({ answer, content, labelId, onAnswerChange, phase 
             />
           ))}
       </dl>
-      {!checked && bar}
-      {(!checked || remainder !== 0) && (
+      {!preview && !checked && bar}
+      {!preview && (!checked || remainder !== 0) && (
         <p role="status" className="font-medium">
           {status()}
         </p>

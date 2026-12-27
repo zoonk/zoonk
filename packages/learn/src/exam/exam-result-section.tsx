@@ -37,6 +37,29 @@ function useScale(): NonNullable<ExamResultInput["scale"]> {
   return exam.scoring.scale ?? (exam.scoring.method === "irt" ? "irt" : "points");
 }
 
+type ResultAnswers = { maxScore: string; passed: Passed; score: string };
+
+function toPassedValue(passed: boolean | null): Passed {
+  if (passed === null) {
+    return "unknown";
+  }
+
+  return passed ? "yes" : "no";
+}
+
+/** What the form starts from. A score saved on another scale can't be said on this one. */
+function useSavedAnswers(scale: NonNullable<ExamResultInput["scale"]>): ResultAnswers {
+  const { exam } = useExamScreen();
+  const { result } = exam;
+  const scored = result?.scale === scale ? result : null;
+
+  return {
+    maxScore: String(scored?.maxScore ?? ""),
+    passed: toPassedValue(result?.passed ?? null),
+    score: String(scored?.score ?? ""),
+  };
+}
+
 type ScoreField = { label: string; max?: number; min: number; step?: number };
 
 function useScoreField(scale: NonNullable<ExamResultInput["scale"]>): ScoreField {
@@ -86,30 +109,44 @@ export function ExamResultSection() {
   const field = useScoreField(scale);
   const scoreId = useId();
   const maxId = useId();
-  const [passed, setPassed] = useState<Passed>("unknown");
-  const [score, setScore] = useState("");
-  const [maxScore, setMaxScore] = useState("");
+  const saved = useSavedAnswers(scale);
+  const [edits, setEdits] = useState<Partial<ResultAnswers>>({});
   const [status, setStatus] = useState<"error" | "idle" | "pending" | "saved">("idle");
 
   if (exam.stage !== "afterExam" && exam.stage !== "examDay") {
     return null;
   }
 
+  const { maxScore, passed, score } = { ...saved, ...edits };
+  const edit = (next: Partial<ResultAnswers>) => setEdits((current) => ({ ...current, ...next }));
+
   const parsedScore = score.trim() === "" ? null : Number(score);
   const parsedMax = maxScore.trim() === "" ? null : Number(maxScore);
-  const canSave = parsedScore !== null || passed !== "unknown";
+
+  // An untouched score goes out as it was saved, on whatever scale: a save replaces the whole result.
+  const kept = edits.score === undefined && edits.maxScore === undefined ? exam.result : null;
+
+  const scored = kept ?? {
+    maxScore: scale === "points" ? parsedMax : null,
+    scale: parsedScore === null ? null : scale,
+    score: parsedScore,
+  };
+
+  const changed = score !== saved.score || maxScore !== saved.maxScore || passed !== saved.passed;
+
+  const canSave = changed && (scored.score !== null || passed !== "unknown");
 
   async function submit() {
     setStatus("pending");
 
-    const saved = await actions.report({
-      maxScore: scale === "points" ? parsedMax : null,
+    const reported = await actions.report({
+      maxScore: scored.maxScore,
       passed: toPassed(passed),
-      scale: parsedScore === null ? null : scale,
-      score: parsedScore,
+      scale: scored.scale,
+      score: scored.score,
     });
 
-    setStatus(saved ? "saved" : "error");
+    setStatus(reported ? "saved" : "error");
   }
 
   return (
@@ -140,8 +177,8 @@ export function ExamResultSection() {
               inputMode="decimal"
               max={field.max}
               min={field.min}
-              onChange={(event) => setScore(event.target.value)}
-              step={field.step}
+              onChange={(event) => edit({ score: event.target.value })}
+              step={field.step ?? "any"}
               type="number"
               value={score}
             />
@@ -154,7 +191,8 @@ export function ExamResultSection() {
                   id={maxId}
                   inputMode="decimal"
                   min={0}
-                  onChange={(event) => setMaxScore(event.target.value)}
+                  onChange={(event) => edit({ maxScore: event.target.value })}
+                  step="any"
                   type="number"
                   value={maxScore}
                 />
@@ -168,7 +206,7 @@ export function ExamResultSection() {
           <RadioGroup
             className="flex flex-wrap gap-2"
             onValueChange={(value) =>
-              setPassed(PASSED_VALUES.find((option) => option === value) ?? "unknown")
+              edit({ passed: PASSED_VALUES.find((option) => option === value) ?? "unknown" })
             }
             value={passed}
           >

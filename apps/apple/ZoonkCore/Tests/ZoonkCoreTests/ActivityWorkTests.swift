@@ -25,4 +25,15 @@ final class ActivityWorkTests: XCTestCase {
       return XCTFail("Finishing the grid must keep no active cell")
     }
   }
+
+  func testPlayingASimulationSavesNothingButTheLearnersChangeDoes() {
+    var saves: [[String: String]] = []
+    let work = ActivityWork(template: "randomSimulation") { saves.append($0) }
+    for frame in 1...30 { work.set(frame, for: "revealed") }
+    XCTAssertEqual(saves, [])
+    XCTAssertEqual(work.value("revealed"), 30)
+
+    work.set(2, for: "sizeIndex")
+    XCTAssertEqual(saves, [["sizeIndex": "2"]])
+  }
 }

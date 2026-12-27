@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
   languageLessonFixture,
@@ -25,8 +25,8 @@ function uniqueName(base: string) {
   return `${base} ${randomUUID().replaceAll(/[\d-]/gu, "").slice(0, 8)}`;
 }
 
-function need(name: string) {
-  return { description: `A drawing of a ${name}`, name, searchWords: [] };
+function need(name: string, searchWords: string[] = []) {
+  return { name, searchWords };
 }
 
 function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
@@ -257,10 +257,15 @@ describe(pickLessonIcons, () => {
     ]);
 
     const fresh = need(uniqueName("rubber stamp"));
-    const synonym = { ...need(uniqueName("scales of justice")), searchWords: ["justice"] };
+    const synonym = need(uniqueName("scales of justice"), ["justice"]);
+
+    const serves = new Map([
+      [sameName.name, sameName.id],
+      [synonym.name, similar.id],
+    ]);
 
     vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
-      taskResult(needs.map((item) => (item.need.name === synonym.name ? similar.id : null))),
+      taskResult(needs.map((item) => serves.get(item.need.name) ?? null)),
     );
 
     const picked = await pickLessonIcons({
@@ -276,10 +281,34 @@ describe(pickLessonIcons, () => {
       { iconId: null, name: fresh.name, need: fresh },
       { iconId: similar.id, name: synonym.name, need: synonym },
     ]);
+  });
 
-    expect(
-      vi.mocked(matchLessonIcons).mock.calls[0]?.[0].needs.map((item) => item.need.name),
-    ).not.toContain(sameName.name);
+  it("draws a word's other meaning under its exact name, and never uses an icon the reuse check turned down", async () => {
+    const [compass, ticket, seal] = await Promise.all([
+      lessonIconFixture({ name: uniqueName("compass"), tags: ["navigation"] }),
+      lessonIconFixture({ name: uniqueName("ticket"), tags: ["admission"] }),
+      lessonIconFixture({ name: uniqueName("seal"), tags: ["animal"] }),
+    ]);
+
+    const waxSeal = await lessonIconFixture({ name: `wax ${seal.name}`, tags: ["broken"] });
+
+    vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
+      taskResult(needs.map(() => null)),
+    );
+
+    const words = [`drawing ${compass.name}`, "geometry"];
+
+    await expect(
+      pickLessonIcons({
+        requests: [
+          { forIdea: true, need: need(compass.name, words), usedFor: "drawing a circle" },
+          { forIdea: true, need: need(ticket.name, ["citation"]), usedFor: "a traffic fine" },
+          { forIdea: true, need: need(seal.name, [waxSeal.name]), usedFor: "closing a letter" },
+        ],
+      }),
+    ).resolves.toStrictEqual([
+      { iconId: null, name: compass.name, need: need(`drawing ${compass.name}`, words) },
+    ]);
   });
 
   it("links a name another lesson is still drawing and skips one that failed, without paying for either", async () => {
@@ -319,6 +348,14 @@ describe(linkLessonIcons, () => {
     });
 
     await tagLessonMarks({ lessonId: lesson.id });
+
+    // What the release before this one saved beside each name.
+    await db
+      .update(tables.steps)
+      .set({
+        marks: sql`jsonb_set(${tables.steps.marks}, '{iconNeed,description}', '"A soft cloud"')`,
+      })
+      .where(eq(tables.steps.lessonId, lesson.id));
 
     const drawing = await lessonIconFixture({
       name: cloud,

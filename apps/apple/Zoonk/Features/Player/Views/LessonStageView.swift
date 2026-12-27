@@ -35,7 +35,6 @@ struct LessonStageView: View {
   /// A spoken answer's Record button is the bar's main action, where Check is on other steps, with
   /// what to do with it right over the bar.
   @State private var recordInBar = RecordInBar()
-  @State private var canvasAction = CanvasAction()
 
   let store: LessonPlayerStore
   let state: LessonPlayerState
@@ -189,7 +188,7 @@ struct LessonStageView: View {
             .frame(width: pages.primary)
           }
 
-          let practicing = step.practice != nil
+          let practicing = step.practice != nil && state.practiceView != .bridge
           ScrollViewReader { scroll in
             LessonPage(store: store, fillsHeight: bankAtBottom, spacing: practicing ? 4 : 24) {
               if spread == nil {
@@ -210,7 +209,11 @@ struct LessonStageView: View {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
                     .id(visit(step))
 
-                  PracticeSolution(state: state, hasOwnHints: state.hasOwnHints) {
+                  PracticeHints(
+                    state: state, personal: state.personalHints,
+                    visible: store.isVisible && !store.isAsking && store.explaining == nil,
+                    next: store.showPracticeHint
+                  ) {
                     store.select(.activity(.solution))
                     Task { await store.check(gradeActivity: activityRenderers.grade(for: step)) }
                   }
@@ -343,7 +346,6 @@ struct LessonStageView: View {
         .environment(\.replyLine, reply)
         .environment(\.sentReplies, state.sentReplies(in: step))
         .environment(recordInBar)
-        .environment(canvasAction)
         .environment(store.promptAudio)
         .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in
@@ -529,7 +531,6 @@ struct LessonActionBar: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
-  @Environment(CanvasAction.self) private var canvasAction: CanvasAction?
 
   var body: some View {
     Group {
@@ -607,11 +608,6 @@ struct LessonActionBar: View {
           recordInBar?.isChecking == false
         {
           record
-        } else if state.phase == .playing, let press = canvasAction?.press {
-          Button(action: press.run) { TaskActionLabel(title: press.title) }
-            .disabled(press.isDisabled)
-            .keyboardShortcut(.defaultAction)
-            .buttonStyle(.mainAction)
         } else {
           primaryButton.disabled(deferring)
         }
@@ -712,6 +708,13 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
+    if state.practiceView == .bridge {
+      return PrimaryAction(
+        action: .continueLesson,
+        title: LocalizedStringResource(
+          "Start", table: "Player", comment: "[start-button] Starts a practice"))
+    }
+
     if step.isRead {
       if case .workedExample(let content) = step.content,
         (state.revealed[step.id] ?? 1) < content.steps.count
@@ -800,7 +803,6 @@ extension LessonStep {
     }
 
     if case .activity(let activity) = content, case .activity(let value) = answer {
-      if value.playedTurns != nil { return true }
       if activity.template == "fillTable" { return tableComplete(activity, value) }
       if activity.template == "scene" { return sceneComplete(activity, value) }
       if value.kind == "revealed" { return !activity.check.isExplore }

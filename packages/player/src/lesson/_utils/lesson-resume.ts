@@ -1,5 +1,5 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { isAnswerableStep, isRetryStep, playedTurns } from "@zoonk/core/lesson-player/lesson-run";
+import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
 import { finishScreens, isAtEnd } from "./lesson-end";
@@ -76,7 +76,6 @@ function getMissedOnce({
       tries.length === 1 &&
       (tries[0]?.counted ?? tries[0]?.result.checked) &&
       !tries[0].isCorrect &&
-      !playedTurns(tries[0].answer) &&
       !(step.kind === "activity" && tries[0].result.isCorrect)
     );
   });
@@ -120,9 +119,7 @@ function getResumePosition(state: LessonPlayerState, lessonLength: number): numb
   const keepFeedback =
     previous &&
     (state.skippedWritingStepIds.includes(previous.id) ||
-      (previous.kind === "activity" &&
-        previous.content.practice &&
-        !playedTurns(state.answers[previous.id])));
+      (previous.kind === "activity" && previous.content.practice));
 
   const afterScore = keepFeedback ? last : last + 1;
   return Math.min(limit, Math.max(reached, afterScore));

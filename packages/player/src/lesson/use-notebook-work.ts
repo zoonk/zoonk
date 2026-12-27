@@ -1,17 +1,14 @@
 import { practiceDraftSchema } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { type LessonPlayerAnswer } from "./lesson-player-types";
 
 type Props = Parameters<LessonPracticeRenderer>[0];
-
 export function useNotebookWork({ draft, lesson, onAnswer, savePlace }: Props) {
   const current = useRef(draft);
-  const [kept, setKept] = useState(draft);
 
-  /** `waits`: more edits follow in a row, so the server gets them with the next one that doesn't. */
-  function save(change: Partial<NonNullable<Props["draft"]>>, waits = false) {
-    if (lesson.step.kind !== "activity" || !lesson.step.content.practice) {
+  function save(change: Partial<NonNullable<Props["draft"]>>) {
+    if (!savePlace || lesson.step.kind !== "activity" || !lesson.step.content.practice) {
       return;
     }
 
@@ -28,21 +25,18 @@ export function useNotebookWork({ draft, lesson, onAnswer, savePlace }: Props) {
 
     if (parsed.success) {
       current.current = parsed.data;
-      setKept(parsed.data);
-
-      if (!waits) {
-        savePlace?.(parsed.data);
-      }
+      savePlace(parsed.data);
     }
   }
 
   return {
-    editPractice: (_stepId: string, key: string, value: string, waits?: boolean) =>
-      save({ work: { ...current.current?.work, [key]: value } }, waits),
-    resumedPlace: kept
+    editPractice: (_stepId: string, key: string, value: string) =>
+      save({ work: { ...current.current?.work, [key]: value } }),
+    hint: (shown: number) => save({ shown }),
+    resumedPlace: draft
       ? {
           atMap: false,
-          draft: kept,
+          draft,
           examples: [],
           guesses: [],
           missing: [],

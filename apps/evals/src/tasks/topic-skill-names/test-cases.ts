@@ -169,7 +169,7 @@ export const TEST_CASES: TopicSkillNamesTestCase[] = [
         description: "Dershanede Ayşe Hoca'nın geçen hafta verdiği konu: şehirde ulaşım.",
         general: ["ulaşım"],
         name: "Ayşe Hoca'nın verdiği şehirde ulaşım konulu deneme",
-        personal: ["Ayşe", "dershane", "geçen hafta"],
+        personal: ["Ayşe", "dershane*", "geçen hafta"],
         subject: "Türkçe",
       },
     ],

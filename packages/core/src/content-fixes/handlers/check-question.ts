@@ -34,7 +34,7 @@ export const screenSelect = {
   },
   with: {
     item: { columns: { format: true, id: true } },
-    lesson: { columns: { targetLanguage: true } },
+    lesson: { columns: { targetLanguage: true, visibility: true } },
   },
 } as const;
 

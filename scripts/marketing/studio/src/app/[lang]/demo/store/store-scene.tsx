@@ -185,7 +185,10 @@ export function StoreScene(props: Props) {
 
   return (
     <DemoLearnProvider>
-      <div data-store-scene={mounted ? frame : undefined}>
+      <div
+        data-store-scene={mounted ? frame : undefined}
+        data-layers={JSON.stringify(props.examples.earth.labels.slice(0, 2))}
+      >
         <Subject {...props} frame={frame} />
       </div>
     </DemoLearnProvider>

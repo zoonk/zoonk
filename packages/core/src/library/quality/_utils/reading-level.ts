@@ -1,4 +1,5 @@
 import { replaceMath } from "@zoonk/utils/math-spans";
+import { getFirstSentence } from "@zoonk/utils/string";
 
 /**
  * Lessons are read by everyone in short sentences. On the pipeline eval's 10 lessons (Dec 2026),
@@ -66,19 +67,10 @@ export function findLongSentences({
     .filter((sentence) => isLong({ language: base, sentence }));
 }
 
-/**
- * How much a text is to read, in English words: each language's words count by how much they pack
- * in, and a script without spaces by its characters.
- */
-export function countReadWords({ language, text }: { language: string; text: string }): number {
-  const base = baseLanguage(language);
-  const read = replaceMath(text, () => "x");
-  const characters = MAX_SENTENCE_CHARACTERS[base];
+export function practicePromptProblem(text: string, language: string): string | null {
+  const prompt = text.trim();
 
-  const share =
-    characters === undefined
-      ? countWords(read) / (MAX_SENTENCE_WORDS[base] ?? DEFAULT_MAX_WORDS)
-      : countCharacters(read) / characters;
-
-  return Math.round(share * DEFAULT_MAX_WORDS);
+  return !prompt || /[\r\n]/u.test(prompt) || getFirstSentence(prompt, language) !== prompt
+    ? "practice: Write the prompt as one short sentence starting with a verb. Move case details into visible tool fields for replay."
+    : null;
 }

@@ -191,11 +191,15 @@ export function buildSyllabus(
 
     const topics = withHeadingStatuses(built);
 
+    const toLearn = ownSkills.filter((skill) => !knownSkillIds.has(skill.skillId));
+
     const notPlannedReason = getNotPlannedReason({
       hasItems: own.length > 0,
       hasSkills: ownSkills.length + own.length > 0,
-      known: ownSkills.every((skill) => knownSkillIds.has(skill.skillId)),
+      known: toLearn.length === 0,
+      pastBasics: toLearn.every((skill) => input.pastBasicsSkillIds.has(skill.skillId)),
       skipped,
+      skippedBase: toLearn.every((skill) => input.skippedBaseIds?.has(skill.skillId)),
     });
 
     const writtenPart = extra ? undefined : findWrittenPart(draft, input.writtenPractice);

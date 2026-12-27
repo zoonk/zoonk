@@ -20,6 +20,8 @@ const mindMapLaunchSchema = z.object({
   analytics: z.object({
     distinctId: z.string(),
     goalId: uuidSchema(),
+    /** What a company that pays for the map set aside, which the run's calls carry and then end. */
+    holdId: uuidSchema().optional(),
     platform: z.enum(["android", "ios", "web"]).nullable(),
   }),
   forExam: z.boolean(),
@@ -56,7 +58,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("writeAcademy") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),
   z.object({
-    input: z.object({ id: uuidSchema(), kind: z.enum(["sentence", "word"]) }),
+    input: z.object({ id: uuidSchema(), kind: z.enum(["lessonIcon", "sentence", "word"]) }),
     kind: z.literal("updateLessonsShowing"),
   }),
   z.object({

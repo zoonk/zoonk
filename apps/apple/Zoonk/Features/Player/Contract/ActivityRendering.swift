@@ -1,23 +1,11 @@
 import SwiftUI
 
-/// Who works a canvas.
-enum ActivityCanvasUse {
-  /// The screen is the activity: its canvas has every button of its own.
-  case whole
-  /// One turn of a practice draws it, and what's pressed is the turn's: it hides its own buttons.
-  case turn
-  /// A practice's last turn hands it over with nothing asked.
-  case free
-}
-
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {
   var optionPictures: [String: LessonStepImage] = [:]
   var imagePending = false
-  var use = ActivityCanvasUse.whole
-  /// The part the last press of a turn got wrong, by its id.
-  var wrongPart: String?
+  var preview = false
   var showsDebrief = false
   var result: LessonStepResult?
   var isPractice: Bool { payload["practice"] != nil }
@@ -108,7 +96,7 @@ struct ActivityRenderer: Sendable {
     badge: ActivityBadge.Rule? = nil,
     showsCheckFirst: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     answersOnCanvas: Bool = false,
-    panel: @escaping @Sendable (Fields) -> Bool = { _ in true },
+    panel: Bool = true,
     advanceTitle: LocalizedStringResource? = nil,
     personalHints: Bool = false,
     continuesAfterCheck: Bool = false,
@@ -129,13 +117,14 @@ struct ActivityRenderer: Sendable {
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canDraw: @escaping @Sendable (Fields) -> Bool = { _ in true },
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
-    question: (@MainActor @Sendable (Fields, ActivityWork) -> CanvasQuestion)? = nil,
+    question: (@MainActor @Sendable (Fields, ActivityCheck, ActivityWork) -> CanvasQuestion)? =
+      nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
     self.template = template
     self.question = { content, work in
       guard let question, let fields = try? content.fields(as: Fields.self) else { return .ready }
-      return question(fields, work)
+      return question(fields, content.check, work)
     }
     self.advanceTitle = advanceTitle
     self.personalHints = personalHints
@@ -188,7 +177,7 @@ struct ActivityRenderer: Sendable {
         ActivityDataNote(data: context.data)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      return panel(fields) ? AnyView(body.activityPanel()) : AnyView(body)
+      return panel ? AnyView(body.activityPanel()) : AnyView(body)
     }
   }
 }

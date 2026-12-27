@@ -109,6 +109,11 @@ msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "Weitere Kurse werden geladen"
 
+#. A rhythm's tempo in beats per minute
+msgctxt "0lDYRB"
+msgid "{arg1} bpm"
+msgstr "{arg1} BPM"
+
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
 msgstr "Genannt: {arg1}"
@@ -340,6 +345,10 @@ msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "Schritt {arg1}, wo du ihn hattest: {arg2}"
 
+msgctxt "55T1tE"
+msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
+msgstr "Lautsprecher und Kopfhörer können Töne leicht verzögert wiedergeben. Tippe im Takt der {arg1} Klicks mit, damit deine Schläge zeitlich richtig erfasst werden."
+
 #. VoiceOver after the check: a spot the learner named right
 msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
@@ -394,6 +403,11 @@ msgstr "Geschafft"
 msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "Noch unsicher? {arg1}."
+
+#. Over the full view of a certificate whose picture didn't load
+msgctxt "5coPPK"
+msgid "This certificate didn’t load."
+msgstr "Dieses Zertifikat konnte nicht geladen werden."
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -864,6 +878,7 @@ msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "in London Englisch sprechen können"
 
+#. The list's next page didn't load
 msgctxt "Dlievc"
 msgid "That didn’t load. Try again."
 msgstr "Das Laden hat nicht geklappt. Versuch es noch einmal."
@@ -2154,6 +2169,7 @@ msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "Nicht in der Prüfungsausschreibung"
 
+#. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
 #. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
 #. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
@@ -2849,6 +2865,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Dieser Benutzername ist bereits vergeben."
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "Diese Karte kann nicht angezeigt werden. Geh zur nächsten Seite."
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
@@ -3123,11 +3143,6 @@ msgstr "Deine erste Auswahl: {arg1}"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Aktuell"
-
-#. A rhythm's tempo in beats per minute
-msgctxt "te9lru"
-msgid "{arg1} beats a minute"
-msgstr "{arg1} Schläge pro Minute"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
@@ -3487,6 +3502,10 @@ msgstr "{count, plural, one {Diese # Fächer} other {Diese # Fächer}}"
 msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "Gespräch beenden?"
+
+msgctxt "y4s2GS"
+msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
+msgstr "{count, plural, one {Lautsprecher und Kopfhörer können Töne leicht verzögert wiedergeben. Tippe bei # Klick mit, damit deine Schläge zeitlich richtig erfasst werden.} other {Lautsprecher und Kopfhörer können Töne leicht verzögert wiedergeben. Tippe bei # Klicks mit, damit deine Schläge zeitlich richtig erfasst werden.}}"
 
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"

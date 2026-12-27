@@ -4,7 +4,7 @@ import { EXAM_LANGUAGE_LESSON_WHERE } from "../../library/_utils/exam-language-l
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
 
-/** Lessons that may teach a mistake's skill again; an exam's on a language, only from their plan. */
+/** Lessons that may teach a mistake's skill again, never one set aside; an exam's on a language, only from their plan. */
 export function teachingLessonsFor(userId: string) {
   return {
     ...libraryRowsVisibleTo(userId),
@@ -14,5 +14,6 @@ export function teachingLessonsFor(userId: string) {
         { ...EXAM_LANGUAGE_LESSON_WHERE, NOT: { planItems: { plan: { goal: { userId } } } } },
       ],
     },
+    setAsideAt: { isNull: true },
   } satisfies Filter<"lessons">;
 }

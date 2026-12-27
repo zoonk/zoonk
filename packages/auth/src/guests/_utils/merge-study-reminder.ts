@@ -1,5 +1,5 @@
 import { matching, sql, tables } from "@zoonk/db";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { type GuestLinkContext, moveRows } from "./move-rows";
 
 /**
  * The guest's reminder moves over when the account has none; otherwise the account's choices stay,
@@ -7,11 +7,11 @@ import { type GuestLinkContext } from "./merge-keyed-rows";
  */
 export async function mergeStudyReminder({
   guestSessionId,
-  guestUserId,
   sessionId,
-  transaction,
-  userId,
+  ...context
 }: GuestLinkContext & { guestSessionId?: string; sessionId?: string }) {
+  const { guestUserId, transaction, userId } = context;
+
   if (guestSessionId && sessionId) {
     await transaction
       .update(tables.studyReminders)
@@ -25,23 +25,12 @@ export async function mergeStudyReminder({
       );
   }
 
-  await transaction.execute(sql`
-    WITH guest_reminder AS (
-      DELETE FROM study_reminders
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING *
-    )
-    INSERT INTO study_reminders (
-      id, user_id, time, locale, email_on, push_on, push_token, push_platform, push_label, push_session_id,
-      offered_at, enabled_at, processed_on, created_at, updated_at
-    )
-    SELECT id, ${userId}::uuid, time, locale, email_on, push_on, push_token, push_platform, push_label,
-      push_session_id,
-      offered_at, enabled_at, processed_on, created_at, updated_at
-    FROM guest_reminder
-    ON CONFLICT (user_id) DO UPDATE SET
+  await moveRows(context, {
+    key: [],
+    table: tables.studyReminders,
+    update: sql`
       offered_at = LEAST(study_reminders.offered_at, EXCLUDED.offered_at),
       processed_on = GREATEST(study_reminders.processed_on, EXCLUDED.processed_on),
-      updated_at = clock_timestamp()
-  `);
+      updated_at = clock_timestamp()`,
+  });
 }

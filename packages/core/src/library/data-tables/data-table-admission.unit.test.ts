@@ -182,6 +182,32 @@ describe(readDataGrids, () => {
     ]);
   });
 
+  it.each([
+    [
+      ["A", "C", "F"],
+      ["value", "value", "value"],
+    ],
+    [
+      ["High", "Low", "X"],
+      ["value", "value", "suppressed"],
+    ],
+  ])("reads the categories %j", async (labels, statuses) => {
+    const csv = ["Town,Class", ...labels.map((label, index) => `Town ${index},${label}`)];
+    const grids = await readDataGrids(document(csv.join("\n"), "text/csv"));
+    const selection = { ...reading, categorical: true };
+    const { table } = replayDataTable({ grids, language: "en", selection });
+
+    expect(table?.observations.map(({ status }) => status)).toStrictEqual(statuses);
+  });
+
+  it("reads a decimal with three digits that can't be thousands", async () => {
+    const csv = "State,Index\nA,0.760\nB,.234\nC,1234.567";
+    const grids = await readDataGrids(document(csv, "text/csv"));
+    const { table } = replayDataTable({ grids, language: "en", selection: reading });
+
+    expect(table?.observations.map(({ value }) => value)).toStrictEqual([0.76, 0.234, 1234.567]);
+  });
+
   it("refuses a small spreadsheet that unpacks past the parse limit", async () => {
     const row = '<row><c t="inlineStr"><is><t>Norte</t></is></c><c><v>91.84</v></c></row>';
     const sheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${row.repeat(1_200_000)}</sheetData></worksheet>`;

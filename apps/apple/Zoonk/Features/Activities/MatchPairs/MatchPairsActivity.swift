@@ -65,6 +65,7 @@ private struct MatchPairsCanvas: View {
       ) { ref in
         cardButton(ref, columns: columns)
       }
+      .practiceProgress(progress.matched.count, failed: !progress.misses.isEmpty)
       .matchBoardFeedback(
         $picking, locked: progress.matched.count, isPlaying: !context.phase.isChecked)
 

@@ -37,12 +37,12 @@ function rows({
 }
 
 describe(buildPlanLessonRows, () => {
-  it("offers a lesson the old plan had set aside as the next lesson", () => {
+  it("leaves out a lesson the learner skipped, so the lessons left finish the chapter", () => {
     expect(rows({})).toStrictEqual([
       ["localizacao", "planned", "done"],
       ["intensidade", "planned", "done"],
       ["frequencia", "planned", "done"],
-      ["inicio", "planned", "next"],
+      ["inicio", "notPlanned", "upcoming"],
       ["mudancas", "notPlanned", "upcoming"],
       ["febre", "notPlanned", "upcoming"],
     ]);
@@ -53,7 +53,7 @@ describe(buildPlanLessonRows, () => {
       ["localizacao", "planned", "done"],
       ["intensidade", "planned", "done"],
       ["frequencia", "planned", "done"],
-      ["inicio", "planned", "next"],
+      ["inicio", "notPlanned", "upcoming"],
       ["mudancas", "notPlanned", "done"],
       ["febre", "notPlanned", "upcoming"],
     ]);
@@ -86,11 +86,13 @@ describe(buildPlanLessonRows, () => {
     expect(rows({ items })[0]).toStrictEqual(["localizacao", "notPlanned", "upcoming"]);
   });
 
-  it("offers the first lesson of a whole chapter the old plan had set aside", () => {
-    const chapter = { chapterId: CHAPTER, kind: "chapter" as const, lessonId: null };
-    const items = [{ ...chapter, status: "skipped" as const }];
+  it("moves on to the lesson after a skipped one, even when today's session had opened it", () => {
+    const items = [lessonItem("localizacao", "skipped"), lessonItem("intensidade", "todo")];
 
-    expect(rows({ items })[0]).toStrictEqual(["localizacao", "planned", "next"]);
+    expect(rows({ items, started: ["localizacao"] }).slice(0, 2)).toStrictEqual([
+      ["localizacao", "notPlanned", "upcoming"],
+      ["intensidade", "planned", "next"],
+    ]);
   });
 
   it("plans every lesson when the goal has no plan", () => {

@@ -2,12 +2,10 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -24,15 +22,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,7 +66,6 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FullScreenDialog
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -83,9 +77,7 @@ import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.SettingValue
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.components.iconButtonEdge
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
@@ -496,67 +488,6 @@ internal fun UndoRefusedText(modifier: Modifier = Modifier) {
 @Composable
 internal fun SaveFailedText(modifier: Modifier = Modifier) {
     InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
-}
-
-/**
- * One choice's rows, as every choice list draws them (main's `ChoiceRows`): they reach the sheet's edges, a picked
- * row takes the selected fill, and a divider between rows hides beside it.
- */
-@Composable
-internal fun <T> ChoiceRows(
-    items: List<T>,
-    selected: (T) -> Boolean,
-    row: @Composable (T) -> Unit,
-) {
-    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup()) {
-        items.forEachIndexed { index, item ->
-            if (index > 0) ListDivider(besideHighlight = selected(item) || selected(items[index - 1]))
-            row(item)
-        }
-    }
-}
-
-@Composable
-internal fun ChoiceRow(
-    label: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    enabled: Boolean = true,
-    markRoom: String? = null,
-    marked: Boolean = false,
-    trailing: String? = null,
-    supporting: (@Composable () -> Unit)? = null,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    ListRow(
-        headline = {
-            // A mark that can come after the first frame, such as a recommendation: every row lays out room for
-            // it, beside the label where it fits and under it where it doesn't, so it moves nothing when it comes.
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(label)
-                markRoom?.let { room -> Eyebrow(room, if (marked) Modifier else Modifier.reservesRoom()) }
-            }
-        },
-        modifier =
-            Modifier.selectable(
-                selected = selected,
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.RadioButton,
-                onClick = onSelect,
-            ),
-        highlighted = selected,
-        highlightColor = MaterialTheme.zoonk.selectedTint,
-        interactionSource = interaction,
-        supporting = supporting,
-        meta = trailing?.let { { Text(it) } },
-        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk(), enabled = enabled) },
-    )
 }
 
 /** The rows for what comes between lessons, which say a failed save once under their list. */

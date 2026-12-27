@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,7 +44,7 @@ internal fun List<LearnerSummaryGoal>.held(): List<LearnerSummaryGoal> =
 
 /**
  * Main's `GoalSlots`: the learner's goals fill every slot they study at once, and what they tried to start is the dashed one
- * that doesn't fit: [waitingName] gives it its letter, a new goal with no name yet a plus.
+ * that doesn't fit: [waitingName] gives it its letter over its label, a new goal with no name yet a plus, which says it alone.
  */
 @Composable
 internal fun GoalSlots(
@@ -101,10 +100,12 @@ private fun GoalSlot(
 
     Column(
         Modifier.width(width),
-        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(SLOT_SIZE * scale).then(tile).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(SLOT_SIZE * scale).then(tile).clearAndSetSemantics { if (letter == null) contentDescription = label },
+            contentAlignment = Alignment.Center,
+        ) {
             when {
                 company != null -> {
                     CompanyMark(company, size = companyMarkSize(32.dp))
@@ -130,18 +131,18 @@ private fun GoalSlot(
                         size = 24.dp * scale,
                         share = 0.75f,
                         color = colors.onSurface,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                     )
                 }
             }
         }
+        if (letter == null) return@Column
         Text(
             label,
             modifier = spoken?.let { Modifier.semantics { contentDescription = it } } ?: Modifier,
             color = if (dashed) colors.onSurface else colors.onSurfaceVariant,
             fontWeight = if (dashed) FontWeight.Medium else null,
             style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -150,6 +151,6 @@ private fun GoalSlot(
 
 private val SLOT_SIZE = 56.dp
 private val SLOT_WIDTH = 72.dp
-private val SLOT_RADIUS = 16.dp
+private val SLOT_RADIUS = 18.dp
 private val SLOT_GAP = 12.dp
 private val SLOTS_WIDTH = 576.dp

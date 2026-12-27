@@ -5,17 +5,36 @@ import {
   readCurrentGenerationTargets,
   readGenerationManifest,
 } from "./_utils/generation-manifest";
+import { type GoalLearner } from "./learner-lookahead";
 
 export type { PlanGenerationManifest } from "./_utils/generation-manifest";
 
-/** Workflow bridge: authorize goalId first; changes with every plan or learner write that can move the opening. */
-export async function readPlanOpeningToken(goalId: string): Promise<string | null> {
-  const plan = await db.query.plans.findFirst({
-    columns: { inputVersion: true, version: true },
-    where: { goalId },
+export type PlanOpening = { learner: GoalLearner | null; token: string | null };
+
+/**
+ * Workflow bridge: authorize goalId first. `token` changes with every plan or learner write that can
+ * move the opening; null without a plan.
+ */
+export async function readPlanOpening(goalId: string): Promise<PlanOpening> {
+  const goal = await db.query.goals.findFirst({
+    columns: {},
+    where: { id: goalId },
+    with: {
+      plan: { columns: { inputVersion: true, version: true } },
+      user: { columns: { id: true, isAnonymous: true } },
+    },
   });
 
-  return plan ? `${plan.version}:${plan.inputVersion}` : null;
+  if (!goal) {
+    return { learner: null, token: null };
+  }
+
+  const { plan, user } = goal;
+
+  return {
+    learner: { isGuest: user.isAnonymous, userId: user.id },
+    token: plan ? `${plan.version}:${plan.inputVersion}` : null,
+  };
 }
 
 /** The skill of the plan's first lesson still to do, the one a new learner waits on. */

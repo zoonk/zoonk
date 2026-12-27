@@ -29,6 +29,7 @@ import { explanationsForget } from "./forget-explanations";
 import { itemSet } from "./item-content";
 import { itemReplace, itemRestore } from "./item-replace";
 import { itemSetReplace, itemSetRestore } from "./item-set";
+import { lessonIconRedraw, lessonIconRestoreDrawing, lessonIconSet } from "./lesson-icons";
 import { lessonPlanSet } from "./lesson-plan";
 import { lessonRewrite } from "./lesson-rewrite";
 import { lessonSetScreens } from "./lesson-screens/handler";
@@ -40,6 +41,7 @@ import { explanationSet, itemRetire, itemUnretire } from "./practice";
 import { pronunciationSet } from "./pronunciation";
 import { stepSetOptions } from "./screen-options";
 import { stepSet } from "./screens";
+import { sharedGradeForget } from "./shared-grades";
 import {
   lessonSourcesSet,
   sourceNoticeSet,
@@ -83,6 +85,9 @@ export const FIX_HANDLERS = [
   stepSourcesSet,
   mindMapSet,
   standaloneMindMapSet,
+  lessonIconSet,
+  lessonIconRedraw,
+  lessonIconRestoreDrawing,
   itemSetReplace,
   itemSetRestore,
   courseSet,
@@ -94,6 +99,7 @@ export const FIX_HANDLERS = [
   stepDetachPicture,
   stepAttachPicture,
   explanationSet,
+  sharedGradeForget,
   itemRetire,
   itemUnretire,
   itemSet,

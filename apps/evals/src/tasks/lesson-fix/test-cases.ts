@@ -10,7 +10,6 @@ import writing from "../lesson-quality-check/writing.json";
 import { explanation } from "../lesson-quality-check/written-screens";
 import { GUITAR_FRETS_LESSON } from "../lesson-writer/guitar-frets-lesson-spec";
 import practiceReview from "../practice-review.json";
-import firstDraftPractice from "./first-draft-practice.json";
 import { GUITAR_FRETS_FIRST_DRAFT, GUITAR_FRETS_FIRST_REVIEW } from "./guitar-frets-case";
 import realLessons from "./real-lessons.json";
 import { RECORDED_SCIENTIFIC_NOTATION_FIX } from "./scientific-notation-case";
@@ -178,7 +177,8 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
               answer: 6,
               explanation: "−3 + 8 = 6, so it's 6 °C at noon.",
               kind: "numeric",
-              question: "What's the temperature at noon?",
+              question:
+                "At 7 am it's −3 °C. By noon it's 8 degrees warmer. What's the temperature at noon?",
               tolerance: { kind: "absolute", value: 0.01 },
               unit: "°C",
             },
@@ -191,8 +191,17 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
               step: 1,
               unit: "°C",
             },
-            opening: "Lena reads −3 °C at 7 am. By noon it gets warmer twice.",
-            prompt: "Follow the temperature.",
+            practice: {
+              bridge: {
+                text: "Lena checks the thermometer at 7 am and wants to know if she needs a coat at noon.",
+                title: "Coat or no coat?",
+              },
+              hints: [
+                { text: "A rise moves the dot up, toward the warmer side." },
+                { text: "Climb to zero first, then count the degrees that are left." },
+              ],
+            },
+            prompt: "Move the dot to the noon temperature.",
           }),
           kind: "activity",
           template: "numberLine",
@@ -236,30 +245,5 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
       lesson: GUITAR_FRETS_FIRST_DRAFT,
       problems: [...GUITAR_FRETS_FIRST_REVIEW],
     },
-  },
-  {
-    expectations:
-      "Each case gets a sentence of its own, and the last one shows on its own screen that the month's money covers the repair. The key, the tool and every other screen stay.",
-    expected: { screens: [8] },
-    id: "pt-first-draft-practice",
-    language: "pt",
-    userInput: {
-      ...firstDraftPractice,
-      activityTemplates: describeActivityTemplates(["categorize"]),
-      problems: [
-        {
-          problem:
-            "practice: Two cases say the same sentence. Say in each `text` what that case is.",
-          screen: 8,
-          source: "check",
-        },
-        {
-          problem:
-            'practice: Someone who saw only the screen "O único notebook de trabalho da casa quebrou de repente." (O que fazer agora?) pressed "Usar a reserva", where the key is "Não usar a reserva", and said: The screen says "Veja o extrato" but never whether this month\'s money covers the repair. Put what settles the answer on that screen, or correct the key if it\'s wrong.',
-          screen: 8,
-          source: "review",
-        },
-      ],
-    } as LessonFixInput,
   },
 ];

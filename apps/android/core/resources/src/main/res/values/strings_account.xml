@@ -31,6 +31,7 @@
     <string name="account_failure_wrong_code">That code isn’t right. Try again.</string>
     <string name="account_failure_code_expired">This code expired.</string>
     <string name="account_failure_code_locked">Too many wrong tries.</string>
+    <string name="account_failure_code_not_sent">We couldn’t send the code. Try again or email hello@zoonk.com.</string>
     <string name="account_failure_sign_in">We couldn’t log you in. Try again or email hello@zoonk.com.</string>
     <string name="account_setup_title">What should we call you?</string>
     <!-- [profile-or-buddy-name] The label of the profile name field. -->

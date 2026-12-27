@@ -68,6 +68,7 @@ export const TASK_WAITS = {
   "goal-tutor": "learner",
   "goal-tutor-new-goal": "learner",
   "goal-tutor-search": "learner",
+  "goal-tutor-search-words": "learner",
   "grade-essay": "learner",
   "grade-reply": "learner",
   "grade-typed-answer": "learner",
@@ -88,6 +89,7 @@ export const TASK_WAITS = {
   "lesson-activity-plan": "soon",
   "lesson-diagram": "soon",
   "lesson-fix": "learner",
+  "lesson-icon": "soon",
   "lesson-image": "soon",
   "lesson-laws": "soon",
   "lesson-marks": "learner",
@@ -104,6 +106,7 @@ export const TASK_WAITS = {
   "live-conversation": "learner",
   /** `understand-brand-need` and the library judge, matching one request after another. */
   "match-brand-problems": "learner",
+  "match-clip-reading": "soon",
   "member-coverage": "learner",
   "memory-extraction": "soon",
   "memory-gate": "later",
@@ -129,7 +132,6 @@ export const TASK_WAITS = {
   "read-data-table": "soon",
   /** Read when a company's jobs page changes, with nobody waiting. */
   "read-job-posting": "later",
-  "read-practice-screens": "learner",
   "read-product-pages": "learner",
   "read-subject-topics": "learner",
   "read-written-grading": "learner",

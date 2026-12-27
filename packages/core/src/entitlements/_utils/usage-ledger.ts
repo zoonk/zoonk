@@ -5,11 +5,22 @@ import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type Sponsor } from "./find-sponsor";
 import { getUsageOpening } from "./rolling-usage";
-import { type UsageTotals, addUsage, getUsageCounts, promotePreparedUsage } from "./usage-counts";
+import {
+  type UsageTotals,
+  addRewrite,
+  addUsage,
+  getUsageCounts,
+  promotePreparedUsage,
+} from "./usage-counts";
 
 export type BundleClaim = { generated: boolean; kind: UsageKind; targetId: string };
 
-export type PricedClaim = BundleClaim & { costMicros: number; existing: boolean };
+export type PricedClaim = BundleClaim & {
+  costMicros: number;
+  existing: boolean;
+  /** Makes again a lesson or a map the learner already claimed, which spends but uses no second slot. */
+  rewrites?: boolean;
+};
 
 /**
  * Running usage for claims decided one after another in one request: the totals so far and the
@@ -18,6 +29,8 @@ export type PricedClaim = BundleClaim & { costMicros: number; existing: boolean 
 export type UsageLedger = {
   claimed: ReadonlySet<string>;
   prepared: ReadonlyMap<string, Date>;
+  /** Claimed lessons and maps with no work paid for, so making one again spends. */
+  unwritten?: ReadonlySet<string>;
   now: Date;
   /** The company that would pay for these claims, with what it already paid for this learner. */
   sponsored?: SponsoredUsage;
@@ -40,14 +53,20 @@ export async function findClaimedTargets({
   claims: readonly BundleClaim[];
   client: TransactionClient;
   userId: string;
-}): Promise<{ claimed: Set<string>; prepared: Map<string, Date> }> {
+}): Promise<Required<Pick<UsageLedger, "claimed" | "prepared" | "unwritten">>> {
   const byKind = Map.groupBy(claims, (claim) => claim.kind);
 
   const rows =
     claims.length === 0
       ? []
       : await client.query.usageRecords.findMany({
-          columns: { countedAt: true, createdAt: true, kind: true, targetId: true },
+          columns: {
+            countedAt: true,
+            createdAt: true,
+            generated: true,
+            kind: true,
+            targetId: true,
+          },
           where: {
             OR: [...byKind].map(([kind, ofKind]) => ({
               kind,
@@ -67,6 +86,16 @@ export async function findClaimedTargets({
       rows
         .filter((row) => row.kind === "lessonStart" && row.countedAt === null)
         .map((row) => [toClaimKey(row), row.createdAt]),
+    ),
+    // A map is claimed only when there's none and none on its way, so the last one failed.
+    unwritten: new Set(
+      rows
+        .filter(
+          (row) =>
+            row.kind === "mindMap" ||
+            (row.kind === "lessonStart" && row.countedAt !== null && !row.generated),
+        )
+        .map((row) => toClaimKey(row)),
     ),
   };
 }
@@ -124,17 +153,66 @@ function decideClaim({
   };
 }
 
+/** One at a time, so each lesson written counts toward the next one's caps. */
+function priceRewrites({
+  claims,
+  ledger,
+}: {
+  claims: readonly BundleClaim[];
+  ledger: UsageLedger;
+}): Decided {
+  const rewrites = new Map(
+    claims
+      .filter((claim) => claim.generated && ledger.unwritten?.has(toClaimKey(claim)))
+      .map((claim) => [toClaimKey(claim), claim]),
+  );
+
+  return [...rewrites.values()].reduce<Decided>(
+    ({ decision: previous, recorded, totals }, claim) => {
+      if (previous.status !== "allowed") {
+        return { decision: previous, recorded, totals };
+      }
+
+      const costMicros = getEstimatedCostMicros(claim);
+      const counts = getUsageCounts(totals, claim.kind);
+
+      return {
+        decision: evaluateUsage({
+          costMicros,
+          counts,
+          generated: true,
+          kind: claim.kind,
+          now: ledger.now,
+          required: 0,
+          tier: ledger.viewer.tier,
+        }),
+        recorded: [...recorded, { ...claim, costMicros, existing: false, rewrites: true }],
+        totals: addRewrite(totals, { costMicros, kind: claim.kind }),
+      };
+    },
+    { decision: { status: "allowed" }, recorded: [], totals: ledger.totals },
+  );
+}
+
 /**
  * Decides a bundle of claims, all or none, without writing: each new one counts the ones before
  * it, and one the learner already claimed is free. A refused bundle leaves the ledger as it was.
  */
 export function decideBundle({
   claims,
-  ledger,
+  ledger: opened,
 }: {
   claims: readonly BundleClaim[];
   ledger: UsageLedger;
 }): { decision: UsageDecision; ledger: UsageLedger; recorded: PricedClaim[] } {
+  const rewrites = priceRewrites({ claims, ledger: opened });
+
+  if (rewrites.decision.status !== "allowed") {
+    return { decision: rewrites.decision, ledger: opened, recorded: [] };
+  }
+
+  const ledger = { ...opened, totals: rewrites.totals };
+
   const fresh = [
     ...new Map(
       claims
@@ -157,7 +235,7 @@ export function decideBundle({
         },
         status: "limitReached",
       },
-      ledger,
+      ledger: opened,
       recorded: [],
     };
   }
@@ -169,14 +247,14 @@ export function decideBundle({
   ) {
     return {
       decision: { limit: getBundleLimit({ fresh, ledger }), status: "limitReached" },
-      ledger,
+      ledger: opened,
       recorded: [],
     };
   }
 
   const decided = fresh.reduce<Decided>(
     (sofar, claim) => decideClaim({ claim, decided: sofar, ledger }),
-    { decision: { status: "allowed" }, recorded: [], totals: ledger.totals },
+    rewrites,
   );
 
   if (decided.decision.status !== "allowed") {
@@ -187,7 +265,7 @@ export function decideBundle({
         ? { ...decided.decision, limit: getBundleLimit({ fresh, ledger }) }
         : decided.decision;
 
-    return { decision, ledger, recorded: [] };
+    return { decision, ledger: opened, recorded: [] };
   }
 
   return {

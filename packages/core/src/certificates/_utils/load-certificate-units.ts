@@ -58,7 +58,7 @@ async function loadPrimaryCourse(client: TransactionClient, goal: UnitGoal) {
   }
 
   const course = await client.query.courses.findFirst({
-    columns: { format: true, title: true, visibility: true },
+    columns: { audience: true, format: true, title: true, visibility: true },
     where: { id: goal.primaryCourseId },
     with: {
       courseChapters: {
@@ -200,7 +200,7 @@ async function nameUnits(
   { course, units }: { course: UnitCourse | null; units: readonly CertificateUnit[] },
 ) {
   if (course) {
-    return units.map((unit) => ({ ...unit, title: course.title }));
+    return units.map((unit) => ({ ...unit, audience: course.audience, title: course.title }));
   }
 
   const chapterIds = [...new Set(units.flatMap((unit) => unit.chapterIds))];
@@ -210,15 +210,15 @@ async function nameUnits(
       ? await client.query.chapters.findMany({
           columns: { id: true },
           where: { homeCourseId: { isNotNull: true }, id: { in: [...chapterIds] } },
-          with: { homeCourse: { columns: { title: true } } },
+          with: { homeCourse: { columns: { audience: true, title: true } } },
         })
       : [];
 
-  const titles = new Map(chapters.map((chapter) => [chapter.id, chapter.homeCourse?.title]));
+  const courses = new Map(chapters.map((chapter) => [chapter.id, chapter.homeCourse]));
 
   return units.flatMap((unit) => {
-    const title = unit.chapterIds.map((id) => titles.get(id)).find(Boolean);
-    return title ? { ...unit, title } : [];
+    const home = unit.chapterIds.map((id) => courses.get(id)).find((entry) => entry?.title);
+    return home ? { ...unit, audience: home.audience, title: home.title } : [];
   });
 }
 

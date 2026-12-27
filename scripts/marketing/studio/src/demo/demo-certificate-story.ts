@@ -94,6 +94,7 @@ export async function getCertificateStory(
   if (story === "languageLevel") {
     return {
       ...common,
+      audience: null,
       canDo: [
         t({
           description:
@@ -131,6 +132,7 @@ export async function getCertificateStory(
 
   return {
     ...common,
+    audience: null,
     canDo: [],
     category: null,
     courseLevel: "beginner",

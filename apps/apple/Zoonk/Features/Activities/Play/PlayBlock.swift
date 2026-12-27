@@ -51,7 +51,7 @@ struct PlayBlock: View {
         segments: segments, label: Text(detail.block.displayTitle),
         value: Text(
           Double(current) / Double(max(score.parts.count, 1)),
-          format: .percent.precision(.fractionLength(0))))
+          format: .share()))
     )
     .followsLeftHanded()
     .onAppear {

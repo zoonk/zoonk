@@ -1,4 +1,4 @@
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import {
   type GeneratedItem,
   type ItemFormat,
@@ -111,8 +111,7 @@ function checkOpenAnswer(item: ItemOf<"typed"> | ItemOf<"spoken">): Problem[] {
     item.keyPoints.length === 0 && "Has no key points.",
     item.keyPoints.some((keyPoint) => isBlank(keyPoint)) && "A key point is empty.",
     hasDuplicates(item.keyPoints) && "Two key points are the same.",
-    hasDuplicates(item.acceptedAnswers, normalizeTypedAnswer) &&
-      "Two accepted answers are the same.",
+    hasDuplicates(item.acceptedAnswers, toTypedAnswerKey) && "Two accepted answers are the same.",
     isBlank(item.sampleAnswer) && "Has no sample answer.",
     ...(isBlank(item.sampleAnswer) ? [] : findAnswerKeyProblems(item)),
   ];

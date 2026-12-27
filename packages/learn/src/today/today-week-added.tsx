@@ -3,7 +3,6 @@
 import { type WeekSummary } from "@zoonk/core/milestones/contract";
 import { getTrophy } from "@zoonk/core/milestones/milestone-rules";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { Button } from "@zoonk/ui/components/button";
 import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ArrowUpIcon, TrendingUpIcon } from "lucide-react";
@@ -21,6 +20,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { ListLoadError } from "../_components/list-load-error";
 import { StatusMark } from "../_components/status-mark";
 import { useQuestionCount } from "../_components/stop-copy";
 import { useFormatShare } from "../_utils/percent";
@@ -76,7 +76,6 @@ export function WeekQuestions({
   onRetry: () => void;
   state: WeeklyRecapState;
 }) {
-  const t = useExtracted();
   const questionCount = useQuestionCount();
 
   if (state.recap) {
@@ -84,17 +83,7 @@ export function WeekQuestions({
   }
 
   if (state.status === "failed") {
-    return (
-      <span
-        className="text-muted-foreground flex flex-wrap items-center gap-x-1 text-sm"
-        role="alert"
-      >
-        {t("Couldn’t load the list.")}
-        <Button onClick={onRetry} type="button" variant="link">
-          {t("Try again")}
-        </Button>
-      </span>
-    );
+    return <ListLoadError onRetry={onRetry} />;
   }
 
   return (

@@ -8,13 +8,16 @@ import { useExtracted } from "next-intl";
 import { DetailContinueLink } from "../../_components/detail-page";
 import { FinishedBar } from "../../_components/finished-bar";
 import { LessonsMeter, isEveryLessonDone } from "../../_components/lessons-meter";
+import { useFormatRange } from "../../_utils/range";
 import { type AreaPracticeOutcome } from "../../_utils/use-practice-run";
 import { ContentFeedbackMenu } from "../../feedback/content-feedback-menu";
 import { LearnPageBar } from "../../shell/learn-bar";
 
 export function UnitHeader({ view }: { view: LanguageUnitView }) {
   const t = useExtracted();
-  const { position } = view.unit;
+  const formatRange = useFormatRange();
+  const { levelRange, position } = view.unit;
+  const [lowest = "", highest = lowest] = levelRange.split("–");
 
   return (
     <DetailHero>
@@ -23,7 +26,7 @@ export function UnitHeader({ view }: { view: LanguageUnitView }) {
         <LessonsMeter
           chip={
             <Badge className="font-mono" variant="outline">
-              {view.unit.levelRange}
+              {formatRange(lowest, highest)}
             </Badge>
           }
           lessons={view.lessons}

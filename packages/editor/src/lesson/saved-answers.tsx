@@ -23,6 +23,7 @@ import { EditableLine } from "./editable-line";
 import { useLessonActions } from "./lesson-actions";
 import { LessonWords } from "./lesson-words";
 import { useHintWords } from "./use-hint-words";
+import { useStaysOpen } from "./use-stays-open";
 
 export type AnswersEdit = {
   canEdit: boolean;
@@ -216,7 +217,10 @@ export function SavedAnswers({
   const count = written.length + shown.length + hiddenCount;
   const isMissing = views.some(({ key }) => key === missing);
 
-  if (count === 0 && !isOpened && !(canEdit && isTyped)) {
+  const isShown = count > 0 || isOpened || (canEdit && isTyped);
+  const [isInSight] = useStaysOpen(isShown && (isOpened || isMissing || count === 0) && 1);
+
+  if (!isShown) {
     return null;
   }
 
@@ -259,7 +263,7 @@ export function SavedAnswers({
     </div>
   );
 
-  return isOpened || isMissing || count === 0 ? (
+  return isInSight ? (
     <div className="-mt-2 border-t">{list}</div>
   ) : (
     <QuietDisclosure

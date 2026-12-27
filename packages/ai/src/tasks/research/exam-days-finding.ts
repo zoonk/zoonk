@@ -1,6 +1,5 @@
+import { isCalendarDate } from "@zoonk/utils/date";
 import { uniqueBy } from "@zoonk/utils/unique-by";
-
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 export type ExamDaysStatus = "draft" | "lastSitting" | "official";
 
@@ -26,20 +25,9 @@ export type ExamDaysFinding =
 
 const UNKNOWN: ExamDaysFinding = { dates: [], source: null, status: "unknown" };
 
-/** A day the calendar has: "2027-02-30" parses, but reads back as March 2. */
-function isRealDate(date: string): boolean {
-  const parsed = new Date(`${date}T00:00:00.000Z`);
-
-  return (
-    ISO_DATE_PATTERN.test(date) &&
-    !Number.isNaN(parsed.getTime()) &&
-    parsed.toISOString().startsWith(date)
-  );
-}
-
 function cleanDays(dates: FoundDay[]): FoundDay[] {
   const real = dates
-    .filter((day) => isRealDate(day.date) && day.passage.trim().length > 0)
+    .filter((day) => isCalendarDate(day.date) && day.passage.trim().length > 0)
     .map((day) => ({ date: day.date, label: day.label.trim(), passage: day.passage.trim() }))
     .toSorted((first, second) => first.date.localeCompare(second.date));
 

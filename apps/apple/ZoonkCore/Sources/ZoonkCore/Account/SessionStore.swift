@@ -248,7 +248,7 @@ public final class SessionStore {
       try await api.sendEmailCode(email: email)
       return true
     } catch {
-      failure = getFailure(error)
+      failure = getFailure(error, fallback: .emailCodeDelivery)
       return false
     }
   }
@@ -423,7 +423,7 @@ public final class SessionStore {
         return .dropped
       }
 
-      return .failed(getFailure(error))
+      return .failed(getFailure(error, fallback: .profileSave))
     }
   }
 

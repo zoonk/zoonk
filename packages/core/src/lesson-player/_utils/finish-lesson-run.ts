@@ -221,7 +221,7 @@ export async function finishLessonRun({
 
     await recordLessonStoryFacts(tx, {
       block: blockDone ? block : null,
-      earned: { brainPower, certificateCodes, outcome, tally },
+      earned: { brainPower, certificateCodes, mistakesFixed: tally.mistakesFixed, outcome },
       energy: progress.energy,
       finish,
       goalId: block?.session.goalId ?? null,

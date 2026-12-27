@@ -19,7 +19,7 @@ vi.mock("../../data-protection", async (importOriginal) => ({
   ),
 }));
 
-const need = { description: "A wooden rubber stamp", name: "rubber stamp", searchWords: [] };
+const need = { name: "rubber stamp", searchWords: [] };
 const shared = { contentScope: "shared" as const };
 
 describe("icon library calls", () => {
@@ -27,7 +27,9 @@ describe("icon library calls", () => {
     await expect(
       matchLessonIcons({
         analytics: shared,
-        needs: [{ candidates: [{ ...need, id: "icon", tags: [] }], need, usedFor: "a screen" }],
+        needs: [
+          { candidates: [{ id: "icon", name: need.name, tags: [] }], need, usedFor: "a screen" },
+        ],
       }),
     ).rejects.toThrow("stopped before the call");
 

@@ -1,11 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
 import { getNumberFormatter } from "@zoonk/utils/localized-number";
 import { formatMoney, splitMoneyUnit, withUnit } from "@zoonk/utils/math-answer";
+import { CURRENCY_MARKS } from "@zoonk/utils/money-marks";
 import { getStepQuestion } from "../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../lesson-player/_utils/step-sample-answer";
 import { gradeMistakeItem, toMistakeQuestion } from "./mistake-item";
 import { type MistakeReplay } from "./mistake-replay";
 import { type MistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
+
+type ItemReplay = Extract<MistakeReplay, { kind: "item" }>;
 
 function normalizeText(text: string | null | undefined): string {
   return (text ?? "").replaceAll(/\s+/gu, " ").trim();
@@ -13,6 +16,35 @@ function normalizeText(text: string | null | undefined): string {
 
 function sameText(left: string | null | undefined, right: string | null | undefined): boolean {
   return normalizeText(left) === normalizeText(right);
+}
+
+/**
+ * What a text says whichever way its money was written when it was saved: "USD 12.5" and "$12.50",
+ * or "102 ₺" and "₺102".
+ */
+function withoutMoneySigns(text: string, unit: string | null): string {
+  const currency = splitMoneyUnit(unit)?.currency;
+
+  if (!currency) {
+    return text;
+  }
+
+  const code = CURRENCY_MARKS.get(currency) ?? currency;
+  const country = code.slice(0, 2);
+
+  const sign = new RegExp(
+    String.raw`(?:${country})?\p{Sc}(?:${country})?|${RegExp.escape(currency)}|${code}`,
+    "gu",
+  );
+
+  return text
+    .replaceAll(sign, "")
+    .replaceAll(/\s+/gu, "")
+    .replaceAll(/(?<tenth>[.,]\d)0(?!\d)/gu, "$<tenth>");
+}
+
+function getUnit({ item }: ItemReplay): string | null {
+  return item.format === "numeric" ? item.content.math.unit : null;
 }
 
 function answerParts(text: string): string[] {
@@ -27,19 +59,25 @@ function sameAnswers(left: string, right: string | null | undefined): boolean {
   return isDeepStrictEqual(answerParts(left), answerParts(right ?? ""));
 }
 
-type ItemReplay = Extract<MistakeReplay, { kind: "item" }>;
-
 function sameStimulus({
   saved,
   shown,
+  unit,
 }: {
   saved: MistakeSnapshot;
   shown: Pick<MistakeSnapshot, "context" | "image" | "set" | "visual">;
+  unit: string | null;
 }): boolean {
-  const fields = ["context", "image", "set", "visual"] as const;
+  const fields = ["image", "set", "visual"] as const;
 
-  return fields.every(
-    (name) => saved[name] === undefined || isDeepStrictEqual(saved[name], shown[name]),
+  const sameContext =
+    saved.context && shown.context
+      ? withoutMoneySigns(saved.context, unit) === withoutMoneySigns(shown.context, unit)
+      : saved.context === undefined || saved.context === shown.context;
+
+  return (
+    sameContext &&
+    fields.every((name) => saved[name] === undefined || isDeepStrictEqual(saved[name], shown[name]))
   );
 }
 
@@ -51,17 +89,22 @@ function matchesItemSource({
   saved: MistakeSnapshot;
 }): boolean {
   const showing = replay.item.id;
-  const graded = gradeMistakeItem({ answer: { dontKnow: true }, replay, showing });
+  const { snapshot } = gradeMistakeItem({ answer: { dontKnow: true }, replay, showing });
+  const unit = getUnit(replay);
+  const plain = (text: string | null | undefined) => withoutMoneySigns(text ?? "", unit);
 
-  if (!saved.question || !sameText(saved.question, graded.snapshot.question)) {
+  if (!saved.question || !sameText(plain(saved.question), plain(snapshot.question))) {
     return false;
   }
 
-  if (saved.correctAnswer && !sameAnswers(saved.correctAnswer, graded.snapshot.correctAnswer)) {
+  if (
+    saved.correctAnswer &&
+    !sameAnswers(plain(saved.correctAnswer), plain(snapshot.correctAnswer))
+  ) {
     return false;
   }
 
-  return sameStimulus({ saved, shown: toMistakeQuestion({ replay, showing }) });
+  return sameStimulus({ saved, shown: toMistakeQuestion({ replay, showing }), unit });
 }
 
 const LEGACY_PLACES = 4;
@@ -135,12 +178,18 @@ export function matchesRecordedMathSource({
   const prompt =
     saved.context === undefined ? [context, question].filter(Boolean).join(" ") : question;
 
-  const correct = legacyAnswer({ language, unit: content.math.unit, value: math.answer });
+  const { unit } = content.math;
+  const correct = legacyAnswer({ language, unit, value: math.answer });
+  const plain = (text: string) => withoutMoneySigns(text, unit);
 
   return (
-    sameText(saved.question, prompt) &&
-    (!saved.correctAnswer || sameText(saved.correctAnswer, correct)) &&
-    sameStimulus({ saved, shown: { ...toMistakeQuestion({ replay, showing: item.id }), context } })
+    sameText(plain(saved.question), plain(prompt)) &&
+    (!saved.correctAnswer || sameText(plain(saved.correctAnswer), plain(correct))) &&
+    sameStimulus({
+      saved,
+      shown: { ...toMistakeQuestion({ replay, showing: item.id }), context },
+      unit,
+    })
   );
 }
 

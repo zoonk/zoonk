@@ -6,7 +6,7 @@ import {
 import { type GoalProductLink } from "@zoonk/core/library/products/link-goal-product";
 import { toNameKey } from "@zoonk/core/library/products/product-keys";
 import { deliverCourseContent } from "../_shared/course-content-notification";
-import { claimRunToken, waitForRunToken } from "../_shared/run-token";
+import { acquireRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { saveBrandLogoStep } from "../brands/steps/logo-steps";
 import { readProductReleases, readUnreadReleasesPage } from "../products/product-releases";
@@ -37,18 +37,6 @@ const NOT_FOUND: ResearchResult = { reason: "noOfficialSource", status: "needsUp
 const learnerTier = chooseServiceTier({ wait: "learner" });
 
 type Research = Pick<ProductContext, "analytics" | "plan"> & { hints: ProductHints };
-
-/** Joins a run already holding `token`; true when this run holds it and should do the work. */
-async function claimOrWait(token: string): Promise<boolean> {
-  const { conflict } = await claimRunToken(token);
-
-  if (!conflict) {
-    return true;
-  }
-
-  await waitForRunToken(token);
-  return false;
-}
 
 function findKnown({ hints, plan }: Research): Promise<KnownProduct | null> {
   return findProductStep({ ...hints, officialDomains: plan.officialDomains });
@@ -231,7 +219,9 @@ async function researchNamedRelease({
   release: string;
   research: Research;
 }): Promise<GoalProductLink> {
-  if (!(await claimOrWait(`product:${known.product.id}:${toNameKey(release)}`))) {
+  using turn = await acquireRunToken(`product:${known.product.id}:${toNameKey(release)}`);
+
+  if (turn.waited) {
     const joined = await findKnown(research);
     return joined?.link ?? known.link;
   }
@@ -271,17 +261,17 @@ async function findOrResearchProduct(research: Research): Promise<GoalProductLin
   }
 
   const { hints } = research;
-  const token = `product:${toNameKey(hints.brand)}:${toNameKey(hints.name)}`;
+  using turn = await acquireRunToken(`product:${toNameKey(hints.brand)}:${toNameKey(hints.name)}`);
 
-  if (!(await claimOrWait(token))) {
+  if (turn.waited) {
     const joined = await findKnown(research);
 
     if (joined) {
-      return researchKnownProduct({ known: joined, research });
+      return await researchKnownProduct({ known: joined, research });
     }
   }
 
-  return researchNewProduct(research);
+  return await researchNewProduct(research);
 }
 
 /**

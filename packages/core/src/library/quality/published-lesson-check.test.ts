@@ -12,7 +12,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
@@ -339,7 +339,7 @@ describe(checkPublishedLesson, () => {
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
   });
 
-  it("stages a fix of a lesson written from official sources with the pages its screens teach from", async () => {
+  it("cites the pages the screens of a staged fix teach from, which it keeps once published", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
@@ -378,13 +378,21 @@ describe(checkPublishedLesson, () => {
       taskResult({ citations: [{ ref: "S1:2", screen: 5 }] }, { model: "openai/gpt-6-luna" }),
     );
 
+    const context = { lessonId: lesson.id, workflowRunId: randomUUID() };
+    const fix = await checkPublishedLesson({ ...context, plan: check });
+    assert(fix.status === "republished" && fix.lesson);
+
+    const { lesson: fixedLesson, version } = fix;
+
     await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan: check, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "republished", version: 2 });
+      citePublishedLesson({ ...context, plan: { lesson: fixedLesson, version } }),
+    ).resolves.toBe(1);
+
+    await publishFixedVersion({ lessonId: lesson.id, version });
 
     const fixedScreen = foundRow(
       await db.query.steps.findFirst({
-        where: { lessonId: lesson.id, position: 4, staged: true, version: 2 },
+        where: { lessonId: lesson.id, position: 4, staged: false, version },
       }),
     );
 
@@ -447,7 +455,12 @@ describe(checkPublishedLesson, () => {
 
     await expect(
       checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toStrictEqual({ savedAt: expect.any(Number), status: "republished", version: 2 });
+    ).resolves.toStrictEqual({
+      lesson: expect.anything(),
+      savedAt: expect.any(Number),
+      status: "republished",
+      version: 2,
+    });
 
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
     expect(fixLessonDraft).toHaveBeenCalledWith(expect.objectContaining({ serviceTier: "flex" }));
@@ -578,7 +591,12 @@ describe(redraftPublishedLesson, () => {
         version: plan.version,
         workflowRunId: randomUUID(),
       }),
-    ).resolves.toStrictEqual({ savedAt: expect.any(Number), status: "republished", version: 2 });
+    ).resolves.toStrictEqual({
+      lesson: expect.anything(),
+      savedAt: expect.any(Number),
+      status: "republished",
+      version: 2,
+    });
 
     expect(writeLessonDraft).toHaveBeenLastCalledWith(
       expect.objectContaining({ heldBackProblems: heldBack.problems, serviceTier: "flex" }),

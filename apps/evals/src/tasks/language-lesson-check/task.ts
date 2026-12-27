@@ -14,6 +14,7 @@ function reviewLesson({ lesson, writer, ...options }: LanguageLessonCheckInput &
   return checkLanguageLesson({
     ...writer,
     ...options,
+    lessonDescription: lesson.description,
     screens: listLanguageReviewScreens({
       content: lesson,
       learnerLanguage: writer.learnerLanguage,

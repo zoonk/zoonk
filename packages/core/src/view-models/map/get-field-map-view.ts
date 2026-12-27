@@ -67,7 +67,7 @@ async function readPlanCertificates({
     return null;
   }
 
-  return { earned, unclaimed: due.map((unit) => ({ courseLevel: unit.courseLevel })) };
+  return { earned, unclaimed: due.map(({ audience, courseLevel }) => ({ audience, courseLevel })) };
 }
 
 export async function getPlanCertificates(goalId: string): Promise<FieldMapView["certificates"]> {

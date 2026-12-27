@@ -15,6 +15,7 @@ const CHAPTER_ID = "0198f4a2-0000-7000-8000-000000000002";
 const COMPLETION_ID = "0198f4a2-0000-7000-8000-000000000003";
 
 const CERTIFICATE: EarnedResult["certificates"][number] = {
+  audience: null,
   canDo: [],
   category: "science",
   code: "ABCDEFGHIJ",

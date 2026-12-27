@@ -4,7 +4,6 @@ import {
   practiceDraftSchema,
 } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
-import { openForGuide } from "../../guide/guide-work";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -112,9 +111,7 @@ export function practicePlace(
 
   const entered = prior?.stepId === step.id && prior.view !== "bridge" && prior.view !== undefined;
 
-  // A guide opens on its first turn, which tells the story a bridge used to.
-  const isOpen = started || entered || round > 0 || step.guide !== undefined;
-  return { round, view: isOpen ? "exercise" : "bridge" };
+  return { round, view: started || entered || round > 0 ? "exercise" : "bridge" };
 }
 
 export function getScreenPlace(
@@ -208,7 +205,7 @@ export function rememberRetry(
     return { ...state, localPlace: { ...place, retry }, placeWaits: false };
   }
 
-  const { answer, edit } = action;
+  const { answer, shown, edit } = action;
   const previous = replayDraft(state, step.id);
   const selected = answer?.kind === "activity" ? answer.answer : null;
 
@@ -217,7 +214,7 @@ export function rememberRetry(
   const draft = practiceDraftSchema.safeParse({
     answer: retained ? retained.answer : selected,
     revision,
-    shown: 0,
+    shown: retained ? retained.shown : shown,
     work: edit ? { ...previous?.work, [edit.key]: edit.value } : (previous?.work ?? {}),
   });
 
@@ -246,12 +243,13 @@ function withDraft(state: LessonPlayerState, place: LessonPlace, edit?: Edit): L
     return place;
   }
 
+  const shown = state.revealed[place.stepId] ?? 0;
   const work = edit ? { ...prior?.work, [edit.key]: edit.value } : (prior?.work ?? {});
 
   const draft = practiceDraftSchema.safeParse({
     answer,
     revision: (prior?.revision ?? 0) + 1,
-    shown: prior?.shown ?? 0,
+    shown,
     work,
   });
 
@@ -270,22 +268,13 @@ export function restorePractice(state: LessonPlayerState) {
     return state;
   }
 
-  const saved = exerciseDraft(state, step.id);
-  const place = state.localPlace ?? state.resumedPlace;
+  const draft = exerciseDraft(state, step.id);
 
-  if (!saved || !place) {
+  if (!draft) {
     return state;
   }
 
-  const draft = openForGuide(step, saved);
-
-  const opened =
-    draft === saved
-      ? state
-      : { ...state, [state.localPlace ? "localPlace" : "resumedPlace"]: { ...place, draft } };
-
-  // An installed app can have shown a hint its practice still carries.
-  const restored = draft.shown > 0 ? markHelped(opened, step.id) : opened;
+  const restored = draft.shown ? markHelped(state, step.id, draft.shown) : state;
 
   return draft.answer
     ? {
@@ -332,6 +321,14 @@ export function rememberPlace(
     : { ...state, localPlace, placeWaits: edit?.waits };
 }
 
-export function markHelped(state: LessonPlayerState, stepId: string): LessonPlayerState {
-  return state.helped.includes(stepId) ? state : { ...state, helped: [...state.helped, stepId] };
+export function markHelped(
+  state: LessonPlayerState,
+  stepId: string,
+  shown?: number,
+): LessonPlayerState {
+  const helped = state.helped.includes(stepId)
+    ? state
+    : { ...state, helped: [...state.helped, stepId] };
+
+  return shown ? { ...helped, revealed: { ...state.revealed, [stepId]: shown } } : helped;
 }

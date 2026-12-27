@@ -9,7 +9,6 @@ import { recordAnswerOnce } from "../../learner/_utils/answer-once";
 import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { type LessonStepCheckInput } from "../contract";
-import { playedTurns, wasShownATurn } from "../lesson-run";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { findClosingAnswer, finishPractice, savePracticeAnswer } from "./answer-recording";
 import { checkSaved, toCheckResult } from "./check-results";
@@ -58,15 +57,7 @@ export async function recordCheck({
   verdict: LessonAnswerVerdict;
 }): Promise<LessonStepCheckOutcome> {
   const answeredKind = getAnsweredKind({ answer: input.answer, kind: row.kind });
-  const turns = playedTurns(input.answer);
-
-  const snapshot = lessonMistakeSnapshot({
-    answer: input.answer,
-    answeredKind,
-    lesson: row.lesson,
-    step,
-    verdict,
-  });
+  const snapshot = lessonMistakeSnapshot({ answeredKind, lesson: row.lesson, step, verdict });
 
   const evidence = await loadLanguageStepEvidence({
     isCorrect: verdict.isCorrect,
@@ -86,7 +77,7 @@ export async function recordCheck({
         expectedDurationMs: EXPECTED_ANSWER_MS[answeredKind],
         isCorrect: verdict.isCorrect,
         score: verdict.score,
-        usedHint: input.usedHelp || wasShownATurn(input.answer),
+        usedHint: input.usedHelp ?? false,
       },
       itemId: row.itemId,
       language: row.lesson.language,
@@ -108,7 +99,6 @@ export async function recordCheck({
       const closingAnswer = await findClosingAnswer({
         attemptId,
         client: transaction,
-        isAnsweredOnce: turns !== null,
         isCorrect: verdict.isCorrect,
         lessonId: row.lessonId,
         organizationId,
@@ -155,7 +145,7 @@ export async function recordCheck({
   });
 
   if (
-    needsPrivateCheck(step, input.answer) &&
+    needsPrivateCheck(step) &&
     (outcome.status === "refused" ||
       (outcome.status === "saved" && !isDeepStrictEqual(outcome.saved.answer, input.answer)))
   ) {
@@ -234,7 +224,7 @@ export async function recordCompletion({
     withFirstAnswer,
   });
 
-  if (status === "closed" && needsPrivateCheck(step, answer)) {
+  if (status === "closed" && needsPrivateCheck(step)) {
     return { status: "invalid" };
   }
 

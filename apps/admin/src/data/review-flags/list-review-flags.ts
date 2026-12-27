@@ -1,5 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { OPEN_REVIEW_FLAG } from "@zoonk/core/library/review-flags/open-review-flag";
 import { asc, db, desc, matching, tables } from "@zoonk/db";
 
 const MAX_OPEN_FLAGS = 200;
@@ -13,7 +14,7 @@ export async function listOpenReviewFlags() {
   return db.query.contentReviewFlags.findMany({
     limit: MAX_OPEN_FLAGS,
     orderBy: (row) => [desc(row.createdAt), asc(row.id)],
-    where: { status: "open" },
+    where: OPEN_REVIEW_FLAG,
     with: {
       item: { columns: { content: true, format: true, id: true, sourceCitation: true } },
       lesson: { columns: { id: true, title: true } },
@@ -33,6 +34,6 @@ export async function countOpenReviewFlags(target: { itemId: string } | { lesson
 
   return db.$count(
     tables.contentReviewFlags,
-    matching.contentReviewFlags({ ...target, status: "open" }),
+    matching.contentReviewFlags({ ...OPEN_REVIEW_FLAG, ...target }),
   );
 }

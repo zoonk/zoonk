@@ -45,11 +45,11 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.readOnlyFieldState
-import com.zoonk.android.ui.format.currencyFor
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMoney
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.isAttachedUnit
+import com.zoonk.android.ui.format.isCurrency
 import com.zoonk.android.ui.format.parseLocalizedNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -153,7 +153,7 @@ private fun NumericBox(
     val prefix =
         remember(unit, locale) {
             unit?.takeIf { it.position == NumericUnit.Position.Prefix }?.let {
-                currencyFor(it.symbol)?.let { code -> formatMoney(1.0, code, locale).takeWhile { char -> !char.isDigit() } } ?: it.symbol
+                if (isCurrency(it.symbol)) formatMoney(1.0, it.symbol, locale).takeWhile { char -> !char.isDigit() } else it.symbol
             }
         }
     val empty = field.text.isEmpty()

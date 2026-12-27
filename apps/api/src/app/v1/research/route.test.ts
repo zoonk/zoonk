@@ -1,4 +1,5 @@
 import { researchWorkflow } from "@/workflows/research/research-workflow";
+import { claimNewAttempt } from "@zoonk/core/goals/claim-new-attempt";
 import { answerGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +10,8 @@ import { POST as createResearch } from "./route";
 vi.mock("@zoonk/core/library/sources/goal-upload-request", () => ({
   answerGoalUploadRequest: vi.fn(),
 }));
+
+vi.mock("@zoonk/core/goals/claim-new-attempt", () => ({ claimNewAttempt: vi.fn() }));
 
 const GOAL_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
 const SOURCE_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190c";
@@ -39,6 +42,8 @@ function goalWithRun(researchRunId: string | null, sourceIds: string[] = []) {
 
 describe("POST /v1/research", () => {
   beforeEach(() => {
+    vi.mocked(claimNewAttempt).mockResolvedValue({ status: "allowed" });
+
     vi.mocked(start).mockResolvedValue({
       runId: "wrun_new",
       status: Promise.resolve("pending"),
@@ -78,6 +83,34 @@ describe("POST /v1/research", () => {
 
     expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID, sourceIds: [] }], {
       hook: { token: `research-goal:${GOAL_ID}` },
+    });
+  });
+
+  it("claims a run after one that failed, never the first, and starts none when it's refused", async () => {
+    goalWithRun(null);
+    await createResearch(researchRequest({ goalId: GOAL_ID }));
+
+    expect(claimNewAttempt).not.toHaveBeenCalled();
+
+    vi.mocked(start).mockClear();
+
+    vi.mocked(claimNewAttempt).mockResolvedValue({
+      limit: { limit: 1, period: "day", resource: "aiSpend", tier: "free" },
+      status: "limitReached",
+    });
+
+    goalWithRun("wrun_first");
+    lastRun({ status: "failed" });
+
+    const refused = await createResearch(researchRequest({ goalId: GOAL_ID }));
+
+    expect(refused.status).toBe(402);
+    expect(start).not.toHaveBeenCalled();
+
+    expect(claimNewAttempt).toHaveBeenCalledExactlyOnceWith({
+      failure: "wrun_first",
+      goalId: GOAL_ID,
+      work: "research",
     });
   });
 

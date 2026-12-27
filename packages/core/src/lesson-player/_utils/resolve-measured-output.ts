@@ -4,7 +4,6 @@ import { isSameList } from "@zoonk/utils/same-list";
 import "server-only";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
-import { playedTurns } from "../lesson-run";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { needsPrivateCheck } from "./private-check";
 
@@ -25,10 +24,9 @@ function isRevealed(answer: LessonStepAnswer): boolean {
   return answer.kind === "activity" && answer.answer.kind === "revealed";
 }
 
-function usesSavedAnswer(step: PlayableLibraryStep, answer: LessonStepAnswer) {
+function usesSavedAnswer(step: PlayableLibraryStep) {
   return (
-    needsPrivateCheck(step, answer) ||
-    (step.kind === "activity" && step.content.template === "timeline")
+    needsPrivateCheck(step) || (step.kind === "activity" && step.content.template === "timeline")
   );
 }
 
@@ -43,17 +41,17 @@ export async function resolveMeasuredOutput({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonStepAnswer | null> {
-  if (usesSavedAnswer(step, answer) && savedAnswer) {
+  if (usesSavedAnswer(step) && savedAnswer) {
     const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
 
-    if (needsPrivateCheck(step, answer) && !isDeepStrictEqual(saved.data, answer)) {
+    if (needsPrivateCheck(step) && !isDeepStrictEqual(saved.data, answer)) {
       return null;
     }
 
     return saved.success ? saved.data : null;
   }
 
-  if (!runsOnServer(step) || isRevealed(answer) || playedTurns(answer)) {
+  if (!runsOnServer(step) || isRevealed(answer)) {
     return answer;
   }
 

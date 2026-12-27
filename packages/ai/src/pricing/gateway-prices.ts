@@ -40,6 +40,7 @@ const listedPricingSchema = listedRatesSchema.extend({
     .object({ flex: listedRatesSchema.optional(), priority: listedRatesSchema.optional() })
     .optional(),
   speech_input_character_cost: listedPriceSchema.optional(),
+  speech_output_cost_per_second: listedPriceSchema.optional(),
   transcription_duration_cost_per_second: listedPriceSchema.optional(),
 });
 
@@ -68,8 +69,8 @@ const tierRatesSchema = z.object({
 });
 
 /**
- * Dollars per unit: token rates per token, `perSecond` for transcription and live voice, and
- * `perCharacter` for speech.
+ * Dollars per unit: token rates per token, `perSecond` for transcription, live voice and generated
+ * sound, and `perCharacter` for speech.
  */
 const modelPricingSchema = z.object({
   input: z.number(),
@@ -161,7 +162,9 @@ function toModelPricing({
   const price = parsed.data;
 
   const perSecond =
-    price.realtime_session_duration_cost_per_second ?? price.transcription_duration_cost_per_second;
+    price.realtime_session_duration_cost_per_second ??
+    price.transcription_duration_cost_per_second ??
+    price.speech_output_cost_per_second;
 
   const perImage = getDefaultImagePrice({
     image: price.image,
@@ -173,12 +176,17 @@ function toModelPricing({
   const hasTokenPrices =
     price.input !== undefined && (price.output !== undefined || type === "evaluation");
 
-  if (!hasTokenPrices && perSecond === undefined && perImage === undefined) {
+  const hasUnitPrice = [perCharacter, perImage, perSecond].some((unit) => unit !== undefined);
+
+  if (!hasTokenPrices && !hasUnitPrice) {
     return null;
   }
 
+  // The gateway repeats a voice's price per character as its `input`, which would charge a clip twice.
+  const input = perCharacter === undefined || hasTokenPrices ? price.input : 0;
+
   return {
-    input: price.input ?? 0,
+    input: input ?? 0,
     inputCacheRead: price.input_cache_read,
     inputCacheReadTiers: price.input_cache_read_tiers,
     inputCacheWrite: price.input_cache_write,

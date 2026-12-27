@@ -70,10 +70,9 @@ export const labeledDiagramTemplate = defineActivityTemplate({
   id: "labeledDiagram",
   needsData: false,
   presentation: {
-    exercise:
-      "The opening over the numbered picture. Then one screen per part: the app's “What is number 2?” and three names as answers.",
+    exercise: "Numbered picture and unplaced label choices including distractors.",
     result:
-      "For two names people mix up, their `mixUps` feedback. Last, every name by its number, with the explanation.",
+      "The verdict shows the feedback for the pair actually confused, or the check explanation if no pair matches. Keep that explanation short and cover the clue for each part.",
   },
   verify: (fields) => labeledDiagramIssues(fields),
 });

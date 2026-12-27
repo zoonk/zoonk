@@ -44,7 +44,6 @@ type LessonCheckCode =
   | "optionData"
   | "optionPosition"
   | "placeholder"
-  | "practiceScreen"
   | "rawMath"
   | "longSentence"
   | "repeatedExample"

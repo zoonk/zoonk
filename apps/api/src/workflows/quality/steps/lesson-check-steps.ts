@@ -13,7 +13,6 @@ import {
   redraftPublishedLesson,
   stagePublishedDraft,
 } from "@zoonk/core/library/quality/published-lesson-check";
-import { readPublishedDraft } from "@zoonk/core/library/quality/read-published-draft";
 import { setAsidePublishedLesson } from "@zoonk/core/library/quality/set-aside-published-lesson";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 
@@ -74,10 +73,6 @@ export async function readLessonImageScopeStep(lessonId: string): Promise<ImageS
 export async function fixPublishedDraftStep(input: Parameters<typeof fixPublishedDraft>[0]) {
   "use step";
   return fixPublishedDraft(input);
-}
-export async function readPublishedDraftStep(input: Parameters<typeof readPublishedDraft>[0]) {
-  "use step";
-  return readPublishedDraft(input);
 }
 export async function checkPublishedDraftStep(input: Parameters<typeof checkPublishedDraft>[0]) {
   "use step";

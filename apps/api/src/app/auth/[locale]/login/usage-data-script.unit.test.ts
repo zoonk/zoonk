@@ -10,13 +10,13 @@ function cookieWrittenAt(search: string): string {
 }
 
 describe("the login page's usage-data script", () => {
-  it("keeps the choice the main app passed on, for the sign-up and sign-in that follow", () => {
+  it("keeps a no for a year, and a yes only for the sign-in that follows", () => {
     expect(cookieWrittenAt("?locale=en&redirectTo=x&usageData=off")).toBe(
       "ZOONK_USAGE_DATA=off; path=/; max-age=31536000; samesite=lax",
     );
 
     expect(cookieWrittenAt("?usageData=on")).toBe(
-      "ZOONK_USAGE_DATA=on; path=/; max-age=31536000; samesite=lax",
+      "ZOONK_USAGE_DATA=on; path=/; max-age=900; samesite=lax",
     );
   });
 

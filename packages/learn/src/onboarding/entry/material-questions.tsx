@@ -247,7 +247,7 @@ export function MaterialQuestions({
               </div>
             ) : (
               <p className="flex items-center gap-2 text-sm" ref={keepBoxInView} role="status">
-                <Spinner className="size-4" />
+                <Spinner aria-hidden="true" className="size-4" />
                 {t("Reading your material…")}
               </p>
             )}

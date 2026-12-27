@@ -22,9 +22,8 @@ const STALLED_RUN_TIMEOUT_MS = 120_000;
 
 /**
  * Chrome's raster pool can finish a tile in its background job and never wake the job that shows the
- * frame, so the page's next resize or scroll waits forever (`CategorizedWorkerPoolJob::Run` in
- * https://source.chromium.org/chromium/chromium/src/+/main:cc/raster/categorized_worker_pool.cc).
- * Without best-effort tasks, no tile runs in that job.
+ * frame, so the page's next resize or scroll waits forever. Without best-effort tasks, no tile runs
+ * in that job. Remove once https://issues.chromium.org/issues/590693531 ships in Playwright's Chromium.
  */
 const launchOptions = { args: ["--disable-best-effort-tasks"] };
 
@@ -148,6 +147,19 @@ const answerPicture: BrowserCommand<[string]> = async ({ page }, path) => {
   }
 };
 
+const servedRecordings = new Map<string, Buffer>();
+
+/** Drops every request for a recording until `serveRecording` gives its file. */
+const dropRecording: BrowserCommand<[string]> = ({ page }, path) =>
+  page.context().route(`**${path}`, (route) => {
+    const body = servedRecordings.get(path);
+    return body ? route.fulfill({ body, contentType: "audio/wav" }) : route.abort();
+  });
+
+const serveRecording: BrowserCommand<[string, string]> = (_context, path, base64) => {
+  servedRecordings.set(path, Buffer.from(base64, "base64"));
+};
+
 const tap: BrowserCommand<[{ x: number; y: number }]> = async ({ page }, { x, y }) => {
   await page.touchscreen.tap(x, y);
 };
@@ -197,7 +209,16 @@ export default defineConfig({
         extends: true,
         test: {
           browser: {
-            commands: { answerPicture, emulateMedia, holdPictures, serveLocalRuntimes, tap, touch },
+            commands: {
+              answerPicture,
+              dropRecording,
+              emulateMedia,
+              holdPictures,
+              serveLocalRuntimes,
+              serveRecording,
+              tap,
+              touch,
+            },
             connectTimeout: process.env.CI ? CI_BROWSER_CONNECT_TIMEOUT_MS : undefined,
             enabled: true,
             headless: true,

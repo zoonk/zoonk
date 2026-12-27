@@ -1,7 +1,6 @@
 /* oxlint-disable no-magic-numbers -- The sample orders, bar values and answers. */
-import { contentStep } from "@zoonk/player/preview/preview-steps";
+import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { sqlStep } from "./store-activities";
 import { applications } from "./store-applications";
 import { type StoreExamples } from "./store-examples";
 
@@ -13,7 +12,34 @@ const ENTRY = {
     ["B", 80],
     ["C", 60],
   ],
+  solution: "SELECT id, price FROM orders WHERE price > 50;",
 };
+
+function sql({ sql: words }: StoreExamples) {
+  return activityStep({
+    content: {
+      check: { explanation: words.explanation, kind: "interaction" },
+      fields: {
+        expected: { columns: ["id", "price"], orderMatters: false, rows: ENTRY.orders.slice(1) },
+        mistakes: [],
+        solution: ENTRY.solution,
+        tables: [
+          {
+            columns: [
+              { name: "id", type: "text" },
+              { name: "price", type: "integer" },
+            ],
+            name: "orders",
+            rows: ENTRY.orders,
+          },
+        ],
+      },
+      prompt: words.prompt,
+      template: "sqlPlayground",
+    },
+    id: "orders",
+  });
+}
 
 function query({ sql: words }: StoreExamples) {
   const options = ["< 50", "> 50", "= 50"];
@@ -83,7 +109,7 @@ export function selected({ examples, id, locale, scene }: Scene) {
   }
 
   if (scene === "work" && !practice) {
-    return { step: sqlStep(examples, locale), title: "SQL" };
+    return { step: sql(examples), title: "SQL" };
   }
 
   const graph = chartData(examples, locale, id);

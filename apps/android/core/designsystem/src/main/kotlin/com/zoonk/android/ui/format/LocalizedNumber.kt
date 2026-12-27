@@ -23,7 +23,27 @@ private const val EXACT_MIN_FRACTION_DIGITS = 2
 fun parseLocalizedNumber(
     text: String,
     locale: Locale,
-): Double? {
+): Double? = plainNumber(text, locale)?.toDoubleOrNull()?.takeIf { it.isFinite() }
+
+private const val MAX_AMOUNT = 999_999_999L
+private const val AMOUNT_FRACTION_DIGITS = 2
+
+/** Main's `readTableAmount`: an amount as typed, thousands marks included, in hundredths. Null until it reads as one. */
+fun readTableAmount(
+    text: String,
+    locale: Locale,
+): String? {
+    val amount = plainNumber(text, locale)?.toBigDecimalOrNull() ?: return null
+    if (amount.scale() > AMOUNT_FRACTION_DIGITS) return null
+    val minor = amount.movePointRight(AMOUNT_FRACTION_DIGITS)
+    return if (minor.abs() <= MAX_AMOUNT.toBigDecimal()) minor.toLong().toString() else null
+}
+
+/** The number as typed, with a point for its decimals and no thousands marks. */
+private fun plainNumber(
+    text: String,
+    locale: Locale,
+): String? {
     val cleaned = text.replace(SPACES, "").replace('−', '-')
 
     if (!NUMBER_CHARACTERS.matches(cleaned)) return null
@@ -32,7 +52,7 @@ fun parseLocalizedNumber(
 
     if (!PLAIN_NUMBER.matches(normalized)) return null
 
-    return normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
+    return normalized
 }
 
 private fun decimalSeparator(locale: Locale): Char = DecimalFormatSymbols.getInstance(locale).decimalSeparator

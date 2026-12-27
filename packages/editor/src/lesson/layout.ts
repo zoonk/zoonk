@@ -99,6 +99,19 @@ export function isBlank({ text }: Pick<Line, "text">): boolean {
   return text.trim() === "";
 }
 
+/**
+ * An optional line that's neither live nor in what this person wrote, so it's left out. One they just
+ * emptied stays, since they may be writing it again. A new screen shows its title's place, and most
+ * questions need nothing said before them.
+ */
+export function isAbsent(block: Block, live: JsonObject | null): boolean {
+  if (block.kind !== "line" || !block.line.isOptional || !isBlank(block.line)) {
+    return false;
+  }
+
+  return live ? readText(live, block.line.path).trim() === "" : block.line.hint === "context";
+}
+
 /** What still keeps a screen or a question from going live; null when nothing does. */
 export type Missing = { kind: "mark" } | { kind: "long" | "text"; path: string[] };
 

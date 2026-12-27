@@ -7,10 +7,12 @@ import { clickWithConnectionDown } from "./helpers/server-actions";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 
 test.describe("Login Page", () => {
-  test("signing in directly on the API ends in the main app, after a mistyped email sent before the page loaded and a dropped connection", async ({
+  test("signing in directly on the API ends in the main app, after a mistyped email, a dropped connection, and a reload with another email in a second tab", async ({
+    context,
     page,
   }) => {
     const email = `e2e-direct-login-${randomUUID()}@zoonk.test`;
+    const otherEmail = `e2e-other-tab-${randomUUID()}@zoonk.test`;
     const emailField = page.getByLabel(/email/iu);
     const sendCode = page.getByRole("button", { name: /^continue$/iu });
 
@@ -30,7 +32,18 @@ test.describe("Login Page", () => {
     await expect(emailField).toHaveValue(email);
 
     await sendCode.click();
-    await page.waitForURL(/\/auth\/en\/otp\?email=[^&]+$/u);
+    await page.waitForURL(/\/auth\/en\/otp\?code=[\da-f-]+$/u);
+
+    const otherTab = await context.newPage();
+    await otherTab.goto("/auth/login");
+    await otherTab.getByLabel(/email/iu).fill(otherEmail);
+    await otherTab.getByRole("button", { name: /^continue$/iu }).click();
+
+    await expect(otherTab.getByText(otherEmail)).toBeVisible();
+
+    await page.reload();
+
+    await expect(page.getByText(email)).toBeVisible();
 
     const otp = await getOTPForEmail(email);
     await page.getByRole("textbox", { name: "Code from the email" }).fill(otp ?? "");
@@ -59,6 +72,23 @@ test.describe("Login Page", () => {
     expect(again.status()).toBe(307);
     expect(again.headers().location).toBe(`${E2E_MAIN_APP_URL}/login`);
 
-    await cleanupVerifications(email);
+    await Promise.all([cleanupVerifications(email), cleanupVerifications(otherEmail)]);
+  });
+
+  test("a social login that can't reach us says so and can be pressed again", async ({ page }) => {
+    const socialUrl = "**/sign-in/social";
+    const google = page.getByRole("button", { name: "Continue with Google" });
+
+    await page.route(socialUrl, (route) => route.abort("internetdisconnected"));
+    await page.goto("/auth/login");
+    await google.click();
+
+    const notifications = page.getByRole("region", { name: "Notifications" });
+
+    await expect(notifications.getByText(/We couldn’t log you in/u)).toBeVisible();
+
+    const retry = page.waitForRequest(socialUrl);
+    await google.click();
+    await retry;
   });
 });

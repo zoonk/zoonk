@@ -245,6 +245,64 @@ describe("fixing an exam's words", () => {
     ).resolves.toMatchObject({ wordingDue: true });
   });
 
+  it("names the two subjects a wording would make one, before anyone can approve it", async () => {
+    const { words } = await wordedExam();
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          {
+            id: words.id,
+            model: "ExamBlueprintWords",
+            set: { words: { ...EGE_WORDS, Геометрия: "Algebra" } },
+          },
+        ],
+        reason: "Reword a subject",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining(
+        'Subjects "Алгебра" and "Геометрия" are both written "Algebra"',
+      ),
+      status: "invalid",
+    });
+  });
+
+  it("refuses changing an exam and its wording in one fix", async () => {
+    const blueprint = await examBlueprintFixture({
+      language: "ru",
+      structure: blueprintStructure(),
+    });
+
+    const stored = { [blueprint.name]: "Test exam" };
+
+    const words = await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: "en", words: stored })
+      .returning()
+      .then(foundRow);
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          { id: blueprint.id, model: "ExamBlueprint", set: { name: "Название экзамена" } },
+          {
+            id: words.id,
+            model: "ExamBlueprintWords",
+            set: { words: { ...stored, "Название экзамена": "Exam name" } },
+          },
+        ],
+        reason: "The exam has a new name",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("both an exam and its wording"),
+      status: "invalid",
+    });
+  });
+
   it("refuses a fix that removes a text's wording", async () => {
     const { words } = await wordedExam();
     const { Алгебра: _removed, ...rest } = EGE_WORDS;

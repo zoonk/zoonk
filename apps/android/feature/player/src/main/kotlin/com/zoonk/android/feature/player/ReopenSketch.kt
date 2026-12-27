@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,6 +33,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityReadings
@@ -46,7 +48,7 @@ internal fun ReopenSketch(
     lesson: PlayableLesson,
     step: LessonStep,
     content: PlayableLibraryStepActivityContentSketch,
-    submit: suspend (LessonStepAnswerActivityAnswer, UUID, Boolean) -> LessonStepCheckResult?,
+    submit: suspend (LessonStepAnswerActivityAnswer, UUID, Boolean, Boolean) -> LessonStepCheckResult?,
     upload: suspend (com.zoonk.android.feature.onboarding.PickedFile) -> String?,
     close: () -> Unit,
     ask: @Composable () -> Unit,
@@ -57,6 +59,7 @@ internal fun ReopenSketch(
     var drawing by remember { mutableStateOf<Strokes>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var hint by remember { mutableIntStateOf(0) }
     var photo by remember { mutableStateOf<LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue?>(null) }
     var reading by remember { mutableStateOf<com.zoonk.api.models.SketchReadings?>(null) }
     var retry by remember { mutableStateOf(false) }
@@ -84,7 +87,7 @@ internal fun ReopenSketch(
                 failed = false
                 busy = true
                 scope.launch {
-                    val response = submit(photo ?: sketchAnswer(drawing), attempt, retry)
+                    val response = submit(photo ?: sketchAnswer(drawing), attempt, hint > 0, retry)
                     reading = (response?.readings as? ActivityReadings.SketchReadingsValue)?.value
                     failed = reading == null
                     busy = false
@@ -160,6 +163,7 @@ internal fun ReopenSketch(
                     step,
                     content.fields.reference.alt,
                     content.fields.construction.alt,
+                    false,
                     result,
                     reading?.strokes ?: drawing,
                     busy,
@@ -171,6 +175,10 @@ internal fun ReopenSketch(
                 }
                 if (result) {
                     Text((content.check as ActivityCheck.ActivityCheckExploreValue).value.explanation)
+                } else {
+                    val hints = content.practice?.hints.orEmpty()
+                    if (hint > 0) Text(hints[hint - 1].text)
+                    if (hint < hints.size) TextButton(onClick = { hint++ }) { Text(stringResource(R.string.player_practice_hint)) }
                 }
             }
         }

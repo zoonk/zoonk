@@ -112,7 +112,7 @@ struct FormulaModelCanvas: View {
             .toggleStyle(.switch)
             .tint(Color(.primary))
             .frame(minHeight: 44)
-            .disabled(context.phase.isChecked)
+            .disabled(context.phase.isChecked || context.preview)
           }
         }
         .accessibilityElement(children: .contain)
@@ -144,7 +144,7 @@ struct FormulaModelCanvas: View {
             question: entry.label, value: context.answer?.positions?[entry.name],
             expected: expected,
             tolerance: tolerance, unit: entry.unit, rule: nil, checkedText: nil, isRight: nil,
-            isLocked: context.phase.isChecked
+            isLocked: context.phase.isChecked || context.preview
           ) { value in
             var inputs = sliders.merging(events) { $1 }
             inputs[entry.name] = value
@@ -399,8 +399,7 @@ struct FormulaModelCanvas: View {
     let exactDigits = exactFractionDigitsFor(
       expected: answer, tolerance: tolerance, value: context.answer?.number)
     return ActivityNumberFormat.format(
-      reading ?? rounded?.value ?? answer, unit: unit, digits: rounded?.places ?? exactDigits,
-      rounding: .toNearestOrAwayFromZero)
+      reading ?? rounded?.value ?? answer, unit: unit, digits: rounded?.places ?? exactDigits)
   }
 
   private func legend(_ kind: FormulaModelView.BaselineKind, activeLabels: [String]) -> some View {
@@ -449,7 +448,7 @@ struct FormulaModelCanvas: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: variable.label))
-        .disabled(context.phase.isChecked)
+        .disabled(context.phase.isChecked || context.preview)
       }
     } else if variable.control == .stepper {
       AccessibilityStack(alignment: .center, spacing: 12, stackedSpacing: 4) {
@@ -459,7 +458,7 @@ struct FormulaModelCanvas: View {
           label: variable.label, value: ActivityNumberFormat.format(value, unit: variable.unit),
           decrease: value <= variable.min ? nil : { change(variable, to: value - variable.step) },
           increase: value >= variable.max ? nil : { change(variable, to: value + variable.step) }
-        ).disabled(context.phase.isChecked)
+        ).disabled(context.phase.isChecked || context.preview)
       }
     } else {
       slider(variable, view: view)
@@ -473,8 +472,7 @@ struct FormulaModelCanvas: View {
   private func formattedOutput(_ value: Double, view: FormulaModelView) -> String {
     view.charted.states?.first { $0.value == value }?.label
       ?? ActivityNumberFormat.format(
-        value, unit: view.charted.unit, digits: context.roundedAnswer?.places,
-        rounding: .toNearestOrAwayFromZero)
+        value, unit: view.charted.unit, digits: context.roundedAnswer?.places)
   }
 
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View
@@ -496,7 +494,7 @@ struct FormulaModelCanvas: View {
           "\(reading). \(view.charted.label): \(output)",
           tableName: "ActivitiesCharts",
           comment: "A model slider's spoken value with the output it drives"),
-      isLocked: context.phase.isChecked, plotStart: isPlotted ? axisStart : nil
+      isLocked: context.phase.isChecked || context.preview, plotStart: isPlotted ? axisStart : nil
     ) { next in
       update(sliders.merging([variable.name: next]) { $1 }, events)
     } scale: {

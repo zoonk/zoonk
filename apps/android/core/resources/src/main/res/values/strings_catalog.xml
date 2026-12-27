@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The headline of an exam's course page. %1$s is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result. -->
+    <string name="catalog_exam_heading">Get ready for the %1$s</string>
     <string name="catalog_subject_arts">Arts</string>
     <string name="catalog_subject_business">Business</string>
     <string name="catalog_subject_communication">Communication</string>

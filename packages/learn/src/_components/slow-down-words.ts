@@ -5,27 +5,11 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { useLines } from "./comes-back-words";
-import { type HelpLimit, type LimitWords, type SlowDown } from "./help-limit-notice";
+import { type LimitWords, type SlowDown } from "./help-limit-notice";
+import { slowDownEnd } from "./slow-down-end";
 
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
-
-/** The latest instant a `Date` holds (ECMAScript's own bound): a later end would be no instant. */
-const LATEST_INSTANT_MS = 8.64e15;
-
-/** When a short break of `seconds` counted from `from` ends: any wait still lands on an instant. */
-export function slowDownEnd(from: number, seconds: number): number {
-  return Math.min(from + seconds * MS_PER_SECOND, LATEST_INSTANT_MS);
-}
-
-export function timedSlowDown<Limit extends HelpLimit>(limit: Limit): Limit {
-  return limit.status === "slowDown" && !limit.availableAt
-    ? {
-        ...limit,
-        availableAt: new Date(slowDownEnd(Date.now(), limit.retryAfterSeconds)).toISOString(),
-      }
-    : limit;
-}
 
 /**
  * A slow-down's wait ends at the instant the screen was given (`availableAt`), or counted from when

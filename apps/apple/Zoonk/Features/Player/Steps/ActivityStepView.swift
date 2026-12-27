@@ -42,7 +42,20 @@ struct ActivityStepView: View {
   private var isCanvasOnScreen: Bool { isPaneSplit && content.asksAboutCanvas }
 
   var body: some View {
-    task
+    if let practice = content.practice, context.practiceView == .bridge {
+      if part == .screen {
+        VStack(alignment: .leading, spacing: 8) {
+          Chip(Text("In practice", tableName: "Player", comment: "Introduction to a hands-on task"))
+          LessonQuestionText(text: practice.bridge.title)
+        }
+        LessonRichText(practice.bridge.text).typeStyle(.body)
+        source
+      } else if content.template != "labeledDiagram" {
+        canvas.disabled(true).allowsHitTesting(false)
+      }
+    } else {
+      task
+    }
   }
 
   // A lesson opens a new page for the debrief. A replay keeps its question in place and puts
@@ -86,8 +99,7 @@ struct ActivityStepView: View {
       } else {
         LessonQuestionText(text: title)
       }
-      // A guide's first turn tells the story.
-      if let practice = content.practice, content.guide == nil, !showsDebrief {
+      if let practice = content.practice, context.practiceView == nil, !showsDebrief {
         LessonRichText(practice.bridge.text).typeStyle(.body).foregroundStyle(.mutedForeground)
       }
       source
@@ -159,18 +171,18 @@ struct ActivityStepView: View {
   private var canvas: some View {
     let canvasContext = ActivityCanvasContext(
       optionPictures: step.optionPictures, imagePending: step.imagePending,
-      showsDebrief: showsDebrief,
+      preview: context.practiceView == .bridge, showsDebrief: showsDebrief,
       result: context.result, template: content.template,
       payload: content.payload, check: content.check,
       phase: context.result.map { .checked(isCorrect: $0.isCorrect) } ?? .answering,
-      answer: answer,
+      answer: context.practiceView == .bridge ? nil : answer,
       setAnswer: { value in
-        if !context.isLocked {
+        if !context.isLocked, context.practiceView != .bridge {
           context.select(value.map(LessonAnswer.activity))
         }
       },
       complete: { value in
-        if !context.isLocked {
+        if !context.isLocked, context.practiceView != .bridge {
           context.complete(.activity(value))
         }
       }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
@@ -189,7 +201,8 @@ struct ActivityStepView: View {
     .disabled(context.waitsForPicture || (locksPractice && context.result == nil))
     .allowsHitTesting(!locksPractice)
     .environment(
-      answer?.kind == "revealed" && content.practice != nil ? ActivityWork() : work)
+      canvasContext.preview || (answer?.kind == "revealed" && content.practice != nil)
+        ? ActivityWork() : work)
   }
 
   private var canvasQuestion: CanvasQuestion {

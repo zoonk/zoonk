@@ -69,8 +69,8 @@ export const timelineTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "The opening over the axis with its anchors. Then one screen per event: its label and the app's “Was it before or after…?” about the nearest event already there. Then the check's question.",
-    result: "The event in its place on the axis.",
+      "Axis with anchors and events to place without dates. Revealing dates ends the attempt.",
+    result: "Actual years compared with placements.",
   },
   verify: (fields) => timelineIssues(fields),
 });
@@ -158,9 +158,8 @@ export const causeEffectChainTemplate = defineActivityTemplate({
   id: "causeEffectChain",
   needsData: false,
   presentation: {
-    exercise:
-      "The opening over the first link, already made. Then one screen per other link: the cause, the app's “What did it lead to?” and up to three events as answers. Then the check's question or the explanation, over the whole chain.",
-    result: "The link's `why`.",
+    exercise: "Nodes to connect, without links.",
+    result: "Correct links and reasons.",
   },
   verify: (fields) => causeEffectIssues(fields),
 });
@@ -173,18 +172,7 @@ const sourceSchema = z
     excerpt: aimForCharacters(z.string().min(1), EXCERPT_TARGET),
     id: idSchema,
     passages: z
-      .array(
-        z.strictObject({
-          id: idSchema,
-          isTarget: z.boolean(),
-          miss: optionTextSchema
-            .optional()
-            .describe(
-              "Only on a passage that isn't the target: one short sentence on what it shows instead, for a learner who picks it.",
-            ),
-          text: optionTextSchema,
-        }),
-      )
+      .array(z.object({ id: idSchema, isTarget: z.boolean(), text: optionTextSchema }).strict())
       .min(1)
       .describe(aimForItems(PASSAGES_TARGET)),
   })
@@ -231,9 +219,8 @@ export const sourceComparisonTemplate = defineActivityTemplate({
   id: "sourceComparison",
   needsData: false,
   presentation: {
-    exercise:
-      "The opening over the first source. Then one screen per source: `markPrompt` as the question about that source alone, and its passages to press. Then the check's question under both.",
-    result: "The right passage lit.",
+    exercise: "Both sources, attribution and selectable unmarked passages with markPrompt.",
+    result: "Target markings and explanation.",
   },
   verify: (fields) => passageIssues(fields),
 });

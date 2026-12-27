@@ -19,11 +19,10 @@ export type AskedProblem = {
 export type ProblemSummary = Omit<AskedProblem, "hasLesson" | "isWriting">;
 
 /**
- * A company's problems with how often each was asked, the most asked first. One nobody asked yet,
- * such as a suggestion nobody picked, isn't there. Problems merged into another count under it, each
- * person once. `since` counts only the people who asked from then on.
+ * Every problem of a company's, asked or not, with how often it was. Problems merged into another
+ * count under it, each person once. `since` counts only the people who asked from then on.
  */
-export function askedProblems(organizationId: string, since?: Date): SQL {
+export function countedProblems(organizationId: string, since?: Date): SQL {
   const asked = sql`organization_id = ${organizationId}::uuid ${since ? sql`AND created_at >= ${since}` : sql``}`;
 
   return sql`
@@ -58,7 +57,14 @@ export function askedProblems(organizationId: string, since?: Date): SQL {
       GROUP BY root.root_id
     ) asking ON asking.root_id = problem.id
     GROUP BY problem.id, asking.people
-    HAVING sum(part.ticket_count) > 0 OR asking.people > 0
+  `;
+}
+
+/** The ones someone asked, so a suggestion nobody picked isn't there. */
+export function askedProblems(organizationId: string, since?: Date): SQL {
+  return sql`
+    SELECT * FROM (${countedProblems(organizationId, since)}) counted
+    WHERE tickets > 0 OR people > 0
   `;
 }
 

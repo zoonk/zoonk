@@ -87,7 +87,8 @@ private actor HeldClaims: CertificatesAPIClient {
       ClaimedCertificate(
         facts: CertificateFacts(
           code: $0, kind: .course, recipientName: "Ana Souza", completedOn: "2026-11-03",
-          title: "Finance", courseLevel: nil, targetLanguage: nil, level: nil, topics: [],
+          title: "Finance", courseLevel: nil, audience: nil, targetLanguage: nil, level: nil,
+          topics: [],
           canDo: [], lessonsStudied: 10, lessonsTestedOut: 0, minutes: 120, locked: false),
         wasShown: true)
     }

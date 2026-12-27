@@ -135,9 +135,7 @@ enum KeyboardFretboard {
     return distance == 1 || distance == MusicNotes.octave - 1
   }
 
-  static func answeringMarks(pressed: [Int], start: [Int], wrong: Int? = nil)
-    -> [Int: NoteMarkKind]
-  {
+  static func answeringMarks(pressed: [Int], start: [Int]) -> [Int: NoteMarkKind] {
     var marks: [Int: NoteMarkKind] = [:]
 
     for pitch in start where !pressed.contains(pitch) {
@@ -148,7 +146,6 @@ enum KeyboardFretboard {
       marks[keyboardFrom + pitch] = start.contains(pitch) ? .kept : .new
     }
 
-    if let wrong { marks[keyboardFrom + wrong] = .wrong }
     return marks
   }
 

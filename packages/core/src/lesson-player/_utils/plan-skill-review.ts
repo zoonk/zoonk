@@ -4,8 +4,7 @@ import { applyAnswerToLearnerSkill } from "../../learner/_utils/update-learner-s
 import { gradeLessonAnswers } from "../../learner/answer-rating";
 import { loadExamWritingSkillIdsForLearner } from "../../learner/writing-skills";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { lessonStepAnswerSchema } from "../contract";
-import { isAnswerableStep, playedTurns } from "../lesson-run";
+import { isAnswerableStep } from "../lesson-run";
 import { type CompletionStep } from "./load-playable-steps";
 import { type loadPlayedLesson } from "./load-played-lesson";
 
@@ -27,7 +26,6 @@ export async function loadLessonAttempts({
 
   const attempts = await db.query.attempts.findMany({
     columns: {
-      answer: true,
       answeredAt: true,
       id: true,
       isCorrect: true,
@@ -45,9 +43,8 @@ export async function loadLessonAttempts({
     },
   });
 
-  return attempts.map(({ answer, ...attempt }) => ({
+  return attempts.map((attempt) => ({
     ...attempt,
-    inTurns: playedTurns(lessonStepAnswerSchema.safeParse(answer).data) !== null,
     isMatch: attempt.stepId !== null && boards.has(attempt.stepId),
   }));
 }

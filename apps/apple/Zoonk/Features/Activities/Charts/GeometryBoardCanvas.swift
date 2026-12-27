@@ -115,7 +115,7 @@ struct GeometryBoardCanvas: View {
       }
     }
 
-    return ChartsHandle(isEnabled: !context.phase.isChecked)
+    return ChartsHandle(tint: .vizAccent, isEnabled: !context.phase.isChecked)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
         Text(
@@ -215,22 +215,15 @@ struct GeometryBoardCanvas: View {
     }
   }
 
-  /// A fine step draws only some of its lines, so they stay a grid instead of a gray field.
-  private static func gridLines(from: Double, to: Double, step: Double) -> [Double] {
-    let count = Int(((to - from) / step).rounded())
-    let every = Int((Double(count + 1) / 24).rounded(.up))
-    return Swift.stride(from: 0, through: count, by: every).map { from + Double($0) * step }
-  }
-
   private func draw(
     in canvas: inout GraphicsContext, transform: BoardTransform, reading: GeometryBoardModel.Reading
   ) {
     let grid = Path { path in
-      for x in Self.gridLines(from: bounds.minX, to: bounds.maxX, step: step) {
+      for x in stride(from: bounds.minX, through: bounds.maxX + 1e-9, by: step) {
         path.move(to: transform.point(x, bounds.minY))
         path.addLine(to: transform.point(x, bounds.maxY))
       }
-      for y in Self.gridLines(from: bounds.minY, to: bounds.maxY, step: step) {
+      for y in stride(from: bounds.minY, through: bounds.maxY + 1e-9, by: step) {
         path.move(to: transform.point(bounds.minX, y))
         path.addLine(to: transform.point(bounds.maxX, y))
       }
@@ -265,23 +258,13 @@ struct GeometryBoardCanvas: View {
       }
     }
 
-    func outline(_ points: [GeometryBoardFields.Point]) -> Path {
-      Path { path in
-        path.addLines(points.map { transform.point($0.x, $0.y) })
-        path.closeSubpath()
-      }
+    let shape = Path { path in
+      path.addLines(points.map { transform.point($0.x, $0.y) })
+      path.closeSubpath()
     }
-
-    if points != fields.points {
-      canvas.stroke(
-        outline(fields.points), with: .style(Color.mutedForeground.opacity(0.7)),
-        style: StrokeStyle(lineWidth: 1.5, lineJoin: .round, dash: [4, 4]))
-    }
-
-    let shape = outline(points)
     canvas.fill(
       shape,
-      with: .style(fields.measure == .area ? Color.vizAccentSoft : Color.primary.opacity(0.03)))
+      with: .style(fields.measure == .area ? Color.vizAccentSoft : Color.vizAccent.opacity(0.12)))
     canvas.stroke(shape, with: .style(.primary), lineWidth: 2)
 
     let angles = GeometryBoardModel.interiorAngles(points)
@@ -295,7 +278,7 @@ struct GeometryBoardCanvas: View {
 
       if !point.movable {
         canvas.fill(
-          Path(ellipseIn: CGRect(x: at.x - 8, y: at.y - 8, width: 16, height: 16)),
+          Path(ellipseIn: CGRect(x: at.x - 5, y: at.y - 5, width: 10, height: 10)),
           with: .style(.primary))
       }
 
@@ -303,11 +286,12 @@ struct GeometryBoardCanvas: View {
       let outward = (point.x - centroid.0, point.y - centroid.1)
       let length = max(hypot(outward.0, outward.1), 1e-9)
       let unitOut = (outward.0 / length, outward.1 / length)
-      let name = CGPoint(x: at.x + unitOut.0 * 26, y: at.y - unitOut.1 * 26)
+      let name = CGPoint(x: at.x + unitOut.0 * 22, y: at.y - unitOut.1 * 22)
       canvas.drawChartsLabel(
         Text(verbatim: cornerName(index)).font(
-          TypeStyle.body.weight(.semibold).font(in: canvas.environment)
-        ).foregroundStyle(.primary), at: name)
+          TypeStyle.meta.weight(.semibold).font(in: canvas.environment)
+        ).foregroundStyle(
+          .mutedForeground), at: name)
 
       if fields.measure == .angleSum, index < reading.parts.count {
         let previous = transform.point(

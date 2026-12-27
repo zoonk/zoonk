@@ -1,5 +1,5 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { type GuestLinkContext } from "./move-rows";
 
 /**
  * Run before the guest's goals move. An account with no study goal takes the guest's onboarding
@@ -33,15 +33,15 @@ export async function mergeOnboardingMissions({
         .returning({ userId: tables.onboardingMissions.userId }),
     );
   } else if (studyGoals === 0) {
-    await transaction
-      .insert(tables.onboardingMissions)
-      .values({
-        createdAt: guest.createdAt,
-        done: guest.done,
-        resolvedAt: guest.resolvedAt,
-        skipped: guest.skipped,
-        userId,
-      });
+    foundRow(
+      await transaction
+        .update(tables.onboardingMissions)
+        .set({ userId })
+        .where(eq(tables.onboardingMissions.userId, guestUserId))
+        .returning({ userId: tables.onboardingMissions.userId }),
+    );
+
+    return;
   }
 
   foundRow(

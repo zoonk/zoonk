@@ -17,9 +17,11 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { typedGrade } from "../lesson-player/_test-utils/typed-grade";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
 import {
@@ -343,6 +345,45 @@ describe("replacing a practice question", () => {
 
     await expect(revertFix({ fixId: fix.id, reason: "Undo again." })).resolves.toMatchObject({
       message: expect.stringContaining("left practice"),
+      status: "invalid",
+    });
+  });
+});
+
+describe("deleting a saved grade", () => {
+  it("removes one wrong grade, leaves the question's others and can't be undone", async () => {
+    const item = await bankItem({ content: typed, format: "typed", retiredAt: new Date() });
+
+    const [wrongGrade, kept] = await db
+      .insert(tables.sharedGrades)
+      .values(
+        ["paris, france", "lyon"].map((answer) => ({
+          answer,
+          grade: typedGrade({ feedback: "Not that city.", isCorrect: false, score: 0 }).data,
+          itemId: item.id,
+          questionHash: "test",
+          ...generatedProvenance({ generatedAt: new Date() }),
+        })),
+      )
+      .returning({ id: tables.sharedGrades.id });
+
+    const { fix } = await applyChanges([
+      { forget: true, id: wrongGrade?.id, model: "SharedGrade" },
+    ]);
+
+    await expect(
+      db.query.sharedGrades.findMany({ columns: { id: true }, where: { itemId: item.id } }),
+    ).resolves.toStrictEqual([kept]);
+
+    expect(fix).toMatchObject({
+      changes: [
+        { deleted: { answer: "paris, france", feedback: "Not that city.", isCorrect: false } },
+      ],
+    });
+
+    await signInProposer();
+
+    await expect(revertFix({ fixId: fix.id, reason: "Undo." })).resolves.toMatchObject({
       status: "invalid",
     });
   });

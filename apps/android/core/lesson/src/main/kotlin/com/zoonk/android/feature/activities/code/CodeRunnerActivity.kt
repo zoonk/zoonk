@@ -73,6 +73,7 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.jsonSaver
@@ -84,6 +85,7 @@ import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
 import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
+import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.code.ProgramOutput
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
@@ -141,6 +143,10 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val catalog = currentCodeLanguages()
     val language =
         remember(fields.language, props.codeLanguage, catalog) { ProgramLanguage.of(fields.language, props.codeLanguage, catalog) }
+    if (props.preview) {
+        CodeListing(fields.starterCode, language.id, fields.fileName ?: language.name)
+        return
+    }
     val interpreter = language.interpreter
     val server = if (interpreter == null) codeRunModel(props.stepId) else null
     val sandbox = LocalCodeSandbox.current
@@ -203,6 +209,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val isRunning = server?.isRunning ?: editorRun.isRunning
     val hints =
         rememberSandboxHints(props.stepId, ExerciseTemplate.CodeRunner, isExploring, props.isChecked, props.isCorrect, isRunning)
+    val practice by rememberUpdatedState(LocalPracticeHelp.current)
     val currentHints by rememberUpdatedState(hints)
     val shownRun = run.takeUnless { editorRun.isStale || showsSolution }
 
@@ -221,13 +228,14 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             onComplete(outputAnswer(result.output, result.runId, source.code))
             return
         }
+        if (!done || comparable) practice?.progress?.invoke(0, true)
         currentHints?.finish(error = !done, matches = if (comparable) matchingLines(expected, result.output) else emptySet())
     }
 
     fun runProgram() {
         if (isLocked || refused) return
         val source = readSource()
-        currentHints?.change(null, edited = false)
+        currentHints?.change(edited = false)
         if (server != null || interpreter == null) {
             server?.run(source, language.id)
             return
@@ -243,13 +251,13 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
     fun resetInput() {
         if (isLocked) return
-        currentHints?.change(HintTarget.Input)
+        currentHints?.change()
         inputField.setTextAndPlaceCursorAtEnd(activityInput.joinToString("\n"))
     }
 
     fun reset() {
         if (isLocked || editorRun.isRunning || server?.isRunning == true) return
-        currentHints?.change(null, reset = true)
+        currentHints?.change()
         server?.clearResult()
         editors.forEach { (number, state) -> state.setTextAndPlaceCursorAtEnd(lines[number - 1]) }
         inputField.setTextAndPlaceCursorAtEnd(activityInput.joinToString("\n"))
@@ -296,16 +304,12 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     editors.forEach { (number, state) ->
         key(number) {
             LaunchedEffect(state) {
-                snapshotFlow { state.text.toString() }.drop(1).collect { currentHints?.change(HintTarget.Line, number) }
+                snapshotFlow { state.text.toString() }.drop(1).collect { currentHints?.change() }
             }
         }
     }
     LaunchedEffect(inputField) {
-        var before = inputLines(inputField.text.toString(), activityInput)
-        snapshotFlow { inputField.text.toString() }.drop(1).collect { text ->
-            currentHints?.editInput(before, text)
-            before = inputLines(text, activityInput)
-        }
+        snapshotFlow { inputField.text.toString() }.drop(1).collect { currentHints?.change() }
     }
 
     val summary = rememberSpokenCode().runnerSummary(language.name, program.lines().size, expected?.withoutLastLineEnding())

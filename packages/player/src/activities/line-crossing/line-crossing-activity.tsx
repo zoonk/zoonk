@@ -102,7 +102,6 @@ export function LineCrossingActivity({
   labelId,
   onAnswerChange,
   phase,
-  preview = false,
 }: LineCrossingProps) {
   const changeWords = useChangeWords();
   const lineWords = useLineWords();
@@ -155,11 +154,9 @@ export function LineCrossingActivity({
 
   return (
     <ActivityCanvas className="max-sm:gap-2 max-sm:py-2" labelId={labelId}>
-      {!preview && (
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          <LessonRichText text={fields.change} />
-        </p>
-      )}
+      <p className="text-muted-foreground text-sm leading-relaxed">
+        <LessonRichText text={fields.change} />
+      </p>
 
       <LineCrossingChart
         amount={fields.shift.amount}
@@ -170,7 +167,6 @@ export function LineCrossingActivity({
           valueText: [movedText(line), ...changes].join(space),
         })}
         isChecked={isChecked}
-        isStill={preview}
         lines={[first, second]}
         offsets={offsets}
         onMove={handleMove}

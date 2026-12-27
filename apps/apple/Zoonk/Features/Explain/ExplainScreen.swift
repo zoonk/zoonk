@@ -349,9 +349,10 @@ private struct DeeperRow: View {
           .startGoal(
             goal: String(
               localized: LocalizedStringResource(
-                "I want to understand \(topic) in depth", table: "Explain",
+                "I want to understand “\(explanation.title)” in depth", table: "Explain",
                 comment:
-                  "A goal typed for the learner from a quick explanation's topic, mid-sentence"))))
+                  "A goal written for the learner from a quick explanation. {title} is the explanation's title, quoted whole: “I want to understand “How volcanoes form” in depth”."
+              ))))
       }
     } label: {
       ListRow(
@@ -376,13 +377,6 @@ private struct DeeperRow: View {
         "Build a plan for the whole subject", tableName: "Explain",
         comment: "Under the in-depth row")
     }
-  }
-
-  private var topic: String {
-    let trimmed = explanation.title.trimmingCharacters(in: .whitespaces)
-      .trimmingCharacters(in: CharacterSet(charactersIn: "?!."))
-    let isAcronym = trimmed.prefix(2).allSatisfy(\.isUppercase)
-    return isAcronym ? trimmed : trimmed.prefix(1).lowercased() + trimmed.dropFirst()
   }
 }
 

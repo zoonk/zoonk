@@ -5,7 +5,11 @@ extension ActivityRenderer {
   static let rhythmTapper = ActivityRenderer(
     template: "rhythmTapper", badge: .always(.tapAlong), grade: Rhythm.grade
   ) { context, fields in
-    RhythmTapperCanvas(fields: fields, context: context)
+    if context.preview {
+      RhythmGrid(fields: fields, position: nil, results: nil)
+    } else {
+      RhythmTapperCanvas(fields: fields, context: context)
+    }
   }
 }
 
@@ -82,16 +86,17 @@ private struct RhythmRunView: View {
           fields: fields, position: run.position(at: now, patternLength: fields.pattern.count),
           results: results?.hits)
 
-        // The count's two lines are held from the start, so a try or a check adds it without moving
-        // anything.
-        ZStack(alignment: .topLeading) {
-          Text(verbatim: "\n").accessibilityHidden(true)
-
+        // The count sits under the grid in room held from the start, so a try or a check adds it
+        // without moving anything.
+        Group {
           if let results {
-            Text(RhythmFeedback.text(hits: results.hits, extraTaps: results.extraTaps))
+            RhythmFeedback(hits: results.hits, extraTaps: results.extraTaps)
+          } else {
+            RhythmFeedback(hits: placeholderHits, extraTaps: 0)
+              .opacity(0)
+              .accessibilityHidden(true)
           }
         }
-        .typeStyle(.body)
 
         // Checked, the pad and the controls keep their room.
         Group {
@@ -104,7 +109,14 @@ private struct RhythmRunView: View {
           RhythmControls(hasTried: taps != nil, onCalibrate: onCalibrate) {
             run.start(.listen, fields: fields, audio: audio) { _ in }
           } onStart: {
-            start()
+            run.start(.tap, fields: fields, audio: audio) { taps in
+              context.setAnswer(
+                taps.isEmpty ? nil : .rhythm(tapTimesMs: taps, deviceDelayMs: deviceDelayMs))
+            }
+
+            if run.isRunning {
+              context.setAnswer(nil)
+            }
           }
           .opacity(run.isRunning ? 0 : 1)
           .disabled(run.isRunning)
@@ -115,31 +127,22 @@ private struct RhythmRunView: View {
         .accessibilityHidden(context.phase.isChecked)
       }
       .announcesStatus(
-        results.map { RhythmFeedback.text(hits: $0.hits, extraTaps: $0.extraTaps) })
+        results.map {
+          RhythmFeedback.lines(hits: $0.hits, extraTaps: $0.extraTaps).joinedSentences()
+        })
     }
-    // A try is the answer, so Check takes the bar once there is one.
-    .canvasAction(
-      context.phase.isChecked || context.answer?.tapTimesMs != nil
-        ? nil
-        : .init(
-          title: LocalizedStringResource("Start tapping", table: "ActivitiesMusic"),
-          isDisabled: run.isRunning, run: start)
-    )
     .onAppear {
       audio.onInterruption = { run.reset() }
     }
     .onDisappear { run.reset() }
   }
 
-  private func start() {
-    run.start(.tap, fields: fields, audio: audio) { taps in
-      context.setAnswer(
-        taps.isEmpty ? nil : .rhythm(tapTimesMs: taps, deviceDelayMs: deviceDelayMs))
-    }
-
-    if run.isRunning {
-      context.setAnswer(nil)
-    }
+  /// A try's count with every tap missed: the room the count holds before there's a try.
+  private var placeholderHits: [Rhythm.HitResult] {
+    Rhythm.results(
+      beatMs: fields.beatMs, deviceDelayMs: nil, expectedMs: fields.tapTimesMs, tapsMs: [],
+      toleranceMs: Double(fields.toleranceMs)
+    ).hits
   }
 }
 
@@ -151,7 +154,7 @@ private struct RhythmStatus: View {
   var body: some View {
     HStack(spacing: 4) {
       Text(
-        "\(tempo) beats a minute", tableName: "ActivitiesMusic",
+        "\(tempo) bpm", tableName: "ActivitiesMusic",
         comment: "A rhythm's tempo in beats per minute")
       Text(verbatim: "·")
 
@@ -165,8 +168,7 @@ private struct RhythmStatus: View {
           comment: "How many times the rhythm repeats")
       }
     }
-    .typeStyle(.note)
-    .monospacedDigit()
+    .typeStyle(.data)
     .foregroundStyle(.mutedForeground)
     .accessibilityElement(children: .combine)
   }
@@ -317,23 +319,34 @@ private struct RhythmControls: View {
     .buttonStyle(.outline)
     .controlSize(.large)
 
-    if hasTried {
-      Button(action: onStart) {
+    let start = Button(action: onStart) {
+      if hasTried {
         Label {
           Text(
             "Try again", tableName: "ActivitiesMusic")
         } icon: {
           Image(systemName: "arrow.counterclockwise")
         }
+      } else {
+        Text(
+          "Start tapping", tableName: "ActivitiesMusic")
       }
-      .buttonStyle(.outline)
-      .controlSize(.large)
+    }
+
+    // A try is the answer, so once there is one, Check is the screen's filled action.
+    if hasTried {
+      start.buttonStyle(.outline).controlSize(.large)
+    } else {
+      start.buttonStyle(.mainAction).controlSize(.large)
     }
   }
 }
 
-private enum RhythmFeedback {
-  static func text(hits: [Rhythm.HitResult], extraTaps: Int) -> String {
+private struct RhythmFeedback: View {
+  let hits: [Rhythm.HitResult]
+  let extraTaps: Int
+
+  static func lines(hits: [Rhythm.HitResult], extraTaps: Int) -> [String] {
     let onTime = hits.filter { $0.status == .onTime }.count
     let extra =
       extraTaps > 0
@@ -349,7 +362,17 @@ private enum RhythmFeedback {
         locale: .appLanguage, comment: "How many of the rhythm's taps were on time"),
       Rhythm.worstHit(hits).flatMap { detail($0.hit, tap: $0.index + 1) },
       extra,
-    ].compactMap(\.self).joinedSentences()
+    ].compactMap(\.self)
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      ForEach(Self.lines(hits: hits, extraTaps: extraTaps), id: \.self) { line in
+        Text(line)
+      }
+    }
+    .typeStyle(.body)
+    .accessibilityElement(children: .combine)
   }
 
   private static func detail(_ hit: Rhythm.HitResult, tap: Int) -> String? {
@@ -400,23 +423,15 @@ private struct RhythmCalibrationView: View {
             .foregroundStyle(.mutedForeground)
         }
 
+        buttons(phase)
+          .opacity(calibration.isRunning ? 0 : 1)
+          .disabled(calibration.isRunning)
+          .accessibilityHidden(calibration.isRunning)
+
         RhythmTapPad(isActive: calibration.isRunning, isCountingIn: phase == .countIn) { time in
           calibration.tap(at: time)
         }
-
-        let isDone = calibration.isRunning || delay(phase) != nil
-        Button(action: onSkip) {
-          Text(
-            "Skip for now", tableName: "ActivitiesMusic")
-        }
-        .buttonStyle(.ghost.onEdge(.leading))
-        .controlSize(.large)
-        .opacity(isDone ? 0 : 1)
-        .disabled(isDone)
-        .accessibilityHidden(isDone)
       }
-      // The set-up comes before anything can be checked, so its action is the bar's.
-      .canvasAction(action(phase))
       // Only the reading: speech over the clicks would throw off the taps it times.
       .announcesStatus(reading(phase))
     }
@@ -426,24 +441,47 @@ private struct RhythmCalibrationView: View {
     .onDisappear { calibration.cancel() }
   }
 
-  private func delay(_ phase: RhythmCalibration.Phase) -> Double? {
-    if case .done(let delay) = phase { delay } else { nil }
+  @ViewBuilder
+  private func buttons(_ phase: RhythmCalibration.Phase) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack { buttonRow(phase) }
+      VStack(alignment: .leading) { buttonRow(phase) }
+    }
   }
 
-  private func action(_ phase: RhythmCalibration.Phase) -> CanvasAction.Press {
-    if let delay = delay(phase) {
-      return .init(title: LocalizedStringResource("Continue", table: "ActivitiesMusic")) {
+  @ViewBuilder
+  private func buttonRow(_ phase: RhythmCalibration.Phase) -> some View {
+    if case .done(let delay?) = phase {
+      Button {
         onDone(delay)
+      } label: {
+        Text(
+          "Continue", tableName: "ActivitiesMusic")
       }
-    }
-    let title =
-      if case .done = phase {
-        LocalizedStringResource("Try again", table: "ActivitiesMusic")
-      } else {
-        LocalizedStringResource("Start the beat", table: "ActivitiesMusic")
+      .buttonStyle(.mainAction)
+      .controlSize(.large)
+    } else {
+      Button {
+        calibration.start(audio: audio)
+      } label: {
+        if case .done = phase {
+          Text(
+            "Try again", tableName: "ActivitiesMusic")
+        } else {
+          Text(
+            "Start", tableName: "ActivitiesMusic",
+            comment: "[start-button] Starts the clicks to tap along with")
+        }
       }
-    return .init(title: title, isDisabled: calibration.isRunning) {
-      calibration.start(audio: audio)
+      .buttonStyle(.mainAction)
+      .controlSize(.large)
+
+      Button(action: onSkip) {
+        Text(
+          "Skip for now", tableName: "ActivitiesMusic")
+      }
+      .buttonStyle(.borderless)
+      .controlSize(.large)
     }
   }
 
@@ -471,7 +509,9 @@ private struct RhythmCalibrationView: View {
         localized: "All set.", table: "ActivitiesMusic")
     case .idle:
       String(
-        localized: "Start the beat, then tap along", table: "ActivitiesMusic")
+        localized:
+          "Speakers and headphones can play a little late. Tap along with \(Rhythm.calibrationClicks) clicks so your taps are timed right.",
+        table: "ActivitiesMusic", locale: .appLanguage)
     }
   }
 }

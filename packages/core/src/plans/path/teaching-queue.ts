@@ -43,7 +43,6 @@ type RankedSkill = PlanGraphSkill & {
   focused: boolean;
   index: number;
   reduced: boolean;
-  mockPriority: number;
   value: number;
   baseValue: number;
   rank: number;
@@ -106,9 +105,10 @@ function rankSkills({
 
     const readiness = input.readiness.get(skill.skillId);
     const mockMiss = input.mockMisses?.get(skill.skillId);
-    const baseValue = getExamValue({ readiness, weight: skill.weight ?? 1 });
+    const baseValue = getExamValue({ mockMiss, readiness, weight: skill.weight ?? 1 });
 
     const value = getExamValue({
+      mockMiss,
       readiness,
       weight: (skill.weight ?? 1) * getSteerFactor({ focused, reduced }),
     });
@@ -117,18 +117,7 @@ function rankSkills({
 
     const beyondNotice = beyond.has(skill.skillId);
 
-    return {
-      ...skill,
-      area,
-      baseValue,
-      beyondNotice,
-      focused,
-      index,
-      mockPriority: mockMiss === "shortPart" ? 2 : Number(mockMiss === "missed"),
-      reduced,
-      round,
-      value,
-    };
+    return { ...skill, area, baseValue, beyondNotice, focused, index, reduced, round, value };
   });
 
   const ranks = inheritValues({

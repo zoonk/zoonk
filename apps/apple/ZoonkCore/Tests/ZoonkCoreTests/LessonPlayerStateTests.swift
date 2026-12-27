@@ -11,7 +11,7 @@ final class LessonPlayerStateTests: XCTestCase {
         "prompt":"Split","fields":{"total":300,"unit":"BRL","rows":[
           {"id":"save","label":"Savings","initial":0,"edit":{"min":0,"max":600,"step":50}},
           {"id":"spend","label":"Leisure","initial":0,"edit":{"min":0,"max":600,"step":50}}]},"check":{"kind":"explore","explanation":"Total"},
-        "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[]}}},
+        "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]}}},
        {"kind":"activity","position":2,"id":"future","content":{"template":"codeRunner",
         "prompt":"Run","fields":{},"check":{"kind":"future","explanation":"Output"}}}]
       """
@@ -19,14 +19,18 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(steps.map(\.kind), [.activity, .activity, .unsupported])
     XCTAssertEqual(steps.map(\.id), ["old", "new", "future"])
     var state = LessonPlayerState(lessonId: "lesson", steps: [steps[1]])
-    XCTAssertEqual(state.segments, [.current])
+    XCTAssertEqual(state.segments, [.current, .ahead, .ahead])
+    state.continueLesson()
+    state.nextHint()
     state.editPractice(work: ["state": "partial"])
     let place = try XCTUnwrap(state.place())
-    XCTAssertEqual(place.draft?.revision, 1)
+    XCTAssertEqual(place.draft?.revision, 2)
     var restored = LessonPlayerState(lessonId: "lesson", steps: [steps[1]])
     restored.resume(
       from: [], place: try JSONDecoder().decode(LessonPlace.self, from: JSONEncoder().encode(place))
     )
+    XCTAssertEqual(restored.segments, [.done, .current, .ahead])
+    XCTAssertTrue(restored.helped.contains("new"))
     XCTAssertEqual(restored.drafts["new"]?.work["state"], "partial")
     for values in [
       ["save": 300.0], ["save": 125, "spend": 175], ["save": 300, "spend": 50],
@@ -42,7 +46,7 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertFalse(result.checked)
     restored.resolve("new", result: result, counts: false)
     XCTAssertNil(restored.place()?.draft)
-    XCTAssertEqual(restored.segments, [.done])
+    XCTAssertEqual(restored.segments, [.done, .done, .current])
     state.startRun(
       runId: "a",
       answers: [LessonRunAnswer(stepId: "new", answeredAt: .now, answer: answer, result: result)],
@@ -736,6 +740,16 @@ final class LocalizedNumberTests: XCTestCase {
       let lessons = formattingLocale(courseCatalogLanguage(preferredLocalizations: [device]))
       XCTAssertEqual(parseLocalizedNumber(text, locale: lessons), number, "\(device): \(text)")
     }
+  }
+
+  func testReadsATableAmountWithThousandsMarks() {
+    let portuguese = Locale(identifier: "pt_BR")
+
+    XCTAssertEqual(readTableAmount("1.200", locale: portuguese), "120000")
+    XCTAssertEqual(readTableAmount("1.200,50", locale: portuguese), "120050")
+    XCTAssertEqual(readTableAmount("1200,", locale: portuguese), "120000")
+    XCTAssertNil(readTableAmount("1,200", locale: portuguese))
+    XCTAssertNil(readTableAmount("10.000.000", locale: portuguese))
   }
 
   // Mirrors main's `localized-number.test.ts`.

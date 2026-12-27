@@ -65,6 +65,30 @@ final class ChartsActivitiesTests: XCTestCase {
       "R$\u{00A0}1.200")
   }
 
+  func testMoneyKeepsTheSignItsUnitWrites() {
+    let amounts: [(Double, String, String, String)] = [
+      (12.5, "zł", "pl", "12,50\u{00A0}zł"),
+      (5000, "₺", "tr", "₺5.000"),
+      (5000, "₩", "ko", "₩5,000"),
+      (5000, "₺", "en", "₺5,000"),
+      (12.5, "zł", "en", "zł\u{00A0}12.50"),
+      (12.5, "$", "es_MX", "$12.50"),
+      (-12.5, "$", "en", "\u{2212}$12.50"),
+      (500, "¥", "fr", "500\u{00A0}¥"),
+      (5, "US$", "pt", "US$\u{00A0}5"),
+      (12.5, "PLN", "en", "PLN\u{00A0}12.50"),
+      (5000, "₺ per kilo", "en", "₺5,000 per kilo"),
+    ]
+
+    for (value, unit, locale, text) in amounts {
+      XCTAssertEqual(
+        ActivityNumberFormat.format(value, unit: unit, locale: Locale(identifier: locale)), text)
+    }
+
+    XCTAssertTrue(ActivityNumberFormat.unitLeads("₺", locale: Locale(identifier: "tr")))
+    XCTAssertFalse(ActivityNumberFormat.unitLeads("zł", locale: Locale(identifier: "pl")))
+  }
+
   /// Postgres stores the fields shorter keys first, but main hashes them after core's schema parse,
   /// which writes keys alphabetically, as the app encodes them.
   func testSeedsARealSimulationLikeMain() throws {
@@ -411,6 +435,8 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(rows[0].value ?? .nan, 120, accuracy: 1e-10)
     XCTAssertTrue(rows.allSatisfy(\.passes))
     XCTAssertFalse(PatternFormula.test("A1*B1", formula: formula).allSatisfy(\.passes))
+    XCTAssertEqual(PatternFormula.test("=LOG(A1)", formula: formula)[0].value, 2)
+    XCTAssertEqual(PatternFormula.test("=log(A1,10)", formula: formula)[0].value, 2)
 
     for source in ["A1(1+B1)", "A1×(1+B1)", "A1·B1", "A1⋅B1", "A1÷B1", "A1−B1", "π", "A1²", "A1B1"]
     {
@@ -454,6 +480,10 @@ final class ChartsActivitiesTests: XCTestCase {
       BalanceModel.canDrawBlocks(symbolic, solution: 5), "Negative blocks are solved in symbols")
     XCTAssertEqual(BalanceModel.text(.init(units: 1, x: 2), symbol: "x") { "\(Int($0))" }, "2x + 1")
     XCTAssertEqual(BalanceModel.text(.init(units: 0, x: 1), symbol: "x") { "\(Int($0))" }, "x")
+    XCTAssertEqual(
+      BalanceModel.text(.init(units: -3, x: 2), symbol: "x") { "\(Int($0))" }, "2x − 3")
+    XCTAssertEqual(
+      BalanceModel.text(.init(units: 5, x: -1), symbol: "x") { "\(Int($0))" }, "−x + 5")
     XCTAssertEqual(
       BalanceModel.moveChoices(next: "B", wrongMoves: ["A", "B", "C"], index: 1), ["A", "C", "B"])
   }

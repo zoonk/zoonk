@@ -15,8 +15,10 @@ function toNewMedia({ need, result }: ContentFixMedia[number]): NewMedia[] {
   switch (need.kind) {
     case "picture":
       return [{ about: need.alt ?? need.request, kind: "picture", url }];
+    case "icon":
+      return [{ about: need.need.name, kind: "icon", url }];
     case "ideaIcon":
-      return [{ about: need.need.description, kind: "icon", url }];
+      return [{ about: need.ideas[need.index]?.text ?? null, kind: "icon", url }];
     case "clip":
       return [{ about: need.text, kind: "recording", url }];
     case "marks":

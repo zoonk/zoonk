@@ -2,14 +2,12 @@ import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract
 import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { ReadyLessons } from "../components/learn/ready-lessons";
-import { type LessonRequest } from "../lib/lessons/use-lesson-writing";
 import { LazyLessonWaiting } from "./lazy-lesson-states";
 
 type LessonOutline = { description: string; id: string; title: string };
 
 export function LessonWaitingView({
   goalId,
-  initialRequest,
   inSession,
   lesson,
   origin,
@@ -17,7 +15,6 @@ export function LessonWaitingView({
   waiting,
 }: {
   goalId: string | null;
-  initialRequest: LessonRequest;
   inSession: boolean;
   lesson: LessonOutline;
   origin: string | null;
@@ -26,9 +23,6 @@ export function LessonWaitingView({
 }) {
   const state = waiting?.status === "ready" ? waiting.state : null;
 
-  // A set-aside lesson is never written again, whatever run or answer the link names.
-  const request: LessonRequest = state?.setAside ? { status: "setAside" } : initialRequest;
-
   return (
     <LearnerProvider>
       <ReadyLessons firstPage={readyLessons} origin={goalId ? { goalId } : "/start"}>
@@ -36,10 +30,9 @@ export function LessonWaitingView({
           goalId={goalId}
           alternative={state?.alternative ?? null}
           exitHref={inSession ? "/today" : (origin ?? "/")}
-          initialRequest={request}
-          key={request.status === "writing" ? request.generationId : request.status}
           lesson={lesson}
           saved={state?.status ?? null}
+          setAside={state?.setAside ?? false}
         />
       </ReadyLessons>
     </LearnerProvider>

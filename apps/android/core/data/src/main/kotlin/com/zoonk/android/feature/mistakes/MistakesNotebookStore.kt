@@ -1,15 +1,12 @@
 package com.zoonk.android.feature.mistakes
 
 import com.zoonk.android.data.ApiClients
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
-import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.value
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.api.apis.MistakesApi.StatusListCurrentUserMistakes
@@ -76,7 +73,6 @@ class LiveNotebookApi(
 class MistakesNotebookStore(
     private val api: NotebookApi,
     private val cache: AppCache,
-    private val sessions: SessionSource,
     private val timeZone: () -> String,
 ) {
     val notebooks =
@@ -87,29 +83,12 @@ class MistakesNotebookStore(
     suspend fun openLesson(mistakeId: UUID) =
         cache.request(invalidating = setOf(DataDomain.LearnerModel)) { session -> api.openLesson(session, mistakeId) }
 
-    /**
-     * Appends the next page, unless a refresh or another session replaced the list meanwhile.
-     * False when it didn't load, so the page offers to try again.
-     */
-    suspend fun more(key: NotebookKey): Boolean {
-        val notebook = notebooks[key]
-        val cursor =
-            notebook.state.value.value
-                ?.pagination
-                ?.nextCursor ?: return true
-        val session = sessions.current ?: return true
-        val revision = notebook.revision
-
-        val next =
-            try {
-                api.page(session, key, cursor, timeZone())
-            } catch (e: ApiException) {
-                if (e.error == ApiError.Unauthorized) sessions.expire(session)
-                return false
-            }
-
-        if (sessions.current == session && notebook.revision == revision) {
-            notebook.update { shown ->
+    /** Appends the next page, as [appendNext] does. */
+    suspend fun more(key: NotebookKey): Boolean =
+        notebooks[key].appendNext(
+            cursor = { it.pagination.nextCursor },
+            read = { session, cursor -> session?.let { api.page(it, key, cursor, timeZone()) } },
+            append = { shown, next ->
                 val seen = shown.`data`.mapTo(HashSet()) { it.id }
                 shown.copy(
                     `data` = shown.`data` + next.`data`.filterNot { it.id in seen },
@@ -120,10 +99,8 @@ class MistakesNotebookStore(
                             same.first().copy(mistakeIds = same.flatMap { it.mistakeIds }.distinct())
                         },
                 )
-            }
-        }
-        return true
-    }
+            },
+        )
 
     private companion object {
         val DOMAINS = setOf(DataDomain.LearnerModel, DataDomain.UserProgress)

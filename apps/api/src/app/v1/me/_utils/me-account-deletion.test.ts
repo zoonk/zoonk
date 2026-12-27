@@ -7,7 +7,7 @@ describe(getAccountDeletionErrorResponse, () => {
   it.each([
     new NativeAppleAccountError("Apple account mismatch"),
     new AppleAuthorizationError("invalidCredential"),
-  ])("maps invalid native Apple credentials to an actionable 401 response", async (error) => {
+  ])("refuses invalid native Apple credentials without ending the session", async (error) => {
     const response = getAccountDeletionErrorResponse(error);
 
     await expect(response?.json()).resolves.toStrictEqual({
@@ -17,7 +17,7 @@ describe(getAccountDeletionErrorResponse, () => {
       },
     });
 
-    expect(response?.status).toBe(401);
+    expect(response?.status).toBe(403);
   });
 
   it.each([

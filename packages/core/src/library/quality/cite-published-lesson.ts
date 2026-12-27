@@ -4,11 +4,13 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { citeScreens } from "../lessons/_utils/checked-version";
 import { loadPublishedLessonInputs } from "../lessons/_utils/lesson-writing-inputs";
-import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { type LessonCheckPlan } from "../lessons/write-lesson-content";
 import { BACKGROUND_TIER, type CheckContext, toTaskAnalytics } from "./_utils/published-versions";
 
-/** Internal workflow bridge; a failed citation call throws so the workflow step can retry. */
+/**
+ * Internal workflow bridge for a published version or a staged one, which keeps its citations once
+ * it goes live. A failed citation call throws so the workflow step can retry.
+ */
 export async function citePublishedLesson({
   plan,
   ...context
@@ -42,8 +44,8 @@ export async function citePublishedLesson({
           matching.steps({
             lessonId: context.lessonId,
             position,
+            retiredAt: { isNull: true },
             version: plan.version,
-            ...CURRENT_STEPS,
           }),
         );
 

@@ -35,11 +35,13 @@ function textSections({
 }
 
 function outputSections({
+  audit,
   images,
   input,
   output,
   renderer,
 }: {
+  audit: boolean;
   images: Map<string, string>;
   input: Record<string, unknown>;
   output: PacketOutput;
@@ -52,7 +54,7 @@ function outputSections({
   return [
     {
       body: html`<img class="picture" alt="" src="${images.get(output.image) ?? ""}" />`,
-      label: "Picture · tap to enlarge and flip",
+      label: `Picture · tap to enlarge${audit ? "" : " and flip"}`,
     },
   ];
 }
@@ -86,13 +88,17 @@ function rows({ a, b, notes }: { a: Section[]; b: Section[]; notes: (Html | null
   });
 }
 
-function card({ row, side }: { row: Row; side: Side }): Html {
+function card({ audit, row, side }: { audit: boolean; row: Row; side: Side }): Html {
   const section = side === "A" ? row.a : row.b;
 
   return html`<article class="side" data-side="${side}">
     <div class="card-top">
-      <span class="badge">${side}</span
-      ><button type="button" class="flag" data-side="${side}" data-place="${row.label}">
+      ${!audit && html`<span class="badge">${side}</span>`}<button
+        type="button"
+        class="flag"
+        data-side="${side}"
+        data-place="${row.label}"
+      >
         Flag
       </button>
     </div>
@@ -104,7 +110,9 @@ function rowView({ audit, row }: { audit: boolean; row: Row }): Html {
   return html`<div class="row">
     <p class="rowlabel">${row.label}</p>
     ${row.note}
-    <div class="pair">${card({ row, side: "A" })}${!audit && card({ row, side: "B" })}</div>
+    <div class="pair">
+      ${card({ audit, row, side: "A" })}${!audit && card({ audit, row, side: "B" })}
+    </div>
   </div>`;
 }
 
@@ -190,10 +198,12 @@ export function caseView({
 }): Html {
   const renderer = rendererFor(taskId);
   const audit = pair.B === null;
-  const a = outputSections({ images, input: pair.input, output: pair.A, renderer });
+  const a = outputSections({ audit, images, input: pair.input, output: pair.A, renderer });
 
   const b =
-    pair.B === null ? [] : outputSections({ images, input: pair.input, output: pair.B, renderer });
+    pair.B === null
+      ? []
+      : outputSections({ audit, images, input: pair.input, output: pair.B, renderer });
 
   const notes = renderer.rowNotes?.(pair.input) ?? [];
   const short = audit || textLength([...a, ...b]) < SHORT_PAIR;

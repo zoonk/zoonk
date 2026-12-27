@@ -38,6 +38,7 @@ class CheckpointViewModelTest {
     private val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
     private val sent = mutableListOf<StudyAnswerInput>()
     private var read: Checkpoint = checkpoint()
+    private var readFailure: ApiException? = null
     private var answer: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) }
     private var finishes = 0
     private var finish: suspend () -> StudyBlockCompletion = {
@@ -54,7 +55,7 @@ class CheckpointViewModelTest {
                 override suspend fun checkpoint(
                     session: AuthenticatedSession,
                     blockId: UUID,
-                ) = read
+                ) = readFailure?.let { throw it } ?: read
 
                 override suspend fun answer(
                     session: AuthenticatedSession,
@@ -163,6 +164,23 @@ class CheckpointViewModelTest {
 
             val duel = requireNotNull(next.duel.value)
             assertEquals(Q2, duel.state.current(duel.read)?.itemId)
+        }
+
+    @Test
+    fun aDuelEndedElsewhereKeepsItsPlaceAndItsErrorWhenItCantBeReadAgain() =
+        runTest(dispatcher) {
+            val viewModel = started()
+            viewModel.confirm(Answer.Choice(0))
+            advanceUntilIdle()
+            viewModel.next()
+
+            answer = { throw ApiException(ApiError.Unavailable, "BLOCK_NOT_ACTIVE", 409) }
+            readFailure = ApiException(ApiError.Network)
+            viewModel.confirm(Answer.Choice(0))
+            advanceUntilIdle()
+
+            assertEquals(setOf(Q1), viewModel.state.verdicts.keys)
+            assertEquals(DuelError.Answer, viewModel.state.error)
         }
 
     @Test

@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +26,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +67,7 @@ import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewScoring
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
+import java.util.Locale
 import kotlin.math.floor
 
 /** Why the dates may change, behind a tap: the page says once that they're estimated. */
@@ -185,16 +189,24 @@ internal fun ExamResultSection(
     val scale = exam.resultScale ?: return
     val field = scoreField(scale)
     val saved by viewModel.saved.collectAsStateWithLifecycle()
-    val scoreField = rememberTextFieldState()
+    // The read after a save may lag it, and a later one may carry a newer result from another device.
+    val latest = listOfNotNull(saved, exam.result).maxByOrNull { it.reportedAt }
+    // A score saved on another scale can't be said on this one.
+    val scored = latest?.takeIf { it.scale == scale }
+    val scoreField = rememberSavedAnswer(scored?.score)
     val score = scoreField.text.toString()
-    val maxScoreField = rememberTextFieldState()
+    val maxScoreField = rememberSavedAnswer(scored?.maxScore)
     val maxScore = maxScoreField.text.toString()
-    var passed by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var pickedPassed by rememberSaveable { mutableStateOf<Int?>(null) }
+    val passed = pickedPassed.let { if (it == null) latest?.passed else PASSED_CHOICES[it].first }
     val parsedScore = parseLocalizedNumber(score, locale)
     val parsedMax = parseLocalizedNumber(maxScore, locale)
     val scoreError = scoreError(score, parsedScore, scale)
     val maxError = maxScore.isNotBlank() && (parsedMax == null || parsedMax <= 0 || parsedMax > MAX_SCORE)
-    val canSave = (score.isNotBlank() || passed != null) && scoreError == null && !maxError
+    // An untouched score goes out as it was saved, on whatever scale: a save replaces the whole result.
+    val kept = latest?.takeIf { score == savedAnswerText(scored?.score, locale) && maxScore == savedAnswerText(scored?.maxScore, locale) }
+    val unchanged = kept != null && passed == kept.passed
+    val canSave = !unchanged && (score.isNotBlank() || kept?.score != null || passed != null) && scoreError == null && !maxError
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -210,8 +222,6 @@ internal fun ExamResultSection(
             )
         }
 
-        // The read after a save may lag it, and a later one may carry a newer result from another device.
-        val latest = listOfNotNull(saved, exam.result).maxByOrNull { it.reportedAt }
         latest?.takeIf { status == SaveStatus.Saved || status == SaveStatus.Idle }?.let { ResultSaved(it.score) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -238,13 +248,12 @@ internal fun ExamResultSection(
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.exam_did_you_pass), style = MaterialTheme.typography.titleSmall)
-            val choices = listOf(true to R.string.exam_passed_yes, false to R.string.exam_passed_no, null to R.string.exam_passed_unknown)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                choices.forEachIndexed { index, (value, label) ->
+                PASSED_CHOICES.forEachIndexed { index, (value, label) ->
                     SegmentedButton(
                         selected = passed == value,
-                        onClick = { passed = value },
-                        shape = SegmentedButtonDefaults.itemShape(index, choices.size),
+                        onClick = { pickedPassed = index },
+                        shape = SegmentedButtonDefaults.itemShape(index, PASSED_CHOICES.size),
                     ) { Text(stringResource(label)) }
                 }
             }
@@ -257,9 +266,11 @@ internal fun ExamResultSection(
             onClick = {
                 viewModel.report(
                     ExamResultInput(
-                        score = parsedScore,
-                        scale = scale.takeIf { parsedScore != null }?.let { ExamResultInput.Scale.valueOf(it.name) },
-                        maxScore = parsedMax.takeIf { scale == ExamResult.Scale.POINTS },
+                        score = if (kept == null) parsedScore else kept.score,
+                        scale =
+                            (if (kept == null) scale.takeIf { parsedScore != null } else kept.scale)
+                                ?.let { ExamResultInput.Scale.valueOf(it.name) },
+                        maxScore = if (kept == null) parsedMax.takeIf { scale == ExamResult.Scale.POINTS } else kept.maxScore,
                         passed = passed,
                     ),
                 )
@@ -268,6 +279,28 @@ internal fun ExamResultSection(
         ) { Text(stringResource(R.string.exam_save_result)) }
     }
 }
+
+private val PASSED_CHOICES =
+    listOf(true to R.string.exam_passed_yes, false to R.string.exam_passed_no, null to R.string.exam_passed_unknown)
+
+/** A field that shows the [saved] number, a later read's too, until the learner edits it. */
+@Composable
+private fun rememberSavedAnswer(saved: Double?): TextFieldState {
+    val locale = currentLocale()
+    val text = savedAnswerText(saved, locale)
+    val field = rememberTextFieldState(text)
+    var shown by rememberSaveable { mutableStateOf(text) }
+    LaunchedEffect(text) {
+        if (field.text.toString() == shown) field.setTextAndPlaceCursorAtEnd(text)
+        shown = text
+    }
+    return field
+}
+
+private fun savedAnswerText(
+    saved: Double?,
+    locale: Locale,
+): String = saved?.let { formatNumber(it, locale, grouping = false) }.orEmpty()
 
 @Composable
 private fun ResultSaved(score: Double?) {

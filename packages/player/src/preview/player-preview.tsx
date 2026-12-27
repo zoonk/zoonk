@@ -1,7 +1,6 @@
 "use client";
 
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
-import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { useMemo } from "react";
 import { LessonPlayerProvider } from "../lesson/lesson-player-provider";
@@ -122,11 +121,9 @@ function previewAdapters({
 
 export function PlayerPreview({
   lesson,
-  place,
   state,
 }: {
   lesson: PlayableLibraryLesson;
-  place?: LessonPlace;
   state: PreviewState;
 }) {
   const missed = state === "missed";
@@ -151,7 +148,6 @@ export function PlayerPreview({
           key={`${lesson.id}:${state}`}
           lesson={visible}
           linkComponent={PreviewLink}
-          place={place}
           routes={ROUTES}
           viewer={{ learnerId: PREVIEW_LEARNER_ID }}
         >

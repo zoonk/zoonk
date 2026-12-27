@@ -74,7 +74,7 @@ export function ContentChart({
         previous: analysis.previous,
       }}
       description="Courses and completed chapters and lessons, plus steps created during the selected period."
-      value={analysis.current.toLocaleString()}
+      value={analysis.current.toLocaleString("en")}
     >
       <nav aria-label="Content type filter" className="flex flex-wrap gap-1">
         {FILTERS.map((item) => (

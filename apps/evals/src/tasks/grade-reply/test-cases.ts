@@ -292,6 +292,14 @@ const TURNS = {
     partner: "At an appointment with a doctor",
     targetLanguage: "it",
   },
+  "en-it-shop-help-turn-1": {
+    conversation: [{ speaker: "partner", text: "Buongiorno, signora. Mi dica." }],
+    cue: "Ask if they can help you.",
+    exampleReply: "Mi può aiutare?",
+    learnerLanguage: "en",
+    partner: "Shop assistant",
+    targetLanguage: "it",
+  },
   "en-it-ticket-a-turn-1": {
     conversation: [{ speaker: "partner", text: "Buongiorno, dica pure" }],
     cue: "Say you would like a ticket to Florence",
@@ -386,6 +394,20 @@ const TURNS = {
     partner: "Ordering at a café",
     targetLanguage: "ja",
   },
+  "en-nl-formal-and-informal-turn-3": {
+    conversation: [
+      { speaker: "partner", text: "Hallo!" },
+      { speaker: "learner", text: "Spreekt u Nederlands?" },
+      { speaker: "partner", text: "Ja, een beetje. Mag ik jij zeggen?" },
+      { speaker: "learner", text: "Ja, graag" },
+      { speaker: "partner", text: "Prima, dan zeggen we jij" },
+    ],
+    cue: "Thank them informally.",
+    exampleReply: "Dank je",
+    learnerLanguage: "en",
+    partner: "Person you just met",
+    targetLanguage: "nl",
+  },
   "en-pl-a1-household-chores-turn-2": {
     conversation: [
       { speaker: "partner", text: "Jakie ma pani obowiązki domowe?" },
@@ -446,6 +468,26 @@ const TURNS = {
     partner: "Ordering at a Hong Kong cha chaan teng",
     targetLanguage: "yue",
   },
+  "en-zh-polite-you-turn-1": {
+    conversation: [{ speaker: "partner", text: "您好，我叫李明。" }],
+    cue: "Ask them to please say that again, using the polite word for “you.”",
+    exampleReply: "请您再说一遍",
+    learnerLanguage: "en",
+    partner: "New acquaintance",
+    targetLanguage: "zh",
+  },
+  "en-zh-polite-you-turn-2": {
+    conversation: [
+      { speaker: "partner", text: "您好，我叫李明。" },
+      { speaker: "learner", text: "请您再说一遍" },
+      { speaker: "partner", text: "李明。" },
+    ],
+    cue: "Thank them, using the polite word for “you.”",
+    exampleReply: "谢谢您。",
+    learnerLanguage: "en",
+    partner: "New acquaintance",
+    targetLanguage: "zh",
+  },
   "es-en-a2-work-turn-2": {
     conversation: [
       { speaker: "partner", text: "What do you do at work?" },
@@ -497,6 +539,18 @@ const TURNS = {
     learnerLanguage: "pl",
     partner: "W sklepie ze sprzedawcą",
     targetLanguage: "ja",
+  },
+  "pt-de-du-and-sie-turn-2": {
+    conversation: [
+      { speaker: "partner", text: "Guten Tag! Was möchten Sie wissen?" },
+      { speaker: "learner", text: "Wie heißen Sie?" },
+      { speaker: "partner", text: "Ich heiße Weber. Haben Sie noch eine Frage?" },
+    ],
+    cue: "Pergunte de onde ela vem com uma frase completa e tratamento formal.",
+    exampleReply: "Woher kommen Sie?",
+    learnerLanguage: "pt",
+    partner: "Sua vizinha",
+    targetLanguage: "de",
   },
   "pt-en-a2-renting-turn-1": {
     conversation: [{ speaker: "partner", text: "Hi! What would you like to know?" }],
@@ -648,6 +702,14 @@ const TURNS = {
     partner: "Com um atendente do departamento de água",
     targetLanguage: "en",
   },
+  "pt-fr-same-to-you-turn-1": {
+    conversation: [{ speaker: "partner", text: "Bon voyage !" }],
+    cue: "Agradeça e deseje o mesmo.",
+    exampleReply: "Merci, à vous aussi",
+    learnerLanguage: "pt",
+    partner: "Colega de viagem",
+    targetLanguage: "fr",
+  },
   "pt-it-a2-past-weather-turn-2": {
     conversation: [
       { speaker: "partner", text: "Com'era il tempo ieri?" },
@@ -658,6 +720,23 @@ const TURNS = {
     exampleReply: "Faceva freddo",
     learnerLanguage: "pt",
     partner: "Você conversa com uma pessoa sobre o tempo na Itália.",
+    targetLanguage: "it",
+  },
+  "pt-it-film-me-too-turn-3": {
+    conversation: [
+      { speaker: "partner", text: "Che cosa ne pensa della recitazione?" },
+      { speaker: "learner", text: "La recitazione è convincente" },
+      { speaker: "partner", text: "Anche secondo me. E che cosa ne pensa della fotografia?" },
+      { speaker: "learner", text: "Mi piace perché valorizza le scene" },
+      {
+        speaker: "partner",
+        text: "È vero, dà atmosfera al film. È stato un piacere vederlo con Lei.",
+      },
+    ],
+    cue: "Diga que você sentiu o mesmo e agradeça.",
+    exampleReply: "Anche per me, grazie",
+    learnerLanguage: "pt",
+    partner: "Pessoa com quem você viu o filme",
     targetLanguage: "it",
   },
   "pt-it-past-weather-a-turn-1": {
@@ -841,6 +920,14 @@ const REPLIES: [turn: keyof typeof TURNS, reply: string, isCorrect: boolean][] =
   ["pt-en-on-my-way-b-turn-3", "I'll be soon", false],
   ["en-es-nationality-endings-turn-1", "es canadiense usted", true],
   ["en-es-nationality-endings-turn-1", "usted es", false],
+  ["en-nl-formal-and-informal-turn-3", "Dank u", false],
+  ["pt-de-du-and-sie-turn-2", "woher kommst du", false],
+  ["en-it-shop-help-turn-1", "mi puoi aiutare", false],
+  ["en-it-shop-help-turn-1", "può aiutarmi", true],
+  ["en-zh-polite-you-turn-1", "请再说一遍", false],
+  ["en-zh-polite-you-turn-2", "谢谢", false],
+  ["pt-fr-same-to-you-turn-1", "merci à toi aussi", true],
+  ["pt-it-film-me-too-turn-3", "per me anche grazie", false],
 ];
 
 export const TEST_CASES: TestCase<GradeReplyExpected, GradeReplyInput>[] = REPLIES.map(

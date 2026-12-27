@@ -13,7 +13,7 @@ import com.zoonk.android.R
 @ReadOnlyComposable
 fun courseLevelName(
     value: String,
-    audience: String? = null,
+    audience: String?,
 ): String? {
     return stringResource(
         when (value) {

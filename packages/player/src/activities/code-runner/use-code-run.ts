@@ -7,11 +7,8 @@ import {
   isSandboxLanguage,
 } from "@zoonk/core/library/activities/programs/program-languages";
 import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandbox-contract";
-import {
-  type HelpLimit,
-  timedSlowDown,
-  useLiveLimit,
-} from "@zoonk/learn/_components/help-limit-notice";
+import { type HelpLimit, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import { isSameList } from "@zoonk/utils/same-list";
 import { useRef, useState } from "react";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";

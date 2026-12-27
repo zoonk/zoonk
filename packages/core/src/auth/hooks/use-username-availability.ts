@@ -8,6 +8,9 @@ export type UsernameStatus = "idle" | "checking" | "available" | "taken" | "inva
 
 const DEBOUNCE_MS = 300;
 
+/** The name breaks a rule only the server knows, such as a reserved one. */
+const NAME_REFUSED = 422;
+
 export function useUsernameAvailability(currentUsername?: string | null) {
   const normalizedCurrentUsername = currentUsername ? normalizeUsername(currentUsername) : "";
   const [username, setUsername] = useState(normalizedCurrentUsername);
@@ -59,13 +62,13 @@ export function useUsernameAvailability(currentUsername?: string | null) {
         return;
       }
 
-      if (error) {
+      // A check that got no answer about the name says nothing, and saving checks it again.
+      if (error || (response.error && response.error.status !== NAME_REFUSED)) {
         setAvailability({ status: "idle", username });
         return;
       }
 
-      const available = !response.error && response.data?.available;
-      setAvailability({ status: available ? "available" : "taken", username });
+      setAvailability({ status: response.data?.available ? "available" : "taken", username });
     }, DEBOUNCE_MS);
 
     return () => {

@@ -150,6 +150,7 @@ private struct LinkedMapPage: View {
     .task(id: picture.key(content.picture?.url)) {
       await picture.load(content.picture?.url)
     }
+    .onDisappear { maker.leave() }
   }
 
   private func pictureButton(_ source: MindMapContent.Picture) -> some View {

@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
-import { includesAny } from "@/lib/words";
+import { includesAny, usesAny } from "@/lib/words";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
   type MemoryExtractionParams,
@@ -53,7 +53,7 @@ function checkFacts({
   );
 
   const forbidden = facts.filter(
-    (fact) => fact.intent === "remember" && includesAny(fact.statement, expected.forbidden ?? []),
+    (fact) => fact.intent === "remember" && usesAny(fact.statement, expected.forbidden ?? []),
   );
 
   const tooMany = facts.length > expected.maxFacts;

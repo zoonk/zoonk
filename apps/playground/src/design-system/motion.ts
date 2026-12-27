@@ -43,7 +43,7 @@ export const MOTION_TIERS: readonly MotionTier[] = [
     rules: [
       "A beat with one burst and a whole-body act, still within 1.5s.",
       "Louder as it's rarer: a solid fill or a tint whose color is the reward, never a new color and never two bursts.",
-      "In a duel the Trickster is the screen's subject, so he plays one act per answer and one ending on his screen. He never loops.",
+      "In a duel the Trickster is the screen's subject, so he plays one act per answer until one decides the duel, then one ending on his own screen. He never loops.",
     ],
     summary: "The rare screens: a level, a milestone, a duel's end.",
     title: "A peak",
@@ -241,12 +241,12 @@ export type CelebrationStep = { how: string; moment: string; often: string };
 
 export const CELEBRATION_LADDER: readonly CelebrationStep[] = [
   {
-    how: "Done: its Brain Power counts up as the answers' marks fill, and the buddy plays one act. A result with a page of its own counts its Brain Power the same way.",
+    how: "Done: its Brain Power counts up as the answers' marks fill, and the buddy plays one act. A lesson that moves its stage on fills the stage's bar instead. A result with a page of its own counts its Brain Power the same way.",
     moment: "A task's end: a lesson, a block, a practice, a drill, a call, a test",
     often: "Several a day",
   },
   {
-    how: "Its own screen of the story: the mission's mark lands among the day's. Asked of the buddy in the chat, its check lands there and its part of the track fills.",
+    how: "Its own screen of the story: the mission's mark lands among the day's. Asked of the buddy in the chat, its part of the track fills there.",
     moment: "A mission done",
     often: "Up to three a day",
   },

@@ -4,6 +4,7 @@ import { LoginSocial, LoginWithProvider } from "@/components/login";
 import { authClient } from "@zoonk/auth/client";
 import { AppleBrandIcon, GoogleBrandIcon } from "@zoonk/ui/components/brand-icons";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -17,10 +18,12 @@ export function SocialLogin() {
   const signIn = async (provider: "google" | "apple") => {
     setState(provider);
 
-    const { error } = await authClient.signIn.social({
-      callbackURL: getCallbackHref(readPageRedirectTo()),
-      provider,
-    });
+    // An answer that refuses is returned; a connection that drops is thrown.
+    const { data: answer, error: lost } = await safeAsync(() =>
+      authClient.signIn.social({ callbackURL: getCallbackHref(readPageRedirectTo()), provider }),
+    );
+
+    const error = lost ?? answer.error;
 
     if (error) {
       reportFailure("Social login failed", { error, key: provider });

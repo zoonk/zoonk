@@ -264,8 +264,6 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
             onPress = ::press,
         )
 
-        if (props.preview) return@ActivityCanvas
-
         MoleculeStatus(build, announcement, atomName, Modifier.fillMaxWidth())
         Row(
             Modifier.fillMaxWidth(),
@@ -352,7 +350,8 @@ private fun MoleculeBoard(
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .background(board, RoundedCornerShape(ZoonkRadius.xl))
+            .clip(RoundedCornerShape(ZoonkRadius.xl))
+            .background(board)
             .drawBehind { dotGrid(dots) },
         contentAlignment = Alignment.TopCenter,
     ) {

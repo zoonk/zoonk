@@ -39,8 +39,7 @@ func progressLearningTime(_ totalSeconds: Int, locale: Locale = .appLanguage) ->
 /// Mirrors main's `formatMetricPercent`; `value` is on the API's 0–100 scale.
 func metricPercent(_ value: Double) -> String {
   (value / 100).formatted(
-    .percent.precision(.fractionLength(0...1)).rounded(rule: .toNearestOrAwayFromZero).locale(
-      .appLanguage))
+    .share(digits: 1))
 }
 
 /// Mirrors main's `formatProgressShare`: whole percents, but begun never reads "0%" and nearly
@@ -49,8 +48,7 @@ func goalProgressPercent(_ share: Double) -> String {
   let whole = 0.01
   let format = { (value: Double) in
     value.formatted(
-      .percent.precision(.fractionLength(0)).rounded(rule: .toNearestOrAwayFromZero).locale(
-        .appLanguage))
+      .share())
   }
 
   if share > 0, share < whole / 2 {
@@ -66,8 +64,7 @@ func goalProgressPercent(_ share: Double) -> String {
 
 func wholePercent(_ value: Double) -> String {
   (value / 100).formatted(
-    .percent.precision(.fractionLength(0)).rounded(rule: .toNearestOrAwayFromZero).locale(
-      .appLanguage))
+    .share())
 }
 
 extension ProgressBelt {

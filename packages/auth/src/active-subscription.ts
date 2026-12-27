@@ -2,6 +2,9 @@ import { type Filter } from "@zoonk/db";
 
 export const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "trialing"];
 
+/** A renewal Stripe couldn't charge has no Plus left, but Stripe keeps trying to collect it. */
+export const UNPAID_STATUSES = ["past_due", "unpaid"];
+
 export function getActiveSubscriptionFilter(now: Date) {
   return {
     OR: [
@@ -20,6 +23,13 @@ export function getActiveSubscriptionFilter(now: Date) {
     ],
     status: { in: ACTIVE_SUBSCRIPTION_STATUSES },
   } satisfies Filter<"subscriptions">;
+}
+
+export function getUnpaidQuery(userId: string) {
+  return {
+    orderBy: { id: "desc" as const },
+    where: { referenceId: userId, status: { in: UNPAID_STATUSES } },
+  };
 }
 
 /** Permission callers must supply a fresh clock and client. */

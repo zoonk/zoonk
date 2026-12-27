@@ -3,7 +3,10 @@ import SwiftUI
 extension AppRoute {
   @MainActor
   var destination: some View {
-    ShellGate(requirement: requirement, title: gateTitle, description: gateDescription) {
+    ShellGate(
+      requirement: requirement, title: gateTitle, description: gateDescription,
+      isTask: presentation == .task
+    ) {
       screen
     }
     .failureScreen(failureScreen)
@@ -27,6 +30,8 @@ extension AppRoute {
       AppTab.lessons.title
     case .speaking:
       AppTab.speaking.title
+    case .ownMindMap:
+      AppTab.mindMaps.title
     case .collection:
       CollectionCopy.title
     default:

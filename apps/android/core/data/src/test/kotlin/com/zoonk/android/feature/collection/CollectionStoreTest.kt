@@ -31,7 +31,7 @@ class CollectionStoreTest {
     private fun TestScope.store(setGlasses: suspend (Buddy.Glasses) -> Boolean): CollectionStore {
         val main = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
-        return CollectionStore(api, AppCache(session, main), session, setGlasses)
+        return CollectionStore(api, AppCache(session, main), setGlasses)
     }
 
     @Test
@@ -83,7 +83,7 @@ class CollectionStoreTest {
         }
 
     @Test
-    fun earlierWinsJoinTheListUnlessItWasReadAgainMeanwhile() =
+    fun earlierWinsJoinTheListEvenWhenItWasReadAgainMeanwhile() =
         runTest {
             val store = store { true }
             store.wins.load()
@@ -114,7 +114,7 @@ class CollectionStoreTest {
 
             assertTrue(more.await())
             assertEquals(
-                listOf(NEWEST),
+                listOf(NEWEST, OLDER),
                 store.wins.state.value.value
                     ?.wins
                     ?.map { it.id.toString() },

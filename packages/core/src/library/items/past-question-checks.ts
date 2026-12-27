@@ -194,6 +194,14 @@ function findQuoteProblems({
   });
 }
 
+/** Digits inside a year or another question's number, or a day's ("2º dia"), don't name question 2. */
+function namesQuestion({ citation, number }: { citation: string; number: string }): boolean {
+  return (
+    number.length > 0 &&
+    new RegExp(String.raw`(?<!\d)0*${RegExp.escape(number)}(?![\dºª°])`, "u").test(citation)
+  );
+}
+
 /** The import and its eval run this one gate: repair what code can, then check the rest. */
 export function checkPastQuestion({
   paperText,
@@ -212,8 +220,12 @@ export function checkPastQuestion({
   const { format, language, optionCount, skillCount } = target;
   const item = repairItem({ item: written.item, language, optionCount });
   const question = { ...written, item };
-  const number = question.number.trim();
-  const citesNumber = number.length > 0 && question.citation.includes(number);
+
+  const citesNumber = namesQuestion({
+    citation: question.citation,
+    number: question.number.trim(),
+  });
+
   const hasSkill = question.skill >= 1 && question.skill <= skillCount;
   const asksForPicture = "image" in item && item.image !== null;
 

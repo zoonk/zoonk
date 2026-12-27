@@ -18,7 +18,6 @@ import com.zoonk.api.models.ChangeChapterLessons
 import com.zoonk.api.models.PathChapterLesson
 import com.zoonk.api.models.PathGoalChapter
 import com.zoonk.api.models.StudyBlock
-import kotlinx.datetime.TimeZone
 import java.util.UUID
 
 data class ChapterKey(
@@ -88,7 +87,7 @@ sealed interface PracticeOutcome {
 class GoalContentStore(
     private val api: GoalContentApi,
     private val cache: AppCache,
-    private val timeZone: () -> TimeZone = TimeZone::currentSystemDefault,
+    private val timeZone: () -> String,
 ) {
     // Subscribing opens the lessons a free exam plan held for Plus.
     val chapter: KeyedResources<ChapterKey, PathGoalChapter> =
@@ -133,7 +132,7 @@ class GoalContentStore(
         when (
             val result =
                 cache.request(invalidating = setOf(DataDomain.UserProgress), explained = { it.code == NOTHING_TO_PRACTICE }) { session ->
-                    api.practiceArea(session, key.goalId, AreaPracticeInput(areaId = key.chapterId.toString(), timeZone = timeZone().id))
+                    api.practiceArea(session, key.goalId, AreaPracticeInput(areaId = key.chapterId.toString(), timeZone = timeZone()))
                 }
         ) {
             is MutationResult.Done -> {

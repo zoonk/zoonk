@@ -3,8 +3,8 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { checkWordPronunciation } from "../language/check-word-pronunciation";
+import { type LookAlike } from "./clip-voicing-plan";
 import { type ClipReading } from "./judge-clip";
-import { type LookAlike } from "./plan-clip-voicing";
 
 /** Flash Lite checks a clip in 1.5 s p95; one MiMo check took 186 s in its eval (8 Nov 2026). */
 const PRONUNCIATION_CHECK_TIMEOUT_MS = 15_000;

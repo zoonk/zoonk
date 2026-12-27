@@ -198,6 +198,8 @@ struct ExamList: View {
 
     if exam.takesResult {
       ExamResultSection(exam: exam, form: $result, saving: resultSave)
+        // Read again, the exam says what's saved, also when it was corrected elsewhere.
+        .onChange(of: exam.result) { result.saved = nil }
     }
   }
 
@@ -489,24 +491,76 @@ private struct ExamResultSection: View {
     exam.scoring.scale?.rawValue ?? (exam.scoring.method == .irt ? "irt" : "points")
   }
 
-  private var parsedScore: Double? {
-    Double(form.score.replacingOccurrences(of: ",", with: "."))
+  /// What's saved, on the scale this form asks for: a score on another can't be said here.
+  private var scored: ExamView.Result? {
+    exam.result.flatMap { $0.scale == scale ? $0 : nil }
+  }
+
+  private var score: Binding<String> {
+    Binding {
+      form.score ?? Self.text(scored?.score)
+    } set: {
+      form.score = $0
+    }
+  }
+
+  private var maxScore: Binding<String> {
+    Binding {
+      form.maxScore ?? Self.text(scored?.maxScore)
+    } set: {
+      form.maxScore = $0
+    }
+  }
+
+  private var passed: Binding<ExamResultForm.Passed> {
+    Binding {
+      form.passed ?? ExamResultForm.Passed(exam.result?.passed)
+    } set: {
+      form.passed = $0
+    }
+  }
+
+  private static func text(_ saved: Double?) -> String {
+    saved.map {
+      ActivityNumberFormat.format($0, digits: 2, grouping: false, locale: .appLanguage)
+    } ?? ""
+  }
+
+  private static func number(_ text: String) -> Double? {
+    parseLocalizedNumber(text, locale: .appLanguage)
+  }
+
+  private var parsedScore: Double? { Self.number(score.wrappedValue) }
+
+  /// An untouched score goes out as it was saved, on whatever scale: a save replaces the whole
+  /// result.
+  private var kept: ExamView.Result? {
+    form.score == nil && form.maxScore == nil ? exam.result : nil
+  }
+
+  private var canSave: Bool {
+    let unreadable = [score.wrappedValue, maxScore.wrappedValue].contains {
+      !$0.isEmpty && Self.number($0) == nil
+    }
+
+    let changed =
+      score.wrappedValue != Self.text(scored?.score)
+      || maxScore.wrappedValue != Self.text(scored?.maxScore)
+      || passed.wrappedValue != ExamResultForm.Passed(exam.result?.passed)
+
+    return changed && !unreadable
+      && (parsedScore != nil || kept?.score != nil || passed.wrappedValue != .unknown)
   }
 
   private var savedLine: String? {
-    guard form.saved || exam.result != nil else {
+    guard saving.outcome != false, form.saved != nil || exam.result != nil else {
       return nil
     }
 
-    if let value = exam.result?.score, !form.saved || parsedScore == nil {
+    // What was just sent, until the page's own result is read again.
+    if let score = form.saved.map(\.score) ?? exam.result?.score {
       return String(
-        localized: "Result saved: \(MockLabels.number(value)). Thank you for telling us.",
-        table: "Exam", comment: "A reported result")
-    }
-
-    if form.saved, let parsedScore {
-      return String(
-        localized: "Result saved: \(MockLabels.number(parsedScore)). Thank you for telling us.",
+        localized: "Result saved: \(MockLabels.number(score)). Thank you for telling us.",
         table: "Exam", comment: "A reported result")
     }
 
@@ -525,7 +579,7 @@ private struct ExamResultSection: View {
         }
       }
 
-      LabeledTextField(text: $form.score, prompt: scoreLabel) {
+      LabeledTextField(text: score, prompt: scoreLabel) {
         scoreLabel
       }
       .keyboardType(.decimalPad)
@@ -545,12 +599,12 @@ private struct ExamResultSection: View {
 
       if scale == "points" {
         let outOf = Text("out of", tableName: "Exam", comment: "The score's maximum")
-        LabeledTextField(text: $form.maxScore, prompt: outOf) { outOf }
+        LabeledTextField(text: maxScore, prompt: outOf) { outOf }
           .keyboardType(.decimalPad)
           .focused($focusedField, equals: .maxScore)
       }
 
-      Picker(selection: $form.passed) {
+      Picker(selection: passed) {
         Text("Yes", tableName: "Exam", comment: "[pass-option] Passed").tag(
           ExamResultForm.Passed.yes)
         Text("No", tableName: "Exam", comment: "[pass-option] Didn't pass").tag(
@@ -573,7 +627,7 @@ private struct ExamResultSection: View {
         Text("Save my result", tableName: "Exam", comment: "Saves the official result")
       }
       .buttonStyle(.outline)
-      .disabled(!saving.isRunning && parsedScore == nil && form.passed == .unknown)
+      .disabled(!saving.isRunning && !canSave)
     } header: {
       SectionTitle(
         Text("How did it go?", tableName: "Exam", comment: "Asks for the official result"))
@@ -601,11 +655,11 @@ private struct ExamResultSection: View {
 
   private func save() {
     let input = ExamResultInput(
-      maxScore: scale == "points"
-        ? Double(form.maxScore.replacingOccurrences(of: ",", with: ".")) : nil,
-      passed: form.passed == .unknown ? nil : form.passed == .yes,
-      scale: parsedScore == nil ? nil : scale,
-      score: parsedScore)
+      maxScore: kept.map(\.maxScore)
+        ?? (scale == "points" ? Self.number(maxScore.wrappedValue) : nil),
+      passed: passed.wrappedValue == .unknown ? nil : passed.wrappedValue == .yes,
+      scale: kept.map(\.scale) ?? (parsedScore == nil ? nil : scale),
+      score: kept.map(\.score) ?? parsedScore)
 
     saving.run { [store, goalId = exam.goalId] in
       switch await store.reportResult(goalId: goalId, input) {
@@ -618,7 +672,7 @@ private struct ExamResultSection: View {
         return
       }
 
-      form.saved = true
+      form.saved = input
       if let savedLine {
         announcePolitely(savedLine)
       }
@@ -631,13 +685,19 @@ private struct ExamResultForm {
     case yes
     case no
     case unknown
+
+    init(_ passed: Bool?) {
+      self = passed.map { $0 ? .yes : .no } ?? .unknown
+    }
   }
 
-  var score = ""
-  var maxScore = ""
-  var passed = Passed.unknown
-  /// Describes the data, so it stays on the next visit.
-  var saved = false
+  /// What the learner changed; nil shows what's saved.
+  var score: String?
+  var maxScore: String?
+  var passed: Passed?
+  /// The result last saved, never what's being typed. It describes the data, so it stays on the
+  /// next visit.
+  var saved: ExamResultInput?
 }
 
 private struct ExamMocksSection: View {
@@ -944,7 +1004,7 @@ private struct ExamMapSubjectRow: View {
         comment: "[assessment-count] The number of questions in an exam or a mock exam.")
     } else if let share = subject.share, share > 0 {
       Text(
-        "\(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) of the exam",
+        "\(share.formatted(.share())) of the exam",
         tableName: "Exam", comment: "A subject's weight")
     }
   }
@@ -1132,7 +1192,7 @@ private struct ExamScoringSheet: View {
         wrongAnswerCost(penalty),
         String(
           localized:
-            "Answer only when you’re more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
+            "Answer only when you’re more than \(breakEven.formatted(.share())) sure.",
           table: "Exam", comment: "When answering pays")
       )
     case .irt:
@@ -1194,6 +1254,6 @@ func wrongAnswerCost(_ penalty: Double) -> String {
       localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
     : String(
       localized:
-        "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))) of a right one",
+        "A wrong answer costs \(penalty.formatted(.share(digits: 2))) of a right one",
       table: "Exam", comment: "Net scoring with a partial penalty")
 }

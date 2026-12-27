@@ -47,7 +47,7 @@ class SavedLessonsStoreTest {
     private fun TestScope.stores(): Pair<SavedLessonsStore, CompletedLessonsStore> {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
-        val completed = CompletedLessonsStore({ _, _, _, _ -> completed() }, cache, session)
+        val completed = CompletedLessonsStore({ _, _, _, _ -> completed() }, cache)
         return SavedLessonsStore(api, cache, completed) to completed
     }
 

@@ -230,6 +230,26 @@ export function parseLocalizedNumber({
   return readLocalizedNumber({ locale, text })?.value ?? null;
 }
 
+const GROUPED_NUMBERS =
+  /(?<![\d.,])[1-9]\d{0,2}(?:(?<mark>[., \u00A0\u202F])\d{3})(?:\k<mark>\d{3})*(?:(?!\k<mark>)[.,]\d+)?(?![.,]?\d)/gu;
+
+const GROUP_MARKS = /[^\d]/gu;
+
+/**
+ * Takes the thousands marks out of every number in a text: "de 200 a 1.600,5" reads "de 200 a
+ * 1600,5". A lone comma or point before three digits is one only when it's `mark`, since "1,600" can
+ * also be a decimal; a space, a second group or another decimal mark leaves no doubt.
+ */
+export function joinDigitGroups({ mark, text }: { mark: string; text: string }): string {
+  return text.replaceAll(GROUPED_NUMBERS, (written) => {
+    const marks = written.match(GROUP_MARKS) ?? [];
+    const [group = ""] = marks;
+    const isGrouped = group === mark || marks.length > 1 || !/[.,]/u.test(group);
+
+    return isGrouped ? written.replaceAll(group, "") : written;
+  });
+}
+
 const MAX_WRITTEN_FRACTION_DIGITS = 3;
 
 /** The decimals a value was written with, up to three, so a value just past a range's limit never rounds onto it. */

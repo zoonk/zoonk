@@ -64,7 +64,7 @@ export async function saveJobsPage({
     foundRow(
       await tx
         .update(tables.brandSites)
-        .set({ jobsHash: null, jobsReadAt: null, jobsUrl })
+        .set({ jobsHash: null, jobsReadAt: null, jobsSavedAt: new Date(), jobsUrl })
         .where(eq(tables.brandSites.organizationId, id))
         .returning({ id: tables.brandSites.id }),
     );

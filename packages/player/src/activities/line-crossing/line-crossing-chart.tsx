@@ -187,7 +187,6 @@ function LineCrossingPlot({
   axis,
   handleText,
   isChecked,
-  isStill,
   lines,
   offsets,
   onMove,
@@ -199,8 +198,6 @@ function LineCrossingPlot({
   axis: ShiftAxis;
   handleText: (line: ChartLine) => { label: string; valueText: string };
   isChecked: boolean;
-  /** Drawn to look at, without the handles that move the lines. */
-  isStill: boolean;
   lines: readonly [ChartLine, ChartLine];
   offsets: LineOffsets;
   onMove: (id: string, offset: number) => void;
@@ -220,7 +217,6 @@ function LineCrossingPlot({
     real,
   });
 
-  const handles = isStill ? [] : slides;
   const offsetOf = (line: ChartLine) => offsets[line.id] ?? 0;
   const shown = lines.map((line) => movedLine(line, offsetOf(line), axis));
   const moved = lines.filter((line) => offsetOf(line) !== 0);
@@ -270,12 +266,12 @@ function LineCrossingPlot({
         domain={domain}
         lines={lines}
         offsets={offsets}
-        slides={handles}
+        slides={slides}
       />
 
       <CrossingGuide point={after} />
 
-      {handles.map(({ line, slide }, index) => (
+      {slides.map(({ line, slide }, index) => (
         <LineHandle
           axis={axis}
           className={LINE_TEXT_CLASSES[index] ?? ""}

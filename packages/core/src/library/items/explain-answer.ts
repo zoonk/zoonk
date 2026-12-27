@@ -1,6 +1,6 @@
 import "server-only";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
-import { matchTypedAnswer, normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { matchTypedAnswer, toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { runMetered } from "../../entitlements/run-metered";
 import { toLearnerScope } from "../../learner/_utils/learner-scope";
@@ -36,7 +36,7 @@ export async function explainAnswer({
     return { status: "unauthorized" };
   }
 
-  if (!normalizeTypedAnswer(answer) || answer.length > MAX_EXPLAINED_ANSWER_LENGTH) {
+  if (!toTypedAnswerKey(answer) || answer.length > MAX_EXPLAINED_ANSWER_LENGTH) {
     return { status: "invalid" };
   }
 
@@ -49,7 +49,13 @@ export async function explainAnswer({
 
   const { language } = context;
 
-  if (matchTypedAnswer({ acceptedAnswers: context.acceptedAnswers, answer }).kind === "exact") {
+  const match = matchTypedAnswer({
+    acceptedAnswers: context.acceptedAnswers,
+    answer,
+    language: context.targetLanguage ?? language,
+  });
+
+  if (match.kind === "exact") {
     return { status: "correct" };
   }
 

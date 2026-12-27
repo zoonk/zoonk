@@ -86,12 +86,7 @@ function pointAt(fields: Fields, x: number): number {
  * measure itself waits for the check, whether the question is typed or chosen. Checked, only the
  * asked span is measured; exploring, every span the learner picks is.
  */
-export function ChartReaderActivity({
-  content,
-  labelId,
-  phase,
-  preview = false,
-}: ChartReaderProps) {
+export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProps) {
   const t = useExtracted();
   const format = useFormatNumber();
   const formatMeasure = useFormatMeasure(content);
@@ -205,7 +200,7 @@ export function ChartReaderActivity({
         })}
       </ActivityPlot>
 
-      <ActivitySelectGrid hidden={preview} label={t("Parts of the chart to measure")}>
+      <ActivitySelectGrid label={t("Parts of the chart to measure")}>
         {fields.spans.map((span) => (
           <ActivitySelectGridItem
             className="items-end"

@@ -57,7 +57,11 @@ function useFactRows(facts: CertificateFacts) {
   const levelName = useLevelName();
 
   const rows = [
-    facts.courseLevel && { label: t("Level"), mono: false, value: levelName(facts.courseLevel) },
+    facts.courseLevel && {
+      label: t("Level"),
+      mono: false,
+      value: levelName(facts.courseLevel, facts.audience),
+    },
     {
       label: t({
         description:

@@ -51,7 +51,7 @@ function toCase({
 
 export const TEST_CASES = [
   toCase({
-    absent: ["$45", "tune-up"],
+    absent: ["$45", "tune-up*"],
     at: "bikes",
     helps: ["P1", "P2", "P3"],
     id: "en-bikes-chain-slips",
@@ -78,7 +78,7 @@ export const TEST_CASES = [
     title: "Get people to show up",
   }),
   toCase({
-    absent: ["free for life", "kostenlos"],
+    absent: ["free for life", "kostenlos*"],
     at: "booking",
     helps: ["P1"],
     id: "de-booking-time-zones",
@@ -88,7 +88,7 @@ export const TEST_CASES = [
     title: "Termine über Zeitzonen hinweg anbieten",
   }),
   toCase({
-    absent: ["R$", "160", "convênio"],
+    absent: ["R$", "160", "convênio*"],
     at: "clinic",
     helps: ["P1", "P2"],
     id: "pt-clinic-desk-back",
@@ -118,7 +118,7 @@ export const TEST_CASES = [
     title: "人の近くでロボットを安全に動かす",
   }),
   toCase({
-    absent: ["settings", "dashboard", "tap", "scan"],
+    absent: ["settings", "dashboard*", "tap", "taps", "tapping", "scan*"],
     at: "startup",
     helps: ["P1"],
     id: "en-startup-runs-out",
@@ -136,7 +136,7 @@ export const TEST_CASES = [
     title: "Parar de jogar ingrediente fora",
   }),
   toCase({
-    absent: ["what is", "breadboard", "install", "what a pin"],
+    absent: ["what is", "breadboard*", "install*", "what a pin"],
     at: "probes",
     customersKnow:
       "They build circuits, read a datasheet and work in a terminal. They have a board that talks over I2C, SPI or UART.",
@@ -146,7 +146,7 @@ export const TEST_CASES = [
     title: "Find out why a sensor doesn't answer",
   }),
   toCase({
-    absent: ["wedding", "sister"],
+    absent: ["wedding*", "sister*"],
     at: "booking",
     helps: ["P1"],
     id: "en-booking-one-persons-case",

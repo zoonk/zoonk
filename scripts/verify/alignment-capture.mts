@@ -91,8 +91,6 @@ export type CaptureElement = {
   coversRows?: string[];
   /** Column sides a ghost control hangs over; its content ink must meet those edges. */
   hangEdges?: ("end" | "start")[];
-  /** An action's: one of the answers to the question on the screen, which are one action together. */
-  isAnswer?: boolean;
   /** An action's destination, when it is a link: the same words to the same place are one action. */
   target?: string;
   /**

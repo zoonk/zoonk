@@ -1,8 +1,8 @@
 import { zoonkGateway } from "@zoonk/ai/gateway";
 import { toLocalGatewayHeaders } from "@zoonk/ai/local-spend/local-gateway";
+import { getGeminiLiveVoice } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
-import { getGeminiLiveVoice } from "./gemini-live-call";
 import {
   CHUNK_MS,
   type LiveCall,

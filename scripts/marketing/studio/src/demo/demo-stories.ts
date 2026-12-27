@@ -57,7 +57,12 @@ export type DemoStory =
   | { kind: "certificate"; facts: CertificateFacts }
   | { kind: "criterion"; card: DemoCriterionCard }
   | { kind: "duel"; duel: DemoDuelStory }
-  | { kind: "lesson"; answered: boolean; lesson: DemoLessonStory; tutor: DemoLessonTutor }
+  | {
+      kind: "lesson";
+      answered: boolean | "selected";
+      lesson: DemoLessonStory;
+      tutor: DemoLessonTutor;
+    }
   | { kind: "level"; level: DemoLevelStory }
   | { kind: "mockReview"; review: DemoReviewStory }
   | { aboutYou: DemoAboutYou; kind: "memory" }
@@ -81,7 +86,7 @@ async function getMaterialPlanStory(): Promise<DemoStory> {
 
 async function lessonStory(
   lesson: DemoLessonStory,
-  { answered = false }: { answered?: boolean } = {},
+  { answered = false }: { answered?: boolean | "selected" } = {},
 ): Promise<DemoStory> {
   return { answered, kind: "lesson", lesson, tutor: await getLessonTutor(lesson.tutor) };
 }
@@ -129,8 +134,8 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-guitar": async () => lessonStory(await getGuitarLesson()),
   "lesson-guitar-hold": async () => lessonStory(await getGuitarHoldLesson()),
   "lesson-light": async () => lessonStory(await getLightLesson()),
-  "lesson-map": async () => lessonStory(await getMapLesson()),
-  "lesson-rods": async () => lessonStory(await getRodsLesson()),
+  "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
+  "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
   "lesson-sketch": async () => lessonStory(await getSketchLesson()),
   "lesson-speech": async () => lessonStory(await getSpeechLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),

@@ -12,9 +12,10 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./grade-essay.prompt.md";
 
 /**
- * The learner waits on the grade, so a fallback must be quick too: in the `grade-essay` eval, Muse
- * Ember at high made every pass or fail call right at 10 s p50, as Gemini 3.8 Flash did at low (25
- * Nov 2026). Ember stays on 1.0, since 1.1 scored further from examiners' marks (9 Dec 2026).
+ * The learner waits on the grade, so a fallback must be quick too: on the 16 `grade-essay` cases
+ * where the grade decides a pass, Muse Ember at high was right in all 51 runs at 10 s p50, and
+ * Gemini 3.8 Flash at low in 17 of 18 (25 Nov 2026). Ember stays on 1.0, since 1.1 scored further
+ * from examiners' marks (9 Dec 2026).
  */
 const defaultModel = "meta/muse-ember";
 const defaultReasoning: Reasoning = "high";

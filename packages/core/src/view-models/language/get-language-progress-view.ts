@@ -1,5 +1,5 @@
 import "server-only";
-import { getAllowance } from "../../entitlements/get-allowance";
+import { readOwnExamPrep } from "../../entitlements/_utils/own-exam-prep";
 import { getSpeakingMockExam } from "../../exams/language-exam";
 import { readGoalDetails } from "../../language/_utils/language-goal";
 import { areLiveCallsAvailable } from "../../language/conversations/_utils/live-call-providers";
@@ -53,16 +53,16 @@ export async function getLanguageProgressView(
   const details = readGoalDetails(goal);
   const target = getTargetLevel(details);
 
-  const [level, levels, doneIds, allowance] = await Promise.all([
+  const [level, levels, doneIds, examPrep] = await Promise.all([
     readPlanLevel({ goalId: goal.id, target, userId }),
     loadLanguageSkillLevels({ details, language: goal.targetLanguage, userId }),
     loadDoneUnitIds({ units, userId }),
-    getAllowance(),
+    readOwnExamPrep(),
   ]);
 
   // An exam's speaking tasks come with Plus, like its mocks: free learners see them locked.
   const speaking = await loadSpeakingPaper({
-    access: allowance?.examPrep.includesMockExams ? "open" : "plusRequired",
+    access: examPrep?.includesMockExams ? "open" : "plusRequired",
     goal,
   });
 

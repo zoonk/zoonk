@@ -3,7 +3,6 @@ import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finis
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
 import {
   type PlayableLibraryLessonResult,
-  getLibraryLessonOutline,
   getPlayableLibraryLesson,
 } from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
@@ -29,10 +28,8 @@ import {
   readLessonOrigin,
 } from "../lib/lessons/lesson-origin";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
-import { readLessonWritingRequest } from "../lib/lessons/lesson-writing-href";
-import { type LessonRequest } from "../lib/lessons/use-lesson-writing";
 import { readLessonOpening } from "../lib/session/lesson-opening";
-import { readStopSkip } from "../lib/session/read-stop-skip";
+import { readLessonSkip } from "../lib/session/read-stop-skip";
 import {
   LazyGuestLessonPlayer,
   LazyLessonGuestGate,
@@ -52,14 +49,14 @@ type Props = RouteProps<"lessonId">;
 
 export async function getLearnLessonMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params;
-  const lesson = await getLibraryLessonOutline({ lessonId });
+  const result = await getPlayableLibraryLesson({ lessonId });
 
-  if (!lesson) {
+  if (!result) {
     return getNotFoundMetadata();
   }
 
   // The player is the app, not a page to find: the public lesson page is the one search indexes.
-  return { robots: { follow: false, index: false }, title: lesson.title };
+  return { robots: { follow: false, index: false }, title: result.lesson.title };
 }
 
 function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
@@ -80,14 +77,12 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
 function LessonWithoutScreens({
   goalId,
   inSession,
-  initialRequest,
   origin,
   result,
   waiting,
 }: {
   goalId: string | null;
   inSession: boolean;
-  initialRequest: LessonRequest;
   origin: LessonOrigin | null;
   result: Exclude<PlayableLibraryLessonResult, { status: "ready" }>;
   waiting: Awaited<ReturnType<typeof loadWaiting>>;
@@ -100,7 +95,6 @@ function LessonWithoutScreens({
     <LessonWaitingView
       goalId={goalId}
       inSession={inSession}
-      initialRequest={initialRequest}
       lesson={result.lesson}
       origin={origin?.path ?? null}
       readyLessons={waiting.readyLessons}
@@ -140,9 +134,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
 
   const { firstAnswer, inSession, opening, openedFrom, studySessionId } = readPlayerQuery(query);
 
-  const skipRead = inSession
-    ? readStopSkip((stop) => stop.lessonId === lessonId)
-    : Promise.resolve(null);
+  const skipRead = inSession ? readLessonSkip(lessonId) : Promise.resolve(null);
 
   const lessonRead = getPlayableLibraryLesson({ lessonId });
   const sessionRead = getLearnerSession();
@@ -214,7 +206,6 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
         <LessonWithoutScreens
           goalId={goalId}
           inSession={inSession}
-          initialRequest={readLessonWritingRequest(query)}
           origin={origin}
           result={result}
           waiting={waiting}

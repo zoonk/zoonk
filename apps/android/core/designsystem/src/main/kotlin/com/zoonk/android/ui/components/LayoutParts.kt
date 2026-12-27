@@ -94,6 +94,11 @@ val LayoutPageMarginKey = SemanticsPropertyKey<Dp>("ZoonkLayoutPageMargin") { pa
 
 fun Modifier.layoutPageMargin(margin: Dp): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutPageMarginKey] = margin } else this
 
+/** A centered stage, whose lines center when they wrap. */
+val LayoutStageKey = SemanticsPropertyKey<Unit>("ZoonkLayoutStage") { parent, _ -> parent }
+
+fun Modifier.layoutStage(): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutStageKey] = Unit } else this
+
 /** The app's frame (its navigation around the routes), so a capture says whether it drew the screen as the app shows it. */
 val LayoutAppFrameKey = SemanticsPropertyKey<Unit>("ZoonkLayoutAppFrame")
 

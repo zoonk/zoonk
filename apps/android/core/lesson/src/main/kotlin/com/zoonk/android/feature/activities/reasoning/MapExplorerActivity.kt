@@ -123,16 +123,20 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val map = drawing?.value
 
     LaunchedEffect(maps, id) { if (drawing == LoadState.Idle) maps?.prepare(listOf(id)) }
-    fields.target?.let {
-        val scope = rememberCoroutineScope()
-        when {
-            map != null -> RegionPractice(props, id, it, map)
-            drawing == LoadState.Idle || drawing == LoadState.Loading -> CircularProgressIndicator()
-            else -> LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
+    val scope = rememberCoroutineScope()
+    if (map == null) {
+        if (drawing == LoadState.Idle || drawing == LoadState.Loading) {
+            CircularProgressIndicator()
+        } else {
+            LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
         }
         return
     }
-    if (map == null || baseMap == null) {
+    fields.target?.let {
+        RegionPractice(props, id, it, map)
+        return
+    }
+    if (baseMap == null) {
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),
@@ -165,15 +169,14 @@ private fun MapExplorerActivity(props: ActivityProps) {
             Text(
                 name,
                 Modifier.padding(end = 12.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
             )
-            if (!props.preview) {
-                Text(
-                    stringResource(R.string.activities_reasoning_map_clues, visited.size, places.size),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                )
-            }
+            Text(
+                stringResource(R.string.activities_reasoning_map_clues, visited.size, places.size),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+            )
         }
         MapView(
             map,
@@ -185,7 +188,6 @@ private fun MapExplorerActivity(props: ActivityProps) {
             references,
             question,
             enabled = !props.isLocked,
-            maxHeight = if (props.preview) MAX_ASKED_HEIGHT else MAX_MAP_HEIGHT,
             onSelect = ::select,
         )
         if (map.drawing.legend.isNotEmpty() || note != null) {
@@ -226,7 +228,6 @@ internal fun layoutPins(
     spots: List<ProjectedPlace>,
     places: List<Place>,
     width: Double,
-    maxHeight: Double = MAX_MAP_HEIGHT,
 ): MapLayout {
     val projected =
         places.withIndex().mapNotNull { (index, place) ->
@@ -240,8 +241,8 @@ internal fun layoutPins(
             projected.map {
                 it.second
             },
-            maxAspect = maxHeight / width,
-            minAspect = if (drawing.streets.isEmpty()) null else minOf(MAP_MAX_ASPECT, maxHeight / width),
+            maxAspect = MAX_MAP_HEIGHT / width,
+            minAspect = if (drawing.streets.isEmpty()) null else MAP_MAX_ASPECT,
         )
     val zoom = width / crop.width
     val height = floor(crop.height * zoom + 0.5)
@@ -271,13 +272,12 @@ private fun MapView(
     references: String,
     question: String,
     enabled: Boolean,
-    maxHeight: Double,
     onSelect: (String) -> Unit,
 ) {
     val description = pluralStringResource(R.plurals.activities_reasoning_map_description, places.size, name, places.size)
     BoxWithConstraints(Modifier.bleed(16.dp).fillMaxWidth()) {
         val width = maxWidth.value.toDouble()
-        val layout = remember(map, spots, places, width, maxHeight) { layoutPins(map.drawing, spots, places, width, maxHeight) }
+        val layout = remember(map, spots, places, width) { layoutPins(map.drawing, spots, places, width) }
         Box(
             Modifier
                 .fillMaxWidth()
@@ -500,6 +500,7 @@ private fun baseMapName(id: String): Int? =
         "africa" -> R.string.activities_reasoning_map_africa
         "americas" -> R.string.activities_reasoning_map_americas
         "asia" -> R.string.activities_reasoning_map_asia
+        "brazil-regions" -> R.string.activities_reasoning_map_brazil_regions
         "brazil-states" -> R.string.activities_reasoning_map_brazil_states
         "europe" -> R.string.activities_reasoning_map_europe
         "europe-1914" -> R.string.activities_reasoning_map_europe_1914
@@ -547,9 +548,6 @@ internal fun baseMapLabel(key: String): Int? =
     }
 
 private const val MAX_MAP_HEIGHT = 440.0
-
-/** On a wide screen a question about the map sits under it, with its answers. */
-private const val MAX_ASKED_HEIGHT = 300.0
 private const val PIN_SPACING = 48.0
 private const val RING_ALPHA = 0.3f
 

@@ -13,7 +13,8 @@ import { type ListedLibraryLesson, listLibraryLessons } from "@/data/lessons/lis
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
-import { type LibraryLessonStatus, libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
+import { lessonStateMark } from "@/lib/lesson-state";
+import { type LibraryLessonStatus } from "@/lib/library-lesson-filters";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { TableCell } from "@zoonk/ui/components/table";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
@@ -25,18 +26,6 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Screens", phone: "fact" },
   { align: "right", label: "Updated", phone: "hide" },
 ];
-
-function LessonState({ lesson }: { lesson: ListedLibraryLesson }) {
-  if (lesson.setAsideAt) {
-    return <StateMark state="quarantined">{libraryLessonStatusLabels.setAside}</StateMark>;
-  }
-
-  return (
-    <StateMark state={lesson.contentStatus}>
-      {libraryLessonStatusLabels[lesson.contentStatus]}
-    </StateMark>
-  );
-}
 
 async function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
   const timeZone = await getAdminTimeZone();
@@ -63,7 +52,7 @@ async function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
         </span>
       </TableCell>
       <TableCell>
-        <LessonState lesson={lesson} />
+        <StateMark {...lessonStateMark(lesson)} />
       </TableCell>
       <AdminTableCount count={lesson.totals.steps} one="screen" />
       <TableCell>{formatDate(lesson.updatedAt, { timeZone })}</TableCell>

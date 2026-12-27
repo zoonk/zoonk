@@ -1,6 +1,5 @@
+import { isCalendarDate } from "@zoonk/utils/date";
 import { uniqueBy } from "@zoonk/utils/unique-by";
-
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 type RawExamDate = { date: string; label: string };
 
@@ -24,13 +23,9 @@ export type ExamDateFinding =
 
 const UNKNOWN: ExamDateFinding = { dates: [], source: null, status: "unknown" };
 
-function isRealDate(date: string): boolean {
-  return ISO_DATE_PATTERN.test(date) && !Number.isNaN(Date.parse(date));
-}
-
 function cleanDates({ dates, today }: { dates: RawExamDate[]; today: string }): RawExamDate[] {
   const ahead = dates
-    .filter((day) => isRealDate(day.date) && day.date >= today)
+    .filter((day) => isCalendarDate(day.date) && day.date >= today)
     .map((day) => ({ date: day.date, label: day.label.trim() }))
     .toSorted((a, b) => a.date.localeCompare(b.date));
 

@@ -15,6 +15,7 @@ import com.zoonk.android.feature.player.TodayChoice
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.block.BlockKey
+import com.zoonk.android.feature.practice.block.BlockQuestions
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.session.fixture
@@ -135,6 +136,17 @@ class QuestionBlockViewModelTest {
             session,
             clock,
         )
+    }
+
+    /** Answers the first question and goes on to what follows it. */
+    private fun TestScope.answerFirst(
+        viewModel: QuestionBlockViewModel,
+        read: BlockQuestions,
+    ) {
+        viewModel.submit(read.questions[0], Answer.Choice(0))
+        advanceUntilIdle()
+        viewModel.next(read.questions)
+        advanceUntilIdle()
     }
 
     private suspend fun TestScope.started(viewModel: QuestionBlockViewModel) =
@@ -318,10 +330,7 @@ class QuestionBlockViewModelTest {
             val read = started(viewModel)
 
             assertEquals(listOf(FIRST), read.questions.map { it.itemId })
-            viewModel.submit(read.questions[0], Answer.Choice(0))
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-            advanceUntilIdle()
+            answerFirst(viewModel, read)
 
             assertEquals(1, viewModel.state.value?.index)
             assertEquals(RunPhase.Answering, viewModel.state.value?.phase)
@@ -332,6 +341,28 @@ class QuestionBlockViewModelTest {
                 },
             )
             assertEquals(0, finishes)
+        }
+
+    @Test
+    fun aWrongSayItStaysWrongWhenTheBlockCantFinish() =
+        runTest(dispatcher) {
+            sayIt = sayIt()
+            speak = {
+                ApiJson.decodeFromString(
+                    """{"attemptId":"$BLOCK","disputeId":null,"explanation":null,"isCorrect":false,"practice":null,"score":0,
+                    "transcript":"La cuenta","words":[],"wordsToPractice":[]}""",
+                )
+            }
+            val viewModel = viewModel()
+            val read = started(viewModel)
+            answerFirst(viewModel, read)
+            viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
+
+            viewModel.sayItDone()
+            advanceUntilIdle()
+
+            assertEquals(RunPhase.FinishFailed, viewModel.state.value?.phase)
+            assertEquals(false, viewModel.read.value?.sayItAnswered)
         }
 
     @Test
@@ -370,10 +401,7 @@ class QuestionBlockViewModelTest {
             advanceUntilIdle()
             val viewModel = viewModel(choices = choices)
             val read = started(viewModel)
-            viewModel.submit(read.questions[0], Answer.Choice(0))
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-            advanceUntilIdle()
+            answerFirst(viewModel, read)
             viewModel.gradeSayIt(VoiceRecording(byteArrayOf(1), 1000))
             advanceUntilIdle()
 
@@ -419,10 +447,7 @@ class QuestionBlockViewModelTest {
             advanceUntilIdle()
             val viewModel = viewModel(choices = choices)
             val read = started(viewModel)
-            viewModel.submit(read.questions[0], Answer.Choice(0))
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-            advanceUntilIdle()
+            answerFirst(viewModel, read)
             viewModel.setCantTalk(true)
             advanceUntilIdle()
             val restored = requireNotNull(viewModel.read.value)

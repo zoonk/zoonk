@@ -13,12 +13,10 @@ export async function checkPracticeDraft({
   gate,
   version,
   unchanged,
-  practiceRead,
 }: {
   gate: LessonGate;
   version: WrittenVersion;
   unchanged: GateResult["blocking"] | null;
-  practiceRead: Parameters<typeof runLessonQualityGate>[0]["practiceRead"];
 }) {
   const { spec } = gate.context;
 
@@ -26,7 +24,6 @@ export async function checkPracticeDraft({
     const checked = await runLessonQualityGate({
       ...gate,
       lesson: version.lesson,
-      practiceRead,
       review: "practice",
     });
 

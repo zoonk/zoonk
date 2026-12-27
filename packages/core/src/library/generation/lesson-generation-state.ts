@@ -2,7 +2,7 @@ import "server-only";
 import { type Lesson, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
-import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
+import { endLessonWriting } from "../../entitlements/_utils/release-unplayed-lessons";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
 
@@ -175,7 +175,7 @@ export async function releaseStaleLessonClaims({
         .where(matching.lessons({ id: lessonId, specRunId: staleRunId, specStatus: "running" })),
     ]);
 
-    const tags = content.rowCount && setAside ? await releaseUnplayedLessons(tx, lessonId) : [];
+    const tags = content.rowCount ? await endLessonWriting(tx, lessonId) : [];
     return { released: Boolean(content.rowCount || spec.rowCount), tags };
   });
 

@@ -16,7 +16,7 @@ import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type PlayableLibraryStep } from "../../lesson/lesson-player-types";
 import { LessonStepActions, PracticeActionBar } from "../../lesson/lesson-step-actions";
 import { practiceReady } from "../_utils/practice-controls";
-import { OpenPractice } from "../speak/speak-panes";
+import { HintLadder, OpenPractice } from "../speak/speak-panes";
 import { SketchCanvas } from "./sketch-activity";
 import { SketchPhotoAction } from "./sketch-photo-action";
 
@@ -41,6 +41,7 @@ export function ReopenSketch({
   const [answer, setAnswer] = useState<ActivityAnswer | null>(null);
   const [readings, setReadings] = useState<ActivityReadings>();
   const [retry, setRetry] = useState(false);
+  const [hint, setHint] = useState(0);
   const [view, setView] = useState<"return" | "drawing" | "busy" | "error" | "result">("return");
   const { startAttempt } = useAnswerAttempts();
   const returning = view === "return";
@@ -82,7 +83,7 @@ export function ReopenSketch({
         retryRound: retry ? 0 : undefined,
         runId,
         stepId: step.id,
-        usedHelp: false,
+        usedHelp: hint > 0,
       })
       .catch(() => null);
 
@@ -118,8 +119,16 @@ export function ReopenSketch({
                   expected={null}
                 />
               </div>
-              {result && content.check.kind === "explore" && (
-                <LessonBody>{content.check.explanation}</LessonBody>
+              {result ? (
+                <LessonBody>
+                  {content.check.kind === "explore" ? content.check.explanation : ""}
+                </LessonBody>
+              ) : (
+                <HintLadder
+                  hint={hint}
+                  hints={content.practice?.hints ?? []}
+                  next={() => setHint(hint + 1)}
+                />
               )}
             </>
           )}

@@ -1,4 +1,5 @@
 import "server-only";
+import { replaceEmDashes } from "@zoonk/utils/string";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -46,10 +47,10 @@ const ROLES = {
 
 /** Models wrap a rewritten line in quotes, or join two sentences with a dash, whatever they're told. */
 function repair({ line, rewrite }: { line: string; rewrite: LineRewrite }): LineRewrite {
-  const text = rewrite.text.trim().replaceAll(/\s*—\s*/gu, ", ");
+  const text = rewrite.text.trim();
   const quoted = /^["“](?<inside>[^"“”]+)["”]$/u.exec(text)?.groups?.inside;
   const isQuoted = quoted !== undefined && !/^["“]/u.test(line);
-  const written = isQuoted ? quoted : text;
+  const written = replaceEmDashes(isQuoted ? quoted : text).trim();
 
   return rewrite.fits && written !== ""
     ? { fits: true, text: written }

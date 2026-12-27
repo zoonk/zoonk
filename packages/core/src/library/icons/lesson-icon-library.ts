@@ -14,22 +14,15 @@ import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text
 import { type PrivateTo, getPrivateReaderId } from "../private-to";
 import { toIconFiles } from "./_utils/icon-files";
 
-export type IconRow = { id: string; name: string; status: GenerationStatus };
+export type LibraryIcon = IconCandidate & { status: GenerationStatus };
 
-const iconRowSelect = { columns: { id: true, name: true, status: true } } as const;
-
-type DrawnFiles = {
-  generatedAt: Date;
-  model: string;
-  promptVersion: string;
-  smallUrl: string;
-  url: string;
-};
-
-export function findIconsByName(names: readonly string[]): Promise<IconRow[]> {
+export function findIconsByName(names: readonly string[]): Promise<LibraryIcon[]> {
   return names.length === 0
     ? Promise.resolve([])
-    : db.query.lessonIcons.findMany({ ...iconRowSelect, where: { name: { in: [...names] } } });
+    : db.query.lessonIcons.findMany({
+        columns: { id: true, name: true, status: true, tags: true },
+        where: { name: { in: [...names] } },
+      });
 }
 
 export async function searchIconCandidates(need: IconNeed): Promise<IconCandidate[]> {
@@ -49,7 +42,7 @@ export async function searchIconCandidates(need: IconNeed): Promise<IconCandidat
   });
 
   const icons = await db.query.lessonIcons.findMany({
-    columns: { description: true, id: true, name: true, tags: true },
+    columns: { id: true, name: true, tags: true },
     where: { id: { in: [...ids] } },
   });
 
@@ -83,7 +76,6 @@ export async function claimLessonIcons({
       .insert(tables.lessonIcons)
       .values(
         needs.map((need) => ({
-          description: need.description,
           name: need.name,
           runId,
           status: "running" as const,
@@ -107,13 +99,13 @@ export async function claimLessonIcons({
   });
 }
 
-async function drawFiles({
+export async function drawIcon({
   analytics,
   need,
 }: {
   analytics?: AiGenerationContext;
   need: IconNeed;
-}): Promise<DrawnFiles> {
+}) {
   const { data, provenance } = await generateLessonIconImage({ analytics, need });
   const files = await toIconFiles(data.image.uint8Array);
   const slug = need.name.replaceAll(" ", "-");
@@ -136,6 +128,7 @@ async function drawFiles({
     model: provenance.model,
     promptVersion: provenance.promptVersion,
     smallUrl: small.data,
+    styleVersion: LESSON_ICON_STYLE_VERSION,
     url: large.data,
   };
 }
@@ -160,7 +153,7 @@ export async function drawLessonIcon({
     return;
   }
 
-  const drawn = await drawFiles({ analytics, need });
+  const drawn = await drawIcon({ analytics, need });
 
   await db
     .update(tables.lessonIcons)

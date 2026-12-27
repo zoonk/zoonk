@@ -25,6 +25,12 @@ describe(parseRobots, () => {
     ).toStrictEqual([true, false, true]);
   });
 
+  it("reads a site open to everyone but one bot", () => {
+    const text = "User-agent: *\nDisallow:\n\nUser-agent: BadBot\nDisallow: /";
+
+    expect(allows("/help", text)).toBe(true);
+  });
+
   it("matches a pattern to the end of the address only when it says so", () => {
     expect(["/en/search", "/en/search/tips"].map((path) => allows(path))).toStrictEqual([
       false,

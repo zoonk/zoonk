@@ -2,6 +2,7 @@ import "server-only";
 import { type Lesson, db, sql } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
+import { CAPSULE_LEDGER_KIND } from "../milestones/award-milestones";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
 import { teachingLessonsFor } from "./_utils/teaching-lessons";
 import { readMistakeReplay } from "./mistake-replay";
@@ -61,10 +62,7 @@ async function findNotebookTeachingLessons({
 
   const rows = await db.query.lessonSkills.findMany({
     orderBy: { createdAt: "asc" },
-    where: {
-      lesson: { ...teachingLessonsFor(userId), setAsideAt: { isNull: true } },
-      skillId: { in: [...skillIds] },
-    },
+    where: { lesson: teachingLessonsFor(userId), skillId: { in: [...skillIds] } },
     with: {
       lesson: { columns: { contentStatus: true, id: true, organizationId: true, title: true } },
     },
@@ -82,6 +80,7 @@ async function findNotebookTeachingLessons({
     FROM learning_events
     WHERE user_id = ${userId}::uuid
       AND kind IN ('lesson', 'review')
+      AND lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND}
       AND ended_at IS NOT NULL
       AND content_ids->>'lessonId' = ANY(${sql.param(lessonIds)}::text[])`)
   ).rows;

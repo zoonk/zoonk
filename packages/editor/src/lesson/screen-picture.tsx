@@ -19,12 +19,11 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { TextField } from "../changes/text-field";
 import { type ScreenView } from "./draft-views";
+import { type ScreenEdit } from "./draft-writes";
 import { useLessonActions } from "./lesson-actions";
 import { sendPicture } from "./send-picture";
 
 const MAX_ALT = 300;
-
-type Change = { content?: JsonObject; isDrawn?: boolean; picture?: ScreenView["picture"] };
 
 function readImage(content: JsonObject): JsonObject | null {
   return isJsonObject(content.image) ? content.image : null;
@@ -45,11 +44,10 @@ function PictureWords({
   view: { content, isDrawn },
 }: {
   isMissing: boolean;
-  onChange: (change: Change) => void;
+  onChange: (edit: ScreenEdit) => void;
   view: ScreenView;
 }) {
   const t = useExtracted();
-  const image = readImage(content) ?? {};
 
   return (
     <div data-missing={isMissing || undefined}>
@@ -60,9 +58,12 @@ function PictureWords({
         }
         maxLength={MAX_ALT}
         onChange={(alt) =>
-          onChange({
-            content: { ...content, image: { ...image, alt, ...(isDrawn && { prompt: alt }) } },
-          })
+          onChange((now) => ({
+            content: {
+              ...now.content,
+              image: { ...readImage(now.content), alt, ...(now.isDrawn && { prompt: alt }) },
+            },
+          }))
         }
         value={readAlt(content)}
       />
@@ -89,7 +90,7 @@ export function ScreenPicture({
   isMissing: boolean;
   isOpen: boolean;
   lessonId: string;
-  onChange: (change: Change) => void;
+  onChange: (edit: ScreenEdit) => void;
   onOpenChange: (open: boolean) => void;
   view: ScreenView;
 }) {
@@ -110,11 +111,14 @@ export function ScreenPicture({
       const { data } = await safeAsync(() => sendPicture({ actions, file, lessonId }));
 
       if (data?.status === "added") {
-        onChange({
-          content: { ...content, image: { alt: isDrawn ? "" : readAlt(content), prompt: "" } },
+        onChange((now) => ({
+          content: {
+            ...now.content,
+            image: { alt: now.isDrawn ? "" : readAlt(now.content), prompt: "" },
+          },
           isDrawn: false,
           picture: data.picture,
-        });
+        }));
       } else if (data?.status === "tooSmall") {
         showErrorToast(t("That picture is too small to look sharp. Choose a larger one."));
       } else if (data?.status === "unreadable") {
@@ -156,7 +160,7 @@ export function ScreenPicture({
           // oxlint-disable-next-line next/no-img-element -- A stored lesson picture, already sized.
           <img alt={readAlt(content)} className="w-full rounded-xl border" src={picture.url} />
         ))}
-      {canEdit && (isOpen || isDrawn || isMissing) && (
+      {canEdit && (isOpen || isDrawn) && (
         <>
           {isShown && <PictureWords isMissing={isMissing} onChange={onChange} view={view} />}
           <div className="flex flex-wrap items-center gap-2">
@@ -185,11 +189,11 @@ export function ScreenPicture({
                 disabled={sending}
                 icon={<PencilRulerIcon aria-hidden="true" />}
                 onClick={() =>
-                  onChange({
-                    content: { ...content, image: { alt: "", prompt: "" } },
+                  onChange((now) => ({
+                    content: { ...now.content, image: { alt: "", prompt: "" } },
                     isDrawn: true,
                     picture: null,
-                  })
+                  }))
                 }
                 size="lg"
                 variant="outline"
@@ -206,7 +210,11 @@ export function ScreenPicture({
                 onOpenChange(false);
 
                 if (isShown) {
-                  onChange({ content: withoutImage(content), isDrawn: false, picture: null });
+                  onChange((now) => ({
+                    content: withoutImage(now.content),
+                    isDrawn: false,
+                    picture: null,
+                  }));
                 }
               }}
               size="lg"

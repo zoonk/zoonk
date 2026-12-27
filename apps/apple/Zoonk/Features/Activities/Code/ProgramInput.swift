@@ -132,11 +132,11 @@ struct ProgramInputField: View {
         .allowsHitTesting(false)
       }
       .padding(.horizontal, 6)
-      .padding(.vertical, 12)
-      .background(isEditable ? Color.boxBackground : .clear, in: .rect(cornerRadius: Radius.lg))
+      .padding(.vertical, 4)
+      .background(isEditable ? Color.boxBackground : .clear, in: .rect(cornerRadius: Radius.sm))
       .overlay {
         if isEditable {
-          RoundedRectangle(cornerRadius: Radius.lg)
+          RoundedRectangle(cornerRadius: Radius.sm)
             .strokeBorder(Color.vizAccent.opacity(contrast == .increased ? 1 : 0.4))
         }
       }

@@ -20,6 +20,7 @@ import com.zoonk.android.feature.player.toNotWritten
 import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.StopWritingAnswer
+import com.zoonk.api.apis.GoalPathApi
 import com.zoonk.api.models.GoalMockDeferralInput
 import com.zoonk.api.models.GoalNext
 import com.zoonk.api.models.GoalNextPreparationInput
@@ -114,7 +115,7 @@ class LiveGoalStopApi(
         session: AuthenticatedSession,
         goalId: UUID,
         body: GoalStopStartInput,
-    ) = perform { api.clients(session).goalPath.startGoalStop(goalId, body) }
+    ) = perform { api.clients(session).goalPath.startGoalStop(goalId, body, GoalPathApi.ViewStartGoalStop.OPENING) }
 
     override suspend fun deferMock(
         session: AuthenticatedSession,
@@ -210,7 +211,9 @@ class GoalStopStore(
                 refusals -= stop.goalId to stop.key
                 try {
                     val body = GoalStopStartInput(stop.key, timeZone(), afterWriting.takeIf { it })
+                    // An API older than `view` answers `started`.
                     when (val answer = api.start(session, stop.goalId, body)) {
+                        is GoalStopStart.GoalStopOpenedValue -> opened(session, answer.value.opening)
                         is GoalStopStart.GoalStopStartedValue -> opened(session, answer.value.opening)
                         is GoalStopStart.GoalStopChangedValue -> StopStart.Changed(answer.value.next.toView())
                         is GoalStopStart.GoalStopStartUnknownValue -> StopStart.Open(AppRoute.Today)

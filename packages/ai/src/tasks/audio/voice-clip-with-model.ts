@@ -4,6 +4,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
+import { type LookAlike } from "./clip-voicing-plan";
 import { decodeSpeechWav, encodeMp3 } from "./convert-wav-to-mp3";
 import alphabetSymbolPrompt from "./generate-language-audio-alphabet-symbol.prompt.md";
 import {
@@ -11,7 +12,6 @@ import {
   type WordReading,
   getLanguageAudioPrompt,
 } from "./language-audio-prompt";
-import { type LookAlike } from "./plan-clip-voicing";
 import { generateRecordedSpeech } from "./recorded-speech";
 import { assertExpectedAudioSize, getMaxSeconds } from "./speech-limits";
 import { type SpeechModelName } from "./speech-models";
@@ -58,6 +58,7 @@ export async function voiceClipWithModel({
   model,
   requestedModel,
   reading,
+  readingClearly,
   text,
   usage,
 }: {
@@ -67,6 +68,7 @@ export async function voiceClipWithModel({
   model: SpeechModelName;
   requestedModel: SpeechModelName;
   reading?: WordReading;
+  readingClearly?: boolean;
   text: string;
   usage?: LanguageAudioUsage;
 }): Promise<ClipVoicing> {
@@ -77,6 +79,7 @@ export async function voiceClipWithModel({
     language,
     model,
     reading,
+    readingClearly,
     usagePrompt: usage ? usagePrompts[usage] : "",
   });
 

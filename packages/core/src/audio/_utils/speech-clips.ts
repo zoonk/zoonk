@@ -1,7 +1,7 @@
 import "server-only";
 import { getCurrentHold } from "@zoonk/ai/provenance/hold";
+import { isOpenPhrase } from "@zoonk/ai/tasks/audio/clip-voicing-plan";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
-import { isOpenPhrase } from "@zoonk/ai/tasks/audio/hear-clip-ending";
 import { type MediaAsset, db, foundRow, tables } from "@zoonk/db";
 import { type SafeReturn, withoutPayload } from "@zoonk/utils/error";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";

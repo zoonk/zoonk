@@ -1,8 +1,13 @@
-import { type MarketingSlug, isFeatureSlug, isSolutionSlug } from "./marketing-pages";
+import {
+  type MarketingSlug,
+  type SolutionsMenuPage,
+  isFeatureSlug,
+  isSolutionSlug,
+} from "./marketing-pages";
 
-type MarketingPlace = {
-  current?: MarketingSlug;
-  section?: "brands" | "courses" | "features" | "pricing" | "solutions";
+export type MarketingPlace = {
+  current?: MarketingSlug | SolutionsMenuPage;
+  section?: "download" | "features" | "pricing" | "solutions";
 };
 
 export function getMarketingPlace(pathname?: string): MarketingPlace {
@@ -11,11 +16,15 @@ export function getMarketingPlace(pathname?: string): MarketingPlace {
   }
 
   if (pathname === "/brands" || /^\/b\/[^/]+$/u.test(pathname ?? "")) {
-    return { section: "brands" };
+    return { current: "brands", section: "solutions" };
   }
 
   if (pathname?.startsWith("/courses") || pathname?.startsWith("/b/")) {
-    return { section: "courses" };
+    return { current: "courses", section: "solutions" };
+  }
+
+  if (pathname === "/download") {
+    return { section: "download" };
   }
 
   const [, section, slug = ""] = pathname?.split("/") ?? [];

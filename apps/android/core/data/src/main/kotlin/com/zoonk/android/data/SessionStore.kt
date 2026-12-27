@@ -191,11 +191,18 @@ class SessionStore(
             appleAuthorizeUrl(clientId, reflectorUrl, pending)
         }
 
+    /** A device that can't read or clear the sign-in it saved fails it, like a refusal, so every way back from Apple can say so. */
     suspend fun completeAppleSignIn(callback: AppleCallback): SignInResult =
         signInMutex.withLock {
-            val pending = credentials.pendingApple() ?: return@withLock SignInResult.Obsolete
-            if (pending.state != callback.state) return@withLock SignInResult.Obsolete
-            credentials.writePendingApple(null)
+            val pending =
+                try {
+                    val saved = credentials.pendingApple()
+                    if (saved?.state != callback.state) return@withLock SignInResult.Obsolete
+                    credentials.writePendingApple(null)
+                    saved
+                } catch (e: IOException) {
+                    return@withLock SignInResult.Failed(ApiError.Unavailable)
+                }
             if (callback.error != null || now() - pending.startedAt !in 0 until 600_000 || current != pending.startedFrom) {
                 return@withLock SignInResult.Obsolete
             }

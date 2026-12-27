@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { trackServerEvent } from "../analytics/server";
 import { verifyOneTimeTokenCallback } from "./ott-callback";
-import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "./ott-state";
+import { getLoginStateCookieName } from "./ott-state";
 
 const authMocks = vi.hoisted(() => ({ verifyOneTimeToken: vi.fn() }));
 
@@ -16,16 +16,22 @@ vi.mock("@zoonk/auth", () => ({
 }));
 
 const STATE = "login-state";
+const OTHER_TAB_STATE = "other-tab-state";
 
 const BROWSER_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
 
+/** The browser opened both logins, so a name they shared would keep only the last. */
+const BROWSER_COOKIES = new Map(
+  [STATE, OTHER_TAB_STATE].map((value) => {
+    const name = getLoginStateCookieName(value);
+    return [name, { name, value }];
+  }),
+);
+
 function callbackRequest(path: string): NextRequest {
   return {
-    cookies: {
-      get: (name: string) =>
-        name === ONE_TIME_TOKEN_LOGIN_STATE_COOKIE ? { name, value: STATE } : undefined,
-    },
+    cookies: BROWSER_COOKIES,
     headers: new Headers({ "accept-language": "pt-BR" }),
     nextUrl: new URL(path, "http://localhost:3000"),
   } as unknown as NextRequest;
@@ -41,14 +47,14 @@ function signedInCallback(userId: string): NextRequest {
 }
 
 describe("failed callback recovery", () => {
-  it("sends every failed callback back to login, which waits for a press, and drops its state", async () => {
+  it("sends every failed callback back to login, which waits for a press, and leaves the browser's other logins alone", async () => {
     const response = await verifyOneTimeTokenCallback(
       callbackRequest("/auth/callback?token=bad&state=other&next=%2Fplan"),
     );
 
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("/login?error=auth&next=%2Fplan");
-    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+    expect(response.headers.getSetCookie()).toStrictEqual([]);
   });
 
   it("drops a destination outside the site", async () => {
@@ -75,6 +81,20 @@ describe("a sign-in that breaks on our side", () => {
 });
 
 describe("signed-in callback", () => {
+  it("finishes a login while another tab has one open, which can still finish after it", async () => {
+    const user = await userFixture();
+    const response = await verifyOneTimeTokenCallback(signedInCallback(user.id));
+    const setCookies = response.headers.getSetCookie();
+
+    expect(response.headers.get("location")).toBe("/today");
+
+    expect(setCookies).toContainEqual(
+      expect.stringContaining(`${getLoginStateCookieName(STATE)}=;`),
+    );
+
+    expect(setCookies.join("\n")).not.toContain(OTHER_TAB_STATE);
+  });
+
   it("reports the completed sign-in for the account after the response, from the app's browser", async () => {
     const settle = runDeferredWork();
     const user = await userFixture();

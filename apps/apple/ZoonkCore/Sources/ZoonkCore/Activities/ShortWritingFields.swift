@@ -22,8 +22,7 @@ public struct ShortWritingFields: PracticeTool {
 
   public func retry(_ answer: ActivityAnswer) -> ActivityAnswer? { answer }
 
-  /// How many parts still need words of the learner's own.
-  private func distance(_ answer: ActivityAnswer?) -> Double {
+  public func distance(_ answer: ActivityAnswer?) -> Double {
     let pairs = answer?.kind == "assignment" ? answer?.pairs ?? [:] : [:]
     let sources = [situation] + parts.compactMap(\.original)
     let copies = Set(

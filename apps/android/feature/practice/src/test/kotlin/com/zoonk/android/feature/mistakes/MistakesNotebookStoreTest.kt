@@ -28,6 +28,7 @@ class MistakesNotebookStoreTest {
     private val key = NotebookKey(UUID.fromString("00000000-0000-4000-8000-0000000000a1"), NotebookTab.Open)
     private val pages = mutableMapOf<String?, () -> MistakeList>()
     private var gate: CompletableDeferred<Unit>? = null
+    private var refreshGate: CompletableDeferred<Unit>? = null
 
     private fun mistake(id: Int) =
         """{"cause":"gap","createdAt":"2026-10-29T12:00:00Z","fixedAt":null,"id":"00000000-0000-4000-8000-00000000000$id",
@@ -57,7 +58,7 @@ class MistakesNotebookStoreTest {
                     cursor: String?,
                     timeZone: String,
                 ): MistakeList {
-                    if (cursor != null) gate?.await()
+                    if (cursor != null) gate?.await() else refreshGate?.await()
                     return pages.getValue(cursor)()
                 }
 
@@ -66,7 +67,7 @@ class MistakesNotebookStoreTest {
                     mistakeId: UUID,
                 ): UUID = error("Unexpected lesson request")
             }
-        return MistakesNotebookStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)), session) { "UTC" }
+        return MistakesNotebookStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))) { "UTC" }
     }
 
     private fun MistakesNotebookStore.ids() =
@@ -118,6 +119,27 @@ class MistakesNotebookStoreTest {
             more.await()
 
             assertEquals(listOf(4), store.ids())
+        }
+
+    @Test
+    fun aPageAskedWhileTheListIsReadAgainStaysOnceItIs() =
+        runTest(dispatcher) {
+            pages[null] = { page(listOf(1, 2), nextCursor = "c1") }
+            pages["c1"] = { page(listOf(3), nextCursor = null) }
+            val store = store()
+            store.notebooks[key].refresh()
+            refreshGate = CompletableDeferred()
+
+            val refresh = async { store.notebooks[key].refresh() }
+            advanceUntilIdle()
+            val more = async { store.more(key) }
+            advanceUntilIdle()
+            assertEquals(listOf(1, 2), store.ids())
+            refreshGate?.complete(Unit)
+            refresh.await()
+
+            assertEquals(true, more.await())
+            assertEquals(listOf(1, 2, 3), store.ids())
         }
 
     @Test

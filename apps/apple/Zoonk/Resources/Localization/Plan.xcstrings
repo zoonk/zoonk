@@ -216,16 +216,6 @@
     "%@ starts from the basics." : {
       "comment" : "Says one subject starts from its basics"
     },
-    "%@–%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@–%2$@"
-          }
-        }
-      }
-    },
     "%@, %@" : {
       "comment" : "The chapters done, then the ones the learner already knew, on the line they fold under",
       "localizations" : {

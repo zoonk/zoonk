@@ -4,6 +4,7 @@ import {
   drawTutorFigure,
   finishTutorFigure,
 } from "@zoonk/core/lesson-questions/figures/draw-tutor-figure";
+import { reportFromWorkflow } from "../../_shared/workflow-report";
 
 async function drawTutorFigureStep(input: Parameters<typeof drawTutorFigure>[0]) {
   "use step";
@@ -24,16 +25,16 @@ async function checkedFigure(input: Parameters<typeof drawTutorFigureStep>[0]) {
   const failed = { status: "failed" as const };
 
   const drawAndCheck = async (earlier?: Extract<FigureTry, { status: "invalid" }>) => {
-    const drawn = await drawTutorFigureStep({ ...input, earlier }).then(
-      (result) => result,
-      () => failed,
-    );
+    const drawn = await drawTutorFigureStep({ ...input, earlier }).catch(async (error: unknown) => {
+      await reportFromWorkflow("Drawing a tutor's picture failed", { error });
+      return failed;
+    });
 
     return drawn.status === "valid"
-      ? checkTutorFigureStep({ ...input, drawn }).then(
-          (result) => result,
-          () => failed,
-        )
+      ? checkTutorFigureStep({ ...input, drawn }).catch(async (error: unknown) => {
+          await reportFromWorkflow("Checking a tutor's picture failed", { error });
+          return failed;
+        })
       : drawn;
   };
 

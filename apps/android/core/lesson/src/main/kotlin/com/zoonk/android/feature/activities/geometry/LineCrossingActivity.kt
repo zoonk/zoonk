@@ -197,9 +197,7 @@ private fun LineCrossingActivity(props: ActivityProps) {
         ).joinSentences()
 
     ActivityCanvas(description = description) {
-        if (!props.preview) {
-            RichText(fields.change, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
-        }
+        RichText(fields.change, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
 
         LineCrossingChart(
             fields = fields,
@@ -210,7 +208,6 @@ private fun LineCrossingActivity(props: ActivityProps) {
             offsetOf = offsetOf,
             answerLine = shifted?.takeIf { showsAnswer }?.let { LineCrossingModel.moved(it.line(), realOffset, axis) },
             enabled = !props.isLocked,
-            showsHandles = !props.preview,
             valueText = { line -> joinSentences(movedText(line, offsetOf(line), axis), changes) },
             onMove = ::move,
         )
@@ -267,7 +264,6 @@ private fun LineCrossingChart(
     offsetOf: (FieldLine) -> Double,
     answerLine: Line?,
     enabled: Boolean,
-    showsHandles: Boolean,
     valueText: @Composable (FieldLine) -> String,
     onMove: (FieldLine, Double) -> Unit,
 ) {
@@ -356,10 +352,7 @@ private fun LineCrossingChart(
                     )
                 }
             val handles =
-                fields.lines
-                    .zip(fitted.slides) { line, slide -> PlacedHandle(line, slide, pixel(slide.at(offsetOf(line)))) }
-                    .takeIf { showsHandles }
-                    .orEmpty()
+                fields.lines.zip(fitted.slides) { line, slide -> PlacedHandle(line, slide, pixel(slide.at(offsetOf(line)))) }
             val shownNames =
                 fields.lines.mapIndexed { index, line -> LineName(line.label, colors.tones[index], shown[index], isUpper = true) } +
                     movedLines.map { LineName(beforeLabel, colors.muted, it, isUpper = false, isOptional = true) }

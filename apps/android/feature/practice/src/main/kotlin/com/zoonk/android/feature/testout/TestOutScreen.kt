@@ -78,7 +78,7 @@ import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusMoveTarget
-import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.rememberPressFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -216,7 +216,6 @@ private fun TestOutBody(
                     TestOutRunPage(
                         title,
                         topic,
-                        sitting.id.toString(),
                         questions,
                         sitting.trueFalseLabels.recode(),
                         sitting.lessonsAhead.toInt(),
@@ -336,7 +335,7 @@ private fun StartActions(
     replacementFocus: FocusRequester,
     onStart: () -> Unit,
 ) {
-    val refused = ui.refused?.takeUnless { limitLifted(it) }
+    val refused = liveLimit(ui.refused)
     val replacementModifier = Modifier.focusRequester(replacementFocus).semantics(mergeDescendants = true) {}.focusable()
     when {
         refused != null -> {
@@ -367,7 +366,6 @@ private fun StartActions(
 internal class TestOutRunPage(
     val title: String,
     val topic: String,
-    val sittingId: String,
     val questions: List<Question>,
     val words: TrueFalseWords,
     val lessonsAhead: Int,
@@ -397,7 +395,6 @@ internal fun TestOutQuestions(
         words = page.words,
         app = app,
         screen = "test-out",
-        askedIn = page.sittingId,
         pending = ui.pending,
         failures = ui.failures,
         onAnswer = { question, answer -> viewModel.answer(questions, question, answer) },

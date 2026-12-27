@@ -41,7 +41,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.dashedBorder
-import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.readTableAmount
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFillTableFields.TableViewValue
@@ -57,22 +57,14 @@ val fillTableRenderer =
         badge = { null },
         canvas = { FillTableActivity(it, (it.content as TableContent).table) },
         practice =
-            PracticeTool(ready = { task, answer ->
+            PracticeTool(read = { task, answer ->
                 val grid = (task.content as TableContent).table.grid
-                grid.flatten().mapNotNull { it.id }.all { it in answer.assignmentPairs.orEmpty() }
+                PracticeReading(
+                    grid.flatten().mapNotNull { it.id }.all { it in answer.assignmentPairs.orEmpty() },
+                    Double.POSITIVE_INFINITY,
+                )
             }),
     )
-private val amountPattern = Regex("-?[0-9]{1,7}([.,][0-9]{0,2})?")
-
-private fun minor(raw: String): String? {
-    if (!raw.matches(amountPattern)) return null
-    return raw
-        .replace(',', '.')
-        .toBigDecimalOrNull()
-        ?.movePointRight(2)
-        ?.toLong()
-        ?.toString()
-}
 
 @Composable
 private fun FillTableActivity(
@@ -87,7 +79,7 @@ private fun FillTableActivity(
     val receipt = table.arrangement == TableView.Arrangement.RECEIPT
     val paired = table.arrangement == TableView.Arrangement.PAIRS
     val grouped = table.arrangement == TableView.Arrangement.BILLS
-    val locked = props.isLocked
+    val locked = props.isLocked || props.preview
 
     fun update(
         id: String,
@@ -229,7 +221,7 @@ private fun FillTableActivity(
                                     value
                                         ?.toLongOrNull()
                                         ?.let {
-                                            val formatter = NumberFormat.getNumberInstance(currentLocale())
+                                            val formatter = NumberFormat.getNumberInstance(LocalContentLocale.current)
                                             formatter.isGroupingUsed = false
                                             formatter.format(it.toBigDecimal().movePointLeft(2))
                                         }.orEmpty()
@@ -285,7 +277,11 @@ private fun Entry(
     if (unit != null) {
         val input = rememberWorkText("amount", shown)
         val raw = input.text.toString()
-        LaunchedEffect(raw) { if (!locked && minor(raw) != minor(shown)) change(minor(raw)) }
+        val locale = LocalContentLocale.current
+        LaunchedEffect(raw) {
+            val amount = readTableAmount(raw, locale)
+            if (!locked && amount != readTableAmount(shown, locale)) change(amount)
+        }
         Row(
             box.padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

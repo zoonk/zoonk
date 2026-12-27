@@ -74,7 +74,10 @@ async function writtenCourseGoal() {
 }
 
 function countMapClaims(userId: string) {
-  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "mindMap", userId }));
+  return db.$count(
+    tables.usageRecords,
+    matching.usageRecords({ kind: "mindMap", releasedAt: { isNull: true }, userId }),
+  );
 }
 
 describe("mind maps study page", () => {
@@ -449,7 +452,7 @@ describe("making all of a goal's chapter maps", () => {
     await expect(requestChapterMindMap(input)).resolves.toMatchObject({ status: "refused" });
   });
 
-  it("says no new map can start at the limit, while a failed map's free retry still can", async () => {
+  it("says no new map can start at the limit, while a failed map's retry still can, even past it", async () => {
     const { beginner, extra, first, goal, lessons, user } = await writtenCourseGoal();
     const unwritten = [...lessons.slice(2), extra].map((lesson) => lesson.id);
 
@@ -486,11 +489,18 @@ describe("making all of a goal's chapter maps", () => {
       },
     });
 
+    await usageRecordsFixture({
+      count: 1,
+      createdAt: new Date(),
+      kind: "mindMap",
+      userId: user.id,
+    });
+
     await expect(requestGoalMindMaps({ goalId: goal.id })).resolves.toMatchObject({
       generations: { accepted: [first] },
     });
 
-    await expect(countMapClaims(user.id)).resolves.toBe(3);
+    await expect(countMapClaims(user.id)).resolves.toBe(4);
   });
 
   it("joins a map another learner is making and charges nothing on a second click", async () => {

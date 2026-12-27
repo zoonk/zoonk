@@ -58,7 +58,7 @@ export function PageIsYours({ href }: { href: string }) {
       {/* The room of the button, so nothing moves when Back restores this screen. */}
       <div className="min-h-control flex items-center">
         {leaving ? (
-          <Spinner className="size-5" />
+          <Spinner aria-label={t("Loading")} className="size-5" />
         ) : (
           <PendingLink className={buttonVariants({ size: "lg" })} href={href}>
             {t("Continue")}

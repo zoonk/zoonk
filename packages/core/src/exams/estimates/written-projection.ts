@@ -205,7 +205,11 @@ function finalMaximum({
   const additive =
     implied !== undefined && terms.every((term) => equalPoints(term.max / term.share, implied));
 
-  return additive && (!scale || (scale.min === 0 && scale.max === implied)) ? implied : null;
+  if (!additive || !scale) {
+    return additive ? implied : null;
+  }
+
+  return scale.min === 0 && equalPoints(scale.max, implied) ? scale.max : null;
 }
 
 function combine({

@@ -101,8 +101,7 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
     val withUnit = { value: Double -> formatAmount(value, locale, fields.unit) }
     val change = { next: Pair<Double, Double> ->
         handles = next
-        // A guided turn gives the handles their place, and hears where they go whatever its practice asks at the end.
-        if (content.practice != null && (content.check is NumericCheckValue || props.answer.controls != null)) {
+        if (content.practice != null && content.check is NumericCheckValue) {
             props.onAnswerChange(controlAnswer(mapOf("from" to next.first, "to" to next.second)))
         } else if (content.check is NumericCheckValue) {
             props.onAnswerChange(

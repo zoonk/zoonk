@@ -1090,4 +1090,46 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
     ],
     targetLanguage: "de",
   }),
+  labeledCase({
+    id: "en-es-either-address",
+    learnerLanguage: "en",
+    sentences: [
+      {
+        orders: { invalid: ["¿Dónde vives usted?"], valid: ["¿Dónde vive usted?"] },
+        sentence: "¿Dónde vives tú?",
+        translation: "Where do you live?",
+        translationOrders: {},
+      },
+      {
+        orders: { valid: ["¿Tienes una habitación libre?"] },
+        sentence: "¿Tiene una habitación libre?",
+        translation: "Do you have a free room?",
+        translationOrders: {},
+      },
+    ],
+    targetLanguage: "es",
+  }),
+  labeledCase({
+    id: "es-de-translation-shows-address",
+    learnerLanguage: "es",
+    sentences: [
+      {
+        orders: { invalid: ["Wo wohnst du?"] },
+        sentence: "Wo wohnen Sie?",
+        translation: "¿Dónde vive usted?",
+        translationOrders: {
+          invalid: ["¿Dónde vives tú?"],
+          unscored: ["¿Dónde vive?"],
+          valid: ["¿Usted dónde vive?"],
+        },
+      },
+      {
+        orders: { invalid: ["Haben Sie Zeit?"] },
+        sentence: "Hast du Zeit?",
+        translation: "¿Tienes tiempo?",
+        translationOrders: { invalid: ["¿Tiene usted tiempo?"] },
+      },
+    ],
+    targetLanguage: "de",
+  }),
 ];

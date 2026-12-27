@@ -31,12 +31,13 @@ function getEmailOTPDeletionError(code?: string) {
   return null;
 }
 
+/** A 401 tells an app its session ended, so a confirmation that isn't this account's is a 403. */
 export function getAccountDeletionErrorResponse(error: unknown) {
   if (error instanceof AccountDeletionEmailMismatchError) {
     return createErrorResponse({
       code: "ACCOUNT_DELETION_EMAIL_MISMATCH",
       message: "Email authorization does not match this account",
-      status: httpStatus.unauthorized,
+      status: httpStatus.forbidden,
     });
   }
 
@@ -47,7 +48,7 @@ export function getAccountDeletionErrorResponse(error: unknown) {
     return createErrorResponse({
       code: "ACCOUNT_DELETION_APPLE_MISMATCH",
       message: "Apple authorization does not match this account",
-      status: httpStatus.unauthorized,
+      status: httpStatus.forbidden,
     });
   }
 

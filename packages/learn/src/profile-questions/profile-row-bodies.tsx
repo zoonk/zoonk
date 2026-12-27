@@ -83,7 +83,11 @@ export function SupportBody(props: BodyProps & { label: string }) {
         "A suggestion the learner can add to their answer about how they learn best: short explanations and answers.",
       message: "Keep explanations short",
     }),
-  ].filter((suggestion) => !draft.text.includes(suggestion));
+  ].filter(
+    (suggestion) =>
+      !draft.text.includes(suggestion) &&
+      addSentence(draft.text, suggestion).length <= MAX_SAYING_LENGTH,
+  );
 
   return (
     <div className="flex flex-col gap-3">

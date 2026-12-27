@@ -1,9 +1,7 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import android.app.LocaleConfig
-import android.app.LocaleManager
 import android.os.Build
-import android.os.LocaleList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -61,6 +59,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formattingLocale
 import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.format.showAppIn
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.TrueFalseLabels
@@ -213,7 +212,7 @@ internal fun InterfaceOffer(language: String) {
     if (!translated || own.language == currentLocale().language) return
 
     LinkButton(stringResource(R.string.onboarding_language_test_use_app_in, languageName(language, own)), onClick = {
-        context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList(own)
+        context.showAppIn(language)
     })
 }
 

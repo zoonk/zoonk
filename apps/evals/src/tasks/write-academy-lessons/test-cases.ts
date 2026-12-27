@@ -52,7 +52,7 @@ function toCase({
 
 export const TEST_CASES = [
   toCase({
-    absent: ["$45", "tune-up"],
+    absent: ["$45", "tune-up*"],
     at: "bikes",
     id: "en-bikes-chain-skips",
     lessons: [
@@ -93,7 +93,7 @@ export const TEST_CASES = [
     title: "Stop losing hours to no-shows",
   }),
   toCase({
-    absent: ["R$", "160", "diagnóstico"],
+    absent: ["R$", "160", "diagnóstico*"],
     at: "clinic",
     id: "pt-clinic-no-product-in-lessons",
     lessons: [

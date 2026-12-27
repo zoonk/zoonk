@@ -155,6 +155,9 @@ final class GoalChanges {
     _ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter
   ) async {
     isSaving = true
+    // Said of the last change only.
+    failure = nil
+    resumeFailure = nil
     let outcome = await store.setStatus(status, goalId: goalId)
 
     guard !Task.isCancelled else {

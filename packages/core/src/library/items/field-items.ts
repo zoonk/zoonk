@@ -47,7 +47,7 @@ async function findSkillsWithoutFieldItems({
 
   const countBySkill = new Map(fieldItemCounts.map((row) => [row.skillId, row.total]));
 
-  const targets = skillIds
+  const targets = uniqueSkillIds
     .flatMap((skillId) => skills.find((skill) => skill.id === skillId) ?? [])
     .filter(
       (skill) => !skill.targetLanguage && (countBySkill.get(skill.id) ?? 0) < FIELD_ITEMS_PER_SKILL,

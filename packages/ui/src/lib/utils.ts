@@ -27,15 +27,27 @@ export const cn = createCn({
   },
 });
 
-/** One ref callback that sets every ref it's given. */
+function setRef<Target>(ref: NonNullable<React.Ref<Target>>, node: Target | null): () => void {
+  if (typeof ref === "function") {
+    return ref(node) ?? (() => ref(null));
+  }
+
+  ref.current = node;
+
+  return () => {
+    ref.current = null;
+  };
+}
+
+/** One ref callback that sets every ref it's given, and runs the cleanup each one returns. */
 export function mergeRefs<Target>(...refs: (React.Ref<Target> | undefined)[]) {
   return (node: Target | null) => {
-    for (const ref of refs) {
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
+    const cleanups = refs.flatMap((ref) => (ref ? [setRef(ref, node)] : []));
+
+    return () => {
+      for (const cleanup of cleanups) {
+        cleanup();
       }
-    }
+    };
   };
 }

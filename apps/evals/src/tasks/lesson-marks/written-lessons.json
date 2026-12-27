@@ -1595,5 +1595,242 @@
         "title": null
       }
     ]
+  },
+  "pt-ultrassom-ovulacao": {
+    "ideas": [
+      {
+        "label": "Temperatura basal",
+        "text": "A temperatura basal sobe depois da ovulação e pode mudar com febre, sono ruim e horário de medição, então é uma pista tardia e frágil."
+      },
+      {
+        "label": "Muco e pontada",
+        "text": "O muco cervical elástico e uma dor leve de um lado sugerem a ovulação, mas não comprovam que o óvulo saiu."
+      },
+      {
+        "label": "Folículo isolado",
+        "text": "Um folículo de 22 mm visto num único ultrassom não comprova que houve liberação do óvulo."
+      },
+      {
+        "label": "Ultrassonografia seriada",
+        "text": "Na ultrassonografia seriada, o colapso do folículo entre exames e o surgimento do corpo lúteo reforçam a evidência de ovulação."
+      },
+      {
+        "label": "Uso seletivo",
+        "text": "A ultrassonografia seriada vale a pena quando saber se houve ovulação muda a conduta e os outros dados continuam discordantes."
+      }
+    ],
+    "language": "pt",
+    "lessonTitle": "Ultrassonografia e outros sinais de ovulação",
+    "screens": []
+  },
+  "it-forme-vettoriali": {
+    "ideas": [
+      {
+        "label": "Forma vettoriale",
+        "text": "Una forma vettoriale è conservata come istruzioni, quindi il programma ne ricalcola il bordo a ogni misura e resta nitida, mentre una foto ingrandita allarga i suoi quadretti."
+      },
+      {
+        "label": "Strumento Rettangolo",
+        "text": "Lo strumento Rettangolo crea una forma trascinando sulla pagina da un angolo a quello opposto, e per una fascia si trascina molto di lato e poco in verticale."
+      },
+      {
+        "label": "Riempimento",
+        "text": "Il riempimento è il colore dentro una forma: con la forma selezionata lo scegli in Riempimento, e si colora solo la forma, non tutta la pagina."
+      }
+    ],
+    "language": "it",
+    "lessonTitle": "Forme vettoriali",
+    "screens": [
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "Con un compasso tieni la punta ferma al centro e giri la mina a una certa distanza. Per un cerchio più grande apri di più il compasso e lo ritracci. Segui la stessa regola: non allarghi un disegno già fatto.",
+        "title": "Un cerchio nasce da una regola"
+      },
+      {
+        "hasVisual": true,
+        "kind": "guess",
+        "text": "Un programma conserva un cerchio come istruzioni per ridisegnarlo, un po' come la regola del compasso. Ingrandisci il cerchio dieci volte. Come apparirà il suo bordo?",
+        "title": null
+      },
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "Il programma conserva il cerchio come istruzioni: dove sta il centro e quanto è largo. Quando lo ingrandisci, ricalcola il bordo alla nuova misura, quindi resta nitido. La foto di Youssef invece è fatta di quadretti, e ingrandirla allarga i quadretti. Una forma conservata come istruzioni si chiama **forma vettoriale**.",
+        "title": "Istruzioni, non quadretti"
+      },
+      {
+        "hasVisual": false,
+        "kind": "explanation",
+        "text": "Nei programmi di grafica vettoriale c'è lo strumento _Rettangolo_. Lo scegli, poi trascini sulla pagina da un angolo a quello opposto, e il rettangolo nasce lì. Per una fascia, cioè una striscia lunga e bassa, trascina molto di lato e poco in verticale.",
+        "title": "Lo strumento Rettangolo"
+      },
+      {
+        "hasVisual": false,
+        "kind": "explanation",
+        "text": "Con il rettangolo selezionato, scegli l'arancione nella voce _Riempimento_: si colora solo l'interno del rettangolo, non tutta la pagina. Il colore dentro una forma si chiama **riempimento**.",
+        "title": "Colorare l'interno della forma"
+      },
+      {
+        "hasVisual": true,
+        "kind": "workedExample",
+        "text": "Ti serve una fascia viola per una locandina, nitida a ogni misura. Come la crei?",
+        "title": "Una fascia viola"
+      },
+      {
+        "hasVisual": true,
+        "kind": "question",
+        "text": "Vuoi una fascia gialla su una pagina che deve restare bianca.\nQuale sequenza usi?",
+        "title": null
+      },
+      {
+        "hasVisual": true,
+        "kind": "question",
+        "text": "Una gelateria di Bergamo userà la stessa fascia verde in un piccolo annuncio sul telefono e su un grande cartellone in strada.\nQuale metodo crea una fascia vettoriale, da riusare a ogni misura?",
+        "title": null
+      }
+    ]
+  },
+  "en-emission-spectra": {
+    "ideas": [
+      {
+        "label": "Viewer sorts colors",
+        "text": "A viewer that spreads light out by color, like a prism, pulls apart the colors already mixed in a glow without adding any."
+      },
+      {
+        "label": "One drop, one color",
+        "text": "When an atom drops to a lower energy state, the energy its photon carries away sets its color, so the same drop always gives the same color."
+      },
+      {
+        "label": "Spectral line stripes",
+        "text": "A spectral line is a narrow stripe of light at one particular color, and more glowing atoms make those lines brighter without filling the gaps."
+      },
+      {
+        "label": "Emission spectrum line pattern",
+        "text": "An element's emission spectrum is its pattern of lines, and it differs between elements because each allows different energy drops."
+      },
+      {
+        "label": "Match line places",
+        "text": "To tell which element is glowing, compare where its lines fall, not how bright the glow is."
+      }
+    ],
+    "language": "en",
+    "lessonTitle": "Atomic emission spectra",
+    "screens": [
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "A glass prism spreads sunlight into a rainbow. It doesn't make those colors, because sunlight already holds them all, mixed together. Owen's viewer works the same way. It pulls apart the colors already mixed into the light that enters it, without adding any.",
+        "title": "The viewer only sorts colors"
+      },
+      {
+        "hasVisual": true,
+        "kind": "guess",
+        "text": "Owen's tube is swapped for a bigger one holding far more hydrogen atoms, glowing the same way. What will he see through the viewer?",
+        "title": null
+      },
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "When a hydrogen atom drops to a lower energy state, it sends out a photon, a tiny packet of light carrying the energy it lost. That energy sets the photon's color. So every atom that makes the same drop sends out the same color.",
+        "title": "Each drop has one color"
+      },
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "Hydrogen's allowed energy drops give only particular colors, never the colors between them. Most of those drops give light our eyes can't see, so Owen sees just four stripes with dark gaps. More glowing atoms make those stripes brighter, but they never fill the gaps.",
+        "title": "Why the gaps stay dark"
+      },
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "Take hydrogen's red stripe. All of its light is one particular red, packed into a thin band with darkness on both sides. A narrow stripe of light at one particular color is called a **spectral line**.",
+        "title": "Stripes are spectral lines"
+      },
+      {
+        "hasVisual": true,
+        "kind": "question",
+        "text": "A tube of gas glows purple. Its light is a mix of red photons and blue photons, and nothing else.\nWhat will a viewer that spreads light out by color show?",
+        "title": null
+      },
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "Hydrogen and helium both glow, but their stripes fall in different places. That's because each element allows different energy drops, so it sends out a different set of colors. An element's pattern of lines is called its **emission spectrum**.",
+        "title": "Each element's own pattern"
+      },
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "A dim hydrogen tube and a bright one show their lines in exactly the same places. Only how strong they look changes. So to tell which element is glowing, compare where its lines fall, not how bright the glow is.",
+        "title": "Match places, not brightness"
+      },
+      {
+        "hasVisual": true,
+        "kind": "question",
+        "text": "A university lab in Des Moines tests the glow from a sealed gas sample. Through the viewer, its lines sit exactly where a hydrogen reference tube's lines sit, but every one is dimmer.\nWhich report should the lab write?",
+        "title": null
+      }
+    ]
+  },
+  "en-steady-beat": {
+    "ideas": [
+      {
+        "label": "The beat",
+        "text": "The beat is the evenly spaced pulse in music, like your footsteps on a steady walk."
+      },
+      {
+        "label": "Beat under held sounds",
+        "text": "The beat keeps repeating underneath a long held sound, so you don't wait for a new word to clap."
+      },
+      {
+        "label": "Getting ready early",
+        "text": "To join the beat, you get ready for the next pulse and meet it instead of waiting to hear it first."
+      },
+      {
+        "label": "After a missed tap",
+        "text": "After a missed tap, you meet the next beat instead of squeezing in an extra one that breaks the even spacing."
+      }
+    ],
+    "language": "en",
+    "lessonTitle": "Finding and keeping a steady beat",
+    "screens": [
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "On a steady walk, your footsteps come at even gaps. Music has evenly spaced pulses like that, and they're what people clap to. This is called the **beat**. Play the eight notes, 80 a minute, and just listen to the even gaps.",
+        "title": "Music's steady pulse"
+      },
+      {
+        "hasVisual": true,
+        "kind": "guess",
+        "text": "In the song Dev's friends clap to, the singer holds one word as a single long, unbroken sound. What does the beat do during that word?",
+        "title": null
+      },
+      {
+        "hasVisual": true,
+        "kind": "explanation",
+        "text": "A long note sounds like one event, but the beat isn't the sounds on top. It keeps going underneath, so Dev doesn't have to wait for a new word to clap. Play this and feel four pulses during the long middle note.",
+        "title": "The beat under a held sound"
+      },
+      {
+        "hasVisual": false,
+        "kind": "explanation",
+        "text": "Dev listens to a few evenly spaced claps. Because the gaps are even, he can tell when the next one will come. So he starts moving his hands early and meets it, instead of waiting to hear it first.",
+        "title": "Move before you hear it"
+      },
+      {
+        "hasVisual": true,
+        "kind": "workedExample",
+        "text": "A recording plays twelve evenly spaced notes, 80 each minute. How can Dev join in without rushing? First, he listens to notes 1 to 4 and feels how long each gap is. At 80 a minute, each gap is a bit under a second.",
+        "title": "Joining twelve even notes"
+      },
+      {
+        "hasVisual": false,
+        "kind": "explanation",
+        "text": "Say Dev misses one clap. He doesn't squeeze in a quick extra one, because that would make one gap short and break the even spacing. He just gets ready and meets the next beat.",
+        "title": "Missed one? Meet the next"
+      }
+    ]
   }
 }

@@ -106,36 +106,22 @@ function getPlanEditVariants(input: PlanEditInput) {
 
 type PlanEditVariants = ReturnType<typeof getPlanEditVariants>;
 
-const KIND_VARIANTS: Partial<Record<PlanEditKind, keyof PlanEditVariants>> = {
-  deepenTopic: "lesson",
-  reviseDeepening: "proposal",
-};
-
 const FIELD_KINDS: [ContextField, PlanEditKind[]][] = [
   ["lessons", ["deepenTopic", "reviseDeepening"]],
   ["scope", ["deepenTopic"]],
 ];
 
 /** A field only for a call whose kind uses it. */
-function getPlanEditSchema({
-  kind,
-  variants,
-}: {
-  kind: PlanEditKind;
-  variants: PlanEditVariants;
-}): z.ZodType<RawPlanEdit> {
-  const variant = KIND_VARIANTS[kind];
-  const kinds = variant === undefined || variants[variant] ? [kind] : [];
-
+function getPlanEditSchema(kind: PlanEditKind): z.ZodType<RawPlanEdit> {
   const omitted: Partial<Record<ContextField, true>> = {};
 
   for (const [field, fieldKinds] of FIELD_KINDS) {
-    if (!kinds.some((offered) => fieldKinds.includes(offered))) {
+    if (!fieldKinds.includes(kind)) {
       omitted[field] = true;
     }
   }
 
-  const change = changeSchema.omit(omitted).extend({ kind: z.enum(kinds) });
+  const change = changeSchema.omit(omitted).extend({ kind: z.enum([kind]) });
   return schema.extend({ changes: z.array(change) });
 }
 
@@ -231,7 +217,7 @@ export async function interpretPlanEdit(
     fallbackModels,
     model,
     reasoning,
-    schema: getPlanEditSchema({ kind, variants }),
+    schema: getPlanEditSchema(kind),
     serviceTier: taskServiceTier("plan-edit-intent"),
     systemPrompt,
     task: "plan-edit-intent",

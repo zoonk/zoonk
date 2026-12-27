@@ -31,7 +31,7 @@ function renderSavingLesson(slots?: LessonPlayerProviderProps["slots"]) {
   render(
     <>
       {player}
-      <Toaster />
+      <Toaster closeLabel="Close" label="Notifications" />
     </>,
     { reactStrictMode: true },
   );

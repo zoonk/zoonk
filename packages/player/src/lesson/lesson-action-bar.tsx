@@ -53,7 +53,9 @@ export function useRunPrimary(): () => void {
 
     setExplaining(false);
 
-    if (primary?.action === "check") {
+    if (primary?.action === "startPractice") {
+      actions.startPractice();
+    } else if (primary?.action === "check") {
       actions.check();
     } else if (primary?.action === "tryAgain") {
       actions.tryAgain();

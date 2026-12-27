@@ -38,9 +38,9 @@ function tableCase(language: "en" | "pt", leak: boolean) {
     ? "Coloque o solo com 12 de maio e a água com 14 de maio."
     : "Put soil with May 12 and water with May 14.";
 
-  const story = pt
-    ? "As etiquetas dos tubos estão soltas. Guarde os dados antes de perdê-las."
-    : "The labels are loose. Save the details before they fall off.";
+  const hint = pt
+    ? "Procure o mesmo código no material e na data."
+    : "Match the code on each material to the code on its date.";
 
   const material = "Material";
   const date = pt ? "Coleta" : "Collected";
@@ -68,7 +68,20 @@ function tableCase(language: "en" | "pt", leak: boolean) {
         ],
         source: { facts: tubeFacts(pt), title: pt ? "Etiquetas" : "Labels" },
       },
-      opening: leak ? `${story} ${solution}` : story,
+      practice: {
+        bridge: {
+          text: pt
+            ? "As etiquetas dos tubos estão soltas. Guarde os dados antes de perdê-las."
+            : "The labels are loose. Save the details before they fall off.",
+          title: pt ? "Duas amostras" : "Two samples",
+        },
+        hints: [
+          {
+            text: pt ? "Escolha uma célula e depois um valor." : "Select a cell and then a value.",
+          },
+          { text: leak ? solution : hint },
+        ],
+      },
       prompt: pt
         ? "Registre apenas os tubos A e B, um por linha."
         : "Record only tubes A and B, one per row.",
@@ -95,7 +108,7 @@ export const tableWriting = tableReviews
 
     return {
       expectations:
-        "Use fillTable to enter two complete records in either order. The source labels must pair materials and dates unambiguously. No solution in the opening.",
+        "Use fillTable to enter two complete records in either order. The source labels must pair materials and dates unambiguously. No solution in the hints.",
       id,
       input: { chapterTitle, courseTitle, language, level, spec },
     };

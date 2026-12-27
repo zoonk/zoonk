@@ -1,6 +1,6 @@
 "use client";
 
-import { type NoteTarget, pitchClass } from "@zoonk/core/library/activities/templates/_utils/music";
+import { pitchClass } from "@zoonk/core/library/activities/templates/_utils/music";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Undo2 } from "lucide-react";
@@ -8,7 +8,11 @@ import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { ActivitySoundButton } from "../_components/activity-sound-button";
 import { useChordName, useNoteNames } from "../_utils/use-music-labels";
-import { type KeyboardHeading, changesOneHalfStep } from "./keyboard-fretboard-notes";
+import {
+  type KeyboardHeading,
+  type NoteTarget,
+  changesOneHalfStep,
+} from "./keyboard-fretboard-notes";
 
 type ByEar = { onPlay: (() => void) | null };
 

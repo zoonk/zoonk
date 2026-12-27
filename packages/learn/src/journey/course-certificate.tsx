@@ -122,7 +122,7 @@ function useCompleteTitle(unclaimed: PlanCertificates["unclaimed"]): string {
       description:
         "A Plan suggestion's title once every lesson and Trickster fight of a course level is done, such as “Beginner complete”, before the plan's end",
       message: "{level} complete",
-      values: { level: levelName(only.courseLevel) },
+      values: { level: levelName(only.courseLevel, only.audience) },
     });
   }
 

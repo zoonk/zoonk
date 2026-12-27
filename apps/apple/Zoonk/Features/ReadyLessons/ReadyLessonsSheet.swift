@@ -185,7 +185,7 @@ struct TryLessonCard: View {
     let lessons = store.lessons(ReadyLessonsQuery())
 
     Group {
-      if lessons.value?.lessons.isEmpty != true {
+      if lessons.state != .empty {
         Button {
           isOpen = true
         } label: {
@@ -228,7 +228,7 @@ struct PlayLessonNowButton: View {
     let lessons = store.lessons(ReadyLessonsQuery(goalID: goalID))
 
     Group {
-      if lessons.value?.lessons.isEmpty != true {
+      if lessons.state != .empty {
         Button {
           isOpen = true
         } label: {

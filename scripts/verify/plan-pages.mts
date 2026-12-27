@@ -2,10 +2,10 @@ import { dirname, posix } from "node:path";
 import { ruleId } from "./diff-audit.mts";
 import { type PlanInput, type PlanQuestion, type PlannedCheck } from "./plan-check.mts";
 
-const APP_FILE = /^apps\/(?<app>admin|api|main)\/src\/app\/(?<rest>.+)$/u;
+const APP_FILE = /^apps\/(?<app>admin|api|main|sites)\/src\/app\/(?<rest>.+)$/u;
 
 const SCREEN =
-  /^(?:apps\/(?:admin|api|main)\/src\/|packages\/(?:editor|learn|learner-web|player|ui)\/src\/)(?!.*\.test\.).*\.(?:tsx|css)$/u;
+  /^(?:apps\/(?:admin|api|main|sites)\/src\/|packages\/(?:editor|learn|learner-web|player|ui)\/src\/)(?!.*\.test\.).*\.(?:tsx|css)$/u;
 
 const SHARED_SCREEN =
   /^(?:packages\/(?:editor|learn|learner-web|player|ui)\/src|apps\/main\/src\/(?:components|lib))\//u;
@@ -48,10 +48,13 @@ const SPEED = new Set(
 
 const MEMORY = new Set(["Effect", "Timer or listener"].map((name) => ruleId(name)));
 
+/** Folders whose value the visitor's language or the company's own domain gives. */
+const ADDRESSED = new Set(["[host]", "[lang]"]);
+
 function urlOf(folder: string): string {
   const segments = folder
     .split("/")
-    .filter((segment) => segment && segment !== "[lang]" && !/^\(.*\)$/u.test(segment))
+    .filter((segment) => segment && !ADDRESSED.has(segment) && !/^\(.*\)$/u.test(segment))
     .filter((segment) => !segment.startsWith("@"))
     .map((segment) => segment.replace(/^\[{1,2}(?:\.{3})?(?<name>[^\]]+)\]{1,2}$/u, "<$<name>>"));
 

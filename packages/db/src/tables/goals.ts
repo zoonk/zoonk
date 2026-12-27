@@ -247,8 +247,9 @@ export const plans = pgTable(
   "plans",
   {
     /**
-     * Set when the last build gave up before it had skills, so placement and the plan offer to try
-     * again; cleared when a new run starts.
+     * Set when the last build gave up before it had skills, or an explanation's run before it had an
+     * answer, so placement and the plan offer to try again and the next run is paid for; cleared when
+     * a new run starts.
      */
     buildFailedAt: timestamp("build_failed_at", { precision: 3 }),
     /**

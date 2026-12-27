@@ -1249,12 +1249,13 @@ const PAIR_CASES: LibraryIdentityDecisionTestCase[] = [
   }),
 ];
 
+const CASES = [...PAIR_CASES, ...PROBLEM_CASES];
 const OTHER_CANDIDATES = 4;
 
 function findOtherCandidates(testCase: LibraryIdentityDecisionTestCase) {
   const { subject } = testCase.userInput;
 
-  return PAIR_CASES.filter(
+  return CASES.filter(
     (other) =>
       other.id !== testCase.id &&
       other.userInput.subject.kind === subject.kind &&
@@ -1264,13 +1265,11 @@ function findOtherCandidates(testCase: LibraryIdentityDecisionTestCase) {
     .slice(0, OTHER_CANDIDATES);
 }
 
-export const TEST_CASES: LibraryIdentityDecisionTestCase[] = [...PAIR_CASES, ...PROBLEM_CASES].map(
-  (testCase, index) => {
-    const others = findOtherCandidates(testCase);
+export const TEST_CASES: LibraryIdentityDecisionTestCase[] = CASES.map((testCase, index) => {
+  const others = findOtherCandidates(testCase);
 
-    return {
-      ...testCase,
-      userInput: { ...testCase.userInput, others, position: index % (others.length + 1) },
-    };
-  },
-);
+  return {
+    ...testCase,
+    userInput: { ...testCase.userInput, others, position: index % (others.length + 1) },
+  };
+});

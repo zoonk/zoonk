@@ -1,5 +1,6 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
@@ -81,7 +82,7 @@ export async function requestQuestionWriting(
   const limit = readRefusedLimit({ body: answer, status: response.status });
 
   if (limit) {
-    return { limit, status: "refused" };
+    return { limit: timedSlowDown(limit), status: "refused" };
   }
 
   if (!response.ok) {

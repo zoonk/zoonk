@@ -1,4 +1,5 @@
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { replaceEmDashes } from "@zoonk/utils/string";
 import { z } from "zod";
 
 /** A map stays readable on one square picture: at most six branches, three points each. */
@@ -49,12 +50,8 @@ export function getMindMapHeadings(language: string): MindMapHeadings {
   return HEADINGS[getSupportedLocaleFromLanguage(language)];
 }
 
-/** The map never letters em dashes. */
 export function cleanMindMapText(text: string): string {
-  return text
-    .replaceAll(/\s*[—–]\s*/gu, ", ")
-    .replaceAll(/\s+/gu, " ")
-    .trim();
+  return replaceEmDashes(text).replaceAll(/\s+/gu, " ").trim();
 }
 
 function cleanList({ items, max }: { items: readonly string[]; max: number }): string[] {

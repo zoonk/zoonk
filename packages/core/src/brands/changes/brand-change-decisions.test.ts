@@ -228,6 +228,58 @@ describe(undoBrandChanges, () => {
   });
 });
 
+async function removed(world: CompanyWorld, change: object) {
+  const { organizationId } = world;
+  await signInAs(world.owner);
+  const input = { fixes: [{ changes: [change] }] };
+  const published = await publishBrandChanges({ input, organizationId });
+  const batchId = "batchId" in published ? published.batchId : "";
+  return () => undoBrandChanges({ input: { batchId }, organizationId });
+}
+
+describe("undoing the removal of what a place holds one of", () => {
+  it("waits for a new map being drawn, then puts the old one in its place", async () => {
+    const world = await companyWorld();
+    const { id, ...map } = world.chapterMap;
+    const undo = await removed(world, { id, model: "ChapterMindMap", remove: true });
+    const { chapterId } = map;
+
+    await db.insert(tables.chapterMindMaps).values({ ...map, status: "running" });
+
+    await expect(undo()).resolves.not.toMatchObject({ fixes: [{ status: "applied" }] });
+
+    await db
+      .update(tables.chapterMindMaps)
+      .set({ status: "completed" })
+      .where(eq(tables.chapterMindMaps.chapterId, chapterId));
+
+    await expect(undo()).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+    await expect(
+      db.query.chapterMindMaps.findMany({ columns: { id: true }, where: { chapterId } }),
+    ).resolves.toStrictEqual([{ id }]);
+  });
+
+  it("puts the company's private picture back in a team's lesson", async () => {
+    const world = await companyWorld();
+    const { lessonId, organizationId, screens } = world;
+    const step = foundRow(await db.query.steps.findFirst({ where: { id: screens.worked.id } }));
+    const mediaAssetId = step.mediaAssetId ?? "";
+    const team = { organizationId, visibility: "private" as const };
+
+    await db.update(tables.mediaAssets).set(team).where(eq(tables.mediaAssets.id, mediaAssetId));
+    await db.update(tables.lessons).set(team).where(eq(tables.lessons.id, lessonId));
+
+    const undo = await removed(world, { detachPicture: true, id: step.id, model: "Step" });
+
+    await expect(undo()).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+    await expect(
+      db.query.steps.findFirst({ where: { id: step.id } }).then(foundRow),
+    ).resolves.toMatchObject({ mediaAssetId });
+  });
+});
+
 describe("between companies", () => {
   it("hides another company's batch from every decision, even with its real ids", async () => {
     const [{ batchId }, mine] = [await waitingBatch(), await companyWorld()];

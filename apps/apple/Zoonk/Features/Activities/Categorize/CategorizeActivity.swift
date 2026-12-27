@@ -67,7 +67,9 @@ private struct CategorizeCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      if expectedPairs == nil, let card = sorting.cardInHand(from: items) {
+      if context.preview, let card = items.first {
+        dealtCard(card)
+      } else if expectedPairs == nil, let card = sorting.cardInHand(from: items) {
         dealing(card)
       } else {
         ForEach(fields.groups) { group in

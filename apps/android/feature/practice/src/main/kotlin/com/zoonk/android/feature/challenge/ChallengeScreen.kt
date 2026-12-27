@@ -65,7 +65,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -435,7 +435,7 @@ private fun StartActions(
     actions: ChallengeActions,
     onStart: () -> Unit = actions.viewModel::start,
 ) {
-    val refused = ui.refused?.takeUnless { limitLifted(it) }
+    val refused = liveLimit(ui.refused)
     if (refused != null) {
         LimitNotice(
             refused,

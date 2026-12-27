@@ -28,6 +28,10 @@ const SKILLS = [
   { description: "Find a text's main idea.", level: "intermediate" as const, name: "Main idea" },
 ];
 
+function readSetting(prompt: string) {
+  return prompt.slice(prompt.indexOf("LANGUAGE:"), prompt.indexOf("EXAM:"));
+}
+
 describe(writeItemSet, () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -54,6 +58,24 @@ describe(writeItemSet, () => {
       "# Set\n- Text, case or a request.\n- Another subject.",
       expect.objectContaining({ usedSituations: true }),
     );
+  });
+
+  it("draws new names for a skill that already has questions", async () => {
+    const params = {
+      country: "US",
+      format: "multipleChoice" as const,
+      language: "en",
+      questionCount: 3,
+    };
+
+    const first = await writeItemSet({ ...params, skills: SKILLS });
+
+    const second = await writeItemSet({
+      ...params,
+      skills: SKILLS.map((skill) => ({ ...skill, usedSituations: ["A late bus."] })),
+    });
+
+    expect(readSetting(second.userPrompt)).not.toBe(readSetting(first.userPrompt));
   });
 
   it("returns a text set as written, with no drawing, or the drawing a chart set asks for", async () => {

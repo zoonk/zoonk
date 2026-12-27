@@ -194,7 +194,7 @@ export function CompletedLessonsView({
 
         {more &&
           (lessons.length === 0 && more.busy ? (
-            <Spinner className="self-center" />
+            <Spinner aria-label={t("Loading")} className="self-center" />
           ) : (
             <div className="flex flex-col items-start gap-2">
               {more.failed && (

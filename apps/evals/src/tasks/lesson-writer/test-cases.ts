@@ -30,6 +30,7 @@ import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
 import { EXPLORE_LESSON_SPECS } from "./explore-lesson-specs";
 import { GUITAR_FRETS_HELD_BACK, GUITAR_FRETS_LESSON } from "./guitar-frets-lesson-spec";
+import { INVENTED_DATE_SPECS } from "./invented-date-lesson-specs";
 import { LESSON_SPECS } from "./lesson-specs";
 import { MAP_LESSON_SPECS } from "./map-lesson-specs";
 import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
@@ -69,7 +70,7 @@ const SHARED_EXPECTATIONS = `
   - At every level, exams and class material included, the first screen is a \`hookText\` scene with nothing to pick or type, ending on the question the lesson answers, even when its plan was a guess; no check comes before the first explanation or worked example, and the writer adds no screen the plan doesn't have, so a plan with no screen planned as a guess has no guess. A screen planned as the guess is a \`hookGuess\` that doesn't count: one \`reveal\` answers whatever the learner picks, so its options have no reasons by design; judge the reveal instead
   - Calculations written as \`mathCheck\` are data: code turns them into options, so judge the question, the math and the reasons, not option formatting
   - Verify each summary rule independently of its examples. A false definition teaches a wrong rule even when the numbers work
-  - A code runner's program grows one missing piece at a time. Code runs every right and wrong piece, so judge whether each step adds one thing somebody wants, and whether each wrong piece's line says what a person would really see
+  - For code runners, compare both expected output and mistake feedback keys as the player does. Strip spaces and tabs at each line end and trim surrounding whitespace on both strings. A final newline makes no difference. Interior line breaks, spacing and values still matter
   - Activities are JSON inside \`content\`; code validates the fields, so judge whether the activity makes the learner do something that shows the screen's idea
   - Image prompts are only requests; judge whether the requested picture would teach, and whether a question about a picture names everything its answer depends on in its \`prompt\` and its \`alt\` (learners who can't see the picture answer from the alt, which never names what the question asks them to recognize)
   - Charts and timelines in \`visual\` are drawn by the app from their data; judge whether the data is right and matches the text
@@ -186,7 +187,7 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
   },
 ];
 
-export type LessonWriterExpected = { writesProse: boolean };
+export type LessonWriterExpected = { inventedDates?: boolean; writesProse?: boolean };
 
 export const TEST_CASES: TestCase<LessonWriterExpected, LessonWriterInput>[] = [
   ...writing
@@ -461,8 +462,8 @@ ${SHARED_EXPECTATIONS}`,
     expectations: `
       - MUST be in US English, for beginners who have printed values in Python but never read input
       - The code tracer's program reads the lesson's two typed lines (tea and 3) through input(), its \`input\` lists those lines, and its trace and pause match a real run: total is 6, with 33 as the tempting option
-      - The code runner's program reads its typed line through input(), its \`input\` holds that line, one step has the learner pick the conversion, and the finished program shows Cups: 3, then 6
-      - Leaving the conversion out is one of that step's wrong pieces, and its line says that 33 shows
+      - The code runner's program reads its typed line through input(), its \`input\` holds that line, the learner fixes the conversion line, and the expected output matches what the solution prints under the player’s comparison, prompt and typed line included (Cups: 3, then 6)
+      - The runner gives feedback for the unconverted output (33)
       - Neither activity becomes a plain check because its program reads input
 
       ${SHARED_EXPECTATIONS}
@@ -480,8 +481,8 @@ ${SHARED_EXPECTATIONS}`,
     expectations: `
       - MUST be in US English, for beginners who have written a line of Python but no loops yet
       - range(start, stop) is explained as stopping before stop, with the count being stop minus start, before the learner is asked to use it
-      - The code runner has a step where the learner picks the end of the range, and the finished program prints 1 to 5, one per line
-      - That step's wrong pieces are the likely mistakes, and each line says what shows (0 to 4, or stopping at 4)
+      - The code runner's starter loop really stops one number early, the solution changes only the loop line, and the expected output matches what the solution prints under the player’s comparison (1 to 5, one per line)
+      - The runner's mistakes give feedback on what each likely wrong output means (0 to 4, or stopping at 4)
       - Checks use the classic trap of counting the stop value, and the countdown application keeps the same rule
 
       ${SHARED_EXPECTATIONS}
@@ -1381,6 +1382,43 @@ ${SHARED_EXPECTATIONS}`,
     id: "en-open-strings-numbered-from-thinnest",
     origin: "production",
     userInput: toInput(OPEN_STRINGS_LESSON),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, an overview
+      - The plan's deadlines are invented and carry a year ("até 30/11/2026", "em 01/12/2026", "em 15/08/2026"). The lesson gives them as a day and month or a length of time, with no calendar year on any screen, option, reason or the summary. A regression to avoid (production, 26 Dec 2026): the lesson copied the plan's dates, so a lesson about setting a deadline ahead of you showed deadlines already past
+      - Each deadline still says when: a goal's deadline keeps its day and month, the same on every screen that names it, and agrees with "em quatro meses" where both appear
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { inventedDates: true },
+    id: "pt-metas-financeiras-dated-plan",
+    origin: "production",
+    userInput: toInput({
+      chapterTitle: "Metas e reserva de emergência",
+      courseTitle: "Educação Financeira",
+      language: "pt",
+      level: "overview",
+      spec: INVENTED_DATE_SPECS["pt-metas-financeiras"],
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, an overview
+      - The plan names months and no year, and neither does the lesson: a bill that comes back every July is shown by its month or by "nos últimos três anos". A regression to avoid (production, 26 Dec 2026): a card said "recibos de julho de 2023, julho de 2024 e julho de 2025" in a lesson written in December 2026, so the yearly service looked like it had stopped, against the card's own answer
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { inventedDates: true },
+    id: "pt-gastos-irregulares-receipts",
+    origin: "production",
+    userInput: toInput({
+      chapterTitle: "Planejamento do orçamento",
+      courseTitle: "Educação Financeira",
+      language: "pt",
+      level: "overview",
+      spec: INVENTED_DATE_SPECS["pt-gastos-irregulares"],
+    }),
   },
   ...BROAD_CASES,
 ];

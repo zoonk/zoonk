@@ -277,6 +277,15 @@ describe(checkWrittenItemSet, () => {
     ]);
   });
 
+  it("keeps a set whose text runs long", () => {
+    const text = `${writtenItemSet({}).text} ${"The town keeps its library open. ".repeat(80)}`;
+
+    expect(
+      checkWrittenItemSet({ language: "en", set: drawn(writtenItemSet({ text })), skillCount: 2 })
+        .set,
+    ).toStrictEqual([]);
+  });
+
   it("rejects a stimulus too short to need, or a chart set without its chart", () => {
     expect(
       checkWrittenItemSet({

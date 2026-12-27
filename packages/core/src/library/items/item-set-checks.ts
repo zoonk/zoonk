@@ -20,11 +20,7 @@ import { normalizeMapVisual } from "../quality/map-visuals";
 
 export const MIN_SET_QUESTIONS = 2;
 
-const WORD_LIMITS = {
-  case: { max: 320, min: 60 },
-  chart: { max: 120, min: 0 },
-  text: { max: 450, min: 90 },
-};
+const MIN_WORDS = { case: 60, chart: 0, text: 90 };
 
 function repairQuotable(text: string): string {
   return wrapBareLatex({ layout: "blocks", text: replaceEmDashes(text) });
@@ -85,15 +81,14 @@ function normalizeEvidence(text: string): string {
 
 function checkStimulus({ language, set }: { language: string; set: DrawnItemSet }): string[] {
   const words = segmentWords(set.text).length;
-  const limits = WORD_LIMITS[set.kind];
+  const minimum = MIN_WORDS[set.kind];
 
   return [
     set.kind === "chart" && !set.visual && "A chart set has no chart.",
     set.visual ? getChartProblems({ language, visual: set.visual }) : [],
     findUnboundSourceCredit({ texts: [set.title ?? "", set.text], visual: set.visual }),
     set.kind !== "chart" && findPlaceholderText(set.text),
-    words < limits.min && `The ${set.kind} has ${words} words, fewer than ${limits.min}.`,
-    words > limits.max && `The ${set.kind} has ${words} words, more than ${limits.max}.`,
+    words < minimum && `The ${set.kind} has ${words} words, fewer than ${minimum}.`,
     findUnrenderedText({ layout: "blocks", text: set.text }),
   ]
     .flat()

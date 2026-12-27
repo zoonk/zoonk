@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AuthLayout({ children }: LayoutProps<"/auth/[locale]">) {
-  const appLocale = await getAuthPageLocale();
+  const [t, appLocale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
 
   return (
     <html className={FONT_VARIABLES} lang={appLocale}>
@@ -44,7 +44,14 @@ export default async function AuthLayout({ children }: LayoutProps<"/auth/[local
       <body className="bg-background font-sans antialiased">
         <NextIntlClientProvider>
           <AuthPageFrame>{children}</AuthPageFrame>
-          <Toaster />
+          <Toaster
+            closeLabel={t("Close")}
+            label={t({
+              description:
+                "What a screen reader calls the place on every page where short messages show, such as “Saved.”",
+              message: "Notifications",
+            })}
+          />
           <HeldPressCommit />
           <AuthAnalytics />
         </NextIntlClientProvider>

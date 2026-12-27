@@ -227,7 +227,7 @@ private struct CallStanding: View {
 
   var body: some View {
     if let low = call.bandLow, let high = call.bandHigh {
-      Text(low == high ? low.formatted() : "\(low.formatted())–\(high.formatted())")
+      Text(verbatim: SpeakingMockSteps.band(low: low, high: high))
     } else if let atLevel = call.atLevel, let rated = call.rated, rated > 0 {
       Text(verbatim: "\(call.level) \(atLevel)/\(rated)")
     }

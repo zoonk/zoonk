@@ -2,8 +2,8 @@ import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-
 import { type BuiltCurriculum } from "./goal-curriculum";
 import { type GoalRunContext } from "./goal-run-context";
 import { toSlices } from "./prepared-curriculum";
+import { mergeSkillTwins } from "./skill-twins";
 import { linkSkillPrerequisitesStep, saveGoalSkillsStep } from "./steps/goal-curriculum-steps";
-import { mergeSkillTwinsStep } from "./steps/skill-twins-step";
 
 function listAddedKeys({
   curriculum,
@@ -31,7 +31,7 @@ export async function mergeAddedTwins({
 }): Promise<BuiltCurriculum["graph"]> {
   const newKeys = listAddedKeys({ curriculum, graph });
 
-  return newKeys.length > 1 ? mergeSkillTwinsStep({ ...context, graph, newKeys, scope }) : graph;
+  return newKeys.length > 1 ? mergeSkillTwins({ context, graph, newKeys, scope }) : graph;
 }
 
 export async function saveAddedSkills({

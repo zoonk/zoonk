@@ -1359,7 +1359,6 @@ export function readAlignment({
         ...(action.matches(":disabled, [aria-disabled=true]") ? { disabled: true } : {}),
         surface: surfaceOf(action),
         text: globalThis.zoonkPage.label(action),
-        ...(action.closest("[data-slot=guide-choices]") ? { isAnswer: true } : {}),
         ...(target ? { target } : {}),
         variant: "filled",
       };

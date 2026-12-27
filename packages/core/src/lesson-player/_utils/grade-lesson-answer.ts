@@ -1,6 +1,5 @@
 import "server-only";
 import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { safeAsync } from "@zoonk/utils/error";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
@@ -13,6 +12,7 @@ import { type LessonStepAnswer } from "../contract";
 import { type GradedStepAnswer, gradeStepAnswer } from "../grade-step-answer";
 import { type PlayableLanguageStep, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED } from "./check-results";
+import { gradeTypedStep } from "./grade-typed-step";
 
 export type LessonAnswerVerdict = Pick<GradedStepAnswer, "expected" | "readings"> & {
   answerText: string | null;
@@ -29,9 +29,9 @@ export type LessonAnswerVerdict = Pick<GradedStepAnswer, "expected" | "readings"
   spelling: string | null;
 };
 
-type LessonLanguage = { language: string; targetLanguage: string | null };
+export type LessonLanguage = { language: string; targetLanguage: string | null };
 
-type OpenAnswerGrade = {
+export type OpenAnswerGrade = {
   savedIsCorrect?: boolean;
   answer: LessonStepAnswer;
   lesson: LessonLanguage;
@@ -42,90 +42,6 @@ type OpenAnswerGrade = {
   useModel: boolean;
   userId: string;
 };
-
-function withContext(context: string | undefined, question: string): string {
-  return context ? `${context}\n\n${question}` : question;
-}
-
-type TypedContent = Extract<PlayableLibraryStep, { kind: "typedAnswer" }>["content"];
-
-/** Unrecognized paraphrases remain unchecked rather than wrong when no model grades them. */
-function gradeTypedByCode({
-  answer,
-  content,
-  lesson,
-}: {
-  answer: string;
-  content: TypedContent;
-  lesson: LessonLanguage;
-}): LessonAnswerVerdict {
-  const match = matchTypedAnswer({
-    acceptedAnswers: content.acceptedAnswers ?? [],
-    answer,
-    language: lesson.targetLanguage ?? undefined,
-  });
-
-  const isTypo = match.kind === "typo";
-  const isClose = isTypo || match.kind === "rounded";
-  const isCorrect = match.kind === "exact" || (isClose && !lesson.targetLanguage);
-
-  return {
-    answerText: answer,
-    checked: isCorrect,
-    correctAnswer: isCorrect ? null : content.sampleAnswer,
-    corrections: [],
-    expected: null,
-    feedback: null,
-    isCorrect,
-    keyPoints: null,
-    score: isCorrect ? 1 : null,
-    spelling: isCorrect && isTypo ? match.acceptedAnswer : null,
-  };
-}
-
-async function gradeTypedStep({
-  answer,
-  lesson,
-  step,
-  useModel,
-  userId,
-}: OpenAnswerGrade): Promise<LessonAnswerVerdict | null> {
-  if (step.kind !== "typedAnswer" || answer.kind !== "typedAnswer") {
-    return null;
-  }
-
-  const { content } = step;
-
-  if (!useModel) {
-    return gradeTypedByCode({ answer: answer.text, content, lesson });
-  }
-
-  const { gradeTypedAnswer } = await import("@zoonk/ai/tasks/grading/grade-typed-answer");
-
-  const { data } = await gradeTypedAnswer({
-    acceptedAnswers: content.acceptedAnswers,
-    analytics: { contentScope: "personal", distinctId: userId },
-    answer: answer.text,
-    keyPoints: content.keyPoints,
-    language: lesson.language,
-    practicedLanguage: lesson.targetLanguage,
-    question: withContext(content.context, content.question),
-    sampleAnswer: content.sampleAnswer,
-  });
-
-  return {
-    answerText: answer.text,
-    checked: true,
-    correctAnswer: data.isCorrect ? null : content.sampleAnswer,
-    corrections: data.corrections,
-    expected: null,
-    feedback: data.feedback,
-    isCorrect: data.isCorrect,
-    keyPoints: data.keyPoints,
-    score: data.score,
-    spelling: data.isCorrect ? data.spelling : null,
-  };
-}
 
 /** Serbian typed in Latin letters is checked against its Cyrillic sentence written in Latin. */
 function inScriptTyped({

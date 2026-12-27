@@ -17,7 +17,7 @@ import {
 } from "./block-practice";
 import { loadBlockTitle } from "./block-title";
 import { type CurrentLongTask } from "./current-block";
-import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
+import { type DailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { planEssay } from "./essay-block";
 import { planFight, planUnitCall } from "./fight-block";
 import { buildLanguagePractice } from "./language-practice";
@@ -326,13 +326,7 @@ export function planStopBlock({
   }
 }
 
-export async function planReviewBlock({
-  facts,
-  goal,
-  readBlueprint,
-}: Pick<StopInput, "facts" | "goal" | "readBlueprint">): Promise<StopBlockPlan> {
-  const review = await buildDailyReview({ facts, goal, readBlueprint });
-
+export function planReviewBlock(review: DailyReview | null): StopBlockPlan {
   return review
     ? {
         block: {

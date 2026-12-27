@@ -7,25 +7,15 @@ import { startLoadRecorder } from "../dev/load-record.mts";
 import { getPnpmCommand } from "../dev/process.mts";
 import { configureAndroidDebugSigning } from "./android-debug-signing.mts";
 import { writeAndroidSdkLocation } from "./android-sdk.mts";
-import {
-  listRemovedWorktrees,
-  pruneDatabases,
-  stopProcessesInRemovedDirectories,
-} from "./cleanup.mts";
-import {
-  databaseName,
-  markDatabase,
-  migrateDatabase,
-  prepareDatabases,
-  seedDatabase,
-} from "./databases.mts";
+import { startCleanup } from "./cleanup.mts";
 import {
   checkoutDatabaseUrls,
   copyEnvironment,
   localSource,
   writeEnvironment,
 } from "./environment.mts";
-import { findPostgresProblem, run, together, withDatabaseLock } from "./postgres.mts";
+import { findPostgresProblem, run, together, withDatabaseLock, worktreeLock } from "./postgres.mts";
+import { setUpDatabases } from "./set-up-databases.mts";
 import { startSweep } from "./sweep.mts";
 
 const worktree = realpathSync(resolve(import.meta.dirname, "../.."));
@@ -106,70 +96,65 @@ async function setUpPushHook(): Promise<void> {
   }
 }
 
-async function cleanUpRemovedWorktrees(source: URL): Promise<void> {
-  const stopped = await listRemovedWorktrees(source)
-    .then(stopProcessesInRemovedDirectories)
-    .catch((error: unknown) => {
-      log(
-        `Skipped stopping processes in removed worktrees: ${error instanceof Error ? error.message : String(error)}`,
-      );
-
-      return [];
-    });
-
-  if (stopped.length > 0) {
-    log(`Stopped ${stopped.length} processes still running in removed worktrees.`);
-  }
-
-  // Another worktree's test run locks its database while copying it; a later setup prunes it.
-  await pruneDatabases({ source, worktree }).catch((error: unknown) => {
-    log(
-      `Skipped pruning idle worktree databases: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  });
+async function setUpGit(): Promise<void> {
+  // Both write the shared config, which Git locks, so they take turns.
+  await setUpPushHook();
+  await setUpGitLfs();
 }
 
-async function setupDatabases({ isolated, source }: { isolated: boolean; source: URL }) {
-  const databaseStarted = performance.now();
+async function setUpDependenciesAndDatabases({
+  primary,
+  source,
+}: {
+  primary: string;
+  source: URL | null;
+}): Promise<void> {
+  if (!source) {
+    log(
+      `Skipping the databases: ${process.env.CI ? "CI configures its own" : `${join(primary, "packages/db/.env")} points at a server on another machine`}.`,
+    );
 
-  if (isolated) {
-    writeEnvironment({ source, worktree });
+    await installDependencies();
+    return;
   }
 
-  log(
-    install
-      ? "Installing dependencies and preparing the databases in parallel…"
-      : "Preparing the databases…",
-  );
+  const isolated = primary !== worktree;
 
-  const [, databases] = await together([
-    installDependencies(),
-    prepareDatabases({ isolated, source, urls: checkoutDatabaseUrls(worktree), worktree }),
-  ]);
+  await withDatabaseLock({
+    action: async () => {
+      const started = performance.now();
 
-  log("Applying migrations…");
+      if (isolated) {
+        writeEnvironment({ source, worktree });
+      }
 
-  await together(databases.map((database) => migrateDatabase({ database, worktree })));
+      log(
+        install
+          ? "Installing dependencies and preparing the databases…"
+          : "Preparing the databases…",
+      );
 
-  const seeded = databases.filter((database) => database.seed || database.mode === "dev");
+      const installed = installDependencies();
 
-  if (seeded.length > 0) {
-    log(`Seeding ${seeded.map((database) => databaseName(database)).join(", ")}…`);
-  }
+      const [names] = await together([
+        setUpDatabases({
+          installed,
+          isolated,
+          source,
+          urls: checkoutDatabaseUrls(worktree),
+          worktree,
+        }),
+        installed,
+      ]);
 
-  await together(seeded.map((database) => seedDatabase({ database, worktree })));
+      const seconds = ((performance.now() - started) / 1000).toFixed(2);
+      log(`Dependencies and databases ready in ${seconds}s: ${names.join(", ")}`);
+    },
+    name: worktreeLock(worktree),
+    source,
+  });
 
-  await together(
-    databases
-      .filter((database) => database.markReady)
-      .map((database) => markDatabase({ database, ready: true, worktree })),
-  );
-
-  await cleanUpRemovedWorktrees(source);
-
-  const databaseSeconds = ((performance.now() - databaseStarted) / 1000).toFixed(2);
-  const names = databases.map((database) => databaseName(database)).join(", ");
-  log(`Databases ready in ${databaseSeconds}s: ${names}`);
+  startCleanup();
 }
 
 async function main(): Promise<void> {
@@ -183,8 +168,6 @@ async function main(): Promise<void> {
 
   const primary = realpathSync(dirname(commonDirectory));
   copyEnvironment({ primary, worktree });
-  await setUpGitLfs();
-  await setUpPushHook();
   configureAndroidDebugSigning(worktree);
   const sdkLocation = writeAndroidSdkLocation({ worktree });
 
@@ -200,7 +183,6 @@ async function main(): Promise<void> {
   }
 
   const source = process.env.CI ? null : localSource(primary);
-
   const problem = source && (await findPostgresProblem(source));
 
   if (problem) {
@@ -209,19 +191,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (source) {
-    await withDatabaseLock({
-      action: () => setupDatabases({ isolated: primary !== worktree, source }),
-      source,
-      worktree,
-    });
-  } else {
-    log(
-      `Skipping the databases: ${process.env.CI ? "CI configures its own" : `${join(primary, "packages/db/.env")} points at a server on another machine`}.`,
-    );
-
-    await installDependencies();
-  }
+  await together([setUpGit(), setUpDependenciesAndDatabases({ primary, source })]);
 
   if (!process.env.CI) {
     // Each new worktree makes room for itself by clearing what idle ones left behind.

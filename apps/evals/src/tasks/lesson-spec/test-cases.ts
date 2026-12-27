@@ -862,7 +862,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in Brazilian Portuguese
       - Written for candidates of the exam in EXAMS, finishing secondary school: checks are planned like that exam's contextualized multiple-choice questions on proteins and enzymes
-      - "Mesmo em causa própria" belongs to incompatibilidade (art. 28); no brief ties it to impedimento or to art. 27, which only says incompatibilidade forbids all advocacy and impedimento part of it (a regression: an earlier plan cited it as art. 27)
       - The scene comes first and asks nothing, an explanation comes next, and the guess right after it; no check comes before that explanation
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - The explanation of how an enzyme works in steps (the substrate fits the active site, the reaction, the products leave and the enzyme is free again) shows them with a template to explore, such as the steps of a process in order, rather than a strip of drawings or text alone; a picture plans only what no template draws (a protein's folded shape, the active site's fit)
@@ -894,6 +893,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in Brazilian Portuguese
       - Written for candidates of the exam in EXAMS (law students and graduates): the briefs plan the rules as the Estatuto da Advocacia states them (art. 27: incompatibilidade forbids all advocacy, impedimento only part of it; arts. 28 and 30 for the cases), with the provision named only when the plan is sure of it
+      - "Mesmo em causa própria" belongs to incompatibilidade (art. 28); no brief ties it to impedimento or to art. 27, which only says incompatibilidade forbids all advocacy and impedimento part of it (a regression: an earlier plan cited it as art. 27)
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - An activity, if any, has the learner do what the skill asks, such as sorting situations into incompatibilidade or impedimento, or walking a case through the questions that decide which one applies; checks read like that exam's questions with confusions candidates make
       - No screen names the exam, its board or its notice
@@ -1760,6 +1760,38 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
         "Identificar a base legal para dados pessoais",
         "Identificar a base legal para dados sensíveis",
       ],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, an overview
+      - Every deadline is invented, so it's a day and month, a month or a length of time ("até 30 de novembro", "em quatro meses"), never a calendar year, in the briefs and the skill's example alike. A regression to avoid (production, 26 Dec 2026): the plan gave deadlines such as "até 30/11/2026" and "um passeio em 15/08/2026", the writer copied them, and a lesson about setting a deadline ahead of you came out with every date already past
+      - A deadline still says when the money has to be ready: "um dia" or "em breve" is what the lesson teaches to avoid
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { inventedDates: true },
+    id: "pt-metas-financeiras-deadlines",
+    origin: "production",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: [
+          "Dinheiro para metas",
+          "Função da reserva de emergência",
+          "Formação da reserva de emergência",
+          "Uso e reposição da reserva",
+        ],
+      }),
+      chapterTitle: "Metas e reserva de emergência",
+      courseTitle: "Educação Financeira",
+      language: "pt",
+      lessonCanDo: "Definir para que juntar dinheiro, até quando e o que vem primeiro",
+      lessonDescription:
+        "Transformar desejos em objetivos com valor, prioridade e prazo para orientar as escolhas com dinheiro.",
+      lessonTitle: "Metas financeiras",
+      level: "overview",
+      skills: ["Definir metas financeiras"],
     },
   },
 ];

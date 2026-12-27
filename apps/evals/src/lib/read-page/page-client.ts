@@ -141,6 +141,7 @@ function show(state: State, index: number) {
 
 function renderFlags(state: State, section: HTMLElement) {
   const vote = state.votes[state.index];
+  const audit = state.data.cases[state.index]?.audit;
 
   one("ul.flags", section)?.replaceChildren(
     ...(vote?.problems ?? []).map((problem, position) => {
@@ -156,7 +157,7 @@ function renderFlags(state: State, section: HTMLElement) {
       item.append(
         element(
           "span",
-          `${problem.side} · ${problem.where} · ${problem.serious ? "Serious" : "Small"} · ${kind}: ${problem.claim} `,
+          `${audit ? "" : `${problem.side} · `}${problem.where} · ${problem.serious ? "Serious" : "Small"} · ${kind}: ${problem.claim} `,
         ),
         remove,
       );
@@ -187,7 +188,10 @@ function openFlag(state: State, button: HTMLElement) {
   form.dataset.side = side;
   form.dataset.where = where;
   form.innerHTML = `<p class="meta"></p><label>What's wrong?<textarea name="claim" rows="2" required></textarea></label><label>About<select name="criterion" required><option value="" disabled selected>Choose one</option></select></label><div class="choices"><label><input type="radio" name="serious" value="yes" required> Serious: would mislead or lose the learner</label><label><input type="radio" name="serious" value="no"> Small</label></div><div class="actions"><button type="submit" class="primary">Add problem</button><button type="button" class="link cancel">Cancel</button></div>`;
-  one("p.meta", form)?.replaceChildren(`${side} · ${where}`);
+
+  one("p.meta", form)?.replaceChildren(
+    state.data.cases[state.index]?.audit ? where : `${side} · ${where}`,
+  );
 
   one("select", form)?.append(
     ...state.data.criteria.map((criterion) => {

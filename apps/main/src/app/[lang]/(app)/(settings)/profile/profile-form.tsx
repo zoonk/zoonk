@@ -39,7 +39,7 @@ function UsernameHint({ status, username }: { status: UsernameStatusType; userna
   if (status === "checking") {
     return (
       <span className="inline-flex items-center gap-1">
-        <Spinner className="size-3" />
+        <Spinner aria-hidden="true" className="size-3" />
         {t("Checking...")}
       </span>
     );

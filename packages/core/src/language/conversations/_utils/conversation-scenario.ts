@@ -14,7 +14,7 @@ import {
 import { SPEAKING_MOCK_MINUTES } from "../speaking-mock-format";
 import { findUnitScenario } from "./unit-scenario";
 
-function checkedScenario(data: Parameters<typeof checkScenarioText>[0]) {
+export function checkedScenario(data: Parameters<typeof checkScenarioText>[0]) {
   const { remaining, scenario } = checkScenarioText(data);
 
   if (remaining.length > 0) {

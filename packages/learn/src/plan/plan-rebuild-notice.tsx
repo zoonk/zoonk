@@ -83,7 +83,7 @@ function PreparingNotice() {
   return (
     <NoticeCard>
       <NoticeCardLeading className="text-muted-foreground">
-        <Spinner className="size-4" />
+        <Spinner aria-hidden="true" className="size-4" />
       </NoticeCardLeading>
       <NoticeCardContent>
         <NoticeCardTitle>{preparing.title}</NoticeCardTitle>

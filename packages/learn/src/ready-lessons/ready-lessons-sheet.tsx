@@ -75,7 +75,7 @@ function ReadyLessonsSheet({ children }: { children: React.ReactElement }) {
         <LessonList
           fallback={
             <div className="grid min-h-[50dvh] place-items-center">
-              <Spinner />
+              <Spinner aria-label={t("Loading")} />
             </div>
           }
           render={({ ReadyLessonList }) => <ReadyLessonList {...lessons} />}

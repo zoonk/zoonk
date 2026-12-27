@@ -1,8 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { ZodError } from "zod";
 import { asStoredJson } from "../../_utils/stored-json";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { parseItemContent } from "../../library/items/item-content";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { toMathCheckContent } from "../../library/steps/_utils/math-check-content";
@@ -88,7 +89,7 @@ export async function resolveScreenItemSet(
 
   const explanations = await db.$count(
     tables.answerExplanations,
-    eq(tables.answerExplanations.itemId, id),
+    matching.answerExplanations({ itemId: id, model: { ne: COMPANY_WRITER } }),
   );
 
   const effects: ContentFixEffect[] = [

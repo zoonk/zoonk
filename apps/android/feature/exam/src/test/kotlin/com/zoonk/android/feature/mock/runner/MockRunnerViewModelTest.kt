@@ -241,6 +241,50 @@ class MockRunnerViewModelTest {
         }
 
     @Test
+    fun aReviewOpensAgainPastItsLastQuestionsOwnTime() =
+        runTest(dispatcher) {
+            val twoMinutesOnTheLast =
+                currentSection(
+                    drafts = """{"answer":{"selectedIndex":0},"durationMs":120000,"flagged":false,"itemId":"$ITEM_TWO"}""",
+                    resume = 1,
+                )
+            val store = store()
+
+            api.mock = navigatedMock(A_MINUTE_EACH, twoMinutesOnTheLast)
+            assertTrue(
+                store
+                    .runner()
+                    .state.value.timeUp,
+            )
+
+            api.mock = navigatedMock(A_MINUTE_EACH.replace("\"answerChanges\":null", "\"answerChanges\":3"), twoMinutesOnTheLast)
+            assertFalse(
+                store
+                    .runner()
+                    .state.value.timeUp,
+            )
+        }
+
+    @Test
+    fun doneOnATypedAnswerSavesItOnceAndLaterTypingStillCounts() =
+        runTest(dispatcher) {
+            api.mock = runningMock(current = currentSection(questions = question(ITEM_ONE, 1, "What is 6 + 6?", format = "typed")))
+            val viewModel = store().runner()
+            runCurrent()
+
+            viewModel.write(Answer.Text("12"))
+            viewModel.answer(Answer.Text("12"))
+            advanceTimeBy(2_000)
+            assertEquals(listOf("12"), api.saved.map { (it.answer as Answer.Text).text })
+
+            viewModel.write(Answer.Text("123"))
+            advanceTimeBy(2_000)
+            assertEquals("123", (api.saved.last().answer as Answer.Text).text)
+            val orders = api.saved.map { it.edit?.order ?: -1 }
+            assertEquals("the server refuses an edit older than the one it has", orders.sorted().distinct(), orders)
+        }
+
+    @Test
     fun anAnswerThatCouldntBeSentStaysOnTheDevice() =
         runTest(dispatcher) {
             val store = store()

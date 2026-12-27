@@ -389,7 +389,7 @@ class StartGoalViewModel(
 
     fun leaveQuestions() {
         val original = flow.firstQuestion
-        showEntry(original ?: question.text.toString())
+        showEntry(original ?: question.text.ifEmpty { asking.orEmpty() }.toString())
         turns = emptyList()
         if (original == null || question.text.toString() == original) question.clearText()
     }

@@ -69,7 +69,7 @@ export function RequestErrorMessage({ error }: { error: LessonQuestionApiError |
   }
 
   if (error?.kind === "unavailable") {
-    return <>{t("This lesson is no longer available.")}</>;
+    return <>{t("This conversation is no longer available.")}</>;
   }
 
   if (error?.kind === "invalid") {

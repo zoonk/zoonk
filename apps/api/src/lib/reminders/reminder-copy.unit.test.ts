@@ -19,13 +19,12 @@ vi.mock("next-intl/server", async () => {
 
 function reminder(overrides: Partial<ReminderMessage> = {}): ReminderMessage {
   return {
-    bodyVariant: 0,
+    day: 0,
     daysToExam: null,
     goalId: "goal",
     goalTitle: "Italian",
     next: { kind: "lesson", title: "Ordering coffee" },
     situation: "next",
-    titleVariant: 0,
     ...overrides,
   };
 }

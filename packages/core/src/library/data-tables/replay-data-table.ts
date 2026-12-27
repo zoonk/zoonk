@@ -1,6 +1,6 @@
 import { type DataObservation } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type DataCell, type DataGrid } from "./data-grids";
-import { readPrintedValue } from "./printed-values";
+import { hasLetterCategories, readPrintedValue } from "./printed-values";
 
 /** A chart or a map shows a few dozen points at most. */
 const MAX_OBSERVATIONS = 60;
@@ -179,6 +179,7 @@ function toObservation({
   index,
   isOneColumn,
   language,
+  lettered,
   position,
   selection,
 }: {
@@ -186,6 +187,7 @@ function toObservation({
   index: number;
   isOneColumn: boolean;
   language: string;
+  lettered: boolean;
   position: Position;
   selection: DataTableSelection;
 }): DataObservation {
@@ -203,7 +205,7 @@ function toObservation({
     id: `o${index + 1}`,
     printed: cell.printed,
     row: rowLabel({ grid, position, selection }),
-    ...readPrintedValue({ categorical: selection.categorical, cell, language }),
+    ...readPrintedValue({ categorical: selection.categorical, cell, language, lettered }),
   };
 }
 
@@ -260,8 +262,12 @@ export function replayDataTable({
 
   const isOneColumn = new Set(selection.observations.map((position) => position.column)).size === 1;
 
+  const lettered = hasLetterCategories(
+    selection.observations.map((position) => cellAt({ grid, position })?.printed ?? ""),
+  );
+
   const observations = selection.observations.map((position, index) =>
-    toObservation({ grid, index, isOneColumn, language, position, selection }),
+    toObservation({ grid, index, isOneColumn, language, lettered, position, selection }),
   );
 
   if (observations.filter((observation) => observation.status === "value").length < MIN_VALUES) {

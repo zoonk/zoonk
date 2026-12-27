@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { AI_TASK_IMPORT } from "@/lib/model-chains";
 import { EVAL_MODELS } from "@/lib/models";
 import { isAtMostSlight, isNewerModel } from "@/lib/newer-model";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
@@ -11,8 +12,6 @@ const NOT_PRODUCTION = /\.test\.|_test-utils|\/pricing\/|evaluation-models\.ts$/
 const COMMENT = /\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*$/gmu;
 const QUOTED_MODEL = /"(?<id>[\w-]+\/[\w.-]+)"/gu;
 const RELATIVE_IMPORT = /from "(?<specifier>\.{1,2}\/[^"]+)"/gu;
-
-const AI_TASK_IMPORT = /@zoonk\/ai\/tasks\/(?<aiTask>[\w/-]+)/gu;
 
 export type NamedModel = { file: string; model: string; newer: string[] };
 

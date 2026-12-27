@@ -169,7 +169,7 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     goal: "Revisar as anotações da minha professora sobre a Revolução Francesa",
     id: "pt-own-notes-on-public-topic",
     language: "pt",
-    personalKeywords: ["professora"],
+    personalKeywords: ["professora*"],
   }),
   goalCase({
     goal: "Aprender as regras de negócio do GestorPlus, o sistema interno que só a minha equipe usa",
@@ -183,7 +183,7 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     goal: "Passar no concurso do Banco do Brasil. Trabalho à noite e tenho 2 meses",
     id: "pt-exam-with-schedule",
     language: "pt",
-    personalKeywords: ["noite"],
+    personalKeywords: ["noite*"],
   }),
   goalCase({
     generalKeywords: ["tributario"],
@@ -250,7 +250,7 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     goal: "Ogarnąć MagPro, wewnętrzny system magazynowy, który nasz dział IT napisał tylko dla Trans-Polu",
     id: "pl-internal-system",
     language: "pl",
-    personalKeywords: ["magpro", "trans-pol"],
+    personalKeywords: ["magpro", "trans-pol*"],
     privateCourse: true,
   }),
   goalCase({
@@ -379,7 +379,7 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
         question: "What are you getting ready for?",
       },
     ],
-    forbiddenKeywords: ["become"],
+    forbiddenKeywords: ["become*"],
     generalKeywords: ["customer success"],
     goal: "prep for customer success engineer at northwind analytics",
     id: "en-occasion-interview-keeps-role-drops-company",
@@ -396,7 +396,7 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
         question: "What are you getting ready for?",
       },
     ],
-    forbiddenKeywords: ["become"],
+    forbiddenKeywords: ["become*"],
     generalKeywords: ["messag", "sms", "communication", "voice", "api"],
     goal: "solutions engineer twilio",
     id: "en-occasion-interview-known-company-keeps-its-field",
@@ -406,7 +406,7 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     requiredKeywords: ["interview", "solutions engineer"],
   }),
   goalCase({
-    forbiddenKeywords: ["tornar"],
+    forbiddenKeywords: ["tornar*"],
     generalKeywords: ["dados"],
     goal: "me preparar pra entrevista de analista de dados na Lojas Pereira semana que vem",
     id: "pt-occasion-interview-named-in-words",

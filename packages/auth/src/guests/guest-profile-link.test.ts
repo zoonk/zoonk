@@ -40,7 +40,9 @@ async function learners() {
     db
       .insert(tables.userLearningProfiles)
       .values({ memoryEnabled: false, soundsEnabled: true, userId }),
-    db.insert(tables.userLearningProfiles).values({ soundsEnabled: false, userId: guestUserId }),
+    db
+      .insert(tables.userLearningProfiles)
+      .values({ leftHanded: true, soundsEnabled: false, userId: guestUserId }),
     db
       .insert(tables.learnerSayings)
       .values({ source: "settings", text: "Explain things step by step.", userId }),
@@ -61,7 +63,7 @@ describe("guest profile linking", () => {
 
     await expect(
       db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
-    ).resolves.toMatchObject({ memoryEnabled: false, soundsEnabled: true });
+    ).resolves.toMatchObject({ leftHanded: true, memoryEnabled: false, soundsEnabled: true });
 
     await expect(
       db.query.learnerSayings.findMany({

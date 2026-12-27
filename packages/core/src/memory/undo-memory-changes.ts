@@ -1,7 +1,9 @@
 import "server-only";
-import { type MemoryFact, type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
+import { type MemoryFact, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
+import { hasNonSensitiveBackground } from "../goals/_utils/goal-audience-evidence";
+import { oweAudienceBackgroundReview } from "../goals/_utils/owe-audience-judgments";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { getSession } from "../users/get-session";
 import { forgetExampleLines } from "./_utils/forget-example-lines";
@@ -27,6 +29,20 @@ class MemoryUndoConflictError extends Error {
   }
 }
 
+async function reviewAudience({
+  facts,
+  transaction,
+  userId,
+}: {
+  facts: readonly MemoryFact[];
+  transaction: TransactionClient;
+  userId: string;
+}) {
+  if (hasNonSensitiveBackground(facts)) {
+    await oweAudienceBackgroundReview({ tx: transaction, userId });
+  }
+}
+
 async function takeBackAddedFact({
   factId,
   transaction,
@@ -35,20 +51,19 @@ async function takeBackAddedFact({
   factId: string;
   transaction: TransactionClient;
   userId: string;
-}) {
-  const count =
-    (
-      await transaction
-        .update(tables.memoryFacts)
-        .set({ deletedAt: new Date(), status: "deleted" })
-        .where(matching.memoryFacts({ id: factId, status: "active", userId }))
-    ).rowCount ?? 0;
+}): Promise<MemoryFact> {
+  const [removed] = await transaction
+    .update(tables.memoryFacts)
+    .set({ deletedAt: new Date(), status: "deleted" })
+    .where(matching.memoryFacts({ id: factId, status: "active", userId }))
+    .returning();
 
-  if (count === 0) {
+  if (!removed) {
     throw new MemoryUndoConflictError();
   }
 
   await forgetExampleLines({ client: transaction, userId });
+  return removed;
 }
 
 async function restoreReplacedFact({
@@ -62,27 +77,26 @@ async function restoreReplacedFact({
   transaction: TransactionClient;
   userId: string;
 }): Promise<MemoryFact> {
-  const count =
-    (
-      await transaction
-        .update(tables.memoryFacts)
-        .set({ status: "active", supersededById: null })
-        .where(
-          matching.memoryFacts({
-            id: previousFactId,
-            status: "superseded",
-            supersededById: factId,
-            userId,
-          }),
-        )
-    ).rowCount ?? 0;
+  const [restored] = await transaction
+    .update(tables.memoryFacts)
+    .set({ status: "active", supersededById: null })
+    .where(
+      matching.memoryFacts({
+        id: previousFactId,
+        status: "superseded",
+        supersededById: factId,
+        userId,
+      }),
+    )
+    .returning();
 
-  if (count === 0) {
+  if (!restored) {
     throw new MemoryUndoConflictError();
   }
 
-  await takeBackAddedFact({ factId, transaction, userId });
-  return transaction.query.memoryFacts.findFirst({ where: { id: previousFactId } }).then(foundRow);
+  const removed = await takeBackAddedFact({ factId, transaction, userId });
+  await reviewAudience({ facts: [removed, restored], transaction, userId });
+  return restored;
 }
 
 async function undoChange({
@@ -102,7 +116,8 @@ async function undoChange({
   }
 
   if (factId) {
-    await takeBackAddedFact({ factId, transaction, userId });
+    const removed = await takeBackAddedFact({ factId, transaction, userId });
+    await reviewAudience({ facts: [removed], transaction, userId });
     return { removedFactId: factId, restored: null };
   }
 

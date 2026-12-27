@@ -14,6 +14,7 @@ import { moveKeyedRows } from "./_utils/merge-keyed-rows";
 import { linkGuestAccount } from "./link-guest-account";
 
 const OLDER = new Date("2026-09-01T00:00:00Z");
+const NEWER = new Date("2026-09-02T00:00:00Z");
 
 const TABLES = [
   "learner_skills",
@@ -45,6 +46,7 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               createdAt: OLDER,
               difficulty: 4,
               due: OLDER,
+              helpedAt: OLDER,
               lapses: 1,
               lastReviewedAt: OLDER,
               recallDays: 3,
@@ -78,10 +80,14 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
             .values({
               costMicros: 123,
               createdAt: OLDER,
+              expiresAt: OLDER,
               generated: true,
               kind: "lessonStart",
+              releasedAt: OLDER,
               seconds: 17,
+              signings: 2,
               targetId: key,
+              tutorRevision: 3,
               userId,
             })
             .returning()
@@ -146,6 +152,17 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
           .returning(),
       );
 
+      const sentence = foundRow(
+        await db
+          .insert(tables.sentences)
+          .values({
+            organizationId: organization.id,
+            sentence: `¡Hola! ${key}`,
+            targetLanguage: "es",
+          })
+          .returning(),
+      );
+
       return Promise.all(
         userIds.map((userId) =>
           db
@@ -154,6 +171,7 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               createdAt: OLDER,
               dueAt: OLDER,
               language: "es",
+              sentenceId: sentence.id,
               stage: 2,
               updatedAt: OLDER,
               userId,
@@ -366,6 +384,61 @@ describe("guest keyed-row linking", () => {
       expect(accountRows).toContainEqual({ ...uniqueRow, userId: accountId });
     },
   );
+});
+
+describe("guest practice newer than the account's", () => {
+  it("brings back a word missed again, the last lesson on a skill and the day's mistakes practice", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const userIds = [accountId, guestId];
+
+    const [reviews, skills] = await Promise.all([
+      seedSharedRows({ table: "pronunciation_reviews", userIds }),
+      seedSharedRows({ table: "learner_skills", userIds }),
+    ]);
+
+    const [guestRound] = await Promise.all([
+      db
+        .insert(tables.mistakePracticeRounds)
+        .values({ id: randomUUID(), localDate: NEWER, scope: "notebook::", userId: guestId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.mistakePracticeRounds)
+        .values({ id: randomUUID(), localDate: OLDER, scope: "notebook::", userId: accountId }),
+      db
+        .update(tables.pronunciationReviews)
+        .set({ dueAt: null, stage: 3, updatedAt: OLDER })
+        .where(eq(tables.pronunciationReviews.userId, accountId)),
+      db
+        .update(tables.pronunciationReviews)
+        .set({ dueAt: NEWER, stage: 0, updatedAt: NEWER })
+        .where(eq(tables.pronunciationReviews.userId, guestId)),
+      db
+        .update(tables.learnerSkills)
+        .set({ helpedAt: NEWER })
+        .where(eq(tables.learnerSkills.userId, guestId)),
+    ]);
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    await expect(
+      readRows({ table: "pronunciation_reviews", userId: accountId }),
+    ).resolves.toMatchObject([{ dueAt: NEWER, id: reviews[0]?.id, stage: 0 }]);
+
+    await expect(readRows({ table: "learner_skills", userId: accountId })).resolves.toMatchObject([
+      { helpedAt: NEWER, id: skills[0]?.id },
+    ]);
+
+    await expect(
+      db.query.mistakePracticeRounds.findMany({
+        where: { endedAt: { isNull: true }, userId: accountId },
+      }),
+    ).resolves.toStrictEqual([{ ...guestRound, userId: accountId }]);
+  });
 });
 
 describe("guest certificate linking", () => {

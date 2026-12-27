@@ -1,7 +1,6 @@
 "use client";
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { useMemo } from "react";
 import { QuestionLead } from "../_components/question-title";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { useSpokenText } from "../rich-text/use-spoken-text";
@@ -21,7 +20,6 @@ export function BankPracticeQuestion({
   trueFalseLabels: TrueFalseLabels;
 }) {
   const spoken = useSpokenText();
-  const runId = useMemo(() => crypto.randomUUID(), []);
   const answer = getPracticeAnswer(run.state);
   const { phase } = run.state;
   const graded = phase.kind === "feedback" ? phase : null;
@@ -29,19 +27,14 @@ export function BankPracticeQuestion({
 
   return (
     <>
-      {question.set?.listening && <ItemSetStimulus askedIn={runId} practice set={question.set} />}
+      {question.set?.listening && <ItemSetStimulus set={question.set} />}
 
       <section aria-label={spoken.blocks(question.question)} className="flex flex-col gap-4">
         <QuestionLead
           withTitle={!drawsOwnTitle(question.format)}
           graded={graded !== null}
           question={question}
-          media={
-            question.set &&
-            !question.set.listening && (
-              <ItemSetStimulus askedIn={runId} practice set={question.set} />
-            )
-          }
+          media={question.set && !question.set.listening && <ItemSetStimulus set={question.set} />}
         >
           <QuestionInputs
             order={answer && "order" in answer ? answer.order : undefined}

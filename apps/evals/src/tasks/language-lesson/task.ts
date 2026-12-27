@@ -7,13 +7,17 @@ import {
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { LANGUAGE_LESSON_CRITERIA } from "./criteria";
 import { checkLanguageLessonOutput } from "./scorer";
-import { TEST_CASES } from "./test-cases";
+import { type LanguageLessonExpected, TEST_CASES } from "./test-cases";
 
-export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonContent> = {
+export const languageLessonTask: Task<
+  LanguageLessonParams,
+  LanguageLessonContent,
+  LanguageLessonExpected
+> = {
   codeChecks: checkLanguageLessonOutput,
   criteria: [...LANGUAGE_LESSON_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
-    "Write a language lesson for one language pair: words with respellings and tips for the learner's language, sentences, a pattern tip with practice, a conversation, writing and summary",
+    "Write a language lesson for one language pair: words with respellings and tips for the learner's language, sentences, a pattern tip with practice, a conversation, writing, summary and description",
   generate: generateLanguageLesson,
   id: "language-lesson",
   name: "Language lesson",

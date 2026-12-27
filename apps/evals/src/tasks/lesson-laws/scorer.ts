@@ -1,12 +1,13 @@
 import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { includesAny } from "@/lib/words";
+import { includesAny, usesAny } from "@/lib/words";
 import {
   type LessonGuideline,
   type LessonLaw,
   YEAR,
   toArticleNumber,
 } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 
 type ExpectedLaw = {
@@ -146,14 +147,14 @@ function listChecks({
   output: LessonSourcesOutput;
 }) {
   const { guidelines = [], laws } = output;
-  const text = JSON.stringify(output);
+  const text = collectJsonStrings(output).join("\n");
   const forbidden = expected.forbidden ?? [];
 
   return [
     ...(expected.laws.length === 0 ? [{ label: "no laws", passed: laws.length === 0 }] : []),
     ...expected.laws.flatMap((law) => checkLaw({ expected: law, laws })),
     ...checkGuidelines({ expected: expected.guidelines, guidelines }),
-    ...forbidden.map((word) => ({ label: `no "${word}"`, passed: !includesAny(text, [word]) })),
+    ...forbidden.map((word) => ({ label: `no "${word}"`, passed: !usesAny(text, [word]) })),
   ];
 }
 

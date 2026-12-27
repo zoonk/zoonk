@@ -23,8 +23,6 @@
     <string name="essay_estimated_score">Estimated score</string>
     <string name="essay_written_answer">Written answer</string>
     <string name="essay_your_answer">Your answer</string>
-    <!-- A score's range, such as "610–680". -->
-    <string name="essay_range">%1$s–%2$s</string>
     <!-- Estimated points, like “54–61 of 100”: %1$s is the range, which a readout draws large wherever the sentence puts it. -->
     <string name="essay_points_of">%1$s of %2$s</string>
     <!-- A criterion's score, such as "7.13 of 9.5". -->

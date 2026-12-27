@@ -54,35 +54,37 @@ function useReadyLine({ view }: MindMapCopyInput): string | null {
   return view.image ? null : t("Shown as text");
 }
 
-export function useStateLines(input: MindMapCopyInput): {
-  hint: string | null;
-  line: string | null;
-} {
+/** On the chapter's page, a map on its way says so in place of its name. */
+export function useRowWords(input: MindMapCopyInput): { line: string | null; title: string } {
   const t = useExtracted();
   const available = useAvailableLine(input);
   const ready = useReadyLine(input);
+  const { place, shown, view } = input;
+  const title = place === "chapter" ? t("Mind map") : view.title;
 
-  if (input.shown === "writingLessons") {
-    return {
-      hint: t("This takes a few minutes. You can leave; it’ll be here."),
-      line: t("Writing the lessons, then the mind map…"),
-    };
+  if (shown === "writingLessons") {
+    const wait = t("Writing the lessons, then the mind map…");
+
+    return place === "chapter"
+      ? { line: t("This takes a few minutes. You can leave; it’ll be here."), title: wait }
+      : { line: wait, title };
   }
 
-  if (input.shown === "drawing") {
-    return {
-      hint: t("About half a minute. You can leave; it’ll be here."),
-      line: t("Drawing the mind map…"),
-    };
+  if (shown === "drawing") {
+    const wait = t("Drawing the mind map…");
+
+    return place === "chapter"
+      ? { line: t("About half a minute. You can leave; it’ll be here."), title: wait }
+      : { line: wait, title };
   }
 
-  if (input.shown === "failed") {
-    return { hint: null, line: t("It couldn’t be made this time.") };
+  if (shown === "failed") {
+    return { line: t("It couldn’t be made this time."), title };
   }
 
-  if (input.shown === "unreachable") {
-    return { hint: null, line: t("We couldn’t reach the server. Check your connection.") };
+  if (shown === "unreachable") {
+    return { line: t("We couldn’t reach the server. Check your connection."), title };
   }
 
-  return { hint: null, line: input.shown === "ready" ? ready : available };
+  return { line: shown === "ready" ? ready : available, title };
 }

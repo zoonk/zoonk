@@ -33,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.IconNote
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.OutlinedButton
@@ -180,7 +181,7 @@ fun SetPlace(
             }
         }
 
-    Text(text = text, modifier = modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+    Eyebrow(text, modifier)
 }
 
 /** Past exam questions are only copied where their organizer allows it with the source cited. */

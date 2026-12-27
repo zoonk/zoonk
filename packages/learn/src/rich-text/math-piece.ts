@@ -1,18 +1,19 @@
 import {
   BINARY_OPERATORS,
+  DELIMITER_COMMANDS,
   FUNCTIONS,
   RELATIONS,
   SPOKEN_SYMBOLS,
   SYMBOLS,
   UNSPOKEN_COMMANDS,
 } from "./math-symbols";
-import { type MathWords, type Script } from "./math-words";
+import { type MathWords, type Script, spokenLimits, spokenRoot } from "./math-words";
 
 /** `plain` is the formula as drawn, which decides where operators get their spaces. */
 export type Piece = { plain: string; spoken: string };
 
 export const EMPTY: Piece = { plain: "", spoken: "" };
-const OPERATOR_GAP = "\u2005";
+export const OPERATOR_GAP = "\u2005";
 
 export function symbol(text: string): Piece {
   return { plain: text, spoken: SPOKEN_SYMBOLS.get(text) ?? text };
@@ -46,7 +47,7 @@ export function spaced({
 
   const last = result.plain.at(-1);
 
-  if (isBinary && (last === undefined || `${OPERATOR_GAP}([{,`.includes(last))) {
+  if (isBinary && (last === undefined || `${OPERATOR_GAP}\n([{,`.includes(last))) {
     return piece;
   }
 
@@ -75,6 +76,8 @@ export function namedSymbol({ plain, words }: { plain: string; words: MathWords 
       return { plain, spoken: ` ${words.therefore} ` };
     case "∵":
       return { plain, spoken: ` ${words.because} ` };
+    case "∘":
+      return { plain, spoken: ` ${words.composed} ` };
     case "mod":
       return { plain, spoken: ` ${words.modulo} ` };
     default:
@@ -111,7 +114,27 @@ export function readEscaped({ at, source }: { at: number; source: string }): Rea
   return { end: at + 1, piece: symbol(",;: \\".includes(character) ? " " : character) };
 }
 
-export function commandSymbol({
+const EMPTY_DELIMITER = /^[ \t\r\n]*\./u;
+
+/** A command that sizes a bracket says nothing, and neither does a dot after it, which is no bracket. */
+export function readDelimiter({
+  end,
+  name,
+  source,
+}: {
+  end: number;
+  name: string;
+  source: string;
+}): Read | null {
+  if (!DELIMITER_COMMANDS.has(name)) {
+    return null;
+  }
+
+  const empty = EMPTY_DELIMITER.exec(source.slice(end))?.[0] ?? "";
+  return { end: end + empty.length, piece: EMPTY };
+}
+
+export function readSymbol({
   end,
   name,
   source,
@@ -121,17 +144,17 @@ export function commandSymbol({
   name: string;
   source: string;
   words: MathWords;
-}): Piece | null {
+}): Read | null {
   if (UNSPOKEN_COMMANDS.has(name)) {
-    return EMPTY;
+    return { end, piece: EMPTY };
   }
 
   if (FUNCTIONS.has(name)) {
-    return functionName({ end, name, source });
+    return { end, piece: functionName({ end, name, source }) };
   }
 
   const plain = SYMBOLS.get(name);
-  return plain ? namedSymbol({ plain, words }) : null;
+  return plain ? { end, piece: namedSymbol({ plain, words }) } : null;
 }
 
 export function negate({ end, piece }: Read): Read {
@@ -152,4 +175,72 @@ export function scriptBase({ read, source }: { read: Read; source: string }): Re
   }
 
   return { end, piece: { ...piece, spoken: `${piece.spoken.trimEnd()}, ` } };
+}
+
+export function fractionPiece({
+  denominator,
+  numerator,
+  words,
+}: {
+  denominator: Piece;
+  numerator: Piece;
+  words: MathWords;
+}): Piece {
+  const spoken = words.fraction({
+    denominator: denominator.spoken.trim(),
+    numerator: numerator.spoken.trim(),
+  });
+
+  return { plain: `${numerator.plain}⁄${denominator.plain}`, spoken: ` ${spoken} ` };
+}
+
+export function rootPiece({
+  index,
+  radicand,
+  words,
+}: {
+  index: Piece;
+  radicand: Piece;
+  words: MathWords;
+}): Piece {
+  const spoken = spokenRoot({
+    index: index.spoken.trim(),
+    radicand: radicand.spoken.trim(),
+    words,
+  });
+
+  return { plain: `${index.plain}√${radicand.plain}`, spoken: ` ${spoken} ` };
+}
+
+/** What a sum or an integral starts and ends at. */
+export function limitsPiece({
+  lower,
+  upper,
+  words,
+}: {
+  lower: Piece;
+  upper: Piece;
+  words: MathWords;
+}): Piece {
+  return {
+    plain: lower.plain + upper.plain,
+    spoken: spokenLimits({ lower: lower.spoken.trim(), upper: upper.spoken.trim(), words }),
+  };
+}
+
+export function arrowPiece({
+  above,
+  below,
+  words,
+}: {
+  above: Piece;
+  below: Piece;
+  words: MathWords;
+}): Piece {
+  const label = above.spoken.trim();
+  const lower = below.spoken.trim();
+  const base = label ? words.above({ base: words.arrow, value: label }) : words.arrow;
+  const spoken = lower ? words.below({ base, value: lower }) : base;
+
+  return { plain: "→", spoken: ` ${spoken} ` };
 }

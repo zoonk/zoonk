@@ -6,9 +6,8 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
-import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.value
 import com.zoonk.api.models.CallHistory
 import com.zoonk.api.models.SpeakingPaper
 import com.zoonk.api.models.UnitCalls
@@ -73,7 +72,7 @@ class LiveSpeakingApi(
 /** Each task's last try changes with every call saved, so the paper reads progress. */
 class SpeakingStore(
     private val api: SpeakingApi,
-    private val cache: AppCache,
+    cache: AppCache,
 ) {
     private val papers =
         cache.keyed<UUID, SpeakingRead>(Audience.SignedIn, setOf(DataDomain.UserProgress, DataDomain.UserSubscription)) { session, goalId ->
@@ -95,19 +94,11 @@ class SpeakingStore(
             setOf(DataDomain.UserProgress),
         ) { session, goalId -> api.history(session, goalId, null) }
 
-    suspend fun more(goalId: UUID): Boolean {
-        val resource = history[goalId]
-        val revision = resource.revision
-        val cursor =
-            resource.state.value.value
-                ?.nextCursor ?: return true
-        val response = cache.request(shows = null) { api.history(it, goalId, cursor) }
-        if (resource.revision != revision) return true
-        if (response is MutationResult.Done) {
-            resource.update { current ->
-                response.value.copy(items = (current.items + response.value.items).distinctBy { it.conversationId })
-            }
-        }
-        return response !is MutationResult.Failed
-    }
+    /** Appends the earlier calls, as [appendNext] does. */
+    suspend fun more(goalId: UUID): Boolean =
+        history[goalId].appendNext(
+            cursor = { it.nextCursor?.toString() },
+            read = { session, cursor -> api.history(session, goalId, UUID.fromString(cursor)) },
+            append = { shown, next -> next.copy(items = (shown.items + next.items).distinctBy { it.conversationId }) },
+        )
 }

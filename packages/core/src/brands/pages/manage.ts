@@ -10,11 +10,12 @@ import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { owePageAcademy } from "../academy/owe-academy";
-import { endPlanOfLostPage } from "../billing/handle-company-event";
+import { endLostPlan } from "../billing/handle-company-event";
 import { finishDomain, oweDomain } from "../domains/lifecycle";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { findSubscribedBrands } from "../sites/subscription";
+import { ACTIVE_OWNER } from "../team/keep-owned";
 import { withTeamLocked } from "../team/lock-team";
 import { STAFF_VIEW_PARAM } from "./preview";
 import { startPages } from "./start-pages";
@@ -60,7 +61,12 @@ export async function listBrandPages({
       limit,
       offset,
       orderBy: (row, { desc, sql }) => [sql`${row.prospectedAt} desc nulls last`, desc(row.id)],
-      with: { organization: { columns: { domain: true, logo: true, name: true, slug: true } } },
+      with: {
+        organization: {
+          columns: { domain: true, logo: true, name: true, slug: true },
+          with: { members: { columns: { id: true }, limit: 1, where: ACTIVE_OWNER } },
+        },
+      },
       ...(found && { where: found }),
     }),
     db.$count(tables.brandSites, found ? matching.brandSites(found) : undefined),
@@ -68,9 +74,12 @@ export async function listBrandPages({
 
   const subscribed = await findSubscribedBrands(rows.map((row) => row.organizationId));
 
-  const pages = rows.map(({ previewKey, ...row }) => ({
+  const pages = rows.map(({ organization: { members, ...organization }, previewKey, ...row }) => ({
     ...row,
-    link: linkTo({ ...row, previewKey }),
+    /** Nobody is left to own it, which ends its plan. */
+    hasLostOwner: row.claimedAt !== null && members.length === 0,
+    link: linkTo({ ...row, organization, previewKey }),
+    organization,
     subscribed: subscribed.has(row.organizationId),
   }));
 
@@ -260,7 +269,7 @@ export async function removeBrandPage({
     COURSE_LIST_CACHE_TAG,
   ]);
 
-  await endPlanOfLostPage(organizationId);
+  await endLostPlan(organizationId);
 
   if (result.domain) {
     await finishDomain(result.domain);

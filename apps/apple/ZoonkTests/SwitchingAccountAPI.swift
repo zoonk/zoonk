@@ -37,6 +37,7 @@ final class SwitchingAccountAPI: AccountAPIClient, @unchecked Sendable {
     "token-\(userID)"
   }
 
+  func signInAsGuest() async throws -> String { "token-\(userID)" }
   func signOut(token: String) async throws {}
   func synchronizeAppleSubscription(token: String, signedTransaction: String) async throws
     -> AppleSubscriptionSynchronization

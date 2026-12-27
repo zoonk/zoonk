@@ -4,16 +4,15 @@ import {
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { db } from "@zoonk/db";
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, isCalendarDate } from "@zoonk/utils/date";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
-import { addDays, fromIsoDate, toIsoDate } from "../path/plan-date";
+import { addDays, toIsoDate } from "../path/plan-date";
 import { isReviewOff, readPracticeAmount } from "../path/study-choices";
 import { type PlanOperation } from "../plan-contract";
 import { type PlanContext } from "./plan-context";
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 /**
  * The learner's own date for a day the buddy passed on: `today`, `tomorrow`, the next weekday of
@@ -36,7 +35,7 @@ export function resolveRequestDay({ day, today }: { day: string; today: Date }):
     return toIsoDate(addDays(today, (weekday - today.getUTCDay() + DAYS_PER_WEEK) % DAYS_PER_WEEK));
   }
 
-  return ISO_DATE.test(word) && toIsoDate(fromIsoDate(word)) === word ? word : null;
+  return isCalendarDate(word) ? word : null;
 }
 
 export type Resolved =

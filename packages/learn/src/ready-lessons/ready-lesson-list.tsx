@@ -207,7 +207,7 @@ export function ReadyLessonList({
 
         {(searching || (shown.loading && shown.nextCursor)) && (
           <div className="flex justify-center py-4">
-            <Spinner />
+            <Spinner aria-label={t("Loading")} />
           </div>
         )}
 

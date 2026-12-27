@@ -147,6 +147,34 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertNil(composer.failure)
   }
 
+  /// A send dropped by leaving mid-upload ends without freeing the box the next visit's send holds.
+  func testASendDroppedMidUploadLeavesTheNextOneBusy() async throws {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+    let upload = TestGate()
+    let answer = TestGate()
+    var asked: [Int] = []
+
+    composer.add(BoxMaterial(kind: .text, value: "Notes")) {
+      await upload.wait()
+      return AttachedSource(id: "notes", title: "Notes", readStatus: .readable)
+    }
+    composer.send(onboarding: onboarding) { _ in asked.append(1) }
+    composer.leave()
+    composer.send(onboarding: onboarding) { _ in
+      asked.append(2)
+      await answer.wait()
+    }
+
+    upload.open()
+    try await answer.waitUntilHeld()
+    XCTAssertTrue(composer.isSending)
+
+    answer.open()
+    try await waitForTestCondition { !composer.isSending }
+    XCTAssertEqual(asked, [2])
+  }
+
   /// Pasted text removed while the send adds it says nothing when adding it fails: the goal still
   /// goes, without it.
   func testTextRemovedMidSendThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {

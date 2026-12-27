@@ -216,7 +216,13 @@ private fun CourseHero(
             Spacer(Modifier.size(12.dp))
         }
 
-        Text(course.title, modifier = Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
+        val heading =
+            if (course.format == CourseResource.Format.EXAM) {
+                stringResource(R.string.catalog_exam_heading, course.title)
+            } else {
+                course.title
+            }
+        Text(heading, modifier = Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
 
         if (!promise.isNullOrBlank()) {
             Spacer(Modifier.size(16.dp))

@@ -31,7 +31,6 @@ import {
   type LessonDraftToFix,
   checkLessonContent,
   fixLessonContent,
-  readDraftPractice,
   writeLessonContent,
 } from "@zoonk/core/library/lessons/write-lesson-content";
 import { type LessonStreamStep } from "./lesson-progress-step";
@@ -152,11 +151,6 @@ export async function writeLessonContentStep(input: WriteInput): Promise<LessonW
     redraft: canRedraftLesson(await getLessonGenerationState(input.lessonId)),
     status: "heldBack",
   };
-}
-
-export async function readDraftPracticeStep(draft: LessonDraftState): Promise<LessonDraftState> {
-  "use step";
-  return readDraftPractice(draft);
 }
 
 export async function fixLessonContentStep(draft: LessonDraftToFix): Promise<LessonDraftState> {

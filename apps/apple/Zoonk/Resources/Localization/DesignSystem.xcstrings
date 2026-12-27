@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@–%@" : {
+      "comment" : "A range, such as “610–680” or “B1–B2”: its low end, then its high one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@–%2$@"
+          }
+        }
+      }
+    },
     "%lld characters left" : {
       "comment" : "VoiceOver: how many more characters a text field takes, near its limit",
       "localizations" : {

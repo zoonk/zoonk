@@ -2,6 +2,7 @@
 
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { useExtracted } from "next-intl";
 import { startTransition, useCallback, useState } from "react";
 import { createOnDemandContent } from "../_components/on-demand-content";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -28,6 +29,7 @@ export function MissionDoneProvider({
   children: React.ReactNode;
   soundsEnabled: boolean;
 }) {
+  const t = useExtracted();
   const [waiting, setWaiting] = useState<readonly Played[]>([]);
   const [played] = waiting;
 
@@ -58,7 +60,7 @@ export function MissionDoneProvider({
       {played && (
         <div className="bg-background fixed inset-0 z-50 flex flex-col" data-slot="mission-done">
           <Moment
-            fallback={<Spinner className="m-auto" />}
+            fallback={<Spinner aria-label={t("Loading")} className="m-auto" />}
             render={({ MissionDoneScreen }) => (
               <MissionDoneScreen
                 beats={played.beats}

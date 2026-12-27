@@ -37,7 +37,7 @@ export async function openBlockStopAction(
   const parsed = blockStopInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    await logRefusedInput("saveMissionDayAction", parsed.error);
+    await logRefusedInput("openBlockStopAction", parsed.error);
     return null;
   }
 

@@ -66,9 +66,8 @@ export const distributionExplorerTemplate = defineActivityTemplate({
   id: "distributionExplorer",
   needsData: true,
   presentation: {
-    exercise:
-      "The opening over the curve with its handles at the start. Then one screen per handle that moves, with where to put it. Then the check's question.",
-    result: "The share between the handles, and the explanation. Last, the whole tool to try.",
+    exercise: "Distribution with handles at their starting bounds and live share.",
+    result: "Target interval and share.",
   },
   value: ({ distribution, target }) => intervalValue(distribution, target),
   verify: (fields) =>
@@ -190,9 +189,8 @@ export const chartReaderTemplate = defineActivityTemplate({
   id: "chartReader",
   needsData: true,
   presentation: {
-    exercise:
-      "The opening over the chart. Then one screen for each end of the span in `output`: the app's “What does the chart show at 2010?” and three readings as answers. Then the check's question.",
-    result: "The reading beside the chart. Last, the whole tool to try.",
+    exercise: "Chart with selectable spans, none selected. Measurements appear on selection.",
+    result: "Target span and measurement.",
   },
   value: (fields, target) => measureSpan(fields, target.output),
   verify: (fields) => chartIssues(fields),

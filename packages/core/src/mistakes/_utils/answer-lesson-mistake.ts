@@ -9,11 +9,11 @@ import {
   asksModel,
   gradeLessonAnswer,
 } from "../../lesson-player/_utils/grade-lesson-answer";
+import { findSharedVerdict } from "../../lesson-player/_utils/grade-typed-step";
 import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measured-output";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
-import { wasShownATurn } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { getActivityExpected } from "../../library/activities/activity-expected";
 import { NOTHING_REACHED } from "../../sessions/reached";
@@ -195,6 +195,7 @@ async function answerStoredLessonMistake({
           answer,
           attemptId,
           durationMs: input.durationMs,
+          findShared: () => findSharedVerdict({ answer, lesson, step: lesson.step }),
           grade: (useModel) =>
             gradeLessonAnswer({ answer, lesson, step: lesson.step, useModel, userId }),
           stepId: lesson.step.id,
@@ -265,7 +266,7 @@ async function answerStoredLessonMistake({
         durationMs,
         isCorrect: drilled.isCorrect,
         score: verdict.score,
-        usedHint: input.usedHelp || wasShownATurn(answer),
+        usedHint: input.usedHelp,
       },
       language: lesson.language,
       mistake: {

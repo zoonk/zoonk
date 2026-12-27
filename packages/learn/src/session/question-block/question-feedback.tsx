@@ -2,6 +2,7 @@
 
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { MAX_FRACTION_DIGITS } from "@zoonk/utils/localized-number";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { useExtracted } from "next-intl";
 import { type DiffLine, DiffLines } from "../../_components/diff-lines";
@@ -76,6 +77,8 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
     if ("number" in answer) {
       return formatMathAnswer({
         language: question.entry?.locale ?? locale,
+        // A fraction is typed as "2/3"; any other number shows every digit the learner typed.
+        ...(question.entry?.kind !== "fraction" && { maximumFractionDigits: MAX_FRACTION_DIGITS }),
         unit: question.unit?.symbol ?? null,
         value: answer.number,
       });

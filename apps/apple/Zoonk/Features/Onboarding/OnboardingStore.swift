@@ -408,7 +408,7 @@ final class OnboardingStore {
   ) async throws -> Components.Schemas.PlacementAnswerResult {
     let input = Components.Schemas.PlacementAnswerInput(
       answer: try PracticeJSON.recode(answer),
-      durationMs: Int(duration.components.seconds * 1000),
+      durationMs: duration.milliseconds,
       itemId: itemID,
       attemptId: attemptID,
       timeZone: TimeZone.current.identifier)
@@ -577,7 +577,7 @@ final class OnboardingStore {
     let input = Components.Schemas.LanguageLevelTestAnswerInput(
       answerIndex: answerIndex, answerIndices: answerIndices, attemptId: attemptID,
       audioDeferred: audioDeferred ? true : nil,
-      durationMs: Int(duration.components.seconds * 1000), questionId: questionID,
+      durationMs: duration.milliseconds, questionId: questionID,
       skipped: skipped ? true : nil)
 
     // The plan's row says where the open test stands.

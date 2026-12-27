@@ -6,4 +6,5 @@ public struct SpeakFields: PracticeTool {
   public func complete(_ answer: ActivityAnswer) -> Bool {
     answer.pairs?["transcript"]?.isEmpty == false
   }
+  public func distance(_ answer: ActivityAnswer?) -> Double { answer.map(complete) == true ? 0 : 1 }
 }

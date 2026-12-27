@@ -61,7 +61,10 @@ export async function findTaughtSkills({
   const [byLesson, byChapter] = await Promise.all([
     db.query.lessonSkills.findMany({
       columns: { skillId: true },
-      where: { lesson: { chapters: { chapter: inCourse } }, skillId: { in: [...skillIds] } },
+      where: {
+        lesson: { chapters: { chapter: inCourse }, setAsideAt: { isNull: true } },
+        skillId: { in: [...skillIds] },
+      },
       with: {
         lesson: {
           columns: { ...visibility.columns },
@@ -77,7 +80,10 @@ export async function findTaughtSkills({
     }),
     db.query.chapterSkills.findMany({
       columns: { skillId: true },
-      where: { chapter: { ...inCourse, lessons: true }, skillId: { in: [...skillIds] } },
+      where: {
+        chapter: { ...inCourse, lessons: { lesson: { setAsideAt: { isNull: true } } } },
+        skillId: { in: [...skillIds] },
+      },
       with: {
         chapter: {
           columns: { ...visibility.columns, ...placement.columns },

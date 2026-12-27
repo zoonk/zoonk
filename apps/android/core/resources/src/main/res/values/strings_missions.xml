@@ -91,6 +91,10 @@
     <string name="missions_skip_mission">Skip this mission</string>
     <string name="missions_skip_step">Skip a step</string>
     <string name="missions_skip_all">Skip all</string>
+    <!-- Asks before every onboarding mission left is skipped. -->
+    <string name="missions_skip_all_title">Skip every mission?</string>
+    <string name="missions_skip_all_description">Daily missions start tomorrow instead.</string>
+    <string name="missions_skip_all_cancel">Cancel</string>
     <!-- Brings back a skipped mission step. -->
     <string name="missions_bring_back">Bring back</string>
     <string name="missions_bring_mission_back">Bring this mission back</string>

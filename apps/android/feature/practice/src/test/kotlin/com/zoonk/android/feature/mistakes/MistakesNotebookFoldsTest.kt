@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -90,12 +91,12 @@ class MistakesNotebookFoldsTest {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val unlinked = page.`data`.first()
         val direct = requireNotNull(page.`data`[1].lesson)
-        val store = MistakesNotebookStore(api, AppCache(session, scope), session) { "UTC" }
+        val store = MistakesNotebookStore(api, AppCache(session, scope)) { "UTC" }
         lateinit var navigator: AppNavigator
         compose.setContent {
             ZoonkTheme {
                 navigator = rememberAppNavigator()
-                Surface { Notebook(goalId, store, navigator) }
+                Surface { Notebook(AppContainer.preview(compose.activity), goalId, store, navigator) }
             }
         }
         compose.waitForIdle()

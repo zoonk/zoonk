@@ -45,6 +45,10 @@ private val ENGLISH =
         because = "because",
         arrow = "right arrow",
         modulo = "modulo",
+        composed = "composed with",
+        fromTo = { lower, upper -> "from $lower to $upper" },
+        over = { "over $it" },
+        upTo = { "up to $it" },
     )
 
 private const val GAP = "\u00A0"

@@ -5,7 +5,6 @@ import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.code.revealedAnswer
 import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.activities.sketchAnswer
-import com.zoonk.android.feature.guide.PracticeGuides
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
@@ -41,9 +40,10 @@ class PracticeTest {
     fun sketchDraftKeepsPenLiftsOnReturn() {
         val step = ActivityFixtures.step(PracticeFixtures.mug, id)
         val initial = LessonPlayerState.initial("lesson", listOf(step), 0)
+        val pad = initial.act(LessonAction.Continue)
         val lines = listOf(listOf(SketchPoint(0.0, 0.0), SketchPoint(0.1, 0.0)), listOf(SketchPoint(0.9, 1.0), SketchPoint(1.0, 1.0)))
         val answer = LessonAnswer.Activity(sketchAnswer(lines))
-        val edit = initial.act(LessonAction.SelectAnswer(id, answer))
+        val edit = pad.act(LessonAction.SelectAnswer(id, answer))
         assertFalse(step.practiceReady(answer))
         assertTrue(
             step.practiceReady(LessonAnswer.Activity(sketchAnswer(lines + listOf(listOf(SketchPoint(0.0, 0.0), SketchPoint(1.0, 1.0)))))),
@@ -83,9 +83,10 @@ class PracticeTest {
         val task = step.content as StepContent.Activity
         val sorting = step.copy(content = task.copy(frame = task.frame.copy(practice = budget.practice)))
         val initial = LessonPlayerState.initial("lesson", listOf(sorting), 0)
+        val start = initial.act(LessonAction.Continue)
         val placed = """{"placements":{"i1":"chemical"},"history":["i1"]}"""
-        val edit = initial.act(LessonAction.PracticeEdit(id, "state", placed))
-        val opened = initial.resume(emptyList(), 1)
+        val edit = start.act(LessonAction.PracticeEdit(id, "state", placed))
+        val opened = initial.resume(emptyList(), 1, start.localPlace)
         val started =
             opened.act(
                 LessonAction.RunStarted(
@@ -101,30 +102,11 @@ class PracticeTest {
     }
 
     @Test
-    fun workFromAnAppWithoutTurnsOpensOnItsToolAndNeverHalfwayThroughTurns() {
-        fun reopened(name: String): LessonPlayerState {
-            val step = PracticeGuides.step(name).copy(id = id)
-            val content = step.content as StepContent.Activity
-            val older = LessonPlayerState.initial("lesson", listOf(step.copy(content = content.copy(guide = null))), 0)
-            val place = older.act(LessonAction.PracticeEdit(id, "state", "half done")).localPlace
-            return LessonPlayerState.initial("lesson", listOf(step), 0).resume(emptyList(), 1, place)
-        }
-
-        val tool = reopened("sheet")
-        assertNull(tool.guided)
-        assertEquals("half done", tool.practiceWork["state"])
-
-        val turns = reopened("plants")
-        assertEquals(0, turns.guided?.index)
-        assertTrue(turns.practiceWork.isEmpty())
-    }
-
-    @Test
     fun newestUnsentFieldsSurviveReopeningButNeverReplaceFeedback() {
         val initial = LessonPlayerState.initial("lesson", listOf(budget), 0)
-        val first = initial.act(LessonAction.PracticeEdit(id, "state", "first"))
-        val old = requireNotNull(first.localPlace)
-        val edit = first.act(LessonAction.PracticeEdit(id, "state", "partial"))
+        val start = initial.act(LessonAction.Continue)
+        val old = requireNotNull(start.localPlace)
+        val edit = start.act(LessonAction.PracticeEdit(id, "state", "partial"))
         val fresh = requireNotNull(edit.localPlace)
         val steps = listOf(id)
         val reopened = initial.resume(emptyList(), 1, old.withPendingPractice(fresh, steps))
@@ -137,11 +119,17 @@ class PracticeTest {
     }
 
     @Test
-    fun restoresAnUnfinishedSplitThenKeepsTheLastResult() {
+    fun restoresAnUnfinishedSplitAndHelpThenKeepsTheLastResult() {
         val initial = LessonPlayerState.initial("lesson", listOf(budget, checkStep("after")), 0)
-        val mid = initial.allocate(100.0, 0.0)
+        val start = initial.act(LessonAction.Continue)
+        assertTrue(initial.bridge)
+        assertFalse(start.bridge)
+        val mid = start.allocate(100.0, 0.0).act(LessonAction.PracticeHint(id))
+        val draft = requireNotNull(mid.localPlace?.draft)
+        assertTrue(draft.revision > requireNotNull(start.localPlace?.draft).revision)
         val restored = initial.resume(emptyList(), 1, mid.localPlace)
         assertEquals(mid.answers, restored.answers)
+        assertTrue(id in restored.helped)
         assertFalse(
             restored
                 .allocate(600.0, 0.0)

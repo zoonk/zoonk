@@ -18,6 +18,7 @@ import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.ActivityRoundedAnswer
 import com.zoonk.api.models.PlayScore
+import java.util.Locale
 
 /** [Explore] draws the canvas on an explanation screen: nothing to answer, and [ActivityProps.expected] is the solved end state when the template checks only that. */
 enum class ActivityPhase { Answering, Checked, Explore }
@@ -70,6 +71,9 @@ data class ActivityProps(
 
 enum class CanvasQuestion { Waiting, Editing, Ready }
 
+/** How the lesson itself writes its numbers, whatever language the app is in. */
+val LocalContentLocale = staticCompositionLocalOf<Locale> { Locale.getDefault() }
+
 val LocalCanvasQuestion = staticCompositionLocalOf<MutableState<CanvasQuestion>?> { null }
 
 @Composable
@@ -113,15 +117,27 @@ class ActivityRenderer(
     val explain: ActivityExplain? = null,
     val practice: PracticeTool = PracticeTool(),
     val numericQuestionAsTitle: (ActivityStepContent) -> Boolean = { false },
+    /** The canvas asks something of its own first and holds the check question back, through [LocalCanvasQuestion]. */
+    val asksFirst: (ActivityStepContent) -> Boolean = { false },
 )
 
 class PracticeTool(
     val sandbox: Boolean = false,
     val solution: ((ActivityStepContent) -> ActivityAnswer?)? = null,
-    /** Whether there's something to check; null leaves it to the step's own check. */
-    val ready: (StepContent.Activity, ActivityAnswer?) -> Boolean? = { _, _ -> null },
+    val read: (StepContent.Activity, ActivityAnswer?) -> PracticeReading? = { _, _ -> null },
     val retry: (ActivityStepContent, ActivityAnswer) -> ActivityAnswer? = { _, _ -> null },
     val numeric: ((ActivityStepContent, Map<String, Double>, String?) -> Double?)? = null,
     val title: @Composable (ActivityProps) -> String? = { null },
     val feedback: (@Composable (ActivityProps, @Composable () -> Unit) -> Unit)? = null,
+)
+
+data class PracticeReading(
+    val ready: Boolean,
+    val distance: Double,
+    val turn: PracticeTurn? = null,
+)
+
+data class PracticeTurn(
+    @StringRes val label: Int,
+    val answer: ActivityAnswer,
 )

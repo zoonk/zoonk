@@ -178,6 +178,7 @@ export type LessonPlayerAction =
       type: "retryEdited";
       stepId: string;
       answer: LessonPlayerAnswer | null;
+      shown: number;
       edit?: { key: string; value: string };
       waits?: boolean;
     }
@@ -185,7 +186,7 @@ export type LessonPlayerAction =
   | { type: "continue" }
   | { type: "engaged" }
   | { type: "explainFirst" }
-  | { stepId: string; type: "hintShown" }
+  | { stepId: string; shown?: number; type: "hintShown" }
   | { type: "knowThis" }
   | { type: "recordingStarted" }
   | { type: "runStarting" }

@@ -97,8 +97,7 @@ public struct CodeTracerFields: Decodable, Sendable {
     switch value {
     case .string(let text): text
     case .bool(let flag): flag ? "true" : "false"
-    case .number(let number):
-      number.rounded() == number && abs(number) < 1e18 ? String(Int64(number)) : String(number)
+    case .number(let number): JavaScriptNumber.text(number)
     default: ""
     }
   }

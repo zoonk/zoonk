@@ -43,6 +43,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.HeldSlot
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
@@ -299,7 +300,7 @@ internal fun PreparingCall(
         bottomBar = {
             CallAccess(page, model.refusal, exits, type, choosingSituation = choose) {
                 if (model.refusal == CallStart.Failed) {
-                    Text(stringResource(R.string.conversation_start_failed), color = MaterialTheme.colorScheme.error)
+                    InlineFailure(stringResource(R.string.conversation_start_failed))
                 }
                 Button(
                     busy = model.busy,

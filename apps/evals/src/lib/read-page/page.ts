@@ -25,8 +25,11 @@ function pageBody({
   return html`<main class="read">
     <p class="eyebrow">${pageLabel}</p>
     <p class="lede">
-      A and B are two answers to the same case, in a new order each time. Pick the one that serves
-      the learner better.
+      ${
+        pairs.every((pair) => pair.B === null)
+          ? "Each case has one answer. Read it and flag anything wrong with it."
+          : "A and B are two answers to the same case, in a new order each time. Pick the one that serves the learner better."
+      }
     </p>
     <nav class="dots">
       ${pairs.map((_, index) => html`<button type="button" data-go="${index}">${index + 1}</button>`)}<button

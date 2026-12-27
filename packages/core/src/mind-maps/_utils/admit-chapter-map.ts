@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
+import { findHold } from "../../brands/billing/holds";
 import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
 import { claimBundleInWrite } from "../../entitlements/bundle-claims";
@@ -10,9 +11,12 @@ import { type MindMapLaunch } from "../request-chapter-mind-map";
 import { chapterMapClaims } from "./bulk-chapters";
 import { type MindMapRow, getMindMapStatus } from "./mind-map-view";
 
+/** A map its write admitted, with what a company that pays for it set aside. */
+export type AdmittedMap = { chapterId: string; holdId?: string };
+
 export type ChapterMapAdmission =
   | { decision: RefusedUsage; status: "refused" }
-  | { status: "claimed" }
+  | { map: AdmittedMap; status: "claimed" }
   | { status: "joined"; runId: string | null }
   | { status: "ready" };
 
@@ -120,24 +124,32 @@ export async function admitChapterMap(
       .returning({ id: tables.chapterMindMaps.id }),
   );
 
-  return { admission: { status: "claimed" }, ledger: claim.ledger };
+  // A chapter has one hold whoever asks for its map, so it pays only when the company took this claim.
+  const hold = claim.sponsored
+    ? await findHold({ db: transaction, id: chapterId, work: "map" })
+    : null;
+
+  return {
+    admission: { map: { chapterId, holdId: hold?.id }, status: "claimed" },
+    ledger: claim.ledger,
+  };
 }
 
 /** In the admitting write, so a map is owed only if its claim commits, and its run starts from it. */
 export function oweMindMapLaunches(
   transaction: TransactionClient,
-  {
-    chapterIds,
-    launch,
-    userId,
-  }: { chapterIds: readonly string[]; launch: MindMapLaunch; userId: string },
+  { launch, maps, userId }: { launch: MindMapLaunch; maps: readonly AdmittedMap[]; userId: string },
 ) {
-  const goalId = launch.analytics.goalId;
+  const { analytics } = launch;
 
   return oweFollowUps({
     db: transaction,
-    followUps: chapterIds.map((chapterId) => ({
-      input: { chapterId, goalId, launch },
+    followUps: maps.map(({ chapterId, holdId }) => ({
+      input: {
+        chapterId,
+        goalId: analytics.goalId,
+        launch: { ...launch, analytics: { ...analytics, holdId } },
+      },
       kind: "makeChapterMindMap" as const,
     })),
     userId,

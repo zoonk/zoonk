@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let mapExplorer = ActivityRenderer(
-    template: RegionFields.template, panel: { $0.target == nil },
+    template: RegionFields.template, panel: false,
     grade: { content, answer in
       (try? content.fields(as: RegionFields.self))?.matches(answer) == true
     },
@@ -25,7 +25,7 @@ extension ActivityRenderer {
       } else {
         MapExplorerDrawing(baseMap: context.baseMap) { map, places in
           MapExplorerCanvas(
-            fields: fields, map: map, places: places, showsProgress: context.use == .whole,
+            fields: fields, map: map, places: places,
             question: {
               switch context.check {
               case .choice(let question, _, _, _): return question
@@ -43,13 +43,39 @@ extension ActivityRenderer {
                 }
               return ([checkReferences] + fields.places.map(\.label)).joined(separator: " ")
             }())
-        }
+        }.activityPanel()
       }
     })
 }
 
-/// The step's map once its drawing is in (the lesson's load waits for it), or a line saying it
-/// can't be shown.
+/// What stands in for a map while its drawing isn't here: the wait, or a way to ask for it again.
+struct BaseMapLoad: View {
+  let resource: Resource<BaseMapGeometry>
+
+  var body: some View {
+    switch resource.state {
+    case .loading, .idle:
+      ProgressView()
+    case .failed, .empty:
+      PageLoadFailure(inBar: false) {
+        Label {
+          Text("This page didn’t load", tableName: "Progress")
+        } icon: {
+          Image(systemName: "exclamationmark.triangle")
+        }
+      } description: {
+        Text("Check your connection and try again.", tableName: "Progress")
+      } retry: {
+        await resource.refresh()
+      }
+    case .loaded:
+      EmptyView()
+    }
+  }
+}
+
+/// The step's map once its drawing is in (the lesson's load waits for it). A step without its places
+/// has nothing to load again, so a line says to go on.
 private struct MapExplorerDrawing<Content: View>: View {
   let baseMap: ActivityBaseMap?
   @ViewBuilder let content: (BaseMapGeometry, [ActivityBaseMap.Place]) -> Content
@@ -57,8 +83,14 @@ private struct MapExplorerDrawing<Content: View>: View {
   @Environment(BaseMapStore.self) private var maps: BaseMapStore?
 
   var body: some View {
-    if let baseMap, let map = maps?.map(baseMap.baseMapId).value {
-      content(map, baseMap.places)
+    if let baseMap, let resource = maps?.map(baseMap.baseMapId) {
+      Group {
+        if let map = resource.value {
+          content(map, baseMap.places)
+        } else {
+          BaseMapLoad(resource: resource)
+        }
+      }.loads([resource], refreshable: false)
     } else {
       Text(
         "This map can’t be shown. Continue to the next screen.", tableName: "Activities"
@@ -87,7 +119,6 @@ private struct MapExplorerCanvas: View {
   let fields: MapExplorerFields
   let map: BaseMapGeometry
   let places: [ActivityBaseMap.Place]
-  let showsProgress: Bool
   let question: String
   let references: String
 
@@ -100,20 +131,16 @@ private struct MapExplorerCanvas: View {
     let selected = fields.places.firstIndex { $0.id == selectedId }
 
     VStack(alignment: .leading, spacing: 10) {
-      if showsProgress {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .firstTextBaseline) {
-            mapName
-            Spacer()
-            progress
-          }
-          VStack(alignment: .leading, spacing: 4) {
-            mapName
-            progress
-          }
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline) {
+          ActivityCaption(MapWords.name(fields.baseMapId))
+          Spacer()
+          progress
         }
-      } else {
-        mapName
+        VStack(alignment: .leading, spacing: 4) {
+          ActivityCaption(MapWords.name(fields.baseMapId))
+          progress
+        }
       }
 
       let layout = ExplorerMapLayout(map: map, points: points)
@@ -149,19 +176,14 @@ private struct MapExplorerCanvas: View {
       if let selected {
         let place = fields.places[selected]
 
-        HStack(alignment: .top, spacing: 12) {
-          Text(selected + 1, format: .number)
-            .typeStyle(mapPinNumberStyle)
-            .foregroundStyle(Color(.systemBackground))
-            .frame(width: 32, height: 32)
-            .background(BaseMapGeometry.Tone.pin, in: .circle)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-          VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: place.label).typeStyle(.body.weight(.semibold))
-            LessonRichText(place.reveals)
-              .typeStyle(.body)
-              .foregroundStyle(.mutedForeground)
-          }
+        VStack(alignment: .leading, spacing: 4) {
+          Text(
+            "\(selected + 1). \(place.label)", tableName: "Activities",
+            comment: "[numbered-label] A map place's number, then its name"
+          )
+          .typeStyle(.body.weight(.semibold))
+          LessonRichText(place.reveals)
+            .typeStyle(.body)
         }
         .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -169,10 +191,6 @@ private struct MapExplorerCanvas: View {
         .activityBox(cornerRadius: Radius.xl)
       }
     }
-  }
-
-  private var mapName: some View {
-    MapWords.name(fields.baseMapId).typeStyle(.body.weight(.medium))
   }
 
   private var progress: some View {
@@ -256,18 +274,13 @@ private struct MapExplorerCanvas: View {
             : isVisited ? BaseMapGeometry.Tone.groupA.fill : Color(.systemBackground),
           in: .circle
         )
+        .background(Color(.systemBackground), in: .circle)
         .overlay { Circle().strokeBorder(BaseMapGeometry.Tone.pin, lineWidth: 2) }
-        // Only the disc casts it: under a see-through pin, the number and the ring would too.
-        .background {
-          Circle().fill(Color(.systemBackground).shadow(.drop(radius: 2, y: 1)))
-        }
-        .background {
-          if isSelected { Circle().fill(BaseMapGeometry.Tone.pin.opacity(0.3)).padding(-4) }
-        }
+        .shadow(radius: 2, y: 1)
         .frame(width: 44, height: 44)
         .contentShape(.circle)
     }
-    .buttonStyle(DrawnPartStyle())
+    .buttonStyle(.plain)
     .modifier(PickKey(index: number - 1))
     .accessibilityLabel(
       Text(
@@ -468,6 +481,8 @@ private enum MapWords {
     case "americas":
       Text("Map of the Americas", tableName: "Activities")
     case "asia": Text("Map of Asia", tableName: "Activities")
+    case "brazil-regions":
+      Text("Map of Brazil by region", tableName: "Activities")
     case "brazil-states":
       Text("Map of Brazil by state", tableName: "Activities")
     case "europe": Text("Map of Europe", tableName: "Activities")
