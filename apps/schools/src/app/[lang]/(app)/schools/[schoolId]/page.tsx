@@ -4,14 +4,19 @@ import { readSource } from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
 import { TownView } from "@/components/results/town-view";
 import { TestRows } from "@/components/today/town-tests";
+import { LetGoButton } from "@/components/town/let-go-button";
 import { SchoolClasses } from "@/components/town/school-classes";
 import { SchoolLeaders } from "@/components/town/school-leaders";
+import { UnopenedSchool } from "@/components/town/unopened-school";
 import { TrainingHours } from "@/components/training/training-hours";
+import { canAddSchools } from "@/lib/can-open";
+import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getTownSchoolPath } from "@/lib/town-paths";
 import { getTownResults } from "@zoonk/core/schools/results/get-results";
 import { getTownSchoolTests } from "@zoonk/core/schools/rounds/town-tests";
-import { getTownSchool } from "@zoonk/core/schools/town/get-town";
+import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
+import { getTownSchool, getTownStart } from "@zoonk/core/schools/town/get-town";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -60,16 +65,47 @@ async function Results({ insideId, searchParams, townId }: Of & Pick<Props, "sea
   );
 }
 
+/** One nobody signed in to yet, which the town's own list of them says. */
+async function findUnopened(insideId: string) {
+  const current = await getCurrentSchool();
+
+  if (!current || !canAddSchools(current.areas)) {
+    return null;
+  }
+
+  const townId = current.school.id;
+  const start = await getTownStart(townId);
+  const waiting = start.status === "ready" ? start.data.waiting : [];
+  const school = waiting.find(({ id }) => id === insideId);
+  return school ? { school, townId } : null;
+}
+
 async function School({ params, searchParams }: Props) {
   const { schoolId: insideId } = await params;
-  const answer = isUuid(insideId) ? await getTownSchool(insideId) : notFound();
+
+  const [answer, unopened] = isUuid(insideId)
+    ? await Promise.all([getTownSchool(insideId), findUnopened(insideId)])
+    : notFound();
+
+  const t = await getExtracted();
+
+  if (unopened) {
+    return (
+      <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={unopened.school.name}>
+        <div className="flex flex-col gap-10">
+          <UnopenedSchool school={unopened.school} />
+          <LetGoButton isEmpty {...unopened} />
+        </div>
+      </PlaceChildPage>
+    );
+  }
 
   if (answer.status === "signedOut") {
     return <SignInGate next={getTownSchoolPath(insideId)} />;
   }
 
   const { school, townId } = readyOrMissing(answer);
-  const t = await getExtracted();
+  const areas = await getMyAreas({ schoolId: townId });
   const of = { insideId, townId };
 
   return (
@@ -88,6 +124,7 @@ async function School({ params, searchParams }: Props) {
         <Suspense fallback={null}>
           <TrainingHours schoolId={insideId} />
         </Suspense>
+        {canAddSchools(areas) && <LetGoButton isEmpty={false} school={school} townId={townId} />}
       </div>
     </PlaceChildPage>
   );

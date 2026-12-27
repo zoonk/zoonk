@@ -30,6 +30,7 @@ export function useAreaNames(marks: string): Record<SchoolArea, string> {
       description: "Tests one office gives to many classes at once.",
       message: "Tests for many classes",
     }),
+    schools: t({ description: "The schools of a town.", message: "Schools" }),
     settings: t("Settings"),
     teaching: t({ description: "Plans and the class diary.", message: "Lesson plans" }),
     work: t({ description: "What students are given to do.", message: "Work and tests" }),

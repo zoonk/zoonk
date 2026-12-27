@@ -10,18 +10,16 @@ import { NewDay } from "@/components/today/new-day";
 import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
 import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
-import { TownTests } from "@/components/today/town-tests";
-import { TownSchools } from "@/components/town/town-schools";
-import { showsPlanToday } from "@/lib/can-open";
+import { AddSchoolsLink, TownDay, readTown } from "@/components/town/town-day";
+import { canAddSchools, showsPlanToday } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
-import { getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
-import { getTownSchools } from "@zoonk/core/schools/town/get-town";
+import { getTownStart } from "@zoonk/core/schools/town/get-town";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -55,35 +53,17 @@ async function readFirstDay(current: CurrentSchool | null) {
   return answer?.status === "ready" ? answer.data : null;
 }
 
-/** A town's schools and the tests they're taking. Whoever leads one school has theirs in Results, beside a full day. */
-async function readTown(current: CurrentSchool | null) {
-  if (current?.school.kind !== "network") {
-    return null;
+/** A town's office adds schools, and only someone with classes has a week to look at. */
+async function TitleLink() {
+  const [t, today, current] = await Promise.all([getExtracted(), getToday(), getCurrentSchool()]);
+
+  if (current && canAddSchools(current.areas)) {
+    const start = await getTownStart(current.school.id);
+    // Its first ones are picked on this very page.
+    return start.status === "ready" && start.data.hasSchools && start.data.confirmed === "yes" ? (
+      <AddSchoolsLink />
+    ) : null;
   }
-
-  const { areas, school } = current;
-
-  const [answer, tests] = await Promise.all([
-    areas.classes ? getTownSchools(school.id) : null,
-    areas.rounds ? getTownTests(school.id) : null,
-  ]);
-
-  const schools = answer?.status === "ready" && answer.data.schools.length > 0 ? answer.data : null;
-  return schools || tests?.tests.length ? { schools, tests } : null;
-}
-
-function TownDay({ schools, tests }: NonNullable<Awaited<ReturnType<typeof readTown>>>) {
-  return (
-    <>
-      {tests && <TownTests {...tests} />}
-      {schools && <TownSchools town={schools} />}
-    </>
-  );
-}
-
-/** Only someone with classes has a week to look at. */
-async function WeekLink() {
-  const [t, today] = await Promise.all([getExtracted(), getToday()]);
 
   return (
     today.status === "ready" &&
@@ -243,7 +223,7 @@ export default async function TodayPage() {
     <SchoolRootPage
       action={
         <Suspense fallback={null}>
-          <WeekLink />
+          <TitleLink />
         </Suspense>
       }
       title={t("Today")}

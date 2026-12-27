@@ -11,7 +11,8 @@ export type SchoolLineKind =
   | "missing"
   | "notTaken"
   | "plansToRead"
-  | "talk";
+  | "talk"
+  | "townAsk";
 
 /** The same, and what an office gave one of its teachers. */
 export type LineKind = SchoolLineKind | "roundTest";
@@ -34,6 +35,7 @@ export const WAITING_ORDER = {
     "plansToRead",
     "families",
     "joinAsk",
+    "townAsk",
     "goneHelper",
   ],
   lead: [
@@ -48,6 +50,7 @@ export const WAITING_ORDER = {
     "talk",
     "plansToRead",
     "joinAsk",
+    "townAsk",
     "goneHelper",
   ],
   office: [
@@ -62,6 +65,7 @@ export const WAITING_ORDER = {
     "talk",
     "plansToRead",
     "joinAsk",
+    "townAsk",
     "goneHelper",
   ],
 } as const satisfies Record<string, readonly SchoolLineKind[]>;

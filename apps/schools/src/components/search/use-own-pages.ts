@@ -2,7 +2,7 @@ import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { ChartColumnIcon, HeartHandshakeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type SchoolMenu, useSchoolPlaces } from "../app/school-navigation";
-import { type PageTask } from "./use-page-tasks";
+import { type PageTask } from "./page-task";
 
 /** The pages a student has. A child who needs somebody finds the way there by any word for it. */
 export function useOwnPages({

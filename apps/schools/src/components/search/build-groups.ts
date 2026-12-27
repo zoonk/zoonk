@@ -8,9 +8,9 @@ import { type SearchClass } from "@zoonk/core/schools/ask/open-search";
 import { type Typed, readTyped } from "@zoonk/core/schools/ask/read-typed";
 import { matchWord, toWords } from "@zoonk/core/schools/ask/words";
 import { type LucideIcon } from "lucide-react";
+import { type PageTask } from "./page-task";
 import { type PlanSaid } from "./read-plan-said";
 import { type ClassTask, type Filled } from "./use-class-tasks";
-import { type PageTask } from "./use-page-tasks";
 
 const MOST_TASKS = 5;
 const MOST_CLASSES = 6;

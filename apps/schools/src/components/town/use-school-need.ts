@@ -5,7 +5,22 @@ import { useExtracted } from "next-intl";
 export function useSchoolNeed() {
   const t = useExtracted();
 
-  return ({ lateAt, start, testToGive }: TownSchool, now: number): string | null => {
+  return ({
+    now,
+    school: { id, lateAt, start, testToGive },
+    uninvitedIds,
+  }: {
+    now: number;
+    school: TownSchool;
+    uninvitedIds: readonly string[];
+  }): string | null => {
+    if (uninvitedIds.includes(id)) {
+      return t({
+        description: "A school whose town never invited who runs it.",
+        message: "No principal yet",
+      });
+    }
+
     if (start === "nobodyIn") {
       return t({
         description: "[school-need] Nobody who works at this school ever signed in.",

@@ -1,4 +1,5 @@
-import { ClipboardClockIcon, FileTextIcon, UserPlusIcon } from "lucide-react";
+import { getOwnTownPath } from "@/lib/town-paths";
+import { ClipboardClockIcon, FileTextIcon, LandmarkIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { nameSome } from "./name-some";
 import { type DrawnLine, type WaitingSchool } from "./use-waiting-lines";
@@ -48,6 +49,20 @@ export function useDrawJoinAsks() {
         ]
       : [];
   };
+}
+
+export function useDrawTownAsks() {
+  const t = useExtracted();
+
+  return ({ id, townAsks }: WaitingSchool): DrawnLine[] =>
+    townAsks.map(({ townName }) => ({
+      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      end: null,
+      href: getOwnTownPath(id),
+      icon: LandmarkIcon,
+      quantity: null,
+      title: t("Is your school part of {town}?", { town: townName }),
+    }));
 }
 
 export function useDrawLate() {

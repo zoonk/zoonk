@@ -4,7 +4,7 @@ import { type OwnSearch } from "@zoonk/core/schools/ask/open-own-search";
 import { readTyped } from "@zoonk/core/schools/ask/read-typed";
 import { getItemHref } from "../student-app/use-open-item";
 import { type SearchGroup } from "./build-groups";
-import { type PageTask } from "./use-page-tasks";
+import { type PageTask } from "./page-task";
 
 const MOST_WORK = 8;
 

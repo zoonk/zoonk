@@ -14,7 +14,6 @@ import {
   FileSpreadsheetIcon,
   FileTextIcon,
   GraduationCapIcon,
-  type LucideIcon,
   MailPlusIcon,
   MessageCircleIcon,
   PlusIcon,
@@ -23,19 +22,9 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type SchoolMenu, useSchoolPlaces } from "../app/school-navigation";
+import { type OtherPage, type PageTask } from "./page-task";
 import { usePageWords } from "./use-page-words";
-
-export type PageTask = {
-  href: string;
-  icon: LucideIcon;
-  id: string;
-  /** The sidebar lists it too, so it's there before anybody types. */
-  isPlace: boolean;
-  label: string;
-  words: string;
-};
-
-type OtherPage = Omit<PageTask, "isPlace">;
+import { useTownTasks } from "./use-town-tasks";
 
 /** Pages the sidebar has no room for, which open from another one: a teacher's. */
 function useTeachingPages({
@@ -271,6 +260,7 @@ export function usePageTasks({
 
   const teaching = useTeachingPages({ areas, hasLessons, hasTraining });
   const office = useOfficePages({ areas, hasMessages, schoolId: school.id });
+  const town = useTownTasks(areas);
 
   const listed = [
     ...places,
@@ -311,5 +301,8 @@ export function usePageTasks({
     words: words[href] ?? "",
   }));
 
-  return [...named, ...[...teaching, ...office].map((page) => ({ ...page, isPlace: false }))];
+  return [
+    ...named,
+    ...[...teaching, ...office, ...town].map((page) => ({ ...page, isPlace: false })),
+  ];
 }
