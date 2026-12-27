@@ -35,16 +35,16 @@ struct WritingRoadView: View {
       .listBlock()
 
       if let open {
-        Text(verbatim: PlanDate.text(open.day, today: road.today))
-          .typeStyle(.rowTitle)
-          .listRowSeparator(.hidden)
-          .listBlock()
+        VStack(alignment: .leading, spacing: 12) {
+          Text(verbatim: PlanDate.text(open.day, today: road.today))
+            .typeStyle(.rowTitle)
 
-        if let photo = open.photo?.value1 {
-          StagePhoto(name: photo.name, workID: photo.workId)
-            .listRowSeparator(.hidden)
-            .listBlock()
+          if let photo = open.photo?.value1 {
+            StagePhoto(name: photo.name, workID: photo.workId)
+          }
         }
+        .listRowSeparator(.hidden)
+        .listBlock()
 
         if road.mayShow, open.workId == checks.last?.workId {
           familySwitch(open)

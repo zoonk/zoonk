@@ -202,17 +202,17 @@ private struct ChildDetailRows: View {
       let words = SchoolSubject.name(writing.about.additionalProperties, in: child.languages)
 
       Section {
-        if let photo = writing.photo?.value1 {
-          StagePhoto(name: photo.name, workID: photo.workId)
-            .listRowSeparator(.hidden)
-            .listBlock()
-        }
+        VStack(alignment: .leading, spacing: 12) {
+          if let photo = writing.photo?.value1 {
+            StagePhoto(name: photo.name, workID: photo.workId)
+          }
 
-        HStack(alignment: .top, spacing: 16) {
-          Text(verbatim: words)
-            .typeStyle(.lead)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words])
+          HStack(alignment: .top, spacing: 16) {
+            Text(verbatim: words)
+              .typeStyle(.lead)
+              .frame(maxWidth: .infinity, alignment: .leading)
+            ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words])
+          }
         }
         .listRowSeparator(.hidden)
         .listBlock()
