@@ -3,6 +3,7 @@ import { type Assignment, type Work, and, eq, sql, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getSchoolDay } from "../access/school-day";
+import { keepsResults } from "../tests/keeps-results";
 import { isTryOver } from "../tests/test-clock";
 import { listGivenQuestions } from "./given-questions";
 import { findLatestTry, readWorkDecision } from "./work-decision";
@@ -45,14 +46,14 @@ type WorkState = (typeof WORK_STATES)[number];
 /**
  * Where one student is with what they were given, from all their tries. Every list, count and queue asks it here.
  * A test is over when it was handed in or its time ran out: until then what they wrote is nobody's to read,
- * and only their latest try counts.
+ * and only their latest try counts. One that keeps its results has nothing to check before it closes.
  */
 export function findWorkState({
-  asked: { dueAt, kind },
+  asked,
   now,
   tries,
 }: {
-  asked: Pick<Assignment, "dueAt" | "kind">;
+  asked: Pick<Assignment, "dueAt" | "kind" | "rules">;
   now: Date;
   tries: readonly Tried[];
 }): WorkState {
@@ -62,10 +63,10 @@ export function findWorkState({
     return "notYet";
   }
 
-  const isOver = isTryOver({ closesAt: dueAt, now, work: latest });
+  const isOver = isTryOver({ closesAt: asked.dueAt, now, work: latest });
 
-  if (kind === "test") {
-    const checked = latest.waiting > 0 ? "toCheck" : "done";
+  if (asked.kind === "test") {
+    const checked = latest.waiting > 0 && !keepsResults(asked, now) ? "toCheck" : "done";
     return isOver ? checked : "started";
   }
 

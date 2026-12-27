@@ -12,7 +12,10 @@ export type ColumnKind = (typeof COLUMN_KINDS)[number];
 /** What the work itself says of one student in one column. */
 export type WorkSays =
   /** It's here, and waits for the teacher. */
-  { is: "in" } | { is: "notIn"; isLate: boolean } | { is: "scored"; outOf: number; points: number };
+  | { is: "in" }
+  | { is: "notIn"; isLate: boolean }
+  /** `workId` is the try it was read from. Null for what several pieces of work come to. */
+  | { is: "scored"; outOf: number; points: number; workId: string | null };
 
 export const CELL_STATES = [
   "excused",

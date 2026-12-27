@@ -24,10 +24,12 @@ type Student = TestPage["students"][number];
 function StudentMark({
   isFirst,
   isPaper,
+  keepsResults,
   student,
 }: {
   isFirst: boolean;
   isPaper: boolean;
+  keepsResults: boolean;
   student: Student;
 }) {
   const t = useExtracted();
@@ -54,8 +56,17 @@ function StudentMark({
     });
   }
 
+  const finished = (
+    <>
+      <DoneMark />
+      <span className="sr-only">
+        {t({ description: "A student finished what they were given.", message: "Finished" })}
+      </span>
+    </>
+  );
+
   if (!score) {
-    return null;
+    return keepsResults && state === "done" ? finished : null;
   }
 
   return (
@@ -67,12 +78,7 @@ function StudentMark({
         </>
       )}
       {isFirst ? (
-        <>
-          <DoneMark />
-          <span className="sr-only">
-            {t({ description: "A student finished what they were given.", message: "Finished" })}
-          </span>
-        </>
+        finished
       ) : (
         <span className="text-foreground font-mono text-sm tabular-nums">
           {t({
@@ -90,13 +96,15 @@ function StudentMark({
 export function TestStudents({
   assignmentId,
   isFirst,
+  keepsResults,
   mayChange,
   mayCountLate,
   students,
   way,
-}: Pick<TestPage, "isFirst" | "mayChange" | "mayCountLate" | "students" | "way"> & {
-  assignmentId: string;
-}) {
+}: Pick<
+  TestPage,
+  "isFirst" | "keepsResults" | "mayChange" | "mayCountLate" | "students" | "way"
+> & { assignmentId: string }) {
   const t = useExtracted();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = students.find(({ enrollmentId }) => enrollmentId === openId);
@@ -118,7 +126,12 @@ export function TestStudents({
                 )}
               </ListRowContent>
               <ListRowTrailing className="font-sans">
-                <StudentMark isFirst={isFirst} isPaper={way === "paper"} student={student} />
+                <StudentMark
+                  isFirst={isFirst}
+                  isPaper={way === "paper"}
+                  keepsResults={keepsResults}
+                  student={student}
+                />
               </ListRowTrailing>
             </>
           );

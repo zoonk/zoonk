@@ -61,6 +61,7 @@ export function toItem({
     kind: given.kind,
     minutes: lesson?.minutes ?? null,
     opens: { assignmentId: given.id },
+    opensOn: given.opensOn,
     subject,
     title: given.title ?? lesson?.title ?? "",
   };
@@ -170,6 +171,7 @@ export function toLessonItem({
         kind: "lesson",
         minutes: lesson.minutes,
         opens: { classSubjectId: subject.id, courseId, lessonId: lesson.id },
+        opensOn: null,
         subject,
         title: lesson.title,
       };
@@ -189,6 +191,8 @@ function listMissed({ library, mine }: { library: Library; mine: MyWork }) {
             one.isGiven &&
             one.givenOn === day &&
             one.isOpen &&
+            // A test they still have days for wasn't missed: it's the first thing to do.
+            one.opensOn === null &&
             DONE_HERE.has(one.kind),
         );
 
@@ -266,8 +270,12 @@ function listTests({
 }): DayItem[] {
   const isAway = new Set(mine.awayOn.filter((day) => day < mine.today));
 
-  const isMissed = ({ givenOn, isOpen }: Given) =>
-    !isOpen && givenOn !== null && isAway.has(givenOn);
+  const isMissed = ({ dueOn, givenOn, isOpen, opensOn }: Given) =>
+    !isOpen &&
+    givenOn !== null &&
+    isAway.has(givenOn) &&
+    // They had the other days of one that was open over several.
+    (opensOn === null || (dueOn !== null && isAway.has(dueOn)));
 
   const all = mine.work.filter(({ kind }) => kind === "test");
   const tests = all.filter(({ isDone }) => !isDone);

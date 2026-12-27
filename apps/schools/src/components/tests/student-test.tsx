@@ -1,11 +1,8 @@
 "use client";
 
-import {
-  countLateTestAction,
-  readStudentTestAction,
-  rereadSheetAction,
-} from "@/lib/tests/test-actions";
+import { readStudentTestAction, rereadSheetAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
+import { groupBySkill } from "@zoonk/core/schools/tests/by-skill";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { type StudentSheet } from "@zoonk/core/schools/tests/see-student-test";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -19,7 +16,9 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ArrowLeftRightIcon, CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
+import { CameAfter } from "./came-after";
 import { LinesSkeleton } from "./lines-skeleton";
+import { SkillHeading } from "./skill-heading";
 import { SwapSheet } from "./swap-sheet";
 import { useTestReasons } from "./use-test-reasons";
 
@@ -82,12 +81,10 @@ function RowMark({ isRight }: { isRight: boolean | null }) {
 /** One row of the sheet, in the letters of the paper beside it. On paper, a press says what it really shows. */
 function AnswerRow({
   isPaper,
-  number,
   onPick,
-  row: { choice, choices, isRight, right, text },
+  row: { choice, choices, isRight, number, right, text },
 }: {
   isPaper: boolean;
-  number: number;
   onPick: (choice: number | null) => void;
   row: Row;
 }) {
@@ -139,7 +136,7 @@ function AnswerRow({
   );
 }
 
-/** Their points and every row, in the order of the paper. */
+/** Their points, then every row under the skill it asks, each with its number on the paper. */
 function SheetRows({
   assignmentId,
   enrollmentId,
@@ -189,68 +186,38 @@ function SheetRows({
           )}
         </p>
       )}
-      <ol className="divide-border/60 flex flex-col divide-y">
-        {sheet.rows.map((row, index) => (
-          <AnswerRow
-            isPaper={sheet.isPaper && mayChange}
-            key={row.questionId}
-            number={index + 1}
-            onPick={(choice) =>
-              change(
-                (why) =>
-                  rereadSheetAction({
-                    assignmentId,
-                    choice,
-                    enrollmentId,
-                    questionId: row.questionId,
-                    why,
-                  }),
-                { onDone: onRead },
-              )
-            }
-            row={row}
+      {groupBySkill(sheet.rows).map(({ questions, skill }) => (
+        <section className="flex flex-col gap-1 pt-2" key={skill?.id ?? ""}>
+          <SkillHeading
+            outOf={questions.reduce((sum, { outOf }) => sum + outOf, 0)}
+            points={questions.reduce((sum, { points }) => sum + (points ?? 0), 0)}
+            skill={skill}
           />
-        ))}
-      </ol>
+          <ol className="divide-border/60 flex flex-col divide-y">
+            {questions.map((row) => (
+              <AnswerRow
+                isPaper={sheet.isPaper && mayChange}
+                key={row.questionId}
+                onPick={(choice) =>
+                  change(
+                    (why) =>
+                      rereadSheetAction({
+                        assignmentId,
+                        choice,
+                        enrollmentId,
+                        questionId: row.questionId,
+                        why,
+                      }),
+                    { onDone: onRead },
+                  )
+                }
+                row={row}
+              />
+            ))}
+          </ol>
+        </section>
+      ))}
     </>
-  );
-}
-
-/** Their score came in after the term closed. Whoever may change a closed grade puts it in with one press. */
-function CameAfter({
-  assignmentId,
-  enrollmentId,
-  mayCount,
-  onCounted,
-}: {
-  assignmentId: string;
-  enrollmentId: string;
-  mayCount: boolean;
-  onCounted: () => void;
-}) {
-  const t = useExtracted();
-  const { change, pending } = useChange(useTestReasons());
-
-  return (
-    <div className="bg-muted/60 flex items-center justify-between gap-3 rounded-xl px-4 py-3">
-      <p className="text-sm">{t("Came in after grades closed")}</p>
-      {mayCount && (
-        <Button
-          busy={pending}
-          onClick={() =>
-            change((why) => countLateTestAction({ assignmentId, enrollmentId, why }), {
-              onDone: onCounted,
-            })
-          }
-          variant="outline"
-        >
-          {t({
-            description: "[button] Puts a late test's score in a term that's closed.",
-            message: "Count it",
-          })}
-        </Button>
-      )}
-    </div>
   );
 }
 

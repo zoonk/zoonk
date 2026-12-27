@@ -29,6 +29,8 @@ export const dayItemSchema = z
     kind: assignmentKindSchema,
     minutes: z.number().nullable(),
     opens: opensSchema,
+    /** The day it opens, for a test that stays open until `dueOn`. Null for anything else. */
+    opensOn: z.string().nullable(),
     subject: ownSubjectSchema,
     title: z.string(),
   })

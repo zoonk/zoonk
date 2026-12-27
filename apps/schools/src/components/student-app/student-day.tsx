@@ -1,6 +1,5 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
 import { type ClassGoal } from "@zoonk/core/schools/goal/class-goal";
 import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -13,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { PickBuddyCard } from "../buddy/pick-buddy-card";
 import { OwnBuddy, type SchoolBuddy } from "../buddy/school-buddy";
 import { ClassGoalLine } from "../goal/class-goal-line";
+import { useTestDays } from "../tests/use-test-days";
 import { ItemRow } from "./item-row";
 import { type SchoolEvent, SchoolEvents } from "./school-events";
 import { CatchUpCard, TopCard } from "./top-card";
@@ -60,10 +60,11 @@ export function StudentDay({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const showDays = useTestDays();
 
   // A day that passed isn't shown: something late is simply next.
-  const dueDay = ({ dueOn }: DayItem) =>
-    dueOn && dueOn >= today ? showComingDay({ day: dueOn, locale, today }) : null;
+  const dueDay = ({ dueOn, opensOn }: DayItem) =>
+    dueOn && dueOn >= today ? showDays({ day: dueOn, opensOn, today }) : null;
 
   const testEnd = (item: DayItem) => {
     if (item.isAgain) {
@@ -111,7 +112,7 @@ export function StudentDay({
             <OwnBuddy buddy={buddy} className="[--buddy-height:4.75rem]" />
           </span>
         )}
-        {now && !isAwayFirst && <TopCard item={now} languages={languages} />}
+        {now && !isAwayFirst && <TopCard item={now} languages={languages} today={today} />}
         {catchUp && (
           <CatchUpCard
             days={catchUp

@@ -7,6 +7,7 @@ import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { isMarked, toShare } from "@zoonk/core/schools/places/scale-values";
 import {
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
   ListRowContent,
@@ -14,17 +15,26 @@ import {
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
+  ROW_FOLD_CLASS,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  FoldChevron,
+} from "@zoonk/ui/components/collapsible";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ResultText, useMarkText } from "../marks/mark-text";
 import { MyYear } from "../marks/my-year";
+import { SkillLine } from "../tests/skill-heading";
 import { ReadAloudButton } from "./read-aloud-button";
 import { SubjectName } from "./report-lines";
 
@@ -114,6 +124,45 @@ function SubjectReport({
   );
 }
 
+/** How a test went, and a press away what they got of each skill it asked. */
+function TestRow({ test: { outOf, points, skills, title } }: { test: Report["tests"][number] }) {
+  const t = useExtracted();
+  const format = useFormatNumber();
+
+  const row = (
+    <>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing>
+        {t("{points} of {all}", { all: format(outOf), points: format(points) })}
+      </ListRowTrailing>
+    </>
+  );
+
+  if (!skills.some(({ skill }) => skill)) {
+    return <ListRow>{row}</ListRow>;
+  }
+
+  return (
+    <Collapsible>
+      <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "items-center")}>
+        {row}
+        <FoldChevron />
+      </CollapsibleTrigger>
+      <CollapsibleContent className={ROW_FOLD_CLASS}>
+        <ul className="flex flex-col gap-2.5 ps-4 pt-1 pb-4">
+          {skills.map(({ skill, ...got }) => (
+            <li key={skill?.id ?? ""}>
+              <SkillLine {...got} className="text-muted-foreground text-sm" skill={skill} />
+            </li>
+          ))}
+        </ul>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
 /** How a child is doing, for a tired parent to read or hear: the newest term, and the paper. */
 export function ChildReport({
   backTo,
@@ -131,7 +180,6 @@ export function ChildReport({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const format = useFormatNumber();
 
   const {
     atHome,
@@ -207,15 +255,8 @@ export function ChildReport({
         <PageSection>
           <PageSectionTitle>{t("Tests")}</PageSectionTitle>
           <ListGroup>
-            {tests.map(({ assignmentId, outOf, points, title }) => (
-              <ListRow key={assignmentId}>
-                <ListRowContent>
-                  <ListRowTitle>{title}</ListRowTitle>
-                </ListRowContent>
-                <ListRowTrailing>
-                  {t("{points} of {all}", { all: format(outOf), points: format(points) })}
-                </ListRowTrailing>
-              </ListRow>
+            {tests.map((test) => (
+              <TestRow key={test.assignmentId} test={test} />
             ))}
           </ListGroup>
         </PageSection>

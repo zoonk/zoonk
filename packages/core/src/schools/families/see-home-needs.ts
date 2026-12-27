@@ -7,6 +7,7 @@ import { readLanguageOf } from "../messages/read-message";
 import { readPlaceNow } from "../people/place-now";
 import { yearRulesSchema } from "../places/year-schema";
 import { getTeachingLanguage } from "../teaching/teaching-days";
+import { listRunningTries } from "../tests/list-running-tries";
 
 const MOST_SKILLS = 12;
 
@@ -35,11 +36,23 @@ export const seeHomeNeeds = defineSchoolRead({
     const grades = rules.stages.flatMap((stage) => stage.grades);
     const age = grades.find(({ key }) => key === enrollment.gradeKey)?.age;
 
+    // What a test still open asks would say how they did in it.
+    const running = await listRunningTries({ db, now, where: { classId: enrollment.classId } });
+
+    const asked = await db.query.workAnswers.findMany({
+      columns: { skillId: true },
+      where: { personId, skillId: { isNotNull: true }, workId: { in: running } },
+    });
+
     const shaky = await db.query.masteries.findMany({
       columns: { skillId: true },
       limit: MOST_SKILLS,
       orderBy: (row) => [asc(row.stability), asc(row.skillId)],
-      where: { personId, state: "learning" },
+      where: {
+        NOT: { skillId: { in: asked.flatMap(({ skillId }) => skillId ?? []) } },
+        personId,
+        state: "learning",
+      },
     });
 
     return age === undefined

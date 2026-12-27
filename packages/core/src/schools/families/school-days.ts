@@ -9,6 +9,8 @@ export const comingSchema = z.object({
   kind: z.enum(["closed", "event", "test", "work"]),
   lessonId: z.string().nullable(),
   name: localizedSchema.nullable(),
+  /** The day it opens, for a test that stays open until `day`. Null for anything else. */
+  opensOn: z.iso.date().nullable(),
   title: z.string().nullable(),
 });
 
@@ -30,13 +32,23 @@ export function listSchoolDays({
 
       return [
         ...(isClosed
-          ? [{ day: date, kind: "closed" as const, lessonId: null, name: holiday, title }]
+          ? [
+              {
+                day: date,
+                kind: "closed" as const,
+                lessonId: null,
+                name: holiday,
+                opensOn: null,
+                title,
+              },
+            ]
           : []),
         ...events.map((event) => ({
           day: date,
           kind: "event" as const,
           lessonId: null,
           name: null,
+          opensOn: null,
           title: event,
         })),
       ];

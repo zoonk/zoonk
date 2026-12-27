@@ -4,6 +4,7 @@ import { endTest } from "./end-test";
 import { draftFirstTest } from "./first-test-for";
 import { fixKey } from "./fix-key";
 import { changeTestDay, giveMoreTime, giveTest } from "./give-test";
+import { keepTestOpen } from "./keep-open";
 import { seeTestToTake } from "./own-test";
 import { listOwnTests, seeTestToCopy } from "./own-tests";
 import { rereadSheet, saveSheet } from "./save-sheet";
@@ -33,6 +34,7 @@ export const TEST_CAPABILITIES = [
   giveMoreTime,
   giveTest,
   handInTest,
+  keepTestOpen,
   listOwnTests,
   listTestsByNumber,
   rereadSheet,

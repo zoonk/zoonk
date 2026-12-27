@@ -1,6 +1,7 @@
 import "server-only";
 import { type Assignment, type Work, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { keepsResults } from "../tests/keeps-results";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import {
@@ -169,6 +170,10 @@ export async function readWorkSays({
         return null;
       }
 
+      if (keepsResults(one, now)) {
+        return { is: "notIn", isLate: false };
+      }
+
       const ended = (triesOf.get(`${one.id}:${enrollmentId}`) ?? []).filter((work) =>
         isTryOver({ closesAt: one.dueAt, now, work }),
       );
@@ -190,6 +195,7 @@ export async function readWorkSays({
               score,
               variant: latest.variant ?? FIRST_VERSION,
             }),
+            workId: latest.id,
           };
     },
   };

@@ -1,9 +1,13 @@
 import "server-only";
 import { type Filter } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { keepsResults } from "./keeps-results";
 import { isTryOver } from "./test-clock";
 
-/** The tries at a test nobody may read yet, for a query that reads answers to leave out. */
+/**
+ * The tries at a test nobody may read yet, for a query that reads answers to leave out: those still going, and
+ * every one of a test that keeps its results until its last day ends.
+ */
 export async function listRunningTries({
   db,
   now,
@@ -15,11 +19,18 @@ export async function listRunningTries({
 }): Promise<string[]> {
   const works = await db.query.works.findMany({
     columns: { endsAt: true, id: true, place: true, startedAt: true, state: true },
-    where: { assignment: { AND: [where], kind: "test" }, state: "started" },
-    with: { assignment: { columns: { dueAt: true } } },
+    where: {
+      OR: [{ state: "started" }, { assignment: { dueAt: { gt: now } } }],
+      assignment: { AND: [where], kind: "test" },
+    },
+    with: { assignment: { columns: { dueAt: true, kind: true, rules: true } } },
   });
 
   return works
-    .filter((work) => !isTryOver({ closesAt: work.assignment.dueAt, now, work }))
+    .filter(
+      (work) =>
+        keepsResults(work.assignment, now) ||
+        !isTryOver({ closesAt: work.assignment.dueAt, now, work }),
+    )
     .map(({ id }) => id);
 }

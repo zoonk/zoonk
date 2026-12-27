@@ -54,6 +54,7 @@ function given(id: string, over: Partial<Given> = {}): Given {
     isStarted: false,
     kind: "practice",
     lessonId: null,
+    opensOn: null,
     repliedAt: null,
     title: id,
     ...over,
@@ -190,6 +191,29 @@ describe(planDay, () => {
 
     expect(day.tests).toMatchObject([{ dueOn: "2026-09-11", isMissed: false, title: "friday" }]);
     expect(day.top).toBeNull();
+  });
+
+  it("puts a test that's open over several days first, and calls it missed only when they were away for all of it", () => {
+    const test = (over: Partial<Given>) =>
+      given("week test", {
+        givenOn: "2026-09-08",
+        kind: "test",
+        opensOn: "2026-09-08",
+        ...due("2026-09-11"),
+        ...over,
+      });
+
+    const open = plan({ awayOn: ["2026-09-08"], work: [test({})] });
+
+    expect(open).toMatchObject({ catchUp: null, top: { opensOn: "2026-09-08" } });
+
+    const closed = test({ isOpen: false, ...due("2026-09-09") });
+
+    expect(plan({ awayOn: ["2026-09-08"], work: [closed] }).tests).toStrictEqual([]);
+
+    expect(plan({ awayOn: ["2026-09-08", "2026-09-09"], work: [closed] }).tests).toMatchObject([
+      { isMissed: true },
+    ]);
   });
 
   it("never offers a lesson written for someone older", () => {

@@ -21,7 +21,7 @@ export function TestDay({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange(useTestReasons());
-  const [when, setWhen] = useState<When>({ day: day ?? "", ends: "", starts: "" });
+  const [when, setWhen] = useState<When>({ day: day ?? "", ends: "", lastDay: "", starts: "" });
 
   return (
     <FormSheet
