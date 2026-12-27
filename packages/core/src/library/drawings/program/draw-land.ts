@@ -32,8 +32,8 @@ const WIDE_SPAN = 70;
 /** Nobody sees a turn smaller than this on a phone, in the drawing's own pixels. */
 const LEAST_TURN = 0.4;
 const LEAST_ISLAND = 3;
-/** Letters of packed outline read for one drawing: every country in the world, five times. */
-const MOST_WORK = 20_000_000;
+/** Letters of packed outline read for one drawing: every country in the world, once. */
+const MOST_WORK = 5_000_000;
 const HALF_TURN = 180;
 const FULL_TURN = 360;
 const POLE = 90;
