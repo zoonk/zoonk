@@ -50,6 +50,7 @@ async function playTry(practice: Partial<DrawnTry>) {
     drawing,
     drawingId: "drawing",
     lesson: lessonWith(practice),
+    looks: [],
     packed: {
       book: { colors: [], height: 1, pictures: [], places: [], shapes: [], width: 1 },
       icons: [],

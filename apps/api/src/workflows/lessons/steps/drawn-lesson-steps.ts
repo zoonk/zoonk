@@ -1,20 +1,15 @@
 import { createStepStream } from "@/workflows/_shared/stream-status";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type EndingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
+import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import {
   type DrawingRun,
-  type EditedDrawing,
   type MadeDrawing,
   type NamedDraft,
   draftDrawing,
-  editDrawings,
   inspectDrawing,
-  isGoodEdit,
-  lookAtDrawing,
   redraftDrawing,
-  repairEditedDrawing,
 } from "@zoonk/core/library/drawings/make-drawing";
 import {
   type ReadLesson,
@@ -81,38 +76,6 @@ export async function inspectDrawingStep(draft: NamedDraft): Promise<MadeDrawing
   return inspectDrawing(draft);
 }
 
-export async function editDrawingsStep(input: {
-  drafts: MadeDrawing[];
-  run: DrawingRun;
-}): Promise<EditedDrawing> {
-  "use step";
-  return editDrawings(input);
-}
-
-export async function lookAtDrawingStep(input: {
-  drawing: MadeDrawing;
-  run: DrawingRun;
-}): Promise<EditedDrawing> {
-  "use step";
-  return lookAtDrawing(input);
-}
-
-export async function repairEditedDrawingStep(input: {
-  edited: MadeDrawing;
-  run: DrawingRun;
-}): Promise<NamedDraft> {
-  "use step";
-  return repairEditedDrawing(input);
-}
-
-export async function isGoodEditStep(input: {
-  before: MadeDrawing;
-  edited: MadeDrawing;
-}): Promise<boolean> {
-  "use step";
-  return isGoodEdit(input);
-}
-
 export async function writeWordsStep(input: {
   drawing: MadeDrawing;
   lessonId: string;
@@ -143,11 +106,11 @@ export async function readLessonStep(input: ReadLesson & { run: WritingRun }): P
 }
 
 export async function cropLessonStep(input: {
-  before?: EndingParts | null;
+  before?: DrawingParts | null;
   drawing: MadeDrawing;
   lesson: DrawnLesson;
   run: WritingRun;
-}): Promise<EndingParts | null> {
+}): Promise<DrawingParts | null> {
   "use step";
   return cropLesson(input);
 }
@@ -161,16 +124,16 @@ export async function listLessonPicturesStep(input: {
 }
 
 export async function saveDrawnLessonStep({
+  crops,
   drawing,
   input,
   lesson,
-  parts,
   words,
 }: {
   drawing: MadeDrawing;
   input: WriteInput;
   lesson: DrawnLesson;
-  parts: EndingParts | null;
+  crops: DrawingParts | null;
   words: WrittenWords;
 }): Promise<LessonWriteOutcome> {
   "use step";
@@ -183,11 +146,11 @@ export async function saveDrawnLessonStep({
   }
 
   const check = await saveDrawnLesson({
+    crops,
     directGoalId: input.analytics?.goalId,
     drawing,
     lesson,
     lessonId: input.lessonId,
-    parts,
     planGoalId: input.planGoalId,
     words,
     workflowRunId: input.workflowRunId,

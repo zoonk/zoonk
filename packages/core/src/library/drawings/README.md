@@ -13,10 +13,9 @@ A lesson taught on one drawing: how it's made, kept and sent. How it should feel
 `apps/api/src/workflows/lessons/draw-lesson.ts`, one model call per step:
 
 1. **Brief** (`lesson-brief`): the one idea, what's true about it, and whether a drawing can teach it. When it can't, the lesson is planned with screens.
-2. **Three drawings at once** (`draw-lesson`), a few seconds apart so the long prompt is read from the cache. Each is a plan and a small program. One that doesn't work goes back with what's wrong, twice at most.
-3. **An editor** (`edit-drawing`) sees all three as pictures, picks one and fixes it, then looks once more.
-4. **The words** (`write-drawn-lesson`), checked against every place of the drawing by `check-drawn-lesson.ts`: what's broken stops the lesson, what's weak goes back once more and never does.
-5. **A last read** (`read-drawn-lesson`) by somebody who knows the subject, while the small pictures are cropped (`crop-endings`).
+2. **The drawing** (`draw-lesson`): a plan and a small program. One that doesn't work, or where a ruler finds words on top of each other, cut or too small, goes back with what's wrong, twice at most, and a change that makes it worse is dropped.
+3. **The words** (`write-drawn-lesson`), checked against every place of the drawing by `check-drawn-lesson.ts`: what's broken stops the lesson, what's weak goes back once more and never does.
+4. **A last read** (`read-drawn-lesson`) by somebody who knows the subject and sees the drawing, while `crop-endings` looks at the drawing on a ruler: which part shows each ending when it's small, and which part each opening screen is about.
 
 If no drawing or no words come out whole, the same run plans the lesson with screens, so a learner never waits for nothing.
 

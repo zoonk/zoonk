@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type EndingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
+import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
@@ -142,11 +142,11 @@ function toCitedLesson(screens: readonly DrawnScreenToSave[], lesson: DrawnLesso
 
 /** Internal workflow bridge: packs the drawing and saves the lesson. Null when its claim was lost. */
 export async function saveDrawnLesson({
+  crops,
   directGoalId,
   drawing: { program, provenance },
   lesson,
   lessonId,
-  parts,
   planGoalId,
   words,
   workflowRunId,
@@ -155,7 +155,7 @@ export async function saveDrawnLesson({
   drawing: MadeDrawing;
   lesson: DrawnLesson;
   lessonId: string;
-  parts: EndingParts | null;
+  crops: DrawingParts | null;
   planGoalId?: string;
   words: WrittenWords;
   workflowRunId: string;
@@ -175,10 +175,6 @@ export async function saveDrawnLesson({
 
   const packed = await withStage(load, (stage) => packDrawing({ drawing: recorded, stage }));
 
-  const places = lesson.cases.flatMap(
-    ({ state: at }) => packed.placeOf.get(stateKey({ ...recorded.start, ...at })) ?? [],
-  );
-
   const drawingId = randomUUID();
 
   const made = {
@@ -186,7 +182,12 @@ export async function saveDrawnLesson({
     drawingId,
     lesson,
     packed,
-    parts: toParts({ lesson, packed, parts, places }),
+    ...toParts({
+      crops,
+      lesson,
+      packed,
+      placeOf: (at) => packed.placeOf.get(stateKey({ ...recorded.start, ...at })),
+    }),
   };
 
   const screens = toDrawnScreens(made);

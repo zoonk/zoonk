@@ -19,7 +19,7 @@ Then, **would somebody new get lost?**
 - A word that matters and that nobody explained by then.
 - A task that doesn't say what to touch, or whose advice leads the wrong way.
 - An answer that's given away before they try.
-- Something drawn wrong: words broken, cut or on top of each other, the color of failure on something that went well.
+- Something drawn wrong: words broken or cut, two things on top of each other, a name nobody can tell what it belongs to, the color of failure on something that went well. When a ruler found something, look for it on the sheet, and fix it when somebody would notice.
 
 Leave out taste, and what would only be nice to have. Finding nothing is a good answer.
 

@@ -43,7 +43,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "describe-brand": "Reads who a company is from its website",
   "draw-figure": "Redraws an explanation in the form a learner asked for",
   "draw-lesson": "Draws a lesson's idea as a small program",
-  "edit-drawing": "Picks the best of a lesson's drawings and fixes it",
   "exam-identity-decision": "Decides whether a stored exam is the one asked for",
   "exam-speaking-card": "Writes a task card of a speaking exam",
   "exam-speaking-photo": "Draws the photo a speaking task shows",

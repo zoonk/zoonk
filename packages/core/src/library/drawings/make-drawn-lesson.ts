@@ -1,6 +1,6 @@
 import "server-only";
 import { changeProgram, changeWords } from "@zoonk/ai/tasks/drawn-lesson/answer-blocks";
-import { type EndingParts, cropEndings } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
+import { type DrawingParts, cropEndings } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { readDrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/read-drawn-lesson";
@@ -11,7 +11,7 @@ import {
 } from "@zoonk/ai/tasks/drawn-lesson/write-drawn-lesson";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { checkDrawnLesson, statesOf } from "./check-drawn-lesson";
-import { toPart } from "./crop-drawing";
+import { toLook, toPart } from "./crop-drawing";
 import { type DrawingArea } from "./drawing-contract";
 import { findPictures } from "./drawing-pictures";
 import { describeDrawing, photographDrawing } from "./drawing-sheet";
@@ -20,13 +20,14 @@ import { type DrawingRun, type MadeDrawing, inspectDrawing } from "./make-drawin
 import { type PackedDrawing, packDrawing } from "./pack-drawing";
 import { type Stage, withStage } from "./page/open-stage";
 import {
+  type DrawingState,
   type RecordedDrawing,
   lastPicture,
   placeAt,
   recordDrawing,
   stateKey,
 } from "./program/record-drawing";
-import { onRuler, smallCard } from "./small-drawing";
+import { SMALL_CARD_WIDTH, onRuler, smallCard } from "./small-drawing";
 
 /** What the run knows about the lesson beyond its brief. */
 export type WritingRun = DrawingRun & { sources?: string; usedSituations?: string[] };
@@ -159,10 +160,11 @@ export async function readLesson({
     return { drawing, words };
   }
 
-  const { labels, sheet } = await seeLesson({ drawing, words });
+  const { found, labels, sheet } = await seeLesson({ drawing, words });
 
   const changes = await readDrawnLesson({
     ...run,
+    found: [...drawing.problems.found, ...found],
     labels,
     lesson,
     program: drawing.program,
@@ -228,6 +230,23 @@ async function packEndings({
   };
 }
 
+/** The drawing on each screen that introduces it. Null when none does. */
+async function firstSheet({ book, recorded }: Endings, lesson: DrawnLesson, stage: Stage) {
+  return lesson.first.length === 0
+    ? null
+    : stage.shoot(
+        lesson.first.map(({ state }, index) => {
+          const picture = placeAt(recorded, state)?.picture ?? null;
+
+          return {
+            label: String(index + 1),
+            markup: onRuler(picture === null ? "" : (recorded.pictures[picture] ?? ""), book),
+          };
+        }),
+        { columns: 2 },
+      );
+}
+
 function rulerSheet({ book, ids, recorded }: Endings, lesson: DrawnLesson, stage: Stage) {
   return stage.shoot(
     lesson.cases.map(({ state }, index) => {
@@ -243,8 +262,6 @@ function rulerSheet({ book, ids, recorded }: Endings, lesson: DrawnLesson, stage
   );
 }
 
-const CARD_WIDTH = 106;
-
 function cardSheet({
   endings: { book, ids, places },
   lesson,
@@ -253,7 +270,7 @@ function cardSheet({
 }: {
   endings: Endings;
   lesson: DrawnLesson;
-  parts: EndingParts;
+  parts: DrawingParts["parts"];
   stage: Stage;
 }) {
   const whole = { height: book.height, width: book.width, x: 0, y: 0 };
@@ -268,7 +285,7 @@ function cardSheet({
         words: lesson.question?.places.find((place) => place.case === id)?.text ?? name,
       }),
     })),
-    { columns: lesson.cases.length, width: CARD_WIDTH },
+    { columns: 1, width: SMALL_CARD_WIDTH },
   );
 }
 
@@ -282,53 +299,64 @@ export async function cropLesson({
   lesson,
   run: { brief: _brief, sources: _sources, usedSituations: _used, ...context },
 }: {
-  before?: EndingParts | null;
+  before?: DrawingParts | null;
   drawing: MadeDrawing;
   lesson: DrawnLesson;
   run: WritingRun;
-}): Promise<EndingParts | null> {
+}): Promise<DrawingParts | null> {
   const { icons } = await recordDrawing(program);
   const { load } = await findPictures(icons);
 
-  const { ruled, seen } = await withStage(load, async (stage) => {
+  const { first, ruled, seen } = await withStage(load, async (stage) => {
     const endings = await packEndings({ lesson, program, stage });
 
     return {
+      first: await firstSheet(endings, lesson, stage),
       ruled: await rulerSheet(endings, lesson, stage),
-      seen: before && (await cardSheet({ endings, lesson, parts: before, stage })),
+      seen: before && (await cardSheet({ endings, lesson, parts: before.parts, stage })),
     };
   });
 
   const asked = (lesson.question?.places ?? []).map((place) => place.case);
   const ids = lesson.cases.map(({ id }) => id);
 
-  const parts = await cropEndings({
+  const crops = await cropEndings({
     ...context,
     asked: asked.length > 0 ? asked : ids,
-    ...(before && seen && { before: { parts: before, seen } }),
+    ...(before && seen && { before: { crops: before, seen } }),
+    first: first && { ruled: first, screens: lesson.first },
     others: asked.length > 0 ? ids.filter((id) => !asked.includes(id)) : [],
     ruled,
   });
 
-  return parts ?? before ?? null;
+  return crops ?? before ?? null;
 }
 
 /** The parts that hold on the drawing that goes out, which the reader may have changed since. */
 export function toParts({
+  crops,
   lesson,
   packed: { book },
-  parts,
-  places,
+  placeOf,
 }: {
+  crops: DrawingParts | null;
   lesson: DrawnLesson;
   packed: PackedDrawing;
-  parts: EndingParts | null;
-  places: readonly number[];
-}): Record<string, DrawingArea> {
-  return Object.fromEntries(
-    lesson.cases.flatMap(({ id }) => {
-      const part = toPart({ book, places, said: parts?.[id] });
-      return part ? [[id, part]] : [];
+  placeOf: (state: DrawingState) => number | undefined;
+}): { looks: (DrawingArea | null)[]; parts: Record<string, DrawingArea> } {
+  const places = lesson.cases.flatMap(({ state }) => placeOf(state) ?? []);
+
+  return {
+    looks: lesson.first.map(({ state }, index) => {
+      const place = placeOf(state);
+      const look = place === undefined ? null : toLook({ book, place, said: crops?.looks[index] });
+      return look;
     }),
-  );
+    parts: Object.fromEntries(
+      lesson.cases.flatMap(({ id }) => {
+        const part = toPart({ book, places, said: crops?.parts[id] });
+        return part ? [[id, part]] : [];
+      }),
+    ),
+  };
 }

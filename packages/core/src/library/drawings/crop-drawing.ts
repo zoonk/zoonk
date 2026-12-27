@@ -132,20 +132,22 @@ function trimmed({
 /** A part as the model gave it, inside the drawing and with whole things at its edges. */
 export function toPart({
   book,
+  least = LEAST_PART,
   places,
   said,
 }: {
   book: DrawingBook;
+  least?: { height: number; width: number };
   places: readonly number[];
   said: readonly number[] | undefined;
 }): DrawingArea | null {
   const [x = 0, y = 0, width = 0, height = 0] = said ?? [];
 
   const isPart =
-    width >= LEAST_PART.width &&
-    height >= LEAST_PART.height &&
-    x < book.width - LEAST_PART.height &&
-    y < book.height - LEAST_PART.height;
+    width >= least.width &&
+    height >= least.height &&
+    x < book.width - least.height &&
+    y < book.height - least.height;
 
   if (!isPart) {
     return null;
@@ -163,4 +165,35 @@ export function toPart({
     },
     places,
   });
+}
+
+/** A word is enough to look at. */
+const LEAST_LOOK = { height: 10, width: 14 } as const;
+const LOOK_AIR = 6;
+/** Past this much of the drawing, fading the rest of it would say nothing. */
+const MOST_LOOK = 0.8;
+
+/** Where a screen has the learner look, words and all. Null when that's nearly the whole drawing. */
+export function toLook({
+  book,
+  place,
+  said,
+}: {
+  book: DrawingBook;
+  place: number;
+  said: readonly number[] | undefined;
+}): DrawingArea | null {
+  const part = toPart({ book, least: LEAST_LOOK, places: [place], said });
+
+  if (!part) {
+    return null;
+  }
+
+  const [left, top] = [Math.max(0, part.x - LOOK_AIR), Math.max(0, part.y - LOOK_AIR)];
+  const right = Math.min(book.width, part.x + part.width + LOOK_AIR);
+  const bottom = Math.min(book.height, part.y + part.height + LOOK_AIR);
+  const look = { height: bottom - top, width: right - left, x: left, y: top };
+  const share = (look.width * look.height) / (book.width * book.height);
+
+  return share > MOST_LOOK ? null : look;
 }

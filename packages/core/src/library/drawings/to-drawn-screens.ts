@@ -4,6 +4,7 @@ import { type StepKind } from "@zoonk/db";
 import { getOptionId, shuffleAnswerOptions } from "../_utils/answer-options";
 import { type SavedLessonMap } from "../lessons/lesson-map";
 import { type StepContentByKind } from "../steps/contract/step-contract";
+import { boldWords, plainWord } from "./bold-words";
 import { type DrawingArea } from "./drawing-contract";
 import { fitsRule, placesFrom } from "./drawing-rules";
 import { type DrawnExplanation } from "./drawn-contract";
@@ -31,23 +32,12 @@ export type LessonParts = {
   drawing: RecordedDrawing;
   drawingId: string;
   lesson: DrawnLesson;
+  /** Where each screen that introduces the drawing has the learner look. Null for all of it. */
+  looks: readonly (DrawingArea | null)[];
   packed: PackedDrawing;
   /** Which part of the drawing shows each case, by its id. */
   parts: Readonly<Record<string, DrawingArea>>;
 };
-
-/** Plurals and accents aside, so "bactérias" in the text finds "bactéria" on the drawing. */
-function plainWord(word: string): string {
-  return word
-    .toLowerCase()
-    .normalize("NFD")
-    .replaceAll(/\p{M}/gu, "")
-    .replaceAll(/(?<=\p{L}{3})(?:es|s)(?=\s|$)/gu, "");
-}
-
-function boldWords(text: string): string[] {
-  return [...text.matchAll(/\*\*(?<word>[^*]+)\*\*/gu)].map(({ groups }) => groups?.word ?? "");
-}
 
 function createReader({ drawing, drawingId, packed }: LessonParts) {
   const placeIndex = (state: DrawingState): number => {
@@ -239,7 +229,7 @@ function toExamQuestions({ questions = [] }: DrawnLesson): DrawnScreenToSave[] {
  * doesn't fit here is a fault of ours and throws.
  */
 export function toDrawnScreens(input: LessonParts): DrawnScreenToSave[] {
-  const { drawing, lesson } = input;
+  const { drawing, lesson, looks } = input;
   const reader = createReader(input);
   const last = lesson.ideas.length - 1;
 
@@ -258,19 +248,22 @@ export function toDrawnScreens(input: LessonParts): DrawnScreenToSave[] {
       ideaIndex: 0,
       title: lesson.uses.title,
     }),
-    ...lesson.first.map(({ state, text, title }) =>
-      toExplanation({
+    ...lesson.first.map(({ state, text, title }, index) => {
+      const look = looks[index];
+
+      return toExplanation({
         drawn: {
           drawing: reader.drawingId,
           kind: "still",
+          ...(look && { look }),
           marks: reader.marks(text, state),
           place: reader.placeIndex(state),
           text,
         },
         ideaIndex: 1,
         title,
-      }),
-    ),
+      });
+    }),
     ...lesson.cases.map(({ after, name, press, start, state, text, title }) =>
       toExplanation({
         drawn: {

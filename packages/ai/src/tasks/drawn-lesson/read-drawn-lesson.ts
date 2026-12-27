@@ -1,6 +1,6 @@
 import "server-only";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
-import { readJson, readProgramChanges, readWordsChanges } from "./answer-blocks";
+import { readJson, readProgramChanges, readWordsChanges, toBulletList } from "./answer-blocks";
 import { type DrawnLessonBrief, fillDrawnPrompt, formatBrief } from "./drawn-lesson-prompt";
 import { type DrawnLesson } from "./drawn-lesson-schema";
 import promptTemplate from "./read-drawn-lesson.prompt.md";
@@ -13,9 +13,12 @@ import { type DrawnCallContext, runDrawnCall } from "./run-drawn-call";
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const fallbackModels = ["openai/gpt-6.1-sol"] as const;
 
+const MOST_FOUND = 14;
+
 /** The last one to read a lesson: returns what's wrong already solved, in its words and in its drawing. */
 export async function readDrawnLesson({
   brief,
+  found,
   labels,
   lesson,
   program,
@@ -24,6 +27,8 @@ export async function readDrawnLesson({
   ...context
 }: DrawnCallContext & {
   brief: DrawnLessonBrief;
+  /** What a ruler found in the drawing: words on top of each other, cut or too small. */
+  found: readonly string[];
   /** What each picture on the sheet is, in order. */
   labels: readonly string[];
   lesson: DrawnLesson;
@@ -33,6 +38,11 @@ export async function readDrawnLesson({
   sources?: string;
 }) {
   const said = labels.map((label, index) => `${String(index + 1)}. ${label}`).join("; ");
+
+  const measured =
+    found.length > 0
+      ? `\n\nA ruler found this in the drawing:\n${toBulletList(found, MOST_FOUND)}`
+      : "";
 
   const { provenance, text } = await runDrawnCall({
     ...context,
@@ -45,7 +55,7 @@ export async function readDrawnLesson({
       {
         images: [sheet],
         role: "user",
-        text: `${formatBrief(brief)}${sources ? `\n\n${formatUntrustedInput({ SOURCES: sources })}` : ""}\n\nThe lesson:\n\n${JSON.stringify(lesson)}\n\nIts drawing's program:\n\n\`\`\`tsx\n${program}\n\`\`\`\n\nThe sheet shows: ${said}.`,
+        text: `${formatBrief(brief)}${sources ? `\n\n${formatUntrustedInput({ SOURCES: sources })}` : ""}\n\nThe lesson:\n\n${JSON.stringify(lesson)}\n\nIts drawing's program:\n\n\`\`\`tsx\n${program}\n\`\`\`\n\nThe sheet shows: ${said}.${measured}`,
       },
     ],
   });

@@ -68,7 +68,7 @@ export const drawLessonTask: Task<Pick<DrawLessonParams, "brief">, DrawLessonOut
     distribution: "shared",
     first: "quality",
     reads: "A learner looks at it on almost every screen of the lesson",
-    reason: "Three are drawn at once and the best is kept, so a cheap model gets three tries",
+    reason: "It's the only drawing of a lesson many people share, and nobody picks among several",
     waits: "A learner may be waiting for the lesson",
   },
   testCases: [

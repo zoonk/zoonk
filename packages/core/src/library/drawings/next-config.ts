@@ -6,7 +6,6 @@
  * @public
  */
 export const DRAWING_FILES = [
-  "../../packages/core/src/library/drawings/loved.png",
   "../../packages/core/src/library/drawings/page/{fonts,scripts}/**/*",
   "../../packages/ui/src/styles/*.css",
   "../../packages/core/node_modules/{@sparticuz/chromium,playwright-core,quickjs-wasi,tailwindcss}/package.json",

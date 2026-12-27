@@ -156,7 +156,7 @@ describe(lessonContentWorkflow, () => {
       userPrompt: "",
     });
 
-    // No model answers in a test, so none of its three drawings comes out.
+    // No model answers in a test, so no drawing comes out.
     await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
       status: "ready",
     });

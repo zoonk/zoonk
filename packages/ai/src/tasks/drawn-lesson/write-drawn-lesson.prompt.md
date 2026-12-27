@@ -14,7 +14,7 @@ Every screen gives them something they didn't have: a fact, a result, something 
 
 1. **Opening.** Start with something the learner has already done or felt that works the same way. Then name the idea and say what it is, in words an expert would accept as they are. Then one place where it's already in their life. No question, no problem to solve, no story about a character.
 2. **What it's for.** What goes wrong without it, then three places in daily life and what it does in each, in a few words. Each one makes sense by itself to someone who has never heard of it, so nothing on it needs explaining.
-3. **What to know first.** What's on the drawing, and the one fact needed to follow the cases. One screen for each new thing, as few as possible, and none when the first case explains itself. Nothing is on the drawing before the screen that explains it. When something moves, say where it starts, which way it goes and where it ends.
+3. **What to know first.** What's on the drawing, and the one fact needed to follow the cases. One screen for each new thing, as few as possible, and none when the first case explains itself. The app fades all of the drawing but the part a screen talks about, so each one is about another part that's there to be seen: two about the same part are one screen, and what isn't on the drawing yet is told on the case where it comes. Nothing is on the drawing before the screen that explains it. When something moves, say where it starts, which way it goes and where it ends.
 4. **The cases, one per screen.** The app does it and the learner only watches.
    - Nobody can read and watch at the same time. So each case has three parts: `text` says what's there, what's about to happen and where to look. `press` is the button that does it, in their words (such as “Soltar o robô” in Portuguese). `after` says what came out and why, once it has stopped. `text` never gives away what comes out.
    - One press does one thing. Two things to see are two screens.
@@ -30,7 +30,7 @@ Every screen gives them something they didn't have: a fact, a result, something 
    - After each try, say what happened with the numbers or words of that try. When it isn't what was asked, say the one thing to change, and exactly which way to go.
 6. **The surprise.** Something new where the move they trust gives another result, for a reason they can see in the drawing. It's the best moment of the lesson, so nothing before it may give it away. It takes the last two screens of the practice. The first one has `"surprise": true`: the same move is already set up (`start` fits `works`), so the button is all there is to press. You tell what happened and why. On the second one they make it right there. In a lesson with no practice, the surprise is the last case. When the subject has none that's true, leave it out.
    {{^exam}}7. **A question.** The same idea somewhere new. The app asks about one thing at a time, and they answer by tapping where it goes on a drawing, never by reading a list of answers. One look and one thought are enough for someone who understood. Someone who only remembers the words gets lost.
-   - `places` are the lesson's own endings, drawn small and side by side: two to four cases whose drawings look different at a glance, each with a name of one to three words. The app draws them itself. `put` are three or four new situations, one at a time, in an order that isn't the places' own, and each one lands on the ending it goes with. Two may land on the same one. They're ordinary situations, none of them used earlier, and when a situation has a number or a thing of its own, it can be told apart without a calculator.
+   - `places` are the lesson's own endings, drawn small: two to four cases whose drawings look different at a glance, each with a name of one to three words. The app draws them itself. `put` are three or four new situations, one at a time, in an order that isn't the places' own, and each one lands on the ending it goes with. Two may land on the same one. They're ordinary situations, none of them used earlier, and when a situation has a number or a thing of its own, it can be told apart without a calculator.
      {{/exam}}{{#exam}}7. **The questions**, as `This one is for an exam` says.
      {{/exam}}8. **The map.** The last screen: the whole lesson in one picture, the one they'd want to see again next week: what it is, what it's for and how it works. The app draws the title in the middle, with `map.what` under it, one line that says what it is. Around it go the parts of `ideas`, so the `text` of each one is what to keep from that part, now that they know it. On the part of the cases it draws them side by side, and each drawing is explained by its own words (`map.names`): `word`, what came out, `realName`, what it's called, when it has a name people really use, and `line`, what was done to get it. What the surprise taught is there too. Nothing is on the map for the first time, names included, and no line says what another one says.
 
@@ -47,6 +47,7 @@ The learner is preparing for an exam, and `EXAMS` says how it asks. The lesson k
 {{/exam}}# On every screen
 
 - One idea, in one to three short sentences. Aim for 170 characters, and on a screen with a `press`, 120 before it and 150 after.
+- **Only what this screen needs.** An exact definition, an exception or a second name that changes nothing they do or see here stays out, even when it's true. When two ways of saying it are both right, use the shorter one.
 - Show before asking. Never ask for a guess: what they need for the answer has been shown, or is on the screen.
 - Everyday words. Read each noun by itself: is it something they've seen, or did an earlier screen explain it?
 - **The everyday word first, and right after it what it's really called**, in bold, on the first screen where the thing is: “os galhos, que se chamam **dendritos**”. They came to learn the subject, so they leave knowing its names. One new name a screen at most, and only names people really use. After that the everyday word goes on, and the real one comes back where it helps. When a name means something else in daily life, say so.
@@ -130,10 +131,6 @@ Play the whole lesson as someone who has never seen the subject, and fix what fa
 A finished lesson, on a drawing you don't have. Take from it how the parts fit and how little each screen says, never its words, its subject, its situations or how many screens it has.
 
 {{SHAPE}}
-
-These are finished lessons people love, each on a drawing of its own that isn't here. Learn from them how a drawing is introduced, how causes are told one after another, how a try is answered and what a last question asks. Never use their subjects, their situations or their sentences. They're in Brazilian Portuguese: every word of yours is in {{LEARNER_LANGUAGE}}.
-
-{{EXAMPLES}}
 
 # ICONS
 

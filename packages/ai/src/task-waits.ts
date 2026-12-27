@@ -39,7 +39,6 @@ export const TASK_WAITS = {
   "describe-brand": "learner",
   "draw-figure": "learner",
   "draw-lesson": "learner",
-  "edit-drawing": "learner",
   "exam-identity-decision": "learner",
   "exam-speaking-card": "learner",
   "example-lines": "learner",

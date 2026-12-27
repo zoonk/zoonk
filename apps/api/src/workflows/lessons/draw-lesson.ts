@@ -1,11 +1,6 @@
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
-import {
-  type EditedDrawing,
-  type MadeDrawing,
-  type NamedDraft,
-} from "@zoonk/core/library/drawings/make-drawing";
+import { type MadeDrawing, type NamedDraft } from "@zoonk/core/library/drawings/make-drawing";
 import { type WrittenWords } from "@zoonk/core/library/drawings/make-drawn-lesson";
-import { sleep } from "workflow";
 import { repeatUntil } from "../_shared/repeat-until";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { drawMissingIcons } from "../marks/find-or-draw-icons";
@@ -13,28 +8,20 @@ import {
   type DrawnRun,
   cropLessonStep,
   draftDrawingStep,
-  editDrawingsStep,
   inspectDrawingStep,
-  isGoodEditStep,
   listLessonPicturesStep,
-  lookAtDrawingStep,
   readLessonStep,
   redraftDrawingStep,
-  repairEditedDrawingStep,
   repairWordsStep,
   saveDrawnLessonStep,
   writeWordsStep,
 } from "./steps/drawn-lesson-steps";
 import { type LessonWriteOutcome, type WriteInput } from "./steps/write-lesson-content-step";
 
-/** One alone lost to the drawings of a chain that cost twice as much, and three tied with them. */
-const DRAWINGS = 3;
-/** The first call puts the long prompt in the provider's cache, and the others read it from there. */
-const CACHE_WAIT_SECONDS = 3;
 const MAX_REPAIRS = 2;
 
 type Making = {
-  /** Names this run has already asked for, so the three drawings never pay for one twice. */
+  /** Names this run has already asked for, so a drawing that changes never pays for one twice. */
   asked: Map<string, Promise<void>>;
   input: WriteInput;
   run: DrawnRun;
@@ -70,12 +57,23 @@ function isWhole({ problems }: MadeDrawing): boolean {
   return problems.broken.length === 0;
 }
 
-/** Sent back only when it doesn't work: what a ruler finds is for the editor, in the one it picks. */
-async function drawOne(making: Making, order: number): Promise<MadeDrawing | null> {
-  if (order > 0) {
-    await sleep(`${order * CACHE_WAIT_SECONDS}s`);
-  }
+function isClean({ problems }: MadeDrawing): boolean {
+  return problems.broken.length + problems.found.length === 0;
+}
 
+function pickBetter(before: MadeDrawing, after: MadeDrawing): MadeDrawing {
+  const [was, is] = [before.problems, after.problems];
+
+  const isBetter =
+    is.broken.length === was.broken.length
+      ? is.found.length < was.found.length
+      : is.broken.length < was.broken.length;
+
+  return isBetter ? after : before;
+}
+
+/** Sent back while it doesn't work or a ruler finds something, and only a better one is kept. */
+async function drawOnce(making: Making): Promise<MadeDrawing | null> {
   const draft = await draftDrawingStep(making.run.writing);
 
   if (!draft) {
@@ -84,45 +82,31 @@ async function drawOne(making: Making, order: number): Promise<MadeDrawing | nul
 
   const first = await inspect(making, draft);
 
-  const drawn = isWhole(first)
+  const drawn = isClean(first)
     ? first
     : await repeatUntil<MadeDrawing>({
-        done: isWhole,
+        done: isClean,
         run: async (previous = first) =>
-          inspect(making, await redraftDrawingStep({ draft: previous, run: making.run.writing })),
+          pickBetter(
+            previous,
+            await inspect(
+              making,
+              await redraftDrawingStep({ draft: previous, run: making.run.writing }),
+            ),
+          ),
         times: MAX_REPAIRS,
       });
 
   return isWhole(drawn) ? drawn : null;
 }
 
-/** An edit goes in only when it leaves the drawing whole, after one try at solving what it broke. */
-async function settleEdit(making: Making, { before, edited }: EditedDrawing): Promise<MadeDrawing> {
-  if (edited.program === before.program) {
-    return before;
-  }
-
-  const first = await inspect(making, edited);
-
-  if (await isGoodEditStep({ before, edited: first })) {
-    return first;
-  }
-
-  const repaired = await inspect(
-    making,
-    await repairEditedDrawingStep({ edited: first, run: making.run.writing }),
-  );
-
-  return (await isGoodEditStep({ before, edited: repaired })) ? repaired : before;
-}
-
-/** The learner's drawing is already good after the first look, so a second one that fails is skipped. */
-async function lookOnceMore(making: Making, drawing: MadeDrawing): Promise<MadeDrawing> {
+/** Null when its model is down too: the lesson is written without a drawing instead of failing. */
+async function draw(making: Making): Promise<MadeDrawing | null> {
   try {
-    return await settleEdit(making, await lookAtDrawingStep({ drawing, run: making.run.writing }));
+    return await drawOnce(making);
   } catch (error) {
-    await reportFromWorkflow("A second look at a lesson's drawing failed", { error });
-    return drawing;
+    await reportFromWorkflow("A lesson's drawing failed", { error });
+    return null;
   }
 }
 
@@ -164,48 +148,27 @@ async function crop(
 }
 
 /**
- * Draws a lesson three times at once, has an editor pick and fix one, writes the words on it, and
- * has somebody who knows the subject read it last. Null when no drawing or no words came out whole,
- * so the lesson is written the way every lesson without a drawing is.
+ * Draws the lesson, writes the words on its drawing, and has somebody who knows the subject read it
+ * last. Null when no drawing or no words came out whole, so the lesson is written the way every
+ * lesson without a drawing is.
  */
 export async function drawAndWriteLesson(
   lesson: Omit<Making, "asked">,
 ): Promise<LessonWriteOutcome | null> {
   const making: Making = { ...lesson, asked: new Map() };
+  const drawing = await draw(making);
 
-  const drawn = await Promise.all(
-    Array.from({ length: DRAWINGS }, async (_, order) => {
-      try {
-        return await drawOne(making, order);
-      } catch (error) {
-        await reportFromWorkflow("One of a lesson's drawings failed", { error });
-        return null;
-      }
-    }),
-  );
-
-  const drafts = drawn.filter((drawing) => drawing !== null);
-
-  if (drafts.length === 0) {
+  if (!drawing) {
     return null;
   }
 
-  const picked = await settleEdit(
-    making,
-    await editDrawingsStep({ drafts, run: making.run.writing }),
-  );
-
-  // The second look keeps every place of the drawing, so the words written meanwhile still fit it.
-  const [drawing, words] = await Promise.all([
-    lookOnceMore(making, picked),
-    writeOn(making, picked),
-  ]);
+  const words = await writeOn(making, drawing);
 
   if (!words.lesson || words.problems.broken.length > 0) {
     return null;
   }
 
-  const [read, parts] = await Promise.all([
+  const [read, crops] = await Promise.all([
     readLessonStep({ drawing, run: making.run.writing, words }),
     crop(making, { drawing, words }),
   ]);
@@ -222,10 +185,10 @@ export async function drawAndWriteLesson(
   );
 
   return saveDrawnLessonStep({
+    crops,
     drawing: read.drawing,
     input: making.input,
     lesson: written,
-    parts,
     words: read.words,
   });
 }

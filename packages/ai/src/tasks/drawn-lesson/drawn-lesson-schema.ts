@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** As many as a question of the app takes, and as many small drawings as fit side by side. */
+/** As many as a question of the app takes, and as many small drawings as fit on one screen. */
 const MOST_ANSWERS = 5;
 const MOST_PLACES = 4;
 

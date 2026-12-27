@@ -2,17 +2,16 @@ import "server-only";
 import { REPAIR_FORMAT, toBulletList } from "./answer-blocks";
 import promptTemplate from "./draw-lesson.prompt.md";
 import { type DrawingDraft, writeDraft } from "./drawing-plan";
-import rules from "./drawing-rules.prompt.md";
 import { type DrawnLessonBrief, fillDrawnPrompt, formatBrief } from "./drawn-lesson-prompt";
 import examples from "./examples/drawings.prompt.md";
 import pictures from "./pictures.prompt.md";
 import { type DrawnCallContext, runDrawnCall } from "./run-drawn-call";
 
 /**
- * Taught by five drawings Opus made, Sonnet draws about as well as Opus did: three at once and an
- * editor scored +0.16 of 3 against it, one alone −0.55 (blind pairs, two readers, 27 Dec 2026). Gemini
- * Flash and Helium, GPT-6.1 Terra and Luna and GPT-6.2 Sol scored −2.0 to −2.6, so no other maker
- * backs it up: when it can't draw, the lesson is written without a drawing.
+ * Taught by five drawings Opus made, Sonnet draws well enough to be asked once: the owners played its
+ * lessons beside the best of three drawings with an editor, which cost twice as much, and chose these
+ * (27 Dec 2026). Gemini Flash and Helium, GPT-6.1 Terra and Luna and GPT-6.2 Sol drew far worse, so no other
+ * maker backs it up: when it can't draw, the lesson is written without a drawing.
  */
 export const DRAWING_MODEL = "anthropic/claude-sonnet-5.6";
 
@@ -28,14 +27,14 @@ export type RepairDrawingParams = DrawLessonParams & {
   problems: readonly string[];
 };
 
-export function formatRepair(problems: readonly string[]): string {
+function formatRepair(problems: readonly string[]): string {
   return `Code found this:\n${toBulletList(problems, MOST_PROBLEMS)}\n\nSolve it by changing as few lines as you can. ${REPAIR_FORMAT}`;
 }
 
 function systemPromptFor(brief: DrawnLessonBrief): string {
   return fillDrawnPrompt({
     brief,
-    parts: { EXAMPLES: examples, PICTURES: pictures, RULES: rules },
+    parts: { EXAMPLES: examples, PICTURES: pictures },
     template: promptTemplate,
   });
 }
