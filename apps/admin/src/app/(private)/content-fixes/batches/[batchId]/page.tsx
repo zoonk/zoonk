@@ -81,15 +81,17 @@ function Where({ batchId, fixes }: { batchId: string; fixes: readonly BatchFix[]
 
   return (
     <>
-      <AdminSection title="Where">
-        <DetailFields>
-          {/* Fixes in different places name theirs on their own rows. */}
-          {place ? <DetailField label="Content">{place}</DetailField> : null}
-          <DetailField label="Language">
-            {first?.location.language ? languagePairName(first.location) : null}
-          </DetailField>
-        </DetailFields>
-      </AdminSection>
+      {place || first?.location.language ? (
+        <AdminSection title="Where">
+          <DetailFields>
+            {/* Fixes in different places name theirs on their own rows. */}
+            {place ? <DetailField label="Content">{place}</DetailField> : null}
+            <DetailField label="Language">
+              {first?.location.language ? languagePairName(first.location) : null}
+            </DetailField>
+          </DetailFields>
+        </AdminSection>
+      ) : null}
 
       <ContentFixTechnicalDetails>
         <DetailField label="Batch id">{batchId}</DetailField>

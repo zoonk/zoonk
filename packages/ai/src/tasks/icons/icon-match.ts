@@ -7,9 +7,9 @@ import systemPrompt from "./icon-match.prompt.md";
 import { type IconNeed } from "./icon-need";
 
 /**
- * On the icon-match eval (5 Nov 2026), Luna at minimal reasoning decided every need right at $0.08
- * per 1,000 lessons and 2.6s p50; Haiku 5.5 did too at its default reasoning ($0.17), but not
- * without reasoning, and Gemini 3.5 Flash-Lite missed one need at $2.78.
+ * On the icon-match eval (26 Dec 2026), Luna at minimal reasoning scored 9.9 of 10 at $0.26 per
+ * 1,000 lessons and 2.3s p50. Haiku 5.5 scored 9.2 ($0.20) and Gemini 3.5 Flash-Lite 9.4 ($0.61),
+ * both at minimal too.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";
@@ -19,7 +19,7 @@ const schema = z.object({
   needs: z.array(z.object({ need: z.int(), reuse: z.string().nullable() })),
 });
 
-export type IconCandidate = { description: string; id: string; name: string; tags: string[] };
+export type IconCandidate = { id: string; name: string; tags: string[] };
 
 type IconMatchNeed = { candidates: IconCandidate[]; need: IconNeed; usedFor: string };
 
@@ -34,12 +34,11 @@ export type IconMatchParams = {
 
 function formatNeed({ candidates, need, usedFor }: IconMatchNeed, index: number): string {
   const library = candidates.map(
-    (icon) =>
-      `  ${icon.id}: ${icon.name}; tags: ${icon.tags.join(", ")}; shows: ${icon.description}`,
+    (icon) => `  ${icon.id}: ${icon.name}; tags: ${icon.tags.join(", ")}`,
   );
 
   return [
-    `NEED ${index + 1}: "${need.name}" (also: ${need.searchWords.join(", ")}). Shows: ${need.description}`,
+    `NEED ${index + 1}: "${need.name}" (also: ${need.searchWords.join(", ")})`,
     `USED FOR: ${usedFor}`,
     `LIBRARY:\n${library.join("\n")}`,
   ].join("\n");

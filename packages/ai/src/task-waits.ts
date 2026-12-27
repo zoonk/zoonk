@@ -88,6 +88,7 @@ export const TASK_WAITS = {
   "lesson-activity-plan": "soon",
   "lesson-diagram": "soon",
   "lesson-fix": "learner",
+  "lesson-icon": "soon",
   "lesson-image": "soon",
   "lesson-laws": "soon",
   "lesson-marks": "learner",

@@ -8,7 +8,7 @@ const SHARED_EXPECTATIONS = `
   - A screen "may get an icon" when its kind is \`explanation\` and \`hasVisual\` is false; no other screen has one. Such a screen goes without when its case has no concrete thing besides its idea's icon
   - A screen's icon is never its idea's icon (code already dropped one that was), and no two ideas share an icon (code dropped the later one)
   - Quotes were already checked by code: judge only whether each kept underline and example is the right part of its screen
-  - Icon names and descriptions are in English whatever the lesson's language; about lines are in the lesson's language
+  - Icon names and search words are in English whatever the lesson's language; about lines are in the lesson's language
   - Don't evaluate JSON formatting
 `;
 
@@ -193,6 +193,38 @@ export const TEST_CASES = [
       - "Erro não tratado rejeita a Promise" frames the sentence on what falhar().catch(console.log) prints with the falhar program after it, never neither
     `,
     id: "pt-js-async-await",
+    origin: "production",
+  }),
+  marksCase({
+    expectations: `
+      - In Brazilian Portuguese, a health lesson with only its map left
+      - The dark round follicle a scan shows gets an icon of the scan or its machine, never a thing that only looks like it, such as a "bubble" or a "ball"
+    `,
+    id: "pt-ultrassom-ovulacao",
+    origin: "production",
+  }),
+  marksCase({
+    expectations: `
+      - In Italian, a design lesson on vector shapes
+      - The compass that draws circles is told apart from the one that points north, in its name or in its search words
+    `,
+    id: "it-forme-vettoriali",
+    origin: "production",
+  }),
+  marksCase({
+    expectations: `
+      - In US English, a beginner physics lesson
+      - A strip or band of light never gets a bare "ribbon", which most people picture as a bow or an award
+    `,
+    id: "en-emission-spectra",
+    origin: "production",
+  }),
+  marksCase({
+    expectations: `
+      - In US English, a beginner music lesson
+      - Hands about to clap are "clapping hands", never "open hands" or "hand"
+    `,
+    id: "en-steady-beat",
     origin: "production",
   }),
 ];

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { toIconNeed } from "./icon-need";
 
 function named(name: string) {
-  return toIconNeed({ description: "A drawing", name, searchWords: [] })?.name ?? null;
+  return toIconNeed({ name, searchWords: [] })?.name ?? null;
 }
 
 describe(toIconNeed, () => {
@@ -24,12 +24,10 @@ describe(toIconNeed, () => {
   it("cleans the search words and drops the ones that repeat the name or aren't English", () => {
     expect(
       toIconNeed({
-        description: "A wooden stamp — over a red ink pad",
         name: "Rubber stamp",
         searchWords: ["rubber stamp", "Seal", "carimbo", "ink pad", "approval"],
       }),
     ).toStrictEqual({
-      description: "A wooden stamp, over a red ink pad",
       name: "rubber stamp",
       searchWords: ["seal", "carimbo", "ink pad", "approval"],
     });

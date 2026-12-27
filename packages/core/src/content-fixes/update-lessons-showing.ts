@@ -1,14 +1,14 @@
 import "server-only";
 import { db, matching, tables } from "@zoonk/db";
-import { type VocabularyUnit, findLessonsShowing } from "./_utils/vocabulary-unit";
+import { type SharedUnit, findLessonsShowing } from "./_utils/lessons-showing";
 
 /**
- * Internal workflow bridge for the work an applied word or sentence fix owes: every lesson that
- * shows it moves its version, so each app and client holding one loads it again. Each lesson is
+ * Internal workflow bridge for the work an applied word, sentence or icon fix owes: every lesson
+ * that shows it moves its version, so each app and client holding one loads it again. Each lesson is
  * its own statement, so this never holds one lesson while it waits for another, and a lesson a
  * later write already moved keeps its newer time.
  */
-export async function updateLessonsShowing(unit: VocabularyUnit): Promise<void> {
+export async function updateLessonsShowing(unit: SharedUnit): Promise<void> {
   const lessonIds = await findLessonsShowing(db, unit);
 
   for (const id of lessonIds) {

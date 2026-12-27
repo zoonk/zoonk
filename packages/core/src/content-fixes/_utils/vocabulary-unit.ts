@@ -1,56 +1,22 @@
 import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type ContentFixEffect, type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
 import { deleteWrittenFromScreens, writtenFromScreen } from "../handlers/screens";
-import { findFixApprover } from "./fix-approver";
+import {
+  findLessonsShowing,
+  lessonsUpdatedEffect,
+  oweLessonsShowing,
+  uniqueLessonIds,
+} from "./lessons-showing";
 import { type FixUnit } from "./resolved-change";
 import { copySentences, findSentenceCopies } from "./sentence-copies";
-import { findLessonsWithWordTiles } from "./word-tile-lessons";
 
 export type VocabularyUnit = { id: string; kind: "sentence" | "word" };
 
 export function isVocabularyUnit(unit: FixUnit): unit is VocabularyUnit {
   return unit.kind === "word" || unit.kind === "sentence";
-}
-
-function uniqueIds(rows: readonly { lessonId: string }[]): string[] {
-  return [...new Set(rows.map((row) => row.lessonId))].toSorted();
-}
-
-/**
- * Every lesson that shows the word or sentence: those that teach it and, for a word, those whose
- * tiles find it by its text. Each one's version moves when the row changes.
- */
-export async function findLessonsShowing(
-  db: TransactionClient,
-  unit: VocabularyUnit,
-): Promise<string[]> {
-  const select = { columns: { lessonId: true } } as const;
-
-  if (unit.kind === "sentence") {
-    const [links, steps] = await Promise.all([
-      db.query.lessonSentences.findMany({ ...select, where: { sentenceId: unit.id } }),
-      db.query.steps.findMany({ ...select, where: { sentenceId: unit.id, ...CURRENT_STEPS } }),
-    ]);
-
-    return uniqueIds([...links, ...steps]);
-  }
-
-  const word = await db.query.words.findFirst({
-    columns: { targetLanguage: true, word: true },
-    where: { id: unit.id },
-  });
-
-  const rows = await Promise.all([
-    db.query.lessonWords.findMany({ ...select, where: { wordId: unit.id } }),
-    db.query.steps.findMany({ ...select, where: { wordId: unit.id, ...CURRENT_STEPS } }),
-    word ? findLessonsWithWordTiles(db, word) : [],
-  ]);
-
-  return uniqueIds(rows.flat());
 }
 
 function changedFieldsOf(change: StoredChange): string[] {
@@ -152,7 +118,7 @@ async function findOwedOrders(db: TransactionClient, changes: readonly StoredCha
     where: { OR: where },
   });
 
-  return { lessonIds: uniqueIds(rows), where };
+  return { lessonIds: uniqueLessonIds(rows), where };
 }
 
 /**
@@ -230,7 +196,7 @@ export async function vocabularyEffects(
   const written = await Promise.all([...affected].map((stepId) => writtenFromScreen(db, stepId)));
 
   return [
-    ...(lessonIds.length > 0 ? [{ kind: "lessonsUpdated" as const, lessonIds }] : []),
+    ...lessonsUpdatedEffect(lessonIds),
     ...(copying.spoken.length > 0
       ? [{ kind: "spokenScreensCopied" as const, stepIds: copying.spoken.map((step) => step.id) }]
       : []),
@@ -300,15 +266,5 @@ export async function applyVocabularyUnit(
 
   await copySentences(tx, copying);
   const orders = await oweSentenceOrders(tx, { changes, context });
-
-  const { userId } = await findFixApprover(tx, context.fixId);
-
-  await oweFollowUps({
-    db: tx,
-    followUps: [
-      ...orders,
-      { input: { id: unit.id, kind: unit.kind }, kind: "updateLessonsShowing" },
-    ],
-    userId,
-  });
+  await oweLessonsShowing(tx, { also: orders, context, unit });
 }

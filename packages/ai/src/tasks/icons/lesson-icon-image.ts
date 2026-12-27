@@ -16,10 +16,10 @@ const DEFAULT_QUALITY: ImageGenerationQuality = "low";
 const ICON_SIZE = "1024x1024";
 
 /** Bump it when the style changes, so icons drawn before can be found and redrawn. */
-export const LESSON_ICON_STYLE_VERSION = 2;
+export const LESSON_ICON_STYLE_VERSION = 3;
 
 export type LessonIconImageParams = {
-  need: Pick<IconNeed, "description" | "name">;
+  need: IconNeed;
   analytics?: AiGenerationContext;
   model?: string;
   quality?: ImageGenerationQuality;
@@ -39,7 +39,8 @@ export async function generateLessonIconImage({
   quality = DEFAULT_QUALITY,
   useFallback = true,
 }: LessonIconImageParams) {
-  const prompt = stylePrompt.replace("{{SUBJECT}}", () => `${need.name}: ${need.description}`);
+  const meaning = need.searchWords.length > 0 ? ` (${need.searchWords.join(", ")})` : "";
+  const prompt = stylePrompt.replace("{{SUBJECT}}", () => `${need.name}${meaning}`);
 
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
