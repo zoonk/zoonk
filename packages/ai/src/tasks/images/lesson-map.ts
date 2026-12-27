@@ -7,9 +7,9 @@ import { type ImageScene, describeSceneInput } from "./image-scene-schema";
 import systemPrompt from "./lesson-map.prompt.md";
 
 /**
- * In the `lesson-map` eval (26 Dec 2026, 12 maps, 4 runs), Muse Ember 1.1 put all 48 right for
- * $0.49/1k. Terra and Haiku 5.5 got 45 right for $2.41 and $0.80, Luna 43 for $0.37 and Gemini 3.5
- * Flash Lite 36 for $1.77.
+ * In the `lesson-map` eval (26 Dec 2026, 14 maps, 4 runs), Muse Ember 1.1 put 55 of 56 right for
+ * $0.42/1k. Terra got 52 right for $2.02, Luna 47 for $0.37, Gemini 3.5 Flash Lite 37 for $1.76 and
+ * Haiku 5.5 35 for $0.63, mostly by cropping a sea or guessing coordinates it was told to leave out.
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "low";
