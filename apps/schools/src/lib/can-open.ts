@@ -8,6 +8,10 @@ export const canTakeRecords = ({ exports }: SchoolAreas) => exports !== undefine
 
 export const canSeeContract = ({ money }: SchoolAreas) => money !== undefined;
 
+/** Whoever only pays has nothing else on Today, and once a plan is over nothing is more pressing. */
+export const showsPlanToday = (areas: SchoolAreas) =>
+  canSeeContract(areas) && areas.classes !== "change";
+
 /** Whether the settings have any page for this person. */
 export const canOpenSettings = (areas: SchoolAreas) =>
   canChangeRules(areas) ||

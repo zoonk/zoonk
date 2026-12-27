@@ -2,6 +2,7 @@ import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { FamilyDay } from "@/components/family/family-day";
+import { ContractRow } from "@/components/settings/contract-row";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { MySteps } from "@/components/today/my-steps";
@@ -11,7 +12,7 @@ import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
 import { TownTests } from "@/components/today/town-tests";
 import { TownSchools } from "@/components/town/town-schools";
-import { canSeeContract } from "@/lib/can-open";
+import { canSeeContract, showsPlanToday } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
@@ -21,6 +22,7 @@ import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import { getTownSchools } from "@zoonk/core/schools/town/get-town";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -67,6 +69,15 @@ async function readTown(current: CurrentSchool | null) {
 
   const schools = answer?.status === "ready" && answer.data.schools.length > 0 ? answer.data : null;
   return schools || tests?.tests.length ? { schools, tests } : null;
+}
+
+function TownDay({ schools, tests }: NonNullable<Awaited<ReturnType<typeof readTown>>>) {
+  return (
+    <>
+      {tests && <TownTests {...tests} />}
+      {schools && <TownSchools town={schools} />}
+    </>
+  );
 }
 
 /** Only someone with classes has a week to look at. */
@@ -155,7 +166,8 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   const own = { news, nextPlans, schools, today: answer.data };
 
   const isNew = firstDay !== null && !answer.data.hasClasses;
-  const hasMore = isNew || steps.length > 0 || town !== null;
+  const showsPlan = showsPlanToday(current.areas);
+  const hasMore = isNew || showsPlan || steps.length > 0 || town !== null;
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
@@ -165,9 +177,15 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
       <Suspense fallback={<TeacherDay hasMore {...own} />}>
         <TeacherDay counts={counts} hasMore={hasMore} {...own} />
       </Suspense>
-      {town?.tests && <TownTests {...town.tests} />}
-      {town?.schools && <TownSchools town={town.schools} />}
+      {town && <TownDay {...town} />}
       <MySteps steps={steps} />
+      {showsPlan && (
+        <Suspense fallback={null}>
+          <ListGroup>
+            <ContractRow schoolId={current.school.id} />
+          </ListGroup>
+        </Suspense>
+      )}
       {firstDay && <FirstDay facts={firstDay} paysFor={paysFor} schoolId={current.school.id} />}
       {day && <SchoolPicture day={day} />}
     </div>

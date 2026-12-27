@@ -30,10 +30,10 @@ export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
       students: z.int().nullable(),
     }),
   ),
-  grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
-  languages: z.array(z.string()),
   /** Classes that took attendance today. */
   counted: z.int(),
+  grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
+  languages: z.array(z.string()),
   /** Who runs it. Null for whoever may not see its people. */
   leaders: z
     .array(

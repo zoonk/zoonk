@@ -8,7 +8,7 @@ import { SchoolClasses } from "@/components/town/school-classes";
 import { SchoolLeaders } from "@/components/town/school-leaders";
 import { TrainingHours } from "@/components/training/training-hours";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getTownSchoolPath } from "@/lib/school-paths";
+import { getTownSchoolPath } from "@/lib/town-paths";
 import { getTownResults } from "@zoonk/core/schools/results/get-results";
 import { getTownSchoolTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getTownSchool } from "@zoonk/core/schools/town/get-town";
@@ -68,7 +68,8 @@ async function School({ params, searchParams }: Props) {
     return <SignInGate next={getTownSchoolPath(insideId)} />;
   }
 
-  const [t, { school, townId }] = await Promise.all([getExtracted(), readyOrMissing(answer)]);
+  const { school, townId } = readyOrMissing(answer);
+  const t = await getExtracted();
   const of = { insideId, townId };
 
   return (

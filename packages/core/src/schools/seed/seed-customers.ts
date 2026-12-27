@@ -5,9 +5,10 @@ import { type ContractPrice } from "../../contracts/contract-terms";
 import { addMonths } from "../../contracts/payment-days";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { type MonthlyUse } from "../staff/monthly-use";
+import { seedHistory } from "./seed-office";
 import { seededId } from "./seeded-ids";
 import { type SeededContract } from "./write-contract";
-import { writeSchool } from "./write-school";
+import { type SeededSchool, writeSchool } from "./write-school";
 
 const LATE_DAYS = 21;
 const TRIAL_DAYS_LEFT = 9;
@@ -43,7 +44,9 @@ export const ENDING_TRIAL: SeededContract = {
   startsOn: inDays(TRIAL_DAYS_LEFT - 60),
 };
 
-type Customer = {
+type Customer = Pick<SeededSchool, "families" | "life"> & {
+  /** What there still is to read of one whose plan ended. */
+  classes?: SeededSchool["classes"];
   color: string;
   contract: SeededContract;
   key: string;
@@ -147,6 +150,33 @@ export const CUSTOMERS: readonly Customer[] = [
     timeZone: "America/Denver",
   },
   {
+    classes: [
+      {
+        grade: "3",
+        name: "3 Fox",
+        students: [
+          ["Aldo", "Ferris"],
+          ["Bridget", "Kane"],
+          ["Cyrus", "Naderi"],
+          ["Delia", "Vance"],
+          ["Emmett", "Shaw"],
+          ["Freda", "Lindholm"],
+        ],
+        subjects: ["math", "english"],
+      },
+      {
+        grade: "4",
+        name: "4 Owl",
+        students: [
+          ["Gita", "Prasad"],
+          ["Holden", "Marsh"],
+          ["Ivy", "Castellano"],
+          ["Jules", "Okoro"],
+          ["Keira", "Doyle"],
+        ],
+        subjects: ["math", "english"],
+      },
+    ],
     color: "#881337",
     contract: {
       contactName: "Joan Ellery",
@@ -157,7 +187,19 @@ export const CUSTOMERS: readonly Customer[] = [
       price: price(200_000, { currency: "USD", payEveryMonths: null, payHow: "check" }),
       startsOn: inDays(-434),
     },
+    families: [
+      {
+        children: [{ maySee: true, name: ["Bridget", "Kane"] }],
+        name: ["Orla", "Kane"],
+        phone: "+12125550146",
+        relation: "mother",
+      },
+    ],
     key: "seed-maple-street",
+    life: [
+      { className: "3 Fox", subject: "math" },
+      { className: "4 Owl", subject: "math" },
+    ],
     name: "Maple Street School",
     payer: { email: "joan@zoonk.test", name: ["Joan", "Ellery"], role: "principal" },
     place: "US",
@@ -181,7 +223,6 @@ function toUse(students: number, monthsAgo: number): MonthlyUse {
 
 async function writeCustomer({ payer, schools, ...customer }: Customer): Promise<void> {
   const shared = {
-    classes: [],
     confirmed: true,
     place: customer.place,
     staff: [],
@@ -189,7 +230,15 @@ async function writeCustomer({ payer, schools, ...customer }: Customer): Promise
     year: Number(today.slice(0, "YYYY".length)),
   };
 
-  await writeSchool({ ...shared, ...customer, staff: payer ? [payer] : [] });
+  const own = {
+    ...shared,
+    ...customer,
+    classes: customer.classes ?? [],
+    staff: payer ? [payer] : [],
+  };
+
+  await writeSchool(own);
+  await seedHistory(own);
 
   const places =
     customer.kind === "network"
@@ -199,7 +248,7 @@ async function writeCustomer({ payer, schools, ...customer }: Customer): Promise
   await Promise.all(
     places.map(async ({ key, name, students }) => {
       if (key !== customer.key) {
-        await writeSchool({ ...shared, key, name, parentKey: customer.key });
+        await writeSchool({ ...shared, classes: [], key, name, parentKey: customer.key });
       }
 
       await db

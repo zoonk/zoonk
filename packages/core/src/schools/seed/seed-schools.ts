@@ -14,6 +14,7 @@ import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedGradedTexts } from "./seed-graded-texts";
 import { seedHeardLessons } from "./seed-heard-lessons";
+import { type SeededTalk, seedHistory, seedTalks } from "./seed-office";
 import { type SeededRound, seedRound } from "./seed-rounds";
 import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTraining } from "./seed-training";
@@ -151,6 +152,18 @@ const RIVERBEND: SeededSchool = {
       name: ["Tariq", "Saleh"],
       phone: "+15035550143",
       relation: "grandfather",
+    },
+    {
+      children: [{ maySee: true, name: ["Tara", "Bloom"] }],
+      name: ["Nell", "Bloom"],
+      phone: "+15035550144",
+      relation: "mother",
+    },
+    {
+      children: [{ maySee: true, name: ["Kofi", "Mensah"] }],
+      name: ["Abena", "Mensah"],
+      phone: "+15035550145",
+      relation: "mother",
     },
   ],
   help: { "6": "on", "7": "on" },
@@ -292,6 +305,12 @@ const JARDIM: SeededSchool = {
       name: ["Nilza", "Esteves"],
       relation: "mother",
     },
+    {
+      children: [{ maySee: true, name: ["Clara", "Duarte"] }],
+      name: ["Rui", "Duarte"],
+      phone: "+5511955550141",
+      relation: "father",
+    },
   ],
   key: "seed-jardim",
   life: [
@@ -409,12 +428,22 @@ const TOWN_SCHOOLS = (
   ] as const
 ).map(({ color, name, principal, sizes, takes }): SeededSchool => {
   const key = `seed-${name.toLowerCase().replaceAll(" ", "-")}`;
+  const classes = listTownClasses(key, sizes);
+  const students = classes.flatMap((one) => one.students);
 
   return {
     ...TOWN_YEAR,
-    classes: listTownClasses(key, sizes),
+    classes,
     color,
     confirmed: true,
+    families: students
+      .slice(0, 1)
+      .map((child) => ({
+        children: [{ maySee: true, name: child }],
+        name: ["Neusa", child[1]],
+        phone: "+554895555015",
+        relation: "mother",
+      })),
     key,
     life: everyDay(...takes),
     name,
@@ -487,6 +516,14 @@ const IPE: SeededSchool = {
   ],
   color: "#ca8a04",
   confirmed: false,
+  families: [
+    {
+      children: [{ maySee: true, name: ["Miguel", "Arantes"] }],
+      name: ["Edna", "Arantes"],
+      phone: "+5548955550142",
+      relation: "mother",
+    },
+  ],
   key: "seed-ipe",
   life: everyDay("1º B", "6º A", "7º B"),
   name: "Escola Ipê Amarelo",
@@ -569,6 +606,12 @@ const RIO_MANSO: SeededSchool = {
       children: [{ maySee: true, name: ["Sofia", "Alves"] }],
       email: at("marina"),
       name: ["Marina", "Alves"],
+      relation: "mother",
+    },
+    {
+      children: [{ maySee: true, name: ["Dandara", "Reis"] }],
+      name: ["Jussara", "Reis"],
+      phone: "+5548955550143",
       relation: "mother",
     },
   ],
@@ -800,6 +843,158 @@ const ROUNDS: readonly SeededRound[] = [
   },
 ];
 
+const AVA = ["Ava", "Moss"] as const;
+const JILL = ["Jill", "Moss"] as const;
+
+/** Somebody wrote to everyone who reads messages, and not everybody was answered. */
+const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] = [
+  {
+    school: RIVERBEND,
+    talks: [
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "Yes, both of them can come. The library is open until 5.",
+        language: "en",
+        staff: ["Dana", "Cole"],
+        words: "Can Ava and Max wait in the library after school this week?",
+      },
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "It’s on the 14th, at 9. I’ll send the page home with her.",
+        language: "en",
+        staff: ["Cora", "Bell"],
+        words: "When is the reading test?",
+      },
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "Thank you. I changed it in her record.",
+        language: "en",
+        staff: ["Rita", "Alvarez"],
+        words: "We have a new phone number from Monday.",
+      },
+      {
+        about: AVA,
+        adult: JILL,
+        answer: "Of course. I’ll look for her at lunch tomorrow.",
+        language: "en",
+        staff: ["Nadia", "Yoon"],
+        words: "Ava is a little nervous about the science fair. Could you talk with her?",
+      },
+      {
+        about: ["Tara", "Bloom"],
+        adult: ["Nell", "Bloom"],
+        answer: "The even ones on page 48. She has until Thursday.",
+        language: "en",
+        staff: ["Theo", "Park"],
+        words: "Which exercises did Tara miss on Monday?",
+      },
+      {
+        about: ["Kofi", "Mensah"],
+        adult: ["Abena", "Mensah"],
+        answer: "He did. He counted all the way to 60!",
+        language: "en",
+        staff: ["June", "Abbott"],
+        words: "Did Kofi show you his counting game?",
+      },
+      {
+        about: ["Max", "Moss"],
+        adult: JILL,
+        answer: "Any book he likes is fine, ten minutes a night.",
+        language: "en",
+        staff: ["Hope", "Adler"],
+        words: "What should Max read at home?",
+      },
+    ],
+  },
+  {
+    school: JARDIM,
+    talks: [
+      {
+        about: ["Davi", "Esteves"],
+        adult: ["Nilza", "Esteves"],
+        answer: "Pode sim. A secretaria abre às 7h30.",
+        language: "pt",
+        staff: ["Sandra", "Prado"],
+        words: "Posso buscar o boletim do Davi na segunda?",
+      },
+      {
+        about: ["Lia", "Fontes"],
+        adult: ["Célia", "Fontes"],
+        answer: null,
+        language: "pt",
+        staff: ["Ivo", "Sampaio"],
+        words: "A Lia anda dormindo mal. O senhor pode conversar com ela?",
+      },
+      {
+        about: ["Davi", "Esteves"],
+        adult: ["Nilza", "Esteves"],
+        answer: "Frações equivalentes. Mandei uma lista curta pela agenda.",
+        language: "pt",
+        staff: ["Marina", "Alves"],
+        words: "O que o Davi precisa rever para a recuperação?",
+      },
+      {
+        about: ["Clara", "Duarte"],
+        adult: ["Rui", "Duarte"],
+        answer: "Foi muito bem. Ela ajudou o grupo todo.",
+        language: "pt",
+        staff: ["Caetano", "Mello"],
+        words: "Como a Clara foi na apresentação?",
+      },
+    ],
+  },
+  {
+    school: IPE,
+    talks: [
+      {
+        about: ["Miguel", "Arantes"],
+        adult: ["Edna", "Arantes"],
+        answer: "Volta na quinta, no horário de sempre.",
+        language: "pt",
+        staff: ["Beto", "Lacerda"],
+        words: "O ônibus da linha 3 volta quando?",
+      },
+    ],
+  },
+  {
+    school: RIO_MANSO,
+    talks: [
+      {
+        about: ["Sofia", "Alves"],
+        adult: ["Marina", "Alves"],
+        answer: "Sim, das 8h às 11h, com lanche.",
+        language: "pt",
+        staff: ["Zilda", "Coutinho"],
+        words: "Tem aula no sábado?",
+      },
+      {
+        about: ["Dandara", "Reis"],
+        adult: ["Jussara", "Reis"],
+        answer: "Que alegria! Hoje ela leu para a turma.",
+        language: "pt",
+        staff: ["Lara", "Brito"],
+        words: "A Dandara leu o nome do mercado sozinha!",
+      },
+    ],
+  },
+  ...TOWN_SCHOOLS.map((school) => ({
+    school,
+    talks: (school.families ?? []).flatMap(({ children, name }) =>
+      children.map(({ name: about }) => ({
+        about,
+        adult: name,
+        answer: "Na sexta, às 19h, na quadra.",
+        language: "pt",
+        staff: school.staff[0]?.name ?? (["", ""] as const),
+        words: "Quando é a reunião de famílias?",
+      })),
+    ),
+  })),
+];
+
 async function payByCard({ key }: SeededSchool): Promise<void> {
   const { endsOn, startsOn } = runningYear({ plan: "schoolAndLessons" });
 
@@ -963,6 +1158,8 @@ export async function seedSchools(): Promise<void> {
     await seedRound(round, practice);
   }
 
+  await Promise.all(TALKS.map(({ school, talks }) => seedTalks(school, talks)));
+  await Promise.all(SCHOOLS.map((school) => seedHistory(school)));
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
   await tallySeeded([RIVERBEND, RIO_MANSO]);
   await payByCard(RIVERBEND);

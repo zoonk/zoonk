@@ -1,6 +1,6 @@
 "use client";
 
-import { getTownSchoolPath } from "@/lib/school-paths";
+import { getTownSchoolPath } from "@/lib/town-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type TownResults } from "@zoonk/core/schools/results/see-town";
 import { EVERY_DAY } from "@zoonk/core/schools/results/town-source";

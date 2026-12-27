@@ -25,55 +25,55 @@ const CLASSES = [
   { grade: "7", name: "7A", students: SMALL, subjects: ["math"] },
 ] as const;
 
+const takeRoll = (
+  school: TownSchool,
+  {
+    away = [],
+    className,
+    day = ROUND_DAY,
+    students,
+  }: {
+    away?: readonly SeededName[];
+    className: string;
+    day?: string;
+    students: readonly SeededName[];
+  },
+) =>
+  school.within(async (client) => {
+    const classId = school.classId(className);
+    const rollId = randomUUID();
+
+    await client
+      .insert(tables.attendanceRolls)
+      .values({
+        classId,
+        day: parseIsoDay(day),
+        expected: students.map((name) => school.enrollmentId(name)),
+        id: rollId,
+        takenAt: DURING,
+      });
+
+    if (away.length > 0) {
+      await client
+        .insert(tables.attendanceMarks)
+        .values(
+          away.map((name) => ({
+            classId,
+            code: "unexcused",
+            enrollmentId: school.enrollmentId(name),
+            meaning: "unexcused" as const,
+            rollId,
+          })),
+        );
+    }
+  });
+
 /** An ordinary morning of a town's schools: one that said who came, one that didn't, and one that never began. */
 describe("a town's schools", () => {
   let town: Awaited<ReturnType<typeof makeTown>>;
   let taken: TownSchool;
   let silent: TownSchool;
   let empty: TownSchool;
-
-  const takeRoll = (
-    school: TownSchool,
-    {
-      away = [],
-      className,
-      day = ROUND_DAY,
-      students,
-    }: {
-      away?: readonly SeededName[];
-      className: string;
-      day?: string;
-      students: readonly SeededName[];
-    },
-  ) =>
-    school.within(async (client) => {
-      const classId = school.classId(className);
-      const rollId = randomUUID();
-
-      await client
-        .insert(tables.attendanceRolls)
-        .values({
-          classId,
-          day: parseIsoDay(day),
-          expected: students.map((name) => school.enrollmentId(name)),
-          id: rollId,
-          takenAt: DURING,
-        });
-
-      if (away.length > 0) {
-        await client
-          .insert(tables.attendanceMarks)
-          .values(
-            away.map((name) => ({
-              classId,
-              code: "unexcused",
-              enrollmentId: school.enrollmentId(name),
-              meaning: "unexcused" as const,
-              rollId,
-            })),
-          );
-      }
-    });
 
   beforeAll(async () => {
     vi.useFakeTimers({ now: DURING, toFake: ["Date"] });
@@ -143,11 +143,15 @@ describe("a town's schools", () => {
     };
 
     await expect(listToGive()).resolves.toStrictEqual([]);
+
     vi.setSystemTime(new Date(`${LAST_DAY}T15:00:00Z`));
+
     await town.signIn();
+
     await expect(listToGive()).resolves.toStrictEqual(["Hilltop", "Riverside"]);
 
     const answer = await openTownSchool.run({ schoolId: taken.schoolId }, { files: [] });
+
     expect(answer).toMatchObject({ data: { tests: [{ done: 0, of: 2 }] }, status: "ready" });
   });
 

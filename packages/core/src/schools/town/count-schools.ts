@@ -63,7 +63,7 @@ export async function countStudents({
   );
 
   const counted = await Promise.all(
-    [...alike.values()].map(([year, ...others]) =>
+    [...alike.values()].map(async ([year, ...others]) =>
       year
         ? reach.enrollments
             .select(

@@ -1,7 +1,7 @@
 "use client";
 
-import { getTownSchoolPath } from "@/lib/school-paths";
-import { type TownSchool, type TownSchools as Town } from "@zoonk/core/schools/town/get-town";
+import { getTownSchoolPath } from "@/lib/town-paths";
+import { type TownSchools as Town, type TownSchool } from "@zoonk/core/schools/town/get-town";
 import {
   ListGroup,
   ListRowContent,
@@ -18,10 +18,10 @@ import { normalizeForSearch } from "@zoonk/utils/string";
 import { CircleAlertIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { Need } from "../app/need";
 import { SchoolCrest } from "../class/school-crest";
 import { useNow } from "../today/use-now";
 import { CameToday } from "./came-today";
-import { Need } from "./school-leaders";
 import { useSchoolNeed } from "./use-school-need";
 import { useStudentCount } from "./use-student-count";
 

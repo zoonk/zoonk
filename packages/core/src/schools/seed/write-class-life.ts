@@ -36,6 +36,7 @@ function listLastDays({
 }): string[] {
   const last = upTo < rules.ends ? upTo : rules.ends;
   const off = new Set(rules.holidays.map(({ date }) => date));
+
   const madeUp = new Set(
     rules.days.flatMap(({ date, kind }) => (kind === "make-up" ? [date] : [])),
   );
@@ -63,11 +64,13 @@ async function writeAttendance({
   }) {
   const classId = seededClassId(key, name);
   const expected = students.map((student) => seededEnrollmentId(key, student));
+
   const days = listLastDays({
     count: DAYS + ahead,
     rules,
     upTo: addIsoDays({ day: today, days: ahead }),
   });
+
   const rollId = (day: string) => seededId(key, "roll", name, day);
 
   const codeFor = (meaning: string) =>
