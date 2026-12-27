@@ -28,7 +28,7 @@ import { PPTX_CONTENT_TYPE } from "../library/sources/source-limits";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
-import { getLibraryLessonOutline, getPlayableLibraryLesson } from "./get-playable-library-lesson";
+import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
 
 const FIVE_OPTION_CHECK = {
@@ -834,31 +834,5 @@ describe(getPlayableLibraryLesson, () => {
   it("returns null for ids that aren't lessons", async () => {
     await expect(getPlayableLibraryLesson({ lessonId: "not-a-uuid" })).resolves.toBeNull();
     await expect(getPlayableLibraryLesson({ lessonId: randomUUID() })).resolves.toBeNull();
-  });
-});
-
-describe(getLibraryLessonOutline, () => {
-  it("names a lesson for its page without its screens or counting a read, and only to who can see it", async () => {
-    const [owner, other] = await Promise.all([userFixture(), userFixture()]);
-
-    const [{ lesson }, { lesson: privateLesson }] = await Promise.all([
-      playableLessonFixture({ steps: TEACHING_LESSON_STEPS }),
-      playableLessonFixture({
-        lesson: { ownerId: owner.id, visibility: "private" },
-        steps: TEACHING_LESSON_STEPS,
-      }),
-    ]);
-
-    mockSession(other.id);
-
-    await expect(getLibraryLessonOutline({ lessonId: lesson.id })).resolves.toStrictEqual({
-      description: lesson.description,
-      id: lesson.id,
-      language: lesson.language,
-      title: lesson.title,
-    });
-
-    await expect(getLibraryLessonOutline({ lessonId: privateLesson.id })).resolves.toBeNull();
-    await expect(getLibraryLessonOutline({ lessonId: "not-a-uuid" })).resolves.toBeNull();
   });
 });

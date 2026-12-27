@@ -27,7 +27,7 @@ class FakeGoalStopApi : GoalStopApi {
     val prepared = mutableListOf<UUID>()
     val written = mutableListOf<UUID>()
     var gate: CompletableDeferred<Unit>? = null
-    var start: () -> GoalStopStart = { started(opening("session", "blockId" to BLOCK.toString(), "sessionId" to SESSION.toString())) }
+    var start: () -> GoalStopStart = { opened(opening("session", "blockId" to BLOCK.toString(), "sessionId" to SESSION.toString())) }
     var skip: () -> GoalStopSkip = { skipped(goalNextJson("review-next")) }
     var prepare: () -> GoalNext = { goalNext("preparing-writing") }
     var next: () -> GoalNext = { goalNext("first-block") }
@@ -95,23 +95,8 @@ class FakeGoalStopApi : GoalStopApi {
     companion object {
         val BLOCK: UUID = blockId(1)
 
-        fun started(
-            opening: JsonObject,
-            next: JsonObject = goalNextJson("lesson-under-way"),
-        ): GoalStopStart =
-            ApiJson.decodeFromJsonElement(
-                JsonObject(
-                    mapOf(
-                        "status" to JsonPrimitive("started"),
-                        "opening" to opening,
-                        "next" to next,
-                        "stop" to
-                            (
-                                next.getValue("block") as JsonObject
-                            ).getValue("stops").let { (it as kotlinx.serialization.json.JsonArray).first() },
-                    ),
-                ),
-            )
+        fun opened(opening: JsonObject): GoalStopStart =
+            ApiJson.decodeFromJsonElement(JsonObject(mapOf("status" to JsonPrimitive("opened"), "opening" to opening)))
 
         fun startChanged(next: JsonObject): GoalStopStart =
             ApiJson.decodeFromJsonElement(JsonObject(mapOf("status" to JsonPrimitive("changed"), "next" to next)))

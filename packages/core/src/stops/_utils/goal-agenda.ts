@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
+import { type UsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getExamCalendar, getGoalDateKind } from "../../exams/_utils/exam-calendar";
 import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
@@ -14,9 +15,10 @@ import { type PathBlock, listPathStages, toPathStage } from "../../plans/path/pa
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-contract";
 import { findShownLesson, loadBlockTitle } from "./block-title";
 import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
+import { type DailyReview } from "./daily-review";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
-import { loadReviewStop } from "./review-stop";
+import { loadDayReview, placeReview } from "./review-stop";
 import { loadMistakesStop } from "./stage-mistakes";
 import {
   toCloserStopView,
@@ -31,6 +33,8 @@ export type NextContext = {
   facts: PathFacts;
   goal: Goal;
   now: Date;
+  lessonUsage?: { isGuest: boolean; read: () => Promise<UsageTotals> };
+  readReview?: () => Promise<DailyReview | null>;
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
   readBlueprint?: ReadBlueprint;
@@ -125,18 +129,10 @@ function pickNextKey({
   return (active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null;
 }
 
-export async function loadPathAgenda({
-  client,
-  facts,
-  goal,
-  now,
-  readReviewClaims,
-  readReviewPlan,
-  readBlueprint,
-}: NextContext): Promise<PathAgenda> {
+export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> {
+  const { facts, readReviewPlan } = context;
   const current = findCurrentBlock(facts);
-  const context = { client, facts, goal, now };
-  const dated = toDatedMockStopView({ ...context, readBlueprint });
+  const dated = toDatedMockStopView(context);
 
   if (current.kind === "finished") {
     return { datedMock: await dated, status: "finished" };
@@ -149,29 +145,17 @@ export async function loadPathAgenda({
     return { current, datedMock, mistakes: shown, status: "preparing" };
   }
 
-  const [stops, datedMock, shown] = await Promise.all([
+  const [stops, datedMock, shown, dayReview] = await Promise.all([
     current.kind === "longTask"
-      ? toLongTaskStopView({ ...context, longTask: current.longTask, readBlueprint }).then(
-          (stop) => [stop],
-        )
+      ? toLongTaskStopView({ ...context, longTask: current.longTask }).then((stop) => [stop])
       : toPathStops({ ...context, ...current }),
     dated,
     mistakes,
+    loadDayReview({ ...context, longTask: current.kind === "longTask" }),
   ]);
 
   const nextIndex = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
-
-  const review = await loadReviewStop({
-    client,
-    facts,
-    goal,
-    longTask: current.kind === "longTask",
-    nextIndex,
-    readBlueprint,
-    readReviewClaims,
-    readReviewPlan,
-    stops,
-  });
+  const review = dayReview && placeReview({ nextIndex, review: dayReview, stops });
 
   return {
     block: { stops },
@@ -196,14 +180,9 @@ async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
   return stops.filter((stop) => stop !== null);
 }
 
-async function loadReturningStop({
-  client,
-  facts,
-  goal,
-  now,
-}: NextContext): Promise<GoalStop | null> {
-  const stop = await loadReturningLesson({ client, facts, goal, now, userId: goal.userId });
-  return stop && toReturningStop({ client, facts, goal, now, stop });
+async function loadReturningStop(context: NextContext): Promise<GoalStop | null> {
+  const stop = await loadReturningLesson({ ...context, userId: context.goal.userId });
+  return stop && toReturningStop({ ...context, stop });
 }
 
 export async function completeGoalNext(
@@ -257,7 +236,7 @@ export async function completeGoalNext(
       client,
       facts,
     }),
-    longTask ? null : loadReturningStop(context),
+    loadReturningStop(context),
     longTask ? null : loadBlockTitle({ block, client, facts }),
   ]);
 

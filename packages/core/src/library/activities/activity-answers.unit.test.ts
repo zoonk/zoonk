@@ -432,6 +432,90 @@ describe(checkActivityAnswer, () => {
     expect(grade(query, { columns: ["name"], kind: "rows", rows: [["China"]] })).toBe(false);
   });
 
+  it("accepts a query's columns in any order, each with its own values", () => {
+    const deliveries = content("sqlPlayground", {
+      expected: {
+        columns: ["item", "quantity"],
+        orderMatters: true,
+        rows: [
+          ["Notebook", 8],
+          ["Folder", 15],
+        ],
+      },
+      mistakes: [],
+      solution: "SELECT item, quantity FROM deliveries;",
+      tables: [
+        {
+          columns: [
+            { name: "item", type: "text" },
+            { name: "quantity", type: "integer" },
+          ],
+          name: "deliveries",
+          rows: [
+            ["Notebook", 8],
+            ["Folder", 15],
+          ],
+        },
+      ],
+    });
+
+    const swapped = [
+      [8, "Notebook"],
+      [15, "Folder"],
+    ];
+
+    expect(grade(deliveries, { columns: ["Quantity", "item"], kind: "rows", rows: swapped })).toBe(
+      true,
+    );
+
+    expect(
+      grade(deliveries, { columns: ["item", "quantity"], kind: "rows", rows: swapped }),
+      "headings over the wrong values",
+    ).toBe(false);
+
+    expect(
+      grade(deliveries, { columns: ["price", "item"], kind: "rows", rows: swapped }),
+      "another column's heading",
+    ).toBe(false);
+
+    expect(
+      grade(deliveries, {
+        columns: ["quantity", "item"],
+        kind: "rows",
+        rows: swapped.toReversed(),
+      }),
+      "rows out of the order asked",
+    ).toBe(false);
+  });
+
+  it("keeps columns that share a name in the order the query gives them", () => {
+    const staff = content("sqlPlayground", {
+      expected: { columns: ["name", "name"], orderMatters: false, rows: [["Ana", "Rui"]] },
+      mistakes: [],
+      solution:
+        "SELECT staff.name, boss.name FROM staff JOIN staff AS boss ON boss.id = staff.boss;",
+      tables: [
+        {
+          columns: [
+            { name: "id", type: "integer" },
+            { name: "name", type: "text" },
+            { name: "boss", type: "integer" },
+          ],
+          name: "staff",
+          rows: [
+            [1, "Rui", null],
+            [2, "Ana", 1],
+          ],
+        },
+      ],
+    });
+
+    const columns = ["name", "name"];
+
+    expect(grade(staff, { columns, kind: "rows", rows: [["Ana", "Rui"]] })).toBe(true);
+    expect(grade(staff, { columns, kind: "rows", rows: [["Rui", "Ana"]] })).toBe(false);
+  });
+
   it("grades music by pitch class and rhythm by timing", () => {
     const chord = content("keyboardFretboard", {
       instruments: ["piano"],

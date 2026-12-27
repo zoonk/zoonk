@@ -1,8 +1,8 @@
 import { type PlacementTestActions } from "@zoonk/learn/placement-test/placement-test-actions";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { decidePlanChangeAction } from "../plan/journey-actions";
+import { getPlacementAnswer } from "./answer-placement";
 import {
-  answerPlacementAction,
   finishPlacementTestAction,
   getPlacementAction,
   startPlacementSittingAction,
@@ -10,7 +10,7 @@ import {
 
 export function getPlacementTestActions(goalId: string): PlacementTestActions {
   return {
-    answer: (input) => answerPlacementAction({ ...input, goalId, timeZone: getLocalTimeZone() }),
+    answer: getPlacementAnswer(goalId),
     finish: (input) =>
       finishPlacementTestAction({ ...input, goalId, timeZone: getLocalTimeZone() }),
     get: () => getPlacementAction({ goalId }),

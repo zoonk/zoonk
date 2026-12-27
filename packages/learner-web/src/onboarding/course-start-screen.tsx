@@ -47,16 +47,17 @@ type StartTarget = {
   languageNote: string | null;
 };
 
-type PlanChapter = { id: string; lessons: number; title: string };
-
-const PREVIEW_CHAPTERS = 4;
+type StartPlan = {
+  chapterCount: number;
+  lessonCount: number;
+  shown: { id: string; title: string }[];
+};
 
 const PLAN_PREVIEW_ID = "course-start-plan";
 
-function PlanPreview({ chapters }: { chapters: PlanChapter[] }) {
+function PlanPreview({ plan: { chapterCount, lessonCount, shown } }: { plan: StartPlan }) {
   const t = useExtracted();
-  const lessons = chapters.reduce((total, chapter) => total + chapter.lessons, 0);
-  const more = chapters.length - PREVIEW_CHAPTERS;
+  const more = chapterCount - shown.length;
 
   return (
     <section aria-labelledby={PLAN_PREVIEW_ID} className="flex flex-col gap-1">
@@ -66,12 +67,12 @@ function PlanPreview({ chapters }: { chapters: PlanChapter[] }) {
       >
         {t(
           "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}",
-          { chapters: chapters.length, lessons },
+          { chapters: chapterCount, lessons: lessonCount },
         )}
       </h2>
 
       <ol className="flex flex-col [&>li+li]:border-t">
-        {chapters.slice(0, PREVIEW_CHAPTERS).map((chapter, index) => (
+        {shown.map((chapter, index) => (
           <li className="flex items-start gap-3 py-2.5 text-sm leading-6" key={chapter.id}>
             <span className="text-faint w-4 shrink-0 font-mono text-xs leading-6 tabular-nums">
               {index + 1}
@@ -291,13 +292,12 @@ function CourseLevelStart({
 /** Opening or leaving the page creates nothing; only the button's tap starts the course. */
 export function CourseStartScreen({
   chapter,
-  chapters,
   course,
   initialFailure,
   languageNote,
   note,
-}: StartTarget & {
-  chapters: PlanChapter[];
+}: Omit<StartTarget, "chapter"> & {
+  chapter: (NonNullable<StartTarget["chapter"]> & { plan: StartPlan }) | null;
   initialFailure: CourseStartFailure | null;
   note: React.ReactNode;
 }) {
@@ -311,7 +311,7 @@ export function CourseStartScreen({
           languageNote={languageNote}
           note={note}
         >
-          <PlanPreview chapters={chapters} />
+          <PlanPreview plan={chapter.plan} />
         </CourseStartForm>
       ) : (
         <CourseLevelStart

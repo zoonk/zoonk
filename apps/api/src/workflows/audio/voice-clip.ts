@@ -1,10 +1,16 @@
 import {
+  type ClipVoicingPlan,
+  buildClipVoicingPlan,
+  owesWordIpa,
+} from "@zoonk/ai/tasks/audio/clip-voicing-plan";
+import {
   type ClipHearing,
   PRONUNCIATION_LISTENS,
   judgeClip,
   pickFallbackClip,
 } from "@zoonk/ai/tasks/audio/judge-clip";
 import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
+import { type SpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
 import {
   type ClipAnalytics,
   type ClipCandidate,
@@ -54,8 +60,6 @@ async function keepOnly(voiced: readonly ClipCandidate[], kept: ClipCandidate | 
 
 type Heard = ClipHearing & { clip: ClipCandidate; verdict: ReturnType<typeof judgeClip> };
 
-type Plan = Awaited<ReturnType<typeof planClipStep>>;
-
 type Clip = {
   analytics: ClipAnalytics;
   destination: ClipDestination;
@@ -64,7 +68,10 @@ type Clip = {
   text: string;
 };
 
-type Context = Pick<VoiceClipInput, "strictEnding" | "usage"> & { clip: Clip; plan: Plan };
+type Context = Pick<VoiceClipInput, "strictEnding" | "usage"> & {
+  clip: Clip;
+  plan: ClipVoicingPlan;
+};
 
 /**
  * `voiced` is every clip stored so far, shared so a failure can still delete them. `unkept` holds
@@ -101,7 +108,7 @@ async function hear(
 /** Each model voices only after the one before it failed: the next model is the retry. */
 async function walkModels(
   context: Context,
-  [model, ...rest]: readonly Plan["models"][number][],
+  [model, ...rest]: readonly SpeechModelName[],
   walk: Walk,
 ): Promise<Walk> {
   if (!model || walk.kept) {
@@ -191,11 +198,11 @@ export async function voiceClip({
 
   const clip = { analytics, destination, language, ...(reading ? { reading } : {}), text };
 
-  const plan = await planClipStep({
-    ...clip,
-    ...(skipModels ? { skipModels } : {}),
-    ...(usage ? { usage } : {}),
-  });
+  const voicing = { ...clip, ...(skipModels && { skipModels }), ...(usage && { usage }) };
+
+  const plan = owesWordIpa(voicing)
+    ? await planClipStep(voicing)
+    : buildClipVoicingPlan({ ...voicing, lookAlike: null });
 
   const context = { clip, plan, strictEnding, usage };
   const voiced: ClipCandidate[] = [];

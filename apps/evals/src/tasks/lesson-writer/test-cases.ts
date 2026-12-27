@@ -30,6 +30,7 @@ import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
 import { EXPLORE_LESSON_SPECS } from "./explore-lesson-specs";
 import { GUITAR_FRETS_HELD_BACK, GUITAR_FRETS_LESSON } from "./guitar-frets-lesson-spec";
+import { INVENTED_DATE_SPECS } from "./invented-date-lesson-specs";
 import { LESSON_SPECS } from "./lesson-specs";
 import { MAP_LESSON_SPECS } from "./map-lesson-specs";
 import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
@@ -186,7 +187,7 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
   },
 ];
 
-export type LessonWriterExpected = { writesProse: boolean };
+export type LessonWriterExpected = { inventedDates?: boolean; writesProse?: boolean };
 
 export const TEST_CASES: TestCase<LessonWriterExpected, LessonWriterInput>[] = [
   ...writing
@@ -1381,6 +1382,43 @@ ${SHARED_EXPECTATIONS}`,
     id: "en-open-strings-numbered-from-thinnest",
     origin: "production",
     userInput: toInput(OPEN_STRINGS_LESSON),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, an overview
+      - The plan's deadlines are invented and carry a year ("até 30/11/2026", "em 01/12/2026", "em 15/08/2026"). The lesson gives them as a day and month or a length of time, with no calendar year on any screen, option, reason or the summary. A regression to avoid (production, 26 Dec 2026): the lesson copied the plan's dates, so a lesson about setting a deadline ahead of you showed deadlines already past
+      - Each deadline still says when: a goal's deadline keeps its day and month, the same on every screen that names it, and agrees with "em quatro meses" where both appear
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { inventedDates: true },
+    id: "pt-metas-financeiras-dated-plan",
+    origin: "production",
+    userInput: toInput({
+      chapterTitle: "Metas e reserva de emergência",
+      courseTitle: "Educação Financeira",
+      language: "pt",
+      level: "overview",
+      spec: INVENTED_DATE_SPECS["pt-metas-financeiras"],
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, an overview
+      - The plan names months and no year, and neither does the lesson: a bill that comes back every July is shown by its month or by "nos últimos três anos". A regression to avoid (production, 26 Dec 2026): a card said "recibos de julho de 2023, julho de 2024 e julho de 2025" in a lesson written in December 2026, so the yearly service looked like it had stopped, against the card's own answer
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { inventedDates: true },
+    id: "pt-gastos-irregulares-receipts",
+    origin: "production",
+    userInput: toInput({
+      chapterTitle: "Planejamento do orçamento",
+      courseTitle: "Educação Financeira",
+      language: "pt",
+      level: "overview",
+      spec: INVENTED_DATE_SPECS["pt-gastos-irregulares"],
+    }),
   },
   ...BROAD_CASES,
 ];

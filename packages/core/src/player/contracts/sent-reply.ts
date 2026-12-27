@@ -1,5 +1,8 @@
 import { wordSeparator } from "@zoonk/utils/string";
-import { getAcceptedArrangeWordsText } from "./arrange-words-answers";
+import {
+  buildAcceptedArrangeWordSequences,
+  matchesAcceptedArrangeWords,
+} from "./arrange-words-answers";
 import { type SerializedStep } from "./prepare-lesson-data";
 
 type BuiltReply = { arrangedWords: string[]; exercise: SerializedStep };
@@ -13,10 +16,7 @@ export function writeReplyTiles({ arrangedWords, exercise }: BuiltReply): string
     .join(wordSeparator(exercise.sentence?.sentence ?? ""));
 }
 
-/**
- * A right reply as the learner sent it: as the accepted answer they built writes it, or as its
- * tiles show it when no listed answer matches (one the judge accepted, or orders not loaded yet).
- */
+/** A right reply as the learner sent it: the lesson's own as it's written, another as its tiles show it. */
 export function writeSentReply({ arrangedWords, exercise }: BuiltReply): string | null {
   const { sentence } = exercise;
 
@@ -24,12 +24,13 @@ export function writeSentReply({ arrangedWords, exercise }: BuiltReply): string 
     return null;
   }
 
-  const accepted = getAcceptedArrangeWordsText({
+  const accepted = buildAcceptedArrangeWordSequences({
     kind: "reply",
-    otherOrders: sentence.otherSentenceOrders,
+    otherOrders: [],
     text: sentence.sentence,
-    userWords: arrangedWords,
   });
 
-  return accepted ?? writeReplyTiles({ arrangedWords, exercise });
+  return matchesAcceptedArrangeWords(accepted, arrangedWords)
+    ? sentence.sentence
+    : writeReplyTiles({ arrangedWords, exercise });
 }

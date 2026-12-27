@@ -17,7 +17,7 @@ import { settleExamBackgroundPlacement } from "../learner/placement/background-p
 import { ownedRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
-import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
+import { loadFinishedOnboardingMissions } from "../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { toIsoDate } from "../plans/path/plan-date";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
@@ -310,9 +310,11 @@ async function saveGoals({
     ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
   ]);
 
-  const activeGoalId = await findActiveGoalId(userId, undefined, db, viewer.organizationId);
+  const [activeGoalId] = await Promise.all([
+    findActiveGoalId(userId, undefined, db, viewer.organizationId),
+    saveWorkAnswerFromGoals({ goalIds: results.ids, userId }),
+  ]);
 
-  await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
   await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));
 
   const rows = await db.query.goals.findMany({ where: { id: { in: [...results.ids] } } });
@@ -333,7 +335,7 @@ async function saveGoals({
   const [opening, views, onboardingMissions] = await Promise.all([
     main ? readGoalOpening(main) : null,
     loadGoalViews({ activeGoalId, goals }),
-    loadOnboardingMissionsView({ finished, goalId: mainId, userId }),
+    loadFinishedOnboardingMissions({ finished, goalId: mainId, userId }),
   ]);
 
   return {
