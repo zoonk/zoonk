@@ -9,6 +9,7 @@ import { getSchoolDay } from "../access/school-day";
 import { classMeetsSchema } from "../day/class-meets";
 import { goingPast, inClassFrom } from "../people/enroll";
 import { liveRole } from "../roles/role-rules";
+import { followRoundsAgain } from "../rounds/follow-round";
 import { holdUnclosedYear, readYear } from "../years/saved-year";
 import { readClassRules } from "./class-rules";
 import { classNameSchema, roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
@@ -88,6 +89,10 @@ export const changeClass = defineSchoolChange({
         shift: tables.schoolClasses.shift,
       })
       .then(foundRow);
+
+    if (gradeKeys) {
+      await followRoundsAgain(db, now);
+    }
 
     return {
       after: { ...after, room: roomSchema.parse(after.room) },
@@ -207,7 +212,7 @@ export const addClassSubject = defineSchoolChange({
   input: z.strictObject({ classId: uuidSchema(), subjectKey: z.string() }),
   name: "addClassSubject",
   output: z.object({}),
-  run: async ({ db }, { classId, subjectKey }) => {
+  run: async ({ db, now }, { classId, subjectKey }) => {
     const { gradeKeys, rules } = await readClassRules(db, classId);
 
     if (!listSubjectKeys({ gradeKeys, rules }).includes(subjectKey)) {
@@ -215,6 +220,7 @@ export const addClassSubject = defineSchoolChange({
     }
 
     await db.insert(tables.classSubjects).values({ classId, subjectKey }).onConflictDoNothing();
+    await followRoundsAgain(db, now);
     return { after: { subjectKey }, before: null, output: {} };
   },
   target: classOf,

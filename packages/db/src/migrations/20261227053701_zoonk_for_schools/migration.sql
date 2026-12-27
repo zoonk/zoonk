@@ -134,6 +134,7 @@ CREATE TABLE "assignments" (
 	"content" jsonb,
 	"given_by_id" uuid,
 	"enrollment_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+	"grade_key" text,
 	"opens_at" timestamp(3),
 	"due_at" timestamp(3),
 	"rules" jsonb DEFAULT '{}' NOT NULL,

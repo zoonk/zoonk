@@ -11,6 +11,7 @@ import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./se
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedHeardLessons } from "./seed-heard-lessons";
+import { type SeededRound, seedRound } from "./seed-rounds";
 import { listTownClasses, seedTown } from "./seed-town";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
@@ -354,6 +355,19 @@ const IPE: SeededSchool = {
       ],
       subjects: ["math"],
     },
+    {
+      grade: "6",
+      name: "6º A",
+      students: [
+        ["Aline", "Teles"],
+        ["Bento", "Cardim"],
+        ["Clarice", "Mota"],
+        ["Davi", "Sarmento"],
+        ["Elisa", "Prado"],
+        ["Heitor", "Lopes"],
+      ],
+      subjects: ["math"],
+    },
   ],
   confirmed: false,
   key: "seed-ipe",
@@ -395,6 +409,30 @@ const RIO_MANSO: SeededSchool = {
         ["Maitê", "Rocha"],
       ],
       subjects: ["portuguese"],
+    },
+    {
+      grade: "6",
+      name: "6º A",
+      students: [
+        ["Iara", "Fontes"],
+        ["Joaquim", "Braga"],
+        ["Lívia", "Campelo"],
+        ["Mateus", "Dorneles"],
+        ["Olga", "Siqueira"],
+      ],
+      subjects: ["math"],
+    },
+    {
+      grade: "7",
+      name: "7º A",
+      students: [
+        ["Pedro", "Vilela"],
+        ["Raíssa", "Nogueira"],
+        ["Samuel", "Peixoto"],
+        ["Teresa", "Amaral"],
+        ["Ubiratã", "Reis"],
+      ],
+      subjects: ["math"],
     },
   ],
   confirmed: false,
@@ -605,6 +643,31 @@ export const SCHOOLS: SeededSchool[] = [
   HARBOR,
 ];
 
+const ROUNDS: readonly SeededRound[] = [
+  {
+    gradeKeys: ["6", "7"],
+    name: "running",
+    office: TOWN,
+    schools: [
+      { done: ["6º A"], givenBy: ["Beto", "Lacerda"], school: IPE },
+      { done: ["6º A"], givenBy: ["Zilda", "Coutinho"], school: RIO_MANSO },
+      ...TOWN_SCHOOLS.map((school, place) => ({
+        done: ["6º A", "7º A"].slice(place),
+        givenBy: school.staff[0]?.name ?? (["", ""] as const),
+        school,
+      })),
+    ],
+    title: "Avaliação do bimestre",
+  },
+  {
+    gradeKeys: ["6", "7"],
+    name: "running",
+    office: RIVERBEND,
+    schools: [{ done: ["6A"], givenBy: ["Grace", "Lin"], school: RIVERBEND }],
+    title: "Ratios across the school",
+  },
+];
+
 async function payByCard({ key }: SeededSchool): Promise<void> {
   const { endsOn, startsOn } = runningYear({ plan: "schoolAndLessons" });
 
@@ -726,6 +789,12 @@ export async function seedSchools(): Promise<void> {
     { course: "teach-fractions:pt", key: IPE.key, minutes: [12, 8], who: ["Marina", "Alves"] },
     { course: "check-in-class:pt", key: JARDIM.key, minutes: [7], who: ["Marina", "Alves"] },
   ]);
+
+  // One classes are taking now, a town's and a school's own.
+  for (const round of ROUNDS) {
+    // oxlint-disable-next-line no-await-in-loop -- Few, and each writes in many schools.
+    await seedRound(round, practice);
+  }
 
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
   await payByCard(RIVERBEND);

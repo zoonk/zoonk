@@ -1,6 +1,6 @@
 "use client";
 
-import { changeTestAction, swapQuestionAction } from "@/lib/tests/test-actions";
+import { type TestMaking } from "@/lib/tests/test-making";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { Button } from "@zoonk/ui/components/button";
@@ -10,10 +10,13 @@ import { useExtracted } from "next-intl";
 import { QuestionRow } from "./question-row";
 import { useTestReasons } from "./use-test-reasons";
 
-type Question = TestPage["questions"][number];
+type Question = Pick<
+  TestPage["questions"][number],
+  "id" | "itemId" | "language" | "skillId" | "support" | "text"
+> & { choices: readonly { isRight: boolean; text: string | null }[] };
 
 /** Another of the same skill and level, or none of it. Each is its own press, so neither waits for the other. */
-function QuestionButtons({ assignmentId, question }: { assignmentId: string; question: Question }) {
+function QuestionButtons({ making, question }: { making: TestMaking; question: Question }) {
   const t = useExtracted();
   const why = useTestReasons();
   const { change: swap, pending: isSwapping } = useChange(why);
@@ -26,7 +29,7 @@ function QuestionButtons({ assignmentId, question }: { assignmentId: string; que
         <Button
           aria-label={t("Another question like this")}
           disabled={isSwapping}
-          onClick={() => swap(() => swapQuestionAction({ assignmentId, questionId }))}
+          onClick={() => swap(() => making.swap(questionId))}
           size="icon"
           variant="ghost"
         >
@@ -39,9 +42,7 @@ function QuestionButtons({ assignmentId, question }: { assignmentId: string; que
       <Button
         aria-label={t("Remove this question")}
         disabled={isDropping}
-        onClick={() =>
-          drop(() => changeTestAction({ assignmentId, change: { kind: "drop", questionId } }))
-        }
+        onClick={() => drop(() => making.change({ kind: "drop", questionId }))}
         size="icon"
         variant="ghost"
       >
@@ -52,11 +53,22 @@ function QuestionButtons({ assignmentId, question }: { assignmentId: string; que
 }
 
 /** The questions in the order they're asked. A press on one shows its answers. */
-export function DraftQuestions({
-  assignmentId,
+export function DraftQuestions<One extends Question>({
+  making,
   questions,
+  renderEnd,
+  renderMark,
   skillNames,
-}: Pick<TestPage, "questions" | "skillNames"> & { assignmentId: string }) {
+}: {
+  /** Null for one whose questions are somebody else's to change. */
+  making: TestMaking | null;
+  questions: readonly One[];
+  /** What else can be done with one. */
+  renderEnd?: (question: One) => React.ReactNode;
+  /** What a question says of itself, beside what it asks for. */
+  renderMark?: (question: One) => React.ReactNode;
+  skillNames: TestPage["skillNames"];
+}) {
   const t = useExtracted();
   // A test on one skill doesn't say it on every row.
   const hasSkills = new Set(questions.map(({ skillId }) => skillId)).size > 1;
@@ -71,8 +83,18 @@ export function DraftQuestions({
     >
       {questions.map((question, index) => (
         <QuestionRow
-          detail={hasSkills && question.skillId ? skillNames[question.skillId] : undefined}
-          end={<QuestionButtons assignmentId={assignmentId} question={question} />}
+          detail={
+            <>
+              {renderMark?.(question)}
+              {hasSkills && question.skillId && skillNames[question.skillId]}
+            </>
+          }
+          end={
+            <span className="flex shrink-0 items-center">
+              {renderEnd?.(question)}
+              {making && <QuestionButtons making={making} question={question} />}
+            </span>
+          }
           key={question.id}
           number={index + 1}
           question={question}

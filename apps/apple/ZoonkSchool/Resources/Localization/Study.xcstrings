@@ -156,6 +156,9 @@
     },
     "Nothing here yet" : {},
     "Open certificate" : {},
+    "Other questions" : {
+      "comment" : "Over a test's questions that don't belong to any skill."
+    },
     "Our class did it!" : {
       "comment" : "A whole class got to what it was doing together this week."
     },

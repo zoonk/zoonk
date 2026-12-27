@@ -4,6 +4,7 @@ import { askEach } from "../_test-utils/ask-each";
 import { CAPABILITY_CASES, type CapabilityCase } from "../_test-utils/capability-cases";
 import { findOutsider } from "../_test-utils/find-outsider";
 import { addOwnWork } from "../_test-utils/own-work";
+import { addRound } from "../_test-utils/round-cases";
 import {
   LIFE_FOR_EVERY_CHILD,
   PERSONAS,
@@ -96,9 +97,10 @@ describe("who can do what in a school", () => {
 
     // In every school, as if the same person had been there: an id alone opens nothing.
     await Promise.all(
-      [home, homeElsewhere, practice, sibling, stranger].map((place) =>
+      [home, homeElsewhere, practice, sibling, stranger].flatMap((place) => [
         addOwnWork(place, { teacherId }),
-      ),
+        addRound(place),
+      ]),
     );
   });
 

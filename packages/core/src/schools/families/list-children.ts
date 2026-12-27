@@ -128,6 +128,7 @@ export const listChildren = defineSchoolList({
         classId: true,
         dueAt: true,
         enrollmentIds: true,
+        gradeKey: true,
         kind: true,
         lessonId: true,
         opensAt: true,
@@ -194,6 +195,7 @@ export const listChildren = defineSchoolList({
           .filter(
             (one) =>
               one.classId === classId &&
+              (one.gradeKey === null || one.gradeKey === gradeKey) &&
               (one.enrollmentIds.length === 0 || one.enrollmentIds.includes(id)),
           )
           .map(({ dueAt, kind, lessonId, opensAt, rules: asked, title }) => ({

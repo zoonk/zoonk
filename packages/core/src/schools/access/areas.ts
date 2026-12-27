@@ -33,6 +33,8 @@ export const SCHOOL_AREAS = {
   /** Changing it is taking the numbers out. */
   results: { secondStep: "change" },
   roles: { secondStep: "change" },
+  /** A test many classes take at once, a town's or a school's own. */
+  rounds: {},
   settings: {},
   /** Plans and the class diary. */
   teaching: {},

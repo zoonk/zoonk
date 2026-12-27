@@ -3,26 +3,35 @@
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { cn } from "@zoonk/ui/lib/utils";
 import { SchoolCrest } from "../class/school-crest";
 import { CardFrame } from "./card-frame";
 import { type WaitingLine } from "./use-waiting-lines";
 
 /** The one thing to do first. Who asked for someone is never fetched ahead, since opening it is written down. */
 export function WaitingCard({
-  line: { action, end, href, kind, quantity, school, title },
+  line: { action, end, href, icon: Icon, kind, quantity, school, title, until },
 }: {
   line: WaitingLine;
 }) {
   return (
     <CardFrame>
       <div className="flex min-w-0 flex-col gap-1.5">
-        {school && <SchoolCrest className="size-5" isNamed school={school} />}
+        {school && !until && <SchoolCrest className="size-5" isNamed school={school} />}
+        {until && (
+          <p className="text-muted-foreground mb-1.5 flex items-center gap-2.5 text-sm">
+            <Icon aria-hidden="true" className="text-foreground size-5" />
+            {until}
+            {school && <SchoolCrest className="size-5" isNamed school={school} />}
+          </p>
+        )}
         {quantity && <BigQuantity>{quantity}</BigQuantity>}
         <h2
           className={
@@ -34,7 +43,14 @@ export function WaitingCard({
           {title}
         </h2>
         {end && !quantity?.includes(end) && (
-          <p className="text-muted-foreground font-mono text-sm wrap-anywhere">{end}</p>
+          <p
+            className={cn(
+              "text-muted-foreground wrap-anywhere",
+              until ? "text-base" : "font-mono text-sm",
+            )}
+          >
+            {end}
+          </p>
         )}
       </div>
       <EnterLink
@@ -51,7 +67,7 @@ export function WaitingCard({
 }
 
 export function WaitingRow({
-  line: { end, href, icon: Icon, kind, school, title },
+  line: { end, href, icon: Icon, kind, school, title, until },
 }: {
   line: WaitingLine;
 }) {
@@ -62,6 +78,7 @@ export function WaitingRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
+        {until && <ListRowDescription>{until}</ListRowDescription>}
       </ListRowContent>
       <ListRowTrailing>
         {end}

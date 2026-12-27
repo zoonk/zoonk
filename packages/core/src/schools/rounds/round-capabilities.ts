@@ -1,0 +1,25 @@
+import { fixRoundKey } from "./correct-round";
+import { addRoundTests, changeRound, changeRoundTest, draftRound, dropRound } from "./draft-round";
+import { giveRound, moveRound, takeBackRound } from "./give-round";
+import { listRoundCopies } from "./list-copies";
+import { listRoundRooms } from "./list-rooms";
+import { seeRound, seeRoundTest } from "./see-round";
+import { seeRounds } from "./see-rounds";
+
+/** A test many classes take at once, by the office that makes it: a town's, or one school's. */
+export const ROUND_CAPABILITIES = [
+  addRoundTests,
+  changeRound,
+  changeRoundTest,
+  draftRound,
+  dropRound,
+  fixRoundKey,
+  giveRound,
+  listRoundCopies,
+  listRoundRooms,
+  moveRound,
+  seeRound,
+  seeRoundTest,
+  seeRounds,
+  takeBackRound,
+];

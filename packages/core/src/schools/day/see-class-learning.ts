@@ -7,6 +7,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { readInClassNow } from "../attendance/expected-students";
+import { findKeptSkills } from "../tests/kept-skills";
 import { listRunningTries } from "../tests/list-running-tries";
 import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
@@ -198,8 +199,12 @@ export const seeClassLearning = defineSchoolRead({
       where: { personId: { in: [...personIds] }, skillId: { in: [...skillIds] } },
     });
 
+    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
+
     const stateOf = new Map(
-      masteries.map(({ personId, skillId, state }) => [`${personId}:${skillId}`, state]),
+      masteries
+        .filter((mastery) => !isKept(mastery))
+        .map(({ personId, skillId, state }) => [`${personId}:${skillId}`, state]),
     );
 
     const answers = await listLatestAnswers({

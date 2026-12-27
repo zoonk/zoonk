@@ -1085,6 +1085,8 @@ export const assignments = pgTable.withRLS(
     givenById: uuid("given_by_id"),
     /** Whom it's for. Empty means the whole class. */
     enrollmentIds: uuid("enrollment_ids").array().notNull().default([]),
+    /** The one grade it's for, in a class that may have several. Null for all of them. */
+    gradeKey: text("grade_key"),
     opensAt: timestamp("opens_at", { precision: 3 }),
     dueAt: timestamp("due_at", { precision: 3 }),
     /** The clock, the tries, the versions. */

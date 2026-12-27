@@ -84,6 +84,7 @@ function toPersonTarget({ personId, schoolId }: Invited): FoundTarget {
     classId: null,
     classSubjectId: null,
     forEnrollmentIds: [],
+    forGradeKey: null,
     id: personId,
     message: null,
     ownerId: null,

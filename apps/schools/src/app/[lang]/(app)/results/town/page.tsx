@@ -5,6 +5,7 @@ import { getTownPath, getTownSquarePath, readTownSquare } from "@/components/res
 import { getResultsTitle } from "@/components/results/results-title";
 import { TownReadout } from "@/components/results/square-readout";
 import { TownSquareView } from "@/components/results/town-square-view";
+import { RoundQuestions } from "@/components/rounds/round-links";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getTownSquare } from "@zoonk/core/schools/results/get-results";
@@ -12,6 +13,7 @@ import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/results/town">;
 
@@ -40,9 +42,17 @@ async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <PlaceChildPage
       actions={
-        !school &&
-        areas.results === "change" && (
-          <ExportTown schoolId={schoolId} source={source} square={{ gradeKey, subjectKey }} />
+        !school && (
+          <>
+            <Suspense fallback={null}>
+              {areas.rounds && (
+                <RoundQuestions gradeKey={gradeKey} source={source} subjectKey={subjectKey} />
+              )}
+            </Suspense>
+            {areas.results === "change" && (
+              <ExportTown schoolId={schoolId} source={source} square={{ gradeKey, subjectKey }} />
+            )}
+          </>
         )
       }
       back={

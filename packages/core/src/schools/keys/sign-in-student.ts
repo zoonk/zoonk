@@ -163,6 +163,7 @@ async function stopForTries({
         classId,
         classSubjectId: null,
         forEnrollmentIds: [],
+        forGradeKey: null,
         id: keyId,
         message: null,
         ownerId: null,

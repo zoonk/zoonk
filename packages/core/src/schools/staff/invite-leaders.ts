@@ -239,6 +239,7 @@ async function makeLeader(leader: Leader): Promise<Made | null> {
           classId: null,
           classSubjectId: null,
           forEnrollmentIds: [],
+          forGradeKey: null,
           id: person.id,
           message: null,
           ownerId: null,

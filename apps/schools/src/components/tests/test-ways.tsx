@@ -65,6 +65,7 @@ export function TestWays({
   assignmentId,
   isFirst,
   isForAll,
+  isLocked,
   offersCards,
   rules,
 }: {
@@ -72,6 +73,8 @@ export function TestWays({
   isFirst: boolean;
   /** Somebody alone has no neighbor to need another version from. */
   isForAll: boolean;
+  /** An office made it for many classes, so only how this one answers is its teacher's. */
+  isLocked: boolean;
   offersCards: boolean;
   rules: Rules;
 }) {
@@ -126,7 +129,7 @@ export function TestWays({
           ))}
         </div>
       </div>
-      {isForAll && way !== "cards" && !(isFirst && way === "screens") && (
+      {!isLocked && isForAll && way !== "cards" && !(isFirst && way === "screens") && (
         <NumberChoices
           label={t({
             description: "How many versions of a test there are, so neighbors get different ones.",
@@ -137,7 +140,7 @@ export function TestWays({
           picked={versions}
         />
       )}
-      {(way === "screens" || (way === "paper" && minutes !== null)) && (
+      {!isLocked && (way === "screens" || (way === "paper" && minutes !== null)) && (
         <Choices label={t("Minutes")}>
           {listMinutes(rules.minutes).map((number) => (
             <Toggle
@@ -162,7 +165,7 @@ export function TestWays({
           </Toggle>
         </Choices>
       )}
-      {way === "screens" && !isFirst && (
+      {!isLocked && way === "screens" && !isFirst && (
         <NumberChoices
           label={t({ description: "How many times a student may take a test.", message: "Tries" })}
           numbers={upTo(MOST_TRIES)}

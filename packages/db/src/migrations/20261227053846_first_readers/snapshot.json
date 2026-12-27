@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e5e5f989-0b9c-482a-a97b-2095cf38e581",
+  "prevIds": [
+    "14168095-2a92-4857-a943-6a0000e3451e"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "ContentStage"
+      ],
+      "writes": [
+        "s|enum|public.ContentStage"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"ContentStage\"]",
+      "set": {
+        "values": [
+          "children",
+          "firstReaders",
+          "youngTeens"
+        ]
+      }
+    }
+  ]
+}

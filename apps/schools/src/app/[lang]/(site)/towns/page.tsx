@@ -106,7 +106,7 @@ async function TownQuestions() {
             description:
               "Answers “Can the education office see every school at once?” on the page for towns.",
             message:
-              "Yes. You see how each grade is doing in each subject, school by school, and never a student.",
+              "Yes. Give every school the same test, and see how each grade is doing in each subject, school by school. Never a student.",
           }),
           question: t("Can the education office see every school at once?"),
         },

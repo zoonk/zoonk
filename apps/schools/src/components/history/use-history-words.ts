@@ -5,6 +5,7 @@ import { useFamilyHistoryWords } from "./use-family-history-words";
 import { useLeaderHistoryWords } from "./use-leader-history-words";
 import { useMarksHistoryWords } from "./use-marks-history-words";
 import { useRecordsHistoryWords } from "./use-records-history-words";
+import { useRoundHistoryWords } from "./use-round-history-words";
 import { useTeachingHistoryWords } from "./use-teaching-history-words";
 
 /**
@@ -17,6 +18,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   const leader = useLeaderHistoryWords();
   const marks = useMarksHistoryWords();
   const records = useRecordsHistoryWords();
+  const rounds = useRoundHistoryWords();
   const teaching = useTeachingHistoryWords();
 
   const calendar = t("School calendar");
@@ -34,6 +36,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     ...leader,
     ...marks,
     ...records,
+    ...rounds,
     ...teaching,
     acceptAgreement: t("Agreement accepted"),
     addClassSubject: setup,

@@ -85,6 +85,7 @@ import { seePerson } from "./people/see-person";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
+import { ROUND_CAPABILITIES } from "./rounds/round-capabilities";
 import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
 import { countAsks, seeAsks } from "./safety/see-asks";
@@ -288,6 +289,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...MARKS_CAPABILITIES,
   ...STUDENT_CAPABILITIES,
   ...TEACHING_CAPABILITIES,
+  ...ROUND_CAPABILITIES,
   ...TEST_CAPABILITIES,
   ...TRAINING_CAPABILITIES,
   ...WRITING_CAPABILITIES,

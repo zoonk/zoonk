@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { YEAR_ENDED, getSchoolDay } from "../access/school-day";
+import { followRoundsAgain } from "../rounds/follow-round";
 import { type SavedYear, holdYear } from "./saved-year";
 
 const input = z.strictObject({ yearId: uuidSchema() });
@@ -79,7 +80,7 @@ export const openSchoolYear = defineSchoolChange({
   input,
   name: "openSchoolYear",
   output: z.object({}),
-  run: async ({ db, target }) => {
+  run: async ({ db, now, target }) => {
     const { id, name, rules, state } = await holdYear(db, target.id);
 
     if (state !== "draft") {
@@ -88,6 +89,7 @@ export const openSchoolYear = defineSchoolChange({
 
     await moveIn(db, { id, rules });
     await setState(db, { id, state: "open" });
+    await followRoundsAgain(db, now);
     return { after: { name, state: "open" }, before: { name, state }, output: {} };
   },
   target: yearOf,

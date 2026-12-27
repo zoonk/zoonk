@@ -266,9 +266,7 @@ export const seeGrades = defineSchoolRead({
       className: book.className,
       classSubjectId,
       columns,
-      couldCount: asked.flatMap(({ rules: made, ...one }) =>
-        canBeColumn({ kind: one.kind, rules: made }) ? [one] : [],
-      ),
+      couldCount: asked.filter((one) => canBeColumn(one)),
       hasComments: rules.reportCard.shows.includes("comment"),
       hasHomework: asked.some(({ kind }) => HOMEWORK_KINDS.some((one) => one === kind)),
       hasRecovery: students.some(({ gradeKey: grade }) => {

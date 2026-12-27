@@ -21,9 +21,14 @@ type Step = { icon?: React.ReactNode; name: string } & (
   | { href: string }
 );
 
+/** Whoever may not read a score yet still sees who finished. */
+function isIn({ score, state }: TestPage["students"][number]): boolean {
+  return score !== null || state === "done" || state === "toCheck";
+}
+
 /** Until half the class's tests are in, reading them is what's next. After that it's for whoever comes late. */
 export function isPileUnread({ students }: Pick<TestPage, "students">): boolean {
-  return students.filter(({ score }) => score).length < students.length / 2;
+  return students.filter((student) => isIn(student)).length < students.length / 2;
 }
 
 /** What each student got goes to them at the school's calm hour, once there's nothing left to check. */
@@ -74,7 +79,8 @@ function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage
   }
 
   // Nobody is left to take it, so its results needn't wait for its last day.
-  const isOverEarly = test.keepsResults && students.every(({ state }) => state === "done");
+  const isOverEarly =
+    test.keepsResults && test.isOpen && students.every(({ state }) => state === "done");
 
   return [
     ...(isOverEarly ? [{ busy: pending, name, onClick: end }] : []),

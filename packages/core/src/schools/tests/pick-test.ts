@@ -129,22 +129,25 @@ export function countFirst(questions: readonly { id: string; skillId: string | n
 }
 
 /**
- * The next question of the same skill and level, going around, so pressing again shows another and in the end
- * the first. When the level has no more, the closest level. Null when the skill has nothing else.
+ * Another for one a test asks: the next question of the same skill and level that none of its questions is, going
+ * around, so pressing again shows another and in the end the first. When the level has no more, the closest level.
+ * Null when the skill has nothing else.
  */
-export function pickSwap({
+export function pickAnother({
+  asked: { itemId, skillId: asked },
   candidates,
-  from,
-  used,
+  questions,
 }: {
+  asked: { itemId: string | null; skillId: string };
   candidates: readonly TestCandidate[];
-  from: TestCandidate;
-  used: ReadonlySet<string>;
+  questions: readonly { itemId: string | null }[];
 }): string | null {
-  const level = from.difficulty ?? 0;
+  const from = itemId ?? "";
+  const level = candidates.find(({ id }) => id === from)?.difficulty ?? 0;
+  const used = new Set(questions.map((one) => one.itemId));
 
   const others = candidates.filter(
-    ({ id, skillId }) => skillId === from.skillId && id !== from.id && !used.has(id),
+    ({ id, skillId }) => skillId === asked && id !== from && !used.has(id),
   );
 
   const nearest = Math.min(...others.map(({ difficulty }) => Math.abs((difficulty ?? 0) - level)));
@@ -153,7 +156,7 @@ export function pickSwap({
     .filter(({ difficulty }) => Math.abs((difficulty ?? 0) - level) === nearest)
     .toSorted((a, b) => a.id.localeCompare(b.id));
 
-  return (close.find(({ id }) => id > from.id) ?? close[0])?.id ?? null;
+  return (close.find(({ id }) => id > from) ?? close[0])?.id ?? null;
 }
 
 /** Half of them, with something on each skill, for whoever needs more time on each. */

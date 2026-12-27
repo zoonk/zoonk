@@ -1,4 +1,5 @@
-export type LineKind =
+/** What a school itself has waiting. */
+export type SchoolLineKind =
   | "absent"
   | "ask"
   | "families"
@@ -11,6 +12,9 @@ export type LineKind =
   | "notTaken"
   | "plansToRead"
   | "talk";
+
+/** The same, and what an office gave one of its teachers. */
+export type LineKind = SchoolLineKind | "roundTest";
 
 /**
  * What comes first, by a fixed rule and never by a guess: a child nobody can find, one who asked for somebody,
@@ -60,4 +64,4 @@ export const WAITING_ORDER = {
     "joinAsk",
     "goneHelper",
   ],
-} as const satisfies Record<string, readonly LineKind[]>;
+} as const satisfies Record<string, readonly SchoolLineKind[]>;
