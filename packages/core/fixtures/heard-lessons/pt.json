@@ -22,9 +22,7 @@
         "counted": null
       },
       "skill": 1,
-      "parts": [
-        1
-      ]
+      "parts": [1]
     },
     {
       "kind": "see",
@@ -37,9 +35,7 @@
         "counted": null
       },
       "skill": 1,
-      "parts": [
-        1
-      ]
+      "parts": [1]
     },
     {
       "kind": "pick",
@@ -76,9 +72,7 @@
         }
       ],
       "skill": 1,
-      "parts": [
-        1
-      ]
+      "parts": [1]
     },
     {
       "kind": "see",
@@ -91,9 +85,7 @@
         "counted": null
       },
       "skill": 1,
-      "parts": [
-        1
-      ]
+      "parts": [1]
     },
     {
       "kind": "pick",
@@ -141,9 +133,7 @@
         }
       ],
       "skill": 1,
-      "parts": [
-        1
-      ]
+      "parts": [1]
     },
     {
       "kind": "pick",
@@ -186,9 +176,7 @@
         }
       ],
       "skill": 1,
-      "parts": [
-        1
-      ]
+      "parts": [1]
     }
   ],
   "voice": [
