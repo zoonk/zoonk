@@ -285,12 +285,7 @@ private fun ChapterStrip(
     place: ChapterPlace,
 ) {
     val locale = currentLocale()
-    val area =
-        detail.course.examplePlan
-            ?.chapterAreas
-            ?.firstOrNull { it.chapterId == place.chapter.id }
-            ?.area
-    val label = area ?: place.chapter.level.label(detail.course.audience?.value)
+    val label = place.chapter.level.label(detail.course.audience?.value)
     val start = (place.number - 1).coerceAtMost((place.total - VISIBLE_CHAPTERS).coerceAtLeast(0))
 
     Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {

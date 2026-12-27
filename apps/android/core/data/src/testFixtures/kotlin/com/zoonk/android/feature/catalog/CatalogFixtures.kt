@@ -45,9 +45,23 @@ fun course(): CourseResource =
         """{"audience":null,"categories":["science"],"description":"Atoms, from the inside.","editions":[],"estimatedMinutes":21,"lessonCount":3,"format":"core",
             "generationStatus":"completed","id":"$COURSE","language":"en","levels":[{"level":"overview","written":true}],"listedAsId":null,"quickTestMinutes":2,"slug":"atoms","title":"Atoms",
             "landingPage":{"audience":["Curious people"],"outcomes":["Explain what an atom is"],"valueProposition":"See what matter is made of."},
-            "examplePlan":{"chapterAreas":null},
             "tryLesson":{"chapterTitle":"Inside the atom","lessonId":"$LESSON_TWO","number":2,"screen":$QUESTION},
             "organization":{"id":"$ORG","name":"Zoonk","slug":"zoonk"}}""",
+    )
+
+/** An exam's page: it has no chapters of its own. */
+fun examCourse(): CourseResource =
+    ApiJson.decodeFromString(
+        """{"audience":null,"categories":["exams"],"description":"The entrance exam, topic by topic.","editions":[],"estimatedMinutes":0,"lessonCount":0,"format":"exam",
+            "generationStatus":"completed","id":"$COURSE","language":"en","levels":[],"listedAsId":null,"quickTestMinutes":2,"slug":"entrance-exam","title":"Entrance Exam",
+            "landingPage":null,"tryLesson":null,"organization":{"id":"$ORG","name":"Zoonk","slug":"zoonk"},
+            "exam":{"board":"Testing Board","examDate":"2027-03-14","examDateExpected":false,"noticeUrl":"https://exam.example/guide.pdf","parts":[
+              {"name":"General knowledge","questions":20,"choices":[],"subjects":[
+                {"name":"Reading","onlyFor":[],"questions":10,"topics":["Main ideas","Word meaning"]},
+                {"name":"Logic","onlyFor":["Accounting"],"questions":10,"topics":["Sets"]}]},
+              {"name":"Specific knowledge","questions":40,"subjects":[],"choices":[{"fewest":1,"name":"Specialty","take":1,"options":[
+                {"name":"Accounting","onlyFor":[],"questions":40,"topics":["Balance sheets"]},
+                {"name":"Law","onlyFor":[],"questions":40,"topics":["Contracts"]}]}]}]}}""",
     )
 
 fun chapters(): List<CourseChapter> =
