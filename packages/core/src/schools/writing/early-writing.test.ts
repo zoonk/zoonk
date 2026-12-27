@@ -175,14 +175,6 @@ describe("how a child learns to write", () => {
       return students.find(({ name }) => name.short === "Anita")?.photo;
     };
 
-    await takePhoto();
-    const [first] = blobs.keys();
-    vi.mocked(put).mockRejectedValueOnce(new Error("The line dropped"));
-
-    await expect(takePhoto()).rejects.toThrow("The line dropped");
-    expect([...blobs.keys()]).toStrictEqual([first]);
-    expect(first).toContain((await photoOf())?.name ?? "nothing");
-
     // The first of two taken in a row arrives last, and is nobody's by then.
     const store = vi.mocked(put).getMockImplementation();
 
@@ -190,6 +182,15 @@ describe("how a child learns to write", () => {
       await takePhoto();
       return store?.(...sent) ?? Promise.reject(new Error("No store"));
     });
+
+    await takePhoto();
+    const [first, ...left] = blobs.keys();
+    expect(left).toStrictEqual([]);
+    vi.mocked(put).mockRejectedValueOnce(new Error("The line dropped"));
+
+    await expect(takePhoto()).rejects.toThrow("The line dropped");
+    expect([...blobs.keys()]).toStrictEqual([first]);
+    expect(first).toContain((await photoOf())?.name ?? "nothing");
 
     await takePhoto();
     const [second, ...others] = blobs.keys();

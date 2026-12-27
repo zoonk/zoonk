@@ -195,7 +195,7 @@ private struct HeardAnswer: View {
             picture: picture, maxHeight: maxHeight, cornerRadius: Radius.sm,
             word: showsName ? nil : option.text
           )
-            .accessibilityHidden(true)
+          .accessibilityHidden(true)
         }
 
         if showsName || picture == nil {
