@@ -56,8 +56,7 @@ export function usePlayedSound({
       setTouched(true);
       report();
       instrument.stop();
-      void instrument.play(sound);
-      tried.start();
+      tried.start(instrument.play(sound));
     },
   };
 }

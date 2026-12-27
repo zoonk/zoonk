@@ -2,26 +2,38 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { useLessonPlayer } from "../../lesson/lesson-player-context";
 
 /**
- * For a tool whose press makes something happen first, such as a chord sounding: `start` lets it
- * happen for `ms`, and then the answer the tool holds is checked.
+ * For a tool whose press makes something sound first, such as a chord: `start` takes the sound as it
+ * starts, lets it ring for `ms`, and then the answer the tool holds is checked.
  */
-export function useTimedCheck(ms: number): { isRunning: boolean; start: () => void } {
+export function useTimedCheck(ms: number): {
+  isRunning: boolean;
+  start: (sound: Promise<void>) => void;
+} {
   const { actions } = useLessonPlayer();
   const check = useEffectEvent(actions.check);
-  const [isRunning, setIsRunning] = useState(false);
+  const [sounding, setSounding] = useState<Promise<void> | null>(null);
 
   useEffect(() => {
-    if (!isRunning) {
+    if (!sounding) {
       return;
     }
 
-    const timer = setTimeout(() => {
-      setIsRunning(false);
-      check();
-    }, ms);
+    const ring: { isActive: boolean; timer?: ReturnType<typeof setTimeout> } = { isActive: true };
 
-    return () => clearTimeout(timer);
-  }, [isRunning, ms]);
+    void sounding.then(() => {
+      if (ring.isActive) {
+        ring.timer = setTimeout(() => {
+          setSounding(null);
+          check();
+        }, ms);
+      }
+    });
 
-  return { isRunning, start: () => setIsRunning(true) };
+    return () => {
+      ring.isActive = false;
+      clearTimeout(ring.timer);
+    };
+  }, [ms, sounding]);
+
+  return { isRunning: sounding !== null, start: setSounding };
 }

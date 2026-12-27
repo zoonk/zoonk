@@ -1,3 +1,6 @@
+/** A browser can keep sound from ever starting, as during a phone call: past this, a screen goes on without it. */
+export const SOUND_WAIT_MS = 4000;
+
 const clock: { context: AudioContext | null } = { context: null };
 
 export function getActivityAudioContext(): AudioContext {

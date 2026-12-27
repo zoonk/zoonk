@@ -1,7 +1,7 @@
 import { act } from "@testing-library/react";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { commands, page } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { DEVICE_DEFAULTS } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
@@ -393,6 +393,8 @@ function casesFor(entry: PreviewEntry) {
 describe("what's on a question's screen when its answer is checked", () => {
   beforeAll(async () => {
     await commands.emulateMedia({ reducedMotion: "reduce" });
+    // The browser starts sound only once somebody has pressed something, which these checks don't do for real.
+    await userEvent.click(document.body);
   });
 
   afterEach(() => {

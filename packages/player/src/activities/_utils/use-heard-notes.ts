@@ -10,34 +10,53 @@ export function soundTime(events: readonly SoundEvent[]): number {
   return Math.max(0, ...events.map(({ at }) => at)) * MS + RING_MS;
 }
 
-/** The notes heard so far, so each lights as it sounds. `null` before the first play. */
+/**
+ * The notes heard so far, so each lights as it sounds. `start` takes the sound as it starts: an
+ * instrument still loading plays later than it was asked to.
+ */
 export function useHeardNotes(events: readonly SoundEvent[]) {
-  const [play, setPlay] = useState<{ count: number; round: number } | null>(null);
-  const round = play?.round ?? 0;
+  const [count, setCount] = useState<number | null>(null);
+  const [sounding, setSounding] = useState<Promise<void> | null>(null);
 
   // A play goes to its end with the notes it started with.
-  const follow = useEffectEvent((started: number) => {
-    const timers = events.map(({ at }, index) =>
-      setTimeout(() => setPlay({ count: index + 1, round: started }), at * MS),
-    );
+  const follow = useEffectEvent(() => {
+    const timers = events.map(({ at }, index) => setTimeout(() => setCount(index + 1), at * MS));
+    timers.push(setTimeout(() => setCount(events.length + 1), soundTime(events)));
+    return timers;
+  });
 
-    timers.push(
-      setTimeout(() => setPlay({ count: events.length + 1, round: started }), soundTime(events)),
-    );
+  useEffect(() => {
+    if (!sounding) {
+      return;
+    }
+
+    const play: { isActive: boolean; timers: ReturnType<typeof setTimeout>[] } = {
+      isActive: true,
+      timers: [],
+    };
+
+    void sounding.then(() => {
+      if (play.isActive) {
+        play.timers = follow();
+      }
+    });
 
     return () => {
-      for (const timer of timers) {
+      play.isActive = false;
+
+      for (const timer of play.timers) {
         clearTimeout(timer);
       }
     };
-  });
-
-  useEffect(() => (round === 0 ? undefined : follow(round)), [round]);
+  }, [sounding]);
 
   return {
-    count: Math.min(play?.count ?? 0, events.length),
-    isDone: play !== null && play.count > events.length,
-    isPlaying: play !== null && play.count <= events.length,
-    start: () => setPlay({ count: 0, round: round + 1 }),
+    count: Math.min(count ?? 0, events.length),
+    isDone: count !== null && count > events.length,
+    isPlaying: count !== null && count <= events.length,
+    start: (sound: Promise<void>) => {
+      setCount(0);
+      setSounding(sound);
+    },
   };
 }

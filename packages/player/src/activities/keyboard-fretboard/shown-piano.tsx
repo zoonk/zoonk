@@ -48,8 +48,7 @@ export function ShownPiano({
 
   function listen() {
     piano.stop();
-    void piano.play(sound);
-    heard.start();
+    heard.start(piano.play(sound));
   }
 
   const isBefore = preview && !heard.isPlaying && !heard.isDone && !words?.isDone;

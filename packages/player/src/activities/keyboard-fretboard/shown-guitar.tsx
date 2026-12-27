@@ -83,8 +83,7 @@ export function ShownGuitar({
 
   function listen() {
     guitar.stop();
-    void guitar.play(sound);
-    heard.start();
+    heard.start(guitar.play(sound));
   }
 
   const name = nameOf(pitches);

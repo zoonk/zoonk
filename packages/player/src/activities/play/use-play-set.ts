@@ -4,6 +4,7 @@ import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contr
 import { safeAsync } from "@zoonk/utils/error";
 import { wait } from "@zoonk/utils/wait";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { SOUND_WAIT_MS } from "../_utils/activity-audio";
 import { type InstrumentEar, openInstrumentEar } from "./instrument-ear";
 import { keepListened } from "./microphone-note";
 import { createPlaySession } from "./play-session";
@@ -11,8 +12,6 @@ import { type PlayWork, newPlayWork } from "./play-work";
 import { keepTuned, needsTuning } from "./tuned-on-device";
 import { useInstrumentSound } from "./use-instrument-sound";
 import { isRunningStage, useRunningSet } from "./use-running-set";
-
-const SOUND_WAIT_MS = 4000;
 
 /** One set on this device: its microphone, its speaker, and letting both go. */
 export function usePlaySet({
