@@ -1,0 +1,309 @@
+import "server-only";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { DiagramFlawError } from "./diagram-shapes";
+import { type MapFrame } from "./map-frame";
+import {
+  type MapRoom,
+  TEXT_ROOM,
+  boxAround,
+  boxesAlong,
+  findRoomBeside,
+  findRoomInside,
+  findRoomOver,
+  isClear,
+  isInside,
+} from "./map-room";
+import { type LabelSize, shapeLabel } from "./map-text";
+import { type Box, type PlacedLabel, moveLabel } from "./picture-labels";
+
+type MapLabel = LessonMap["labels"][number];
+type Place = MapLabel["place"];
+type Point = { x: number; y: number };
+type Size = { height: number; width: number };
+
+/** Where names may go: `areas` by their codes, `covered` for the colored places a label shouldn't hide. */
+export type MapRooms = {
+  areas: ReadonlyMap<string, { middle: Point | null; room: MapRoom }>;
+  covered: MapRoom;
+  land: MapRoom;
+  sea: MapRoom;
+};
+
+/** `lines` run from a name to its place: names keep off them, and they never cross each other. */
+type Placing = { blocked: readonly Box[]; lines: readonly Box[]; placed: readonly PlacedLabel[] };
+
+type Shapes = { pills: PlacedLabel[]; plain: PlacedLabel[] };
+
+/** Several places under one name share one room. */
+export function roomKey(codes: readonly string[]): string {
+  return codes.join(" ");
+}
+
+export const MARK_RADIUS = 13;
+
+const MARK_GAP = 14;
+
+/** More names than this share the map in the small size. */
+const FEW_LABELS = 6;
+
+/** How far a sea's or an island's name may slide from the spot it was given. */
+const SURFACE_REACH = 220;
+
+/** A spot inside a place, for its name's line to end on. */
+const POINTER_END = {
+  margins: [...TEXT_ROOM.plenty, ...TEXT_ROOM.little, 0],
+  size: { height: 8, width: 8 },
+} as const;
+
+/** Place names go where there's least choice first: a city's stays beside it, a sea's can slide. */
+const ORDER: readonly Place["kind"][] = ["inside", "point", "area", "surface"];
+
+/** The first shape of the label that fits, moved to the spot found for it. */
+function firstFit({
+  find,
+  shapes,
+}: {
+  find: (size: Size) => Point | null;
+  shapes: readonly PlacedLabel[];
+}): PlacedLabel | null {
+  const fits = shapes.values().flatMap((label) => {
+    const at = find(label.box);
+    return at ? [moveLabel({ at, label })] : [];
+  });
+
+  return fits.next().value ?? null;
+}
+
+/** Every shape of the text is tried with plenty of room before any is squeezed in. */
+function firstRoomy({
+  find,
+  shapes,
+}: {
+  find: (input: { margins: readonly number[]; size: Size }) => Point | null;
+  shapes: readonly PlacedLabel[];
+}): PlacedLabel | null {
+  return (
+    firstFit({ find: (size) => find({ margins: TEXT_ROOM.plenty, size }), shapes }) ??
+    firstFit({ find: (size) => find({ margins: TEXT_ROOM.little, size }), shapes })
+  );
+}
+
+type PlaceOne = { frame: MapFrame; placing: Placing; rooms: MapRooms; shapes: Shapes };
+
+function placeWithLine({
+  frame,
+  placing: { blocked, lines },
+  rooms,
+  shapes,
+  to,
+}: PlaceOne & { to: Point }): PlacedLabel | null {
+  const label = firstFit({
+    find: (size) =>
+      findRoomBeside({ blocked, covered: rooms.covered, lines, size, to, within: frame.box }),
+    shapes: shapes.pills,
+  });
+
+  return label && { ...label, pointTo: to };
+}
+
+/** The roomiest spot well inside a place, clear of what's there already when it can be. */
+export function findSpotInside({
+  blocked,
+  codes,
+  frame,
+  rooms,
+}: {
+  blocked: readonly Box[];
+  codes: readonly string[];
+  frame: MapFrame;
+  rooms: MapRooms;
+}): Point | null {
+  const area = rooms.areas.get(roomKey(codes));
+
+  if (!area?.middle) {
+    return null;
+  }
+
+  const search = { ...POINTER_END, near: area.middle, room: area.room, within: frame.box };
+
+  return (
+    findRoomInside({ ...search, blocked }) ??
+    findRoomInside({ ...search, blocked: [] }) ??
+    area.middle
+  );
+}
+
+/** Written inside the place, or beside it with a line when it's too small. */
+function placeAreaName({
+  codes,
+  ...input
+}: PlaceOne & { codes: readonly string[] }): PlacedLabel | null {
+  const { frame, placing, rooms, shapes } = input;
+  const area = rooms.areas.get(roomKey(codes));
+
+  if (!area?.middle) {
+    return null;
+  }
+
+  const search = { near: area.middle, room: area.room, within: frame.box };
+
+  const inside = firstRoomy({
+    find: (text) => findRoomInside({ ...search, ...text, blocked: placing.blocked }),
+    shapes: shapes.plain,
+  });
+
+  const over = firstFit({
+    find: (size) =>
+      findRoomOver({ ...search, blocked: placing.blocked, covered: rooms.covered, size }),
+    shapes: shapes.pills,
+  });
+
+  if (inside ?? over) {
+    return inside ?? over;
+  }
+
+  const to = findSpotInside({ blocked: placing.blocked, codes, frame, rooms });
+  return to && placeWithLine({ ...input, to });
+}
+
+/** The spots right beside a point, the easiest to read first. */
+function spotsAround({ at, size }: { at: Point; size: Size }): Point[] {
+  const across = MARK_RADIUS + MARK_GAP + size.width / 2;
+  const down = MARK_RADIUS + MARK_GAP + size.height / 2;
+
+  return [
+    { x: at.x + across, y: at.y },
+    { x: at.x - across, y: at.y },
+    { x: at.x, y: at.y - down },
+    { x: at.x, y: at.y + down },
+    { x: at.x + across, y: at.y - down },
+    { x: at.x - across, y: at.y - down },
+    { x: at.x + across, y: at.y + down },
+    { x: at.x - across, y: at.y + down },
+  ];
+}
+
+function placePointName({ at, ...input }: PlaceOne & { at: Point }): PlacedLabel | null {
+  const { frame, placing, shapes } = input;
+  const taken = [...placing.blocked, ...placing.lines];
+
+  const beside = firstFit({
+    find: (size) =>
+      spotsAround({ at, size }).find((spot) => {
+        const box = boxAround({ at: spot, size });
+        return isInside({ box, within: frame.box }) && isClear({ blocked: taken, box });
+      }) ?? null,
+    shapes: shapes.pills,
+  });
+
+  return beside ?? placeWithLine({ ...input, to: at });
+}
+
+function placeInsideName({
+  codes,
+  ...input
+}: PlaceOne & { codes: readonly string[] }): PlacedLabel | null {
+  const { frame, rooms } = input;
+  const at = findSpotInside({ blocked: [], codes, frame, rooms });
+  return at && placePointName({ ...input, at });
+}
+
+/** Written across the sea or the land it names, or with a line when there's no room on it. */
+function placeSurfaceName({ at, ...input }: PlaceOne & { at: Point }): PlacedLabel | null {
+  const { frame, placing, rooms, shapes } = input;
+  const isSea = rooms.sea(boxAround({ at, size: POINTER_END.size })) > 0;
+
+  const across = firstRoomy({
+    find: (text) =>
+      findRoomInside({
+        ...text,
+        blocked: placing.blocked,
+        near: at,
+        reach: SURFACE_REACH,
+        room: isSea ? rooms.sea : rooms.land,
+        share: 1,
+        within: frame.box,
+      }),
+    shapes: shapes.plain,
+  });
+
+  return across ?? placeWithLine({ ...input, to: at });
+}
+
+function placeName({ place, ...input }: PlaceOne & { place: Place }): PlacedLabel | null {
+  if (place.kind === "area") {
+    return placeAreaName({ ...input, codes: place.codes });
+  }
+
+  if (place.kind === "inside") {
+    return placeInsideName({ ...input, codes: place.codes });
+  }
+
+  if (place.kind !== "point" && place.kind !== "surface") {
+    return null;
+  }
+
+  const at = input.frame.place(place);
+
+  if (!at) {
+    return null;
+  }
+
+  return place.kind === "point"
+    ? placePointName({ ...input, at })
+    : placeSurfaceName({ ...input, at });
+}
+
+/** Finds room for each name on one map, or says which has none. */
+export async function placeMapLabels({
+  blocked,
+  canvas,
+  frame,
+  isInset,
+  labels,
+  rooms,
+}: {
+  blocked: readonly Box[];
+  canvas: Size;
+  frame: MapFrame;
+  isInset: boolean;
+  labels: readonly MapLabel[];
+  rooms: MapRooms;
+}): Promise<readonly PlacedLabel[]> {
+  const sizes: LabelSize[] =
+    isInset || labels.length > FEW_LABELS ? ["small"] : ["medium", "small"];
+
+  const shaped = await Promise.all(
+    ORDER.flatMap((kind) => labels.filter(({ place }) => place.kind === kind)).map(
+      async ({ place, text }) => {
+        const [pills, plain] = await Promise.all([
+          shapeLabel({ canvas, sizes, style: "pill", text }),
+          shapeLabel({ canvas, sizes, style: "plain", text }),
+        ]);
+
+        return { place, shapes: { pills, plain }, text };
+      },
+    ),
+  );
+
+  return shaped.reduce<Placing>(
+    (placing, { place, shapes, text }) => {
+      const label = placeName({ frame, place, placing, rooms, shapes });
+
+      if (!label) {
+        throw new DiagramFlawError(
+          `there's no room for "${text}": give it a place inside the view, or a view with more space around it`,
+        );
+      }
+
+      const line = label.pointTo ? boxesAlong({ from: label, to: label.pointTo }) : [];
+
+      return {
+        blocked: [...placing.blocked, label.box],
+        lines: [...placing.lines, ...line],
+        placed: [...placing.placed, label],
+      };
+    },
+    { blocked, lines: [], placed: [] },
+  ).placed;
+}

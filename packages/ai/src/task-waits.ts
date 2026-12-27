@@ -91,6 +91,7 @@ export const TASK_WAITS = {
   "lesson-icon": "soon",
   "lesson-image": "soon",
   "lesson-laws": "soon",
+  "lesson-map": "soon",
   "lesson-marks": "learner",
   /** The whole picture pipeline, planned, drawn, checked and redrawn as production does; each call keeps its own task's tier. */
   "lesson-picture": "soon",

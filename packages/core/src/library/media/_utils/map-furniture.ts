@@ -1,0 +1,250 @@
+import "server-only";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { MARK_RADIUS } from "./map-labels";
+import { type MapRoom, boxAround, isClear } from "./map-room";
+import { type Box, type PlacedLabel, moveLabel, placeLabel } from "./picture-labels";
+
+type MapLabel = LessonMap["labels"][number];
+type EdgePlace = Extract<MapLabel["place"], { kind: "edge" }>;
+type LegendPlace = Extract<MapLabel["place"], { kind: "legend" }>;
+type Point = { x: number; y: number };
+type Size = { height: number; width: number };
+type Corner = NonNullable<NonNullable<LessonMap["inset"]>["corner"]>;
+type Mark = "dot" | "ring";
+
+const INK = "#334155";
+export const LINE_WIDTH = 7;
+export const BORDER = { color: "#7c8798", width: 3 } as const;
+
+const DASHES = "18 14";
+const MARGIN = 28;
+const CORNERS: readonly Corner[] = ["bottomLeft", "bottomRight", "topLeft", "topRight"];
+
+const LEGEND = { gap: 20, padding: 28, row: 66, sample: 60, swatch: 42 } as const;
+const PANEL_BORDER = "#e2e8f0";
+
+const COMPASS = { arrow: 26, gap: 12 } as const;
+
+export function cornerBox({
+  canvas,
+  corner,
+  size,
+}: {
+  canvas: Size;
+  corner: Corner;
+  size: Size;
+}): Box {
+  return {
+    ...size,
+    x: corner.endsWith("Left") ? MARGIN : canvas.width - size.width - MARGIN,
+    y: corner.startsWith("top") ? MARGIN : canvas.height - size.height - MARGIN,
+  };
+}
+
+export function drawMark({ at, mark }: { at: Point; mark: Mark }): string {
+  const spot = `cx="${String(at.x)}" cy="${String(at.y)}"`;
+
+  return mark === "dot"
+    ? `<circle ${spot} r="${String(MARK_RADIUS)}" fill="${INK}" stroke="#ffffff" stroke-width="4"/>`
+    : `<circle ${spot} r="${String(MARK_RADIUS)}" fill="#ffffff" stroke="${INK}" stroke-width="7"/>`;
+}
+
+export function lineStyle({ dashed }: { dashed: boolean }): string {
+  return `fill="none" stroke="${INK}" stroke-width="${String(LINE_WIDTH)}" stroke-linecap="round" stroke-linejoin="round"${dashed ? ` stroke-dasharray="${DASHES}"` : ""}`;
+}
+
+/** A triangle with its tip at `tip`, pointing the way `from` leads to it. */
+export function drawArrowhead({ from, size, tip }: { from: Point; size: number; tip: Point }) {
+  const angle = Math.atan2(tip.y - from.y, tip.x - from.x);
+
+  const corner = (side: number) => ({
+    x: tip.x - size * Math.cos(angle) + (side * size * Math.sin(angle)) / 2,
+    y: tip.y - size * Math.sin(angle) - (side * size * Math.cos(angle)) / 2,
+  });
+
+  const points = [tip, corner(1), corner(-1)].map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`);
+  return `<polygon points="${points.join(" ")}" fill="${INK}"/>`;
+}
+
+function measureLabel({
+  align,
+  canvas,
+  style,
+  text,
+}: Pick<PlacedLabel, "align" | "style" | "text"> & { canvas: Size }): Promise<PlacedLabel> {
+  return placeLabel({
+    canvas,
+    label: {
+      align,
+      color: "dark",
+      pointTo: null,
+      size: "small",
+      style,
+      text,
+      weight: "bold",
+      x: align === "left" ? 0 : canvas.width / 2,
+      y: canvas.height / 2,
+    },
+  });
+}
+
+function drawSample({
+  at,
+  fill,
+  sample,
+}: {
+  at: Point;
+  fill: string;
+  sample: LegendPlace["sample"];
+}): string {
+  if (sample === "dot" || sample === "ring") {
+    return drawMark({ at, mark: sample });
+  }
+
+  const { height, width, x, y } = boxAround({
+    at,
+    size: { height: LEGEND.swatch, width: LEGEND.sample },
+  });
+
+  if (sample === "area") {
+    return `<rect x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}" rx="8" fill="${fill}" stroke="${BORDER.color}" stroke-width="2"/>`;
+  }
+
+  const style =
+    sample === "border"
+      ? `stroke="${BORDER.color}" stroke-width="${String(BORDER.width * 2)}" stroke-linecap="round"`
+      : lineStyle({ dashed: sample === "dashedLine" });
+
+  return `<line x1="${String(x)}" y1="${String(at.y)}" x2="${String(x + width)}" y2="${String(at.y)}" ${style}/>`;
+}
+
+export type Furniture = { box: Box; labels: PlacedLabel[]; shapes: string };
+
+/** The panel saying what colors and marks stand for, in the corner that hides the least. */
+export async function placeLegend({
+  blocked,
+  canvas,
+  covered,
+  entries,
+  fillOf,
+}: {
+  blocked: readonly Box[];
+  canvas: Size;
+  covered: MapRoom;
+  entries: readonly { place: LegendPlace; text: string }[];
+  fillOf: (color: LegendPlace["color"]) => string;
+}): Promise<Furniture> {
+  const texts = await Promise.all(
+    entries.map(({ text }) => measureLabel({ align: "left", canvas, style: "plain", text })),
+  );
+
+  const textWidth = Math.max(...texts.map((label) => label.box.width));
+
+  const size = {
+    height: entries.length * LEGEND.row + LEGEND.padding * 2 - LEGEND.gap,
+    width: LEGEND.padding * 2 + LEGEND.sample + LEGEND.gap + textWidth,
+  };
+
+  const corners = CORNERS.map((corner) => cornerBox({ canvas, corner, size })).toSorted(
+    (a, b) => covered(a) - covered(b),
+  );
+
+  const { x, y } =
+    corners.find((box) => isClear({ blocked, box })) ??
+    cornerBox({ canvas, corner: "bottomLeft", size });
+
+  const rowAt = (index: number) =>
+    y + LEGEND.padding + (LEGEND.row - LEGEND.gap) / 2 + index * LEGEND.row;
+
+  const samples = entries.map(({ place }, index) =>
+    drawSample({
+      at: { x: x + LEGEND.padding + LEGEND.sample / 2, y: rowAt(index) },
+      fill: fillOf(place.color),
+      sample: place.sample,
+    }),
+  );
+
+  return {
+    box: { ...size, x, y },
+    labels: texts.map((label, index) =>
+      moveLabel({
+        at: {
+          x: x + LEGEND.padding + LEGEND.sample + LEGEND.gap + label.box.width / 2,
+          y: rowAt(index),
+        },
+        label,
+      }),
+    ),
+    shapes: `<rect x="${String(x)}" y="${String(y)}" width="${String(size.width)}" height="${String(size.height)}" rx="28" fill="#ffffff" stroke="${PANEL_BORDER}" stroke-width="3"/>${samples.join("")}`,
+  };
+}
+
+/** Where along its edge a direction may stand: a step apart, off the corners. */
+const EDGE = { from: 0.2, step: 0.1, steps: 7 } as const;
+
+const OUTWARD: Record<EdgePlace["side"], Point> = {
+  bottom: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+  top: { x: 0, y: -1 },
+};
+
+/** A direction at the edge it lies toward, with an arrow that points there. */
+export async function placeDirection({
+  blocked,
+  canvas,
+  covered,
+  side,
+  text,
+}: {
+  blocked: readonly Box[];
+  canvas: Size;
+  covered: MapRoom;
+  side: EdgePlace["side"];
+  text: string;
+}): Promise<Furniture> {
+  const label = await measureLabel({ align: "center", canvas, style: "pill", text });
+  const out = OUTWARD[side];
+  const isAcross = out.x === 0;
+  const half = { x: label.box.width / 2, y: label.box.height / 2 };
+
+  const shares = Array.from(
+    { length: EDGE.steps },
+    (_, index) => EDGE.from + index * EDGE.step,
+  ).toSorted((a, b) => Math.abs(a - 1 / 2) - Math.abs(b - 1 / 2));
+
+  const inset = MARGIN + COMPASS.arrow + COMPASS.gap;
+
+  const spots = shares.map((share) => ({
+    x: isAcross
+      ? canvas.width * share
+      : canvas.width / 2 + out.x * (canvas.width / 2 - inset - half.x),
+    y: isAcross
+      ? canvas.height / 2 + out.y * (canvas.height / 2 - inset - half.y)
+      : canvas.height * share,
+  }));
+
+  const clear = spots
+    .filter((at) => isClear({ blocked, box: boxAround({ at, size: label.box }) }))
+    .toSorted(
+      (a, b) =>
+        covered(boxAround({ at: a, size: label.box })) -
+        covered(boxAround({ at: b, size: label.box })),
+    );
+
+  const at = clear[0] ?? spots[0] ?? { x: canvas.width / 2, y: canvas.height / 2 };
+
+  const base = {
+    x: at.x + out.x * (half.x + COMPASS.gap),
+    y: at.y + out.y * (half.y + COMPASS.gap),
+  };
+
+  const tip = { x: base.x + out.x * COMPASS.arrow, y: base.y + out.y * COMPASS.arrow };
+  const placed = moveLabel({ at, label });
+
+  return {
+    box: placed.box,
+    labels: [placed],
+    shapes: drawArrowhead({ from: base, size: COMPASS.arrow, tip }),
+  };
+}
