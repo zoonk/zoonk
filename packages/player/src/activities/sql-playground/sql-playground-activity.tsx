@@ -17,7 +17,7 @@ import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityCodeEditor } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
-import { RunFailure, RunText } from "../_sandbox/run-failure";
+import { RunFailure } from "../_sandbox/run-failure";
 import { type QueryRun, runQuery } from "../_sandbox/run-query";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
 import {
@@ -35,6 +35,7 @@ import { ShownQuery } from "./shown-query";
 import { ExpectedSqlResult, SqlResult } from "./sql-result";
 import { sqlSnippets } from "./sql-snippets";
 import { SqlTables } from "./sql-table";
+import { useQueryError } from "./use-query-error";
 
 const querySchema = z.string();
 
@@ -53,9 +54,10 @@ function stateFromAnswer(answer: SqlPlaygroundProps["answer"]): QueryState {
 /** Why a query gave no table, in the engine's own words where they say more than ours. */
 function useFailureText(run: QueryState): React.ReactNode {
   const t = useExtracted();
+  const queryError = useQueryError();
 
   if (run?.status === "error") {
-    return <RunText>{run.message}</RunText>;
+    return queryError(run.message);
   }
 
   if (run?.status === "tooManyRows") {

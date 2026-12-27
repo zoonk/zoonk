@@ -47,6 +47,9 @@ public enum RichTextTypography {
     return groupingLongNumbers(text, locale: locale)
       .replacing(digitGroups) { $0.output.replacing(" ", with: "\u{00A0}") }
       .replacing(numberThenWord) { "\($0.output.1)\u{00A0}" }
+      .replacing(baseThenNumber) { "\($0.output.1)\u{00A0}" }
+      .replacing(numberThenEquals) { "\($0.output.1)\u{00A0}" }
+      .replacing(equalsThenNumber) { "\($0.output.1)\u{00A0}" }
       .replacing(currencyThenNumber) { match in
         let sign = String(match.output.1)
         return sign + (ActivityNumberFormat.moneySignGap(sign, locale: locale) ?? "\u{00A0}")
@@ -85,6 +88,11 @@ public enum RichTextTypography {
 
   nonisolated(unsafe) private static let digitGroups = /\b[1-9][0-9]{0,2}(?: [0-9]{3})+\b/
   nonisolated(unsafe) private static let numberThenWord = /([0-9])[ \t]+(?=[\p{L}%°])/
+
+  // "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle.
+  nonisolated(unsafe) private static let baseThenNumber = /([₀-₉])[ \t]+(?=[0-9(−\-])/
+  nonisolated(unsafe) private static let numberThenEquals = /([0-9])[ \t]+(?=[=≈])/
+  nonisolated(unsafe) private static let equalsThenNumber = /([=≈])[ \t]+(?=[−\-]?[0-9])/
   nonisolated(unsafe) private static let startsWithWord = /^[\p{L}%°]/
 
   nonisolated(unsafe) private static let currencyThenNumber = /(\p{Lu}{0,2}\p{Sc}) (?=[0-9])/

@@ -1794,6 +1794,21 @@ msgctxt "lRus1S"
 msgid "Table {name}"
 msgstr "Tabella {name}"
 
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "xiuG9-"
+msgid "No table after FROM has a column called {name}."
+msgstr "Nessuna tabella dopo FROM ha una colonna chiamata {name}."
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "YWey42"
+msgid "There’s no table called {name}."
+msgstr "Non esiste una tabella chiamata {name}."
+
+#: src/activities/sql-playground/use-query-error.tsx
+msgctxt "3r4RHs"
+msgid "The query stops making sense at {word}."
+msgstr "La query non ha più senso a partire da {word}."
+
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
