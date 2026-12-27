@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
@@ -10,7 +11,6 @@ import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type AuthLoginError } from "@zoonk/utils/origin";
-import { PDF_RENDER_FILES } from "@zoonk/utils/pdf-render-files";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withWorkflow } from "workflow/next";
@@ -174,7 +174,7 @@ const nextConfig: NextConfig = {
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [
-      ...PDF_RENDER_FILES,
+      ...DOCUMENT_READER_FILES,
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
@@ -196,7 +196,7 @@ const nextConfig: NextConfig = {
     ],
     fallback: [],
   }),
-  serverExternalPackages: ["pdfjs-dist"],
+  serverExternalPackages: DOCUMENT_READERS,
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),

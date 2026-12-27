@@ -21,28 +21,24 @@ export async function CoursePlace({
   tone,
 }: {
   params: { brandSlug: string; courseSlug: string };
-  route: Pick<LibraryChapterRoute, "chapter" | "course" | "number" | "outline" | "total">;
+  route: Pick<LibraryChapterRoute, "chapter" | "chapters" | "course" | "number" | "total">;
   tone: CourseTone;
 }) {
-  const { chapter, course, number, outline, total } = route;
+  const { chapter, chapters, course, number, total } = route;
 
   if (total < 2) {
     return null;
   }
 
-  const chapters = outline.levels.flatMap((band) =>
-    band.chapters.map((item) => ({ item, level: band.level })),
-  );
-
   const [t, tMarketing, levelLabels, { chapterAreas }] = await Promise.all([
     getExtracted(),
     getExtracted("marketing"),
-    getLevelLabels({ audience: outline.audience }),
+    getLevelLabels({ audience: course.audience }),
     getCoursePathExample(course),
   ]);
 
-  const level = chapters.find(({ item }) => item.id === chapter.id)?.level;
-  const start = Math.max(0, Math.min(number - 1, chapters.length - SHOWN));
+  const level = chapters.find((item) => item.id === chapter.id)?.band;
+  const start = Math.max(0, Math.min(number - 1, total - SHOWN));
   const shown = chapters.slice(start, start + SHOWN);
 
   return (
@@ -69,11 +65,11 @@ export async function CoursePlace({
 
         <div>
           <ol className="st-outline" start={start + 1}>
-            {shown.map(({ item }, index) => {
+            {shown.map((item, index) => {
               const here = item.id === chapter.id;
 
               const lessons = t("{count, plural, one {# lesson} other {# lessons}}", {
-                count: item.lessons.length,
+                count: item.lessonCount,
               });
 
               return (

@@ -41,6 +41,7 @@ async function explainGoal(question: string) {
   const goal = await goalFixture({
     details: { question },
     kind: "explain",
+    planRevealedAt: null,
     prompt: question,
     userId: user.id,
   });
@@ -577,6 +578,11 @@ describe(explainQuestionWorkflow, () => {
     );
 
     expect(generateQuickExplanation).toHaveBeenCalledTimes(2);
+
+    await expect(db.query.plans.findFirst({ where: { goalId: goal.id } })).resolves.toMatchObject({
+      buildFailedAt: expect.any(Date),
+      generatedAt: null,
+    });
 
     await expect(
       db.$count(tables.planItems, matching.planItems({ plan: { goalId: goal.id } })),

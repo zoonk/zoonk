@@ -64,7 +64,7 @@ export async function linkExactMap({
 /**
  * A map of the learner's own material is theirs alone: no lookup, its drawing is claimed now. The
  * same material and words make one map per learner, so sending them again opens it, and a failed
- * one is drawn again under the claim it already paid.
+ * one is drawn again without using another map.
  */
 async function createMaterialMap({
   id,

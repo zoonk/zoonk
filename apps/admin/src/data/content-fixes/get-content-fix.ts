@@ -139,7 +139,7 @@ async function loadStructureNames(changes: readonly StoredChange[]): Promise<Map
 
 /** What each changed row is, in the reviewer's terms. A row deleted since has no label. */
 async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<string, string>> {
-  const [steps, explanations, vocabulary] = await Promise.all([
+  const [steps, explanations, icons, vocabulary] = await Promise.all([
     db.query.steps.findMany({
       columns: { id: true, kind: true, position: true },
       where: { id: { in: idsOf(changes, "Step") } },
@@ -148,6 +148,10 @@ async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<stri
       columns: { id: true },
       where: { id: { in: idsOf(changes, "AnswerExplanation") } },
       with: { step: { columns: { kind: true, position: true } } },
+    }),
+    db.query.lessonIcons.findMany({
+      columns: { id: true, name: true },
+      where: { id: { in: idsOf(changes, "LessonIcon") } },
     }),
     loadVocabularyLabels(changes),
   ]);
@@ -167,6 +171,7 @@ async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<stri
         ? `Answer explanation · ${screenLabel(explanation.step)}`
         : "Answer explanation · practice question",
     ]),
+    ...icons.map((icon): [string, string] => [icon.id, `Icon “${icon.name}”`]),
     ...vocabulary,
   ]);
 }
@@ -188,15 +193,29 @@ async function loadPictures(changes: readonly StoredChange[]) {
     ),
   ];
 
-  const assets =
+  const renamedIcons = changes.flatMap((change) =>
+    change.model === "LessonIcon" && change.op === "set" ? [change.id] : [],
+  );
+
+  const [assets, icons] = await Promise.all([
     ids.length > 0
-      ? await db.query.mediaAssets.findMany({
+      ? db.query.mediaAssets.findMany({
           columns: { alt: true, id: true, url: true },
           where: { id: { in: [...ids] } },
         })
-      : [];
+      : [],
+    renamedIcons.length > 0
+      ? db.query.lessonIcons.findMany({
+          columns: { id: true, url: true },
+          where: { id: { in: renamedIcons } },
+        })
+      : [],
+  ]);
 
-  return new Map(assets.map((asset) => [asset.id, asset]));
+  return new Map([
+    ...assets.map((asset) => [asset.id, asset] as const),
+    ...icons.flatMap(({ id, url }) => (url ? [[id, { alt: null, id, url }] as const] : [])),
+  ]);
 }
 
 const fixInclude = {

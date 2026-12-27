@@ -27,8 +27,9 @@ const PARALLEL_TOOL = "searchWeb";
 
 /**
  * The model may ask for more results than the tool's settings, so the buddy reads at most these.
+ * With 5, a law's text crowded out the court ruling that changed it; 10 cost the same.
  */
-const SEARCH_RESULTS = 5;
+const SEARCH_RESULTS = 10;
 const SEARCH_CHARACTERS_PER_RESULT = 1500;
 
 /** Past this, the buddy answers without the search. */
@@ -76,7 +77,7 @@ export type GoalTutorSearchResult =
   | { status: "nothingToSearch" | "unavailable" };
 
 const SEARCH_DESCRIPTION =
-  "Searches the web for current sources on a fact that changes: the law and court rulings on it, official or exam rules, figures. Search once per message, with up to three keyword queries (such as one for the provision and one for court rulings on it). Only the subject's terms reach the search: the law's, courts' and exam rules' words, the names of the exam, course and screen they study, and references (a law's number and year, an article, a ruling, this year). Names, places, employers and other numbers are dropped.";
+  "Searches the web for current sources on a fact that changes: the law and court rulings on it, official or exam rules, figures. Search once per message, with up to three keyword queries (such as one for the provision and one for court rulings on it). Name the subject the way an official source does, with the country whose rules apply. Anything personal is dropped: names, employers, where they live or work, their own numbers.";
 
 function toSearchResult(steps: readonly StepResult<typeof parallelTools>[]): GoalTutorSearchResult {
   const searched = steps.flatMap((step) => step.staticToolCalls.map((call) => call.input));
@@ -88,14 +89,14 @@ function toSearchResult(steps: readonly StepResult<typeof parallelTools>[]): Goa
     }),
   );
 
-  if (found.length === 0) {
-    return { status: "unavailable" };
-  }
-
   const results = uniqueBy(
     found.flat().map((source) => toSearchSource(source)),
     ({ url }) => url,
   );
+
+  if (results.length === 0) {
+    return { status: "unavailable" };
+  }
 
   return { results: results.slice(0, SEARCH_RESULTS), searched, status: "found" };
 }
@@ -158,17 +159,17 @@ export function createSearchWebTool({
 }: GoalTutorSearchSources & { analytics?: AiGenerationContext }) {
   let search: Promise<GoalTutorSearchResult> | null = null;
 
-  function runSearch({
+  async function runSearch({
     abortSignal,
     queries,
   }: {
     abortSignal?: AbortSignal;
     queries: readonly string[];
   }): Promise<GoalTutorSearchResult> {
-    const built = buildSearchQueries({ ...sources, queries });
+    const built = await buildSearchQueries({ ...sources, analytics, queries });
 
     return built.length === 0
-      ? Promise.resolve({ status: "nothingToSearch" })
+      ? { status: "nothingToSearch" }
       : searchWeb({ abortSignal, analytics, queries: built });
   }
 
@@ -182,7 +183,7 @@ export function createSearchWebTool({
       queries: z
         .array(z.string())
         .describe(
-          "One to three short keyword queries, each naming the subject's terms: the law and article, the court and ruling, the rule or topic, in the words of the learner's message",
+          "One to three short keyword queries, each naming the subject's terms: the law and article, the court and ruling, the rule or topic",
         ),
     }),
   });

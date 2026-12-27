@@ -63,6 +63,7 @@ import { goalConnectionsTask } from "./goal-connections/task";
 import { goalOpeningTask } from "./goal-opening/task";
 import { goalSpecificityTask } from "./goal-specificity/task";
 import { goalTutorNewGoalTask } from "./goal-tutor-new-goal/task";
+import { goalTutorSearchWordsTask } from "./goal-tutor-search-words/task";
 import { goalTutorSearchTask } from "./goal-tutor-search/task";
 import { goalTutorTask } from "./goal-tutor/task";
 import { gradeEssayTask } from "./grade-essay/task";
@@ -85,6 +86,7 @@ import { lessonActivitiesTask } from "./lesson-activities/task";
 import { lessonActivityPlanTask } from "./lesson-activity-plan/task";
 import { lessonDiagramTask } from "./lesson-diagram/task";
 import { lessonFixTask } from "./lesson-fix/task";
+import { lessonIconTask } from "./lesson-icon/task";
 import { lessonImageTask } from "./lesson-image/task";
 import { lessonLawsTask } from "./lesson-laws/task";
 import { lessonMarksTask } from "./lesson-marks/task";
@@ -307,6 +309,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       imageChoiceTask,
       lessonPictureTask,
       iconMatchTask,
+      lessonIconTask,
       mindMapRequestTask,
       mindMapStructureTask,
       mindMapTopicTask,
@@ -348,6 +351,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       questionGeneralityTask,
       goalTutorTask,
       goalTutorSearchTask,
+      goalTutorSearchWordsTask,
       goalTutorNewGoalTask,
     ],
   },

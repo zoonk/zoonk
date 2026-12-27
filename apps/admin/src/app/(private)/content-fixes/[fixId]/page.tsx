@@ -95,25 +95,27 @@ function Where({ fix }: { fix: ContentFixDetail }) {
 
   return (
     <>
-      <AdminSection title="Where">
-        <DetailFields>
-          {content === null ? null : (
-            <DetailField label="Content">
-              <ContentPlace href={adminHref} place={content} />
+      {content === null && !language && !mainUrl ? null : (
+        <AdminSection title="Where">
+          <DetailFields>
+            {content === null ? null : (
+              <DetailField label="Content">
+                <ContentPlace href={adminHref} place={content} />
+              </DetailField>
+            )}
+            <DetailField label="Language">
+              {language ? languagePairName(fix.location) : null}
             </DetailField>
-          )}
-          <DetailField label="Language">
-            {language ? languagePairName(fix.location) : null}
-          </DetailField>
-          {mainUrl ? (
-            <DetailField label="In Zoonk">
-              <a className={LINK_CLASS} href={mainUrl} rel="noreferrer" target="_blank">
-                See it as learners do
-              </a>
-            </DetailField>
-          ) : null}
-        </DetailFields>
-      </AdminSection>
+            {mainUrl ? (
+              <DetailField label="In Zoonk">
+                <a className={LINK_CLASS} href={mainUrl} rel="noreferrer" target="_blank">
+                  See it as learners do
+                </a>
+              </DetailField>
+            ) : null}
+          </DetailFields>
+        </AdminSection>
+      )}
 
       <ContentFixTechnicalDetails>
         <DetailField label="Fix id">{fix.id}</DetailField>

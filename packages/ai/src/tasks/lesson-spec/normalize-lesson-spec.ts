@@ -58,7 +58,7 @@ function toPlannedCurriculum({
       taughtOn: toIndexes(taughtOn),
     })),
     things: things.flatMap(({ look, name }) => {
-      const need = toIconNeed({ description: look, name: look, searchWords: look.split(" ") });
+      const need = toIconNeed({ name: look, searchWords: look.split(" ") });
       return need ? [{ look: need.name, name: toPlainLine(name) }] : [];
     }),
   };

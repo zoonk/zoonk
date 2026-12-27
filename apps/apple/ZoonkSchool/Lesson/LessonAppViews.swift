@@ -44,7 +44,7 @@ struct LessonAppViews {
       title: store.lesson?.title ?? "", completion: completion, finish: finish, close: close)
   }
 
-  func closesStory(_ summary: LessonCompletionSummary?) -> Bool { false }
+  func leave(_ dismiss: DismissAction) { dismiss() }
 }
 
 extension View {

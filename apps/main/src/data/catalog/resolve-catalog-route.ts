@@ -1,17 +1,17 @@
 import "server-only";
 import { type CourseWithDetails, getCourse } from "@zoonk/core/courses/get-course-by-slug";
-import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
+import { getPublicCourseChapter } from "@zoonk/core/library/courses/course-chapters";
 import {
-  findOutlineChapter,
-  findOutlineLesson,
-} from "@zoonk/core/library/routes/find-outline-route";
+  getLibraryCourse,
+  getPublicLibraryCourse,
+} from "@zoonk/core/library/courses/get-library-course";
+import { findOutlineLesson } from "@zoonk/core/library/routes/find-outline-route";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { isListedCourse } from "@zoonk/db";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 
 export type LibraryOutline = NonNullable<Awaited<ReturnType<typeof getLibraryCourse>>>;
-type OutlineChapter = LibraryOutline["levels"][number]["chapters"][number];
-type OutlineLesson = OutlineChapter["lessons"][number];
 
 type CourseParams = { brandSlug: string; courseSlug: string };
 type ChapterParams = CourseParams & { chapterSlug: string };
@@ -26,13 +26,16 @@ export type LibraryCourseRoute = {
   outline: LibraryOutline;
 };
 
-export type LibraryChapterRoute = LibraryCourseRoute & {
-  chapter: OutlineChapter;
-  number: number;
-  total: number;
-};
+type PlacedChapter = Extract<
+  Awaited<ReturnType<typeof getPublicCourseChapter>>,
+  { chapters: unknown }
+>;
 
-export type LibraryLessonRoute = LibraryChapterRoute & { lesson: OutlineLesson };
+export type LibraryChapterRoute = Omit<LibraryCourseRoute, "outline"> & PlacedChapter;
+
+export type LibraryLessonRoute = LibraryChapterRoute & {
+  lesson: PlacedChapter["chapter"]["lessons"][number];
+};
 
 type CourseRoute = { kind: "notFound" } | LibraryCourseRoute;
 type ChapterRoute = Missing | LibraryChapterRoute;
@@ -45,7 +48,11 @@ export async function resolveCourseRoute(params: CourseParams): Promise<CourseRo
     return { kind: "notFound" };
   }
 
-  const outline = await getLibraryCourse({ courseId: course.id });
+  // Only a company's academy can close after its outline was kept; Zoonk's own library never does.
+  const outline =
+    course.organization?.slug === AI_ORG_SLUG
+      ? await getPublicLibraryCourse({ courseId: course.id })
+      : await getLibraryCourse({ courseId: course.id });
 
   if (!outline) {
     return { kind: "notFound" };
@@ -60,23 +67,26 @@ function redirectToCourse(params: CourseParams): Missing {
 }
 
 export async function resolveChapterRoute(params: ChapterParams): Promise<ChapterRoute> {
-  const courseRoute = await resolveCourseRoute(params);
+  const course = await getCourse(params);
 
-  if (courseRoute.kind === "notFound") {
-    return courseRoute;
+  if (!course) {
+    return { kind: "notFound" };
   }
 
-  const found = findOutlineChapter({
+  const found = await getPublicCourseChapter({
     chapterSlug: decodeRouteParam(params.chapterSlug),
-    courseId: courseRoute.course.id,
-    levels: courseRoute.outline.levels,
+    courseId: course.id,
   });
 
   if (!found) {
+    return { kind: "notFound" };
+  }
+
+  if (!found.chapter) {
     return redirectToCourse(params);
   }
 
-  return { ...courseRoute, ...found };
+  return { ...found, course, isListed: isListedCourse(course), kind: "library" };
 }
 
 export async function resolveLessonRoute(params: LessonParams): Promise<LessonRoute> {

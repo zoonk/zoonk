@@ -77,9 +77,8 @@ struct LessonAppViews {
       finish: finish, close: close)
   }
 
-  /// Leaving a set's story leaves the session under it too.
-  func closesStory(_ summary: LessonCompletionSummary?) -> Bool {
-    summary?.block != nil && visit.leaveSession()
+  func leave(_ dismiss: DismissAction) {
+    visit.leaveTask()
   }
 }
 

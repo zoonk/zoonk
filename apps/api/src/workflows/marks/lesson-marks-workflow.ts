@@ -1,26 +1,20 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { type PickedIcon } from "@zoonk/core/library/marks/lesson-icons";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { waitForRunToken } from "../_shared/run-token";
-import { drawIcon } from "../icons/draw-icon";
-import {
-  claimLessonIconsStep,
-  linkLessonIconsStep,
-  pickLessonIconsStep,
-  tagLessonMarksStep,
-} from "./steps/lesson-marks-steps";
+import { findOrDrawIcons } from "./find-or-draw-icons";
+import { linkLessonIconsStep, tagLessonMarksStep } from "./steps/lesson-marks-steps";
 
 export type LessonMarksInput = { analytics?: ContentAnalytics; lessonId: string; wait?: CallWait };
 
 export type LessonMarksResult = { drawn: number; failed: number; icons: number };
 
-async function pickIcons({
+async function getIcons({
   lessonId,
   ...input
-}: Parameters<typeof pickLessonIconsStep>[0] & { lessonId: string }): Promise<PickedIcon[]> {
+}: Parameters<typeof findOrDrawIcons>[0] & { lessonId: string }) {
   try {
-    return await pickLessonIconsStep(input);
+    return await findOrDrawIcons(input);
   } catch (error) {
     await linkLessonIconsStep({ lessonId, picked: [] });
     throw error;
@@ -56,37 +50,18 @@ export async function lessonMarksWorkflow({
     return { drawn: 0, failed: 0, icons: 0 };
   }
 
-  const context = { ...learner, contentScope: tagged.contentScope, traceId: workflowRunId };
+  const { contentScope, readers, requests } = tagged;
 
-  const picked = await pickIcons({ analytics: context, lessonId, requests: tagged.requests, wait });
-
-  const newNames = picked.flatMap((icon) => (icon.iconId ? [] : [icon.need]));
-
-  const claims =
-    newNames.length > 0
-      ? await claimLessonIconsStep({
-          needs: newNames,
-          readers: tagged.readers,
-          runId: workflowRunId,
-        })
-      : [];
-
-  const drawn = await Promise.all(
-    claims.filter((claim) => claim.claimed).map((claim) => drawIcon({ analytics: context, claim })),
-  );
-
-  const claimedByOthers = claims.flatMap(({ claimed, iconId, need }) =>
-    claimed ? [] : [{ iconId, name: need.name }],
-  );
-
-  await linkLessonIconsStep({
+  const { drawn, failed, icons } = await getIcons({
+    analytics: { ...learner, contentScope, traceId: workflowRunId },
     lessonId,
-    picked: [...picked.filter((icon) => icon.iconId), ...claimedByOthers, ...drawn],
+    readers,
+    requests,
+    runId: workflowRunId,
+    wait,
   });
 
-  return {
-    drawn: drawn.filter((icon) => icon.iconId).length,
-    failed: drawn.filter((icon) => !icon.iconId).length,
-    icons: picked.length,
-  };
+  await linkLessonIconsStep({ lessonId, picked: icons });
+
+  return { drawn, failed, icons: icons.length };
 }

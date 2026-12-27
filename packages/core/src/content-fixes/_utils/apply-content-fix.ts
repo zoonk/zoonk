@@ -23,13 +23,9 @@ import { type FixContext } from "../handlers/fix-handler";
 import { findStoredHandler } from "../handlers/registry";
 import { oweExamGraphPlanRepair } from "./exam-graph-unit";
 import { changesLearnerLesson } from "./lesson-version-effect";
+import { findLessonsShowing, isSharedUnit } from "./lessons-showing";
 import { type FixUnit } from "./resolved-change";
-import {
-  applyVocabularyUnit,
-  findLessonsShowing,
-  findLessonsWritten,
-  isVocabularyUnit,
-} from "./vocabulary-unit";
+import { applyVocabularyUnit, findLessonsWritten, isVocabularyUnit } from "./vocabulary-unit";
 
 const UNIT_TABLES = {
   brandDocument: "brand_documents",
@@ -44,6 +40,7 @@ const UNIT_TABLES = {
   itemSet: "item_sets",
   languageSkillGraph: "language_skill_graphs",
   lesson: "library_lessons",
+  lessonIcon: "lesson_icons",
   levelTest: "language_level_tests",
   mediaAsset: "media_assets",
   mindMap: "mind_maps",
@@ -323,7 +320,7 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
     return [...new Set(await lessonCacheTags(unit.id))];
   }
 
-  if (isVocabularyUnit(unit)) {
+  if (isSharedUnit(unit)) {
     const lessonIds = await findLessonsShowing(db, unit);
     const tags = await Promise.all(lessonIds.map((id) => lessonCacheTags(id)));
     return [...new Set(tags.flat())];

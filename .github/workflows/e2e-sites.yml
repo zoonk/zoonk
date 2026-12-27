@@ -1,20 +1,14 @@
 name: E2E Tests (Sites)
 
-# Company sites' Playwright suite (`pnpm e2e:sites`), on every pull request. A shard nothing in the
-# change reaches replays its last pass from turbo's cache.
+# On pull requests e2e-main.yml calls the suites after building Sites and the API.
+# A manual run builds both here.
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
+  workflow_call:
 
 permissions:
   actions: read
   contents: read
-
-concurrency:
-  group: e2e-sites-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
@@ -35,6 +29,7 @@ env:
 # Each app builds on its own runner, into turbo's remote cache, so they don't compete for 4 cores.
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch'
     name: e2e (build ${{ matrix.app }})
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
@@ -74,6 +69,7 @@ jobs:
   suites:
     name: e2e (sites ${{ matrix.shard }})
     needs: build
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.build.result == 'success') }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     strategy:

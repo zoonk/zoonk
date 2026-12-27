@@ -17,8 +17,10 @@ export async function loadNewDayMissions({
   facts,
   goal,
   now,
+  readAgenda,
   readBlueprint,
 }: {
+  readAgenda?: () => ReturnType<typeof loadPathAgenda>;
   readBlueprint?: ReadBlueprint;
   facts: PathFacts;
   goal: Goal;
@@ -33,7 +35,7 @@ export async function loadNewDayMissions({
     return null;
   }
 
-  const next = loadPathAgenda({ client: db, facts, goal, now, readBlueprint });
+  const next = readAgenda?.() ?? loadPathAgenda({ client: db, facts, goal, now, readBlueprint });
 
   return loadMissionDocument({
     goal,

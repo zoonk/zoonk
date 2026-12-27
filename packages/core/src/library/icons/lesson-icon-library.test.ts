@@ -18,7 +18,7 @@ function randomWord() {
 }
 
 function needFor(name: string, searchWords: string[] = []) {
-  return { description: `A drawing of a ${name}`, name, searchWords };
+  return { name, searchWords };
 }
 
 async function claimOne(need: ReturnType<typeof needFor>, runId: string = randomUUID()) {

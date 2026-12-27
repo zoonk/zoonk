@@ -7,6 +7,11 @@ import { type GoalTutorSearchResult, createSearchWebTool } from "./goal-tutor-we
 import type * as Ai from "ai";
 
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
+
+vi.mock("./goal-tutor-search-words", () => ({
+  findPersonalWords: vi.fn(async () => new Set(["Sofia", "BNDES", "1990"])),
+}));
+
 vi.mock("@zoonk/utils/logger", () => ({ logWarning: vi.fn() }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -58,7 +63,12 @@ function searchResult(output: unknown = FOUND) {
 }
 
 function searchTool() {
-  return createSearchWebTool({ contextSnapshot: PLAN, learnerMemory: ["Trabalha no BNDES"] });
+  return createSearchWebTool({
+    contextSnapshot: PLAN,
+    earlierMessages: [],
+    learnerMemory: ["Trabalha no BNDES"],
+    message: "Sou a Sofia, nascida em 1990, sofia@gmail.com",
+  });
 }
 
 function callSearch({
@@ -108,8 +118,8 @@ describe(createSearchWebTool, () => {
     expect(options?.toolChoice).toStrictEqual({ toolName: "searchWeb", type: "tool" });
   });
 
-  it("gives the buddy at most five sources of up to 1,500 characters each, once each", async () => {
-    const sources = Array.from({ length: 7 }, (_, index) => ({
+  it("gives the buddy at most ten sources of up to 1,500 characters each, once each", async () => {
+    const sources = Array.from({ length: 12 }, (_, index) => ({
       excerpts: ["a".repeat(2000)],
       publish_date: null,
       title: "Fonte",
@@ -129,6 +139,11 @@ describe(createSearchWebTool, () => {
       "https://example.com/1",
       "https://example.com/2",
       "https://example.com/3",
+      "https://example.com/4",
+      "https://example.com/5",
+      "https://example.com/6",
+      "https://example.com/7",
+      "https://example.com/8",
     ]);
 
     expect(results.at(-1)?.excerpt).toHaveLength(1500);
@@ -171,6 +186,14 @@ describe(createSearchWebTool, () => {
     await expect(search(["ADI 1194 STF"])).resolves.toStrictEqual({ status: "unavailable" });
   });
 
+  it("answers without the search when it returns no sources", async () => {
+    vi.mocked(generateText).mockResolvedValueOnce(
+      searchResult({ results: [], search_id: "search-1" }),
+    );
+
+    await expect(search(["ADI 1194 STF"])).resolves.toStrictEqual({ status: "unavailable" });
+  });
+
   it("answers without the search when it runs past its deadline", async () => {
     const deadline = new AbortController();
 
@@ -186,6 +209,7 @@ describe(createSearchWebTool, () => {
     );
 
     const searching = search(["ADI 1194 STF"], deadline.signal);
+    await vi.waitFor(() => expect(generateText).toHaveBeenCalledOnce());
     deadline.abort(new DOMException("The operation timed out.", "TimeoutError"));
 
     await expect(searching).resolves.toStrictEqual({ status: "unavailable" });

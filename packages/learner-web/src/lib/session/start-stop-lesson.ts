@@ -3,7 +3,7 @@ import {
   type LibraryLessonStartOutcome,
   startLibraryLesson,
 } from "@zoonk/core/lesson-player/start-library-lesson";
-import { startStop } from "@zoonk/core/stops/start-stop";
+import { openStop } from "@zoonk/core/stops/start-stop";
 import { type StartStopInput } from "@zoonk/core/stops/stop-action-contract";
 
 /**
@@ -17,7 +17,7 @@ export async function startStopLesson({
   lessonId: string;
   stop: StartStopInput;
 }): Promise<LibraryLessonStartOutcome | { opening: { kind: "today" }; status: "opened" }> {
-  const started = await startStop(stop);
+  const started = await openStop(stop);
 
   if (started.status === "lessonRefused") {
     return started.refusal;
@@ -27,7 +27,7 @@ export async function startStopLesson({
     return { status: started.status };
   }
 
-  return started.status === "started" &&
+  return started.status === "opened" &&
     started.opening.kind === "lesson" &&
     started.opening.lessonId === lessonId
     ? startLibraryLesson({

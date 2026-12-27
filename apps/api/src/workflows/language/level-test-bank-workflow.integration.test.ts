@@ -5,12 +5,10 @@ import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/gener
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { db, foundRow, tables } from "@zoonk/db";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
-import { type FailureReport } from "@zoonk/utils/logger";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun, start } from "workflow/api";
 import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
-import { registerFailedRunReports } from "../_shared/report-failed-runs";
 import { startOnce } from "../_shared/run-token";
 import { readStreamToEnd } from "../_test-utils/read-run-stream";
 import { serveStoredFiles } from "../_test-utils/stored-files";
@@ -60,18 +58,6 @@ function audioSettled(pair: ReturnType<typeof uniquePair>, audioFailures: number
       { timeout: 20_000 },
     )
     .toBe(audioFailures === 0 ? null : audioFailures);
-}
-
-function recordReports(): FailureReport[] {
-  const sent = recordFailureReports();
-  registerFailedRunReports();
-
-  onTestFinished(() => {
-    globalThis.zoonkFailedRunReports?.();
-    globalThis.zoonkFailedRunReports = undefined;
-  });
-
-  return sent;
 }
 
 describe(levelTestBankWorkflow, () => {
@@ -179,7 +165,7 @@ describe(levelTestBankWorkflow, () => {
 
   it("joins a second start, then reports once when another writer never finishes the questions", async () => {
     const pair = uniquePair();
-    const sent = recordReports();
+    const sent = recordFailureReports();
 
     await db
       .insert(tables.languageLevelTests)

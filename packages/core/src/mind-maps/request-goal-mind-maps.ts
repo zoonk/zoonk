@@ -64,7 +64,7 @@ function record({
 
 /**
  * Admits each chapter's map in course order against one ledger, so a refusal leaves only that
- * chapter unstarted: it writes nothing, and the next chapter may still be free, as a retry is.
+ * chapter unstarted: it writes nothing, and the next chapter may still fit, as a retry can.
  */
 async function admitInOrder(
   transaction: TransactionClient,

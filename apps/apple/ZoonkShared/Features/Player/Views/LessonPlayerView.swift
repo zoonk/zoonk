@@ -256,7 +256,7 @@ struct LessonPlayerView: View {
       if hasUnsentAnswer {
         isLeaving = true
       } else {
-        closeLesson()
+        app.leave(dismiss)
       }
     } label: {
       Label {
@@ -274,7 +274,7 @@ struct LessonPlayerView: View {
       titleVisibility: .visible
     ) {
       Button(role: .destructive) {
-        dismiss()
+        app.leave(dismiss)
       } label: {
         Text(
           "Leave", tableName: "Player")
@@ -288,12 +288,6 @@ struct LessonPlayerView: View {
     } message: {
       Text(
         "Your answer hasn’t been checked, so it won’t be kept.", tableName: "Player")
-    }
-  }
-
-  private func closeLesson() {
-    if !isInStory || !app.closesStory(store.state?.completion?.summary) {
-      dismiss()
     }
   }
 

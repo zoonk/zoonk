@@ -21,7 +21,7 @@ import {
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { renderSayItAgain, stillTake } from "../_test-utils/say-it-again";
-import { recordPlayedClips, wavClip } from "../_test-utils/speech-clips";
+import { PLAY_TIMEOUT, recordPlayedClips, speechClips, wavClip } from "../_test-utils/speech-clips";
 import { verdict as answerFeedback, verdictRisen } from "../_test-utils/verdict-band";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
@@ -112,10 +112,10 @@ async function sayIt(record = "Record") {
   await page.getByRole("button", { name: /^Stop/u }).click();
 }
 
-function openSpokenLesson(adapters: Partial<LessonPlayerAdapters>) {
+function openSpokenLesson(adapters: Partial<LessonPlayerAdapters>, voice = speechClips()) {
   const lesson = buildLesson([spokenAnswerStep(), teachingStep("summary")]);
   const built = buildAdapters(lesson, adapters);
-  renderLessonPlayer({ adapters: built, lesson });
+  renderLessonPlayer({ adapters: built, lesson, voice });
   return built;
 }
 
@@ -167,7 +167,10 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await word.click();
 
     await expect.poll(() => source.mock.calls).toContainEqual([0, 0.3, 0.2]);
-    await expect.poll(() => played.map(({ rate }) => rate)).toEqual([1, 0.7]);
+
+    await expect
+      .poll(() => played.map(({ rate }) => rate), { timeout: PLAY_TIMEOUT })
+      .toEqual([1, 0.7]);
 
     await replay.click();
     await pressISaidItRight();
@@ -182,6 +185,36 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     expect(source.mock.calls.filter((call) => call.length === 3)).toHaveLength(1);
     expect(takes.sendRecording).not.toHaveBeenCalled();
+  });
+
+  it("says a word's sound didn't play and plays it on Try again", async () => {
+    allowMicrophone();
+    const grade = wrongGrade(null);
+    const played = recordPlayedClips();
+    const voice = speechClips().mockResolvedValueOnce({ limit: null, status: "failed" });
+
+    grade.wordsToPractice = [
+      {
+        audioUrl: null,
+        heard: "crowd",
+        respelling: null,
+        status: "different",
+        text: "cloud",
+        tip: null,
+      },
+    ];
+
+    openSpokenLesson({ gradeSpokenAnswer: async () => ({ grade, status: "graded" }) }, voice);
+
+    await sayIt();
+    await page.getByRole("button", { name: "Slowly" }).click();
+
+    await expect.element(page.getByText("The audio didn’t play.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Try again" }).click();
+
+    await expect.poll(() => played.map(({ rate }) => rate)).toEqual([0.7]);
+    await expect.element(page.getByText("The audio didn’t play.")).not.toBeInTheDocument();
   });
 
   it("stops counting in a lesson, then sends the same take the learner recorded", async () => {

@@ -91,6 +91,10 @@ function describeScreen(screen: MarksScreen): string {
   return [screen.title, screen.text].filter(Boolean).join(": ").slice(0, MAX_USE_LENGTH);
 }
 
+export function describeIdeaUse({ text }: { text: string }): string {
+  return `the lesson map's idea: ${text}`;
+}
+
 function collectRequests({
   ideas,
   steps,
@@ -106,7 +110,7 @@ function collectRequests({
     ),
     ...ideas.flatMap((idea) =>
       idea.iconPending && idea.iconNeed
-        ? [{ forIdea: true, need: idea.iconNeed, usedFor: `the lesson map's idea: ${idea.text}` }]
+        ? [{ forIdea: true, need: idea.iconNeed, usedFor: describeIdeaUse(idea) }]
         : [],
     ),
   ];

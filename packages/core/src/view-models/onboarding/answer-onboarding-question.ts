@@ -19,7 +19,7 @@ import { type GoalView } from "../../goals/goal-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../../learner/placement/background-placement";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
-import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { loadFinishedOnboardingMissions } from "../../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { placeInstrumentLevel } from "../../plans/place-instrument-level";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
@@ -243,7 +243,7 @@ export async function answerPathOnboardingQuestion({
     return result;
   }
 
-  const onboardingMissions = await loadOnboardingMissionsView({
+  const onboardingMissions = await loadFinishedOnboardingMissions({
     finished,
     goalId: result.movedTo?.id ?? goalId,
     userId: owned.userId,

@@ -1,8 +1,8 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
-import { PDF_RENDER_FILES } from "@zoonk/utils/pdf-render-files";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
 import { MARKDOWN_SITE } from "./src/lib/markdown-site";
@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
     ...getMarkdownHeaders(MARKDOWN_SITE),
   ],
   // A teacher's scanned notes are drawn page by page to be read.
-  outputFileTracingIncludes: { "/*/library/from-file": PDF_RENDER_FILES },
+  outputFileTracingIncludes: { "/*/library/from-file": DOCUMENT_READER_FILES },
   pageExtensions: ["ts", "tsx"],
   rewrites: async () => ({
     afterFiles: [],

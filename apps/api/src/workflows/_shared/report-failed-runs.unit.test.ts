@@ -2,9 +2,10 @@ import { flush } from "@sentry/nextjs";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type RunFailedHookParams, registerLifecycleHooks } from "workflow/api";
-import { registerFailedRunReports } from "./report-failed-runs";
 
 vi.mock("@sentry/nextjs", () => ({ flush: vi.fn() }));
+
+vi.mock("workflow/api", () => ({ registerLifecycleHooks: vi.fn() }));
 
 const WORKFLOW_NAME = "workflow//./src/workflows/research/research-workflow//researchWorkflow";
 
@@ -22,8 +23,9 @@ function revived(name: string, message: string): Error {
   return Object.assign(new Error(message), { name });
 }
 
-function registerReports() {
-  registerFailedRunReports();
+async function report(params: RunFailedHookParams) {
+  vi.resetModules();
+  await import("./report-failed-runs");
 
   const onRunFailed = vi.mocked(registerLifecycleHooks).mock.lastCall?.[0].onRunFailed;
 
@@ -31,10 +33,10 @@ function registerReports() {
     throw new Error("Nothing was registered for failed runs.");
   }
 
-  return onRunFailed;
+  await onRunFailed(params);
 }
 
-describe(registerFailedRunReports, () => {
+describe("failed workflow reports", () => {
   beforeEach(() => {
     vi.mocked(flush).mockResolvedValue(true);
   });
@@ -43,7 +45,7 @@ describe(registerFailedRunReports, () => {
     const sent = recordFailureReports();
     const cause = new Error('Step "extractBlueprintStep" failed after 3 retries: Gateway timeout');
 
-    await registerReports()(failedRun(cause));
+    await report(failedRun(cause));
 
     expect(sent).toStrictEqual([
       {
@@ -61,7 +63,7 @@ describe(registerFailedRunReports, () => {
     const sent = recordFailureReports();
     const params = failedRun(null);
 
-    await registerReports()(params);
+    await report(params);
 
     expect(sent).toMatchObject([{ error: params.error }]);
   });
@@ -70,7 +72,7 @@ describe(registerFailedRunReports, () => {
     const sent = recordFailureReports();
     const cause = revived("StreamedRunFailureError", "Another writer never finished the questions");
 
-    await registerReports()(failedRun(cause));
+    await report(failedRun(cause));
 
     expect(sent).toMatchObject([{ error: cause, key: "researchWorkflow" }]);
   });
@@ -78,19 +80,21 @@ describe(registerFailedRunReports, () => {
   it("doesn't report a run that ended as failed for an expected reason", async () => {
     const sent = recordFailureReports();
 
-    await registerReports()(
+    await report(
       failedRun(revived("ExpectedRunFailureError", "The question's goal no longer exists")),
     );
 
     expect(sent).toStrictEqual([]);
   });
 
-  it("reports each failed run once, however many times the app registers the reports", () => {
+  it("reports each failed run once, however many times the host reloads", async () => {
     const unregister = vi.fn();
     vi.mocked(registerLifecycleHooks).mockReturnValue(unregister);
 
-    registerFailedRunReports();
-    registerFailedRunReports();
+    vi.resetModules();
+    await import("./report-failed-runs");
+    vi.resetModules();
+    await import("./report-failed-runs");
 
     expect(registerLifecycleHooks).toHaveBeenCalledTimes(2);
     expect(unregister).toHaveBeenCalledOnce();

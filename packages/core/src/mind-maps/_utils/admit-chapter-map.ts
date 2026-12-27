@@ -65,33 +65,6 @@ export async function lockMindMapRows(
 }
 
 /**
- * A chapter has one hold whoever asks for its map, so it pays only for a learner whose own claim the
- * same company took, on a first ask or a retry, and who asks from a goal it still pays for.
- */
-async function findMapHold(
-  transaction: TransactionClient,
-  { chapterId, ledger }: { chapterId: string; ledger: UsageLedger },
-): Promise<string | undefined> {
-  const organizationId = ledger.sponsored?.sponsor.organizationId;
-
-  if (!organizationId) {
-    return undefined;
-  }
-
-  const [claim, hold] = await Promise.all([
-    transaction.query.usageRecords.findFirst({
-      columns: { sponsorOrganizationId: true },
-      where: { kind: "mindMap", targetId: chapterId, userId: ledger.viewer.userId },
-    }),
-    findHold({ db: transaction, id: chapterId, work: "map" }),
-  ]);
-
-  return claim?.sponsorOrganizationId === organizationId && hold?.organizationId === organizationId
-    ? hold.id
-    : undefined;
-}
-
-/**
  * Decides one chapter's map from its locked row, for a tap and for "Create all" alike: a map that's
  * ready or being made by then is returned or joined and claims nothing. Otherwise the map and each
  * lesson it writes first are claimed together, or not at all, and the row is marked running.
@@ -151,9 +124,15 @@ export async function admitChapterMap(
       .returning({ id: tables.chapterMindMaps.id }),
   );
 
-  const holdId = await findMapHold(transaction, { chapterId, ledger });
+  // A chapter has one hold whoever asks for its map, so it pays only when the company took this claim.
+  const hold = claim.sponsored
+    ? await findHold({ db: transaction, id: chapterId, work: "map" })
+    : null;
 
-  return { admission: { map: { chapterId, holdId }, status: "claimed" }, ledger: claim.ledger };
+  return {
+    admission: { map: { chapterId, holdId: hold?.id }, status: "claimed" },
+    ledger: claim.ledger,
+  };
 }
 
 /** In the admitting write, so a map is owed only if its claim commits, and its run starts from it. */

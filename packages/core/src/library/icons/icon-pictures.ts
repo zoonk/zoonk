@@ -7,7 +7,7 @@ import { readStoredFile } from "../../files/read-stored-file";
 /** A look a plan gave to a thing, as the icon the library draws once and every lesson shares. */
 export function toLookNeeds(looks: readonly string[]): IconNeed[] {
   return [...new Set(looks)].flatMap(
-    (look) => toIconNeed({ description: look, name: look, searchWords: look.split(" ") }) ?? [],
+    (look) => toIconNeed({ name: look, searchWords: look.split(" ") }) ?? [],
   );
 }
 

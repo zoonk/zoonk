@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -72,5 +73,31 @@ class SqlRowsTest {
         assertFalse(returnsRows(result, listOf("name", "pop"), listOf(row("B", 2), row("A", 1), row("B", 2)), orderMatters = false))
         assertFalse(returnsRows(result, listOf("name", "pop"), listOf(row("B", 2), row("A", 1), row("A", 1)), orderMatters = true))
         assertFalse(returnsRows(result, listOf("name"), listOf(row("A", 1), row("B", 2), row("A", 1)), orderMatters = true))
+    }
+
+    @Test
+    fun columnsCountInAnyOrderEachWithItsOwnValues() {
+        val columns = listOf("item", "quantity")
+        val rows = listOf(row("Notebook", 8), row("Folder", 15))
+        val swapped = listOf(row(8, "Notebook"), row(15, "Folder"))
+
+        assertTrue(returnsRows(QueryResult(listOf("Quantity", "item"), swapped), columns, rows, orderMatters = true))
+        assertFalse(returnsRows(QueryResult(columns, swapped), columns, rows, orderMatters = true))
+        assertFalse(returnsRows(QueryResult(listOf("price", "item"), swapped), columns, rows, orderMatters = true))
+        assertFalse(returnsRows(QueryResult(listOf("quantity", "item"), swapped.reversed()), columns, rows, orderMatters = true))
+        assertEquals(
+            RowMatch(listOf(true, false), listOf(false, true)),
+            matchRows(QueryResult(listOf("quantity", "item"), listOf(row(15, "Folder"), row(3, "Pen"))), columns, rows),
+        )
+        assertNull(matchRows(QueryResult(listOf("price", "item"), swapped), columns, rows))
+    }
+
+    @Test
+    fun columnsThatShareAHeadingKeepTheirOrder() {
+        val columns = listOf("name", "name")
+        val rows = listOf(row("Ana", "Rui"))
+
+        assertTrue(returnsRows(QueryResult(columns, rows), columns, rows, orderMatters = false))
+        assertFalse(returnsRows(QueryResult(columns, listOf(row("Rui", "Ana"))), columns, rows, orderMatters = false))
     }
 }

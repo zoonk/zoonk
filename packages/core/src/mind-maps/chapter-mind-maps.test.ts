@@ -27,6 +27,7 @@ import {
   revertFix,
   signInProposer,
 } from "../content-fixes/_test-utils/content-fix-steps";
+import { getEstimatedCostMicros } from "../entitlements/limits";
 import { listFollowUps } from "../follow-ups/follow-up-rows";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
@@ -451,6 +452,40 @@ describe("chapter mind maps", () => {
     await expect(
       db.query.usageRecords.findFirst({ where: { targetId, userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ costMicros: 0, countedAt: expect.any(Date), generated: false });
+  });
+
+  it("spends again for a played lesson a map has to write again, without a second start", async () => {
+    const { current, goal, lessons, user } = await finishedChapter();
+    const targetId = lessons[2]!.id;
+
+    await db
+      .insert(tables.usageRecords)
+      .values({
+        costMicros: 200_000,
+        countedAt: new Date(),
+        kind: "lessonStart",
+        targetId,
+        userId: user.id,
+      });
+
+    await requestChapterMindMap({ chapterId: current, goalId: goal.id });
+
+    const rows = await db.query.usageRecords.findMany({
+      columns: { costMicros: true, generated: true, releasedAt: true, targetId: true },
+      where: { kind: "lessonStart", userId: user.id },
+    });
+
+    expect(rows).toHaveLength(3);
+    expect(rows.find((row) => row.targetId === targetId)).toMatchObject({ generated: true });
+
+    expect(rows.filter((row) => row.releasedAt)).toStrictEqual([
+      {
+        costMicros: 200_000,
+        generated: true,
+        releasedAt: expect.any(Date),
+        targetId: expect.any(String),
+      },
+    ]);
   });
 
   it("claims the map and each lesson it writes first together, or none of them", async () => {
@@ -1024,5 +1059,14 @@ describe("chapter mind maps", () => {
     await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
       1,
     );
+
+    const maps = await db.query.usageRecords.findMany({
+      where: { kind: "mindMap", userId: user.id },
+    });
+
+    const costMicros = getEstimatedCostMicros({ generated: true, kind: "mindMap" });
+
+    expect(maps.map((map) => map.costMicros)).toStrictEqual([costMicros, costMicros, costMicros]);
+    expect(maps.filter((map) => map.releasedAt === null)).toHaveLength(1);
   });
 });

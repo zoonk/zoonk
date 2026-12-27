@@ -133,6 +133,35 @@ function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number
   );
 }
 
+/**
+ * Whether the claim pays again for a use the learner already has. A lesson that has to be written
+ * again (`rewritten`, its start) spends but uses no second start, on the lesson's own hold. An
+ * outline or a map is claimed only when there's none and none on its way, so the last one failed.
+ */
+function readAttempt({
+  existing,
+  generated,
+  targetId,
+  tutorRevision,
+}: {
+  existing: UsageRecord | undefined;
+  generated: boolean;
+  targetId: string;
+  tutorRevision?: number;
+}) {
+  if (existing?.kind === "lessonStart" && generated && !existing.generated) {
+    return { holdTarget: targetId, recordTarget: randomUUID(), retry: true, rewritten: existing };
+  }
+
+  if (existing?.kind === "outline" || existing?.kind === "mindMap") {
+    return { holdTarget: targetId, recordTarget: randomUUID(), retry: true };
+  }
+
+  const retry = retriesPaidMessage(existing, tutorRevision);
+  const recordTarget = retry ? randomUUID() : targetId;
+  return { holdTarget: recordTarget, recordTarget, retry };
+}
+
 function estimateCost({
   company,
   generated,
@@ -168,6 +197,28 @@ async function takesGuestSpend({
     costMicros === 0 ||
     claimGuestSpend({ costMicros, now, organizationId: siteId, transaction })
   );
+}
+
+/** The start a rewrite renews names its writer again, so others who want the lesson join it. */
+async function recordUse({
+  rewritten,
+  transaction,
+  values,
+}: {
+  rewritten?: UsageRecord;
+  transaction: TransactionClient;
+  values: typeof tables.usageRecords.$inferInsert;
+}): Promise<string> {
+  const record = foundRow(await transaction.insert(tables.usageRecords).values(values).returning());
+
+  if (rewritten) {
+    await transaction
+      .update(tables.usageRecords)
+      .set({ generated: true })
+      .where(eq(tables.usageRecords.id, rewritten.id));
+  }
+
+  return record.id;
 }
 
 export async function claimUsageInTransaction({
@@ -208,13 +259,16 @@ export async function claimUsageInTransaction({
     where: { kind, targetId, userId: viewer.userId },
   });
 
-  const retry = retriesPaidMessage(existing, tutorRevision);
+  const { holdTarget, recordTarget, retry, rewritten } = readAttempt({
+    existing,
+    generated,
+    targetId,
+    tutorRevision,
+  });
 
   if (existing && !retry) {
     return reuseClaim({ existing, now, preparing, subject, transaction, usageKind: kind, viewer });
   }
-
-  const recordTarget = retry ? randomUUID() : targetId;
 
   const sponsor = await admitSponsor({
     generated,
@@ -223,7 +277,7 @@ export async function claimUsageInTransaction({
     preparing,
     runCostMicros,
     subject,
-    targetId: recordTarget,
+    targetId: holdTarget,
     transaction,
     viewer,
   });
@@ -256,27 +310,26 @@ export async function claimUsageInTransaction({
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
-  const record = foundRow(
-    await transaction
-      .insert(tables.usageRecords)
-      .values({
-        costMicros,
-        countedAt: kind === "lessonStart" && !preparing ? now : null,
-        createdAt: now,
-        expiresAt,
-        generated,
-        guestSpendMicros: viewer.isGuest ? costMicros : 0,
-        kind,
-        releasedAt: retry ? now : null,
-        seconds: seconds ?? 0,
-        signings: expiresAt ? 1 : null,
-        sponsorOrganizationId: sponsor?.organizationId,
-        targetId: recordTarget,
-        tutorRevision,
-        userId: viewer.userId,
-      })
-      .returning(),
-  );
+  const recordId = await recordUse({
+    rewritten,
+    transaction,
+    values: {
+      costMicros,
+      countedAt: kind === "lessonStart" && !preparing ? now : null,
+      createdAt: now,
+      expiresAt,
+      generated,
+      guestSpendMicros: viewer.isGuest ? costMicros : 0,
+      kind,
+      releasedAt: retry ? now : null,
+      seconds: seconds ?? 0,
+      signings: expiresAt ? 1 : null,
+      sponsorOrganizationId: sponsor?.organizationId,
+      targetId: recordTarget,
+      tutorRevision,
+      userId: viewer.userId,
+    },
+  });
 
-  return { decision, recordId: record.id, recorded: true };
+  return { decision, recordId, recorded: true };
 }

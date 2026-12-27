@@ -852,6 +852,17 @@ describe(goalContentWorkflow, () => {
     });
   });
 
+  it("records a build that gave up on a goal that starts with its plan already revealed", async () => {
+    const { goal } = await newGoal({ planRevealedAt: new Date() });
+    vi.mocked(generateWholeSkillGraph).mockRejectedValue(new Error("Provider unavailable"));
+
+    await expect(goalContentWorkflow({ goalId: goal.id })).rejects.toThrow("Provider unavailable");
+
+    await expect(
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ buildFailedAt: expect.any(Date), generatedAt: null });
+  });
+
   it("reports a curriculum it couldn't build as a failed generation for the learner who asked", async () => {
     const { goal } = await newGoal();
     vi.mocked(generateWholeSkillGraph).mockRejectedValue(new Error("Provider unavailable"));

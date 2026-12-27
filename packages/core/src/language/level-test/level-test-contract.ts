@@ -184,7 +184,7 @@ export const levelTestAnswerInputSchema = z
       // Generated clients (the iOS app's) drop a nil property instead of sending null.
       .default(null)
       .meta({ description: 'The option chosen, or null for "I don\'t know"' }),
-    answerIndices: z.array(z.int().nonnegative()).min(1).optional(),
+    answerIndices: z.array(z.int().nonnegative()).min(1).max(CONFIRMATION_OPTIONS).optional(),
     attemptId: uuidSchema().optional(),
     audioDeferred: z.boolean().optional(),
     durationMs: answerDurationSchema

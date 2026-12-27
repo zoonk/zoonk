@@ -38,7 +38,6 @@ async function reportFailedRun({ error, run, workflowName }: RunFailedHookParams
   await flushReports();
 }
 
-export function registerFailedRunReports(): void {
-  globalThis.zoonkFailedRunReports?.();
-  globalThis.zoonkFailedRunReports = registerLifecycleHooks({ onRunFailed: reportFailedRun });
-}
+// The workflow host imports this module with its steps, before handling the first delivery.
+globalThis.zoonkFailedRunReports?.();
+globalThis.zoonkFailedRunReports = registerLifecycleHooks({ onRunFailed: reportFailedRun });

@@ -1,11 +1,12 @@
 "use client";
 
 import { type SpokenTakeClip } from "@zoonk/core/library/language/spoken-answer-contract";
+import { type ListenPace } from "@zoonk/learn/speech/listen-buttons";
 import { SLOW_RATE, useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useEffect, useRef, useState } from "react";
-import { startActivityAudio } from "../../activities/_utils/activity-audio";
+import { useActivityAudio } from "../../activities/_utils/use-activity-audio";
 
 type PracticeSound = {
   audioUrl: string | null;
@@ -17,13 +18,15 @@ type PracticeSound = {
 async function playClip({
   clip,
   signal,
+  startAudio,
   take,
 }: {
   clip: SpokenTakeClip;
   signal: AbortSignal;
+  startAudio: () => Promise<AudioContext>;
   take: Blob;
 }) {
-  const context = await startActivityAudio();
+  const context = await startAudio();
   const buffer = await context.decodeAudioData(await take.arrayBuffer());
 
   if (signal.aborted) {
@@ -60,8 +63,10 @@ async function playClip({
 
 export function usePracticeWordAudio({ language, take }: { language: string; take?: Blob | null }) {
   const player = useSpeechPlayer();
-  const { cancel, speak } = useSpokenAudio(language);
+  const startAudio = useActivityAudio();
+  const { cancel, speak, state } = useSpokenAudio(language);
   const pending = useRef<AbortController | null>(null);
+  const [pace, setPace] = useState<ListenPace>("normal");
   const [failed, setFailed] = useState<SpokenTakeClip | null>(null);
 
   useEffect(() => {
@@ -80,7 +85,7 @@ export function usePracticeWordAudio({ language, take }: { language: string; tak
       take && word.takeClip && failed !== word.takeClip && typeof AudioContext === "function",
     );
 
-  const play = async (word: PracticeSound, mode: "compare" | "take" | "normal" | "slow") => {
+  const play = async (word: PracticeSound, mode: ListenPace | "compare" | "take") => {
     pending.current?.abort();
     cancel();
     const controller = new AbortController();
@@ -91,7 +96,7 @@ export function usePracticeWordAudio({ language, take }: { language: string; tak
       player?.silence();
 
       try {
-        await playClip({ clip: word.takeClip, signal, take });
+        await playClip({ clip: word.takeClip, signal, startAudio, take });
       } catch {
         if (!signal.aborted) {
           setFailed(word.takeClip);
@@ -111,14 +116,22 @@ export function usePracticeWordAudio({ language, take }: { language: string; tak
       return;
     }
 
-    const slowly = () => speak({ rate: SLOW_RATE, segments: [segment] });
+    const say = (next: ListenPace, onDone?: () => void) => {
+      setPace(next);
+      speak({ onDone, rate: next === "slow" ? SLOW_RATE : 1, segments: [segment] });
+    };
 
-    if (mode === "slow") {
-      slowly();
+    if (mode === "compare") {
+      say("normal", () => say("slow"));
     } else {
-      speak({ onDone: mode === "compare" ? slowly : undefined, segments: [segment] });
+      say(mode);
     }
   };
 
-  return { canCompare, play };
+  const isBusy = state.status === "loading" || state.status === "playing";
+
+  const press = (word: PracticeSound, next: ListenPace) =>
+    isBusy && pace === next ? cancel() : void play(word, next);
+
+  return { canCompare, pace, play, press, state };
 }

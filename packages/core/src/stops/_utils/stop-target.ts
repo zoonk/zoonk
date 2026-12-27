@@ -1,4 +1,6 @@
-import { type PathItem, getUnitPracticeKey } from "../../plans/path/path-item";
+import { type PathCloser } from "../../plans/path-stage-contract";
+import { type CloserKind, type PathItem, getUnitPracticeKey } from "../../plans/path/path-item";
+import { getCloserKind } from "../../plans/path/path-stages";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { readReviewKeyDate } from "../goal-next-contract";
 import {
@@ -50,7 +52,7 @@ export function findActiveBlock({
 }
 
 /** How a unit's closer plays: as the block under way does, else by whether the learner has calls. */
-export function getUnitMode({
+function getUnitMode({
   active,
   calls,
   item,
@@ -68,6 +70,18 @@ export function getUnitMode({
   }
 
   return calls ? "call" : "practice";
+}
+
+export function getCloserPlay({
+  active,
+  calls,
+  item,
+}: Pick<PathFacts, "active" | "calls"> & { item: PathItem & { kind: CloserKind } }): {
+  kind: PathCloser["kind"];
+  unitMode: PathStop["unitMode"];
+} {
+  const unitMode = getUnitMode({ active, calls, item });
+  return { kind: unitMode ?? getCloserKind({ calls, kind: item.kind }), unitMode };
 }
 
 function matchStop({ item, stopKey }: { item: PathItem; stopKey: string }) {

@@ -31,6 +31,21 @@ describe(compareRows, () => {
     });
   });
 
+  it("compares each value under its own heading when the columns come in another order", () => {
+    expect(
+      compareRows({
+        actual: {
+          columns: ["population", "name"],
+          rows: [
+            [1419, "China"],
+            [212, "Brazil"],
+          ],
+        },
+        expected,
+      }),
+    ).toStrictEqual({ actualMatched: [true, false], expectedFound: [false, true, false] });
+  });
+
   it("makes no claims about rows when the columns differ", () => {
     expect(
       compareRows({ actual: { ...expected, columns: ["name", "area"] }, expected }),

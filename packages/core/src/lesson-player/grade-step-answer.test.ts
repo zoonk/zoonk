@@ -146,7 +146,7 @@ describe(gradeStepAnswer, () => {
     });
   });
 
-  it("grades replies in the target language, including reviewed orders and text without spaces", () => {
+  it("accepts only the lesson's own reply by code, never an order its sentence lists, and reads text without spaces", () => {
     const step = exerciseStep("reply", {
       cue: "Say you travel tomorrow.",
       partner: "Ticket clerk",
@@ -177,7 +177,7 @@ describe(gradeStepAnswer, () => {
 
     expect(grade(["Mañana", "viajo"])).toMatchObject({
       correctAnswer: sentence.sentence,
-      isCorrect: true,
+      isCorrect: false,
     });
 
     expect(grade(["I", "travel", "tomorrow"])).toMatchObject({

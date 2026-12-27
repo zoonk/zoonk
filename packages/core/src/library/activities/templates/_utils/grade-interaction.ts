@@ -2,6 +2,7 @@ import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { isSameList } from "@zoonk/utils/same-list";
 import { type ActivityAnswer } from "../../activity-answer-schema";
 import { type ActivityCell, type ActivityExpectedAnswer } from "../../activity-expected-answer";
+import { columnsByName } from "../../programs/columns-by-name";
 import { isCompleteMolecule } from "./chemistry";
 import { notesPitchClasses, rhythmTapOffsets, sortedUnique } from "./music";
 import { formulaPassesExamples, regexPassesExamples } from "./pattern-checks";
@@ -17,7 +18,7 @@ function sameSet(first: readonly string[], second: readonly string[]): boolean {
   return isSameList(first.toSorted(), second.toSorted());
 }
 
-function rowKeys(rows: readonly (readonly ActivityCell[])[]): string[] {
+function rowKeys(rows: readonly (readonly (ActivityCell | undefined)[])[]): string[] {
   return rows.map((row) => JSON.stringify(row));
 }
 
@@ -63,12 +64,9 @@ function gradeRows(expected: ExpectedOf<"rows">, answer: ActivityAnswer): boolea
     return false;
   }
 
-  const [expectedRows, answerRows] = [rowKeys(expected.rows), rowKeys(answer.rows)];
-
-  const sameColumns = isSameList(
-    expected.columns.map((column) => column.toLowerCase()),
-    answer.columns.map((column) => column.toLowerCase()),
-  );
+  const [target, result] = [columnsByName(expected), columnsByName(answer)];
+  const [expectedRows, answerRows] = [rowKeys(target.rows), rowKeys(result.rows)];
+  const sameColumns = isSameList(target.columns, result.columns);
 
   return expected.orderMatters
     ? sameColumns && isSameList(expectedRows, answerRows)

@@ -114,11 +114,7 @@ struct LessonPlayerScreen: View {
         lessonID: lessonId, studySessionID: sessionId, blockID: blockId, fromCatalog: fromCatalog,
         tried: tried, startsForGoalID: goalId ?? tried?.goalID, dependencies: player,
         lessonFinished: router.ratings.lessonFinished,
-        leaveSession: {
-          guard router.tasks.dropLast().last == .session else { return false }
-          router.task(at: router.tasks.count - 2).wrappedValue = nil
-          return true
-        }, opensStop: opensStop,
+        leaveTask: router.leaveTask, opensStop: opensStop,
         opensElsewhere: { destination in
           // What the stop opens instead starts from Today, as the tap would have opened it.
           router.showRoot(of: .today)

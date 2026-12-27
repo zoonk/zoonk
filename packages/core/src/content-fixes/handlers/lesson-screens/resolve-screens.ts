@@ -1,4 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
+import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type ContentFixEffect } from "../../contract";
 import { type ContentFixMediaNeed } from "../../media-schema";
@@ -86,7 +87,8 @@ export async function resolveScreenList(
   const said = await resolveSaidAnswers(db, { list, problems, scope, screens });
   const kept = new Set(list.screens.flatMap((entry) => ("id" in entry ? [entry.id] : [])));
   const taken = await readTakenAnswers(db, { before, kept });
-  const pending = await checkProposedMedia(db, { lesson, list, problems, scope, screens });
+  const ideas = readSavedLessonMap(summary)?.ideas ?? [];
+  const pending = await checkProposedMedia(db, { ideas, lesson, list, problems, scope, screens });
 
   const written: Written = {
     after: { screens, sentences: vocabulary.sentences, summary, version, words: vocabulary.words },

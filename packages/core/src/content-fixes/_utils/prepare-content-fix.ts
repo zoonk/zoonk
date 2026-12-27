@@ -17,6 +17,7 @@ import {
 import { type FixScope, toWriter } from "./fix-scope";
 import { changesLessonOutline, changesLessonPlan, lessonProblem } from "./lesson-problem";
 import { changesLearnerLesson } from "./lesson-version-effect";
+import { findLessonsShowing, lessonsUpdatedEffect } from "./lessons-showing";
 import { type FixUnit, type Json, type Refusal, type Resolution, refuse } from "./resolved-change";
 import { isVocabularyUnit, vocabularyEffects } from "./vocabulary-unit";
 
@@ -309,6 +310,9 @@ export async function withEffects(
     ...lessonVersion,
     ...changeEffects,
     ...(isVocabularyUnit(unit) ? await vocabularyEffects(db, { changes, unit }) : []),
+    ...(changes.some((change) => change.op === "redraw" || change.op === "restoreDrawing")
+      ? lessonsUpdatedEffect(await findLessonsShowing(db, { id: unit.id, kind: "lessonIcon" }))
+      : []),
   ];
 
   return { changes, effects: uniqueBy(effects, (effect) => JSON.stringify(effect)), media, unit };

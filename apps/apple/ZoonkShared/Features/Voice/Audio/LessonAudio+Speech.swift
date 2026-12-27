@@ -16,6 +16,7 @@ extension LessonAudio {
       playTake: { data, milliseconds, owner in
         try await player.playTake(data, milliseconds: milliseconds, owner: owner)
       },
-      stop: { owner in player.stop(owner: owner) })
+      stop: { owner in player.stop(owner: owner) },
+      state: { owner in player.state(for: owner) })
   }
 }

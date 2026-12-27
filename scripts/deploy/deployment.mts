@@ -1,6 +1,6 @@
 import { appendFile } from "node:fs/promises";
 import { z } from "zod";
-import { getServedDeployment, getTeamSlug, github, vercel, waitFor } from "./api.mts";
+import { finishAll, getServedDeployment, getTeamSlug, github, vercel, waitFor } from "./api.mts";
 import {
   type AppUrls,
   type PreviewAccess,
@@ -29,27 +29,44 @@ export function getAppUrl({
   teamSlug: string;
 }): string {
   if (target === "preview") {
-    return `https://${getPreviewAlias({ app, teamSlug })}`;
+    return `https://${getPreviewAlias({ app, prNumber: requiredEnv("PR_NUMBER"), teamSlug })}`;
   }
 
   const project = getProject(app);
   return `https://${target === "production" ? project.productionDomain : project.stagingDomain}`;
 }
 
-function getPreviewAlias({ app, teamSlug }: { app: Project["app"]; teamSlug: string }): string {
-  return `${getProject(app).name}-pr-${requiredEnv("PR_NUMBER")}-${teamSlug}.vercel.app`;
+function getPreviewAlias({
+  app,
+  prNumber,
+  teamSlug,
+}: {
+  app: Project["app"];
+  prNumber: string;
+  teamSlug: string;
+}): string {
+  return `${getProject(app).name}-pr-${prNumber}-${teamSlug}.vercel.app`;
+}
+
+/** Deleting by hostname left every alias in place, so this deletes by ID and fails if Vercel refuses. */
+async function removeAlias(hostname: string): Promise<void> {
+  const alias = z
+    .object({ uid: z.string() })
+    .nullable()
+    .parse(await vercel({ nullWhenMissing: true, path: `/v4/aliases/${hostname}` }));
+
+  if (alias) {
+    await vercel({ method: "DELETE", nullWhenMissing: false, path: `/v2/aliases/${alias.uid}` });
+  }
 }
 
 /** Vercel never deletes a preview deployment that keeps a custom alias, so a closed PR drops its own. */
-export async function removePreviewAliases(): Promise<void> {
+export async function removePreviewAliases(prNumber: string): Promise<void> {
   const teamSlug = await getTeamSlug();
 
   await Promise.all(
     PROJECTS.map((project) =>
-      vercel({
-        method: "DELETE",
-        path: `/v2/aliases/${getPreviewAlias({ app: project.app, teamSlug })}`,
-      }),
+      removeAlias(getPreviewAlias({ app: project.app, prNumber, teamSlug })),
     ),
   );
 }
@@ -200,7 +217,9 @@ async function deployApp({
 
   if (target === "preview") {
     await vercel({
-      body: { alias: getPreviewAlias({ app: project.app, teamSlug }) },
+      body: {
+        alias: getPreviewAlias({ app: project.app, prNumber: requiredEnv("PR_NUMBER"), teamSlug }),
+      },
       method: "POST",
       path: `/v2/deployments/${deployment.id}/aliases`,
     });
@@ -305,25 +324,12 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const results = await Promise.allSettled(
-    PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
-  );
-
-  const failures = results.filter((result) => result.status === "rejected");
-
-  if (failures.length > 0) {
-    throw new AggregateError(
-      failures.map((result) => {
-        const error: unknown = result.reason;
-        return error;
-      }),
-      `${failures.length} ${target} deployment(s) failed`,
-    );
-  }
+  const deployments = await finishAll({
+    failure: `${target} deployment(s) failed`,
+    tasks: PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
+  });
 
   if (target === "production") {
-    await promote(
-      results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])),
-    );
+    await promote(deployments);
   }
 }

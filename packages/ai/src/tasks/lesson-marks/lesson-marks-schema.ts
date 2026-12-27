@@ -5,11 +5,7 @@ import { fitExampleQuote, isExampleQuote, isUnderlineQuote } from "./mark-quotes
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the ideas' icons come before the screens' icons that must differ from them, and each screen's idea before what it marks. */
 
-const iconNeedSchema = z.object({
-  name: z.string(),
-  searchWords: z.array(z.string()),
-  description: z.string(),
-});
+const iconNeedSchema = z.object({ name: z.string(), searchWords: z.array(z.string()) });
 
 export const lessonMarksOutputSchema = z.object({
   ideas: z.array(z.object({ idea: z.int(), about: z.string(), icon: iconNeedSchema.nullable() })),

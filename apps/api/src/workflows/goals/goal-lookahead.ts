@@ -2,6 +2,7 @@ import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import { type GoalLearner } from "@zoonk/core/lookahead/learner-lookahead";
+import { type PlanOpening } from "@zoonk/core/lookahead/speculative-lessons";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
@@ -13,29 +14,21 @@ import { listGoalPreparationStep } from "../sessions/steps/session-preparation-s
 import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
 import {
   createGoalGenerationManifestStep,
-  readGoalLearnerStep,
-  readPlanOpeningTokenStep,
+  readPlanOpeningStep,
 } from "./steps/goal-lookahead-steps";
 
 const OUTLINE_POLL = "5s";
 const MAX_OUTLINE_POLLS = 48;
 const FOLLOW_POLLS = 60;
 
-type Opening = {
-  learner: GoalLearner | null;
-  preparation: GoalPreparation | null;
-  token: string | null;
-};
+type Opening = PlanOpening & { preparation: GoalPreparation | null };
 
 /**
  * The plan's opening as the goal's learner has it now: a guest who makes an account while the plan
  * is built gets the account's lessons, not the guest's spent allowance.
  */
 async function readOpening(goalId: string, previous?: Opening): Promise<Opening> {
-  const [token, learner] = await Promise.all([
-    readPlanOpeningTokenStep(goalId),
-    readGoalLearnerStep(goalId),
-  ]);
+  const { learner, token } = await readPlanOpeningStep(goalId);
 
   if (previous?.token === token && previous.learner?.userId === learner?.userId) {
     return previous;

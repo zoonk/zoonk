@@ -49,8 +49,7 @@ final class LearnerLessonVisit: LessonServices {
   private let opensElsewhere: @MainActor (StudyDestination) -> Void
   private let dependencies: LessonPlayerDependencies
   private let lessonFinished: @MainActor () -> Void
-  /// Closes the session the lesson was played over; false without one.
-  let leaveSession: @MainActor () -> Bool
+  let leaveTask: @MainActor () -> Void
 
   private var api: LessonPlayerAPI { dependencies.api }
   private var cache: AppCache { dependencies.cache }
@@ -70,7 +69,7 @@ final class LearnerLessonVisit: LessonServices {
     tried: TriedLesson? = nil, startsForGoalID: String? = nil,
     dependencies: LessonPlayerDependencies,
     lessonFinished: @escaping @MainActor () -> Void = {},
-    leaveSession: @escaping @MainActor () -> Bool = { false },
+    leaveTask: @escaping @MainActor () -> Void = {},
     opensStop: (@MainActor () async -> MutationResult<StudyDestination>)? = nil,
     opensElsewhere: @escaping @MainActor (StudyDestination) -> Void = { _ in }
   ) {
@@ -82,7 +81,7 @@ final class LearnerLessonVisit: LessonServices {
     self.startsForGoalID = startsForGoalID
     self.dependencies = dependencies
     self.lessonFinished = lessonFinished
-    self.leaveSession = leaveSession
+    self.leaveTask = leaveTask
     self.opensStop = opensStop
     self.opensElsewhere = opensElsewhere
   }

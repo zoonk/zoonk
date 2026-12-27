@@ -289,6 +289,27 @@ describe("Someone reads the release's code", () => {
     expect(found.map(({ asked }) => asked)).toStrictEqual(["request body became required"]);
   });
 
+  it("when a list a request sends gets a limit, which breaks an app that sends more", async () => {
+    const { get, post } = contract({}).paths["/today"];
+
+    const sending = (limit: object) => {
+      const schema = {
+        properties: { matches: { items: { type: "integer" }, type: "array", ...limit } },
+        type: "object",
+      };
+
+      const requestBody = { content: { "application/json": { schema } } };
+      return contract(released, { "/today": { get, post: { ...post, requestBody } } });
+    };
+
+    const found = await contractChanges({
+      current: sending({ maxItems: 50 }),
+      released: sending({}),
+    });
+
+    expect(found.map(({ asked }) => asked)).toStrictEqual(["request matches maxItems 50"]);
+  });
+
   it("when one error takes another's place, which an app that acts on the first ignores", async () => {
     const { get, post } = contract({}).paths["/today"];
 

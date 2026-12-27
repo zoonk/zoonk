@@ -15,7 +15,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { courses } from "./courses";
 import {
   contentStage,
@@ -746,8 +746,6 @@ export const lessonIcons = pgTable(
   "lesson_icons",
   {
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    /** What the drawing shows, in one English sentence. */
-    description: text().notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)
@@ -766,10 +764,14 @@ export const lessonIcons = pgTable(
      */
     status: generationStatus().notNull(),
     styleVersion: smallint("style_version").notNull(),
-    /** More English search words; with the name they make the icon's text-search document. */
+    /**
+     * Other English words for the same thing. With the name they're all the drawing is made from,
+     * and the icon's text-search document.
+     */
     tags: text().array().notNull().default([]),
     /** 256 px WebP with its sticker border. */
     url: text(),
+    ...unused({ description: text() }),
   },
   (t) => [
     uniqueIndex("lesson_icons_name_key").on(t.name),

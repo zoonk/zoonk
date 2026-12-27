@@ -51,7 +51,7 @@ import java.util.UUID
 class RevealStepTest {
     private val here = AppRoute.GoalSetup(GOAL_ID)
     private val stopApi = FakeGoalStopApi()
-    private val lesson = (stopApi.start() as GoalStopStart.GoalStopStartedValue).value.opening.route()
+    private val lesson = (stopApi.start() as GoalStopStart.GoalStopOpenedValue).value.opening.route()
 
     /** The first block's first stop, which Start opens. */
     private val first: StopRef =
