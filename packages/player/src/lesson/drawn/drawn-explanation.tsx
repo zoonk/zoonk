@@ -20,6 +20,7 @@ import { DrawnPicture } from "./drawn-figure";
 import { getPlace, movePicture } from "./drawn-frames";
 import { DrawnIcon } from "./drawn-icon";
 import { DrawnTelling } from "./drawn-telling";
+import { DrawnTool } from "./drawn-tool";
 import { DrawnTry } from "./drawn-try";
 import { DrawnWatch } from "./drawn-watch";
 import { useLessonDrawing } from "./use-lesson-drawing";
@@ -80,6 +81,8 @@ export function DrawnExplanationView({ drawn, step }: Props<DrawnExplanation>) {
   switch (drawn.kind) {
     case "still":
       return <DrawnStill drawn={drawn} step={step} />;
+    case "tool":
+      return <DrawnTool drawn={drawn} step={step} />;
     case "try":
       return <DrawnTry drawn={drawn} step={step} />;
     case "uses":

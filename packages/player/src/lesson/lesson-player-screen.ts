@@ -301,7 +301,7 @@ export function getHeaderSegments(
 
     const exercise = exerciseSegments(state, step, segment);
 
-    if (!isShownFirst(step.content)) {
+    if (!isShownFirst(step.content, state.steps)) {
       return exercise;
     }
 

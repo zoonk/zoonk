@@ -53,6 +53,15 @@ export type DrawnLessonProblems = {
   weak: string[];
 };
 
+/** Whether a repair left a lesson nearer to playing whole, or as near with no more to improve. */
+export function isNearerWhole(next: DrawnLessonProblems, now: DrawnLessonProblems): boolean {
+  const count = ({ broken, weak }: DrawnLessonProblems) => broken.length + weak.length;
+
+  return next.broken.length === now.broken.length
+    ? count(next) <= count(now)
+    : next.broken.length < now.broken.length;
+}
+
 export function createNotes(language: string) {
   const broken: string[] = [];
   const weak: string[] = [];

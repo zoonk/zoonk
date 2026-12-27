@@ -1,7 +1,7 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { focusOn } from "../_test-utils/activity-player";
+import { focusOn, startTapping } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { buildLesson } from "../preview/preview-lesson";
@@ -25,11 +25,7 @@ function openRhythm() {
 describe("rhythm key ownership", () => {
   it("lets the learner type spaces in the buddy while the rhythm runs", async () => {
     openRhythm();
-    await page.getByRole("button", { name: "Start tapping" }).click();
-
-    await expect
-      .element(page.getByRole("button", { name: /Get ready…|Tap here/u }))
-      .toHaveAttribute("aria-disabled", "false");
+    await startTapping();
 
     const buddy = page.getByRole("textbox", { name: "Buddy question" });
     await focusOn(buddy);

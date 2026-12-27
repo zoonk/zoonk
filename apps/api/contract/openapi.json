@@ -56401,6 +56401,13 @@
                       }
                     ]
                   },
+                  "icons": {
+                    "description": "Every icon its screens name, when it has no `drawing` to keep them",
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/LessonIcon"
+                    }
+                  },
                   "level": {
                     "type": "string",
                     "enum": [
@@ -57648,7 +57655,6 @@
                   },
                   "starterCode": {
                     "type": "string",
-                    "minLength": 1,
                     "description": "Aim for 2000 characters or fewer."
                   }
                 },
@@ -59882,7 +59888,6 @@
                           },
                           "starterCode": {
                             "type": "string",
-                            "minLength": 1,
                             "description": "Aim for 2000 characters or fewer."
                           }
                         },
@@ -61795,11 +61800,6 @@
                             "maxLength": 32,
                             "pattern": "^[.x]+$"
                           },
-                          "rounds": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 8
-                          },
                           "stepsPerBeat": {
                             "type": "integer",
                             "minimum": 1,
@@ -61810,6 +61810,11 @@
                             "minimum": 40,
                             "maximum": 220
                           },
+                          "rounds": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8
+                          },
                           "toleranceMs": {
                             "type": "integer",
                             "minimum": 30,
@@ -61818,9 +61823,9 @@
                         },
                         "required": [
                           "pattern",
-                          "rounds",
                           "stepsPerBeat",
                           "tempo",
+                          "rounds",
                           "toleranceMs"
                         ],
                         "additionalProperties": false
@@ -64568,7 +64573,6 @@
                               },
                               "starterCode": {
                                 "type": "string",
-                                "minLength": 1,
                                 "description": "Aim for 2000 characters or fewer."
                               }
                             },
@@ -69740,7 +69744,7 @@
                 "icon": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "A name in the drawing's `icons`"
+                  "description": "A name in the drawing's `icons`, or in the lesson's when it has no drawing"
                 },
                 "itemId": {
                   "type": "string",
@@ -70970,6 +70974,68 @@
           {
             "type": "object",
             "properties": {
+              "after": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What came out and why, once it has stopped"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "tool"
+                ]
+              },
+              "rhythm": {
+                "description": "The rhythm to hear, each `x` lit as it sounds, over a steady click. In place of `explore`, which apps from before this screen would fail on",
+                "type": "object",
+                "properties": {
+                  "pattern": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 32,
+                    "pattern": "^[.x]+$"
+                  },
+                  "stepsPerBeat": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "tempo": {
+                    "type": "integer",
+                    "minimum": 40,
+                    "maximum": 220
+                  }
+                },
+                "required": [
+                  "pattern",
+                  "stepsPerBeat",
+                  "tempo"
+                ],
+                "additionalProperties": false
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What's there, what's about to happen and where to look"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What came out, in a few words"
+              }
+            },
+            "required": [
+              "after",
+              "kind",
+              "text",
+              "word"
+            ],
+            "additionalProperties": false,
+            "description": "The tool in the explanation's `explore`, or a `rhythm`, does its thing by itself, once, for the learner to watch or hear"
+          },
+          {
+            "type": "object",
+            "properties": {
               "drawing": {
                 "type": "string",
                 "format": "uuid",
@@ -71140,7 +71206,7 @@
                     "icon": {
                       "type": "string",
                       "minLength": 1,
-                      "description": "A name in the drawing's `icons`"
+                      "description": "A name in the drawing's `icons`, or in the lesson's when it has no drawing"
                     },
                     "name": {
                       "type": "string",
@@ -71266,7 +71332,7 @@
                 "icon": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "A name in the drawing's `icons`"
+                  "description": "A name in the drawing's `icons`, or in the lesson's when it has no drawing"
                 },
                 "label": {
                   "type": "string",
@@ -94610,6 +94676,13 @@
                     "$ref": "#/components/schemas/LessonDrawing"
                   }
                 ]
+              },
+              "icons": {
+                "description": "Every icon its screens name, when it has no `drawing` to keep them",
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/LessonIcon"
+                }
               },
               "level": {
                 "type": "string",

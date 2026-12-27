@@ -169,7 +169,7 @@ type Table = {
 const OPEN_ROW_LIMIT = 6;
 
 /** A table the learner asks things of. A long one folds, so the query stays on the screen. */
-export function SqlTableViewer({ table }: { table: Table }) {
+function SqlTableViewer({ table }: { table: Table }) {
   const t = useExtracted();
   const isLong = table.rows.length > OPEN_ROW_LIMIT;
 
@@ -206,5 +206,21 @@ export function SqlTableViewer({ table }: { table: Table }) {
 
       {rows}
     </details>
+  );
+}
+
+/** Tables narrow enough to share a row do, so the query under them starts on a phone's screen. */
+export function SqlTables({ tables }: { tables: readonly Table[] }) {
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-start gap-2 *:max-w-full *:min-w-0 *:grow",
+        tables.length > 1 && "[&_:is(td,th,p)]:px-2.5",
+      )}
+    >
+      {tables.map((table) => (
+        <SqlTableViewer key={table.name} table={table} />
+      ))}
+    </div>
   );
 }

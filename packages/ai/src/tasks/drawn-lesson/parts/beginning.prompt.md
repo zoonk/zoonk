@@ -1,0 +1,2 @@
+1. **Opening.** Start with something the learner has already done or felt that works the same way. Then name the idea and say what it is, in words an expert would accept as they are. Then one place where it's already in their life. No question, no problem to solve, no story about a character.
+2. **What it's for.** What goes wrong without it, then three places in daily life and what it does in each, in a few words. Each one makes sense by itself to someone who has never heard of it, so nothing on it needs explaining.

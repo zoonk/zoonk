@@ -4,7 +4,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { type Mock, afterEach, assert, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { focusOn, press } from "../_test-utils/activity-player";
+import { placeTimelineEvents, press } from "../_test-utils/activity-player";
 import { RIGHT_OPTION, WRONG_OPTION, answer } from "../_test-utils/check-answers";
 import { TestIntl } from "../_test-utils/render";
 import {
@@ -169,12 +169,7 @@ describe("saving answers", () => {
 
     await expect.poll(unsentKeys).toStrictEqual([]);
 
-    await focusOn(page.getByRole("slider", { name: "Moon landing" }));
-    await press("End");
-    await press("Enter");
-    await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
-    await press("ArrowDown", 9);
-    await press("Enter");
+    await placeTimelineEvents(() => press("Enter"));
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();

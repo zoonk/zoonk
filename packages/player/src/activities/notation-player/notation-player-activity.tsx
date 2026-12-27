@@ -3,11 +3,11 @@
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { TryResult } from "../../lesson/feedback/try-result";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundButton, ActivitySoundNote } from "../_components/activity-sound-button";
 import { ListenAgain } from "../_components/listen-action";
+import { ShownResult } from "../_components/shown-result";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { notationHeader } from "./notation-text";
@@ -23,6 +23,7 @@ export function NotationPlayerActivity({
   labelId,
   phase,
   preview = false,
+  shown,
 }: ActivityRendererProps<"notationPlayer">) {
   const t = useExtracted();
   const { spoken } = useNoteNames();
@@ -39,7 +40,7 @@ export function NotationPlayerActivity({
   });
 
   const playback = useNotationPlayback({ abcjs, bpm: fields.tempo, tune });
-  const isHeard = hasPlayed && !playback.isPlaying;
+  const isHeard = (hasPlayed || Boolean(shown?.isDone)) && !playback.isPlaying;
 
   function listen() {
     setHasPlayed(true);
@@ -88,7 +89,7 @@ export function NotationPlayerActivity({
       )}
 
       {preview && isHeard && (
-        <TryResult line={composer} onReplay={playback.play} tone="neutral" word={title} />
+        <ShownResult line={composer} onReplay={playback.play} shown={shown} word={title} />
       )}
 
       {!preview && phase === "answering" && <ListenAgain onPress={playback.play} />}

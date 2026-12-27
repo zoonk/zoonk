@@ -4,8 +4,8 @@ import { type WrittenWords } from "@zoonk/core/library/drawings/make-drawn-lesso
 import { repeatUntil } from "../_shared/repeat-until";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { drawMissingIcons } from "../marks/find-or-draw-icons";
+import { type BriefedRun } from "./steps/briefed-lesson-steps";
 import {
-  type DrawnRun,
   cropLessonStep,
   draftDrawingStep,
   inspectDrawingStep,
@@ -14,6 +14,7 @@ import {
   redraftDrawingStep,
   repairWordsStep,
   saveDrawnLessonStep,
+  startDrawingStep,
   writeWordsStep,
 } from "./steps/drawn-lesson-steps";
 import { type LessonWriteOutcome, type WriteInput } from "./steps/write-lesson-content-step";
@@ -24,7 +25,7 @@ type Making = {
   /** Names this run has already asked for, so a drawing that changes never pays for one twice. */
   asked: Map<string, Promise<void>>;
   input: WriteInput;
-  run: DrawnRun;
+  run: BriefedRun;
 };
 
 async function drawPictures(
@@ -100,7 +101,7 @@ async function drawOnce(making: Making): Promise<MadeDrawing | null> {
   return isWhole(drawn) ? drawn : null;
 }
 
-/** Null when its model is down too: the lesson is written without a drawing instead of failing. */
+/** Null when its model is down too: the lesson is taught on a tool instead of failing. */
 async function draw(making: Making): Promise<MadeDrawing | null> {
   try {
     return await drawOnce(making);
@@ -149,13 +150,13 @@ async function crop(
 
 /**
  * Draws the lesson, writes the words on its drawing, and has somebody who knows the subject read it
- * last. Null when no drawing or no words came out whole, so the lesson is written the way every
- * lesson without a drawing is.
+ * last. Null when no drawing or no words came out whole, so the same brief is taught on a tool.
  */
 export async function drawAndWriteLesson(
   lesson: Omit<Making, "asked">,
 ): Promise<LessonWriteOutcome | null> {
   const making: Making = { ...lesson, asked: new Map() };
+  await startDrawingStep(lesson.input.lessonId);
   const drawing = await draw(making);
 
   if (!drawing) {

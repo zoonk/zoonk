@@ -155,16 +155,10 @@ export function GuitarBoard(props: Props) {
         })}
       </ActivityTextAlternative>
 
-      {play.isAnswering && (
-        <PlayActions
-          asksToListen={play.asksToListen}
-          canListen={play.canListen}
-          disabled={midis.length === 0 || (isTune && midis.length < slots.length)}
-          isBusy={play.isSounding}
-          onListen={play.listen}
-          onPlay={play.tryIt}
-        />
-      )}
+      <PlayActions
+        disabled={midis.length === 0 || (isTune && midis.length < slots.length)}
+        play={play}
+      />
 
       {missed && <PlayedTry content={content} name={isTune ? null : nameOf(played)} />}
     </ActivityCanvas>

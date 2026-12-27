@@ -6,7 +6,7 @@ import { safeParseStepContent } from "../steps/contract/step-contract";
 
 const MAX_WRONG_ANSWERS = 12;
 
-/** The screens a drawn lesson asks something on; any other screen of these kinds holds nothing here. */
+/** The screens a drawn lesson or one on a tool asks something on; any other of these kinds holds nothing here. */
 const DRAWN_KINDS: ("activity" | "explanation")[] = ["activity", "explanation"];
 
 type SourceQuestion = {
@@ -46,6 +46,27 @@ function getWrongEndings(content: unknown) {
   }));
 }
 
+/** What a tool's own fields say of the tries people get wrong: what came out, and why. */
+function getToolMistakes(content: unknown) {
+  const activity = safeParseStepContent("activity", content).data;
+
+  if (activity?.template === "codeRunner") {
+    return activity.fields.mistakes.map(({ feedback, output }) => ({
+      answer: output,
+      question: activity.prompt,
+      reason: feedback,
+    }));
+  }
+
+  return activity?.template === "sqlPlayground"
+    ? activity.fields.mistakes.map(({ feedback, mistake }) => ({
+        answer: mistake,
+        question: activity.prompt,
+        reason: feedback,
+      }))
+    : [];
+}
+
 function getWrongTries(content: unknown) {
   const drawn = safeParseStepContent("explanation", content).data?.drawn;
 
@@ -74,7 +95,7 @@ function getWrongAnswers({ item, content, kind }: SourceQuestion, skillId: strin
   }
 
   if (kind === "activity") {
-    return getWrongEndings(content);
+    return [...getWrongEndings(content), ...getToolMistakes(content)];
   }
 
   if (kind === "explanation") {

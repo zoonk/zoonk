@@ -3531,7 +3531,7 @@ msgstr "Gerçekten tamamlayacağın dersler."
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.dxRYMT"
 msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr ""
+msgstr "Dünya’nın katmanlarıyla ilgili bir ders: görseldeki her sayıyı doğru katman adıyla eşleştir."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"

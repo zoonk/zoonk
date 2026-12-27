@@ -1,6 +1,6 @@
 # Practice in a lesson
 
-A lesson is a story: it explains first, then the learner does what it taught. This is for lessons that practice with a tool; most teach [on one drawing](drawn-lesson.md), and a tool follows the same rhythm.
+A lesson is a story: it explains first, then the learner does what it taught. This is for lessons planned screen by screen (a company's, a product's, those on a data table) and for each tool on its own; most lessons teach [on one drawing](drawn-lesson.md) or [on one tool](drawn-lesson.md#on-a-tool), whose tries follow the same rules.
 
 - **Seen done first.** Where the tool does something a learner can watch or hear (a program runs, a chord sounds, a distance is measured), a screen before theirs does it once, on a case that never gives the answer away, and the bar says what happened. With nothing to show, the lesson goes straight to the work.
 - **The exercise** is the skill itself on the field's real object (code, an instrument, a map, a chart), under one short bold line with a verb or the question itself. What the problem is reads over that line, on the same screen, and never on one before it.

@@ -17,13 +17,13 @@ import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { drawAndWriteLesson } from "./draw-lesson";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
-import { markAndDraw } from "./mark-and-draw";
+import { drawMarkedLesson, markAndDraw } from "./mark-and-draw";
 import { publishLanguageDraft } from "./publish-language-draft";
 import { readLessonData } from "./read-lesson-data";
 import { readLessonLaws } from "./read-lesson-laws";
 import { startLanguageLessonRuns } from "./start-language-lesson-runs";
+import { loadBriefedRunStep } from "./steps/briefed-lesson-steps";
 import { admitLessonContentStep, claimLessonContentStep } from "./steps/claim-lesson-content-step";
-import { loadDrawnRunStep } from "./steps/drawn-lesson-steps";
 import { failLessonContentStep } from "./steps/fail-lesson-content-step";
 import {
   fixLanguageDraftStep,
@@ -43,12 +43,12 @@ import {
   writeLessonContentStep,
 } from "./steps/write-lesson-content-step";
 import {
-  forgetDrawnPlanStep,
   judgeLessonPictureStep,
   planLessonScreensStep,
   planLessonSpecStep,
   saveLessonSpecStep,
 } from "./steps/write-lesson-spec-step";
+import { writeToolLesson } from "./write-tool-lesson";
 
 export type LessonContentInput = {
   lessonId: string;
@@ -66,7 +66,6 @@ export type LessonContentInput = {
 };
 
 type LessonRun = { input: LessonContentInput; workflowRunId: string };
-type PlanRun = LessonRun & { withoutDrawing?: boolean };
 
 const LESSON_TASK = "lesson-content";
 
@@ -101,14 +100,8 @@ function waitForOwner(lessonId: string) {
   });
 }
 
-async function planLessonSpec({
-  input,
-  withoutDrawing,
-  workflowRunId,
-}: PlanRun): Promise<LessonSpecOutcome> {
-  const started = await deliverCourseContent(
-    planLessonSpecStep({ ...input, withoutDrawing, workflowRunId }),
-  );
+async function planLessonSpec({ input, workflowRunId }: LessonRun): Promise<LessonSpecOutcome> {
+  const started = await deliverCourseContent(planLessonSpecStep({ ...input, workflowRunId }));
 
   const planned =
     started.status === "needsScreens"
@@ -128,7 +121,7 @@ async function planLessonSpec({
   return deliverCourseContent(saveLessonSpecStep({ judged, planned }));
 }
 
-function planWhenFree(run: PlanRun): Promise<LessonSpecOutcome> {
+function planWhenFree(run: LessonRun): Promise<LessonSpecOutcome> {
   return repeatUntil({
     done: (outcome) => outcome !== "waiting",
     run: () => planLessonSpec(run),
@@ -241,31 +234,22 @@ async function orEndFailed<T>(
   }
 }
 
-/**
- * Null for a lesson no drawing teaches. One whose drawing or words didn't come out whole is planned
- * again with screens, so a learner still gets it.
- */
-async function drawWhenDrawable({
+/** Null for a lesson that's planned screen by screen. A drawing that fails leaves the same brief to a tool. */
+async function writeFromBrief({
   input,
   workflowRunId,
 }: LessonRun): Promise<LessonWriteOutcome | null> {
   const writeInput = { ...input, workflowRunId };
-  const run = await loadDrawnRunStep(writeInput);
+  const run = await loadBriefedRunStep(writeInput);
 
   if (!run) {
     return null;
   }
 
-  const outcome = await drawAndWriteLesson({ input: writeInput, run });
+  const making = { input: writeInput, run };
 
-  if (outcome) {
-    return outcome;
-  }
-
-  await forgetDrawnPlanStep({ lessonId: input.lessonId, workflowRunId });
-  const spec = await planWhenFree({ input, withoutDrawing: true, workflowRunId });
-
-  return spec === "ready" ? null : { status: "notWritten" };
+  const drawn = run.writing.brief.made === "drawing" ? await drawAndWriteLesson(making) : null;
+  return drawn ?? writeToolLesson(making);
 }
 
 async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
@@ -281,10 +265,10 @@ async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<Lesson
     return { status: "notWritten" };
   }
 
-  const drawn = await drawWhenDrawable({ input, workflowRunId });
+  const briefed = await writeFromBrief({ input, workflowRunId });
 
-  if (drawn) {
-    return drawn;
+  if (briefed) {
+    return briefed;
   }
 
   const outcome = await writeUntilPublished({ input, workflowRunId });
@@ -348,10 +332,11 @@ export async function lessonContentWorkflow(
 async function openLesson({
   imageScope,
   input: { analytics, lessonId, wait },
+  isMarked,
   workflowRunId,
-}: LessonRun & { imageScope: ImageScope }): Promise<boolean> {
+}: LessonRun & { imageScope: ImageScope; isMarked?: true }): Promise<boolean> {
   if (imageScope) {
-    await markAndDraw({ analytics, imageScope, lessonId, wait });
+    await (isMarked ? drawMarkedLesson : markAndDraw)({ analytics, imageScope, lessonId, wait });
   }
 
   return completeLessonContentStep({ lessonId, workflowRunId });
@@ -365,8 +350,8 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
     return finish({ lessonId, status: outcome.status === "heldBack" ? "heldBack" : "missing" });
   }
 
-  const { check, imageScope, isLanguage } = outcome;
-  const opened = await orEndFailed(run, () => openLesson({ ...run, imageScope }));
+  const { check, imageScope, isLanguage, isMarked } = outcome;
+  const opened = await orEndFailed(run, () => openLesson({ ...run, imageScope, isMarked }));
   const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
 
   if (isLanguage) {

@@ -8,7 +8,7 @@ const SMALL_BOX = { height: 96, width: 172 } as const;
 /** An ending's row in the last question, on a phone. */
 export const SMALL_CARD_WIDTH = 320;
 
-const LEAST_TEXT = 11;
+const LEAST_TEXT = 10;
 const RULER_STEP = 20;
 const RULER_NUMBER = 40;
 

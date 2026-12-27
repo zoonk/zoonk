@@ -3531,7 +3531,7 @@ msgstr "Des leçons que tu termineras vraiment."
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.dxRYMT"
 msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr ""
+msgstr "Une leçon sur les couches de la Terre : associe chaque numéro de l’image au nom correspondant."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"

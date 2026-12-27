@@ -1,9 +1,5 @@
 import "server-only";
-import {
-  type PlannedActivityChange,
-  type planLessonActivities,
-} from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { type generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { db, tables } from "@zoonk/db";
 import { type ScreenList } from "../../content-fixes/handlers/lesson-screens/schema";
 import {
@@ -20,36 +16,18 @@ import {
   prepareLanguageTipDraft,
   writeLanguageTipDraft,
 } from "../language/add-language-tip";
-import {
-  type StoredLesson,
-  checkStage,
-  done,
-  findLesson,
-  planStage,
-  reviewStage,
-  skipped,
-  writeStage,
-} from "./_utils/lesson-activity-stages";
+import { type ActivityFinding, done, skipped } from "./_utils/activities-draft";
 import { readLessonRepairBase } from "./_utils/lesson-repair-base";
-import { loadPublishedLessonInputs } from "./_utils/lesson-writing-inputs";
-import { type ActivityFinding } from "./_utils/review-activities";
-import { type WrittenActivity, type writeActivities } from "./_utils/written-activities";
 import { CURRENT_STEPS, readStagedLessonVersion } from "./lesson-versions";
 
-type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
+type Analytics = Parameters<typeof generateLanguageLessonActivities>[0]["analytics"];
 
 export type LessonDraftKind = "activities" | "tip";
 
-export type ScreenEntry =
+type ScreenEntry =
   | { content: object; idea: null; kind: "reply"; sentence: string; skillId: string }
   | { id: string }
-  | {
-      content: object;
-      idea: number | null;
-      kind: "activity";
-      picture?: { alt: string; parts?: readonly string[]; prompt: string };
-      skillId?: string;
-    };
+  | { content: object; idea: number | null; kind: "activity"; skillId?: string };
 
 type Drafted = {
   lessonId: string;
@@ -65,17 +43,10 @@ export type LessonActivitiesDraft =
       /** Each added activity: its screen number, from 1, and template. */
       added: { screen: number; template: string }[];
       dropped: string[];
-      /** Absent for a language lesson, which has no plan. */
-      setPlan?: LessonSpec;
       setScreens: { screens: ScreenEntry[]; sentences?: ScreenList["sentences"]; version: number };
     })
   /** A grammar tip rewrites its explanation screen in place, so learners mid-lesson keep their place. */
   | (Drafted & { setStep: { content: object; id: string } });
-
-type Plan = { changes: PlannedActivityChange[]; runId: string; spec: LessonSpec };
-
-/** What a lesson's planned activities were drafted from, carried from one stage to the next. */
-type Source = { key: string; lessonId: string };
 
 /**
  * Where drafting one lesson stands between model calls. Each `advanceLessonActivitiesDraft` makes
@@ -83,17 +54,6 @@ type Source = { key: string; lessonId: string };
  */
 export type LessonActivitiesDraftState = { costUsd: number } & (
   | { stage: "start"; lessonId: string; kind?: LessonDraftKind }
-  | ({ stage: "plan" } & Source)
-  | ({ stage: "write"; plan: Plan; firstTry: WrittenActivity[] | null } & Source)
-  | ({
-      stage: "check";
-      plan: Plan;
-      firstTry: WrittenActivity[] | null;
-      indexes: number[];
-      model: string;
-      written: Awaited<ReturnType<typeof writeActivities>>["written"];
-    } & Source)
-  | ({ stage: "review"; plan: Plan; activities: WrittenActivity[] } & Source)
   | LanguageDraftState
   | LanguageTipDraftState
   | {
@@ -107,7 +67,15 @@ export type LessonActivitiesDraftState = { costUsd: number } & (
 
 export type FinishedLessonActivitiesDraft = Extract<LessonActivitiesDraftState, { stage: "done" }>;
 
-async function findSkipReason(lessonId: string, lesson: StoredLesson | undefined) {
+async function findLesson(lessonId: string) {
+  return db.query.lessons.findFirst({
+    columns: { contentStatus: true, ownerId: true, targetLanguage: true, visibility: true },
+    where: { id: lessonId },
+    with: { steps: { columns: { version: true }, limit: 1, where: CURRENT_STEPS } },
+  });
+}
+
+async function findSkipReason(lessonId: string, lesson: Awaited<ReturnType<typeof findLesson>>) {
   if (!lesson || lesson.ownerId || lesson.visibility === "private") {
     return "Not a Library lesson.";
   }
@@ -121,11 +89,12 @@ async function findSkipReason(lessonId: string, lesson: StoredLesson | undefined
     : null;
 }
 
-type Path = { key: string; path: "lesson" | "language" | "tip" } | { skip: string };
+type Path = { key: string; path: "language" | "tip" } | { skip: string };
 
 /**
- * What the draft would be made from, or why the lesson can't get one. `key` fingerprints it: a
- * language lesson's words and sentences count, since its writer reads them.
+ * What the draft would be made from, or why the lesson can't get one. `key` fingerprints it: its
+ * words and sentences count, since the writer reads them. Only a language lesson gets activities
+ * added: every other one is planned with its own.
  */
 async function readPath(lessonId: string, kind?: LessonDraftKind): Promise<Path> {
   if (kind === "tip") {
@@ -145,21 +114,9 @@ async function readPath(lessonId: string, kind?: LessonDraftKind): Promise<Path>
     return { skip: "Not written yet." };
   }
 
-  if (lesson.targetLanguage) {
-    return prepareLanguageDraft({ base, lessonId });
-  }
-
-  const inputs = await loadPublishedLessonInputs(lessonId);
-
-  if (!inputs) {
-    return { skip: "Has no lesson plan." };
-  }
-
-  if (inputs.spec.screens.length !== lesson.steps.length) {
-    return { skip: "Its screens no longer follow its plan one to one." };
-  }
-
-  return { key: base, path: "lesson" };
+  return lesson.targetLanguage
+    ? prepareLanguageDraft({ base, lessonId })
+    : { skip: "Only a language lesson gets activities added." };
 }
 
 /** The key a draft of the lesson would be saved under now, or null when it can't get one. */
@@ -199,7 +156,7 @@ export async function readLessonActivitiesSource(
     return null;
   }
 
-  return lesson.targetLanguage ? readLanguageDraftKey({ base, lessonId }) : base;
+  return lesson.targetLanguage ? readLanguageDraftKey({ base, lessonId }) : null;
 }
 
 function isSavedDraft(stored: unknown): stored is LessonActivitiesDraft {
@@ -234,22 +191,16 @@ async function start(
     return done({ costUsd: 0, key: path.key, kind, lessonId, outcome: draft });
   }
 
-  if (path.path === "tip") {
-    return { costUsd: 0, key: path.key, kind: "tip", lessonId, stage: "tipWrite" };
-  }
-
-  const stage = path.path === "language" ? "languageWrite" : "plan";
-  return { costUsd: 0, key: path.key, lessonId, stage };
+  return path.path === "tip"
+    ? { costUsd: 0, key: path.key, kind: "tip", lessonId, stage: "tipWrite" }
+    : { costUsd: 0, key: path.key, lessonId, stage: "languageWrite" };
 }
 
 /**
- * For a Library lesson written before lessons practised a skill by doing it: the planner picks which
- * of its practice screens become the activity built for the skill, the writer writes only those (once
- * more those whose content or programs fail), and the lesson check reviews the result. A language
- * lesson gets the conversation and pattern table it lacks instead, and a new conversation in place of the
- * one it has. Each call takes one stage and makes at most one model call, so a workflow step runs
- * each. A lesson drafted before, unchanged since, replays its draft. Nothing changes in the lesson:
- * a staff person proposes the fix and another approves it.
+ * Gives a published language lesson the conversation and pattern table it lacks, a new conversation in
+ * place of the one it has, or its tip as steps. Each call takes one stage and makes at most one model
+ * call, so a workflow step runs each. A lesson drafted before, unchanged since, replays its draft.
+ * Nothing changes in the lesson: a staff person proposes the fix and another approves it.
  */
 export function advanceLessonActivitiesDraft({
   analytics,
@@ -261,14 +212,6 @@ export function advanceLessonActivitiesDraft({
   switch (state.stage) {
     case "start":
       return start(state.lessonId, state.kind);
-    case "plan":
-      return planStage(state, analytics);
-    case "write":
-      return writeStage(state, analytics);
-    case "check":
-      return checkStage(state);
-    case "review":
-      return reviewStage(state, analytics);
     case "languageWrite":
       return writeLanguageDraft({ analytics, state });
     case "languageCheck":

@@ -2,14 +2,12 @@
 
 import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useExtracted } from "next-intl";
-import { TryResult } from "../../lesson/feedback/try-result";
-import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { ActivitySoundButton, ActivitySoundNote } from "../_components/activity-sound-button";
-import { ListenAction, ListenAgain } from "../_components/listen-action";
+import { ActivityCanvas } from "../_components/activity-canvas";
 import { type NoteMarkKind } from "../_components/note-mark";
 import { useHeardNotes } from "../_utils/use-heard-notes";
 import { useInstrument } from "../_utils/use-instrument";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { HeardSound } from "./heard-sound";
 import {
   KEYBOARD_FROM,
   pitchSpelling,
@@ -25,7 +23,13 @@ const NO_MARKS: ReadonlyMap<number, NoteMarkKind> = new Map();
 type Props = ActivityRendererProps<"keyboardFretboard">;
 
 /** A sound to hear while its keys light one by one: to watch, to answer about or to explain. */
-export function ShownPiano({ content: { fields }, labelId, phase, preview = false }: Props) {
+export function ShownPiano({
+  content: { fields },
+  labelId,
+  phase,
+  preview = false,
+  shown: words,
+}: Props) {
   const t = useExtracted();
   const piano = useInstrument("piano");
   const shown = preview ? (fields.start ?? fields.target) : fields.target;
@@ -48,29 +52,25 @@ export function ShownPiano({ content: { fields }, labelId, phase, preview = fals
     heard.start();
   }
 
-  const isBefore = preview && !heard.isPlaying && !heard.isDone;
+  const isBefore = preview && !heard.isPlaying && !heard.isDone && !words?.isDone;
   const name = nameOf(pitches);
   const notes = listNotes(pitches);
-  const isNamed = name !== notes;
 
   return (
     <ActivityCanvas labelId={labelId}>
       <PianoKeys marks={isBefore ? NO_MARKS : marks} spell={spell} />
 
-      {phase === "explore" && (
-        <ActivitySoundButton onPlay={listen}>{t("Play the sound")}</ActivitySoundButton>
-      )}
-
-      <ActivitySoundNote status={piano.status} />
-      <ActivityTextAlternative>
-        {t("A piano keyboard from C to B. Pressed: {notes}.", { notes })}
-      </ActivityTextAlternative>
-
-      {preview && heard.isDone && (
-        <TryResult line={isNamed ? notes : null} onReplay={listen} tone="neutral" word={name} />
-      )}
-      {preview && !heard.isDone && <ListenAction busy={heard.isPlaying} onPress={listen} />}
-      {!preview && phase === "answering" && <ListenAgain onPress={listen} />}
+      <HeardSound
+        heard={heard}
+        listen={listen}
+        name={name}
+        notes={notes}
+        phase={phase}
+        preview={preview}
+        alternative={t("A piano keyboard from C to B. Pressed: {notes}.", { notes })}
+        shown={words}
+        status={piano.status}
+      />
     </ActivityCanvas>
   );
 }

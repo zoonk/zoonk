@@ -64,7 +64,7 @@ test.describe("Completed lessons API", () => {
     });
 
     expect(second).toMatchObject({
-      data: [{ available: false, lessonId: lessons[0]?.id }],
+      data: [{ available: true, lessonId: lessons[0]?.id }],
       pagination: { hasMore: false, nextCursor: null },
     });
 

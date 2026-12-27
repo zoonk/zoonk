@@ -46,7 +46,6 @@ export function NoteSlots({
         const Icon = mark && MARK_ICON[mark];
 
         return (
-          // oxlint-disable-next-line react/no-array-index-key -- A place in the tune is its order.
           <li key={index}>
             {note === null ? (
               <span

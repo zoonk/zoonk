@@ -3531,7 +3531,7 @@ msgstr "最後まで終えられるレッスン。"
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.dxRYMT"
 msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr ""
+msgstr "地球の層について学ぶレッスンです。図の番号を、それぞれの名称と一致させます。"
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"

@@ -58,6 +58,7 @@ function momentsOf(drawn: DrawnExplanation, recorded: RecordedDrawing): Shown[] 
       ];
     }
 
+    case "tool":
     case "uses":
       return [];
     case "watch":

@@ -1,8 +1,13 @@
 import "server-only";
 import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
-import { says } from "../_utils/option-checks";
 import { checkTry } from "./check-drawn-try";
+import {
+  checkExamQuestions,
+  checkNewNames,
+  checkStart,
+  checkWrittenQuestions,
+} from "./check-lesson-words";
 import {
   type DrawnLessonProblems,
   type Notes,
@@ -15,82 +20,6 @@ import {
   lastPicture,
   placeAt,
 } from "./program/record-drawing";
-
-/** Its map has a part for what it's for, what to know first, the cases and doing it yourself. */
-const MAP_PARTS = 4;
-
-function checkIcons(lesson: DrawnLesson, icons: ReadonlySet<string>, { hint }: Notes): void {
-  const named = [
-    ...lesson.opening.picture.map(({ icon }, index) => [`opening.picture[${String(index)}]`, icon]),
-    ...lesson.uses.rows.map(({ icon }, index) => [`uses.rows[${String(index)}]`, icon]),
-    ...lesson.ideas.map(({ icon }, index) => [`ideas[${String(index)}]`, icon]),
-    ...(lesson.question?.put ?? []).map(({ shows }, index) => [
-      `question.put[${String(index)}].shows`,
-      shows.icon,
-    ]),
-  ] as const;
-
-  for (const [where, icon] of named) {
-    if (icon !== undefined && !icons.has(icon)) {
-      hint(`${where}.icon`, `there's no icon called “${icon}”`);
-    }
-  }
-
-  const sideBySide = [
-    ["ideas", lesson.ideas],
-    ["opening.picture", lesson.opening.picture],
-    ["uses.rows", lesson.uses.rows],
-  ] as const;
-
-  for (const [where, pictures] of sideBySide) {
-    const names = pictures.map(({ icon }) => icon);
-
-    for (const [index, icon] of names.entries()) {
-      if (icon !== undefined && names.indexOf(icon) !== index) {
-        hint(`${where}[${String(index)}].icon`, `“${icon}” is already beside it`);
-      }
-    }
-  }
-}
-
-function checkOpening(
-  { first, ideas, opening, uses }: DrawnLesson,
-  { fits, hint, note }: Notes,
-): void {
-  const parts = first.length > 0 ? MAP_PARTS : MAP_PARTS - 1;
-
-  if (ideas.length !== parts) {
-    note(
-      "ideas",
-      `${String(ideas.length)}, not ${String(parts)}: what it's for${first.length > 0 ? ", what to know first" : ""}, the cases and doing it yourself`,
-    );
-  }
-
-  for (const [index, { about, label, text }] of ideas.entries()) {
-    fits(`ideas[${String(index)}].label`, label, "label");
-    fits(`ideas[${String(index)}].about`, about, "about");
-    fits(`ideas[${String(index)}].text`, text, "idea");
-  }
-
-  fits("opening.text", opening.text, "opening");
-  fits("uses.text", uses.text, "uses");
-
-  if (!/\*\*.+\*\*/u.test(opening.text)) {
-    hint("opening.text", "doesn't have the idea's name in bold");
-  }
-
-  for (const [index, { does, name }] of uses.rows.entries()) {
-    fits(`uses.rows[${String(index)}].name`, name, "name");
-    fits(`uses.rows[${String(index)}].does`, does, "does");
-  }
-}
-
-/** Two new names on one screen are one too many, and the drawing marks only the bold one. */
-function checkNewNames(where: string, text: string, { hint }: Notes): void {
-  if ((text.match(/\*\*[^*]+\*\*/gu) ?? []).length > 1) {
-    hint(where, "more than one new name in bold on a screen");
-  }
-}
 
 function checkTold(
   { cases, first }: DrawnLesson,
@@ -123,7 +52,7 @@ function checkTold(
 
 function checkQuestion(
   { cases, question }: DrawnLesson,
-  { drawing, notes }: { drawing: RecordedDrawing; notes: Notes },
+  { drawing, icons, notes }: { drawing: RecordedDrawing; icons: ReadonlySet<string>; notes: Notes },
 ): void {
   const { fits, hint, note } = notes;
 
@@ -161,6 +90,10 @@ function checkQuestion(
     fits(`${where}.shows.text`, shows.text, "situation");
     fits(`${where}.why`, why, "why");
 
+    if (!icons.has(shows.icon)) {
+      hint(`${where}.shows.icon`, `there's no icon called “${shows.icon}”`);
+    }
+
     if (at >= question.places.length) {
       note(`${where}.at`, "isn't one of the places");
     }
@@ -171,49 +104,21 @@ function checkQuestion(
   }
 }
 
-function checkExamQuestions({ questions = [] }: DrawnLesson, { note }: Notes): void {
-  if (questions.length === 0) {
-    note("questions", "is missing");
-  }
-
-  for (const [index, { answers }] of questions.entries()) {
-    if (answers.filter(({ right }) => right).length !== 1) {
-      note(`questions[${String(index)}].answers`, "needs exactly one right answer");
-    }
-  }
-}
-
-function checkWrittenQuestions({ written = [] }: DrawnLesson, { fits, hint, note }: Notes): void {
-  if (written.length === 0) {
-    note("written", "is missing");
-  }
-
-  for (const [index, { answer, ask, text, why }] of written.entries()) {
-    const where = `written[${String(index)}]`;
-    fits(`${where}.answer`, answer, "answer");
-    fits(`${where}.ask`, ask, "ask");
-    fits(`${where}.why`, why, "why");
-
-    if (!answer.trim()) {
-      note(`${where}.answer`, "is empty");
-    }
-
-    if (says({ accepted: answer, sample: `${text} ${ask}` })) {
-      hint(where, `“${answer}” is already written in its own case or command`);
-    }
-  }
-}
-
 function checkEnding(
   lesson: DrawnLesson,
-  { drawing, ending, notes }: { drawing: RecordedDrawing; ending: LessonEnding; notes: Notes },
+  {
+    ending,
+    ...shown
+  }: { drawing: RecordedDrawing; ending: LessonEnding; icons: ReadonlySet<string>; notes: Notes },
 ): void {
+  const { notes } = shown;
+
   switch (ending) {
     case "choices":
       checkExamQuestions(lesson, notes);
       break;
     case "endings":
-      checkQuestion(lesson, { drawing, notes });
+      checkQuestion(lesson, shown);
       break;
     case "written":
       checkWrittenQuestions(lesson, notes);
@@ -273,8 +178,7 @@ export function checkDrawnLesson({
   const notes = createNotes(language);
   const canBeSet = Object.values(drawing.places).some(({ moves }) => moves.length > 0);
 
-  checkIcons(lesson, icons, notes);
-  checkOpening(lesson, notes);
+  checkStart(lesson, { icons, notes });
   checkTold(lesson, { drawing, notes });
 
   if (canBeSet && lesson.practice.length === 0) {
@@ -288,7 +192,7 @@ export function checkDrawnLesson({
     checkTry({ drawing, index, one, total: lesson.practice.length }, notes);
   }
 
-  checkEnding(lesson, { drawing, ending, notes });
+  checkEnding(lesson, { drawing, ending, icons, notes });
 
   checkMap(lesson, notes);
 
