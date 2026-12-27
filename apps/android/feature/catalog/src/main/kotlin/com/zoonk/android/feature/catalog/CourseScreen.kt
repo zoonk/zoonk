@@ -74,6 +74,7 @@ fun CourseScreen(
         detail,
         state,
         title,
+        AppRoute.CourseStart(route.courseId),
         report,
         shareUrl = state.value?.course?.shareUrl(),
     ) { value, layout -> courseBlocks(app, navigator, value, started, layout) }

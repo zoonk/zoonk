@@ -67,6 +67,7 @@ private struct CourseLandingList: View {
       }
     }
     .pageGoalSwitch()
+    .pinnedStart { StartCourseButton(courseID: detail.course.id, chapterID: nil) }
   }
 
   @ViewBuilder
