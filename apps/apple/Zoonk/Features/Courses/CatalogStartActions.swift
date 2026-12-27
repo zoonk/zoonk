@@ -69,13 +69,9 @@ struct CatalogStartActions: View {
       .layoutTarget("goal:\(goal.id)")
       .buttonStyle(planStyle)
     } else {
-      BusyButton(isBusy: false, icon: .forward) {
-        router.open(.courseStart(courseId: courseID, chapterId: chapterID))
-      } label: {
-        Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
-      }
-      .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
-      .buttonStyle(planStyle)
+      StartCourseButton(courseID: courseID, chapterID: chapterID)
+        .buttonStyle(planStyle)
+        .pageStart()
     }
 
     if let tryLessonID, catalog.lessonStarted(id: tryLessonID).value != true {
@@ -99,6 +95,22 @@ struct CatalogStartActions: View {
     } else {
       goalSwitch.start(goal.id, learner: learner, router: router)
     }
+  }
+}
+
+struct StartCourseButton: View {
+  @Environment(AppRouter.self) private var router
+
+  let courseID: String
+  let chapterID: String?
+
+  var body: some View {
+    BusyButton(isBusy: false, icon: .forward) {
+      router.open(.courseStart(courseId: courseID, chapterId: chapterID))
+    } label: {
+      Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
+    }
+    .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
   }
 }
 

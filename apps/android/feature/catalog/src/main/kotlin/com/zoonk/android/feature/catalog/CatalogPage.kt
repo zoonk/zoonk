@@ -27,6 +27,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,13 +43,16 @@ import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -69,6 +73,7 @@ internal fun <T : Any> CatalogPage(
     resource: Resource<T>,
     state: LoadState<T>,
     title: String?,
+    start: AppRoute.CourseStart,
     report: FeedbackTarget? = null,
     shareUrl: String? = null,
     alsoShown: List<Resource<*>> = emptyList(),
@@ -79,7 +84,8 @@ internal fun <T : Any> CatalogPage(
     ActOn(continuing.switched) { saved ->
         if (saved) navigator.showRoot(AppTab.Today) else app.snackbars.show(R.string.goal_switcher_failed)
     }
-    CompositionLocalProvider(LocalCatalogContinuation provides continuing) {
+    val starts = rememberPageStarts()
+    CompositionLocalProvider(LocalCatalogContinuation provides continuing, LocalPageStarts provides starts) {
         val scope = rememberCoroutineScope()
         val isRefreshing by resource.isRefreshing.collectAsStateWithLifecycle()
         val reading = rememberSaveable(saver = CatalogReading.Saver) { CatalogReading() }
@@ -96,11 +102,18 @@ internal fun <T : Any> CatalogPage(
                 if (shareUrl != null && state is LoadState.Loaded) ShareButton(shareUrl, title)
                 if (report != null && state is LoadState.Loaded) ReportProblemMenu(app, report)
             },
+            // Until the page is read, a chapter's start isn't known.
+            bottomBar =
+                if (state is LoadState.Loaded) {
+                    pinnedStart(app, starts, R.string.catalog_start_course, ForwardIcon) { navigator.open(start) }
+                } else {
+                    null
+                },
         ) { padding ->
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
                 onRefresh = refresh,
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier.fillMaxSize().padding(padding).layoutBounds(starts.viewport),
             ) {
                 // The pages meet at the fold, each with its own margins, as a book's do.
                 PageWithSupportingPane(
@@ -205,6 +218,7 @@ private fun BlockList(
             .collect { (key, offset) -> current.firstOrNull { it.key == key }?.let { reading.read(it, offset, current) } }
     }
 
+    TrackBarEdge(state)
     CompositionLocalProvider(LocalShowBlock provides show) {
         LazyColumn(
             state = state,

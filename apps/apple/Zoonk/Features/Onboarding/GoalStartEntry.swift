@@ -336,6 +336,7 @@ struct GoalEntrySections: View {
             .controlSize(.large)
         }
       }
+      .pageStart()
       .layoutBlock(.card)
       .keepsOffFold()
       .listRowSeparator(.hidden)
