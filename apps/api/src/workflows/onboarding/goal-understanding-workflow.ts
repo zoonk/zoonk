@@ -19,6 +19,7 @@ import {
   decideStoredExamStep,
   failUnderstandingStep,
   findKeptReadingStep,
+  lacksOwnMaterialStep,
   readMatchedExamStep,
   readWordedExamStep,
   recordUnderstandingRunStep,
@@ -53,12 +54,14 @@ async function readGoal(draft: UnderstandingRunDraft): Promise<GoalReading> {
     await waitForMaterialReading({ kind: "sources", sourceIds: draft.sourceIds });
   }
 
-  const [words, unsafe] = await Promise.all([
+  const [words, unsafe, lacksMaterial] = await Promise.all([
     understandGoalStep(draft),
     classifyGoalIntentStep(draft),
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Without an answer the goal is planned from its words, as if they named no material.
+    lacksOwnMaterialStep(draft).catch(() => false),
   ]);
 
-  return saveGoalReadingStep({ draft, unsafe, words });
+  return saveGoalReadingStep({ draft, lacksMaterial, unsafe, words });
 }
 
 async function findStoredExamInLanguage({

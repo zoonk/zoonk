@@ -19,6 +19,7 @@ import {
   failUnderstandingDraft,
   findKeptReading,
   isUnsafeGoal,
+  lacksOwnMaterial,
   loadUnderstandingDraft,
   readMatchedExam,
   readWordedExam,
@@ -68,8 +69,15 @@ export async function classifyGoalIntentStep(draft: UnderstandingRunDraft): Prom
   return isUnsafeGoal(draft);
 }
 
+export async function lacksOwnMaterialStep(draft: UnderstandingRunDraft): Promise<boolean> {
+  "use step";
+
+  return lacksOwnMaterial(draft);
+}
+
 export async function saveGoalReadingStep(input: {
   draft: UnderstandingRunDraft;
+  lacksMaterial: boolean;
   unsafe: boolean;
   words: UnderstoodWords;
 }): Promise<GoalReading> {

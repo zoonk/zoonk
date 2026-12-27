@@ -57,7 +57,14 @@ async function readInput({
   const { answering } = input;
 
   if (!answering) {
-    return { ...input, clarifications: [] };
+    const answered = input.answersFrom
+      ? await findOwnedDraft({ draftId: input.answersFrom, organizationId, userId })
+      : null;
+
+    const clarifications =
+      answered?.prompt === input.goal ? readClarifications(answered.clarifications) : [];
+
+    return { ...input, clarifications };
   }
 
   const answer = answering.answer.trim();

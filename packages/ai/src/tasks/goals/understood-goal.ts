@@ -118,9 +118,13 @@ export type UnderstoodGoal = {
   title: string;
 };
 
+/**
+ * `offersMaterial`: the words name material the learner has and didn't attach, so the app offers to
+ * add it. `own-material` decides it beside this reading.
+ */
 export type GoalUnderstanding =
   | { route: "explain"; question: string }
   | { instrument: string; route: "instrument" }
-  | { route: "unclear"; choices: string[]; question: string }
+  | { offersMaterial?: true; route: "unclear"; choices: string[]; question: string }
   | { route: "unsafe" }
-  | { goals: UnderstoodGoal[]; route: "goals" };
+  | { goals: UnderstoodGoal[]; offersMaterial?: true; route: "goals" };

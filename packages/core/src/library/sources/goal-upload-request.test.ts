@@ -54,7 +54,7 @@ async function reopenWithPriorUpload() {
   mockSession(user.id);
 
   await answerGoalUploadRequest({ goalId: goal.id, sourceIds: [first.id] });
-  await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "unverified" });
+  await recordGoalResearchOutcome({ goalId: goal.id, runId: "run", uploadReason: "unverified" });
 
   return { first, goal, user };
 }
@@ -110,13 +110,12 @@ describe(answerGoalUploadRequest, () => {
 
     await expect(
       answerGoalUploadRequest({ goalId: goal.id, sourceIds: [upload.id, unlinked.id] }),
-    ).resolves.toStrictEqual({
-      goalId: goal.id,
-      onboardingMissions: null,
-      researchRunId: null,
-      sourceIds: [upload.id, unlinked.id],
-      status: "ready",
-    });
+    ).resolves.toMatchObject({ sourceIds: [upload.id, unlinked.id], status: "ready" });
+
+    // Owed with the answer, so a start lost right after it still rebuilds the plan.
+    await expect(
+      db.query.followUps.findFirst({ where: { kind: "answerResearchUpload", userId: user.id } }),
+    ).resolves.toMatchObject({ input: { goalId: goal.id } });
 
     await expect(readAnsweredIds(goal.id)).resolves.toStrictEqual(
       [upload.id, unlinked.id].toSorted(),
@@ -147,7 +146,7 @@ describe(answerGoalUploadRequest, () => {
       answerGoalUploadRequest({ goalId: goal.id, sourceIds: [first.id] }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "unverified" });
+    await recordGoalResearchOutcome({ goalId: goal.id, runId: "run", uploadReason: "unverified" });
 
     await expect(
       answerGoalUploadRequest({ goalId: goal.id, sourceIds: [first.id] }),
@@ -237,7 +236,7 @@ describe(answerGoalUploadRequest, () => {
       answerGoalUploadRequest({ goalId: other.id, sourceIds: [notice.id] }),
     ).resolves.toMatchObject({ sourceIds: [notice.id], status: "ready" });
 
-    await recordGoalResearchOutcome({ goalId: other.id, uploadReason: "unverified" });
+    await recordGoalResearchOutcome({ goalId: other.id, runId: "run", uploadReason: "unverified" });
 
     await expect(
       answerGoalUploadRequest({ goalId: other.id, sourceIds: [notice.id] }),
@@ -326,16 +325,34 @@ describe(answerGoalUploadRequest, () => {
 });
 
 describe(recordGoalResearchOutcome, () => {
+  it("leaves the ask to the newest run, so an older one can't ask for what was just added", async () => {
+    const user = await userFixture();
+    const goal = await goalFixture({ kind: "learn", userId: user.id });
+    await recordGoalResearchRun({ goalId: goal.id, runId: "newest" });
+
+    await recordGoalResearchOutcome({
+      goalId: goal.id,
+      runId: "older",
+      uploadReason: "noOfficialSource",
+    });
+
+    await expect(readReason(goal.id)).resolves.toBeNull();
+  });
+
   it("sets the reason research asks for, and skips a goal deleted meanwhile", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ kind: "exam", userId: user.id });
 
-    await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "classMaterial" });
+    await recordGoalResearchOutcome({
+      goalId: goal.id,
+      runId: "run",
+      uploadReason: "classMaterial",
+    });
 
     await expect(readReason(goal.id)).resolves.toBe("classMaterial");
 
     await expect(
-      recordGoalResearchOutcome({ goalId: randomUUID(), uploadReason: "unverified" }),
+      recordGoalResearchOutcome({ goalId: randomUUID(), runId: "run", uploadReason: "unverified" }),
     ).resolves.toBeUndefined();
   });
 });

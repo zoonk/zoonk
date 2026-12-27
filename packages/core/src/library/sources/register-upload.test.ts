@@ -792,7 +792,7 @@ describe(registerSourceUpload, () => {
 
     await expect(refreshWebSource(first.source.id)).resolves.toMatchObject({ status: "changed" });
 
-    await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "unverified" });
+    await recordGoalResearchOutcome({ goalId: goal.id, runId: "run", uploadReason: "unverified" });
 
     const again = await registerSourceUpload({
       goalId: goal.id,
