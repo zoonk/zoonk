@@ -45,7 +45,6 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeWritingRoadOutput
 import com.zoonk.schools.api.models.SeeWritingRoadOutputChecksInner
@@ -131,7 +130,7 @@ private fun Stages(
     rows: List<SeeWritingRoadOutputStagesInner>,
 ) {
     val line = MaterialTheme.colorScheme.outlineVariant
-    val road = MaterialTheme.zoonk.success
+    val road = MaterialTheme.colorScheme.tertiary
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(Modifier.fillMaxSize()) {
         val rowHeight = size.height / rows.size
@@ -156,7 +155,7 @@ private fun CheckDot(
     onOpen: () -> Unit,
     modifier: Modifier,
 ) {
-    val color = MaterialTheme.zoonk.success
+    val color = MaterialTheme.colorScheme.tertiary
     Box(
         modifier
             .size(48.dp)
