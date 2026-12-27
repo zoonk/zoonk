@@ -102,6 +102,19 @@ var StampAt = ({ children, id, tone, x, y }) => {
     h("rect", { className: cn("fill-background", toneOf(tone).stroke), height: 34, rx: 8, strokeWidth: 3, width, x: -width / 2, y: -17 }),
     h("text", { className: cn(toneOf(tone).write, "text-base font-bold"), textAnchor: "middle", x: 0, y: 5.5 }, children));
 };
+/** A part of the world in a box of the drawing. at() is where a place is on it. */
+var map = ({ east, height, north, south, west, width, x = 0, y = 0 }) => {
+  const narrowing = Math.cos(((north + south) / 2) * Math.PI / 180);
+  const scale = Math.min(width / ((east - west) * narrowing), height / (north - south));
+  const left = x + (width - (east - west) * narrowing * scale) / 2;
+  const top = y + (height - (north - south) * scale) / 2;
+  return {
+    at: (longitude, latitude) => [left + (longitude - west) * narrowing * scale, top + (north - latitude) * scale],
+    view: [west, south, east, north, x, y, width, height].join(","),
+  };
+};
+/** Countries or states by their codes, with the outlines they really have (drawLand). */
+var Land = ({ codes, map: on, ...rest }) => h("path", Object.assign({ className: "fill-border", "data-land": on.view + "|" + [].concat(codes).join(","), strokeLinejoin: "round" }, rest));
 /** A white card. */
 var Card = ({ children, className, id, style }) => h("div", { className: cn("bg-background rounded-xl border p-3", className), id, style }, children);
 /** Something to pick, or, off, the empty place where one goes. */

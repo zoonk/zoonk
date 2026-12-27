@@ -3,6 +3,7 @@ import { parseJsonOrNull } from "@zoonk/utils/json";
 import { transform } from "sucrase";
 import { z } from "zod";
 import { DRAWING_SOUNDS } from "../drawing-contract";
+import { drawLand } from "./draw-land";
 import { DRAWING_KIT, DRAWING_LIMITS } from "./drawing-kit";
 import { findForbidden } from "./find-forbidden";
 import { runInQuickJs } from "./run-in-quickjs";
@@ -193,11 +194,12 @@ export async function recordDrawing(
     return failed(`the tool isn't as asked: ${issues.join("; ")}`);
   }
 
-  const problems = withLines(recorded.data.problems, code);
-  const forbidden = new Set(recorded.data.pictures.flatMap((markup) => findForbidden(markup)));
+  const land = await drawLand(recorded.data.pictures);
+  const problems = [...withLines(recorded.data.problems, code), ...land.problems];
+  const forbidden = new Set(land.pictures.flatMap((markup) => findForbidden(markup)));
 
   // Without its pictures, so none of them can reach a page.
   return forbidden.size > 0
     ? failed(...[...forbidden].slice(0, MOST_FORBIDDEN), ...problems)
-    : { ...recorded.data, problems };
+    : { ...recorded.data, pictures: land.pictures, problems };
 }

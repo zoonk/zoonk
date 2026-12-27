@@ -1,15 +1,24 @@
-import { type CodeCheckResult, type Task } from "@/lib/types";
+import { type CodeCheckResult, type Task, type TestCase } from "@/lib/types";
 import { type DrawLessonParams, drawLesson } from "@zoonk/ai/tasks/drawn-lesson/draw-lesson";
 import { readDraft } from "@zoonk/ai/tasks/drawn-lesson/drawing-plan";
+import { type DrawnLessonBrief } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { recordDrawing } from "@zoonk/core/library/drawings/program/record-drawing";
 import { DRAWN_LESSONS } from "./drawn-lessons";
+import internalMigration from "./internal-migration.json";
 
 type DrawLessonOutput = { answer: string };
 
 const CHECKS = 3;
+const MAP_CASE = "pt-internal-migration";
 
 /** Whether it runs and does what its plan says. What it looks like takes a person or a model with eyes. */
-async function checkDrawing({ output }: { output: string }): Promise<CodeCheckResult> {
+async function checkDrawing({
+  output,
+  testCase,
+}: {
+  output: string;
+  testCase: TestCase;
+}): Promise<CodeCheckResult> {
   const { answer } = JSON.parse(output) as DrawLessonOutput;
   const draft = readDraft(answer);
 
@@ -24,6 +33,9 @@ async function checkDrawing({ output }: { output: string }): Promise<CodeCheckRe
     ...(cases.length === draft.plan.cases.length
       ? []
       : [`${String(cases.length)} cases drawn, ${String(draft.plan.cases.length)} planned`]),
+    ...(testCase.id === MAP_CASE && !draft.program.includes("<Land")
+      ? ["its map isn't drawn from real map data"]
+      : []),
   ];
 
   return { passed: Math.max(1, CHECKS - problems.length), problems, total: CHECKS };
@@ -59,5 +71,9 @@ export const drawLessonTask: Task<Pick<DrawLessonParams, "brief">, DrawLessonOut
     reason: "Three are drawn at once and the best is kept, so a cheap model gets three tries",
     waits: "A learner may be waiting for the lesson",
   },
-  testCases: DRAWN_LESSONS.map(({ brief, id }) => ({ id, userInput: { brief } })),
+  testCases: [
+    ...DRAWN_LESSONS.map(({ brief, id }) => ({ id, userInput: { brief } })),
+    // Its first drawing had a Brazil made up from memory: the places have to be the kit's `Land`.
+    { id: MAP_CASE, userInput: { brief: internalMigration as DrawnLessonBrief } },
+  ],
 };
