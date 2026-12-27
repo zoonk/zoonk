@@ -31,6 +31,15 @@ describe(drawLand, () => {
     expect(Math.min(...across)).toBeGreaterThan(50);
   });
 
+  it("gives no picture when its land is more than a phone could take", async () => {
+    const many = land("NO,CA,RU,ID", "-170,-56,190,80,0,0,900,600").repeat(60);
+
+    await expect(drawLand([many])).resolves.toMatchObject({
+      pictures: [],
+      problems: [expect.stringContaining("too much land")],
+    });
+  });
+
   it("says which code is nobody's, so the drawing goes back to be fixed", async () => {
     await expect(drawLand([land("BR-XX")])).resolves.toMatchObject({
       problems: ["there's no country or state with the code “BR-XX”"],

@@ -7,6 +7,7 @@ import {
   loadRegions,
   unpackArea,
 } from "../../../geography/map-areas";
+import { DRAWING_LIMITS } from "./drawing-kit";
 
 type Point = readonly [x: number, y: number];
 type Ring = readonly Point[];
@@ -31,12 +32,21 @@ const WIDE_SPAN = 70;
 const LEAST_TURN = 0.4;
 const LEAST_ISLAND = 3;
 const HALF_TURN = 180;
+const FULL_TURN = 360;
+const POLE = 90;
+/** Far more than a drawing has, and the most its outlines are worked out for. */
+const MOST_PIXELS = 1000;
 
 function readView(text: string): LandView | null {
   const numbers = text.split(",").map(Number);
   const [west = 0, south = 0, east = 0, north = 0, x = 0, y = 0, width = 0, height = 0] = numbers;
 
-  return numbers.every((one) => Number.isFinite(one)) && east > west && north > south
+  const isOnEarth =
+    east > west && east - west <= FULL_TURN && north > south && north <= POLE && south >= -POLE;
+
+  const isInDrawing = [x, y, width, height].every((one) => Math.abs(one) <= MOST_PIXELS);
+
+  return numbers.every((one) => Number.isFinite(one)) && isOnEarth && isInDrawing
     ? { east, height, north, south, west, width, x, y }
     : null;
 }
@@ -108,8 +118,6 @@ function joinAreas(areas: readonly MapArea[]): Position[][] {
 
   return joined;
 }
-
-const FULL_TURN = 360;
 
 /** A shape that crosses the 180° meridian goes on past it instead of back across the whole map. */
 function unwind(ring: readonly Position[]): Position[] {
@@ -266,26 +274,39 @@ export async function drawLand(
   const byCode = new Map([...countries, ...regions].map((area) => [area.code, area]));
   const unknown = [...codes].filter((code) => !byCode.has(code));
   const paths = new Map<string, string>();
+  let room: number = DRAWING_LIMITS.markup;
 
   const pathFor = (whole: string, view: LandView | null, names: readonly string[]) => {
     const areas = names.flatMap((code) => byCode.get(code) ?? []);
-    const path = paths.get(whole) ?? (view && areas.length > 0 ? drawAreas(view, areas) : "");
+    const isDrawn = view && areas.length > 0 && room > 0;
+    const path = paths.get(whole) ?? (isDrawn ? drawAreas(view, areas) : "");
     paths.set(whole, path);
-    return path;
+    // Counted each time it's used, since each use is as long.
+    room -= path.length;
+    return room > 0 ? path : "";
   };
 
-  return {
-    pictures: pictures.map((picture) =>
-      picture.replaceAll(
-        LAND,
-        (whole: string, view: string, names: string) =>
-          `d="${pathFor(whole, readView(view), names.split(","))}"`,
-      ),
+  const drawn = pictures.map((picture) =>
+    picture.replaceAll(
+      LAND,
+      (whole: string, view: string, names: string) =>
+        `d="${pathFor(whole, readView(view), names.split(","))}"`,
     ),
+  );
+
+  const isTooMuch = room <= 0 || drawn.some(({ length }) => length > DRAWING_LIMITS.picture);
+
+  return {
+    pictures: isTooMuch ? [] : drawn,
     problems: [
       ...unknown.map((code) => `there's no country or state with the code “${code}”`),
       ...(views.includes(null)
-        ? ["a map's edges aren't west, south, east and north in degrees"]
+        ? [
+            "a map's edges aren't west, south, east and north in degrees, or its box isn't the drawing's",
+          ]
+        : []),
+      ...(isTooMuch
+        ? ["there's too much land: show fewer countries, or join them in one `Land`"]
         : []),
     ],
   };

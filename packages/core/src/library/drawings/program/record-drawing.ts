@@ -199,7 +199,7 @@ export async function recordDrawing(
   const forbidden = new Set(land.pictures.flatMap((markup) => findForbidden(markup)));
 
   // Without its pictures, so none of them can reach a page.
-  return forbidden.size > 0
+  return forbidden.size > 0 || land.pictures.length < recorded.data.pictures.length
     ? failed(...[...forbidden].slice(0, MOST_FORBIDDEN), ...problems)
     : { ...recorded.data, pictures: land.pictures, problems };
 }
