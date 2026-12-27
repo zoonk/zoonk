@@ -1,5 +1,7 @@
 import { type Stage } from "../places/place-schema";
+import { sayInepName } from "./inep-names";
 import { type OfficialSchoolLine, toLine } from "./official-school";
+import { sayUsName, sayUsTown } from "./us-names";
 
 type Row = Record<string, string | undefined>;
 
@@ -53,9 +55,15 @@ const PSS_GRADES = new Map([
   [3, "K"],
 ]);
 
+/** The survey's year closes these two columns' names: "LOGR2024". */
+function readPssGrade(row: Row, column: "HIGR" | "LOGR"): number {
+  const name = Object.keys(row).find((key) => key.startsWith(`${column}20`));
+  return Number(name && row[name]);
+}
+
 function listPssGrades(row: Row): string[] {
-  const lowest = Number(text(row, "LOGR2024"));
-  const highest = Number(text(row, "HIGR2024"));
+  const lowest = readPssGrade(row, "LOGR");
+  const highest = readPssGrade(row, "HIGR");
 
   return [...PSS_GRADES].flatMap(([code, key]) => (code >= lowest && code <= highest ? [key] : []));
 }
@@ -69,40 +77,8 @@ const INEP_STAGES = {
   QT_MAT_MED: "medio",
 } as const;
 
-const INEP_WORDS = new Map([
-  ["ANTONIO", "ANTÔNIO"],
-  ["BASICA", "BÁSICA"],
-  ["BASICO", "BÁSICO"],
-  ["COL", "COLÉGIO"],
-  ["COLEGIO", "COLÉGIO"],
-  ["EDUCACAO", "EDUCAÇÃO"],
-  ["ENS", "ENSINO"],
-  ["ESC", "ESCOLA"],
-  ["EST", "ESTADUAL"],
-  ["FUND", "FUNDAMENTAL"],
-  ["INF", "INFANTIL"],
-  ["JOAO", "JOÃO"],
-  ["JOSE", "JOSÉ"],
-  ["MED", "MÉDIO"],
-  ["MEDIO", "MÉDIO"],
-  ["MUL", "MUNICIPAL"],
-  ["MUN", "MUNICIPAL"],
-  ["PROF", "PROFESSOR"],
-  ["PROFA", "PROFESSORA"],
-  ["PROFª", "PROFESSORA"],
-  ["PROFº", "PROFESSOR"],
-  ["SAO", "SÃO"],
-]);
-
-/** The census shortens words that everyone types whole, and drops the accents of the ones they read every day. */
-function spellOut(name: string): string {
-  return name
-    .split(/\s+/u)
-    .map((word) => INEP_WORDS.get(word.replace(/\.$/u, "")) ?? word)
-    .join(" ");
-}
-
 const INEP_WORKING = "1";
+const INEP_STATE = "2";
 const INEP_PRIVATE = "4";
 
 const GIAS_PRIVATE = "3";
@@ -140,7 +116,7 @@ export const OFFICIAL_LISTS = {
             place: group === GIAS_WELSH ? "GB-WLS" : "GB-ENG",
             region: null,
             stages: ages.to ? listGradesByAge(stages, ages) : [],
-            town: text(row, "Town") || text(row, "Locality"),
+            town: text(row, "Town") || text(row, "Locality") || text(row, "LA (name)"),
           })
         : null;
     },
@@ -155,12 +131,16 @@ export const OFFICIAL_LISTS = {
         ? toLine({
             email: null,
             isPublic: text(row, "TP_DEPENDENCIA") !== INEP_PRIVATE,
-            name: spellOut(text(row, "NO_ENTIDADE")),
+            name: sayInepName({
+              isState: text(row, "TP_DEPENDENCIA") === INEP_STATE,
+              name: text(row, "NO_ENTIDADE"),
+              state: text(row, "SG_UF"),
+            }),
             number: text(row, "CO_ENTIDADE"),
             phone:
               [text(row, "NU_DDD"), text(row, "NU_TELEFONE")].filter(Boolean).join(" ") || null,
-            place: `BR-${text(row, "SG_UF")}`,
-            region: text(row, "SG_UF"),
+            place: ["BR", text(row, "SG_UF")].filter(Boolean).join("-"),
+            region: text(row, "SG_UF") || null,
             stages: [],
             town: text(row, "NO_MUNICIPIO"),
           })
@@ -182,7 +162,7 @@ export const OFFICIAL_LISTS = {
         ? toLine({
             email: null,
             isPublic: true,
-            name: text(row, "SCH_NAME"),
+            name: sayUsName(text(row, "SCH_NAME")),
             number: text(row, "NCESSCH"),
             phone: text(row, "PHONE") || null,
             place: `US-${text(row, "LSTATE")}`,
@@ -190,7 +170,7 @@ export const OFFICIAL_LISTS = {
             stages: Object.entries(CCD_GRADES).flatMap(([column, key]) =>
               isYes(row, column) ? [key] : [],
             ),
-            town: text(row, "LCITY"),
+            town: sayUsTown(text(row, "LCITY")),
           })
         : null,
     stagesOf: "US",
@@ -203,13 +183,13 @@ export const OFFICIAL_LISTS = {
       toLine({
         email: null,
         isPublic: false,
-        name: text(row, "PINST"),
+        name: sayUsName(text(row, "PINST")),
         number: text(row, "PPIN"),
         phone: text(row, "PPHONE") || null,
-        place: `US-${text(row, "PSTABB")}`,
-        region: text(row, "PSTABB"),
+        place: `US-${text(row, "PL_STABB") || text(row, "PSTABB")}`,
+        region: text(row, "PL_STABB") || text(row, "PSTABB"),
         stages: listPssGrades(row),
-        town: text(row, "PCITY"),
+        town: sayUsTown(text(row, "PL_CIT") || text(row, "PCITY")),
       }),
     stagesOf: "US",
   },

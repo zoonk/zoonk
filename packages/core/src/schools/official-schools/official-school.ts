@@ -1,5 +1,6 @@
 import { normalizeForSearch } from "@zoonk/utils/string";
 import { type Stage } from "../places/place-schema";
+import { listOtherSpellings } from "./other-spellings";
 import { quietName } from "./quiet-name";
 
 /** One line of an official list, with only what opening a school needs. */
@@ -32,8 +33,9 @@ export function toLine({
   town: string;
 }): OfficialSchoolLine {
   const said = quietName(name);
-  const place = [quietName(town), region].filter(Boolean).join(", ") || null;
-  return { ...line, name: said, searchName: toSchoolSearch(said, place), town: place };
+  const from = [quietName(town), region].filter(Boolean).join(", ") || null;
+  const others = listOtherSpellings({ name: said, place: line.place });
+  return { ...line, name: said, searchName: toSchoolSearch(said, from, ...others), town: from };
 }
 
 /** The part of a place's grades that a school teaches, or all of them when none is named. */

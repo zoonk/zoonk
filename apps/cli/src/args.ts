@@ -5,6 +5,7 @@ import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type ApiRequest } from "./http.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
+import { type LoadSchoolsCommand } from "./load-schools.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { shapeModels } from "./output.ts";
 import {
@@ -21,6 +22,7 @@ import {
   findSchools,
   givePlan,
   loadCurricula,
+  loadSchools,
   writeSchoolContent,
 } from "./school-commands.ts";
 
@@ -31,6 +33,7 @@ export type Command =
   | { name: "disputedTakes" }
   | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
   | LessonActivitiesCommand
+  | LoadSchoolsCommand
   | {
       name: "request";
       note?: Note;
@@ -87,6 +90,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],
   ["staff load-curricula", { arguments: "any", build: loadCurricula, options: ["apply"] }],
+  ["staff load-schools", { arguments: "any", build: loadSchools, options: ["apply"] }],
   ["staff school-content", { arguments: 1, build: findSchoolContent, options: [] }],
   [
     "staff write-school-content",
