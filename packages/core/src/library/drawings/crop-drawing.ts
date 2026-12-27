@@ -173,6 +173,41 @@ const LOOK_AIR = 6;
 /** Past this much of the drawing, fading the rest of it would say nothing. */
 const MOST_LOOK = 0.8;
 
+function isBetween(point: number, start: number, end: number): boolean {
+  return point >= start && point <= end;
+}
+
+/** Words the edge of a look runs through come in whole when their middle is in, and stay out otherwise. */
+function withWholeWord(look: Edges, word: Edges): Edges {
+  const isCut =
+    word.right > look.left &&
+    word.left < look.right &&
+    word.bottom > look.top &&
+    word.top < look.bottom;
+
+  if (!isCut) {
+    return look;
+  }
+
+  const isAcross = isBetween((word.left + word.right) / 2, look.left, look.right);
+  const middle = (word.top + word.bottom) / 2;
+
+  if (isAcross && isBetween(middle, look.top, look.bottom)) {
+    return {
+      bottom: Math.max(look.bottom, word.bottom),
+      left: Math.min(look.left, word.left),
+      right: Math.max(look.right, word.right),
+      top: Math.min(look.top, word.top),
+    };
+  }
+
+  if (isAcross) {
+    return middle < look.top ? { ...look, top: word.bottom } : { ...look, bottom: word.top };
+  }
+
+  return word.left < look.left ? { ...look, left: word.right } : { ...look, right: word.left };
+}
+
 /** Where a screen has the learner look, words and all. Null when that's nearly the whole drawing. */
 export function toLook({
   book,
@@ -189,10 +224,26 @@ export function toLook({
     return null;
   }
 
-  const [left, top] = [Math.max(0, part.x - LOOK_AIR), Math.max(0, part.y - LOOK_AIR)];
-  const right = Math.min(book.width, part.x + part.width + LOOK_AIR);
-  const bottom = Math.min(book.height, part.y + part.height + LOOK_AIR);
-  const look = { height: bottom - top, width: right - left, x: left, y: top };
+  const words = endingShapes(book, place)
+    .filter((shape) => shape.kind === "text" && (shape.opacity ?? 1) > LEAST_SEEN)
+    .map((shape) => edgesOf(shape));
+
+  const { bottom, left, right, top } = words.reduce((look, word) => withWholeWord(look, word), {
+    bottom: part.y + part.height + LOOK_AIR,
+    left: part.x - LOOK_AIR,
+    right: part.x + part.width + LOOK_AIR,
+    top: part.y - LOOK_AIR,
+  });
+
+  const [x, y] = [Math.max(0, Math.round(left)), Math.max(0, Math.round(top))];
+
+  const look = {
+    height: Math.min(book.height, Math.round(bottom)) - y,
+    width: Math.min(book.width, Math.round(right)) - x,
+    x,
+    y,
+  };
+
   const share = (look.width * look.height) / (book.width * book.height);
 
   return share > MOST_LOOK ? null : look;
