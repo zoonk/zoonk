@@ -36,6 +36,18 @@ describe(tallyLessonRun, () => {
     });
   });
 
+  it("counts each question a drawn board asks, by its first answer", () => {
+    const tally = tallyLessonRun({
+      attempts: [
+        { isCorrect: false, score: 0.75, stepId: "board" },
+        { isCorrect: false, score: 0.75, stepId: "check-1" },
+      ],
+      steps: [{ asked: 4, id: "board", kind: "activity" }, step("check-1", "check")],
+    });
+
+    expect(tally).toMatchObject({ correctCount: 3, incorrectCount: 2, isComplete: true });
+  });
+
   it("isn't complete while a screen is unanswered", () => {
     const tally = tallyLessonRun({
       attempts: [

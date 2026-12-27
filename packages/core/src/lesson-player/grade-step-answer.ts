@@ -11,6 +11,7 @@ import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
+import { gradeDrawnBoard } from "./_utils/drawn-board";
 import { gradeNumericActivity } from "./_utils/grade-numeric-activity";
 import { gradeExploration, interactionFeedback, revealPractice } from "./_utils/grade-practice";
 import { type LessonStepAnswer } from "./contract";
@@ -98,8 +99,9 @@ function gradeInteraction({
     return null;
   }
 
-  const credit = matchActivityCredit(content, answer.answer);
-  const isCorrect = credit !== null || checkActivityAnswer(content, answer.answer);
+  const match = matchActivityCredit(content, answer.answer);
+  const credit = match ?? gradeDrawnBoard(content, answer.answer);
+  const isCorrect = match !== null || checkActivityAnswer(content, answer.answer);
   const expected = getActivityExpected(content, answer.answer);
 
   const target = content.template === "keyboardFretboard" ? content.fields.target : null;

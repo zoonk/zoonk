@@ -2,6 +2,7 @@ import { type CourseLevel, type StepKind } from "@zoonk/db";
 import { type RecordedMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { type LessonStepAnswer } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
+import { withoutDrawing } from "./drawn-board";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { getMistakeCorrectAnswer } from "./mistake-correct-answer";
 import { getStepQuestion } from "./step-question";
@@ -20,16 +21,6 @@ export function getAnsweredKind({
   kind: StepKind;
 }): StepKind {
   return kind === "spokenAnswer" ? (SPOKEN_FALLBACK_KINDS[answer.kind] ?? kind) : kind;
-}
-
-/** The notebook keeps one screen without its lesson's drawing, so a drawn board is asked in words. */
-function withoutDrawing(step: PlayableLibraryStep): PlayableLibraryStep {
-  if (step.kind !== "activity" || step.content.template !== "categorize") {
-    return step;
-  }
-
-  const { drawn: _drawn, ...fields } = step.content.fields;
-  return { ...step, content: { ...step.content, fields } };
 }
 
 /** Null for a screen that asks no question, which never becomes a mistake. */
