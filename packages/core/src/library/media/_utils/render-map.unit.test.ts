@@ -7,6 +7,11 @@ import { renderMap } from "./render-map";
 
 const HIGHLIGHT = "#fbc843";
 
+const INK = "#334155";
+
+/** How far down the map the peninsula ends. */
+const SOUTH_OF_KOREA = 0.6;
+
 function render(map: Partial<LessonMap> & Pick<LessonMap, "view">) {
   return renderMap({
     canvas: "landscape",
@@ -22,7 +27,10 @@ function render(map: Partial<LessonMap> & Pick<LessonMap, "view">) {
       routes: [],
       ...map,
     },
-    scene: testScene({ kind: "map" }),
+    scene: testScene({
+      kind: "map",
+      labels: (map.labels ?? []).map(({ text }) => ({ target: "on its place", text })),
+    }),
   });
 }
 
@@ -65,9 +73,57 @@ describe(renderMap, () => {
     expect(corners.some((color) => color !== HIGHLIGHT)).toBe(true);
   });
 
+  it("keeps an island's name off the country beside it, which has more room", async () => {
+    const image = await render({
+      labels: [
+        {
+          inInset: false,
+          place: { kind: "surface", latitude: 32.6, longitude: 130.8 },
+          text: "九州",
+        },
+      ],
+      view: { east: 148, north: 47, south: 28, west: 127 },
+    });
+
+    const { data, info } = await sharp(image)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    const written = Array.from({ length: info.width * info.height }, (_, index) => index).filter(
+      (index) => data.subarray(index * 3, index * 3 + 3).toString("hex") === INK.slice(1),
+    );
+
+    const top = Math.min(...written.map((index) => Math.floor(index / info.width)));
+
+    // The island's own latitude is lower on the map than any of the peninsula's.
+    expect(top).toBeGreaterThan(info.height * SOUTH_OF_KOREA);
+  });
+
+  it("takes a ship around a state, never across it", async () => {
+    const image = await render({
+      areas: [{ codes: ["US-FL"], color: "highlight" }],
+      routes: [
+        {
+          arrow: true,
+          bySea: true,
+          dashed: false,
+          inInset: false,
+          points: [
+            { latitude: 27.8, longitude: -82.6 },
+            { latitude: 25.8, longitude: -80 },
+          ],
+        },
+      ],
+      view: { east: -77.8, north: 30.3, south: 23.3, west: -84.8 },
+    });
+
+    await expect(readColors(image)).resolves.toMatchObject({ middle: HIGHLIGHT });
+  });
+
   it("says which code it has no place for, so the next drawing can name another", async () => {
     const drawing = render({
-      areas: [{ codes: ["PE", "XQ"], color: null }],
+      labels: [{ inInset: false, place: { codes: ["PE", "XQ"], kind: "area" }, text: "Peru" }],
       view: { east: -65, north: 2, south: -20, west: -83 },
     });
 

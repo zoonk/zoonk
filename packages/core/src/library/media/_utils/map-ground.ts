@@ -1,5 +1,6 @@
 import "server-only";
 import { type LessonMap, type MapColor } from "@zoonk/ai/tasks/images/lesson-map";
+import { geoContains } from "d3-geo";
 import { type Geometry } from "geojson";
 import {
   AREA_COLORS,
@@ -9,15 +10,15 @@ import {
   loadWaters,
 } from "../../../geography/map-areas";
 import { DiagramFlawError } from "./diagram-shapes";
-import { type MapFrame, type MapView, isNearView } from "./map-frame";
+import { type MapFrame, isNearView } from "./map-frame";
 import { BORDER } from "./map-furniture";
 import { type MapRooms, roomKey } from "./map-labels";
 import { measureRoom } from "./map-room";
 
 type Size = { height: number; width: number };
 
-/** What a place is colored: a chosen color, or its own. Places under one name share the first one's. */
-type Fill = { chosen: MapColor | null; from: string };
+/** What places under one name or color share: a chosen color, or null for their own. */
+type Fill = { codes: readonly string[]; color: MapColor | null };
 
 type Geography = {
   countries: MapArea[];
@@ -50,64 +51,73 @@ function isWide({ view }: MapFrame): boolean {
   return view.east - view.west > WIDE_VIEW;
 }
 
-function isRegionCode(code: string): boolean {
+export function isRegionCode(code: string): boolean {
   return /^[A-Z]{2}-/u.test(code);
 }
 
-/** Every place colored or named, with its color: a named one is always colored. */
-export function readFills(map: LessonMap): Map<string, Fill> {
-  const named = map.labels.flatMap(({ place }) =>
+/** Every place colored or named, one entry for each name or color: a named one is always colored. */
+export function readFills({ areas, labels }: LessonMap): Fill[] {
+  const named = labels.flatMap(({ place }) =>
     place.kind === "area" ? [{ codes: place.codes, color: null }] : [],
   );
 
-  return new Map(
-    [...named, ...map.areas].flatMap(({ codes, color }) =>
-      codes.map((code): [string, Fill] => [code, { chosen: color, from: codes[0] ?? code }]),
-    ),
-  );
+  const chosen = new Set(areas.filter(({ color }) => color !== null).flatMap(({ codes }) => codes));
+
+  return [...areas, ...named.filter(({ codes }) => !codes.some((code) => chosen.has(code)))];
 }
 
-/** The room an enlarged place keeps around it, as a share of its longer side. */
-const INSET_MARGIN = 0.4;
+/**
+ * A place keeps its own color, which no neighbor has. A group takes its first member's or the next
+ * one free, since the group beside it may have started from the same, and so does a state beside
+ * another country.
+ */
+function pickColors({
+  areas,
+  fills,
+}: {
+  areas: readonly MapArea[];
+  fills: readonly Fill[];
+}): Map<string, string> {
+  const own = new Map(areas.map(({ code, color }) => [code, color % AREA_COLORS]));
+  const taken = new Set<number>();
+  const colors = new Map<string, string>();
+  const levels = new Set(fills.flatMap(({ codes }) => codes.map((code) => isRegionCode(code))));
 
-const FULL_TURN = 360;
+  fills
+    .toSorted((a, b) => a.codes.length - b.codes.length)
+    .forEach(({ codes, color }) => {
+      if (codes.every((code) => colors.has(code))) {
+        return;
+      }
 
-/** The edges of the enlarged part: close around the places it enlarges, or as asked without one. */
-export async function readInsetView({
-  codes,
-  view,
-}: NonNullable<LessonMap["inset"]>): Promise<MapView> {
-  const [countries, regions] = await Promise.all([
-    loadCountries({ isWide: false }),
-    codes.some((code) => isRegionCode(code)) ? loadRegions() : [],
-  ]);
+      const first = own.get(codes[0] ?? "") ?? 0;
+      const choices = OWN_COLORS.map((_, step) => (first + step) % AREA_COLORS);
+      const mayClash = codes.length > 1 || levels.size > 1;
+      const free = mayClash ? choices.find((choice) => !taken.has(choice)) : first;
+      const picked = free ?? first;
 
-  const areas = [...countries, ...regions].filter(({ code }) => codes.includes(code));
+      if (color === null) {
+        taken.add(picked);
+      }
 
-  if (areas.length === 0) {
-    return view;
-  }
+      codes.forEach((code) => {
+        colors.set(code, FILLS[color ?? OWN_COLORS[picked] ?? "orange"]);
+      });
+    });
 
-  const west = Math.min(...areas.map(({ bounds }) => bounds[0][0]));
-  const south = Math.min(...areas.map(({ bounds }) => bounds[0][1]));
-  const north = Math.max(...areas.map(({ bounds }) => bounds[1][1]));
-
-  const east = Math.max(
-    ...areas.map(({ bounds: [[start], [end]] }) => (end < start ? end + FULL_TURN : end)),
-  );
-
-  const margin = Math.max(east - west, north - south) * INSET_MARGIN;
-
-  return { east: east + margin, north: north + margin, south: south - margin, west: west - margin };
+  return colors;
 }
 
+/** A place only colored may be part of another in the data, as French Guiana is, so it's left out. */
 export async function readGeography({
   codes,
   frame,
+  named,
   rivers,
 }: {
   codes: readonly string[];
   frame: MapFrame;
+  named: readonly string[];
   rivers: boolean;
 }): Promise<Geography> {
   const { view } = frame;
@@ -123,7 +133,7 @@ export async function readGeography({
   ]);
 
   const known = new Set([...countries, ...regions].map((area) => area.code));
-  const unknown = codes.filter((code) => !known.has(code));
+  const unknown = named.filter((code) => !known.has(code));
 
   if (unknown.length > 0) {
     throw new DiagramFlawError(
@@ -143,31 +153,6 @@ export async function readGeography({
   };
 }
 
-function fillOf({
-  area,
-  everyCountry,
-  fills,
-  ownColors,
-}: {
-  area: MapArea;
-  everyCountry: boolean;
-  fills: ReadonlyMap<string, Fill>;
-  ownColors: ReadonlyMap<string, number>;
-}): string {
-  const fill = fills.get(area.code);
-
-  if (fill?.chosen) {
-    return FILLS[fill.chosen];
-  }
-
-  if (!fill && !everyCountry) {
-    return LAND;
-  }
-
-  const own = ownColors.get(fill?.from ?? area.code) ?? area.color;
-  return FILLS[OWN_COLORS[own % AREA_COLORS] ?? "orange"];
-}
-
 /** The seas, the land, its borders and its waters. */
 export function drawGround({
   everyCountry,
@@ -176,7 +161,7 @@ export function drawGround({
   geography: { countries, lakes, regions, rivers },
 }: {
   everyCountry: boolean;
-  fills: ReadonlyMap<string, Fill>;
+  fills: readonly Fill[];
   frame: MapFrame;
   geography: Geography;
 }): string {
@@ -185,10 +170,11 @@ export function drawGround({
   const border = `stroke="${BORDER.color}" stroke-width="${String(width)}" stroke-linejoin="round"`;
 
   const areas = [...countries, ...regions];
-  const ownColors = new Map(areas.map(({ code, color }) => [code, color]));
+  const colors = pickColors({ areas, fills });
 
   const fill = (area: MapArea) => {
-    const color = fillOf({ area, everyCountry, fills, ownColors });
+    const own = FILLS[OWN_COLORS[area.color % AREA_COLORS] ?? "orange"];
+    const color = colors.get(area.code) ?? (everyCountry ? own : LAND);
     return `<path d="${draw(area.geometry)}" fill="${color}" stroke="${color}" stroke-width="1"/>`;
   };
 
@@ -218,7 +204,7 @@ export async function measureRooms({
 }: {
   canvas: Size;
   everyCountry: boolean;
-  fills: ReadonlyMap<string, Fill>;
+  fills: readonly Fill[];
   frame: MapFrame;
   geography: Geography;
   named: readonly (readonly string[])[];
@@ -226,22 +212,27 @@ export async function measureRooms({
   const paint = (areas: readonly MapArea[], fill: string) =>
     areas.map(({ geometry }) => `<path d="${frame.draw(geometry)}" fill="${fill}"/>`).join("");
 
-  const barriers = [
-    ...lakes.map((lake) => `<path d="${frame.draw(lake)}" fill="#000000"/>`),
-    ...rivers.map(
+  const streams = rivers
+    .map(
       (river) => `<path d="${frame.draw(river)}" fill="none" stroke="#000000" stroke-width="12"/>`,
-    ),
-  ].join("");
+    )
+    .join("");
+
+  const paintLakes = (fill: string) =>
+    lakes.map((lake) => `<path d="${frame.draw(lake)}" fill="${fill}"/>`).join("");
+
+  const barriers = `${paintLakes("#000000")}${streams}`;
 
   const all = [...countries, ...regions];
-  const colored = all.filter(({ code }) => everyCountry || fills.has(code));
+  const filled = new Set(fills.flatMap(({ codes }) => codes));
+  const colored = all.filter(({ code }) => everyCountry || filled.has(code));
 
   const [covered, land, sea, ...rooms] = await Promise.all([
     measureRoom({ canvas, shapes: paint(colored, "#ffffff") }),
-    measureRoom({ canvas, shapes: `${paint(countries, "#ffffff")}${barriers}` }),
+    measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${barriers}` }),
     measureRoom({
       canvas,
-      shapes: `<rect width="100%" height="100%" fill="#ffffff"/>${paint(countries, "#000000")}${barriers}`,
+      shapes: `<rect width="100%" height="100%" fill="#ffffff"/>${paint(all, "#000000")}${paintLakes("#ffffff")}${streams}`,
     }),
     ...named.map((codes) =>
       measureRoom({
@@ -260,5 +251,14 @@ export async function measureRooms({
     return room ? [[roomKey(codes), { middle, room }] as const] : [];
   });
 
-  return { areas: new Map(areas), covered, land, sea };
+  return {
+    areas: new Map(areas),
+    canvas,
+    covered,
+    isLand: ({ latitude, longitude }) =>
+      all.some(({ geometry }) => geoContains(geometry, [longitude, latitude])) &&
+      !lakes.some((lake) => geoContains(lake, [longitude, latitude])),
+    land,
+    sea,
+  };
 }

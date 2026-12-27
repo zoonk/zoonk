@@ -7,7 +7,13 @@ import { DiagramFlawError } from "./diagram-shapes";
 
 export type DiagramLabel = LessonDiagram["labels"][number];
 export type Box = { height: number; width: number; x: number; y: number };
-export type PlacedLabel = DiagramLabel & { box: Box; fontSize: number; lineBoxes: Box[] };
+export type PlacedLabel = DiagramLabel & {
+  box: Box;
+  fontSize: number;
+  lineBoxes: Box[];
+  /** Whether its line ends with a dot. On a map one marks a place of its own, so a name's line has none. */
+  pointer?: "dot" | "line";
+};
 
 const FONT = "Geist";
 const FONT_WEIGHTS = { bold: 600, regular: 400 } as const;
@@ -181,20 +187,15 @@ export function overlaps(first: Box, second: Box): boolean {
   return across > OVERLAP_TOLERANCE && down > OVERLAP_TOLERANCE;
 }
 
-/** On a map a dot marks a place of its own, so a name's line ends without one. */
-export function drawPointer({
-  end,
-  label: { pointTo, x, y },
-}: {
-  end: "dot" | "line";
-  label: PlacedLabel;
-}): string {
+export function drawPointer({ pointer = "dot", pointTo, x, y }: PlacedLabel): string {
   if (!pointTo) {
     return "";
   }
 
   const at = { x: String(pointTo.x), y: String(pointTo.y) };
-  const dot = end === "dot" ? `<circle cx="${at.x}" cy="${at.y}" r="9" fill="${POINTER}"/>` : "";
+
+  const dot =
+    pointer === "dot" ? `<circle cx="${at.x}" cy="${at.y}" r="9" fill="${POINTER}"/>` : "";
 
   return `<line x1="${String(x)}" y1="${String(y)}" x2="${at.x}" y2="${at.y}" stroke="${POINTER}" stroke-width="4" stroke-linecap="round"/>${dot}`;
 }

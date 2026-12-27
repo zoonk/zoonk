@@ -213,7 +213,7 @@ function loadDetailedCountries(): Promise<MapArea[]> {
   );
 }
 
-/** The outlines of a wide map are simpler, and its colors are those of a close one. */
+/** A wide map has simpler outlines, the colors of a close one, and the places too small for them. */
 export function loadCountries({ isWide }: { isWide: boolean }): Promise<MapArea[]> {
   if (!isWide) {
     return loadDetailedCountries();
@@ -227,10 +227,13 @@ export function loadCountries({ isWide }: { isWide: boolean }): Promise<MapArea[
 
     const colors = new Map(detailed.map(({ code, color }) => [code, color]));
 
-    return readAreas({ codeOf: countryCode, object: "countries", topology }).map((area) => ({
-      ...area,
-      color: colors.get(area.code) ?? area.color,
-    }));
+    const areas = readAreas({ codeOf: countryCode, object: "countries", topology });
+    const drawn = new Set(areas.map(({ code }) => code));
+
+    return [
+      ...areas.map((area) => ({ ...area, color: colors.get(area.code) ?? area.color })),
+      ...detailed.filter(({ code }) => !drawn.has(code)),
+    ];
   });
 }
 

@@ -16,6 +16,8 @@ export type MapFrame = {
   draw: (shape: GeoPermissibleObjects) => string;
   /** The middle of what the view shows of them. */
   middleOf: (areas: readonly MapArea[]) => Point | null;
+  /** The nearest spot on the map to a place, itself when the map shows it. */
+  near: (place: Place) => Point;
   place: (place: Place) => Point | null;
   view: MapView;
 };
@@ -125,6 +127,14 @@ export function createMapFrame({
       });
 
       return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+    },
+    near: (at) => {
+      const [x, y] = projection([at.longitude, at.latitude]) ?? [box.x, box.y];
+
+      return {
+        x: Math.min(Math.max(x, box.x), box.x + box.width),
+        y: Math.min(Math.max(y, box.y), box.y + box.height),
+      };
     },
     place,
     view,

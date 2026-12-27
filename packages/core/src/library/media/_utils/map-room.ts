@@ -11,6 +11,8 @@ export type MapRoom = (box: Box) => number;
 /** Room is measured on a smaller picture, which is close enough for text and far faster. */
 const SCALE = 4;
 
+const HALF_BRIGHT = 128;
+
 const STEP = 8;
 
 /** Text may cross a pond or a thin river inlet, never a coast or a border. */
@@ -70,34 +72,23 @@ function distance(first: Point, second: Point): number {
   return Math.hypot(first.x - second.x, first.y - second.y);
 }
 
-/** Measures what `shapes` draws in white: a table of running sums answers for any box at once. */
-export async function measureRoom({
-  canvas,
-  shapes,
-}: {
-  canvas: Size;
-  shapes: string;
-}): Promise<MapRoom> {
-  const width = Math.round(canvas.width / SCALE);
-  const height = Math.round(canvas.height / SCALE);
+type Cells = { data: Uint8Array; height: number; width: number };
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(canvas.width)} ${String(canvas.height)}"><rect width="100%" height="100%" fill="#000000"/>${shapes}</svg>`;
-  const { data, info } = await sharp(Buffer.from(svg)).raw().toBuffer({ resolveWithObject: true });
+/** A table of running sums answers for any box at once. */
+function toRoom({ data, height, width }: Cells): MapRoom {
   const row = width + 1;
   const sums = new Uint32Array(row * (height + 1));
-  const HALF = 128;
 
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const isRoom = (data[(y * width + x) * info.channels] ?? 0) >= HALF ? 1 : 0;
+  data.forEach((isRoom, index) => {
+    const x = index % width;
+    const y = Math.floor(index / width);
 
-      sums[(y + 1) * row + x + 1] =
-        isRoom +
-        (sums[y * row + x + 1] ?? 0) +
-        (sums[(y + 1) * row + x] ?? 0) -
-        (sums[y * row + x] ?? 0);
-    }
-  }
+    sums[(y + 1) * row + x + 1] =
+      isRoom +
+      (sums[y * row + x + 1] ?? 0) +
+      (sums[(y + 1) * row + x] ?? 0) -
+      (sums[y * row + x] ?? 0);
+  });
 
   return (box) => {
     const left = Math.floor(box.x / SCALE);
@@ -117,6 +108,56 @@ export async function measureRoom({
 
     return inside / ((right - left) * (bottom - top));
   };
+}
+
+function readSize(canvas: Size): Size {
+  return { height: Math.round(canvas.height / SCALE), width: Math.round(canvas.width / SCALE) };
+}
+
+/** Measures what `shapes` draws in white. */
+export async function measureRoom({
+  canvas,
+  shapes,
+}: {
+  canvas: Size;
+  shapes: string;
+}): Promise<MapRoom> {
+  const { height, width } = readSize(canvas);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(canvas.width)} ${String(canvas.height)}"><rect width="100%" height="100%" fill="#000000"/>${shapes}</svg>`;
+  const { data, info } = await sharp(Buffer.from(svg)).raw().toBuffer({ resolveWithObject: true });
+
+  const cells = Uint8Array.from({ length: width * height }, (_, index) =>
+    (data[index * info.channels] ?? 0) >= HALF_BRIGHT ? 1 : 0,
+  );
+
+  return toRoom({ data: cells, height, width });
+}
+
+/** Only the island, the lake or the sea a spot is in, so its name can't slide onto another. */
+export function measurePatch({
+  at,
+  canvas,
+  room,
+}: {
+  at: Point;
+  canvas: Size;
+  room: MapRoom;
+}): MapRoom {
+  const { height, width } = readSize(canvas);
+  const data = new Uint8Array(width * height);
+  const waiting = [{ x: Math.floor(at.x / SCALE), y: Math.floor(at.y / SCALE) }];
+
+  for (let cell = waiting.pop(); cell; cell = waiting.pop()) {
+    const { x, y } = cell;
+    const isRoom = room({ height: SCALE, width: SCALE, x: x * SCALE, y: y * SCALE }) === 1;
+
+    if (isRoom && data[y * width + x] === 0) {
+      data[y * width + x] = 1;
+      waiting.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
+    }
+  }
+
+  return toRoom({ data, height, width });
 }
 
 function spotsIn(box: Box): Point[] {

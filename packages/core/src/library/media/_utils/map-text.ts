@@ -28,7 +28,7 @@ function breakOver({ count, words }: { count: number; words: readonly string[] }
 }
 
 /** The text on one line, then on as many as it has words for. */
-function breakText(text: string): string[] {
+export function breakText(text: string): string[] {
   const words = text.split(/\s+/u);
 
   return Array.from({ length: Math.min(words.length, MAX_LINES) }, (_, index) =>

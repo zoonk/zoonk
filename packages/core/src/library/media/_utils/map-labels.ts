@@ -12,6 +12,7 @@ import {
   findRoomOver,
   isClear,
   isInside,
+  measurePatch,
 } from "./map-room";
 import { type LabelSize, shapeLabel } from "./map-text";
 import { type Box, type PlacedLabel, moveLabel } from "./picture-labels";
@@ -24,7 +25,9 @@ type Size = { height: number; width: number };
 /** Where names may go: `areas` by their codes, `covered` for the colored places a label shouldn't hide. */
 export type MapRooms = {
   areas: ReadonlyMap<string, { middle: Point | null; room: MapRoom }>;
+  canvas: Size;
   covered: MapRoom;
+  isLand: (place: { latitude: number; longitude: number }) => boolean;
   land: MapRoom;
   sea: MapRoom;
 };
@@ -46,8 +49,11 @@ const MARK_GAP = 14;
 /** More names than this share the map in the small size. */
 const FEW_LABELS = 6;
 
-/** How far a sea's or an island's name may slide from the spot it was given. */
-const SURFACE_REACH = 220;
+/** How far a name may slide from the spot it was given: far over open sea, little over land others share. */
+const SURFACE_REACH = { land: 110, sea: 220 } as const;
+
+/** A place smaller than this can hardly be seen, so its name's line ends on a dot. */
+const SPECK = { height: 16, width: 16 } as const;
 
 /** A spot inside a place, for its name's line to end on. */
 const POINTER_END = {
@@ -103,7 +109,7 @@ function placeWithLine({
     shapes: shapes.pills,
   });
 
-  return label && { ...label, pointTo: to };
+  return label && { ...label, pointTo: to, pointer: "line" };
 }
 
 /** The roomiest spot well inside a place, clear of what's there already when it can be. */
@@ -163,7 +169,9 @@ function placeAreaName({
   }
 
   const to = findSpotInside({ blocked: placing.blocked, codes, frame, rooms });
-  return to && placeWithLine({ ...input, to });
+  const named = to && placeWithLine({ ...input, to });
+  const isSpeck = to && area.room(boxAround({ at: to, size: SPECK })) < 1;
+  return isSpeck ? named && { ...named, pointer: "dot" } : named;
 }
 
 /** The spots right beside a point, the easiest to read first. */
@@ -208,26 +216,36 @@ function placeInsideName({
   return at && placePointName({ ...input, at });
 }
 
-/** Written across the sea or the land it names, or with a line when there's no room on it. */
-function placeSurfaceName({ at, ...input }: PlaceOne & { at: Point }): PlacedLabel | null {
+/**
+ * Written across the sea or the land it names, or with a line when there's no room on it. A spot the
+ * view doesn't reach, as a sea's may not in an enlarged part, is named on the part it does show.
+ */
+function placeSurfaceName({
+  place,
+  ...input
+}: PlaceOne & { place: Extract<Place, { kind: "surface" }> }): PlacedLabel | null {
   const { frame, placing, rooms, shapes } = input;
-  const isSea = rooms.sea(boxAround({ at, size: POINTER_END.size })) > 0;
+  const at = frame.place(place);
+  const near = at ?? frame.near(place);
+
+  const ground = rooms.isLand(place) ? "land" : "sea";
+  const patch = at && measurePatch({ at, canvas: rooms.canvas, room: rooms[ground] });
 
   const across = firstRoomy({
     find: (text) =>
       findRoomInside({
         ...text,
         blocked: placing.blocked,
-        near: at,
-        reach: SURFACE_REACH,
-        room: isSea ? rooms.sea : rooms.land,
+        near,
+        reach: at ? SURFACE_REACH[ground] : Infinity,
+        room: patch ?? rooms[ground],
         share: 1,
         within: frame.box,
       }),
     shapes: shapes.plain,
   });
 
-  return across ?? placeWithLine({ ...input, to: at });
+  return across ?? (at && placeWithLine({ ...input, to: at }));
 }
 
 function placeName({ place, ...input }: PlaceOne & { place: Place }): PlacedLabel | null {
@@ -239,19 +257,12 @@ function placeName({ place, ...input }: PlaceOne & { place: Place }): PlacedLabe
     return placeInsideName({ ...input, codes: place.codes });
   }
 
-  if (place.kind !== "point" && place.kind !== "surface") {
-    return null;
+  if (place.kind === "surface") {
+    return placeSurfaceName({ ...input, place });
   }
 
-  const at = input.frame.place(place);
-
-  if (!at) {
-    return null;
-  }
-
-  return place.kind === "point"
-    ? placePointName({ ...input, at })
-    : placeSurfaceName({ ...input, at });
+  const at = place.kind === "point" ? input.frame.place(place) : null;
+  return at && placePointName({ ...input, at });
 }
 
 /** Finds room for each name on one map, or says which has none. */

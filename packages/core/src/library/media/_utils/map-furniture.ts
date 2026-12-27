@@ -1,7 +1,9 @@
 import "server-only";
 import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { safeAsync } from "@zoonk/utils/error";
 import { MARK_RADIUS } from "./map-labels";
 import { type MapRoom, boxAround, isClear } from "./map-room";
+import { breakText } from "./map-text";
 import { type Box, type PlacedLabel, moveLabel, placeLabel } from "./picture-labels";
 
 type MapLabel = LessonMap["labels"][number];
@@ -20,7 +22,7 @@ const DASHES = "18 14";
 const MARGIN = 28;
 const CORNERS: readonly Corner[] = ["bottomLeft", "bottomRight", "topLeft", "topRight"];
 
-const LEGEND = { gap: 20, padding: 28, row: 66, sample: 60, swatch: 42 } as const;
+const LEGEND = { gap: 20, padding: 28, row: 22, sample: 60, swatch: 42, widest: 0.55 } as const;
 const PANEL_BORDER = "#e2e8f0";
 
 const COMPASS = { arrow: 26, gap: 12 } as const;
@@ -135,14 +137,35 @@ export async function placeLegend({
   fillOf: (color: LegendPlace["color"]) => string;
 }): Promise<Furniture> {
   const texts = await Promise.all(
-    entries.map(({ text }) => measureLabel({ align: "left", canvas, style: "plain", text })),
+    entries.map(async ({ text }) => {
+      const shapes = await Promise.all(
+        breakText(text).map((lines) =>
+          safeAsync(() => measureLabel({ align: "left", canvas, style: "plain", text: lines })),
+        ),
+      );
+
+      const drawn = shapes.flatMap(({ data }) => data ?? []);
+      const narrow = drawn.find(({ box }) => box.width <= canvas.width * LEGEND.widest);
+
+      return (
+        narrow ?? drawn.at(-1) ?? measureLabel({ align: "left", canvas, style: "plain", text })
+      );
+    }),
   );
 
-  const textWidth = Math.max(...texts.map((label) => label.box.width));
+  const heights = texts.map(({ box }) => box.height + LEGEND.row);
+
+  const tops = heights.map((_, index) =>
+    heights.slice(0, index).reduce((sum, row) => sum + row, 0),
+  );
 
   const size = {
-    height: entries.length * LEGEND.row + LEGEND.padding * 2 - LEGEND.gap,
-    width: LEGEND.padding * 2 + LEGEND.sample + LEGEND.gap + textWidth,
+    height: heights.reduce((sum, row) => sum + row, 0) + LEGEND.padding * 2 - LEGEND.row,
+    width:
+      LEGEND.padding * 2 +
+      LEGEND.sample +
+      LEGEND.gap +
+      Math.max(...texts.map(({ box }) => box.width)),
   };
 
   const corners = CORNERS.map((corner) => cornerBox({ canvas, corner, size })).toSorted(
@@ -154,7 +177,7 @@ export async function placeLegend({
     cornerBox({ canvas, corner: "bottomLeft", size });
 
   const rowAt = (index: number) =>
-    y + LEGEND.padding + (LEGEND.row - LEGEND.gap) / 2 + index * LEGEND.row;
+    y + LEGEND.padding + (tops[index] ?? 0) + (texts[index]?.box.height ?? 0) / 2;
 
   const samples = entries.map(({ place }, index) =>
     drawSample({

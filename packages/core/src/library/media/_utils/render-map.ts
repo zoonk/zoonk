@@ -7,18 +7,11 @@ import sharp from "sharp";
 import { loadBundledFonts } from "../../../images/text-fonts";
 import { type MapFrame, createMapFrame } from "./map-frame";
 import { cornerBox, drawMark, placeDirection, placeLegend } from "./map-furniture";
-import {
-  FILLS,
-  LAND,
-  drawGround,
-  measureRooms,
-  readFills,
-  readGeography,
-  readInsetView,
-} from "./map-ground";
+import { FILLS, LAND, drawGround, measureRooms, readFills, readGeography } from "./map-ground";
 import { MARK_RADIUS, type MapRooms, findSpotInside, placeMapLabels } from "./map-labels";
 import { boxAround } from "./map-room";
 import { boxesOnRoute, drawRoute, layRoute } from "./map-routes";
+import { readInsetView, readView } from "./map-view";
 import {
   type Box,
   type PlacedLabel,
@@ -89,8 +82,9 @@ async function drawMap({
   );
 
   const geography = await readGeography({
-    codes: [...fills.keys(), ...named.flat()],
+    codes: [...fills.flatMap(({ codes }) => codes), ...named.flat()],
     frame,
+    named: map.labels.flatMap(({ place }) => ("codes" in place ? place.codes : [])),
     rivers: map.rivers,
   });
 
@@ -210,6 +204,7 @@ function drawLocator({ frame, inset }: { frame: MapFrame; inset: MapFrame }) {
 
 /** The wider map keeps to the side the inset leaves free, so the framed part is never under it. */
 async function readFrames({ canvas, map }: { canvas: Size; map: LessonMap }) {
+  const view = await readView(map);
   const box = { ...canvas, x: 0, y: 0 };
 
   const fit = {
@@ -220,7 +215,7 @@ async function readFrames({ canvas, map }: { canvas: Size; map: LessonMap }) {
   };
 
   if (!map.inset) {
-    return { frame: createMapFrame({ box, fit, view: map.view }), inset: null };
+    return { frame: createMapFrame({ box, fit, view }), inset: null };
   }
 
   const corner = map.inset.corner ?? "bottomRight";
@@ -241,7 +236,7 @@ async function readFrames({ canvas, map }: { canvas: Size; map: LessonMap }) {
         width: fit.width - insetBox.width - PADDING,
         x: isLeft ? insetBox.x + insetBox.width + PADDING : PADDING,
       },
-      view: map.view,
+      view,
     }),
     inset: createMapFrame({ box: insetBox, view: await readInsetView(map.inset) }),
   };
@@ -253,6 +248,21 @@ function clipTo({ box, id, shapes }: { box: Box; id: string; shapes: string }): 
   return `<defs><clipPath id="${id}">${rect}/></clipPath></defs><g clip-path="url(#${id})">${shapes}</g>${rect} fill="none" stroke="${FRAME.color}" stroke-width="${String(FRAME.width)}"/>`;
 }
 
+/** Without an enlarged part everything is on the one map, where directions and legends always are. */
+function keepOnMap(map: LessonMap): LessonMap {
+  const isInset = ({ inInset }: { inInset: boolean }) => inInset && map.inset !== null;
+
+  return {
+    ...map,
+    labels: map.labels.map((label) => ({
+      ...label,
+      inInset: isInset(label) && label.place.kind !== "edge" && label.place.kind !== "legend",
+    })),
+    marks: map.marks.map((mark) => ({ ...mark, inInset: isInset(mark) })),
+    routes: map.routes.map((route) => ({ ...route, inInset: isInset(route) })),
+  };
+}
+
 /**
  * Draws what a model chose to show from real map data, so coasts and borders are true, and finds
  * room for every name itself. Throws a `DiagramFlawError` on a map it can't draw.
@@ -260,7 +270,7 @@ function clipTo({ box, id, shapes }: { box: Box; id: string; shapes: string }): 
 export async function renderMap({
   canvas,
   language,
-  map,
+  map: asked,
   scene,
 }: {
   canvas: ImageCanvas;
@@ -269,7 +279,9 @@ export async function renderMap({
   scene: ImageScene;
 }): Promise<Uint8Array> {
   loadBundledFonts();
-  assertSceneLabels({ labels: map.labels, scene });
+  assertSceneLabels({ labels: asked.labels, scene });
+
+  const map = keepOnMap(asked);
 
   const size = getCanvasSize(canvas);
   const { frame, inset } = await readFrames({ canvas: size, map });
@@ -293,7 +305,7 @@ export async function renderMap({
     wide.shapes,
     locator?.shapes,
     inset && close && clipTo({ box: inset.box, id: "inset", shapes: close.shapes }),
-    ...labels.map((label) => drawPointer({ end: "line", label })),
+    ...labels.map((label) => drawPointer(label)),
     ...labels.map((label) => drawLabel({ label, language })),
     "</svg>",
   ]

@@ -1,6 +1,7 @@
 import "server-only";
 import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
 import { geoInterpolate } from "d3-geo";
+import { DiagramFlawError } from "./diagram-shapes";
 import { type MapFrame } from "./map-frame";
 import { BORDER, LINE_WIDTH, drawArrowhead, lineStyle } from "./map-furniture";
 import { MARK_RADIUS } from "./map-labels";
@@ -44,7 +45,11 @@ export function layRoute({
 }): LaidRoute {
   const stops = points.flatMap((point) => frame.place(point) ?? []);
 
-  if (bySea && stops.length === points.length) {
+  if (bySea && stops.length < points.length) {
+    throw new DiagramFlawError("a ship's way leaves the enlarged part: end it inside");
+  }
+
+  if (bySea) {
     const way = findSeaRoute({ canvas, land, stops });
     const line = way.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
     return { arrow, dashed, line: `M${line}`, points: way };
