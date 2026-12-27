@@ -109,11 +109,21 @@ function Files({
   task: Task;
   workId: string | null;
 }) {
+  const t = useExtracted();
   const canAdd = isOpen && accepts.some((way) => way !== "text");
 
   // For a text a photo is the other way to write it, so it stays small until there is one.
   if (canAdd && readFor && files.length === 0 && uploads.unsent.length === 0) {
-    return <AddPage isBusy={uploads.pending > 0} onPick={uploads.add} />;
+    return (
+      <AddPage
+        isBusy={uploads.pending > 0}
+        label={t({
+          description: "[button] A student wrote on paper and takes a photo of the page.",
+          message: "Photo of my page",
+        })}
+        onPick={uploads.add}
+      />
+    );
   }
 
   return (

@@ -36,13 +36,13 @@ export const seePhotoToRead = defineSchoolRead({
   run: async ({ db, school }, { name, workId }) => {
     const work = foundRow(await db.query.works.findFirst({ where: { id: workId } }));
 
-    const { content, kind } = foundRow(
+    const { content, givenById, kind } = foundRow(
       await db.query.assignments.findFirst({ where: { id: work.assignmentId } }),
     );
 
     const pathname = work.fileUrls.find((one) => getWorkFileName(one) === name);
 
-    if (kind !== "writing" || work.state !== "started" || !pathname) {
+    if (kind !== "writing" || !givenById || work.state !== "started" || !pathname) {
       return null;
     }
 

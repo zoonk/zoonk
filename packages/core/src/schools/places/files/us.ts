@@ -45,6 +45,7 @@ export const UNITED_STATES: PlaceFile = {
   ],
   code: "US",
   dayLength: [{ minutes: 390 }],
+  earlyWriting: { subjects: ["english"] },
   exams: [
     {
       for: ["11", "12"],

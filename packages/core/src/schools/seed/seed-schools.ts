@@ -8,6 +8,7 @@ import { seedClassWork } from "./seed-class-work";
 import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import { seedEarlyWriting } from "./seed-early-writing";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedTraining } from "./seed-training";
@@ -76,6 +77,36 @@ const RIVERBEND: SeededSchool = {
       ],
       subjects: ["math"],
     },
+    {
+      grade: "1",
+      name: "1B",
+      students: [
+        ["Abel", "Tesfaye"],
+        ["Bea", "Lindqvist"],
+        ["Cora", "Nakamura"],
+        ["Dario", "Bianchi"],
+        ["Ellis", "Grant"],
+        ["Fatima", "Zahra"],
+        ["Gia", "Romano"],
+        ["Hugo", "Prescott"],
+        ["Ines", "Duarte"],
+        ["Jude", "Okonkwo"],
+        ["Kai", "Whitaker"],
+        ["Lila", "Banerjee"],
+        ["Max", "Moss"],
+        ["Nell", "Sorensen"],
+        ["Oscar", "Pham"],
+        ["Penny", "Alcott"],
+        ["Reza", "Karimi"],
+        ["Sadie", "Kowalczyk"],
+        ["Tomas", "Novak"],
+        ["Uma", "Venkataraman"],
+        ["Vera", "Montgomery"],
+        ["Wes", "Carter"],
+        ["Zoe", "Papadopoulos"],
+      ],
+      subjects: ["english", "math"],
+    },
   ],
   color: "#1d4ed8",
   confirmed: true,
@@ -83,7 +114,10 @@ const RIVERBEND: SeededSchool = {
   contract: null,
   families: [
     {
-      children: [{ maySee: true, name: ["Ava", "Moss"] }],
+      children: [
+        { maySee: true, name: ["Ava", "Moss"] },
+        { maySee: true, name: ["Max", "Moss"] },
+      ],
       email: at("jill"),
       name: ["Jill", "Moss"],
       relation: "mother",
@@ -130,6 +164,7 @@ const RIVERBEND: SeededSchool = {
       place: { inClass: "7B", subject: "math" },
       role: "teacher",
     },
+    { email: at("hope"), name: ["Hope", "Adler"], place: { inClass: "1B" }, role: "teacher" },
     { email: at("sam"), name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
   ],
   timeZone: "America/Los_Angeles",
@@ -346,6 +381,25 @@ const RIO_MANSO: SeededSchool = {
       ],
       subjects: ["math", "portuguese"],
     },
+    {
+      grade: "1",
+      name: "1º A",
+      students: [
+        ["Aline", "Cordeiro"],
+        ["Bernardo", "Luz"],
+        ["Cecília", "Matos"],
+        ["Dandara", "Reis"],
+        ["Enrico", "Palma"],
+        ["Fernanda", "Goulart"],
+        ["Gustavo", "Mourão"],
+        ["Isadora", "Vale"],
+        ["João Pedro", "Siqueira"],
+        ["Kauã", "Barreto"],
+        ["Luíza", "Teles"],
+        ["Maria Eduarda", "Campos"],
+      ],
+      subjects: ["portuguese", "math"],
+    },
   ],
   confirmed: false,
   families: [
@@ -360,7 +414,10 @@ const RIO_MANSO: SeededSchool = {
   name: "Escola Rio Manso",
   parentKey: TOWN.key,
   place: "BR",
-  staff: [{ email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" }],
+  staff: [
+    { email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" },
+    { email: at("lara"), name: ["Lara", "Brito"], place: { inClass: "1º A" }, role: "teacher" },
+  ],
   timeZone: "America/Sao_Paulo",
   year: SPRING_YEAR,
 };
@@ -596,6 +653,24 @@ export async function seedSchools(): Promise<void> {
   const { courseId, lessonId, ...practice } = await seedClassLesson(math);
   await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
   await seedClassWriting(math);
+
+  await seedEarlyWriting([
+    {
+      className: "1B",
+      school: RIVERBEND,
+      shown: 2,
+      subject: "english",
+      teacher: ["Hope", "Adler"],
+    },
+    {
+      className: "1º A",
+      school: RIO_MANSO,
+      shown: 0,
+      subject: "portuguese",
+      teacher: ["Lara", "Brito"],
+    },
+  ]);
+
   await seedClassTest({ ...math, ...practice });
   const { courseId: brazilCourseId } = await seedUnits({ courseId, lessonId });
   await followCourse({ className: "6º A", courseId: brazilCourseId, grade: "6", key: JARDIM.key });

@@ -4,6 +4,7 @@ import { GivenWork } from "@/components/work/given-work";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getGivenPath, getTestPath } from "@/lib/school-paths";
 import { getAssignment, getClassReading } from "@zoonk/core/schools/work/get-class-work";
+import { getClassWriting } from "@zoonk/core/schools/writing/get-writing";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -33,8 +34,15 @@ async function Given({ params }: Props) {
   }
 
   const reading = given.kind === "readAloud" ? await getClassReading({ assignmentId }) : null;
+  const writing = given.kind === "writing" ? await getClassWriting({ assignmentId }) : null;
 
-  return <GivenWork given={given} reading={reading && readyOrMissing(reading)} />;
+  return (
+    <GivenWork
+      given={given}
+      reading={reading && readyOrMissing(reading)}
+      writing={writing && readyOrMissing(writing)}
+    />
+  );
 }
 
 export default function GivenPage(props: Props) {

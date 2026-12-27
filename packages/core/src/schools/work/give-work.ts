@@ -14,6 +14,7 @@ import { toInstant } from "../day/school-time";
 import { mayUseLesson } from "../library/own-lessons";
 import { dropWorkColumns, readWorkColumns } from "../marks/work-columns";
 import { readReadingText } from "../reading/reading-texts";
+import { keepReadyKey, listReadyPoints } from "../writing/ready-points";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
 import { type GivenText, MOST_TEXTS, givenTextSchema } from "../writing/text-to-read-first";
 import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
@@ -135,7 +136,18 @@ function suits(loaded: Loaded, age: number | null): boolean {
 }
 
 /** What's saved: a copy of the questions, so nothing written later moves what was given. */
-function toSaved({ id, language, loaded }: { id: string; language: string; loaded: Loaded }) {
+function toSaved({
+  id,
+  language,
+  loaded,
+  ready,
+}: {
+  id: string;
+  language: string;
+  loaded: Loaded;
+  /** What a text may be read for that's ours. */
+  ready: ReturnType<typeof listReadyPoints>;
+}) {
   switch (loaded.kind) {
     case "lesson":
       return {
@@ -160,7 +172,11 @@ function toSaved({ id, language, loaded }: { id: string; language: string; loade
         content: {
           language,
           prompt,
-          rubric: rubric.map((row) => ({ ...row, id: randomUUID() })),
+          rubric: rubric.map((point) => ({
+            ...point,
+            id: randomUUID(),
+            key: keepReadyKey({ point, ready }),
+          })),
           texts,
         },
         title,
@@ -247,7 +263,7 @@ export const giveWork = defineSchoolChange({
 
     const id = randomUUIDv7();
     const [language = "en"] = given.rules.languages;
-    const { content, ...saved } = toSaved({ id, language, loaded });
+    const { content, ...saved } = toSaved({ id, language, loaded, ready: listReadyPoints(given) });
 
     await db
       .insert(tables.assignments)

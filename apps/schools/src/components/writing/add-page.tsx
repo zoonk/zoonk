@@ -4,12 +4,17 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CameraIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 
-/** For whoever wrote on paper: a photo of the page. */
-export function AddPage({ isBusy, onPick }: { isBusy: boolean; onPick: (files: File[]) => void }) {
-  const t = useExtracted();
-
+/** For what was written on paper: a photo of the page. */
+export function AddPage({
+  isBusy,
+  label,
+  onPick,
+}: {
+  isBusy: boolean;
+  label: string;
+  onPick: (files: File[]) => void;
+}) {
   return (
     <label
       className={cn(
@@ -18,10 +23,7 @@ export function AddPage({ isBusy, onPick }: { isBusy: boolean; onPick: (files: F
       )}
     >
       {isBusy ? <Spinner aria-hidden="true" /> : <CameraIcon aria-hidden="true" />}
-      {t({
-        description: "[button] A student wrote on paper and takes a photo of the page.",
-        message: "Photo of my page",
-      })}
+      {label}
       <input
         accept="image/*"
         className="sr-only"

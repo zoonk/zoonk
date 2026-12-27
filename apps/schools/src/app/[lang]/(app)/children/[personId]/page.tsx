@@ -1,6 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { Face } from "@/components/class/face";
 import { SaidAway } from "@/components/family/said-away";
+import { ShownPage } from "@/components/family/shown-page";
 import { TellAbsence } from "@/components/family/tell-absence";
 import { TheirTeachers } from "@/components/family/write-to-teacher";
 import { StudentDays } from "@/components/student/student-days";
@@ -93,6 +94,9 @@ async function Child({ params }: Pick<Props, "params">) {
         )}
       </div>
       <StudentDays personId={personId} />
+      <Suspense fallback={null}>
+        <ShownPage personId={personId} />
+      </Suspense>
       <Suspense fallback={null}>
         <Notes name={child.name} personId={personId} />
       </Suspense>

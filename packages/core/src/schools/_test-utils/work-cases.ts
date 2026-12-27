@@ -148,7 +148,8 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ classSubjectId }) => ({ classSubjectId }),
   },
   seeWorkFile: {
-    can: [...SEES_WORK, "student"],
+    // A family hears of no file but a check of early writing its teacher showed.
+    can: [...SEES_WORK, "mother", "motherByPhone", "student"],
     canElsewhere: LEADS,
     input: ({ given: { workId } }) => ({ name: "photo.webp", workId }),
   },

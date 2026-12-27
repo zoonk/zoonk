@@ -10,6 +10,7 @@ export const OPINION_POINTS: RubricsByBand = {
         es: "Dice con claridad lo que piensa quien escribe.",
         pt: "Diz com clareza o que quem escreve pensa.",
       },
+      key: "side",
       steps: [
         {
           en: "The reader can tell what the writer thinks, though it’s never said outright.",
@@ -36,6 +37,7 @@ export const OPINION_POINTS: RubricsByBand = {
         es: "Da razones, cada una con algo de la vida real que la muestra.",
         pt: "Dá motivos, cada um com algo da vida real que mostra por quê.",
       },
+      key: "reasons",
       steps: [
         {
           en: "It gives reasons, and at least one has something from real life.",
@@ -64,6 +66,7 @@ export const OPINION_POINTS: RubricsByBand = {
         es: "Toma una postura precisa y la sostiene, y dice hasta dónde llega.",
         pt: "Assume uma posição precisa e a sustenta, dizendo até onde ela vale.",
       },
+      key: "side",
       steps: [
         {
           en: "It takes a precise position and keeps to it, but names no limit.",
@@ -90,6 +93,7 @@ export const OPINION_POINTS: RubricsByBand = {
         es: "Apoya cada afirmación con pruebas, explica la relación y responde a la objeción más fuerte.",
         pt: "Apoia cada afirmação em evidências, explica a ligação e responde à objeção mais forte.",
       },
+      key: "reasons",
       steps: [
         {
           en: "It backs its claims and explains the link, but leaves the strongest objection unanswered.",
@@ -118,6 +122,7 @@ export const OPINION_POINTS: RubricsByBand = {
         es: "Toma partido al principio y lo mantiene hasta el final.",
         pt: "Toma um lado logo no começo e fica com ele até o fim.",
       },
+      key: "side",
       steps: [
         {
           en: "It takes a side and keeps it, but the reader waits to find out which.",
@@ -144,6 +149,7 @@ export const OPINION_POINTS: RubricsByBand = {
         es: "Apoya cada razón con un dato o un ejemplo, y responde a quien no está de acuerdo.",
         pt: "Apoia cada motivo com um fato ou um exemplo e responde a quem discorda.",
       },
+      key: "reasons",
       steps: [
         {
           en: "Each reason has a fact or an example, but nobody who disagrees gets an answer.",

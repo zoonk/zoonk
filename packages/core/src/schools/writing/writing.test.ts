@@ -23,6 +23,8 @@ import { giveWork } from "../work/give-work";
 import { handIn, keepDraft, takeBackHandIn } from "../work/hand-in";
 import { seeHandIn } from "../work/see-hand-in";
 import { readOwedWriting } from "./read-writing";
+import { listRubricPoints } from "./rubrics";
+import { seeClassWriting } from "./see-class-writing";
 
 vi.mock("@zoonk/ai/tasks/schools/read-student-writing", { spy: true });
 vi.mock("@zoonk/ai/tasks/schools/student-danger", { spy: true });
@@ -675,5 +677,62 @@ describe("a text a student hands in", () => {
 
       expect(answer).toMatchObject({ reason: "notItsRubric", status: "refused" });
     }
+  });
+
+  it("says who moved up since their text before, by our own points alone", async () => {
+    const points = listRubricPoints({ age: 11, kind: "report" }).map(
+      ({ criterion, description, key, steps }) => ({
+        code: null,
+        criterion: criterion.en ?? "",
+        description: description.en ?? "",
+        key,
+        steps: steps.map((step) => step.en ?? ""),
+      }),
+    );
+
+    // The first in the teacher's own words, though a page still sends our key with it.
+    const [first, ...others] = points.map((point, index) =>
+      index === 0 ? { ...point, description: "Has every number we measured.", steps: null } : point,
+    );
+
+    const write = async (level: number) => {
+      const { assignmentId, ids } = await give({ rubric: [first ?? {}, ...others] });
+      const { workId } = await send(assignmentId);
+
+      await ready(
+        world.as("mathTeacher", () =>
+          changeSchool(checkWork, {
+            points: ids.map((id) => ({ id, level, reason: "", span: null })),
+            result: "done",
+            words: "",
+            workId,
+          }),
+        ),
+      );
+
+      return ready(world.as("mathTeacher", () => askSchool(seeClassWriting, { assignmentId })));
+    };
+
+    const { personId } = world.home;
+    const before = await write(2);
+
+    expect(before.texts).toBe(1);
+    expect(before.points.flatMap(({ upIds }) => upIds)).toStrictEqual([]);
+
+    const after = await write(3);
+
+    expect(after.points.map(({ upIds }) => upIds)).toStrictEqual([
+      [],
+      [personId],
+      [personId],
+      [personId],
+    ]);
+
+    expect(after.points[1]?.levels.map(({ personIds }) => personIds)).toStrictEqual([
+      [],
+      [],
+      [personId],
+      [],
+    ]);
   });
 });

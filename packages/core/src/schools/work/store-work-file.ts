@@ -13,10 +13,12 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { type SaveSheet, listSheetPictures, saveSheet } from "../tests/save-sheet";
+import { setStagePhoto } from "../writing/check-stage";
 import { addWorkFile } from "./hand-in";
 import { handInFor, seeWorkFile } from "./hand-in-for";
 import { type ShownWorkFile, getWorkFileName, shownFileSchema } from "./hand-in-task";
 import { type Unusable, type Upload, putFile, putFileOnce, readUpload } from "./keep-file";
+import { type WorkFileEnding } from "./work-file-names";
 
 type WithFiles = { files: ShownWorkFile[]; workId: string };
 type Claimed = { pathname: string; schoolId: string };
@@ -52,52 +54,72 @@ async function storeClaimed(
   return { ...answer, data: { files, workId } };
 }
 
+type Stored = Promise<SchoolAnswer<WithFiles> | Unusable>;
+
+/** One file where a change says, once whoever sends it was let in: nobody else costs us a picture to draw. */
+async function storeOne({
+  allowed,
+  change,
+  upload,
+}: {
+  allowed: SchoolAnswer<unknown>;
+  change: (
+    ending: WorkFileEnding,
+  ) => Promise<SchoolAnswer<WithFiles & { claimed: Claimed | null }>>;
+  upload: Upload;
+}): Stored {
+  if (allowed.status !== "ready") {
+    return allowed;
+  }
+
+  const kept = await readUpload(upload);
+  return kept.status === "ready" ? storeClaimed(await change(kept.ending), kept.body) : kept;
+}
+
 export async function storeOwnWorkFile({
   assignmentId,
   upload,
 }: {
   assignmentId: string;
   upload: Upload;
-}): Promise<SchoolAnswer<WithFiles> | Unusable> {
-  // Whoever has no way in costs us no picture to draw.
-  const allowed = await mayChangeSchool(addWorkFile, { assignmentId, ending: "webp" });
-
-  if (allowed.status !== "ready") {
-    return allowed;
-  }
-
-  const kept = await readUpload(upload);
-
-  return kept.status === "ready"
-    ? storeClaimed(
-        await changeSchool(addWorkFile, { assignmentId, ending: kept.ending }),
-        kept.body,
-      )
-    : kept;
+}): Stored {
+  return storeOne({
+    allowed: await mayChangeSchool(addWorkFile, { assignmentId, ending: "webp" }),
+    change: (ending) => changeSchool(addWorkFile, { assignmentId, ending }),
+    upload,
+  });
 }
 
 /** The same by a teacher, for a student with no device. */
 export async function storeWorkFileFor({
-  assignmentId,
-  enrollmentId,
   upload,
+  ...given
 }: {
   assignmentId: string;
   enrollmentId: string;
   upload: Upload;
-}): Promise<SchoolAnswer<WithFiles> | Unusable> {
-  const given = { assignmentId, enrollmentId };
-  const allowed = await mayChangeSchool(handInFor, { ...given, ending: "webp" });
+}): Stored {
+  return storeOne({
+    allowed: await mayChangeSchool(handInFor, { ...given, ending: "webp" }),
+    change: (ending) => changeSchool(handInFor, { ...given, ending }),
+    upload,
+  });
+}
 
-  if (allowed.status !== "ready") {
-    return allowed;
-  }
-
-  const kept = await readUpload(upload);
-
-  return kept.status === "ready"
-    ? storeClaimed(await changeSchool(handInFor, { ...given, ending: kept.ending }), kept.body)
-    : kept;
+/** The page a child wrote on, while their teacher checks how they write. */
+export async function storeStagePhoto({
+  upload,
+  ...given
+}: {
+  classSubjectId: string;
+  enrollmentId: string;
+  upload: Upload;
+}): Stored {
+  return storeOne({
+    allowed: await mayChangeSchool(setStagePhoto, { ...given, ending: "webp" }),
+    change: (ending) => changeSchool(setStagePhoto, { ...given, ending }),
+    upload,
+  });
 }
 
 /**

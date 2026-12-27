@@ -95,6 +95,12 @@ export async function readHandInTask(
 
   if (kind === "writing") {
     const { prompt, rubric, texts } = readAssignmentContent({ content, kind });
+
+    // Its teacher's own check of how each child writes. Nobody hands anything in.
+    if (rubric.some(({ stages }) => stages)) {
+      return null;
+    }
+
     // On a screen, or on paper with a photo of the page.
     return { accepts: ["text", "photo"], prompt, rubric, texts, title: title ?? "" };
   }

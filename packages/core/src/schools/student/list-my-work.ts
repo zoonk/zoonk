@@ -210,8 +210,8 @@ export const listMyWork = defineSchoolList({
     const assignments = await reach.assignments.findMany({
       columns: { content: false },
       orderBy: { createdAt: "asc" },
-      // A test the teacher is still making is nobody's yet, not even by its title.
-      where: { NOT: { givenById: { isNull: true }, kind: "test" } },
+      // A test the teacher is still making is nobody's yet, not even by its title, nor is a check of early writing.
+      where: { NOT: { givenById: { isNull: true }, kind: { in: ["test", "writing"] } } },
     });
 
     const works = await reach.works.findMany({

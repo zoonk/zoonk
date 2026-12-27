@@ -22,8 +22,15 @@ export function getWritingBand(age: number): WritingBand {
   return age <= OLDEST_YOUNG_TEEN ? "youngTeens" : "teens";
 }
 
-/** What a text of this kind is read for at this age, ideas first and spelling last. */
+/**
+ * What a text of this kind is read for at this age, ideas first and spelling last. Two texts are put together by a
+ * point's key: every kind shares its last two, and nothing is shared by two ages, whose top steps differ.
+ */
 export function listRubricPoints({ age, kind }: { age: number; kind: WritingKind }): ReadyPoint[] {
   const band = getWritingBand(age);
-  return [...OWN[kind][band], ...SHARED_POINTS[band]];
+
+  return [
+    ...OWN[kind][band].map((point) => ({ ...point, key: `${band}.${kind}.${point.key}` })),
+    ...SHARED_POINTS[band].map((point) => ({ ...point, key: `${band}.${point.key}` })),
+  ];
 }

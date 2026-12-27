@@ -291,6 +291,12 @@ export const checkWork = defineSchoolChange({
     }
 
     const task = await readHandInTask(db, assignment.id);
+
+    // How a child writes is saved on its own page, and never by the words for a text.
+    if (assignment.kind === "writing" && !task) {
+      return refuse("notHandedIn");
+    }
+
     const said = points.filter(({ level, reason }) => level !== null || reason !== "");
     const rubric = task?.rubric ?? [];
     const problem = findPointsProblem({ points: said, rubric, text: readWorkText(work) });

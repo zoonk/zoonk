@@ -11,6 +11,8 @@ export type ReadyPoint = {
   criterion: Localized;
   /** What doing it fully looks like at this age, which is the top step. */
   description: Localized;
+  /** What it's called in code, whatever its words become. Changing what a step asks for takes a new one. */
+  key: string;
   /** What each step under it looks like, from almost there to not there yet. */
   steps: readonly [Localized, Localized, Localized];
 };

@@ -19,7 +19,7 @@ import { useKindNames } from "./use-kind-names";
 
 type Kind = Rubrics["ready"][number]["kind"] | "none" | "own";
 
-const EMPTY: RubricPoint = { code: null, criterion: "", description: "", steps: null };
+const EMPTY: RubricPoint = { code: null, criterion: "", description: "", key: null, steps: null };
 
 function PointFields({
   number,

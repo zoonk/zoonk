@@ -7,7 +7,10 @@ import { useExtracted } from "next-intl";
 import { LevelBars } from "./level-bars";
 
 /** What each step looks like, the top one first: the rubric's words, or how much of the teacher's own is there. */
-function useStepWords({ description, steps }: ToCheck["rubric"][number]): string[] {
+export function useStepWords({
+  description,
+  steps,
+}: Pick<ToCheck["rubric"][number], "description" | "steps">): string[] {
   const t = useExtracted();
 
   const under = steps ?? [

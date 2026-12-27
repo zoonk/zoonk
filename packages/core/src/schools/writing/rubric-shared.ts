@@ -19,6 +19,7 @@ export const SHARED_POINTS: RubricsByBand = {
         es: "Una cosa lleva a la otra, y cada idea nueva empieza su propio párrafo.",
         pt: "Uma coisa leva à outra, e cada ideia nova começa um parágrafo.",
       },
+      key: "order",
       steps: [
         {
           en: "One thing leads to the next, but the paragraphs don’t follow the ideas.",
@@ -45,6 +46,7 @@ export const SHARED_POINTS: RubricsByBand = {
         es: "Las palabras de todos los días están bien escritas, y cada oración empieza con mayúscula y termina con su signo.",
         pt: "As palavras do dia a dia estão escritas certo, e as frases começam com maiúscula e terminam com o sinal.",
       },
+      key: "conventions",
       steps: [
         {
           en: "Most everyday words are right, and a few capitals or end marks are missing.",
@@ -73,6 +75,7 @@ export const SHARED_POINTS: RubricsByBand = {
         es: "Cada párrafo cumple una función, y los enlaces muestran cómo se relacionan las ideas.",
         pt: "Cada parágrafo tem uma função, e as ligações mostram a relação entre as ideias.",
       },
+      key: "order",
       steps: [
         {
           en: "Each paragraph does one job, but a link between them is missing or forced.",
@@ -99,6 +102,7 @@ export const SHARED_POINTS: RubricsByBand = {
         es: "La ortografía, la concordancia y la puntuación están bien, también en las oraciones largas.",
         pt: "Ortografia, concordância e pontuação estão certas, também nas frases longas.",
       },
+      key: "conventions",
       steps: [
         {
           en: "Right almost everywhere, with a few slips in the long sentences.",
@@ -127,6 +131,7 @@ export const SHARED_POINTS: RubricsByBand = {
         es: "Cada párrafo tiene una idea, y los conectores muestran cómo se sigue de la anterior.",
         pt: "Cada parágrafo tem uma ideia, e as palavras de ligação mostram como uma leva à outra.",
       },
+      key: "order",
       steps: [
         {
           en: "Each paragraph holds one idea, but few words link them.",
@@ -153,6 +158,7 @@ export const SHARED_POINTS: RubricsByBand = {
         es: "Las palabras están bien escritas, y las comas y los puntos ayudan a seguir la lectura.",
         pt: "As palavras estão escritas certo, e as vírgulas e os pontos ajudam a acompanhar.",
       },
+      key: "conventions",
       steps: [
         {
           en: "A few slips, and none of them makes the reader stop.",
