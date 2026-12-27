@@ -30,6 +30,7 @@ type StepWithContent = { content: unknown; kind: StepKind };
  */
 export function getPictureKey(step: StepWithContent): string | null {
   const request = getStepImageRequest(step);
+
   return request
     ? JSON.stringify([
         request.prompt,

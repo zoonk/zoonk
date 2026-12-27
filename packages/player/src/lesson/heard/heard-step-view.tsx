@@ -27,7 +27,8 @@ export function HeardStepView({
   const { state } = useLessonPlayer();
   const cantListen = useListeningOption({ asksByEar: true });
   const isFixing = state.missedTry !== null && !(step.id in state.results);
-  const verdict = result ? (isFixing ? "fixing" : "checked") : null;
+  const judged = isFixing ? "fixing" : "checked";
+  const verdict = result ? judged : null;
   const reasonUrl = useReasonUrl({ answer, isShown: verdict !== null, step });
   const opening = cantListen ? null : (step.voice?.audioUrl ?? null);
 

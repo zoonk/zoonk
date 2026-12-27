@@ -107,6 +107,11 @@ function speak(misread: (text: string, voicing: number) => string | null = () =>
   return { clips, voicings };
 }
 
+async function readSteps(lessonId: string) {
+  const loaded = await getLoadedPlayableLesson(lessonId);
+  return loaded?.result.status === "ready" ? loaded.result.lesson.steps : [];
+}
+
 const nothingWrong = taskResult({ problems: [], tried: [], verdicts: [] }) as never;
 
 describe("a lesson for children who don't read yet", () => {
@@ -126,8 +131,7 @@ describe("a lesson for children who don't read yet", () => {
 
     await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({ status: "ready" });
 
-    const loaded = await getLoadedPlayableLesson(lessonId);
-    const steps = loaded?.result.status === "ready" ? loaded.result.lesson.steps : [];
+    const steps = await readSteps(lessonId);
 
     expect(steps.map(({ kind }) => kind)).toStrictEqual([
       "explanation",
@@ -162,8 +166,7 @@ describe("a lesson for children who don't read yet", () => {
 
     await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({ status: "ready" });
 
-    const loaded = await getLoadedPlayableLesson(lessonId);
-    const steps = loaded?.result.status === "ready" ? loaded.result.lesson.steps : [];
+    const steps = await readSteps(lessonId);
     const asked = steps.find(({ kind }) => kind === "check");
     const url = asked && "voice" in asked ? asked.voice?.audioUrl : null;
 

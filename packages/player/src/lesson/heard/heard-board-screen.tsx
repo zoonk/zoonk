@@ -23,7 +23,6 @@ function Screen({ right, step, turn }: HeardBoard & { step: HeardStep }) {
   const voice = useHeardVoice({
     // With its answer up, only why it's right is said.
     opening: isSilent || answer ? null : (step.voice?.audioUrl ?? null),
-    turn: turn ?? 0,
     verdict: isSilent ? null : reasonUrl,
   });
 
@@ -49,7 +48,7 @@ export function HeardBoardScreen(props: HeardBoard & { step: HeardStep }) {
 
   return (
     <HeardClipsContext value={sourceFor}>
-      <Screen {...props} />
+      <Screen {...props} key={props.turn} />
     </HeardClipsContext>
   );
 }

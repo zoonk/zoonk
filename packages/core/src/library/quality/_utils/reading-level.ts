@@ -78,6 +78,7 @@ const MAX_CHOICE_WORDS: Readonly<Record<ContentStage, number>> = {
   firstReaders: 6,
   youngTeens: 18,
 };
+
 const CHARACTERS_PER_WORD = 2.5;
 
 /** The most words a choice, a card or a label has at this age, when it has more. */

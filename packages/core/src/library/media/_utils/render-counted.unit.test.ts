@@ -12,7 +12,7 @@ async function countThings(picture: Uint8Array): Promise<number> {
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  const left = new Set(Array.from(data.keys()).filter((index) => (data[index] ?? 255) < 128));
+  const left = new Set([...data.keys()].filter((index) => (data[index] ?? 255) < 128));
   let things = 0;
 
   for (const start of left) {
@@ -22,6 +22,7 @@ async function countThings(picture: Uint8Array): Promise<number> {
     while (open.length > 0) {
       const at = open.pop() ?? 0;
       left.delete(at);
+
       open.push(
         ...[at - 1, at + 1, at - info.width, at + info.width].filter((next) => left.has(next)),
       );
@@ -46,6 +47,7 @@ describe(renderCounted, () => {
 
     const picture = await renderCounted({ canvas, groups, icon });
     const total = groups.reduce((sum: number, group) => sum + group, 0);
+
     await expect(countThings(picture)).resolves.toBe(total);
   });
 });

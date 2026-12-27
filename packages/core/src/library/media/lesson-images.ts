@@ -88,33 +88,6 @@ export async function listLessonImageSteps({ lessonId }: { lessonId: string }): 
     .map((step) => step.id);
 }
 
-/** What a lesson has its reader count, one of each. */
-async function listCountedLooks(lessonId: string): Promise<string[]> {
-  const steps = await db.query.steps.findMany({
-    columns: { content: true, kind: true },
-    where: { lessonId, retiredAt: { isNull: true } },
-  });
-
-  return steps
-    .flatMap((step) => [getStepImageRequest(step), ...getOptionPictureRequests(step)])
-    .flatMap((request) => request?.counted?.look ?? []);
-}
-
-/** The look of each thing code draws or the lesson's pictures share: none on a lesson that isn't a school's. */
-export async function listLessonLooks(lessonId: string): Promise<string[]> {
-  const lesson = await db.query.lessons.findFirst({
-    columns: { spec: true },
-    where: { id: lessonId, stage: { isNotNull: true } },
-  });
-
-  if (!lesson) {
-    return [];
-  }
-
-  const things = parseStoredLessonSpec(lesson.spec)?.curriculum?.things ?? [];
-  return [...things.map(({ look }) => look), ...(await listCountedLooks(lessonId))];
-}
-
 /**
  * Updates every screen of the step's own version that asks for its picture and has none yet, so a
  * job queued before a regeneration finishes the version it was for and never fills the new one. A

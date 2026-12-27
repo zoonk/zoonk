@@ -42,7 +42,6 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **Read the session inside a `Suspense`,** never in a layout or at a page's top. A page nobody signed in to shows `SignInGate` under its title. A cookie, header or parameter a page reads is named in the root layout's `instant` sample.
 - **A class as faces, skills or days is drawn once,** in `components/class`: `FaceGrid` (faces to tap, by thumb or by typing a name), `SkillCells`, `DayCells`, `Face`.
 - **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([what it keeps](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
-- **A lesson that's heard shows nothing to read:** its buttons are marks, a mark never lies over a picture somebody has to count, and its words are there for a screen reader and for whoever can't listen. On the class's board only one device speaks: the wall, or the phone when nothing follows it.
 - **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.
 - **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized by its own width (`cqw`) for the back row: no student's name, no score, and no answer before "Show the answer".

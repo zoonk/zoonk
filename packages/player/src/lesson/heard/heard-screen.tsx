@@ -22,12 +22,15 @@ const COLUMNS: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-3" };
 /** A picture gives up height first, so nothing on the screen is under the bar. */
 const ALONE =
   "[--picture-max-h:min(52dvh,26rem)] max-sm:[--picture-max-h:clamp(9rem,calc(100dvh_-_24rem),52dvh)]";
+
 const ASKED_ABOUT =
   "[--picture-max-h:min(34dvh,16rem)] max-sm:[--picture-max-h:clamp(7rem,calc(100dvh_-_30rem),34dvh)]";
+
 const ANSWER =
   "[--picture-max-h:13rem] max-sm:[--picture-max-h:10rem] [@media(max-height:30rem)]:[--picture-max-h:7rem]";
 /** A phone on its side has no height for one over the other. */
 const SIDEWAYS = "[@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:gap-6";
+
 const PICTURE_SIDEWAYS =
   "[@media(max-height:30rem)]:w-auto [@media(max-height:30rem)]:max-w-[45%] [@media(max-height:30rem)]:[--picture-max-h:52dvh]";
 

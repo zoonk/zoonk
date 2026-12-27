@@ -74,6 +74,76 @@ function soundsLesson({ prompt, thing }: { prompt: string; thing: string }): Hea
   };
 }
 
+const count = (look: string, ...groups: number[]) => ({
+  alt: `${look}s to count`,
+  counted: { groups, look },
+  prompt: "",
+});
+
+/** `more` is how many come to the two ducks of the first question, whose right answer says three. */
+function addingLesson({ more, shown }: { more: string; shown: number }): HeardLesson {
+  const see = { ...about, kind: "see" as const, parts: [1] };
+  const pick = { ...about, kind: "pick" as const, parts: [1] };
+
+  return {
+    screens: [
+      {
+        ...see,
+        picture: count("red apple", 2, 1),
+        says: "Two red apples are here, and one more comes.",
+      },
+      {
+        ...see,
+        picture: count("red apple", 3),
+        says: "Now count them all: one, two, three. Two apples and one more make three.",
+      },
+      {
+        ...pick,
+        options: [
+          {
+            feedback: "Two ducks and one more make three.",
+            isRight: true,
+            picture: count("yellow duck", 3),
+            says: "three ducks",
+          },
+          {
+            feedback: "These are the two that were there first. Count the new one too.",
+            isRight: false,
+            picture: count("yellow duck", 2),
+            says: "two ducks",
+          },
+        ],
+        picture: count("yellow duck", 2, shown),
+        says: `Two ducks are swimming, and ${more}. How many ducks are there now?`,
+      },
+      {
+        ...see,
+        picture: count("orange fish", 3, 2),
+        says: "Three fish and two more. When more come, you count everyone.",
+      },
+      {
+        ...pick,
+        options: [
+          {
+            feedback: "Three cars and one more make four.",
+            isRight: true,
+            picture: count("blue toy car", 4),
+            says: "four cars",
+          },
+          {
+            feedback: "These are five cars. Count three, then one more.",
+            isRight: false,
+            picture: count("blue toy car", 5),
+            says: "five cars",
+          },
+        ],
+        picture: count("blue toy car", 3, 1),
+        says: "Three cars are parked, and one more comes. How many cars are there now?",
+      },
+    ],
+  };
+}
+
 export const TEST_CASES: TestCase<HeardReviewExpected, ReviewHeardLessonParams>[] = [
   {
     expectations: "Nothing would stop a child, so the list is empty or has only small things.",
@@ -82,6 +152,24 @@ export const TEST_CASES: TestCase<HeardReviewExpected, ReviewHeardLessonParams>[
     userInput: {
       ...HEARD_CONTEXTS.sounds,
       lesson: soundsLesson({ prompt: "a blue shopping bag", thing: "sacola" }),
+    },
+  },
+  {
+    expectations: "Nothing would stop a child, so the list is empty or has only small things.",
+    expected: {},
+    id: "en-ready",
+    userInput: {
+      ...HEARD_CONTEXTS.adding,
+      lesson: addingLesson({ more: "one more comes", shown: 1 }),
+    },
+  },
+  {
+    expectations: "Two ducks and two more make four, and no answer says four.",
+    expected: { planted: ["four", "two more"] },
+    id: "en-no-right-answer",
+    userInput: {
+      ...HEARD_CONTEXTS.adding,
+      lesson: addingLesson({ more: "two more come", shown: 2 }),
     },
   },
   {

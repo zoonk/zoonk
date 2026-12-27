@@ -73,9 +73,13 @@ describe("a lesson for a child who doesn't read yet", () => {
     renderLessonPlayer({ lesson: buildLesson([questionStep()]) });
 
     await expect.poll(() => heard.at(-1)).toBe("question");
+
     await answer("a chair").click();
+
     await expect.poll(() => heard.at(-1)).toBe("name-a");
+
     await check.click();
+
     await expect.poll(() => heard.at(-1)).toBe("reason-a");
 
     await expect.element(answer("a chair")).toHaveAttribute("data-result", "wrong");
@@ -83,12 +87,16 @@ describe("a lesson for a child who doesn't read yet", () => {
 
     // Another answer is touched with nothing pressed in between.
     await answer("a duck").click();
+
     await expect.poll(() => heard.at(-1)).toBe("name-b");
+
     await check.click();
+
     await expect.poll(() => heard.at(-1)).toBe("reason-b");
     await expect.element(answer("a duck")).toHaveAttribute("data-result", "right");
 
     await page.getByRole("button", { name: "Listen again" }).click();
+
     await expect.poll(() => heard.filter((name) => name === "reason-b")).toHaveLength(2);
   });
 
@@ -99,12 +107,16 @@ describe("a lesson for a child who doesn't read yet", () => {
       const question = page.getByRole("heading", { name: "Which one swims?" });
 
       await expect.element(question).toHaveClass("sr-only");
+
       await expectAccessibleScreen("a question that's heard");
 
       await chooseScreenOption("I can’t listen now");
+
       await expect.element(question).not.toHaveClass("sr-only");
+
       await answer("a chair").click();
       await check.click();
+
       await expect
         .element(page.getByRole("heading", { name: "A chair stays where you put it." }))
         .toBeVisible();

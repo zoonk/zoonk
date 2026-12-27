@@ -4,7 +4,7 @@ import {
   readIconUrls,
   toLookNeeds,
 } from "@zoonk/core/library/icons/icon-pictures";
-import { listLessonLooks } from "@zoonk/core/library/media/lesson-images";
+import { listLessonLooks } from "@zoonk/core/library/media/lesson-looks";
 
 export async function listLessonLooksStep(lessonId: string): Promise<IconNeed[]> {
   "use step";

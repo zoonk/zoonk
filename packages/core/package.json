@@ -797,6 +797,7 @@
     "./library/media/_utils/step-image-request": "./src/library/media/_utils/step-image-request.ts",
     "./library/media/check-image-asset": "./src/library/media/check-image-asset.ts",
     "./library/media/lesson-images": "./src/library/media/lesson-images.ts",
+    "./library/media/lesson-looks": "./src/library/media/lesson-looks.ts",
     "./library/media/media-checks": "./src/library/media/media-checks.ts",
     "./library/media/picture-choices": "./src/library/media/picture-choices.ts",
     "./library/media/removed-pictures": "./src/library/media/removed-pictures.ts",

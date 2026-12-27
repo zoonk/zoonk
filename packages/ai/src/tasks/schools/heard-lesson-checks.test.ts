@@ -70,6 +70,7 @@ describe(findHeardLessonProblems, () => {
 
   it("reads a picture that asks for nothing written as one", () => {
     const quiet = { ...picture, prompt: "One white duck, with no words or letters in it." };
+
     expect(stops(withLast({ ...good, picture: quiet }))).toStrictEqual([]);
   });
 

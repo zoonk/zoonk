@@ -72,6 +72,7 @@ async function preloadAudioBlobs({
 
   return getPreloadBatches(urls).reduce(async (pendingBatch, batch) => {
     await pendingBatch;
+
     await Promise.all(
       batch.map((sourceUrl) => preloadAudioBlob({ cache, maxEntries, signal, sourceUrl })),
     );

@@ -28,15 +28,13 @@ export type HeardVoice = {
 
 /**
  * Says a screen as it opens, and what a verdict means once there is one. `opening` is null while nothing may
- * speak, and `turn` says it again each time it changes.
+ * speak.
  */
 export function useHeardVoice({
   opening,
-  turn = 0,
   verdict,
 }: {
   opening: string | null;
-  turn?: number;
   /** What to say after the check. Null before it, and on a screen that was answered before it opened. */
   verdict: string | null;
 }): HeardVoice {
@@ -76,13 +74,13 @@ export function useHeardVoice({
     [player, sourceFor],
   );
 
-  const open = useEffectEvent(() => start({ autoplay: true, url: opening }));
+  const open = useEffectEvent((url: string | null) => start({ autoplay: true, url }));
 
   useEffect(() => {
     const own = owner.current;
-    open();
+    open(opening);
     return () => player?.stop(own);
-  }, [opening, player, turn]);
+  }, [opening, player]);
 
   useEffect(() => {
     if (!verdict) {

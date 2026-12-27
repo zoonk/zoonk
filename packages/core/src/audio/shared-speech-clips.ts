@@ -51,6 +51,7 @@ export async function listUnvoicedTexts({
   }
 
   const normalized = texts.map((text) => normalizeSpeechText(text));
+
   const keys = new Map(
     normalized.map((text) => [getSpeechClipKey({ language, ownerId: teamId, text }), text]),
   );

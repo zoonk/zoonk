@@ -35,6 +35,13 @@ const about = {
   words: z.string().nullable(),
 };
 
+const optionSchema = z.object({
+  feedback: z.string(),
+  isRight: z.boolean(),
+  picture: pictureSchema,
+  says: z.string(),
+});
+
 /** What the writer, the illustrator and the voice made once, kept as it came out. */
 const lessonSchema = z.object({
   /** The words of an official item it answers, when its class's curriculum has one. */
@@ -52,14 +59,7 @@ const lessonSchema = z.object({
       z.object({
         ...about,
         kind: z.literal("pick"),
-        options: z.array(
-          z.object({
-            feedback: z.string(),
-            isRight: z.boolean(),
-            picture: pictureSchema,
-            says: z.string(),
-          }),
-        ),
+        options: z.array(optionSchema),
         picture: pictureSchema.nullable(),
       }),
     ]),

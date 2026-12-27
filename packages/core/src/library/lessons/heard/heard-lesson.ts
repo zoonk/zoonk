@@ -15,7 +15,7 @@ import {
 } from "@zoonk/ai/tasks/schools/heard-lesson-schema";
 import { reviewHeardLesson } from "@zoonk/ai/tasks/schools/review-heard-lesson";
 import { writeHeardLesson } from "@zoonk/ai/tasks/schools/write-heard-lesson";
-import { db, matching, tables } from "@zoonk/db";
+import { asc, db, matching, tables } from "@zoonk/db";
 import { getOptionId, shuffleAnswerOptions } from "../../_utils/answer-options";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { loadLessonSpecInputs } from "../../curriculum/lesson-spec-inputs";
@@ -61,7 +61,7 @@ async function loadInputs({
     loadLessonSpecInputs(lessonId),
     db.query.lessonSkills.findMany({
       columns: {},
-      orderBy: { createdAt: "asc", skillId: "asc" },
+      orderBy: (link) => [asc(link.createdAt), asc(link.skillId)],
       where: { lessonId },
       with: { skill: { columns: { description: true, id: true, name: true } } },
     }),

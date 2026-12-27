@@ -20,7 +20,7 @@ import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type LessonPlayerState } from "./lesson-player-state";
-import { type PlayableLibraryStep } from "./lesson-player-types";
+import { type LessonStepResult, type PlayableLibraryStep } from "./lesson-player-types";
 import { usePresentedStep } from "./lesson-prompt";
 import { ScreenArrivalContext, useArrivalOf, useScreenArrival } from "./screen-arrival";
 import { LessonStepView } from "./steps/lesson-step-view";
@@ -76,6 +76,28 @@ function getUpcomingSteps(state: LessonPlayerState) {
   return state.queue
     .slice(state.position + 1, state.position + 1 + ahead)
     .flatMap((id) => state.steps[id] ?? []);
+}
+
+/** The words heard in an answer said out loud. */
+function WordsHeard({
+  isFreshCheck,
+  result: { dispute, disputed, heard },
+  step,
+}: {
+  isFreshCheck: boolean;
+  result: LessonStepResult;
+  step: PlayableLibraryStep;
+}) {
+  return heard && step.kind === "spokenAnswer" && !disputed ? (
+    <PlayerContentFrame className="pb-6">
+      <LessonSpokenWords
+        heard={heard}
+        key={dispute?.takeId}
+        language={step.content.language}
+        take={localTake(dispute, isFreshCheck)}
+      />
+    </PlayerContentFrame>
+  ) : null;
 }
 
 /**
@@ -140,16 +162,7 @@ export function LessonStage({
         </LessonScreenFrame>
       </ScreenArrivalContext>
 
-      {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
-        <PlayerContentFrame className="pb-6">
-          <LessonSpokenWords
-            heard={result.heard}
-            language={step.content.language}
-            key={result.dispute?.takeId}
-            take={localTake(result.dispute, isFreshCheck)}
-          />
-        </PlayerContentFrame>
-      )}
+      {result && <WordsHeard isFreshCheck={isFreshCheck} result={result} step={step} />}
 
       {isShown && (
         <>

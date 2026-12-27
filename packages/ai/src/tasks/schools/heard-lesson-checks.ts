@@ -6,7 +6,7 @@ import { type HeardLesson, type HeardOption, type HeardScreen } from "./heard-le
 const SCREENS = { max: 6, min: 5 } as const;
 const OPTIONS = { max: 3, min: 2 } as const;
 /** As many as a child who's learning to read can look at without stopping. */
-export const MOST_WORDS_SHOWN = 8;
+const MOST_WORDS_SHOWN = 8;
 const MOST_WORDS_NAMED = 5;
 /** What a child follows heard once. The prompt asks for less, and code sends back only what's clearly long. */
 const LONG_SENTENCE = 16;
@@ -179,8 +179,6 @@ function findShapeProblems({
   ];
 }
 
-const isProblem = (problem: string | false): problem is string => problem !== false;
-
 /** What code can tell about a lesson that's heard: nothing in it may need reading. */
 export function findHeardLessonProblems({
   lesson: { screens },
@@ -193,11 +191,11 @@ export function findHeardLessonProblems({
 }): HeardProblem[] {
   return [
     ...findShapeProblems({ partCount, screens, skillCount })
-      .filter(isProblem)
+      .filter((problem) => problem !== false)
       .map((problem) => ({ problem, screen: null, stops: true })),
     ...screens.flatMap((screen, index) => [
       ...findScreenProblems(screen)
-        .filter(isProblem)
+        .filter((problem) => problem !== false)
         .map((problem) => ({ problem, screen: index, stops: true })),
       ...findLongLines(listLines(screen)).map((problem) => ({
         problem,

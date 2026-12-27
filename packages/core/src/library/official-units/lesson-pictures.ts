@@ -43,6 +43,7 @@ export async function reopenLessonPictures(lessonId: string): Promise<number> {
  */
 export async function hasUnpicturedQuestion(lessonId: string): Promise<boolean> {
   const steps = await findUnpicturedSteps(lessonId);
+
   return steps.some(
     ({ content, kind }) => QUESTIONS.has(kind) || listHeardLines(content).length > 0,
   );

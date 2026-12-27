@@ -16,6 +16,7 @@ import { z } from "zod";
 import { activityDetails } from "./activity-details";
 import { checkContentViewSchema } from "./check-content";
 import { serializedStepSchema } from "./language-exercise";
+import { stepVoiceSchema } from "./step-voice";
 
 const stepBaseShape = {
   id: uuidSchema(),
@@ -85,28 +86,6 @@ const screenPictureSchema = z
     id: "ScreenPicture",
   });
 
-const clipUrlSchema = z.string().nullable();
-
-const voiceSchema = z
-  .object({
-    audioUrl: clipUrlSchema.meta({ description: "What the voice says as the screen opens" }),
-    options: z
-      .record(
-        z.string(),
-        z.object({
-          audioUrl: clipUrlSchema.meta({ description: "The option's name, for when it's touched" }),
-          reasonAudioUrl: clipUrlSchema.meta({ description: "Its `reason`, for after the check" }),
-        }),
-      )
-      .optional()
-      .meta({ description: "A question's options, by option id" }),
-  })
-  .optional()
-  .meta({
-    description:
-      "Set when `content.heard` is: a lesson for children who don't read yet, whose text, options and reasons are said by these clips. Null for a line that has no clip yet",
-  });
-
 function teachingStepSchema<TKind extends TeachingStepKind>(kind: TKind) {
   return z.object({
     ...stepBaseShape,
@@ -129,7 +108,7 @@ function teachingStepSchema<TKind extends TeachingStepKind>(kind: TKind) {
           "A question whose options are pictures: each drawn picture by option id. An option without one (still being drawn, or taken out of use) shows its `picture.alt`",
       }),
     picture: screenPictureSchema,
-    ...((kind === "check" || kind === "explanation") && { voice: voiceSchema }),
+    ...((kind === "check" || kind === "explanation") && { voice: stepVoiceSchema }),
     pictureWaitStartedAt: z
       .number()
       .int()
