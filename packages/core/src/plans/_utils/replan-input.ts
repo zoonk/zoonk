@@ -1,9 +1,10 @@
 import "server-only";
 import { type ExamDomains, sizeExamDomains } from "../path/exam-domain-size";
-import { keepSituationLessons, sizeLanguageGraph } from "../path/language-size";
+import { sizeLanguageGraph } from "../path/language-size";
 import { type PlanGraph, type PlanState } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { getSettledSkillIds, getStartedSkillIds } from "../path/settled-skills";
+import { getSpareLessons, keepTopicLessons } from "../path/topic-lessons";
 import { keepPastBasicsBands } from "./level-bands";
 import { type PlanContext } from "./plan-context";
 import { type loadPlannerInputs } from "./planner-inputs";
@@ -36,7 +37,7 @@ function keepFinishedTopics({
 
 /**
  * A lesson the learner finished stays on their path after its chapter or level drops it, so it fills
- * one of its situation's lessons and the chapters' lessons and stand-ins fill only the rest.
+ * one of its topic's lessons and the chapters' lessons and stand-ins fill only the rest.
  */
 function makeRoomForDroppedLessons({
   graph,
@@ -72,7 +73,12 @@ function makeRoomForDroppedLessons({
 export function shapePlannerInputs<
   Loaded extends Pick<
     Awaited<ReturnType<typeof loadPlannerInputs>>,
-    "bands" | "currentLanguageLevel" | "lessons" | "missedSkillIds"
+    | "bands"
+    | "currentLanguageLevel"
+    | "lessonOrders"
+    | "lessons"
+    | "missedSkillIds"
+    | "startLessonId"
   >,
 >({
   context,
@@ -122,10 +128,6 @@ export function shapePlannerInputs<
     pastBasicsAreas: state.settings.pastBasicsAreas,
   });
 
-  if (context.goal.kind !== "language") {
-    return { fullGraph, graph: planned, inputs: { ...loaded, lessons } };
-  }
-
   const graph = makeRoomForDroppedLessons({ graph: planned, items: context.items, lessons });
 
   return {
@@ -133,11 +135,14 @@ export function shapePlannerInputs<
     graph,
     inputs: {
       ...loaded,
-      lessons: keepSituationLessons({
+      lessons: keepTopicLessons({
         graph,
         items: context.items,
         lessons,
+        orders: loaded.lessonOrders,
         settings: state.settings,
+        spare: getSpareLessons(context.goal),
+        startLessonId: loaded.startLessonId,
       }),
     },
   };

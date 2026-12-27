@@ -2484,7 +2484,7 @@ msgstr "Zoonk pour les entreprises"
 #: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
-msgstr "Apprends à t’en servir auprès de <em>ceux qui le fabriquent.</em>"
+msgstr "Apprends à l’utiliser <em>avec ceux qui l’ont créé.</em>"
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a camera, pictured beside the box.
 #: src/components/brands/brands-page.tsx

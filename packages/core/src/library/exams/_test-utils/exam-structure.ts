@@ -52,12 +52,14 @@ export function blueprintStructure({
 export function exam({
   finalShares,
   marking,
+  method = "raw",
   parts,
   sections = [],
   subjects,
 }: {
   finalShares?: { parts: string[]; share: number }[];
   marking?: Mock["scoring"]["marking"];
+  method?: Mock["scoring"]["method"];
   parts?: ScoredPart[];
   sections?: Mock["sections"];
   subjects: Subject[];
@@ -68,7 +70,7 @@ export function exam({
         description: "",
         ...(finalShares && { finalShares: finalShares.map((term) => ({ ...term, citation })) }),
         marking,
-        method: "raw",
+        method,
         parts,
       },
       sections,
