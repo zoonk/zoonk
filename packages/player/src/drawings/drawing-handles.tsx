@@ -22,7 +22,6 @@ const RING_LINES = [
   { className: "stroke-viz-accent", width: 3 },
 ];
 
-/** Around something to tap, in its own shape. */
 export function DrawingRing({ spot }: { spot: Spot }) {
   const { x, y } = getCenter(spot);
 

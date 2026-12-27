@@ -1,7 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { ActivityCanvas } from "../../activities/_components/activity-canvas";
 
-/** The panel a drawn lesson draws on. It stays in one place from screen to screen, over the words. */
 export function DrawnFigure({
   children,
   className,

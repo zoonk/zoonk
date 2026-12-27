@@ -1,14 +1,11 @@
+import { clamp } from "@zoonk/utils/clamp";
 import { mixNumbers } from "./drawing-ink";
 
 export type Point = { x: number; y: number };
 
-function clamp(value: number, max: number): number {
-  return Math.min(max, Math.max(0, value));
-}
-
 /** The way through a thing's stops, by how far along it is: 2.4 is between the third and the fourth. */
 export function pointAlong(stops: readonly Point[], at: number): Point {
-  const index = clamp(Math.floor(at), stops.length - 2);
+  const index = clamp(Math.floor(at), 0, stops.length - 2);
   const [from = { x: 0, y: 0 }, to = from] = [stops[index], stops[index + 1]];
 
   return { x: mixNumbers(from.x, to.x, at - index), y: mixNumbers(from.y, to.y, at - index) };
@@ -20,7 +17,7 @@ export function nearestAlong(stops: readonly Point[], point: Point): number {
     const [width, height] = [to.x - from.x, to.y - from.y];
     const length = width ** 2 + height ** 2 || 1;
 
-    const part = clamp(((point.x - from.x) * width + (point.y - from.y) * height) / length, 1);
+    const part = clamp(((point.x - from.x) * width + (point.y - from.y) * height) / length, 0, 1);
 
     return {
       at: index + part,

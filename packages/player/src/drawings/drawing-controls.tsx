@@ -1,6 +1,7 @@
 "use client";
 
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
+import { valueAfterKey } from "../activities/_utils/snap-value";
 import { type DragMove, type Spot, type TapMove } from "./_utils/drawing-moves";
 import { getCenter } from "./_utils/painted-shapes";
 import { type useHeldMove } from "./use-held-move";
@@ -47,13 +48,6 @@ export function TapControl({
 
 const DRAG_ROOM = 16;
 
-const KEY_STEPS: Readonly<Record<string, number>> = {
-  ArrowDown: -1,
-  ArrowLeft: -1,
-  ArrowRight: 1,
-  ArrowUp: 1,
-};
-
 export function DragControl({
   at,
   drawing,
@@ -81,12 +75,12 @@ export function DragControl({
       aria-valuetext={move.stops[stop]?.label}
       className="focus-visible:ring-ring/50 absolute -translate-1/2 cursor-grab touch-none rounded-full outline-none focus-visible:ring-3 active:cursor-grabbing"
       onKeyDown={(event) => {
-        const by = KEY_STEPS[event.key];
+        const next = valueAfterKey(event.key, stop, { max: last, min: 0, step: 1 });
 
-        if (by) {
+        if (next !== null) {
           event.preventDefault();
           event.stopPropagation();
-          onStep(move.stops[Math.min(last, Math.max(0, stop + by))]?.to);
+          onStep(move.stops[next]?.to);
         }
       }}
       role="slider"

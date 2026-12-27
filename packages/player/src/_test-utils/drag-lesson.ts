@@ -5,6 +5,7 @@ import { explanationStep } from "../preview/preview-steps";
 
 const DRAWING_ID = "0199d000-0000-7000-8000-0000000000aa";
 const BALL = { height: 40, width: 40, y: 30 };
+
 const STOPS = [
   { label: "On the left", x: 20 },
   { label: "In the middle", x: 130 },

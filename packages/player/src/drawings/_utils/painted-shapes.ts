@@ -13,7 +13,6 @@ type Paint<TShape> = TShape extends DrawingShape
   ? Omit<TShape, keyof Inks> & Pick<Inks, Extract<keyof Inks, keyof TShape>>
   : never;
 
-/** A shape with its colors in place of their indexes. */
 export type PaintedShape = Paint<DrawingShape>;
 
 export type PaintedShapeOf<TKind extends PaintedShape["kind"]> = Extract<

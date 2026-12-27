@@ -18,6 +18,7 @@ const ball = () => page.getByRole("slider", { name: "Move the ball" });
 
 describe("a drawn lesson under a finger", () => {
   beforeEach(() => commands.emulateMedia({ reducedMotion: "reduce" }));
+
   afterEach(() => commands.emulateMedia(DEVICE_DEFAULTS));
 
   it("follows the finger to the nearest stop, where letting go is the try", async () => {

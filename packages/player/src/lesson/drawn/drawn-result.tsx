@@ -17,7 +17,6 @@ import { useExtracted } from "next-intl";
 import { useTermHighlighter } from "../_components/lesson-step-text";
 import { useLessonPlayer } from "../lesson-player-context";
 
-/** What came out on the drawing and why, in the lesson's bar. */
 export function DrawnResult({
   isReplaying,
   line,

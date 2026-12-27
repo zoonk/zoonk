@@ -6,7 +6,6 @@ import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { PlayIcon } from "lucide-react";
 import { LESSON_PRIMARY_ID } from "../_utils/lesson-focus";
 
-/** Makes it happen on the drawing, from where Continue is once it has. */
 export function DrawnPlayAction({
   children,
   disabled,

@@ -33,7 +33,6 @@ export type LessonPlayerActions = {
   }) => Promise<string | null>;
   deferPractice?: (stepId: string) => void;
   dontKnow: (stepId: string) => void;
-  /** A drawn screen's play was watched to its end, or its try worked. */
   finishDrawnPlay: (stepId: string) => void;
   /** Any press or key in the player: a canvas can hold work it hasn't reported yet. */
   engage: () => void;

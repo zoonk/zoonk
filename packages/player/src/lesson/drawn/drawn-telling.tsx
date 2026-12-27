@@ -6,7 +6,6 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { MarkedText } from "../_components/marked-text";
 
-/** A screen to read: the drawing over its words, or its rows under them (`drawnUnder`). */
 export function DrawnTelling({
   children,
   drawnUnder = false,

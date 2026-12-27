@@ -10,7 +10,6 @@ import { type PaintedShape, getCenter, getOwner } from "./painted-shapes";
 export type DragMove = Extract<DrawingMove, { kind: "drag" }>;
 export type TapMove = Extract<DrawingMove, { kind: "tap" }>;
 
-/** Where a finger can touch a thing, in the drawing's own units. */
 export type Spot = DrawingArea & { id: string; round: number };
 
 const NO_SPOT = { height: 44, round: 0, width: 44, x: 0, y: 0 };
@@ -20,7 +19,6 @@ export function getSpot(drawing: DrawingBook, picture: number, id: string): Spot
   return spot ?? { ...NO_SPOT, id };
 }
 
-/** Where the thing stands at each of its stops. */
 export function getDragWay(drawing: DrawingBook, { id, stops }: DragMove): Point[] {
   return stops.map(({ to }) => getCenter(getSpot(drawing, drawing.places[to]?.picture ?? 0, id)));
 }
@@ -132,7 +130,6 @@ export function findKnob(
 /** Letters with their tails, as a part of their size. */
 const WORDS_HEIGHT = 1.3;
 
-/** Whether a ring around the spot would pass over these words. */
 export function crossesRing(shape: PaintedShape, rings: readonly Spot[]): boolean {
   if (shape.kind !== "text") {
     return false;

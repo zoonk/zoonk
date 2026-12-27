@@ -16,7 +16,6 @@ import { buildLesson } from "../preview/preview-lesson";
 
 const gears = drawnLesson(bikeGears);
 
-/** The lesson from one of its screens on. */
 function gearsFrom(position: number, end?: number) {
   const { drawing, language, steps, title } = gears;
   return buildLesson(steps.slice(position, end), { drawing, language, title });
@@ -39,6 +38,7 @@ function ending(name: string) {
 
 describe("a lesson on its drawing", () => {
   beforeEach(() => commands.emulateMedia({ reducedMotion: "reduce" }));
+
   afterEach(() => commands.emulateMedia(DEVICE_DEFAULTS));
 
   it("goes on from a watch only once it was played, and shows it finished on the way back", async () => {

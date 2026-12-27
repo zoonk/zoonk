@@ -16,7 +16,6 @@ type MapIdea = LessonMapData["ideas"][number];
 
 type MapCases = NonNullable<MapIdea["cases"]>;
 
-/** The lesson's cases side by side: what each looks like, what came out and what it's called. */
 function IdeaCases({ cases, drawing }: { cases: MapCases; drawing?: LessonDrawing }) {
   return (
     <ul className="divide-border mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 divide-y">

@@ -20,7 +20,6 @@ export function slowDown(frames: readonly DrawingFrame[]): DrawingFrame[] {
   return frames.map((frame) => ({ ...frame, ms: frame.ms * SLOWER }));
 }
 
-/** What happens at a place, then a moment to see it. */
 export function playPlace({ film, picture }: DrawingPlace): DrawingFrame[] {
   return [...film, hold(film.at(-1)?.picture ?? picture, REST_MS)];
 }
@@ -39,7 +38,6 @@ export function getPlace(drawing: LessonDrawing, place: number): DrawingPlace {
   return found;
 }
 
-/** From how it starts to the place the press leads to, and what comes out there. */
 export function playWatch({
   again,
   drawing,
