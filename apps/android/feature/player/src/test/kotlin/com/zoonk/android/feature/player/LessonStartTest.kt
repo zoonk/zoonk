@@ -1038,7 +1038,7 @@ class LessonStartTest {
             val written = LessonAnswer.Typed("Warm air rises")
             api.startGate = CompletableDeferred()
             api.startFailures = 1
-            lesson = playable(listOf(checkStep(ONE), typedAnswerStep(TWO), explanationStep(LAST)))
+            lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), typedAnswerStep(TWO), explanationStep(LAST)))
             api.load = LessonLoad.Ready(lesson)
             val left = player(tapped = true, draftStore = drafts)
             left.open(lesson)
@@ -1046,13 +1046,15 @@ class LessonStartTest {
             left.act()
             left.select(LessonAnswer.Check("right"))
             left.check()
-            left.dispatch(LessonAction.Continue)
+            repeat(2) { left.dispatch(LessonAction.Continue) }
             left.select(written)
             left.check()
             advanceUntilIdle()
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             assertTrue("start failed", left.state.value?.run is LessonRun.Refused)
+            val places = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            settle { places.unstarted(drafts, session.current!!, LESSON_ID)?.stepId.toString() == TWO }
             left.viewModelScope.cancel()
 
             api.startGate = CompletableDeferred()
@@ -1074,7 +1076,7 @@ class LessonStartTest {
             assertEquals(written, opened.shown.answers[TWO])
         }
 
-    private suspend fun TestScope.settle(isDone: () -> Boolean) {
+    private suspend fun TestScope.settle(isDone: suspend () -> Boolean) {
         while (!isDone()) {
             runCurrent()
             kotlinx.coroutines.yield()

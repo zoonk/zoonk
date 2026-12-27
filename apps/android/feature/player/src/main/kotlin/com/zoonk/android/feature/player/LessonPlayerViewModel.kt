@@ -434,7 +434,7 @@ class LessonPlayerViewModel(
 
     private suspend fun showKeptWork() {
         restoring?.join()
-        if (keptPlace == null && unstartedPlace == null && unsaved.isEmpty()) return
+        if (keptPlace == null && unstartedPlace == null && unsaved.isEmpty() && ungraded.isEmpty()) return
         val opened = lesson?.takeIf { !acted && mutableState.value?.run == LessonRun.Idle } ?: return
         showLesson(opened)
         mutableState.update { state ->

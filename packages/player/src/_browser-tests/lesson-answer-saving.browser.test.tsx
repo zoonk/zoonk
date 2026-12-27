@@ -577,19 +577,29 @@ describe("saving answers", () => {
     await expect.poll(() => unsentKeys()).toStrictEqual([]);
   });
 
-  it("brings back a typed answer the server never graded, also for the account its guest became", async () => {
+  it.each([
+    ["a link", false],
+    ["a tap on Today", true],
+  ])("brings back a typed answer never graded, opened from %s", async (_, fromToday) => {
     const typed = "Because it's probably around there";
     const writing = teachingStep("typedAnswer");
     const step = { ...writing, content: { ...writing.content, acceptedAnswers: [typed] } };
-    const lesson = buildLesson([step, teachingStep("summary")]);
+    const lesson = buildLesson([teachingStep("explanation"), step, teachingStep("summary")]);
     const checkStep = acceptedAnswerCheck(step);
     const field = page.getByRole("textbox", { name: /why is the electron drawn as a cloud/u });
 
+    const updateLessonPlace = vi.fn(async () => ({ status: "updated" as const }));
     const failing = Promise.withResolvers<{ reason: "failed" }>();
-    const offline = buildAdapters(lesson, { startLesson: () => failing.promise });
+
+    const offline = buildAdapters(lesson, {
+      startLesson: () => failing.promise,
+      updateLessonPlace,
+    });
+
     const guest = { isGuest: true, learnerId: "guest" };
     const left = renderLessonPlayer({ adapters: offline, lesson, viewer: guest });
 
+    await page.getByRole("button", { name: /^Continue/u }).click();
     await field.fill(typed);
     await page.getByRole("button", { name: /^Check/u }).click();
     failing.resolve({ reason: "failed" });
@@ -600,11 +610,27 @@ describe("saving answers", () => {
 
     const account = { guestIds: ["guest"], learnerId: "account" };
     const run = startedRun({ isGuest: false, learnerId: "account" });
-    const adapters = buildAdapters(lesson, { checkStep, startLesson: vi.fn(async () => run) });
-    renderLessonPlayer({ adapters, lesson, viewer: account });
+
+    const adapters = buildAdapters(lesson, {
+      checkStep,
+      startLesson: vi.fn(async () => run),
+      updateLessonPlace,
+    });
+
+    const taps = [fromToday];
+
+    renderLessonPlayer({
+      adapters,
+      lesson,
+      takeNavigationStart: () => taps.pop() ?? false,
+      viewer: account,
+    });
 
     await expect.element(field).toHaveValue(typed);
-    expect(adapters.startLesson).not.toHaveBeenCalled();
+
+    await expect
+      .poll(() => vi.mocked(adapters.startLesson).mock.calls.length)
+      .toBe(fromToday ? 1 : 0);
 
     await page.getByRole("button", { name: /^Check/u }).click();
 

@@ -219,7 +219,8 @@ export function LessonPlayerProvider({
 
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);
 
-  function recoverPlaces(held?: LessonRunAnswers) {
+  /** Pending while the server takes the places it's owed, which a start waits for too. */
+  function recoverPlaces(held?: LessonRunAnswers): Promise<void> | undefined {
     const posted = replayPlaces();
 
     if (state.run.status !== "idle") {
@@ -233,7 +234,7 @@ export function LessonPlayerProvider({
 
     const answers = addHeldAnswers(resume, held ?? reopen());
 
-    void posted.then((recovered) => {
+    return posted.then((recovered) => {
       if (recovered.length > 0) {
         dispatch({ answers, recovered, type: "unsentPlaced" });
       }
@@ -242,7 +243,7 @@ export function LessonPlayerProvider({
     });
   }
 
-  usePageLifecycle({ onBack: recoverPlaces });
+  usePageLifecycle({ onBack: () => void recoverPlaces() });
 
   const kept = use(KeptChoicesContext);
 
@@ -258,10 +259,9 @@ export function LessonPlayerProvider({
     }
 
     if (takeNavigationStart?.() && viewer.learnerId) {
-      restoreUngraded();
-      actions.retryStart();
+      void startAfter(recoverPlaces(held), actions.retryStart);
     } else if (state.run.status === "idle") {
-      recoverPlaces(held);
+      void recoverPlaces(held);
     }
   });
 
@@ -316,6 +316,14 @@ export function LessonPlayerProvider({
       </LessonPlayerRuntimeContext>
     </LessonPlayerConfigContext>
   );
+}
+
+async function startAfter(recovering: Promise<void> | undefined, start: () => void) {
+  if (recovering) {
+    await recovering;
+  }
+
+  start();
 }
 
 function lessonDetails(lesson: LessonPlayerProviderProps["lesson"]) {

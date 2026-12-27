@@ -1634,10 +1634,12 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let transport = HeldAnswersTransport(runAnswers: "[]")
     await transport.failNextStart()
     let left = try checksPlayer(
-      typed: ["two"], defaults: defaults, transport: transport, activated: false)
+      steps: ["one", "read", "two"], explanations: ["read"], typed: ["two"], defaults: defaults,
+      transport: transport, activated: false)
     await left.load()
     left.select(.check(optionId: "right"))
     await left.check()
+    left.continueLesson()
     left.continueLesson()
     left.select(.typedAnswer(text: "It grew there"))
     await left.check()
@@ -1645,7 +1647,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
     left.leave()
 
     let opened = try checksPlayer(
-      typed: ["two"], defaults: defaults, transport: transport, activated: false)
+      steps: ["one", "read", "two"], explanations: ["read"], typed: ["two"], defaults: defaults,
+      transport: transport, activated: false)
     await opened.load()
 
     XCTAssertEqual(opened.state?.results["one"]?.isCorrect, true)
@@ -2033,12 +2036,13 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   private func checksPlayer(
     steps: [String] = ["one", "two", "three"], spoken: Set<String> = [],
-    typed: Set<String> = [], defaults: UserDefaults? = nil,
+    explanations: Set<String> = [], typed: Set<String> = [], defaults: UserDefaults? = nil,
     transport: HeldAnswersTransport, guestRuns: [String: String] = [:],
     resume: [LessonRunAnswer] = [], activated: Bool = true
   ) throws -> LessonPlayerStore {
     let cache = AppCache(session: SessionStore.preview(account: .planTestAccount))
-    var loaded = try checkLesson(steps, spoken: spoken, typed: typed)
+    var loaded = try checkLesson(
+      steps, spoken: spoken, explanations: explanations, typed: typed)
     loaded.guestRuns = guestRuns
     loaded.resume = resume
     let lesson = loaded
