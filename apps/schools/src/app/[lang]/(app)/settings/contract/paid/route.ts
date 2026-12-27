@@ -1,7 +1,6 @@
 import { settlePayment } from "@zoonk/core/schools/billing/get-bill";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
-import { getBaseUrl } from "@zoonk/utils/origin";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -19,6 +18,7 @@ export async function GET(
   }
 
   return NextResponse.redirect(
-    new URL(getPathname({ href: "/settings/contract", locale }), getBaseUrl()),
+    // The address they paid from, which is the one they're logged in at.
+    new URL(getPathname({ href: "/settings/contract", locale }), request.nextUrl.origin),
   );
 }
