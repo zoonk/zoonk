@@ -1,4 +1,5 @@
 import "server-only";
+import { sumOf } from "@zoonk/utils/number";
 import { type Position } from "geojson";
 import {
   type MapArea,
@@ -31,6 +32,8 @@ const WIDE_SPAN = 70;
 /** Nobody sees a turn smaller than this on a phone, in the drawing's own pixels. */
 const LEAST_TURN = 0.4;
 const LEAST_ISLAND = 3;
+/** Letters of packed outline read for one drawing: every country in the world, five times. */
+const MOST_WORK = 20_000_000;
 const HALF_TURN = 180;
 const FULL_TURN = 360;
 const POLE = 90;
@@ -275,11 +278,17 @@ export async function drawLand(
   const unknown = [...codes].filter((code) => !byCode.has(code));
   const paths = new Map<string, string>();
   let room: number = DRAWING_LIMITS.markup;
+  let work = MOST_WORK;
 
   const pathFor = (whole: string, view: LandView | null, names: readonly string[]) => {
-    const areas = names.flatMap((code) => byCode.get(code) ?? []);
-    const isDrawn = view && areas.length > 0 && room > 0;
-    const path = paths.get(whole) ?? (isDrawn ? drawAreas(view, areas) : "");
+    const known = paths.get(whole);
+    const areas = [...new Set(names)].flatMap((code) => byCode.get(code) ?? []);
+
+    // Paid before it's done, so a drawing that asks for too much stops here.
+    work -= known === undefined ? sumOf(areas.map(({ lines }) => lines.length)) : 0;
+
+    const isDrawn = view && areas.length > 0 && room > 0 && work > 0;
+    const path = known ?? (isDrawn ? drawAreas(view, areas) : "");
     paths.set(whole, path);
     // Counted each time it's used, since each use is as long.
     room -= path.length;
@@ -294,7 +303,8 @@ export async function drawLand(
     ),
   );
 
-  const isTooMuch = room <= 0 || drawn.some(({ length }) => length > DRAWING_LIMITS.picture);
+  const isTooMuch =
+    room <= 0 || work <= 0 || drawn.some(({ length }) => length > DRAWING_LIMITS.picture);
 
   return {
     pictures: isTooMuch ? [] : drawn,

@@ -40,6 +40,17 @@ describe(drawLand, () => {
     });
   });
 
+  it("stops a drawing that asks for more outlines than it could ever show", async () => {
+    const maps = Array.from({ length: 200 }, (_, index) =>
+      land("NO,CA,RU,ID,US,GL", `-10,${index / 10},10,30,0,0,20,20`),
+    );
+
+    const startedAt = Date.now();
+
+    await expect(drawLand(maps)).resolves.toMatchObject({ pictures: [] });
+    expect(Date.now() - startedAt).toBeLessThan(5000);
+  });
+
   it("says which code is nobody's, so the drawing goes back to be fixed", async () => {
     await expect(drawLand([land("BR-XX")])).resolves.toMatchObject({
       problems: ["there's no country or state with the code “BR-XX”"],
