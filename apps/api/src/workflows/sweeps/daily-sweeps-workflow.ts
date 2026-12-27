@@ -10,6 +10,7 @@ import { startDueOpenings } from "../brands/openings/start-openings";
 import { checkBrandDomains } from "../brands/pages/domain-sweep";
 import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
+import { writeOwedCourseLevels } from "../courses/course-outline-workflow";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
 import { startMockSupply } from "../goals/mock-questions-workflow";
@@ -240,6 +241,7 @@ function sweep() {
     brandOpenings: startDueOpenings(),
     brandPages: startOwedBrandPages(),
     checks: checkFreshness(),
+    courseLevels: writeOwedCourseLevels(),
     courseReleases: updateCoursesBehind(),
     examNoticeRepairs: startExamNoticeRepairs(),
     examWords: startOwedExamWords(),

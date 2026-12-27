@@ -2,6 +2,7 @@ import {
   type CourseContentWrite,
   collectCourseContentTags,
 } from "@zoonk/core/cache/revalidate-course-content";
+import { isLevelUnfinished } from "@zoonk/core/library/courses/course-levels";
 import {
   type BandInput,
   type BandPlan,
@@ -23,9 +24,15 @@ import {
 } from "@zoonk/core/library/curriculum/cover-band-skills";
 import {
   type CourseBandNeed,
+  type CourseOutlineNeed,
   type CurriculumScope,
   type GoalSkillRef,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
+import {
+  claimNextCourseLevel,
+  listCoursesOwingLevels,
+  listUntaggedCourseSkills,
+} from "@zoonk/core/library/curriculum/owed-course-levels";
 import { placeChaptersAfter } from "@zoonk/core/library/curriculum/place-chapters-after";
 import {
   listGoalsWaitingOnSkills,
@@ -92,7 +99,9 @@ export async function planOutlineBandStep({
   const extended = extensions.filter((extension) => extension.level === band.level);
 
   const wantsWholeBand =
-    band.skills.length === 0 && !band.extend?.length && context.nextPosition === 0;
+    band.skills.length === 0 &&
+    !band.extend?.length &&
+    isLevelUnfinished({ chapters: context.bandChapters, level: band.level });
 
   if (untaught.length === 0 && !wantsWholeBand && extended.length === 0) {
     return null;
@@ -103,7 +112,6 @@ export async function planOutlineBandStep({
     country: context.country,
     courseTitle: context.title,
     extensions: extended,
-    isNewBand: context.nextPosition === 0,
     level: band.level,
     material: context.material,
     nextPosition: context.nextPosition,
@@ -114,6 +122,7 @@ export async function planOutlineBandStep({
       .filter((skill) => !untaught.includes(skill.id))
       .map((skill) => skill.name),
     withoutTools: band.withToolChapters === false,
+    writesWholeBand: wantsWholeBand || context.bandChapters === 0,
   };
 }
 
@@ -140,6 +149,26 @@ export async function needsLegacyCourseDetailsStep(courseId: string): Promise<bo
   "use step";
 
   return needsLegacyCourseDetails(courseId);
+}
+
+export async function claimNextCourseLevelStep(
+  courseId: string,
+): Promise<CourseOutlineNeed | null> {
+  "use step";
+
+  return claimNextCourseLevel(courseId);
+}
+
+export async function listCoursesOwingLevelsStep(): Promise<string[]> {
+  "use step";
+
+  return listCoursesOwingLevels();
+}
+
+export async function listUntaggedCourseSkillsStep(courseId: string): Promise<string[]> {
+  "use step";
+
+  return listUntaggedCourseSkills(courseId);
 }
 
 export async function finishCourseOutlineStep(input: {

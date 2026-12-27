@@ -145,6 +145,7 @@ export async function getCourseBandContext({
   level: CourseLevel;
 }): Promise<{
   audience: Course["audience"];
+  bandChapters: number;
   country: string | null;
   chapterTitles: string[];
   material: string | null;
@@ -169,6 +170,7 @@ export async function getCourseBandContext({
 
   return {
     audience: course.audience,
+    bandChapters: band.length,
     chapterTitles: course.courseChapters.map((placement) => placement.chapter.title),
     country: course.country,
     material: await loadCourseMaterial(course),
