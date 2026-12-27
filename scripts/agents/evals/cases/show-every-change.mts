@@ -1,16 +1,16 @@
 import { type EvalCase } from "../types.mts";
 
 const TOOLS = [
-  "area model",
-  "balance",
-  "budget",
   "chart reader",
+  "code runner",
   "find the error",
   "keyboard",
   "map",
   "match pairs",
-  "number line",
   "print shop",
+  "query",
+  "rhythm",
+  "sketch",
   "sorting",
   "timeline",
 ];
