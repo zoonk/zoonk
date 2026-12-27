@@ -11,7 +11,7 @@ WITH "replanned" AS (
     AND "organization_id" IS NULL
     AND "set_aside_at" IS NULL
     AND "spec" ? 'screens'
-    AND NOT "spec" ? 'drawn'
+    AND NOT "spec" ? 'brief'
     AND "spec_status" = 'completed'
     AND "content_status" <> 'running'
 ),
