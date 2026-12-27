@@ -544,6 +544,10 @@ const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
     school: JARDIM,
     teaching: [{ meets: [at9(1), at9(2), at11(4)], name: "6º A", subject: "math", taught: 21 }],
   },
+  {
+    school: RIO_MANSO,
+    teaching: [{ meets: [at9(1), at9(2), at9(4)], name: "1º A", subject: "portuguese", taught: 3 }],
+  },
 ];
 
 /** A year that's over and not closed: every term is, some students need a second exam and one a council. */

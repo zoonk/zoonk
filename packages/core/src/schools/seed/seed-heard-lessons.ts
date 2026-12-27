@@ -3,11 +3,12 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { countedThingsSchema } from "@zoonk/ai/tasks/images/counted-things";
 import { type HeardScreen } from "@zoonk/ai/tasks/schools/heard-lesson-schema";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { getSpeechClipKey } from "../../audio/speech-clip-key";
 import { toHeardContent } from "../../library/lessons/heard/heard-lesson";
 import { STEP_CONTRACT_VERSION } from "../../library/steps/contract/step-contract";
+import { readSharedLibrary } from "../access/shared-library";
 import { storeSchoolUnit } from "../library/store-unit";
 import { giveSeedLesson } from "./seed-class-lesson";
 import { placeCourse, writeSeedLessons } from "./seed-units";
@@ -18,6 +19,7 @@ const FOLDER = resolve(import.meta.dirname, "../../../fixtures/heard-lessons");
 /** In the schools app's public folder. */
 const MEDIA = "/made-up/heard/";
 const MINUTES = 3;
+const GRADE = "1";
 
 const pictureSchema = z.object({
   alt: z.string(),
@@ -198,6 +200,23 @@ async function writeHeardLesson({
   return { courseId: written.courseId, lessonId: written.lessonId(0), skillId };
 }
 
+async function findItemId({ code, curriculum }: { code: string; curriculum: string }) {
+  const { id } = await readSharedLibrary((client) =>
+    client.query.curriculumItems
+      .findFirst({
+        columns: { id: true },
+        where: {
+          code,
+          framework: { publisherId: curriculum },
+          gradeKeys: { arrayContains: [GRADE] },
+        },
+      })
+      .then(foundRow),
+  );
+
+  return id;
+}
+
 type HeardClass = {
   className: string;
   course: string;
@@ -207,8 +226,6 @@ type HeardClass = {
   subject: string;
   teacher: SeededAdult["name"];
 };
-
-const GRADE = "1";
 
 /** A class of 6 and 7 whose teacher gave it a lesson it hears, in three languages and three subjects. */
 export async function seedHeardLessons(classes: readonly HeardClass[]): Promise<void> {
@@ -230,7 +247,8 @@ export async function seedHeardLessons(classes: readonly HeardClass[]): Promise<
       // oxlint-disable-next-line no-await-in-loop -- See above.
       await storeSchoolUnit({
         itemSkills: [{ code, skillIds: [skillId] }],
-        items: place,
+        // oxlint-disable-next-line no-await-in-loop -- See above.
+        items: { ids: { [code]: await findItemId({ code, curriculum }) } },
         lessons: [
           { lessonId, proofs: [{ asks, code, isTaught: true, lessonId, model }], status: "ready" },
         ],

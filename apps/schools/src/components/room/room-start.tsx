@@ -96,22 +96,25 @@ function LessonsToShow({ room: { classId, classSubjectId, lessons } }: { room: R
   );
 }
 
+/** A class whose lessons ask with pictures has no questions of this kind, and its lessons go on the wall whole. */
 function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
   const t = useExtracted();
 
   return (
     <TaskFrame exitHref={getClassPath(room.classId)} headerTitle={room.className}>
       <StartHeader isKept={isKept} room={room} />
-      <div className="m-auto flex max-w-72 flex-col items-center gap-5 text-center">
-        <p className="text-muted-foreground text-base text-balance">
-          {t("Pick a course for this class first. Its questions show up here.")}
-        </p>
-        {!isKept && (
-          <SchoolLink className={buttonVariants({ size: "lg" })} href={COURSES_PATH}>
-            {t("Add a course")}
-          </SchoolLink>
-        )}
-      </div>
+      {room.lessons.length === 0 && (
+        <div className="m-auto flex max-w-72 flex-col items-center gap-5 text-center">
+          <p className="text-muted-foreground text-base text-balance">
+            {t("Pick a course for this class first. Its questions show up here.")}
+          </p>
+          {!isKept && (
+            <SchoolLink className={buttonVariants({ size: "lg" })} href={COURSES_PATH}>
+              {t("Add a course")}
+            </SchoolLink>
+          )}
+        </div>
+      )}
       <LessonsToShow room={room} />
     </TaskFrame>
   );
