@@ -1,22 +1,17 @@
 import "server-only";
-import { toIdKey } from "../../library/_utils/shared-rows";
 import { askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { findItems } from "../curricula/find-items";
-import { keepAskable } from "../library/count-questions";
-import { listSkillsBehind } from "../library/exam-lists";
 import { getSharedIndexes } from "../library/search-library";
 import {
   type FoundTopic,
+  MOST_LOOKED_AT,
   type QuestionBank,
   listAskableSkills,
+  pickAskableTopics,
   readQuestionBank,
 } from "../tests/question-bank";
 import { type SeenRoundTest, seeRoundTest } from "./see-round";
-
-/** Many topics have no question yet, so a search looks further than it shows. */
-const MOST_LOOKED_AT = 48;
-const MOST_TOPICS = 8;
 
 /** Still being made: once it's given, what it asks never changes. */
 async function readOpenTest(roundTestId: string): Promise<SchoolAnswer<SeenRoundTest>> {
@@ -86,21 +81,16 @@ export async function findTopicsForRound({
     .flatMap((index) => findItems({ grade, index, limit: MOST_LOOKED_AT, subject, typed }))
     .filter(({ grades, subjects }) => grades.includes(grade) && subjects.includes(subject));
 
-  const behind = await listSkillsBehind(toIdKey(found.map(({ id }) => id)));
-
-  const askable = await keepAskable({
-    ageOf: () => age,
-    items: found.map(({ code, credit, hidesText, id, shortTitle, text }) => ({
-      code,
-      credit,
-      id,
-      skillIds: behind.find(({ itemId }) => itemId === id)?.skillIds ?? [],
-      title: shortTitle ?? (hidesText ? (code ?? "") : text),
-    })),
-  });
-
   return {
-    data: askable.slice(0, MOST_TOPICS).map(({ skillIds: _skills, ...topic }) => topic),
+    data: await pickAskableTopics({
+      age,
+      found: found.map(({ code, credit, hidesText, id, shortTitle, text }) => ({
+        code,
+        credit,
+        id,
+        title: shortTitle ?? (hidesText ? (code ?? "") : text),
+      })),
+    }),
     status: "ready",
   };
 }
