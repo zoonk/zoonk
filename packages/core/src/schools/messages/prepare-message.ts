@@ -48,7 +48,7 @@ async function listMissing({
     childIds: deliveries.flatMap((delivery) => delivery.childIds),
   });
 
-  if (!(await mayAiReadMessage({ aboutId, childIds, db, school }))) {
+  if (!(await mayAiReadMessage({ aboutId, childIds, db, school, startedAt: message.createdAt }))) {
     return [];
   }
 
@@ -98,16 +98,26 @@ export async function translateMessage({
   const hidden = hideNames([message.words, ...options].join("\n␞\n"), names);
   const [words = "", ...hiddenOptions] = hidden.text.split("\n␞\n");
 
-  const { data } = await askAboutMessage(schoolId, () =>
-    translateSchoolMessage({
-      analytics: { contentScope: "personal", schoolId },
-      country,
-      from: message.language,
-      options: hiddenOptions,
-      to: language,
-      words,
-    }),
-  );
+  const said = await askAboutMessage({
+    ask: () =>
+      translateSchoolMessage({
+        analytics: { contentScope: "personal", schoolId },
+        country,
+        from: message.language,
+        options: hiddenOptions,
+        to: language,
+        words,
+      }),
+    schoolId,
+    startedAt: message.createdAt,
+  });
+
+  // The school has nothing left this month, so it goes as it was written.
+  if (!said) {
+    return;
+  }
+
+  const { data } = said;
 
   const shown = showNames([data.words, ...data.options].join("\n␞\n"), hidden);
   const [translated, ...translatedOptions] = shown?.split("\n␞\n") ?? [];

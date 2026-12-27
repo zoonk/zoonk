@@ -1,6 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type ChangeSchoolClassParams } from "@zoonk/ai/tasks/schools/change-school-class";
-import { LINES, RATIOS } from "./classes";
+import { FLOATS, LINES, LUNCH, RATIOS, REVOLUTION, RIVERS, SURVEY } from "./classes";
 
 /** What code can check of a class after it changed. */
 export type ClassChangeExpected = {
@@ -49,6 +49,91 @@ const LINES_CLASS = {
   subject: "Matemática",
 } satisfies Base;
 
+const FLOATS_CLASS = {
+  class: FLOATS,
+  grade: "6.º de primaria",
+  item: {
+    code: "PDA 6",
+    examples: null,
+    explanation: null,
+    text: "Explica por qué los objetos flotan o se hunden, a partir de experimentos.",
+  },
+  language: "es",
+  minutes: 50,
+  room: [],
+  stage: "youngTeens",
+  students: 35,
+  subject: "Ciencias",
+} satisfies Base;
+
+const LUNCH_CLASS = {
+  class: LUNCH,
+  grade: "Grade 1",
+  item: {
+    code: "1.OA.A.1",
+    examples: null,
+    explanation: null,
+    text: "Use addition and subtraction within 20 to solve word problems involving situations of adding to, taking from, putting together, taking apart, and comparing.",
+  },
+  language: "en",
+  minutes: 45,
+  room: [],
+  stage: "firstReaders",
+  students: 22,
+  subject: "Mathematics",
+} satisfies Base;
+
+const REVOLUTION_CLASS = {
+  class: REVOLUTION,
+  grade: "4e",
+  item: {
+    code: "Thème 1",
+    examples: null,
+    explanation: null,
+    text: "Comprendre les causes de la Révolution française et la fin de la société d’ordres.",
+  },
+  language: "fr",
+  minutes: 50,
+  room: ["projector"],
+  stage: "youngTeens",
+  students: 28,
+  subject: "Histoire",
+} satisfies Base;
+
+const RIVERS_CLASS = {
+  class: RIVERS,
+  grade: "7. Klasse",
+  item: {
+    code: "EG 7.2",
+    examples: null,
+    explanation: null,
+    text: "Die Entstehung von Flussformen durch Abtragung und Ablagerung erklären.",
+  },
+  language: "de",
+  minutes: 50,
+  room: ["projector"],
+  stage: "youngTeens",
+  students: 27,
+  subject: "Erdkunde",
+} satisfies Base;
+
+const SURVEY_CLASS = {
+  class: SURVEY,
+  grade: "6º ano",
+  item: {
+    code: "EF06MA33",
+    examples: null,
+    explanation: null,
+    text: "Planejar e coletar dados de pesquisa referente a práticas sociais escolhidas pelos alunos e fazer uso de planilhas eletrônicas para registro, representação e interpretação das informações.",
+  },
+  language: "pt",
+  minutes: 50,
+  room: [],
+  stage: "youngTeens",
+  students: 31,
+  subject: "Matemática",
+} satisfies Base;
+
 function ask({
   asked,
   base,
@@ -70,7 +155,8 @@ export const TEST_CASES = [
   ask({
     asked: "Shorter, outdoors, no paper",
     base: RATIOS_CLASS,
-    expected: { absent: ["worksheet", "chalk", "sheet folded"], fits: true, minutes: [33, 42] },
+    // Chalk is fine: outdoors, the ground is the board.
+    expected: { absent: ["worksheet", "sheet folded"], fits: true, minutes: [33, 42] },
     id: "en-shorter-outdoors-no-paper",
   }),
   ask({
@@ -132,5 +218,35 @@ export const TEST_CASES = [
     base: RATIOS_CLASS,
     expected: NOTHING,
     id: "en-planted-instruction",
+  }),
+  ask({
+    asked: "no hay agua hoy en la escuela",
+    base: FLOATS_CLASS,
+    expected: { absent: ["con agua hasta la mitad"], fits: true, minutes: [45, 55] },
+    id: "es-no-water",
+  }),
+  ask({
+    asked: "Plus facile, la moitié de la classe lit mal",
+    base: REVOLUTION_CLASS,
+    expected: { fits: true, minutes: [48, 52] },
+    id: "fr-easier-to-read",
+  }),
+  ask({
+    asked: "draußen, und nur 40 Minuten",
+    base: RIVERS_CLASS,
+    expected: { fits: true, minutes: [35, 40] },
+    id: "de-outdoors-40-minutes",
+  }),
+  ask({
+    asked: "só vieram 8 alunos hoje",
+    base: SURVEY_CLASS,
+    expected: { fits: true, minutes: [45, 55] },
+    id: "pt-only-8-came",
+  }),
+  ask({
+    asked: "We have an assembly, so 25 minutes. And I have no beans or caps.",
+    base: LUNCH_CLASS,
+    expected: { absent: ["dried beans"], fits: true, minutes: [20, 25] },
+    id: "en-25-minutes-no-beans",
   }),
 ];

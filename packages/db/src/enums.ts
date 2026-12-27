@@ -193,6 +193,8 @@ export const ContentPiece = {
   lessons: "lessons",
   /** One lesson from a teacher's own file, only for their school. `itemId` is the lesson's. */
   ownLesson: "ownLesson",
+  /** One lesson of everyone's, on a topic no official item asks. `itemId` is the lesson's. */
+  topicLesson: "topicLesson",
   /** A text for students to write, for an item that's about writing. */
   writingTask: "writingTask",
 } as const;

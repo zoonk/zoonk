@@ -8,7 +8,8 @@ import { limitAiHelp } from "../places/ai-help";
 import { type AiHelp, type Grade } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { type AiTool } from "../schools/school-settings";
-import { isAiToolOn } from "./ai-tools";
+import { hasAiLeft } from "./ai-stop";
+import { isAiToolChosen, isAiToolOn } from "./ai-tools";
 
 /**
  * What a child does with a model is the child's own use, and what a teacher does with one is the teacher's.
@@ -54,6 +55,22 @@ async function hasClassOpen({
 
 type Asked = { db: SchoolsDb; enrollmentId: string; school: SchoolFacts };
 
+/** What the money of the month never stops: a look for danger, and what began before it ended. */
+type Goes = { isSafety?: boolean; startedAt?: Date | null };
+
+function hasMoney({
+  isSafety = false,
+  now,
+  school: { aiStop },
+  startedAt,
+}: Goes & { now: Date; school: Pick<SchoolFacts, "aiStop"> }): boolean {
+  return isSafety || hasAiLeft({ aiStop, now, startedAt });
+}
+
+/** What the school turned on. A look for danger isn't part of any plan, so no plan takes it away. */
+const readChosen = ({ chosen, settings }: SchoolFacts, isSafety = false) =>
+  isSafety ? chosen : settings;
+
 /** The student's grade, in a year that's open and a school that keeps records. */
 async function findGrade({ db, enrollmentId, school }: Asked) {
   const enrollment = await db.query.enrollments.findFirst({
@@ -78,20 +95,27 @@ async function findGrade({ db, enrollmentId, school }: Asked) {
  * student's own use, and never this.
  */
 export async function mayTeacherUseAi({
+  isSafety,
+  startedAt,
   tool,
   ...asked
-}: Asked & { tool: TeacherTool }): Promise<boolean> {
+}: Asked & Goes & { tool: TeacherTool }): Promise<boolean> {
   const { school } = asked;
   const work = { action: "change", area: "work", audiences: ["staff"] } as const;
-  const isOn = checkOpen(school, work) === "open" && isAiToolOn(school.settings, tool);
+
+  const isOn =
+    checkOpen(school, work) === "open" &&
+    isAiToolChosen(readChosen(school, isSafety), tool) &&
+    hasMoney({ isSafety, now: new Date(), school, startedAt });
+
   const found = isOn ? await findGrade(asked) : null;
   return found !== null && !(await familySaidNo(asked.db, found.personId));
 }
 
-type Rules = Pick<SchoolFacts, "place" | "settings">;
+type Rules = Pick<SchoolFacts, "aiStop" | "place" | "settings">;
 
 /** What the school chose for a grade, never past what its place allows today. */
-function getHelp({ grade, school }: { grade: Grade; school: Rules }): AiHelp {
+function getHelp({ grade, school }: { grade: Grade; school: Omit<Rules, "aiStop"> }): AiHelp {
   const asked = school.settings.ai[grade.key];
   return asked ? limitAiHelp({ asked, code: school.place, grade }).help : "off";
 }
@@ -106,26 +130,29 @@ export function isToolForGrades({
   school: Rules;
   tool: StudentTool;
 }): boolean {
-  return (
-    isAiToolOn(school.settings, tool) &&
-    grades.some((grade) => getHelp({ grade, school }) !== "off")
-  );
+  return isAiToolOn(school, tool) && grades.some((grade) => getHelp({ grade, school }) !== "off");
 }
 
 /**
  * Whether a model may hear about this student right now. Decided from what's saved and from today's law,
  * never from what a caller says: off unless the school turned it on for the grade and its year is open, never past what the
  * place allows, not at all once the family said no, and for "with the teacher" only while one has the class
- * open. A `tool` of theirs has to be on besides.
+ * open. A `tool` of theirs has to be on besides, and the school has to have something left this month.
  */
 export async function mayUseAi({
   db,
   enrollmentId,
+  isSafety,
   now,
   school,
+  startedAt,
   tool,
-}: Asked & { now: Date; tool?: StudentTool }): Promise<boolean> {
-  const isOn = !tool || isAiToolOn(school.settings, tool);
+}: Asked & Goes & { now: Date; tool?: StudentTool }): Promise<boolean> {
+  const settings = readChosen(school, isSafety);
+
+  const isOn =
+    (!tool || isAiToolChosen(settings, tool)) && hasMoney({ isSafety, now, school, startedAt });
+
   const found = isOn ? await findGrade({ db, enrollmentId, school }) : null;
 
   if (!found) {
@@ -133,7 +160,7 @@ export async function mayUseAi({
   }
 
   const { classId, grade, personId } = found;
-  const help = getHelp({ grade, school });
+  const help = getHelp({ grade, school: { place: school.place, settings } });
 
   if (help === "off" || (await familySaidNo(db, personId))) {
     return false;

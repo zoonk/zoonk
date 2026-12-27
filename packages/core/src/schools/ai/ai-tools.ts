@@ -1,3 +1,4 @@
+import { type SchoolFacts } from "../access/school-facts";
 import { type AiTool, type SchoolSettings } from "../schools/school-settings";
 
 /**
@@ -6,6 +7,18 @@ import { type AiTool, type SchoolSettings } from "../schools/school-settings";
  */
 const ON_FROM_THE_START: ReadonlySet<AiTool> = new Set(["messages", "plansAndTests", "questions"]);
 
-export function isAiToolOn({ aiTools }: Pick<SchoolSettings, "aiTools">, tool: AiTool): boolean {
+/** What the school chose, whatever it has left this month. For its own settings, and for looking for danger. */
+export function isAiToolChosen(
+  { aiTools }: Pick<SchoolSettings, "aiTools">,
+  tool: AiTool,
+): boolean {
   return aiTools[tool] ?? ON_FROM_THE_START.has(tool);
+}
+
+/** Whether somebody may start something with it now. */
+export function isAiToolOn(
+  { aiStop, settings }: Pick<SchoolFacts, "aiStop" | "settings">,
+  tool: AiTool,
+): boolean {
+  return aiStop === null && isAiToolChosen(settings, tool);
 }

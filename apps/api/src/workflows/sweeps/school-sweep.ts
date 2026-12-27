@@ -5,7 +5,11 @@ import { writeOwedDrafts } from "../schools/school-drafts-workflow";
 import { oweAllTalliesStep } from "../schools/steps/school-result-steps";
 import { tellTrialsEnding, tendSchoolBills } from "../schools/tend-school-bills";
 import { tendRecords } from "../schools/tend-school-records";
-import { countSchoolsUseStep, listSchoolsToCountStep } from "./steps/sweep-steps";
+import {
+  countSchoolsUseStep,
+  listSchoolsToCountStep,
+  tellCostlySchoolsStep,
+} from "./steps/sweep-steps";
 
 const SCHOOLS_A_STEP = 50;
 
@@ -26,6 +30,7 @@ async function countSchools(): Promise<number> {
 /** One failing doesn't stop the others. */
 export async function sweepSchools(): Promise<void> {
   await settleEach({
+    aiCosts: tellCostlySchoolsStep(),
     bills: tendSchoolBills(),
     counts: countSchools(),
     drafts: writeOwedDrafts(),

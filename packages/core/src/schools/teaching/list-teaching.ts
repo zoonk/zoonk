@@ -242,19 +242,20 @@ export const listTeaching = defineSchoolList({
     return {
       days: days.toSorted((a, b) => a.date.localeCompare(b.date)),
       range,
-      schools: schools.flatMap(({ settings, ...school }) => {
+      schools: schools.flatMap(({ aiStop, settings, ...school }) => {
+        const hasPlansAi = isAiToolOn({ aiStop, settings }, "plansAndTests");
         const rules = rulesOf.get(school.id);
 
         return rules
           ? [
               {
                 ...school,
-                asksAi: isAiToolOn(settings, "plansAndTests"),
+                asksAi: hasPlansAi,
                 hasLessons: hasLessons(school.plan),
                 languages: rules.languages,
                 readsPlans: settings.readsPlans,
                 today: todayAt(school.timeZone),
-                writesFromFiles: isAiToolOn(settings, "plansAndTests") && hasLessons(school.plan),
+                writesFromFiles: hasPlansAi && hasLessons(school.plan),
               },
             ]
           : [];

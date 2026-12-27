@@ -59,7 +59,7 @@ async function askModel({
   asked: Asked;
   facts: QuestionFacts;
   names: readonly string[];
-}): Promise<SchoolQuestionSchema> {
+}): Promise<SchoolQuestionSchema | null> {
   const { classes, grades, languages, terms, today } = facts;
   const say = (name: Record<string, string>) => readName({ language, languages, name });
 
@@ -73,7 +73,7 @@ async function askModel({
 
   const hidden = hideNames(said, names);
 
-  const { data } = await askAboutContent({
+  const answer = await askAboutContent({
     ask: () =>
       readSchoolQuestion({
         analytics: { contentScope: "personal", schoolId },
@@ -98,6 +98,12 @@ async function askModel({
       }),
     schoolId,
   });
+
+  if (!answer) {
+    return null;
+  }
+
+  const { data } = answer;
 
   // Somebody's name may be a word of the topic, such as Rosa Parks where a Rosa studies.
   return { ...data, topic: data.topic && showSomeNames(data.topic, hidden.names) };
@@ -154,7 +160,7 @@ export async function askSchoolQuestion(asked: Asked): Promise<AnsweredQuestion>
 
   // They reach this school, so whom to leave out of the question may be looked up in it.
   const known = await workInSchool(schoolId, async ({ db, school }) => ({
-    isOn: isAiToolOn(school.settings, "questions"),
+    isOn: isAiToolOn(school, "questions"),
     names: await listNameWords(db),
   }));
 
@@ -175,6 +181,11 @@ export async function askSchoolQuestion(asked: Asked): Promise<AnsweredQuestion>
     await returnTry(taken);
     reportFailure("A question about a school couldn't be read", { error: withoutPayload(error) });
     return { reason: "failed", status: "refused" };
+  }
+
+  // The school has nothing left this month, which is the same as not asking here.
+  if (!data) {
+    return { status: "notFound" };
   }
 
   if (data.refuse) {

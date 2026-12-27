@@ -16,7 +16,7 @@ import {
 import { sumOf } from "@zoonk/utils/number";
 
 /** What's written of an official item, which is everyone's. */
-export type ItemPiece = Exclude<ContentPiece, "ownLesson">;
+export type ItemPiece = Exclude<ContentPiece, "ownLesson" | "topicLesson">;
 
 /**
  * Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. Nobody has
@@ -26,6 +26,7 @@ const FORECAST_USD: Record<ContentPiece, number> = {
   classPlan: 1,
   lessons: 1.65,
   ownLesson: 1,
+  topicLesson: 1,
   writingTask: 0.35,
 };
 
@@ -34,7 +35,7 @@ export type ContentLimit = {
   limitUsd: number;
   /** Null counts everything since the first. */
   since: Date | null;
-  where: { payer?: ContentPayer; subscriptionId?: string };
+  where: { payer?: ContentPayer; piece?: ContentPiece; subscriptionId?: string };
 };
 
 /** Who pays, and every limit a new piece has to fit in. */
@@ -123,7 +124,7 @@ export async function readCosts(
 }
 
 export async function readSpent(
-  { since, where: { payer, subscriptionId } }: Pick<ContentLimit, "since" | "where">,
+  { since, where: { payer, piece, subscriptionId } }: Pick<ContentLimit, "since" | "where">,
   client: WritingDb = db,
 ): Promise<number> {
   const rows = await client.query.contentWritings.findMany({
@@ -131,6 +132,7 @@ export async function readSpent(
     where: {
       ...(since && { createdAt: { gte: since } }),
       ...(payer && { payer }),
+      ...(piece && { piece }),
       ...(subscriptionId && { subscriptionId }),
     },
   });

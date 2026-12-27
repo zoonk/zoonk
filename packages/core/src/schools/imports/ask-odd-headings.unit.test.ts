@@ -7,6 +7,10 @@ import { readList, readListText } from "./read-list";
 
 vi.mock("@zoonk/ai/tasks/schools/match-list-columns", () => ({ matchListColumns: vi.fn() }));
 
+vi.mock("../ai/ask-about-content", () => ({
+  askAboutContent: ({ ask: send }: { ask: () => unknown }) => send(),
+}));
+
 const ask = vi.mocked(matchListColumns);
 
 function answer(columns: object[]) {
@@ -18,6 +22,7 @@ async function run(code: string, source: typeof BRAZIL | string) {
 
   return askOddHeadings({
     place: findPlace({ code }),
+    schoolId: "a school",
     sheets: read.status === "read" ? read.sheets : [],
     userId: "someone",
   });

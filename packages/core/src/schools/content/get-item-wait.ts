@@ -20,7 +20,8 @@ export async function waitsForPlan({
 }): Promise<boolean> {
   const now = new Date();
   const school = await readSchoolFacts(schoolId);
-  const payment = school && (await findPayment({ now, school }));
+  const piece = pieces.find((one) => one === "ownLesson");
+  const payment = school && (await findPayment({ now, piece, school }));
 
   if (!payment) {
     return true;

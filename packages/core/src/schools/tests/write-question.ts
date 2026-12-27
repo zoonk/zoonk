@@ -14,6 +14,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { isAiToolOn } from "../ai/ai-tools";
+import { askAboutContent } from "../ai/ask-about-content";
 import { readName } from "../places/read-name";
 import { listQuestionTexts } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
@@ -29,6 +30,7 @@ const askedSchema = z.object({
   asked: z.array(z.string()),
   country: z.string(),
   grade: z.string(),
+  schoolId: uuidSchema(),
   stage: z.custom<ContentStage | null>(),
 });
 
@@ -47,7 +49,7 @@ export const askForQuestion = defineSchoolChange({
   run: async ({ db, loaded: skill, now, school, target }, { assignmentId, skillId }) => {
     const { content, row, rules } = await holdDraftTest(db, assignmentId);
 
-    if (!isAiToolOn(school.settings, "plansAndTests")) {
+    if (!isAiToolOn(school, "plansAndTests")) {
       return refuse("aiOff");
     }
 
@@ -90,6 +92,7 @@ export const askForQuestion = defineSchoolChange({
         ),
         country,
         grade: readName({ language, languages: given.rules.languages, name: grade.name }),
+        schoolId: school.id,
         stage,
       },
     };
@@ -148,15 +151,22 @@ export async function writeQuestionForTest({
   }
 
   const { language } = skill;
-  const { data: written } = await writeTestQuestion({ ...taken.data, language, skill });
-  const item = toItem(written);
+  const { schoolId, ...asked } = taken.data;
 
-  if (!item) {
-    return NOT_WRITTEN;
-  }
+  const checked = await askAboutContent({
+    ask: async () => {
+      const { data: written } = await writeTestQuestion({ ...asked, language, skill });
+      const item = toItem(written);
 
-  const { kept } = await checkItemKeys({ items: [item], language, serviceTier: "priority" });
-  const [checked] = kept;
+      if (!item) {
+        return null;
+      }
+
+      const { kept } = await checkItemKeys({ items: [item], language, serviceTier: "priority" });
+      return kept[0] ?? null;
+    },
+    schoolId,
+  });
 
   if (!checked) {
     return NOT_WRITTEN;

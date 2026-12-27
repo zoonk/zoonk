@@ -15,8 +15,11 @@ import { listRubricPoints } from "../writing/rubrics";
 import { nameCourse } from "./name-course";
 import { toCategory } from "./subject-category";
 
-/** A lesson from a teacher's own file, which the ordinary lesson writer writes from the file alone. */
-export type OwnLessonRun = PieceRun & { kind: "ownLesson"; lessonId: string };
+/**
+ * One lesson the ordinary lesson writer writes: a teacher's own, from their file alone, or everyone's on a topic no
+ * official item asks.
+ */
+export type OwnLessonRun = PieceRun & { isShared: boolean; kind: "ownLesson"; lessonId: string };
 
 /** One piece this run writes: its row, and the school that pays for it, which may not be the other piece's. */
 export type PieceRun = { schoolId?: string; writingId: string };
@@ -143,8 +146,13 @@ export async function beginWriting(key: WritingKey): Promise<OwnLessonRun | Writ
     return null;
   }
 
-  if (first.piece === "ownLesson") {
-    return { ...toPiece(first), kind: "ownLesson", lessonId: key.itemId };
+  if (first.piece === "ownLesson" || first.piece === "topicLesson") {
+    return {
+      ...toPiece(first),
+      isShared: first.piece === "topicLesson",
+      kind: "ownLesson",
+      lessonId: key.itemId,
+    };
   }
 
   const item = await readItem(key.itemId);

@@ -11,13 +11,30 @@ export const seeAiHelp = defineSchoolRead({
   input: z.strictObject({ tool: z.enum(STUDENT_TOOLS).optional(), workId: uuidSchema() }),
   name: "seeAiHelp",
   needsLessons: true,
-  output: z.object({ isOn: z.boolean(), schoolId: uuidSchema() }),
+  output: z.object({
+    isOn: z.boolean(),
+    /** It's only the month's money that says no. */
+    isOver: z.boolean(),
+    personId: uuidSchema(),
+    schoolId: uuidSchema(),
+    /** When they began this work. */
+    startedAt: z.date(),
+  }),
   run: async ({ db, now, school }, { tool, workId }) => {
-    const { enrollmentId } = foundRow(
-      await db.query.works.findFirst({ columns: { enrollmentId: true }, where: { id: workId } }),
+    const { enrollmentId, personId, startedAt } = foundRow(
+      await db.query.works.findFirst({
+        columns: { enrollmentId: true, personId: true, startedAt: true },
+        where: { id: workId },
+      }),
     );
 
-    return { isOn: await mayUseAi({ db, enrollmentId, now, school, tool }), schoolId: school.id };
+    const asked = { db, enrollmentId, now, school, tool };
+    const isOn = await mayUseAi({ ...asked, startedAt });
+
+    const isOver =
+      !isOn && school.aiStop !== null && (await mayUseAi({ ...asked, isSafety: true }));
+
+    return { isOn, isOver, personId, schoolId: school.id, startedAt };
   },
   target: ({ workId }) => ({ work: workId }),
 });

@@ -2,11 +2,11 @@
 
 import { runChange } from "@/lib/run-change";
 import { askOwnLessonAgain } from "@zoonk/core/schools/library/own-lessons";
+import { readTeacherFile } from "@zoonk/core/schools/library/teacher-file";
 import {
   type OwnLessonsToWrite,
-  readTeacherFile,
   writeOwnLessons,
-} from "@zoonk/core/schools/library/teacher-file";
+} from "@zoonk/core/schools/library/write-file-lessons";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 

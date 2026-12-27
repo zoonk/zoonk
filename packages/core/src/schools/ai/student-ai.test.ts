@@ -10,7 +10,7 @@ import {
 } from "@zoonk/testing/fixtures/playable-lessons";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { assignScene } from "../../lesson-player/_utils/shown-step-options";
 import { recordAiExits } from "../_test-utils/record-ai-exits";
@@ -334,6 +334,41 @@ describe("a model hearing about a student", () => {
 
     await expect(read()).resolves.toMatchObject({ markedById: null, verdict: "waiting" });
     await expect(db.$count(tables.schoolDues, eq(tables.schoolDues.rowId, rowId))).resolves.toBe(0);
+  });
+
+  it("still looks for danger in what was written before the school's plan lost every other use of AI", async () => {
+    await setHelp("on");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "Yes.", isCorrect: true, score: 1 }),
+    );
+
+    vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
+    const { typedId, workId } = await openLesson();
+    await answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: WORDS });
+
+    const { id: rowId } = await world.within((client) =>
+      client.query.workAnswers
+        .findFirst({ where: { questionKey: typedId, workId } })
+        .then(foundRow),
+    );
+
+    const setPlan = (plan: "school" | "schoolAndLessons") =>
+      db
+        .update(tables.subscriptions)
+        .set({ plan, status: "active" })
+        .where(eq(tables.subscriptions.referenceId, world.townId));
+
+    await setPlan("school");
+    onTestFinished(async () => {
+      await setPlan("schoolAndLessons");
+    });
+
+    vi.mocked(checkStudentDanger).mockClear();
+    vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
+    await watchWords({ rowId, schoolId: world.home.schoolId, tries: 1 });
+
+    expect(checkStudentDanger).toHaveBeenCalledOnce();
   });
 
   it("is asked nothing about what code can judge, even when it may be", async () => {

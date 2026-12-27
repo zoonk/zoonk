@@ -7,13 +7,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readSpent } from "../../library/official-units/claim-writing";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { oweSchoolWork } from "../due/school-due";
 import { claimOwedContent } from "./claim-owed-content";
 import { getTrialsPot } from "./content-limits";
 import { findPayment } from "./content-payment";
-import { getItemWait } from "./get-item-wait";
+import { getItemWait, waitsForPlan } from "./get-item-wait";
 
 vi.mock("@zoonk/utils/logger", async (original) => ({
   ...(await original<object>()),
@@ -23,24 +24,6 @@ vi.mock("@zoonk/utils/logger", async (original) => ({
 const CLASS = { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] } as const;
 /** What one item is forecast at, its class and its lessons. */
 const ITEM_USD = 2.65;
-
-const TRIAL = {
-  endsOn: "2099-12-31",
-  people: 300,
-  plan: "schoolAndLessons",
-  startsOn: "2020-01-01",
-} as const;
-
-const CONTRACT = {
-  ...TRIAL,
-  price: {
-    amount: 100_000,
-    currency: "USD",
-    payEveryMonths: null,
-    payHow: "check",
-    unit: "everyone",
-  },
-} as const;
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;
 
@@ -73,11 +56,13 @@ async function spend({
   costUsd,
   createdAt = new Date(),
   payer,
+  piece = "classPlan",
   subscriptionId = null,
 }: {
   costUsd: number;
   createdAt?: Date;
   payer: ContentPayer;
+  piece?: "classPlan" | "ownLesson";
   subscriptionId?: string | null;
 }) {
   const { itemIds } = await makeCurriculum({ items: 1 });
@@ -93,7 +78,7 @@ async function spend({
         language: "en",
         minutes: 50,
         payer,
-        piece: "classPlan",
+        piece,
         state: "written",
         subjectKey: "math",
         subscriptionId,
@@ -114,6 +99,9 @@ async function readPayment({ schoolId }: School) {
 
   return payment;
 }
+
+const waits = ({ schoolId }: School, piece: "lessons" | "ownLesson") =>
+  waitsForPlan({ pieces: [piece], schoolId });
 
 /** A class that follows a curriculum of one item, and the look that would have it written. */
 async function askForItem(school: School) {
@@ -245,6 +233,24 @@ describe("how much a plan may have written", () => {
     await saveCall({ contentWritingId: id, costUsd: 1.3 });
 
     await expect(own && readSpent(own)).resolves.toBeCloseTo(1.8);
+  });
+
+  it("keeps a trial's private lessons to a quarter of what it may have written, and a paid plan's to nothing", async () => {
+    const [tries, pays] = [
+      await makeOneSchool({ classes: [CLASS], contract: TRIAL }),
+      await makeOneSchool({ classes: [CLASS], contract: null }),
+    ];
+
+    const { subscriptionId: trialId } = await readPayment(tries);
+    const { subscriptionId: paidId } = await payByCard(pays, { seats: 10 });
+
+    const spent = { costUsd: 63, piece: "ownLesson" } as const;
+    await spend({ ...spent, payer: "trial", subscriptionId: trialId });
+    await spend({ ...spent, payer: "contract", subscriptionId: paidId });
+
+    await expect(waits(tries, "ownLesson")).resolves.toBe(true);
+    await expect(waits(tries, "lessons")).resolves.toBe(false);
+    await expect(waits(pays, "ownLesson")).resolves.toBe(false);
   });
 
   it("goes on with what a trial spent once a card is added to it", async () => {

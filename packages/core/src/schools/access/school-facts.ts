@@ -1,6 +1,7 @@
 import "server-only";
 import { type School, db, sql, tables } from "@zoonk/db";
 import { findPlans } from "../../contracts/find-plans";
+import { type AiStop, readAiStop } from "../ai/ai-stop";
 import { findPlace } from "../places/find-place";
 import { type SchoolPlan, limitToPlan, toSchoolPlan } from "../plans/school-plan";
 import { type SchoolSettings, readSchoolSettings } from "../schools/school-settings";
@@ -12,6 +13,13 @@ export type OpenSchool = { id: string; keepsRecords: boolean } & { [opened]: tru
 
 export type SchoolFacts = OpenSchool &
   Pick<School, "color" | "crestUrl" | "kind" | "name" | "parentId" | "place" | "timeZone"> & {
+    /** Set once a trial has no AI left this month. Always null for a plan that's paid. */
+    aiStop: AiStop | null;
+    /**
+     * What it decided for itself, whatever its plan has. Only a look for a student in danger asks this, since that's in
+     * every plan: the words may be older than the plan it has now.
+     */
+    chosen: SchoolSettings;
     /** Our team knows who answers for its records, or for its network's. */
     isConfirmed: boolean;
     /** Its town or group. Null for one that's on its own. */
@@ -24,10 +32,13 @@ export type SchoolFacts = OpenSchool &
 
 type SchoolRow = School & { parent: Pick<School, "confirmedAt" | "name"> | null };
 
-function toFacts(row: SchoolRow, plan: SchoolPlan): SchoolFacts {
+function toFacts({ now, plan, row }: { now: Date; plan: SchoolPlan; row: SchoolRow }): SchoolFacts {
   const isConfirmed = Boolean(row.confirmedAt ?? row.parent?.confirmedAt);
+  const chosen = readSchoolSettings(row.settings);
 
   const facts: Omit<SchoolFacts, typeof opened> = {
+    aiStop: readAiStop({ now, plan, stored: row.aiStop }),
+    chosen,
     color: row.color,
     crestUrl: row.crestUrl,
     id: row.id,
@@ -40,7 +51,7 @@ function toFacts(row: SchoolRow, plan: SchoolPlan): SchoolFacts {
     parentId: row.parentId,
     place: row.place,
     plan,
-    settings: limitToPlan(readSchoolSettings(row.settings), plan),
+    settings: limitToPlan(chosen, plan),
     timeZone: row.timeZone,
   };
 
@@ -58,7 +69,11 @@ async function readFacts(rows: readonly SchoolRow[]): Promise<SchoolFacts[]> {
   const plans = await findPlans({ holders, now, product: "schools" });
 
   return rows.map((row) =>
-    toFacts(row, toSchoolPlan({ now, plan: plans.get(row.id), timeZone: row.timeZone })),
+    toFacts({
+      now,
+      plan: toSchoolPlan({ now, plan: plans.get(row.id), timeZone: row.timeZone }),
+      row,
+    }),
   );
 }
 

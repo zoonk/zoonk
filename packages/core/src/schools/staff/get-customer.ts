@@ -7,6 +7,7 @@ import { pickContract } from "../../contracts/contract-needs";
 import { findPlan, readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { readAiMonth } from "./ai-month";
 import { sumStudents } from "./customer-row";
 import { readLeaders } from "./leaders";
 import { readMonthlyUse } from "./monthly-use";
@@ -231,7 +232,7 @@ export async function getContractRequest(id: string) {
     : { request: toShownContract(request, toIsoDay(createdAt)), status: "ready" as const };
 }
 
-/** What each of a customer's schools did, month by month, and what our AI cost for it. */
+/** What each of a customer's schools did, month by month, and what its own AI cost, shared content left out. */
 export async function getCustomerUse({ id, months }: { id: string; months: number }) {
   const staff = await getStaffSessionUser();
 
@@ -251,15 +252,32 @@ export async function getCustomerUse({ id, months }: { id: string; months: numbe
 
   const costs = (
     await db.execute<{ cost: number; month: string; schoolId: string }>(sql`
-    SELECT payer_organization_id AS "schoolId", to_char(created_at, 'YYYY-MM') AS month,
-      coalesce(sum(cost_usd), 0)::float AS cost
-    FROM ai_calls
-    WHERE payer_organization_id = ANY (${sql.param(schools.map((school) => school.id))}::uuid[])
-      AND created_at >= ${since}
+    SELECT organization_id AS "schoolId", to_char(day, 'YYYY-MM') AS month, sum(cost_usd)::float AS cost
+    FROM school_ai_days
+    WHERE organization_id = ANY (${sql.param(schools.map((school) => school.id))}::uuid[])
+      AND day >= ${since}::date
     GROUP BY 1, 2`)
   ).rows;
 
+  const holder = await db.query.schools.findFirst({
+    columns: { id: true },
+    where: { id },
+    with: { parent: { columns: { id: true } } },
+  });
+
+  const { current } = await findPlan({
+    holder: { id, lenderId: holder?.parent?.id ?? null },
+    now,
+    product: "schools",
+  });
+
   return {
+    ai: await readAiMonth({
+      now,
+      // One lent by its network is the network's to pay.
+      planId: current?.referenceId === id ? current.id : null,
+      schoolIds: schools.map((school) => school.id),
+    }),
     costs,
     schools: schools.map(({ monthlyUse, ...school }) => ({
       ...school,

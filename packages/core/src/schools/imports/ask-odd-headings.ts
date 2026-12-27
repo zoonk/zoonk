@@ -3,6 +3,7 @@ import { matchListColumns } from "@zoonk/ai/tasks/schools/match-list-columns";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { normalizeString } from "@zoonk/utils/string";
+import { askAboutContent } from "../ai/ask-about-content";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
 import { type ListTable, findTables } from "./find-tables";
@@ -63,10 +64,12 @@ function listOddHeadings({ columns, rows }: ListTable): OddHeading[] {
 /** What a model says the odd headings mean. None, and those columns stay out, when it can't be asked. */
 export async function askOddHeadings({
   place,
+  schoolId,
   sheets,
   userId,
 }: {
   place: Place;
+  schoolId: string;
   sheets: ListSheet[];
   userId: string;
 }): Promise<ChosenColumns> {
@@ -87,10 +90,14 @@ export async function askOddHeadings({
   );
 
   const { data: result, error } = await safeAsync(() =>
-    matchListColumns({
-      analytics: { contentScope: "personal", distinctId: userId },
-      headings: odd,
-      known: [...new Set(known)],
+    askAboutContent({
+      ask: () =>
+        matchListColumns({
+          analytics: { contentScope: "personal", distinctId: userId },
+          headings: odd,
+          known: [...new Set(known)],
+        }),
+      schoolId,
     }),
   );
 
@@ -100,7 +107,7 @@ export async function askOddHeadings({
   }
 
   return Object.fromEntries(
-    result.data.columns.flatMap(({ heading, nth, of, what }) => {
+    (result?.data.columns ?? []).flatMap(({ heading, nth, of, what }) => {
       const asked = odd[heading];
       return asked && what ? [[asked.heading, { nth: Math.max(1, nth), of, what }] as const] : [];
     }),

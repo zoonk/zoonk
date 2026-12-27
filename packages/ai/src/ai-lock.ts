@@ -6,8 +6,12 @@ import { AsyncLocalStorage } from "node:async_hooks";
  */
 export type AiLock =
   | { allows: "nothing" }
-  | { allows: "content"; schoolId: string }
-  | { allows: "student"; schoolId: string };
+  | {
+      allows: "content" | "student";
+      /** Hears what each call came to. Null when nobody can say. */
+      onCost: (costUsd: number | null) => void;
+      schoolId: string;
+    };
 
 export type AiExit = "azure" | "gateway" | "live" | "openai";
 
@@ -41,7 +45,10 @@ export function runWithAiClosed<T>(work: () => T): T {
   return lockState().current.run(CLOSED, work);
 }
 
-/** Only a school's gate may call this: it decides from what is saved, never from what a caller says. */
+/**
+ * Only `askForSchool` in core may call this: it decides from what is saved, never from what a
+ * caller says, and counts what every call inside costs.
+ */
 export function runWithAiOpen<T>(lock: Exclude<AiLock, { allows: "nothing" }>, work: () => T): T {
   return lockState().current.run(lock, work);
 }
@@ -49,6 +56,15 @@ export function runWithAiOpen<T>(lock: Exclude<AiLock, { allows: "nothing" }>, w
 /** For a server that runs only a school's code, so work nobody wrapped is closed too. */
 export function closeAiByDefault(): void {
   lockState().byDefault = CLOSED;
+}
+
+/** Tells whoever opened the lock what a call cost. Nothing outside a school's code. */
+export function meterAiCost(costUsd: number | null): void {
+  const lock = getAiLock();
+
+  if (lock && lock.allows !== "nothing") {
+    lock.onCost(costUsd);
+  }
 }
 
 export function announceAiExit(exit: AiExit): void {

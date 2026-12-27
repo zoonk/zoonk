@@ -1,4 +1,5 @@
 import "server-only";
+import { type OwnLesson } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { readFileLesson } from "../../library/lessons/keep-file-lessons";
 import { listClaimed } from "../../library/official-units/writing-rows";
@@ -6,16 +7,14 @@ import { workInSchool } from "../access/work-in-school";
 import { type TakenWork } from "../due/school-due";
 import { type Wish } from "./claim-wishes";
 import { findPayment } from "./content-payment";
+import { readContentState } from "./content-state";
 import { waitsForPlan } from "./get-item-wait";
 
-const PIECES = ["ownLesson"] as const;
 /** A lesson is as long as its topic, whatever the class's hour. */
 const LESSON_MINUTES = 10;
 
 /** `asked`: nobody has it yet. `stopped`: it failed for good, and whoever teaches it may ask again. */
 type OwnLessonState = "asked" | "ready" | "stopped" | "writing";
-
-type Asked = { askedAt: Date; id: string };
 
 /** Where its writing is, which isn't the school's own record. Null when the lesson is gone. */
 export async function loadOwnLesson(id: string) {
@@ -35,7 +34,7 @@ type Loaded = Awaited<ReturnType<typeof loadOwnLesson>>;
 export function getOwnLessonState({
   askedAt,
   loaded,
-}: Pick<Asked, "askedAt"> & { loaded: Loaded }): OwnLessonState {
+}: Pick<OwnLesson, "askedAt"> & { loaded: Loaded }): OwnLessonState {
   // Its pictures may still be on their way after its words are ready.
   if (loaded?.row?.state === "writing") {
     return "writing";
@@ -49,7 +48,58 @@ export function getOwnLessonState({
   return !loaded || (endedAt && endedAt >= askedAt) ? "stopped" : "asked";
 }
 
-/** What one lesson a teacher asked for from their own file still needs. */
+type Asked = Pick<
+  OwnLesson,
+  "askedAt" | "id" | "isShared" | "itemId" | "language" | "lessonId" | "stage"
+>;
+
+/** What has to be written for it, and how far that is. Null when it's gone. */
+async function readAskedLesson({
+  askedAt,
+  id,
+  isShared,
+  itemId,
+  language,
+  lessonId,
+  stage,
+}: Asked) {
+  const single = isShared ? lessonId : id;
+
+  if (single) {
+    const loaded = await loadOwnLesson(single);
+
+    return (
+      loaded && {
+        isAgain: loaded.row !== null,
+        itemId: single,
+        language: loaded.language,
+        piece: isShared ? ("topicLesson" as const) : ("ownLesson" as const),
+        stage: loaded.stage,
+        state: getOwnLessonState({ askedAt, loaded }),
+      }
+    );
+  }
+
+  if (!itemId || !language) {
+    return null;
+  }
+
+  const states = await readContentState({ itemIds: [itemId], language, stage });
+  const written = states.get(itemId)?.lessons ?? "none";
+
+  return {
+    isAgain: false,
+    itemId,
+    language,
+    piece: "lessons" as const,
+    stage,
+    state: ({ none: "asked", stopped: "stopped", writing: "writing", written: "ready" } as const)[
+      written
+    ],
+  };
+}
+
+/** What one topic a teacher asked for from their own file still needs. */
 export async function wishForOwnLesson({
   now,
   work: { rowId, schoolId },
@@ -62,26 +112,29 @@ export async function wishForOwnLesson({
     school,
   }));
 
-  const loaded = await loadOwnLesson(rowId);
+  const asked = found?.own && (await readAskedLesson(found.own));
 
-  if (!found?.own || !loaded) {
+  if (!found?.own || !asked) {
     return { waitsFor: "nothing", wishes: [] };
   }
 
-  const state = getOwnLessonState({ askedAt: found.own.askedAt, loaded });
+  const { isAgain, itemId, language, piece, stage, state } = asked;
 
   if (state !== "asked") {
     return { waitsFor: state === "writing" ? "turn" : "nothing", wishes: [] };
   }
 
-  const payment = await findPayment({ now, school: found.school });
+  const payment = await findPayment({
+    now,
+    piece: piece === "ownLesson" ? piece : undefined,
+    school: found.school,
+  });
 
   if (!payment) {
     return { waitsFor: "money", wishes: [] };
   }
 
-  const { gradeKey, id: itemId, subjectKey } = found.own;
-  const { language, row, stage } = loaded;
+  const { gradeKey, subjectKey } = found.own;
 
   return {
     waitsFor: "turn",
@@ -91,11 +144,11 @@ export async function wishForOwnLesson({
         items: [
           {
             gradeKey,
-            isAgain: row !== null,
+            isAgain,
             itemId,
             language,
             minutes: LESSON_MINUTES,
-            pieces: [...PIECES],
+            pieces: [piece],
             stage,
             subjectKey,
           },
@@ -120,16 +173,28 @@ export async function listOwnLessonStates({
   schoolId: string;
 }): Promise<Map<string, OwnLessonShown>> {
   const read = await Promise.all(
-    lessons.map(async ({ askedAt, id }) => ({
-      id,
-      state: getOwnLessonState({ askedAt, loaded: await loadOwnLesson(id) }),
-    })),
+    lessons.map(async (lesson) => ({ asked: await readAskedLesson(lesson), id: lesson.id })),
   );
 
-  const isAsked = read.some(({ state }) => state === "asked");
+  const waiting = [
+    ...new Set(read.flatMap(({ asked }) => (asked?.state === "asked" ? [asked.piece] : []))),
+  ];
 
-  const asked =
-    isAsked && (await waitsForPlan({ pieces: PIECES, schoolId })) ? "needsPlan" : "writing";
+  const waits = new Map(
+    await Promise.all(
+      waiting.map(
+        async (piece) => [piece, await waitsForPlan({ pieces: [piece], schoolId })] as const,
+      ),
+    ),
+  );
 
-  return new Map(read.map(({ id, state }) => [id, state === "asked" ? asked : state]));
+  return new Map(
+    read.map(({ asked, id }) => {
+      if (asked?.state === "asked") {
+        return [id, waits.get(asked.piece) ? "needsPlan" : "writing"];
+      }
+
+      return [id, asked?.state ?? "stopped"];
+    }),
+  );
 }

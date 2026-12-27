@@ -1,4 +1,5 @@
 import "server-only";
+import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { matchSpokenAnswer } from "@zoonk/ai/tasks/schools/match-spoken-answer";
 import { foundRow } from "@zoonk/db";
@@ -61,21 +62,29 @@ export async function hearAnswer({
   const analytics = { contentScope: "personal" as const, schoolId };
 
   const { data, error } = await safeAsync(() =>
-    askAboutMessage(schoolId, async () => {
-      const { data: heard } = await transcribeSpeech({ analytics, audio, language });
+    askAboutMessage({
+      ask: async () => {
+        const { data: heard } = await transcribeSpeech({
+          analytics,
+          audio,
+          language,
+          model: STUDENT_TRANSCRIBER,
+        });
 
-      if (!heard.text || choices.length === 0) {
-        return { choice: null, words: heard.text || null };
-      }
+        if (!heard.text || choices.length === 0) {
+          return { choice: null, words: heard.text || null };
+        }
 
-      const { data: matched } = await matchSpokenAnswer({
-        analytics,
-        choices,
-        question: hideNames([title, question].join("\n"), known.names).text,
-        words: hideNames(heard.text, known.names).text,
-      });
+        const { data: matched } = await matchSpokenAnswer({
+          analytics,
+          choices,
+          question: hideNames([title, question].join("\n"), known.names).text,
+          words: hideNames(heard.text, known.names).text,
+        });
 
-      return { choice: matched.choice, words: heard.text };
+        return { choice: matched.choice, words: heard.text };
+      },
+      schoolId,
     }),
   );
 

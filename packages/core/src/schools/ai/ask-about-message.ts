@@ -1,8 +1,9 @@
 import "server-only";
-import { runWithAiOpen } from "@zoonk/ai/ai-lock";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { isAiToolOn } from "./ai-tools";
+import { hasAiLeft } from "./ai-stop";
+import { isAiToolChosen } from "./ai-tools";
+import { askForSchool } from "./ask-for-school";
 import { familySaidNo } from "./may-use-ai";
 
 /**
@@ -16,13 +17,18 @@ export async function mayAiReadMessage({
   childIds = [],
   db,
   school,
+  startedAt,
 }: {
   aboutId: string | null;
   childIds?: readonly string[];
   db: SchoolsDb;
   school: SchoolFacts;
+  /** When a message that's on its way was written. */
+  startedAt?: Date;
 }): Promise<boolean> {
-  if (!isAiToolOn(school.settings, "messages")) {
+  const { aiStop, settings } = school;
+
+  if (!isAiToolChosen(settings, "messages") || !hasAiLeft({ aiStop, now: new Date(), startedAt })) {
     return false;
   }
 
@@ -38,11 +44,14 @@ export async function mayAiReadMessage({
 
 /**
  * The one way a message's words reach a model, once `mayAiReadMessage` said yes: only to providers that keep
- * nothing. Every name is taken out before (`hideNames`), so call it with nobody's.
+ * nothing. Every name is taken out before (`hideNames`), so call it with nobody's. Null when the school has nothing
+ * left this month, and then it goes as it was written.
  */
-export function askAboutMessage<Result>(
-  schoolId: string,
-  ask: () => Promise<Result>,
-): Promise<Result> {
-  return runWithAiOpen({ allows: "student", schoolId }, ask);
+export function askAboutMessage<Result>(asked: {
+  ask: () => Promise<Result>;
+  forecastUsd?: number;
+  schoolId: string;
+  startedAt?: Date;
+}): Promise<Result | null> {
+  return askForSchool({ allows: "student", ...asked });
 }

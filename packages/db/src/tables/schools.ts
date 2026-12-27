@@ -107,6 +107,8 @@ export const schools = pgTable.withRLS(
     joinAskedById: uuid("join_asked_by_id"),
     /** Counts by month for our Admin, which never reads the records they count. */
     monthlyUse: jsonb("monthly_use").default([]).notNull(),
+    /** Since when a trial has no AI left, and until when. */
+    aiStop: jsonb("ai_stop"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -2327,11 +2329,14 @@ export const curriculumItemLessons = pgTable.withRLS(
 );
 export type CurriculumItemLesson = typeof curriculumItemLessons.$inferSelect;
 
-/** A lesson written from a file one of its teachers brought, which only this school sees. */
+/**
+ * What a teacher asked for from their own file: a lesson only this school sees, or, where the topic is anybody's,
+ * the lesson everyone gets.
+ */
 export const ownLessons = pgTable.withRLS(
   "own_lessons",
   {
-    /** The lesson's own id, which is a plain one. */
+    /** A private lesson's own id, which is a plain one. */
     id: uuid().primaryKey(),
     schoolId: uuid("school_id")
       .default(sql`((current_setting('app.school_id'::text))::uuid)`)
@@ -2341,6 +2346,13 @@ export const ownLessons = pgTable.withRLS(
     title: text().notNull(),
     /** The official item it teaches, which is mostly everyone's. A plain id. Null for something of the school's own. */
     itemId: uuid("item_id"),
+    /** Written for everyone, with nothing of the file in it. */
+    isShared: boolean("is_shared").default(false).notNull(),
+    /** Everyone's lesson. A plain id. Null for a private one, and for an official item's, which may be several. */
+    lessonId: uuid("lesson_id"),
+    /** What an official item's are asked in, and for whom. The rest say it themselves. */
+    language: varchar({ length: 10 }),
+    stage: contentStage(),
     /** Who brought the file and said they may use it. A plain id. */
     madeById: uuid("made_by_id").notNull(),
     /** When somebody last asked for it, which is after its writing ended when they asked again. */

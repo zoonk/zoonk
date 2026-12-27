@@ -159,6 +159,7 @@ const NOT_FIXED: Record<string, string> = {
   RestoreKey: SIGN_IN,
   SavedLesson: ONE_LEARNERS,
   SavedMindMap: ONE_LEARNERS,
+  SchoolAiDay: BOOKKEEPING,
   Session: SIGN_IN,
   "Skill: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   SkillOutlineAsk: ONE_LEARNERS,

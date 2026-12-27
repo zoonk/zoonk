@@ -61,6 +61,26 @@ export function getPlanLimit({ now, terms }: { now: Date; terms: PlanTerms }): C
   };
 }
 
+/** A lesson from one teacher's file is nobody else's, so it takes only this part of what's for new ones. */
+const OWN_LESSONS_SHARE = 0.25;
+
+/** What a trial's private lessons may cost in all of its days. A school that pays meets no limit it could see. */
+export function listOwnLessonsLimits({
+  contentUsd,
+  isTrial,
+  subscriptionId,
+}: PlanTerms): ContentLimit[] {
+  return isTrial
+    ? [
+        {
+          limitUsd: (contentUsd ?? TRIAL_USD) * OWN_LESSONS_SHARE,
+          since: null,
+          where: { piece: "ownLesson", subscriptionId },
+        },
+      ]
+    : [];
+}
+
 export function getTrialsPot(now: Date): ContentLimit {
   return getPot({ limitUsd: TRIALS_MONTH_USD, now, payer: "trial" });
 }

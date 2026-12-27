@@ -146,7 +146,7 @@ export const seeReports = defineSchoolRead({
 
     return {
       ...listScales(book),
-      canDraft: mayWrite && school.keepsRecords && isAiToolOn(school.settings, "comments"),
+      canDraft: mayWrite && school.keepsRecords && isAiToolOn(school, "comments"),
       classId: book.classId,
       className: book.className,
       classSubjectId,

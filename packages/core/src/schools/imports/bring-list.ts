@@ -56,7 +56,7 @@ export async function bringList({
   const { importId, keepsRecords, settings } = started.data;
   const place = findPlace({ changes: settings, code: started.data.place });
   const { sheets } = read;
-  const chosen = await askOddHeadings({ place, sheets, userId: caller.userId });
+  const chosen = await askOddHeadings({ place, schoolId, sheets, userId: caller.userId });
 
   const { classes, doubts, staff, students } = understandList({
     answers: NO_ANSWERS,

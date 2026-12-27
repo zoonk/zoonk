@@ -99,7 +99,7 @@ export const seeGivenLesson = defineSchoolRead({
 
     return {
       given: {
-        isAiOn: await mayUseAi({ db, enrollmentId, now, school }),
+        isAiOn: await mayUseAi({ db, enrollmentId, now, school, startedAt: work?.startedAt }),
         lesson: showGivenLesson({ enrollmentId, lesson, round }),
         run: work && (await toGivenRun({ answers, lesson, rows, work })),
         signing:

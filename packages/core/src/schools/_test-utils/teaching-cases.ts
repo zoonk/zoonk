@@ -54,7 +54,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ classSubjectId }) => ({
       classSubjectId,
       gradeKey: "6",
-      lessons: [{ id: randomUUID(), itemId: null, title: "Our walk" }],
+      lessons: [{ id: randomUUID(), itemId: null, kind: "own", title: "Our walk" }],
       mayUse: true,
     }),
   },

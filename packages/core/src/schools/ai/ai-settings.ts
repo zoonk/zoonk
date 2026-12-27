@@ -13,7 +13,7 @@ import { hasLessons } from "../plans/school-plan";
 import { AI_TOOLS } from "../schools/school-settings";
 import { changeSettings } from "../settings/change-settings";
 import { toJson } from "../work/to-json";
-import { isAiToolOn } from "./ai-tools";
+import { isAiToolChosen } from "./ai-tools";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
 
@@ -97,13 +97,13 @@ export const seeAiSettings = defineSchoolRead({
       })),
       toldAboutReading: told?.createdAt.toISOString() ?? null,
       tools: {
-        comments: isAiToolOn(school.settings, "comments"),
-        handwriting: isAiToolOn(school.settings, "handwriting"),
-        messages: isAiToolOn(school.settings, "messages"),
-        plansAndTests: isAiToolOn(school.settings, "plansAndTests"),
-        questions: isAiToolOn(school.settings, "questions"),
-        readAloud: isAiToolOn(school.settings, "readAloud"),
-        writing: isAiToolOn(school.settings, "writing"),
+        comments: isAiToolChosen(school.settings, "comments"),
+        handwriting: isAiToolChosen(school.settings, "handwriting"),
+        messages: isAiToolChosen(school.settings, "messages"),
+        plansAndTests: isAiToolChosen(school.settings, "plansAndTests"),
+        questions: isAiToolChosen(school.settings, "questions"),
+        readAloud: isAiToolChosen(school.settings, "readAloud"),
+        writing: isAiToolChosen(school.settings, "writing"),
       },
     };
   },

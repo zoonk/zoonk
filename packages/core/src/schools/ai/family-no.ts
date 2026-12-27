@@ -165,7 +165,7 @@ export const seeAiChoice = defineSchoolRead({
     return {
       isMine: noes.some(({ adultId }) => adultId === actor.personId),
       isOther: noes.some(({ adultId }) => adultId !== actor.personId),
-      isTranslated: reads !== getSchoolLanguage(school) && isAiToolOn(school.settings, "messages"),
+      isTranslated: reads !== getSchoolLanguage(school) && isAiToolOn(school, "messages"),
     };
   },
   target,

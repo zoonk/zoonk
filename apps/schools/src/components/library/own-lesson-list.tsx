@@ -1,6 +1,6 @@
 "use client";
 
-import { getShowLessonPath } from "@/lib/school-paths";
+import { getItemPath, getShowLessonPath } from "@/lib/school-paths";
 import { askOwnLessonAgainAction } from "@/lib/teacher-file-actions";
 import { useChange } from "@/lib/use-change";
 import { useLookAgain } from "@/lib/use-look-again";
@@ -17,7 +17,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
-import { BookOpenIcon } from "lucide-react";
+import { BookOpenIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** Why there's nothing to open. */
@@ -34,7 +34,7 @@ function useWhyNot(state: OwnLibraryLesson["state"]): string | null {
       return null;
     case "stopped":
       return t({
-        description: "Writing a lesson from a teacher's own file failed.",
+        description: "Writing a lesson a teacher asked for failed.",
         message: "We couldn’t write it",
       });
     case "writing":
@@ -44,11 +44,29 @@ function useWhyNot(state: OwnLibraryLesson["state"]): string | null {
   }
 }
 
-/** A lesson only this school has. While it's being written there's nothing to open. */
-function OwnLessonRow({ lesson: { id, state, title, track } }: { lesson: OwnLibraryLesson }) {
+/** The lesson, or its official item's page, which lists several. Null for what no class of theirs could have. */
+function getHref({ itemId, lessonId, state, track }: OwnLibraryLesson): string | null {
+  if (state !== "ready" || !track) {
+    return null;
+  }
+
+  const { classId, classSubjectId: subjectId } = track;
+
+  if (lessonId) {
+    return getShowLessonPath({ classId, lessonId, subjectId });
+  }
+
+  return itemId && getItemPath({ itemId, subjectId });
+}
+
+/** What a teacher's file asked for. While it's being written there's nothing to open. */
+function OwnLessonRow({ lesson }: { lesson: OwnLibraryLesson }) {
+  const { isShared, state, title, track } = lesson;
   const t = useExtracted();
   const { change, pending } = useChange();
   const why = useWhyNot(state);
+
+  const href = getHref(lesson);
 
   const inside = (
     <>
@@ -60,33 +78,37 @@ function OwnLessonRow({ lesson: { id, state, title, track } }: { lesson: OwnLibr
           <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
           {why && state !== "writing" && <ListRowDescription>{why}</ListRowDescription>}
         </ListRowContent>
-        {state === "writing" && <ListRowTrailing className="font-sans">{why}</ListRowTrailing>}
+        {(state === "writing" || !isShared) && (
+          <ListRowTrailing className="font-sans">
+            {state === "writing" && why}
+            {!isShared && (
+              <LockIcon
+                aria-label={t({
+                  description: "A lesson nobody outside the teacher's school can see.",
+                  message: "Only at your school",
+                })}
+                className="size-4"
+                role="img"
+              />
+            )}
+          </ListRowTrailing>
+        )}
       </ListRowBody>
     </>
   );
 
-  if (state === "ready" && track) {
-    return (
-      <ListRowLink
-        href={getShowLessonPath({
-          classId: track.classId,
-          lessonId: id,
-          subjectId: track.classSubjectId,
-        })}
-      >
-        {inside}
-      </ListRowLink>
-    );
+  if (href) {
+    return <ListRowLink href={href}>{inside}</ListRowLink>;
   }
 
   return (
     <ListRow>
       {inside}
-      {state === "stopped" && track && (
+      {state === "stopped" && track && !isShared && (
         <Button
           busy={pending}
           className="self-center"
-          onClick={() => change(() => askOwnLessonAgainAction(track.classSubjectId, id))}
+          onClick={() => change(() => askOwnLessonAgainAction(track.classSubjectId, lesson.id))}
           size="sm"
           variant="outline"
         >
@@ -97,7 +119,7 @@ function OwnLessonRow({ lesson: { id, state, title, track } }: { lesson: OwnLibr
   );
 }
 
-/** Every lesson of the school's own, looked at again while one of them is being written. */
+/** Everything asked for from a teacher's file, looked at again while one of them is being written. */
 export function OwnLessonList({ lessons }: { lessons: readonly OwnLibraryLesson[] }) {
   useLookAgain(lessons.some(({ state }) => state === "writing"));
 
