@@ -67,7 +67,7 @@ async function getSearchText(course: LibraryCourseRoute["course"], locale: strin
     title: year
       ? t({
           description:
-            "An exam page's title in search results: {title} is a whole phrase such as “SAT Prep Course Online”, and {year} the next exam's, such as 2027. Put the year where people in your country type it.",
+            "[exam-year] An exam page's title in search results: {title} is a whole phrase such as “SAT Prep Course Online”, and {year} the next exam's, such as 2027. Put the year where people in your country type it.",
           message: "{title} {year}",
           values: { title: search.title, year },
         })

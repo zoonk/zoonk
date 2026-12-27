@@ -37,7 +37,7 @@ import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clip
 import { listLessonsOwingClipsStep } from "../lessons/steps/lesson-clips-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
-import { startExamPages } from "../pages/exam-page-workflow";
+import { startExamPages } from "../pages/start-exam-pages";
 import { startOwedPageRequests } from "../pages/start-page-request";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";

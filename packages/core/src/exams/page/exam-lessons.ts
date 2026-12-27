@@ -84,11 +84,3 @@ export async function listSubjectLessons(courseIds: readonly string[]): Promise<
     })
     .slice(0, MAX_LESSONS);
 }
-
-/** Internal: how the exam's subjects open, read fresh for the run that just wrote them. */
-export async function findExamLessons(key: {
-  examBlueprintId: string;
-  language: string;
-}): Promise<ExamPageLesson[]> {
-  return listSubjectLessons(await listSubjectCourseIds(key));
-}

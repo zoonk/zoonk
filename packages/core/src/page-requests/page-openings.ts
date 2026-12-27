@@ -16,8 +16,8 @@ import { type PathItem } from "../plans/path/path-item";
 import { listPathStages } from "../plans/path/path-stages";
 import { type PlanGraph, parsePlanGraph } from "../plans/path/plan-state";
 
-/** Each is a lesson to pay for, so past this many a choice's option waits for someone to pick it. */
-const MAX_OPENINGS = 6;
+/** Each is a lesson to pay for, so past this many an option's waits for someone to pick it. */
+const MAX_OPTIONS = 6;
 
 type OpeningCourse = Pick<
   Course,
@@ -46,19 +46,15 @@ function toOptionPick(group: ChoiceGroup<{ choiceGroup?: string | null; name: st
   });
 }
 
-async function listExamPicks(key: {
+async function listOptionPicks(key: {
   examBlueprintId: string;
   language: string;
-}): Promise<ExamChoice[][]> {
+}): Promise<ExamChoice[]> {
   const structure = readLearnerExamStructure(
     await loadLearnerBlueprint({ ...key, wording: "store" }),
   );
 
-  const picks = structure
-    ? listChoiceGroups(structure).flatMap((group) => toOptionPick(group))
-    : [];
-
-  return [[], ...picks.map((pick) => [pick])];
+  return structure ? listChoiceGroups(structure).flatMap((group) => toOptionPick(group)) : [];
 }
 
 async function loadGraph(course: OpeningCourse): Promise<PlanGraph> {
@@ -69,6 +65,12 @@ async function loadGraph(course: OpeningCourse): Promise<PlanGraph> {
 
   const chapters = await loadCourseOutline({ courseId: course.id, userId: null });
   return toCoursePlanGraph({ chapters, course, startChapterId: null });
+}
+
+function toOpenings(lessons: readonly PathItem[]): PageOpening[] {
+  return [...new Map(lessons.map((item) => [item.lessonId ?? item.skillId, item])).values()].map(
+    ({ lessonId, skillId }) => ({ lessonId, skillId }),
+  );
 }
 
 /** What Today would show first on a plan nobody has touched. */
@@ -114,31 +116,32 @@ async function openPath({
 }
 
 /**
- * Internal workflow bridge. Where a stranger who starts from this page begins, worked out by the
- * planner itself with nothing known about them: their first few lessons, then the first lesson of
- * whoever picks another of the exam's options.
+ * Internal workflow bridge. Where a stranger who starts from this page begins: their first few
+ * lessons, worked out by the planner itself with nothing known about them. Lesson 1 is settled
+ * before they pick one of an exam's options, so the options count only when the exam has nothing
+ * everyone sits: then it's the first lesson of each.
  */
 export async function listPageOpenings(course: OpeningCourse): Promise<PageOpening[]> {
   const { examBlueprintId, language } = course;
+  const graph = await loadGraph(course);
 
-  const [graph, picks] = await Promise.all([
-    loadGraph(course),
-    examBlueprintId ? listExamPicks({ examBlueprintId, language }) : [[]],
-  ]);
-
-  if (graph.skills.length === 0) {
+  if (graph.skills.length === 0 && !graph.optionSkills?.length) {
     return [];
   }
 
-  const [usual = [], ...others] = await Promise.all(
-    picks.map((examChoices) => openPath({ course, examChoices, graph })),
+  const usual = await openPath({ course, examChoices: [], graph });
+
+  if (usual.length > 0 || !examBlueprintId) {
+    return toOpenings(usual);
+  }
+
+  const picks = await listOptionPicks({ examBlueprintId, language });
+
+  const paths = await Promise.all(
+    picks.slice(0, MAX_OPTIONS).map((pick) => openPath({ course, examChoices: [pick], graph })),
   );
 
-  const lessons = [...usual, ...others.flatMap((block) => block.slice(0, 1))];
-
-  return [...new Map(lessons.map((item) => [item.lessonId ?? item.skillId, item])).values()]
-    .slice(0, MAX_OPENINGS)
-    .map(({ lessonId, skillId }) => ({ lessonId, skillId }));
+  return toOpenings(paths.flatMap((lessons) => lessons.slice(0, 1)));
 }
 
 /** Internal workflow bridge. A course the catalog lists as another opens as that one. */

@@ -17,8 +17,8 @@ import {
 
 /**
  * A shared exam's skill graph in a language, and how each subject everyone sits opens, written
- * before any learner: the first one's plan then starts from both. The rest of a choice's options
- * waits for someone to pick one, except what a plan with that option opens on.
+ * before any learner: the first one's plan then starts from both. A choice's options wait for
+ * someone to pick one, except what the exam's page opens on when nobody sits the same subject.
  */
 export async function prepareExamAhead({
   context,

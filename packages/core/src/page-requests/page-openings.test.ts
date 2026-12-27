@@ -13,24 +13,23 @@ import { listPageOpenings } from "./page-openings";
 
 const JOBS = ["Auditor", "Analyst"] as const;
 
-/** Each job starts on a subject of its own, which weighs more than the one both sit. */
-async function examWithJobs() {
+/** Each job has a subject of its own; `shared` adds one both sit, which weighs less than theirs. */
+async function examWithJobs({ shared }: { shared: boolean }) {
+  const areas = [...(shared ? ["Writing"] : []), ...JOBS];
+
   const library = await planLibraryFixture({
     chapterPerSkill: true,
-    skills: [
-      { area: "Writing", lessons: 3, weight: 1 },
-      { area: "Auditor", lessons: 3, weight: 5 },
-      { area: "Analyst", lessons: 3, weight: 5 },
-    ],
+    skills: areas.map((area) => ({ area, lessons: 3, weight: area === "Writing" ? 1 : 5 })),
   });
 
   const blueprint = await examBlueprintFixture({
     language: "en",
     structure: blueprintStructure({
-      subjects: [
-        subject("Writing", { questions: 10 }),
-        ...JOBS.map((job) => subject(job, { choiceGroup: "Job", questions: 60 })),
-      ],
+      subjects: areas.map((area) =>
+        area === "Writing"
+          ? subject(area, { questions: 10 })
+          : subject(area, { choiceGroup: "Job", questions: 60 }),
+      ),
     }),
   });
 
@@ -42,12 +41,13 @@ async function examWithJobs() {
   return { blueprint, graph: library.graph, page };
 }
 
-async function readFirstLesson({
+/** The lessons a new learner's own plan starts with. */
+async function readFirstLessons({
   blueprint,
-  choices,
+  choices = [],
   graph,
 }: Pick<Awaited<ReturnType<typeof examWithJobs>>, "blueprint" | "graph"> & {
-  choices: ExamChoice[];
+  choices?: ExamChoice[];
 }) {
   const user = await userFixture();
 
@@ -61,30 +61,43 @@ async function readFirstLesson({
 
   await createGoalPath({ goalId: goal.id, graph });
 
-  const first = await db.query.planItems.findFirst({
+  const items = await db.query.planItems.findMany({
     orderBy: { position: "asc" },
-    where: { planId: plan.id },
+    where: { kind: "lesson", planId: plan.id },
   });
 
-  return first?.lessonId ?? null;
+  return items.map(({ lessonId }) => lessonId);
 }
 
 describe(listPageOpenings, () => {
-  it("names the lesson each new learner's plan starts on, whichever option they pick", async () => {
-    const { blueprint, graph, page } = await examWithJobs();
-    const openings = await listPageOpenings(page);
-    const lessonIds = openings.map(({ lessonId }) => lessonId);
+  it("names the lessons a new learner's plan starts with", async () => {
+    const exam = await examWithJobs({ shared: true });
+
+    const openings = await listPageOpenings(exam.page);
+    const lessons = await readFirstLessons(exam);
+
+    expect(openings.length).toBeGreaterThan(1);
+
+    expect(openings.map(({ lessonId }) => lessonId)).toStrictEqual(
+      lessons.slice(0, openings.length),
+    );
+  });
+
+  it("names each option's first lesson when the exam has nothing everyone sits", async () => {
+    const exam = await examWithJobs({ shared: false });
 
     const starts = await Promise.all(
-      [[], ...JOBS.map((job) => [{ group: "Job", subjects: [job] }])].map((choices) =>
-        readFirstLesson({ blueprint, choices, graph }),
-      ),
+      JOBS.map(async (job) => {
+        const choices = [{ group: "Job", subjects: [job] }];
+        const [first] = await readFirstLessons({ ...exam, choices });
+        return first;
+      }),
     );
 
-    expect(starts).not.toContain(null);
-    expect(new Set(starts).size).toBeGreaterThan(1);
-    expect(lessonIds).toStrictEqual(expect.arrayContaining(starts));
-    expect(lessonIds[0]).toBe(starts[0]);
+    const openings = await listPageOpenings(exam.page);
+
+    expect(new Set(starts).size).toBe(JOBS.length);
+    expect(openings.map(({ lessonId }) => lessonId)).toStrictEqual(starts);
   });
 });
 

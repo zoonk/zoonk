@@ -18,7 +18,7 @@ import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { startOnce } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
-import { startExamPages } from "../pages/exam-page-workflow";
+import { startExamPages } from "../pages/start-exam-pages";
 import {
   getGoalConnectionsToken,
   goalConnectionsWorkflow,
