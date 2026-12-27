@@ -136,8 +136,8 @@
     "chapterLessons": [],
     "exams": [],
     "id": "pt-boundary-coordination",
-    "expectations": "No tool marks the words of a text, so keep a check and record the missing action. Do not replace finding the joint work with sorting ready-made conclusions about it.",
-    "templates": []
+    "expectations": "Sort the reconstruction’s own actions, joint work among independent work. Never ready-made conclusions.",
+    "templates": ["categorize"]
   },
   {
     "lessonTitle": "Narrativa literária",
@@ -156,8 +156,8 @@
     "chapterLessons": [],
     "exams": [],
     "id": "pt-boundary-narrator",
-    "expectations": "No tool marks the words of a text, so keep a check and record the missing action. Do not replace finding the language with sorting whole texts.",
-    "templates": []
+    "expectations": "Sort lines of one story by whether they shape it, among plausible literal actions. Never whole texts.",
+    "templates": ["categorize"]
   },
   {
     "lessonTitle": "Peça gráfica",

@@ -46,7 +46,7 @@ describe(dropDecorativePictures, () => {
   it("keeps the template on an activity when its picture is dropped", () => {
     const planned = {
       ...pictured("activity"),
-      activityTemplate: "labeledDiagram",
+      activityTemplate: "categorize",
       visualKind: "template" as const,
     };
 

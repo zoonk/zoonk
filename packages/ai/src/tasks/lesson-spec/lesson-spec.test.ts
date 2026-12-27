@@ -72,7 +72,7 @@ describe(generateLessonSpec, () => {
 
     const { data } = await generateLessonSpec({
       activityTemplates: [
-        { description: "Jump along a number line.", explore: true, id: "numberLine" },
+        { description: "Move a value and watch another.", explore: true, id: "formulaModel" },
       ],
       chapterTitle: "Describing data",
       country: null,

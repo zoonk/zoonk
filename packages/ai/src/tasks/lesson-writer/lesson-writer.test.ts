@@ -74,7 +74,7 @@ describe(getWrittenKinds, () => {
   it.each([false, true])(
     "writes a templated application as an activity with shortAnswers=%s",
     (shortAnswers) => {
-      const application = screen("application", "numberLine");
+      const application = screen("application", "formulaModel");
 
       expect(getWrittenKinds({ ...application, shortAnswers })).toStrictEqual(["activity"]);
     },
@@ -102,7 +102,7 @@ describe(formatLessonPlan, () => {
       activityTemplates: [
         {
           description: "Place a number on the line.",
-          id: "numberLine",
+          id: "formulaModel",
           schema: '{"type":"object"}',
         },
       ],
@@ -111,11 +111,11 @@ describe(formatLessonPlan, () => {
       courseTitle: "Weather",
       language: "en",
       level: "beginner",
-      spec: spec([{ ...screen("application", "numberLine"), visualKind: "template" }]),
+      spec: spec([{ ...screen("application", "formulaModel"), visualKind: "template" }]),
     });
 
     expect(plan).toContain("application, written as: activity\n");
-    expect(plan).toContain("Activity template: numberLine");
+    expect(plan).toContain("Activity template: formulaModel");
     expect(plan).not.toContain("Explore template:");
     expect(plan).toContain('JSON schema of the activity content: {"type":"object"}');
   });

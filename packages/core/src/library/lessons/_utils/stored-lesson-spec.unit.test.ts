@@ -37,8 +37,8 @@ describe(parseStoredLessonSpec, () => {
     const spec = savedSpec({});
 
     const application = {
-      activityTemplate: "labeledDiagram",
-      brief: "Place the labels on the diagram.",
+      activityTemplate: "categorize",
+      brief: "Sort the cards against the picture.",
       kind: "application",
       skills: [0],
       visual: "A cross-section of a leaf.",
