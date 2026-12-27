@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { readEmails } from "../imports/read-contacts";
-import { listPersonIds } from "./person-ids";
+import { listWholePerson } from "./person-ids";
 
 /** The university's and their own, and one more. */
 const MOST_EMAILS = 3;
@@ -24,7 +24,8 @@ export function readStudentEmails(
 
 /**
  * Of these addresses, the ones an adult of this student uses. One address never opens both: with it a parent would be
- * in as their child, or a child as their parent.
+ * in as their child, or a child as their parent. The two can meet later, when records are joined or an adult is added,
+ * so both ways in ask it again and stay closed until the school says whose it is.
  */
 export async function listFamilyAddresses(
   db: SchoolsDb,
@@ -41,14 +42,23 @@ export async function listFamilyAddresses(
   return new Set(contacts.map(({ address }) => address));
 }
 
-/** Whether an address somebody writes for an adult is one of their children's own. */
+/** Whether an adult's address is one of their children's own, on any of the records that child turned out to have. */
 export async function isChildsEmail(
   db: SchoolsDb,
   { address, adultId }: { address: string; adultId: string },
 ): Promise<boolean> {
   const count = await db.$count(
     tables.studentEmails,
-    matching.studentEmails({ address, person: { adults: { adultId } } }),
+    matching.studentEmails({
+      address,
+      person: {
+        OR: [
+          { adults: { adultId } },
+          { merged: { adults: { adultId } } },
+          { mergedInto: { OR: [{ adults: { adultId } }, { merged: { adults: { adultId } } }] } },
+        ],
+      },
+    }),
   );
 
   return count > 0;
@@ -68,7 +78,7 @@ export const saveStudentEmails = defineSchoolChange({
       return refuse("practiceSpace");
     }
 
-    const ids = await listPersonIds(db, personId);
+    const ids = await listWholePerson(db, personId);
     const addresses = readEmails(typed).map(({ address }) => address);
 
     // Half of what was typed is never saved as if it were all of it.

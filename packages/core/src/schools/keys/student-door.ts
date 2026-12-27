@@ -9,6 +9,8 @@ import { sendFamilyCode } from "../families/family-code";
 import { readEmails } from "../imports/read-contacts";
 import { openChannels } from "../messages/channels/open-channels";
 import { getSchoolLanguage } from "../messages/read-message";
+import { listWholePerson } from "../people/person-ids";
+import { listFamilyAddresses } from "../people/student-emails";
 import { startStudentSession } from "../sessions/start-school-session";
 import { type StudentSignIn } from "./sign-in-student";
 
@@ -55,7 +57,12 @@ async function listPlacesAt(address: string): Promise<Place[]> {
 
         const { color, crestUrl, id, name } = school;
 
-        return enrollment
+        const childIds = await listWholePerson(db, personId);
+
+        const isFamilys =
+          (await listFamilyAddresses(db, { addresses: [address], childIds })).size > 0;
+
+        return enrollment && !isFamilys
           ? {
               emailId: email.id,
               language: getSchoolLanguage(school),

@@ -1,17 +1,6 @@
 import { type Place } from "../places/find-place";
-import {
-  type ListAdult,
-  type ListAnswers,
-  type ListContact,
-  type ListStudent,
-} from "./list-contract";
-
-export function joinContacts(contacts: readonly ListContact[]): ListContact[] {
-  return contacts.filter(
-    ({ address, channel }, index) =>
-      contacts.findIndex((one) => one.address === address && one.channel === channel) === index,
-  );
-}
+import { joinContacts } from "./join-lines";
+import { type ListAdult, type ListAnswers, type ListStudent } from "./list-contract";
 
 /** Two lines with one email are one student, whoever the email turns out to be of. */
 export function withEmails<T extends Pick<ListStudent, "contacts" | "emails">>(

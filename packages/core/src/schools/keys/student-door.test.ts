@@ -234,6 +234,36 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
     });
   });
 
+  it("opens neither page while an address is a student's and their parent's, on any of their records", async () => {
+    const [classmateId = ""] = world.others.classmate.ids;
+    const shared = world.accounts.mother.email.toLowerCase();
+    // Written on a second record of the child, before anybody knew it was hers.
+    await write({ ...world.home, personId: classmateId }, shared);
+
+    await expect(pass(await getCode(shared))).resolves.toMatchObject({ status: "ready" });
+
+    signOutOfSchool();
+    const late = await getCode(shared);
+    const attemptId = randomUUID();
+    await askAtFamilyDoor({ address: shared, attemptId });
+    await flush();
+    const asFamily = { address: shared, attemptId, code: codeAt(shared), joinsAccount: false };
+
+    await asAccount(world.accounts.office, () =>
+      changeSchool(joinPeople, { otherId: classmateId, personId: world.home.personId }),
+    );
+
+    signOutOfSchool();
+
+    await expect(pass(late)).resolves.toStrictEqual({ status: "gone" });
+    await expect(passFamilyDoor(asFamily)).resolves.toStrictEqual({ status: "gone" });
+
+    // The office hears why when it writes either again.
+    await expect(saveAs(world.home.personId, shared)).resolves.toMatchObject({
+      reason: "familyEmail",
+    });
+  });
+
   it("picks between two schools with the same code, and never one that isn't theirs", async () => {
     await write(world.stranger, email);
     const sent = await getCode(email);

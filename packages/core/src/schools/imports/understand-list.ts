@@ -5,6 +5,7 @@ import { type ExistingClass, listGradeDoubts, makeClassBook } from "./class-book
 import { type Comparable } from "./compare-people";
 import { findSamePeople, makeGroups } from "./find-same-people";
 import { type ListTable, findTables } from "./find-tables";
+import { joinContacts, joinPerson, unique } from "./join-lines";
 import {
   type ClassDoubt,
   type GradeDoubt,
@@ -23,13 +24,7 @@ import { type ListSheet } from "./read-list";
 import { type ReadRow, readPeople } from "./read-people";
 import { findFirstName } from "./read-person-name";
 import { settleColumns } from "./settle-columns";
-import {
-  findEmailDoubt,
-  joinContacts,
-  settleEmails,
-  whoseEmails,
-  withEmails,
-} from "./whose-emails";
+import { findEmailDoubt, settleEmails, whoseEmails, withEmails } from "./whose-emails";
 
 export type UnderstoodList = {
   adults: ListAdult[];
@@ -89,49 +84,6 @@ export function readFirstNames(tables: ListTable[]): Set<string> {
   );
 
   return new Set(names.filter((name) => name !== null));
-}
-
-function unique<T>(items: readonly T[], toKey: (item: T) => string): T[] {
-  const seen = new Set<string>();
-
-  return items.filter((item) => {
-    const isNew = !seen.has(toKey(item));
-    seen.add(toKey(item));
-    return isNew;
-  });
-}
-
-type AnyPerson = Pick<
-  ListStudent,
-  "birthDate" | "calledName" | "contacts" | "familyName" | "givenName" | "id" | "languages" | "rows"
-> & { numbers: ListStudent["numbers"] };
-
-/** Lines about one person become one, and each keeps the first answer any of them gave. */
-function joinPerson<T extends AnyPerson>(id: string, [first, ...others]: [T, ...T[]]): T {
-  const same = [first, ...others];
-
-  // "Maya J. Singh" says more than "Maya Singh".
-  const fullest = same.toSorted(
-    (one, other) =>
-      `${other.givenName}${other.familyName ?? ""}`.length -
-      `${one.givenName}${one.familyName ?? ""}`.length,
-  )[0];
-
-  return {
-    ...first,
-    birthDate: same.find(({ birthDate }) => birthDate)?.birthDate ?? null,
-    calledName: same.find(({ calledName }) => calledName)?.calledName ?? null,
-    contacts: joinContacts(same.flatMap(({ contacts }) => contacts)),
-    familyName: fullest?.familyName ?? null,
-    givenName: fullest?.givenName ?? first.givenName,
-    id,
-    languages: [...new Set(same.flatMap(({ languages }) => languages))],
-    numbers: unique(
-      same.flatMap(({ numbers }) => numbers),
-      ({ label }) => label,
-    ),
-    rows: same.flatMap(({ rows }) => rows),
-  };
 }
 
 function groupById<T extends { id: string }>(

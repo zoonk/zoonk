@@ -1,7 +1,8 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { tables } from "@zoonk/db";
+import { matching, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
+import { type SchoolsDb } from "../access/in-schools";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { type Ids, type Saving, pickMade } from "./saving";
 
@@ -64,4 +65,33 @@ export async function saveEmails({
   });
 
   return pickMade(rows, saved);
+}
+
+/** Takes out what this list wrote for an adult and is their child's own already. Answers with the ones that stay. */
+export async function dropChildrensOwn(db: SchoolsDb, contactIds: string[]): Promise<string[]> {
+  const contacts = await db.query.contacts.findMany({
+    columns: { address: true, id: true },
+    where: { id: { in: contactIds } },
+    with: {
+      person: {
+        columns: {},
+        with: {
+          children: {
+            columns: {},
+            with: {
+              child: { columns: {}, with: { studentEmails: { columns: { address: true } } } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const childrens = contacts.filter(({ address, person }) =>
+    person.children.some(({ child }) => child.studentEmails.some((own) => own.address === address)),
+  );
+
+  const gone = new Set(childrens.map(({ id }) => id));
+  await db.delete(tables.contacts).where(matching.contacts({ id: { in: [...gone] } }));
+  return contactIds.filter((id) => !gone.has(id));
 }
