@@ -6,7 +6,7 @@ import {
   drawingBookSchema,
 } from "./drawing-contract";
 import { PANEL, type Stage } from "./page/open-stage";
-import { type FlatPicture, type FlatShape } from "./page/scripts/flatten";
+import { type FlatPicture, type FlatShape } from "./page/scripts/flat-picture";
 import { type RecordedDrawing, type RecordedPlace } from "./program/record-drawing";
 
 export type PackedDrawing = {

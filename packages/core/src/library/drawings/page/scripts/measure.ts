@@ -1,3 +1,6 @@
+import { cssNumber } from "./css";
+import { textNodesIn } from "./words";
+
 /**
  * What a ruler can say about each picture on the page: words too small, cut, out of the panel or on
  * top of each other, and pictures that don't exist. Runs in the page (`load-scripts.ts`).
@@ -7,6 +10,11 @@ type Edges = Pick<DOMRect, "bottom" | "left" | "right" | "top">;
 
 const LEAST_TEXT = 12.6;
 const QUOTE_LENGTH = 40;
+const BARELY_SEEN = 0.05;
+const HEIGHT_TO_SPARE = 6;
+const TOUCHING_WORDS = 1.5;
+/** The empty rim a drawn picture has around it. */
+const PICTURE_RIM = 0.14;
 
 export function overlaps(a: Edges, b: Edges, by: number): boolean {
   return (
@@ -36,28 +44,19 @@ export function isSeen(element: Element, box: Element, least: number): boolean {
 
 export type DrawnWords = { parent: Element; rects: DOMRect[]; text: string };
 
-export function drawnWords(box: Element, least = 0.05): DrawnWords[] {
-  const all: DrawnWords[] = [];
-  const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
-
-  while (walker.nextNode()) {
-    const node = walker.currentNode as Text;
+export function drawnWords(box: Element, least = BARELY_SEEN): DrawnWords[] {
+  return textNodesIn(box).flatMap((node) => {
     const parent = node.parentElement;
 
     if (!parent || !node.data.trim() || !isSeen(parent, box, least)) {
-      continue;
+      return [];
     }
 
     const range = document.createRange();
     range.selectNodeContents(node);
     const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
-
-    if (rects.length > 0) {
-      all.push({ parent, rects, text: node.data });
-    }
-  }
-
-  return all;
+    return rects.length > 0 ? [{ parent, rects, text: node.data }] : [];
+  });
 }
 
 function scaleOf(element: Element): number {
@@ -74,7 +73,7 @@ function scaleOf(element: Element): number {
 function measureWords({ frame, words }: { frame: DOMRect; words: DrawnWords }): string[] {
   const { parent, rects, text } = words;
   const style = getComputedStyle(parent);
-  const size = Number.parseFloat(style.fontSize) * scaleOf(parent);
+  const size = cssNumber(style.fontSize) * scaleOf(parent);
   const isCut = parent.scrollWidth > parent.clientWidth + 1;
 
   const leaves = rects.some(
@@ -127,13 +126,12 @@ function measurePictures(box: Element, frame: DOMRect, words: readonly DrawnWord
   return [...box.querySelectorAll<HTMLElement>("[data-icon]")].flatMap((picture) => {
     const name = picture.dataset.icon ?? "";
     const rect = picture.getBoundingClientRect();
-    const edge = 0.14;
 
     const inner = {
-      bottom: rect.bottom - rect.height * edge,
-      left: rect.left + rect.width * edge,
-      right: rect.right - rect.width * edge,
-      top: rect.top + rect.height * edge,
+      bottom: rect.bottom - rect.height * PICTURE_RIM,
+      left: rect.left + rect.width * PICTURE_RIM,
+      right: rect.right - rect.width * PICTURE_RIM,
+      top: rect.top + rect.height * PICTURE_RIM,
     };
 
     const isOff =
@@ -159,7 +157,7 @@ function crossedWords(words: readonly DrawnWords[]): string[] {
       .filter(
         (other) =>
           other.parent !== one.parent &&
-          one.rects.some((a) => other.rects.some((b) => overlaps(a, b, 1.5))),
+          one.rects.some((a) => other.rects.some((b) => overlaps(a, b, TOUCHING_WORDS))),
       )
       .map(
         (other) => `the words ${quote(one.text)} and ${quote(other.text)} are on top of each other`,
@@ -173,7 +171,7 @@ export function measurePage({ height, width }: { height: number; width: number }
     const words = drawnWords(box);
 
     const found = [
-      ...(frame.height > height + 6
+      ...(frame.height > height + HEIGHT_TO_SPARE
         ? [`it's ${Math.round(frame.height)} high: ${height} is the most`]
         : []),
       ...(box.scrollWidth > width + 1

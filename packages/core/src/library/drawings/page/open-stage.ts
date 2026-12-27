@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { type Browser, type Page, type Route } from "playwright-core";
 import { launchBrowser } from "./launch-browser";
 import { loadPageScripts } from "./load-scripts";
-import { type FlatPicture } from "./scripts/flatten";
+import { type FlatPicture } from "./scripts/flat-picture";
 import { type Finding } from "./scripts/measure";
 import { type Point } from "./scripts/svg-path";
 import { stylesFor } from "./stylesheet";
