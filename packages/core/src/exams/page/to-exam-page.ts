@@ -93,10 +93,20 @@ function toPublicUrl(url: string | null): string | null {
   return parsed?.protocol === "https:" || parsed?.protocol === "http:" ? parsed.href : null;
 }
 
-/** A subject inside another one is part of its topics, so it isn't listed beside it. */
-function listOwnSubjects({ subjects }: ExamStructure): Subject[] {
-  const names = new Set(subjects.map((subject) => subject.name));
-  return subjects.filter((subject) => !(subject.partOf && names.has(subject.partOf)));
+/**
+ * A subject inside another one is part of its topics, so it isn't listed beside it, unless it's one
+ * candidates pick: ENEM's languages paper holds a choice of English or Spanish.
+ */
+function listOwnSubjects(structure: ExamStructure): Subject[] {
+  const names = new Set(structure.subjects.map((subject) => subject.name));
+
+  const picked = new Set(
+    listChoiceGroups(structure).flatMap((group) => group.options.map((option) => option.name)),
+  );
+
+  return structure.subjects.filter(
+    ({ name, partOf }) => !partOf || !names.has(partOf) || picked.has(name),
+  );
 }
 
 /** The next day a document names, confirmed or probable; never one worked out from an older edition. */
