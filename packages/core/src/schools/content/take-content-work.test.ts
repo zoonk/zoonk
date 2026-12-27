@@ -14,7 +14,6 @@ import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it } from "vitest";
 import { endWriting } from "../../library/official-units/writing-rows";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
-import { classAt } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { endPlan } from "../_test-utils/plan-end";
 import { writePlan } from "../_test-utils/written-item";
@@ -244,65 +243,6 @@ describe("content schools need", () => {
     expect(
       Object.fromEntries(Object.entries(written).filter(([, items]) => items.length > 0)),
     ).toStrictEqual({ 0: [1, 2, 3, 4, 5], 1: [6, 7, 8, 9, 10], 6: [11, 12] });
-  });
-
-  it("holds a trial's limit when forty classes ask in one afternoon, the soonest class first", async () => {
-    const names = Array.from({ length: 40 }, (_, index) => `6-${index + 1}`);
-    const curricula = await Promise.all([0, 1, 2].map(() => curriculumOf({ items: 5 })));
-    const [first, second, third] = curricula;
-
-    const school = await makeOneSchool({
-      classes: names.map((name) => ({ grade: "6", name, students: [], subjects: ["math"] })),
-      contract: { ...CONTRACT, price: undefined },
-    });
-
-    // Three subjects between the forty: the third meets on Monday, the first on Friday.
-    const days = [5, 3, 1];
-
-    const owed: TakenWork[] = [];
-
-    for (const [index, className] of names.entries()) {
-      const at = index % 3;
-      // oxlint-disable-next-line no-await-in-loop -- One school, one class at a time.
-      const rowId = await followCurriculum(school, {
-        className,
-        curriculum: curricula[at]?.curriculum ?? "",
-        meets: [classAt(days[at] ?? 1)],
-      });
-
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      owed.push(await owe(school, { kind: "writeCourse", rowId }));
-    }
-
-    const contract = foundRow(
-      await db.query.organizationContracts.findFirst({
-        where: { organizationId: school.schoolId },
-      }),
-    );
-
-    // Room for two units, forecast at $13.25 each.
-    await db
-      .update(tables.organizationContracts)
-      .set({ contentUsd: 30 })
-      .where(eq(tables.organizationContracts.id, contract.id));
-
-    const runs = await claimRuns({ now: NOW, owed });
-
-    expect(runs.map(({ itemId }) => itemId).toSorted()).toStrictEqual(
-      [...(third?.itemIds ?? []), ...(second?.itemIds ?? [])].toSorted(),
-    );
-
-    await expect(readRows(first?.itemIds ?? [])).resolves.toStrictEqual([]);
-
-    // A bigger limit opens the rest at the next look.
-    await db
-      .update(tables.organizationContracts)
-      .set({ contentUsd: 40 })
-      .where(eq(tables.organizationContracts.id, contract.id));
-
-    await finishAll(made);
-
-    await expect(claimRuns({ now: NOW, owed })).resolves.toHaveLength(5);
   });
 
   it("starts nothing once a plan is over, and lets what began be finished", async () => {

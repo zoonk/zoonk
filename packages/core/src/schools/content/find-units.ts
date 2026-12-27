@@ -14,12 +14,9 @@ export type FoundUnit = {
  * Units are the curriculum's own order, so every school that follows it asks for the same ones.
  */
 export function findUnits({
-  isOnlyFirst,
   itemIds,
   startedIds,
 }: {
-  /** A trial gets no unit ahead. */
-  isOnlyFirst: boolean;
   /** The curriculum's, in order. */
   itemIds: readonly string[];
   /** What the class planned, was taught or got a lesson of. */
@@ -28,7 +25,7 @@ export function findUnits({
   const units = chunk(itemIds, UNIT_ITEMS);
   const reached = units.findLastIndex((unit) => unit.some((id) => startedIds.has(id)));
 
-  if (reached === -1 || isOnlyFirst) {
+  if (reached === -1) {
     return units.slice(0, 1).map((unit) => ({ classesBefore: 0, itemIds: unit }));
   }
 

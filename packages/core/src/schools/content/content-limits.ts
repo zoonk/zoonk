@@ -1,10 +1,7 @@
 import { type ContentLimit, getPot } from "../../library/official-units/claim-writing";
 import { type SchoolPlanName } from "../plans/school-plan";
 
-/**
- * What a trial may have written in all of its days: the first unit of about fifteen courses nobody had yet, and
- * everything it plans besides.
- */
+/** What a trial may have written in all of its days: about ninety topics nobody had yet, each one picked by somebody. */
 const TRIAL_USD = 250;
 /** A month's, for every trial together: anybody can open one, and another. */
 const TRIALS_MONTH_USD = 1000;

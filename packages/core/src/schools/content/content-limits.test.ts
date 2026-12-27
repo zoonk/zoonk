@@ -105,13 +105,30 @@ const waits = ({ schoolId }: School, piece: "lessons" | "ownLesson") =>
 
 /** A class that follows a curriculum of one item, and the look that would have it written. */
 async function askForItem(school: School) {
-  const { curriculum, itemIds } = await makeCurriculum({ items: 1 });
-  const rowId = await followCurriculum(school, { curriculum });
-  const work = { kind: "writeCourse", rowId, schoolId: school.schoolId, tries: 1 } as const;
+  const {
+    curriculum,
+    itemIds: [rowId = ""],
+  } = await makeCurriculum({ items: 1 });
 
-  await workInSchool(school.schoolId, ({ db: client }) =>
-    oweSchoolWork(client, { dueAt: new Date(), kind: "writeCourse", rowId }),
-  );
+  const classSubjectId = await followCurriculum(school, { curriculum });
+  const work = { kind: "writeItem", rowId, schoolId: school.schoolId, tries: 1 } as const;
+
+  await workInSchool(school.schoolId, async ({ db: client }) => {
+    await client
+      .insert(tables.classSessions)
+      .values({
+        classSubjectId,
+        day: new Date(),
+        itemIds: [rowId],
+        // Each ask is another class of the same day.
+        slot: (await client.$count(tables.classSessions)) + 1,
+        state: "planned",
+      })
+      .returning()
+      .then(foundRow);
+
+    await oweSchoolWork(client, { dueAt: new Date(), kind: "writeItem", rowId });
+  });
 
   return {
     claim: () => claimOwedContent({ now: new Date(), owed: [work] }),
@@ -121,7 +138,7 @@ async function askForItem(school: School) {
         isAsked: true,
         isShared: true,
         isWriting: false,
-        itemId: itemIds[0] ?? "",
+        itemId: rowId,
         language: "en",
         schoolId: school.schoolId,
       }),
@@ -210,7 +227,7 @@ describe("how much a plan may have written", () => {
     await expect(claim().then(({ runs }) => runs)).resolves.toHaveLength(0);
 
     await expect(
-      db.query.schoolDues.findMany({ where: { kind: "writeCourse", schoolId: school.schoolId } }),
+      db.query.schoolDues.findMany({ where: { kind: "writeItem", schoolId: school.schoolId } }),
     ).resolves.toHaveLength(1);
   });
 
@@ -301,6 +318,52 @@ describe("how much a plan may have written", () => {
     await expect(next.wait()).resolves.toStrictEqual({ kind: "needsPlan" });
     // What's begun is finished.
     await expect(wait()).resolves.toStrictEqual({ kind: "writing" });
+  });
+
+  it("writes only what a trial's classes planned, the soonest first, and stops at its limit", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: TRIAL });
+    const { curriculum, itemIds } = await makeCurriculum({ items: 8 });
+    const classSubjectId = await followCurriculum(school, { curriculum });
+    const planned = itemIds.slice(0, 5);
+
+    // The last of them is planned for the first day.
+    await school.within((client) =>
+      client
+        .insert(tables.classSessions)
+        .values(
+          planned.map((itemId, index) => ({
+            classSubjectId,
+            day: new Date(Date.now() + (planned.length - index) * MS_PER_DAY),
+            itemIds: [itemId],
+            state: "planned" as const,
+          })),
+        ),
+    );
+
+    const owed = [
+      { kind: "writeCourse", rowId: classSubjectId, schoolId: school.schoolId, tries: 1 } as const,
+      ...planned.map(
+        (rowId) => ({ kind: "writeItem", rowId, schoolId: school.schoolId, tries: 1 }) as const,
+      ),
+    ];
+
+    const claimWith = async (contentUsd: number) => {
+      await db
+        .update(tables.organizationContracts)
+        .set({ contentUsd })
+        .where(eq(tables.organizationContracts.organizationId, school.schoolId));
+
+      const { runs } = await claimOwedContent({ now: new Date(), owed });
+      return runs.map(({ itemId }) => itemId).toSorted();
+    };
+
+    await expect(claimWith(Math.ceil(ITEM_USD * 3))).resolves.toStrictEqual(
+      planned.slice(2).toSorted(),
+    );
+    // A bigger limit opens the rest at the next look, and still nothing nobody planned.
+    await expect(claimWith(Math.ceil(ITEM_USD * 100))).resolves.toStrictEqual(
+      planned.slice(0, 2).toSorted(),
+    );
   });
 
   it("gives the last of the trials' pot to one of two that ask at once", async () => {

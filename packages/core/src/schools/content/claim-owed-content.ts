@@ -174,11 +174,11 @@ async function wishForTrack({
 
   const piecesOf = new Map(items.map((item) => [item.id, listPieces(item, track.stage)]));
 
-  const units = findUnits({
-    isOnlyFirst: payment.payer === "trial",
-    itemIds: items.map(({ id }) => id),
-    startedIds: new Set(track.startedIds),
-  });
+  // Whoever tries it out has each topic they pick written, and nothing around it.
+  const units =
+    payment.payer === "trial"
+      ? []
+      : findUnits({ itemIds: items.map(({ id }) => id), startedIds: new Set(track.startedIds) });
 
   const state = await readContentState({
     itemIds: units.flatMap(({ itemIds }) => itemIds),
