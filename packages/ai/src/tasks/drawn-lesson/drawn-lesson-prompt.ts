@@ -4,6 +4,7 @@ import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-lan
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { toBulletList } from "./answer-blocks";
+import { type DrawnLesson } from "./drawn-lesson-schema";
 
 const MOST_FACTS = 12;
 
@@ -39,6 +40,18 @@ export function endingOf({
   }
 
   return exams.length > 0 ? "choices" : "endings";
+}
+
+/** How a lesson that's already written ends. */
+export function endingOfLesson({
+  questions,
+  written,
+}: Pick<DrawnLesson, "questions" | "written">): LessonEnding {
+  if (written) {
+    return "written";
+  }
+
+  return questions ? "choices" : "endings";
 }
 
 export function formatBrief({

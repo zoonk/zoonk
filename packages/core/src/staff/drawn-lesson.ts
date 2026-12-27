@@ -1,4 +1,5 @@
 import "server-only";
+import { endingOfLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { db, eq, tables } from "@zoonk/db";
 import { type z } from "zod";
@@ -47,13 +48,13 @@ function notDrawn(lessonId: string) {
 }
 
 async function see(
-  input: Omit<Parameters<typeof remakeDrawnLesson>[0], "isExam" | "shows">,
+  input: Omit<Parameters<typeof remakeDrawnLesson>[0], "ending" | "shows">,
   { words }: { words: unknown },
 ): Promise<Seen> {
   const { pictures, problems } = await remakeDrawnLesson({
     ...input,
     // How a lesson ends is its brief's choice, so a fix never changes it.
-    isExam: Boolean(drawnLessonSchema.parse(words).questions),
+    ending: endingOfLesson(drawnLessonSchema.parse(words)),
     shows: true,
   });
 

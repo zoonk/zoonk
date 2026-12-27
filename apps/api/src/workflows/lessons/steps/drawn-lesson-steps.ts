@@ -3,6 +3,7 @@ import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { cropLesson } from "@zoonk/core/library/drawings/crop-lesson";
 import {
   type DrawingRun,
   type MadeDrawing,
@@ -15,7 +16,6 @@ import {
   type ReadLesson,
   type WritingRun,
   type WrittenWords,
-  cropLesson,
   readLesson,
   repairWords,
   writeWords,

@@ -633,6 +633,7 @@
     "./library/data-tables/load-data-tables": "./src/library/data-tables/load-data-tables.ts",
     "./library/data-tables/name-data": "./src/library/data-tables/name-data.ts",
     "./library/data-tables/research-data-table": "./src/library/data-tables/research-data-table.ts",
+    "./library/drawings/crop-lesson": "./src/library/drawings/crop-lesson.ts",
     "./library/drawings/drawing-contract": "./src/library/drawings/drawing-contract.ts",
     "./library/drawings/drawing-of-screens": "./src/library/drawings/drawing-of-screens.ts",
     "./library/drawings/drawing-sheet": "./src/library/drawings/drawing-sheet.ts",

@@ -1,5 +1,6 @@
 import "server-only";
 import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
+import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { validateActivity } from "../activities/validate-activity";
 import { safeParseStepContent } from "../steps/contract/step-contract";
@@ -63,14 +64,14 @@ function broken(...problems: readonly string[]): RemadeLesson {
  * No model is called, so a picture the lesson names has to be in the library already.
  */
 export async function remakeDrawnLesson({
-  isExam,
+  ending,
   language,
   parts,
   program,
   shows = false,
   words,
 }: {
-  isExam: boolean;
+  ending: LessonEnding;
   language: string;
   parts: DrawingParts | null;
   program: string;
@@ -82,7 +83,7 @@ export async function remakeDrawnLesson({
     drawing: recorded,
     lesson,
     problems,
-  } = await readWords({ answer: words, brief: { exams: isExam ? [""] : [], language }, program });
+  } = await readWords({ answer: words, ending, language, program });
 
   if (!lesson || !recorded) {
     return broken(...problems.broken);

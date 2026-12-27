@@ -1,6 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
+import { endingOfLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -73,7 +74,7 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
   }
 
   const { made, problems } = await remakeDrawnLesson({
-    isExam: Boolean(stored.questions),
+    ending: endingOfLesson(stored),
     language: lesson.language,
     parts,
     program,

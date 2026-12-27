@@ -92,7 +92,7 @@ export async function drawLessonFixture(lesson: Lesson) {
   const words = ballWords(icon.name);
 
   const { made, problems } = await remakeDrawnLesson({
-    isExam: false,
+    ending: "endings",
     language: lesson.language,
     parts: null,
     program,

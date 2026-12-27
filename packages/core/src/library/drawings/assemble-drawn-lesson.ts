@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type SavedLessonMap } from "../lessons/lesson-map";
-import { toParts } from "./make-drawn-lesson";
+import { toParts } from "./crop-lesson";
 import { packDrawing } from "./pack-drawing";
 import { type Stage } from "./page/open-stage";
 import { type RecordedDrawing, stateKey } from "./program/record-drawing";

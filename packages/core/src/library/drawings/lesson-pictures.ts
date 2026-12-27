@@ -1,9 +1,9 @@
 import "server-only";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type AssembledLesson } from "./assemble-drawn-lesson";
+import { type Endings, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
 import { type DrawingArea } from "./drawing-contract";
 import { type DrawnExplanation } from "./drawn-contract";
-import { type Endings, cardSheet, firstSheet, rulerSheet } from "./make-drawn-lesson";
 import { type Stage } from "./page/open-stage";
 import { type Shown } from "./page/sheet";
 import { type RecordedDrawing, lastPicture, stateKey } from "./program/record-drawing";
