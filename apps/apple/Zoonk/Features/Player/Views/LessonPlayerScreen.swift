@@ -517,7 +517,7 @@ private struct LessonPlayerContent: View {
       if hasUnsentAnswer {
         isLeaving = true
       } else {
-        closeLesson()
+        router.leaveTask()
       }
     } label: {
       Label {
@@ -535,7 +535,7 @@ private struct LessonPlayerContent: View {
       titleVisibility: .visible
     ) {
       Button(role: .destructive) {
-        dismiss()
+        router.leaveTask()
       } label: {
         Text(
           "Leave", tableName: "Player")
@@ -549,16 +549,6 @@ private struct LessonPlayerContent: View {
     } message: {
       Text(
         "Your answer hasn’t been checked, so it won’t be kept.", tableName: "Player")
-    }
-  }
-
-  private func closeLesson() {
-    if isInStory, store.state?.completion?.summary?.block != nil,
-      router.tasks.dropLast().last == .session
-    {
-      router.task(at: router.tasks.count - 2).wrappedValue = nil
-    } else {
-      dismiss()
     }
   }
 

@@ -6,6 +6,7 @@ struct ChallengeScreen: View {
   let planItemId: String
   var sessionId: String?
 
+  @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(SettingsStore.self) private var settings
@@ -71,7 +72,7 @@ struct ChallengeScreen: View {
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
       .taskClose {
-        PracticeCloseButton { dismiss() }
+        PracticeCloseButton { router.leaveTask() }
       }
     }
     .task(id: session.authenticatedSession) { await read() }
