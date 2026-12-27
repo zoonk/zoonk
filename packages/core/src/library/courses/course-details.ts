@@ -9,8 +9,7 @@ import { type CourseCategory } from "@zoonk/utils/categories";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
-import { toExamPage } from "../../exams/page/to-exam-page";
-import { loadCourseExam } from "../../goals/_utils/course-exam";
+import { listExamPageSubjects } from "../../exams/page/exam-page-subjects";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { findOrCreateLanguageCourse } from "../curriculum/find-or-create-goal-course";
 
@@ -38,16 +37,13 @@ function findCourse(courseId: string) {
 
 /** An exam's page has no chapters: its copy is written from what its notice says is on the test. */
 async function listSyllabus(courseId: string): Promise<CourseDetailsParams["chapters"]> {
-  const blueprint = await loadCourseExam(courseId);
-  const parts = blueprint ? toExamPage({ blueprint, now: new Date() }).parts : [];
+  const subjects = await listExamPageSubjects(courseId);
 
-  return parts.flatMap((part) =>
-    [...part.subjects, ...part.choices.flatMap((choice) => choice.options)].map((subject) => ({
-      description: subject.topics.slice(0, MAX_PROMPT_TOPICS).join("; "),
-      level: part.name ?? "exam",
-      title: subject.name,
-    })),
-  );
+  return subjects.map(({ part, subject }) => ({
+    description: subject.topics.slice(0, MAX_PROMPT_TOPICS).join("; "),
+    level: part ?? "exam",
+    title: subject.name,
+  }));
 }
 
 async function listPromptChapters(course: DetailsCourse): Promise<CourseDetailsParams["chapters"]> {

@@ -1,4 +1,4 @@
-import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { type ExamEdition, type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getGroupLabel } from "../../library/exams/group-label";
 import { listSubjectParts } from "../../library/exams/subject-membership";
 import { getPartSeats, getStatedSubjectQuestions } from "../../library/exams/subject-questions";
@@ -31,6 +31,18 @@ function countQuestions({ structure, subject }: { structure: ExamStructure; subj
   return total || null;
 }
 
+/** `onlyFor` already says whose subject it is, so the name doesn't repeat it: "English (Auditor)". */
+function nameSubject({
+  label,
+  subject: { name, onlyFor = [] },
+}: {
+  label: (name: string) => string;
+  subject: Subject;
+}): string {
+  const option = onlyFor.find((only) => name.endsWith(` (${only})`));
+  return option ? name.slice(0, -` (${option})`.length) : label(name);
+}
+
 function toPart({
   label,
   name,
@@ -43,7 +55,7 @@ function toPart({
   subjects: Subject[];
 }): ExamPage["parts"][number] {
   const toSubject = (subject: Subject): ExamPageSubject => ({
-    name: label(subject.name),
+    name: nameSubject({ label, subject }),
     onlyFor: (subject.onlyFor ?? []).map((option) => label(option)),
     questions: countQuestions({ structure, subject }),
     topics: listTopics(subject),
@@ -78,14 +90,16 @@ function listOwnSubjects({ subjects }: ExamStructure): Subject[] {
   return subjects.filter((subject) => !(subject.partOf && names.has(subject.partOf)));
 }
 
-export function toExamPage({
-  blueprint,
+/** The next day a document names, confirmed or probable; never one worked out from an older edition. */
+function findNamedDay({
+  edition,
   now,
+  structure,
 }: {
-  blueprint: LearnerExamBlueprint;
+  edition: ExamEdition;
   now: Date;
-}): ExamPage {
-  const { edition, structure } = readLearnerExamContent(blueprint);
+  structure: ExamStructure;
+}): Pick<ExamPage, "examDate" | "examDateExpected"> {
   const { today } = getExamCalendarDay({ edition, now });
 
   const { days, estimated } = getPlanExamDays({
@@ -95,6 +109,22 @@ export function toExamPage({
     today,
   });
 
+  const date = days[0]?.date ?? null;
+  const probable = edition.expectedFrom?.dates.some((day) => day.date === date) ?? false;
+
+  return estimated && !probable
+    ? { examDate: null, examDateExpected: false }
+    : { examDate: date, examDateExpected: estimated };
+}
+
+export function toExamPage({
+  blueprint,
+  now,
+}: {
+  blueprint: LearnerExamBlueprint;
+  now: Date;
+}): ExamPage {
+  const { edition, structure } = readLearnerExamContent(blueprint);
   const own = listOwnSubjects(structure);
   const label = subjectLabels({ areas: [], subjects: structure.subjects });
   const parts = Map.groupBy(own, (subject) => getGroupLabel({ structure, subject }));
@@ -114,7 +144,7 @@ export function toExamPage({
 
   return {
     board: blueprint.board,
-    examDate: estimated ? null : (days[0]?.date ?? null),
+    ...findNamedDay({ edition, now, structure }),
     noticeUrl: toPublicUrl(edition.noticeUrl),
     parts:
       only && listed.length === 1

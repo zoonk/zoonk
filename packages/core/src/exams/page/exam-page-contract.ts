@@ -56,8 +56,11 @@ export const examPageSchema = z
       .date()
       .nullable()
       .meta({
-        description: "The next official exam day; null when none is ahead or only an estimate is",
+        description: "The next exam day an official document names; null when none is ahead",
       }),
+    examDateExpected: z
+      .boolean()
+      .meta({ description: "The document calls the day probable, so it can still move" }),
     noticeUrl: z.string().nullable().meta({ description: "The official notice, on its own site" }),
     parts: z
       .array(examPagePartSchema)

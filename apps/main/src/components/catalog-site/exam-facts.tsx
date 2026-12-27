@@ -8,25 +8,28 @@ import { lang } from "next/root-params";
 export async function ExamFacts({ exam }: { exam: ExamPage }) {
   const [t, locale] = await Promise.all([getExtracted("marketing"), lang()]);
 
-  if (!exam.examDate && !exam.board) {
+  const date =
+    exam.examDate &&
+    formatIsoDate({ isoDate: exam.examDate, locale, today: exam.examDate, year: "always" });
+
+  if (!date && !exam.board) {
     return null;
   }
 
   return (
     <dl className="st-efacts">
-      {exam.examDate && (
+      {date && (
         <div>
           <CalendarIcon aria-hidden="true" />
           <dt className="sr-only">{t("Exam date")}</dt>
           <dd>
-            <time dateTime={exam.examDate}>
-              {formatIsoDate({
-                isoDate: exam.examDate,
-                locale,
-                today: exam.examDate,
-                year: "always",
-              })}
-            </time>
+            {exam.examDateExpected
+              ? t({
+                  description: "An exam's probable date, which its organizer can still move.",
+                  message: "Expected {date}",
+                  values: { date },
+                })
+              : date}
           </dd>
         </div>
       )}

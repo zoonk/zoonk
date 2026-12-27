@@ -41869,10 +41869,14 @@
           },
           "examDate": {
             "nullable": true,
-            "description": "The next official exam day; null when none is ahead or only an estimate is",
+            "description": "The next exam day an official document names; null when none is ahead",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "examDateExpected": {
+            "type": "boolean",
+            "description": "The document calls the day probable, so it can still move"
           },
           "noticeUrl": {
             "nullable": true,
@@ -41890,6 +41894,7 @@
         "required": [
           "board",
           "examDate",
+          "examDateExpected",
           "noticeUrl",
           "parts"
         ],

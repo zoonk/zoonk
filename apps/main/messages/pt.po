@@ -2818,6 +2818,12 @@ msgctxt "marketing.xuAlmp"
 msgid "Exam date"
 msgstr "Data da prova"
 
+#. An exam's probable date, which its organizer can still move.
+#: src/components/catalog-site/exam-facts.tsx
+msgctxt "marketing.ggLQ85"
+msgid "Expected {date}"
+msgstr "Prevista para {date}"
+
 #. Before the name of the organization that runs an exam.
 #: src/components/catalog-site/exam-facts.tsx
 msgctxt "marketing.BiCRDT"
