@@ -51,7 +51,7 @@ export function DrawingHints({
           stops={getDragWay(drawing, move)}
         />
       ))}
-      {way && <DrawingHand way={way} />}
+      {way && <DrawingHand isChoice={!drag && taps.length > 1} way={way} />}
     </>
   );
 }

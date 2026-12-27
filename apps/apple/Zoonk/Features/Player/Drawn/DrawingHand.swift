@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Shows once, wordlessly, that this drawing is touched, and how: it goes when they do it. With
-/// Reduce Motion it stands on the first thing.
+/// Reduce Motion it stands still, and isn't there when it would point at one of several things.
 struct DrawingHand: View {
   /// In the drawing's own units, as everything here.
   private static let size: CGFloat = 28
@@ -25,7 +25,7 @@ struct DrawingHand: View {
           x: (way.first.x + Self.away.width) * scale, y: (way.first.y + Self.away.height) * scale)
 
       if reduceMotion {
-        hand
+        if !way.isChoice { hand }
       } else {
         hand.keyframeAnimator(initialValue: CGSize.zero, repeating: true) { hand, moved in
           hand.offset(x: moved.width * scale, y: moved.height * scale)

@@ -6,6 +6,8 @@ public struct DrawingHandWay: Equatable, Sendable {
   private static let mostDrag = 26.0
 
   public let first, second, last: CGPoint
+  /// Several things to tap: standing still over one of them would point at an answer.
+  public let isChoice: Bool
 
   /// A drag both ways from where it stands, where it can go both ways, so neither is the answer.
   /// `handle` is where the hand holds it, which a knob puts away from its middle.
@@ -24,6 +26,7 @@ public struct DrawingHandWay: Equatable, Sendable {
     first = handle
     second = towards(stop + 1)
     last = towards(stop - 1)
+    isChoice = false
   }
 
   /// Over the first, the middle and the last thing to tap, so none stands out as the answer.
@@ -32,5 +35,6 @@ public struct DrawingHandWay: Equatable, Sendable {
     self.first = first
     second = spots[spots.count / 2]
     self.last = last
+    isChoice = spots.count > 1
   }
 }

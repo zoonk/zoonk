@@ -1,4 +1,5 @@
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type HandWay } from "./_utils/hand-way";
 
 /** A hand whose fingertip is at 0, 0. */
@@ -12,7 +13,14 @@ const SIZE = 1.35;
 const AWAY = { x: 3, y: 5 };
 
 /** Shows once, wordlessly, that this drawing is touched, and how: it goes when somebody does it. */
-export function DrawingHand({ way: [first, second, last] }: { way: HandWay }) {
+export function DrawingHand({
+  isChoice,
+  way: [first, second, last],
+}: {
+  /** Several things to tap: standing still over one of them would point at an answer. */
+  isChoice: boolean;
+  way: HandWay;
+}) {
   const style: CSSPropertiesWithVariables = {
     "--hand-x1": `${second.x - first.x}px`,
     "--hand-x2": `${last.x - first.x}px`,
@@ -22,7 +30,7 @@ export function DrawingHand({ way: [first, second, last] }: { way: HandWay }) {
 
   return (
     <g
-      className="pointer-events-none"
+      className={cn("pointer-events-none", isChoice && "motion-reduce:hidden")}
       data-slot="drawing-hand"
       transform={`translate(${first.x + AWAY.x} ${first.y + AWAY.y})`}
     >

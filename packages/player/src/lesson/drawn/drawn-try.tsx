@@ -53,6 +53,7 @@ export function DrawnTry({
   const isDone = isDrawnDone(state, step.id);
 
   const [made, setMade] = useState<Attempt | null>(null);
+  const [isTouched, setIsTouched] = useState(false);
 
   const opening: Attempt = isDone
     ? { place: drawn.works.places[0] ?? drawn.start, run: 0, stage: "answered" }
@@ -93,7 +94,7 @@ export function DrawnTry({
   };
 
   const allowed = canMove ? getTryMoves(drawn, moves) : [];
-  const onlyPress = getTryMoves(drawn, moves).length === 0;
+  const onlyPress = getTryMoves(drawn, getPlace(drawing, drawn.start).moves).length === 0;
   const Figure = onlyPress ? DrawnPicture : DrawnFigure;
 
   const pressDrawing = () => {
@@ -110,6 +111,7 @@ export function DrawnTry({
             className={cn("order-first", !onlyPress && "[@media(41rem<=height<46rem)]:py-3")}
             labelId={labelId}
             onClick={onlyPress ? pressDrawing : undefined}
+            onPointerDown={() => setIsTouched(true)}
           >
             <DrawingBoard
               drawing={drawing}
@@ -121,7 +123,7 @@ export function DrawnTry({
               onSettled={settle}
               place={place}
               run={toRun(attempt, drawing)}
-              showsHand={!made}
+              showsHand={!made && !isTouched}
               soundsEnabled={soundsEnabled}
             />
           </Figure>

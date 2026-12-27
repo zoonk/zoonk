@@ -5,6 +5,7 @@ import {
   type DrawingShape,
   drawingBookSchema,
 } from "./drawing-contract";
+import { markHandles } from "./mark-handles";
 import { type Stage } from "./page/open-stage";
 import { type FlatPicture, type FlatShape } from "./page/scripts/flat-picture";
 import { PANEL } from "./page/sheet";
@@ -178,7 +179,7 @@ export async function packDrawing({
       moves: toMoves(place, placeOf),
       picture: place.picture,
     })),
-    shapes: shapes.items,
+    shapes: markHandles({ colors, shapes: shapes.items, touched }),
     width: PANEL.width,
   });
 
