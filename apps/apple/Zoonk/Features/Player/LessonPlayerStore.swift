@@ -463,10 +463,10 @@ final class LessonPlayerStore {
     localPlace = nil
     heldOnDevice = session.account.map {
       HeldLessonAnswers(
-        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns)
+        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns,
+        guestIds: lesson.guestIds)
     }
-    // A start sends what this device kept and brings it back. Without one, the lesson shows it as is.
-    let unsent = activated ? [] : keptAnswers(lesson).map(\.runAnswer)
+    let unsent = keptAnswers(lesson).map(\.runAnswer)
     let known = lesson.resume.adding(held: unsent).filter { state.steps[$0.stepId] != nil }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(
@@ -485,8 +485,19 @@ final class LessonPlayerStore {
     self.state = state
     works = [:]
     acted = false
+    restoreWritten()
     screen = .playing
     if !activated { placeSaves?.send() }
+  }
+
+  /// It counts as work done on this visit, so the run that starts leaves the learner on its screen.
+  private func restoreWritten() {
+    guard let id = state?.currentStep?.id, state?.phase == .playing, state?.answers[id] == nil,
+      let answer = heldOnDevice?.written()[id]
+    else { return }
+    state?.select(answer, for: id)
+    workedHere.insert(id)
+    acted = true
   }
 
   private func keptAnswers(_ lesson: PlayableLesson) -> [HeldAnswer] {
@@ -1338,6 +1349,7 @@ final class LessonPlayerStore {
     guard let stepId = state?.currentStep?.id else { return }
     workedHere.insert(stepId)
     state?.dontKnow(stepId)
+    heldOnDevice?.keepWritten(nil, for: stepId)
     savePlace()
   }
 
@@ -1435,6 +1447,7 @@ final class LessonPlayerStore {
       return
     }
 
+    if state.runId == nil { heldOnDevice?.keepWritten(answer, for: step.id) }
     let identity = identity
     let canAnswer = await ensureRunForAnswer()
     if state.practicingAgain {
@@ -1465,6 +1478,7 @@ final class LessonPlayerStore {
     else { return }
     switch checked {
     case .done(.checked(var result)):
+      heldOnDevice?.keepWritten(nil, for: step.id)
       if result.practiceStatus == "deferred" {
         self.state?.failChecking()
         leavePractice(step.id)
@@ -1567,7 +1581,9 @@ final class LessonPlayerStore {
     let api = api
     let recorded = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
-        stepId: answer.stepId, answer: answer.answer, attemptId: answer.attemptId,
+        stepId: answer.stepId, answer: answer.answer,
+        answeredAt: answer.isBeforeRun == true ? answer.answeredAt : nil,
+        attemptId: answer.attemptId,
         durationMs: answer.durationMs, runId: runId, usedHelp: answer.usedHelp,
         token: token)
     }

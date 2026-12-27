@@ -1628,24 +1628,29 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNotEqual(opened.state?.currentStep?.id, "one")
   }
 
-  /// The learner answers while the start is on its way, it fails and they leave.
+  /// The learner answers and writes while the start is on its way, it fails and they leave.
   func testAnswersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() async throws {
     let defaults = ownDefaults()
     let transport = HeldAnswersTransport(runAnswers: "[]")
     await transport.failNextStart()
-    let left = try checksPlayer(defaults: defaults, transport: transport, activated: false)
+    let left = try checksPlayer(
+      typed: ["two"], defaults: defaults, transport: transport, activated: false)
     await left.load()
     left.select(.check(optionId: "right"))
     await left.check()
     left.continueLesson()
+    left.select(.typedAnswer(text: "It grew there"))
+    await left.check()
     await waitUntil { left.state?.run == .refused(.failed) }
     left.leave()
 
-    let opened = try checksPlayer(defaults: defaults, transport: transport, activated: false)
+    let opened = try checksPlayer(
+      typed: ["two"], defaults: defaults, transport: transport, activated: false)
     await opened.load()
 
     XCTAssertEqual(opened.state?.results["one"]?.isCorrect, true)
     XCTAssertEqual(opened.state?.currentStep?.id, "two")
+    XCTAssertEqual(opened.state?.answers["two"], .typedAnswer(text: "It grew there"))
 
     opened.act()
     _ = try await waitForTestCondition("The kept answer never reached the run") {
@@ -1656,6 +1661,25 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(requests.prefix(2), ["start", "start"])
     XCTAssertTrue(requests[2].hasPrefix("check "))
     XCTAssertEqual(opened.state?.currentStep?.id, "two")
+    XCTAssertEqual(opened.state?.answers["two"], .typedAnswer(text: "It grew there"))
+  }
+
+  /// A guest's answer goes on as their account's once it signs up, and is held once.
+  func testAGuestsAnswerWithoutARunMovesToTheAccountTheyBecame() async throws {
+    let defaults = ownDefaults()
+    let guest = HeldLessonAnswers(learnerId: "guest", lessonId: "lesson", defaults: defaults)
+    var early = heldAnswer("one", attemptId: "early", isCorrect: false)
+    early.runId = nil
+    guest.keep(early)
+    let account = HeldLessonAnswers(
+      learnerId: "account", lessonId: "lesson", defaults: defaults, guestIds: ["guest"])
+    XCTAssertEqual(account.read(), [early])
+
+    early.runId = "run"
+    account.keep(early)
+
+    XCTAssertEqual(account.read(), [early])
+    XCTAssertEqual(guest.read(), [])
   }
 
   func testALinkCountsAMissTheServerAlreadyHasOnce() async throws {
@@ -2009,12 +2033,12 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   private func checksPlayer(
     steps: [String] = ["one", "two", "three"], spoken: Set<String> = [],
-    defaults: UserDefaults? = nil,
+    typed: Set<String> = [], defaults: UserDefaults? = nil,
     transport: HeldAnswersTransport, guestRuns: [String: String] = [:],
     resume: [LessonRunAnswer] = [], activated: Bool = true
   ) throws -> LessonPlayerStore {
     let cache = AppCache(session: SessionStore.preview(account: .planTestAccount))
-    var loaded = try checkLesson(steps, spoken: spoken)
+    var loaded = try checkLesson(steps, spoken: spoken, typed: typed)
     loaded.guestRuns = guestRuns
     loaded.resume = resume
     let lesson = loaded
@@ -2081,7 +2105,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
 private func checkLesson(
   _ ids: [String], spoken: Set<String> = [], explanations: Set<String> = [], code: Set<String> = [],
-  codeTemplate: String = "codeRunner", unknown: Set<String> = []
+  typed: Set<String> = [], codeTemplate: String = "codeRunner", unknown: Set<String> = []
 ) throws -> PlayableLesson {
   let check = """
     "kind": "check", "content": {"question": "Capital of France?", "basis": null, "options": [
@@ -2101,13 +2125,17 @@ private func checkLesson(
   let unknownStep = """
     "kind": "futureKind", "content": {"prompt": "Something this build has never seen"}
     """
+  let typedAnswer = """
+    "kind": "typedAnswer", "content": {"question": "Why Paris?", "sampleAnswer": "It grew there.",
+      "keyPoints": [], "acceptedAnswers": null}
+    """
   let steps = try ids.enumerated().map { index, id in
     try JSONDecoder().decode(
       LessonStep.self,
       from: Data(
         """
         {"id": "\(id)", "position": \(index), "pictureWaitStartedAt": 0,
-         \(unknown.contains(id) ? unknownStep : code.contains(id) ? codeStep : spoken.contains(id) ? speak : explanations.contains(id) ? explanation : check)}
+         \(typed.contains(id) ? typedAnswer : unknown.contains(id) ? unknownStep : code.contains(id) ? codeStep : spoken.contains(id) ? speak : explanations.contains(id) ? explanation : check)}
         """.utf8))
   }
 
@@ -2542,7 +2570,12 @@ private actor OpeningStartTransport: ClientTransport {
     HTTPResponse, HTTPBody?
   ) {
     let data = try await Data(collecting: try XCTUnwrap(body), upTo: 1 << 20)
-    let input = try JSONDecoder().decode(Components.Schemas.LessonStepCheckInput.self, from: data)
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .custom {
+      try ISO8601DateTranscoder(options: [.withInternetDateTime, .withFractionalSeconds])
+        .decode($0.singleValueContainer().decode(String.self))
+    }
+    let input = try decoder.decode(Components.Schemas.LessonStepCheckInput.self, from: data)
     if input.retryRound == 0 {
       lastPractice = String(decoding: try JSONEncoder().encode(input.answer), as: UTF8.self)
     }

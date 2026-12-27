@@ -12,6 +12,8 @@ struct PlayableLesson: Hashable, Sendable {
   let summary: LessonSummary?
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
   var guestRuns: [String: String] = [:]
+  /// Guests whose progress moved to the learner.
+  var guestIds: [String] = []
   var resume: [LessonRunAnswer] = []
   var place: LessonPlace?
   var saved: Bool? = nil
@@ -170,6 +172,7 @@ struct LessonPlayerAPI: Sendable {
             guestRuns: Dictionary(
               (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
               uniquingKeysWith: { first, _ in first }),
+            guestIds: ready.guestIds ?? [],
             resume: (ready.resume ?? []).map(lessonRunAnswer), place: ready.place?.value1,
             saved: ready.saved,
             scripts: ReadingScripts(
@@ -274,6 +277,7 @@ struct LessonPlayerAPI: Sendable {
   func checkStep(
     stepId: String,
     answer: LessonAnswer,
+    answeredAt: Date? = nil,
     attemptId: String,
     durationMs: Int,
     runId: String,
@@ -284,7 +288,8 @@ struct LessonPlayerAPI: Sendable {
     token: String
   ) async throws -> LessonCheckOutcome {
     let body = Components.Schemas.LessonStepCheckInput(
-      answer: answer, attemptId: attemptId, durationMs: AnswerTime.sent(durationMs),
+      answer: answer, answeredAt: answeredAt, attemptId: attemptId,
+      durationMs: AnswerTime.sent(durationMs),
       practiceAction: practiceAction, recording: recording?.base64EncodedString(),
       retryRound: retryRound, runId: runId,
       timeZone: TimeZone.current.identifier, usedHelp: usedHelp)
