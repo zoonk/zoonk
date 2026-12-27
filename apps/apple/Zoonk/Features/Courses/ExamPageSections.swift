@@ -275,6 +275,8 @@ private struct SubjectFold<Label: View>: View {
             Text(topics[index])
           }
         }
+        // Without its own height, a long list gives up a wrapped topic's last line to fit the row.
+        .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(.mutedForeground)
         .padding(.trailing, MarkColumnMetrics.width + MarkColumnMetrics.gap)
         .padding(.bottom, rowPadding)

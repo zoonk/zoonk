@@ -1,10 +1,10 @@
 package com.zoonk.android.feature.catalog
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,7 +31,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -90,13 +90,17 @@ internal fun ExamSyllabus(
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionTitle(stringResource(R.string.exam_map_title), Modifier.padding(end = 12.dp))
                 exam.noticeUrl?.let { url ->
-                    TextButton(onClick = { openWebPage(context, url) }, contentPadding = PaddingValues(0.dp)) {
-                        LinkLabel(stringResource(R.string.catalog_exam_guide))
-                    }
+                    // Not a button, whose least width would hold a short word such as “Edital” off the column's edge.
+                    LinkLabel(
+                        stringResource(R.string.catalog_exam_guide),
+                        Modifier.clickable(role = Role.Button) { openWebPage(context, url) },
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
 
