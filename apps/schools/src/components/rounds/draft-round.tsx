@@ -8,6 +8,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDateRange } from "@zoonk/utils/date-format";
 import { CalendarDaysIcon, PlusIcon, SchoolIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -92,7 +93,7 @@ export function DraftRound({
           {tests.length > 0 && <RoundTestsList page={page} />}
           {listOpenGrades(page).size > 0 && (
             <Button
-              className="self-start"
+              className={cn("self-start", tests.length > 0 && "-ms-(--control-pad)")}
               onClick={() => setOpen("add")}
               size="lg"
               variant={tests.length > 0 ? "ghost" : "default"}

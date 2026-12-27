@@ -56,13 +56,16 @@ function QuestionButtons({ making, question }: { making: TestMaking; question: Q
 export function DraftQuestions<One extends Question>({
   making,
   questions,
+  renderEnd,
   renderMark,
   skillNames,
 }: {
   /** Null for one whose questions are somebody else's to change. */
   making: TestMaking | null;
   questions: readonly One[];
-  /** What a question says of itself, before what can be done with it. */
+  /** What else can be done with one. */
+  renderEnd?: (question: One) => React.ReactNode;
+  /** What a question says of itself, beside what it asks for. */
   renderMark?: (question: One) => React.ReactNode;
   skillNames: TestPage["skillNames"];
 }) {
@@ -80,10 +83,15 @@ export function DraftQuestions<One extends Question>({
     >
       {questions.map((question, index) => (
         <QuestionRow
-          detail={hasSkills && question.skillId ? skillNames[question.skillId] : undefined}
+          detail={
+            <>
+              {renderMark?.(question)}
+              {hasSkills && question.skillId && skillNames[question.skillId]}
+            </>
+          }
           end={
             <span className="flex shrink-0 items-center">
-              {renderMark?.(question)}
+              {renderEnd?.(question)}
               {making && <QuestionButtons making={making} question={question} />}
             </span>
           }

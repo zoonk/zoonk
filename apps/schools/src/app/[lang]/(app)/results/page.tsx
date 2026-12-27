@@ -42,7 +42,11 @@ async function Running({ schoolId }: { schoolId: string }) {
 /** Starts a test for many classes, for whoever may give one. */
 async function New() {
   const current = await getCurrentSchool();
-  return current?.areas.rounds === "change" && <NewRound schoolId={current.school.id} />;
+  return (
+    current?.areas.rounds === "change" && (
+      <NewRound schoolId={current.school.id} timeZone={current.school.timeZone} />
+    )
+  );
 }
 
 async function School({ searchParams }: Pick<Props, "searchParams">) {

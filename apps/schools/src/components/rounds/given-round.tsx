@@ -16,6 +16,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { useTestDays } from "../tests/use-test-days";
 import { GivenRoundMenu } from "./round-menu";
+import { WrongKeys } from "./wrong-keys";
 
 type Progress = NonNullable<RoundPage["progress"]>;
 
@@ -82,6 +83,7 @@ export function GivenRound({
           <MeterFill className="bg-success" share={of > 0 ? done / of : 0} />
         </Meter>
       </div>
+      <WrongKeys page={page} />
       <PageSection>
         <PageSectionTitle>
           {isTown

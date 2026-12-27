@@ -23,11 +23,12 @@ export function WaitingCard({
   return (
     <CardFrame>
       <div className="flex min-w-0 flex-col gap-1.5">
-        {school && <SchoolCrest className="size-5" isNamed school={school} />}
+        {school && !until && <SchoolCrest className="size-5" isNamed school={school} />}
         {until && (
           <p className="text-muted-foreground mb-1.5 flex items-center gap-2.5 text-sm">
             <Icon aria-hidden="true" className="text-foreground size-5" />
             {until}
+            {school && <SchoolCrest className="size-5" isNamed school={school} />}
           </p>
         )}
         {quantity && <BigQuantity>{quantity}</BigQuantity>}

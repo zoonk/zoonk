@@ -4,18 +4,17 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { toInstant } from "../day/school-time";
-import { fitsCard } from "../room/room-set";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { toSchoolDay } from "../work/given-rows";
 import { readClassToGive } from "../work/given-to";
 import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
+import { isForCards } from "./for-cards";
 import { type TestContent, holdDraftTest, holdTest } from "./hold-test";
 import { keepsResults } from "./keeps-results";
 import { pickShort } from "./pick-test";
 import { toClosing } from "./test-days";
 import {
-  MOST_WITH_CARDS,
   SHORT_VERSION,
   type TestRules,
   dealSheets,
@@ -67,11 +66,6 @@ function makeVersions({
       }),
     ]),
   );
-}
-
-/** A card has four sides, and a room is asked only so many questions at once. */
-function isForCards(questions: TestContent["questions"]): boolean {
-  return questions.length <= MOST_WITH_CARDS && questions.every((question) => fitsCard(question));
 }
 
 /** A class's copy of a test many classes take has a day of its own, inside the days its office set. */

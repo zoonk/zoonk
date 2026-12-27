@@ -21,7 +21,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ClockIcon, KeyRoundIcon, PlusIcon, RepeatIcon, Trash2Icon } from "lucide-react";
+import { ClockIcon, KeyRoundIcon, PlusIcon, HistoryIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Choices } from "../app/choices";
@@ -117,15 +117,15 @@ function AgainMark() {
   const t = useExtracted();
 
   return (
-    <span className="flex size-9 items-center justify-center">
-      <RepeatIcon aria-hidden="true" className="text-muted-foreground size-4" />
+    <>
+      <HistoryIcon aria-hidden="true" className="me-1.5 inline size-3.5 align-[-2px]" />
       <span className="sr-only">
         {t({
           description: "Beside a question of a test that the one before it asked too.",
           message: "Also in the last test",
         })}
       </span>
-    </span>
+    </>
   );
 }
 
@@ -211,14 +211,14 @@ export function RoundTestScreen({
       <DraftQuestions
         making={making}
         questions={questions}
-        renderMark={(question) => (
-          <>
-            {question.isAgain && <AgainMark />}
-            {isGiven && mayChange && !question.fixedAt && (
-              <KeyButton classes={countWrong(question.id)} onOpen={() => setFixing(question)} />
-            )}
-          </>
-        )}
+        renderEnd={(question) =>
+          isGiven &&
+          mayChange &&
+          !question.fixedAt && (
+            <KeyButton classes={countWrong(question.id)} onOpen={() => setFixing(question)} />
+          )
+        }
+        renderMark={({ isAgain }) => !isGiven && isAgain && <AgainMark />}
         skillNames={test.skillNames}
       />
       {isAdding && making && <AddQuestion making={making} onClose={() => setIsAdding(false)} />}

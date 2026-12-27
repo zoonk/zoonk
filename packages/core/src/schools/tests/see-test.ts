@@ -15,6 +15,7 @@ import { WAITING_ANSWERS, WORK_STATES, findWorkState, toSchoolDay } from "../wor
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
+import { isForCards } from "./for-cards";
 import { type ReadTest, readTest } from "./hold-test";
 import { keepsResults } from "./keeps-results";
 import { listAway } from "./list-away";
@@ -294,7 +295,11 @@ export const seeTest = defineSchoolRead({
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.
-      offersCards: isForAll && findSchoolPlace(school).answerCards !== false,
+      offersCards:
+        isForAll &&
+        findSchoolPlace(school).answerCards !== false &&
+        // Its teacher can't take out what doesn't fit a card.
+        (rules.round === null || isForCards(questions)),
       questions: questions.map((question, index) => {
         const { choices = [], of = 0, right = 0 } = tallies[index] ?? {};
 
