@@ -151,6 +151,11 @@ async function followGiven(
     }
   }
 
+  // Whoever is in the middle of it stops with everyone.
+  await db.execute(sql`
+    UPDATE works SET ends_at = ${endsAt}::timestamp
+    WHERE assignment_id = ${id}::uuid AND state = 'started' AND ends_at > ${endsAt}::timestamp`);
+
   const { rules: corrected } = await holdTest(db, id);
 
   await saveCopy(db, {

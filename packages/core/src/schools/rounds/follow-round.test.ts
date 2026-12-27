@@ -9,6 +9,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addClassSubject, changeClass } from "../classes/change-class";
 import { makeClass } from "../classes/make-class";
 import { listMyWork } from "../student/list-my-work";
+import { changeTest } from "../tests/draft-test";
 import { giveTest } from "../tests/give-test";
 import { seeTestToTake } from "../tests/own-test";
 import { seeTest } from "../tests/see-test";
@@ -318,6 +319,33 @@ describe("a test many classes take", () => {
       "2026-09-16",
       "2026-09-16",
     ]);
+  });
+
+  it("stops a student in the middle of it when its last day moves earlier", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    const assignmentId = (await school.copies())[0]?.id ?? "";
+    await school.asPrincipal();
+    const change = { kind: "way", way: "screens" } as const;
+    await ready(changeSchool(changeTest, { assignmentId, change }));
+    const when = { ...WHEN, lastDay: LAST_DAY };
+    await ready(changeSchool(giveTest, { assignmentId, when }));
+    await school.asStudent(ANA);
+    const { workId } = await ready(changeSchool(startTest, { assignmentId }));
+
+    await town.signIn();
+    await ready(changeSchool(moveRound, { lastDay: "2026-09-16", roundId }));
+    await town.follow();
+
+    const [work, copies] = await Promise.all([
+      school.within((db) => db.query.works.findFirst({ where: { id: workId } })),
+      school.copies(),
+    ]);
+
+    const closesAt = copies.find(({ id }) => id === assignmentId)?.dueAt;
+
+    expect(closesAt?.getTime()).toBeLessThan(new Date("2026-09-17T12:00:00Z").getTime());
+    expect(work?.endsAt).toStrictEqual(closesAt);
   });
 
   it("leaves a class nothing once it's taken back, and lets go after its last day", async () => {

@@ -5,7 +5,7 @@ import { toInstant } from "../day/school-time";
 import { buildCalendar } from "../places/calendar";
 import { type ClassToGive } from "../work/given-to";
 import { type ReadTest } from "./hold-test";
-import { readTestRules } from "./test-rules";
+import { type TestRules, readTestRules } from "./test-rules";
 
 const DAY_ENDS = "23:59";
 
@@ -20,6 +20,17 @@ export function toClosing({
   timeZone: string;
 }): Date {
   return toInstant({ day, time: ends ?? DAY_ENDS, timeZone });
+}
+
+/** The latest a class's own copy of a test many classes take may close. After it, its answers are out. */
+export function findLatestClosing({
+  rules: { window },
+  timeZone,
+}: {
+  rules: Pick<TestRules, "window">;
+  timeZone: string;
+}): Date | null {
+  return window && toClosing({ day: window.lastDay, ends: null, timeZone });
 }
 
 /**

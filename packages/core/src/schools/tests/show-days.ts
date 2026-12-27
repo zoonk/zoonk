@@ -2,7 +2,7 @@ import { z } from "zod";
 import { type SchoolFacts } from "../access/school-facts";
 import { toSchoolDay } from "../work/given-rows";
 import { type ReadTest } from "./hold-test";
-import { keepsResults } from "./keeps-results";
+import { findLatestClosing } from "./test-days";
 import { type TestRules, isKeptByOffice } from "./test-rules";
 
 export const roundDaysSchema = z.object({
@@ -21,19 +21,25 @@ export function toDays({
   school: { timeZone },
   test: { isGiven, row, rules },
 }: {
-  /** Whoever is asking teaches this class, or every class has sat it. */
+  /** Whether whoever is asking may see how it went by now. */
   mayRead: boolean;
   now: Date;
   school: Pick<SchoolFacts, "timeZone">;
   test: ReadTest;
 }) {
-  const { dueAt, opensAt } = row;
+  const { dueAt, opensAt, resultsAt } = row;
+  const isOnScreens = isGiven && rules.way === "screens";
+  const latest = findLatestClosing({ rules, timeZone });
+  const mayGoOn = latest === null || latest > now;
 
   return {
     day: opensAt && toSchoolDay(opensAt, timeZone),
-    isOpen: isGiven && rules.way === "screens" && !(dueAt && dueAt <= now),
-    keepsResults: !mayRead || keepsResults(row, now),
+    isOpen: isOnScreens && !(dueAt && dueAt <= now),
+    keepsResults: !mayRead,
     lastDay: rules.isOverDays && dueAt ? toSchoolDay(dueAt, timeZone) : null,
+    mayGiveTime: isOnScreens && mayGoOn,
+    mayKeepOpen:
+      isOnScreens && mayGoOn && !resultsAt && dueAt !== null && (!latest || latest > dueAt),
   };
 }
 

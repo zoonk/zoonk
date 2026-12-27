@@ -122,7 +122,7 @@ export const seeOwnTest = defineSchoolRead({
     const { classId, classSubject, content, dueAt, kind, title } = assignment;
     const rules = readTestRules(assignment.rules);
 
-    if (!mayReadResults({ now, rules, teaches: false, timeZone: school.timeZone })) {
+    if (!mayReadResults({ now, teaches: false, test: assignment, timeZone: school.timeZone })) {
       return null;
     }
 

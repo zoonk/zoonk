@@ -7,7 +7,7 @@ import { getTermSpan } from "../marks/term-days";
 import { type YearRules } from "../places/year-schema";
 import { type ResultRow } from "../results/count-results";
 import { readResultsYear, toShareOf } from "../results/see-results";
-import { isOpenToAll } from "../tests/may-read-results";
+import { whereMayReadResults } from "../tests/may-read-results";
 
 type Term = YearRules["terms"][number];
 type Row = Pick<ResultRow, "count" | "gradeKey" | "people" | "sum">;
@@ -52,7 +52,7 @@ function countQuestions(
       AND answer.verdict IN ('right', 'wrong')
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
-      AND (${teaches} OR ${isOpenToAll({ now, rules: sql`given.rules`, timeZone })})
+      AND ${whereMayReadResults({ dueAt: sql`given.due_at`, now, rules: sql`given.rules`, teaches, timeZone })}
     GROUP BY 1`)
     .then(({ rows }) => rows);
 }

@@ -9,8 +9,7 @@ import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
 import { endTry } from "../tests/end-try";
-import { keepsResults } from "../tests/keeps-results";
-import { mayReadWork } from "../tests/may-read-results";
+import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
 import { findPointsProblem } from "../writing/points-problem";
 import { MOST_POINTS, stepsSchema } from "../writing/rubric-point";
@@ -79,7 +78,7 @@ export const seeToCheck = defineSchoolRead({
     );
 
     const { timeZone } = school;
-    const mayRead = mayReadWork({ assignment, now, teaches, timeZone });
+    const mayRead = mayReadResults({ now, teaches, test: assignment, timeZone });
     const task = await readHandInTask(db, assignmentId);
     const isHandIn = task !== null;
 
@@ -211,8 +210,7 @@ export const checkAnswer = defineSchoolChange({
     // Until a test is over, what they wrote can still become something else.
     if (assignment.kind === "test") {
       if (
-        !mayReadWork({ assignment, now, teaches, timeZone: school.timeZone }) ||
-        keepsResults(assignment, now) ||
+        !mayReadResults({ now, teaches, test: assignment, timeZone: school.timeZone }) ||
         !isTryOver({ closesAt: assignment.dueAt, now, work })
       ) {
         return refuse("notHandedIn");

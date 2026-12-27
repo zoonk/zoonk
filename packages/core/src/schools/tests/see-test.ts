@@ -95,6 +95,10 @@ const testSchema = z.object({
   mayChange: z.boolean(),
   /** Whether this person may count what came in after a term closed. */
   mayCountLate: z.boolean(),
+  /** On screens, with time left before its answers are out: a student may go on for longer. */
+  mayGiveTime: z.boolean(),
+  /** The same, for a later last day. */
+  mayKeepOpen: z.boolean(),
   mayShare: z.boolean(),
   minutes: z.int().nullable(),
   missedId: z.string().nullable(),
@@ -181,8 +185,10 @@ export const seeTest = defineSchoolRead({
       with: { answers: { where: { round: 1 } } },
     });
 
-    const isOut = mayReadResults({ now, rules, teaches: false, timeZone: school.timeZone });
-    const days = toDays({ mayRead: teaches || isOut, now, school, test });
+    const { timeZone } = school;
+    const mayRead = mayReadResults({ now, teaches, test: row, timeZone });
+    const isOut = mayReadResults({ now, teaches: false, test: row, timeZone });
+    const days = toDays({ mayRead, now, school, test });
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
 
     /** Each student's latest try, which is the one that counts, and where they are with it. */
@@ -190,12 +196,8 @@ export const seeTest = defineSchoolRead({
       students.map(({ enrollmentId }) => {
         const tries = triesOf.get(enrollmentId) ?? [];
         const state = findWorkState({ asked: row, now, tries });
-        const isOver = state === "done" || state === "toCheck";
-
-        return [
-          enrollmentId,
-          { isOver: isOver && !days.keepsResults, state, work: findLatestTry(tries) },
-        ];
+        const isOver = mayRead && (state === "done" || state === "toCheck");
+        return [enrollmentId, { isOver, state, work: findLatestTry(tries) }];
       }),
     );
 
@@ -245,7 +247,7 @@ export const seeTest = defineSchoolRead({
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
-      mayShare: may("change", "marks") && !rules.isFirst && isOut && !days.keepsResults,
+      mayShare: may("change", "marks") && !rules.isFirst && isOut,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.

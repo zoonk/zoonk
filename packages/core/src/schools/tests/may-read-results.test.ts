@@ -116,8 +116,7 @@ describe("a test many classes take, until its last day ends", () => {
   };
 
   const score = { got: 2, of: 3, waiting: 0 };
-  // The list of what a class was given never says how a test went, to anybody: only its own page does.
-  const everything = { mine: 0.67, score, sheet: score, wrong: 0 };
+  const everything = { mine: 0.67, score, sheet: score, wrong: 5 };
 
   it("says only who finished to whoever leads the school, and everything to its teacher", async () => {
     vi.setSystemTime(LAST_EVENING);

@@ -66,6 +66,8 @@ export function TestResults() {
           lists: [],
           mayChange: true,
           mayCountLate: false,
+          mayGiveTime: false,
+          mayKeepOpen: false,
           mayShare: true,
           minutes: null,
           missedId: "missed",

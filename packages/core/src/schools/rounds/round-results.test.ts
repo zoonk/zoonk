@@ -1,4 +1,5 @@
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { answerFirst } from "../_test-utils/answer-first";
@@ -11,7 +12,8 @@ import { addMarkColumn } from "../marks/columns";
 import { seeGrades } from "../marks/see-grades";
 import { changeTest, dropTest } from "../tests/draft-test";
 import { fixKey } from "../tests/fix-key";
-import { changeTestDay, giveTest } from "../tests/give-test";
+import { changeTestDay, giveMoreTime, giveTest } from "../tests/give-test";
+import { keepTestOpen } from "../tests/keep-open";
 import { listOwnTests } from "../tests/own-tests";
 import { seeStudentTest } from "../tests/see-student-test";
 import { seeTest } from "../tests/see-test";
@@ -189,6 +191,44 @@ describe("what a town's test shows, and to whom", () => {
     await expect(
       changeSchool(changeTestDay, { assignmentId, day: "2026-09-21" }),
     ).resolves.toMatchObject({ reason: "outOfRound" });
+  });
+
+  it("never lets a class or a student go on past the last day, when its answers are out", async () => {
+    await giveOnScreens();
+    await school.asStudent(ANA);
+    const { workId } = await answerFirst(assignmentId);
+    const enrollmentId = school.enrollmentId(ANA);
+    await school.asTeacher();
+
+    const see = () => ready(askSchool(seeTest, { assignmentId }));
+    const keepOpen = (day: string) => changeSchool(keepTestOpen, { assignmentId, day, ends: null });
+
+    const giveTime = () => changeSchool(giveMoreTime, { assignmentId, enrollmentId, minutes: 60 });
+
+    const endsAt = () =>
+      school.within(async (db) => {
+        const work = await db.query.works.findFirst({ where: { id: workId } });
+        return work?.endsAt?.toISOString();
+      });
+
+    await expect(see()).resolves.toMatchObject({ mayGiveTime: true, mayKeepOpen: true });
+    await expect(keepOpen("2026-09-19")).resolves.toMatchObject({ reason: "outOfRound" });
+
+    await ready(keepOpen(LAST_DAY));
+
+    // It's open for as long as it can be, so there's no later day to offer.
+    await expect(see()).resolves.toMatchObject({ lastDay: LAST_DAY, mayKeepOpen: false });
+
+    const { dueAt } = (await school.copies())[0] ?? {};
+    vi.setSystemTime(new Date((dueAt?.getTime() ?? 0) - MS_PER_MINUTE));
+    await ready(giveTime());
+
+    await expect(endsAt()).resolves.toBe(dueAt?.toISOString());
+
+    vi.setSystemTime(new Date((dueAt?.getTime() ?? 0) + MS_PER_MINUTE));
+
+    await expect(see()).resolves.toMatchObject({ mayGiveTime: false, mayKeepOpen: false });
+    await expect(giveTime()).resolves.toMatchObject({ reason: "outOfRound" });
   });
 
   it("keeps its questions from being changed, copied out or dropped, and its key with its office", async () => {

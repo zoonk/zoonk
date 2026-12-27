@@ -12,7 +12,6 @@ import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { askedSkillSchema, withSkillNames } from "./by-skill";
 import { readTest } from "./hold-test";
-import { keepsResults } from "./keeps-results";
 import { mayReadResults } from "./may-read-results";
 import { toTallied } from "./tallied-answer";
 import { scoreStudent, tallyQuestion } from "./tally-test";
@@ -86,10 +85,10 @@ export const seeStudentTest = defineSchoolRead({
     const state = findWorkState({ asked: test.row, now, tries });
 
     const { timeZone } = school;
-    const mayRead = mayReadResults({ now, rules: test.rules, teaches, timeZone });
+    const mayRead = mayReadResults({ now, teaches, test: test.row, timeZone });
 
     // One still answering can change any of it.
-    if (!mayRead || keepsResults(test.row, now) || (state !== "done" && state !== "toCheck")) {
+    if (!mayRead || (state !== "done" && state !== "toCheck")) {
       return null;
     }
 

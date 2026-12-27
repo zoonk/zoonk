@@ -190,6 +190,7 @@ export async function readWorkSays({
         return null;
       }
 
+      // Done early is nothing to check: there's a mark once it closes.
       if (keepsResults(one, now)) {
         return { is: "notIn", isLate: false };
       }
@@ -210,7 +211,7 @@ export async function readWorkSays({
       const isScored =
         one.kind === "test" &&
         (score?.waiting ?? 0) === 0 &&
-        mayReadResults({ now, rules: readTestRules(one.rules), teaches: false, timeZone });
+        mayReadResults({ now, teaches: false, test: one, timeZone });
 
       return isScored
         ? {

@@ -5,7 +5,6 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { sharingSchema, showSharing } from "../marks/plan-sharing";
 import { shareResults, takeBackResults } from "../marks/share-results";
 import { readTest } from "./hold-test";
-import { keepsResults } from "./keeps-results";
 import { mayReadResults } from "./may-read-results";
 import { sayWhichTest } from "./test-rules";
 
@@ -28,14 +27,10 @@ export const shareTest = defineSchoolChange({
       return refuse("notShared");
     }
 
-    if (keepsResults(test.row, now)) {
-      return refuse("stillOpen");
-    }
-
     const { timeZone } = school;
 
-    // Another class hasn't sat it yet.
-    if (!mayReadResults({ now, rules: test.rules, teaches: false, timeZone })) {
+    // Somebody hasn't sat it yet, in this class or another.
+    if (!mayReadResults({ now, teaches: false, test: test.row, timeZone })) {
       return refuse("notOver");
     }
 

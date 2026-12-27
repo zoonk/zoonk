@@ -13,7 +13,9 @@ import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
 import { listRoundTakers } from "../rounds/round-takers";
+import { mayReadResults } from "../tests/may-read-results";
 import { findOpensOn } from "../tests/opens-on";
+import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "./class-course";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
@@ -136,6 +138,27 @@ export const seeClassWork = defineSchoolRead({
   target: ({ classId }) => ({ class: classId }),
 });
 
+/** In the middle of a test, or before it may be read, what they said is nobody's to read. */
+function hideAnswers<
+  Work extends Parameters<typeof isTryOver>[0]["work"] & { answers: unknown[] },
+>({
+  mayRead,
+  now,
+  row: { dueAt, kind },
+  works,
+}: {
+  mayRead: boolean;
+  now: Date;
+  row: Pick<Assignment, "dueAt" | "kind">;
+  works: readonly Work[];
+}): Work[] {
+  return works.map((work) =>
+    mayRead && (kind !== "test" || isTryOver({ closesAt: dueAt, now, work }))
+      ? work
+      : { ...work, answers: [] },
+  );
+}
+
 /** Whoever is listed under what was given. Null when it's the whole class. */
 function findOwers({
   row: { enrollmentIds, kind, roundTestId },
@@ -169,8 +192,12 @@ export const seeAssignment = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeAssignment",
   output: assignmentSchema,
-  run: async ({ db, may, now, school }, { assignmentId }) => {
-    const { classSubject, works, ...row } = await db.query.assignments
+  run: async ({ db, may, now, school, teaches }, { assignmentId }) => {
+    const {
+      classSubject,
+      works: every,
+      ...row
+    } = await db.query.assignments
       .findFirst({
         where: { id: assignmentId },
         with: {
@@ -185,6 +212,10 @@ export const seeAssignment = defineSchoolRead({
         },
       })
       .then(foundRow);
+
+    const { timeZone } = school;
+    const mayRead = mayReadResults({ now, teaches, test: row, timeZone });
+    const works = hideAnswers({ mayRead, now, row, works: every });
 
     const { schoolClass, subjectKey } = classSubject;
     const { year } = schoolClass;
@@ -208,9 +239,6 @@ export const seeAssignment = defineSchoolRead({
 
     const task = await readHandInTask(db, assignmentId);
     const texts = listQuestionTexts(row);
-
-    // How a test went is only `seeTest`'s to say, which knows when it may be read.
-    const answered = row.kind === "test" ? [] : works;
 
     const isYearOpen = year.state === "open";
     const mayCheck = may("change", "work") && isYearOpen;
@@ -237,7 +265,7 @@ export const seeAssignment = defineSchoolRead({
       mayCheck,
       mayHandInFor: mayCheck && task !== null,
       prompt: task?.prompt ?? null,
-      stuck: findStuck({ texts, works: answered }),
+      stuck: findStuck({ texts, works }),
       students: inClass
         .filter(({ enrollmentId }) => owers?.has(enrollmentId) ?? true)
         .map(({ enrollmentId, name, personId }) => {
@@ -246,9 +274,7 @@ export const seeAssignment = defineSchoolRead({
           const state = findWorkState({ asked: row, now, tries });
 
           const count = (verdict: string) =>
-            answered
-              .find(({ id }) => id === latest?.id)
-              ?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;
+            latest?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;
 
           return {
             enrollmentId,

@@ -13,7 +13,7 @@ import { isForCards } from "./for-cards";
 import { type TestContent, holdDraftTest, holdTest } from "./hold-test";
 import { keepsResults } from "./keeps-results";
 import { pickShort } from "./pick-test";
-import { toClosing } from "./test-days";
+import { findLatestClosing, toClosing } from "./test-days";
 import {
   SHORT_VERSION,
   type TestRules,
@@ -239,7 +239,13 @@ export const giveMoreTime = defineSchoolChange({
   name: "giveMoreTime",
   output: z.object({ works: z.int() }),
   run: async ({ db, now, school }, { assignmentId, enrollmentId, minutes }) => {
-    const { row } = await holdTest(db, assignmentId);
+    const { row, rules } = await holdTest(db, assignmentId);
+    const latest = findLatestClosing({ rules, timeZone: school.timeZone });
+
+    // Once its answers are out, nobody goes on.
+    if (latest && latest <= now) {
+      return refuse("outOfRound");
+    }
 
     // Over several days, everyone is whoever is taking it today: Monday's have been home with it since.
     const since = keepsResults(row, now)
@@ -256,7 +262,8 @@ export const giveMoreTime = defineSchoolChange({
     const works = (
       await db.execute<{ id: string }>(sql`
       UPDATE works SET state = 'started', finished_at = NULL,
-        ends_at = GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int),
+        ends_at = LEAST(${latest}::timestamp,
+          GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int)),
         place = CASE WHEN ends_at < ${now}::timestamp
           THEN COALESCE(place, '{}'::jsonb) || jsonb_build_object('seenAt', ${now.toISOString()}::text)
           ELSE place END

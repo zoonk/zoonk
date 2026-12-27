@@ -12,12 +12,6 @@ export function recordFailureReports(): FailureReport[] {
 
   consoleSpies.forEach((spy) => spy.mockImplementation(() => null));
   vi.stubEnv("NODE_ENV", "production");
-  // What a test before this one sealed still opens.
-  vi.stubEnv(
-    "BETTER_AUTH_SECRET",
-    process.env.BETTER_AUTH_SECRET ?? "a-login-secret-every-deployment-has",
-  );
-
   registerFailureReporter((report) => sent.push(report));
 
   onTestFinished(() => {

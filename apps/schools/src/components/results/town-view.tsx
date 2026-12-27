@@ -35,7 +35,6 @@ export function TownView({
             {t({
               description:
                 "What a town's students answer in ordinary lessons, beside the tests it gave.",
-              id: "townEveryDay",
               message: "Every day",
             })}
           </PageTab>
