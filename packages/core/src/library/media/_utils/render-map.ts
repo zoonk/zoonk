@@ -105,7 +105,7 @@ async function drawMap({
     named,
   });
 
-  const routes = asked.map((route) => layRoute({ ashore: rooms.ashore, canvas, frame, route }));
+  const routes = asked.map((route) => layRoute({ ashore: rooms.ashore, frame, route }));
 
   const marks = readMarks({ frame, isInset, map, rooms });
 

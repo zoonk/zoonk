@@ -1,8 +1,9 @@
 import "server-only";
+import { DiagramFlawError } from "./diagram-shapes";
 import { type MapRoom } from "./map-room";
+import { type Box } from "./picture-labels";
 
 type Point = { x: number; y: number };
-type Size = { height: number; width: number };
 
 /** A ship's way is found on squares this wide, small enough to keep the Channel open. */
 const CELL = 4;
@@ -14,6 +15,9 @@ const LAND_COST = 1000;
 const COAST_COST = 1;
 
 const DIAGONAL = Math.SQRT2;
+
+/** A strait or a canal drawn shut is this many squares of land at most: any more, and a ship crosses a country. */
+const LONGEST_CROSSING = 10;
 
 const STEPS = [
   { across: 1, down: 0, length: 1 },
@@ -28,14 +32,14 @@ const STEPS = [
 
 type Grid = { columns: number; costs: Float64Array; rows: number };
 
-function readGrid({ canvas, land }: { canvas: Size; land: MapRoom }): Grid {
-  const columns = Math.ceil(canvas.width / CELL);
-  const rows = Math.ceil(canvas.height / CELL);
+function readGrid({ land, within }: { land: MapRoom; within: Box }): Grid {
+  const columns = Math.ceil(within.width / CELL);
+  const rows = Math.ceil(within.height / CELL);
   const costs = new Float64Array(columns * rows);
 
   costs.forEach((_, index) => {
-    const x = (index % columns) * CELL;
-    const y = Math.floor(index / columns) * CELL;
+    const x = within.x + (index % columns) * CELL;
+    const y = within.y + Math.floor(index / columns) * CELL;
     const share = land({ height: CELL, width: CELL, x, y });
     const near = land({ height: CELL * 3, width: CELL * 3, x: x - CELL, y: y - CELL });
     costs[index] = 1 + share * LAND_COST + near * COAST_COST;
@@ -125,25 +129,48 @@ function straighten({ grid, points }: { grid: Grid; points: readonly Point[] }):
   return [from, ...straighten({ grid, points: rest.slice(farthest) })];
 }
 
+/** The most land in a row between the waters a ship leaves its port by and reaches the next one by. */
+function longestCrossing({ cells, grid }: { cells: readonly number[]; grid: Grid }): number {
+  const ashore = cells.map((cell) => (grid.costs[cell] ?? 1) > LAND_COST / 2);
+  const [first, last] = [ashore.indexOf(false), ashore.lastIndexOf(false)];
+  const way = first === -1 ? ashore : ashore.slice(first, last + 1);
+
+  return way.reduce(
+    ({ longest, run }, isLand) => {
+      const next = isLand ? run + 1 : 0;
+      return { longest: Math.max(longest, next), run: next };
+    },
+    { longest: 0, run: 0 },
+  ).longest;
+}
+
+/** The way stays inside `within`, so an enlarged part never sends a ship around its own frame. */
 export function findSeaRoute({
-  canvas,
   land,
   stops,
+  within,
 }: {
-  canvas: Size;
   land: MapRoom;
   stops: readonly Point[];
+  within: Box;
 }): Point[] {
-  const grid = readGrid({ canvas, land });
+  const grid = readGrid({ land, within });
+  const inside = stops.map(({ x, y }) => ({ x: x - within.x, y: y - within.y }));
 
   const cellOf = ({ x, y }: Point) =>
     Math.min(Math.floor(y / CELL), grid.rows - 1) * grid.columns +
     Math.min(Math.floor(x / CELL), grid.columns - 1);
 
-  const legs = stops.slice(1).map((to, index) => {
-    const from = stops[index] ?? to;
+  const legs = inside.slice(1).map((to, index) => {
+    const from = inside[index] ?? to;
 
     const cells = findWay({ from: cellOf(from), grid, to: cellOf(to) }).slice(1, -1);
+
+    if (longestCrossing({ cells, grid }) > LONGEST_CROSSING) {
+      throw new DiagramFlawError(
+        "a ship's way crosses land: show the sea it goes around by, or name the strait or canal it takes",
+      );
+    }
 
     const middles = cells.map((cell) => ({
       x: ((cell % grid.columns) + 1 / 2) * CELL,
@@ -153,5 +180,7 @@ export function findSeaRoute({
     return straighten({ grid, points: [from, ...middles, to] });
   });
 
-  return legs.flatMap((leg, index) => (index === 0 ? leg : leg.slice(1)));
+  return legs
+    .flatMap((leg, index) => (index === 0 ? leg : leg.slice(1)))
+    .map(({ x, y }) => ({ x: x + within.x, y: y + within.y }));
 }

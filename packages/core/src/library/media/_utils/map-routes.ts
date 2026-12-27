@@ -10,7 +10,6 @@ import { findSeaRoute } from "./map-sea-route";
 import { type Box } from "./picture-labels";
 
 type Point = { x: number; y: number };
-type Size = { height: number; width: number };
 type Route = LessonMap["routes"][number];
 
 /** A route on the picture: `line` is its path, `points` the spots it passes. */
@@ -39,12 +38,10 @@ function followGlobe({ frame, points }: { frame: MapFrame; points: Route["points
 
 export function layRoute({
   ashore,
-  canvas,
   frame,
   route: { arrow, bySea, dashed, points },
 }: {
   ashore: MapRoom;
-  canvas: Size;
   frame: MapFrame;
   route: Route;
 }): LaidRoute {
@@ -55,7 +52,7 @@ export function layRoute({
   }
 
   if (bySea) {
-    const way = findSeaRoute({ canvas, land: ashore, stops });
+    const way = findSeaRoute({ land: ashore, stops, within: frame.box });
     const line = way.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
     return { arrow, dashed, line: `M${line}`, points: way };
   }

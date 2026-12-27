@@ -134,6 +134,30 @@ describe(renderMap, () => {
     await expect(readColors(image)).resolves.toMatchObject({ middle: HIGHLIGHT });
   });
 
+  it.each([
+    {
+      name: "across land between two seas",
+      points: [
+        { latitude: 45, longitude: -1.8 },
+        { latitude: 42.8, longitude: 3.8 },
+      ],
+    },
+    {
+      name: "with no water on it",
+      points: [
+        { latitude: 46, longitude: 1 },
+        { latitude: 44.5, longitude: 3 },
+      ],
+    },
+  ])("refuses a ship's way $name", async ({ points }) => {
+    const image = render({
+      routes: [{ arrow: true, bySea: true, dashed: false, inInset: false, points }],
+      view: { east: 5, north: 46.5, south: 41.5, west: -3 },
+    });
+
+    await expect(image).rejects.toThrow(DiagramFlawError);
+  });
+
   it("keeps a city's name off the river it stands on", async () => {
     const belgrade = { latitude: 44.79, longitude: 20.45 };
     const danube = { rivers: true, view: { east: 31, north: 50, south: 41, west: 14 } };
