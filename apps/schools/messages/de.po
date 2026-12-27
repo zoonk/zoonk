@@ -312,7 +312,7 @@ msgstr "Legen Sie für die Fächer dieser Klasse einen Lehrplan fest. Dann steht
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "-zKSU0"
 msgid "Pick a curriculum"
-msgstr ""
+msgstr "Lehrplan auswählen"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -681,7 +681,6 @@ msgstr "Zu besprechen"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
-#. [button] Emails somebody the way into their school.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/invite/invite-who-asked.tsx
@@ -6012,7 +6011,7 @@ msgstr "Kurs zurückgenommen"
 #: src/components/invite/add-staff.tsx
 msgctxt "bIZl0u"
 msgid "Invite someone who works here"
-msgstr ""
+msgstr "Jemanden einladen, der hier arbeitet"
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
@@ -6070,19 +6069,6 @@ msgid "Email of {name}"
 msgstr "E-Mail-Adresse von {name}"
 
 #: src/components/invite/invite-staff.tsx
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "E-Mail an {names} nicht gesendet. Bitte noch einmal versuchen."
-
-#: src/components/invite/invite-staff.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "G6Q2j7"
-msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
-msgstr "{count, plural, one {# Einladung gesendet} other {# Einladungen gesendet}}"
-
-#: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
 msgid "{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}"
 msgstr "{count, plural, =0 {E-Mails senden} one {E-Mail an # Person senden} other {E-Mail an # Personen senden}}"
@@ -6135,6 +6121,12 @@ msgctxt "4gXpPi"
 msgid "Invitation sent to {email}"
 msgstr "Einladung an {email} gesendet"
 
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/invite/use-say-sent.ts
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "E-Mail an {names} nicht gesendet. Bitte noch einmal versuchen."
+
 #. Another person already invited or turned down who asked to join.
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "-q9mG6"
@@ -6153,6 +6145,11 @@ msgstr "Name oder E-Mail-Adresse hat sich geändert. Bitte noch einmal prüfen."
 msgctxt "bHpDGi"
 msgid "Which class?"
 msgstr "Welche Klasse?"
+
+#: src/components/invite/use-say-sent.ts
+msgctxt "G6Q2j7"
+msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
+msgstr "{count, plural, one {# Einladung gesendet} other {# Einladungen gesendet}}"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -8300,12 +8297,12 @@ msgstr "Wir erstellen das, sobald Ihre Schule einen Tarif auswählt. Planen kön
 #: src/components/plan/not-written.tsx
 msgctxt "YsH2wg"
 msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr ""
+msgstr "Zoonk erstellt den Unterrichtsentwurf, eine Aktivität, ein Arbeitsblatt und eine Schreibaufgabe für die Klasse. Das dauert ein paar Minuten."
 
 #: src/components/plan/not-written.tsx
 msgctxt "EN8EYz"
 msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr ""
+msgstr "Zoonk erstellt den Unterrichtsentwurf, eine Aktivität und ein Arbeitsblatt. Das dauert ein paar Minuten."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -8374,7 +8371,7 @@ msgstr "Passt so"
 #: src/components/plan/plan-bar.tsx
 msgctxt "rCpmYD"
 msgid "Create this lesson"
-msgstr ""
+msgstr "Diese Stunde erstellen"
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -10809,7 +10806,7 @@ msgstr "Das hat nicht geklappt. Bitte noch einmal versuchen."
 #: src/components/setup/bring-people.tsx
 msgctxt "plGuyD"
 msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus"
-msgstr ""
+msgstr "Anna, Ben, Clara, David, Emma, Finn, Hanna, Jonas, Lea, Max, Mia, Paul"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
@@ -10830,7 +10827,7 @@ msgstr "Diese Namen verwenden"
 #: src/components/setup/bring-people.tsx
 msgctxt "-pSenm"
 msgid "Try it with an example class"
-msgstr ""
+msgstr "Mit einer Beispielklasse ausprobieren"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
@@ -10893,7 +10890,7 @@ msgstr "Klassenstufe"
 #: src/components/setup/confirm-school.tsx
 msgctxt "2B8247"
 msgid "Marks from {lowest} to {highest}"
-msgstr ""
+msgstr "Noten von {lowest} bis {highest}"
 
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
@@ -10949,24 +10946,24 @@ msgstr "Welche Klassenstufe hat jede?"
 #: src/components/setup/kind-step.tsx
 msgctxt "KOgv-W"
 msgid "A school"
-msgstr ""
+msgstr "Eine Schule"
 
 #: src/components/setup/kind-step.tsx
 msgctxt "i6j7zA"
 msgid "A university or a college"
-msgstr ""
+msgstr "Eine Universität oder Hochschule"
 
 #. A teacher who sets this up for their own classes, with no school behind them.
 #: src/components/setup/kind-step.tsx
 msgctxt "4XXw6U"
 msgid "Just me and my students"
-msgstr ""
+msgstr "Nur ich und meine Klasse"
 
 #. Asked of whoever sets Zoonk up: a school, a university, or one teacher.
 #: src/components/setup/kind-step.tsx
 msgctxt "8ekMID"
 msgid "Who’s going to use Zoonk?"
-msgstr ""
+msgstr "Wer wird Zoonk nutzen?"
 
 #: src/components/setup/name-step.tsx
 msgctxt "2Di06q"
@@ -12657,12 +12654,12 @@ msgstr "An {name}"
 #: src/components/today/first-day.tsx
 msgctxt "FP_f_x"
 msgid "Pick a topic"
-msgstr ""
+msgstr "Thema auswählen"
 
 #: src/components/today/first-day.tsx
 msgctxt "6ouZ1w"
 msgid "Get your first lesson ready"
-msgstr ""
+msgstr "Die erste Stunde vorbereiten"
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"

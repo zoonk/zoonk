@@ -312,7 +312,7 @@ msgstr "이 반의 과목에 교육과정을 지정하면 다음 내용이 여�
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "-zKSU0"
 msgid "Pick a curriculum"
-msgstr ""
+msgstr "교육과정 고르기"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -681,7 +681,6 @@ msgstr "논의할 학생"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
-#. [button] Emails somebody the way into their school.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/invite/invite-who-asked.tsx
@@ -6012,7 +6011,7 @@ msgstr "코스 배정 취소"
 #: src/components/invite/add-staff.tsx
 msgctxt "bIZl0u"
 msgid "Invite someone who works here"
-msgstr ""
+msgstr "교직원 초대"
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
@@ -6070,19 +6069,6 @@ msgid "Email of {name}"
 msgstr "{name}님의 이메일"
 
 #: src/components/invite/invite-staff.tsx
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "다음 분께 이메일을 보내지 못했어요: {names}. 다시 시도해 보세요."
-
-#: src/components/invite/invite-staff.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "G6Q2j7"
-msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
-msgstr "{count, plural, other {초대 #개를 보냈어요}}"
-
-#: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
 msgid "{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}"
 msgstr "{count, plural, =0 {이메일 보내기} other {#명에게 이메일 보내기}}"
@@ -6135,6 +6121,12 @@ msgctxt "4gXpPi"
 msgid "Invitation sent to {email}"
 msgstr "{email}에 초대를 보냈어요"
 
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/invite/use-say-sent.ts
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "다음 분께 이메일을 보내지 못했어요: {names}. 다시 시도해 보세요."
+
 #. Another person already invited or turned down who asked to join.
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "-q9mG6"
@@ -6153,6 +6145,11 @@ msgstr "이름이나 이메일이 바뀌었어요. 다시 확인하세요."
 msgctxt "bHpDGi"
 msgid "Which class?"
 msgstr "어느 반인가요?"
+
+#: src/components/invite/use-say-sent.ts
+msgctxt "G6Q2j7"
+msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
+msgstr "{count, plural, other {초대 #개를 보냈어요}}"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -8300,12 +8297,12 @@ msgstr "학교에서 요금제를 고르면 만들어요. 그래도 계획할 �
 #: src/components/plan/not-written.tsx
 msgctxt "YsH2wg"
 msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr ""
+msgstr "Zoonk가 수업 계획안, 활동, 학습지, 글쓰기 과제를 만들어요. 몇 분 걸려요."
 
 #: src/components/plan/not-written.tsx
 msgctxt "EN8EYz"
 msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr ""
+msgstr "Zoonk가 수업 계획안, 활동, 학습지를 만들어요. 몇 분 걸려요."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -8374,7 +8371,7 @@ msgstr "좋아요"
 #: src/components/plan/plan-bar.tsx
 msgctxt "rCpmYD"
 msgid "Create this lesson"
-msgstr ""
+msgstr "이 수업 만들기"
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -10809,7 +10806,7 @@ msgstr "처리하지 못했어요. 다시 시도해 보세요."
 #: src/components/setup/bring-people.tsx
 msgctxt "plGuyD"
 msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus"
-msgstr ""
+msgstr "서연, 민준, 지우, 도윤, 하은, 시우, 수아, 예준, 지민, 주원, 채원, 건우"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
@@ -10830,7 +10827,7 @@ msgstr "이 이름 쓰기"
 #: src/components/setup/bring-people.tsx
 msgctxt "-pSenm"
 msgid "Try it with an example class"
-msgstr ""
+msgstr "예시 반으로 써 보기"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
@@ -10893,7 +10890,7 @@ msgstr "반의 학년"
 #: src/components/setup/confirm-school.tsx
 msgctxt "2B8247"
 msgid "Marks from {lowest} to {highest}"
-msgstr ""
+msgstr "성적 {lowest}~{highest}"
 
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
@@ -10949,24 +10946,24 @@ msgstr "각각 몇 학년인가요?"
 #: src/components/setup/kind-step.tsx
 msgctxt "KOgv-W"
 msgid "A school"
-msgstr ""
+msgstr "학교"
 
 #: src/components/setup/kind-step.tsx
 msgctxt "i6j7zA"
 msgid "A university or a college"
-msgstr ""
+msgstr "대학교나 전문대"
 
 #. A teacher who sets this up for their own classes, with no school behind them.
 #: src/components/setup/kind-step.tsx
 msgctxt "4XXw6U"
 msgid "Just me and my students"
-msgstr ""
+msgstr "저와 제 학생들만"
 
 #. Asked of whoever sets Zoonk up: a school, a university, or one teacher.
 #: src/components/setup/kind-step.tsx
 msgctxt "8ekMID"
 msgid "Who’s going to use Zoonk?"
-msgstr ""
+msgstr "누가 Zoonk를 쓰나요?"
 
 #: src/components/setup/name-step.tsx
 msgctxt "2Di06q"
@@ -12657,12 +12654,12 @@ msgstr "{name}님에게"
 #: src/components/today/first-day.tsx
 msgctxt "FP_f_x"
 msgid "Pick a topic"
-msgstr ""
+msgstr "주제 고르기"
 
 #: src/components/today/first-day.tsx
 msgctxt "6ouZ1w"
 msgid "Get your first lesson ready"
-msgstr ""
+msgstr "첫 수업 준비하기"
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"

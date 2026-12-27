@@ -144,7 +144,7 @@ export function GiveRoleSheet({
       action={
         email.trim()
           ? t({
-              description: "[button] Emails somebody the way into their school.",
+              description: "Opens the page that lets staff and families in.",
               message: "Invite",
             })
           : t({ description: "Gives someone a role.", message: "Add" })

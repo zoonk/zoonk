@@ -312,7 +312,7 @@ msgstr "クラスの各科目にカリキュラムを設定すると、次の予
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "-zKSU0"
 msgid "Pick a curriculum"
-msgstr ""
+msgstr "カリキュラムを選ぶ"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -681,7 +681,6 @@ msgstr "話し合う生徒"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
-#. [button] Emails somebody the way into their school.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/invite/invite-who-asked.tsx
@@ -6012,7 +6011,7 @@ msgstr "コースの割り当てを解除"
 #: src/components/invite/add-staff.tsx
 msgctxt "bIZl0u"
 msgid "Invite someone who works here"
-msgstr ""
+msgstr "教職員を招待"
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
@@ -6070,19 +6069,6 @@ msgid "Email of {name}"
 msgstr "{name}さんのメールアドレス"
 
 #: src/components/invite/invite-staff.tsx
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "{names}さんにメールを送れませんでした。もう一度お試しください。"
-
-#: src/components/invite/invite-staff.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "G6Q2j7"
-msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
-msgstr "{count, plural, other {#件の招待を送りました}}"
-
-#: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
 msgid "{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}"
 msgstr "{count, plural, =0 {メールを送る} other {#人にメールを送る}}"
@@ -6135,6 +6121,12 @@ msgctxt "4gXpPi"
 msgid "Invitation sent to {email}"
 msgstr "{email}に招待を送りました"
 
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/invite/use-say-sent.ts
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "{names}さんにメールを送れませんでした。もう一度お試しください。"
+
 #. Another person already invited or turned down who asked to join.
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "-q9mG6"
@@ -6153,6 +6145,11 @@ msgstr "名前かメールアドレスが変わりました。もう一度ご確
 msgctxt "bHpDGi"
 msgid "Which class?"
 msgstr "どのクラスですか？"
+
+#: src/components/invite/use-say-sent.ts
+msgctxt "G6Q2j7"
+msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
+msgstr "{count, plural, other {#件の招待を送りました}}"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -8300,12 +8297,12 @@ msgstr "学校がプランを選ぶと作成します。計画には入れられ
 #: src/components/plan/not-written.tsx
 msgctxt "YsH2wg"
 msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr ""
+msgstr "Zoonkが授業計画、活動、ワークシート、書く課題を作成します。数分かかります。"
 
 #: src/components/plan/not-written.tsx
 msgctxt "EN8EYz"
 msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr ""
+msgstr "Zoonkが授業計画、活動、ワークシートを作成します。数分かかります。"
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -8374,7 +8371,7 @@ msgstr "問題なし"
 #: src/components/plan/plan-bar.tsx
 msgctxt "rCpmYD"
 msgid "Create this lesson"
-msgstr ""
+msgstr "この授業を作る"
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -10809,7 +10806,7 @@ msgstr "うまくいきませんでした。もう一度お試しください。
 #: src/components/setup/bring-people.tsx
 msgctxt "plGuyD"
 msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus"
-msgstr ""
+msgstr "葵, 陽翔, 凛, 蓮, 結衣, 湊, 咲良, 悠真, 美月, 大和, 陽菜, 颯太"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
@@ -10830,7 +10827,7 @@ msgstr "この名前を使う"
 #: src/components/setup/bring-people.tsx
 msgctxt "-pSenm"
 msgid "Try it with an example class"
-msgstr ""
+msgstr "サンプルのクラスで試す"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
@@ -10893,7 +10890,7 @@ msgstr "クラスの学年"
 #: src/components/setup/confirm-school.tsx
 msgctxt "2B8247"
 msgid "Marks from {lowest} to {highest}"
-msgstr ""
+msgstr "成績は{lowest}から{highest}まで"
 
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
@@ -10949,24 +10946,24 @@ msgstr "それぞれ何年生ですか？"
 #: src/components/setup/kind-step.tsx
 msgctxt "KOgv-W"
 msgid "A school"
-msgstr ""
+msgstr "学校"
 
 #: src/components/setup/kind-step.tsx
 msgctxt "i6j7zA"
 msgid "A university or a college"
-msgstr ""
+msgstr "大学または短期大学"
 
 #. A teacher who sets this up for their own classes, with no school behind them.
 #: src/components/setup/kind-step.tsx
 msgctxt "4XXw6U"
 msgid "Just me and my students"
-msgstr ""
+msgstr "自分と自分のクラスだけ"
 
 #. Asked of whoever sets Zoonk up: a school, a university, or one teacher.
 #: src/components/setup/kind-step.tsx
 msgctxt "8ekMID"
 msgid "Who’s going to use Zoonk?"
-msgstr ""
+msgstr "Zoonkを使うのは？"
 
 #: src/components/setup/name-step.tsx
 msgctxt "2Di06q"
@@ -12657,12 +12654,12 @@ msgstr "{name}さん宛て"
 #: src/components/today/first-day.tsx
 msgctxt "FP_f_x"
 msgid "Pick a topic"
-msgstr ""
+msgstr "テーマを選ぶ"
 
 #: src/components/today/first-day.tsx
 msgctxt "6ouZ1w"
 msgid "Get your first lesson ready"
-msgstr ""
+msgstr "最初の授業を準備する"
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"

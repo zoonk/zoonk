@@ -312,7 +312,7 @@ msgstr "Sınıfın derslerine müfredat ekleyin, sıradakiler burada görünsün
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "-zKSU0"
 msgid "Pick a curriculum"
-msgstr ""
+msgstr "Müfredat seç"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -681,7 +681,6 @@ msgstr "Takip"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
-#. [button] Emails somebody the way into their school.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/invite/invite-who-asked.tsx
@@ -6012,7 +6011,7 @@ msgstr "Kurs geri çekildi"
 #: src/components/invite/add-staff.tsx
 msgctxt "bIZl0u"
 msgid "Invite someone who works here"
-msgstr ""
+msgstr "Burada çalışan birini davet et"
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
@@ -6070,19 +6069,6 @@ msgid "Email of {name}"
 msgstr "{name}: e-posta"
 
 #: src/components/invite/invite-staff.tsx
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "E-posta gönderilemedi: {names}. Tekrar deneyin."
-
-#: src/components/invite/invite-staff.tsx
-#: src/components/roles/give-role.tsx
-msgctxt "G6Q2j7"
-msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
-msgstr "{count, plural, one {# davet gönderildi} other {# davet gönderildi}}"
-
-#: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
 msgid "{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}"
 msgstr "{count, plural, =0 {E-posta gönder} one {# kişiye e-posta gönder} other {# kişiye e-posta gönder}}"
@@ -6135,6 +6121,12 @@ msgctxt "4gXpPi"
 msgid "Invitation sent to {email}"
 msgstr "Davet gönderildi: {email}"
 
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/invite/use-say-sent.ts
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "E-posta gönderilemedi: {names}. Tekrar deneyin."
+
 #. Another person already invited or turned down who asked to join.
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "-q9mG6"
@@ -6153,6 +6145,11 @@ msgstr "Adı ya da e-postası değişti. Tekrar bakın."
 msgctxt "bHpDGi"
 msgid "Which class?"
 msgstr "Hangi sınıf?"
+
+#: src/components/invite/use-say-sent.ts
+msgctxt "G6Q2j7"
+msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
+msgstr "{count, plural, one {# davet gönderildi} other {# davet gönderildi}}"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -8300,12 +8297,12 @@ msgstr "Okulunuz bir paket seçince dersi hazırlarız. Yine de planlayabilirsin
 #: src/components/plan/not-written.tsx
 msgctxt "YsH2wg"
 msgid "Zoonk writes the lesson plan, an activity, a worksheet and something for the class to write. It takes a few minutes."
-msgstr ""
+msgstr "Zoonk ders planını, etkinliği, çalışma kâğıdını ve sınıf için bir yazma ödevini hazırlar. Birkaç dakika sürer."
 
 #: src/components/plan/not-written.tsx
 msgctxt "EN8EYz"
 msgid "Zoonk writes the lesson plan, an activity and a worksheet. It takes a few minutes."
-msgstr ""
+msgstr "Zoonk ders planını, etkinliği ve çalışma kâğıdını hazırlar. Birkaç dakika sürer."
 
 #. Takes a link off a class plan.
 #. Takes a text out of what a class reads first.
@@ -8374,7 +8371,7 @@ msgstr "Uygun"
 #: src/components/plan/plan-bar.tsx
 msgctxt "rCpmYD"
 msgid "Create this lesson"
-msgstr ""
+msgstr "Bu dersi hazırla"
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -10809,7 +10806,7 @@ msgstr "İşlem gerçekleşmedi. Tekrar deneyin."
 #: src/components/setup/bring-people.tsx
 msgctxt "plGuyD"
 msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus"
-msgstr ""
+msgstr "Ada, Baran, Ceren, Deniz, Elif, Emir, Gizem, Kaan, Leyla, Mert, Selin, Yusuf"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
@@ -10830,7 +10827,7 @@ msgstr "Bu adları kullan"
 #: src/components/setup/bring-people.tsx
 msgctxt "-pSenm"
 msgid "Try it with an example class"
-msgstr ""
+msgstr "Örnek bir sınıfla dene"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
@@ -10893,7 +10890,7 @@ msgstr "Sınıfın düzeyi"
 #: src/components/setup/confirm-school.tsx
 msgctxt "2B8247"
 msgid "Marks from {lowest} to {highest}"
-msgstr ""
+msgstr "Notlar {lowest} ile {highest} arasında"
 
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
@@ -10949,24 +10946,24 @@ msgstr "Her biri hangi düzeyde?"
 #: src/components/setup/kind-step.tsx
 msgctxt "KOgv-W"
 msgid "A school"
-msgstr ""
+msgstr "Bir okul"
 
 #: src/components/setup/kind-step.tsx
 msgctxt "i6j7zA"
 msgid "A university or a college"
-msgstr ""
+msgstr "Bir üniversite veya yüksekokul"
 
 #. A teacher who sets this up for their own classes, with no school behind them.
 #: src/components/setup/kind-step.tsx
 msgctxt "4XXw6U"
 msgid "Just me and my students"
-msgstr ""
+msgstr "Yalnızca ben ve öğrencilerim"
 
 #. Asked of whoever sets Zoonk up: a school, a university, or one teacher.
 #: src/components/setup/kind-step.tsx
 msgctxt "8ekMID"
 msgid "Who’s going to use Zoonk?"
-msgstr ""
+msgstr "Zoonk’u kim kullanacak?"
 
 #: src/components/setup/name-step.tsx
 msgctxt "2Di06q"
@@ -12657,12 +12654,12 @@ msgstr "Alıcı: {name}"
 #: src/components/today/first-day.tsx
 msgctxt "FP_f_x"
 msgid "Pick a topic"
-msgstr ""
+msgstr "Konu seç"
 
 #: src/components/today/first-day.tsx
 msgctxt "6ouZ1w"
 msgid "Get your first lesson ready"
-msgstr ""
+msgstr "İlk dersinizi hazırlayın"
 
 #: src/components/today/first-day.tsx
 msgctxt "Qhftfg"
