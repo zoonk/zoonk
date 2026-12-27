@@ -1,6 +1,6 @@
-import { type SQL, sql, type tables } from "@zoonk/db";
+import { type Assignment, type SQL, sql, type tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { type TestRules } from "./test-rules";
+import { type TestRules, readTestRules } from "./test-rules";
 
 type Clock = {
   now: Date;
@@ -28,6 +28,14 @@ export function mayReadResults({
   teaches: boolean;
 }): boolean {
   return teaches || window === null || isWindowOver({ ...clock, lastDay: window.lastDay });
+}
+
+/** The same for any work a class was given. Only a test ever keeps how it went. */
+export function mayReadWork({
+  assignment: { kind, rules },
+  ...asked
+}: Clock & { assignment: Pick<Assignment, "kind" | "rules">; teaches: boolean }): boolean {
+  return kind !== "test" || mayReadResults({ ...asked, rules: readTestRules(rules) });
 }
 
 /** The same for a query that adds up a school's assignments, whoever asks. */

@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow } from "@zoonk/db";
+import { type Assignment, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -136,6 +136,29 @@ export const seeClassWork = defineSchoolRead({
   target: ({ classId }) => ({ class: classId }),
 });
 
+/** Whoever is listed under what was given. Null when it's the whole class. */
+function findOwers({
+  row: { enrollmentIds, kind, roundTestId },
+  takers,
+  works,
+}: {
+  row: Pick<Assignment, "enrollmentIds" | "kind" | "roundTestId">;
+  /** Only for a test many classes take. */
+  takers: ReadonlySet<string> | undefined;
+  works: readonly { enrollmentId: string }[];
+}): ReadonlySet<string> | null {
+  // Whoever showed no card owes nothing, so only who answered is here.
+  if (kind === "quickCheck") {
+    return new Set(works.map(({ enrollmentId }) => enrollmentId));
+  }
+
+  if (roundTestId) {
+    return takers ?? new Set();
+  }
+
+  return enrollmentIds.length > 0 ? new Set(enrollmentIds) : null;
+}
+
 /** One thing that was given: who did it, where they got stuck and what waits to be read. */
 export const seeAssignment = defineSchoolRead({
   area: "work",
@@ -174,8 +197,7 @@ export const seeAssignment = defineSchoolRead({
       where: inClassNow({ classId: row.classId, now, timeZone: school.timeZone, year }),
     });
 
-    const takers = row.roundTestId ? await listRoundTakers(db, [assignmentId]) : null;
-    const receivers = takers?.get(assignmentId) ?? new Set(row.enrollmentIds);
+    const takers = await listRoundTakers(db, row.roundTestId ? [assignmentId] : []);
 
     const roll = { day: { eq: givenDay } };
 
@@ -196,7 +218,7 @@ export const seeAssignment = defineSchoolRead({
     const { isGraded, titles } = await readWorkColumns(db, assignmentId);
     const mayFree = !isGraded && (titles.length === 0 || may("change", "marks"));
     const isRoom = row.kind === "quickCheck";
-    const hasAnswered = new Set(works.map(({ enrollmentId }) => enrollmentId));
+    const owers = findOwers({ row, takers: takers.get(assignmentId), works });
 
     return {
       asked: isRoom
@@ -217,12 +239,7 @@ export const seeAssignment = defineSchoolRead({
       prompt: task?.prompt ?? null,
       stuck: findStuck({ texts, works: answered }),
       students: inClass
-        // Whoever showed no card owes nothing, so only who answered is here.
-        .filter(({ enrollmentId }) =>
-          isRoom
-            ? hasAnswered.has(enrollmentId)
-            : (!takers && receivers.size === 0) || receivers.has(enrollmentId),
-        )
+        .filter(({ enrollmentId }) => owers?.has(enrollmentId) ?? true)
         .map(({ enrollmentId, name, personId }) => {
           const tries = works.filter((work) => work.enrollmentId === enrollmentId);
           const latest = findLatestTry(tries);

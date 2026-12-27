@@ -194,11 +194,13 @@ const pick = (...parts: string[]) => Number.parseInt(seededId(...parts).slice(0,
 /** Each school, grade and skill has its own share of right answers, and most know a little more than before. */
 function knows({
   daysAgo,
+  kind,
   question,
   student,
   where,
 }: {
   daysAgo: number;
+  kind: "practice" | "test";
   question: GivenQuestion;
   student: number;
   where: readonly [school: string, grade: string, subject: string];
@@ -206,12 +208,12 @@ function knows({
   const [school, grade, subject] = where;
   const ofSchool = pick(school, grade, subject) / PERCENT;
   const ofSkill = pick(grade, question.skillId ?? "") / PERCENT;
-  const moved = (pick(school, subject, "moved") - 25) / 6;
+  const moved = (pick(school, question.skillId ?? "", "moved") - 35) / 4;
 
   const share =
     MIDDLE + ((ofSchool + ofSkill) / 2 - 0.4) * 2 * SPREAD + (daysAgo < 100 ? moved : 0);
 
-  return pick(school, grade, String(student), question.originalId ?? question.id) < share;
+  return pick(school, grade, String(student), kind, question.originalId ?? "") < share;
 }
 
 type Giving = {
@@ -243,6 +245,7 @@ async function giveOne(
   const classId = seededClassId(key, className);
   const givenAt = new Date(Date.now() - daysAgo * MS_PER_DAY);
   const teacherId = seededPersonId(key, teacher);
+  const kind = round ? "test" : "practice";
 
   await db
     .insert(tables.assignments)
@@ -253,7 +256,7 @@ async function giveOne(
       createdAt: givenAt,
       givenById: teacherId,
       id: assignmentId,
-      kind: round ? "test" : "practice",
+      kind,
       ...(round && {
         roundRevision: 0,
         roundTestId: toId("test", round.key, grade, subject),
@@ -272,7 +275,7 @@ async function giveOne(
       const asked = questions[question];
 
       return asked
-        ? knows({ daysAgo, question: asked, student, where: [key, grade, subject] })
+        ? knows({ daysAgo, kind, question: asked, student, where: [key, grade, subject] })
         : false;
     },
     key,

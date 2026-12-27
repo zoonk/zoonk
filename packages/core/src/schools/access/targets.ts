@@ -265,6 +265,19 @@ export function toClassTarget({
   return { ...NOTHING, classId, id: classId, schoolId };
 }
 
+/** What's said of a school itself, which needs no row. */
+function toPlaceTarget(target: SchoolTarget): FoundTarget | null {
+  if ("school" in target) {
+    return toSchoolTarget(target.school);
+  }
+
+  if ("ownAt" in target) {
+    return { ...toSchoolTarget(target.ownAt), isOwn: true };
+  }
+
+  return "officeOf" in target ? toOfficeTarget(target.officeOf) : null;
+}
+
 export async function findTarget({
   db,
   schoolIds,
@@ -274,18 +287,10 @@ export async function findTarget({
   schoolIds: readonly string[];
   target: SchoolTarget;
 }): Promise<FoundTarget | null> {
-  if ("school" in target) {
-    return schoolIds.includes(target.school) ? toSchoolTarget(target.school) : null;
-  }
+  const place = toPlaceTarget(target);
 
-  if ("ownAt" in target) {
-    const id = target.ownAt;
-    return schoolIds.includes(id) ? { ...toSchoolTarget(id), isOwn: true } : null;
-  }
-
-  if ("officeOf" in target) {
-    const id = target.officeOf;
-    return schoolIds.includes(id) ? toOfficeTarget(id) : null;
+  if (place) {
+    return schoolIds.includes(place.schoolId) ? place : null;
   }
 
   if ("round" in target) {
@@ -336,5 +341,9 @@ export async function findTarget({
     return FINDERS.wholeClass(db, target.wholeClass);
   }
 
-  return "work" in target ? FINDERS.work(db, target.work) : FINDERS.year(db, target.year);
+  if ("work" in target) {
+    return FINDERS.work(db, target.work);
+  }
+
+  return "year" in target ? FINDERS.year(db, target.year) : null;
 }

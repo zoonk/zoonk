@@ -1,19 +1,10 @@
 import "server-only";
-import {
-  type Assignment,
-  type TestRound,
-  db as anyone,
-  eq,
-  foundRow,
-  matching,
-  sql,
-  tables,
-} from "@zoonk/db";
+import { type TestRound, matching, sql, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts, readSchoolFacts } from "../access/school-facts";
+import { type SchoolFacts, listSchoolIdsIn, readSchoolFacts } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
 import {
@@ -24,24 +15,19 @@ import {
   hurrySchoolWorks,
   takeDueSchoolWork,
 } from "../due/school-due";
-import { holdTest, toDraftContent } from "../tests/hold-test";
 import { isWindowOver } from "../tests/may-read-results";
-import { putKeyRight } from "../tests/put-key-right";
-import { toClosing } from "../tests/test-days";
-import { type TestRules, readTestRules } from "../tests/test-rules";
-import { toJson } from "../work/to-json";
+import { readTestRules } from "../tests/test-rules";
+import { type GivenRound, type RoundWindow, addCopies, followCopy, letGo } from "./follow-copy";
 import { readRoundTests } from "./hold-round";
-import { type ReadRoundTest } from "./round-rules";
+import { listPlaces } from "./list-places";
 
 const KIND = "followRound";
 const SHOWN = ["learning", "marks", "teaching", "work"] as const;
 
-type Payload = { round: TestRound; tests: ReadRoundTest[] };
 type Followed = Pick<TakenWork, "rowId" | "schoolId">;
-type Window = NonNullable<TestRules["window"]>;
 
 /** What an office gives now, as its own records say it. Null once it's gone. */
-function readPayload(officeId: string, roundId: string): Promise<Payload | null> {
+function readGiven(officeId: string, roundId: string): Promise<GivenRound | null> {
   return workInSchool(officeId, async ({ db }) => {
     const round = await db.query.testRounds.findFirst({ where: { id: roundId } });
     return round ? { round, tests: await readRoundTests(db, roundId) } : null;
@@ -49,7 +35,7 @@ function readPayload(officeId: string, roundId: string): Promise<Payload | null>
 }
 
 /** Its first and last day. Null for one that isn't given. */
-function toWindow(round: TestRound | undefined): Window | null {
+function toWindow(round: TestRound | undefined): RoundWindow | null {
   return round?.givenAt && round.firstDay && round.lastDay
     ? { firstDay: toIsoDay(round.firstDay), lastDay: toIsoDay(round.lastDay) }
     : null;
@@ -78,15 +64,9 @@ async function endJob(
 
 /** A town's own part: handing the job on to each of its schools, which it never writes in itself. */
 async function handOn({ now, rowId, school }: Followed & { now: Date; school: SchoolFacts }) {
-  const before = await readPayload(school.id, rowId);
+  const before = await readGiven(school.id, rowId);
 
-  const inside = await anyone.query.schools.findMany({
-    columns: { id: true },
-    orderBy: { id: "asc" },
-    where: { parentId: school.id },
-  });
-
-  for (const { id } of inside) {
+  for (const id of await listSchoolIdsIn(school.id)) {
     // oxlint-disable-next-line no-await-in-loop -- Each school's rows open in a transaction of their own.
     await workInSchool(id, ({ db }) =>
       hurrySchoolWorks(db, { dueAt: now, kind: KIND, rowIds: [rowId] }),
@@ -109,236 +89,13 @@ async function handOn({ now, rowId, school }: Followed & { now: Date; school: Sc
   });
 }
 
-/** Every class that has a grade of it in its subject, in a year that's open on one of its days. */
-async function listPlaces(
-  db: SchoolsDb,
-  { round: { firstDay, lastDay }, tests }: Payload,
-): Promise<{ classId: string; classSubjectId: string; test: ReadRoundTest }[]> {
-  if (!firstDay || !lastDay) {
-    return [];
-  }
-
-  const subjects = await db.query.classSubjects.findMany({
-    orderBy: { id: "asc" },
-    where: {
-      schoolClass: {
-        year: { endsOn: { gte: firstDay }, startsOn: { lte: lastDay }, state: "open" },
-      },
-      subjectKey: { in: tests.map(({ subjectKey }) => subjectKey) },
-    },
-    with: { schoolClass: { columns: { gradeKeys: true } } },
-  });
-
-  return subjects.flatMap(({ classId, id, schoolClass, subjectKey }) =>
-    tests
-      .filter(
-        (test) => test.subjectKey === subjectKey && schoolClass.gradeKeys.includes(test.gradeKey),
-      )
-      .map((test) => ({ classId, classSubjectId: id, test })),
-  );
-}
-
-/** What a class's copy says of the round, for a teacher who has yet to give it or one who did. */
-function toRules({
-  payload: { round },
-  rules,
-  test,
-  window,
-}: {
-  payload: Payload;
-  rules: TestRules;
-  test: ReadRoundTest;
-  window: Window;
-}): TestRules {
-  return {
-    ...rules,
-    minutes: test.rules.minutes,
-    round: {
-      ownerId: round.schoolId,
-      roundId: round.id,
-      saysWrong: (rules.round?.saysWrong ?? []).filter(
-        ({ questionId }) => !test.rules.fixed.some((one) => one.questionId === questionId),
-      ),
-    },
-    window,
-  };
-}
-
-async function saveCopy(
-  db: SchoolsDb,
-  {
-    id,
-    ...changed
-  }: Partial<Omit<Assignment, "content" | "rules">> & {
-    content?: ReturnType<typeof toDraftContent>;
-    id: string;
-    rules: ReturnType<typeof toJson>;
-  },
-): Promise<void> {
-  foundRow(
-    await db
-      .update(tables.assignments)
-      .set(changed)
-      .where(eq(tables.assignments.id, id))
-      .returning({ id: tables.assignments.id }),
-  );
-}
-
-/** What a teacher hasn't given yet is the office's still, so all of it is written again. */
-function refreshCopy(
-  db: SchoolsDb,
-  {
-    copy,
-    payload,
-    test,
-    window,
-  }: {
-    copy: { id: string; rules: TestRules };
-    payload: Payload;
-    test: ReadRoundTest;
-    window: Window;
-  },
-): Promise<void> {
-  return saveCopy(db, {
-    content: toDraftContent(test.questions),
-    dueAt: null,
-    givenById: null,
-    id: copy.id,
-    opensAt: null,
-    roundRevision: payload.round.revision,
-    rules: toJson({
-      ...toRules({ payload, rules: copy.rules, test, window }),
-      fixed: test.rules.fixed.map(({ at, by, questionId }) => ({ at, by, questionId })),
-      isOverDays: false,
-      sheets: [],
-    } satisfies TestRules),
-    title: payload.round.title,
-  });
-}
-
-/**
- * A copy its class already has: its keys and its window follow, and nothing else ever does. One whose day the
- * office moved out of the window, and nobody sat, goes back to its teacher for another.
- */
-async function followGiven(
-  db: SchoolsDb,
-  {
-    now,
-    payload,
-    row,
-    school,
-    test,
-    window,
-  }: {
-    now: Date;
-    payload: Payload;
-    row: Assignment;
-    school: SchoolFacts;
-    test: ReadRoundTest;
-    window: Window;
-  },
-): Promise<void> {
-  const { id } = row;
-  const rules = readTestRules(row.rules);
-  const endsAt = toClosing({ day: window.lastDay, ends: null, timeZone: school.timeZone });
-  const isStranded = row.opensAt !== null && row.opensAt > endsAt;
-
-  if (isStranded && (await db.$count(tables.works, eq(tables.works.assignmentId, id))) === 0) {
-    await refreshCopy(db, { copy: { id, rules }, payload, test, window });
-    return;
-  }
-
-  const saidAt = new Map(
-    [...rules.fixed, ...rules.found].map(({ at, questionId }) => [questionId, at]),
-  );
-
-  for (const { at, by, questionId, right } of test.rules.fixed) {
-    const question = test.questions.find((one) => one.id === questionId);
-
-    if (question && saidAt.get(questionId) !== at) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await putKeyRight({
-        assignment: row,
-        at: new Date(at),
-        by,
-        db,
-        now,
-        question,
-        right,
-        school,
-      });
-    }
-  }
-
-  const { rules: corrected } = await holdTest(db, id);
-
-  await saveCopy(db, {
-    dueAt: row.dueAt && row.dueAt > endsAt ? endsAt : row.dueAt,
-    id,
-    roundRevision: payload.round.revision,
-    rules: toJson(toRules({ payload, rules: corrected, test, window })),
-  });
-}
-
-/** One class's copy, held so its teacher gives it before or after this and never in the middle. */
-async function followCopy(
-  db: SchoolsDb,
-  {
-    copyId,
-    tests,
-    ...given
-  }: {
-    copyId: string;
-    now: Date;
-    payload: Payload;
-    school: SchoolFacts;
-    tests: ReadonlyMap<string, ReadRoundTest>;
-    window: Window;
-  },
-): Promise<boolean> {
-  await db.execute(sql`SELECT id FROM assignments WHERE id = ${copyId}::uuid FOR UPDATE`);
-  const row = await db.query.assignments.findFirst({ where: { id: copyId } });
-  const test = row && tests.get(row.roundTestId ?? "");
-
-  // Another run knew more than this one.
-  if (!row || !test || (row.roundRevision ?? 0) >= given.payload.round.revision) {
-    return false;
-  }
-
-  await (row.givenById
-    ? followGiven(db, { ...given, row, test })
-    : refreshCopy(db, { ...given, copy: { id: row.id, rules: readTestRules(row.rules) }, test }));
-
-  return true;
-}
-
-/** Copies nobody was given leave with what they were a copy of, and one a class has is its teacher's own from then on. */
-async function letGo(db: SchoolsDb, copies: readonly Pick<Assignment, "givenById" | "id">[]) {
-  const ids = (isGiven: boolean) => ({
-    in: copies.filter(({ givenById }) => (givenById !== null) === isGiven).map(({ id }) => id),
-  });
-
-  await db
-    .delete(tables.assignments)
-    .where(matching.assignments({ givenById: { isNull: true }, id: ids(false) }));
-
-  await db
-    .update(tables.assignments)
-    .set({
-      roundRevision: null,
-      roundTestId: null,
-      rules: sql`${tables.assignments.rules} - 'round' - 'window'`,
-    })
-    .where(matching.assignments({ id: ids(true) }));
-}
-
 /** Whose round it is, for this school now: its own, or the town's it's in at this very moment. */
-async function findOffice(school: SchoolFacts, roundId: string): Promise<Payload | null> {
-  const own = await readPayload(school.id, roundId);
-  return own ?? (school.parentId ? readPayload(school.parentId, roundId) : null);
+async function findOffice(school: SchoolFacts, roundId: string): Promise<GivenRound | null> {
+  const own = await readGiven(school.id, roundId);
+  return own ?? (school.parentId ? readGiven(school.parentId, roundId) : null);
 }
 
-function isForSchool({ round: { forSchoolIds, givenAt } }: Payload, schoolId: string): boolean {
+function isForSchool({ round: { forSchoolIds, givenAt } }: GivenRound, schoolId: string): boolean {
   return givenAt !== null && (forSchoolIds.length === 0 || forSchoolIds.includes(schoolId));
 }
 
@@ -350,7 +107,7 @@ async function matchCopies(
     payload,
     roundId,
     school,
-  }: { now: Date; payload: Payload | null; roundId: string; school: SchoolFacts },
+  }: { now: Date; payload: GivenRound | null; roundId: string; school: SchoolFacts },
 ): Promise<boolean> {
   await holdJob(db, roundId);
 
@@ -363,7 +120,7 @@ async function matchCopies(
   const officeIds = new Set([school.id, held?.parentId ?? null]);
 
   const all = await db.query.assignments.findMany({
-    columns: { givenById: true, id: true, roundTestId: true, rules: true },
+    columns: { classSubjectId: true, givenById: true, id: true, roundTestId: true, rules: true },
     orderBy: { id: "asc" },
     where: {
       RAW: ({ rules }) => sql`${rules} #>> '{round,roundId}' = ${roundId}::text`,
@@ -386,41 +143,13 @@ async function matchCopies(
   }
 
   const isOn = !isWindowOver({ ...window, now, timeZone: school.timeZone });
-  const places = await listPlaces(db, payload);
+  const places = isOn ? await listPlaces(db, payload) : [];
+  const added = await addCopies(db, { payload, places, window });
   const wanted = new Set(places.map(({ classSubjectId, test }) => `${classSubjectId}:${test.id}`));
 
-  const inserted =
-    isOn && places.length > 0
-      ? await db
-          .insert(tables.assignments)
-          .values(
-            places.map(({ classId, classSubjectId, test }) => ({
-              classId,
-              classSubjectId,
-              content: toDraftContent(test.questions),
-              gradeKey: test.gradeKey,
-              kind: "test" as const,
-              roundRevision: payload.round.revision,
-              roundTestId: test.id,
-              rules: toJson({
-                ...toRules({ payload, rules: readTestRules({}), test, window }),
-                fixed: test.rules.fixed.map(({ at, by, questionId }) => ({ at, by, questionId })),
-              } satisfies TestRules),
-              title: payload.round.title,
-            })),
-          )
-          .onConflictDoNothing()
-          .returning({ id: tables.assignments.id })
-      : [];
-
   // A class that isn't of that grade anymore, or let go of the subject.
-  const rows = await db.query.assignments.findMany({
-    columns: { classSubjectId: true, givenById: true, id: true, roundTestId: true },
-    where: { id: { in: copies.map(({ id }) => id) } },
-  });
-
   const gone = isOn
-    ? rows.filter(
+    ? copies.filter(
         ({ classSubjectId, givenById, roundTestId }) =>
           givenById === null && !wanted.has(`${classSubjectId}:${roundTestId}`),
       )
@@ -432,7 +161,7 @@ async function matchCopies(
   const tests = new Map(payload.tests.map((test) => [test.id, test]));
   const changed: boolean[] = [];
 
-  for (const { id: copyId } of rows.filter(({ id }) => !left.has(id))) {
+  for (const { id: copyId } of copies.filter(({ id }) => !left.has(id))) {
     changed.push(
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await followCopy(db, { copyId, now, payload, school, tests, window }),
@@ -440,7 +169,7 @@ async function matchCopies(
   }
 
   await endJob(db, { isOn, now, roundId });
-  return inserted.length + gone.length > 0 || changed.some(Boolean);
+  return added + gone.length > 0 || changed.some(Boolean);
 }
 
 /** One school's copies made to match, or a town's part handed on. True when a page of the school's people changed. */

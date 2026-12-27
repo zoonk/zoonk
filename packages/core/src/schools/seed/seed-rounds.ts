@@ -64,6 +64,7 @@ async function giveCopies(
       });
 
       if (copy) {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What was made of it just now.
         const { questions } = copy.content as { questions: GivenQuestion[] };
         const about = { assignmentId: copy.id, letter: FIRST_VERSION, questions };
 

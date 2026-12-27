@@ -1,11 +1,9 @@
 import { text } from "node:stream/consumers";
-import { z } from "zod";
+import { closeDatabase } from "@zoonk/db";
 import { matchRound } from "../src/schools/rounds/follow-round";
 
-/** Gives a school's classes their copies of a test for many classes, which a workflow does in the apps. For E2E only. */
-const input = z
-  .strictObject({ roundId: z.uuid(), schoolId: z.uuid() })
-  .parse(JSON.parse(await text(process.stdin)));
-
-await matchRound({ now: new Date(), rowId: input.roundId, schoolId: input.schoolId });
-process.exit(0);
+/** Makes a school's copies of a test for many classes, as its workflow does, for the browser suites. */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The suite's own helper wrote it.
+const owed = JSON.parse(await text(process.stdin)) as { rowId: string; schoolId: string };
+await matchRound({ ...owed, now: new Date() });
+await closeDatabase();

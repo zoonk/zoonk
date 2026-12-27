@@ -1,5 +1,5 @@
 import "server-only";
-import { type TestRound, eq, foundRow, sql, tables } from "@zoonk/db";
+import { type TestRound, asc, eq, foundRow, sql, tables } from "@zoonk/db";
 import { type JsonValue } from "@zoonk/utils/json";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
@@ -23,7 +23,7 @@ export async function readRoundTests(
   roundId: string,
 ): Promise<ReadRoundTest[]> {
   const rows = await db.query.roundTests.findMany({
-    orderBy: { createdAt: "asc", id: "asc" },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { roundId },
   });
 

@@ -102,6 +102,7 @@ describe("what a town's test shows, and to whom", () => {
       mayShare: false,
       score: { of: 3 },
     });
+
     await expect(changeSchool(shareTest, { assignmentId })).resolves.toMatchObject({
       reason: "notOver",
     });
@@ -145,6 +146,7 @@ describe("what a town's test shows, and to whom", () => {
 
     await expect(listPoints()).resolves.toContainEqual({ outOf: 3, points: expect.any(Number) });
     await expect(listLearned()).resolves.toMatchObject([{ key: "math", met: 1 }]);
+
     await expect(look()).resolves.toMatchObject({
       hasSheet: true,
       mayShare: true,
@@ -291,7 +293,7 @@ describe("what a town's test shows, and to whom", () => {
 
     const [test] = await town.testsOf(town.townId, nextId);
     const seen = await ready(askSchool(seeRoundTest, { roundTestId: test?.id ?? "" }));
-    const { questions } = before?.content as { questions: { id: string }[] };
+    const { questions } = (before?.content ?? { questions: [] }) as { questions: { id: string }[] };
 
     expect(seen.questions.map(({ id }) => id)).toStrictEqual(questions.map(({ id }) => id));
     expect(seen.questions.every(({ isAgain }) => isAgain)).toBe(true);

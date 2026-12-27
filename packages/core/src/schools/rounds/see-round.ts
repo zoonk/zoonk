@@ -19,6 +19,12 @@ import { type ReadRoundTest } from "./round-rules";
 
 const namedSchema = z.object({ key: z.string(), name: localizedSchema });
 
+const gradeSubjectSchema = z.object({
+  /** The official list it follows, whose items say what to ask. */
+  curriculum: z.string().nullable(),
+  key: z.string(),
+});
+
 const daysSchema = {
   firstDay: z.iso.date().nullable(),
   isGiven: z.boolean(),
@@ -39,13 +45,7 @@ const roundSchema = z.object({
     namedSchema.extend({
       /** Null where its place doesn't say, and then no question is sure to suit it. */
       age: z.int().nullable(),
-      subjects: z.array(
-        z.object({
-          /** The official list it follows, whose items say what to ask. */
-          curriculum: z.string().nullable(),
-          key: z.string(),
-        }),
-      ),
+      subjects: z.array(gradeSubjectSchema),
     }),
   ),
   id: z.string(),

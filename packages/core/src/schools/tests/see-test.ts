@@ -3,7 +3,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
@@ -11,21 +10,21 @@ import { listCameAfter } from "../marks/settle-test";
 import { fitsCard } from "../room/room-set";
 import { findSchoolPlace } from "../schools/school-place";
 import { listAskedItems } from "../work/class-place";
-import { WAITING_ANSWERS, WORK_STATES, findWorkState, toSchoolDay } from "../work/given-rows";
+import { WAITING_ANSWERS, WORK_STATES, findWorkState } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { isForCards } from "./for-cards";
-import { type ReadTest, readTest } from "./hold-test";
-import { keepsResults } from "./keeps-results";
+import { readTest } from "./hold-test";
 import { listAway } from "./list-away";
 import { mayReadResults } from "./may-read-results";
+import { roundDaysSchema, showRound, toDays } from "./show-days";
 import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
 import { findTestDays } from "./test-days";
-import { TEST_WAYS, type TestRules, isKeptByOffice, madeFromExamSchema } from "./test-rules";
+import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
 
 const choiceTallySchema = z.object({
@@ -107,16 +106,7 @@ const testSchema = z.object({
    * Set for a class's copy of a test many classes take: what it asks is its office's, and its teacher picks how and
    * on which of these days.
    */
-  round: z
-    .object({
-      firstDay: z.iso.date(),
-      /** It's still this school's own or its town's, so a wrong key is theirs to put right. */
-      isKept: z.boolean(),
-      lastDay: z.iso.date(),
-      /** The questions this class already told them about. */
-      toldIds: z.array(z.string()),
-    })
-    .nullable(),
+  round: roundDaysSchema.nullable(),
   schoolId: z.string(),
   /** When students and then families see what they got. Null until its teacher shares it. */
   shown: shownSchema.nullable(),
@@ -150,42 +140,6 @@ const testSchema = z.object({
 });
 
 export type SeenTest = z.output<typeof testSchema>;
-
-/** When it opens and closes, as its page says it. */
-function toDays({
-  mayRead,
-  now,
-  school: { timeZone },
-  test: { isGiven, row, rules },
-}: {
-  /** Whoever is asking teaches this class, or every class has sat it. */
-  mayRead: boolean;
-  now: Date;
-  school: Pick<SchoolFacts, "timeZone">;
-  test: ReadTest;
-}) {
-  const { dueAt, opensAt } = row;
-
-  return {
-    day: opensAt && toSchoolDay(opensAt, timeZone),
-    isOpen: isGiven && rules.way === "screens" && !(dueAt && dueAt <= now),
-    keepsResults: !mayRead || keepsResults(row, now),
-    lastDay: rules.isOverDays && dueAt ? toSchoolDay(dueAt, timeZone) : null,
-  };
-}
-
-function showRound({ rules, school }: { rules: TestRules; school: SchoolFacts }) {
-  const { round, window } = rules;
-
-  return (
-    round &&
-    window && {
-      ...window,
-      isKept: isKeptByOffice({ rules, school }),
-      toldIds: round.saysWrong.map(({ questionId }) => questionId),
-    }
-  );
-}
 
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({

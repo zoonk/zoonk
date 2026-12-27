@@ -20,12 +20,13 @@ type Step = { icon?: React.ReactNode; name: string } & (
   | { href: string }
 );
 
+/** Whoever may not read a score yet still sees who finished. */
+function isIn({ score, state }: TestPage["students"][number]): boolean {
+  return score !== null || state === "done" || state === "toCheck";
+}
+
 /** Until half the class's tests are in, reading them is what's next. After that it's for whoever comes late. */
 export function isPileUnread({ students }: Pick<TestPage, "students">): boolean {
-  // Whoever may not read a score yet still sees who finished.
-  const isIn = ({ score, state }: TestPage["students"][number]) =>
-    score !== null || state === "done" || state === "toCheck";
-
   return students.filter((student) => isIn(student)).length < students.length / 2;
 }
 

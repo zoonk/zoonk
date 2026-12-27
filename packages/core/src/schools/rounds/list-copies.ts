@@ -4,6 +4,8 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { readTestRules } from "../tests/test-rules";
 
+const wrongKeySchema = z.object({ questionId: z.string(), right: z.int().nullable() });
+
 const copiesSchema = z.object({
   copies: z.array(
     z.object({
@@ -15,7 +17,7 @@ const copiesSchema = z.object({
       isIn: z.boolean(),
       roundTestId: z.string(),
       /** The questions its teacher says have a wrong key, with the choice they say is right. */
-      saysWrong: z.array(z.object({ questionId: z.string(), right: z.int().nullable() })),
+      saysWrong: z.array(wrongKeySchema),
       schoolId: z.string(),
     }),
   ),

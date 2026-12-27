@@ -47,8 +47,7 @@ test("a school gives one test to every class, and each teacher picks how without
 
   await expect(page.getByText("0 of 1 class", { exact: true })).toBeVisible();
 
-  const roundId = page.url().split("/").at(-1);
-  await runInCore("follow-round.ts", { roundId, schoolId });
+  await runInCore("follow-round.ts", { rowId: page.url().split("/").at(-1), schoolId });
 
   const phone = await browser.newContext({ baseURL });
   const { id: userId } = await signInNewPerson({ baseURL, context: phone, name: "Theo Park" });

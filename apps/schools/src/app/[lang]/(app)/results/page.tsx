@@ -2,6 +2,7 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ExportResults, ExportTown } from "@/components/results/export-results";
 import { readMeasure, readSource, readTerm } from "@/components/results/results-path";
+import { getResultsTitle } from "@/components/results/results-title";
 import { ResultsView } from "@/components/results/results-view";
 import { TownView } from "@/components/results/town-view";
 import { NewRound } from "@/components/rounds/new-round";
@@ -16,7 +17,6 @@ import { getRunningRounds } from "@zoonk/core/schools/rounds/get-round";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -25,14 +25,7 @@ type Props = PageProps<"/[lang]/results">;
 
 const SKELETON_ROWS = 5;
 
-async function getTitle() {
-  const t = await getExtracted();
-  return t({ description: "How the whole school is doing.", message: "Results" });
-}
-
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: await getTitle() };
-}
+export { getResultsMetadata as generateMetadata } from "@/components/results/results-title";
 
 /** The tests many classes are taking now, for whoever gives them. */
 async function Running({ schoolId }: { schoolId: string }) {
@@ -181,7 +174,7 @@ export default async function ResultsPage({ searchParams }: Props) {
           </Suspense>
         </div>
       }
-      title={await getTitle()}
+      title={await getResultsTitle()}
     >
       <Suspense fallback={<ResultsSkeleton />}>
         <School searchParams={searchParams} />

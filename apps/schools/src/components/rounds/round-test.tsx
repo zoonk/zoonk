@@ -35,8 +35,9 @@ import { useRoundReasons } from "./use-round-reasons";
 type Question = SeenRoundTest["questions"][number];
 
 const HALF_HOUR = 30;
+const MOST_HALVES = 4;
 /** Half an hour at a time, up to two hours. */
-const MINUTES = [1, 2, 3, 4].map((halves) => halves * HALF_HOUR);
+const MINUTES = Array.from({ length: MOST_HALVES }, (_, index) => (index + 1) * HALF_HOUR);
 
 /** How long a class has for it, the same for all of them. */
 function TimeLimit({

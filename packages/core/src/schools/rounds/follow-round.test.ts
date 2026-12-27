@@ -53,6 +53,11 @@ async function sit(school: TownSchool, student: typeof ANA, assignmentId: string
   await ready(changeSchool(handInTest, { workId }));
 }
 
+async function lastDays(one: TownSchool) {
+  const copies = await one.copies();
+  return copies.map(({ rules }) => readTestRules(rules).window?.lastDay);
+}
+
 describe("a test many classes take", () => {
   let town: Town;
   let school: TownSchool;
@@ -162,7 +167,7 @@ describe("a test many classes take", () => {
 
     expect(mine.work.map(({ id }) => id)).toStrictEqual([idOf("7")]);
 
-    expect(await askSchool(seeTestToTake, { assignmentId: idOf("6") })).toMatchObject({
+    await expect(askSchool(seeTestToTake, { assignmentId: idOf("6") })).resolves.toMatchObject({
       status: "notFound",
     });
   });
@@ -174,7 +179,7 @@ describe("a test many classes take", () => {
     await sit(school, ANA, sat);
 
     const [test] = await town.testsOf(town.townId, roundId);
-    const { questions } = test?.content as { questions: { id: string }[] };
+    const { questions } = (test?.content ?? { questions: [] }) as { questions: { id: string }[] };
     const [{ id: questionId } = { id: "" }] = questions;
 
     // One more school, whose copies are made from what the office said before.
@@ -238,9 +243,6 @@ describe("a test many classes take", () => {
     await ready(changeSchool(moveRound, { lastDay: "2026-09-25", roundId }));
     await town.follow();
 
-    const lastDays = async (one: TownSchool) =>
-      (await one.copies()).map(({ rules }) => readTestRules(rules).window?.lastDay);
-
     await expect(lastDays(school)).resolves.toStrictEqual([LAST_DAY, LAST_DAY]);
     await expect(lastDays(joined)).resolves.toStrictEqual(["2026-09-25"]);
 
@@ -282,7 +284,7 @@ describe("a test many classes take", () => {
 
     expect((await ready(askSchool(listMyWork, {}))).work).toStrictEqual([]);
 
-    expect(await changeSchool(startTest, { assignmentId: other })).toMatchObject({
+    await expect(changeSchool(startTest, { assignmentId: other })).resolves.toMatchObject({
       reason: "notForYou",
     });
 

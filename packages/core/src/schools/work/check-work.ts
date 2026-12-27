@@ -10,9 +10,8 @@ import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
 import { endTry } from "../tests/end-try";
 import { keepsResults } from "../tests/keeps-results";
-import { mayReadResults } from "../tests/may-read-results";
+import { mayReadWork } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
-import { readTestRules } from "../tests/test-rules";
 import { findPointsProblem } from "../writing/points-problem";
 import { MOST_POINTS, stepsSchema } from "../writing/rubric-point";
 import { decidedPointSchema } from "../writing/writing-points";
@@ -28,7 +27,6 @@ import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decis
 import { getWorkFileKind } from "./work-file-names";
 
 const MAX_WORDS = 2000;
-
 const wordsSchema = z.string().trim().max(MAX_WORDS);
 
 const toCheckSchema = z.object({
@@ -81,13 +79,8 @@ export const seeToCheck = defineSchoolRead({
     );
 
     const { timeZone } = school;
-
-    const mayRead =
-      assignment.kind !== "test" ||
-      mayReadResults({ now, rules: readTestRules(assignment.rules), teaches, timeZone });
-
+    const mayRead = mayReadWork({ assignment, now, teaches, timeZone });
     const task = await readHandInTask(db, assignmentId);
-
     const isHandIn = task !== null;
 
     const all = await db.query.works.findMany({
@@ -217,10 +210,8 @@ export const checkAnswer = defineSchoolChange({
 
     // Until a test is over, what they wrote can still become something else.
     if (assignment.kind === "test") {
-      const rules = readTestRules(assignment.rules);
-
       if (
-        !mayReadResults({ now, rules, teaches, timeZone: school.timeZone }) ||
+        !mayReadWork({ assignment, now, teaches, timeZone: school.timeZone }) ||
         keepsResults(assignment, now) ||
         !isTryOver({ closesAt: assignment.dueAt, now, work })
       ) {
@@ -230,8 +221,7 @@ export const checkAnswer = defineSchoolChange({
       await endTry({ db, finishedAt: work.endsAt ?? now, workId });
     }
 
-    const { questionKey } = answer;
-    const worth = getPoints({ content: assignment.content, questionKey });
+    const worth = getPoints({ content: assignment.content, questionKey: answer.questionKey });
     const isUndone = verdict === "waiting";
     const points = { right: worth, waiting: null, wrong: worth && 0 }[verdict];
 
