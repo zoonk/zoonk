@@ -79,12 +79,7 @@ function TownAsk({
         <h2 className="text-2xl font-semibold tracking-tight text-balance">
           {t("Waiting for {town} to let you in", { town: townName })}
         </h2>
-        <Button
-          disabled={pending}
-          onClick={() => answer(false)}
-          type="button"
-          variant="outline"
-        >
+        <Button disabled={pending} onClick={() => answer(false)} type="button" variant="outline">
           {t({
             description:
               "[button] A school that said yes to a town changes its answer to no before the town let it in.",
