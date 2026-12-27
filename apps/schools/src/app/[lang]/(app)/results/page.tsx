@@ -1,13 +1,14 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ExportResults } from "@/components/results/export-results";
-import { readMeasure, readTerm } from "@/components/results/results-path";
+import { ExportResults, ExportTown } from "@/components/results/export-results";
+import { readMeasure, readSource, readTerm } from "@/components/results/results-path";
 import { ResultsView } from "@/components/results/results-view";
+import { TownView } from "@/components/results/town-view";
 import { TrainingHours } from "@/components/training/training-hours";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
-import { getResults } from "@zoonk/core/schools/results/get-results";
+import { getResults, getTownResults } from "@zoonk/core/schools/results/get-results";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -48,7 +49,16 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   const { id: schoolId, kind } = current.school;
 
   if (kind === "network") {
-    return <TrainingHours schoolId={schoolId} />;
+    const town = readyOrMissing(await getTownResults({ schoolId, source: readSource(search) }));
+
+    return (
+      <div className="flex flex-col gap-12">
+        <TownView results={town} schoolId={schoolId} />
+        <Suspense fallback={null}>
+          <TrainingHours schoolId={schoolId} />
+        </Suspense>
+      </div>
+    );
   }
 
   const language = await getAppLocale();
@@ -79,15 +89,23 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   );
 }
 
-/** The same picture as a table, for whoever may take records out. */
+/** The same picture as a table, for whoever may take the numbers out. */
 async function Export({ searchParams }: Pick<Props, "searchParams">) {
   const [search, current] = await Promise.all([searchParams, getCurrentSchool()]);
 
-  if (!current?.areas.results || current.areas.exports !== "change") {
+  if (current?.areas.results !== "change") {
     return null;
   }
 
-  const schoolId = current.school.id;
+  const { id: schoolId, kind } = current.school;
+
+  if (kind === "network") {
+    const town = await getTownResults({ schoolId, source: readSource(search) });
+
+    return town.status === "ready" && town.data.cells.length > 0 ? (
+      <ExportTown schoolId={schoolId} source={town.data.source} />
+    ) : null;
+  }
 
   const answer = await getResults({
     measure: readMeasure(search),

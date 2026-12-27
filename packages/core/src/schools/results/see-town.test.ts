@@ -13,9 +13,9 @@ import { writeSchool } from "../seed/write-school";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { toJson } from "../work/to-json";
 import { takeTownResults } from "./export-town";
-import { EVERY_DAY } from "./read-town";
 import { seeTownResults } from "./see-town";
 import { seeTownSquare } from "./see-town-square";
+import { EVERY_DAY } from "./town-source";
 
 const NOW = new Date("2026-10-14T15:00:00Z");
 const THIS_MONTH = new Date("2026-10-01");

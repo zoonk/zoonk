@@ -2,13 +2,16 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
-import { EVERY_DAY, askedTownSchema, readTown } from "./read-town";
+import { askedTownSchema, readTown } from "./read-town";
 import { nameTown, partSchema, toPart } from "./town-parts";
+import { EVERY_DAY } from "./town-source";
 
 const nameSchema = z.object({ key: z.string(), name: localizedSchema });
 
 const townSchema = z.object({
-  cells: z.array(partSchema.extend({ gradeKey: z.string(), subjectKey: z.string() })),
+  cells: z.array(
+    partSchema.pick({ share: true }).extend({ gradeKey: z.string(), subjectKey: z.string() }),
+  ),
   grades: z.array(nameSchema.extend({ short: z.string() })),
   languages: z.array(z.string()),
   /** The tests it gave whose last day is over, the newest first. */

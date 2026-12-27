@@ -4,8 +4,9 @@ import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
-import { EVERY_DAY, askedTownSchema, readTown } from "./read-town";
+import { askedTownSchema, readTown } from "./read-town";
 import { isWhole, nameTown, partSchema, toPart, toParts } from "./town-parts";
+import { EVERY_DAY } from "./town-source";
 
 const MOST_SKILLS = 40;
 

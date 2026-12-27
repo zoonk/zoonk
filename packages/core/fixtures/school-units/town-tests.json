@@ -1,0 +1,191 @@
+[
+  {
+    "question": "Qual fração fica exatamente no meio entre 0 e 1?",
+    "right": "1/2",
+    "skill": "Frações na reta numérica",
+    "subject": "math",
+    "wrong": ["1/4", "2/3"]
+  },
+  {
+    "question": "Na reta, onde fica 3/4?",
+    "right": "Entre 1/2 e 1",
+    "skill": "Frações na reta numérica",
+    "subject": "math",
+    "wrong": ["Entre 0 e 1/2", "Depois de 1"]
+  },
+  {
+    "question": "Qual destas frações é maior que 1?",
+    "right": "5/4",
+    "skill": "Frações na reta numérica",
+    "subject": "math",
+    "wrong": ["4/5", "3/8"]
+  },
+  {
+    "question": "Quanto é 25% de 80?",
+    "right": "20",
+    "skill": "Porcentagens",
+    "subject": "math",
+    "wrong": ["25", "40"]
+  },
+  {
+    "question": "Uma camisa de R$ 60 está com 10% de desconto. Quanto ela custa?",
+    "right": "R$ 54",
+    "skill": "Porcentagens",
+    "subject": "math",
+    "wrong": ["R$ 50", "R$ 59"]
+  },
+  {
+    "question": "Numa turma de 30 alunos, 15 vão de ônibus. Que porcentagem é essa?",
+    "right": "50%",
+    "skill": "Porcentagens",
+    "subject": "math",
+    "wrong": ["15%", "30%"]
+  },
+  {
+    "question": "Qual é a área de um retângulo de 6 cm por 4 cm?",
+    "right": "24 cm²",
+    "skill": "Área de figuras",
+    "subject": "math",
+    "wrong": ["10 cm²", "20 cm²"]
+  },
+  {
+    "question": "Um quadrado tem 9 cm² de área. Quanto mede cada lado?",
+    "right": "3 cm",
+    "skill": "Área de figuras",
+    "subject": "math",
+    "wrong": ["4,5 cm", "9 cm"]
+  },
+  {
+    "question": "Qual figura tem a maior área?",
+    "right": "Um quadrado de lado 5 cm",
+    "skill": "Área de figuras",
+    "subject": "math",
+    "wrong": ["Um retângulo de 8 cm por 3 cm", "Um retângulo de 11 cm por 2 cm"]
+  },
+  {
+    "question": "“A biblioteca fecha mais cedo na sexta, então devolva o livro até quinta.” Qual é o assunto do aviso?",
+    "right": "O prazo para devolver livros",
+    "skill": "Ideia principal de um texto",
+    "subject": "portuguese",
+    "wrong": ["Os livros mais lidos", "A reforma da biblioteca"]
+  },
+  {
+    "question": "“Choveu a noite toda, e o jogo de domingo foi para o ginásio.” O que o texto conta?",
+    "right": "Por que o jogo mudou de lugar",
+    "skill": "Ideia principal de um texto",
+    "subject": "portuguese",
+    "wrong": ["Quem ganhou o jogo", "Como é o ginásio"]
+  },
+  {
+    "question": "“As abelhas levam o pólen de uma flor a outra, e assim nascem os frutos.” Qual título combina com o texto?",
+    "right": "Como as abelhas ajudam as plantas",
+    "skill": "Ideia principal de um texto",
+    "subject": "portuguese",
+    "wrong": ["Cuidado com as picadas", "As cores das flores"]
+  },
+  {
+    "question": "Qual frase está pontuada corretamente?",
+    "right": "Ana, você viu meu caderno?",
+    "skill": "Pontuação",
+    "subject": "portuguese",
+    "wrong": ["Ana você, viu meu caderno?", "Ana você viu, meu caderno."]
+  },
+  {
+    "question": "Que sinal termina a frase “Que susto eu levei”?",
+    "right": "Ponto de exclamação",
+    "skill": "Pontuação",
+    "subject": "portuguese",
+    "wrong": ["Vírgula", "Dois-pontos"]
+  },
+  {
+    "question": "Onde vai a vírgula em “Comprei arroz feijão e tomate”?",
+    "right": "Depois de “arroz”",
+    "skill": "Pontuação",
+    "subject": "portuguese",
+    "wrong": ["Depois de “Comprei”", "Depois de “feijão”"]
+  },
+  {
+    "question": "Qual palavra é da família de “pedra”?",
+    "right": "pedreira",
+    "skill": "Famílias de palavras",
+    "subject": "portuguese",
+    "wrong": ["pedal", "pedido"]
+  },
+  {
+    "question": "“Florista” e “floricultura” vêm de qual palavra?",
+    "right": "flor",
+    "skill": "Famílias de palavras",
+    "subject": "portuguese",
+    "wrong": ["floresta", "folha"]
+  },
+  {
+    "question": "Qual palavra não é da família de “mar”?",
+    "right": "martelo",
+    "skill": "Famílias de palavras",
+    "subject": "portuguese",
+    "wrong": ["marinheiro", "maré"]
+  },
+  {
+    "question": "O que acontece com a água da poça num dia de sol?",
+    "right": "Ela evapora",
+    "skill": "Ciclo da água",
+    "subject": "science",
+    "wrong": ["Ela congela", "Ela desaparece para sempre"]
+  },
+  {
+    "question": "Do que são feitas as nuvens?",
+    "right": "De gotinhas de água",
+    "skill": "Ciclo da água",
+    "subject": "science",
+    "wrong": ["De fumaça", "De algodão"]
+  },
+  {
+    "question": "Por que o copo gelado fica molhado por fora?",
+    "right": "O vapor do ar vira água no vidro frio",
+    "skill": "Ciclo da água",
+    "subject": "science",
+    "wrong": ["A água atravessa o vidro", "O gelo derrete para fora"]
+  },
+  {
+    "question": "O capim, o gafanhoto e o sapo formam uma cadeia. Quem é o produtor?",
+    "right": "O capim",
+    "skill": "Cadeias alimentares",
+    "subject": "science",
+    "wrong": ["O gafanhoto", "O sapo"]
+  },
+  {
+    "question": "Se sumirem os sapos, o que deve acontecer primeiro com os gafanhotos?",
+    "right": "Vão aumentar",
+    "skill": "Cadeias alimentares",
+    "subject": "science",
+    "wrong": ["Vão sumir também", "Nada vai mudar"]
+  },
+  {
+    "question": "De onde as plantas tiram a energia para crescer?",
+    "right": "Da luz do sol",
+    "skill": "Cadeias alimentares",
+    "subject": "science",
+    "wrong": ["Dos insetos", "Do vento"]
+  },
+  {
+    "question": "Qual destes é um gás à temperatura ambiente?",
+    "right": "O oxigênio",
+    "skill": "Estados da matéria",
+    "subject": "science",
+    "wrong": ["O óleo de cozinha", "O sal"]
+  },
+  {
+    "question": "Como se chama a passagem do gelo para água líquida?",
+    "right": "Fusão",
+    "skill": "Estados da matéria",
+    "subject": "science",
+    "wrong": ["Condensação", "Evaporação"]
+  },
+  {
+    "question": "O que muda quando a água vira gelo?",
+    "right": "O estado, e ela continua sendo água",
+    "skill": "Estados da matéria",
+    "subject": "science",
+    "wrong": ["Ela vira outra substância", "Ela perde peso"]
+  }
+]

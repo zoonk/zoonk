@@ -99,13 +99,13 @@ export const exportTownResults = defineSchoolChange({
   target: ({ schoolId }) => ({ ownAt: schoolId }),
 });
 
+export const takenTownSchema = takenSchema.extend({ language: z.string().min(2) });
+
 /** A town's results as a table, once it's written down that this person took them. */
 export async function takeTownResults({
   language,
   ...asked
-}: z.output<typeof takenSchema> & { language: string }): Promise<
-  SchoolAnswer<{ rows: string[][] }>
-> {
+}: z.output<typeof takenTownSchema>): Promise<SchoolAnswer<{ rows: string[][] }>> {
   const written = await changeSchool(exportTownResults, asked);
 
   if (written.status !== "ready") {

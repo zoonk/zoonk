@@ -7,9 +7,7 @@ import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
 import { type TownSquare, readEveryDay, readRound } from "./read-town-counts";
 import { listRoundTests, listRoundsOver } from "./town-rounds";
-
-/** What students are asked every day, beside the tests the town gave. */
-export const EVERY_DAY = "days";
+import { EVERY_DAY } from "./town-source";
 
 const MONTHS = 3;
 
