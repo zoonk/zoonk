@@ -54,17 +54,25 @@ const p1OnlyThenShared = [
 ];
 
 describe("a scaled score whose notice gives one test points and the others only questions", () => {
-  it("never adds an essay's 1,000 points to papers of 45 questions", () => {
+  it.each([
+    { grouped: false, name: "papers named like their subjects" },
+    { grouped: true, name: "subjects grouped under a paper" },
+  ])("never adds an essay's 1,000 points to 45 questions: $name", ({ grouped }) => {
+    const paper = grouped ? { group: "Paper 1" } : {};
+
     const structure = exam({
       method: "itemResponseTheory",
-      parts: [part("Languages", 45), part("Mathematics", 45), part("Essay", null, 1000)],
+      parts: [
+        ...(grouped ? [part("Paper 1", 90)] : [part("Languages", 45), part("Mathematics", 45)]),
+        part("Essay", null, 1000),
+      ],
       sections: [
         { day: 1, kind: "objective", minutes: 330, name: "Day 1", questions: 90 },
         { day: 1, kind: "written", minutes: null, name: "Essay", questions: null },
       ] as never,
       subjects: [
-        subject("Languages", { questions: 45 }),
-        subject("Mathematics", { questions: 45 }),
+        subject("Languages", { questions: 45, ...paper }),
+        subject("Mathematics", { questions: 45, ...paper }),
         subject("Essay"),
       ],
     });

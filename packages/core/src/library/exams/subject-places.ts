@@ -32,11 +32,13 @@ export type SubjectPlace = {
 };
 
 function hasQuestionWorth({ part, structure, subject }: SubjectPart): boolean {
-  const marking = structure.mock?.scoring.marking ?? [];
+  const { marking = [], parts } = structure.mock?.scoring ?? {};
+  const statesMax = parts?.some((entry) => entry.name === part && entry.maxPoints !== null);
 
   return (
     pickPartRows({ marking, names: [subject.name, part] }).length > 0 ||
-    (part !== null && getPartPointsPerQuestion({ name: part, structure }) !== null)
+    // Without a stated maximum, a part's points per question are only the default of one.
+    Boolean(statesMax && part && getPartPointsPerQuestion({ name: part, structure }) !== null)
   );
 }
 
