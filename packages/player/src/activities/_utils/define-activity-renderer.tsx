@@ -71,8 +71,8 @@ function isTemplate<TId extends ActivityTemplateId>(
  * screen is worked, or what comes first. A chip that only names the task repeats the title, which
  * says what to do, so most activities have none.
  *
- * `answersOnCanvas` is for a canvas whose own control is the whole numeric answer and shows it (a
- * guess on a scale): the step then draws no number field and its feedback repeats no numbers.
+ * `answersOnCanvas` is for a canvas whose own control is the whole answer (a text, a drawing): the
+ * step then draws no field under it and its feedback repeats no numbers.
  *
  * `explain` is what a check has to say in words beyond the bar's one reason (each step's why, a
  * worked solution, what was mixed up), for Explain's panel `when` there is any. A canvas draws its

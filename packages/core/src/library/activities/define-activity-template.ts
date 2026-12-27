@@ -3,7 +3,7 @@ import { type DataObservation } from "@zoonk/ai/tasks/data-tables/confirmed-data
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-schemas";
-import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
+import { type ActivityAnswer } from "./activity-answer-schema";
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
 import { type ActivityReadings } from "./activity-readings";
 import {
@@ -65,8 +65,6 @@ type NumericReading = {
 /** `readings`: what the result draws that the answer doesn't already hold. */
 type AnswerState<T> = { answerText?: string; complete: boolean; readings?: T; valid: boolean };
 
-type Exploration<T> = AnswerState<T> & { readings: T };
-
 type PracticeCues<TFields> = { fields: TFields; lines: string[]; locale: string; prompt: string };
 
 type ActivityTemplateHooks<TFields, T> = {
@@ -86,7 +84,6 @@ type ActivityTemplateHooks<TFields, T> = {
   retry?: (fields: TFields, answer: ActivityAnswer) => ActivityAnswer | null;
   verifyCheck?: (content: CheckContent<TFields>) => ActivityIssue[];
   readAnswer?: (fields: TFields, answer: ActivityAnswer) => AnswerState<T> | null | undefined;
-  read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration<T> | null;
   expected?: (fields: TFields, submitted?: ActivityAnswer) => ActivityExpectedAnswer | null;
   formulas?: (fields: TFields) => ActivityFormula[];
   value?: (fields: TFields, target: ActivityCheckTarget) => number | null;
@@ -123,7 +120,6 @@ type ActivityTemplateDefinition<
   writtenBy?: "code";
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
-  choicesNeedValues?: FieldsRule<z.output<TFields>>;
   description: string;
   /** Without it, the data a template shows can only be an example (`{ isExample: true }`). */
   drawsData?: DataDrawing<z.output<TFields>>;
@@ -188,13 +184,11 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     retry,
     readAnswer,
     verifyCheck,
-    choicesNeedValues = false,
     drawsData,
     expected,
     fields,
     formulas,
     needsData,
-    read,
     value,
     verify,
     writtenFields = fields,
@@ -215,8 +209,6 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = parseFields(input);
       return parsed === null || !checksFor ? meta.checks : checksFor(parsed);
     },
-    choicesNeedValues: (input: unknown): boolean =>
-      applyRule(choicesNeedValues, parseFields(input)),
     computeExpected: (
       input: unknown,
       submitted?: ActivityAnswer,
@@ -281,33 +273,16 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed === null || !formulas ? [] : formulas(parsed);
     },
     mayShowData: needsData !== false,
-    read: (
-      input: unknown,
-      inputs: Readonly<Record<string, number>>,
-    ): Exploration<ReadingsFor<TId>> | null => {
-      const parsed = parseFields(input);
-      return parsed && read ? read(parsed, inputs) : null;
-    },
     readAnswer: (
       input: unknown,
       answer: ActivityAnswer,
     ): AnswerState<ReadingsFor<TId>> | null | undefined => {
-      if (!read && !readAnswer) {
+      if (!readAnswer) {
         return;
       }
 
       const parsed = parseFields(input);
-
-      if (!parsed) {
-        return null;
-      }
-
-      if (readAnswer) {
-        return readAnswer(parsed, answer);
-      }
-
-      const inputs = submittedControls(answer);
-      return read && inputs ? read(parsed, inputs) : null;
+      return parsed ? readAnswer(parsed, answer) : null;
     },
     retry: (input: unknown, answer: ActivityAnswer) => {
       const parsed = retry && parseFields(input);

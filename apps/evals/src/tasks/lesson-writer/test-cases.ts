@@ -13,7 +13,7 @@ import {
 import choosing from "../lesson-quality-check/choosing.json";
 import writing from "../lesson-quality-check/writing.json";
 import practiceReview from "../practice-review.json";
-import { PRACTICE_PLANS } from "../practice-walks";
+import { PRACTICE_WALKS } from "../practice-walks";
 import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
@@ -234,7 +234,7 @@ ${SHARED_EXPECTATIONS}`,
     id,
     userInput: toInput({ chapterTitle, courseTitle, language: "pt", level: "beginner", spec }),
   })),
-  ...PRACTICE_PLANS.map(({ expectations, id, input, spec, templates }) => ({
+  ...PRACTICE_WALKS.map(({ expectations, id, input, spec, templates }) => ({
     expectations: `${expectations} ${templates.length > 0 ? "Preserve the hands-on task." : "Decline the unsuitable tool with a check and a specific practiceGap naming the action and limitation."}\n${SHARED_EXPECTATIONS}`,
     id,
     userInput: toInput({ ...input, spec }),

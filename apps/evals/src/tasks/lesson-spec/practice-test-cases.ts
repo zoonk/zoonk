@@ -1,7 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
-import { PRACTICE_PLANS } from "../practice-walks";
+import { PRACTICE_WALKS } from "../practice-walks";
 import { WRITING_PRACTICES } from "../writing-practices";
 import hands from "./hands.json";
 import boundaries from "./practice-boundaries.json";
@@ -191,7 +191,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
       skills: spec.skills.map(({ name }) => name),
     }),
   ),
-  ...PRACTICE_PLANS.map(
+  ...PRACTICE_WALKS.map(
     ({ expectations, id, input, templates, plannerTemplates = templates }): PracticeCase => ({
       expectations: `${expectations} ${plannerTemplates.length > 0 ? "Keep a real practice using the available tool." : "Keep a check and record the skill, intended action, nearest tool and its limitation."} Reject any practice solvable by surface cues alone.`,
       expected: { practiceTemplates: plannerTemplates },

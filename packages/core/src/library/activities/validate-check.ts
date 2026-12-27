@@ -64,9 +64,7 @@ function choiceIssues(
   const valued = check.options.filter((option) => option.value !== undefined);
 
   if (valued.length === 0) {
-    return template.choicesNeedValues(content.fields)
-      ? [issue("answerMismatch", "check.options", "Every option needs the value it stands for")]
-      : [];
+    return [];
   }
 
   const computed = template.computeValue(content.fields, checkTarget(check));

@@ -65,7 +65,7 @@ function showExercise({
   };
 }
 
-export function lessonSeed(userId: string, lessonId: string, finishedAt: Date | null) {
+function lessonSeed(userId: string, lessonId: string, finishedAt: Date | null) {
   return `lesson:${userId}:${lessonId}:${finishedAt?.getTime() ?? "first"}`;
 }
 

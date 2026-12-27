@@ -26,10 +26,3 @@ type Walk = {
 };
 
 export const PRACTICE_WALKS = fixtures as Walk[];
-
-type PracticePlan = Pick<
-  Walk,
-  "expectations" | "id" | "input" | "spec" | "templates" | "plannerTemplates"
->;
-
-export const PRACTICE_PLANS: PracticePlan[] = PRACTICE_WALKS;

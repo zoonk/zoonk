@@ -531,7 +531,6 @@
     "./library/activities/base-maps/load-base-map": "./src/library/activities/base-maps/load-base-map.ts",
     "./library/activities/control-grid": "./src/library/activities/control-grid.ts",
     "./library/activities/explore-activity-schema": "./src/library/activities/explore-activity-schema.ts",
-    "./library/activities/expression/evaluate-expression": "./src/library/activities/expression/evaluate-expression.ts",
     "./library/activities/expression/sample-formula": "./src/library/activities/expression/sample-formula.ts",
     "./library/activities/hints/activity-hint-contract": "./src/library/activities/hints/activity-hint-contract.ts",
     "./library/activities/hints/hint-activity-step": "./src/library/activities/hints/hint-activity-step.ts",
