@@ -27,7 +27,7 @@ export function readStudentEmails(
  * in as their child, or a child as their parent. Whatever writes an email, a contact, a guardian or a joined record
  * keeps it so: it's refused where somebody can choose, and where nobody can, the student's goes.
  */
-export async function listFamilyAddresses(
+async function listFamilyAddresses(
   db: SchoolsDb,
   { addresses, childIds }: { addresses: readonly string[]; childIds: readonly string[] },
 ): Promise<Set<string>> {

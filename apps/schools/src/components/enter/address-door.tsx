@@ -12,7 +12,7 @@ import { StepBack } from "../setup/step-back";
 import { StepPage } from "../setup/step-page";
 import { TextStep } from "../setup/text-step";
 
-export type AskedAddress = { address: string; attemptId: string };
+type AskedAddress = { address: string; attemptId: string };
 type AskedStatus = "cantReach" | "sent" | "tooMany" | "unreadable";
 
 /**
