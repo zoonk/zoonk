@@ -793,7 +793,7 @@ msgstr "Okul ekle"
 #: src/app/[lang]/(app)/schools/agreement/page.tsx
 msgctxt "HtPQqv"
 msgid "Who answers for your schools’ records?"
-msgstr "Okullarınızın kayıtları için kim imza yetkilisi?"
+msgstr "Okullarınızın kayıtlarından kim sorumlu?"
 
 #: src/app/[lang]/(app)/schools/agreement/page.tsx
 msgctxt "UllLvt"
@@ -809,7 +809,7 @@ msgstr "Her okulu kim yönetiyor?"
 #: src/app/[lang]/(app)/schools/invite/page.tsx
 msgctxt "CgVejw"
 msgid "Every school has somebody."
-msgstr "Her okulun bir yetkilisi vardır."
+msgstr "Her okulun bir yetkilisi var."
 
 #: src/app/[lang]/(app)/settings/ai/page.tsx
 #: src/components/family/ai-choice.tsx
@@ -5818,7 +5818,7 @@ msgstr "İlçeye cevap verildi"
 #: src/components/history/use-leader-history-words.ts
 msgctxt "LVGVbI"
 msgid "Asked by a town"
-msgstr "İlçe tarafından istendi"
+msgstr "İlçe sordu"
 
 #. Somebody who asked to join a school was answered.
 #: src/components/history/use-leader-history-words.ts
@@ -6117,7 +6117,6 @@ msgstr "Burada çalışan birini davet et"
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
-#: src/components/town/let-go-button.tsx
 msgctxt "hk0ctN"
 msgid "{name} is off the list"
 msgstr "{name} listeden çıkarıldı"
@@ -13005,7 +13004,7 @@ msgstr "{name} burada çalıştığını söylüyor"
 #: src/components/town/own-town.tsx
 msgctxt "JA2GtO"
 msgid "Is your school part of {town}?"
-msgstr "Okulunuz {town} ilçesine mi bağlı?"
+msgstr "Okulunuz {town} kurumuna mı bağlı?"
 
 #. Attendance or tests that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.
 #: src/components/today/use-office-lines.ts
@@ -13041,7 +13040,7 @@ msgstr "{count, plural, one {# aile} other {# aile}}"
 #: src/components/town/school-choice.tsx
 msgctxt "qxs4Pr"
 msgid "Waiting for an answer"
-msgstr "Cevap bekliyor"
+msgstr "Cevap bekleniyor"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "qiVSxk"
@@ -13085,18 +13084,18 @@ msgstr "Reddetti"
 #: src/components/town/asked-schools.tsx
 msgctxt "eNlpZL"
 msgid "Asked on {day}"
-msgstr "{day} tarihinde davet edildi"
+msgstr "{day} tarihinde soruldu"
 
 #: src/components/town/invite-leaders.tsx
 #: src/components/town/pick-schools.tsx
 msgctxt "TZBgo6"
 msgid "We’re still checking who answers for your town."
-msgstr "İlçeniz adına kimin cevap vereceğini hâlâ kontrol ediyoruz."
+msgstr "İlçeniz adına kimin yetkili olduğunu hâlâ kontrol ediyoruz."
 
 #: src/components/town/invite-leaders.tsx
 msgctxt "yL937G"
 msgid "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
-msgstr "{count, plural, one {# okulun zaten bir yetkilisi var. Diğerlerini onlar davet ediyor.} other {# okulun zaten yetkilileri var. Diğerlerini onlar davet ediyor.}}"
+msgstr "{count, plural, one {# okulun zaten bir yetkilisi var. Diğer kişileri o davet eder.} other {# okulun zaten yetkilileri var. Diğer kişileri onlar davet eder.}}"
 
 #: src/components/town/invite-leaders.tsx
 msgctxt "EyyiYH"
@@ -13116,12 +13115,12 @@ msgstr "{count, plural, =0 {Davet et} one {# kişiyi davet et} other {# kişiyi 
 #: src/components/town/leader-row.tsx
 msgctxt "0w7UBi"
 msgid "Someone opened this school on their own."
-msgstr "Bu okulu birisi kendi başına açmış."
+msgstr "Bu okulu Zoonk’ta birisi kendisi açmış."
 
 #: src/components/town/leader-row.tsx
-msgctxt "7AKGkG"
-msgid "Ask {school}"
-msgstr "{school} için sor"
+msgctxt "Fvbu2Y"
+msgid "Ask whether {school} is yours"
+msgstr "{school} sizin mi diye sor"
 
 #. [button] A town asks whoever runs a school if it's one of the town's.
 #: src/components/town/leader-row.tsx
@@ -13132,7 +13131,7 @@ msgstr "Onlara sor"
 #: src/components/town/leader-row.tsx
 msgctxt "Ec7hh6"
 msgid "Who runs {school}"
-msgstr "{school}’u kim yönetiyor"
+msgstr "{school}: okulu yöneten kişi"
 
 #: src/components/town/leader-row.tsx
 msgctxt "_oFCzr"
@@ -13142,22 +13141,27 @@ msgstr "Müdürün adı"
 #: src/components/town/leader-row.tsx
 msgctxt "_UhXo1"
 msgid "Email of who runs {school}"
-msgstr "{school}’u yöneten kişinin e-posta adresi"
+msgstr "{school}: okulu yöneten kişinin e-posta adresi"
 
 #: src/components/town/let-go-button.tsx
 msgctxt "yNTdGD"
 msgid "Nobody signed in to it yet. Its invitation stops working."
-msgstr "Henüz kimse giriş yapmadı. Davet artık geçerli değil."
+msgstr "Henüz kimse giriş yapmadı. Gönderilen davet geçersiz olacak."
 
 #: src/components/town/let-go-button.tsx
 msgctxt "bf6_1y"
 msgid "You won’t see it anymore. The school keeps its people and everything in it, and picks its own plan. If we haven’t checked who runs it, its students can’t log in until we do."
-msgstr "Artık bu okulu listende göremezsin. Okul, çalışanlarını ve içindeki her şeyi korur, kendi paketini seçer. Okulu kimin yönettiğini kontrol etmediysek öğrencileri kontrol edene kadar giriş yapamaz."
+msgstr "Bu okulu artık görmeyeceksiniz. Okuldaki kişiler ve okulun tüm içeriği olduğu gibi kalır; okul kendi paketini seçer. Okulu kimin yönettiğini henüz kontrol etmediysek, biz kontrol edene kadar öğrencileri giriş yapamaz."
+
+#: src/components/town/let-go-button.tsx
+msgctxt "1hsqI2"
+msgid "{school} is off your list"
+msgstr "{school} listenizden çıkarıldı"
 
 #: src/components/town/let-go-button.tsx
 msgctxt "6Q518_"
 msgid "Take {school} off your list?"
-msgstr "{school} okulunu listenden kaldırmak istiyor musun?"
+msgstr "{school}: listenizden çıkarılsın mı?"
 
 #. A town lets go of one of its schools.
 #: src/components/town/let-go-button.tsx
@@ -13209,12 +13213,12 @@ msgstr "Yalnızca okulun kalıcı yöneticisi cevap verebilir."
 #: src/components/town/own-town.tsx
 msgctxt "LsM8e6"
 msgid "Your school is with {town} now"
-msgstr "Okulunuz artık {town} ilçesine bağlı"
+msgstr "Okulunuz artık {town} kurumuna bağlı"
 
 #: src/components/town/own-town.tsx
 msgctxt "Hbor3-"
 msgid "{town} doesn’t see your school and can’t ask again."
-msgstr "{town} artık okulunuzu görmüyor ve yeniden talepte bulunamıyor."
+msgstr "{town} okulunuzu görmüyor ve yeniden soramaz."
 
 #. [button] A school that said no to its town lets it in after all.
 #: src/components/town/own-town.tsx
@@ -13232,12 +13236,12 @@ msgstr "{name} sordu"
 #: src/components/town/own-town.tsx
 msgctxt "u3lqTg"
 msgid "They’ll see"
-msgstr "Görecekleri"
+msgstr "İlçenin görecekleri"
 
 #: src/components/town/own-town.tsx
 msgctxt "myWUVK"
 msgid "You keep paying by card until you stop it in your plan."
-msgstr "Planınızdan durdurana kadar kartla ödeme yapmaya devam edersiniz."
+msgstr "Paketinizden durdurana kadar kartla ödemeye devam edersiniz."
 
 #: src/components/town/own-town.tsx
 msgctxt "ZbQUhP"
@@ -13252,24 +13256,24 @@ msgstr "Kendi paketinizi seçmek için 30 gününüz var."
 #: src/components/town/own-town.tsx
 msgctxt "wY7rgx"
 msgid "Your students can’t log in until you sign for their records and we check."
-msgstr "Kayıtlar için imza verip biz kontrol edene kadar öğrencileriniz giriş yapamaz."
+msgstr "Siz öğrencilerinizin kayıtları için imza verene ve biz kontrol edene kadar öğrencileriniz giriş yapamaz."
 
 #. Before what a town's office sees of a school.
 #: src/components/town/own-town.tsx
 msgctxt "YhTTqC"
 msgid "They see"
-msgstr "Görürler"
+msgstr "İlçenin gördükleri"
 
 #: src/components/town/own-town.tsx
 msgctxt "qC_bOS"
 msgid "Leave {town}?"
-msgstr "{town} ilçesinden ayrılmak istiyor musunuz?"
+msgstr "{town} kurumundan ayrılmak istiyor musunuz?"
 
 #. A school leaves its town.
 #: src/components/town/own-town.tsx
 msgctxt "FV20a8"
 msgid "Leave this town"
-msgstr "Belediyeden ayrıl"
+msgstr "İlçeden ayrıl"
 
 #. After a town's office added schools: these ones were opened by somebody already, so each has to say yes.
 #: src/components/town/pick-schools.tsx
@@ -13314,7 +13318,7 @@ msgstr "Gizli"
 #: src/components/town/school-choice.tsx
 msgctxt "d6L7O6"
 msgid "Already on Zoonk. We’ll ask whoever runs it."
-msgstr "Zoonk'ta zaten var. Okulu yöneten kişiye soracağız."
+msgstr "Zoonk’ta zaten var. Okulu yöneten kişiye soracağız."
 
 #. Of a school's principal who was invited and never came in.
 #: src/components/town/school-leaders.tsx
@@ -13358,7 +13362,7 @@ msgstr "Hangi okullar sizin?"
 #: src/components/town/town-first-step.tsx
 msgctxt "28v_Ma"
 msgid "We’re calling your office to check. We’ll email you, and then you add your schools."
-msgstr "Kontrol etmek için okul sekreterliğinizi arıyoruz. Size e-posta göndereceğiz; ardından okullarınızı ekleyebilirsiniz."
+msgstr "Kontrol etmek için müdürlüğünüzü arıyoruz. Size e-posta göndereceğiz; ardından okullarınızı ekleyebilirsiniz."
 
 #: src/components/town/town-first-step.tsx
 msgctxt "owY-iC"

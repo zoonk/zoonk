@@ -37,7 +37,7 @@ export function LetGoButton({
         change(() => letGoOfSchoolAction({ insideId, schoolId }), {
           onDone: () => {
             close();
-            showSuccessToast(t("{name} is off the list", { name }));
+            showSuccessToast(t("{school} is off your list", { school: name }));
             router.push("/today");
           },
         })

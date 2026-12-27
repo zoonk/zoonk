@@ -71,7 +71,7 @@ export function LeaderRow({
       </ListRowContent>
       {openedApart ? (
         <Button
-          aria-label={t("Ask {school}", { school: schoolName })}
+          aria-label={t("Ask whether {school} is yours", { school: schoolName })}
           className="self-start sm:self-center"
           disabled={pending}
           onClick={() => onAsk(openedApart)}

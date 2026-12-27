@@ -6117,7 +6117,6 @@ msgstr "Invite someone who works here"
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
-#: src/components/town/let-go-button.tsx
 msgctxt "hk0ctN"
 msgid "{name} is off the list"
 msgstr "{name} is off the list"
@@ -13119,9 +13118,9 @@ msgid "Someone opened this school on their own."
 msgstr "Someone opened this school on their own."
 
 #: src/components/town/leader-row.tsx
-msgctxt "7AKGkG"
-msgid "Ask {school}"
-msgstr "Ask {school}"
+msgctxt "Fvbu2Y"
+msgid "Ask whether {school} is yours"
+msgstr "Ask whether {school} is yours"
 
 #. [button] A town asks whoever runs a school if it's one of the town's.
 #: src/components/town/leader-row.tsx
@@ -13153,6 +13152,11 @@ msgstr "Nobody signed in to it yet. Its invitation stops working."
 msgctxt "bf6_1y"
 msgid "You won’t see it anymore. The school keeps its people and everything in it, and picks its own plan. If we haven’t checked who runs it, its students can’t log in until we do."
 msgstr "You won’t see it anymore. The school keeps its people and everything in it, and picks its own plan. If we haven’t checked who runs it, its students can’t log in until we do."
+
+#: src/components/town/let-go-button.tsx
+msgctxt "1hsqI2"
+msgid "{school} is off your list"
+msgstr "{school} is off your list"
 
 #: src/components/town/let-go-button.tsx
 msgctxt "6Q518_"
