@@ -171,13 +171,13 @@ msgstr "Örnek"
 #: src/activities/_components/writing-feedback.tsx
 msgctxt "4e1XRk"
 msgid "This works"
-msgstr ""
+msgstr "Bu işe yarıyor"
 
 #. Over the one thing to improve in a text the learner wrote or said.
 #: src/activities/_components/writing-feedback.tsx
 msgctxt "KZpuBk"
 msgid "One thing to change"
-msgstr ""
+msgstr "Değiştirilecek bir şey"
 
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
@@ -432,7 +432,7 @@ msgstr "Grafiğin ölçülecek bölümleri"
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "3eR8iC"
 msgid "Show me"
-msgstr ""
+msgstr "Göster"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "CWM6BM"
@@ -481,13 +481,13 @@ msgstr "Beklenen"
 #: src/activities/code-runner/program-screen.tsx
 msgctxt "eZfObk"
 msgid "It printed"
-msgstr ""
+msgstr "Ekrana yazdırdı"
 
 #. Over the lines a learner's program has to print, before they run it.
 #: src/activities/code-runner/program-screen.tsx
 msgctxt "1v507o"
 msgid "It should print"
-msgstr ""
+msgstr "Ekrana yazdırmalı"
 
 #: src/activities/code-runner/use-run-words.tsx
 msgctxt "1z0tVO"
@@ -607,7 +607,7 @@ msgstr "Baştan başla"
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "I8xB-F"
 msgid "Next line"
-msgstr ""
+msgstr "Sonraki satır"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -782,12 +782,12 @@ msgstr "Notaların"
 #: src/activities/keyboard-fretboard/note-slots.tsx
 msgctxt "-RhnH-"
 msgid "Empty"
-msgstr ""
+msgstr "Boş"
 
 #: src/activities/keyboard-fretboard/note-slots.tsx
 msgctxt "1z2B9i"
 msgid "Take out {note}"
-msgstr ""
+msgstr "{note} notasını çıkar"
 
 #: src/activities/keyboard-fretboard/piano-board.tsx
 #: src/activities/keyboard-fretboard/shown-piano.tsx
@@ -804,7 +804,7 @@ msgstr "Piyano tuşları"
 #: src/activities/keyboard-fretboard/play-actions.tsx
 msgctxt "Pofn38"
 msgid "Play it"
-msgstr ""
+msgstr "Çal"
 
 #: src/activities/keyboard-fretboard/shown-guitar.tsx
 #: src/activities/keyboard-fretboard/shown-piano.tsx
@@ -1289,12 +1289,12 @@ msgstr "Parantez"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "eRF3Kx"
 msgid "A text box for a spreadsheet formula, tested against example cells."
-msgstr ""
+msgstr "Örnek hücrelerde denenen bir e-tablo formülü metin kutusu."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "eAn_Xf"
 msgid "A text box for a formula, tested against examples."
-msgstr ""
+msgstr "Örneklerde denenen bir formül metin kutusu."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
@@ -1315,24 +1315,24 @@ msgstr "Semboller"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "0Jqp7P"
 msgid "Test it"
-msgstr ""
+msgstr "Dene"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "Ol82a5"
 msgid "A text box for a regular expression, tested against examples that should and shouldn’t match."
-msgstr ""
+msgstr "Eşleşmesi gereken ve gerekmeyen örneklerde denenen bir düzenli ifade metin kutusu."
 
 #. Over the texts a pattern has to let through.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "UH7pTm"
 msgid "These get in"
-msgstr ""
+msgstr "Bunlar eşleşiyor"
 
 #. Over the texts a pattern has to keep out.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "FAB9xG"
 msgid "These stay out"
-msgstr ""
+msgstr "Bunlar eşleşmiyor"
 
 #: src/activities/pattern-tester/pattern-tester-explain.tsx
 msgctxt "5XbPTb"
@@ -1347,27 +1347,27 @@ msgstr "Doğru sonuç veren bir formül"
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "UPbx5D"
 msgid "{sample} got in, and it should stay out."
-msgstr ""
+msgstr "{sample} eşleşti, ama eşleşmemeliydi."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "NeZGj3"
 msgid "{sample} stayed out, and it should get in."
-msgstr ""
+msgstr "{sample} eşleşmedi, ama eşleşmeliydi."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "x0Y333"
 msgid "With {inputs} it should give {expected}. Yours gives {value}."
-msgstr ""
+msgstr "{inputs} ile {expected} sonucunu vermeli. Seninki {value} sonucunu veriyor."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "KrJOV4"
 msgid "Close the bracket, then test it again."
-msgstr ""
+msgstr "Parantezi kapat, sonra tekrar dene."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "VbDFbV"
 msgid "It stops halfway. Finish it, then test it again."
-msgstr ""
+msgstr "Yarıda kalıyor. Tamamla, sonra tekrar dene."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "P-sn3Q"
@@ -1541,7 +1541,7 @@ msgstr "Çaldıkların"
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "gemf8q"
 msgid "Something comes first"
-msgstr ""
+msgstr "Önce başka bir şey geliyor"
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -1567,13 +1567,13 @@ msgstr "ya da boşluk tuşuna bas"
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "60iv1P"
 msgid "Tap {tap} came early. Wait a little longer before it."
-msgstr ""
+msgstr "{tap}. vuruş erken geldi. Biraz daha bekle."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "N3cJei"
 msgid "Tap {tap} came late. Go a little sooner."
-msgstr ""
+msgstr "{tap}. vuruş geç geldi. Biraz daha erken bas."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
@@ -1591,7 +1591,7 @@ msgstr "{onTime} / {total, plural, =0 {# vuruş} other {# vuruş}} zamanında."
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "LPw10l"
 msgid "{count, plural, one {# tap} other {# taps}}"
-msgstr ""
+msgstr "{count, plural, one {# vuruş} other {# vuruş}}"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "V8V6gJ"
@@ -1818,19 +1818,19 @@ msgstr "{start} ile {end} arasını gösteren zaman çizelgesi."
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "N91Eq1"
 msgid "Put it here"
-msgstr ""
+msgstr "Buraya koy"
 
 #. The learner placed an event too early on a timeline.
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "HMAmLk"
 msgid "It happened later"
-msgstr ""
+msgstr "Daha sonra oldu"
 
 #. The learner placed an event too late on a timeline.
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "ubOS9b"
 msgid "It happened earlier"
-msgstr ""
+msgstr "Daha önce oldu"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "-k74Lp"

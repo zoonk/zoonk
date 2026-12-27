@@ -3531,7 +3531,7 @@ msgstr "끝까지 마칠 수 있는 레슨."
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.dxRYMT"
 msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr ""
+msgstr "지구의 층을 배우는 레슨: 그림의 숫자와 이름을 연결해 보세요."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"

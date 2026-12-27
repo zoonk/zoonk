@@ -171,13 +171,13 @@ msgstr "Beispiel"
 #: src/activities/_components/writing-feedback.tsx
 msgctxt "4e1XRk"
 msgid "This works"
-msgstr ""
+msgstr "Das funktioniert"
 
 #. Over the one thing to improve in a text the learner wrote or said.
 #: src/activities/_components/writing-feedback.tsx
 msgctxt "KZpuBk"
 msgid "One thing to change"
-msgstr ""
+msgstr "Eine Sache ändern"
 
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
@@ -432,7 +432,7 @@ msgstr "Teile des Diagramms zum Messen"
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "3eR8iC"
 msgid "Show me"
-msgstr ""
+msgstr "Zeig mir"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "CWM6BM"
@@ -481,13 +481,13 @@ msgstr "Erwartet"
 #: src/activities/code-runner/program-screen.tsx
 msgctxt "eZfObk"
 msgid "It printed"
-msgstr ""
+msgstr "Es wurde ausgegeben"
 
 #. Over the lines a learner's program has to print, before they run it.
 #: src/activities/code-runner/program-screen.tsx
 msgctxt "1v507o"
 msgid "It should print"
-msgstr ""
+msgstr "Es sollte ausgegeben werden"
 
 #: src/activities/code-runner/use-run-words.tsx
 msgctxt "1z0tVO"
@@ -607,7 +607,7 @@ msgstr "Von vorn beginnen"
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "I8xB-F"
 msgid "Next line"
-msgstr ""
+msgstr "Nächste Zeile"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -782,12 +782,12 @@ msgstr "Deine Noten"
 #: src/activities/keyboard-fretboard/note-slots.tsx
 msgctxt "-RhnH-"
 msgid "Empty"
-msgstr ""
+msgstr "Leer"
 
 #: src/activities/keyboard-fretboard/note-slots.tsx
 msgctxt "1z2B9i"
 msgid "Take out {note}"
-msgstr ""
+msgstr "{note} entfernen"
 
 #: src/activities/keyboard-fretboard/piano-board.tsx
 #: src/activities/keyboard-fretboard/shown-piano.tsx
@@ -804,7 +804,7 @@ msgstr "Klaviertasten"
 #: src/activities/keyboard-fretboard/play-actions.tsx
 msgctxt "Pofn38"
 msgid "Play it"
-msgstr ""
+msgstr "Abspielen"
 
 #: src/activities/keyboard-fretboard/shown-guitar.tsx
 #: src/activities/keyboard-fretboard/shown-piano.tsx
@@ -1289,12 +1289,12 @@ msgstr "Klammern"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "eRF3Kx"
 msgid "A text box for a spreadsheet formula, tested against example cells."
-msgstr ""
+msgstr "Ein Textfeld für eine Tabellenformel, die mit Beispielzellen getestet wird."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "eAn_Xf"
 msgid "A text box for a formula, tested against examples."
-msgstr ""
+msgstr "Ein Textfeld für eine Formel, die anhand von Beispielen getestet wird."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
@@ -1315,24 +1315,24 @@ msgstr "Symbole"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "0Jqp7P"
 msgid "Test it"
-msgstr ""
+msgstr "Testen"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "Ol82a5"
 msgid "A text box for a regular expression, tested against examples that should and shouldn’t match."
-msgstr ""
+msgstr "Ein Textfeld für einen regulären Ausdruck, getestet anhand von Beispielen, auf die er passen und nicht passen soll."
 
 #. Over the texts a pattern has to let through.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "UH7pTm"
 msgid "These get in"
-msgstr ""
+msgstr "Diese kommen durch"
 
 #. Over the texts a pattern has to keep out.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "FAB9xG"
 msgid "These stay out"
-msgstr ""
+msgstr "Diese bleiben draußen"
 
 #: src/activities/pattern-tester/pattern-tester-explain.tsx
 msgctxt "5XbPTb"
@@ -1347,27 +1347,27 @@ msgstr "Eine Formel, die funktioniert"
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "UPbx5D"
 msgid "{sample} got in, and it should stay out."
-msgstr ""
+msgstr "{sample} ist durchgekommen, sollte aber draußen bleiben."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "NeZGj3"
 msgid "{sample} stayed out, and it should get in."
-msgstr ""
+msgstr "{sample} ist draußen geblieben, sollte aber durchkommen."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "x0Y333"
 msgid "With {inputs} it should give {expected}. Yours gives {value}."
-msgstr ""
+msgstr "Mit {inputs} sollte {expected} herauskommen. Bei dir kommt {value} heraus."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "KrJOV4"
 msgid "Close the bracket, then test it again."
-msgstr ""
+msgstr "Schließ die Klammer und teste es dann noch einmal."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "VbDFbV"
 msgid "It stops halfway. Finish it, then test it again."
-msgstr ""
+msgstr "Es hört auf halbem Weg auf. Mach es fertig und teste es dann noch einmal."
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "P-sn3Q"
@@ -1541,7 +1541,7 @@ msgstr "Was du gespielt hast"
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "gemf8q"
 msgid "Something comes first"
-msgstr ""
+msgstr "Etwas kommt zuerst"
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -1567,13 +1567,13 @@ msgstr "oder drück die Leertaste"
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "60iv1P"
 msgid "Tap {tap} came early. Wait a little longer before it."
-msgstr ""
+msgstr "Schlag {tap} kam zu früh. Warte vor dem Schlag etwas länger."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "N3cJei"
 msgid "Tap {tap} came late. Go a little sooner."
-msgstr ""
+msgstr "Schlag {tap} kam zu spät. Setz ihn etwas früher."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
@@ -1591,7 +1591,7 @@ msgstr "{onTime} von {total, plural, =0 {# Schlägen} one {# Schlag} other {# Sc
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "LPw10l"
 msgid "{count, plural, one {# tap} other {# taps}}"
-msgstr ""
+msgstr "{count, plural, one {# Schlag} other {# Schläge}}"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "V8V6gJ"
@@ -1818,19 +1818,19 @@ msgstr "Ein Zeitstrahl von {start} bis {end}."
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "N91Eq1"
 msgid "Put it here"
-msgstr ""
+msgstr "Hier platzieren"
 
 #. The learner placed an event too early on a timeline.
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "HMAmLk"
 msgid "It happened later"
-msgstr ""
+msgstr "Es ist später passiert"
 
 #. The learner placed an event too late on a timeline.
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "ubOS9b"
 msgid "It happened earlier"
-msgstr ""
+msgstr "Es ist früher passiert"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "-k74Lp"

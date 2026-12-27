@@ -171,13 +171,13 @@ msgstr "例"
 #: src/activities/_components/writing-feedback.tsx
 msgctxt "4e1XRk"
 msgid "This works"
-msgstr ""
+msgstr "うまくできています"
 
 #. Over the one thing to improve in a text the learner wrote or said.
 #: src/activities/_components/writing-feedback.tsx
 msgctxt "KZpuBk"
 msgid "One thing to change"
-msgstr ""
+msgstr "変えるポイント"
 
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
@@ -432,7 +432,7 @@ msgstr "グラフで測る部分"
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "3eR8iC"
 msgid "Show me"
-msgstr ""
+msgstr "見せる"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "CWM6BM"
@@ -481,13 +481,13 @@ msgstr "期待される出力"
 #: src/activities/code-runner/program-screen.tsx
 msgctxt "eZfObk"
 msgid "It printed"
-msgstr ""
+msgstr "出力された内容"
 
 #. Over the lines a learner's program has to print, before they run it.
 #: src/activities/code-runner/program-screen.tsx
 msgctxt "1v507o"
 msgid "It should print"
-msgstr ""
+msgstr "出力する内容"
 
 #: src/activities/code-runner/use-run-words.tsx
 msgctxt "1z0tVO"
@@ -607,7 +607,7 @@ msgstr "最初からやり直す"
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "I8xB-F"
 msgid "Next line"
-msgstr ""
+msgstr "次の行"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -782,12 +782,12 @@ msgstr "選んだ音"
 #: src/activities/keyboard-fretboard/note-slots.tsx
 msgctxt "-RhnH-"
 msgid "Empty"
-msgstr ""
+msgstr "空"
 
 #: src/activities/keyboard-fretboard/note-slots.tsx
 msgctxt "1z2B9i"
 msgid "Take out {note}"
-msgstr ""
+msgstr "{note}を取り除く"
 
 #: src/activities/keyboard-fretboard/piano-board.tsx
 #: src/activities/keyboard-fretboard/shown-piano.tsx
@@ -804,7 +804,7 @@ msgstr "ピアノの鍵盤"
 #: src/activities/keyboard-fretboard/play-actions.tsx
 msgctxt "Pofn38"
 msgid "Play it"
-msgstr ""
+msgstr "再生する"
 
 #: src/activities/keyboard-fretboard/shown-guitar.tsx
 #: src/activities/keyboard-fretboard/shown-piano.tsx
@@ -1289,12 +1289,12 @@ msgstr "丸かっこ"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "eRF3Kx"
 msgid "A text box for a spreadsheet formula, tested against example cells."
-msgstr ""
+msgstr "スプレッドシートの数式を入力するテキストボックスです。例のセルでテストします。"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "eAn_Xf"
 msgid "A text box for a formula, tested against examples."
-msgstr ""
+msgstr "数式を入力するテキストボックスです。例でテストします。"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
@@ -1315,24 +1315,24 @@ msgstr "記号"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "0Jqp7P"
 msgid "Test it"
-msgstr ""
+msgstr "テストする"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "Ol82a5"
 msgid "A text box for a regular expression, tested against examples that should and shouldn’t match."
-msgstr ""
+msgstr "正規表現を入力するテキストボックスです。一致する例と一致しない例でテストします。"
 
 #. Over the texts a pattern has to let through.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "UH7pTm"
 msgid "These get in"
-msgstr ""
+msgstr "一致するテキスト"
 
 #. Over the texts a pattern has to keep out.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "FAB9xG"
 msgid "These stay out"
-msgstr ""
+msgstr "一致しないテキスト"
 
 #: src/activities/pattern-tester/pattern-tester-explain.tsx
 msgctxt "5XbPTb"
@@ -1347,27 +1347,27 @@ msgstr "当てはまる式"
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "UPbx5D"
 msgid "{sample} got in, and it should stay out."
-msgstr ""
+msgstr "{sample}は一致しましたが、一致しないはずです。"
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "NeZGj3"
 msgid "{sample} stayed out, and it should get in."
-msgstr ""
+msgstr "{sample}は一致しませんでしたが、一致するはずです。"
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "x0Y333"
 msgid "With {inputs} it should give {expected}. Yours gives {value}."
-msgstr ""
+msgstr "{inputs}の場合、{expected}になるはずです。入力した数式では{value}になります。"
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "KrJOV4"
 msgid "Close the bracket, then test it again."
-msgstr ""
+msgstr "かっこを閉じて、もう一度テストしてください。"
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "VbDFbV"
 msgid "It stops halfway. Finish it, then test it again."
-msgstr ""
+msgstr "途中で止まっています。最後まで入力して、もう一度テストしてください。"
 
 #: src/activities/pattern-tester/use-miss-text.ts
 msgctxt "P-sn3Q"
@@ -1541,7 +1541,7 @@ msgstr "演奏した音"
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "gemf8q"
 msgid "Something comes first"
-msgstr ""
+msgstr "先に進む手順があります"
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -1567,13 +1567,13 @@ msgstr "またはスペースキーを押す"
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "60iv1P"
 msgid "Tap {tap} came early. Wait a little longer before it."
-msgstr ""
+msgstr "{tap}番目の拍が早すぎます。もう少し待ってください。"
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "N3cJei"
 msgid "Tap {tap} came late. Go a little sooner."
-msgstr ""
+msgstr "{tap}番目の拍が遅すぎます。もう少し早めてください。"
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
@@ -1591,7 +1591,7 @@ msgstr "タイミングが合ったタップは{onTime}回でした（{total, pl
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "LPw10l"
 msgid "{count, plural, one {# tap} other {# taps}}"
-msgstr ""
+msgstr "{count, plural, other {#回}}"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "V8V6gJ"
@@ -1818,19 +1818,19 @@ msgstr "{start}から{end}までの年表です。"
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "N91Eq1"
 msgid "Put it here"
-msgstr ""
+msgstr "ここに置く"
 
 #. The learner placed an event too early on a timeline.
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "HMAmLk"
 msgid "It happened later"
-msgstr ""
+msgstr "実際はもっと後でした"
 
 #. The learner placed an event too late on a timeline.
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "ubOS9b"
 msgid "It happened earlier"
-msgstr ""
+msgstr "実際はもっと前でした"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "-k74Lp"
