@@ -9,10 +9,12 @@ import { type ShownAnswer, answerQuestions } from "../work/answer-questions";
 import { FIRST_VERSION } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
 import { toJson } from "../work/to-json";
+import { oweTallies } from "./owe-tallies";
 import { oweAllTallies, tallyResults } from "./tally-results";
 
 const timeZone = "America/Los_Angeles";
 const HOLD_MS = 200;
+const DAY = 86_400_000;
 const RIGHT = 0;
 const WRONG = 1;
 
@@ -196,6 +198,52 @@ describe(tallyResults, () => {
         { ...ofRound, about: "question", aboutKey: questions[1].id, asked: 2, right: 2 },
         expect.objectContaining({ about: "whole", asked: 1, month: "2026-11-01", right: 0 }),
       ]),
+    );
+  });
+
+  it("counts a test many classes take in the grade it was given to, whatever a student's is now", async () => {
+    const { give, listTallies, schoolClass, tally } = await giveClass();
+    const { answersOf, send } = await give({ gradeKey: "6", roundTestId: randomUUID() });
+    await send(answersOf(0, [RIGHT, RIGHT, WRONG]));
+
+    await asSchool(schoolClass.schoolId, async (db) => {
+      const student = await db.query.enrollments.findFirst();
+
+      await db
+        .update(tables.enrollments)
+        .set({ gradeKey: "7" })
+        .where(eq(tables.enrollments.id, student?.id ?? ""));
+    });
+
+    await tally();
+
+    await expect(listTallies()).resolves.toContainEqual(
+      expect.objectContaining({ about: "whole", asked: 3, right: 2, students: 3 }),
+    );
+  });
+
+  it("says nothing of a class's own test over several days before it closes", async () => {
+    const { give, listTallies, schoolClass, tally } = await giveClass();
+    const dueAt = new Date(Date.now() + DAY);
+    const { answersOf, assignment, send } = await give({ dueAt, rules: { isOverDays: true } });
+    await send(answersOf(0, [RIGHT, RIGHT, WRONG]));
+    await tally();
+
+    await expect(listTallies()).resolves.toStrictEqual([]);
+
+    await asSchool(schoolClass.schoolId, async (db) => {
+      await db
+        .update(tables.assignments)
+        .set({ dueAt: new Date(Date.now() - DAY) })
+        .where(eq(tables.assignments.id, assignment.id));
+
+      await oweTallies(db, { assignmentIds: [assignment.id] });
+    });
+
+    await tally();
+
+    await expect(listTallies()).resolves.toContainEqual(
+      expect.objectContaining({ about: "whole", asked: 3, right: 2 }),
     );
   });
 

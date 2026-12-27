@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { eq, tables } from "@zoonk/db";
+import { setTimeout } from "node:timers/promises";
+import { eq, sql, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { ANA, BO, CY, DEE, ready } from "../_test-utils/test-school";
@@ -8,6 +10,7 @@ import { DURING, LAST_DAY, ROUND_DAY, type TownSchool, makeTown } from "../_test
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addClassSubject, changeClass } from "../classes/change-class";
 import { makeClass } from "../classes/make-class";
+import { hurrySchoolWorks } from "../due/school-due";
 import { listMyWork } from "../student/list-my-work";
 import { changeTest } from "../tests/draft-test";
 import { giveTest } from "../tests/give-test";
@@ -25,6 +28,8 @@ type Town = Awaited<ReturnType<typeof makeTown>>;
 const SIXTH = { grade: "6", name: "6A", students: [ANA, BO], subjects: ["math"] } as const;
 const OTHER = { grade: "6", name: "6B", students: [CY], subjects: ["math"] } as const;
 const SEVENTH = { grade: "7", name: "7A", students: [DEE], subjects: ["math"] } as const;
+/** Time enough for a run to read a round and wait for its turn. */
+const READ_MS = 400;
 const WHEN = { day: ROUND_DAY, ends: null, starts: null };
 
 /** Every class's copy, as "class and grade". */
@@ -207,6 +212,26 @@ describe("a test many classes take", () => {
       expect(readTestRules(rules).fixed).toMatchObject([{ by: "office", questionId }]);
       expect(roundRevision).toBe(2);
     }
+  });
+
+  it("stays owed when its office changes after a school read it and before the school is matched", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    const now = new Date();
+    const { schoolId } = school;
+
+    // The school's turn waits for this one, with the round already read.
+    const slower = await school.within(async (db) => {
+      await db.execute(sql`SELECT id FROM school_dues WHERE kind = 'followRound' FOR UPDATE`);
+      const run = asAnotherRequest(() => followRound({ now, rowId: roundId, schoolId }));
+      await setTimeout(READ_MS);
+      await hurrySchoolWorks(db, { dueAt: now, kind: "followRound", rowIds: [roundId] });
+      return { run };
+    });
+
+    await slower?.run;
+
+    await expect(takeRoundsToFollow(now)).resolves.toContainEqual({ rowId: roundId, schoolId });
   });
 
   it("never puts back what a slower run knew before", async () => {

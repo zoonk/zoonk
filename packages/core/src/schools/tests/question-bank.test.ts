@@ -9,6 +9,7 @@ import { ANA, type TestSchool, makeTestSchool, ready } from "../_test-utils/test
 import { askSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { getQuestionShelf } from "../library/get-question-shelf";
+import { seeToGive } from "../work/see-to-give";
 import { addToClassTest, readTestBank } from "./make-test";
 import { getItemQuestions, readItemQuestions } from "./question-bank";
 import { seeTest } from "./see-test";
@@ -86,6 +87,24 @@ describe("the question bank", () => {
     await expect(ready(askSchool(seeTest, { assignmentId }))).resolves.toMatchObject({
       isGiven: false,
     });
+  });
+
+  it("keeps questions picked at the same moment in one test, each once", async () => {
+    const classSubjectId = school.subjectId("6A", "math");
+    const at = { age: 11, classSubjectId, itemId, schoolId: school.schoolId };
+    const { bank } = await ready(getItemQuestions(at));
+    const [first = "", second = ""] = bank.questions.map((question) => question.itemId ?? "");
+
+    await Promise.all(
+      [first, second, first].map((picked) =>
+        ready(addToClassTest({ classSubjectId, itemId: picked, title: "Math test" })),
+      ),
+    );
+
+    const { addsTo } = await ready(getItemQuestions(at));
+    expect(addsTo?.draft?.itemIds.toSorted()).toStrictEqual([first, second].toSorted());
+    const { testDrafts = [] } = (await ready(askSchool(seeToGive, { classSubjectId }))) ?? {};
+    expect(testDrafts).toHaveLength(1);
   });
 
   it("never shows a student a question with its answer", async () => {

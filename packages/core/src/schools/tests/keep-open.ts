@@ -3,6 +3,7 @@ import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { oweTallies } from "../results/owe-tallies";
 import { toSchoolDay } from "../work/given-rows";
 import { toJson } from "../work/to-json";
 import { holdTest } from "./hold-test";
@@ -65,6 +66,9 @@ export const keepTestOpen = defineSchoolChange({
         UPDATE works SET ends_at = GREATEST(ends_at, ${closesAt}::timestamp)
         WHERE assignment_id = ${assignmentId}::uuid AND state = 'started'`);
     }
+
+    // What was counted once it closed waits again.
+    await oweTallies(db, { assignmentIds: [assignmentId] });
 
     return {
       after: { day, ...sayWhichTest(row) },

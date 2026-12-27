@@ -71,7 +71,7 @@ async function tallyInSchool({
   // Another of its grade's classes had its turn since this one was taken.
   if (found && owed.some((one) => one.rowId === rowId)) {
     const slice = { ...found.slice, timeZone: school.timeZone };
-    await countForTallies(db, slice);
+    await countForTallies(db, { ...slice, now: new Date() });
     await countPoints(db, slice);
   }
 }

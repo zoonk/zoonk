@@ -42,7 +42,20 @@ export function mayReadResults({
 
 type Column<Name extends "dueAt" | "rules"> = SQL | (typeof tables.assignments)[Name];
 
-/** The same for a query that adds up assignments. */
+/** `keepsResults` the other way round, for a query. */
+export function whereIsOut({
+  dueAt,
+  now,
+  rules,
+}: {
+  dueAt: Column<"dueAt">;
+  now: Date;
+  rules: Column<"rules">;
+}): SQL {
+  return sql`NOT COALESCE((${rules}->>'isOverDays')::boolean AND ${dueAt} > ${now}::timestamp, FALSE)`;
+}
+
+/** The same as `mayReadResults` for a query that adds up assignments. */
 export function whereMayReadResults({
   dueAt,
   now,
@@ -52,6 +65,6 @@ export function whereMayReadResults({
 }: Reader & { dueAt: Column<"dueAt">; rules: Column<"rules"> }): SQL {
   return sql`(
     (${teaches}::boolean OR COALESCE(${rules}->'window'->>'lastDay' < ${getIsoDay({ now, timeZone })}, TRUE))
-    AND NOT COALESCE((${rules}->>'isOverDays')::boolean AND ${dueAt} > ${now}::timestamp, FALSE)
+    AND ${whereIsOut({ dueAt, now, rules })}
   )`;
 }

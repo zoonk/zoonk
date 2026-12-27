@@ -20,8 +20,13 @@ const toWhole = ({ asked, right }: { asked: number; right: number }) =>
 
 const count = (rows: readonly Counted[]) => rows.reduce((sum, { now }) => sum + now.students, 0);
 
-const countBefore = (rows: readonly Counted[]) =>
-  rows.reduce((sum, { compared }) => sum + (compared?.before.students ?? 0), 0);
+/** How many answered what's compared, on the side where fewer did. */
+const countCompared = (rows: readonly Counted[]) =>
+  Math.min(
+    ...(["before", "now"] as const).map((side) =>
+      rows.reduce((sum, { compared }) => sum + (compared?.[side].students ?? 0), 0),
+    ),
+  );
 
 const idOf = ({ schoolId }: Counted) => schoolId;
 
@@ -40,15 +45,12 @@ export function toPart(rows: readonly Counted[]): Part {
 
   const compared = rows.flatMap((row) => row.compared ?? []);
 
-  const isEnough =
-    count(rows.filter((row) => row.compared)) >= FEWEST_STUDENTS &&
-    countBefore(rows) >= FEWEST_STUDENTS;
-
   return {
-    change: isEnough
-      ? toWhole(add(compared.map(({ now }) => now))) -
-        toWhole(add(compared.map(({ before }) => before)))
-      : null,
+    change:
+      countCompared(rows) >= FEWEST_STUDENTS
+        ? toWhole(add(compared.map(({ now }) => now))) -
+          toWhole(add(compared.map(({ before }) => before)))
+        : null,
     share: toWhole(add(rows.map(({ now }) => now))) / PERCENT,
   };
 }
@@ -57,8 +59,8 @@ export function toPart(rows: readonly Counted[]): Part {
 export function toParts(rows: readonly Counted[]): Map<string, Part> {
   const shown = new Set(listShown({ count, idOf, rows }));
 
-  const before = new Set(
-    listShown({ count: countBefore, idOf, rows: rows.filter((row) => row.compared) }),
+  const compared = new Set(
+    listShown({ count: countCompared, idOf, rows: rows.filter((row) => row.compared) }),
   );
 
   return new Map(
@@ -68,7 +70,7 @@ export function toParts(rows: readonly Counted[]): Map<string, Part> {
       return [
         row.schoolId,
         {
-          change: shown.has(row) && before.has(row) ? change : null,
+          change: shown.has(row) && compared.has(row) ? change : null,
           share: shown.has(row) ? share : null,
         },
       ];

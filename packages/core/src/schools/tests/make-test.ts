@@ -6,7 +6,7 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { getCourseUnits } from "../student/get-my-day";
 import { getYoungest } from "../work/old-enough";
 import { seeToGive } from "../work/see-to-give";
-import { changeTest, draftTest } from "./draft-test";
+import { MAKING_ONE, changeTest, draftTest } from "./draft-test";
 import { listCandidates } from "./list-candidates";
 import { draftExam } from "./official-exams";
 import { seeTestToCopy } from "./own-tests";
@@ -323,7 +323,20 @@ export async function addToClassTest({
 
   const draft = room.data.testDrafts.find(({ isFirst }) => !isFirst);
 
-  return draft
-    ? changeSchool(changeTest, { assignmentId: draft.id, change: { itemId, kind: "add" } })
-    : changeSchool(draftTest, { asks: [{ itemId }], classSubjectId, isFirst: false, title });
+  if (draft) {
+    return changeSchool(changeTest, { assignmentId: draft.id, change: { itemId, kind: "add" } });
+  }
+
+  const started = await changeSchool(draftTest, {
+    asks: [{ itemId }],
+    classSubjectId,
+    isFirst: false,
+    isOnlyOne: true,
+    title,
+  });
+
+  // Two questions pressed one after another go into the same test.
+  return started.status === "refused" && started.reason === MAKING_ONE
+    ? addToClassTest({ classSubjectId, itemId, title })
+    : started;
 }

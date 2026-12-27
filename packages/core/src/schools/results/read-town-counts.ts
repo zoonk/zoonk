@@ -161,21 +161,17 @@ export async function readRound({
         return now && before ? [{ before, now }] : [];
       });
 
-    const was = find.get(`${test.beforeId}:whole:${keyOf({ ...row, aboutKey: "" })}`);
-
-    const add = (side: "before" | "now", students: number): Side => ({
+    const add = (side: "before" | "now"): Side => ({
       asked: pairs.reduce((sum, pair) => sum + pair[side].asked, 0),
       right: pairs.reduce((sum, pair) => sum + pair[side].right, 0),
-      students,
+      // Whoever left one of them blank isn't in what's compared, so it's a group only as the smallest is.
+      students: Math.min(...pairs.map((pair) => pair[side].students)),
     });
 
     return [
       {
         ...toPlace(row),
-        compared:
-          was && pairs.length >= FEWEST_PAIRS
-            ? { before: add("before", was.students), now: add("now", row.students) }
-            : null,
+        compared: pairs.length >= FEWEST_PAIRS ? { before: add("before"), now: add("now") } : null,
         now: toSide(row),
       },
     ];

@@ -3,6 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { oweTallies } from "../results/owe-tallies";
 import { endTry } from "./end-try";
 import { holdTest } from "./hold-test";
 import { isTryOver } from "./test-clock";
@@ -48,6 +49,9 @@ export const endTest = defineSchoolChange({
           .returning({ id: tables.assignments.id }),
       );
     }
+
+    // One over several days is counted once it closes.
+    await oweTallies(db, { assignmentIds: [assignmentId] });
 
     return {
       after: { ended: going.length, ...sayWhichTest({ enrollmentIds, rules, title }) },

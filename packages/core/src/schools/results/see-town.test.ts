@@ -324,6 +324,63 @@ describe("a town's results", () => {
     });
   });
 
+  it("says nothing of what moved from a handful, or since a test that some still take", async () => {
+    const [cedar = "", birch = ""] = town.ids;
+    const asked = Array.from({ length: 3 }, () => wheelQuestion({ skillId }));
+
+    const [may, still] = await Promise.all(
+      ["2026-05-05", "2026-10-14"].map((lastDay) =>
+        giveRound(town.townId, { lastDay, questions: asked, title: lastDay }),
+      ),
+    );
+
+    const [sinceMay, sinceStill] = await Promise.all(
+      [may, still].map((before) =>
+        giveRound(town.townId, {
+          beforeId: before?.roundId,
+          lastDay: "2026-05-20",
+          questions: asked,
+          title: "After",
+        }),
+      ),
+    );
+
+    // Ten took each, and one of them answered what both asked.
+    const countOne = (roundTestId: string, right: number) => [
+      { asked: 10, right: 5, roundTestId, students: 10 },
+      ...asked.map(({ id }) => ({
+        about: "question" as const,
+        aboutKey: id,
+        asked: 1,
+        right,
+        roundTestId,
+        students: 1,
+      })),
+    ];
+
+    await writeTallies(cedar, [
+      ...countOne(may?.testId ?? "", 0),
+      ...countOne(sinceMay?.testId ?? "", 1),
+    ]);
+
+    await writeTallies(birch, [
+      ...countRound(still?.testId ?? "", asked, 1),
+      ...countRound(sinceStill?.testId ?? "", asked, 9),
+    ]);
+
+    for (const [round, share] of [
+      [sinceMay, 0.5],
+      [sinceStill, 0.9],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- One reader, one request after another.
+      await expect(seeSquare({ source: round?.roundId })).resolves.toMatchObject({
+        change: null,
+        schools: [{ change: null, share }],
+        share,
+      });
+    }
+  });
+
   it("takes the table out with small groups blank, and writes it down", async () => {
     const taken = await ready(takeTownResults({ ...everyDay(), language: "en", square: MATH }));
 

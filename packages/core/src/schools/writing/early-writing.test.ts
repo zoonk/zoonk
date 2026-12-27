@@ -1,3 +1,4 @@
+import { put } from "@vercel/blob";
 import { eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import sharp from "sharp";
@@ -151,6 +152,42 @@ describe("how a child learns to write", () => {
     await save(ANITA, "syllabic-alphabetic");
 
     await expect(seeAsMother()).resolves.toMatchObject({ data: null });
+  });
+
+  it("keeps the photo that was there until another is stored", async () => {
+    const blobs = keepBlobStoreInMemory();
+
+    const bytes = await sharp({
+      create: { background: "#fff", channels: 3, height: 40, width: 30 },
+    })
+      .png()
+      .toBuffer();
+
+    const takePhoto = () =>
+      storeStagePhoto({
+        classSubjectId: subjectId,
+        enrollmentId: school.enrollmentId(ANITA),
+        upload: { bytes, name: "page.png" },
+      });
+
+    const photoOf = async () => {
+      const { students } = (await seeClass()) ?? { students: [] };
+      return students.find(({ name }) => name.short === "Anita")?.photo;
+    };
+
+    await takePhoto();
+    const [first] = blobs.keys();
+    vi.mocked(put).mockRejectedValueOnce(new Error("The line dropped"));
+
+    await expect(takePhoto()).rejects.toThrow("The line dropped");
+    expect([...blobs.keys()]).toStrictEqual([first]);
+    expect(first).toContain((await photoOf())?.name ?? "nothing");
+
+    await takePhoto();
+    const [second, ...others] = blobs.keys();
+    expect(others).toStrictEqual([]);
+    expect(second).not.toBe(first);
+    expect(second).toContain((await photoOf())?.name ?? "nothing");
   });
 
   it("is nothing a child was given, hands in or is told", async () => {

@@ -33,11 +33,19 @@ export async function listRoundsOver({
     where: { givenAt: { isNotNull: true }, lastDay: { isNotNull: true }, schoolId: townId },
   });
 
-  return rounds.filter(
+  const over = rounds.filter(
     ({ lastDay }) =>
       lastDay &&
       schools.every(({ timeZone }) => isWindowOver({ lastDay: toIsoDay(lastDay), now, timeZone })),
   );
+
+  const ids = new Set(over.map(({ id }) => id));
+
+  // What moved since one that some still take would say how it went.
+  return over.map((round) => ({
+    ...round,
+    beforeId: round.beforeId && ids.has(round.beforeId) ? round.beforeId : null,
+  }));
 }
 
 /** What a round asked, with the questions the one before asked too when somebody wants to know what moved. */

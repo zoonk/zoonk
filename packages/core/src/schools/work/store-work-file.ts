@@ -11,6 +11,7 @@ import {
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
+import { deleteSchoolFiles } from "../data/school-files";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { type SaveSheet, listSheetPictures, saveSheet } from "../tests/save-sheet";
 import { setStagePhoto } from "../writing/check-stage";
@@ -31,16 +32,41 @@ async function unclaimFile({ pathname, schoolId, workId }: Claimed & { workId: s
   );
 }
 
+/** Lets go of what a stored file took the place of. One that was itself replaced meanwhile goes too. */
+async function settleReplaced({
+  pathname,
+  replaced,
+  schoolId,
+  workId,
+}: Claimed & { replaced: readonly string[]; workId: string }) {
+  const left = await workInSchool(schoolId, async ({ db }) => {
+    const { rows } = await db.execute<{ fileUrls: string[] }>(sql`
+      UPDATE works SET file_urls = ARRAY(
+        SELECT one.url FROM unnest(file_urls) WITH ORDINALITY AS one (url, place)
+        WHERE one.url <> ALL (${sql.param([...replaced])}::text[]) ORDER BY one.place
+      )
+      WHERE id = ${workId}::uuid RETURNING file_urls AS "fileUrls"`);
+
+    return rows[0]?.fileUrls ?? [];
+  });
+
+  const isGone = !left?.includes(pathname);
+
+  await deleteSchoolFiles({ paths: isGone ? [...replaced, pathname] : replaced, schoolId });
+}
+
+type Taken = WithFiles & { claimed: Claimed | null; replaced?: string[] };
+
 /** Stores a file where the change that took it says. What was refused is never stored. */
 async function storeClaimed(
-  answer: SchoolAnswer<WithFiles & { claimed: Claimed | null }>,
+  answer: SchoolAnswer<Taken>,
   body: Buffer,
 ): Promise<SchoolAnswer<WithFiles>> {
   if (answer.status !== "ready") {
     return answer;
   }
 
-  const { claimed, files, workId } = answer.data;
+  const { claimed, files, replaced = [], workId } = answer.data;
 
   if (claimed) {
     try {
@@ -48,6 +74,10 @@ async function storeClaimed(
     } catch (error) {
       await unclaimFile({ ...claimed, workId });
       throw error;
+    }
+
+    if (replaced.length > 0) {
+      await settleReplaced({ ...claimed, replaced, workId });
     }
   }
 
@@ -63,9 +93,7 @@ async function storeOne({
   upload,
 }: {
   allowed: SchoolAnswer<unknown>;
-  change: (
-    ending: WorkFileEnding,
-  ) => Promise<SchoolAnswer<WithFiles & { claimed: Claimed | null }>>;
+  change: (ending: WorkFileEnding) => Promise<SchoolAnswer<Taken>>;
   upload: Upload;
 }): Stored {
   if (allowed.status !== "ready") {

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -26,10 +26,13 @@ import {
   TEST_WAYS,
   type TestRules,
   madeFromExamSchema,
+  readTestRules,
   sayWhichTest,
 } from "./test-rules";
 
 const MAX_TITLE = 120;
+
+export const MAKING_ONE = "makingOne";
 
 export const testTitleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
@@ -64,6 +67,8 @@ export const draftTest = defineSchoolChange({
       })
       .optional(),
     isFirst: z.boolean(),
+    /** Refused with `makingOne` when somebody started another for this class's subject just before. */
+    isOnlyOne: z.boolean().optional(),
     /** What it starts with. What's left out is as any new test's. */
     setup: testSetupSchema.partial().optional(),
     title: testTitleSchema,
@@ -73,7 +78,7 @@ export const draftTest = defineSchoolChange({
   output: z.object({ assignmentId: uuidSchema() }),
   run: async (
     { actor, db, loaded, now, school, target },
-    { asks, classSubjectId, exam, isFirst, setup, title },
+    { asks, classSubjectId, exam, isFirst, isOnlyOne, setup, title },
   ) => {
     const { classId } = target;
     const { copied } = loaded;
@@ -89,6 +94,26 @@ export const draftTest = defineSchoolChange({
     }
 
     refuseTooOld(copied, getYoungestInClass(given));
+
+    if (isOnlyOne) {
+      await db.execute(
+        sql`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR UPDATE`,
+      );
+
+      const drafts = await db.query.assignments.findMany({
+        columns: { rules: true },
+        where: {
+          classSubjectId,
+          givenById: { isNull: true },
+          kind: "test",
+          roundTestId: { isNull: true },
+        },
+      });
+
+      if (drafts.some(({ rules }) => !readTestRules(rules).isFirst)) {
+        return refuse(MAKING_ONE);
+      }
+    }
 
     const id = randomUUIDv7();
 
@@ -156,13 +181,17 @@ export function changeQuestions({
   skill: LoadedQuestion["skill"];
   questions: readonly GivenQuestion[];
 }): GivenQuestion[] | null {
+  const asked = new Set(questions.flatMap(({ itemId }) => itemId ?? []));
+  // The same one pressed twice, or by two people, is asked once.
+  const fresh = copied.filter(({ question }) => !question.itemId || !asked.has(question.itemId));
+
   switch (change.kind) {
     case "add":
-      return [...questions, ...copied.map(({ question }) => question)];
+      return [...questions, ...fresh.map(({ question }) => question)];
     case "swap":
       return questions.flatMap((one) =>
-        one.id === change.questionId
-          ? copied.map(({ question }) =>
+        one.id === change.questionId && fresh.length > 0
+          ? fresh.map(({ question }) =>
               // Another on the same skill stands for the same code of the exam.
               one.askId && question.skillId === one.skillId
                 ? { ...question, askId: one.askId }

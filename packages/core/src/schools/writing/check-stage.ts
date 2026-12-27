@@ -191,6 +191,8 @@ export const setStagePhoto = defineSchoolChange({
   output: z.object({
     claimed: claimedFileSchema.nullable(),
     files: z.array(shownFileSchema),
+    /** What the new one takes the place of, once it's stored. */
+    replaced: z.array(z.string()),
     workId: uuidSchema(),
   }),
   run: async ({ actor, db, now, school, target }, { classSubjectId, ending, enrollmentId }) => {
@@ -206,21 +208,26 @@ export const setStagePhoto = defineSchoolChange({
         work: { ...work, fileUrls: [] },
       });
 
-    await deleteSchoolFiles({ paths: work.fileUrls, schoolId: school.id });
+    if (!claimed) {
+      await deleteSchoolFiles({ paths: work.fileUrls, schoolId: school.id });
+    }
 
-    const { fileUrls } = foundRow(
+    const fileUrls = claimed ? [claimed.pathname] : [];
+    const replaced = claimed ? work.fileUrls : [];
+
+    foundRow(
       await db
         .update(tables.works)
         // Nobody showed their family this one yet.
-        .set({ fileUrls: claimed ? [claimed.pathname] : [], sentAt: null })
+        .set({ fileUrls: [...fileUrls, ...replaced], sentAt: null })
         .where(eq(tables.works.id, work.id))
-        .returning(),
+        .returning({ id: tables.works.id }),
     );
 
     return {
       after: { enrollmentId, files: fileUrls.length },
       before: { enrollmentId, files: work.fileUrls.length },
-      output: { claimed, files: toShownFiles({ fileUrls }), workId: work.id },
+      output: { claimed, files: toShownFiles({ fileUrls }), replaced, workId: work.id },
     };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

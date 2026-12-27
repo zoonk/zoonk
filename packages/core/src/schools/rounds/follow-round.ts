@@ -41,13 +41,21 @@ function toWindow(round: TestRound | undefined): RoundWindow | null {
     : null;
 }
 
+/** When it's owed, which moves each time somebody owes it again. */
+async function readJob(db: SchoolsDb, roundId: string, lock = sql``): Promise<string | null> {
+  const { rows } = await db.execute<{ dueAt: string }>(sql`
+    SELECT due_at::text AS "dueAt" FROM school_dues
+    WHERE kind = ${KIND} AND row_id = ${roundId}::uuid ${lock}`);
+
+  return rows[0]?.dueAt ?? null;
+}
+
 /**
  * The job itself, held from its first moment. A class or a round that changes meanwhile waits here, and owes it
  * again after: what this run couldn't have seen is never lost.
  */
-async function holdJob(db: SchoolsDb, roundId: string): Promise<void> {
-  await db.execute(sql`
-    SELECT id FROM school_dues WHERE kind = ${KIND} AND row_id = ${roundId}::uuid FOR UPDATE`);
+function holdJob(db: SchoolsDb, roundId: string): Promise<string | null> {
+  return readJob(db, roundId, sql`FOR UPDATE`);
 }
 
 /** Looked at again each day while a class or a school may still come, and over after the last one. */
@@ -104,12 +112,22 @@ async function matchCopies(
   db: SchoolsDb,
   {
     now,
+    owedAt,
     payload,
     roundId,
     school,
-  }: { now: Date; payload: GivenRound | null; roundId: string; school: SchoolFacts },
+  }: {
+    now: Date;
+    /** As it was before `payload` was read. */
+    owedAt: string | null;
+    payload: GivenRound | null;
+    roundId: string;
+    school: SchoolFacts;
+  },
 ): Promise<boolean> {
-  await holdJob(db, roundId);
+  // Its office moved on after `payload` was read, so this is owed again and stays so.
+  const isOwedAgain = (await holdJob(db, roundId)) !== owedAt;
+  const end = (isOn: boolean) => (isOwedAgain ? null : endJob(db, { isOn, now, roundId }));
 
   // Held as it is now: a school that left its town meanwhile gets nothing more from it.
   const [held] = (
@@ -138,7 +156,7 @@ async function matchCopies(
 
   if (!isTheirs || !window || !isForSchool(payload, school.id)) {
     await letGo(db, copies);
-    await endJob(db, { isOn: false, now, roundId });
+    await end(false);
     return copies.length > 0;
   }
 
@@ -168,7 +186,7 @@ async function matchCopies(
     );
   }
 
-  await endJob(db, { isOn, now, roundId });
+  await end(isOn);
   return added + gone.length > 0 || changed.some(Boolean);
 }
 
@@ -189,10 +207,11 @@ export async function matchRound({
     return false;
   }
 
+  const owedAt = await workInSchool(schoolId, ({ db }) => readJob(db, roundId));
   const payload = await findOffice(school, roundId);
 
   const hasChanged = await workInSchool(schoolId, ({ db }) =>
-    matchCopies(db, { now, payload, roundId, school }),
+    matchCopies(db, { now, owedAt, payload, roundId, school }),
   );
 
   return hasChanged ?? false;
