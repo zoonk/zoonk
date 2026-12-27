@@ -37,7 +37,7 @@ export function toDays({
     isOpen: isOnScreens && !(dueAt && dueAt <= now),
     keepsResults: !mayRead,
     lastDay: rules.isOverDays && dueAt ? toSchoolDay(dueAt, timeZone) : null,
-    mayGiveTime: isOnScreens && mayGoOn,
+    mayGiveTime: isOnScreens && mayGoOn && !resultsAt,
     mayKeepOpen:
       isOnScreens && mayGoOn && !resultsAt && dueAt !== null && (!latest || latest > dueAt),
   };

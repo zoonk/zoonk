@@ -11,7 +11,7 @@ import { seeGrades } from "../marks/see-grades";
 import { seeOwnTest } from "../marks/see-own-test";
 import { seeSharedMarks } from "../marks/shared-marks";
 import { fixKey } from "./fix-key";
-import { giveTest } from "./give-test";
+import { giveMoreTime, giveTest } from "./give-test";
 import { seeTest } from "./see-test";
 import { shareTest, takeBackTest } from "./share-test";
 import { handInTest } from "./take-test";
@@ -88,6 +88,15 @@ describe("sharing what a test gave", () => {
     const { studentSeesAt } = await ready(changeSchool(shareTest, { assignmentId }));
 
     await expect(see(ANA)).resolves.toMatchObject({ data: null });
+
+    // Whoever may see the right answers never goes back to their own.
+    await expect(
+      changeSchool(giveMoreTime, {
+        assignmentId,
+        enrollmentId: school.enrollmentId(ANA),
+        minutes: 10,
+      }),
+    ).resolves.toMatchObject({ reason: "sharedAlready", status: "refused" });
 
     vi.setSystemTime(new Date(studentSeesAt));
 

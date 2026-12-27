@@ -243,6 +243,10 @@ export const giveMoreTime = defineSchoolChange({
     const latest = findLatestClosing({ rules, timeZone: school.timeZone });
 
     // Once its answers are out, nobody goes on.
+    if (row.resultsAt) {
+      return refuse("sharedAlready");
+    }
+
     if (latest && latest <= now) {
       return refuse("outOfRound");
     }
