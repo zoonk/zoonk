@@ -56,12 +56,12 @@ export function WritingPoints({
                 <span className="text-muted-foreground ms-2 text-sm">{kinds[point.kind]}</span>
               )}
             </PointHeading>
-            <span className="flex h-8 gap-0.5 overflow-hidden rounded-xl">
+            <span className="flex h-8 gap-0.5">
               {point.levels.map(
                 (share, index) =>
                   share > 0 && (
                     <span
-                      className="rounded-xs forced-color-adjust-none"
+                      className="rounded-md forced-color-adjust-none first:rounded-s-xl last:rounded-e-xl"
                       // oxlint-disable-next-line react/no-array-index-key -- Each part is its step's place in the bar.
                       key={index}
                       style={{ background: getTint(index, point.levels.length), flex: share }}
