@@ -9,6 +9,7 @@ import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
 import { holdClosedTest } from "../marks/settle-test";
+import { oweTallies } from "../results/owe-tallies";
 import { askingKindSchema } from "../work/answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
@@ -73,6 +74,7 @@ async function proposeFix({
       .returning({ id: tables.assignments.id }),
   );
 
+  await oweTallies(db, { assignmentIds: [assignmentId] });
   return true;
 }
 

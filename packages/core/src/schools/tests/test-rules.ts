@@ -88,6 +88,8 @@ const testRulesSchema = z.object({
   tries: z.int().min(1).max(MOST_TRIES).default(1),
   versions: z.int().min(1).max(MOST_VERSIONS).default(2),
   way: z.enum(TEST_WAYS).default("paper"),
+  /** The first and last day of a test many classes take, both included. The class's own hours fall inside. */
+  window: z.object({ firstDay: z.iso.date(), lastDay: z.iso.date() }).nullable().default(null),
   /** How many questions a model was asked to write for it. */
   written: z.int().min(0).default(0),
 });

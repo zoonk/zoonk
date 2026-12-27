@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-cases";
+import { type SchoolWorld, type WorldPlace } from "./school-world";
 
 /** The team that meets, and whoever helps this one child. */
 const TALKS_ABOUT = {
@@ -10,6 +11,15 @@ const TALKS_ABOUT = {
 const SEES_TALKS = ["coordinator", "counselor", "office", "principal"] as const;
 
 const SEES_RESULTS = ["coordinator", "principal", "townOffice"] as const;
+
+/** Nobody at a school of a town, its principal included, reads the town. */
+const OF_THE_TOWN = { can: ["townOffice"], canElsewhere: ["townOffice"] } as const;
+
+/** The town a school is in. One in no town is asked about as if it were one. */
+const ofTown = ({ schoolId }: WorldPlace, { home, sibling, townId }: SchoolWorld) => ({
+  schoolId: [home.schoolId, sibling.schoolId].includes(schoolId) ? townId : schoolId,
+  source: null,
+});
 
 const HAS_STUDENTS = [
   "coordinator",
@@ -96,14 +106,22 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   exportResults: {
-    can: ["office", "principal"],
-    canElsewhere: ["office", "principal"],
+    can: ["principal", "townOffice"],
+    canElsewhere: ["principal", "townOffice"],
     input: ({ schoolId }) => ({ language: "en", measure: null, schoolId, termKey: null }),
+  },
+  exportTownResults: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({ ...ofTown(place, world), square: null }),
   },
   listMySteps: {
     can: HAS_STUDENTS,
     canElsewhere: HAS_STUDENTS,
     input: ({ schoolId }) => ({ schoolId }),
+  },
+  listTownRows: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({ ...ofTown(place, world), square: null }),
   },
   planTalk: {
     ...TALKS_ABOUT,
@@ -166,6 +184,16 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   seeToTalk: { can: SEES_TALKS, canElsewhere: SEES_TALKS, input: ({ schoolId }) => ({ schoolId }) },
+  seeTownResults: { ...OF_THE_TOWN, input: ofTown },
+  seeTownSquare: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({
+      ...ofTown(place, world),
+      gradeKey: "6",
+      insideId: null,
+      subjectKey: "math",
+    }),
+  },
   tickTalk: {
     can: HAS_STUDENTS,
     canElsewhere: ["coordinator", "counselor", "principal"],

@@ -6,7 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
-import { rebuildMastery } from "../work/rebuild-mastery";
+import { followAnswers } from "../work/follow-answers";
 import { holdTest } from "./hold-test";
 
 /** Out of the way while two students' tries trade places. No test gives this many. */
@@ -87,7 +87,8 @@ export const swapSheets = defineSchoolChange({
       works.flatMap(({ answers }) => answers.flatMap(({ skillId }) => skillId ?? [])),
     );
 
-    await rebuildMastery({
+    await followAnswers({
+      assignmentIds: [assignmentId],
       db,
       pairs: [from, to].flatMap(({ personId }) =>
         [...skillIds].map((skillId) => ({ personId, skillId })),

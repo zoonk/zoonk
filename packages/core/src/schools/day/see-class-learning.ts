@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getSkillNameRows } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { readInClassNow } from "../attendance/expected-students";
 import { listRunningTries } from "../tests/list-running-tries";
 import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
@@ -67,17 +68,27 @@ async function listLatestAnswers({
   db,
   now,
   personIds,
+  school,
   since,
   skillIds,
+  teaches,
 }: {
   assignmentIds: string[];
   db: SchoolsDb;
   now: Date;
   personIds: string[];
+  school: SchoolFacts;
   since: Date;
   skillIds: string[];
+  teaches: boolean;
 }): Promise<LatestAnswer[]> {
-  const running = await listRunningTries({ db, now, where: { id: { in: assignmentIds } } });
+  const running = await listRunningTries({
+    db,
+    now,
+    school,
+    teaches,
+    where: { id: { in: assignmentIds } },
+  });
 
   const rows = (
     await db.execute<Omit<LatestAnswer, "picked"> & { answer: unknown }>(sql`
@@ -153,7 +164,7 @@ export const seeClassLearning = defineSchoolRead({
   isOnPhone: true,
   name: "seeClassLearning",
   output: learningSchema,
-  run: async ({ db, now, school, target }, { classSubjectId }) => {
+  run: async ({ db, now, school, target, teaches }, { classSubjectId }) => {
     const sinceDays = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);
 
     const classId = target.classId ?? "";
@@ -196,8 +207,10 @@ export const seeClassLearning = defineSchoolRead({
       db,
       now,
       personIds,
+      school,
       since: sinceDays(STUCK_DAYS),
       skillIds,
+      teaches,
     });
 
     const group = await findNextGroup({

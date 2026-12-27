@@ -10,6 +10,7 @@ import { countChoices } from "../work/question-choices";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
+import { mayReadResults } from "./may-read-results";
 import { toTallied } from "./tallied-answer";
 import { scoreStudent, tallyQuestion } from "./tally-test";
 import { readClock } from "./test-clock";
@@ -45,7 +46,7 @@ export const seeStudentTest = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "seeStudentTest",
   output: studentSheetSchema.nullable(),
-  run: async ({ db, now, school, target }, { assignmentId, enrollmentId }) => {
+  run: async ({ db, now, school, target, teaches }, { assignmentId, enrollmentId }) => {
     const test = await readTest(db, assignmentId);
 
     const tries = await db.query.works.findMany({
@@ -68,8 +69,11 @@ export const seeStudentTest = defineSchoolRead({
 
     const state = findWorkState({ asked: test.row, now, tries });
 
+    const { timeZone } = school;
+    const mayRead = mayReadResults({ now, rules: test.rules, teaches, timeZone });
+
     // One still answering can change any of it.
-    if (state !== "done" && state !== "toCheck") {
+    if (!mayRead || (state !== "done" && state !== "toCheck")) {
       return null;
     }
 

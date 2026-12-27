@@ -21,6 +21,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
     endTalk: talk,
     exportAnswer: t("Answer downloaded"),
     exportResults: t("Results downloaded"),
+    exportTownResults: t("Results downloaded"),
     planTalk: talk,
     sayItHelped: talk,
     seeAbsenceNotice: t({

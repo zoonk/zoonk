@@ -1,6 +1,7 @@
 import "server-only";
 import { type Assignment, type Work, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import {
@@ -113,10 +114,12 @@ export async function readWorkSays({
   asked,
   db,
   now,
+  timeZone,
 }: {
   asked: readonly AskedWork[];
   db: SchoolsDb;
   now: Date;
+  timeZone: string;
 }): Promise<WorkReader> {
   const tests = asked.filter(({ kind }) => kind === "test");
 
@@ -181,16 +184,22 @@ export async function readWorkSays({
 
       const score = scores.get(latest.id);
 
-      return one.kind !== "test" || (score?.waiting ?? 0) > 0
-        ? { is: "in" }
-        : {
+      // More people read a class's marks than teach it.
+      const isScored =
+        one.kind === "test" &&
+        (score?.waiting ?? 0) === 0 &&
+        mayReadResults({ now, rules: readTestRules(one.rules), teaches: false, timeZone });
+
+      return isScored
+        ? {
             is: "scored",
             ...toScore({
               content: testContent(one),
               score,
               variant: latest.variant ?? FIRST_VERSION,
             }),
-          };
+          }
+        : { is: "in" };
     },
   };
 }

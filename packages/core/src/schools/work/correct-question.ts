@@ -2,10 +2,10 @@ import "server-only";
 import { type Filter, type WorkAnswer, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { askingKindSchema } from "./answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "./assignment-content";
+import { followAnswers } from "./follow-answers";
 import { getQuestionPoints, gradeQuestion } from "./grade-question";
 import { openWords } from "./own-words";
 import { questionAnswerSchema } from "./question-answer";
-import { rebuildMastery } from "./rebuild-mastery";
 import { type recordAnswers } from "./record-answers";
 import { readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
@@ -91,7 +91,8 @@ export async function correctQuestion({
       .where(matching.workAnswers({ id: { in: group.map(({ id }) => id) } }));
   }
 
-  await rebuildMastery({
+  await followAnswers({
+    assignmentIds: [assignmentId],
     db,
     pairs: answers.flatMap(({ personId, skillId }) => (skillId ? [{ personId, skillId }] : [])),
     timeZone,

@@ -31,6 +31,7 @@ async function readTests({
   db,
   now,
   place,
+  school,
 }: Asked & { books: readonly MarkBook[] }) {
   const places = books.flatMap((book) => book.placesOf(place.personId));
 
@@ -44,7 +45,7 @@ async function readTests({
     with: { classSubject: { columns: { subjectKey: true } } },
   });
 
-  const work = await readWorkSays({ asked, db, now });
+  const work = await readWorkSays({ asked, db, now, timeZone: school.timeZone });
 
   return asked
     .filter(
