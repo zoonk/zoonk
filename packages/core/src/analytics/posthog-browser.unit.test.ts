@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type EMAIL_MASKING } from "./mask-emails";
+import { type PRIVATE_TEXT_MASKING } from "./mask-private-text";
 
 const client = vi.hoisted(() => ({
   has_opted_out_capturing: vi.fn(() => false),
-  init: vi.fn<(token: string, options: typeof EMAIL_MASKING) => void>(),
+  init: vi.fn<(token: string, options: typeof PRIVATE_TEXT_MASKING) => void>(),
   opt_in_capturing: vi.fn(),
   opt_out_capturing: vi.fn(),
   startSessionRecording: vi.fn(),
@@ -32,6 +32,17 @@ const listeners = new Map<string, Listener[]>();
 
 function dispatch(type: string, isTrusted = true) {
   listeners.get(type)?.forEach((listener) => listener({ isTrusted }));
+}
+
+async function startMasking() {
+  const posthog = await loadModule();
+  const start = posthog.startPostHog();
+
+  dispatch("keydown");
+  await start;
+
+  const [, options] = client.init.mock.calls[0] ?? [];
+  return { maskEvent: options?.before_send, replay: options?.session_recording };
 }
 
 describe("PostHog in the browser", () => {
@@ -116,14 +127,7 @@ describe("PostHog in the browser", () => {
   });
 
   it("sends no email a page shows, in a replay or an event", async () => {
-    const posthog = await loadModule();
-    const start = posthog.startPostHog();
-
-    dispatch("keydown");
-    await start;
-
-    const [, options] = client.init.mock.calls[0] ?? [];
-    const { before_send: maskEvent, session_recording: replay } = options ?? {};
+    const { maskEvent, replay } = await startMasking();
     const url = "https://zoonk.test/otp?email=ana.silva%2Bzoonk%40example.com&next=today";
     const maskedUrl = "https://zoonk.test/otp?email=[email]&next=today";
 
@@ -165,6 +169,32 @@ describe("PostHog in the browser", () => {
         at: new Date(0),
       },
       uuid: "event",
+    });
+  });
+
+  it("sends no words a person typed that an address carries, in a replay or an event", async () => {
+    const { maskEvent, replay } = await startMasking();
+    const url = "https://zoonk.test/start?goal=live%20with%20my%20diagnosis&plan=1#top";
+    const maskedUrl = "https://zoonk.test/start?goal=[words]&plan=1#top";
+
+    expect(replay?.maskAttributeFn("href", "/login?next=%2Fstart%3Fgoal%3Dmy%2Bdiagnosis")).toBe(
+      "/login?next=%2Fstart%3Fgoal%3D[words]",
+    );
+
+    expect(
+      maskEvent?.({
+        event: "$$heatmap",
+        properties: {
+          $current_url: url,
+          $elements_chain: 'a:href="/buddy/new?ask=is%20my%20diagnosis%20bad"nth-child="1"',
+          $heatmap_data: { [url]: [{ x: 1 }] },
+        },
+        uuid: "event",
+      })?.properties,
+    ).toStrictEqual({
+      $current_url: maskedUrl,
+      $elements_chain: 'a:href="/buddy/new?ask=[words]"nth-child="1"',
+      $heatmap_data: { [maskedUrl]: [{ x: 1 }] },
     });
   });
 

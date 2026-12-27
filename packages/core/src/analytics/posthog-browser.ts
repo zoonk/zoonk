@@ -2,7 +2,7 @@ import { afterFirstInput, hadFirstInput } from "@zoonk/utils/after-first-input";
 import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { getPostHogConfig } from "@zoonk/utils/posthog";
 import { type PostHog } from "posthog-js";
-import { EMAIL_MASKING } from "./mask-emails";
+import { PRIVATE_TEXT_MASKING } from "./mask-private-text";
 import { type SharedEventProperties } from "./shared-properties";
 
 let postHog: Promise<PostHog | null> | null = null;
@@ -34,7 +34,7 @@ function loadClient(config: NonNullable<ReturnType<typeof getPostHogConfig>>) {
         api_host: config.host,
         defaults: config.defaults,
         disable_session_recording: true,
-        ...EMAIL_MASKING,
+        ...PRIVATE_TEXT_MASKING,
       });
 
       return module.default;
