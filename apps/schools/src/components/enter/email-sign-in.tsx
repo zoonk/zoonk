@@ -39,7 +39,7 @@ function SchoolStep({
         {schools.map(({ color, crestUrl, id, name }) => (
           <ListRowButton disabled={isEntering} key={id} onClick={() => onPicked(id)}>
             <ListRowLeading>
-              <CompanyMark className="size-9" color={color} logo={crestUrl} name={name} />
+              <CompanyMark className="size-7" color={color} logo={crestUrl} name={name} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>

@@ -162,10 +162,13 @@ function ChildPictures({ pictures }: { pictures: readonly KeyPicture[] }) {
 function StudentRow({
   onOpen,
   pictures,
+  showsEmail,
   student,
 }: {
   onOpen: () => void;
   pictures: readonly KeyPicture[];
+  /** They have an email of their own, and somebody else in the class doesn't. */
+  showsEmail: boolean;
   student: Student;
 }) {
   const t = useExtracted();
@@ -186,7 +189,7 @@ function StudentRow({
         )}
       </ListRowContent>
       {pictures.length > 0 && <ChildPictures pictures={pictures} />}
-      {student.hasEmail && (
+      {showsEmail && (
         <ListRowTrailing>
           <MailIcon aria-hidden="true" className="size-4" />
           <span className="sr-only">{t("Has their own email")}</span>
@@ -248,6 +251,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
               pictures.find(({ enrollmentId }) => enrollmentId === student.enrollmentId)
                 ?.pictures ?? []
             }
+            showsEmail={student.hasEmail && !haveAllEmails}
             student={student}
           />
         ))}

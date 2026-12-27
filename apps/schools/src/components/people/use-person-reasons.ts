@@ -17,6 +17,7 @@ export function usePersonReasons(): Partial<Record<string, string>> {
     practiceSpace: t("Only first names until your school is confirmed."),
     sameClass: t("They’re in that class already."),
     sameNumber: t("Someone here already has that number."),
+    sharedEmail: t("The student logs in with that adult’s email. Change one of the two first."),
     studentEmail: t("That’s the student’s own email. Write their family’s."),
     tooEarly: t("That’s before they joined this class."),
     tooLate: t("Someone has written about them in the new class, so it can’t be undone."),
