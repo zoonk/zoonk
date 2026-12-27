@@ -1,5 +1,4 @@
 import "server-only";
-import { UNPAID_STATUSES } from "@zoonk/auth/active-subscription";
 import { type ContractProduct, type Filter, type TransactionClient, db, foundRow } from "@zoonk/db";
 import { CONTRACT_PLANS } from "./contract-terms";
 import { HELD_PLAN_FIELDS, type HeldPlan, isHeldAt, toHeldPlan } from "./plan-days";
@@ -144,18 +143,18 @@ export async function findOwnTrial(
   return trial?.subscriptionId ?? null;
 }
 
-/** How many people a plan is for: what its contract agreed, or what its card's bill counted for this month. */
+/** How many people a plan is for: what its contract agreed, or whom this month's card payment was for. */
 export async function findPlanSize(
   subscriptionId: string,
 ): Promise<{
-  cardMonth: { endsAt: Date; isPaid: boolean; startsAt: Date } | null;
+  cardMonth: { endsAt: Date; startsAt: Date } | null;
   contentUsd: number | null;
   contractId: string | null;
   students: number;
 }> {
-  const { contract, periodEnd, periodStart, provider, seats, status } = foundRow(
+  const { contract, periodEnd, periodStart, provider, seats } = foundRow(
     await db.query.subscriptions.findFirst({
-      columns: { periodEnd: true, periodStart: true, provider: true, seats: true, status: true },
+      columns: { periodEnd: true, periodStart: true, provider: true, seats: true },
       where: { id: subscriptionId },
       with: { contract: { columns: { contentUsd: true, id: true, people: true } } },
     }),
@@ -164,11 +163,7 @@ export async function findPlanSize(
   return {
     cardMonth:
       provider === "stripe" && periodStart && periodEnd
-        ? {
-            endsAt: periodEnd,
-            isPaid: !UNPAID_STATUSES.includes(status ?? ""),
-            startsAt: periodStart,
-          }
+        ? { endsAt: periodEnd, startsAt: periodStart }
         : null,
     contentUsd: contract?.contentUsd ?? null,
     contractId: contract?.id ?? null,

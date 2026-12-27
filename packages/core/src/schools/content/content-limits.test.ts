@@ -141,10 +141,7 @@ async function askForItem(school: School) {
 }
 
 /** Its bill counted so many students, and its month is half over. */
-async function payByCard(
-  { schoolId }: School,
-  { seats, status = "active" }: { seats: number; status?: string },
-) {
+async function payByCard({ schoolId }: School, { seats }: { seats: number }) {
   const { id: subscriptionId } = foundRow(
     await db
       .insert(tables.subscriptions)
@@ -155,7 +152,7 @@ async function payByCard(
         provider: "stripe",
         referenceId: schoolId,
         seats,
-        status,
+        status: "active",
       })
       .returning(),
   );
@@ -269,12 +266,9 @@ describe("how much a plan may have written", () => {
     expect(reportFailure).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { seats: 2, status: "active", why: "so few students pay less than that" },
-    { seats: 300, status: "past_due", why: "nobody paid this month" },
-  ])("gives it what a teacher with no plan has while $why", async ({ seats, status }) => {
+  it("gives a school that pays for two students what a teacher with no plan has", async () => {
     const school = await makeOneSchool({ classes: [CLASS], contract: null });
-    await payByCard(school, { seats, status });
+    await payByCard(school, { seats: 2 });
 
     await expect(readPayment(school)).resolves.toMatchObject({ payer: "alone" });
   });

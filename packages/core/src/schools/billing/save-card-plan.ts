@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
+import { getLatestInvoice, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import {
   type Subscription,
   type TransactionClient,
@@ -50,10 +50,31 @@ function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
     periodEnd: toDate(end),
     periodStart: toDate(start),
     plan: plan.plan,
-    seats: plan.students,
     status: subscription.status,
     stripeCustomerId: getId(subscription.customer),
   };
+}
+
+/**
+ * The students this month's bill was paid for, and none until it is. The count for the next bill is made before
+ * this month ends, and nobody has paid for it yet.
+ */
+function countPaid({
+  known,
+  plan,
+  subscription,
+}: {
+  known: Pick<Subscription, "periodStart" | "seats"> | undefined;
+  plan: CardPlan;
+  subscription: Stripe.Subscription;
+}): number {
+  const start = toDate(getItem(subscription).current_period_start);
+
+  if (known?.seats && known.periodStart?.getTime() === start.getTime()) {
+    return known.seats;
+  }
+
+  return getLatestInvoice(subscription)?.status === "paid" ? plan.students : 0;
 }
 
 /** Paying ends a trial that costs nothing, on the same moment the paid plan starts. */
@@ -148,7 +169,11 @@ async function saveRead(
     return null;
   }
 
-  const row = toRow(subscription, plan);
+  const known = await tx.query.subscriptions.findFirst({
+    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
+  });
+
+  const row = { ...toRow(subscription, plan), seats: countPaid({ known, plan, subscription }) };
 
   // Metadata is only a claim. The customer is the one we made for this school.
   const owner = await tx.query.organizations.findFirst({
@@ -167,10 +192,6 @@ async function saveRead(
 
   const schoolId = owner.id;
   const saved = { plan, schoolId, subscription };
-
-  const known = await tx.query.subscriptions.findFirst({
-    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
-  });
 
   const becomesPlan = isPlan(row) && !row.endedAt && !(known && isPlan(known));
 

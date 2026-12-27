@@ -33,17 +33,15 @@ const LEAST_YEAR_USD = ALONE_TEACHER_USD * MONTHS_A_YEAR;
 /** Past a whole country's curriculum, so nothing honest needs more. */
 const MOST_YEAR_USD = 5000;
 
-type CardMonth = { endsAt: Date; isPaid: boolean; startsAt: Date };
-
 /** What a plan says about how much it may have written. */
 export type PlanTerms = {
   /** The month of a plan paid by card. Null for one our team gave, whose every day was agreed, or for a trial. */
-  cardMonth: CardMonth | null;
+  cardMonth: { endsAt: Date; startsAt: Date } | null;
   /** What our team set for this one. Null for the usual amount. */
   contentUsd: number | null;
   isTrial: boolean;
   name: SchoolPlanName;
-  /** The students it was agreed for, or counted by its bill. */
+  /** The students it was agreed for, or paid for this month. */
   students: number;
   subscriptionId: string;
 };
@@ -57,13 +55,11 @@ function getMonthUsd({ name, students }: Pick<PlanTerms, "name" | "students">): 
 }
 
 /**
- * A month its card didn't pay, or a few students, come to less than a teacher with no plan gets, so the school gets
- * the same as that teacher.
+ * A few students, or none while its card hasn't paid the month, come to less than a teacher with no plan gets, so
+ * the school gets the same as that teacher.
  */
 export function getsLessThanAlone(terms: PlanTerms): boolean {
-  return (
-    terms.cardMonth !== null && (!terms.cardMonth.isPaid || getMonthUsd(terms) < ALONE_TEACHER_USD)
-  );
+  return terms.cardMonth !== null && getMonthUsd(terms) < ALONE_TEACHER_USD;
 }
 
 /** A trial our team gave an amount of its own isn't held by the others'. */

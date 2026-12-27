@@ -363,11 +363,12 @@ describe("a school that pays by card", () => {
       { price: { unit_amount: 100 }, quantity: 200 },
     ]);
 
-    await expect(
+    const countPaidFor = () =>
       db.query.subscriptions
         .findFirst({ where: { stripeSubscriptionId: subscriptionId } })
-        .then(foundRow),
-    ).resolves.toMatchObject({ seats: 200 });
+        .then((row) => foundRow(row).seats);
+
+    await expect(countPaidFor()).resolves.toBe(200);
 
     await school.within((database) =>
       database
@@ -391,6 +392,35 @@ describe("a school that pays by card", () => {
     ]);
 
     expect(sendEmail).not.toHaveBeenCalled();
+    await expect(countPaidFor()).resolves.toBe(200);
+  });
+
+  it("has a month's students for what's written only once that month is paid", async () => {
+    const { schoolId } = await makeSchool();
+    const subscriptionId = await pay(schoolId);
+
+    const seats = () =>
+      db.query.subscriptions
+        .findFirst({ where: { stripeSubscriptionId: subscriptionId } })
+        .then((row) => foundRow(row).seats);
+
+    const bill = fake.rows.subscriptions.at(-1)?.latest_invoice;
+
+    if (typeof bill !== "string") {
+      throw new TypeError("The plan has no bill");
+    }
+
+    // The next month starts, and Stripe takes about an hour to charge it.
+    fake.set("invoices", bill, { status: "draft" });
+    startMonth(subscriptionId, 1);
+    await hear(subscriptionId);
+
+    await expect(seats()).resolves.toBe(0);
+
+    fake.set("invoices", bill, { status: "paid" });
+    await hear(subscriptionId);
+
+    await expect(seats()).resolves.toBe(STUDENTS.length);
   });
 
   it("gets its money back for a second plan, paid twice or beside one our team gave", async () => {
