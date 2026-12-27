@@ -2,6 +2,7 @@ import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ExportTown } from "@/components/results/export-results";
 import { getTownPath, getTownSquarePath, readTownSquare } from "@/components/results/results-path";
+import { getResultsTitle } from "@/components/results/results-title";
 import { TownReadout } from "@/components/results/square-readout";
 import { TownSquareView } from "@/components/results/town-square-view";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -10,20 +11,11 @@ import { getTownSquare } from "@zoonk/core/schools/results/get-results";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/results/town">;
 
-async function getBackLabel() {
-  const t = await getExtracted();
-  return t({ description: "How the whole school is doing.", message: "Results" });
-}
-
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: await getBackLabel() };
-}
+export { getResultsMetadata as generateMetadata } from "@/components/results/results-title";
 
 async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
   const asked = readTownSquare(await searchParams) ?? notFound();
@@ -32,7 +24,7 @@ async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
   const [answer, areas, label, locale] = await Promise.all([
     getTownSquare(asked),
     getMyAreas({ schoolId }),
-    getBackLabel(),
+    getResultsTitle(),
     getAppLocale(),
   ]);
 
@@ -59,7 +51,7 @@ async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
           : { href: getTownPath({ source }), label }
       }
       readout={<TownReadout change={change} share={share} />}
-      subtitle={school ? `${say(subject.name)} · ${say(grade.name)}` : say(grade.name)}
+      subtitle={say(grade.name)}
       title={school ? school.name : say(subject.name)}
     >
       <TownSquareView
@@ -74,7 +66,7 @@ async function TownSquare({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function TownSquarePage({ searchParams }: Props) {
   return (
-    <ListPage back={{ href: "/results", label: await getBackLabel() }}>
+    <ListPage back={{ href: "/results", label: await getResultsTitle() }}>
       <TownSquare searchParams={searchParams} />
     </ListPage>
   );

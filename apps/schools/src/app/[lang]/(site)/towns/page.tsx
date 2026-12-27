@@ -106,7 +106,7 @@ async function TownQuestions() {
             description:
               "Answers “Can the education office see every school at once?” on the page for towns.",
             message:
-              "Not on one screen yet. Each principal sees their own school’s results, and can share them with you.",
+              "Yes. You see how each grade is doing in each subject, school by school, and never a student.",
           }),
           question: t("Can the education office see every school at once?"),
         },

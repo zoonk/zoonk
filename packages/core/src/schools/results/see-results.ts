@@ -62,7 +62,6 @@ const resultsSchema = z.object({
   terms: z.array(namedSchema),
 });
 export type Results = z.output<typeof resultsSchema>;
-export type ResultCell = Results["cells"][number];
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
 

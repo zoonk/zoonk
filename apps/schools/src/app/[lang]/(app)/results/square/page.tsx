@@ -6,6 +6,7 @@ import {
   readMeasure,
   readSquare,
 } from "@/components/results/results-path";
+import { getResultsTitle } from "@/components/results/results-title";
 import { SquareReadout } from "@/components/results/square-readout";
 import { SquareView } from "@/components/results/square-view";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -13,20 +14,11 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { getResultSkills, getResults } from "@zoonk/core/schools/results/get-results";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/results/square">;
 
-async function getBackLabel() {
-  const t = await getExtracted();
-  return t({ description: "How the whole school is doing.", message: "Results" });
-}
-
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: await getBackLabel() };
-}
+export { getResultsMetadata as generateMetadata } from "@/components/results/results-title";
 
 async function Square({ searchParams }: Pick<Props, "searchParams">) {
   const search = await searchParams;
@@ -36,7 +28,7 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
   const [answer, seen, label, locale] = await Promise.all([
     getResults({ measure: readMeasure(search), schoolId, termKey }),
     getResultSkills(asked),
-    getBackLabel(),
+    getResultsTitle(),
     getAppLocale(),
   ]);
 
@@ -80,7 +72,7 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function SquarePage({ searchParams }: Props) {
   return (
-    <ListPage back={{ href: "/results", label: await getBackLabel() }}>
+    <ListPage back={{ href: "/results", label: await getResultsTitle() }}>
       <Square searchParams={searchParams} />
     </ListPage>
   );
