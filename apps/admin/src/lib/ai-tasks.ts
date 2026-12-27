@@ -94,6 +94,8 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "lesson-icon": "Draws a lesson's icon",
   "lesson-image": "Draws a lesson picture",
   "lesson-laws": "Names the laws a lesson teaches",
+  "lesson-map": "Chooses what a lesson map shows",
+  "lesson-map-check": "Checks the places a lesson map shows",
   "lesson-marks": "Tags a lesson's ideas, examples and icons",
   "lesson-quality-check": "Reviews a written lesson for errors",
   "lesson-question": "Answers a learner's question about a lesson",

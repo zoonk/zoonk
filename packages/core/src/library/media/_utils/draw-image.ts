@@ -4,16 +4,20 @@ import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { type LessonImageParams, generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { generateLessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { checkLessonMap } from "@zoonk/ai/tasks/images/lesson-map-check";
 import { safeAsync } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { isNearSolidImage } from "../../../images/image-quality";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { DiagramFlawError } from "./diagram-shapes";
 import { renderDiagram } from "./render-diagram";
+import { renderMap } from "./render-map";
 
 type ImageAnalytics = LessonImageParams["analytics"];
 
-export type DrawnImage = { image: Uint8Array; provenance: LibraryProvenance };
+/** `scene` is the one asked for, with what a map shows. */
+export type DrawnImage = { image: Uint8Array; provenance: LibraryProvenance; scene: ImageScene };
 
 type ImageReview = { usable: boolean; problems: string[] };
 
@@ -48,14 +52,11 @@ export async function reviewImage({
     return { problems: [BLANK_FRAME], usable: false };
   }
 
-  const { data: verdict } = await checkLessonImage({
-    alt,
-    analytics,
-    image,
-    language,
-    scene,
-    serviceTier,
-  });
+  const input = { alt, analytics, language, scene, serviceTier };
+
+  const { data: verdict } = scene.map
+    ? await checkLessonMap({ ...input, map: scene.map })
+    : await checkLessonImage({ ...input, image });
 
   if (!verdict.passed) {
     logInfo("[images] Generated image failed its check", {
@@ -71,15 +72,30 @@ export async function reviewImage({
 type DrawImageInput = Omit<LessonImageParams, "model" | "quality"> & { alt?: string | null };
 
 async function drawScene({ alt, ...input }: DrawImageInput): Promise<DrawnImage> {
-  if (input.scene.kind !== "diagram") {
-    const { data, provenance } = await generateLessonImage(input);
-    return { image: data.image.uint8Array, provenance };
+  const { canvas = "landscape", language, scene } = input;
+
+  if (scene.kind === "diagram") {
+    const { data: diagram, provenance } = await generateLessonDiagram({ alt, ...input });
+    return { image: await renderDiagram({ canvas, diagram, language, scene }), provenance, scene };
   }
 
-  const { canvas = "landscape", language, scene } = input;
-  const { data: diagram, provenance } = await generateLessonDiagram({ alt, ...input });
+  if (scene.kind === "map") {
+    const { analytics, corrections, useFallback } = input;
 
-  return { image: await renderDiagram({ canvas, diagram, language, scene }), provenance };
+    const { data: map, provenance } = await generateLessonMap({
+      alt,
+      analytics,
+      corrections,
+      scene,
+      useFallback,
+    });
+
+    const image = await renderMap({ canvas, language, map, scene });
+    return { image, provenance, scene: { ...scene, map } };
+  }
+
+  const { data, provenance } = await generateLessonImage(input);
+  return { image: data.image.uint8Array, provenance, scene };
 }
 
 /** A drawing that can't be used says why, so the next one is drawn without that flaw. */

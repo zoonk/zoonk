@@ -214,6 +214,7 @@ describe(readLessonLaws, () => {
     const address = `https://www.planalto.gov.br/ccivil_03/${randomUUID()}.htm`;
     const holders = new Map<string, string>();
     const finished = new Set<string>();
+    const secondAsked = Promise.withResolvers<true>();
 
     vi.mocked(generateLessonLaws)
       .mockResolvedValueOnce(taskResult({ guidelines: [], laws: [law] }))
@@ -276,11 +277,13 @@ describe(readLessonLaws, () => {
       const holder = holders.get(token);
 
       if (holder) {
+        secondAsked.resolve(true);
         throw new HookConflictError(token, holder);
       }
 
       const runId = `law-run-${holders.size}`;
       holders.set(token, runId);
+      await secondAsked.promise;
       await sourceLookupWorkflow({ source: toLookup(law) });
 
       finished.add(runId);

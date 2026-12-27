@@ -114,7 +114,7 @@ describe("picture check durability", () => {
     ).resolves.toMatchObject({ checkOwedAt: null, scene: replanned, url: storedUrl });
   });
 
-  it("takes a rejected picture out of use once every redraw is a blank frame", async () => {
+  it("tells the second redraw what was wrong with the first, and takes the picture out of use when neither can be used", async () => {
     const asset = await mediaAssetFixture({
       checkOwedAt: new Date(),
       scene: sceneFor(`a skin section ${randomUUID()}`),
@@ -136,7 +136,10 @@ describe("picture check durability", () => {
     const run = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
 
     await expect(run.returnValue).resolves.toStrictEqual({ passed: 0, removed: 1, replaced: 0 });
-    expect(generateLessonImage).toHaveBeenCalledTimes(4);
+
+    expect(
+      vi.mocked(generateLessonImage).mock.calls.map(([{ corrections }]) => corrections),
+    ).toStrictEqual([["no hand"], ["no hand", "the image was a blank frame"]]);
 
     await expect(
       db.query.mediaAssets.findFirst({ where: { id: asset.id } }),

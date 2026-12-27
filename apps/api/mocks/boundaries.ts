@@ -70,6 +70,8 @@ export const boundaries = {
   "@zoonk/ai/tasks/images/image-scene": { generateImageScene: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-diagram": { generateLessonDiagram: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-image": { generateLessonImage: vi.fn() },
+  "@zoonk/ai/tasks/images/lesson-map": { generateLessonMap: vi.fn() },
+  "@zoonk/ai/tasks/images/lesson-map-check": { checkLessonMap: vi.fn() },
   "@zoonk/ai/tasks/items/check-recall-overlap": { checkRecallOverlap: vi.fn() },
   "@zoonk/ai/tasks/items/generate-items": { generateItems: vi.fn() },
   "@zoonk/ai/tasks/items/past-questions": { extractPastQuestions: vi.fn() },
