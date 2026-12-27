@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { type SchoolFacts } from "../access/school-facts";
 import { findSchoolPlace } from "../schools/school-place";
-import { type Counted } from "./read-town-counts";
+import { type Counted, type TownSquare } from "./read-town-counts";
 import { FEWEST_STUDENTS, listShown } from "./small-groups";
 
 const PERCENT = 100;
@@ -85,16 +85,20 @@ function firstByKey<Named extends { key: string }>(named: readonly Named[]): Nam
 export function nameTown({
   counted,
   inside,
+  points,
   town,
 }: {
   counted: readonly Counted[];
   inside: readonly SchoolFacts[];
+  /** How they write, which may be all a grade has in a subject. */
+  points: readonly TownSquare[];
   town: SchoolFacts;
 }) {
   const [own, ...others] = [town, ...inside].map((school) => findSchoolPlace(school));
   const places = own ? [own, ...others] : others;
-  const grades = new Set(counted.map(({ gradeKey }) => gradeKey));
-  const taught = new Set(counted.map(({ subjectKey }) => subjectKey));
+  const squares = [...counted, ...points];
+  const grades = new Set(squares.map(({ gradeKey }) => gradeKey));
+  const taught = new Set(squares.map(({ subjectKey }) => subjectKey));
 
   return {
     grades: firstByKey(

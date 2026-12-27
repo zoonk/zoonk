@@ -4,22 +4,14 @@ import { getCheckPath, getStudentPath } from "@/lib/school-paths";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { type ClassWriting } from "@zoonk/core/schools/writing/see-class-writing";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ArrowUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { getTint } from "./level-tint";
+import { PointHeading } from "./point-heading";
 import { useStepWords } from "./step-picker";
 import { WriterFace, WriterFaces } from "./writer-face";
 
 type Point = ClassWriting["points"][number];
-
-const PALEST = 12;
-const DEEPEST = 85;
-
-/** From pale to deep, however many steps there are. */
-function getTint(index: number, count: number): string {
-  const share = PALEST + ((DEEPEST - PALEST) * index) / Math.max(count - 1, 1);
-  return `color-mix(in oklab, var(--success) ${share}%, var(--background))`;
-}
 
 function PointStrip({
   given,
@@ -42,23 +34,7 @@ function PointStrip({
 
   return (
     <li className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base">{criterion}</h2>
-        {upIds.length > 0 && (
-          <span className="flex shrink-0 items-center gap-1 font-mono text-sm tabular-nums">
-            <ArrowUpIcon aria-hidden="true" className="text-success size-4" />
-            <span aria-hidden="true">{upIds.length}</span>
-            <span className="sr-only">
-              {t({
-                description:
-                  "Beside one thing a class's text was read for: how many students do it better than in their text before.",
-                message: "{count, plural, one {# moved up} other {# moved up}}",
-                values: { count: upIds.length },
-              })}
-            </span>
-          </span>
-        )}
-      </div>
+      <PointHeading up={upIds.length}>{criterion}</PointHeading>
       <div aria-label={criterion} className="flex h-11 gap-0.5" role="group">
         {levels.map(
           ({ level, personIds }, index) =>

@@ -3,6 +3,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
+import { readTheirSubjects } from "../day/their-subjects";
+import { readPlaceNow } from "../people/place-now";
 import { localizedSchema } from "../places/place-schema";
 import { writingStageSchema } from "../places/writing-stages-schema";
 import { toSchoolDay } from "../work/given-rows";
@@ -15,7 +18,11 @@ const ofChild = z.strictObject({ personId: uuidSchema() });
 /** One child's checks in every class they were in, the first one first. */
 async function readChecks(
   db: SchoolsDb,
-  { onlyShown = false, personId }: { onlyShown?: boolean; personId: string },
+  {
+    onlyShown = false,
+    personId,
+    subjectKeys,
+  }: { onlyShown?: boolean; personId: string; subjectKeys?: string[] },
 ) {
   const where: Filter<"works"> = {
     personId,
@@ -25,11 +32,40 @@ async function readChecks(
   const rounds = await db.query.assignments.findMany({
     limit: MOST_CHECKS,
     orderBy: { createdAt: "desc" },
-    where: { ...EARLY_CHECK, works: where },
+    where: {
+      ...EARLY_CHECK,
+      ...(subjectKeys && { classSubject: { subjectKey: { in: subjectKeys } } }),
+      works: where,
+    },
     with: { classSubject: true, works: { ...CHECKED_WORK, where } },
   });
 
   return { checks: listStageChecks(rounds), rounds };
+}
+
+/** The subjects of a child's class this person teaches. What an earlier class was checked in goes by the same names. */
+async function listTheirSubjects({
+  personId,
+  staffId,
+  ...asked
+}: {
+  db: SchoolsDb;
+  now: Date;
+  /** The child. */
+  personId: string;
+  school: SchoolFacts;
+  staffId: string;
+}): Promise<string[]> {
+  const place = await readPlaceNow(asked.db, { ...asked, personId });
+
+  if (!place) {
+    return [];
+  }
+
+  const { classId } = place;
+  const isTheirs = await readTheirSubjects({ ...asked, area: "work", classId, personId: staffId });
+  const subjects = await asked.db.query.classSubjects.findMany({ where: { classId } });
+  return subjects.flatMap(({ id, subjectKey }) => (isTheirs(id) ? [subjectKey] : []));
 }
 
 const toPhoto = ({ photo, workId }: StageCheck) => (photo ? { name: photo, workId } : null);
@@ -52,14 +88,22 @@ const roadSchema = z.object({
 });
 export type WritingRoad = z.output<typeof roadSchema>;
 
-/** How one child came to write, check by check. Null before the first one. */
+/** How one child came to write, check by check, for whoever teaches it. Null before the first one. */
 export const seeWritingRoad = defineSchoolRead({
   area: "work",
   input: ofChild,
   name: "seeWritingRoad",
   output: roadSchema.nullable(),
-  run: async ({ db, may, school }, { personId }) => {
-    const { checks, rounds } = await readChecks(db, { personId });
+  run: async ({ actor, db, may, now, school }, { personId }) => {
+    const subjectKeys = await listTheirSubjects({
+      db,
+      now,
+      personId,
+      school,
+      staffId: actor.personId,
+    });
+
+    const { checks, rounds } = await readChecks(db, { personId, subjectKeys });
     const last = checks.at(-1);
     const round = rounds.find(({ works }) => works.some(({ id }) => id === last?.workId));
 

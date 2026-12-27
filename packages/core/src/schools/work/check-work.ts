@@ -8,6 +8,7 @@ import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
+import { oweTallies } from "../results/owe-tallies";
 import { endTry } from "../tests/end-try";
 import { isTryOver } from "../tests/test-clock";
 import { findPointsProblem } from "../writing/points-problem";
@@ -329,6 +330,8 @@ export const checkWork = defineSchoolChange({
         .where(eq(tables.works.id, workId))
         .returning({ id: tables.works.id }),
     );
+
+    await oweTallies(db, { assignmentIds: rubric.length > 0 ? [assignment.id] : [] });
 
     return {
       after: toFields(decision, words || null),

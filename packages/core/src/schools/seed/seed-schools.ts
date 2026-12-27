@@ -11,7 +11,8 @@ import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./se
 import { seedEarlyWriting } from "./seed-early-writing";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
-import { listTownClasses, seedTown } from "./seed-town";
+import { seedGradedTexts } from "./seed-graded-texts";
+import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
 import { seedWritingTasks } from "./seed-writing-tasks";
@@ -374,6 +375,22 @@ const IPE: SeededSchool = {
       ],
       subjects: ["math"],
     },
+    {
+      grade: "1",
+      name: "1º B",
+      students: [
+        ["Agatha", "Ferraz"],
+        ["Benjamim", "Rocha"],
+        ["Clarice", "Nunes"],
+        ["Danilo", "Xavier"],
+        ["Eloá", "Pacheco"],
+        ["Francisco", "Leme"],
+        ["Giovana", "Assis"],
+        ["Heloísa", "Macedo"],
+        ["Iago", "Portela"],
+      ],
+      subjects: ["portuguese"],
+    },
   ],
   confirmed: false,
   key: "seed-ipe",
@@ -694,6 +711,23 @@ export async function seedSchools(): Promise<void> {
       subject: "portuguese",
       teacher: ["Lara", "Brito"],
     },
+    {
+      className: "1º B",
+      school: IPE,
+      shown: 0,
+      subject: "portuguese",
+      teacher: ["Beto", "Lacerda"],
+    },
+  ]);
+
+  await seedGradedTexts([
+    { className: "6A", school: RIVERBEND, subject: "english", teacher: ["Grace", "Lin"] },
+    ...TOWN_SCHOOLS.map((school) => ({
+      className: "6º A",
+      school,
+      subject: "portuguese",
+      teacher: school.staff[0]?.name ?? ["", ""],
+    })),
   ]);
 
   await seedClassTest({ ...math, ...practice });
@@ -723,6 +757,7 @@ export async function seedSchools(): Promise<void> {
   ]);
 
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
+  await tallySeeded([RIVERBEND, RIO_MANSO]);
   await payByCard(RIVERBEND);
   await seedCustomers();
 

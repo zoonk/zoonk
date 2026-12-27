@@ -8,6 +8,9 @@ import { type Account, signInToSchool, signInWithSchoolSession } from "../_test-
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { listChildren } from "../families/list-children";
+import { seeResults } from "../results/see-results";
+import { seeResultSkills } from "../results/see-skills";
+import { tallyResults } from "../results/tally-results";
 import { listMyWork } from "../student/list-my-work";
 import { checkWork } from "../work/check-work";
 import { handIn } from "../work/hand-in";
@@ -28,12 +31,13 @@ type Name = readonly [string, string];
 
 describe("how a child learns to write", () => {
   let school: School;
+  let mathTeacher: Account;
   let mother: Account;
   let subjectId: string;
 
   beforeEach(async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
-    mother = await userFixture();
+    [mathTeacher, mother] = await Promise.all([userFixture(), userFixture()]);
 
     school = await makeOneSchool({
       classes: [
@@ -53,7 +57,15 @@ describe("how a child learns to write", () => {
         },
       ],
       place: "BR",
-      staff: [{ name: ["Carl", "Yoon"], role: "counselor" }],
+      staff: [
+        { name: ["Carl", "Yoon"], role: "counselor" },
+        {
+          email: mathTeacher.email,
+          name: ["Marta", "Reis"],
+          place: { inClass: "1º B", subject: "math" },
+          role: "teacher",
+        },
+      ],
       timeZone: "America/Sao_Paulo",
     });
 
@@ -90,11 +102,14 @@ describe("how a child learns to write", () => {
       .png()
       .toBuffer();
 
-    const stored = await storeStagePhoto({
-      classSubjectId: subjectId,
-      enrollmentId: school.enrollmentId(ANITA),
-      upload: { bytes: page, name: "page.png" },
-    });
+    const takePhoto = () =>
+      storeStagePhoto({
+        classSubjectId: subjectId,
+        enrollmentId: school.enrollmentId(ANITA),
+        upload: { bytes: page, name: "page.png" },
+      });
+
+    const stored = await takePhoto();
 
     const { workId } = await save(ANITA, "syllabic");
     const { workId: other } = await save(BRENO, "alphabetic");
@@ -127,7 +142,12 @@ describe("how a child learns to write", () => {
     await expect(seeAsMother(BRENO)).resolves.toMatchObject({ status: "notFound" });
     await expect(openAsMother(other)).resolves.toBe("notFound");
 
-    // A stage put right is another one, which nobody showed them.
+    // Another page, or a stage put right, is something nobody showed them.
+    await takePhoto();
+
+    await expect(seeAsMother()).resolves.toMatchObject({ data: null });
+
+    await show(true, [workId]);
     await save(ANITA, "syllabic-alphabetic");
 
     await expect(seeAsMother()).resolves.toMatchObject({ data: null });
@@ -160,6 +180,23 @@ describe("how a child learns to write", () => {
     await signInToSchool(mother);
 
     await expect(ready(askSchool(listChildren, {}))).resolves.toMatchObject([{ coming: [] }]);
+  });
+
+  it("is only for whoever teaches them to write", async () => {
+    await save(ANITA, "syllabic");
+    const asked = { personId: school.personId(ANITA) };
+
+    await expect(ready(askSchool(seeWritingRoad, asked))).resolves.toMatchObject({
+      checks: [{ stageKey: "syllabic" }],
+    });
+
+    await signInToSchool(mathTeacher);
+
+    await expect(askSchool(seeWritingRoad, asked)).resolves.toMatchObject({ data: null });
+
+    await expect(
+      askSchool(seeClassStages, { classId: school.classId("1º B") }),
+    ).resolves.toMatchObject({ data: null });
   });
 
   it("is one check over a few days, and the next one says who moved", async () => {
@@ -198,5 +235,51 @@ describe("how a child learns to write", () => {
     const road = await ready(askSchool(seeWritingRoad, { personId: school.personId(ANITA) }));
 
     expect(road.checks.map(({ stageKey }) => stageKey)).toStrictEqual(["syllabic", "alphabetic"]);
+  });
+});
+
+describe("how a grade writes, in Results", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("is where each stands in their last check, with nobody named", async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    const students = Array.from({ length: 6 }, (_, index) => [`Ana ${index}`, "Reis"] as const);
+
+    const school = await makeOneSchool({
+      classes: [{ grade: "1", name: "1º B", students, subjects: ["portuguese"] }],
+      place: "BR",
+      timeZone: "America/Sao_Paulo",
+    });
+
+    const classSubjectId = school.subjectId("1º B", "portuguese");
+
+    const check = async (stageKeys: readonly string[]) => {
+      for (const [index, stageKey] of stageKeys.entries()) {
+        const enrollmentId = school.enrollmentId(students[index] ?? ["", ""]);
+
+        // oxlint-disable-next-line no-await-in-loop -- One child after another, as a teacher does.
+        await ready(changeSchool(saveStage, { classSubjectId, enrollmentId, stageKey }));
+      }
+
+      await tallyResults({ rowIds: [classSubjectId], schoolId: school.schoolId });
+    };
+
+    await check(Array.from(students, () => "pre-syllabic"));
+    vi.setSystemTime(NOW.getTime() + 30 * DAY);
+
+    await check(["syllabic", "syllabic", "syllabic", "alphabetic", "pre-syllabic", "pre-syllabic"]);
+
+    const asked = { schoolId: school.schoolId, termKey: null };
+    const results = await ready(askSchool(seeResults, { ...asked, measure: null }));
+
+    expect(results.cells).toMatchObject([
+      { gradeKey: "1", isWriting: true, share: null, subjectKey: "portuguese" },
+    ]);
+
+    const square = await ready(
+      askSchool(seeResultSkills, { ...asked, gradeKey: "1", subjectKey: "portuguese" }),
+    );
+
+    expect(square.points).toMatchObject([{ levels: [33, 50, 0, 17], name: null, up: 4 }]);
   });
 });

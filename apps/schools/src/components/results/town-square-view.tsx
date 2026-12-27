@@ -5,6 +5,7 @@ import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { GroupRow, ShareBar } from "./share-row";
+import { WritingPoints } from "./writing-points";
 
 type Square = NonNullable<
   Extract<Awaited<ReturnType<typeof getTownSquare>>, { status: "ready" }>["data"]
@@ -12,7 +13,7 @@ type Square = NonNullable<
 
 /** What a town's students know least first, then its schools by name. In one school, only what it knows. */
 export function TownSquareView({
-  square: { schools, skills },
+  square: { languages, points, schools, skills },
   toPath,
 }: {
   square: Square;
@@ -35,12 +36,20 @@ export function TownSquareView({
           </ListGroup>
         </PageSection>
       )}
+      <WritingPoints languages={languages} points={points} />
       {schools.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Schools")}</PageSectionTitle>
           <ListGroup>
-            {schools.map(({ change, id, name, share }) => (
-              <GroupRow change={change} href={toPath[id]} key={id} name={name} share={share} />
+            {schools.map(({ change, id, isWriting, name, share }) => (
+              <GroupRow
+                change={change}
+                href={toPath[id]}
+                isWriting={isWriting}
+                key={id}
+                name={name}
+                share={share}
+              />
             ))}
           </ListGroup>
         </PageSection>

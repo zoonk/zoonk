@@ -1,4 +1,4 @@
-import { type WritingKind } from "@zoonk/ai/tasks/schools/writing-task-schema";
+import { WRITING_KINDS, type WritingKind } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { type ReadyPoint, type RubricsByBand, type WritingBand } from "./rubric-bands";
 import { OPINION_POINTS } from "./rubric-opinion";
 import { REPORT_POINTS } from "./rubric-report";
@@ -22,15 +22,27 @@ export function getWritingBand(age: number): WritingBand {
   return age <= OLDEST_YOUNG_TEEN ? "youngTeens" : "teens";
 }
 
+const toShared = (band: WritingBand) =>
+  SHARED_POINTS[band].map((point) => ({ ...point, key: `${band}.${point.key}` }));
+
+const toOwn = (band: WritingBand, kind: WritingKind) =>
+  OWN[kind][band].map((point) => ({ ...point, key: `${band}.${kind}.${point.key}` }));
+
 /**
  * What a text of this kind is read for at this age, ideas first and spelling last. Two texts are put together by a
  * point's key: every kind shares its last two, and nothing is shared by two ages, whose top steps differ.
  */
 export function listRubricPoints({ age, kind }: { age: number; kind: WritingKind }): ReadyPoint[] {
   const band = getWritingBand(age);
-
-  return [
-    ...OWN[kind][band].map((point) => ({ ...point, key: `${band}.${kind}.${point.key}` })),
-    ...SHARED_POINTS[band].map((point) => ({ ...point, key: `${band}.${point.key}` })),
-  ];
+  return [...toOwn(band, kind), ...toShared(band)];
 }
+
+const BANDS: readonly WritingBand[] = ["children", "youngTeens", "teens"];
+
+/** Every one there is, what all texts are read for first. */
+export const READY_POINTS: readonly (ReadyPoint & { kind: WritingKind | null })[] = BANDS.flatMap(
+  (band) => [
+    ...toShared(band).map((point) => ({ ...point, kind: null })),
+    ...WRITING_KINDS.flatMap((kind) => toOwn(band, kind).map((point) => ({ ...point, kind }))),
+  ],
+);

@@ -22,13 +22,22 @@ export function useChangeText() {
     change === null ? "" : format.number(change, { signDisplay: "exceptZero" });
 }
 
-/** The same in words, for who hears the page. */
+/** The same in words, for who hears the page. Null for a grade that has only how it writes. */
 export function useShareWords() {
   const t = useExtracted();
   const toShare = useFormatShare();
   const toChange = useChangeText();
 
-  return ({ before, share }: Compared) => {
+  return (compared: Compared | null) => {
+    if (!compared) {
+      return t({
+        description: "Over how the students of a grade write, in a school's results.",
+        message: "Writing",
+      });
+    }
+
+    const { before, share } = compared;
+
     if (share === null) {
       return t("Too few students to say");
     }

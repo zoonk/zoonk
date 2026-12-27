@@ -42,10 +42,11 @@ export function TownView({
       )}
       {cells.length > 0 ? (
         <ResultsGrid
-          cells={cells.map(({ gradeKey, share, subjectKey }) => ({
+          cells={cells.map(({ gradeKey, isWriting, share, subjectKey }) => ({
             gradeKey,
             href: getTownSquarePath({ gradeKey, insideId: null, schoolId, source, subjectKey }),
-            label: toWords({ before: null, share }),
+            isWriting,
+            label: isWriting ? toWords(null) : toWords({ before: null, share }),
             share,
             subjectKey,
           }))}

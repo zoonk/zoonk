@@ -50,16 +50,29 @@ export function ShareBar({
 export function GroupRow({
   change,
   href,
+  isWriting = false,
   name,
   share,
 }: {
   change: number | null;
   /** What it opens. A group too small to say opens nothing. */
   href?: string;
+  /** Nothing was answered there, and it opens on how they write. */
+  isWriting?: boolean;
   name: string;
   share: number | null;
 }) {
   const t = useExtracted();
+
+  if (isWriting && href) {
+    return (
+      <ListRowLink href={href}>
+        <ListRowContent>
+          <ListRowTitle>{name}</ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+    );
+  }
 
   if (share === null) {
     return (

@@ -37,7 +37,8 @@ async function readCells(
 
     const byClass = query.by === "class" || query.classIds.length > 0;
     const classes = seen.classes.map(({ id, ...cell }) => ({ ...cell, classId: id }));
-    return { cells: byClass ? classes : seen.cells, isWhole: true, termKey: seen.termKey };
+    const cells = seen.cells.filter(({ isWriting }) => !isWriting);
+    return { cells: byClass ? classes : cells, isWhole: true, termKey: seen.termKey };
   }
 
   const own = listGraded(facts)

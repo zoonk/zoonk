@@ -8,6 +8,9 @@ import { readPointLevels } from "./point-levels";
 const YOUNGEST = 5;
 const OLDEST = 7;
 
+/** What the key of every list of stages starts with. */
+export const EARLY_KEY = "early.";
+
 /** A check of how each child writes. Its teacher made it for themselves, so nobody was given it. */
 export const EARLY_CHECK = {
   givenById: { isNull: true },
@@ -31,7 +34,7 @@ export function findStages({
   const stages = (own ?? lists.find((list) => list.language === null))?.stages;
 
   return stages
-    ? { key: ["early", language, ...stages.map(({ key }) => key)].join("."), stages }
+    ? { key: `${EARLY_KEY}${[language, ...stages.map(({ key }) => key)].join(".")}`, stages }
     : null;
 }
 

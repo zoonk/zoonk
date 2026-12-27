@@ -8,6 +8,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { deleteSchoolFiles } from "../data/school-files";
 import { readName } from "../places/read-name";
+import { oweTallies } from "../results/owe-tallies";
 import { type AssignmentContent } from "../work/assignment-content";
 import { claimFile, claimedFileSchema, shownFileSchema, toShownFiles } from "../work/hand-in-task";
 import { toJson } from "../work/to-json";
@@ -166,6 +167,8 @@ export const saveStage = defineSchoolChange({
             .returning(),
         );
 
+    await oweTallies(db, { assignmentIds: isSame ? [] : [work.assignmentId] });
+
     return {
       after: { enrollmentId, stage: readStage(page, saved) },
       before: { enrollmentId, stage: readStage(page) },
@@ -175,7 +178,10 @@ export const saveStage = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-/** The page itself. Another photo takes the place of the first, and `ending` is null to take it out. */
+/**
+ * The page itself. Another photo takes the place of the first, and `ending` is null to take it out. Either way their
+ * teacher shows the family again.
+ */
 export const setStagePhoto = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "work",
@@ -205,7 +211,8 @@ export const setStagePhoto = defineSchoolChange({
     const { fileUrls } = foundRow(
       await db
         .update(tables.works)
-        .set({ fileUrls: claimed ? [claimed.pathname] : [] })
+        // Nobody showed their family this one yet.
+        .set({ fileUrls: claimed ? [claimed.pathname] : [], sentAt: null })
         .where(eq(tables.works.id, work.id))
         .returning(),
     );

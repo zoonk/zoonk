@@ -11,7 +11,6 @@ import { sealWords } from "../work/own-words";
 import { toJson } from "../work/to-json";
 import { toStoredRead, toUnsureRead } from "../writing/first-read";
 import { listRubricPoints } from "../writing/rubrics";
-import { TOP_LEVEL } from "../writing/writing-points";
 import {
   type SeededName,
   seededClassId,
@@ -204,105 +203,6 @@ async function seedReports({ classId, db, key, teacherId }: Given) {
     .onConflictDoNothing();
 }
 
-const OPINIONS = [
-  {
-    daysAgo: 40,
-    key: "homework",
-    prompt: "Should homework end? Say what you think, and why.",
-    title: "Homework",
-  },
-  {
-    daysAgo: 3,
-    key: "phones",
-    prompt: "Should phones stay at home? Say what you think, and why.",
-    title: "Phones at school",
-  },
-];
-
-/** Steps for each point, by student: most are in the middle, and not everybody moves. */
-const FIRST_LEVELS = [2, 3, 1, 2, 3, 2, 4, 1, 2, 3, 2, 2, 3];
-const MOVES = [1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0];
-const STUDENT_STEP = 5;
-const POINT_STEP = 3;
-
-/** From "not there yet", for one student and one point of one of the two texts. */
-function levelAt({ nth, point, student }: Record<"nth" | "point" | "student", number>): number {
-  const first =
-    FIRST_LEVELS[(student * STUDENT_STEP + point * POINT_STEP) % FIRST_LEVELS.length] ?? 2;
-
-  const move = nth === 0 || point === 0 ? 0 : (MOVES[(student + point) % MOVES.length] ?? 0);
-  return Math.min(first + move, TOP_LEVEL);
-}
-
-/** Two texts on paper, a month apart, read for the same four points, so the second says who moved. */
-async function seedOpinions({
-  classId,
-  db,
-  key,
-  students,
-  teacherId,
-}: Given & { students: readonly SeededName[] }) {
-  const rubric = listRubricPoints({ age: 11, kind: "opinion" }).map(
-    ({ criterion, description, key: pointKey, steps }) => ({
-      code: null,
-      criterion: criterion.en ?? "",
-      description: description.en ?? "",
-      key: pointKey,
-      stages: null,
-      steps: steps.map((step) => step.en ?? ""),
-    }),
-  );
-
-  for (const [nth, { daysAgo, key: name, prompt, title }] of OPINIONS.entries()) {
-    const id = seededId(key, "assignment", name);
-    const at = new Date(NOW.getTime() - daysAgo * MS_PER_DAY);
-    const rows = rubric.map((row) => ({ ...row, id: seededId(id, row.key ?? "") }));
-
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await db
-      .insert(tables.assignments)
-      .values({
-        classId,
-        classSubjectId: seededSubjectId(key, { name: "6A", subject: "english" }),
-        content: toJson({ language: "en", prompt, rubric: rows }),
-        createdAt: at,
-        givenById: teacherId,
-        id,
-        kind: "writing",
-        title,
-      })
-      .onConflictDoNothing();
-
-    // oxlint-disable-next-line no-await-in-loop -- The same.
-    await db
-      .insert(tables.works)
-      .values(
-        students.map((who, student) => ({
-          assignmentId: id,
-          classId,
-          decision: toJson({
-            again: false,
-            byId: teacherId,
-            points: rows.map((row, point) => ({
-              id: row.id,
-              level: levelAt({ nth, point, student }),
-              reason: "",
-              span: null,
-            })),
-          }),
-          enrollmentId: seededEnrollmentId(key, who),
-          finishedAt: at,
-          id: seededId(key, "work", name, ...who),
-          personId: seededPersonId(key, who),
-          sentAt: at,
-          startedAt: at,
-          state: "finished" as const,
-        })),
-      )
-      .onConflictDoNothing();
-  }
-}
-
 function findText(key: string) {
   return ENGLISH_TEXTS.find((one) => one.key === key);
 }
@@ -414,7 +314,7 @@ async function seedReadings({
   }
 }
 
-/** Lab reports already read first, two texts read for the same points, and one some of the class has read aloud. */
+/** Lab reports already read first, and a text some of the class has read aloud. */
 export async function seedClassWriting({
   className,
   school: { classes, key },
@@ -434,7 +334,6 @@ export async function seedClassWriting({
 
   await workInSchool(seededId(key, "school"), async ({ db }) => {
     await seedReports({ ...given, db });
-    await seedOpinions({ ...given, db, students });
     await seedReadings({ ...given, db, students });
   });
 }
