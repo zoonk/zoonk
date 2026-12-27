@@ -1,6 +1,7 @@
 "use client";
 
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
+import { maskPrivateText } from "@zoonk/core/analytics/mask-private-text";
 import {
   isSharingUsageData,
   startPostHog,
@@ -120,8 +121,8 @@ function UsageDataSharing({
 }
 
 /** Vercel's script stays after `<Analytics>` unmounts and still sends `track()` events, so it asks each time. */
-function keepWhileSharing(event: BeforeSendEvent): BeforeSendEvent | null {
-  return isSharingUsageData() ? event : null;
+function maskWhileSharing(event: BeforeSendEvent): BeforeSendEvent | null {
+  return isSharingUsageData() ? { ...event, url: maskPrivateText(event.url) } : null;
 }
 
 /** Its URL carries a token that turns a learner's email reminders off. */
@@ -173,7 +174,7 @@ export function AppAnalytics({ locale }: { locale: string }) {
         />
       )}
       {share && touched && !viewer.disabled ? (
-        <Analytics beforeSend={keepWhileSharing} debug={false} />
+        <Analytics beforeSend={maskWhileSharing} debug={false} />
       ) : null}
     </>
   );

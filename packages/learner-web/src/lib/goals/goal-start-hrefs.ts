@@ -1,5 +1,4 @@
-/** The URL contract with onboarding (`/start`): the goal text it opens with. */
-export const GOAL_PARAM = "goal";
+import { GOAL_PARAM } from "@zoonk/utils/typed-words-params";
 
 export function getGoalStartHref(goal: string) {
   return `/start?${GOAL_PARAM}=${encodeURIComponent(goal)}` as const;

@@ -7,6 +7,3 @@ export function getChapterHref({ brandSlug, chapterSlug, courseSlug }: ChapterHr
 export function getLessonHref(params: ChapterHrefParams & { lessonSlug: string }) {
   return `${getChapterHref(params)}/l/${params.lessonSlug}` as const;
 }
-
-/** The words a free tool's page opens with in its box, carried from an example on another page. */
-export const TOOL_WORDS_PARAM = "words";

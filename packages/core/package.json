@@ -12,6 +12,7 @@
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
     "./analytics/events": "./src/analytics/events.ts",
+    "./analytics/mask-private-text": "./src/analytics/mask-private-text.ts",
     "./analytics/onboarding-progress": "./src/analytics/onboarding-progress.ts",
     "./analytics/posthog-browser": "./src/analytics/posthog-browser.ts",
     "./analytics/register-shared-properties": "./src/analytics/register-shared-properties.tsx",

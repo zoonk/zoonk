@@ -12,6 +12,7 @@ import {
   useBuddyTutor,
 } from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
+import { BUDDY_QUESTION_PARAM } from "@zoonk/utils/typed-words-params";
 import { SITE_URL } from "@zoonk/utils/url";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -47,7 +48,7 @@ const NOTHING_ASKED: NonNullable<ThreadPage> = { hasMore: false, nextCursor: nul
 /** The address hands its question over once, so Back to it later doesn't bring a sent one again. */
 function dropBroughtQuestion() {
   const url = new URL(globalThis.location.href);
-  url.searchParams.delete("ask");
+  url.searchParams.delete(BUDDY_QUESTION_PARAM);
   globalThis.history.replaceState(null, "", url);
 }
 
@@ -75,7 +76,7 @@ function BuddyConversation({
 
   const tutor = useTutorConfig({ appLinks, buddy: null, canAsk });
 
-  const question = useSearchParams().get("ask") ?? undefined;
+  const question = useSearchParams().get(BUDDY_QUESTION_PARAM) ?? undefined;
 
   // The composer's own effect, a child's, has already taken the question.
   useEffect(() => {

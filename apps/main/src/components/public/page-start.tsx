@@ -2,12 +2,12 @@
 
 import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
-  GOAL_PARAM,
   type getCourseStartHref,
   getGoalStartHref,
 } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
+import { GOAL_PARAM } from "@zoonk/utils/typed-words-params";
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 
 type StartPosition = "floating" | "page";
