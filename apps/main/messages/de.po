@@ -4515,9 +4515,9 @@ msgid "What if I get stuck?"
 msgstr "Was, wenn ich nicht weiterkomme?"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.8eBfiK"
-msgid "Most lessons teach one idea on a drawing you press and move. Some skills need the real thing, so those lessons have you play an instrument, write code, write a text or talk out loud."
-msgstr "Die meisten Lektionen erklären eine Idee an einer Zeichnung, die du startest und bewegst. Manches lernst du nur, wenn du es wirklich tust: In diesen Lektionen spielst du ein Instrument, schreibst Code oder einen Text oder sprichst laut."
+msgctxt "marketing.eKJsS7"
+msgid "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
+msgstr "Die meisten Lektionen erklären eine Idee an einer Zeichnung, die du startest und bewegst. Manches lernst du nur, wenn du es selbst tust: In diesen Lektionen spielst du ein Instrument, schreibst Code oder einen Text oder sprichst laut."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.t5EJF8"

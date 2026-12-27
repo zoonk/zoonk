@@ -4515,9 +4515,9 @@ msgid "What if I get stuck?"
 msgstr "막히면 어떻게 하죠?"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.8eBfiK"
-msgid "Most lessons teach one idea on a drawing you press and move. Some skills need the real thing, so those lessons have you play an instrument, write code, write a text or talk out loud."
-msgstr "대부분의 레슨은 누르고 움직이는 그림 하나로 한 가지를 가르쳐요. 직접 해 봐야 하는 기술이라면 악기를 연주하고, 코드를 쓰고, 글을 쓰거나 소리 내어 말해요."
+msgctxt "marketing.eKJsS7"
+msgid "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
+msgstr "대부분의 레슨은 누르고 움직이는 그림 하나로 한 가지를 가르쳐요. 직접 해 봐야만 배울 수 있는 것은 레슨에서 악기를 연주하고, 코드를 쓰고, 글을 쓰거나 소리 내어 말하며 배워요."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.t5EJF8"

@@ -8,7 +8,7 @@ export type TidesWords = {
   times: readonly string[];
 };
 
-const HALF_DAY = 12;
+export const HALF_DAY = 12;
 export const DAY = 24;
 
 /** The hours of a day the beach can be left at, back to where it started. */

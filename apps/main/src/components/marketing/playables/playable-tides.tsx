@@ -6,7 +6,15 @@ import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { type TidesBoard as TidesBoardComponent } from "./tides-board";
-import { STILL_PLACE, TIDE_HOURS, UNTRIED, getTide, hourOfPlace, placeOfHour } from "./tides-hours";
+import {
+  HALF_DAY,
+  STILL_PLACE,
+  TIDE_HOURS,
+  UNTRIED,
+  getTide,
+  hourOfPlace,
+  placeOfHour,
+} from "./tides-hours";
 
 const importBoard = createSharedImport<{ TidesBoard: typeof TidesBoardComponent }>();
 
@@ -17,7 +25,6 @@ const TidesBoard = dynamic(
 
 /** How far below the screen the drawing starts to load, so it's there before the visitor is. */
 const LOAD_AHEAD = "0px 0px 800px";
-const HALF_DAY = 12;
 
 function useIsNear() {
   const ref = useRef<HTMLDivElement>(null);

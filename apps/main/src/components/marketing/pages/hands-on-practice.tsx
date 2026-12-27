@@ -81,7 +81,7 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       },
       {
         answer: t(
-          "Most lessons teach one idea on a drawing you press and move. Some skills need the real thing, so those lessons have you play an instrument, write code, write a text or talk out loud.",
+          "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud.",
         ),
         id: "what",
         question: t("What will I do in a lesson?"),
