@@ -1,0 +1,678 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d454bc72-7310-4a44-a891-0186123d7e7b",
+  "prevIds": ["89858a4d-2b40-4340-b182-a340febde312", "454d4e18-c284-4481-a8f6-9c1b2c40efcc"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "PageRequestKind"],
+      "writes": [
+        "s|enum|public.PageRequestKind",
+        "n|enum|public.PageRequestKind",
+        "e|enum|public.PageRequestKind",
+        "n|type|public.PageRequestKind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "PageRequestState"],
+      "writes": [
+        "s|enum|public.PageRequestState",
+        "n|enum|public.PageRequestState",
+        "e|enum|public.PageRequestState",
+        "n|type|public.PageRequestState"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "page_requests"],
+      "writes": [
+        "s|tbl|public.page_requests",
+        "n|tbl|public.page_requests",
+        "e|tbl|public.page_requests",
+        "n|rel|public.page_requests",
+        "n|type|public.page_requests",
+        "n|rel|public.page_requests_pkey",
+        "n|rel|public.page_requests_kind_language_country_normalized_name_key"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.PageRequestKind", "n|enum|public.PageRequestState"]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "localized_exam_skill_graphs"],
+      "writes": [
+        "s|fk|public.localized_exam_skill_graphs.localized_exam_skill_graphs_primary_course_id_fkey",
+        "n|fk|public.localized_exam_skill_graphs.localized_exam_skill_graphs_primary_course_id_fkey",
+        "e|fk|public.localized_exam_skill_graphs.localized_exam_skill_graphs_primary_course_id_fkey",
+        "n|con|public.localized_exam_skill_graphs.localized_exam_skill_graphs_primary_course_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.localized_exam_skill_graphs",
+        "n|sch|public",
+        "e|col|public.localized_exam_skill_graphs.primary_course_id"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "localized_exam_skill_graphs",
+        "localized_exam_skill_graphs_primary_course_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.localized_exam_skill_graphs_primary_course_id_idx",
+        "n|idx|public.localized_exam_skill_graphs_primary_course_id_idx",
+        "e|idx|public.localized_exam_skill_graphs_primary_course_id_idx",
+        "n|rel|public.localized_exam_skill_graphs_primary_course_id_idx"
+      ],
+      "reads": [
+        "e|tbl|public.localized_exam_skill_graphs",
+        "n|sch|public",
+        "e|col|public.localized_exam_skill_graphs.primary_course_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "courses", "exam_blueprint_id"],
+      "writes": [
+        "s|col|public.courses.exam_blueprint_id",
+        "n|col|public.courses.exam_blueprint_id",
+        "e|col|public.courses.exam_blueprint_id"
+      ],
+      "reads": ["n|tbl|public.courses", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "courses", "courses_exam_blueprint_id_language_key"],
+      "writes": [
+        "s|idx|public.courses_exam_blueprint_id_language_key",
+        "n|idx|public.courses_exam_blueprint_id_language_key",
+        "e|idx|public.courses_exam_blueprint_id_language_key",
+        "n|rel|public.courses_exam_blueprint_id_language_key"
+      ],
+      "reads": [
+        "n|tbl|public.courses",
+        "n|sch|public",
+        "n|col|public.courses.exam_blueprint_id",
+        "n|col|public.courses.language"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "page_requests", "page_requests_course_id_idx"],
+      "writes": [
+        "s|idx|public.page_requests_course_id_idx",
+        "n|idx|public.page_requests_course_id_idx",
+        "e|idx|public.page_requests_course_id_idx",
+        "n|rel|public.page_requests_course_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.page_requests",
+        "n|sch|public",
+        "n|col|public.page_requests.course_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "page_requests", "page_requests_owed_at_idx"],
+      "writes": [
+        "s|idx|public.page_requests_owed_at_idx",
+        "n|idx|public.page_requests_owed_at_idx",
+        "e|idx|public.page_requests_owed_at_idx",
+        "n|rel|public.page_requests_owed_at_idx"
+      ],
+      "reads": ["n|tbl|public.page_requests", "n|sch|public", "n|col|public.page_requests.owed_at"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "page_requests", "page_requests_requested_by_id_idx"],
+      "writes": [
+        "s|idx|public.page_requests_requested_by_id_idx",
+        "n|idx|public.page_requests_requested_by_id_idx",
+        "e|idx|public.page_requests_requested_by_id_idx",
+        "n|rel|public.page_requests_requested_by_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.page_requests",
+        "n|sch|public",
+        "n|col|public.page_requests.requested_by_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "courses"],
+      "writes": [
+        "s|fk|public.courses.courses_exam_blueprint_id_fkey",
+        "n|fk|public.courses.courses_exam_blueprint_id_fkey",
+        "e|fk|public.courses.courses_exam_blueprint_id_fkey",
+        "n|con|public.courses.courses_exam_blueprint_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.courses",
+        "n|sch|public",
+        "n|tbl|public.exam_blueprints",
+        "n|sch|public",
+        "n|col|public.courses.exam_blueprint_id",
+        "n|col|public.exam_blueprints.id",
+        "e|uniqueness|public.exam_blueprints.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "page_requests"],
+      "writes": [
+        "s|fk|public.page_requests.page_requests_course_id_fkey",
+        "n|fk|public.page_requests.page_requests_course_id_fkey",
+        "e|fk|public.page_requests.page_requests_course_id_fkey",
+        "n|con|public.page_requests.page_requests_course_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.page_requests",
+        "n|sch|public",
+        "n|tbl|public.courses",
+        "n|sch|public",
+        "n|col|public.page_requests.course_id",
+        "n|col|public.courses.id",
+        "e|uniqueness|public.courses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "page_requests"],
+      "writes": [
+        "s|fk|public.page_requests.page_requests_requested_by_id_fkey",
+        "n|fk|public.page_requests.page_requests_requested_by_id_fkey",
+        "e|fk|public.page_requests.page_requests_requested_by_id_fkey",
+        "n|con|public.page_requests.page_requests_requested_by_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.page_requests",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.page_requests.requested_by_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "public", "courses"],
+      "writes": [
+        "s|ck|public.courses.courses_exam_page_has_exam",
+        "n|ck|public.courses.courses_exam_page_has_exam",
+        "e|ck|public.courses.courses_exam_page_has_exam",
+        "n|con|public.courses.courses_exam_page_has_exam"
+      ],
+      "reads": [
+        "n|tbl|public.courses",
+        "n|sch|public",
+        "n|col|public.courses.format",
+        "n|col|public.courses.exam_blueprint_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "page_requests",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PageRequestKind",
+        "values": ["course", "exam"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PageRequestState",
+        "values": ["making", "ready", "noNotice", "failed"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "courses",
+        "name": "exam_blueprint_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "country",
+        "type": "varchar(2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "course_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "created_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "kind",
+        "type": "PageRequestKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "language",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "normalized_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "notice_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "owed_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "requested_by_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "run_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "state",
+        "type": "PageRequestState",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'making'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "updated_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "courses",
+        "name": "courses_exam_blueprint_id_language_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "exam_blueprint_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "language",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "page_requests_course_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "course_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "page_requests_owed_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "owed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "page_requests_requested_by_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "requested_by_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "courses",
+        "name": "courses_exam_blueprint_id_fkey",
+        "nameExplicit": true,
+        "columns": ["exam_blueprint_id"],
+        "schemaTo": "public",
+        "tableTo": "exam_blueprints",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "page_requests_course_id_fkey",
+        "nameExplicit": true,
+        "columns": ["course_id"],
+        "schemaTo": "public",
+        "tableTo": "courses",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "page_requests_requested_by_id_fkey",
+        "nameExplicit": true,
+        "columns": ["requested_by_id"],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "page_requests_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_requests",
+        "name": "page_requests_kind_language_country_normalized_name_key",
+        "nameExplicit": true,
+        "columns": ["kind", "language", "country", "normalized_name"],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "courses",
+        "name": "courses_exam_page_has_exam",
+        "value": "((format = 'exam'::\"CourseFormat\") = (exam_blueprint_id IS NOT NULL))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"localized_exam_skill_graphs_primary_course_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"localized_exam_skill_graphs\",\"localized_exam_skill_graphs_primary_course_id_fkey\"]"
+    }
+  ]
+}

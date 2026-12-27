@@ -12,22 +12,20 @@ type Course = LibraryCourseRoute["course"];
 type Outline = LibraryCourseRoute["outline"];
 
 /** The course's description where it says more than the promise under its headline. */
-function getOwnDescription(course: Course): string | null {
+export function getOwnDescription(course: Course): string | null {
   return course.description === getCoursePromise(course) ? null : course.description;
 }
 
 /** What the course covers: every chapter and lesson, or for a course with no lessons yet its description. */
 export async function CourseOutlineSection({
-  areas,
   course,
   kind,
   outline,
   params,
   tone,
 }: {
-  areas: ReadonlyMap<string, string> | null;
   course: Course;
-  kind: CourseKind;
+  kind: Exclude<CourseKind, "exam">;
   outline: Outline;
   params: Params;
   tone: CourseTone;
@@ -42,9 +40,8 @@ export async function CourseOutlineSection({
   const chapters = outline.levels.flatMap((band) => band.chapters);
   const lessons = chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
 
-  const titles: Record<CourseKind, string> = {
+  const titles: Record<Exclude<CourseKind, "exam">, string> = {
     course: tMarketing("The whole course"),
-    exam: tMarketing("What’s on the test"),
     instrument: tMarketing("The whole course"),
     language: tMarketing("The whole course"),
     new: tMarketing("What it covers"),
@@ -78,7 +75,6 @@ export async function CourseOutlineSection({
 
           {kind !== "new" && (
             <CourseOutline
-              areas={areas}
               courseId={course.id}
               format={course.format}
               outline={outline}

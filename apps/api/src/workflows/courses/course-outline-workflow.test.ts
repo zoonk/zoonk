@@ -1233,6 +1233,25 @@ describe(courseOutlineWorkflow, () => {
     );
   });
 
+  it("writes a level asked for whole, before any goal names a skill, and never writes it again", async () => {
+    const course = await courseFixture({ outlineStatus: "pending", title: "Immunology" });
+    vi.mocked(generateCourseOutline).mockResolvedValue(taskResult(recordedOutline));
+
+    const ask = { bands: [{ level: "beginner" as const, skills: [] }], courseId: course.id, scope };
+
+    await expect(courseOutlineWorkflow(ask)).resolves.toMatchObject({
+      bandsWritten: 1,
+      status: "written",
+    });
+
+    const chapters = await readBand(course.id);
+
+    expect(chapters.length).toBeGreaterThan(0);
+
+    await expect(courseOutlineWorkflow(ask)).resolves.toMatchObject({ bandsWritten: 0 });
+    await expect(readBand(course.id)).resolves.toHaveLength(chapters.length);
+  });
+
   it("writes a course's bands at once, so a later band doesn't wait for the first one to land", async () => {
     const [{ bandSkills }, course] = await Promise.all([
       waitingGoal(),

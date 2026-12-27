@@ -45,14 +45,13 @@ import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
-import com.zoonk.api.models.CourseChapterArea
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 
 @Composable
 internal fun CourseChapter.Level.label(audience: String?): String? = courseLevelName(value, audience)
 
-/** Main's `LibraryCourseOutline`: every chapter by level, or by exam area for an exam course, as names and counts. */
+/** Main's `LibraryCourseOutline`: every chapter by level, as names and counts. */
 @Composable
 internal fun CourseOutline(
     navigator: AppNavigator,
@@ -67,7 +66,6 @@ internal fun CourseOutline(
     val chapters = detail.chapters
     val hereChapter = goal?.courseChapterId?.toString()
     val hereLevel = goal?.takeIf { it.courseChapterId == null }?.courseLevel?.value
-    val areas = course.examplePlan?.chapterAreas
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -87,40 +85,32 @@ internal fun CourseOutline(
 
         val numbers = chapters.withIndex().associate { (index, chapter) -> chapter.id.toString() to index + 1 }
 
-        when {
-            chapters.isEmpty() -> {}
+        if (chapters.isNotEmpty()) {
+            val written = chapters.groupBy { it.level }
+            val covered = course.levels.map { it.level.value }.toSet()
 
-            areas != null -> {
-                AreaOutline(navigator, courseId, chapters, numbers, areas, hereChapter, disclosures)
-            }
+            val levels = CourseChapter.Level.entries.filter { it in written || it.value in covered }
+            if (levels.size == 1) {
+                ChapterRows(navigator, courseId, chapters, numbers, hereChapter, disclosures)
+            } else {
+                levels.forEach { level ->
+                    val label = level.label(course.audience?.value) ?: return@forEach
+                    val levelChapters = written[level].orEmpty()
+                    val here: (@Composable () -> Unit)? = if (level.value == hereLevel) ({ HereMark() }) else null
 
-            else -> {
-                val written = chapters.groupBy { it.level }
-                val covered = course.levels.map { it.level.value }.toSet()
+                    if (levelChapters.isEmpty()) {
+                        UnwrittenLevel(label, here)
+                        return@forEach
+                    }
 
-                val levels = CourseChapter.Level.entries.filter { it in written || it.value in covered }
-                if (levels.size == 1) {
-                    ChapterRows(navigator, courseId, chapters, numbers, hereChapter, disclosures)
-                } else {
-                    levels.forEach { level ->
-                        val label = level.label(course.audience?.value) ?: return@forEach
-                        val levelChapters = written[level].orEmpty()
-                        val here: (@Composable () -> Unit)? = if (level.value == hereLevel) ({ HereMark() }) else null
-
-                        if (levelChapters.isEmpty()) {
-                            UnwrittenLevel(label, here)
-                            return@forEach
-                        }
-
-                        ChapterGroup(
-                            title = label,
-                            titleMark = here,
-                            chapters = levelChapters,
-                            openByDefault = level == openLevel || levelChapters.any { it.id.toString() == hereChapter },
-                            disclosures = disclosures,
-                        ) {
-                            ChapterRows(navigator, courseId, levelChapters, numbers, hereChapter, disclosures)
-                        }
+                    ChapterGroup(
+                        title = label,
+                        titleMark = here,
+                        chapters = levelChapters,
+                        openByDefault = level == openLevel || levelChapters.any { it.id.toString() == hereChapter },
+                        disclosures = disclosures,
+                    ) {
+                        ChapterRows(navigator, courseId, levelChapters, numbers, hereChapter, disclosures)
                     }
                 }
             }
@@ -128,42 +118,7 @@ internal fun CourseOutline(
     }
 }
 
-/** A chapter core can't place in an area yet isn't listed: "chapters in no exam area" is our data's gap, not the exam's. */
-@Composable
-private fun AreaOutline(
-    navigator: AppNavigator,
-    courseId: String,
-    chapters: List<CourseChapter>,
-    numbers: Map<String, Int>,
-    chapterAreas: List<CourseChapterArea>,
-    hereChapter: String?,
-    disclosures: Disclosures,
-) {
-    val areas = chapterAreas.associate { it.chapterId.toString() to it.area }
-    val groups = chapters.groupBy { areas[it.id.toString()] }
-    val order = chapterAreas.map { it.area }.distinct().filter { it in groups }
-
-    if (order.size <= 1) {
-        ChapterRows(navigator, courseId, chapters, numbers, hereChapter, disclosures)
-        return
-    }
-
-    order.forEachIndexed { index, area ->
-        val areaChapters = groups[area].orEmpty()
-
-        ChapterGroup(
-            title = area,
-            chapters = areaChapters,
-            openByDefault =
-                index == 0 || areaChapters.any { it.id.toString() == hereChapter },
-            disclosures = disclosures,
-        ) {
-            ChapterRows(navigator, courseId, areaChapters, numbers, hereChapter, disclosures)
-        }
-    }
-}
-
-/** A level or exam area: its name and chapter count, with its first chapters' names while closed. */
+/** A level: its name and chapter count, with its first chapters' names while closed. */
 @Composable
 private fun ChapterGroup(
     title: String,

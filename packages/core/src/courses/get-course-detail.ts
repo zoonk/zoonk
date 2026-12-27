@@ -1,5 +1,5 @@
 import "server-only";
-import { getCoursePathExample } from "../catalog/course-plan-example";
+import { getExamPage } from "../exams/page/get-exam-page";
 import { getCourseQuickTestMinutes } from "../goals/course-quick-test";
 import { findInstrumentChoice } from "../goals/match-instrument";
 import { inSessionReadingScript } from "../language/reading-script/_utils/learner-script";
@@ -26,8 +26,8 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
     written: written.includes(level),
   }));
 
-  const [examplePlan, editions] = await Promise.all([
-    course.organization ? getCoursePathExample(course) : null,
+  const [exam, editions] = await Promise.all([
+    getExamPage(course),
     course.familyId ? listPublishedCourseEditions({ courseId }) : [],
   ]);
 
@@ -36,7 +36,7 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
       ...course,
       contentCountry,
       editions,
-      examplePlan,
+      exam,
       instrument: findInstrumentChoice({ id: course.instrument, language: course.language }),
       levels,
       quickTestMinutes: getCourseQuickTestMinutes(course),

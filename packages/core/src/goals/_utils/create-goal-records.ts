@@ -67,6 +67,8 @@ type GoalRecord = {
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
+  /** The exam's page the goal starts from. */
+  examPageId?: string;
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;

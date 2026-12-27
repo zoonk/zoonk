@@ -67,7 +67,6 @@ async function saveBuiltGraph({
       : findGoalCourses({
           ...context,
           courses: orderGoalCourses(graph),
-          examCourseStart: inputs.sourceCourse?.format === "exam",
           goal,
           product: inputs.product,
           provenance,

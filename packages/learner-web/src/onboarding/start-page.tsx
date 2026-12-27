@@ -1,6 +1,7 @@
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartEntrySkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { GOAL_PARAM } from "@zoonk/utils/typed-words-params";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -9,7 +10,7 @@ import { Suspense } from "react";
 import { LoginBarLink } from "../components/login-bar-link";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
-import { GOAL_PARAM, PLAN_PARAM } from "../lib/goals/goal-start-hrefs";
+import { PLAN_PARAM } from "../lib/goals/goal-start-hrefs";
 import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
 import { LazyStartClientOnRead } from "./lazy-start-client";
 import { StartClient } from "./start-client";

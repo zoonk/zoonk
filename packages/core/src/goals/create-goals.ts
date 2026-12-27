@@ -38,6 +38,7 @@ import { readGoalOpening } from "./read-goal-opening";
 
 type CreateOrigin = {
   courseStart?: CourseGoalOrigin;
+  examPageId?: string;
   keptReading?: GoalReading;
   sourcePlanId?: string;
 };
@@ -168,7 +169,10 @@ type CreatedGoals = {
 export function createPathGoals(requested: GoalCreateInput): Promise<GoalCreateResult>;
 export function createPathGoals(
   requested: GoalCreateInput,
-  origin: { courseStart: CourseGoalOrigin } | { keptReading: GoalReading; sourcePlanId: string },
+  origin:
+    | { courseStart: CourseGoalOrigin }
+    | { examPageId: string }
+    | { keptReading: GoalReading; sourcePlanId: string },
 ): Promise<CourseGoalCreateResult>;
 export async function createPathGoals(requested: GoalCreateInput, origin: CreateOrigin = {}) {
   const viewer = await getEntitlementViewer();
@@ -202,7 +206,7 @@ async function startInstrumentDrafts(goals: readonly GoalDraft[]): Promise<Start
 
 async function saveGoals({
   input,
-  origin: { courseStart, keptReading, sourcePlanId },
+  origin: { courseStart, examPageId, keptReading, sourcePlanId },
   viewer,
 }: {
   input: GoalCreateInput;
@@ -240,6 +244,7 @@ async function saveGoals({
           card: readCardPlace({ draft, index }),
           courseStart: courseStart ?? instrumentStart,
           draft,
+          examPageId,
           id,
           input,
           keptReading,
@@ -258,7 +263,7 @@ async function saveGoals({
         }
 
         if (decision.status === "existing") {
-          return courseStart || sourcePlanId
+          return courseStart || examPageId || sourcePlanId
             ? { ...state, existingId: decision.goalId }
             : {
                 ...state,

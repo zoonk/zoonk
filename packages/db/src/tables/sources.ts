@@ -17,7 +17,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { courses } from "./courses";
 import {
   contentReviewStatus,
@@ -424,10 +424,9 @@ export const examSkillGraphs = pgTable(
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
     model: text().notNull(),
-    /** The exam's own course (format `exam`), never a subject course the exam reuses. */
-    primaryCourseId: uuid("primary_course_id"),
     promptVersion: text("prompt_version").notNull(),
     runId: text("run_id").notNull(),
+    ...unused({ primaryCourseId: uuid("primary_course_id") }),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)
@@ -442,18 +441,10 @@ export const examSkillGraphs = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
-    foreignKey({
-      columns: [t.primaryCourseId],
-      foreignColumns: [courses.id],
-      name: "localized_exam_skill_graphs_primary_course_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
     uniqueIndex("localized_exam_skill_graphs_exam_blueprint_id_language_key").on(
       t.examBlueprintId,
       t.language,
     ),
-    index("localized_exam_skill_graphs_primary_course_id_idx").on(t.primaryCourseId),
   ],
 );
 export type ExamSkillGraph = typeof examSkillGraphs.$inferSelect;

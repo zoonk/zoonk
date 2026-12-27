@@ -10,14 +10,19 @@ import { enemPlacementLanguageItems } from "./enem-placement-language-items";
 import { enemPlacementScienceItems } from "./enem-placement-science-items";
 import { enemAreaSkills, enemMathSkills } from "./enem-skills";
 
+/**
+ * What ENEM's plans are taught from, in one course where the app writes one per subject. It keeps
+ * the key its rows' ids are made of; ENEM's own page is `writeEnemPage`.
+ */
 export const enemCourse: SeedCourse = {
-  category: "exams",
+  category: "science",
   chapters: [...enemMathChapters, ...enemAreaChapters],
   description: t(
-    "Brazil's national high school exam, topic by topic, in the order that pays off most.",
-    "O Exame Nacional do Ensino Médio, assunto por assunto, na ordem que mais rende.",
+    "Math, sciences, humanities and languages as high school teaches them, topic by topic.",
+    "Matemática, ciências, humanas e linguagens como o ensino médio ensina, assunto por assunto.",
   ),
-  format: "exam",
+  format: "core",
+  goalKind: "exam",
   items: [
     ...enemMathItems,
     ...enemAreaItems,
@@ -29,6 +34,6 @@ export const enemCourse: SeedCourse = {
   key: "enem",
   languages: ["en", "pt"],
   skills: [...enemMathSkills, ...enemAreaSkills, ...enemExamSkills],
-  slug: t("enem", "enem-pt"),
-  title: t("ENEM", "ENEM"),
+  slug: t("high-school-subjects", "materias-do-ensino-medio-pt"),
+  title: t("High school subjects", "Matérias do ensino médio"),
 };

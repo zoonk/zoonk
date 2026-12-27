@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminBarMenu } from "@/components/admin-bar-buttons";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
 import { type Course } from "@zoonk/db";
@@ -12,8 +14,8 @@ import {
   DrawerHeader,
   DrawerPopup,
   DrawerTitle,
-  DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
 import {
   Field,
@@ -121,27 +123,42 @@ function CourseEditForm({ course, onSaved }: { course: EditedCourse; onSaved: ()
   );
 }
 
-export function CourseEditButton({ course }: { course: EditedCourse }) {
+/** `link` is its public page's, null while nobody can open it. */
+export function CourseActions({ course, link }: { course: EditedCourse; link: string | null }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <Drawer onOpenChange={setOpen} open={open}>
-      <DrawerTrigger
-        render={
-          <Button size="bar" variant="outline">
-            <PencilIcon aria-hidden="true" />
-            Edit
+    <>
+      {link && (
+        <>
+          <Button
+            nativeButton={false}
+            render={<a href={link} rel="noreferrer" target="_blank" />}
+            size="bar"
+            variant="outline"
+          >
+            Open page
           </Button>
-        }
-      />
+          <CopyLinkButton link={link} name={course.title} size="bar" />
+        </>
+      )}
 
-      <DrawerPopup>
-        <DrawerHeader closeLabel="Close">
-          <DrawerTitle>Edit this course</DrawerTitle>
-        </DrawerHeader>
+      <AdminBarMenu label="Course actions">
+        <DropdownMenuItem onClick={() => setOpen(true)}>
+          <PencilIcon aria-hidden="true" />
+          Edit title and address
+        </DropdownMenuItem>
+      </AdminBarMenu>
 
-        <CourseEditForm course={course} onSaved={() => setOpen(false)} />
-      </DrawerPopup>
-    </Drawer>
+      <Drawer onOpenChange={setOpen} open={open}>
+        <DrawerPopup>
+          <DrawerHeader closeLabel="Close">
+            <DrawerTitle>Edit this course</DrawerTitle>
+          </DrawerHeader>
+
+          <CourseEditForm course={course} onSaved={() => setOpen(false)} />
+        </DrawerPopup>
+      </Drawer>
+    </>
   );
 }

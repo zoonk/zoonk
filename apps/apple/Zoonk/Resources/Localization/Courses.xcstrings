@@ -13,7 +13,7 @@
       }
     },
     "%lld chapters" : {
-      "comment" : "How many chapters a course or an exam area has",
+      "comment" : "How many chapters a level of a course has",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -172,11 +172,17 @@
     "Essentials" : {
       "comment" : "Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong"
     },
+    "Exam date" : {
+      "comment" : "Read aloud before an exam's date"
+    },
     "Exams" : {
       "comment" : "Course category for exam preparation courses, such as the SAT or ENEM."
     },
     "Expanded" : {
       "comment" : "VoiceOver: a level's chapters are shown"
+    },
+    "Expected %@" : {
+      "comment" : "An exam's probable date, which its organizer can still move."
     },
     "Explore courses" : {
       "comment" : "Title of the public course catalog, as the goal switcher's Explore opens it."
@@ -257,8 +263,14 @@
       "comment" : "Under a lesson's start button for someone who isn't signed in"
     },
     "No courses here yet" : {},
+    "Official guide" : {
+      "comment" : "Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it."
+    },
     "Once you build your plan, we prepare this course’s lessons, starting from what you already know." : {
       "comment" : "A course outline before its chapters are written"
+    },
+    "Only for %@" : {
+      "comment" : "Under an exam subject that only the candidates for some jobs or specialties sit. {options} lists them."
     },
     "Overview" : {
       "comment" : "Heading above a course's overview chapters."
@@ -269,17 +281,49 @@
     "pass my linear algebra exam" : {
       "comment" : "The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”."
     },
+    "Pick %lld" : {
+      "comment" : "Beside the name of a choice in an exam: how many options a candidate takes"
+    },
+    "Pick up to %lld" : {
+      "comment" : "Beside the name of a choice in an exam: the most options a candidate takes"
+    },
     "Please try again in a moment." : {
       "comment" : "Recovery guidance when catalog content is temporarily unavailable."
     },
     "Quick question" : {
       "comment" : "Over a lesson's first question"
     },
+    "Run by" : {
+      "comment" : "Before the name of the organization that runs an exam."
+    },
     "Science" : {
       "comment" : "Course category for science."
     },
     "Send feedback" : {
       "comment" : "Opens a form for sending feedback about catalog content."
+    },
+    "Show %lld more" : {
+      "comment" : "Unfolds the rest of a long list of an exam's options",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Show %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Show %lld more"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Show %lld more chapters" : {
       "comment" : "Unfolds the rest of a long list of chapters",

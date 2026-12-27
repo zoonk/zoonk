@@ -1,11 +1,11 @@
 import { type FreshnessStopReason } from "../check-freshness";
 
 export function getExamStopReason({
-  learners,
+  inUse,
   stop,
   url,
 }: {
-  learners: number;
+  inUse: boolean;
   stop: "examPassed" | null;
   url: string | null | undefined;
 }): FreshnessStopReason | null {
@@ -13,7 +13,7 @@ export function getExamStopReason({
     return stop;
   }
 
-  if (learners === 0) {
+  if (!inUse) {
     return "noLearners";
   }
 

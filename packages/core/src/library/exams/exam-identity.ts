@@ -69,6 +69,16 @@ export async function getSharedExamIdentity(examBlueprintId: string): Promise<Ex
   };
 }
 
+/** The official document an exam was read from, on its own site. */
+export async function getExamNoticeUrl(examBlueprintId: string): Promise<string | null> {
+  const blueprint = await db.query.examBlueprints.findFirst({
+    columns: { edition: true },
+    where: { id: examBlueprintId },
+  });
+
+  return examEditionSchema.safeParse(blueprint?.edition).data?.noticeUrl ?? null;
+}
+
 /** `sourceIds` are the notice, then the corrections and annexes its last reading read with it. */
 export async function getSharedExamNotice(
   examBlueprintId: string,

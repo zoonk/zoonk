@@ -5,6 +5,7 @@ import {
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { MIN_LEVEL_CHAPTERS } from "../courses/course-levels";
 import { COMPANY_WRITER } from "../courses/whole-course";
@@ -60,13 +61,13 @@ describe(claimNextCourseLevel, () => {
   });
 
   it("spends nothing on a course that isn't Zoonk's to complete, or is already whole", async () => {
-    const company = await organizationFixture();
+    const [company, exam] = await Promise.all([organizationFixture(), examBlueprintFixture()]);
 
     const courseIds = await Promise.all([
       zoonkCourse({ levels: ["beginner", "intermediate", "advanced"] }),
       zoonkCourse({ levels: ["overview"] }),
       zoonkCourse({ levels: [] }),
-      zoonkCourse({ format: "exam", levels: ["beginner"] }),
+      zoonkCourse({ examBlueprintId: exam.id, format: "exam", levels: [], runId: null }),
       zoonkCourse({ levels: ["beginner"], model: COMPANY_WRITER }),
       zoonkCourse({ levels: ["beginner"], organizationId: company.id }),
       zoonkCourse({ archivedAt: new Date(), levels: ["beginner"] }),

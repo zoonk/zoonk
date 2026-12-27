@@ -1,7 +1,6 @@
 import { CourseLevel } from "@zoonk/db/enums";
 import { instrumentIdSchema } from "../../library/instruments/play-contract";
 import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
-import { getChapterAreaFromEvidence } from "./chapter-area-evidence";
 
 const LEVEL_ORDER = Object.values(CourseLevel);
 
@@ -101,7 +100,6 @@ export function toCoursePlanGraph({
   chapters,
   course,
   endChapterId = null,
-  examGraph = null,
   startChapterId,
 }: CoursePlanRange & {
   chapters: readonly CourseOutlineChapter[];
@@ -112,7 +110,6 @@ export function toCoursePlanGraph({
     language: string;
     title: string;
   };
-  examGraph?: PlanGraph | null;
 }): PlanGraph {
   const {
     chapters: planned,
@@ -121,37 +118,18 @@ export function toCoursePlanGraph({
     ownTags,
   } = getCoursePlanOutline({ chapters, endChapterId, startChapterId });
 
-  const examSkills = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill]));
-  const skillAreas = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill.area]));
-  const extras = new Set(examGraph?.extraSkills?.map((skill) => skill.skillId));
-
-  function getExamSkill(chapter: CourseOutlineChapter, skillId: string) {
-    return (
-      examSkills.get(skillId) ??
-      (getChapterAreaFromEvidence({ chapter, skillAreas })
-        ? chapter.tags.map((tag) => examSkills.get(tag.id)).find(Boolean)
-        : undefined)
-    );
-  }
-
   const skills = planned.flatMap((chapter) =>
     toChapterSkills({ chapter, lessonCounts, ownTags }).map(
-      ({ lessons, skill }): PlanGraphSkill => {
-        const evidence = getExamSkill(chapter, skill.id);
-
-        return {
-          area: chapter.area ?? evidence?.area ?? course.title,
-          courseIds: [course.id],
-          lessons: Math.max(1, lessons),
-          name: skill.name,
-          outcome: evidence?.outcome,
-          outlined: true,
-          round: levels.indexOf(chapter.level),
-          skillId: skill.id,
-          topics: examGraph && !evidence ? [] : evidence?.topics,
-          weight: evidence?.weight ?? null,
-        };
-      },
+      ({ lessons, skill }): PlanGraphSkill => ({
+        area: chapter.area ?? course.title,
+        courseIds: [course.id],
+        lessons: Math.max(1, lessons),
+        name: skill.name,
+        outlined: true,
+        round: levels.indexOf(chapter.level),
+        skillId: skill.id,
+        weight: null,
+      }),
     ),
   );
 
@@ -165,16 +143,8 @@ export function toCoursePlanGraph({
       levels,
       startChapterId,
     },
-    ...(examGraph?.extraSkills && {
-      extraSkills: examGraph.extraSkills.map((skill) => ({
-        ...skill,
-        round: Math.max(0, levels.length - 1),
-      })),
-    }),
     skills: skills.filter(
-      (skill, index) =>
-        !extras.has(skill.skillId) &&
-        skills.findIndex((other) => other.skillId === skill.skillId) === index,
+      (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
     ),
   };
 }

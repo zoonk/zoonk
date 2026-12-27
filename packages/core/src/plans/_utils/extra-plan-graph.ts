@@ -3,7 +3,7 @@ import { type LearnerExamBlueprint, type Wording } from "../../library/exams/wor
 import { withAskedExtras } from "../path/exam-extras";
 import { type PlanState } from "../path/plan-state";
 import { chooseExamOptionSkills, loadExamOptionSource } from "./exam-option-skills";
-import { type PlanContext } from "./plan-context";
+import { type PathContext } from "./plan-context";
 import { resolveMergedSkills } from "./planner-inputs";
 
 export async function loadExtraPlanGraph({
@@ -12,7 +12,7 @@ export async function loadExtraPlanGraph({
   state,
   wording,
 }: {
-  context: PlanContext;
+  context: PathContext;
   read?: { blueprint: LearnerExamBlueprint | null };
   state: PlanState;
   wording?: Wording;
