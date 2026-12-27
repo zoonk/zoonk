@@ -10,10 +10,12 @@ import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-uti
 import { asAccount, signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { askFamilyCode, passFamilyCode } from "../families/family-code";
 import { askAtFamilyDoor, passFamilyDoor } from "../families/family-door";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
+import { addGuardian } from "../people/family";
 import { joinPeople, splitPeople } from "../people/join-people";
-import { saveStudentEmails } from "../people/student-emails";
+import { dropSharedEmails, saveStudentEmails } from "../people/student-emails";
 import { getMySchools } from "../schools/my-schools";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { seeClassKeys } from "./class-keys";
@@ -234,34 +236,67 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
     });
   });
 
-  it("opens neither page while an address is a student's and their parent's, on any of their records", async () => {
+  it("never shares an address with a parent, whichever record or link would bring the two together", async () => {
     const [classmateId = ""] = world.others.classmate.ids;
+    const { personId, schoolId } = world.home;
     const shared = world.accounts.mother.email.toLowerCase();
-    // Written on a second record of the child, before anybody knew it was hers.
+    // A second record of the child, before anybody knew it was hers.
     await write({ ...world.home, personId: classmateId }, shared);
+    await pass(await getCode(shared));
+    const theirs = await vi.mocked(headers)();
+    const asOffice = <T>(run: () => Promise<T>) => asAccount(world.accounts.office, run);
 
-    await expect(pass(await getCode(shared))).resolves.toMatchObject({ status: "ready" });
+    await expect(
+      asOffice(() => changeSchool(joinPeople, { otherId: classmateId, personId })),
+    ).resolves.toMatchObject({ reason: "sharedEmail", status: "refused" });
 
-    signOutOfSchool();
-    const late = await getCode(shared);
-    const attemptId = randomUUID();
-    await askAtFamilyDoor({ address: shared, attemptId });
-    await flush();
-    const asFamily = { address: shared, attemptId, code: codeAt(shared), joinsAccount: false };
+    const mother = foundRow(
+      await world.within((client) =>
+        client.query.guardians.findFirst({ where: { childId: personId, maySee: true } }),
+      ),
+    );
 
-    await asAccount(world.accounts.office, () =>
-      changeSchool(joinPeople, { otherId: classmateId, personId: world.home.personId }),
+    const custody = { getsMessages: true, mayPickUp: false, maySee: true, relation: "mother" };
+
+    await expect(
+      asOffice(() =>
+        changeSchool(addGuardian, {
+          ...custody,
+          adult: { id: mother.adultId },
+          personId: classmateId,
+        }),
+      ),
+    ).resolves.toMatchObject({ reason: "sharedEmail", status: "refused" });
+
+    // However the two came together, her page opens to neither, by address or by a message's link.
+    await workInSchool(schoolId, ({ db: client }) =>
+      client
+        .insert(tables.guardians)
+        .values({ ...custody, adultId: mother.adultId, childId: classmateId }),
     );
 
     signOutOfSchool();
+    const attemptId = randomUUID();
+    await askAtFamilyDoor({ address: shared, attemptId });
+    await flush();
+    const code = codeAt(shared);
 
-    await expect(pass(late)).resolves.toStrictEqual({ status: "gone" });
-    await expect(passFamilyDoor(asFamily)).resolves.toStrictEqual({ status: "gone" });
+    await expect(
+      passFamilyDoor({ address: shared, attemptId, code, joinsAccount: false }),
+    ).resolves.toStrictEqual({ status: "gone" });
 
-    // The office hears why when it writes either again.
-    await expect(saveAs(world.home.personId, shared)).resolves.toMatchObject({
-      reason: "familyEmail",
-    });
+    await askFamilyCode(world.link);
+
+    await expect(
+      passFamilyCode({ code: codeAt(shared), joinsAccount: false, link: world.link }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    // Where nobody is there to choose, the student's goes, and whoever is in with it is out.
+    await workInSchool(schoolId, ({ db: client }) => dropSharedEmails(client, classmateId));
+    signOutOfSchool();
+    vi.mocked(headers).mockResolvedValue(theirs);
+
+    await expect(whoIsIn()).resolves.toBeNull();
   });
 
   it("picks between two schools with the same code, and never one that isn't theirs", async () => {

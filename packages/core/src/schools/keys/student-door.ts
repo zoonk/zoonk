@@ -9,8 +9,7 @@ import { sendFamilyCode } from "../families/family-code";
 import { readEmails } from "../imports/read-contacts";
 import { openChannels } from "../messages/channels/open-channels";
 import { getSchoolLanguage } from "../messages/read-message";
-import { listWholePerson } from "../people/person-ids";
-import { listFamilyAddresses } from "../people/student-emails";
+import { listSharedEmails } from "../people/student-emails";
 import { startStudentSession } from "../sessions/start-school-session";
 import { type StudentSignIn } from "./sign-in-student";
 
@@ -57,10 +56,8 @@ async function listPlacesAt(address: string): Promise<Place[]> {
 
         const { color, crestUrl, id, name } = school;
 
-        const childIds = await listWholePerson(db, personId);
-
-        const isFamilys =
-          (await listFamilyAddresses(db, { addresses: [address], childIds })).size > 0;
+        const shared = await listSharedEmails(db, personId);
+        const isFamilys = shared.some((one) => one.id === email.id);
 
         return enrollment && !isFamilys
           ? {

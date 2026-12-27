@@ -4,12 +4,10 @@ import { matching, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { type SchoolsDb } from "../access/in-schools";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
+import { dropSharedEmails, isChildsEmail } from "../people/student-emails";
 import { type Ids, type Saving, pickMade } from "./saving";
 
-/**
- * What each student logs in with. One who has an email keeps it, and one that's another student's, or an adult's of
- * theirs, is left out: whoever knows whose it is writes it on their page.
- */
+/** What each student logs in with. One who has an email keeps it, and one that's another student's is left out. */
 export async function saveEmails({
   ids,
   saving: { db, keepsRecords, list },
@@ -25,33 +23,17 @@ export async function saveEmails({
     emails.map((address) => ({ address, personId: ids.get(id) ?? id })),
   );
 
-  const addresses = said.map(({ address }) => address);
   const personIds = said.map(({ personId }) => personId);
 
-  const [have, families] = [
-    await db.query.studentEmails.findMany({
-      columns: { personId: true },
-      where: { personId: { in: personIds } },
-    }),
-    await db.query.guardians.findMany({
-      columns: { childId: true },
-      where: { adult: { contacts: { address: { in: addresses } } }, childId: { in: personIds } },
-      with: { adult: { columns: {}, with: { contacts: { columns: { address: true } } } } },
-    }),
-  ];
+  const have = await db.query.studentEmails.findMany({
+    columns: { personId: true },
+    where: { personId: { in: personIds } },
+  });
 
   const hasOne = new Set(have.map(({ personId }) => personId));
 
-  const isFamilys = new Set(
-    families.flatMap(({ adult, childId }) =>
-      adult.contacts.map(({ address }) => `${childId} ${address}`),
-    ),
-  );
-
   const rows = said
-    .filter(
-      ({ address, personId }) => !hasOne.has(personId) && !isFamilys.has(`${personId} ${address}`),
-    )
+    .filter(({ personId }) => !hasOne.has(personId))
     .map((row) => ({ ...row, id: randomUUIDv7() }));
 
   for (const some of chunk(rows, ROWS_A_WRITE)) {
@@ -67,31 +49,50 @@ export async function saveEmails({
   return pickMade(rows, saved);
 }
 
-/** Takes out what this list wrote for an adult and is their child's own already. Answers with the ones that stay. */
-export async function dropChildrensOwn(db: SchoolsDb, contactIds: string[]): Promise<string[]> {
+/**
+ * Once everything of a list is in, no address is a student's own and one of their adults' too. The one that was there
+ * before stays, and what this list brought goes. Answers with the contacts it still made.
+ */
+export async function settleSharedEmails(
+  db: SchoolsDb,
+  { childIds, contactIds }: { childIds: readonly string[]; contactIds: readonly string[] },
+): Promise<string[]> {
+  const ids = { in: [...childIds] };
+
+  const emails = await db.query.studentEmails.findMany({
+    columns: { address: true, id: true, personId: true },
+    where: { person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { id: ids } }] } },
+  });
+
   const contacts = await db.query.contacts.findMany({
-    columns: { address: true, id: true },
-    where: { id: { in: contactIds } },
-    with: {
-      person: {
-        columns: {},
-        with: {
-          children: {
-            columns: {},
-            with: {
-              child: { columns: {}, with: { studentEmails: { columns: { address: true } } } },
-            },
-          },
-        },
-      },
+    columns: { address: true, id: true, personId: true },
+    where: {
+      address: { in: emails.map(({ address }) => address) },
+      person: { children: true },
+      stoppedAt: { isNull: true },
     },
   });
 
-  const childrens = contacts.filter(({ address, person }) =>
-    person.children.some(({ child }) => child.studentEmails.some((own) => own.address === address)),
-  );
+  const made = new Set(contactIds);
 
-  const gone = new Set(childrens.map(({ id }) => id));
-  await db.delete(tables.contacts).where(matching.contacts({ id: { in: [...gone] } }));
-  return contactIds.filter((id) => !gone.has(id));
+  // Only addresses that are in both, which are seldom any.
+  for (const { address, id, personId: adultId } of contacts) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    if (made.has(id) && (await isChildsEmail(db, { address, adultId }))) {
+      // oxlint-disable-next-line no-await-in-loop -- The same connection.
+      await db.delete(tables.contacts).where(matching.contacts({ id }));
+      made.delete(id);
+    }
+  }
+
+  const addresses = new Set(contacts.map(({ address }) => address));
+
+  for (const { address, personId } of emails) {
+    if (addresses.has(address)) {
+      // oxlint-disable-next-line no-await-in-loop -- The same connection.
+      await dropSharedEmails(db, personId);
+    }
+  }
+
+  return [...made];
 }

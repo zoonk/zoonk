@@ -2,16 +2,15 @@ import { type Filter, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { type SchoolFacts } from "../access/school-facts";
 import { NAME_PARTS } from "../day/shown-name";
-import { readEmails, readPhones, showAddress } from "../imports/read-contacts";
-import { pickLanguage } from "../messages/read-message";
+import { readEmails, readPhones } from "../imports/read-contacts";
 import { liveRole } from "../roles/role-rules";
 import { readHomeAddress } from "./home-address";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
-import { isChildsEmail, readStudentEmails } from "./student-emails";
+import { CONTACTS, contactSchema, toContacts } from "./shown-contacts";
+import { isChildsEmail, listSharedEmails, readStudentEmails } from "./student-emails";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;
@@ -20,46 +19,6 @@ const name = z.string().trim().min(1).max(MAX_NAME);
 const relation = z.string().trim().min(1).max(MAX_RELATION);
 const onChild = z.strictObject({ personId: uuidSchema() });
 const target = ({ personId }: { personId: string }) => ({ person: personId });
-
-const contactSchema = z.object({
-  address: z.string(),
-  channel: z.enum(["call", "email", "text", "whatsapp"]),
-  id: z.string(),
-  isStopped: z.boolean(),
-  language: z.string(),
-  /** The address as people write it: "(503) 555-0123". */
-  shown: z.string(),
-});
-
-const CONTACTS = {
-  columns: { address: true, channel: true, id: true, language: true, stoppedAt: true },
-  orderBy: { createdAt: "asc" },
-} as const;
-
-type ContactRow = Omit<z.output<typeof contactSchema>, "isStopped" | "language" | "shown"> & {
-  language: string | null;
-  stoppedAt: Date | null;
-};
-
-/** Each with the language we'd write to them in, so the office sees it before the first message. */
-function toContacts({
-  contacts,
-  person,
-  school,
-}: {
-  contacts: ContactRow[];
-  person: { languages: string[] };
-  school: SchoolFacts;
-}) {
-  const language = pickLanguage({ contacts, person, school });
-
-  return contacts.map(({ stoppedAt, ...contact }) => ({
-    ...contact,
-    isStopped: stoppedAt !== null,
-    language: contact.language ?? language,
-    shown: showAddress({ address: contact.address, place: school.place }),
-  }));
-}
 
 /** How to reach someone: a student's adults, or an adult's own phones. What each may do is `seeCustody`. */
 export const seeContacts = defineSchoolRead({
@@ -223,6 +182,11 @@ export const addGuardian = defineSchoolChange({
           .onConflictDoNothing()
       ).rowCount ?? 0;
 
+    // This adult's email is what the child logs in with. Only somebody who knows them says whose it is.
+    if ((await listSharedEmails(db, personId)).length > 0) {
+      return refuse("sharedEmail");
+    }
+
     return count === 1
       ? { after: { ...custody, adultId: known.id }, before: null, output: { adultId: known.id } }
       : refuse("alreadyThere");
@@ -338,6 +302,12 @@ export const stopContact = defineSchoolChange({
       return refuse("notFound");
     }
 
+    const { address } = contact;
+
+    if (!isStopped && (await isChildsEmail(db, { address, adultId: personId }))) {
+      return refuse("studentEmail");
+    }
+
     foundRow(
       await db
         .update(tables.contacts)
@@ -351,8 +321,8 @@ export const stopContact = defineSchoolChange({
     }
 
     return {
-      after: { address: contact.address, isStopped },
-      before: { address: contact.address, isStopped: contact.stoppedAt !== null },
+      after: { address, isStopped },
+      before: { address, isStopped: contact.stoppedAt !== null },
       output: {},
     };
   },

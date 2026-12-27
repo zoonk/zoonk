@@ -1,5 +1,6 @@
 import { type SchoolRole, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { dropSharedEmails } from "../people/student-emails";
 import { liveRole } from "../roles/role-rules";
 
 function isSameRole(own: SchoolRole, role: SchoolRole): boolean {
@@ -101,6 +102,16 @@ export async function joinRecords({
       .where(eq(tables.schoolPeople.id, from))
       .returning({ id: tables.schoolPeople.id }),
   );
+
+  const own = await db.query.guardians.findMany({
+    columns: { childId: true },
+    where: { adultId: to },
+  });
+
+  for (const { childId } of own) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await dropSharedEmails(db, childId);
+  }
 
   return newChildren;
 }

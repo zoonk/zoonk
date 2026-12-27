@@ -24,8 +24,8 @@ export function readStudentEmails(
 
 /**
  * Of these addresses, the ones an adult of this student uses. One address never opens both: with it a parent would be
- * in as their child, or a child as their parent. The two can meet later, when records are joined or an adult is added,
- * so both ways in ask it again and stay closed until the school says whose it is.
+ * in as their child, or a child as their parent. Whatever writes an email, a contact, a guardian or a joined record
+ * keeps it so: it's refused where somebody can choose, and where nobody can, the student's goes.
  */
 export async function listFamilyAddresses(
   db: SchoolsDb,
@@ -36,10 +36,32 @@ export async function listFamilyAddresses(
     where: {
       address: { in: [...addresses] },
       person: { children: { childId: { in: [...childIds] } } },
+      stoppedAt: { isNull: true },
     },
   });
 
   return new Set(contacts.map(({ address }) => address));
+}
+
+/** What this student logs in with that's an adult's of theirs too, on any of their records. */
+export async function listSharedEmails(
+  db: SchoolsDb,
+  personId: string,
+): Promise<Pick<StudentEmail, "address" | "id">[]> {
+  const childIds = await listWholePerson(db, personId);
+  const emails = await readStudentEmails(db, childIds);
+  const addresses = emails.map(({ address }) => address);
+  const familys = await listFamilyAddresses(db, { addresses, childIds });
+  return emails.filter(({ address }) => familys.has(address));
+}
+
+/** Where nobody is there to choose, such as when an adult's two records are joined by their invitation. */
+export async function dropSharedEmails(db: SchoolsDb, personId: string): Promise<void> {
+  const shared = await listSharedEmails(db, personId);
+
+  await db
+    .delete(tables.studentEmails)
+    .where(matching.studentEmails({ id: { in: shared.map(({ id }) => id) } }));
 }
 
 /** Whether an adult's address is one of their children's own, on any of the records that child turned out to have. */

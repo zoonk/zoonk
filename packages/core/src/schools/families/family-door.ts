@@ -9,7 +9,6 @@ import { openChannels } from "../messages/channels/open-channels";
 import { isStillHere } from "../messages/may-answer";
 import { listWaysToReach } from "../messages/plan-delivery";
 import { pickLanguage } from "../messages/read-message";
-import { isChildsEmail } from "../people/student-emails";
 import { sendFamilyCode } from "./family-code";
 import { type FamilyCodeAnswer, openFamilyPage } from "./open-family-page";
 
@@ -62,14 +61,8 @@ async function listPeopleAt(address: string) {
         for (const [contact] of byPerson.values()) {
           const childIds = contact?.person.children.map(({ childId }) => childId) ?? [];
 
-          const isTheirs =
-            contact &&
-            // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-            (await isStillHere({ childIds, db, now, school })) &&
-            // oxlint-disable-next-line no-await-in-loop -- The same connection.
-            !(await isChildsEmail(db, { address, adultId: contact.personId }));
-
-          if (contact && isTheirs) {
+          // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+          if (contact && (await isStillHere({ childIds, db, now, school }))) {
             const { person } = contact;
             const language = pickLanguage({ contacts: [contact], person, school });
             people.push({ contact, language, school: school.name, schoolId });
