@@ -16,7 +16,7 @@ const OFFERS_AI = [
   "work",
 ] as const satisfies readonly SchoolArea[];
 
-/** From here on no page of a trial or a teacher alone offers AI, until the day it ends. */
+/** From here on no page of a trial offers AI, until the day it ends. */
 export async function stopAi({
   now,
   school: { id: schoolId, plan },

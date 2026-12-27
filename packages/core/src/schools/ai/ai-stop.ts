@@ -4,19 +4,14 @@ import { type SchoolPlan } from "../plans/school-plan";
 
 const storedSchema = z.object({
   at: z.coerce.date(),
-  /** The trial it was about, or null for a teacher alone. Whoever has another plan by now starts over. */
+  /** The trial it was about. A school that pays by now starts over. */
   trialId: z.string().nullable(),
   until: z.coerce.date(),
 });
 
 export type AiStop = z.output<typeof storedSchema>;
 
-/** Only a trial and a teacher alone, who pay nothing, have a fixed amount. A plan that's paid never stops. */
-export function hasFixedAmount({ isTrial, name }: Pick<SchoolPlan, "isTrial" | "name">): boolean {
-  return isTrial || name === null;
-}
-
-/** Null for whoever has something left this month. */
+/** Null for a trial with something left this month. Only a trial has a fixed amount: a plan that's paid never stops. */
 export function readAiStop({
   now,
   plan,
@@ -27,7 +22,7 @@ export function readAiStop({
   stored: unknown;
 }): AiStop | null {
   const stop = storedSchema.nullable().parse(stored);
-  const isSame = hasFixedAmount(plan) && stop?.trialId === plan.subscriptionId;
+  const isSame = plan.isTrial && stop?.trialId === plan.subscriptionId;
   return stop && isSame && stop.until > now ? stop : null;
 }
 

@@ -119,7 +119,7 @@ describe(askForSchool, () => {
     await expect(readCost(school)).resolves.toBeCloseTo(10);
   });
 
-  it("gives all trials together no more than their pot, and a teacher alone their own part", async () => {
+  it("gives all trials together no more than their pot", async () => {
     goTo("2031-09-10");
 
     for (let count = 0; count < 5; count += 1) {
@@ -128,10 +128,5 @@ describe(askForSchool, () => {
     }
 
     await expect(ask(await makeOneSchool({ contract: TRIAL }), 0.1)).resolves.toBeNull();
-
-    const alone = await makeOneSchool({ contract: null });
-
-    await expect(ask(alone, 1)).resolves.toBe("said");
-    await expect(ask(alone, 0.1)).resolves.toBeNull();
   });
 });

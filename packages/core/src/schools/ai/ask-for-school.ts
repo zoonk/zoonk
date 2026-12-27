@@ -54,8 +54,8 @@ async function count({
 }
 
 /**
- * The one way out to a model for a school, so what it costs is always counted. Null for a trial or a teacher alone
- * with nothing left this month, which every caller treats like the tool being off. A plan that's paid is never
+ * The one way out to a model for a school, so what it costs is always counted. Null for a trial with
+ * nothing left this month, which every caller treats like the tool being off. A plan that's paid is never
  * refused.
  */
 export async function askForSchool<Result>({

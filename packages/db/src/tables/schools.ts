@@ -107,7 +107,7 @@ export const schools = pgTable.withRLS(
     joinAskedById: uuid("join_asked_by_id"),
     /** Counts by month for our Admin, which never reads the records they count. */
     monthlyUse: jsonb("monthly_use").default([]).notNull(),
-    /** Since when a trial or a teacher alone has no AI left, and until when. */
+    /** Since when a trial has no AI left, and until when. */
     aiStop: jsonb("ai_stop"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })

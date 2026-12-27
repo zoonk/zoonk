@@ -83,7 +83,7 @@ export const schoolAiDays = pgTable(
       .primaryKey(),
     /** The school. A plain id. */
     organizationId: uuid("organization_id").notNull(),
-    /** The `subscriptions` row it counts against, or the school's own id when it has no plan. A plain id. */
+    /** The `subscriptions` row it counts against, or the school's own id when it has none. A plain id. */
     planId: uuid("plan_id").notNull(),
     payer: contentPayer().notNull(),
     /** UTC. */
