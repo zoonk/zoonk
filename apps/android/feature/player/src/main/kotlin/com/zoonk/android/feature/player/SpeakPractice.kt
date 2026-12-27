@@ -49,7 +49,6 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.PracticeHintRow
-import com.zoonk.android.feature.activities.ToolVerdict
 import com.zoonk.android.feature.activities.code.HintOffer
 import com.zoonk.android.feature.activities.markedWords
 import com.zoonk.android.feature.activities.writingResult
@@ -337,7 +336,7 @@ internal fun SpeakPractice(
                             ContextText(content.fields.situation)
                             QuestionText(content.prompt)
                         }
-                        RecordingPane(recorder, microphone, model, previous, press = { if (!busy) press() })
+                        RecordingPane(recorder, microphone, model, previous, record = { if (!busy) press() })
                         val hints = content.practice?.hints.orEmpty()
                         if (canDefer && (model.hint > 0 || status == PracticeStatus.NO_SPEECH)) HintLadder(model, hints.map { it.text })
                     }
@@ -399,7 +398,7 @@ private fun RecordingPane(
     microphone: VoiceRecorder.Status,
     model: SpeakPracticeModel,
     previous: VoiceRecording?,
-    press: () -> Unit,
+    record: () -> Unit,
 ) {
     val speech = LocalLessonSpeech.current
     val take = model.clip ?: previous
@@ -426,7 +425,7 @@ private fun RecordingPane(
 
                 else -> {
                     OutlinedIconButton(
-                        onClick = press,
+                        onClick = record,
                         modifier = Modifier.size(MICROPHONE).clearAndSetSemantics {},
                         shape = CircleShape,
                     ) {

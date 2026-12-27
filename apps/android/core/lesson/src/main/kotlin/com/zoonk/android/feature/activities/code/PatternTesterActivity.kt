@@ -162,13 +162,15 @@ private data class Tested(
     val formula: List<FormulaResult>? = null,
     val reading: FormulaReading? = null,
 ) {
-    /** Core grades one the device can't run. */
+    /** The device couldn't try it, which says nothing about the pattern. */
+    val couldNotRun: Boolean get() = regex == RegexTest.Unavailable
+
     val isRight: Boolean
         get() =
             when (regex) {
                 null -> formula?.all(FormulaResult::passes) == true
                 is RegexTest.Tested -> (regex.shouldMatch + regex.shouldNotMatch).all(SampleResult::passes)
-                else -> regex == RegexTest.Unavailable
+                else -> false
             }
 }
 
@@ -186,7 +188,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val spreadsheet = ActivityExpression.isSpreadsheetFormula(names)
     val isAnswering = props.phase == ActivityPhase.Answering
     val sandbox = LocalCodeSandbox.current
-    if (regex != null) rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
+    val runtime = if (regex != null) rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript) else null
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     val value = rememberWorkText("pattern", if (props.isExploring) solution else props.answer.pattern.orEmpty())
@@ -215,11 +217,16 @@ private fun PatternTesterActivity(props: ActivityProps) {
         scope.launch {
             val next = test(pattern)
             isTesting = false
+            // What they've written since is another pattern, which nobody tested.
+            if (value.text.toString() != pattern) return@launch
             tested = next
-            if (next.isRight) props.onComplete(patternAnswer(pattern)) else missSound()
+            when {
+                next.isRight -> props.onComplete(patternAnswer(pattern))
+                !next.couldNotRun -> missSound()
+            }
         }
     }
-    val miss = shown?.takeIf { isAnswering && !it.isRight }
+    val miss = shown?.takeIf { isAnswering && !it.isRight && !it.couldNotRun }
     PracticeProgress(0, failed = miss != null)
 
     ActivityCanvas(description = patternDescription(regex != null, spreadsheet), gap = 16.dp) {
@@ -254,6 +261,9 @@ private fun PatternTesterActivity(props: ActivityProps) {
                     focus.requestFocus()
                 },
             )
+        }
+        if (runtime?.status == SandboxRuntimeStatus.Failed || shown?.couldNotRun == true) {
+            RunFailure(AnnotatedString(runtimeFailed(SandboxLanguage.JavaScript.displayName).text), mine = false)
         }
         regex?.let { RegexExamples(it, shown?.regex as? RegexTest.Tested) }
         formula?.let { FormulaExamples(it, names, shown?.formula) }

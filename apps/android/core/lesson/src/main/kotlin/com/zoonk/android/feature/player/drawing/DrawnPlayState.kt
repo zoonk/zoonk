@@ -87,6 +87,15 @@ fun rememberDrawnPlay(
     val view = LocalView.current
     val silent = !host.soundsOn()
     val keep by rememberUpdatedState(onWork)
+
+    // What the server kept can arrive once the screen is up. It stands until they do something here.
+    LaunchedEffect(held, work, isPast) {
+        if ((work != null || isPast) && !held.isBegun) {
+            held.play = DrawnPlay.of(screen, work, isPast)
+            held.begin()
+        }
+    }
+
     val play = held.play
 
     LaunchedEffect(host.sounds) { host.sounds?.preload(listOf(SoundCue.Right)) }

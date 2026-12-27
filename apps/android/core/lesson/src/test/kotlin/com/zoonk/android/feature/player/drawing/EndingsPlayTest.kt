@@ -32,4 +32,14 @@ class EndingsPlayTest {
     fun aBoardThatsDoneTakesNoMoreTaps() {
         assertNull(EndingsPlay.done(homes).tap("flat"))
     }
+
+    @Test
+    fun aBoardLeftBeforeItsAnswerWasKeptAsksOnlyTheLastOneAgain() {
+        val left = after("steep", "steep", "flat", "steep").made
+        val back = EndingsPlay(homes, left.reopened(homes.size))
+
+        assertEquals(2, back.landed)
+        assertEquals(left.firstTaps, back.tap("steep")?.made?.firstTaps)
+        assertEquals(after("steep").made, after("steep").made.reopened(homes.size))
+    }
 }

@@ -96,7 +96,6 @@ import com.zoonk.android.feature.activities.LocalToolBar
 import com.zoonk.android.feature.activities.ToolBar
 import com.zoonk.android.feature.activities.ToolButton
 import com.zoonk.android.feature.activities.ToolResult
-import com.zoonk.android.feature.activities.ToolVerdict
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.isHandsOn
 import com.zoonk.android.feature.activities.missLine

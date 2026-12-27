@@ -19,6 +19,7 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ShownResult
+import com.zoonk.android.feature.activities.SkipShown
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentNotationPlayerValue as NotationPlayerContent
@@ -82,7 +83,11 @@ private fun NotationPlayerActivity(props: ActivityProps) {
             }
         }
 
-        props.phase == ActivityPhase.Answering && !props.preview -> {
+        props.preview -> {
+            props.shown?.let { SkipShown(it) }
+        }
+
+        props.phase == ActivityPhase.Answering -> {
             ListenAgain(play)
         }
     }

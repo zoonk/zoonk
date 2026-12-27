@@ -115,7 +115,9 @@ internal val regionPractice =
         solution = { null },
         isRight = { content, answer ->
             val target = (content as MapContent).value.fields.target
-            target != null && answer.selectionIds.orEmpty().toSet() == target.ids.toSet()
+            val picked = answer.selectionIds.orEmpty()
+            // More places can fit than the question asks for.
+            target != null && picked.distinct().size == target.count.toInt() && target.ids.containsAll(picked)
         },
         read = { task, answer ->
             val fields = (task.content as MapContent).value.fields

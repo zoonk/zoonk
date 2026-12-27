@@ -91,8 +91,14 @@ internal fun LessonPlayerState.recordPlace(
     val view =
         when {
             !practice -> ahead?.view
+
+            // The lesson's endings have no practice around them, so nothing to look back on.
+            (step.content as? StepContent.Activity)?.drawn != null -> LessonPlace.View.EXERCISE
+
             phase == LessonPhase.Feedback -> LessonPlace.View.DEBRIEF
+
             bridge -> LessonPlace.View.BRIDGE
+
             else -> LessonPlace.View.EXERCISE
         }
     val previous = prior?.takeIf { it.stepId == id && it.round == practiceRound }?.draft

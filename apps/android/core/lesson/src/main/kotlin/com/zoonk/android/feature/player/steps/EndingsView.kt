@@ -92,6 +92,7 @@ internal fun EndingsView(
     endings: DrawnEndings,
     /** What the lesson keeps of the board, so leaving halfway neither clears a miss nor starts it over. */
     kept: String?,
+    isAnswered: Boolean,
     isChecked: Boolean,
     isLocked: Boolean,
     actions: StepActions,
@@ -108,8 +109,9 @@ internal fun EndingsView(
         }
     val homes = remember(things) { things.map { it.id to it.home } }
     val made =
-        remember(kept) {
-            kept?.let { runCatching { Json.decodeFromString<BoardProgress>(it) }.getOrNull() } ?: BoardProgress.NothingTapped
+        remember(kept, isAnswered) {
+            val saved = kept?.let { runCatching { Json.decodeFromString<BoardProgress>(it) }.getOrNull() } ?: BoardProgress.NothingTapped
+            if (isAnswered) saved else saved.reopened(homes.size)
         }
     val play = if (isChecked) EndingsPlay.done(homes) else EndingsPlay(homes, made)
     // What was in its place already is there when the screen opens, without landing again.
@@ -123,12 +125,10 @@ internal fun EndingsView(
 
     val afterTap = { group: String -> if (isLocked) null else play.tap(group) }
     val tap = { next: EndingsPlay ->
+        if (next.isDone) actions.select(LessonAnswer.Activity(assignmentAnswer(next.made.firstTaps)))
         actions.editPractice(step.id, BoardProgress.KEY, Json.encodeToString(next.made))
         host.sounds?.play(if (next.landed > play.landed) SoundCue.Right else SoundCue.Select, view, silent)
-        if (next.isDone) {
-            actions.select(LessonAnswer.Activity(assignmentAnswer(next.made.firstTaps)))
-            actions.runPrimary()
-        }
+        if (next.isDone) actions.runPrimary()
     }
     val groups = endings.content.endings
     val pressed by rememberUpdatedState { index: Int ->

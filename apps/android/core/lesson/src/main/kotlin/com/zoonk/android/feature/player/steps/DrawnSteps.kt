@@ -39,9 +39,9 @@ import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.LocalIsWatched
-import com.zoonk.android.feature.activities.SeeAgain
 import com.zoonk.android.feature.activities.ShownWords
 import com.zoonk.android.feature.activities.activityCanvasColor
+import com.zoonk.android.feature.player.SeeAgain
 import com.zoonk.android.feature.player.drawing.DrawingBoard
 import com.zoonk.android.feature.player.drawing.DrawingShow
 import com.zoonk.android.feature.player.drawing.DrawnPlayState

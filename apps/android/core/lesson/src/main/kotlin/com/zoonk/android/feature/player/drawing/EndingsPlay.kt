@@ -20,6 +20,9 @@ data class BoardProgress(
 
         val NothingTapped = BoardProgress(emptyMap(), landed = 0, tried = emptyList())
     }
+
+    /** Left right after the last tap, before its answer was kept: only that tap is asked again. */
+    fun reopened(asks: Int): BoardProgress = if (landed < asks) this else copy(landed = asks - 1, tried = emptyList())
 }
 
 /** The board of the lesson's endings: one item at a time, until each is on its own. */

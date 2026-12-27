@@ -25,7 +25,6 @@ import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.LocalToolBar
 import com.zoonk.android.feature.activities.ToolBar
 import com.zoonk.android.feature.activities.ToolButton
-import com.zoonk.android.feature.activities.ToolVerdict
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
@@ -42,6 +41,7 @@ import com.zoonk.android.feature.player.LessonVerdict
 import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.ResultNext
 import com.zoonk.android.feature.player.ShownVerdict
+import com.zoonk.android.feature.player.ToolVerdict
 import com.zoonk.android.feature.player.actionLabel
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.isMatchBoard

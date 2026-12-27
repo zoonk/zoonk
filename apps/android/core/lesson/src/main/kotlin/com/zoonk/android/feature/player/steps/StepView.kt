@@ -212,6 +212,7 @@ fun StepView(
                         content,
                         endings,
                         state.practiceWork[BoardProgress.KEY],
+                        isAnswered = answer != null,
                         isChecked = result != null,
                         locked,
                         actions,
