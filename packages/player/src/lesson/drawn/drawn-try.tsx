@@ -4,6 +4,7 @@ import { type DrawnExplanationOf } from "@zoonk/core/library/drawings/drawn-cont
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { playSound } from "@zoonk/ui/lib/sounds";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useId, useState } from "react";
 import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { InteractiveStepLayout } from "../../components/step-layouts";
@@ -12,7 +13,7 @@ import { type DrawingRun } from "../../drawings/use-drawing-run";
 import { isDrawnDone } from "../_utils/drawn-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
-import { DrawnFigure } from "./drawn-figure";
+import { DrawnFigure, DrawnPicture } from "./drawn-figure";
 import { getPlace, movePicture, playPlace, slowDown } from "./drawn-frames";
 import { DrawnPlayAction } from "./drawn-play-action";
 import { DrawnResult } from "./drawn-result";
@@ -93,6 +94,7 @@ export function DrawnTry({
 
   const allowed = canMove ? getTryMoves(drawn, moves) : [];
   const onlyPress = getTryMoves(drawn, moves).length === 0;
+  const Figure = onlyPress ? DrawnPicture : DrawnFigure;
 
   const pressDrawing = () => {
     if (!isFilmOn) {
@@ -104,8 +106,8 @@ export function DrawnTry({
     <>
       <InteractiveStepLayout className="gap-5 [@media(41rem<=height<46rem)]:gap-4 [@media(height<41rem)]:gap-3">
         <QuestionPages fillsPage support={<DrawnTask ask={ask} id={labelId} text={text} />}>
-          <DrawnFigure
-            className="order-first [@media(41rem<=height<46rem)]:py-3"
+          <Figure
+            className={cn("order-first", !onlyPress && "[@media(41rem<=height<46rem)]:py-3")}
             labelId={labelId}
             onClick={onlyPress ? pressDrawing : undefined}
           >
@@ -113,14 +115,16 @@ export function DrawnTry({
               drawing={drawing}
               hasPlayed={isSaid}
               hints={!isSaid && !isFilmOn}
+              isTouched={!onlyPress}
               moves={allowed}
               onMove={(to) => act({ place: to, type: "moved" })}
               onSettled={settle}
               place={place}
               run={toRun(attempt, drawing)}
+              showsHand={!made}
               soundsEnabled={soundsEnabled}
             />
-          </DrawnFigure>
+          </Figure>
         </QuestionPages>
       </InteractiveStepLayout>
 

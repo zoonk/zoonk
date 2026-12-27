@@ -14,8 +14,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useId } from "react";
 import { DrawingBoard } from "../../drawings/drawing-board";
+import { DrawingLook } from "../../drawings/drawing-look";
 import { type StepOf } from "../steps/lesson-step-view-props";
-import { DrawnFigure } from "./drawn-figure";
+import { DrawnPicture } from "./drawn-figure";
 import { getPlace, movePicture } from "./drawn-frames";
 import { DrawnIcon } from "./drawn-icon";
 import { DrawnTelling } from "./drawn-telling";
@@ -28,19 +29,21 @@ type Props<TDrawn> = { drawn: TDrawn; step: StepOf<"explanation"> };
 function DrawnStill({ drawn, step }: Props<DrawnExplanationOf<"still">>) {
   const labelId = useId();
   const drawing = useLessonDrawing();
-  const { marks, place, text } = drawn;
+  const { look, marks, place, text } = drawn;
 
   return (
     <DrawnTelling labelId={labelId} marks={step.marks} text={text} title={step.content.title}>
-      <DrawnFigure labelId={labelId}>
+      <DrawnPicture labelId={labelId}>
         <DrawingBoard
           drawing={drawing}
           marks={marks}
           place={place}
           run={{ frames: [movePicture(getPlace(drawing, place).picture)], id: "still" }}
           soundsEnabled={false}
-        />
-      </DrawnFigure>
+        >
+          {look && <DrawingLook drawing={drawing} look={look} />}
+        </DrawingBoard>
+      </DrawnPicture>
     </DrawnTelling>
   );
 }

@@ -7,7 +7,7 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonBody, useTermHighlighter } from "../_components/lesson-step-text";
 import { OpeningMap } from "../_components/opening-map";
 import { useLessonPlayerConfig } from "../lesson-player-context";
-import { DrawnFigure } from "./drawn-figure";
+import { DrawnPicture } from "./drawn-figure";
 import { DrawnIcon } from "./drawn-icon";
 
 export function DrawnOpeningView({ drawn, text }: { drawn: DrawnOpening; text: string }) {
@@ -28,7 +28,7 @@ export function DrawnOpeningView({ drawn, text }: { drawn: DrawnOpening; text: s
           </div>
         }
       >
-        <DrawnFigure className="order-first" labelId={labelId}>
+        <DrawnPicture className="order-first" labelId={labelId}>
           <ul className="flex items-start justify-evenly gap-3 py-1">
             {drawn.pictures.map(({ icon, label }) => (
               <li
@@ -40,7 +40,7 @@ export function DrawnOpeningView({ drawn, text }: { drawn: DrawnOpening; text: s
               </li>
             ))}
           </ul>
-        </DrawnFigure>
+        </DrawnPicture>
         {lesson.summary && <OpeningMap ideas={lesson.summary.ideas} />}
       </QuestionPages>
     </PlayerReadScene>

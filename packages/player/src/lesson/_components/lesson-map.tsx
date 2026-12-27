@@ -25,7 +25,7 @@ function IdeaCases({ cases, drawing }: { cases: MapCases; drawing?: LessonDrawin
           key={word}
         >
           {drawing && (
-            <span className="flex w-25 items-center justify-center">
+            <span className="flex w-37 items-center justify-center">
               <SmallDrawing drawing={drawing} part={part} place={place} />
             </span>
           )}

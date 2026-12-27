@@ -10,7 +10,7 @@ import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { XIcon } from "lucide-react";
 import { useId, useState } from "react";
-import { MissNote } from "../../activities/_components/miss-note";
+import { NotQuite } from "../../components/not-quite";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { SmallDrawing } from "../../drawings/small-drawing";
 import { usePlayerInteractionState } from "../../player-context";
@@ -24,8 +24,34 @@ import { DrawnIcon } from "./drawn-icon";
 import { DrawnTask } from "./drawn-task";
 import { useLessonDrawing } from "./use-lesson-drawing";
 
-/** Past three, the endings take two rows, each with its landing place beside its name. */
-const ONE_ROW = 3;
+/** The more endings, the lower each row, so the question and all of them fit on a phone. */
+const ROWS = {
+  few: {
+    box: { height: 124, width: 188 },
+    picture: "h-31 w-47 [@media(height<41rem)]:h-22",
+    row: "min-h-35 [@media(height<41rem)]:min-h-26",
+  },
+  many: {
+    box: { height: 74, width: 148 },
+    picture: "h-18.5 w-37 [@media(height<41rem)]:h-13",
+    row: "min-h-22.5 [@media(height<41rem)]:min-h-17",
+  },
+  three: {
+    box: { height: 96, width: 172 },
+    picture: "h-24 w-43 [@media(height<41rem)]:h-17",
+    row: "min-h-28 [@media(height<41rem)]:min-h-21",
+  },
+};
+
+type RowSize = (typeof ROWS)[keyof typeof ROWS];
+
+function getRowSize(endings: number): RowSize {
+  if (endings < 3) {
+    return ROWS.few;
+  }
+
+  return endings === 3 ? ROWS.three : ROWS.many;
+}
 
 type Situation = { groupId: string; icon: string; id: string; text: string };
 
@@ -36,20 +62,9 @@ function getSituations({ drawn, items }: DrawnBoardStep["content"]["fields"]) {
   });
 }
 
-function LandedSituations({
-  arrives,
-  isOpen,
-  landed,
-  shortcut,
-}: {
-  arrives: boolean;
-  isOpen: boolean;
-  landed: readonly Situation[];
-  /** The key that taps the ending, while it does. */
-  shortcut?: string | null;
-}) {
+function LandedSituations({ arrives, landed }: { arrives: boolean; landed: readonly Situation[] }) {
   return (
-    <span className="flex min-h-9 shrink-0 items-center justify-center -space-x-3 [@media(height<41rem)]:min-h-7">
+    <span className="flex items-center -space-x-3">
       {landed.map(({ icon, id, text }) => (
         <span
           className={cn(
@@ -62,47 +77,35 @@ function LandedSituations({
           <span className="sr-only">{text}</span>
         </span>
       ))}
-      {isOpen && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "flex items-center justify-center",
-            landed.length === 0
-              ? "border-input size-9 rounded-full border-2 border-dashed [@media(height<41rem)]:size-7"
-              : "ms-4 not-pointer-fine:hidden",
-          )}
-        >
-          {shortcut && <Kbd className="hidden pointer-fine:inline-flex">{shortcut}</Kbd>}
-        </span>
-      )}
     </span>
   );
 }
 
-function EndingTile({
+function EndingRow({
   arrives,
   children,
   index,
-  isMissed,
-  isOneRow,
   isOpen,
   isTried,
   label,
   landed,
   onTap,
+  size,
+  why,
 }: {
   arrives: boolean;
   children: React.ReactNode;
   index: number;
-  /** The wrong tap just made. */
-  isMissed: boolean;
-  isOneRow: boolean;
   isOpen: boolean;
   isTried: boolean;
   label: string;
   landed: readonly Situation[];
   onTap: () => void;
+  size: RowSize;
+  /** Why the tap just made was wrong, said where it was made. */
+  why?: string;
 }) {
+  const shortcut = isOpen && !isTried ? pickKey(index) : null;
   const tone = isTried ? "wrong" : "idle";
 
   return (
@@ -110,51 +113,45 @@ function EndingTile({
       aria-disabled={!isOpen || isTried || undefined}
       aria-keyshortcuts={isOpen ? shortcutKeys("pick", index) : undefined}
       className={cn(
-        "bg-background press focus-visible:outline-ring/50 relative flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-1.5 py-2 outline-none focus-visible:outline-3 focus-visible:outline-solid",
+        "bg-background press focus-visible:outline-ring/50 flex w-full min-w-0 items-center gap-3 rounded-xl p-2 text-start outline-none focus-visible:outline-3 focus-visible:outline-solid",
         ANSWER_TONE[landed.length > 0 ? "right" : tone],
-        arrives && isMissed && "animate-dip",
+        size.row,
+        arrives && why && "animate-dip",
       )}
       data-slot="drawn-ending"
       onClick={onTap}
       type="button"
     >
-      <span
-        className={cn(
-          "flex w-full items-center justify-center overflow-hidden",
-          isOneRow ? "h-19 [@media(height<41rem)]:h-14" : "h-15 [@media(height<41rem)]:h-11",
-          isTried && "opacity-40",
-        )}
-      >
-        {children}
-      </span>
-
-      <span
-        className={cn(
-          "flex w-full items-center justify-between",
-          isOneRow ? "flex-1 flex-col gap-1.5" : "flex-wrap gap-1 ps-1.5 text-start",
-        )}
-      >
+      {!why && (
         <span
           className={cn(
-            "min-w-min text-sm leading-tight font-semibold text-balance",
-            !isOneRow && "flex-1 basis-0",
+            "flex shrink-0 items-center justify-center overflow-hidden",
+            size.picture,
+            isTried && "opacity-40",
           )}
         >
-          <LessonRichText text={label} />
-        </span>
-        <LandedSituations
-          arrives={arrives}
-          isOpen={isOpen}
-          landed={landed}
-          shortcut={isTried ? null : pickKey(index)}
-        />
-      </span>
-
-      {isTried && (
-        <span className="bg-background text-destructive-text absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full">
-          <XIcon aria-hidden="true" className="size-4" />
+          {children}
         </span>
       )}
+
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+        <span className="flex w-full items-start justify-between gap-2">
+          <span className="text-base leading-tight font-semibold text-balance">
+            <LessonRichText text={label} />
+          </span>
+          {isTried && (
+            <XIcon aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
+          )}
+        </span>
+        {why && (
+          <span aria-hidden="true" className="text-sm leading-snug">
+            <NotQuite reason={why} />
+          </span>
+        )}
+        {landed.length > 0 && <LandedSituations arrives={arrives} landed={landed} />}
+      </span>
+
+      {shortcut && <Kbd className="me-1 hidden pointer-fine:inline-flex">{shortcut}</Kbd>}
     </button>
   );
 }
@@ -202,7 +199,7 @@ export function DrawnBoardView({
   const asked = situations[landed];
   const isOpen = asked !== undefined && !isLocked && !result;
   const missed = tried.at(-1);
-  const isOneRow = endings.length <= ONE_ROW;
+  const size = getRowSize(endings.length);
 
   const tap = (groupId: string) => {
     if (!isOpen || tried.includes(groupId)) {
@@ -244,35 +241,33 @@ export function DrawnBoardView({
             {shown && <SituationCard key={shown.id} situation={shown} />}
           </div>
 
-          <div
-            className={cn("grid gap-2", endings.length === ONE_ROW ? "grid-cols-3" : "grid-cols-2")}
-          >
+          <div className="flex flex-col gap-2">
             {endings.map(({ groupId, part, place }, index) => {
-              const here = situations.slice(0, landed).filter((item) => item.groupId === groupId);
+              const why = missed === groupId ? asked?.why : undefined;
               const isTried = tried.includes(groupId);
 
               return (
-                <EndingTile
+                <EndingRow
                   arrives={arrives}
                   index={index}
-                  isMissed={missed === groupId}
-                  isOneRow={isOneRow}
                   isOpen={isOpen}
                   isTried={isTried}
                   key={groupId}
                   label={fields.groups.find(({ id }) => id === groupId)?.label ?? ""}
-                  landed={here}
+                  landed={situations.slice(0, landed).filter((item) => item.groupId === groupId)}
                   onTap={() => tap(groupId)}
+                  size={size}
+                  why={why}
                 >
-                  <SmallDrawing drawing={drawing} part={part} place={place} />
-                </EndingTile>
+                  <SmallDrawing box={size.box} drawing={drawing} part={part} place={place} />
+                </EndingRow>
               );
             })}
           </div>
 
-          <div aria-live="polite" className="empty:hidden">
-            {missed && asked && <MissNote explanation={asked.why} key={missed} />}
-          </div>
+          <p aria-live="polite" className="sr-only">
+            {missed && asked?.why}
+          </p>
         </div>
       </DrawnFigure>
     </InteractiveStepLayout>

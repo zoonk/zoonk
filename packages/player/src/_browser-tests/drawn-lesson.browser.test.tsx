@@ -151,7 +151,10 @@ describe("a lesson on its drawing", () => {
 
     await ending("Subida pesada").click();
 
-    await expect.element(page.getByText("Com poucos dentes atrás, a roda gira")).toBeVisible();
+    await expect
+      .element(page.getByText("Com poucos dentes atrás, a roda gira").first())
+      .toBeVisible();
+
     await expect.element(button("Continue")).toBeDisabled();
 
     await ending("Rende").click();

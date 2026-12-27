@@ -8,7 +8,7 @@ import { DrawingBoard } from "../../drawings/drawing-board";
 import { isDrawnDone } from "../_utils/drawn-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
-import { DrawnFigure } from "./drawn-figure";
+import { DrawnPicture } from "./drawn-figure";
 import { getPlace, movePicture, playWatch } from "./drawn-frames";
 import { DrawnPlayAction } from "./drawn-play-action";
 import { DrawnResult } from "./drawn-result";
@@ -51,7 +51,7 @@ export function DrawnWatch({
   return (
     <>
       <DrawnTelling labelId={labelId} marks={step.marks} text={text} title={step.content.title}>
-        <DrawnFigure labelId={labelId} onClick={play}>
+        <DrawnPicture labelId={labelId} onClick={play}>
           <DrawingBoard
             drawing={drawing}
             hasPlayed={isEnded}
@@ -74,7 +74,7 @@ export function DrawnWatch({
             }
             soundsEnabled={soundsEnabled}
           />
-        </DrawnFigure>
+        </DrawnPicture>
       </DrawnTelling>
 
       {isDone ? (

@@ -44,6 +44,12 @@ const stillSchema = z
   .object({
     ...drawnOn,
     kind: z.literal("still"),
+    look: drawingAreaSchema
+      .optional()
+      .meta({
+        description:
+          "What this screen is about: the rest of the drawing is faded. All of it when absent",
+      }),
     marks: marksSchema,
     place: placeSchema,
     text: explanationSchema,

@@ -8,9 +8,9 @@ import {
 } from "./_utils/painted-shapes";
 import { DrawingShapes } from "./drawing-shapes";
 
-const WIDTH = 100;
-const HEIGHT = 72;
-const LEAST_TEXT = 12;
+/** The room it has on the map; the last question gives it more. */
+const MAP_BOX = { height: 84, width: 148 };
+const LEAST_TEXT = 11;
 /** Lines drawn at less than half their size are thickened, up to twice. */
 const LEAST_LINE = 0.5;
 /** How far capitals rise over their baseline, as a part of the letters' size. */
@@ -42,16 +42,18 @@ function belongs(shape: PaintedShape, part: DrawingArea, scale: number): boolean
 
 /** How a place comes out, at a glance. The words beside it say the same, so screen readers skip it. */
 export function SmallDrawing({
+  box = MAP_BOX,
   drawing,
   part,
   place,
 }: {
+  box?: { height: number; width: number };
   drawing: LessonDrawing;
   part: DrawingArea;
   place: number;
 }) {
   const { height, width, x, y } = part;
-  const scale = Math.min(WIDTH / width, HEIGHT / height);
+  const scale = Math.min(box.width / width, box.height / height);
   const viewBox = [x, y, width, height].join(" ");
 
   const shapes = getPictureShapes(drawing, getEndPicture(drawing, place)).filter((shape) =>

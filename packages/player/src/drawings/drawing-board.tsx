@@ -2,23 +2,26 @@
 
 import { type DrawingMove } from "@zoonk/core/library/drawings/drawing-contract";
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type PointerEvent, useRef } from "react";
 import { startActivityAudio } from "../activities/_utils/activity-audio";
 import {
   type DragMove,
+  type Spot,
   type TapMove,
   crossesRing,
   fitRing,
   getDragPosition,
-  getDragWay,
   getSpot,
   getSpotsPicture,
   haveRoomForRings,
 } from "./_utils/drawing-moves";
 import { playDrawingTone } from "./_utils/drawing-tones";
-import { type PaintedShape, getPictureShapes } from "./_utils/painted-shapes";
+import { type PaintedShape } from "./_utils/painted-shapes";
+import { toPlainShapes } from "./_utils/plain-shapes";
 import { DragControl, TapControl } from "./drawing-controls";
-import { DrawingDragHandle, DrawingRing } from "./drawing-handles";
+import { DrawingRing } from "./drawing-handles";
+import { DrawingHints } from "./drawing-hints";
 import { DrawingShapes } from "./drawing-shapes";
 import "./drawing.css";
 import { type DrawingRun, useDrawingRun } from "./use-drawing-run";
@@ -54,35 +57,49 @@ function MarkedWords({
   );
 }
 
+/** A ring around each thing to tap, or a nod when the rings would be on top of each other. */
+function getTapHints(spots: readonly Spot[]) {
+  return haveRoomForRings(spots)
+    ? { ringed: spots }
+    : { nodding: new Set(spots.map(({ id }) => id)), ringed: [] };
+}
+
 const NO_MARKS: readonly string[] = [];
 const NO_MOVES: readonly DrawingMove[] = [];
 
 /**
  * The lesson's drawing on a screen. `moves` are what a finger can do now, and `hints` shows them:
- * a ring to tap, arrows to drag. What a place shows once its film has run (`hasPlayed`) isn't told
+ * a ring to tap, arrows to drag, and with `showsHand` a hand doing it. Without `isTouched` it's only
+ * looked at, so nothing on it looks like a button, and `children` are drawn over it. What a place shows once its film has run (`hasPlayed`) isn't told
  * before, or somebody listening would hear how it ends.
  */
 export function DrawingBoard({
+  children,
   drawing,
   hasPlayed = false,
   hints = false,
+  isTouched = false,
   marks = NO_MARKS,
   moves = NO_MOVES,
   onMove,
   onSettled,
   place,
   run,
+  showsHand = false,
   soundsEnabled,
 }: {
+  children?: React.ReactNode;
   drawing: LessonDrawing;
   hasPlayed?: boolean;
   hints?: boolean;
+  isTouched?: boolean;
   marks?: readonly string[];
   moves?: readonly DrawingMove[];
   onMove?: (place: number) => void;
   onSettled?: (runId: string) => void;
   place: number;
   run: DrawingRun;
+  showsHand?: boolean;
   soundsEnabled: boolean;
 }) {
   const picture = useRef<SVGSVGElement>(null);
@@ -110,7 +127,8 @@ export function DrawingBoard({
     },
   });
 
-  const shapes = holding.shapes ?? motion.shapes;
+  const moving = holding.shapes ?? motion.shapes;
+  const shapes = isTouched ? moving : toPlainShapes(drawing, moving);
   const { film = [], label = "", picture: ownPicture = 0 } = drawing.places[place] ?? {};
   const told = film.length === 0 || hasPlayed ? label : "";
   const spotsPicture = getSpotsPicture({ drawing, hasPlayed, place });
@@ -128,8 +146,7 @@ export function DrawingBoard({
     });
 
   const tapSpots = taps.map(({ id }) => fitRing(spotOf(id), shapes));
-  const ringed = hints && haveRoomForRings(tapSpots) ? tapSpots : [];
-  const nodding = hints && ringed.length === 0 ? new Set(taps.map(({ id }) => id)) : undefined;
+  const { nodding, ringed } = getTapHints(hints ? tapSpots : []);
   const isCrossed = (shape: PaintedShape) => crossesRing(shape, ringed);
 
   const tap = async (move: TapMove) => {
@@ -146,7 +163,12 @@ export function DrawingBoard({
       <svg
         aria-hidden={!told}
         aria-label={told}
-        className="block w-full overflow-visible [--drawing-panel:color-mix(in_oklab,var(--muted)_50%,var(--background))]"
+        className={cn(
+          "block w-full overflow-visible",
+          isTouched
+            ? "[--drawing-panel:color-mix(in_oklab,var(--muted)_50%,var(--background))]"
+            : "[--drawing-panel:var(--background)]",
+        )}
         data-place={place}
         data-slot="lesson-drawing"
         ref={picture}
@@ -168,17 +190,16 @@ export function DrawingBoard({
             shapes={shapes.filter((shape) => isCrossed(shape))}
           />
         </g>
-        {hints &&
-          drags.map(({ at, isHeld, move, spot }) => (
-            <DrawingDragHandle
-              at={at}
-              isHeld={isHeld}
-              key={move.id}
-              shapes={getPictureShapes(drawing, ownPicture)}
-              spot={spot}
-              stops={getDragWay(drawing, move)}
-            />
-          ))}
+        {children}
+        {hints && (
+          <DrawingHints
+            drags={drags}
+            drawing={drawing}
+            picture={ownPicture}
+            showsHand={showsHand && !held}
+            taps={tapSpots}
+          />
+        )}
       </svg>
 
       {taps.map((move) => (
