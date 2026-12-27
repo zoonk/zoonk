@@ -11,7 +11,7 @@ type StaffReach =
   | { kind: "school"; schoolIds: string[] }
   | { kind: "student"; studentId: string };
 
-type OpenEnrollment = { classId: string; id: string };
+type OpenEnrollment = { classId: string; gradeKey: string; id: string; personId: string };
 
 /** One reason someone may be here now: a role, a child, or their own enrollment. */
 export type Grant = { personId: string; schoolId: string } &
@@ -130,7 +130,8 @@ async function readRows({
           'id', guardian.id, 'schoolId', guardian.school_id, 'adultId', guardian.adult_id,
           'childId', guardian.child_id, 'maySee', guardian.may_see,
           'enrollments', COALESCE((
-            SELECT jsonb_agg(jsonb_build_object('id', enrollment.id, 'classId', enrollment.class_id))
+            SELECT jsonb_agg(jsonb_build_object('id', enrollment.id, 'classId', enrollment.class_id,
+              'gradeKey', enrollment.grade_key, 'personId', enrollment.person_id))
             FROM enrollments enrollment JOIN schools school ON school.id = enrollment.school_id
             WHERE enrollment.person_id = guardian.child_id
               AND enrollment.starts_on <= (${now}::timestamp AT TIME ZONE 'UTC' AT TIME ZONE school.time_zone)::date
@@ -269,6 +270,7 @@ async function listStudentGrants({
     columns: {
       classId: true,
       endsOn: true,
+      gradeKey: true,
       id: true,
       kind: true,
       personId: true,
@@ -299,7 +301,12 @@ async function listStudentGrants({
         ? [
             {
               audience: "student",
-              enrollments: own.map(({ classId, id }) => ({ classId, id })),
+              enrollments: own.map(({ classId, gradeKey, id }) => ({
+                classId,
+                gradeKey,
+                id,
+                personId,
+              })),
               from: { enrollmentIds: own.map(({ id }) => id) },
               personId,
               schoolId: first.schoolId,

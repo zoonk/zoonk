@@ -4,7 +4,12 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
 import { askApi } from "../../follow-ups/ask-api";
 
-type DuePath = "school-asks" | "school-drafts" | "school-messages" | "school-writing";
+type DuePath =
+  | "school-asks"
+  | "school-drafts"
+  | "school-messages"
+  | "school-rounds"
+  | "school-writing";
 
 /**
  * Asks the API to do what a change just owed. It's owed in the change's own transaction and the API looks for
@@ -32,6 +37,11 @@ export function startTellingHelpers(): void {
 /** One that doesn't start is taken by the night's sweep, or when they ask again. */
 export function startDraftingComments(): void {
   startDueWork("school-drafts");
+}
+
+/** A test many classes take was given, moved or put right, so every class's copy has to match it. */
+export function startFollowingRounds(): void {
+  startDueWork("school-rounds");
 }
 
 export function startFirstRead(): void {

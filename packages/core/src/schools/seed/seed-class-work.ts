@@ -9,7 +9,11 @@ import { toInstant } from "../day/school-time";
 import { buildCalendar } from "../places/calendar";
 import { yearRulesSchema } from "../places/year-schema";
 import { answerQuestions } from "../work/answer-questions";
-import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
+import {
+  FIRST_VERSION,
+  type GivenQuestion,
+  readAssignmentContent,
+} from "../work/assignment-content";
 import { listDueDays } from "../work/due-days";
 import { makeVersion } from "../work/make-version";
 import { sealWords } from "../work/own-words";
@@ -87,6 +91,34 @@ function missesEnds({
   return isLast ? student % GETS_LAST === 0 : question > 0 || student % MISSES_FIRST !== 1;
 }
 
+/** What a student who knows it says, or one who doesn't. Null for a question no seed answers. */
+function pickAnswer({
+  knows,
+  places,
+  question,
+}: {
+  knows: boolean;
+  /** Where its choices are on the sheet. */
+  places: { choices: readonly number[] } | undefined;
+  question: GivenQuestion;
+}) {
+  if (question.format === "trueFalse") {
+    return { isTrue: question.content.isTrue === knows };
+  }
+
+  if (question.format === "numeric") {
+    const { answer } = question.content.math;
+    return { number: knows ? answer : answer + 1 };
+  }
+
+  if (question.format !== "multipleChoice") {
+    return null;
+  }
+
+  const picked = question.content.options.findIndex(({ isCorrect }) => isCorrect === knows);
+  return { selectedIndex: places?.choices.indexOf(picked) ?? 0 };
+}
+
 /** Answers a set of questions for these students. */
 export async function answerPractice({
   answeredAt = new Date(),
@@ -138,20 +170,17 @@ export async function answerPractice({
   await answerQuestions({
     answers: works.flatMap((work, student) =>
       questions.flatMap((question, index) => {
-        if (question.format !== "multipleChoice") {
+        const isLast = index === questions.length - 1;
+        const knows = isRight({ isLast, question: index, student });
+        const answer = pickAnswer({ knows, places: versions[FIRST_VERSION]?.[index], question });
+
+        if (!answer) {
           return [];
         }
 
-        const { options } = question.content;
-        const isLast = index === questions.length - 1;
-        const knows = isRight({ isLast, question: index, student });
-        const picked = options.findIndex(({ isCorrect }) => isCorrect === knows);
-
         return [
           {
-            answer: {
-              selectedIndex: versions[FIRST_VERSION]?.[index]?.choices.indexOf(picked) ?? 0,
-            },
+            answer,
             answeredAt,
             durationMs: ANSWER_MS,
             questionId: question.id,

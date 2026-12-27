@@ -91,6 +91,7 @@ export type {
   ReadingText,
   ResultTally,
   School,
+  RoundTest,
   SchoolAgreement,
   SchoolClass,
   SchoolConsent,
@@ -124,6 +125,7 @@ export type {
   TeachingPlan,
   TermResult,
   TestOut,
+  TestRound,
   TrainingLesson,
   TutorFigure,
   TutorSharedAnswer,
@@ -219,6 +221,7 @@ export { type AnyPgColumn, type PgTable } from "drizzle-orm/pg-core";
 /** Drizzle's operators, so code that queries needs one import. */
 export {
   type SQL,
+  type SQLWrapper,
   and,
   asc,
   avg,

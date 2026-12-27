@@ -43,7 +43,7 @@ export function RoleAreas({
       title: t("People and families"),
     },
     {
-      areas: ["settings", "roles", "history", "exports", "money"],
+      areas: ["settings", "roles", "history", "exports", "money", "rounds"],
       title: t({ description: "How the school itself is run.", message: "The school" }),
     },
   ];

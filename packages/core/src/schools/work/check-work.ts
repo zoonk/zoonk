@@ -10,7 +10,7 @@ import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
 import { oweTallies } from "../results/owe-tallies";
 import { endTry } from "../tests/end-try";
-import { keepsResults } from "../tests/keeps-results";
+import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
 import { findPointsProblem } from "../writing/points-problem";
 import { MOST_POINTS, stepsSchema } from "../writing/rubric-point";
@@ -27,7 +27,6 @@ import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decis
 import { getWorkFileKind } from "./work-file-names";
 
 const MAX_WORDS = 2000;
-
 const wordsSchema = z.string().trim().max(MAX_WORDS);
 
 const toCheckSchema = z.object({
@@ -74,13 +73,14 @@ export const seeToCheck = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema().optional() }),
   name: "seeToCheck",
   output: toCheckSchema,
-  run: async ({ db, now, school, target }, { assignmentId, personId }) => {
+  run: async ({ db, now, school, target, teaches }, { assignmentId, personId }) => {
     const assignment = foundRow(
       await db.query.assignments.findFirst({ where: { id: assignmentId } }),
     );
 
+    const { timeZone } = school;
+    const mayRead = mayReadResults({ now, teaches, test: assignment, timeZone });
     const task = await readHandInTask(db, assignmentId);
-
     const isHandIn = task !== null;
 
     const all = await db.query.works.findMany({
@@ -95,7 +95,7 @@ export const seeToCheck = defineSchoolRead({
         const latest = findLatestTry(tries.filter((one) => !isHandIn || one.state !== "started"));
 
         // For one student, also what they handed in and was read already.
-        if (!latest || (state !== "toCheck" && !(isHandIn && personId))) {
+        if (!latest || !mayRead || (state !== "toCheck" && !(isHandIn && personId))) {
           return [];
         }
 
@@ -118,8 +118,6 @@ export const seeToCheck = defineSchoolRead({
         .filter((work) => work.enrollmentId === enrollmentId)
         .map((work) => ({ ...work, name, reply: work.reply ?? "" })),
     );
-
-    const { timeZone } = school;
 
     if (task) {
       const { prompt, rubric } = task;
@@ -195,7 +193,10 @@ export const checkAnswer = defineSchoolChange({
   name: "checkAnswer",
   needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ verdict: z.enum(["right", "waiting", "wrong"]) }),
-  run: async ({ actor, db, may, now, school }, { answerId, verdict, why, words, workId }) => {
+  run: async (
+    { actor, db, may, now, school, teaches },
+    { answerId, verdict, why, words, workId },
+  ) => {
     const held = await holdWork(db, workId);
     const answer = await db.query.workAnswers.findFirst({ where: { id: answerId, workId } });
 
@@ -209,15 +210,17 @@ export const checkAnswer = defineSchoolChange({
 
     // Until a test is over, what they wrote can still become something else.
     if (assignment.kind === "test") {
-      if (keepsResults(assignment, now) || !isTryOver({ closesAt: assignment.dueAt, now, work })) {
+      if (
+        !mayReadResults({ now, teaches, test: assignment, timeZone: school.timeZone }) ||
+        !isTryOver({ closesAt: assignment.dueAt, now, work })
+      ) {
         return refuse("notHandedIn");
       }
 
       await endTry({ db, finishedAt: work.endsAt ?? now, workId });
     }
 
-    const { questionKey } = answer;
-    const worth = getPoints({ content: assignment.content, questionKey });
+    const worth = getPoints({ content: assignment.content, questionKey: answer.questionKey });
     const isUndone = verdict === "waiting";
     const points = { right: worth, waiting: null, wrong: worth && 0 }[verdict];
 
@@ -341,29 +344,4 @@ export const checkWork = defineSchoolChange({
     };
   },
   target: ({ workId }) => ({ work: workId }),
-});
-
-/** Whether students may open lessons their class hasn't reached. */
-export const letGoAhead = defineSchoolChange({
-  alsoChanges: ["learning", "work"],
-  area: "teaching",
-  input: z.strictObject({ classSubjectId: uuidSchema(), mayGoAhead: z.boolean() }),
-  name: "letGoAhead",
-  output: z.object({ mayGoAhead: z.boolean() }),
-  run: async ({ db }, { classSubjectId: id, mayGoAhead }) => {
-    const before = foundRow(
-      await db.query.classSubjects.findFirst({ columns: { mayGoAhead: true }, where: { id } }),
-    );
-
-    foundRow(
-      await db
-        .update(tables.classSubjects)
-        .set({ mayGoAhead })
-        .where(eq(tables.classSubjects.id, id))
-        .returning({ id: tables.classSubjects.id }),
-    );
-
-    return { after: { mayGoAhead }, before, output: { mayGoAhead } };
-  },
-  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

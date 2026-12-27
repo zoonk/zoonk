@@ -90,6 +90,28 @@ export async function listSchoolIds(): Promise<string[]> {
   return rows.map(({ id }) => id);
 }
 
+/** Every town or group, whose own office may give a test to all of its schools. */
+export async function listNetworkIds(): Promise<string[]> {
+  const rows = await db.query.schools.findMany({
+    columns: { id: true },
+    orderBy: { id: "asc" },
+    where: { kind: "network" },
+  });
+
+  return rows.map(({ id }) => id);
+}
+
+/** The schools of one town or group. */
+export async function listSchoolIdsIn(networkId: string): Promise<string[]> {
+  const rows = await db.query.schools.findMany({
+    columns: { id: true },
+    orderBy: { id: "asc" },
+    where: { parentId: networkId },
+  });
+
+  return rows.map(({ id }) => id);
+}
+
 /** Every place that has a school, for a phone typed with no country. */
 export async function listSchoolPlaces(): Promise<string[]> {
   const rows = await db.selectDistinct({ place: tables.schools.place }).from(tables.schools);

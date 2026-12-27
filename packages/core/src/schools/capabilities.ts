@@ -85,6 +85,7 @@ import { seePerson } from "./people/see-person";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
+import { ROUND_CAPABILITIES } from "./rounds/round-capabilities";
 import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
 import { countAsks, seeAsks } from "./safety/see-asks";
@@ -106,9 +107,10 @@ import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { LEADER_CAPABILITIES } from "./today/leader-capabilities";
 import { TRAINING_CAPABILITIES } from "./training/training-capabilities";
-import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
+import { checkAnswer, checkWork, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { HAND_IN_CAPABILITIES } from "./work/hand-in-capabilities";
+import { letGoAhead } from "./work/let-go-ahead";
 import {
   answerGivenLesson,
   finishLesson,
@@ -288,6 +290,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...MARKS_CAPABILITIES,
   ...STUDENT_CAPABILITIES,
   ...TEACHING_CAPABILITIES,
+  ...ROUND_CAPABILITIES,
   ...TEST_CAPABILITIES,
   ...TRAINING_CAPABILITIES,
   ...WRITING_CAPABILITIES,

@@ -57,8 +57,8 @@ export function toGivenQuestions({
   /** By question of the bank, the exam's own code it was picked for. */
   askOf?: Record<string, string>;
   asks: readonly Ask[];
-  /** Who makes the test. */
-  byId: string;
+  /** Who makes the test. Null for an office's, which a school's copy never names. */
+  byId: string | null;
   loaded: Awaited<ReturnType<typeof loadAsks>>;
 }): GivenQuestion[] {
   return asks.flatMap((ask): GivenQuestion[] => {

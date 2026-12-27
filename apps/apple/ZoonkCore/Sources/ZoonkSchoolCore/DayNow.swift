@@ -25,6 +25,16 @@ public struct ClassTimes: Hashable, Sendable {
   }
 }
 
+extension ClassTimes {
+  /// The next class shows this long before it starts, since the room fills up first.
+  private static let early: TimeInterval = 10 * 60
+
+  /// Its room is filling up, or it has no time to wait for.
+  public func hasBegun(at now: Date) -> Bool {
+    start.map { $0.addingTimeInterval(-Self.early) <= now } ?? true
+  }
+}
+
 /// A class's one next step on a phone.
 public enum DayStep: Hashable, Sendable {
   case attendance, howItWent
@@ -44,9 +54,6 @@ extension ClassTimes {
 
 /// Which class the clock is at, as the web's `pickNow` says it.
 public struct DayNow<Meeting> {
-  /// The next class shows this long before it starts, since the room fills up first.
-  private static var early: TimeInterval { 10 * 60 }
-
   /// On now, or next when nothing is. Two at once when two schools gave the same hour.
   public let current: [Meeting]
   public let later: [Meeting]
@@ -64,7 +71,7 @@ public struct DayNow<Meeting> {
     let ahead = timed.filter { !($0.at.end.map { $0 <= now } ?? false) }
     // While one class ends, the next one's ten minutes have begun: the one still on comes first.
     let started = ahead.filter { $0.at.start! <= now }
-    let on = ahead.filter { $0.at.start!.addingTimeInterval(-Self.early) <= now }
+    let on = ahead.filter { $0.at.hasBegun(at: now) }
     let first =
       started.first ?? on.first ?? ahead.first ?? untimed.first(where: { $0.at.isUntaken })
       ?? untimed.first

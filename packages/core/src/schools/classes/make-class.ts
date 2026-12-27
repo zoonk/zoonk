@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { followRoundsAgain } from "../rounds/follow-round";
 import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear } from "../years/saved-year";
 import { classNameSchema } from "./class-shape";
@@ -145,6 +146,7 @@ export const makeClass = defineSchoolChange({
 
     if (rows.length > 0) {
       await db.insert(tables.classSubjects).values(rows);
+      await followRoundsAgain(db, now);
     }
 
     const added = await addTypedStudents({

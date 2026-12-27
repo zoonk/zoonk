@@ -103,7 +103,14 @@ export const seeToGive = defineSchoolRead({
     const courses = await listClassCourses({ classSubjectId, db, given: { ageOf, schoolClass } });
 
     const tests = await db.query.assignments.findMany({
-      columns: { createdAt: true, givenById: true, id: true, rules: true, title: true },
+      columns: {
+        createdAt: true,
+        givenById: true,
+        id: true,
+        roundTestId: true,
+        rules: true,
+        title: true,
+      },
       orderBy: { createdAt: "desc" },
       where: { classSubjectId, kind: "test" },
     });
@@ -135,7 +142,8 @@ export const seeToGive = defineSchoolRead({
       subjectKey,
       subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
       testDrafts: tests
-        .filter((test) => !isGiven(test))
+        // A copy of a test many classes take is its office's, and waits on Today.
+        .filter((test) => !isGiven(test) && test.roundTestId === null)
         .map((test) => ({ id: test.id, isFirst: isFirst(test), title: test.title ?? "" })),
       today,
     };

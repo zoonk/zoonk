@@ -1,6 +1,7 @@
 import "server-only";
 import { type Assignment, type Work, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { listRoundTakers } from "../rounds/round-takers";
 import { keepsResults } from "../tests/keeps-results";
 import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
@@ -15,7 +16,15 @@ import { type ColumnKind, type WorkSays } from "./cell";
 
 export type AskedWork = Pick<
   Assignment,
-  "classSubjectId" | "createdAt" | "dueAt" | "enrollmentIds" | "id" | "kind" | "opensAt" | "rules"
+  | "classSubjectId"
+  | "createdAt"
+  | "dueAt"
+  | "enrollmentIds"
+  | "id"
+  | "kind"
+  | "opensAt"
+  | "roundTestId"
+  | "rules"
 > &
   /** Read only for a test, which is worth what its questions are. */
   Partial<Pick<Assignment, "content">>;
@@ -124,6 +133,13 @@ export async function readWorkSays({
 }): Promise<WorkReader> {
   const tests = asked.filter(({ kind }) => kind === "test");
 
+  const copies = tests.filter(({ roundTestId }) => roundTestId !== null);
+
+  const takers = await listRoundTakers(
+    db,
+    copies.map(({ id }) => id),
+  );
+
   const [works, scores] = await Promise.all([
     readTries(
       db,
@@ -154,8 +170,9 @@ export async function readWorkSays({
     return parsed;
   }
 
-  const isFor = ({ enrollmentIds }: AskedWork, enrollmentId: string) =>
-    enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
+  const isFor = ({ enrollmentIds, id }: AskedWork, enrollmentId: string) =>
+    takers.get(id)?.has(enrollmentId) ??
+    (enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId));
 
   // Papers and cards are the teacher's to read, so their day going by says nothing of who handed one in.
   const isLate = ({ dueAt, kind, rules }: AskedWork) =>

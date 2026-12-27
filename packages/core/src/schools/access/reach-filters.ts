@@ -1,6 +1,7 @@
 import "server-only";
 import { type Filter, jsonAt, sql } from "@zoonk/db";
 import { MARKS_KINDS } from "../messages/message-asks";
+import { satElsewhere } from "../rounds/sat-elsewhere";
 import { ASKED, WROTE } from "../safety/ask-reasons";
 import { type SchoolArea } from "./areas";
 import { type Grant } from "./grants";
@@ -25,7 +26,7 @@ type Scope = {
   studentIds: string[];
   subjects: { classId: string; classSubjectId: string }[];
   /** A student's own enrollments, or a child's: they see what's the whole class's, never another student's. */
-  own: { classId: string; id: string }[];
+  own: { classId: string; gradeKey: string; id: string; personId: string }[];
 };
 
 export function toScope({
@@ -152,6 +153,26 @@ function ownClassIds({ own }: Scope): string[] {
   return own.map(({ classId }) => classId);
 }
 
+/**
+ * What a class was given that's one student's too: everyone's, or theirs by name or by grade. A test many classes
+ * take is asked once, so whoever sat it in the class they came from isn't asked again.
+ */
+function givenTo({ classId, gradeKey, id, personId }: Scope["own"][number]): Filter<"assignments"> {
+  return {
+    AND: [
+      { OR: [{ enrollmentIds: { eq: [] } }, { enrollmentIds: holdsAny([id]) }] },
+      { OR: [{ gradeKey: { isNull: true } }, { gradeKey }] },
+      {
+        OR: [
+          { roundTestId: { isNull: true } },
+          { RAW: (row) => sql`NOT ${satElsewhere({ asked: row, personId })}` },
+        ],
+      },
+    ],
+    classId,
+  };
+}
+
 /** The days somebody was in a class they left since. Nothing of it from after. */
 function wasThere({ own, studentIds }: Scope): Filter<"classSessions">[] {
   return own.length > 0 && studentIds.length > 0
@@ -226,16 +247,7 @@ function byMessage(scope: Scope): Filter<"messageDeliveries">[] {
 /** What each area lets a person see of each table: any of these. */
 export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[] } = {
   absences: byPerson,
-  assignments: (scope) => [
-    ...bySubject(scope, (where) => where),
-    {
-      OR: [
-        { enrollmentIds: { eq: [] } },
-        { enrollmentIds: holdsAny(scope.own.map(({ id }) => id)) },
-      ],
-      classId: { in: ownClassIds(scope) },
-    },
-  ],
+  assignments: (scope) => [...bySubject(scope, (where) => where), ...scope.own.map(givenTo)],
   attendanceMarks: (scope) => [
     ...byClass(scope),
     { enrollment: { personId: { in: scope.personIds } } },

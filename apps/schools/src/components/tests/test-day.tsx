@@ -13,20 +13,22 @@ import { useTestReasons } from "./use-test-reasons";
 export function TestDay({
   assignmentId,
   onClose,
-  test: { day, today },
+  test: { day, firstDay, round, today },
 }: {
   assignmentId: string;
   onClose: () => void;
-  test: Pick<TestPage, "day" | "today">;
+  test: Pick<TestPage, "day" | "firstDay" | "round" | "today">;
 }) {
   const t = useExtracted();
   const { change, pending } = useChange(useTestReasons());
+  const last = round?.lastDay;
+  const from = round ? firstDay : today;
   const [when, setWhen] = useState<When>({ day: day ?? "", ends: "", lastDay: "", starts: "" });
 
   return (
     <FormSheet
       busy={pending}
-      canSave={isGoodWhen({ hasHours: false, today, when })}
+      canSave={isGoodWhen({ hasHours: false, last, today: from, when })}
       onClose={onClose}
       onSubmit={() =>
         change(() => changeTestDayAction({ assignmentId, day: when.day || null }), {
@@ -35,7 +37,7 @@ export function TestDay({
       }
       title={t("Another day")}
     >
-      <TestWhen hasHours={false} onChange={setWhen} today={today} when={when} />
+      <TestWhen hasHours={false} last={last} onChange={setWhen} today={from} when={when} />
     </FormSheet>
   );
 }

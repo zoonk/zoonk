@@ -114,6 +114,7 @@ const SCHOOL_ONLY: ReadonlySet<SchoolArea> = new Set([
   "marks",
   "messages",
   "results",
+  "rounds",
 ]);
 
 /**

@@ -1,90 +1,45 @@
 "use client";
 
-import { fixKeyAction } from "@/lib/tests/test-actions";
-import { useChange } from "@/lib/use-change";
+import { fixKeyAction, tellOfficeAction } from "@/lib/tests/test-actions";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
-import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
-import { FormSheet } from "../app/form-sheet";
-import { useChoiceText } from "./test-choices";
-import { useTestReasons } from "./use-test-reasons";
+import { KeySheet } from "./key-sheet";
 
-const NONE = "none";
-
-/** A key that was wrong: which answer is right, and everyone gets the point, whoever's sheet is read later too. */
+/**
+ * A key that was wrong. The teacher who made the test gives everyone the point, whoever's sheet is read later too.
+ * One that many classes take has one key for all of them, so its office hears which is right.
+ */
 export function FixKeySheet({
   assignmentId,
+  isKept,
   onClose,
-  question: { choices, found, id: questionId, language, support, text },
+  question,
 }: {
   assignmentId: string;
+  /** Its key is its office's to put right. */
+  isKept: boolean;
   onClose: () => void;
   question: TestPage["questions"][number];
 }) {
   const t = useExtracted();
-  const choiceText = useChoiceText();
-  const list = new Intl.ListFormat(useAppLocale(), { type: "conjunction" });
-  const { change, pending } = useChange(useTestReasons());
-
-  const [right, setRight] = useState<string | null>(() => {
-    if (found) {
-      return found.right === null ? NONE : String(found.right);
-    }
-
-    return choices.length === 0 ? NONE : null;
-  });
+  const about = { assignmentId, questionId: question.id };
 
   return (
-    <FormSheet
-      action={t("Give everyone the point")}
-      busy={pending}
-      canSave={right !== null}
-      onClose={onClose}
-      onSubmit={() =>
-        change(
-          (why) =>
-            fixKeyAction({
-              assignmentId,
-              questionId,
-              right: right === null || right === NONE ? null : Number(right),
-              why,
-            }),
-          { onDone: onClose },
-        )
+    <KeySheet
+      action={
+        isKept
+          ? t({
+              description:
+                "[button] Tells whoever made a test for many schools which answer is right.",
+              message: "Tell them",
+            })
+          : t("Give everyone the point")
       }
-      title={t("Which one is right?")}
-    >
-      <div className="flex flex-col gap-3" lang={language}>
-        <ItemSupport {...support} locale={language} />
-        <p className="text-base leading-snug font-medium">
-          <ItemLine locale={language} text={text} />
-        </p>
-      </div>
-      <RadioGroup className="pb-4" onValueChange={(value) => setRight(String(value))} value={right}>
-        {choices.map((choice, place) => (
-          <RadioGroupOption key={choiceText({ place, text: choice.text })}>
-            <RadioGroupItem value={String(place)} />
-            <span className="font-normal" lang={language}>
-              <ItemLine locale={language} text={choiceText({ place, text: choice.text })} />
-            </span>
-          </RadioGroupOption>
-        ))}
-        <RadioGroupOption>
-          <RadioGroupItem value={NONE} />
-          <span className="font-normal">{t("None of them")}</span>
-        </RadioGroupOption>
-      </RadioGroup>
-      {found && found.moves.length > 0 && (
-        <p className="text-sm">
-          {t("{count, plural, one {# test goes up} other {# tests go up}}: {names}", {
-            count: found.moves.length,
-            names: list.format(found.moves),
-          })}
-        </p>
-      )}
-    </FormSheet>
+      onClose={onClose}
+      question={question}
+      send={({ right, why }) =>
+        isKept ? tellOfficeAction({ ...about, right }) : fixKeyAction({ ...about, right, why })
+      }
+    />
   );
 }

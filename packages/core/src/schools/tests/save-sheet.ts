@@ -6,6 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
+import { listRoundTakers } from "../rounds/round-takers";
 import { answerQuestions } from "../work/answer-questions";
 import { getQuestionPoints, gradeQuestion } from "../work/grade-question";
 import { getWorkFileName, getWorkFolder } from "../work/hand-in-task";
@@ -73,6 +74,7 @@ async function openSheetWork({
   db,
   enrollmentId,
   now,
+  roundTestId,
   sheet: { number, variant },
 }: {
   assignmentId: string;
@@ -80,6 +82,8 @@ async function openSheetWork({
   db: SchoolsDb;
   enrollmentId: string;
   now: Date;
+  /** Set for a copy of a test many classes take, which isn't everyone's in a class of several grades. */
+  roundTestId: string | null;
   sheet: Pick<TestSheet, "number" | "variant">;
 }) {
   const bySheet = { assignmentId, sheet: number } satisfies Filter<"works">;
@@ -94,7 +98,9 @@ async function openSheetWork({
     where: { classId, id: enrollmentId },
   });
 
-  if (!student) {
+  const takers = roundTestId && (await listRoundTakers(db, [assignmentId])).get(assignmentId);
+
+  if (!student || (takers && !takers.has(enrollmentId))) {
     return refuse("notInClass");
   }
 
@@ -151,6 +157,7 @@ export const saveSheet = defineSchoolChange({
       db,
       enrollmentId,
       now,
+      roundTestId: test.row.roundTestId,
       sheet,
     });
 

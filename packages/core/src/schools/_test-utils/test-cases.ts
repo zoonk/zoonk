@@ -125,4 +125,8 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   takeBackTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  tellOffice: {
+    ...MAKES,
+    input: ({ given: { assignmentId } }) => ({ assignmentId, questionId: randomUUID(), right: 0 }),
+  },
 };

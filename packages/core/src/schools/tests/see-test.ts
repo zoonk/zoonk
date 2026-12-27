@@ -3,7 +3,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
@@ -11,14 +10,15 @@ import { listCameAfter } from "../marks/settle-test";
 import { fitsCard } from "../room/room-set";
 import { findSchoolPlace } from "../schools/school-place";
 import { listAskedItems } from "../work/class-place";
-import { WAITING_ANSWERS, WORK_STATES, findWorkState, toSchoolDay } from "../work/given-rows";
+import { WAITING_ANSWERS, WORK_STATES, findWorkState } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
-import { type ReadTest, readTest } from "./hold-test";
-import { keepsResults } from "./keeps-results";
+import { isForCards } from "./for-cards";
+import { readTest } from "./hold-test";
 import { listAway } from "./list-away";
 import { mayReadResults } from "./may-read-results";
+import { roundDaysSchema, showRound, toDays } from "./show-days";
 import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
@@ -85,7 +85,7 @@ const testSchema = z.object({
   isMine: z.boolean(),
   /** On screens, given and not closed yet, so somebody could still take it. */
   isOpen: z.boolean(),
-  /** It's open over several days, so nobody reads an answer or a score of it before the last one ends. */
+  /** Whoever is asking reads no answer or score of it yet: it's still open, or other classes still have to sit it. */
   keepsResults: z.boolean(),
   languages: z.array(z.string()),
   /** The last day of one that stays open after its first. Null for any other. */
@@ -95,6 +95,10 @@ const testSchema = z.object({
   mayChange: z.boolean(),
   /** Whether this person may count what came in after a term closed. */
   mayCountLate: z.boolean(),
+  /** On screens, with time left before its answers are out: a student may go on for longer. */
+  mayGiveTime: z.boolean(),
+  /** The same, for a later last day. */
+  mayKeepOpen: z.boolean(),
   mayShare: z.boolean(),
   minutes: z.int().nullable(),
   missedId: z.string().nullable(),
@@ -102,6 +106,11 @@ const testSchema = z.object({
   nextDay: z.iso.date().nullable(),
   offersCards: z.boolean(),
   questions: z.array(questionSchema),
+  /**
+   * Set for a class's copy of a test many classes take: what it asks is its office's, and its teacher picks how and
+   * on which of these days.
+   */
+  round: roundDaysSchema.nullable(),
   schoolId: z.string(),
   /** When students and then families see what they got. Null until its teacher shares it. */
   shown: shownSchema.nullable(),
@@ -135,26 +144,6 @@ const testSchema = z.object({
 });
 
 export type SeenTest = z.output<typeof testSchema>;
-
-/** When it opens and closes, as its page says it. */
-function toDays({
-  now,
-  school: { timeZone },
-  test: { isGiven, row, rules },
-}: {
-  now: Date;
-  school: Pick<SchoolFacts, "timeZone">;
-  test: ReadTest;
-}) {
-  const { dueAt, opensAt } = row;
-
-  return {
-    day: opensAt && toSchoolDay(opensAt, timeZone),
-    isOpen: isGiven && rules.way === "screens" && !(dueAt && dueAt <= now),
-    keepsResults: keepsResults(row, now),
-    lastDay: rules.isOverDays && dueAt ? toSchoolDay(dueAt, timeZone) : null,
-  };
-}
 
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({
@@ -196,10 +185,10 @@ export const seeTest = defineSchoolRead({
       with: { answers: { where: { round: 1 } } },
     });
 
-    const days = toDays({ now, school, test });
     const { timeZone } = school;
     const mayRead = mayReadResults({ now, teaches, test: row, timeZone });
     const isOut = mayReadResults({ now, teaches: false, test: row, timeZone });
+    const days = toDays({ mayRead, now, school, test });
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
 
     /** Each student's latest try, which is the one that counts, and where they are with it. */
@@ -262,7 +251,11 @@ export const seeTest = defineSchoolRead({
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.
-      offersCards: isForAll && findSchoolPlace(school).answerCards !== false,
+      offersCards:
+        isForAll &&
+        findSchoolPlace(school).answerCards !== false &&
+        // Its teacher can't take out what doesn't fit a card.
+        (rules.round === null || isForCards(questions)),
       questions: questions.map((question, index) => {
         const { choices = [], of = 0, right = 0 } = tallies[index] ?? {};
 
@@ -288,6 +281,7 @@ export const seeTest = defineSchoolRead({
           text,
         };
       }),
+      round: showRound({ rules, school }),
       schoolId: school.id,
       shown: row.resultsAt && showShown({ now, studentSeesAt: row.resultsAt }),
       skillNames: {},

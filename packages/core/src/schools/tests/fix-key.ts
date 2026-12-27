@@ -13,7 +13,7 @@ import { TRUE_FALSE } from "../work/question-choices";
 import { toJson } from "../work/to-json";
 import { holdTest } from "./hold-test";
 import { reportWrongKey } from "./report-wrong-key";
-import { type TestRules, sayWhichTest } from "./test-rules";
+import { type TestRules, isKeptByOffice, sayWhichTest } from "./test-rules";
 
 /** The question with the key it should have had, or none when nobody knows it. */
 export function toRightKey(question: GivenQuestion, right: number | null): GivenQuestion {
@@ -57,17 +57,17 @@ export function sayRight(question: GivenQuestion, right: number | null): string 
 /** In one test: the points, the marks and what each student knows, and when it happened for whoever gave it. */
 export async function fixTestQuestion({
   assignmentId,
+  at,
   by,
   db,
-  now,
   questionId,
   right,
   timeZone,
 }: {
   assignmentId: string;
+  at: Date;
   by: TestRules["fixed"][number]["by"];
   db: SchoolsDb;
-  now: Date;
   questionId: string;
   /** Where the right choice is in the saved question. Null when nobody knows. */
   right: number | null;
@@ -102,7 +102,7 @@ export async function fixTestQuestion({
       .set({
         rules: toJson({
           ...rules,
-          fixed: [...fixed, { at: now.toISOString(), by, questionId }],
+          fixed: [...fixed, { at: at.toISOString(), by, questionId }],
           found,
         } satisfies TestRules),
       })
@@ -137,14 +137,23 @@ export const fixKey = defineSchoolChange({
   needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ itemId: z.string().nullable() }),
   run: async ({ db, may, now, school }, { assignmentId, questionId, right, why }) => {
-    await holdTest(db, assignmentId);
+    const { rules } = await holdTest(db, assignmentId);
+
+    // One key for every class that takes it, so its office puts it right for all of them.
+    if (
+      isKeptByOffice({ rules, school }) &&
+      !rules.found.some((one) => one.questionId === questionId)
+    ) {
+      return refuse("officeKeeps");
+    }
+
     const closed = await holdClosedTest({ assignmentId, db, now, school });
 
     const fixed = await fixTestQuestion({
       assignmentId,
+      at: now,
       by: "teacher",
       db,
-      now,
       questionId,
       right,
       timeZone: school.timeZone,
