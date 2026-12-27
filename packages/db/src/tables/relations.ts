@@ -1666,6 +1666,20 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     school: r.one.schools({ from: r.schoolYears.schoolId, optional: false, to: r.schools.id }),
   },
+  schoolTownAsks: {
+    school: r.one.schools({
+      alias: "asked",
+      from: r.schoolTownAsks.schoolId,
+      optional: false,
+      to: r.schools.id,
+    }),
+    town: r.one.schools({
+      alias: "asking",
+      from: r.schoolTownAsks.townId,
+      optional: false,
+      to: r.schools.id,
+    }),
+  },
   schools: {
     agreements: r.many.schoolAgreements({ from: r.schools.id, to: r.schoolAgreements.schoolId }),
     dues: r.many.schoolDues({ from: r.schools.id, to: r.schoolDues.schoolId }),
@@ -1688,6 +1702,16 @@ export const relations = defineRelations(tables, (r) => ({
     people: r.many.schoolPeople({ from: r.schools.id, to: r.schoolPeople.schoolId }),
     schools: r.many.schools({ from: r.schools.id, to: r.schools.parentId }),
     sessions: r.many.schoolSessions({ from: r.schools.id, to: r.schoolSessions.schoolId }),
+    townAsks: r.many.schoolTownAsks({
+      alias: "asked",
+      from: r.schools.id,
+      to: r.schoolTownAsks.schoolId,
+    }),
+    townAsksMade: r.many.schoolTownAsks({
+      alias: "asking",
+      from: r.schools.id,
+      to: r.schoolTownAsks.townId,
+    }),
     years: r.many.schoolYears({ from: r.schools.id, to: r.schoolYears.schoolId }),
   },
   sentences: {

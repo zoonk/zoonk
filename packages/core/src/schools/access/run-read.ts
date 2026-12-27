@@ -132,6 +132,10 @@ function listFrom(from: ListedFrom, schools: readonly SchoolFacts[]): readonly S
     : [];
 }
 
+/** One whose schools try for themselves. It has no records of its own, and what its schools show is by their plans. */
+const isTownWithoutPlan = (from: ListedFrom, { id, plan }: SchoolFacts) =>
+  from !== "everySchool" && "town" in from && id === from.town && plan.state === "none";
+
 /** A town's numbers are for a job at the town, and not for one at a school of it. */
 const isGivenAt = (from: ListedFrom, grant: Grant) =>
   from === "everySchool" ||
@@ -149,7 +153,7 @@ async function runList({ capability, reader, sent }: Asking<ListCapability>): Pr
   const asked = toAsked(capability);
 
   const schools = listFrom(from, reader.schools).filter(
-    (school) => checkOpen(school, asked) !== "absent",
+    (school) => checkOpen(school, asked) !== "absent" || isTownWithoutPlan(from, school),
   );
 
   const [only] = schools;

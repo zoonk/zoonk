@@ -9,6 +9,7 @@ import { getMyAreas, type getMySchools } from "@zoonk/core/schools/schools/my-sc
 import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
 import { getFamiliesWaiting, getSchoolDay } from "@zoonk/core/schools/today/get-school-day";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
+import { getSeenTown } from "@zoonk/core/schools/town/get-town";
 import { readTalkCount } from "../attention/read-talk-count";
 import { readAskCount } from "../safety/read-talk";
 import { type MyStep } from "./my-steps";
@@ -34,6 +35,15 @@ async function readLate(schoolId: string): Promise<WaitingSchool["late"]> {
 
   return answer.status === "ready"
     ? answer.data.map(({ by, className }) => ({ by, className }))
+    : [];
+}
+
+/** Towns that wait for a yes or a no. */
+async function readTownAsks(schoolId: string): Promise<WaitingSchool["townAsks"]> {
+  const answer = await getSeenTown(schoolId);
+
+  return answer.status === "ready" && !answer.data.town
+    ? answer.data.asks.filter(({ saidNo }) => !saidNo)
     : [];
 }
 
@@ -110,7 +120,7 @@ export async function readWaiting(mine: Mine): Promise<{
 
   const counts = counted.length > 0 ? readCounts(counted) : null;
 
-  const [lockedOut, days, families, late, plans, joinAsks, steps] = await Promise.all([
+  const [lockedOut, days, families, late, plans, joinAsks, townAsks, steps] = await Promise.all([
     getLockedOut(),
     Promise.all(working.map((school) => readDay(school))),
     Promise.all(working.map(({ id }) => readFamilies(id))),
@@ -124,6 +134,11 @@ export async function readWaiting(mine: Mine): Promise<{
     Promise.all(
       working.map(async ({ id }, index) =>
         areas[index]?.roles === "change" ? getJoinAsks({ schoolId: id }) : [],
+      ),
+    ),
+    Promise.all(
+      working.map(async ({ id, kind }, index) =>
+        kind === "school" && areas[index]?.roles === "change" ? readTownAsks(id) : [],
       ),
     ),
     Promise.all(
@@ -152,6 +167,7 @@ export async function readWaiting(mine: Mine): Promise<{
       notTaken: { today: days[index]?.today ?? "", untaken: days[index]?.untaken ?? [] },
       plansToRead: plans[index] ?? 0,
       reads: getOrder(roles),
+      townAsks: townAsks[index] ?? [],
     })),
     steps: steps.flatMap((answer) => (answer.status === "ready" ? answer.data.steps : [])),
   };

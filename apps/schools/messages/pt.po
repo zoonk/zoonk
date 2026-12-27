@@ -27,6 +27,9 @@ msgstr "Quem faltou"
 #: src/app/[lang]/(app)/not-found.tsx
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 #: src/app/[lang]/(app)/schools/[schoolId]/page.tsx
+#: src/app/[lang]/(app)/schools/add/page.tsx
+#: src/app/[lang]/(app)/schools/agreement/page.tsx
+#: src/app/[lang]/(app)/schools/invite/page.tsx
 #: src/app/[lang]/(app)/talk/page.tsx
 #: src/app/[lang]/(app)/today/families/page.tsx
 #: src/app/[lang]/(app)/today/late/page.tsx
@@ -686,6 +689,7 @@ msgstr "Para acompanhar"
 #: src/components/roles/give-role.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
+#: src/components/town/town-day.tsx
 msgctxt "hYOE-U"
 msgid "Invite"
 msgstr "Convidar"
@@ -779,6 +783,34 @@ msgctxt "c9n6Sh"
 msgid "School"
 msgstr "Escola"
 
+#: src/app/[lang]/(app)/schools/add/page.tsx
+#: src/components/search/use-town-tasks.ts
+#: src/components/town/town-day.tsx
+msgctxt "oScN8H"
+msgid "Add schools"
+msgstr "Adicionar escolas"
+
+#: src/app/[lang]/(app)/schools/agreement/page.tsx
+msgctxt "HtPQqv"
+msgid "Who answers for your schools’ records?"
+msgstr "Quem responde pelos registros das suas escolas?"
+
+#: src/app/[lang]/(app)/schools/agreement/page.tsx
+msgctxt "UllLvt"
+msgid "Only whoever signs for the town can say yes, for all of its schools."
+msgstr "Só quem assina pelo município pode dizer sim por todas as escolas."
+
+#: src/app/[lang]/(app)/schools/invite/page.tsx
+#: src/components/search/use-town-tasks.ts
+msgctxt "yllXUA"
+msgid "Who runs each school?"
+msgstr "Quem dirige cada escola?"
+
+#: src/app/[lang]/(app)/schools/invite/page.tsx
+msgctxt "CgVejw"
+msgid "Every school has somebody."
+msgstr "Toda escola já tem alguém."
+
 #: src/app/[lang]/(app)/settings/ai/page.tsx
 #: src/components/family/ai-choice.tsx
 #: src/components/history/use-history-words.ts
@@ -794,6 +826,7 @@ msgstr "Inteligência artificial"
 #: src/app/[lang]/(app)/settings/page.tsx
 #: src/app/[lang]/(app)/settings/school/page.tsx
 #: src/app/[lang]/(app)/settings/talk/page.tsx
+#: src/app/[lang]/(app)/settings/town/page.tsx
 #: src/components/app/settings-link.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-page-tasks.ts
@@ -934,6 +967,14 @@ msgstr "Quem os alunos podem procurar"
 msgctxt "LuYJtx"
 msgid "What does your school use?"
 msgstr "O que sua escola usa?"
+
+#. The town or the group a school is in.
+#: src/app/[lang]/(app)/settings/town/page.tsx
+#: src/components/settings/town-row.tsx
+#: src/components/setup/start-forms.tsx
+msgctxt "wYMg2j"
+msgid "Town"
+msgstr "Município"
 
 #: src/app/[lang]/(app)/settings/year/next/page.tsx
 #: src/components/year/year-steps.tsx
@@ -1154,6 +1195,7 @@ msgstr "Seu nome"
 #: src/components/people/person-facts.tsx
 #: src/components/roles/give-role.tsx
 #: src/components/site/talk-field.tsx
+#: src/components/town/leader-row.tsx
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "E-mail"
@@ -2183,18 +2225,22 @@ msgid "Take {name} off {child}?"
 msgstr "Tirar {name} da lista de pessoas que podem buscar {child}?"
 
 #. [pass-option] An answer to a question on the screen.
+#. [button] No, this school isn't one of the town's.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/setup/same-person-doubts.tsx
+#: src/components/town/own-town.tsx
 msgctxt "oUWADl"
 msgid "No"
 msgstr "Não"
 
 #. [pass-option] An answer to a question on the screen.
+#. [button] Yes, this school is one of the town's.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/family/account-here.tsx
 #: src/components/setup/same-person-doubts.tsx
+#: src/components/town/own-town.tsx
 msgctxt "a5msuh"
 msgid "Yes"
 msgstr "Sim"
@@ -2266,6 +2312,7 @@ msgid "On every phone and computer, this one too."
 msgstr "Em todos os celulares e computadores, inclusive neste."
 
 #: src/components/app/account-rows.tsx
+#: src/components/app/sure-button.tsx
 #: src/components/attendance/attendance-bar.tsx
 #: src/components/data/family-asks.tsx
 #: src/components/grading/curriculum-choices.tsx
@@ -2273,7 +2320,6 @@ msgstr "Em todos os celulares e computadores, inclusive neste."
 #: src/components/people/undo-import.tsx
 #: src/components/roles/role-people.tsx
 #: src/components/search/search-dialog.tsx
-#: src/components/settings/plan-change-button.tsx
 #: src/components/year/year-steps.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -2905,6 +2951,7 @@ msgstr "Vieram?"
 #. Saves a new column of marks.
 #. Adds a link to a class plan.
 #. Gives someone a role.
+#. [button] Puts what was typed on a list.
 #. Saves a day someone is adding to the school year.
 #: src/components/attention/add-sheet.tsx
 #: src/components/classes/class-setup.tsx
@@ -2917,6 +2964,7 @@ msgstr "Vieram?"
 #: src/components/roles/give-role.tsx
 #: src/components/rounds/add-round-tests.tsx
 #: src/components/settings/note-settings.tsx
+#: src/components/town/type-school.tsx
 #: src/components/year/add-days.tsx
 msgctxt "2_2yg-"
 msgid "Add"
@@ -3498,7 +3546,9 @@ msgid "Not written yet"
 msgstr "Falta criar"
 
 #. For screen readers: the classes already have this course.
+#. [town-school] The school is in this town already.
 #: src/components/courses/course-card.tsx
+#: src/components/town/school-choice.tsx
 msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Adicionado"
@@ -5371,6 +5421,7 @@ msgid "Test being made"
 msgstr "Prova em elaboração"
 
 #: src/components/history/use-history-words.ts
+#: src/components/history/use-leader-history-words.ts
 msgctxt "6XHe1m"
 msgid "Agreement accepted"
 msgstr "Termo aceito"
@@ -5753,11 +5804,32 @@ msgctxt "52d0lw"
 msgid "Weekly talk"
 msgstr "Conversa semanal"
 
+#: src/components/history/use-leader-history-words.ts
+msgctxt "kMzRh8"
+msgid "Schools added"
+msgstr "Escolas adicionadas"
+
+#. [history] A school's answer to the town that asked for it.
+#: src/components/history/use-leader-history-words.ts
+msgctxt "rlyi_k"
+msgid "Town answered"
+msgstr "Resposta do município"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "LVGVbI"
+msgid "Asked by a town"
+msgstr "Solicitado pelo município"
+
 #. Somebody who asked to join a school was answered.
 #: src/components/history/use-leader-history-words.ts
 msgctxt "_QBIPj"
 msgid "Request to join answered"
 msgstr "Pedido para entrar respondido"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "A_j4yH"
+msgid "School taken off the list"
+msgstr "Escola removida da lista"
 
 #: src/components/history/use-leader-history-words.ts
 msgctxt "5o_Ewl"
@@ -5769,11 +5841,41 @@ msgctxt "VyjgSR"
 msgid "Results downloaded"
 msgstr "Resultados baixados"
 
+#: src/components/history/use-leader-history-words.ts
+msgctxt "DK9JA2"
+msgid "Invited by the town"
+msgstr "Convite do município"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "PUM8kM"
+msgid "Left the town"
+msgstr "Saiu do município"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "MF1Nsk"
+msgid "School joined"
+msgstr "Escola entrou"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "pe6pia"
+msgid "School left"
+msgstr "Escola saiu"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "zblpk6"
+msgid "School said no"
+msgstr "Escola recusou"
+
 #. [history] The letter the law asks for about a student's absences.
 #: src/components/history/use-leader-history-words.ts
 msgctxt "Zw4kB1"
 msgid "Notice of absences"
 msgstr "Aviso de faltas"
+
+#: src/components/history/use-leader-history-words.ts
+msgctxt "-N7i5G"
+msgid "Let go by the town"
+msgstr "Desvinculada pelo município"
 
 #. [history] A column of marks.
 #: src/components/history/use-marks-history-words.ts
@@ -6015,6 +6117,7 @@ msgstr "Convidar alguém da equipe"
 
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
+#: src/components/town/let-go-button.tsx
 msgctxt "hk0ctN"
 msgid "{name} is off the list"
 msgstr "{name} não está na lista"
@@ -6043,6 +6146,8 @@ msgstr "Todo mundo daqui já pode entrar."
 
 #: src/components/invite/invite-families.tsx
 #: src/components/invite/invite-staff.tsx
+#: src/components/town/leader-row.tsx
+#: src/components/town/unopened-school.tsx
 msgctxt "KgM2SB"
 msgid "Invited until {day}"
 msgstr "Convite válido até {day}"
@@ -6074,6 +6179,7 @@ msgid "{count, plural, =0 {Send emails} one {Email # person} other {Email # peop
 msgstr "{count, plural, =0 {Enviar e-mails} one {Enviar e-mail para # pessoa} other {Enviar e-mail para # pessoas}}"
 
 #: src/components/invite/invite-staff.tsx
+#: src/components/town/invite-leaders.tsx
 msgctxt "vHJ7u1"
 msgid "Your code to join. Cut along the lines."
 msgstr "Seu código para entrar. Recorte nas linhas."
@@ -6123,6 +6229,7 @@ msgstr "Convite enviado para {email}"
 
 #: src/components/invite/invite-who-asked.tsx
 #: src/components/invite/use-say-sent.ts
+#: src/components/town/invite-leaders.tsx
 msgctxt "Ws3ymq"
 msgid "We couldn’t email {names}. Try again."
 msgstr "Não foi possível enviar e-mail para {names}. Tente de novo."
@@ -6147,6 +6254,7 @@ msgid "Which class?"
 msgstr "Qual turma?"
 
 #: src/components/invite/use-say-sent.ts
+#: src/components/town/invite-leaders.tsx
 msgctxt "G6Q2j7"
 msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
 msgstr "{count, plural, one {# convite enviado} other {# convites enviados}}"
@@ -8784,6 +8892,7 @@ msgstr "{share} antes"
 
 #. The schools of a town.
 #: src/components/results/town-square-view.tsx
+#: src/components/roles/use-area-names.ts
 #: src/components/rounds/given-round.tsx
 #: src/components/rounds/round-schools.tsx
 #: src/components/town/town-schools.tsx
@@ -9306,6 +9415,7 @@ msgstr "Dias"
 #: src/components/rounds/draft-round.tsx
 #: src/components/settings/contract-view.tsx
 #: src/components/setup/name-step.tsx
+#: src/components/town/pick-schools.tsx
 msgctxt "OiPVqi"
 msgid "{count, plural, one {# school} other {# schools}}"
 msgstr "{count, plural, one {# escola} many {# escolas} other {# escolas}}"
@@ -9987,6 +10097,18 @@ msgstr "ano letivo, calendário, feriado, sem aula, datas bimestres, bimestre, t
 msgctxt "3JryV4"
 msgid "today, home, start, day"
 msgstr "hoje, início, começo, dia"
+
+#. [search-words] What people in a town's education office type to add the town's schools. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-town-tasks.ts
+msgctxt "KS77i6"
+msgid "add school, new school, bring schools, official list, town schools"
+msgstr "adicionar escola, escola nova, trazer escolas, lista oficial, escolas município"
+
+#. [search-words] What people in a town's education office type to invite the principal of each school. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-town-tasks.ts
+msgctxt "tfUu2m"
+msgid "invite principal, principals, head teacher, director, invitation, print code"
+msgstr "convidar direção, diretores, diretor escolar, convite, imprimir código"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "5UeJRL"
@@ -10673,6 +10795,7 @@ msgid "Not now"
 msgstr "Agora não"
 
 #: src/components/setup/agreement-step.tsx
+#: src/components/town/town-agreement.tsx
 msgctxt "5h3TFE"
 msgid "I agree"
 msgstr "Concordo"
@@ -10683,6 +10806,7 @@ msgid "Only the principal, or whoever signs for the school, can say yes. We chec
 msgstr "Só a direção, ou quem assina pela escola, pode dar o ok. Vamos confirmar com sua escola e, até lá, só guardamos os primeiros nomes."
 
 #: src/components/setup/agreement-step.tsx
+#: src/components/town/town-agreement.tsx
 msgctxt "yk4PT9"
 msgid "Full name"
 msgstr "Nome completo"
@@ -11130,11 +11254,6 @@ msgstr "Nome da pessoa"
 msgctxt "3VdMRb"
 msgid "Their email"
 msgstr "E-mail da pessoa"
-
-#: src/components/setup/start-forms.tsx
-msgctxt "wYMg2j"
-msgid "Town"
-msgstr "Município"
 
 #: src/components/setup/start-forms.tsx
 msgctxt "Z6kf1-"
@@ -12877,9 +12996,16 @@ msgid "{count, plural, one {# person says} other {# people say}} they work here"
 msgstr "{count, plural, one {# pessoa diz} other {# pessoas dizem}} que trabalha aqui"
 
 #: src/components/today/use-office-lines.ts
+#: src/components/town/leader-row.tsx
 msgctxt "MR5VCV"
 msgid "{name} says they work here"
 msgstr "{name} diz que trabalha aqui"
+
+#: src/components/today/use-office-lines.ts
+#: src/components/town/own-town.tsx
+msgctxt "JA2GtO"
+msgid "Is your school part of {town}?"
+msgstr "Sua escola faz parte de {town}?"
 
 #. Attendance or tests that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.
 #: src/components/today/use-office-lines.ts
@@ -12941,6 +13067,259 @@ msgctxt "L0c7Tl"
 msgid "{count, plural, one {# student} other {# students}} can’t log in"
 msgstr "{count, plural, one {# aluno não consegue entrar} other {# alunos não conseguem entrar}}"
 
+#. Schools a town asked to join it, which didn't answer yet or said no.
+#: src/components/town/asked-schools.tsx
+msgctxt "-bdsm5"
+msgid "Not with you yet"
+msgstr "Ainda não fazem parte"
+
+#. [town-school] The school was asked to join the town and said no.
+#: src/components/town/asked-schools.tsx
+#: src/components/town/school-choice.tsx
+msgctxt "eVVtMN"
+msgid "Said no"
+msgstr "Recusou"
+
+#: src/components/town/asked-schools.tsx
+msgctxt "eNlpZL"
+msgid "Asked on {day}"
+msgstr "Pergunta enviada em {day}"
+
+#: src/components/town/invite-leaders.tsx
+#: src/components/town/pick-schools.tsx
+msgctxt "TZBgo6"
+msgid "We’re still checking who answers for your town."
+msgstr "A gente ainda está confirmando quem responde pelo seu município."
+
+#: src/components/town/invite-leaders.tsx
+msgctxt "yL937G"
+msgid "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
+msgstr "{count, plural, one {Já há alguém em # escola. Essa pessoa convida as demais.} other {Já há alguém em # escolas. Essas pessoas convidam as demais.}}"
+
+#: src/components/town/invite-leaders.tsx
+msgctxt "EyyiYH"
+msgid "{count, plural, one {Print # code} other {Print # codes}}"
+msgstr "{count, plural, one {Imprimir # código} other {Imprimir # códigos}}"
+
+#: src/components/town/invite-leaders.tsx
+msgctxt "0v4kYi"
+msgid "{sent, number} of {all, number}"
+msgstr "{sent, number} de {all, number}"
+
+#: src/components/town/invite-leaders.tsx
+msgctxt "vLmsc0"
+msgid "{count, plural, =0 {Invite} one {Invite # person} other {Invite # people}}"
+msgstr "{count, plural, =0 {Convidar} one {Convidar # pessoa} other {Convidar # pessoas}}"
+
+#: src/components/town/leader-row.tsx
+msgctxt "0w7UBi"
+msgid "Someone opened this school on their own."
+msgstr "Alguém abriu esta escola por conta própria."
+
+#: src/components/town/leader-row.tsx
+msgctxt "7AKGkG"
+msgid "Ask {school}"
+msgstr "Perguntar para {school}"
+
+#. [button] A town asks whoever runs a school if it's one of the town's.
+#: src/components/town/leader-row.tsx
+msgctxt "dpPz2U"
+msgid "Ask them"
+msgstr "Perguntar"
+
+#: src/components/town/leader-row.tsx
+msgctxt "Ec7hh6"
+msgid "Who runs {school}"
+msgstr "Quem dirige {school}"
+
+#: src/components/town/leader-row.tsx
+msgctxt "_oFCzr"
+msgid "Principal’s name"
+msgstr "Nome da direção"
+
+#: src/components/town/leader-row.tsx
+msgctxt "_UhXo1"
+msgid "Email of who runs {school}"
+msgstr "E-mail de quem dirige {school}"
+
+#: src/components/town/let-go-button.tsx
+msgctxt "yNTdGD"
+msgid "Nobody signed in to it yet. Its invitation stops working."
+msgstr "Ninguém entrou nela ainda. O convite deixa de funcionar."
+
+#: src/components/town/let-go-button.tsx
+msgctxt "bf6_1y"
+msgid "You won’t see it anymore. The school keeps its people and everything in it, and picks its own plan. If we haven’t checked who runs it, its students can’t log in until we do."
+msgstr "Você não vai mais ver essa escola. Ela fica com as pessoas e tudo o que tem nela, e escolhe o próprio plano. Se a gente ainda não confirmou quem dirige a escola, os alunos não podem entrar até isso acontecer."
+
+#: src/components/town/let-go-button.tsx
+msgctxt "6Q518_"
+msgid "Take {school} off your list?"
+msgstr "Remover {school} da sua lista?"
+
+#. [button] A town lets go of one of its schools.
+#: src/components/town/let-go-button.tsx
+msgctxt "4r0NB1"
+msgid "Take it off"
+msgstr "Remover"
+
+#: src/components/town/own-town.tsx
+msgctxt "1aCm_D"
+msgid "How many students come each day, in each class"
+msgstr "Quantos alunos vêm por dia em cada turma"
+
+#: src/components/town/own-town.tsx
+msgctxt "6-gYog"
+msgid "Results, and the tests the town gives"
+msgstr "Resultados e provas aplicadas pelo município"
+
+#: src/components/town/own-town.tsx
+msgctxt "Xyqtx1"
+msgid "The names of your team and your students"
+msgstr "Os nomes da sua equipe e dos seus alunos"
+
+#: src/components/town/own-town.tsx
+msgctxt "TWrrqM"
+msgid "Messages, health, or who may pick up a child"
+msgstr "Mensagens, saúde ou quem pode buscar uma criança"
+
+#. Before what a town's office can't see.
+#: src/components/town/own-town.tsx
+msgctxt "-mIteH"
+msgid "Never:"
+msgstr "Nunca:"
+
+#: src/components/town/own-town.tsx
+msgctxt "XBndyL"
+msgid "{town} isn’t asking anymore."
+msgstr "{town} não está mais pedindo."
+
+#: src/components/town/own-town.tsx
+msgctxt "We2-_D"
+msgid "Your school is with another town already. Leave it first."
+msgstr "Sua escola já está vinculada a outro município. Saia dele primeiro."
+
+#: src/components/town/own-town.tsx
+msgctxt "0Fukx9"
+msgid "Only someone who runs the school for good can answer."
+msgstr "Só quem dirige a escola em definitivo pode responder."
+
+#: src/components/town/own-town.tsx
+msgctxt "LsM8e6"
+msgid "Your school is with {town} now"
+msgstr "Sua escola agora está com {town}"
+
+#: src/components/town/own-town.tsx
+msgctxt "Hbor3-"
+msgid "{town} doesn’t see your school and can’t ask again."
+msgstr "{town} não vê sua escola e não pode perguntar de novo."
+
+#. [button] A school that said no to its town lets it in after all.
+#: src/components/town/own-town.tsx
+msgctxt "nT-aUe"
+msgid "Let them in"
+msgstr "Deixar entrar"
+
+#. Under a town's question to a school: who in its office sent it.
+#: src/components/town/own-town.tsx
+msgctxt "fVJc9E"
+msgid "{name} asked"
+msgstr "{name} perguntou"
+
+#. Before what a town's office sees of a school.
+#: src/components/town/own-town.tsx
+msgctxt "u3lqTg"
+msgid "They’ll see"
+msgstr "O que vão ver"
+
+#: src/components/town/own-town.tsx
+msgctxt "myWUVK"
+msgid "You keep paying by card until you stop it in your plan."
+msgstr "Você continua pagando com cartão até cancelar no seu plano."
+
+#: src/components/town/own-town.tsx
+msgctxt "ZbQUhP"
+msgid "{town} stops seeing your school."
+msgstr "{town} deixa de ver sua escola."
+
+#: src/components/town/own-town.tsx
+msgctxt "3s2pJI"
+msgid "You have 30 days to pick your own plan."
+msgstr "Você tem 30 dias para escolher seu próprio plano."
+
+#: src/components/town/own-town.tsx
+msgctxt "wY7rgx"
+msgid "Your students can’t log in until you sign for their records and we check."
+msgstr "Seus alunos não vão poder entrar até você assinar pelos registros deles e a gente conferir."
+
+#. Before what a town's office sees of a school.
+#: src/components/town/own-town.tsx
+msgctxt "YhTTqC"
+msgid "They see"
+msgstr "O que veem"
+
+#: src/components/town/own-town.tsx
+msgctxt "qC_bOS"
+msgid "Leave {town}?"
+msgstr "Sair de {town}?"
+
+#. [button] A school leaves its town.
+#: src/components/town/own-town.tsx
+msgctxt "fnihsY"
+msgid "Leave"
+msgstr "Sair"
+
+#. After a town's office added schools: these ones were opened by somebody already, so each has to say yes.
+#: src/components/town/pick-schools.tsx
+msgctxt "dGME_C"
+msgid "{count, plural, one {We asked # school. It joins when it says yes.} other {We asked # schools. Each joins when it says yes.}}"
+msgstr "{count, plural, one {Perguntamos para # escola. Ela entra quando disser sim.} other {Perguntamos para # escolas. Cada uma entra quando disser sim.}}"
+
+#: src/components/town/pick-schools.tsx
+msgctxt "GbLhFU"
+msgid "Find a school or a town"
+msgstr "Encontrar uma escola ou um município"
+
+#: src/components/town/pick-schools.tsx
+msgctxt "6S2EoA"
+msgid "School or town"
+msgstr "Escola ou município"
+
+#: src/components/town/pick-schools.tsx
+#: src/components/town/town-schools.tsx
+msgctxt "s3UCVi"
+msgid "No school by that name"
+msgstr "Nenhuma escola com esse nome"
+
+#: src/components/town/pick-schools.tsx
+msgctxt "AJ4Bsi"
+msgid "{count, plural, =0 {Add schools} one {Add # school} other {Add # schools}}"
+msgstr "{count, plural, =0 {Adicionar escolas} one {Adicionar # escola} other {Adicionar # escolas}}"
+
+#. [town-school] The town asked this school to join.
+#: src/components/town/school-choice.tsx
+msgctxt "zXv5ss"
+msgid "Asked"
+msgstr "Aguardando resposta"
+
+#. [town-school] This school is in another town or group's list.
+#: src/components/town/school-choice.tsx
+msgctxt "txO02j"
+msgid "In another network"
+msgstr "Em outra rede"
+
+#. Over what few people may read.
+#: src/components/town/school-choice.tsx
+#: src/lib/records/record-words.ts
+msgctxt "viXE32"
+msgid "Private"
+msgstr "Reservado"
+
+#: src/components/town/school-choice.tsx
+msgctxt "d6L7O6"
+msgid "Already on Zoonk. We’ll ask whoever runs it."
+msgstr "Já está no Zoonk. Vamos perguntar a quem dirige a escola."
+
 #. Of a school's principal who was invited and never came in.
 #: src/components/town/school-leaders.tsx
 msgctxt "UoR8C2"
@@ -12960,9 +13339,41 @@ msgstr "Enviar e-mail para {name}"
 
 #. A school whose town never invited who runs it.
 #: src/components/town/school-leaders.tsx
+#: src/components/town/use-school-need.ts
 msgctxt "qJAAXJ"
 msgid "No principal yet"
 msgstr "Ainda não há direção"
+
+#: src/components/town/town-agreement.tsx
+msgctxt "YoAPFf"
+msgid "Your job"
+msgstr "Sua função"
+
+#: src/components/town/town-day.tsx
+msgctxt "bmqvEZ"
+msgid "{count, plural, one {Who runs your new school?} other {Who runs each of your # new schools?}}"
+msgstr "{count, plural, =1 {Quem dirige sua nova escola?} one {Quem dirige suas # novas escolas?} other {Quem dirige cada uma das suas # novas escolas?}}"
+
+#: src/components/town/town-day.tsx
+msgctxt "Bs87_G"
+msgid "Which schools are yours?"
+msgstr "Quais escolas são suas?"
+
+#: src/components/town/town-first-step.tsx
+msgctxt "28v_Ma"
+msgid "We’re calling your office to check. We’ll email you, and then you add your schools."
+msgstr "Estamos ligando para a secretaria para conferir. Vamos enviar um e-mail para você e, depois, você adiciona suas escolas."
+
+#: src/components/town/town-first-step.tsx
+msgctxt "owY-iC"
+msgid "Sign for your town, then add your schools"
+msgstr "Assine pelo seu município e depois adicione suas escolas"
+
+#. [button] Opens the agreement somebody signs for a town.
+#: src/components/town/town-first-step.tsx
+msgctxt "gDXziV"
+msgid "Sign"
+msgstr "Assinar"
 
 #. On a school of a town, while only some of its classes took attendance: how many of its students they have.
 #: src/components/town/town-schools.tsx
@@ -12982,6 +13393,7 @@ msgid "Find a school by name"
 msgstr "Encontrar uma escola pelo nome"
 
 #: src/components/town/town-schools.tsx
+#: src/components/town/type-school.tsx
 msgctxt "bkH0vI"
 msgid "School name"
 msgstr "Nome da escola"
@@ -12992,10 +13404,25 @@ msgctxt "EkLg58"
 msgid "{count, plural, one {# school to look at} other {# schools to look at}}"
 msgstr "{count, plural, one {# escola para acompanhar} other {# escolas para acompanhar}}"
 
-#: src/components/town/town-schools.tsx
-msgctxt "s3UCVi"
-msgid "No school by that name"
-msgstr "Nenhuma escola com esse nome"
+#: src/components/town/type-school.tsx
+msgctxt "xPXFns"
+msgid "A school that isn’t here"
+msgstr "Uma escola que não está aqui"
+
+#: src/components/town/unopened-school.tsx
+msgctxt "5qskET"
+msgid "Says they work here"
+msgstr "Diz que trabalha aqui"
+
+#: src/components/town/unopened-school.tsx
+msgctxt "Fxekek"
+msgid "Invite again"
+msgstr "Convidar de novo"
+
+#: src/components/town/unopened-school.tsx
+msgctxt "nVFL_1"
+msgid "Invite its principal"
+msgstr "Convidar a direção"
 
 #. [school-need] Nobody who works at this school ever signed in.
 #: src/components/town/use-school-need.ts
@@ -14021,12 +14448,6 @@ msgstr "Número"
 msgctxt "gAYjnw"
 msgid "At your school, few people can open these, or only the two who wrote to each other. They’re here because the school answers for them. Don’t pass them on."
 msgstr "Na sua escola, poucas pessoas podem abrir estes registros, ou só as duas pessoas que escreveram uma para a outra. Eles estão aqui porque a escola é responsável por eles. Não repasse."
-
-#. Over what few people may read.
-#: src/lib/records/record-words.ts
-msgctxt "viXE32"
-msgid "Private"
-msgstr "Reservado"
 
 #. Why a student was away.
 #: src/lib/records/record-words.ts

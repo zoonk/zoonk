@@ -1,18 +1,6 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@zoonk/ui/components/alert-dialog";
-import { Button } from "@zoonk/ui/components/button";
-import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { SureButton } from "../app/sure-button";
 import { usePlanChange } from "./use-plan-change";
 
 /** Changes what a school pays, once whoever pressed it has read what that does. */
@@ -30,38 +18,18 @@ export function PlanChangeButton({
   description: string;
   title: string;
 }) {
-  const t = useExtracted();
   const { busy, send } = usePlanChange();
-  const [isAsking, setIsAsking] = useState(false);
 
   return (
-    <>
-      <Button
-        className={className}
-        onClick={() => setIsAsking(true)}
-        type="button"
-        variant="outline"
-      >
-        {children}
-      </Button>
-      <AlertDialog onOpenChange={setIsAsking} open={isAsking}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{title}</AlertDialogTitle>
-            <AlertDialogDescription>{description}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              busy={busy}
-              enter="off"
-              onClick={() => send(change, () => setIsAsking(false))}
-            >
-              {children}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+    <SureButton
+      busy={busy}
+      className={className}
+      description={description}
+      onSure={(close) => send(change, close)}
+      title={title}
+      variant="outline"
+    >
+      {children}
+    </SureButton>
   );
 }

@@ -11,14 +11,11 @@ import { getSignedInAdult } from "../access/signed-in-adult";
 import { workInSchool } from "../access/work-in-school";
 import { keepJoinAsk } from "../invitations/join-asks";
 import { SCHOOLS_TEAM } from "../plans/ask-to-talk";
-import { liveRole } from "../roles/role-rules";
-
-const DECIDERS = ["principal", "teacherAlone"];
-const MOST_EMAILS = 3;
+import { findDeciders } from "../roles/find-deciders";
 
 type Answer = { status: "asked" | "notFound" | "signedOut" };
 
-/** With nobody in the school yet, our team opened it and answers. It waits in Admin's Schools too. */
+/** With nobody in the school yet, our team answers, beside the town that added it. It waits in Admin's Schools too. */
 async function askOurTeam({
   account: { email, name },
   school,
@@ -68,7 +65,7 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
   }
 
   const school = await db.query.schools.findFirst({
-    columns: { id: true, name: true, officialSchoolId: true },
+    columns: { id: true, name: true, officialSchoolId: true, parentId: true },
     where: { id: schoolId },
     with: { logins: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
   });
@@ -80,48 +77,48 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
 
   const nobodysIn = school.logins.length === 0;
 
-  const kept = await workInSchool(schoolId, async ({ db: client }) => ({
-    askId: await keepJoinAsk(client, {
-      // Our team answers where nobody can, so it isn't left waiting for whoever comes in first.
+  const askId = await workInSchool(schoolId, ({ db: client }) =>
+    keepJoinAsk(client, {
+      // Our team and its town answer where nobody can, so it isn't left waiting for whoever comes in first.
       isAnswered: nobodysIn,
       now: new Date(),
       userId: adult.userId,
     }),
-    deciders: await client.query.schoolRoles.findMany({
-      columns: { personId: true },
-      where: { ...liveRole(new Date()), reach: "school", role: { in: [...DECIDERS] } },
-    }),
-  }));
+  );
 
-  if (!kept?.askId) {
+  if (!askId) {
     return { status: "asked" };
   }
 
-  const logins = await db.query.schoolLogins.findMany({
-    columns: {},
-    limit: MOST_EMAILS,
-    orderBy: { createdAt: "asc" },
-    where: { personId: { in: kept.deciders.map(({ personId }) => personId) }, schoolId },
-    with: { user: { columns: { email: true } } },
-  });
-
   const { email, name } = adult.user;
+  const { parentId } = school;
 
   if (nobodysIn) {
     await askOurTeam({ account: { email, name }, school, userId: adult.userId });
-    return { status: "asked" };
+
+    if (!parentId) {
+      return { status: "asked" };
+    }
   }
 
-  revalidateCacheTags([getSchoolTag({ area: "roles", schoolId })]);
+  // A town knows who works in the schools it added, and invites them where nobody is in yet.
+  const answering =
+    nobodysIn && parentId
+      ? { id: parentId, page: "/schools/invite" }
+      : { id: schoolId, page: `/people/invite?ask=${askId}` };
+
+  revalidateCacheTags([getSchoolTag({ area: "roles", schoolId: answering.id })]);
+
+  const deciders = await findDeciders(answering.id);
 
   await Promise.all(
-    logins.map(({ user }) =>
+    deciders.map((decider) =>
       sendSchoolJoinRequest({
-        email: user.email,
+        email: decider.email,
         person: name.trim() || email,
         personEmail: email,
         school: school.name,
-        url: new URL(`/people/invite?ask=${kept.askId}`, getBaseUrl()).toString(),
+        url: new URL(answering.page, getBaseUrl()).toString(),
       }),
     ),
   );

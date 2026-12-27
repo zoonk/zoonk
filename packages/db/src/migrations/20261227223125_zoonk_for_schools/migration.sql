@@ -741,6 +741,17 @@ CREATE TABLE "school_sessions" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "school_sessions" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "school_town_asks" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid NOT NULL,
+	"town_id" uuid NOT NULL,
+	"asked_at" timestamp(3) DEFAULT now() NOT NULL,
+	"asked_by_name" text NOT NULL,
+	"refused_at" timestamp(3),
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+ALTER TABLE "school_town_asks" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "school_years" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -1050,6 +1061,8 @@ CREATE INDEX "school_sessions_key_id_idx" ON "school_sessions" ("key_id");
 CREATE INDEX "school_sessions_person_id_idx" ON "school_sessions" ("person_id");
 CREATE UNIQUE INDEX "school_sessions_student_key" ON "school_sessions" ("token_digest") WHERE (kind = 'student'::"SchoolSessionKind");
 CREATE UNIQUE INDEX "school_sessions_token_digest_school_id_person_id_key" ON "school_sessions" ("token_digest","school_id","person_id");
+CREATE INDEX "school_town_asks_town_id_idx" ON "school_town_asks" ("town_id");
+CREATE UNIQUE INDEX "school_town_asks_school_id_town_id_key" ON "school_town_asks" ("school_id","town_id");
 CREATE UNIQUE INDEX "school_years_school_id_id_key" ON "school_years" ("school_id","id");
 CREATE UNIQUE INDEX "school_years_school_id_name_key" ON "school_years" ("school_id","name");
 CREATE UNIQUE INDEX "schools_confirmed_official_school_key" ON "schools" ("official_school_id") WHERE (confirmed_at IS NOT NULL);
@@ -1139,6 +1152,8 @@ ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_email_id
 ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_key_id_fkey" FOREIGN KEY ("school_id","key_id") REFERENCES "school_keys"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "school_town_asks" ADD CONSTRAINT "school_town_asks_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "school_town_asks" ADD CONSTRAINT "school_town_asks_town_id_fkey" FOREIGN KEY ("town_id") REFERENCES "schools"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_years" ADD CONSTRAINT "school_years_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "schools" ADD CONSTRAINT "schools_official_school_id_fkey" FOREIGN KEY ("official_school_id") REFERENCES "official_schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "schools" ADD CONSTRAINT "schools_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -1380,6 +1395,23 @@ REVOKE EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) TO SESSION_USER;
 
 RESET ROLE;
+
+-- The school and the town see an ask. Only a town our team confirmed asks, and only for itself. What becomes of it is
+-- the school's: the town can't delete one to ask again.
+CREATE POLICY school_read ON school_town_asks FOR SELECT TO zoonk_schools
+  USING (school_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[])
+    OR town_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
+CREATE POLICY school_insert ON school_town_asks FOR INSERT TO zoonk_schools
+  WITH CHECK ((town_id = (SELECT current_setting('app.school_id')::uuid) AND refused_at IS NULL
+      AND EXISTS (SELECT 1 FROM schools town
+        WHERE town.id = town_id AND town.kind = 'network' AND town.confirmed_at IS NOT NULL))
+    OR (school_id = (SELECT current_setting('app.school_id')::uuid) AND refused_at IS NOT NULL));
+CREATE POLICY school_update ON school_town_asks FOR UPDATE TO zoonk_schools
+  USING (school_id = (SELECT current_setting('app.school_id')::uuid))
+  WITH CHECK (school_id = (SELECT current_setting('app.school_id')::uuid));
+CREATE POLICY school_delete ON school_town_asks FOR DELETE TO zoonk_schools
+  USING (school_id = (SELECT current_setting('app.school_id')::uuid));
+GRANT SELECT, INSERT, DELETE, UPDATE (refused_at, updated_at) ON school_town_asks TO zoonk_schools;
 
 -- Everything that touches a table that was already here comes last, since each stays locked until this ends, and it
 -- goes to the database in one piece. `ai_calls` is first: its index reads every row, and the others would wait for it.

@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { nameSome } from "./name-some";
-import { useDrawJoinAsks, useDrawLate, useDrawPlans } from "./use-office-lines";
+import { useDrawJoinAsks, useDrawLate, useDrawPlans, useDrawTownAsks } from "./use-office-lines";
 import { type PrivateCount, usePrivateCounts } from "./use-private-counts";
 import { type LineKind, type SchoolLineKind, WAITING_ORDER } from "./waiting-order";
 
@@ -44,6 +44,8 @@ export type WaitingSchool = {
   plansToRead: number;
   /** Whose order the page follows. */
   reads: keyof typeof WAITING_ORDER;
+  /** Towns that say this school is one of theirs, for whoever may answer. */
+  townAsks: { townId: string; townName: string }[];
 };
 
 export type WaitingLine = {
@@ -234,6 +236,7 @@ export function useWaitingLines({
   const drawPlans = useDrawPlans();
   const drawJoinAsks = useDrawJoinAsks();
   const drawLate = useDrawLate();
+  const drawTownAsks = useDrawTownAsks();
 
   const lines = schools.flatMap((school) => {
     const absent = draw.absent(school);
@@ -253,6 +256,7 @@ export function useWaitingLines({
       notTaken: draw.notTaken(school, now),
       plansToRead: drawPlans(school),
       talk: own.flatMap((one) => draw.talk(one)),
+      townAsk: drawTownAsks(school),
     };
 
     return WAITING_ORDER[school.reads].flatMap((kind, rank) =>

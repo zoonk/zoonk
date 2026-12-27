@@ -5,11 +5,13 @@ import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { type HelperToTell } from "./tell-helpers";
 
+export type HelperAddress = { email: string; language: string; school: string };
+
 /** Where to write to someone who answers: the account they sign in with. Null for one who has none. */
 export async function readHelperAddress({
   personId,
   schoolId,
-}: HelperToTell): Promise<{ email: string; language: string; school: string } | null> {
+}: HelperToTell): Promise<HelperAddress | null> {
   const login = await db.query.schoolLogins.findFirst({
     columns: {},
     where: { personId, schoolId },

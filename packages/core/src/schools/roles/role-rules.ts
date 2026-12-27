@@ -42,7 +42,13 @@ export function mustNotGiveMore({
     role === TOWN_ROLE &&
     givesMoreThanOwn({ after, before, own: getRoleAccess({ role, roles: {} }) });
 
-  if (isPastTown || givesMoreThanOwn({ after, before, own: getOwnAccess(may) })) {
+  // Bringing schools is only ever the office's, so whoever puts the office back has none of it to give.
+  const own: RoleAccess = {
+    ...getOwnAccess(may),
+    ...(role === TOWN_ROLE && { schools: "change" }),
+  };
+
+  if (isPastTown || givesMoreThanOwn({ after, before, own })) {
     refuse("notYours");
   }
 }

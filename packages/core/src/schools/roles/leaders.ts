@@ -3,10 +3,13 @@ import { type SchoolKind, asc } from "@zoonk/db";
 import { type SchoolsDb, inSchools } from "../access/in-schools";
 import { type ReadyRole } from "../access/roles";
 import { getFullName } from "../day/shown-name";
-import { TOWN_ROLE } from "../roles/role-list";
-import { liveRole } from "../roles/role-rules";
+import { TOWN_ROLE } from "./role-list";
+import { liveRole } from "./role-rules";
 
-/** Who runs each kind of place, whom only our team gives their first way in. A teacher alone runs their own. */
+/**
+ * Who runs each kind of place. Our team gives a town's office its first way in, and either of them a principal's. A
+ * teacher alone runs their own.
+ */
 export const LEADER_ROLES = { network: TOWN_ROLE, school: "principal" } as const satisfies Partial<
   Record<SchoolKind, ReadyRole>
 >;

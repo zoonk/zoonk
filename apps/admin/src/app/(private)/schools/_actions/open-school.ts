@@ -23,6 +23,7 @@ export async function openSchoolAction(
   const result = await openSchoolCustomer({
     approval: readApproval(formData),
     sent: {
+      isNetwork: formData.has("isNetwork"),
       name: parseFormField(formData, "name") || null,
       officialSchoolIds: formData.getAll("officialSchoolId"),
       place: parseFormField(formData, "place") || null,

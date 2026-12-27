@@ -5,9 +5,9 @@ import { byClassName } from "../classes/class-order";
 import { getFullName } from "../day/shown-name";
 import { localizedSchema } from "../places/place-schema";
 import { listShown } from "../results/small-groups";
+import { LEADER_ROLES } from "../roles/leaders";
 import { liveRole } from "../roles/role-rules";
 import { findSchoolPlace } from "../schools/school-place";
-import { LEADER_ROLES } from "../staff/leaders";
 import { countHere, countStudents, findLateStarts } from "./count-schools";
 import {
   cameSchema,

@@ -2109,6 +2109,51 @@ export const schoolJoinAsks = pgTable.withRLS(
 export type SchoolJoinAsk = typeof schoolJoinAsks.$inferSelect;
 
 /**
+ * A town that wants a school somebody already opened, and hasn't got its yes. A yes puts the school in the town and
+ * deletes this. Until then the town reads nothing of the school.
+ */
+export const schoolTownAsks = pgTable.withRLS(
+  "school_town_asks",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    schoolId: uuid("school_id").notNull(),
+    townId: uuid("town_id").notNull(),
+    askedAt: timestamp("asked_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Who asked, as the town knows them. */
+    askedByName: text("asked_by_name").notNull(),
+    /** The school said no, or left. The town can't ask again, and the school can still say yes. */
+    refusedAt: timestamp("refused_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.schoolId],
+      foreignColumns: [schools.id],
+      name: "school_town_asks_school_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.townId],
+      foreignColumns: [schools.id],
+      name: "school_town_asks_town_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("school_town_asks_town_id_idx").on(t.townId),
+    uniqueIndex("school_town_asks_school_id_town_id_key").on(t.schoolId, t.townId),
+  ],
+);
+export type SchoolTownAsk = typeof schoolTownAsks.$inferSelect;
+
+/**
  * Added to and read, never changed: the migration gives no other right. Every person here is a plain id
  * with the name as it was, so it outlives them.
  */

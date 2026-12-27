@@ -5,6 +5,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { letsStudentsIn } from "../access/grants";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFirstName, getFullName } from "../day/shown-name";
+import { schoolMarkSchema } from "../schools/school-mark";
 import { deriveCode, derivePictures, makeKeyLink } from "./derive-key";
 import { getSignInWay } from "./grade-way";
 import { KEY_PICTURES } from "./key-pictures";
@@ -62,13 +63,7 @@ export const seeClassKeys = defineSchoolRead({
     code: z.string().nullable(),
     /** Null when nothing is missing for students to sign in. */
     missing: z.enum(["helpers", "records", "year"]).nullable(),
-    school: z.object({
-      color: z.string().nullable(),
-      crestUrl: z.string().nullable(),
-      id: z.string(),
-      name: z.string(),
-      place: z.string(),
-    }),
+    school: schoolMarkSchema,
     students: z.array(keyStudentSchema),
   }),
   run: async ({ db, may, now, school }, { classId }) => {

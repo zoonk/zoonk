@@ -3,7 +3,8 @@
 import { assertAdmin } from "@/lib/admin-guard";
 import { holdOutcome, readApproval } from "@/lib/staff-approval";
 import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
-import { type InvitedLeader, inviteSchoolLeaders } from "@zoonk/core/schools/staff/invite-leaders";
+import { type InvitedLeader } from "@zoonk/core/schools/invitations/send-leader";
+import { inviteSchoolLeaders } from "@zoonk/core/schools/staff/invite-leaders";
 import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { parseFormField } from "@zoonk/utils/form";
 import { parseJsonOrNull } from "@zoonk/utils/json";

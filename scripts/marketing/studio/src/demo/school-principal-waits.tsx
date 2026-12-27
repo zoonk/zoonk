@@ -38,6 +38,7 @@ export function PrincipalWaits() {
         },
         plansToRead: 0,
         reads: "lead",
+        townAsks: [],
       },
     ],
   });

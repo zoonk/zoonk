@@ -25,6 +25,7 @@ import { seedHeardLessons } from "./seed-heard-lessons";
 import { type SeededTalk, seedHistory, seedTalks } from "./seed-office";
 import { type SeededRound, seedRound } from "./seed-rounds";
 import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
+import { seedTownList } from "./seed-town-list";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
 import { LARKFIELD, seedUniversity } from "./seed-university";
@@ -479,6 +480,20 @@ const LINHA_NOVA: SeededSchool = {
   year: SPRING_YEAR,
 };
 
+/** On its own, and its town asked for it: nobody answered yet. */
+const MORRO_AZUL: SeededSchool = {
+  classes: [],
+  color: "#1d4ed8",
+  confirmed: false,
+  contract: RUNNING_TRIAL,
+  key: "seed-morro-azul",
+  name: "Escola Morro Azul",
+  place: "BR",
+  staff: [{ email: at("morais"), name: ["Lívia", "Morais"], role: "principal" }],
+  timeZone: "America/Sao_Paulo",
+  year: SPRING_YEAR,
+};
+
 const IPE: SeededSchool = {
   ...TOWN_YEAR,
   classes: [
@@ -909,6 +924,7 @@ export const SCHOOLS: SeededSchool[] = [
   RIO_MANSO,
   ...TOWN_SCHOOLS,
   LINHA_NOVA,
+  MORRO_AZUL,
   ACACIAS,
   OAKFIELD,
   QUARRY_HILL,
@@ -1278,6 +1294,13 @@ export async function seedSchools(): Promise<void> {
   await Promise.all(TALKS.map(({ school, talks }) => seedTalks(school, talks)));
   await Promise.all(SCHOOLS.map((school) => seedHistory(school)));
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
+
+  await seedTownList({
+    asked: MORRO_AZUL,
+    schools: [...TOWN_SCHOOLS, IPE, LINHA_NOVA, RIO_MANSO],
+    town: TOWN,
+  });
+
   await tallySeeded([RIVERBEND, RIO_MANSO]);
   await payByCard(RIVERBEND);
   await seedCustomers(practice);

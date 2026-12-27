@@ -93,7 +93,7 @@ import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
 import { countAsks, seeAsks } from "./safety/see-asks";
 import { seeFirstDay } from "./schools/first-day";
-import { acceptAgreement, seeAgreement } from "./schools/school-agreement";
+import { acceptAgreement, acceptTownAgreement, seeAgreement } from "./schools/school-agreement";
 import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/school-start";
 import { seeSchoolTools, switchSchoolTool } from "./settings/change-tools";
@@ -138,6 +138,7 @@ import { YEAR_CAPABILITIES } from "./years/year-capabilities";
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   acceptAgreement,
+  acceptTownAgreement,
   addContact,
   addGuardian,
   addStudent,

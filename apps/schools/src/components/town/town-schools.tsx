@@ -93,13 +93,20 @@ function EveryoneHere({ schools }: { schools: readonly TownSchool[] }) {
 }
 
 /** Every school of a town, by name: how many study there, who came today and what it needs its office for. */
-export function TownSchools({ town: { asOf, schools } }: { town: Town }) {
+export function TownSchools({
+  town: { asOf, schools },
+  uninvitedIds,
+}: {
+  town: Town;
+  /** The ones nobody was invited to run yet. */
+  uninvitedIds: readonly string[];
+}) {
   const t = useExtracted();
   const now = useNow(asOf);
   const findNeed = useSchoolNeed();
   const [typed, setTyped] = useState("");
   const [onlyNeeds, setOnlyNeeds] = useState(false);
-  const rows = schools.map((school) => ({ need: findNeed(school, now), school }));
+  const rows = schools.map((school) => ({ need: findNeed({ now, school, uninvitedIds }), school }));
   const needs = rows.filter(({ need }) => need !== null).length;
   const words = normalizeForSearch(typed);
 

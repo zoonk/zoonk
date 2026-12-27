@@ -269,14 +269,8 @@ describe("a school our team sells to", () => {
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
 
     await expect(
-      openSchool({
-        apart: true,
-        from: "list",
-        key: randomUUID(),
-        officialSchoolId,
-        timeZone: TIME_ZONE,
-      }),
-    ).resolves.toMatchObject({ canOpenApart: false, isEmpty: true, schoolId, status: "taken" });
+      openSchool({ from: "list", key: randomUUID(), officialSchoolId, timeZone: TIME_ZONE }),
+    ).resolves.toMatchObject({ canOpenApart: true, isEmpty: true, schoolId, status: "taken" });
 
     await expect(askToJoin({ schoolId })).resolves.toStrictEqual({ status: "asked" });
 

@@ -7,8 +7,19 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
   const talk = t("Weekly talk");
 
+  const added = t("Schools added");
+
+  const town = t({
+    description: "[history] A school's answer to the town that asked for it.",
+    message: "Town answered",
+  });
+
   return {
+    acceptTownAgreement: t("Agreement accepted"),
     addToTalk: talk,
+    addTownSchools: added,
+    answerTown: town,
+    askedByTown: t("Asked by a town"),
     bringTalkBack: talk,
     changeNoteKinds: t({
       description: "A school's settings: the few choices of a note a teacher writes with one tap.",
@@ -19,11 +30,17 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
       message: "Request to join answered",
     }),
     endTalk: talk,
+    endTownSchool: t("School taken off the list"),
     exportAnswer: t("Answer downloaded"),
     exportResults: t("Results downloaded"),
     exportTownResults: t("Results downloaded"),
+    inviteTownLeader: t("Invited by the town"),
+    leaveTown: t("Left the town"),
     planTalk: talk,
     sayItHelped: talk,
+    schoolJoinedTown: t("School joined"),
+    schoolLeftTown: t("School left"),
+    schoolSaidNo: t("School said no"),
     seeAbsenceNotice: t({
       description: "[history] The letter the law asks for about a student's absences.",
       message: "Notice of absences",
@@ -31,5 +48,6 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
     seeToTalk: talk,
     takeInWhoAsked: t("Role given"),
     tickTalk: talk,
+    townLetGo: t("Let go by the town"),
   };
 }

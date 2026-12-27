@@ -6,6 +6,9 @@ export const canKeepClasses = ({ classes }: SchoolAreas) => classes === "change"
 /** Whoever may take the school's records out reads where they are and how long they stay. */
 export const canTakeRecords = ({ exports }: SchoolAreas) => exports !== undefined;
 
+/** A town's office brings its own schools, and nobody else has any to bring. */
+export const canAddSchools = ({ schools }: SchoolAreas) => schools === "change";
+
 export const canSeeContract = ({ money }: SchoolAreas) => money !== undefined;
 
 /** Whoever only pays has nothing else on Today, and once a plan is over nothing is more pressing. */
