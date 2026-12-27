@@ -1723,6 +1723,12 @@ msgctxt "jgONWf"
 msgid "Recording is unavailable right now."
 msgstr "Die Aufnahme ist gerade nicht verfügbar."
 
+#: src/activities/sql-playground/shown-query.tsx
+#: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "qj71j1"
+msgid "Query"
+msgstr "Abfrage"
+
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
@@ -1737,11 +1743,6 @@ msgstr "Wähle weniger Spalten aus oder gib ihnen kürzere Namen."
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "Die Abfrage hat länger als {seconds} Sekunden gedauert und wurde gestoppt."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "qj71j1"
-msgid "Query"
-msgstr "Abfrage"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "fv34i9"

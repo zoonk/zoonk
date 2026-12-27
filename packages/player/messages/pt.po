@@ -1590,7 +1590,7 @@ msgstr "{onTime} de {total, plural, =0 {# toques} one {# toque} other {# toques}
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "LPw10l"
 msgid "{count, plural, one {# tap} other {# taps}}"
-msgstr "{count, plural, =0 {# batidas} one {# batida} other {# batidas}}"
+msgstr "{count, plural, one {# toque} other {# toques}}"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "V8V6gJ"
@@ -1723,6 +1723,12 @@ msgctxt "jgONWf"
 msgid "Recording is unavailable right now."
 msgstr "A gravação está indisponível no momento."
 
+#: src/activities/sql-playground/shown-query.tsx
+#: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "qj71j1"
+msgid "Query"
+msgstr "Consulta"
+
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
@@ -1737,11 +1743,6 @@ msgstr "Selecione menos colunas ou dê nomes mais curtos a elas."
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "A consulta levou mais de {seconds} segundos e foi interrompida."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "qj71j1"
-msgid "Query"
-msgstr "Consulta"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "fv34i9"

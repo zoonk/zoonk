@@ -1723,6 +1723,12 @@ msgctxt "jgONWf"
 msgid "Recording is unavailable right now."
 msgstr "지금은 녹음할 수 없어요."
 
+#: src/activities/sql-playground/shown-query.tsx
+#: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "qj71j1"
+msgid "Query"
+msgstr "쿼리"
+
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
@@ -1737,11 +1743,6 @@ msgstr "열을 더 적게 선택하거나 이름을 더 짧게 지정해 보세�
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "쿼리 실행 시간이 {seconds}초를 넘어 중단됐어요."
-
-#: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "qj71j1"
-msgid "Query"
-msgstr "쿼리"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "fv34i9"

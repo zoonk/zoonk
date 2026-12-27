@@ -88,6 +88,13 @@ function Explanation({ drawing, drawn }: { drawing: LessonDrawing; drawn: DrawnE
           />
         </Moment>
       );
+    case "tool":
+      return (
+        <>
+          <Prose>{drawn.text}</Prose>
+          <Moment heading={drawn.word} words={drawn.after} />
+        </>
+      );
     case "try": {
       const { ask, misses, other, press, start, text = "", works } = drawn;
 

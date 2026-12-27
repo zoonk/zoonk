@@ -1,14 +1,19 @@
 import "server-only";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type BriefedLesson, briefLesson } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
+import {
+  type BriefedLesson,
+  type LESSON_MAKINGS,
+  briefLesson,
+} from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import {
-  DRAWN_LESSON_MINUTES,
+  BRIEFED_LESSON_MINUTES,
   type LessonSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { recordPracticeLosses } from "../quality/lesson-quality-decision";
 import { QUICK_LESSON_MINUTES } from "../quick-lessons/quick-lesson-identity";
+import { listLessonTools } from "../tool-lessons/lesson-tools";
 import { getLessonSpecModels } from "./curriculum-scope";
 import { type PlannedPicture, listPlannedPictures } from "./lesson-pictures";
 import { type LessonSpecInputs, loadLessonSpecInputs } from "./lesson-spec-inputs";
@@ -44,24 +49,24 @@ export type PlanResult =
  * A company changes its lessons line by line, a language is heard and said, a product is used on its
  * own screens and a data table is read as it is, so those are planned screen by screen.
  */
-function canBeDrawn({ forCompany, prompt }: LessonSpecInputs): boolean {
+function startsFromBrief({ forCompany, prompt }: LessonSpecInputs): boolean {
   return !(forCompany || prompt.targetLanguage || prompt.product || prompt.data);
 }
 
-function toDrawnSpec(
-  { facts, goal, learner, needs, ...lesson }: BriefedLesson,
-  quick?: boolean,
+function toBriefedSpec(
+  { facts, goal, learner, needs, practice, ...lesson }: BriefedLesson,
+  { made, quick }: { made: (typeof LESSON_MAKINGS)[number]; quick?: boolean },
 ): LessonSpec {
   return {
     ...lesson,
-    drawn: { facts, goal, learner, needs },
-    estimatedMinutes: quick ? QUICK_LESSON_MINUTES : DRAWN_LESSON_MINUTES,
+    brief: { facts, goal, learner, made, needs, practice },
+    estimatedMinutes: quick ? QUICK_LESSON_MINUTES : BRIEFED_LESSON_MINUTES,
     screens: [],
   };
 }
 
-/** Null when a drawing can't teach it, so its screens are planned one by one (`planLesson`). */
-export async function planDrawnLesson({
+/** Null for a lesson whose screens are planned one by one (`planLesson`). */
+export async function planBriefedLesson({
   analytics,
   lessonId,
   wait = "soon",
@@ -73,7 +78,7 @@ export async function planDrawnLesson({
     return { status: "missing" };
   }
 
-  if (!canBeDrawn(inputs)) {
+  if (!startsFromBrief(inputs)) {
     return null;
   }
 
@@ -84,21 +89,22 @@ export async function planDrawnLesson({
     analytics: context,
     libraryInput: !inputs.scope.ownerId,
     serviceTier: chooseServiceTier({ wait }),
+    tools: listLessonTools(),
   });
 
-  return data.made === "drawing"
-    ? {
-        analytics: context,
-        homeChapterId: inputs.homeChapterId,
-        lessonId,
-        pictures: [],
-        provenance,
-        scope: inputs.scope,
-        specs: data.lessons.map((lesson) => toDrawnSpec(lesson, inputs.prompt.quick)),
-        status: "planned",
-        workflowRunId,
-      }
-    : null;
+  return {
+    analytics: context,
+    homeChapterId: inputs.homeChapterId,
+    lessonId,
+    pictures: [],
+    provenance,
+    scope: inputs.scope,
+    specs: data.lessons.map((lesson) =>
+      toBriefedSpec(lesson, { made: data.made, quick: inputs.prompt.quick }),
+    ),
+    status: "planned",
+    workflowRunId,
+  };
 }
 
 export async function planLesson({

@@ -5,11 +5,12 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { toBulletList } from "./answer-blocks";
 import { type DrawnLesson } from "./drawn-lesson-schema";
+import { type LESSON_MAKINGS, type LessonPractice } from "./lesson-brief";
 
 const MOST_FACTS = 12;
 
 /** The lesson as everybody who works on it reads it. */
-export type DrawnLessonBrief = {
+export type LessonBrief = {
   chapterLessons?: readonly ChapterLesson[];
   country: string | null;
   courseTitle: string;
@@ -19,10 +20,13 @@ export type DrawnLessonBrief = {
   language: string;
   learner: string;
   level: CourseLevel;
+  made: (typeof LESSON_MAKINGS)[number];
   /** What this lesson does that an ordinary one doesn't. */
   needs?: readonly string[];
   /** Whether it may ask for pictures the library lacks: they join the library everyone shares. */
   ownPictures: boolean;
+  /** What it's practiced on when it isn't drawn. */
+  practice: LessonPractice;
   title: string;
   /** Whether the exams it's for take short written answers. */
   writtenAnswers?: boolean;
@@ -34,7 +38,7 @@ export type LessonEnding = "choices" | "endings" | "written";
 export function endingOf({
   exams = [],
   writtenAnswers,
-}: Pick<DrawnLessonBrief, "exams" | "writtenAnswers">): LessonEnding {
+}: Pick<LessonBrief, "exams" | "writtenAnswers">): LessonEnding {
   if (writtenAnswers) {
     return "written";
   }
@@ -66,7 +70,7 @@ export function formatBrief({
   level,
   needs = [],
   title,
-}: DrawnLessonBrief): string {
+}: LessonBrief): string {
   return [
     `TITLE: ${title}`,
     `SUBJECT: ${courseTitle}`,
@@ -82,17 +86,20 @@ export function formatBrief({
 }
 
 /** Fills a prompt for one lesson. Everything in it but its variants and language is the same for all. */
-export function fillDrawnPrompt({
+export function fillLessonPrompt({
   brief,
   material = false,
   parts = {},
   template,
+  variants = {},
 }: {
-  brief: DrawnLessonBrief;
+  brief: LessonBrief;
   /** Whether the call reads the learner's own pages. */
   material?: boolean;
   parts?: Readonly<Record<string, string>>;
   template: string;
+  /** The prompt's own blocks, beside the ones every lesson's prompt has. */
+  variants?: Readonly<Record<string, boolean>>;
 }): string {
   const whole = Object.entries(parts).reduce(
     (text, [name, part]) => text.replace(`{{${name}}}`, () => part.trim()),
@@ -112,6 +119,7 @@ export function fillDrawnPrompt({
         material,
         ownPictures: brief.ownPictures,
         written: ending === "written",
+        ...variants,
       },
     }),
   });

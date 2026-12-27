@@ -13,18 +13,11 @@ import { type LibraryProvenance } from "../_utils/library-rows";
 import { checkDrawnLesson, statesOf } from "./check-drawn-lesson";
 import { findPictures } from "./drawing-pictures";
 import { describeDrawing, photographDrawing } from "./drawing-sheet";
-import { type DrawnLessonProblems } from "./drawn-lesson-notes";
-import { type DrawingRun, type MadeDrawing, inspectDrawing } from "./make-drawing";
+import { type DrawnLessonProblems, isNearerWhole } from "./drawn-lesson-notes";
+import { type LessonRun } from "./lesson-run";
+import { type MadeDrawing, inspectDrawing } from "./make-drawing";
 import { withStage } from "./page/open-stage";
 import { type RecordedDrawing, recordDrawing } from "./program/record-drawing";
-
-/** What the run knows about the lesson beyond its brief. */
-export type WritingRun = DrawingRun & {
-  /** The learner's own pages, when the lesson is built from them. */
-  material?: string;
-  sources?: string;
-  usedSituations?: string[];
-};
 
 export type WrittenWords = {
   /** The answer as it is, for its repair. */
@@ -79,7 +72,7 @@ export async function checkWords({
   program,
 }: {
   answer: unknown;
-  brief: WritingRun["brief"];
+  brief: LessonRun["brief"];
   program: string;
 }): Promise<CheckedWords> {
   const { lesson, problems } = await readWords({
@@ -92,7 +85,7 @@ export async function checkWords({
   return { lesson, problems };
 }
 
-async function toWriting({ drawing, run }: { drawing: MadeDrawing; run: WritingRun }) {
+async function toWriting({ drawing, run }: { drawing: MadeDrawing; run: LessonRun }) {
   const recorded = await recordDrawing(drawing.program);
 
   return { ...run, drawing: describeDrawing(drawing.program, recorded), plan: drawing.plan };
@@ -101,7 +94,7 @@ async function toWriting({ drawing, run }: { drawing: MadeDrawing; run: WritingR
 /** Internal workflow bridge: the lesson's words, on the drawing that was picked. */
 export async function writeWords(input: {
   drawing: MadeDrawing;
-  run: WritingRun;
+  run: LessonRun;
 }): Promise<WrittenWords> {
   const { provenance, written } = await writeDrawnLesson(await toWriting(input));
 
@@ -114,16 +107,6 @@ export async function writeWords(input: {
   return { ...checked, answer: written, provenance };
 }
 
-function countProblems({ problems: { broken, weak } }: WrittenWords): number {
-  return broken.length + weak.length;
-}
-
-function isBetter(next: WrittenWords, now: WrittenWords): boolean {
-  return next.problems.broken.length === now.problems.broken.length
-    ? countProblems(next) <= countProblems(now)
-    : next.problems.broken.length < now.problems.broken.length;
-}
-
 /** Internal workflow bridge: takes a repair only when it leaves fewer problems. */
 export async function repairWords({
   drawing,
@@ -131,7 +114,7 @@ export async function repairWords({
   words,
 }: {
   drawing: MadeDrawing;
-  run: WritingRun;
+  run: LessonRun;
   words: WrittenWords;
 }): Promise<WrittenWords> {
   const { changes } = await repairDrawnLesson({
@@ -144,7 +127,7 @@ export async function repairWords({
   const checked = await checkWords({ answer, brief: run.brief, program: drawing.program });
   const repaired = { ...checked, answer, provenance: words.provenance };
 
-  return isBetter(repaired, words) ? repaired : words;
+  return isNearerWhole(repaired.problems, words.problems) ? repaired : words;
 }
 
 export type ReadLesson = { drawing: MadeDrawing; words: WrittenWords };
@@ -171,7 +154,7 @@ export async function readLesson({
   drawing,
   run,
   words,
-}: ReadLesson & { run: WritingRun }): Promise<ReadLesson> {
+}: ReadLesson & { run: LessonRun }): Promise<ReadLesson> {
   const { lesson } = words;
 
   if (!lesson) {

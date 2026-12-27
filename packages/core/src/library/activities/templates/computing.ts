@@ -9,7 +9,7 @@ import {
   promptSchema,
   uniqueIdsSchema,
 } from "../../steps/contract/content-schemas";
-import { aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
+import { CODE_TARGET, aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_IDS } from "../programs/program-languages";
 import {
@@ -62,7 +62,8 @@ const codeRunnerFields = z
       )
       .describe(aimForItems(MISTAKES_TARGET)),
     solution: codeSchema,
-    starterCode: codeSchema,
+    /** Empty when the learner writes a program of one line. */
+    starterCode: aimForCharacters(z.string(), CODE_TARGET),
   })
   .strict();
 

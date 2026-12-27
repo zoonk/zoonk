@@ -1,8 +1,9 @@
 import { type LessonBriefParams } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 
-type SecondTakeCase = Omit<LessonBriefParams, "analytics" | "country" | "libraryInput"> & {
-  country?: string;
-};
+type SecondTakeCase = Omit<
+  LessonBriefParams,
+  "analytics" | "country" | "libraryInput" | "tools"
+> & { country?: string };
 
 /** A Portuguese spelling rule: two conditions, and learners check only one of them. */
 export const CRASE_AGAIN: SecondTakeCase = {

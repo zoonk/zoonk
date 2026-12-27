@@ -19,6 +19,7 @@ import {
   ActivityCanvas,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { ShownResult } from "../_components/shown-result";
 import { RunFailure } from "../_sandbox/run-failure";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
 import {
@@ -186,24 +187,28 @@ function RunOutcome({
   isChecked,
   isShown,
   program: { codeRun, expected, shownRun, words },
+  wasShown,
 }: Pick<CodeRunnerProps, "content"> & {
   isChecked: boolean;
   /** Only watched, so the screen holds the room of what it'll print. */
   isShown: boolean;
   program: ReturnType<typeof useRunnableProgram>;
+  /** The learner already watched it, so what it printed is there before it runs again. */
+  wasShown: boolean;
 }) {
   const { expectedOutput, language } = content.fields;
   const { isJudged, isRunning, phase, runtimeStatus } = codeRun;
   const runtimeName = PROGRAM_LANGUAGES[language].name;
   const problem = useRunProblem({ problem: codeRun.problem, runtimeName, runtimeStatus });
   const status = useRunStatus({ isRunning: isRunning && isJudged, phase, runtimeStatus });
+  const before = wasShown && !isRunning ? expectedOutput : null;
 
   return (
     <>
       <ProgramScreen
         isGoal={expected !== null}
         isJudged={isJudged && shownRun !== null}
-        lines={screenLines({ expected, output: shownRun ? shownRun.output : null })}
+        lines={screenLines({ expected, output: shownRun ? shownRun.output : before })}
         room={isShown ? screenLines({ expected: expectedOutput, output: null }).length : 1}
         status={status}
       />
@@ -225,16 +230,37 @@ function RunOutcome({
   );
 }
 
+/** What the bar does: runs the program, or says what a run in front of the learner did. */
+function ProgramBar({
+  onRun,
+  preview,
+  program: { codeRun, settledRun, words },
+  shown,
+}: Pick<CodeRunnerProps, "preview" | "shown"> & {
+  onRun: () => void;
+  program: ReturnType<typeof useRunnableProgram>;
+}) {
+  const isWatched = preview && (settledRun !== null || (shown?.isDone && !codeRun.isRunning));
+
+  return (
+    <>
+      {words && !preview && <TryResult {...words} />}
+      {!isWatched && <RunAction codeRun={codeRun} onRun={onRun} />}
+      {isWatched && shown && <ShownResult onReplay={onRun} shown={shown} />}
+    </>
+  );
+}
+
 /**
  * A program and the screen it prints on. The learner watches it run (`preview`), then changes a line
  * and runs it until it prints what it should.
  */
 export function CodeRunnerActivity(props: CodeRunnerProps) {
-  const { answer, content, labelId, onAnswerChange, phase, preview = false } = props;
+  const { answer, content, labelId, onAnswerChange, phase, preview = false, shown } = props;
   const { soundsEnabled } = useLessonPlayerConfig();
   const [touched, setTouched] = useState(false);
   const program = useRunnableProgram(props);
-  const { code, codeRun, edits, expected, input, revealed, settledRun, words } = program;
+  const { code, codeRun, edits, expected, input, revealed, settledRun } = program;
   const isAnswering = phase === "answering";
 
   const hints = useSandboxHints({
@@ -298,11 +324,11 @@ export function CodeRunnerActivity(props: CodeRunnerProps) {
           isChecked={phase === "checked"}
           isShown={preview}
           program={program}
+          wasShown={shown?.isDone ?? false}
         />
 
-        {words && isAnswering && !preview && <TryResult {...words} />}
-        {isAnswering && !(preview && settledRun) && (
-          <RunAction codeRun={codeRun} onRun={handleRun} />
+        {isAnswering && (
+          <ProgramBar onRun={handleRun} preview={preview} program={program} shown={shown} />
         )}
 
         <ProgramAlternative

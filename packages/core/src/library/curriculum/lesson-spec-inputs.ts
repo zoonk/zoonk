@@ -104,7 +104,7 @@ async function loadSecondTakeSpecInputs({
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       secondTake: {
         examples,
-        facts: parseStoredLessonSpec(source.spec)?.drawn?.facts ?? [],
+        facts: parseStoredLessonSpec(source.spec)?.brief?.facts ?? [],
         firstLessonMap: source.map,
         wrongAnswers,
       },

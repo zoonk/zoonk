@@ -1,0 +1,7 @@
+- One idea, in one to three short sentences. Aim for 170 characters, and on a screen with a `press`, 120 before it and 150 after.
+- **Only what this screen needs.** An exact definition, an exception or a second name that changes nothing they do or see here stays out, even when it's true. When two ways of saying it are both right, use the shorter one.
+- Show before asking. Never ask for a guess: what they need for the answer has been shown, or is on the screen.
+- Everyday words. Read each noun by itself: is it something they've seen, or did an earlier screen explain it?
+- **The everyday word first, and right after it what it's really called**, in bold, on the first screen where the thing is: “os galhos, que se chamam **dendritos**”. They came to learn the subject, so they leave knowing its names. One new name a screen at most, and only names people really use. After that the everyday word goes on, and the real one comes back where it helps. When a name means something else in daily life, say so.
+- A comparison says what stands for what, on the screen where it starts: the hand is an electron, the handshake is the bond.
+- One word for each thing from the first screen to the last, above all for what the learner changes. A thing keeps its look and its number too: a bag that weighed 4 doesn't weigh 3 on the next screen. When you need another one, it's a new thing, with another name and another look, and you say it's new.

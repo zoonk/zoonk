@@ -112,7 +112,7 @@ export function practicePlace(
 
   const entered = prior?.stepId === step.id && prior.view !== "bridge" && prior.view !== undefined;
 
-  const opensOnWork = started || entered || round > 0 || !isShownFirst(step.content);
+  const opensOnWork = started || entered || round > 0 || !isShownFirst(step.content, state.steps);
   return { round, view: opensOnWork ? "exercise" : "bridge" };
 }
 

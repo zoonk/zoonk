@@ -3,15 +3,16 @@ import { z } from "zod";
 import { lessonIconSchema } from "../icons/lesson-icon-contract";
 import { drawingBookSchema } from "./drawing-contract";
 
+/** Icons by the name a screen gives them. */
+export const lessonIconsSchema = z.record(z.string(), lessonIconSchema);
+
 /** A lesson's drawing as an app gets it. */
 export const lessonDrawingSchema = drawingBookSchema
   .safeExtend({
-    icons: z
-      .record(z.string(), lessonIconSchema)
-      .meta({
-        description:
-          "Every icon the drawing and its screens name. Null while it isn't drawn: leave its room empty",
-      }),
+    icons: lessonIconsSchema.meta({
+      description:
+        "Every icon the drawing and its screens name. Null while it isn't drawn: leave its room empty",
+    }),
     id: uuidSchema(),
   })
   .meta({

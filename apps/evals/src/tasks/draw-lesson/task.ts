@@ -1,9 +1,9 @@
 import { type CodeCheckResult, type Task, type TestCase } from "@/lib/types";
 import { type DrawLessonParams, drawLesson } from "@zoonk/ai/tasks/drawn-lesson/draw-lesson";
 import { readDraft } from "@zoonk/ai/tasks/drawn-lesson/drawing-plan";
-import { type DrawnLessonBrief } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
+import { type LessonBrief } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { recordDrawing } from "@zoonk/core/library/drawings/program/record-drawing";
-import { DRAWN_LESSONS } from "./drawn-lessons";
+import { DRAWN_LESSONS, toDrawnBrief } from "./drawn-lessons";
 import internalMigration from "./internal-migration.json";
 
 type DrawLessonOutput = { answer: string };
@@ -74,6 +74,11 @@ export const drawLessonTask: Task<Pick<DrawLessonParams, "brief">, DrawLessonOut
   testCases: [
     ...DRAWN_LESSONS.map(({ brief, id }) => ({ id, userInput: { brief } })),
     // Its first drawing had a Brazil made up from memory: the places have to be the kit's `Land`.
-    { id: MAP_CASE, userInput: { brief: internalMigration as DrawnLessonBrief } },
+    {
+      id: MAP_CASE,
+      userInput: {
+        brief: toDrawnBrief(internalMigration as Omit<LessonBrief, "made" | "practice">),
+      },
+    },
   ],
 };

@@ -20,6 +20,7 @@ import {
   keepKindSize,
 } from "../lesson-spec/lesson-kinds";
 import { type LessonSpecParams } from "../lesson-spec/lesson-spec";
+import { toBulletList } from "./answer-blocks";
 import promptTemplate from "./lesson-brief.prompt.md";
 
 /**
@@ -42,7 +43,9 @@ const skillSchema = z.object({
   useCase: z.string(),
 });
 
-const briefedLessonSchema = z.object({
+const NO_TOOL = "none";
+
+const lessonShape = {
   canDo: z.string(),
   description: z.string(),
   facts: z.array(z.string()).min(1),
@@ -50,17 +53,35 @@ const briefedLessonSchema = z.object({
   learner: z.string(),
   skills: z.array(skillSchema).min(1),
   title: z.string(),
-});
+};
 
-const made = z.enum(["drawing", "tool"]);
-const schema = z.object({ lessons: z.array(briefedLessonSchema).min(1), made });
+export const LESSON_MAKINGS = ["drawing", "tool"] as const;
 
-const schemaWithNeeds = z.object({
-  lessons: z.array(briefedLessonSchema.extend({ needs: z.array(z.string()).min(1) })).min(1),
-  made,
-});
+/** What a learner does with their own hands: `tool` is a template's id, or null when none has them do it. */
+export type LessonPractice = { does: string; tool: string | null };
 
-export type BriefedLesson = z.infer<typeof briefedLessonSchema> & { needs?: string[] };
+export type BriefedLesson = z.infer<z.ZodObject<typeof lessonShape>> & {
+  needs?: string[];
+  practice: LessonPractice;
+};
+
+function briefSchema({ needs, tools }: { needs: boolean; tools: LessonBriefParams["tools"] }) {
+  const practice = z.object({
+    does: z.string(),
+    tool: z.enum([NO_TOOL, ...tools.map(({ id }) => id)]),
+  });
+
+  const lesson = z.object({ ...lessonShape, practice });
+
+  return z.object({
+    lessons: z.array(needs ? lesson.extend({ needs: z.array(z.string()).min(1) }) : lesson).min(1),
+    made: z.enum(LESSON_MAKINGS),
+  });
+}
+
+function toPractice({ does, tool }: { does: string; tool: string }): LessonPractice {
+  return { does, tool: tool === NO_TOOL ? null : tool };
+}
 
 export type LessonBriefParams = Pick<
   LessonSpecParams,
@@ -88,10 +109,12 @@ export type LessonBriefParams = Pick<
     model?: string;
     reasoning?: Reasoning;
     serviceTier?: ServiceTier;
+    /** The tools a lesson can be practiced on, with what a learner does on each. */
+    tools: readonly { description: string; id: string }[];
     useFallback?: boolean;
   };
 
-function formatInput(params: Omit<LessonBriefParams, "libraryInput">): string {
+function formatInput(params: Omit<LessonBriefParams, "libraryInput" | "tools">): string {
   const { country, language, skills = [] } = params;
 
   return `LANGUAGE: ${getPromptLanguageName({ language, region: country })}
@@ -113,7 +136,7 @@ function hasNeeds({ deepening, lens, material, secondTake }: LessonBriefParams):
   return [deepening, lens?.length, material, secondTake].some(Boolean);
 }
 
-/** Decides a lesson's one idea and what's true about it, and whether a drawing can teach it. */
+/** Decides a lesson's one idea, what's true about it, and whether a drawing or a tool teaches it. */
 export async function briefLesson(params: LessonBriefParams) {
   const {
     analytics,
@@ -122,6 +145,7 @@ export async function briefLesson(params: LessonBriefParams) {
     model = defaultModel,
     reasoning = "low",
     serviceTier,
+    tools,
     useFallback = true,
   } = params;
 
@@ -131,7 +155,11 @@ export async function briefLesson(params: LessonBriefParams) {
     learnerLanguage: params.language,
     learnerRegion: params.country,
     template: selectPromptVariants({
-      template: promptTemplate.replace("{{KINDS}}", () => LESSON_KIND_RULES.trimEnd()),
+      template: promptTemplate
+        .replace("{{KINDS}}", () => LESSON_KIND_RULES.trimEnd())
+        .replace("{{TOOLS}}", () =>
+          toBulletList(tools.map(({ description, id }) => `\`${id}\`: ${description}`)),
+        ),
       variants: {
         ...getLessonKindVariants(params),
         exams: (params.exams?.length ?? 0) > 0,
@@ -153,7 +181,7 @@ export async function briefLesson(params: LessonBriefParams) {
     libraryInput,
     model,
     reasoning,
-    schema: needs ? schemaWithNeeds : schema,
+    schema: briefSchema({ needs, tools }),
     serviceTier,
     systemPrompt,
     task: "lesson-brief",
@@ -161,7 +189,11 @@ export async function briefLesson(params: LessonBriefParams) {
     userPrompt,
   });
 
-  const briefed: BriefedLesson[] = keepKindSize(params, result.output.lessons);
+  const briefed: BriefedLesson[] = keepKindSize(params, result.output.lessons).map((lesson) => ({
+    ...lesson,
+    practice: toPractice(lesson.practice),
+  }));
+
   const problem = getKindTitleProblem(params, briefed);
 
   if (problem) {

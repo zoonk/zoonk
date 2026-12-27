@@ -79,7 +79,13 @@ function useMissed(stepId: string): boolean {
 
 /** The notebook brings a practice back days later, so it tells its problem again. */
 function PracticeProblem({ content }: Pick<Props, "content">) {
-  return <LessonContext>{getProblem(content) ?? content.practice?.bridge.text}</LessonContext>;
+  const { state } = useLessonPlayer();
+
+  return (
+    <LessonContext>
+      {getProblem(content, state.steps) ?? content.practice?.bridge.text}
+    </LessonContext>
+  );
 }
 
 export function PracticeView(props: Props) {

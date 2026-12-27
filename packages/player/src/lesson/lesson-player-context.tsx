@@ -110,7 +110,7 @@ type LessonPlayerConfig = {
   deferred?: { step: PlayableLibraryStep; stepIndex: number; runId: string; dismiss: () => void };
   lesson: Pick<
     PlayableLibraryLesson,
-    "drawing" | "id" | "language" | "summary" | "targetLanguage" | "title"
+    "drawing" | "icons" | "id" | "language" | "summary" | "targetLanguage" | "title"
   > &
     ReaderScriptView;
   linkComponent: PlayerLinkComponent;
