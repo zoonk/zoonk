@@ -27,8 +27,8 @@ function useWhyNot(state: OwnLibraryLesson["state"]): string | null {
   switch (state) {
     case "noneLeft":
       return t({
-        description: "A lesson waits because the school's plan has no new lessons left this year.",
-        message: "No new lessons left this year",
+        description: "A lesson waits because the school's plan has no new lessons left.",
+        message: "No new lessons left",
       });
     case "ready":
       return null;
