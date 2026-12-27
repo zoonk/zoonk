@@ -24,6 +24,7 @@ const NUMBER_THEN_WORD = /(?<=\d)[ \t]+(?=[\p{L}\p{Sc}%°])/gu;
 /** "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle. */
 const SHORT_MATH_GAP =
   /(?<=[₀-₉])[ \t]+(?=[\d(−-])|(?<=\d)[ \t]+(?=[=≈])|(?<=[=≈])[ \t]+(?=[−-]?\d)/gu;
+
 const NUMBER_AT_END = /(?<=\d)[ \t]+$/u;
 const LEADING_SPACE = /^[ \t]+/u;
 const ENDS_WITH_DIGIT = /\d$/u;
