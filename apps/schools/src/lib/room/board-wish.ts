@@ -10,7 +10,15 @@ import {
 } from "./room-run";
 
 /** A screen of a lesson. */
-type ScreenWish = { at: number; lessonId: string; version: number };
+type ScreenWish = {
+  /** Which of its answers is right, once the teacher shows it. */
+  answer?: { right: number } | null;
+  at: number;
+  lessonId: string;
+  /** How many times the teacher had it said again. */
+  said?: number;
+  version: number;
+};
 
 /** A step of the class's plan. */
 type StepWish = { at: number; planId: string; sessionId: string };
@@ -97,6 +105,20 @@ function getQuestionStep(
   return says.answered === wish.answered ? null : { kind: "count" };
 }
 
+/** Sent whole again when it's said again, since a board speaks each time something new arrives. */
+function getScreenStep(
+  says: ScreenWish | null,
+  { answer, said = 0, ...screen }: ScreenWish,
+): ShowOnBoard["shown"] | null {
+  if (says?.at !== screen.at || (says.said ?? 0) !== said || (says.answer && !answer)) {
+    return { ...screen, kind: "screen" };
+  }
+
+  return answer && !says.answer
+    ? { answer: { bars: null, right: answer.right }, kind: "answer", race: null }
+    : null;
+}
+
 /** What the board says before this phone has said anything: maybe the last lesson's. */
 export const UNKNOWN = "unknown";
 
@@ -111,7 +133,7 @@ export function getNextStep(said: Says, wish: BoardWish | null): ShowOnBoard["sh
   const says = said === UNKNOWN ? null : said;
 
   if ("lessonId" in wish) {
-    return says && "lessonId" in says && says.at === wish.at ? null : { ...wish, kind: "screen" };
+    return getScreenStep(says && "lessonId" in says ? says : null, wish);
   }
 
   if ("sessionId" in wish) {

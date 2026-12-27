@@ -1,5 +1,7 @@
 import { countWords } from "@zoonk/utils/string";
-import { type HeardLesson, type HeardScreen } from "./heard-lesson-schema";
+import { normalizeIconName } from "../icons/icon-need";
+import { MOST_COUNTED, countThings } from "../images/counted-things";
+import { type HeardLesson, type HeardOption, type HeardScreen } from "./heard-lesson-schema";
 
 const SCREENS = { max: 6, min: 5 } as const;
 const OPTIONS = { max: 3, min: 2 } as const;
@@ -15,6 +17,9 @@ const EM_DASH = "—";
 /** What makes an illustrator write in the picture: quoted text, a digit, or a thing people read. */
 const WRITTEN =
   /["“”«»]|\d|\b(?:labels?|labell?ed|captions?|letters?|alphabet|words?|numerals?|digits?|text|written|writing|signs?|clock face|calendar)\b/iu;
+
+/** A writer that asks for none of it says so in the same words. */
+const NOTHING_WRITTEN = /\b(?:no|without|never)\b[^,.;]*/giu;
 
 export type HeardProblem = {
   problem: string;
@@ -44,7 +49,9 @@ function findLongLines(lines: readonly string[]): string[] {
   });
 }
 
-function listPictures(screen: HeardScreen) {
+type Picture = HeardOption["picture"];
+
+function listPictures(screen: HeardScreen): Picture[] {
   return [
     ...(screen.picture ? [screen.picture] : []),
     ...(screen.kind === "pick" ? screen.options.map(({ picture }) => picture) : []),
@@ -60,6 +67,22 @@ function listLines(screen: HeardScreen): string[] {
   ];
 }
 
+/** What code draws has to be one thing it can name, and few enough to count. */
+function findCountedProblems({ counted }: Picture): (string | false)[] {
+  if (!counted) {
+    return [];
+  }
+
+  const { look } = counted;
+
+  return [
+    normalizeIconName(look) === null &&
+      `"${look}" has to be one thing alone, in English, in 1 to 4 plain words with no number.`,
+    countThings(counted) > MOST_COUNTED &&
+      `It counts ${countThings(counted)} things; ${MOST_COUNTED} is the most a child counts here.`,
+  ];
+}
+
 function findAnswerProblems(screen: HeardScreen): (string | false)[] {
   if (screen.kind !== "pick") {
     return [];
@@ -72,7 +95,11 @@ function findAnswerProblems(screen: HeardScreen): (string | false)[] {
       `It has ${options.length} answers; it needs ${OPTIONS.min} or ${OPTIONS.max}.`,
     options.filter(({ isRight }) => isRight).length !== 1 && "It needs exactly one right answer.",
     hasTwins(options.map(({ says }) => says)) && "Two answers sound the same.",
-    hasTwins(options.map(({ picture }) => picture.prompt)) && "Two answers are the same picture.",
+    hasTwins(
+      options.map(({ picture: { counted, prompt } }) =>
+        counted ? `${counted.look} ${countThings(counted)}` : prompt,
+      ),
+    ) && "Two answers are the same picture.",
     ...options.map(
       ({ says }) =>
         countWords(says) > MOST_WORDS_NAMED &&
@@ -95,9 +122,10 @@ function findScreenProblems(screen: HeardScreen): (string | false)[] {
     listLines(screen).some((line) => line.includes(EM_DASH)) && "The text has an em dash.",
     ...listPictures(screen).map(
       ({ prompt }) =>
-        WRITTEN.test(prompt) &&
+        WRITTEN.test(prompt.replaceAll(NOTHING_WRITTEN, "")) &&
         `The picture "${prompt}" asks for something written. Show the thing itself, and say how many in words.`,
     ),
+    ...listPictures(screen).flatMap((picture) => findCountedProblems(picture)),
     ...findAnswerProblems(screen),
   ];
 }

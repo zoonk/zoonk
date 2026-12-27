@@ -1,7 +1,12 @@
 import { z } from "zod";
+import { countedThingsSchema } from "../images/counted-things";
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what's heard comes first, then what's seen, then what's touched. */
-const pictureSchema = z.object({ prompt: z.string(), alt: z.string() });
+const pictureSchema = z.object({
+  prompt: z.string(),
+  alt: z.string(),
+  counted: countedThingsSchema.nullable(),
+});
 
 const about = { skill: z.number().int(), parts: z.array(z.number().int()) };
 

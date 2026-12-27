@@ -1,0 +1,328 @@
+{
+  "language": "pt",
+  "country": "BR",
+  "title": "Palavras que começam igual",
+  "description": "Ouvir o começo das palavras e achar as que começam com o mesmo som, com coisas do dia a dia.",
+  "canDo": "Achar palavras que começam com o mesmo som",
+  "skill": "Comparar o som inicial das palavras",
+  "asks": "Comparar palavras, identificando semelhanças e diferenças entre sons de sílabas iniciais.",
+  "code": "EF01LP09",
+  "model": "anthropic/claude-opus-5.6",
+  "promptVersion": "84efb974fe46",
+  "runId": "70bdecc2-d195-4377-98ac-87b3a00f8395",
+  "screens": [
+    {
+      "kind": "see",
+      "says": "Olhe o sapo, o sapato e a sacola. Escute o começo: sapo, sapato, sacola.",
+      "words": null,
+      "picture": {
+        "prompt": "A green frog, a red shoe and a blue shopping bag with two handles in a row, apart from each other, all the same size, on an empty background.",
+        "alt": "Um sapo verde, um sapato vermelho e uma sacola azul.",
+        "file": "pt-s1.webp",
+        "counted": null
+      },
+      "skill": 1,
+      "parts": [
+        1
+      ]
+    },
+    {
+      "kind": "see",
+      "says": "Sapo, sapato e sacola começam com o mesmo som. O som é sa.",
+      "words": "SAPO SAPATO SACOLA",
+      "picture": {
+        "prompt": "A green frog, a red shoe and a blue shopping bag with two handles side by side inside one big yellow circle, apart from each other, all the same size, on an empty background.",
+        "alt": "O sapo verde, o sapato vermelho e a sacola azul juntos em um círculo amarelo.",
+        "file": "pt-s2.webp",
+        "counted": null
+      },
+      "skill": 1,
+      "parts": [
+        1
+      ]
+    },
+    {
+      "kind": "pick",
+      "says": "Este é o sapo. O que mais começa como sapo?",
+      "words": null,
+      "picture": {
+        "prompt": "A green frog sitting, on an empty background.",
+        "alt": "Um sapo verde sentado.",
+        "file": "pt-s3.webp",
+        "counted": null
+      },
+      "options": [
+        {
+          "says": "um sabonete",
+          "picture": {
+            "prompt": "One pink bar of soap with a few small bubbles on it, large and centered, on an empty background.",
+            "alt": "Um sabonete rosa com bolhas de espuma.",
+            "file": "pt-s3-1.webp",
+            "counted": null
+          },
+          "isRight": true,
+          "feedback": "Sabonete e sapo começam com sa."
+        },
+        {
+          "says": "uma bola",
+          "picture": {
+            "prompt": "One yellow ball, large and centered, on an empty background.",
+            "alt": "Uma bola amarela.",
+            "file": "pt-s3-2.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Bola começa com bo, como bolo. Escute o começo de sapo."
+        }
+      ],
+      "skill": 1,
+      "parts": [
+        1
+      ]
+    },
+    {
+      "kind": "see",
+      "says": "Gato e pato terminam igual. Mas o começo é diferente: ga, pa.",
+      "words": "GATO PATO",
+      "picture": {
+        "prompt": "A gray cat and a white duck side by side, apart from each other, the same size, on an empty background.",
+        "alt": "Um gato cinza ao lado de um pato branco.",
+        "file": "pt-s4.webp",
+        "counted": null
+      },
+      "skill": 1,
+      "parts": [
+        1
+      ]
+    },
+    {
+      "kind": "pick",
+      "says": "Este é o gato. Qual bicho começa como gato?",
+      "words": null,
+      "picture": {
+        "prompt": "One gray cat sitting, on an empty background.",
+        "alt": "Um gato cinza sentado.",
+        "file": "pt-s5.webp",
+        "counted": null
+      },
+      "options": [
+        {
+          "says": "um rato",
+          "picture": {
+            "prompt": "One small brown rat with a long thin tail, seen from the side, large and centered, on an empty background.",
+            "alt": "Um rato marrom de rabo comprido.",
+            "file": "pt-s5-1.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Rato termina como gato. Agora escute só o começo de gato."
+        },
+        {
+          "says": "uma galinha",
+          "picture": {
+            "prompt": "One orange hen with a small red comb, seen from the side, large and centered, on an empty background.",
+            "alt": "Uma galinha laranja de crista vermelha.",
+            "file": "pt-s5-2.webp",
+            "counted": null
+          },
+          "isRight": true,
+          "feedback": "Galinha e gato começam com ga."
+        },
+        {
+          "says": "um cachorro",
+          "picture": {
+            "prompt": "One black dog with floppy ears, seen from the side, large and centered, on an empty background.",
+            "alt": "Um cachorro preto de orelhas caídas.",
+            "file": "pt-s5-3.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Cachorro começa com ca, como casa. Escute o começo de gato."
+        }
+      ],
+      "skill": 1,
+      "parts": [
+        1
+      ]
+    },
+    {
+      "kind": "pick",
+      "says": "Escute: macaco, mala, banana. Qual tem o começo diferente?",
+      "words": null,
+      "picture": null,
+      "options": [
+        {
+          "says": "um macaco",
+          "picture": {
+            "prompt": "One brown monkey with a long curly tail, sitting with empty hands, large and centered, on an empty background.",
+            "alt": "Um macaco marrom de rabo enrolado.",
+            "file": "pt-s6-1.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Macaco começa com ma, como maçã. Escute o começo dos outros nomes."
+        },
+        {
+          "says": "uma mala",
+          "picture": {
+            "prompt": "One purple travel suitcase with a handle and wheels, closed, large and centered, on an empty background.",
+            "alt": "Uma mala de viagem roxa, com rodinhas.",
+            "file": "pt-s6-2.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Mala começa com ma, como maçã. Escute o começo dos outros nomes."
+        },
+        {
+          "says": "uma banana",
+          "picture": {
+            "prompt": "One yellow banana with its peel on, large and centered, on an empty background.",
+            "alt": "Uma banana amarela com casca.",
+            "file": "pt-s6-3.webp",
+            "counted": null
+          },
+          "isRight": true,
+          "feedback": "Banana começa com ba. Macaco e mala começam com ma."
+        }
+      ],
+      "skill": 1,
+      "parts": [
+        1
+      ]
+    }
+  ],
+  "voice": [
+    {
+      "file": "pt-99c45f3dab1f.mp3",
+      "durationMs": 9360,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Olhe o sapo, o sapato e a sacola. Escute o começo: sapo, sapato, sacola."
+    },
+    {
+      "file": "pt-706c33cac8c0.mp3",
+      "durationMs": 6760,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Sapo, sapato e sacola começam com o mesmo som. O som é sa."
+    },
+    {
+      "file": "pt-d62fbb6d7444.mp3",
+      "durationMs": 4520,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Este é o sapo. O que mais começa como sapo?"
+    },
+    {
+      "file": "pt-5bd20e614479.mp3",
+      "durationMs": 1840,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "um sabonete"
+    },
+    {
+      "file": "pt-06b1ad2ccd32.mp3",
+      "durationMs": 3640,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Sabonete e sapo começam com sa."
+    },
+    {
+      "file": "pt-8039a61f479c.mp3",
+      "durationMs": 1680,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "uma bola"
+    },
+    {
+      "file": "pt-1dc9cd4ec55c.mp3",
+      "durationMs": 6360,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Bola começa com bo, como bolo. Escute o começo de sapo."
+    },
+    {
+      "file": "pt-be810a360df1.mp3",
+      "durationMs": 7040,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Gato e pato terminam igual. Mas o começo é diferente: ga, pa."
+    },
+    {
+      "file": "pt-c9df2f0f9db9.mp3",
+      "durationMs": 4520,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Este é o gato. Qual bicho começa como gato?"
+    },
+    {
+      "file": "pt-49e701db24f5.mp3",
+      "durationMs": 1480,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "um rato"
+    },
+    {
+      "file": "pt-53a759216f9c.mp3",
+      "durationMs": 6360,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Rato termina como gato. Agora escute só o começo de gato."
+    },
+    {
+      "file": "pt-656685160dc7.mp3",
+      "durationMs": 1920,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "uma galinha"
+    },
+    {
+      "file": "pt-45944b067c06.mp3",
+      "durationMs": 3880,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Galinha e gato começam com ga."
+    },
+    {
+      "file": "pt-c503e6f94966.mp3",
+      "durationMs": 1400,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "um cachorro"
+    },
+    {
+      "file": "pt-bf1c90e778cd.mp3",
+      "durationMs": 6040,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Cachorro começa com ca, como casa. Escute o começo de gato."
+    },
+    {
+      "file": "pt-8b85db779963.mp3",
+      "durationMs": 7160,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Escute: macaco, mala, banana. Qual tem o começo diferente?"
+    },
+    {
+      "file": "pt-bbc34d65d3cc.mp3",
+      "durationMs": 1720,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "um macaco"
+    },
+    {
+      "file": "pt-c0f8a24422f7.mp3",
+      "durationMs": 7520,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Macaco começa com ma, como maçã. Escute o começo dos outros nomes."
+    },
+    {
+      "file": "pt-04e7240d67d9.mp3",
+      "durationMs": 1480,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "uma mala"
+    },
+    {
+      "file": "pt-207dbbe3ca1d.mp3",
+      "durationMs": 6440,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Mala começa com ma, como maçã. Escute o começo dos outros nomes."
+    },
+    {
+      "file": "pt-9077114126cd.mp3",
+      "durationMs": 1680,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "uma banana"
+    },
+    {
+      "file": "pt-91304032f44a.mp3",
+      "durationMs": 5920,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Banana começa com ba. Macaco e mala começam com ma."
+    }
+  ]
+}

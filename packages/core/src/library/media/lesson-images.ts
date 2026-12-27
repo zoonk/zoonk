@@ -88,15 +88,31 @@ export async function listLessonImageSteps({ lessonId }: { lessonId: string }): 
     .map((step) => step.id);
 }
 
-/** The look of each thing the lesson's pictures share: none on a lesson that isn't a school's. */
+/** What a lesson has its reader count, one of each. */
+async function listCountedLooks(lessonId: string): Promise<string[]> {
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, kind: true },
+    where: { lessonId, retiredAt: { isNull: true } },
+  });
+
+  return steps
+    .flatMap((step) => [getStepImageRequest(step), ...getOptionPictureRequests(step)])
+    .flatMap((request) => request?.counted?.look ?? []);
+}
+
+/** The look of each thing code draws or the lesson's pictures share: none on a lesson that isn't a school's. */
 export async function listLessonLooks(lessonId: string): Promise<string[]> {
   const lesson = await db.query.lessons.findFirst({
     columns: { spec: true },
     where: { id: lessonId, stage: { isNotNull: true } },
   });
 
-  const things = parseStoredLessonSpec(lesson?.spec)?.curriculum?.things ?? [];
-  return things.map(({ look }) => look);
+  if (!lesson) {
+    return [];
+  }
+
+  const things = parseStoredLessonSpec(lesson.spec)?.curriculum?.things ?? [];
+  return [...things.map(({ look }) => look), ...(await listCountedLooks(lessonId))];
 }
 
 /**
@@ -163,6 +179,7 @@ export async function planStepImage({
       ...getLessonPictureScope(lesson),
       alt: request.alt,
       analytics,
+      counted: request.counted,
       numberedParts: request.parts,
       request: request.prompt,
       screenText: request.screenText,
@@ -289,6 +306,7 @@ export async function planStepOptionPicture({
       alt: request.alt,
       analytics,
       canvas: "square" as const,
+      counted: request.counted,
       ...(step.kind === "check" &&
         step.pictureRedraws > 0 && { redraw: `${step.id}:${step.pictureRedraws}` }),
       request: request.prompt,

@@ -18,6 +18,8 @@ import { isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
+import { HeardClipsProvider } from "./heard/heard-clips-provider";
+import { isHeardStep } from "./heard/heard-step";
 import { LessonActionBar } from "./lesson-action-bar";
 import { BuddyAside, LessonAside } from "./lesson-aside";
 import { LessonMapScreen } from "./lesson-map-screen";
@@ -241,7 +243,9 @@ export function LessonPlayerShell() {
 
   return (
     <QuestionOptionProvider>
-      <LessonPlayerFrame />
+      <HeardClipsProvider>
+        <LessonPlayerFrame />
+      </HeardClipsProvider>
     </QuestionOptionProvider>
   );
 }
@@ -263,7 +267,10 @@ function useDotPaper(): boolean {
     return state.phase !== "map" && screen.step?.kind === "summary";
   }
 
-  return state.phase === "map" || Boolean(screen.step && isReadStep(screen.step));
+  return (
+    state.phase === "map" ||
+    Boolean(screen.step && isReadStep(screen.step) && !isHeardStep(screen.step))
+  );
 }
 
 function LessonPlayerFrame() {
@@ -282,8 +289,11 @@ function LessonPlayerFrame() {
   // Both hands are on the instrument, so nothing sits beside the set.
   const isPlaying = getPlayStep(screen) !== null && screen.practice?.view === "exercise";
 
+  // What sits beside a lesson is there to be read.
+  const isHeard = isHeardStep(screen.step);
+
   const asideRoot =
-    state.run.status === "refused" || hostDrawsEnd || isPlaying
+    state.run.status === "refused" || hostDrawsEnd || isPlaying || isHeard
       ? undefined
       : getTaskAsideRootProps();
 

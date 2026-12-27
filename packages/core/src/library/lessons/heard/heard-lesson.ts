@@ -8,7 +8,11 @@ import {
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type HeardLessonContext } from "@zoonk/ai/tasks/schools/format-heard-lesson";
 import { findHeardLessonProblems } from "@zoonk/ai/tasks/schools/heard-lesson-checks";
-import { type HeardLesson, type HeardScreen } from "@zoonk/ai/tasks/schools/heard-lesson-schema";
+import {
+  type HeardLesson,
+  type HeardOption,
+  type HeardScreen,
+} from "@zoonk/ai/tasks/schools/heard-lesson-schema";
 import { reviewHeardLesson } from "@zoonk/ai/tasks/schools/review-heard-lesson";
 import { writeHeardLesson } from "@zoonk/ai/tasks/schools/write-heard-lesson";
 import { db, matching, tables } from "@zoonk/db";
@@ -17,6 +21,7 @@ import { type LibraryProvenance } from "../../_utils/library-rows";
 import { loadLessonSpecInputs } from "../../curriculum/lesson-spec-inputs";
 import { type ContentAnalytics, toContentAnalytics } from "../../generation/content-analytics";
 import { holdBackLessonDraft } from "../../generation/hold-back-lesson";
+import { toCounted } from "../../icons/icon-pictures";
 import { type SourceVersion, toSourceVersions } from "../../sources/content-review-flags";
 import { formatMaterialPages } from "../../sources/material-pages";
 import { parseStepContent } from "../../steps/contract/step-contract";
@@ -177,11 +182,16 @@ export async function judgeHeardLesson({
   };
 }
 
-function toPicture({ alt, prompt }: { alt: string; prompt: string }) {
-  return { alt: alt.trim(), prompt: prompt.trim() };
+function toPicture({ alt, counted, prompt }: HeardOption["picture"]) {
+  return {
+    alt: alt.trim(),
+    ...(counted && { counted: toCounted(counted) }),
+    prompt: prompt.trim(),
+  };
 }
 
-function toContent(screen: HeardScreen) {
+/** A screen as the player reads it. */
+export function toHeardContent(screen: HeardScreen) {
   const says = screen.says.trim();
   const words = screen.words?.trim();
   const heard = words ? { words } : {};
@@ -292,7 +302,7 @@ export async function saveHeardLesson({
     language: context.language,
     lessonId,
     screens: screens.map((screen): LessonScreenToSave => ({
-      content: toContent(screen),
+      content: toHeardContent(screen),
       kind: screen.kind === "see" ? "explanation" : "check",
       mathItem: null,
       provenance: { ...provenance, sources },

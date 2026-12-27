@@ -31,7 +31,7 @@ The lesson opens with a `see` and ends with a `pick`. It has at least two of eac
 # What the voice says
 
 - `says`: every word the child hears when the screen opens. On a `pick` it ends with the question, which says what to look for and never how to use the screen: "Which one starts like cat?", never "Tap the right picture". It never points at a place ("the one on the left"), since the pictures change places.
-- It's read by a voice that says exactly what's written. Write numbers as words. When a sound is what matters, write a word that has it, since a voice reads a letter alone by its name: "Mmm, like moon and milk" says the sound, "the letter M" says the name.
+- It's read by a voice that says exactly what's written. Write numbers as words. When a sound is what matters, write a word that has it, since a voice reads a letter alone by its name: "Mmm, like moon and milk" says the sound, "the letter M" says the name. A syllable alone is easy to say wrong and hard to hear, so a word that has it comes right after: "ba, like in banana".
 - A question is about what the lesson just showed, with a thing the child hasn't been asked about. The words of the question never give the answer away.
 
 # What the screen shows written
@@ -43,7 +43,7 @@ The lesson opens with a `see` and ends with a `pick`. It has at least two of eac
 - `prompt`: what to draw, in English, in one sentence: the thing, its color, how many, what it's doing. One plain thing or one small scene, on an empty background.
 - `alt`: what somebody who can't see it hears, in {{LEARNER_LANGUAGE}}, one short sentence.
 - **No picture has anything written in it:** no letter, number, sign, clock face or label. Two answers a child could only tell apart by reading are never answers here. When the lesson is about a number, show that many things. When it's about a letter, show things whose names have it.
-- Countable things are drawn apart, all the same size, none hidden: "four red apples in a row, apart from each other". Five at most in one picture, unless the lesson is about bigger numbers.
+- `counted`: when how many there are is what matters. The thing is drawn once and repeated, so there are always exactly that many and they're always alike. `look` is one of them alone, in English, in 1 to 4 plain words with its color and no number: "yellow duck". `groups` is how many, 10 at most in all: [3] for three together, [2, 1] for two and, apart from them, one more. Every picture of one question counts the same `look`. `prompt` and `alt` still say the whole picture. Null whenever nobody counts: a frog on its own, a plant in a pot.
 - On a `pick`, the screen's own `picture` is what the question is about, when there's something to look at besides the answers: the cat, in "Which one starts like cat?". Null when the answers are all there is to look at, and it never shows the right one.
 - The answers are drawn alike: one thing in each, the same size, the same kind of background. What tells them apart is what the question asks, and it's plain at the size of a thumb. Nothing drawn could be called by another name that changes the answer: a picture that could be a "ship" or a "boat" isn't used in a lesson on sounds.
 - Each picture is drawn alone, by somebody who sees only its `prompt`. A thing that comes back is named with the same words every time, its color included: "a gray cat", "a yellow ball".

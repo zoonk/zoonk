@@ -20,4 +20,4 @@ The reader is a child of 6 or 7, and most of them don't read yet. Some know ever
 
 # PEOPLE
 
-People are children of 6 or 7, with an adult only when the request needs one (a teacher, a grandparent). They look like children of that age, never like toddlers or older children, in everyday clothes. Say in the scene that they're children and about how old, since the illustrator draws adults otherwise. The picture is for somebody who can't read: one plain thing, large, seen whole, on an empty background, with no words, letters or numbers in it.
+People are children of 6 or 7, with an adult only when the request needs one (a teacher, a grandparent). They look like children of that age, never like toddlers or older children, in everyday clothes. Say in the scene that they're children and about how old, since the illustrator draws adults otherwise. The picture is for somebody who can't read: one plain thing, large, seen whole, on an empty background, with no words, letters or numbers in it. Draw only what the request names: no second object to keep it company, no outline or glow around it, no arrows, no lines that divide it.

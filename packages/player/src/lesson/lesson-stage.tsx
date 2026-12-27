@@ -15,6 +15,7 @@ import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
+import { isHeardStep } from "./heard/heard-step";
 import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
@@ -27,6 +28,10 @@ import { LessonStepView } from "./steps/lesson-step-view";
 const PICTURES_AHEAD = 2;
 
 function screenLayout(step?: PlayableLibraryStep) {
+  if (isHeardStep(step)) {
+    return "flex-1";
+  }
+
   return step && hasWordBank(step) ? FILL_FOR_WORD_BANK_CLASS : undefined;
 }
 
@@ -62,9 +67,14 @@ function showsSortedBoard(step: PlayableLibraryStep) {
   );
 }
 
+/** A lesson that's heard is short and has nothing but its pictures, so all of them are here if the signal goes. */
 function getUpcomingSteps(state: LessonPlayerState) {
+  const ahead = isHeardStep(state.steps[state.queue[state.position] ?? ""])
+    ? state.queue.length
+    : PICTURES_AHEAD;
+
   return state.queue
-    .slice(state.position + 1, state.position + 1 + PICTURES_AHEAD)
+    .slice(state.position + 1, state.position + 1 + ahead)
     .flatMap((id) => state.steps[id] ?? []);
 }
 
@@ -118,7 +128,7 @@ export function LessonStage({
 
   return (
     <div className={cn("flex w-full flex-col", screenLayout(presented))} data-slot="lesson-stage">
-      <OrientationStrip step={presented} />
+      {!isHeardStep(presented) && <OrientationStrip step={presented} />}
       {isShown && <LessonNotice />}
 
       <ScreenArrivalContext value={arrival}>
@@ -143,7 +153,7 @@ export function LessonStage({
 
       {isShown && (
         <>
-          {!isChecked && !isLanguageStep(presented) && (
+          {!isChecked && !isLanguageStep(presented) && !isHeardStep(presented) && (
             <LessonCitation citation={presented.citation} />
           )}
           <UpcomingPictures steps={getUpcomingSteps(state)} />

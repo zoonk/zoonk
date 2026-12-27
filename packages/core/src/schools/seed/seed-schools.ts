@@ -10,6 +10,7 @@ import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
+import { seedHeardLessons } from "./seed-heard-lessons";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
 import { seedWritingTasks } from "./seed-writing-tasks";
@@ -76,6 +77,19 @@ const RIVERBEND: SeededSchool = {
       ],
       subjects: ["math"],
     },
+    {
+      grade: "1",
+      name: "1A",
+      room: ["projector", "tablets"],
+      students: [
+        ["Arlo", "Finch"],
+        ["Bea", "Santos"],
+        ["Kofi", "Mensah"],
+        ["Lila", "Novak"],
+        ["Tess", "Hale"],
+      ],
+      subjects: ["math"],
+    },
   ],
   color: "#1d4ed8",
   confirmed: true,
@@ -131,6 +145,7 @@ const RIVERBEND: SeededSchool = {
       role: "teacher",
     },
     { email: at("sam"), name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
+    { email: at("june"), name: ["June", "Abbott"], place: { inClass: "1A" }, role: "teacher" },
   ],
   timeZone: "America/Los_Angeles",
   tools: ["handwriting", "readAloud", "writing"],
@@ -346,6 +361,17 @@ const RIO_MANSO: SeededSchool = {
       ],
       subjects: ["math", "portuguese"],
     },
+    {
+      grade: "1",
+      name: "1º A",
+      students: [
+        ["Caio", "Nunes"],
+        ["Ícaro", "Bento"],
+        ["Luna", "Prado"],
+        ["Maitê", "Rocha"],
+      ],
+      subjects: ["portuguese"],
+    },
   ],
   confirmed: false,
   families: [
@@ -360,7 +386,11 @@ const RIO_MANSO: SeededSchool = {
   name: "Escola Rio Manso",
   parentKey: TOWN.key,
   place: "BR",
-  staff: [{ email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" }],
+  staff: [
+    { email: at("zilda"), name: ["Zilda", "Coutinho"], role: "principal" },
+    { name: ["Rosana", "Lins"], role: "counselor" },
+    { email: at("elza"), name: ["Elza", "Prates"], place: { inClass: "1º A" }, role: "teacher" },
+  ],
   timeZone: "America/Sao_Paulo",
   year: SPRING_YEAR,
 };
@@ -378,6 +408,16 @@ const ACACIAS: SeededSchool = {
       ],
       subjects: ["math"],
     },
+    {
+      grade: "1",
+      name: "1.º A",
+      students: [
+        ["Abril", ""],
+        ["Bruno", ""],
+        ["Renata", ""],
+      ],
+      subjects: ["science"],
+    },
   ],
   confirmed: true,
   contract: runningYear({
@@ -392,10 +432,17 @@ const ACACIAS: SeededSchool = {
   place: "MX",
   staff: [
     { email: at("lucia"), name: ["Lucía", "Ferrer"], role: "principal" },
+    { name: ["Inés", "Duarte"], role: "counselor" },
     {
       email: at("ramiro"),
       name: ["Ramiro", "Solís"],
       place: { inClass: "6.º A" },
+      role: "teacher",
+    },
+    {
+      email: at("ramiro"),
+      name: ["Ramiro", "Solís"],
+      place: { inClass: "1.º A" },
       role: "teacher",
     },
   ],
@@ -599,6 +646,35 @@ export async function seedSchools(): Promise<void> {
   await seedClassTest({ ...math, ...practice });
   const { courseId: brazilCourseId } = await seedUnits({ courseId, lessonId });
   await followCourse({ className: "6º A", courseId: brazilCourseId, grade: "6", key: JARDIM.key });
+
+  await seedHeardLessons([
+    {
+      className: "1A",
+      course: "Math, grade 1",
+      file: "en",
+      school: RIVERBEND,
+      subject: "math",
+      teacher: ["June", "Abbott"],
+    },
+    {
+      className: "1º A",
+      course: "Língua Portuguesa, 1º ano",
+      curriculum: "bncc-2018",
+      file: "pt",
+      school: RIO_MANSO,
+      subject: "portuguese",
+      teacher: ["Elza", "Prates"],
+    },
+    {
+      className: "1.º A",
+      course: "Ciencias, 1.º grado",
+      file: "es",
+      school: ACACIAS,
+      subject: "science",
+      teacher: ["Ramiro", "Solís"],
+    },
+  ]);
+
   await seedClassYear(YEAR_AT_JARDIM);
   await seedExam({ className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] });
 

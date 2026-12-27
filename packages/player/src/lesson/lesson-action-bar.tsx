@@ -38,6 +38,8 @@ import {
   getVerdictTone,
   useShownVerdict,
 } from "./feedback/lesson-verdict";
+import { HeardActionBar } from "./heard/heard-action-bar";
+import { isHeardStep } from "./heard/heard-step";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
@@ -293,6 +295,10 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
         <LessonActions />
       </PracticeActionBar>
     );
+  }
+
+  if (isHeardStep(step)) {
+    return <HeardActionBar onPress={press} primary={primary} step={step} />;
   }
 
   const openExplain = (open: boolean) => {

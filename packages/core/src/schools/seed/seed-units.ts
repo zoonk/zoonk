@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type ContentStage } from "@zoonk/db/enums";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
@@ -56,7 +57,7 @@ const unitSchema = z.object({
   }),
 });
 
-type Unit = z.output<typeof unitSchema>;
+export type SeedUnit = z.output<typeof unitSchema>;
 
 type SeededUnit = {
   /** The course its lessons go in. */
@@ -71,14 +72,16 @@ const toId = (...parts: string[]) => seededId("school-unit", ...parts);
 
 const toSlug = (words: string) => normalizeString(words).replaceAll(/[^a-z0-9]+/gu, "-");
 
-async function writeLessons({
+export async function writeSeedLessons({
   course,
   file,
+  stage = "youngTeens",
   unit,
 }: {
   course: SeededUnit["course"];
   file: string;
-  unit: Unit;
+  stage?: ContentStage;
+  unit: SeedUnit;
 }) {
   const { language, title } = course;
   const { model, promptVersion, runId } = unit.unit;
@@ -102,7 +105,7 @@ async function writeLessons({
       normalizedTitle: normalizeString(title),
       organizationId,
       slug: toSlug(title),
-      stage: "youngTeens",
+      stage,
       title,
     })
     .onConflictDoNothing();
@@ -170,7 +173,7 @@ async function writeLessons({
         normalizedTitle: normalizeString(lesson.title),
         slug: toSlug(lesson.title),
         specStatus: "completed" as const,
-        stage: "youngTeens" as const,
+        stage,
         title: lesson.title,
       })),
     )
@@ -210,15 +213,21 @@ async function writeLessons({
     )
     .onConflictDoNothing();
 
-  return { courseId, lessonId, skillId };
+  return {
+    courseId,
+    lessonId,
+    skillId,
+    stepId: (lesson: number, position: number) =>
+      toId("step", file, String(lesson), String(position)),
+  };
 }
 
-async function readUnit(file: string): Promise<Unit> {
+async function readUnit(file: string): Promise<SeedUnit> {
   return unitSchema.parse(JSON.parse(await readFile(resolve(FOLDER, `${file}.json`), "utf8")));
 }
 
 /** Says which curriculum's grade and subject a course is, as one the writer makes has from the start. */
-async function placeCourse({
+export async function placeCourse({
   courseId,
   curriculum,
   ...place
@@ -248,7 +257,7 @@ async function seedUnit({
   subjectKey,
 }: SeededUnit): Promise<string> {
   const unit = await readUnit(file);
-  const { courseId, lessonId, skillId } = await writeLessons({ course, file, unit });
+  const { courseId, lessonId, skillId } = await writeSeedLessons({ course, file, unit });
   const place = { curriculum, gradeKey, subjectKey };
   await placeCourse({ ...place, courseId });
 

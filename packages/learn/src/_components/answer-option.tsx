@@ -206,6 +206,7 @@ function answerToneClass({
 }
 
 export function AnswerOption({
+  bare = false,
   children,
   className,
   guessed = false,
@@ -218,6 +219,8 @@ export function AnswerOption({
   type = "button",
   ...props
 }: React.ComponentProps<"button"> & {
+  /** Nothing lies over its picture, whose every part counts: the host draws the pick and the verdict around it. */
+  bare?: boolean;
   guessed?: boolean;
   layout?: "row" | "stacked";
   marker: React.ReactNode;
@@ -228,7 +231,9 @@ export function AnswerOption({
   // A submit option sends its form on the tap, so it's a plain button: nothing stays picked.
   const picks = type !== "submit";
 
-  const mark = getPickMark({ hasAction: Boolean(props.onClick), picks, role: props.role });
+  const mark = bare
+    ? null
+    : getPickMark({ hasAction: Boolean(props.onClick), picks, role: props.role });
 
   return (
     <button
@@ -255,14 +260,16 @@ export function AnswerOption({
       type={picks ? "button" : "submit"}
       {...props}
     >
-      <OptionMarker
-        isLocked={Boolean(props.disabled)}
-        layout={layout}
-        marker={marker}
-        picked={picked && !result}
-        result={result}
-        showsPick={!mark}
-      />
+      {!bare && (
+        <OptionMarker
+          isLocked={Boolean(props.disabled)}
+          layout={layout}
+          marker={marker}
+          picked={picked && !result}
+          result={result}
+          showsPick={!mark}
+        />
+      )}
 
       <TagBesideOrUnder layout={layout} tag={tag}>
         <SpokenMath>{children}</SpokenMath>

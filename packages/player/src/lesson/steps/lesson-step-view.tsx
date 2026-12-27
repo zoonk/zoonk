@@ -1,6 +1,8 @@
 "use client";
 
 import { isLanguageStep } from "../_utils/lesson-steps";
+import { isHeardStep } from "../heard/heard-step";
+import { HeardStepView } from "../heard/heard-step-view";
 import { ActivityStepView } from "./activity-step-view";
 import { CheckStepView } from "./check-step";
 import { ExerciseStepView } from "./exercise-step";
@@ -17,6 +19,10 @@ export function LessonStepView(props: LessonStepViewProps) {
 
   if (isLanguageStep(step)) {
     return <ExerciseStepView {...props} step={step} />;
+  }
+
+  if (isHeardStep(step)) {
+    return <HeardStepView {...props} step={step} />;
   }
 
   switch (step.kind) {

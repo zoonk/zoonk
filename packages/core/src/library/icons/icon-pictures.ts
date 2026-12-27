@@ -1,5 +1,6 @@
 import "server-only";
 import { type IconNeed, toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { type CountedThings } from "@zoonk/ai/tasks/images/counted-things";
 import { type GenerationStatus, db } from "@zoonk/db";
 import sharp from "sharp";
 import { readStoredFile } from "../../files/read-stored-file";
@@ -9,6 +10,11 @@ export function toLookNeeds(looks: readonly string[]): IconNeed[] {
   return [...new Set(looks)].flatMap(
     (look) => toIconNeed({ name: look, searchWords: look.split(" ") }) ?? [],
   );
+}
+
+/** Things to count, by the name the library keeps their icon under. */
+export function toCounted({ groups, look }: CountedThings): CountedThings {
+  return { groups, look: toLookNeeds([look])[0]?.name ?? look };
 }
 
 export async function readIconStatuses(names: readonly string[]): Promise<GenerationStatus[]> {

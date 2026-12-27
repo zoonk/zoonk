@@ -1,3 +1,4 @@
+import { type CountedThings } from "@zoonk/ai/tasks/images/counted-things";
 import { type StepKind } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { labeledPictureRequest } from "../../activities/templates/labeled-diagram";
@@ -15,6 +16,7 @@ const SCREEN_TEXT_FIELDS = [
 
 export type StepImageRequest = {
   alt: string;
+  counted?: CountedThings;
   parts: readonly string[] | null;
   prompt: string;
   screenText: string;
@@ -28,7 +30,14 @@ type StepWithContent = { content: unknown; kind: StepKind };
  */
 export function getPictureKey(step: StepWithContent): string | null {
   const request = getStepImageRequest(step);
-  return request ? JSON.stringify([request.prompt, request.alt, request.parts]) : null;
+  return request
+    ? JSON.stringify([
+        request.prompt,
+        request.alt,
+        request.parts,
+        ...(request.counted ? [request.counted] : []),
+      ])
+    : null;
 }
 
 /**
@@ -50,6 +59,11 @@ function getScreenText(content: Record<string, unknown>): string {
   return SCREEN_TEXT_FIELDS.map((field) => content[field])
     .filter((value): value is string => typeof value === "string")
     .join("\n");
+}
+
+/** What a screen that's heard says isn't beside its picture, and would only have more drawn in it. */
+function isHeard(content: Record<string, unknown>): boolean {
+  return content.heard !== undefined;
 }
 
 export function getStepImageRequest({
@@ -80,9 +94,10 @@ export function getStepImageRequest({
 
   return {
     alt: image.alt,
+    ...(image.counted && { counted: image.counted }),
     parts: "parts" in image ? (image.parts ?? null) : null,
     prompt: image.prompt,
-    screenText: getScreenText(parsed.data),
+    screenText: isHeard(parsed.data) ? "" : getScreenText(parsed.data),
   };
 }
 
@@ -167,6 +182,7 @@ function labeledDiagramFields({ content, kind }: { content: unknown; kind: StepK
 
 export type OptionPictureRequest = {
   alt: string;
+  counted?: CountedThings;
   optionId: string;
   prompt: string;
   screenText: string;
@@ -206,13 +222,16 @@ export function getOptionPictureRequests({
     return [];
   }
 
-  const screenText = [parsed.data.context, parsed.data.question].filter(Boolean).join("\n");
+  const screenText = isHeard(parsed.data)
+    ? ""
+    : [parsed.data.context, parsed.data.question].filter(Boolean).join("\n");
 
   return parsed.data.options.flatMap((option) =>
     option.picture
       ? [
           {
             alt: option.picture.alt,
+            ...(option.picture.counted && { counted: option.picture.counted }),
             optionId: option.id,
             prompt: option.picture.prompt,
             screenText,
