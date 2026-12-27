@@ -1,5 +1,14 @@
-/** Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines' runtime. */
-export const BUILD_ENV = { PNPM_CONFIG_RUNTIME: "false", ZOONK_TRIM_BUILD_CACHE: "1" };
+/**
+ * Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines' runtime.
+ * The API's workflows carry the browser that lays out lesson drawings, 73 MB packed, which takes
+ * their function past the 250 MB a function gets without asking.
+ */
+export const BUILD_ENV = {
+  PNPM_CONFIG_RUNTIME: "false",
+  VERCEL_ANALYZE_BUILD_OUTPUT: "1",
+  VERCEL_SUPPORT_LARGE_FUNCTIONS: "1",
+  ZOONK_TRIM_BUILD_CACHE: "1",
+};
 
 export const PROJECTS = [
   {
