@@ -183,6 +183,14 @@ describe("how a child learns to write", () => {
     expect([...blobs.keys()]).toStrictEqual([first]);
     expect(first).toContain((await photoOf())?.name ?? "nothing");
 
+    // The first of two taken in a row arrives last, and is nobody's by then.
+    const store = vi.mocked(put).getMockImplementation();
+
+    vi.mocked(put).mockImplementationOnce(async (...sent) => {
+      await takePhoto();
+      return store?.(...sent) ?? Promise.reject(new Error("No store"));
+    });
+
     await takePhoto();
     const [second, ...others] = blobs.keys();
     expect(others).toStrictEqual([]);

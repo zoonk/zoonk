@@ -66,7 +66,7 @@ async function storeClaimed(
     return answer;
   }
 
-  const { claimed, files, replaced = [], workId } = answer.data;
+  const { claimed, files, replaced, workId } = answer.data;
 
   if (claimed) {
     try {
@@ -76,7 +76,7 @@ async function storeClaimed(
       throw error;
     }
 
-    if (replaced.length > 0) {
+    if (replaced) {
       await settleReplaced({ ...claimed, replaced, workId });
     }
   }
