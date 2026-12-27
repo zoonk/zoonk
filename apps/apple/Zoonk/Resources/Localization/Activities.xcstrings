@@ -24,16 +24,6 @@
       }
     },
     "%@ CE" : {},
-    "%@ didn’t lead straight to %@ here. Try another link." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ didn’t lead straight to %2$@ here. Try another link."
-          }
-        }
-      }
-    },
     "%@ from %@ (%@) to %@ (%@)" : {
       "comment" : "The time between two dates of a timeline",
       "localizations" : {
@@ -77,45 +67,6 @@
         }
       }
     },
-    "%@ led to %@" : {
-      "comment" : "VoiceOver: one cause-effect link",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ led to %2$@"
-          }
-        }
-      }
-    },
-    "%@ left to allocate." : {
-      "comment" : "The remaining amount in the plan."
-    },
-    "%@ of %@ allocated" : {
-      "comment" : "Allocated and available amounts on the bar",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ of %2$@ allocated"
-          }
-        }
-      }
-    },
-    "%@ on spot %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ on spot %2$@."
-          }
-        }
-      }
-    },
-    "%@ picked. Now pick what it led to." : {},
-    "%@ taken off." : {},
-    "%@ times less" : {},
-    "%@ times more" : {},
     "%@ with %lld places to explore: %@." : {
       "comment" : "VoiceOver: a map activity's map, its number of places, then each place",
       "localizations" : {
@@ -149,78 +100,6 @@
         }
       }
     },
-    "%@: %@ (%@) down the side, %@ (%@) across the top, each square their product." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$@ (%3$@) down the side, %4$@ (%5$@) across the top, each square their product."
-          }
-        }
-      }
-    },
-    "%@: %@ (%@) down the side, %@ (%@) across the top, each square their sum." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$@ (%3$@) down the side, %4$@ (%5$@) across the top, each square their sum."
-          }
-        }
-      }
-    },
-    "%@: %lld of %lld · %@: %lld of %lld" : {
-      "comment" : "The tally of each trait under a Punnett square",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$lld of %3$lld · %4$@: %5$lld of %6$lld"
-          }
-        }
-      }
-    },
-    "%@. %@" : {
-      "comment" : "[text-pair] VoiceOver: the learner's guess, then the scale's unit",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@. %2$@"
-          }
-        }
-      }
-    },
-    "%@. Your guess: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@. Your guess: %2$@"
-          }
-        }
-      }
-    },
-    "%lld of %lld clues found" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld clues found"
-          }
-        }
-      }
-    },
-    "%lld of %lld events placed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld events placed"
-          }
-        }
-      }
-    },
     "%lld of %lld in the right group" : {
       "localizations" : {
         "en" : {
@@ -238,72 +117,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld sorted"
-          }
-        }
-      }
-    },
-    "%lld of %lld squares filled" : {
-      "comment" : "How many squares of a grid the learner filled",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %#@squares@ filled"
-          },
-          "substitutions" : {
-            "squares" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg square"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg squares"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld of %lld squares right" : {
-      "comment" : "After the check: how many squares of a grid the learner filled right",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %#@squares@ right"
-          },
-          "substitutions" : {
-            "squares" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg square"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg squares"
-                    }
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -344,27 +157,6 @@
     },
     "+%lld" : {
       "comment" : "On a group: how many more cards are in it besides the one shown"
-    },
-    "A Punnett square for %@: %@ (%@) down the side, %@ (%@) across the top." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A Punnett square for %1$@: %2$@ (%3$@) down the side, %4$@ (%5$@) across the top."
-          }
-        }
-      }
-    },
-    "A timeline from %@ to %@. %@." : {
-      "comment" : "VoiceOver: a timeline's range, then each date on it",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A timeline from %1$@ to %2$@. %3$@."
-          }
-        }
-      }
     },
     "about %lld years" : {
       "comment" : "A rounded number of years between two dates",
@@ -414,17 +206,12 @@
     "Bottom right" : {
       "comment" : "Where a region is on an unlabeled map."
     },
-    "Cause" : {
-      "comment" : "Marks the event picked as a cause"
-    },
     "Center" : {
       "comment" : "Where a region is on an unlabeled map."
     },
     "Choose a step, then its new place." : {
       "comment" : "Under the steps of a process to put in order"
     },
-    "Claim" : {},
-    "Correct answer: %@" : {},
     "Corrected: %@" : {
       "comment" : "VoiceOver in Explain: what the wrong step of a worked answer should say"
     },
@@ -434,40 +221,17 @@
     "Europe" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Evidence" : {},
     "France" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
     "German Empire" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "How they connect" : {
-      "comment" : "Names the list of an explained cause-and-effect chain's links, which the lesson drew."
-    },
     "Increase %@" : {
       "comment" : "Increase a plan row by one step"
     },
     "Italy" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
-    },
-    "Led to %@" : {
-      "comment" : "VoiceOver action that links this cause to an effect"
-    },
-    "Left to allocate" : {
-      "comment" : "Unassigned part of the total"
-    },
-    "Linked: %@ led to %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Linked: %1$@ led to %2$@."
-          }
-        }
-      }
-    },
-    "Links it as what the picked cause led to." : {
-      "comment" : "VoiceOver hint on an event while a cause is picked"
     },
     "Map of Africa" : {},
     "Map of Asia" : {},
@@ -480,9 +244,6 @@
       "comment" : "A map's name: the Roman Empire in the year 117 AD."
     },
     "Map of the United States by state" : {},
-    "Mark: %@" : {
-      "comment" : "VoiceOver action that marks a passage of a source"
-    },
     "Matched %@ with %@. Pairs matched: %lld of %lld." : {
       "localizations" : {
         "en" : {
@@ -499,34 +260,22 @@
     "Middle right" : {
       "comment" : "Where a region is on an unlabeled map."
     },
-    "Missed" : {
-      "comment" : "[unmarked-passage] Legend: a passage the learner should have marked"
-    },
-    "Missed link" : {},
     "Move down" : {
       "comment" : "VoiceOver action on a step to order"
     },
-    "Move the slider to guess" : {},
     "Move to" : {
       "comment" : "Title of the menu that moves a sorted card to another group."
     },
     "Move up" : {
       "comment" : "VoiceOver action on a step to order"
     },
-    "Next: explain how the quote proves the claim" : {},
     "No cards here" : {
       "comment" : "A group that holds no cards once every card is sorted."
     },
-    "No change" : {},
-    "No guess yet" : {},
     "North America" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Not a link in this story" : {
-      "comment" : "Marks a cause-and-effect link the learner made that isn't part of the story."
-    },
     "Not quite: %@" : {},
-    "Nothing marked yet." : {},
     "Oceania" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
@@ -536,53 +285,9 @@
     "Parthian Empire" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Pick a name" : {},
-    "Pick or drag how the quote proves the claim" : {},
-    "Pick or drag the quote that best supports the claim" : {},
-    "Place %@ on the timeline" : {},
-    "Problem" : {
-      "comment" : "[exercise-heading] Above the problem of a worked answer"
-    },
-    "Put %@ on spot %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Put %1$@ on spot %2$@"
-          }
-        }
-      }
-    },
-    "Put on spot %@" : {
-      "comment" : "VoiceOver action that puts a name on a numbered spot"
-    },
-    "Quotes" : {},
-    "Real value: %@" : {},
-    "Reasoning" : {},
-    "Remove the link from %@ to %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Remove the link from %1$@ to %2$@"
-          }
-        }
-      }
-    },
-    "Removed: %@ led to %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Removed: %1$@ led to %2$@."
-          }
-        }
-      }
-    },
     "Right" : {
       "comment" : "[tile-placement] VoiceOver: a tile the learner placed right"
     },
-    "Right: %@" : {},
     "Roman Empire" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
@@ -592,93 +297,12 @@
     "Serbia" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
-    "Show after: %@" : {},
-    "Show the real dates" : {},
     "Simplified street plan, after John Snow’s 1854 map." : {},
-    "Someone asked an AI assistant" : {},
     "South America" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
     },
     "Spain" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
-    },
-    "Spot %@: %@" : {
-      "comment" : "VoiceOver: a numbered spot and its name",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Spot %1$@: %2$@"
-          }
-        }
-      }
-    },
-    "Spot %@: %@, right" : {
-      "comment" : "VoiceOver after the check: a spot the learner named right",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Spot %1$@: %2$@, right"
-          }
-        }
-      }
-    },
-    "Spot %@: empty" : {},
-    "Spot %@: your answer %@, correct answer %@" : {
-      "comment" : "VoiceOver after the check: a spot the learner named wrong",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Spot %1$@: your answer %2$@, correct answer %3$@"
-          }
-        }
-      }
-    },
-    "Square %lld, %@ and %@: %@" : {
-      "comment" : "VoiceOver: a filled square of a grid, its row and column values, then its value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Square %1$lld, %2$@ and %3$@: %4$@"
-          }
-        }
-      }
-    },
-    "Square %lld, %@ and %@: %@. Your answer: %@" : {
-      "comment" : "VoiceOver after the check: a square the learner filled wrong, its row and column values, the right value, then the learner's",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Square %1$lld, %2$@ and %3$@: %4$@. Your answer: %5$@"
-          }
-        }
-      }
-    },
-    "Square %lld, %@ and %@: empty" : {
-      "comment" : "VoiceOver: an empty square of a grid, with its row and column values",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Square %1$lld, %2$@ and %3$@: empty"
-          }
-        }
-      }
-    },
-    "Squares showing %@: %lld of %lld" : {
-      "comment" : "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". {what} is that result.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Squares showing %1$@: %2$lld of %3$lld"
-          }
-        }
-      }
     },
     "Step %lld, where you had it: %@" : {
       "comment" : "VoiceOver: a checked step of a process the learner put in its right place",
@@ -712,13 +336,6 @@
         }
       }
     },
-    "Strong" : {},
-    "Stronger evidence" : {},
-    "Stronger reasoning" : {},
-    "Take the quote out" : {},
-    "Take the reasoning out" : {},
-    "The AI’s answer. One step is wrong: spot the AI’s mistake." : {},
-    "The right order" : {},
     "The wrong step" : {
       "comment" : "VoiceOver after the check: the step of a worked answer that was wrong"
     },
@@ -736,9 +353,6 @@
     "Top right" : {
       "comment" : "Where a region is on an unlabeled map."
     },
-    "Total" : {
-      "comment" : "Amount available in a plan"
-    },
     "Triple Alliance" : {
       "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language."
     },
@@ -746,14 +360,8 @@
       "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language."
     },
     "Undo" : {},
-    "Unit: %@" : {
-      "comment" : "Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times."
-    },
     "United Kingdom" : {
       "comment" : "A place labeled on a map: use its usual name in your language."
-    },
-    "Unmark: %@" : {
-      "comment" : "VoiceOver action that unmarks a passage of a source"
     },
     "Unmatched %@ and %@." : {
       "localizations" : {
@@ -765,23 +373,6 @@
         }
       }
     },
-    "Use as evidence: %@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Use as evidence: %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "Use as reasoning: %@" : {},
-    "Weak" : {},
-    "What goes in the highlighted square?" : {
-      "comment" : "Above the values to put in a grid's highlighted square"
-    },
-    "What to mark" : {},
-    "What to mark: %@." : {},
     "Which group does it belong in?" : {
       "comment" : "Under the card being sorted, above the groups to choose from."
     },
@@ -790,43 +381,8 @@
     "Wrong" : {
       "comment" : "[tile-placement] VoiceOver: a tile the learner placed wrong"
     },
-    "Wrong mark" : {
-      "comment" : "Legend entry: a passage the learner marked by mistake."
-    },
-    "You had it at %lld" : {},
-    "You marked: %@." : {},
-    "You’re %@ over the total." : {
-      "comment" : "The allocation exceeds the available amount."
-    },
-    "You’ve allocated the full amount." : {
-      "comment" : "The plan balances."
-    },
-    "Your answer: %@" : {},
-    "Your first pick: %@" : {
-      "comment" : "Under a solved step: the move the learner first picked on it, which was wrong"
-    },
-    "Your guess" : {
-      "comment" : "[slider-label] VoiceOver: the slider the learner guesses with"
-    },
-    "Your guess is about %@ times too big." : {},
-    "Your guess is about %@ times too small." : {},
-    "Your guess is close to the real value." : {},
-    "Your guess is off by %@." : {},
-    "Your guess: %@" : {},
-    "Your links" : {},
     "Your pick" : {
       "comment" : "VoiceOver after the check: the step the learner picked"
-    },
-    "Before" : {
-      "comment" : "The original wording before a rewrite",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Before"
-          }
-        }
-      }
     },
     "Example" : {
       "comment" : "Sample answer for a writing task",
@@ -850,110 +406,40 @@
         }
       }
     },
-    "Result" : {
-      "comment" : "Heading for a written practice result without an observation",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Result"
-          }
-        }
-      }
-    },
-    "Your answer" : {
-      "comment" : "The learner’s submitted work",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Your answer"
-          }
-        }
-      }
-    },
-    "Advance one day" : {
-      "comment" : "Move the work on the board forward by one day",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Advance one day"
-          }
-        }
-      }
-    },
-    "Finished in %lld days" : {
-      "comment" : "Heading above the orders finished after this many days",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "Finished in %lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "Finished in %lld days"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Day %lld of %lld" : {
-      "comment" : "Current day on the practice board",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Day %1$lld of %2$lld"
-          }
-        }
-      }
-    },
-    "No limit" : {
-      "comment" : "All cards can be in progress",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "No limit"
-          }
-        }
-      }
-    },
-    "Limit of %lld" : {
-      "comment" : "Maximum jobs in progress during this run",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Limit of %lld"
-          }
-        }
-      }
-    },
-    "Limit in “%@”" : {
-      "comment" : "Upper limit for work in the named column",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Limit in “%@”"
-          }
-        }
-      }
-    },
     "“%@”" : {
       "comment" : "A quoted card in the explanation of a missed placement"
     },
-    "Map of Brazil by region" : {}
+    "Map of Brazil by region" : {},
+    "A timeline from %@ to %@." : {
+      "comment" : "VoiceOver: the first and last year of a timeline",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A timeline from %1$@ to %2$@."
+          }
+        }
+      }
+    },
+    "It happened earlier" : {
+      "comment" : "The learner placed an event too late on a timeline."
+    },
+    "It happened later" : {
+      "comment" : "The learner placed an event too early on a timeline."
+    },
+    "One thing to change" : {
+      "comment" : "Over the one thing to improve in a text the learner wrote or said."
+    },
+    "Put it here" : {
+      "comment" : "Drops an event where the learner moved it on a timeline."
+    },
+    "Something comes first" : {
+      "comment" : "Said when the learner picked a step of a process too early: other steps come before it."
+    },
+    "The AI assistant’s answer" : {},
+    "This works" : {
+      "comment" : "Over what works well in a text the learner wrote or said."
+    }
   },
   "version" : "1.0"
 }

@@ -11,7 +11,7 @@ import {
 } from "../steps/contract/content-schemas";
 
 const EXPRESSION_TARGET = 300;
-const CODE_TARGET = 2000;
+export const CODE_TARGET = 2000;
 const UNIT_TARGET = 16;
 const SLUG_TARGET = 60;
 

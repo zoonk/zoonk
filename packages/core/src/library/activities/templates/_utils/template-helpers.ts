@@ -67,26 +67,6 @@ export function duplicateIssues(
   );
 }
 
-export function guessScaleIssues(params: {
-  max: number;
-  min: number;
-  scale: "linear" | "log";
-  trueValue: number | null;
-  trueValuePath: string;
-}): ActivityIssue[] {
-  const { max, min, trueValue } = params;
-
-  return [
-    max <= min && issue("missingInteraction", "fields", "The scale has no range"),
-    params.scale === "log" &&
-      min <= 0 &&
-      issue("inconsistentFields", "fields.min", "A log scale must start above zero"),
-    trueValue !== null &&
-      (trueValue < min || trueValue > max) &&
-      issue("inconsistentFields", params.trueValuePath, "The true value is outside the scale"),
-  ].filter((item) => item !== false);
-}
-
 export function onGrid(range: { min: number; max: number; step: number }, value: number) {
   const ticks = (value - range.min) / range.step;
 

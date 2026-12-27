@@ -56,6 +56,7 @@ export const boundaries = {
   },
   "@zoonk/ai/tasks/curriculum/skill-lesson-order": { orderSkillLessons: vi.fn() },
   "@zoonk/ai/tasks/curriculum/teaching-chapters": { findTeachingChapters: vi.fn() },
+  "@zoonk/ai/tasks/drawn-lesson/lesson-brief": { briefLesson: vi.fn() },
   "@zoonk/ai/tasks/explain/question-generality": { classifyQuestionGenerality: vi.fn() },
   "@zoonk/ai/tasks/explain/quick-explanation": { generateQuickExplanation: vi.fn() },
   "@zoonk/ai/tasks/goals/find-exam-date": { findExamDate: vi.fn() },
@@ -161,6 +162,12 @@ export const boundaries = {
     })),
   },
   "@zoonk/ai/tasks/research/upload-visibility": { classifyUploadVisibility: vi.fn() },
+  "@zoonk/ai/tasks/tool-lesson/read-tool-lesson": { readToolLesson: vi.fn() },
+  // A repair changes nothing, unless a test says otherwise.
+  "@zoonk/ai/tasks/tool-lesson/write-tool-lesson": {
+    repairToolLesson: vi.fn(async () => ({ changes: [] })),
+    writeToolLesson: vi.fn(),
+  },
   "@zoonk/ai/tasks/tutor/goal-tutor": { streamGoalTutorAnswer: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },
   "@zoonk/core/analytics/server": { trackServerEvent: vi.fn(), trackSystemEvent: vi.fn() },

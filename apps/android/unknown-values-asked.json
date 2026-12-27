@@ -2,7 +2,6 @@
   "Decides a grade, a score or a level, which the app never guesses.": [
     "ActivityExpected",
     "ActivityExpectedAnswer",
-    "ActivityExpectedCurveShift.direction",
     "ActivityExpectedFormula.tolerance.kind",
     "ActivityReadings",
     "ActivityReadingsShortWriting.feedback.kind",
@@ -45,7 +44,6 @@
     "LanguageToeflSpeakingMockFeedback.focus",
     "LessonRunAnswerResult.practiceStatus",
     "LessonStepAnswerActivityAnswer",
-    "LessonStepAnswerActivityAnswerCurveShift.direction",
     "LessonStepAnswerOutput",
     "LessonStepCheckResult.practiceStatus",
     "MapSkill.state",

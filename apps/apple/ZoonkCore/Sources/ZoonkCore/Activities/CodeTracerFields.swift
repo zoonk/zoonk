@@ -86,10 +86,9 @@ public struct CodeTracerFields: Decodable, Sendable {
     }
   }
 
-  /// The pause the next step asks: the first still without a prediction, then the step's first.
-  public func upcomingPause(after step: Int, predictions: [String: String]) -> Int? {
-    let next = pauses.indices.filter { pauses[$0].step == step + 1 }
-    return next.first { predictions[String($0)] == nil } ?? next.first
+  /// The first pause at the next step still without a prediction.
+  public func blockingPause(after step: Int, predictions: [String: String]) -> Int? {
+    pauses.indices.first { pauses[$0].step == step + 1 && predictions[String($0)] == nil }
   }
 
   /// A traced value as JavaScript's `String(value)` writes it, which is what core compares.

@@ -85,6 +85,10 @@ final class LessonPlayerStore {
   /// What's ready to do while the lesson is written, or instead of it.
   private(set) var alternative: Components.Schemas.ReadyAlternative?
   private(set) var lesson: PlayableLesson?
+  /// What a drawn lesson's screens and map are drawn from.
+  private(set) var drawing: DrawingStage?
+  @ObservationIgnored private var drawnPlayers: [String: DrawnPlayer] = [:]
+  private var placings: [String: DrawnPlacing] = [:]
   private var deferredChange: String?
   private(set) var state: LessonPlayerState? {
     didSet {
@@ -278,8 +282,11 @@ final class LessonPlayerStore {
     }
   }
 
+  /// The figure the buddy drew for this screen. A drawn screen keeps its own, as on main.
   func appliedFigure(for stepId: String) -> Components.Schemas.AppliedFigure? {
-    guard case .ready(let current) = lessonResource.value else { return nil }
+    guard case .ready(let current) = lessonResource.value,
+      state?.steps[stepId]?.drawnExplanation == nil
+    else { return nil }
     // One this version can't draw leaves the screen as the lesson has it.
     return current.appliedFigures.first {
       $0.stepId == stepId && $0.changeId != deferredChange
@@ -333,27 +340,15 @@ final class LessonPlayerStore {
     askingOffer.flatMap { $0.stepId == stepId ? $0 : nil }
   }
 
-  func ask(suggestionId: String? = nil, sendsAtOnce: Bool = false) {
+  func ask(suggestionId: String? = nil) {
     if state?.struggleOffer != nil {
       struggleSeen = state?.currentStep?.id
     }
 
     askingOffer = lesson?.tutorSuggestions.first { $0.id.rawValue == suggestionId }.map {
-      LessonTutorOffer(suggestion: $0, stepId: state?.currentStep?.id, sendsAtOnce: sendsAtOnce)
+      LessonTutorOffer(suggestion: $0, stepId: state?.currentStep?.id)
     }
     isAsking = true
-  }
-
-  /// What the buddy offers beside the lesson. Beside a screen with "I didn't get this", that button
-  /// is the one way to ask for `simpler`.
-  var suggestionsBeside: [Components.Schemas.LessonTutorSuggestion] {
-    let suggestions = lesson?.tutorSuggestions ?? []
-
-    guard let lesson, let step = state?.currentStep, lesson.offersDidntGetIt(on: step) else {
-      return suggestions
-    }
-
-    return suggestions.filter { $0.id != .simpler }
   }
 
   /// An unwritten lesson waits for the learner's tap, since writing it runs AI.
@@ -458,10 +453,15 @@ final class LessonPlayerStore {
   private func showLesson(_ lesson: PlayableLesson) {
     if screen != .playing { openedAt = .now }
     self.lesson = lesson
+    if drawing?.book.id != lesson.drawing?.id {
+      drawing = lesson.drawing.map { DrawingStage(DrawingBook($0)) }
+    }
+    drawnPlayers = [:]
+    placings = [:]
     originalPractice = nil
     heldForRun = []
     var state = LessonPlayerState(
-      lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
+      lessonId: lesson.id, steps: playableSteps(of: lesson), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
     localPlace = nil
     // A start sends what this device kept and brings it back. Without one, the lesson shows it as is.
@@ -500,6 +500,7 @@ final class LessonPlayerStore {
     hasLeft = true
     scriptSwitch?.cancel()
     settingSaveFailed = false
+    for player in drawnPlayers.values { player.leave() }
     guard localPlace == nil || state?.runId != nil else { return }
     starting?.cancel()
     stopOpening?.cancel()
@@ -720,7 +721,12 @@ final class LessonPlayerStore {
       }
       start(&state)
       if originalPractice != nil { start(&originalPractice) }
+      // A drawing they haven't touched opens as it ended on another device.
+      drawnPlayers = drawnPlayers.filter { id, player in
+        player.hasTouched || player.isDone || state?.hasPlayed(id) != true
+      }
       if !acted {
+        placings = [:]
         works = works.filter { key, _ in drafts[key.stepId] == state?.drafts[key.stepId] }
       }
       for answer in heldForRun {
@@ -812,6 +818,67 @@ final class LessonPlayerStore {
 
   /// A screen this build can't play is passed with Continue and sent with the lesson's completion.
   var playable: (LessonStep) -> LessonStep = ActivityRendererRegistry.app.playable
+
+  private func playableSteps(of lesson: PlayableLesson) -> [LessonStep] {
+    lesson.steps.map { playable($0.drawable(on: drawing?.book, hasIcons: lesson.icons != nil)) }
+  }
+
+  /// The screen's own play on the drawing, kept while the lesson is open. One passed on an earlier
+  /// visit shows how it ended.
+  func drawnPlayer(for step: LessonStep) -> DrawnPlayer? {
+    if let kept = drawnPlayers[step.id] { return kept }
+    guard let drawing else { return nil }
+    let player = DrawnPlayer(step, isPast: state?.hasPlayed(step.id) == true, book: drawing.book)
+    player?.touched = { [weak self] in self?.act() }
+    player?.finished = { [weak self] in self?.played(step) }
+    drawnPlayers[step.id] = player
+    return player
+  }
+
+  /// The drawing or the tool on this screen did its thing, and opens as it ended from now on.
+  func played(_ step: LessonStep) {
+    guard state?.hasPlayed(step.id) == false else { return }
+    act()
+    workedHere.insert(step.id)
+    state?.play(step.id)
+    savePlace()
+  }
+
+  func placing(on step: LessonStep) -> DrawnPlacing? {
+    if let kept = placings[step.id] { return kept }
+    guard case .activity(let content) = step.content, let board = content.drawn,
+      let fields = try? content.fields(as: CategorizeFields.self)
+    else { return nil }
+    return DrawnPlacing(
+      board, fields: fields, isDone: state?.results[step.id] != nil,
+      saved: state?.drafts[step.id]?.work[DrawnPlacing.draftKey])
+  }
+
+  /// The last one in its place answers the board.
+  func place(on groupId: String, in step: LessonStep) {
+    guard state?.phase == .playing, var placing = placing(on: step),
+      let isRight = placing.tap(groupId)
+    else { return }
+    act()
+    workedHere.insert(step.id)
+    placings[step.id] = placing
+    state?.editPractice(work: placing.draft)
+    Sounds.shared.play(isRight ? .right : .select, silent: !soundsEnabled)
+
+    if let answer = placing.answer {
+      state?.select(.activity(answer), for: step.id)
+      savePlace()
+      Task { await check() }
+    } else {
+      savePlace()
+      announcePolitely(
+        placing.inHand.map {
+          isRight
+            ? "\(LessonRichText.spoken($0.ask)) \(LessonRichText.spoken($0.text))"
+            : String(localized: "Not quite: \(LessonRichText.spoken($0.why))", table: "Activities")
+        } ?? "")
+    }
+  }
 
   /// A listening sentence that is its own answer can't be read instead without giving the answer
   /// away, so while the learner can't listen it's left out too, as core leaves out one with no sound.
@@ -1237,7 +1304,7 @@ final class LessonPlayerStore {
   /// activity's held work goes too, so a checked one draws its answer in the new letters.
   private func showScript(of fresh: PlayableLesson) {
     lesson = fresh
-    state?.showWords(of: fresh.steps.map(playable))
+    state?.showWords(of: playableSteps(of: fresh))
     works.removeAll()
   }
 
@@ -1276,6 +1343,7 @@ final class LessonPlayerStore {
     writeExampleLinesOnce()
     sendUnsaved()
     leaveSpokenTake()
+    leaveDrawing()
     let quick = state?.quickCheck != nil
     if let step = state?.currentStep, step.kind == .workedExample {
       workedHere.insert(step.id)
@@ -1295,7 +1363,12 @@ final class LessonPlayerStore {
     act()
     explaining = nil
     leaveSpokenTake()
+    leaveDrawing()
     state?.goBack()
+  }
+
+  private func leaveDrawing() {
+    if let stepId = state?.currentStep?.id { drawnPlayers[stepId]?.leave() }
   }
 
   /// The verdict's bar goes with its screen, and the take's audio with it.
@@ -1375,6 +1448,15 @@ final class LessonPlayerStore {
 
     act()
     writeExampleLinesOnce()
+
+    if step.handsOn != nil, case .activity(let tried) = answer, tried.kind != "revealed",
+      let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity),
+      !grade.isCorrect, grade.unscored != true
+    {
+      self.state?.missTry(LessonStepResult(grade))
+      return
+    }
+
     let durationMs = Int(Date.now.timeIntervalSince(state.stepStartedAt) * 1000)
 
     if !reportedFirstAnswer, let goalID {
@@ -1746,7 +1828,7 @@ final class LessonPlayerStore {
       if case .done(.success(let run)) = restarted, run.runId == runId {
         startClock(run)
         let steps: [LessonStep] =
-          if case .ready(let lesson) = lessonResource.value { lesson.steps.map(playable) } else {
+          if case .ready(let lesson) = lessonResource.value { playableSteps(of: lesson) } else {
             []
           }
         state?.resync(

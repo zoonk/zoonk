@@ -10,6 +10,7 @@ import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sour
 import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
 import { readSourceLookup, recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { db } from "@zoonk/db";
+import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -84,7 +85,10 @@ function lawSource() {
 }
 
 async function plannedLesson(spec: object) {
-  const chapter = await libraryChapterFixture({ title: "How vaccines train the immune system" });
+  const [chapter, table] = await Promise.all([
+    libraryChapterFixture({ title: "How vaccines train the immune system" }),
+    dataTableFixture(),
+  ]);
 
   const lesson = await recordedLessonFixture({
     homeChapterId: chapter.id,
@@ -93,7 +97,12 @@ async function plannedLesson(spec: object) {
     specStatus: "completed",
   });
 
-  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
+  await Promise.all([
+    chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id }),
+    // An official table keeps its lesson planned screen by screen.
+    lessonDataTableFixture({ dataTableId: table.id, lessonId: lesson.id }),
+  ]);
+
   return lesson;
 }
 

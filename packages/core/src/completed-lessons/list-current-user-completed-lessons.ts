@@ -8,7 +8,7 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
+import { openableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { getLearnerSession } from "../users/get-session";
 import { loadSkillSubjects } from "../view-models/syllabus/_utils/load-syllabus";
 import { groupCompletedLessons } from "./_utils/completed-lesson-groups";
@@ -125,7 +125,7 @@ export async function listCurrentUserCompletedLessons(
       ? []
       : await db.query.lessons.findMany({
           columns: { id: true },
-          where: { ...startableLessonWhere(userId), id: { in: page.map((row) => row.lessonId) } },
+          where: { ...openableLessonWhere(userId), id: { in: page.map((row) => row.lessonId) } },
         });
 
   const available = new Set(startable.map((lesson) => lesson.id));

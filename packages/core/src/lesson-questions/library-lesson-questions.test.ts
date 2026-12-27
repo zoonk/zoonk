@@ -82,9 +82,9 @@ describe("questions about a Library lesson", () => {
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
   });
 
-  it("keeps the table key private until this learner checks, then explains the marked cells", async () => {
+  it("keeps a sort's key private until this learner checks, then explains the marked cards", async () => {
     const { lesson, steps, user } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.fillTable, kind: "activity" }],
+      steps: [{ content: activityContentFixtures.categorize, kind: "activity" }],
     });
 
     const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
@@ -92,20 +92,20 @@ describe("questions about a Library lesson", () => {
     const screen = { stepId, stepNumber: 1 };
 
     const answer = {
-      answer: { kind: "assignment", pairs: { r1c0: "p5", r1c1: "p2", r2c0: "p1", r2c1: "p0" } },
+      answer: { kind: "assignment", pairs: { i1: "physical", i2: "physical", i3: "chemical" } },
       kind: "activity",
     } as const;
 
     const context = { ...screen, answer, kind: "answer" } as const;
 
     const before = await askAnswered({
-      answer: "Read across the row.",
+      answer: "Think about what is left.",
       context: { ...screen, kind: "step" },
       lessonId: lesson.id,
     });
 
     await expect(storedSnapshot(before.id)).resolves.toMatchObject({
-      step: { content: { fields: { grid: expect.any(Array) } } },
+      step: { content: { fields: { groups: [{ rule: " " }, { rule: " " }] } } },
     });
 
     await expect(
@@ -129,20 +129,20 @@ describe("questions about a Library lesson", () => {
     ).resolves.toMatchObject({ status: "checked" });
 
     const checked = await askAnswered({
-      answer: "Check the second column.",
+      answer: "Look at the wood again.",
       context: { ...screen, kind: "step" },
       lessonId: lesson.id,
     });
 
     await expect(storedSnapshot(checked.id)).resolves.toMatchObject({
-      step: { content: { fields: activityContentFixtures.fillTable.fields } },
+      step: { content: { fields: activityContentFixtures.categorize.fields } },
     });
 
     const after = await askLesson({ context, lessonId: lesson.id });
 
     await expect(storedSnapshot(after.id)).resolves.toMatchObject({
-      answer: { feedback: expect.stringContaining("11 → R$ 23"), isCorrect: false },
-      step: { content: { fields: activityContentFixtures.fillTable.fields } },
+      answer: { feedback: expect.any(String), isCorrect: false },
+      step: { content: { fields: activityContentFixtures.categorize.fields } },
     });
 
     const other = await signInLearner();
@@ -155,7 +155,7 @@ describe("questions about a Library lesson", () => {
     });
 
     await expect(storedSnapshot(unchecked.id)).resolves.toMatchObject({
-      step: { content: { fields: { grid: expect.any(Array) } } },
+      step: { content: { fields: { groups: [{ rule: " " }, { rule: " " }] } } },
     });
   });
 
@@ -175,28 +175,6 @@ describe("questions about a Library lesson", () => {
       content: activityContentFixtures.categorize,
       key: { fields: activityContentFixtures.categorize.fields },
       submitted: { kind: "assignment", pairs: { i1: "physical", i2: "physical", i3: "chemical" } },
-    },
-    {
-      content: activityContentFixtures.scene,
-      key: {
-        fields: {
-          rounds: expect.arrayContaining([
-            expect.objectContaining({
-              variants: [expect.objectContaining({ rows: expect.any(Array) })],
-            }),
-          ]),
-        },
-      },
-      submitted: {
-        frames: ["0", "1"].map((positions, round) => ({
-          marked: [1],
-          none: false,
-          positions,
-          rejected: [],
-          round,
-        })),
-        kind: "scene",
-      },
     },
   ] as const)(
     "shows the tutor a checked $content.template with its private key",

@@ -1,6 +1,7 @@
 import { act } from "@testing-library/react";
 import { collectMathMarkup } from "@zoonk/learn/rich-text/math-markup";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { numericCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import {
@@ -736,14 +737,14 @@ describe("lesson by keyboard", () => {
     });
   });
 
-  it("returns from Screen options to the line handle until Check is ready, then to the action", async () => {
+  it("returns from Screen options to the tool until Check is ready, then to the action", async () => {
     await atViewport(SHORT_DESKTOP, async () => {
-      openLesson({ steps: [activityStep({ content: activityContentFixtures.lineCrossing })] });
+      openLesson({ steps: [activityStep({ content: activityContentFixtures.categorize })] });
 
-      const supply = page.getByRole("slider", { name: "Move the line Supply" });
+      const group = page.getByRole("button", { name: "New substance" });
       const content = page.getByRole("main", { name: "Lesson content" }).element();
 
-      await expect.element(supply).toBeVisible();
+      await expect.element(group).toBeVisible();
 
       content.scrollTop = content.scrollHeight;
       const position = content.scrollTop;
@@ -752,16 +753,20 @@ describe("lesson by keyboard", () => {
 
       await dismissOptions();
 
-      await expect.element(supply).toHaveFocus();
+      await expect.element(group).toHaveFocus();
       expect(content.scrollTop).toBe(position);
 
-      await press("ArrowLeft");
+      // Its three cards, all in the first group.
+      await group.click();
+      await group.click();
+      await group.click();
+
       await dismissOptions();
 
       await expect.element(page.getByRole("button", { name: /^Check/u })).toHaveFocus();
 
       await press("Enter");
-      await expectVerdict("Correct!");
+      await expectVerdict("Not quite");
 
       await dismissOptions();
 
@@ -792,7 +797,8 @@ describe("lesson by keyboard", () => {
 
   it("an activity keeps digits in its field, and Enter checks the number", async () => {
     await atViewport(DESKTOP, async () => {
-      openLesson({ steps: [activityStep({ content: activityContentFixtures.numberLine })] });
+      const content = { ...activityContentFixtures.chartReader, check: numericCheck(5) };
+      openLesson({ steps: [activityStep({ content })] });
 
       const value = valueInput();
 

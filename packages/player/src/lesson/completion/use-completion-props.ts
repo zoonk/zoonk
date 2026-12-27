@@ -1,14 +1,14 @@
 "use client";
 
+import { countLessonAnswers } from "../_utils/lesson-score";
 import {
   type LessonCompletionSlotProps,
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
-import { countLessonAnswers } from "../lesson-player-screen";
 
 export function useCompletionProps(): LessonCompletionSlotProps | null {
-  const { actions, screen, state } = useLessonPlayer();
+  const { actions, state } = useLessonPlayer();
   const { adapters } = useLessonPlayerConfig();
   const { completion } = state;
   const runId = state.run.status === "started" ? state.run.runId : null;
@@ -19,7 +19,7 @@ export function useCompletionProps(): LessonCompletionSlotProps | null {
 
   return {
     completion,
-    ...countLessonAnswers(screen.segments),
+    ...countLessonAnswers(state),
     onDismissOffer: async () => {
       const outcome = runId
         ? await adapters.completeLesson({ dismissPlacementOffer: true, runId })

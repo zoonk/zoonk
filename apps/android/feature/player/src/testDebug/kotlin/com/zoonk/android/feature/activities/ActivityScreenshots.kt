@@ -95,10 +95,6 @@ private fun sent(answer: String) = ApiJson.decodeFromString(ActivityAnswer.seria
 /** Every fixture of a template with a renderer, checked right and missed, and wrong guesses to show their misses. */
 private val shots =
     listOf(
-        Shot("guessReveal", numericAnswer(40.0), false, "guess-forty"),
-        Shot("guessReveal", numericAnswer(1.0), false, "guess-one"),
-        Shot("guessReveal", numericAnswer(10.0), false, "guess-off"),
-        Shot("guessReveal.money", numericAnswer(900.0), false, "guess-money"),
         Shot("patternTester.algebra", patternAnswer("5(p + 2)"), true, "patternTester.algebra-written", entered = true),
         Shot("patternTester.algebra", patternAnswer("5(p + 2"), false, "patternTester.algebra-open", entered = true),
         Shot("patternTester.algebra", patternAnswer("5(x + 2)"), false, "patternTester.algebra-unknown", entered = true),
@@ -112,16 +108,8 @@ private val shots =
         Shot("patternTester", patternAnswer("""^\d{5}$"""), false, "patternTester.regex-partial", entered = true),
         Shot("patternTester", patternAnswer("""(\d"""), false, "patternTester.regex-unfinished", entered = true),
         Shot("patternTester", patternAnswer(UNSAFE_PATTERN), false, "patternTester.regex-unsafe", entered = true),
-        // The board sweep's other misses: the code runner's unedited starter, which shows its authored hint, and source
-        // marks that need every entry of the key.
+        // The board sweep's other miss: the code runner's unedited starter, which shows its authored hint.
         Shot("codeRunner", sent("""{"kind":"output","output":"4950"}"""), false, "codeRunner.unedited-missed", entered = true),
-        Shot(
-            "sourceComparison",
-            sent("""{"kind":"selection","ids":["p2","p1b"]}"""),
-            false,
-            "sourceComparison.everyKeyEntry-missed",
-            entered = true,
-        ),
     ) +
         ActivityFixtures.names
             .filter { it.substringBefore('.') in activityRenderers }
@@ -225,9 +213,7 @@ class ActivityScreenshots {
                     "act",
                     checkResult(
                         shot.isCorrect,
-                        feedback =
-                            shot.graded?.second
-                                ?: ActivityFixtures.missedCheck(shot.fixture)?.second?.takeIf { shot.fixture.startsWith("scene") },
+                        feedback = shot.graded?.second,
                         expected = ActivityFixtures.expected(shot.fixture),
                         correctAnswer = shot.graded?.first,
                     ).copy(readings = ActivityFixtures.readings(shot.fixture)).toStepResult(null),

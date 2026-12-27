@@ -1,19 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A badge on an activity where the learner places a dot along a number line. -->
-    <!-- A badge on an activity whose sliders change a model's results. -->
-    <!-- A short badge on an activity where the learner takes blocks off a balance scale by hand. -->
-    <!-- A short badge on an activity where the learner drags handles along a distribution's curve; one word where the language allows. -->
-    <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
-    <string name="activities_math_badge_predict_first">Predict first</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
-    <string name="activities_math_number_line_label">%1$s (%2$s)</string>
-    <string name="activities_math_number_line_answer">Your answer on the number line</string>
-    <string name="activities_math_number_line_description">A number line for %1$s from %2$s to %3$s. It starts at %4$s, and your dot is at %5$s.</string>
-    <string name="activities_math_number_line_explore_description">A number line for %1$s from %2$s to %3$s. It starts at %4$s.</string>
-    <string name="activities_math_number_line_jumps">The jumps go %1$s and land at %2$s.</string>
 
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
@@ -30,73 +17,4 @@
     <string name="activities_math_formula_now">Now</string>
     <string name="activities_math_formula_before_curve">Before</string>
     <string name="activities_math_formula_at_start">At the start</string>
-
-    <string name="activities_math_distribution_range">%1$s from %2$s to %3$s</string>
-    <string name="activities_math_distribution_handle_value">%1$s. %2$s between the handles.</string>
-    <string name="activities_math_distribution_target">%1$s to %2$s: %3$s</string>
-    <string name="activities_math_distribution_lower">Lower handle</string>
-    <string name="activities_math_distribution_upper">Upper handle</string>
-    <string name="activities_math_distribution_normal">A bell curve of %1$s, with an average of %2$s and a standard deviation of %3$s.</string>
-    <string name="activities_math_distribution_uniform">A flat distribution of %1$s, from %2$s to %3$s.</string>
-    <string name="activities_math_distribution_shares">%1$s of values fall between %2$s and %3$s, %4$s below and %5$s above.</string>
-
-    <!-- The parts a rectangle or bar is split into, for TalkBack, like "Split into 4 parts: 200, 30, 80, 12." -->
-    <plurals name="activities_math_area_parts">
-        <item quantity="one">Split into %1$d part: %2$s.</item>
-        <item quantity="other">Split into %1$d parts: %2$s.</item>
-    </plurals>
-    <string name="activities_math_area_total">Together they make %1$s.</string>
-    <string name="activities_math_area_split_width">Split across the width</string>
-    <string name="activities_math_area_split_height">Split across the height</string>
-    <string name="activities_math_balance_description">A balance. Left pan: %1$s. Right pan: %2$s.</string>
-    <string name="activities_math_balance_level">The pans are level.</string>
-    <string name="activities_math_balance_left_heavier">The left pan is heavier.</string>
-    <string name="activities_math_balance_right_heavier">The right pan is heavier.</string>
-    <string name="activities_math_balance_heavier">Heavier</string>
-    <string name="activities_math_balance_left_side">Left side</string>
-    <string name="activities_math_balance_right_side">Right side</string>
-    <string name="activities_math_balance_take_left">Take off the left side: %1$s</string>
-    <string name="activities_math_balance_take_right">Take off the right side: %1$s</string>
-    <string name="activities_math_balance_split">Split both sides into %1$s equal groups</string>
-    <string name="activities_math_balance_undo">Undo</string>
-    <string name="activities_math_balance_steps">Solution steps</string>
-    <string name="activities_math_balance_done">Done:</string>
-    <string name="activities_math_balance_next">Next:</string>
-    <!-- A worked step: the move, then the equation it gives, like "Take 2 bags off each side: 2x + 1 = 7". -->
-    <string name="activities_math_balance_step">%1$s: %2$s</string>
-    <string name="activities_math_balance_pick_move">Pick the next move</string>
-
-    <string name="activities_math_chance_runs">%1$s runs of %2$s</string>
-    <string name="activities_math_chance_your_guess">Your guess: %1$s</string>
-    <string name="activities_math_chance_pick_first">Pick your guess, then check it to run the simulation.</string>
-    <string name="activities_math_chance_exact">The exact chance is %1$s.</string>
-    <string name="activities_math_chance_description">%1$s: %2$s came up in %3$s of them.</string>
-    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
-    <string name="activities_math_chance_yes">Yes</string>
-    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
-    <string name="activities_math_chance_no">No</string>
-    <string name="activities_math_run_again">Run again</string>
-    <!-- Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%". -->
-    <string name="activities_math_sampling_within">%1$s of samples land within</string>
-    <string name="activities_math_sampling_size">Sample size</string>
-    <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
-    <string name="activities_math_sampling_summary">%1$s samples of %2$s from %3$s. The true value is %4$s; 95%% of samples landed between %5$s and %6$s.</string>
-    <string name="activities_math_sampling_range">%1$s to %2$s</string>
-    <string name="activities_math_sampling_truth">True value: %1$s</string>
-    <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
-    <string name="activities_math_sampling_slider_value">%1$s. 95%% of samples within %2$s.</string>
-    <!-- {size} is how many items each sample has. -->
-    <string name="activities_math_sampling_done">%1$s samples of %2$s</string>
-    <string name="activities_math_sampling_running">Running %1$s of %2$s…</string>
-    <string name="activities_math_sampling_math">What the math says</string>
-    <string name="activities_math_sampling_shrinks">From %1$s to %2$s, the margin shrinks to %3$s of its size.</string>
-    <!-- A margin of error around a mean, plus or minus an amount with its unit, like "±3 cm". -->
-    <string name="activities_math_sampling_margin">±%1$s</string>
-    <!-- A margin of error in percentage points, like "±9.8 points"; the number can have decimals. -->
-    <plurals name="activities_math_sampling_margin_points">
-        <item quantity="one">±%1$s point</item>
-        <item quantity="other">±%1$s points</item>
-    </plurals>
-    <!-- A margin of error in percentage points with decimals, like "±9.8 points", in the form a language gives decimal numbers (Polish "±9,8 punktu"). -->
-    <string name="activities_math_sampling_margin_points_decimal">±%1$s points</string>
 </resources>

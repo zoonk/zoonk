@@ -1,5 +1,5 @@
-import { normalizeIdentityText } from "@zoonk/utils/identity-key";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type BriefedLesson, type LESSON_MAKINGS } from "../drawn-lesson/lesson-brief";
 import { type LessonVisualKind } from "./lesson-visuals";
 
 /**
@@ -66,9 +66,17 @@ export type LessonSpec = {
   }[];
   /** Computed from the screen plan, never written by a model. */
   estimatedMinutes: number;
-  /** A second take's opening wrong answer: its number in the list the plan was given, from 1. */
-  opensOn?: number;
+  /**
+   * What a lesson taught on a drawing or on one tool starts from, in place of `screens`: whoever makes
+   * it decides those. `needs` is what this lesson does that an ordinary one doesn't.
+   */
+  brief?: Pick<BriefedLesson, "facts" | "goal" | "learner" | "needs" | "practice"> & {
+    made: (typeof LESSON_MAKINGS)[number];
+  };
 };
+
+/** Watching the cases, trying them and the last question. */
+export const BRIEFED_LESSON_MINUTES = 5;
 
 /** Screens are a tweet long, so a lesson goes deep in more of them rather than longer ones. */
 export const LESSON_SIZE = {
@@ -210,16 +218,4 @@ function getSkillIssues(spec: LessonSpec): LessonSpecIssue[] {
  */
 export function getLessonSpecIssues(spec: LessonSpec): LessonSpecIssue[] {
   return [...getShapeIssues(spec), ...getSkillIssues(spec)];
-}
-
-export function getDeepeningTitleProblem({
-  anchorTitle,
-  title,
-}: {
-  anchorTitle: string;
-  title: string;
-}) {
-  return normalizeIdentityText(anchorTitle) === normalizeIdentityText(title)
-    ? "The follow-up lesson needs a title distinct from its anchor."
-    : null;
 }

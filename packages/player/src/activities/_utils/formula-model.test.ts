@@ -1,5 +1,6 @@
 import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { outputCurve, practiceTarget } from "./formula-model";
 
@@ -48,7 +49,7 @@ function model({
       tolerance: { kind: "absolute", value: 0 },
     },
     fields: { outputs: [{ formula, id: "y", label: "Reading" }], variables: [axis] },
-    practice: activityContentFixtures.sheet.practice,
+    practice: samplePractice,
   });
 
   return { axis, content };

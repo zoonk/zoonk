@@ -1,9 +1,7 @@
 package com.zoonk.android.feature.activities.music
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Expected values come from running main's `keyboard-fretboard-notes.ts`. */
@@ -18,16 +16,6 @@ class KeyboardFretboardTest {
     }
 
     @Test
-    fun onlyOneNoteMovesByAHalfStepIncludingAcrossTheOctave() {
-        assertTrue(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, cMinor.pitches))
-        assertTrue(KeyboardFretboard.changesOneHalfStep(listOf(4, 7, 11), cMajor.pitches))
-        assertFalse(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, listOf(0, 2, 7)))
-        assertFalse(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, listOf(0, 3, 6)))
-        assertFalse(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, listOf(0, 4, 7, 11)))
-        assertFalse(KeyboardFretboard.changesOneHalfStep(emptyList(), cMinor.pitches))
-    }
-
-    @Test
     fun keysAreSpelledTheWayTheTargetWritesThem() {
         val spell = KeyboardFretboard.spelling(listOf(cMinor, cMajor))
 
@@ -35,18 +23,30 @@ class KeyboardFretboardTest {
     }
 
     @Test
-    fun keysToggleAndTheAnswerIsNamedForGrading() {
-        assertEquals(listOf(0, 7), KeyboardFretboard.toggle(listOf(0, 4, 7), 4))
-        assertEquals(listOf(0, 3, 7), KeyboardFretboard.toggle(listOf(0, 7), 3))
-        assertEquals(listOf("C4", "D#4", "G4"), KeyboardFretboard.notes(listOf(0, 3, 7)))
+    fun aNewKeyTakesThePlaceOfTheClosestOneOnceTheSoundIsFull() {
+        val major = cMajor.pitches
+
+        fun press(
+            pitch: Int,
+            pitches: List<Int>,
+            start: List<Int> = emptyList(),
+        ) = KeyboardFretboard.pressPitch(pitch, pitches, start, cMinor.pitches)
+
+        assertEquals(listOf(0, 7), press(4, major))
+        assertEquals(listOf(0, 3), press(3, listOf(0)))
+        assertEquals(listOf(0, 3, 7), press(3, major))
+        assertEquals(listOf(4, 7, 11), press(11, major))
+        // Only one note changes from major to minor, so each press begins again from the start.
+        assertEquals(listOf(0, 3, 7), press(3, listOf(2, 4, 7), start = major))
+        assertEquals(major, press(0, listOf(2, 4, 7), start = major))
     }
 
     @Test
-    fun marksShowKeptNewAndRemovedNotesThenRightWrongAndMissedOnes() {
-        assertEquals(
-            mapOf(64 to NoteMarkKind.Removed, 60 to NoteMarkKind.Kept, 63 to NoteMarkKind.New, 67 to NoteMarkKind.Kept),
-            KeyboardFretboard.answeringMarks(pressed = listOf(0, 3, 7), start = listOf(0, 4, 7)),
-        )
+    fun marksShowOnlyWhatDoesNotBelongAfterATryThenRightWrongAndMissedNotes() {
+        fun marks(missed: Boolean) = KeyboardFretboard.answeringMarks(listOf(0, 2, 7), cMajor.pitches, cMinor.pitches, missed)
+
+        assertEquals(mapOf(60 to NoteMarkKind.Kept, 62 to NoteMarkKind.New, 67 to NoteMarkKind.Kept), marks(missed = false))
+        assertEquals(mapOf(60 to NoteMarkKind.Kept, 62 to NoteMarkKind.Wrong, 67 to NoteMarkKind.Kept), marks(missed = true))
         assertEquals(
             mapOf(63 to NoteMarkKind.Missed, 60 to NoteMarkKind.Correct, 62 to NoteMarkKind.Wrong, 67 to NoteMarkKind.Correct),
             KeyboardFretboard.checkedMarks(expected = listOf(0, 3, 7), pressed = listOf(0, 2, 7)),
@@ -63,43 +63,12 @@ class KeyboardFretboardTest {
     }
 
     @Test
-    fun aTargetFoundByEarStaysHiddenUntilAnswered() {
-        assertEquals(
-            emptyList<Int>(),
-            KeyboardFretboard.initialPitches(null, isInteraction = false, byEar = true, start = null, target = cMinor),
-        )
-        assertEquals(
-            listOf(0, 3, 7),
-            KeyboardFretboard.initialPitches(null, isInteraction = false, byEar = false, start = null, target = cMinor),
-        )
-        assertEquals(
-            listOf(0, 4, 7),
-            KeyboardFretboard.initialPitches(null, isInteraction = true, byEar = false, start = cMajor, target = cMinor),
-        )
+    fun theLearnersNotesBeginWithWhatTheyAnsweredOrTheSoundTheyStartFrom() {
+        assertEquals(emptyList<Int>(), KeyboardFretboard.initialPitches(null, start = null, target = cMinor))
+        assertEquals(listOf(0, 4, 7), KeyboardFretboard.initialPitches(null, start = cMajor, target = cMinor))
         assertEquals(
             listOf(0, 7),
-            KeyboardFretboard.initialPitches(
-                notesAnswer(listOf("G4", "C4")),
-                isInteraction = true,
-                byEar = false,
-                start = cMajor,
-                target = cMinor,
-            ),
-        )
-    }
-
-    @Test
-    fun anExplanationStartsOnTheSolvedEndEvenWhenTheQuestionHasAStart() {
-        assertEquals(
-            listOf(0, 3, 7),
-            KeyboardFretboard.initialPitches(
-                null,
-                isInteraction = true,
-                byEar = false,
-                start = cMajor,
-                target = cMinor,
-                isExploring = true,
-            ),
+            KeyboardFretboard.initialPitches(notesAnswer(listOf("G4", "C4")), start = cMajor, target = cMinor),
         )
     }
 

@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. For TalkBack, after the learner puts a line of reasoning in the argument, like "Reasoning: Juliet herself sees the rush."
-msgctxt "-8iIYU"
-msgid "Reasoning: {arg1}"
-msgstr "Begründung: {arg1}"
-
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -58,12 +53,6 @@ msgctxt "01vSyL"
 msgid "more **later today**"
 msgstr "mehr gibt es **heute noch**"
 
-#. VoiceOver action that marks a passage of a source
-#. A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us".
-msgctxt "047lOm"
-msgid "Mark: {arg1}"
-msgstr "Markieren: {arg1}"
-
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
 msgid "A plan of short lessons, starting at your level"
@@ -108,11 +97,6 @@ msgstr "Konto nicht verfügbar"
 msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "Weitere Kurse werden geladen"
-
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "{arg1} BPM"
 
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
@@ -189,6 +173,11 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "Der falsche Schritt"
 
+#. Shows the melody as music notes on five lines, rather than numbered guitar frets.
+msgctxt "24okiA"
+msgid "Notes"
+msgstr "Noten"
+
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Übungsgespräche, weniger als mit Plus"
@@ -218,6 +207,11 @@ msgstr "{count, plural, one {# schriftliche Antwort ist leer.} other {# schriftl
 msgctxt "2mygEi"
 msgid "Taking your time? Your buddy can explain it another way."
 msgstr "Brauchst du noch etwas Zeit? Dein Buddy kann es dir anders erklären."
+
+#. Picks which maps the page lists
+msgctxt "2tgdTC"
+msgid "Maps"
+msgstr "Karten"
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
@@ -280,20 +274,10 @@ msgctxt "47qLFz"
 msgid "Practical part: not in this test"
 msgstr "Praktischer Teil: nicht in diesem Test"
 
-#. Two atoms not bonded
-msgctxt "48uEOo"
-msgid "no bond"
-msgstr "keine Bindung"
-
 #. Under a chapter page's last call
 msgctxt "4DrGY9"
 msgid "You get a plan from this chapter to the end of the course, a few lessons at a time."
 msgstr "Du bekommst einen Plan ab diesem Kapitel bis zum Kursende, immer ein paar Lektionen auf einmal."
-
-#. A double bond
-msgctxt "4NU5xz"
-msgid "double bond"
-msgstr "Doppelbindung"
 
 #. A net-scored block with no wrong answers yet.
 msgctxt "4Sabpu"
@@ -334,25 +318,15 @@ msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1} Lerntage in den letzten {arg2} Monaten"
 
-#. VoiceOver: a numbered spot and its name
-#. A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle".
-msgctxt "4qo95E"
-msgid "Spot {arg1}: {arg2}"
-msgstr "Position {arg1}: {arg2}"
-
 #. VoiceOver: a checked step of a process the learner put in its right place
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "Schritt {arg1}, wo du ihn hattest: {arg2}"
 
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "Lautsprecher und Kopfhörer können Töne leicht verzögert wiedergeben. Tippe im Takt der {arg1} Klicks mit, damit deine Schläge zeitlich richtig erfasst werden."
-
-#. VoiceOver after the check: a spot the learner named right
-msgctxt "5BIGjW"
-msgid "Spot {arg1}: {arg2}, right"
-msgstr "Position {arg1}: {arg2}, richtig"
+#. The goal box's paperclip menu: the three ways to add material.
+msgctxt "58QROS"
+msgid "Take photo"
+msgstr "Foto aufnehmen"
 
 msgctxt "5JlTql"
 msgid "Ask your buddy"
@@ -433,11 +407,6 @@ msgctxt "67793g"
 msgid "Purchase not completed"
 msgstr "Kauf nicht abgeschlossen"
 
-#. VoiceOver: the program printed what it should
-msgctxt "6GuMBB"
-msgid "Matches the expected output"
-msgstr "Stimmt mit der erwarteten Ausgabe überein"
-
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -457,18 +426,9 @@ msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "Aus deinen letzten {arg1} kürzeren Probeprüfungen"
 
-msgctxt "6Y2Jze"
-msgid "{arg1} selected."
-msgstr "{arg1} ausgewählt."
-
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Frag {arg1} zu diesem Kapitel"
-
-#. VoiceOver: the program printed something else
-msgctxt "6hGMij"
-msgid "Doesn’t match the expected output"
-msgstr "Stimmt nicht mit der erwarteten Ausgabe überein"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
@@ -484,11 +444,6 @@ msgstr "Sicher: {arg1}. Unsicher: {arg2}."
 msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "Erlaube den Zugriff aufs Mikrofon in den Einstellungen und drücke dann auf „Aufnehmen“."
-
-#. VoiceOver hint of the "I didn't get this" button under an explanation
-msgctxt "6y2Uap"
-msgid "Your buddy explains this screen more simply"
-msgstr "Dein Buddy erklärt dir diese Seite einfacher"
 
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
@@ -530,11 +485,6 @@ msgstr "Kapitel nicht verfügbar"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "Dein Beispiel: {arg1}"
-
-#. For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons.
-msgctxt "7KGuQX"
-msgid "Missed: {arg1}."
-msgstr "Nicht markiert: {arg1}."
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -682,10 +632,6 @@ msgstr "{count, plural, one {Du hast # einfache Frage falsch beantwortet. Sieh s
 msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "Erstelle dein kostenloses Konto, um weiterzumachen."
-
-msgctxt "9nV_AT"
-msgid "Something went wrong. Please try again."
-msgstr "Etwas ist schiefgelaufen. Versuch es bitte noch einmal."
 
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
@@ -859,10 +805,6 @@ msgctxt "CwoEpH"
 msgid "{count, plural, one {{arg1}, {arg2} map} other {{arg1}, {arg2} maps}}"
 msgstr "{count, plural, one {{arg1}, {arg2} Mindmap} other {{arg1}, {arg2} Mindmaps}}"
 
-msgctxt "D1L_Jp"
-msgid "{arg1} and {arg2}: triple bond."
-msgstr "{arg1} und {arg2}: Dreifachbindung."
-
 #. Beside “Your plan's focus”: the plan gives its one subject more time
 msgctxt "D5tqMw"
 msgid "This subject"
@@ -905,12 +847,6 @@ msgctxt "EBiR0Y"
 msgid "{arg1} at {arg2} BP"
 msgstr "{arg1} ab {arg2} BP"
 
-#. Moves a corner left
-#. TalkBack actions that move a shape's corner one grid step.
-msgctxt "ECoGWK"
-msgid "Move left"
-msgstr "Nach links bewegen"
-
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"
@@ -951,11 +887,6 @@ msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "Fang mit einem Kurs an oder sag Zoonk, worauf du dich vorbereitest."
 
-#. VoiceOver: where a code trace is after a step
-msgctxt "FYbc9Y"
-msgid "Step {arg1} of {arg2}. Line {arg3} ran."
-msgstr "Schritt {arg1} von {arg2}. Zeile {arg3} wurde ausgeführt."
-
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
 msgctxt "Fg3nhH"
@@ -966,12 +897,6 @@ msgstr "{arg1} (nicht gehört)"
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, one {{arg1} Sieg} other {{arg1} Siege}}"
-
-#. VoiceOver: a filled square of a grid, its row and column values, then its value
-#. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
-msgctxt "GMeyNC"
-msgid "Square {arg1}, {arg2} and {arg3}: {arg4}"
-msgstr "Feld {arg1}, {arg2} und {arg3}: {arg4}"
 
 #. A SQL query ran out of time
 msgctxt "GVz9UJ"
@@ -1026,11 +951,6 @@ msgstr "Dieses Abo bei Google Play gehört zu einem anderen Zoonk-Konto. Meld di
 msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "Ein Rhythmus mit {count, plural, one {# Schritt} other {# Schritten}} und einem Schlag alle {arg1} Schritte. Tippe bei den Schritten {arg2} mit, während bei jedem Schlag ein Klick ertönt."
-
-#. A triple bond
-msgctxt "HZjlOw"
-msgid "triple bond"
-msgstr "Dreifachbindung"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1252,11 +1172,6 @@ msgctxt "LNMIlb"
 msgid "An AI study buddy whenever you’re stuck"
 msgstr "Ein KI-Lernbuddy, der dir hilft, wenn du nicht weiterkommst"
 
-#. What tapping a quote does, read by TalkBack as "Double-tap to use as evidence".
-msgctxt "LRIm8Q"
-msgid "Use as evidence"
-msgstr "Als Beleg verwenden"
-
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"
 msgid "{count, plural, one {{arg1} question} other {{arg1} questions}}"
@@ -1271,12 +1186,6 @@ msgctxt "Lh42u7"
 msgid "The objective tests together need {arg1}, and this mock exam doesn’t have them all."
 msgstr "In den objektiven Tests sind insgesamt {arg1} nötig. Diese Probeprüfung enthält nicht alle diese Tests."
 
-#. A sampling simulation, for VoiceOver
-#. What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%."
-msgctxt "Lky9_7"
-msgid "{arg1} samples of {arg2} from {arg3}. The true value is {arg4}; 95%% of samples landed between {arg5} and {arg6}."
-msgstr "{arg1} Stichproben mit je {arg2} aus {arg3}. Der tatsächliche Wert beträgt {arg4}; 95 %% der Stichproben lagen zwischen {arg5} und {arg6}."
-
 msgctxt "Llm6sf"
 msgid "You’ll get feedback on what you said so far."
 msgstr "Du bekommst Feedback zu dem, was du bisher gesagt hast."
@@ -1290,11 +1199,6 @@ msgstr "Wenn du fortfährst, akzeptierst du unsere {arg1} und {arg2}."
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
 msgstr "{count, plural, one {etwa {arg1} Jahr} other {etwa {arg1} Jahre}}"
-
-#. An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds".
-msgctxt "MCxqps"
-msgid "{count, plural, one {{arg1}: {arg2} of {arg3} bond} other {{arg1}: {arg2} of {arg3} bonds}}"
-msgstr "{count, plural, one {{arg1}: {arg2} von {arg3} Bindung} other {{arg1}: {arg2} von {arg3} Bindungen}}"
 
 #. A few of a unit's words, then how many more it teaches
 #. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
@@ -1376,12 +1280,6 @@ msgctxt "NFSJJ7"
 msgid "Building your plan stopped"
 msgstr "Die Erstellung deines Plans wurde unterbrochen"
 
-#. VoiceOver action that unmarks a passage of a source
-#. A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us".
-msgctxt "NLlF98"
-msgid "Unmark: {arg1}"
-msgstr "Markierung entfernen: {arg1}"
-
 #. Under the goals a card can't start yet; pausing a goal keeps its progress
 #. More than one goal is locked.
 msgctxt "NPLhCP"
@@ -1407,11 +1305,6 @@ msgstr "Kapitel nicht gefunden"
 msgctxt "NpLiiW"
 msgid "{arg1} needs {arg2} points and isn’t in this mock exam."
 msgstr "Für {arg1} brauchst du {arg2} Punkte. Dieser Teil fehlt in dieser Probeprüfung."
-
-#. For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks.
-msgctxt "NpVV2k"
-msgid "Evidence: {arg1}"
-msgstr "Beleg: {arg1}"
 
 #. Title when a practice screen can't load.
 msgctxt "NtC6jU"
@@ -1456,11 +1349,6 @@ msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "Nichts ist verloren gegangen."
 
-#. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
-msgctxt "ObW7Wg"
-msgid "Marked by mistake: {arg1}."
-msgstr "Fälschlich markiert: {arg1}."
-
 #. Asks the learner to confirm the days of an exam held over several days
 msgctxt "Oewufd"
 msgid "Are these your exam dates?"
@@ -1496,6 +1384,10 @@ msgctxt "P1xUeR"
 msgid "One reminder a day, if you haven’t studied yet."
 msgstr "Eine Erinnerung pro Tag, wenn du noch nicht gelernt hast."
 
+msgctxt "P53QDD"
+msgid "Photo library"
+msgstr "Fotomediathek"
+
 #. Score chart axis: a week
 msgctxt "P6a1jp"
 msgid "Week"
@@ -1510,13 +1402,11 @@ msgctxt "PcXU2d"
 msgid "Valves {arg1}"
 msgstr "Ventile {arg1}"
 
-#. VoiceOver: a SQL table's name, then how many rows it has
 #. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
 #. The chapters done, then the ones the learner already knew, on the line they fold under
 #. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
 #. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
 #. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
-#. A genotype and the trait it shows, for TalkBack, like "Pp, Purple".
 #. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
 #. Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose".
 #. Joins "3 chapters done" and "2 skipped because you already know them".
@@ -1524,6 +1414,10 @@ msgstr "Ventile {arg1}"
 msgctxt "PhKe5F"
 msgid "{arg1}, {arg2}"
 msgstr "{arg1}, {arg2}"
+
+msgctxt "Psjpz0"
+msgid "Guitar frets"
+msgstr "Gitarrenbünde"
 
 #. Finishing the round failed
 msgctxt "Q06Jyk"
@@ -1565,11 +1459,6 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "Übersprungen"
 
-#. VoiceOver action that links this cause to an effect
-msgctxt "QecA4G"
-msgid "Led to {arg1}"
-msgstr "Führte zu {arg1}"
-
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1598,11 +1487,6 @@ msgstr "Alle"
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Probeprüfung auswählen"
-
-#. Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%".
-msgctxt "RF2mzz"
-msgid "{arg1} of samples land within"
-msgstr "{arg1} der Stichproben liegen innerhalb von"
 
 msgctxt "RVfP8P"
 msgid "Keep talking"
@@ -1650,11 +1534,6 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, one {Wir erstellen zuerst {arg1} Lektion. Das dauert ein paar Minuten.} other {Wir erstellen zuerst {arg1} Lektionen. Das dauert ein paar Minuten.}}"
 
-#. Removes the selected atom
-msgctxt "S5rysV"
-msgid "Remove the selected atom"
-msgstr "Ausgewähltes Atom entfernen"
-
 msgctxt "SAvbTe"
 msgid "Account deleted"
 msgstr "Konto gelöscht"
@@ -1663,11 +1542,6 @@ msgstr "Konto gelöscht"
 msgctxt "SEwWIj"
 msgid "The trap: {arg1}"
 msgstr "Die Falle: {arg1}"
-
-#. VoiceOver hint on an event while a cause is picked
-msgctxt "SGkUS8"
-msgid "Links it as what the picked cause led to."
-msgstr "Verbindet das Ereignis als Folge mit der gewählten Ursache."
 
 #. Written practice cadence, the one that improves writing the most
 msgctxt "SHZZJj"
@@ -1709,10 +1583,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "Für normales Lernen: ja. Für Lektionen, Ziele und den KI-Lernbuddy gibt es nur Limits, die Bots und automatisierte Tools stoppen. Für Gespräche zum Sprechtraining gelten tägliche und monatliche Limits, die höher sind als bei Free."
 
-msgctxt "SdKxmD"
-msgid "{arg1} and {arg2}: double bond."
-msgstr "{arg1} und {arg2}: Doppelbindung."
-
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, one {# richtige Antwort hintereinander} other {# richtige Antworten hintereinander}}"
@@ -1731,25 +1601,11 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** von {arg2} übrig"
 
-#. A margin of error in percentage points, like ±3 points
-msgctxt "TFseHg"
-msgid "{count, plural, one {±# point} other {±# points}}"
-msgstr "{count, plural, one {±# Prozentpunkt} other {±# Prozentpunkte}}"
-
-#. VoiceOver: a timeline's range, then each date on it
-msgctxt "TIfRr6"
-msgid "A timeline from {arg1} to {arg2}. {arg3}."
-msgstr "Ein Zeitstrahl von {arg1} bis {arg2}. {arg3}."
-
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
 msgid "Move earlier"
 msgstr "Nach vorn verschieben"
-
-msgctxt "TggiR6"
-msgid "{count, plural, one {# corner moves.} other {# corners move.}}"
-msgstr "{count, plural, one {Eine Ecke wird verschoben.} other {# Ecken werden verschoben.}}"
 
 msgctxt "TjmD-4"
 msgid "Not answered"
@@ -1760,11 +1616,6 @@ msgctxt "TqsqNN"
 msgid "Scores go from {arg1} to {arg2} in steps of {arg3}."
 msgstr "Der Score reicht von {arg1} bis {arg2} in Schritten von {arg3}."
 
-#. After the check, like "3 of 4 squares right".
-msgctxt "TrmQAl"
-msgid "{count, plural, one {{arg1} of {arg2} square right} other {{arg1} of {arg2} squares right}}"
-msgstr "{count, plural, one {{arg1} von {arg2} Quadrat richtig} other {{arg1} von {arg2} Quadraten richtig}}"
-
 #. Explains that restored App Store purchases do not grant an active subscription
 msgctxt "Tx-eWx"
 msgid "None of your App Store purchases include Plus right now."
@@ -1774,11 +1625,6 @@ msgstr "Keiner deiner App-Store-Käufe enthält aktuell Plus."
 msgctxt "TybCQ2"
 msgid "{count, plural, one {# question is blank} other {# questions are blank}}"
 msgstr "{count, plural, one {# Frage ist unbeantwortet} other {# Fragen sind unbeantwortet}}"
-
-#. For TalkBack: the tempo menu with its choice, like "Tempo: 80 bpm".
-msgctxt "U9YY1Y"
-msgid "Tempo: {arg1}"
-msgstr "Tempo: {arg1}"
 
 msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
@@ -1821,11 +1667,6 @@ msgstr "Einheit {arg1} · {arg2}"
 msgctxt "UeQrCj"
 msgid "{arg1}, belongs in {arg2}"
 msgstr "{arg1}, gehört in die Gruppe {arg2}"
-
-#. The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds".
-msgctxt "UgTp99"
-msgid "{count, plural, one {{arg1} beats a minute · {arg2} round} other {{arg1} beats a minute · {arg2} rounds}}"
-msgstr "{count, plural, one {{arg1} Schläge pro Minute · {arg2} Runde} other {{arg1} Schläge pro Minute · {arg2} Runden}}"
 
 #. How many lessons a test-out skipped.
 #. The learner's test-out took these lessons off the plan.
@@ -1947,11 +1788,6 @@ msgstr "Tag"
 msgctxt "Wg-MWl"
 msgid "Go to the chapter’s next lesson"
 msgstr "Zur nächsten Lektion des Kapitels gehen"
-
-#. The tally of each trait under a Punnett square
-msgctxt "Wi_4-G"
-msgid "{arg1}: {arg2} of {arg3} · {arg4}: {arg5} of {arg6}"
-msgstr "{arg1}: {arg2} von {arg3} · {arg4}: {arg5} von {arg6}"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -2123,10 +1959,6 @@ msgctxt "Zw3GLd"
 msgid "Today didn’t load"
 msgstr "Heute konnte nicht geladen werden"
 
-msgctxt "Zy0Y6x"
-msgid "Your answer: {arg1}"
-msgstr "Deine Antwort: {arg1}"
-
 #. The learner’s displayed choice followed by the lesson question or prompt.
 #. %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt.
 msgctxt "_-o6Pb"
@@ -2186,11 +2018,6 @@ msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "Unbeantwortet"
 
-#. Which round of the rhythm is playing
-msgctxt "_v99QC"
-msgid "Round {arg1} of {arg2}"
-msgstr "Runde {arg1} von {arg2}"
-
 #. Points language errors take off an answer, from none to some, like '0.0 to −0.6'
 #. Points language errors may take away, from none, such as "0.0 to −0.4".
 msgctxt "_x2Xcl"
@@ -2246,11 +2073,6 @@ msgctxt "a_ylNW"
 msgid "Writing: not in this test"
 msgstr "Schreiben: nicht in diesem Test"
 
-#. What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning".
-msgctxt "abm-oO"
-msgid "Use as reasoning"
-msgstr "Als Begründung verwenden"
-
 #. Whom the AI plays in an exam task, in place of a real candidate
 msgctxt "adGVzf"
 msgid "Other candidate (AI)"
@@ -2293,6 +2115,10 @@ msgstr "Noch nicht"
 msgctxt "b48W-W"
 msgid "{arg1}, not expected"
 msgstr "{arg1}, nicht erwartet"
+
+msgctxt "b8AxK3"
+msgid "Adding photo…"
+msgstr "Foto wird hinzugefügt…"
 
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
@@ -2348,6 +2174,11 @@ msgstr "Schreibweise: {arg1}"
 msgctxt "bsPTIf"
 msgid "Couldn’t load this module"
 msgstr "Modul konnte nicht geladen werden"
+
+#. VoiceOver: a line the program still has to print
+msgctxt "bsR6Q3"
+msgid "Expected: {arg1}"
+msgstr "Erwartet: {arg1}"
 
 #. Screen reader action that shows a word's translation.
 msgctxt "bt1C3N"
@@ -2423,6 +2254,11 @@ msgctxt "cuKjEw"
 msgid "Choose a step, then its new place."
 msgstr "Wähle einen Schritt und dann seinen neuen Platz."
 
+#. [activity-remove] Screen reader action that takes a placed word back to the word bank.
+msgctxt "cuN7gb"
+msgid "Remove"
+msgstr "Entfernen"
+
 #. %1$s is a date.
 msgctxt "cvMtSo"
 msgid "Paid until {arg1}."
@@ -2445,10 +2281,6 @@ msgstr "Lektions-Mindmaps {arg1}"
 msgctxt "dB5RcF"
 msgid "{arg1} Here’s what it says:"
 msgstr "{arg1} Das wird gesagt:"
-
-msgctxt "dCr_9l"
-msgid "Edit line {arg1}"
-msgstr "Bearbeite die Zeile {arg1}"
 
 #. VoiceOver action moving a calendar's picked day a week later
 msgctxt "dHH8cn"
@@ -2482,11 +2314,6 @@ msgctxt "ddvaFg"
 msgid "{count, plural, one {# idea} other {# ideas}}"
 msgstr "{count, plural, one {# Idee} other {# Ideen}}"
 
-#. VoiceOver action that puts a name on a numbered spot
-msgctxt "dj01FB"
-msgid "Put on spot {arg1}"
-msgstr "Auf Position {arg1} setzen"
-
 #. What screen readers say for a row's Open, naming its chapter.
 msgctxt "dqUF6i"
 msgid "Open the mind map of {arg1}"
@@ -2495,6 +2322,10 @@ msgstr "Mindmap zu {arg1} öffnen"
 msgctxt "dwtLfl"
 msgid "Your Zoonk data was deleted, but Apple couldn’t confirm that Zoonk was removed from your Apple ID. Remove Zoonk from Sign in with Apple to finish."
 msgstr "Deine Zoonk-Daten wurden gelöscht, aber Apple konnte nicht bestätigen, dass Zoonk von deiner Apple-ID entfernt wurde. Entferne Zoonk unter „Mit Apple anmelden“, um den Vorgang abzuschließen."
+
+msgctxt "e-FBg9"
+msgid "{arg1} beats/min"
+msgstr "{arg1} Schläge/min"
 
 msgctxt "eABUAE"
 msgid "Loading more courses…"
@@ -2525,12 +2356,6 @@ msgctxt "eaTIC0"
 msgid "Course outline"
 msgstr "Kursaufbau"
 
-#. A margin of error in percentage points with a decimal, like ±3.5 points
-#. A margin of error in percentage points with decimals, like "±9.8 points", in the form a language gives decimal numbers (Polish "±9,8 punktu").
-msgctxt "ehVEd3"
-msgid "±{arg1} points"
-msgstr "±{arg1} Prozentpunkte"
-
 #. Accessibility status while a course loads.
 msgctxt "elIHOM"
 msgid "Loading course"
@@ -2547,11 +2372,6 @@ msgctxt "f3cOYP"
 msgid "The objective tests together need {arg1} of their points, and this mock exam doesn’t have them all."
 msgstr "Für die objektiv bewerteten Prüfungsteile brauchst du insgesamt {arg1} der Punkte. Diese Probeprüfung enthält aber nicht alle Teile."
 
-#. VoiceOver after the check: a square the learner filled wrong, its row and column values, the right value, then the learner's
-msgctxt "f7Kh2-"
-msgid "Square {arg1}, {arg2} and {arg3}: {arg4}. Your answer: {arg5}"
-msgstr "Feld {arg1}, {arg2} und {arg3}: {arg4}. Deine Antwort: {arg5}"
-
 #. Explains that a temporary account load failure did not remove the session
 msgctxt "f86UUO"
 msgid "You’re still logged in. Check your connection and try again."
@@ -2561,11 +2381,6 @@ msgstr "Du bist weiterhin angemeldet. Prüf deine Verbindung und versuch es noch
 msgctxt "fJC6-j"
 msgid "Phrases you can use"
 msgstr "Sätze, die du verwenden kannst"
-
-#. How many times the rhythm repeats
-msgctxt "fO9EyM"
-msgid "{count, plural, one {# round} other {# rounds}}"
-msgstr "{count, plural, one {# Runde} other {# Runden}}"
 
 #. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
 msgctxt "fOa1WF"
@@ -2636,11 +2451,6 @@ msgctxt "gUxogt"
 msgid "{count, plural, one {{arg1} of {arg2} key point} other {{arg1} of {arg2} key points}}"
 msgstr "{count, plural, one {{arg1} von {arg2} Kernpunkt} other {{arg1} von {arg2} Kernpunkten}}"
 
-#. Two atoms and the bond between them, like Carbon 1 and Oxygen 1: double bond.
-msgctxt "gUyQwO"
-msgid "{arg1} and {arg2}: {arg3}."
-msgstr "{arg1} und {arg2}: {arg3}."
-
 #. For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G."
 msgctxt "gXK4zI"
 msgid "A piano keyboard from {arg1} to {arg2}. Pressed: {arg3}."
@@ -2681,11 +2491,6 @@ msgctxt "hE2TY4"
 msgid "{count, plural, one {Take a short break. You can try again in {arg1} minute.} other {Take a short break. You can try again in {arg1} minutes.}}"
 msgstr "{count, plural, one {Mach eine kurze Pause. Du kannst es in {arg1} Minute noch einmal versuchen.} other {Mach eine kurze Pause. Du kannst es in {arg1} Minuten noch einmal versuchen.}}"
 
-#. How many examples of a list pass, like "1 of 3 pass".
-msgctxt "hITae9"
-msgid "{count, plural, one {{arg1} of {arg2} pass} other {{arg1} of {arg2} pass}}"
-msgstr "{count, plural, one {{arg1} von {arg2} bestanden} other {{arg1} von {arg2} bestanden}}"
-
 #. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
 msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
@@ -2709,10 +2514,6 @@ msgstr "Diese Lektion starten"
 msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "Gelb"
-
-msgctxt "hly6uN"
-msgid "Edit lines {arg1}"
-msgstr "Bearbeite die Zeilen {arg1}"
 
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"
@@ -2775,10 +2576,6 @@ msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1}, um ein PDF, ein Foto deiner Notizen oder beliebigen Text zu deinem Ziel hinzuzufügen."
 
-msgctxt "jW9EWg"
-msgid "Right: {arg1}"
-msgstr "Richtig: {arg1}"
-
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
@@ -2793,11 +2590,6 @@ msgstr "**{arg1}** Lernfortschritt"
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
 msgstr "Für {arg1} sind {arg2} nötig. Dieser Test ist nicht Teil dieser Probeprüfung."
-
-#. VoiceOver: one cause-effect link
-msgctxt "k48Ibc"
-msgid "{arg1} led to {arg2}"
-msgstr "{arg1} führte zu {arg2}"
 
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
@@ -2887,11 +2679,6 @@ msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
 msgstr "Die Mindmap wurde nicht gespeichert. Versuch es noch einmal."
 
-#. Divides both pans of a balance by the number of bags
-msgctxt "mTdZPs"
-msgid "{count, plural, one {Split both sides into # equal group} other {Split both sides into # equal groups}}"
-msgstr "{count, plural, one {Teil beide Seiten in # gleich große Gruppe auf} other {Teil beide Seiten in # gleich große Gruppen auf}}"
-
 #. A test-out with no lessons left to skip.
 #. Title of a test's screen when the learner's plan already skips everything it covers.
 msgctxt "mfc_vv"
@@ -2912,11 +2699,6 @@ msgstr "Foto aufnehmen"
 msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
-
-#. For TalkBack as the learner steps through a program: %1$s is the step, like "Step 2 of 3"; then how many of the input lines it has read.
-msgctxt "n5mhsY"
-msgid "{count, plural, one {{arg1}. {arg2} of {arg3} input line read.} other {{arg1}. {arg2} of {arg3} input lines read.}}"
-msgstr "{count, plural, one {{arg1}. {arg2} von {arg3} Eingabezeile gelesen.} other {{arg1}. {arg2} von {arg3} Eingabezeilen gelesen.}}"
 
 #. Under a course page's last call
 msgctxt "nMbkXV"
@@ -2941,10 +2723,6 @@ msgstr "Wir konnten deinen Buddy nicht speichern. Versuch es noch einmal."
 msgctxt "ng8-aS"
 msgid "Based on your last mock exam"
 msgstr "Basierend auf deiner letzten Probeprüfung"
-
-msgctxt "ngz1pL"
-msgid "{arg1} and {arg2}: single bond."
-msgstr "{arg1} und {arg2}: Einfachbindung."
 
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
@@ -3026,11 +2804,6 @@ msgstr "Dieser Name steht auf deinen Zertifikaten. Dein Buddy nennt dich auch so
 msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
 msgstr "{count, plural, one {Heute {arg1} von {arg2} Mission} other {Heute {arg1} von {arg2} Missionen}}"
-
-#. While filling, like "5 of 9 squares filled".
-msgctxt "qOgpwd"
-msgid "{count, plural, one {{arg1} of {arg2} square filled} other {{arg1} of {arg2} squares filled}}"
-msgstr "{count, plural, one {{arg1} von {arg2} Quadrat ausgefüllt} other {{arg1} von {arg2} Quadraten ausgefüllt}}"
 
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
@@ -3133,12 +2906,6 @@ msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
 msgstr "Aktualisiere Zoonk. <em>Lern weiter.</em>"
 
-#. Under a solved step: the move the learner first picked on it, which was wrong
-#. The learner's first, wrong pick at a step, like "Your first pick: Add 8% first".
-msgctxt "tI2foK"
-msgid "Your first pick: {arg1}"
-msgstr "Deine erste Auswahl: {arg1}"
-
 #. [belt-status] Label identifying the learner’s current belt.
 msgctxt "tQRtf8"
 msgid "Current"
@@ -3201,11 +2968,6 @@ msgctxt "uHpakq"
 msgid "Review done"
 msgstr "Wiederholung abgeschlossen"
 
-#. VoiceOver after the check: a spot the learner named wrong
-msgctxt "uLPKgT"
-msgid "Spot {arg1}: your answer {arg2}, correct answer {arg3}"
-msgstr "Position {arg1}: deine Antwort {arg2}, richtige Antwort {arg3}"
-
 #. [statement-option] Judging an exam statement as right (Cebraspe style).
 #. [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer.
 msgctxt "uM5oaC"
@@ -3226,11 +2988,6 @@ msgstr "Du sagst: {arg1}"
 msgctxt "uYthMf"
 msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
 msgstr "Wenn du fortfährst, stimmst du den {arg1} und der {arg2} von Zoonk zu."
-
-#. How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed".
-msgctxt "uYxX8Y"
-msgid "{count, plural, one {{arg1} of {arg2} event placed} other {{arg1} of {arg2} events placed}}"
-msgstr "{count, plural, one {Platziertes Ereignis: {arg1} von {arg2}} other {Platzierte Ereignisse: {arg1} von {arg2}}}"
 
 #. Title shown when a settings page couldn't load
 msgctxt "ufQbEL"
@@ -3327,11 +3084,6 @@ msgctxt "w6NTX0"
 msgid "{arg1} and {arg2}."
 msgstr "{arg1} und {arg2}."
 
-#. A single bond
-msgctxt "w9ntx2"
-msgid "single bond"
-msgstr "Einfachbindung"
-
 #. A topic the learner hasn't started
 msgctxt "wDI0zP"
 msgid "To study"
@@ -3364,11 +3116,6 @@ msgstr "Keine App kann diese Seite öffnen."
 msgctxt "wVLM-D"
 msgid "Loading statistics"
 msgstr "Statistiken werden geladen"
-
-#. Moves a corner right
-msgctxt "wXR1DW"
-msgid "Move right"
-msgstr "Nach rechts bewegen"
 
 #. As challenge_win_line, when the questions are recordings to listen to.
 msgctxt "wXWmiy"
@@ -3424,11 +3171,6 @@ msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "{arg1} fragen. {arg2} kann es dir auch anders erklären."
 
-#. Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond."
-msgctxt "wwye0M"
-msgid "{arg1} and {arg2}: no bond."
-msgstr "{arg1} und {arg2}: keine Bindung."
-
 #. The time study reminders go out
 #. The title of the clock that changes the reminder's time.
 msgctxt "x1pRW4"
@@ -3448,6 +3190,11 @@ msgstr "**Kurz gesagt:** {arg1}"
 msgctxt "xCtZxO"
 msgid "Enter a number."
 msgstr "Gib eine Zahl ein."
+
+#. How many times a rhythm is tapped, once the learner has heard it.
+msgctxt "xDxLpT"
+msgid "{arg1} taps"
+msgstr "{arg1} Schläge"
 
 #. Title of a block opened again with every answer in.
 msgctxt "xSLFLb"
@@ -3498,10 +3245,6 @@ msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "Gespräch beenden?"
 
-msgctxt "y4s2GS"
-msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
-msgstr "{count, plural, one {Lautsprecher und Kopfhörer können Töne leicht verzögert wiedergeben. Tippe bei # Klick mit, damit deine Schläge zeitlich richtig erfasst werden.} other {Lautsprecher und Kopfhörer können Töne leicht verzögert wiedergeben. Tippe bei # Klicks mit, damit deine Schläge zeitlich richtig erfasst werden.}}"
-
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "Wöchentlicher Score-Verlauf: {arg1}. {arg2}"
@@ -3542,11 +3285,6 @@ msgstr "Erstelle ein Konto, um ein Profil zu haben. Dein Plan und dein Fortschri
 msgctxt "yjdjVz"
 msgid "This plan isn’t available"
 msgstr "Dieser Plan ist nicht verfügbar"
-
-#. A geometry board, for TalkBack.
-msgctxt "yltWTG"
-msgid "{count, plural, one {A shape with # corner on a grid.} other {A shape with # corners on a grid.}}"
-msgstr "{count, plural, one {Eine Form mit # Ecke auf einem Raster.} other {Eine Form mit # Ecken auf einem Raster.}}"
 
 msgctxt "ymhaHx"
 msgid "{count, plural, one {{arg1}: {arg2} across {arg3} answer} other {{arg1}: {arg2} across {arg3} answers}}"
@@ -3594,12 +3332,6 @@ msgstr "{count, plural, one {**#** Lektion abgeschlossen} other {**#** Lektionen
 msgctxt "zQ_2mw"
 msgid "We couldn’t load this plan"
 msgstr "Wir konnten diesen Plan nicht laden"
-
-#. A sample size slider's spoken value
-#. What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points."
-msgctxt "zSdujn"
-msgid "{arg1}. 95%% of samples within {arg2}."
-msgstr "{arg1}. 95 %% der Stichproben liegen innerhalb von {arg2}."
 
 msgctxt "zXUL0s"
 msgid "Correct answer: {arg1}"

@@ -14,6 +14,7 @@ const FIXED_THROUGH: Record<string, string> = {
   ChapterSkill: "Chapter setSkills",
   CourseCategory: "Course setCategories",
   CourseChapter: "Course setChapters",
+  LessonDrawing: "Lesson setDrawing",
   LessonSkill: "Lesson setSkills",
   SkillPrerequisite: "Skill setPrerequisites",
   StepOptionPicture: "Step setOptions",

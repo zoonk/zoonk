@@ -2,6 +2,7 @@
 
 import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useEffect, useRef } from "react";
+import { isDrawnBoard } from "./_utils/drawn-steps";
 import { isSolution } from "./_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 
@@ -16,7 +17,10 @@ export function LessonSounds() {
   const revealed = isSolution(answer);
 
   const isCorrect =
-    stepId && !revealed && !(screen.practice && !state.results[stepId]?.checked)
+    stepId &&
+    !revealed &&
+    !isDrawnBoard(screen.step ?? undefined) &&
+    !(screen.practice && !state.results[stepId]?.checked)
       ? state.results[stepId]?.isCorrect
       : undefined;
 

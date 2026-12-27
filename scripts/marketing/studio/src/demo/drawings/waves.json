@@ -1,0 +1,307 @@
+{
+  "colors": [
+    { "day": "#000000ff", "night": "#000000ff" },
+    { "day": "#00000012", "night": "#ffffff13" },
+    { "day": "#64646bff", "night": "#8f8f99ff" },
+    { "day": "#028a7fff", "night": "#70e5d3ff" },
+    { "day": "#a941b0ff", "night": "#e8a0ecff" },
+    { "day": "#ffffffff", "night": "#0a0a0bff" },
+    { "day": "#00675eff", "night": "#70e5d3ff" },
+    { "day": "#952d9dff", "night": "#e8a0ecff" },
+    { "day": "#121214ff", "night": "#ebebedff" }
+  ],
+  "height": 230,
+  "icons": {},
+  "pictures": [
+    {
+      "shapes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+      "spots": []
+    },
+    {
+      "shapes": [
+        0, 1, 20, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 18, 19
+      ],
+      "spots": []
+    },
+    {
+      "shapes": [
+        0, 1, 20, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25, 21, 22, 23, 24, 26, 18, 19
+      ],
+      "spots": []
+    }
+  ],
+  "shapes": [
+    {
+      "id": "~0",
+      "fill": 0,
+      "kind": "path",
+      "stroke": 1,
+      "outline": "M68 26L260 26",
+      "strokeWidth": 1
+    },
+    {
+      "id": "~1",
+      "fill": 0,
+      "kind": "path",
+      "stroke": 1,
+      "outline": "M68 82L260 82",
+      "strokeWidth": 1
+    },
+    {
+      "id": "~2",
+      "dash": [3, 4],
+      "fill": 0,
+      "kind": "path",
+      "stroke": 2,
+      "outline": "M136 4L136 180",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "wave-a/:path",
+      "cap": "round",
+      "kind": "path",
+      "stroke": 3,
+      "outline": "M68 27.2L72 31.7L76 35.8L80 39.2L84 41.6L88 42.8L92 42.8L96 41.6L100 39.2L104 35.8L108 31.7L112 27.2L116 22.5L120 18.2L124 14.4L128 11.5L132 9.6L136 9L140 9.6L144 11.5L148 14.4L152 18.2L156 22.5L160 27.2L164 31.7L168 35.8L172 39.2L176 41.6L180 42.8L184 42.8L188 41.6L192 39.2L196 35.8L200 31.7L204 27.2L208 22.5L212 18.2L216 14.4L220 11.5L224 9.6L228 9L232 9.6L236 11.5L240 14.4L244 18.2L248 22.5L252 27.2L256 31.7L260 35.8",
+      "strokeWidth": 3
+    },
+    {
+      "id": "wave-b/:path",
+      "cap": "round",
+      "kind": "path",
+      "stroke": 4,
+      "outline": "M68 80.8L72 76.3L76 72.2L80 68.8L84 66.4L88 65.2L92 65.2L96 66.4L100 68.8L104 72.2L108 76.3L112 80.8L116 85.5L120 89.8L124 93.6L128 96.5L132 98.4L136 99L140 98.4L144 96.5L148 93.6L152 89.8L156 85.5L160 80.8L164 76.3L168 72.2L172 68.8L176 66.4L180 65.2L184 65.2L188 66.4L192 68.8L196 72.2L200 76.3L204 80.8L208 85.5L212 89.8L216 93.6L220 96.5L224 98.4L228 99L232 98.4L236 96.5L240 93.6L244 89.8L248 85.5L252 80.8L256 76.3L260 72.2",
+      "strokeWidth": 3
+    },
+    {
+      "id": "a-top-halo/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 5,
+      "outline": "M136 26L136 9M132 14L136 9L140 14",
+      "strokeWidth": 7
+    },
+    {
+      "id": "a-top/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 3,
+      "outline": "M136 26L136 9M132 14L136 9L140 14",
+      "strokeWidth": 3.5
+    },
+    {
+      "id": "b-top-halo/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 5,
+      "outline": "M136 82L136 99M132 94L136 99L140 94",
+      "strokeWidth": 7
+    },
+    {
+      "id": "b-top/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 4,
+      "outline": "M136 82L136 99M132 94L136 99L140 94",
+      "strokeWidth": 3.5
+    },
+    {
+      "x": 4,
+      "y": 31,
+      "id": "~3",
+      "kind": "text",
+      "size": 13,
+      "text": "soundA",
+      "color": 6,
+      "width": 49.86,
+      "weight": 600
+    },
+    {
+      "x": 4,
+      "y": 87,
+      "id": "~4",
+      "kind": "text",
+      "size": 13,
+      "text": "soundB",
+      "color": 7,
+      "width": 49.69,
+      "weight": 600
+    },
+    {
+      "x": 4,
+      "y": 145,
+      "id": "~5",
+      "kind": "text",
+      "size": 13,
+      "text": "together",
+      "color": 8,
+      "width": 53.47,
+      "weight": 600
+    },
+    {
+      "id": "moved/:path",
+      "kind": "path",
+      "stroke": 4,
+      "outline": "M136 50L182 50M136 46L136 54M182 46L182 54",
+      "strokeWidth": 1.5
+    },
+    {
+      "x": 253.14,
+      "y": 54,
+      "id": "~11",
+      "kind": "text",
+      "size": 13,
+      "text": "later",
+      "color": 7,
+      "width": 73.86,
+      "anchor": "end",
+      "weight": 400
+    },
+    {
+      "x": 173,
+      "y": 56,
+      "id": "slide/circle0:box",
+      "kind": "box",
+      "round": 9,
+      "width": 18,
+      "height": 18,
+      "stroke": 4,
+      "strokeWidth": 2.5
+    },
+    {
+      "id": "~7",
+      "dash": [2, 5],
+      "kind": "path",
+      "stroke": 3,
+      "outline": "M68 123L260 123M68 157L260 157",
+      "strokeWidth": 1.5
+    },
+    {
+      "x": 282.88,
+      "y": 127,
+      "id": "~8",
+      "kind": "text",
+      "size": 13,
+      "text": "sizeOfA",
+      "color": 6,
+      "width": 44.12,
+      "anchor": "end",
+      "weight": 400
+    },
+    {
+      "x": 194.13,
+      "y": 147,
+      "id": "~9",
+      "kind": "text",
+      "size": 20,
+      "text": "?",
+      "color": 2,
+      "width": 11.74,
+      "anchor": "middle",
+      "weight": 700
+    },
+    {
+      "x": 8,
+      "y": 180,
+      "id": "size/rect0:box",
+      "fill": 5,
+      "kind": "box",
+      "round": 12,
+      "width": 104,
+      "height": 44,
+      "stroke": 1,
+      "strokeWidth": 1.5
+    },
+    {
+      "x": 28.12,
+      "y": 207,
+      "id": "size/text0:words0",
+      "kind": "text",
+      "size": 13,
+      "text": "fullSize",
+      "color": 7,
+      "width": 63.76,
+      "anchor": "middle",
+      "weight": 600
+    },
+    {
+      "id": "~10",
+      "fill": 0,
+      "kind": "path",
+      "stroke": 1,
+      "outline": "M68 140L260 140",
+      "strokeWidth": 1
+    },
+    {
+      "id": "a-sum-halo/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 5,
+      "outline": "M132 140L132 123M128 128L132 123L136 128",
+      "strokeWidth": 7
+    },
+    {
+      "id": "a-sum/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 3,
+      "outline": "M132 140L132 123M128 128L132 123L136 128",
+      "strokeWidth": 3.5
+    },
+    {
+      "id": "b-sum-halo/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 5,
+      "outline": "M141 123L141 140M137 135L141 140L145 135",
+      "strokeWidth": 7
+    },
+    {
+      "id": "b-sum/:path",
+      "cap": "round",
+      "join": "round",
+      "kind": "path",
+      "stroke": 4,
+      "outline": "M141 123L141 140M137 135L141 140L145 135",
+      "strokeWidth": 3.5
+    },
+    {
+      "id": "sum/:path",
+      "cap": "round",
+      "kind": "path",
+      "stroke": 8,
+      "outline": "M68 140L72 140L76 140L80 140L84 140L88 140L92 140L96 140L100 140L104 140L108 140L112 140L116 140L120 140L124 140L128 140L132 140L136 140L140 140L144 140L148 140L152 140L156 140L160 140L164 140L168 140L172 140L176 140L180 140L184 140L188 140L192 140L196 140L200 140L204 140L208 140L212 140L216 140L220 140L224 140L228 140L232 140L236 140L240 140L244 140L248 140L252 140L256 140L260 140",
+      "strokeWidth": 4
+    },
+    {
+      "x": 311.23,
+      "y": 155,
+      "id": "times/:words0",
+      "kind": "text",
+      "size": 20,
+      "text": "0",
+      "color": 8,
+      "width": 13.77,
+      "anchor": "end",
+      "weight": 700
+    }
+  ],
+  "width": 329,
+  "places": [
+    {
+      "film": [
+        { "ms": 900, "sound": "click", "picture": 1 },
+        { "ms": 1100, "sound": "pop", "picture": 2 }
+      ],
+      "label": "",
+      "moves": [],
+      "picture": 0
+    }
+  ]
+}

@@ -12,7 +12,7 @@ export function describePreparedFix({
   fix: PreparedFix;
   proposal: { feedbackId?: string | null; reason: string };
 }) {
-  const { unit, ...prepared } = fix;
+  const { drawings: _drawings, unit, ...prepared } = fix;
 
   return {
     ...prepared,

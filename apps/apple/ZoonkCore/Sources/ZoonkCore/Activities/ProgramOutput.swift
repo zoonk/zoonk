@@ -23,6 +23,41 @@ public enum ProgramOutput {
       })
   }
 
+  /// A line of the program's screen: what a run printed there, and what the exercise asks for.
+  public struct ScreenLine: Equatable, Sendable {
+    public let expected: String?
+    public let printed: String?
+
+    public var isRight: Bool {
+      if let expected, let printed { return printed.isSameProgram(as: expected) }
+      return false
+    }
+  }
+
+  /// `expected` is nil where the program has nothing to match, and `output` until it has run.
+  public static func screenLines(expected: String?, output: String?) -> [ScreenLine] {
+    let wanted = expected.map(lines) ?? []
+    let printed = output.map { expected == nil ? shownLines($0) : lines($0) } ?? []
+
+    return (0..<max(wanted.count, printed.count)).map { index in
+      ScreenLine(
+        expected: wanted.indices.contains(index) ? wanted[index] : nil,
+        printed: printed.indices.contains(index) ? printed[index] : nil)
+    }
+  }
+
+  private static func shownLines(_ output: String) -> [String] {
+    var lines = output.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+      .map(String.init)
+    if lines.last?.isEmpty == true { lines.removeLast() }
+    return lines
+  }
+
+  /// Printed lines land one after another, all within a second.
+  public static func printPace(_ count: Int) -> Double {
+    count == 0 ? 0 : min(0.16, 1 / Double(count))
+  }
+
   static func lines(_ text: String) -> [String] {
     let normalized = normalize(text)
     return normalized.isEmpty

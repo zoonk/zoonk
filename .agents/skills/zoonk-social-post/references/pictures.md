@@ -6,7 +6,7 @@ Every post is a tiny lesson. Someone scrolling gives it a second, so it shows on
 
 1. **Two short lines, one idea.** A small surprise or a question somebody can answer, such as "Move a corner. Still 180°." or "What's hiding at number 3?". The second line takes the accent color. Name what the learner sees or does, never the feature.
 2. **One real piece of the app doing it,** cropped to the part that matters and large: a keyboard, a chart with its answers, two chat bubbles. Its words stay above 28 px on the 1080 px picture, about 10 px in a feed. A second piece only answers the first, such as the options under a chart.
-3. **One character, reacting to that piece:** Zu puzzled at the triangle, asleep on a day off, the Trickster behind a shield. A pose that would fit any post is the wrong pose, and a set where Zu always sits in the same corner becomes wallpaper.
+3. **One character, reacting to that piece:** Zu puzzled at two waves that cancel out, asleep on a day off, the Trickster behind a shield. A pose that would fit any post is the wrong pose, and a set where Zu always sits in the same corner becomes wallpaper.
 4. **The ground says the topic:** blue for goals and exams, light for lessons and writing, mint for conversations and help, purple for play, peach for diagrams and mistakes. Neighbors in a carousel or a profile grid differ.
 5. **Say it needs Plus** when the free plan lacks what the picture shows (`plus: true`), in the store's own words.
 6. **Loose tools fill the edges** only on the post that shows a goal becoming a plan. In the carousel each one crosses the gap between two slides, which asks for the swipe.

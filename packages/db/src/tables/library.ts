@@ -360,6 +360,52 @@ export const chapterLessons = pgTable(
 export type ChapterLesson = typeof chapterLessons.$inferSelect;
 
 /**
+ * The drawing a lesson teaches on, named by its screens' `content.drawn`. It's never changed: a fixed
+ * drawing is a new row, so a learner who opened the version before keeps the one its screens were
+ * written for.
+ */
+export const lessonDrawings = pgTable(
+  "lesson_drawings",
+  {
+    /** Every picture it can show, as plain shapes (core's `drawingBookSchema`): all an app gets. */
+    book: jsonb().notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    generatedAt: timestamp("generated_at", { precision: 3 }).notNull(),
+    /** `{ [name]: lesson_icons.id }` for every icon the drawing and its screens name. */
+    icons: jsonb().default({}).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    lessonId: uuid("lesson_id").notNull(),
+    /** When staff last read the lesson for what to fix. A lesson written again has a new drawing, unread. */
+    lookedAt: timestamp("looked_at", { precision: 3 }),
+    model: text().notNull(),
+    /** What each small copy of it shows (`DrawingParts`), as it was said. Null when code chose. */
+    parts: jsonb(),
+    /** The code that drew it. It stays on the server, for a fix or another drawing to start from. */
+    program: text().notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    runId: text("run_id").notNull(),
+    /**
+     * The lesson as its writer gave it (`drawnLessonSchema`), each screen tied to the drawing's own
+     * states. The saved screens keep only the places those led to, so a fix starts from this.
+     */
+    words: jsonb().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.lessonId],
+      foreignColumns: [lessons.id],
+      name: "lesson_drawings_lesson_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("lesson_drawings_lesson_id_idx").on(t.lessonId),
+  ],
+);
+export type LessonDrawing = typeof lessonDrawings.$inferSelect;
+
+/**
  * `content` follows core's versioned step contract (`contractVersion`). Learner rows point at
  * steps with SetNull, so regenerating a lesson never deletes anyone's progress.
  */

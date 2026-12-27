@@ -1,6 +1,5 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import {
   type Filter,
   type StepKind,
@@ -13,6 +12,8 @@ import {
 } from "@zoonk/db";
 import { owePublishedLessonFigures } from "../../../lesson-questions/figures/claim-figures";
 import { type LibraryProvenance } from "../../_utils/library-rows";
+import { type DrawingToSave, saveDrawing } from "../../drawings/save-drawing";
+import { type SavedStepMarks } from "../../marks/step-marks";
 import {
   type SourceRead,
   reconcileLessonReviewFlags,
@@ -20,6 +21,7 @@ import {
 } from "../../sources/content-review-flags";
 import { toCheckQuestion } from "../../steps/_utils/check-question";
 import { type ScreenMathItem } from "../../steps/written-screens";
+import { type SavedLessonMap } from "../lesson-map";
 import {
   CURRENT_STEPS,
   lockCurrentLessonVersion,
@@ -41,6 +43,8 @@ export type LessonScreenToSave = {
   content: object;
   mathItem: ScreenMathItem | null;
   standsAlone?: boolean;
+  /** Only for a screen written with its marks; the marks run finds the others'. */
+  marks?: SavedStepMarks;
   mediaAssetId?: string | null;
   skillId: string | null;
   provenance: ScreenProvenance;
@@ -86,6 +90,7 @@ async function writeScreens(
       skillId: screen.skillId,
     }),
     lessonId,
+    marks: screen.marks,
     position,
     staged,
     stagedItem: staged ? (questions[position]?.question ?? undefined) : undefined,
@@ -120,6 +125,7 @@ async function writeScreens(
  */
 export async function saveLessonContent({
   directGoalId,
+  drawing,
   language,
   lessonId,
   planGoalId,
@@ -131,10 +137,11 @@ export async function saveLessonContent({
   language: string;
   lessonId: string;
   directGoalId?: string;
+  drawing?: DrawingToSave;
   planGoalId?: string;
   screens: LessonScreenToSave[];
   spec?: LessonSpec;
-  summary: LessonMap;
+  summary: SavedLessonMap;
   workflowRunId: string;
 }): Promise<number | null> {
   return publishVersion(lessonId, async (tx) => {
@@ -158,6 +165,10 @@ export async function saveLessonContent({
 
     if (!claimed.rowCount) {
       throw new LessonPublicationLostError();
+    }
+
+    if (drawing) {
+      await saveDrawing(tx, { drawing, lessonId });
     }
 
     const version = await writeScreens(tx, { language, lessonId, screens: prepared });
@@ -201,7 +212,7 @@ export async function stageLessonVersion({
   repairBase?: string;
   replaces: number;
   screens: LessonScreenToSave[];
-  summary: LessonMap;
+  summary: SavedLessonMap;
 }): Promise<number | null> {
   return publishVersion(lessonId, async (tx) => {
     const existing = await tx.query.steps.findFirst({

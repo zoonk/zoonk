@@ -7,14 +7,16 @@ type Restores = NonNullable<StoredScreens["restores"]>;
 type Place = Restores["places"][number];
 
 /** The screen each one of a new version took the place of, in order. */
-export function listPlaces({ after, before, proposal, restores }: StoredScreens): Place[] {
+export function listPlaces({ after, before, from, proposal, restores }: StoredScreens): Place[] {
   return after.screens.map(({ provenance }, index) => {
     const entry = proposal?.screens[index];
     const kept = entry && "id" in entry ? entry.id : null;
     const back = restores?.places.findIndex(({ id }) => id === restores.ids[index]);
     const undone = back === undefined ? undefined : before.screens[back]?.id;
 
-    return { id: (proposal ? kept : undone) ?? null, isSame: provenance !== null };
+    const was = proposal ? kept : (from?.[index] ?? undone);
+
+    return { id: was ?? null, isSame: provenance !== null };
   });
 }
 

@@ -39,7 +39,7 @@ function gradeTypedByCode({ answer, content, lesson }: TypedAnswer): LessonAnswe
     correctAnswer: isCorrect ? null : content.sampleAnswer,
     corrections: [],
     expected: null,
-    feedback: null,
+    feedback: content.reason ?? null,
     isCorrect,
     keyPoints: null,
     score: isCorrect ? 1 : null,
@@ -70,7 +70,8 @@ function toTypedVerdict({
     correctAnswer: grade.isCorrect ? null : content.sampleAnswer,
     corrections: grade.corrections,
     expected: null,
-    feedback: grade.feedback,
+    // Only the lesson knows what in its case decides the answer, so its reason comes first.
+    feedback: content.reason ?? grade.feedback,
     isCorrect: grade.isCorrect,
     keyPoints: grade.keyPoints,
     score: grade.score,

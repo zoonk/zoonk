@@ -38,11 +38,11 @@ const activity = (text: string) =>
         ],
         question: "Which equation is right?",
       },
-      fields: { bar: { parts: [3, 8], total: 11 }, model: "bar" },
-      prompt: "Split the bar.",
+      fields: { notation: "X:1\nM:4/4\nL:1/4\nK:C\nC D E F |]", tempo: 80, view: "staff" },
+      prompt: "Follow the notes.",
     }),
     kind: "activity",
-    template: "areaModel",
+    template: "notationPlayer",
   });
 
 describe("arithmetic in a lesson", () => {

@@ -17,6 +17,7 @@ import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson
 import { OpeningMap } from "../_components/opening-map";
 import { ScreenSupport } from "../_components/screen-support";
 import { splitQuestionData } from "../_utils/lesson-aside";
+import { DrawnOpeningView } from "../drawn/drawn-opening";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
@@ -85,6 +86,10 @@ function HookScene({ step }: LessonStepViewProps<StepOf<"hook">>) {
 
   if (step.content.variant !== "text") {
     return null;
+  }
+
+  if (step.content.drawn) {
+    return <DrawnOpeningView drawn={step.content.drawn} text={step.content.text} />;
   }
 
   return (

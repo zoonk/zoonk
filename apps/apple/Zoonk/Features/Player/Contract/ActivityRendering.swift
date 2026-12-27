@@ -2,10 +2,24 @@ import SwiftUI
 
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
+/// What a lesson says once a tool has done its thing by itself, in place of the tool's own words.
+struct ShownWords {
+  let word: String
+  let line: String
+  /// The learner already watched it, so it opens as it ended.
+  let isDone: Bool
+  let onDone: @MainActor () -> Void
+}
+
 struct ActivityCanvasContext {
   var optionPictures: [String: LessonStepImage] = [:]
   var imagePending = false
+  /// The tool shows what it does before it's the learner's turn.
   var preview = false
+  /// Set only with `preview`, on a screen of the lesson's own.
+  var shown: ShownWords?
+  /// Their last try isn't it: what they did stays on the canvas, marked, for them to go on from.
+  var missed = false
   var showsDebrief = false
   var result: LessonStepResult?
   var isPractice: Bool { payload["practice"] != nil }
@@ -23,11 +37,14 @@ struct ActivityCanvasContext {
   var baseMap: ActivityBaseMap?
   /// A numeric check's answer as the verdict writes it.
   var roundedAnswer: ActivityRoundedAnswer? = nil
-  /// The template's tolerance floor, which a numeric check also accepts.
-  var minTolerance: ActivityCheck.Tolerance? = nil
   var codeLanguage: CodeLanguageDescriptor? = nil
   /// Set only for `play`.
   var score: PlayScore? = nil
+
+  /// What a try that didn't work can look at next, nil outside a practice.
+  var lastHint: String?
+  /// Whether touching one thing is the whole answer, so nothing waits for a Check.
+  var answersOnTouch = false
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
     try payload.activityFields(as: type)
@@ -58,10 +75,13 @@ enum CanvasQuestion {
 struct ActivityRenderer: Sendable {
   let question: @MainActor @Sendable (ActivityStepContent, ActivityWork) -> CanvasQuestion
   let template: String
-  let advanceTitle: LocalizedStringResource?
   let personalHints: Bool
   let continuesAfterCheck: Bool
   let checksEachPair: Bool
+  /// Whether the canvas says itself what a try that didn't work came to.
+  let saysMiss: Bool
+  /// Whether what came out of a try is at the canvas's foot, so it's brought up over the verdict.
+  let endsWithResult: Bool
   let showsSortedBoard: Bool
   let firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
   let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)?
@@ -73,10 +93,6 @@ struct ActivityRenderer: Sendable {
   typealias ReadingText =
     @Sendable (ActivityStepContent, ActivityAnswer, Double) -> (answer: String?, correct: String?)?
   let resultTitle: @MainActor @Sendable (ActivityStepContent, LessonStepResult) -> String?
-  /// Mirrors main's `badge`: none for most templates.
-  let badge: ActivityBadge.Rule?
-  /// Mirrors main's `checkFirst`.
-  let showsCheckFirst: @Sendable (ActivityStepContent) -> Bool
   /// Mirrors main's `answersOnCanvas`: the canvas takes the numeric answer itself, so the step asks
   /// no second question with a field of its own.
   let answersOnCanvas: Bool
@@ -93,14 +109,13 @@ struct ActivityRenderer: Sendable {
 
   init<Fields: Decodable & Sendable, Canvas: View>(
     template: String,
-    badge: ActivityBadge.Rule? = nil,
-    showsCheckFirst: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     answersOnCanvas: Bool = false,
     panel: Bool = true,
-    advanceTitle: LocalizedStringResource? = nil,
     personalHints: Bool = false,
     continuesAfterCheck: Bool = false,
     checksEachPair: Bool = false,
+    saysMiss: Bool = false,
+    endsWithResult: Bool = false,
     showsSortedBoard: Bool = false,
     firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
     mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)? =
@@ -126,10 +141,11 @@ struct ActivityRenderer: Sendable {
       guard let question, let fields = try? content.fields(as: Fields.self) else { return .ready }
       return question(fields, content.check, work)
     }
-    self.advanceTitle = advanceTitle
     self.personalHints = personalHints
     self.continuesAfterCheck = continuesAfterCheck
     self.checksEachPair = checksEachPair
+    self.saysMiss = saysMiss
+    self.endsWithResult = endsWithResult
     self.showsSortedBoard = showsSortedBoard
     self.firstTryCount = firstTryCount
     self.mistakeReason = mistakeReason
@@ -147,8 +163,6 @@ struct ActivityRenderer: Sendable {
       guard let resultTitle, let fields = try? content.fields(as: Fields.self) else { return nil }
       return resultTitle(fields, result)
     }
-    self.badge = badge
-    self.showsCheckFirst = showsCheckFirst
     self.answersOnCanvas = answersOnCanvas
     self.grade = grade ?? expected.map { ActivityExpectedAnswer.grader(Fields.self, expected: $0) }
     self.drawing = { payload in
@@ -177,7 +191,9 @@ struct ActivityRenderer: Sendable {
         ActivityDataNote(data: context.data)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      return panel ? AnyView(body.activityPanel()) : AnyView(body)
+      // A tool that's only watched is part of the page: the panel says hands go there.
+      if panel, !context.preview { return AnyView(body.activityPanel()) }
+      return AnyView(body.groupBoxStyle(PanelGroupBoxStyle(isActivityBox: true)))
     }
   }
 }

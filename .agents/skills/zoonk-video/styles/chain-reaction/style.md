@@ -21,7 +21,7 @@ You press one button and one thing leads to another. A brass finger taps "Build 
 
 ## Covers
 
-Each machine is a subject and each phone shows the app doing the same thing at the same moment: the app's balance turns from "≠" to "=" as the brass one comes level, a call fills in as the tape plays, the exam gets its tick as the lock reaches 25%. A phone sleeps until the ball reaches it.
+Each machine is a subject and each phone shows the app doing the same thing at the same moment: the app's scale turns from "<" to "=" as the brass one comes level, a call fills in as the tape plays, the exam gets its tick as the lock reaches 25%. A phone sleeps until the ball reaches it.
 
 ## Watch out
 

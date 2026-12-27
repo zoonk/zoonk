@@ -91,21 +91,21 @@ function artFile(root: string, id: string) {
 
 const tools = new Set([
   "world",
-  "geometryBoard",
-  "moleculeBuilder",
-  "unitCircle",
-  "numberLine",
+  "perspective",
+  "molecule",
+  "waves",
+  "vaccine",
   "balance",
   "notationPlayer",
   "formulaModel-simulation",
   "keys",
-  "triangle",
+  "scale",
   "curve",
   "wideCurve",
-  "wideTriangle",
+  "wideScale",
 ]);
 
-type Artwork = Scene | "balance" | "check" | "chem";
+type Artwork = Scene | "balance" | "check";
 
 function background(scene: Artwork): Ground {
   if (["check", "lesson", "languagePlan", "feedback", "retry", "result"].includes(scene)) {
@@ -120,7 +120,7 @@ function background(scene: Artwork): Ground {
     return "peach";
   }
 
-  return ["balance", "chem", "duel", "work", "reply", "motion"].includes(scene) ? "purple" : "blue";
+  return ["balance", "duel", "work", "reply", "motion"].includes(scene) ? "purple" : "blue";
 }
 
 export function palette(scene: Artwork) {
@@ -208,14 +208,14 @@ function banner({ scene }: Request, { piece, buddy, caption, under }: Parts) {
   if (scene === "header") {
     return (
       under +
-      piece("geometryBoard", -36, 120, 296, -12, 24) +
+      piece("perspective", -36, 120, 296, -12, 24) +
       piece("balance", 1016, 174, 318, 10, 22) +
-      piece("numberLine", 222, -42, 282, 9, 22) +
-      piece("unitCircle", 824, -70, 231, -12, 22) +
+      piece("vaccine", 222, -42, 282, 9, 22) +
+      piece("waves", 824, -70, 231, -12, 22) +
       piece("formulaModel-simulation", 744, 407, 342, -6, 24) +
       piece("notationPlayer", 150, 432, 371, 9, 24) +
       piece("world", 373, 204, 193, -8, 16) +
-      piece("moleculeBuilder", 714, 184, 181, 7, 13) +
+      piece("molecule", 714, 184, 181, 7, 13) +
       piece("keys", 723, 281, 171, -5, 13) +
       buddy("cheer", 529, 128, 222, -6)
     );
@@ -224,8 +224,8 @@ function banner({ scene }: Request, { piece, buddy, caption, under }: Parts) {
   if (scene === "feature") {
     return (
       under +
-      piece("geometryBoard", -56, 316, 225, -13) +
-      piece("moleculeBuilder", 664, 41, 267, 9) +
+      piece("perspective", -56, 316, 225, -13) +
+      piece("molecule", 664, 41, 267, 9) +
       piece("world", 778, 244, 230, -5) +
       buddy("cheer", 584, 175, 217, -6) +
       caption(65, 150, 352, 69)
@@ -234,12 +234,12 @@ function banner({ scene }: Request, { piece, buddy, caption, under }: Parts) {
 
   return (
     under +
-    piece("geometryBoard", -34, 61, 275, -13, 28) +
-    piece("unitCircle", 1054, 358, 306, -9, 28) +
+    piece("perspective", -34, 61, 275, -13, 28) +
+    piece("waves", 1054, 358, 306, -9, 28) +
     piece("balance", 799, 0, 346, 10, 29) +
-    piece("moleculeBuilder", 412, 30, 321, -9, 22) +
+    piece("molecule", 412, 30, 321, -9, 22) +
     buddy("happy", 146, 531, 326, 8) +
-    piece("numberLine", 703, 653, 378, -8, 27) +
+    piece("vaccine", 703, 653, 378, -8, 27) +
     caption(294, 286, 342, 64) +
     piece("goal.earth", 294, 451, 345, 0, 16) +
     piece("world", 676, 270, 264, -4, 18) +

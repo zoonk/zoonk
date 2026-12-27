@@ -24,6 +24,9 @@ final class Sounds {
   private var pitches: [SoundCue: AVAudioUnitVarispeed] = [:]
   private var buffers: [SoundCue: AVAudioPCMBuffer] = [:]
   private var playing: Set<SoundCue> = []
+  private var tones: [DrawingSound: AVAudioPlayerNode] = [:]
+  private var toneBuffers: [DrawingSound: AVAudioPCMBuffer] = [:]
+  private var playingTones: Set<DrawingSound> = []
 
   private init() {
     for cue in SoundCue.allCases {
@@ -36,6 +39,55 @@ final class Sounds {
       players[cue] = player
       pitches[cue] = pitch
     }
+
+    for tone in DrawingSound.allCases {
+      let player = AVAudioPlayerNode()
+      engine.attach(player)
+      engine.connect(player, to: engine.mainMixerNode, format: format)
+      tones[tone] = player
+    }
+  }
+
+  /// A drawing's own sound as it moves, made here: none has a file.
+  func play(_ tone: DrawingSound, silent: Bool) {
+    guard !silent, !SharedAudioSession.isInUse, !playingTones.contains(tone),
+      let buffer = buffer(for: tone), let player = tones[tone], startsEngine()
+    else { return }
+
+    playingTones.insert(tone)
+    player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+      Task { @MainActor in
+        self?.playingTones.remove(tone)
+        self?.pauseIfQuiet()
+      }
+    }
+    player.play()
+  }
+
+  private func buffer(for tone: DrawingSound) -> AVAudioPCMBuffer? {
+    if let buffer = toneBuffers[tone] { return buffer }
+
+    guard let format else { return nil }
+    let rate = format.sampleRate
+    let frames = AVAudioFrameCount(tone.seconds * rate)
+    guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
+      let samples = buffer.floatChannelData?[0]
+    else { return nil }
+
+    buffer.frameLength = frames
+    let (quiet, loud, rise) = (0.0001, 0.14, 0.006)
+
+    for frame in 0..<Int(frames) {
+      let time = Double(frame) / rate
+      let level =
+        time < rise
+        ? quiet * pow(loud / quiet, time / rise)
+        : loud * pow(quiet / loud, (time - rise) / (tone.seconds - rise))
+      samples[frame] = Float(sin(2 * .pi * tone.hertz * time) * level)
+    }
+
+    toneBuffers[tone] = buffer
+    return buffer
   }
 
   /// `silent` is the learner's Sounds setting turned off: the haptic, which follows the device's own
@@ -51,18 +103,8 @@ final class Sounds {
 
   private func playAudio(_ cue: SoundCue) {
     guard !SharedAudioSession.isInUse, !playing.contains(cue),
-      let buffer = buffer(for: cue), let player = players[cue]
+      let buffer = buffer(for: cue), let player = players[cue], startsEngine()
     else {
-      return
-    }
-
-    do {
-      try AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
-
-      if !engine.isRunning {
-        try engine.start()
-      }
-    } catch {
       return
     }
 
@@ -76,11 +118,28 @@ final class Sounds {
     player.play()
   }
 
-  /// A running engine counts as playing audio, which the background audio mode would keep alive.
+  private func startsEngine() -> Bool {
+    do {
+      try AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
+
+      if !engine.isRunning {
+        try engine.start()
+      }
+    } catch {
+      return false
+    }
+
+    return true
+  }
+
   private func finished(_ cue: SoundCue) {
     playing.remove(cue)
+    pauseIfQuiet()
+  }
 
-    if playing.isEmpty {
+  /// A running engine counts as playing audio, which the background audio mode would keep alive.
+  private func pauseIfQuiet() {
+    if playing.isEmpty, playingTones.isEmpty {
       engine.pause()
     }
   }
@@ -136,6 +195,28 @@ final class Sounds {
     case .selection: UISelectionFeedbackGenerator().selectionChanged()
     case .soft: UIImpactFeedbackGenerator(style: .soft).impactOccurred()
     case .success: UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+  }
+}
+
+extension DrawingSound {
+  fileprivate var hertz: Double {
+    switch self {
+    case .click: 1900
+    case .ding: 1318
+    case .dong: 784
+    case .pop: 620
+    case .thud: 130
+    }
+  }
+
+  fileprivate var seconds: Double {
+    switch self {
+    case .click: 0.03
+    case .ding: 0.42
+    case .dong: 0.48
+    case .pop: 0.07
+    case .thud: 0.14
     }
   }
 }

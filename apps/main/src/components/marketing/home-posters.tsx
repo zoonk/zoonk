@@ -8,15 +8,15 @@ import { Cast, GoalWords, Piece, Poster, Prop } from "./poster-art";
 import { MapPiece } from "./poster-map";
 import { ToolBoxLink } from "./tool-box-link";
 
-/** The lesson tools that lie around the home page's first words. */
+/** The lessons' drawings that lie around the home page's first words. */
 export function HomeHeroPieces() {
   return (
     <Scene height={940} phone={250} width={1440}>
-      <Piece eager at={[-70, 130, 310, -12]} name="triangle" phone={[-90, 24, 170, -12]} />
+      <Piece eager at={[-92, 130, 330, -12]} name="drawingOffside" phone={[-60, 24, 170, -12]} />
       <Piece eager at={[-50, 460, 310, 8]} name="notation" phone={null} />
-      <Piece eager at={[70, 680, 300, -7]} name="molecule" phone={[-60, 144, 200, 8]} />
-      <Piece eager at={[1190, 120, 330, 10]} name="balance" phone={[275, 24, 180, 11]} />
-      <Piece eager at={[1200, 380, 290, -8]} name="unitCircle" phone={[262, 124, 170, -8]} />
+      <Piece eager at={[70, 680, 300, -7]} name="drawingLock" phone={[-60, 144, 190, 8]} />
+      <Piece eager at={[1192, 120, 330, 10]} name="drawingPerspective" phone={[270, 24, 180, 11]} />
+      <Piece eager at={[1200, 380, 290, -8]} name="drawingWaves" phone={[272, 134, 150, -8]} />
     </Scene>
   );
 }
@@ -81,8 +81,7 @@ export async function GoalsSection() {
           title={<GoalWords goal={goals["exam-prep"]} />}
           tone="blue"
         >
-          <Piece at={[30, 225, 290]} name="lessonChart" phone={[30, 205, 290]} />
-          <Cast at={[215, 470, 145, 6]} layer={4} name="zu-think" phone={[212, 425, 140, 6]} />
+          <Piece at={[30, 225, 290]} name="lessonAverage" phone={[30, 205, 290]} />
         </Poster>
         <Poster
           href={getSolutionHref("language-learning")}
@@ -106,8 +105,7 @@ export async function GoalsSection() {
           title={<GoalWords goal={goals["grow-your-business"]} />}
           tone="peach"
         >
-          <Piece at={[30, 225, 290]} name="lessonCustomers" phone={[30, 205, 290]} />
-          <Prop at={[195, 460, 160, 8]} layer={4} name="economics" phone={[195, 410, 150, 8]} />
+          <Piece at={[30, 225, 290]} name="lessonWordOfMouth" phone={[30, 205, 290]} />
         </Poster>
         <Poster
           href={getSolutionHref("school-and-college")}
@@ -125,7 +123,7 @@ export async function GoalsSection() {
           tone="violet"
         >
           <Prop at={[50, 380, 250, 6]} name="quantum-physics" phone={[60, 340, 230, 6]} />
-          <Piece at={[30, 225, 290, -2]} name="lessonLight" phone={[30, 205, 290, -2]} />
+          <Piece at={[30, 225, 290, -2]} name="lessonWaves" phone={[30, 205, 290, -2]} />
         </Poster>
       </PosterRail>
       <div className="st-rail-foot" />
@@ -155,7 +153,7 @@ export async function TutorSection() {
           </p>
         </div>
         <Scene height={840} phone={620}>
-          <Piece at={[-100, 140, 460, -9]} name="molecule" phone={[-30, 60, 280, -9]} />
+          <Piece at={[-100, 140, 460, -9]} name="drawingMolecule" phone={[-30, 60, 280, -9]} />
           <Cast at={[270, 70, 380, 8]} layer={3} name="zu-kind" phone={[180, -20, 210, 8]} />
           <Piece
             alt={t("A chat with the tutor about why a molecule’s lines are doubled.")}

@@ -23,7 +23,7 @@ import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { drawActivityData } from "../library/activities/activity-data";
 import { loadLessonDataTables } from "../library/data-tables/load-data-tables";
 import { readSavedLessonMap } from "../library/lessons/lesson-map";
-import { CURRENT_STEPS, deleteRetiredSteps } from "../library/lessons/lesson-versions";
+import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables";
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
 import { drawWrittenVisual } from "../library/quality/_utils/drawn-visuals";
@@ -40,6 +40,7 @@ import {
   revertInAdmin,
   signInProposer,
   skilledLanguageLesson,
+  sweepFirstVersion,
 } from "./_test-utils/content-fix-steps";
 import { recordFixClip } from "./_test-utils/mock-fix-voice";
 import * as vocabulary from "./handlers/lesson-screens/vocabulary";
@@ -223,12 +224,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     expect(next[2]?.content).toMatchObject({ basis: { position: 1, quote: question.basis.quote } });
 
-    await db
-      .update(tables.steps)
-      .set({ retiredAt: new Date(0) })
-      .where(matching.steps({ lessonId: lesson.id, version: 1 }));
-
-    await deleteRetiredSteps();
+    await sweepFirstVersion(lesson.id);
 
     const inverse = proposedFix(
       await revertInAdmin({ fixId: fix.id, reason: "Restore the previous lesson" }),

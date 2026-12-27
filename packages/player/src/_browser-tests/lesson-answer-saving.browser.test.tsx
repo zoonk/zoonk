@@ -4,7 +4,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { type Mock, afterEach, assert, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { press } from "../_test-utils/activity-player";
+import { placeTimelineEvents, press } from "../_test-utils/activity-player";
 import { RIGHT_OPTION, WRONG_OPTION, answer } from "../_test-utils/check-answers";
 import { TestIntl } from "../_test-utils/render";
 import {
@@ -169,11 +169,7 @@ describe("saving answers", () => {
 
     await expect.poll(unsentKeys).toStrictEqual([]);
 
-    await page.getByRole("button", { name: "Place Moon landing on the timeline" }).click();
-    await press("End");
-    await page.getByRole("button", { name: "Place Cleopatra rules Egypt on the timeline" }).click();
-    await press("ArrowDown", 9);
-    await page.getByRole("button", { name: /^Check/u }).click();
+    await placeTimelineEvents(() => press("Enter"));
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -189,8 +185,8 @@ describe("saving answers", () => {
         answer: {
           kind: "timeline",
           placements: [
-            { id: "moon", year: 2000 },
-            { id: "cleo", year: -50 },
+            { id: "moon", year: 1969 },
+            { id: "cleo", year: -51 },
           ],
         },
       },

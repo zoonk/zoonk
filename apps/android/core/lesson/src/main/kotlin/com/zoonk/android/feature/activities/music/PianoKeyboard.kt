@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -240,8 +241,8 @@ private fun Key(
                     )
                 }
 
-                // In a mark's box, so the name stays where it is when a check marks its key.
-                key.midi % MusicNotes.OCTAVE == 0 -> {
+                // In a mark's box, so the name stays where it is when a mark lands on its key.
+                !key.isBlack -> {
                     Box(
                         Modifier.size(
                             min(
@@ -257,6 +258,10 @@ private fun Key(
                             name,
                             color = colors.label,
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize =
+                                TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
                         )
                     }
                 }

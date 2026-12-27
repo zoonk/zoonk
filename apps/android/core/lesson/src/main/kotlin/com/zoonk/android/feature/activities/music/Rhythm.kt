@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.activities.music
 
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerRhythm
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** A rhythm's fields: one bar of "x" (tap) and "." (rest) steps, played [rounds] times over a click on every beat. */
 data class RhythmFields(
@@ -32,20 +32,12 @@ data class HitResult(
     val status: TapStatus,
 )
 
-data class RhythmResults(
-    val extraTaps: Int,
-    val hits: List<HitResult>,
-)
-
 /** Mirrors core's rhythm grading in `music.ts` and main's `rhythm-results.ts`. Times are milliseconds. */
 object Rhythm {
     /** Allow audio-device latency without excusing performances shifted onto the wrong beats. */
     private const val MAX_EARLY_SHIFT_MS = 80.0
     private const val MAX_LATE_SHIFT_MS = 300.0
     private const val MAX_CALIBRATED_SHIFT_MS = 60.0
-    private const val MIN_DEVICE_DELAY_MS = -100
-    private const val MAX_DEVICE_DELAY_MS = 500
-    private const val MIN_CALIBRATION_TAPS = 4
     private const val MATCH_WINDOW_SHARE = 0.5
 
     private fun median(values: List<Double>): Double {
@@ -61,23 +53,6 @@ object Rhythm {
         val early = if (calibrated) MAX_CALIBRATED_SHIFT_MS else MAX_EARLY_SHIFT_MS
         val late = if (calibrated) MAX_CALIBRATED_SHIFT_MS else MAX_LATE_SHIFT_MS
         return median(rawOffsetsMs).coerceIn(-early, late)
-    }
-
-    /** How late this device's sound arrives, from taps along with steady clicks, or null when too few taps match a click. */
-    fun estimateDeviceDelay(
-        clicksMs: List<Double>,
-        intervalMs: Double,
-        tapsMs: List<Double>,
-    ): Int? {
-        val offsets =
-            clicksMs.mapNotNull { click ->
-                tapsMs.map { it - click }.filter { abs(it) <= intervalMs / 2 }.minByOrNull { abs(it) }
-            }
-
-        if (offsets.size < MIN_CALIBRATION_TAPS) return null
-
-        val delay = median(offsets).roundToInt()
-        return delay.takeIf { it in MIN_DEVICE_DELAY_MS..MAX_DEVICE_DELAY_MS }
     }
 
     private fun pairTaps(
@@ -99,35 +74,46 @@ object Rhythm {
         }
     }
 
-    /** Each hit on time, early, late or missed after taking the device's steady delay out, and the taps that matched none. */
+    /** Core's `gradeRhythm`: as many taps as hits, each close enough to its own once the device's steady delay is out. */
+    fun isRight(
+        fields: RhythmFields,
+        answer: LessonStepAnswerActivityAnswerRhythm?,
+    ): Boolean {
+        val taps = answer?.tapTimesMs?.sorted().orEmpty()
+        val expected = fields.tapTimes
+        if (taps.isEmpty() || taps.size != expected.size) return false
+        val delay = answer?.deviceDelayMs
+        val offsets = taps.zip(expected) { tap, time -> tap - (delay ?: 0.0) - time }
+        val shift = delayShift(offsets, calibrated = delay != null)
+        return offsets.all { abs(it - shift) <= fields.toleranceMs }
+    }
+
+    /** Each hit on time, early, late or missed after taking the device's steady delay out. */
     fun results(
         beatMs: Double,
         deviceDelayMs: Double?,
         expectedMs: List<Double>,
         tapsMs: List<Double>,
         toleranceMs: Int,
-    ): RhythmResults {
+    ): List<HitResult> {
         val pairs = pairTaps(beatMs, expectedMs, tapsMs.map { it - (deviceDelayMs ?: 0.0) })
         val raw = pairs.mapIndexedNotNull { index, tap -> tap?.let { it - expectedMs[index] } }
         val shift = if (raw.isEmpty()) 0.0 else delayShift(raw, calibrated = deviceDelayMs != null)
 
-        val hits =
-            pairs.mapIndexed { index, tap ->
-                if (tap == null) {
-                    HitResult(null, TapStatus.Missed)
-                } else {
-                    val offset = Math.round(tap - expectedMs[index] - shift).toInt()
-                    val status =
-                        when {
-                            abs(offset) <= toleranceMs -> TapStatus.OnTime
-                            offset < 0 -> TapStatus.Early
-                            else -> TapStatus.Late
-                        }
-                    HitResult(offset, status)
-                }
+        return pairs.mapIndexed { index, tap ->
+            if (tap == null) {
+                HitResult(null, TapStatus.Missed)
+            } else {
+                val offset = Math.round(tap - expectedMs[index] - shift).toInt()
+                val status =
+                    when {
+                        abs(offset) <= toleranceMs -> TapStatus.OnTime
+                        offset < 0 -> TapStatus.Early
+                        else -> TapStatus.Late
+                    }
+                HitResult(offset, status)
             }
-
-        return RhythmResults(tapsMs.size - raw.size, hits)
+        }
     }
 
     fun worstHit(hits: List<HitResult>): IndexedValue<HitResult>? {

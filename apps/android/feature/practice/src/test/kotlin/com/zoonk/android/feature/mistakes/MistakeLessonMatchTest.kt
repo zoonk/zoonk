@@ -106,7 +106,7 @@ class MistakeLessonMatchTest {
     @Test
     fun theFirstSortedCardCanBeUndoneAfterOpeningAnotherDevicesDraft() {
         val step = activity("categorize").jsonObject
-        val practice = PracticeFixtures.juneBudget.jsonObject.getValue("practice")
+        val practice = PracticeFixtures.mug.jsonObject.getValue("practice")
         val canvas = JsonObject(step.getValue("content").jsonObject + ("practice" to practice))
         val placed = """{"placements":{"i1":"chemical"},"history":["i1"]}"""
         val draft = PracticeDraft(null, 7, 0, mapOf("state" to placed))

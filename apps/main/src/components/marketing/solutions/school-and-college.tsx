@@ -5,7 +5,7 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { HeroGoal } from "../hero-goal";
-import { getExperimentIdea } from "../pages/hands-on-ideas";
+import { getWavesIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
@@ -84,7 +84,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
     getExtracted("marketing"),
     getExampleGoals(),
     getFreeQuestion(),
-    getExperimentIdea(),
+    getWavesIdea(),
   ]);
 
   return {

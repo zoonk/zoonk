@@ -27,13 +27,6 @@ const activityExpectedAnswerSchema = z
       .meta({ id: "ActivityExpectedAssignment" }),
     z
       .object({
-        curve: z.string().meta({ description: "The id of the line that moves" }),
-        direction: z.enum(["down", "left", "right", "up"]),
-        kind: z.literal("curveShift"),
-      })
-      .meta({ id: "ActivityExpectedCurveShift" }),
-    z
-      .object({
         examples: z
           .array(formulaExampleSchema)
           .meta({ description: "Inputs a right formula turns into these outputs" }),
@@ -41,23 +34,6 @@ const activityExpectedAnswerSchema = z
         tolerance: toleranceSchema,
       })
       .meta({ id: "ActivityExpectedFormula" }),
-    z
-      .object({ cells: z.array(z.string()), kind: z.literal("grid") })
-      .meta({ id: "ActivityExpectedGrid" }),
-    z
-      .object({
-        kind: z.literal("links"),
-        links: z.array(z.object({ from: z.string(), to: z.string() })),
-      })
-      .meta({ id: "ActivityExpectedLinks" }),
-    z
-      .object({
-        elements: z
-          .record(z.string(), z.number())
-          .meta({ description: "How many atoms of each element the molecule has" }),
-        kind: z.literal("molecule"),
-      })
-      .meta({ id: "ActivityExpectedMolecule" }),
     z
       .object({
         ids: z.array(z.string()).meta({ description: "Every item's id, in order" }),

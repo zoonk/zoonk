@@ -32,8 +32,8 @@ describe("activity numeric answers", () => {
   });
 
   it("Enter keeps the verdict's border while the answer has focus", async () => {
-    openActivity({ template: "unitCircle" });
-    await valueInput().fill("0.5");
+    openActivity({ content: engineModeFixtures.formulaModel.calculator, template: "formulaModel" });
+    await valueInput().fill("252");
     await userEvent.keyboard("{Enter}");
     await expectVerdict("Correct!");
 

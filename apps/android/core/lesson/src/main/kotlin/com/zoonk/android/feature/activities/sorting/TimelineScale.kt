@@ -1,7 +1,9 @@
 package com.zoonk.android.feature.activities.sorting
 
-import com.zoonk.android.feature.activities.twoSignificant
 import com.zoonk.android.ui.components.niceTicks
+import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -62,6 +64,22 @@ internal fun yearsBetween(
     second: Long,
 ): Long = abs(yearIndex(first) - yearIndex(second))
 
+/**
+ * Whether a [guess] is as good as the date: a finger on a phone can't hit a year, so close is right as long as no [others] come
+ * between.
+ */
+internal fun isCloseTo(
+    year: Long,
+    guess: Long,
+    others: List<Long>,
+    start: Long,
+    end: Long,
+): Boolean {
+    val room = maxOf(yearsBetween(start, end) * CLOSE_SHARE, yearStep(start, end).toDouble())
+    val between = (minOf(guess, year) + 1) until maxOf(guess, year)
+    return yearsBetween(guess, year) <= room && others.none { it in between }
+}
+
 /** Moves labels apart until each is [gap] from the next, keeping them between [top] and [bottom]. */
 internal fun spreadLabels(
     positions: List<Float>,
@@ -80,7 +98,13 @@ internal fun spreadLabels(
     return positions.indices.map { byIndex.getValue(it) }
 }
 
+private fun twoSignificant(value: Double): Double = BigDecimal(value).round(TWO_DIGITS).toDouble()
+
+private val TWO_DIGITS = MathContext(2, RoundingMode.HALF_UP)
 private const val POSITIONS = 100
 private const val TICK_COUNT = 5
 private const val ROUND_FROM = 100
+
+/** How far from its date an event may be put, as a part of the whole line. */
+private const val CLOSE_SHARE = 0.05
 private val STEPS = listOf(1L, 2L, 5L, 10L, 20L, 25L, 50L, 100L, 200L, 250L, 500L, 1000L)

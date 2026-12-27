@@ -1,4 +1,5 @@
 import { t } from "../../../_utils/localize";
+import { option } from "../../content";
 import { type SeedLesson } from "../../types";
 
 export const poem: SeedLesson = {
@@ -30,72 +31,71 @@ export const poem: SeedLesson = {
           kind: "interaction",
         },
         fields: {
-          excerpt: t(
-            "Here the rain taps on glass.\nI close my eyes.\nThere the rain drums on tin.\nI hear my old roof.",
-            "Aqui a chuva toca no vidro.\nFecho os olhos.\nLá a chuva bate na lata.\nOuço meu antigo telhado.",
-          ),
-          passages: [
+          groups: [
             {
-              id: "a",
-              target: {
-                reason: t("The speaker is by the glass.", "É onde a pessoa está, junto ao vidro."),
-                side: t("Present", "Presente"),
-              },
-              text: t("Here", "Aqui"),
+              id: "now",
+              label: t("Present", "Presente"),
+              rule: t("What happens by the window.", "O que acontece junto à janela."),
             },
-            { id: "b", text: t("rain", "chuva") },
-            { id: "c", text: t("taps", "toca") },
-            { id: "d", text: t("glass", "vidro") },
-            { id: "e", text: t("close", "Fecho") },
-            { id: "f", text: t("eyes", "olhos") },
             {
-              id: "g",
-              target: {
-                reason: t(
-                  "The sound takes us back to the old roof.",
-                  "O som traz de volta o telhado antigo.",
-                ),
-                side: t("Memory", "Lembrança"),
-              },
-              text: t("There", "Lá"),
+              id: "then",
+              label: t("Memory", "Lembrança"),
+              rule: t("What the speaker recalls.", "O que a pessoa recorda."),
             },
-            { id: "h", occurrence: 2, text: t("rain", "chuva") },
-            { id: "i", text: t("drums", "bate") },
-            { id: "j", text: t("tin", "lata") },
-            { id: "k", text: t("hear", "Ouço") },
-            { id: "l", text: t("old", "antigo") },
-            { id: "m", text: t("roof", "telhado") },
           ],
-          title: t("At the window", "Na janela"),
+          items: [
+            {
+              groupId: "now",
+              id: "glass",
+              text: t("Here the rain taps on glass.", "Aqui a chuva toca no vidro."),
+              why: t("“Here” is beside the speaker.", "“Aqui” é onde a pessoa está."),
+            },
+            {
+              groupId: "now",
+              id: "eyes",
+              text: t("I close my eyes.", "Fecho os olhos."),
+              why: t(
+                "The speaker does it now, listening to the rain.",
+                "A pessoa faz isso agora, ouvindo a chuva.",
+              ),
+            },
+            {
+              groupId: "then",
+              id: "tin",
+              text: t("There the rain drums on tin.", "Lá a chuva bate na lata."),
+              why: t("“There” is somewhere else.", "“Lá” é outro lugar."),
+            },
+            {
+              groupId: "then",
+              id: "roof",
+              text: t("I hear my old roof.", "Ouço meu antigo telhado."),
+              why: t(
+                "The sound takes us back to the old roof.",
+                "O som traz de volta o telhado antigo.",
+              ),
+            },
+          ],
         },
         practice: {
           bridge: {
             text: t(
-              "The speaker closes their eyes and the rain sounds different. Find the two words that move the scene without naming a town or a street.",
-              "A pessoa fecha os olhos e o som da chuva muda. Encontre as duas palavras que mudam o cenário sem citar uma cidade ou uma rua.",
+              "The speaker closes their eyes and the rain sounds different. Find the lines where the scene moves.",
+              "A pessoa fecha os olhos e o som da chuva muda. Encontre os versos em que o cenário muda.",
             ),
             title: t("Follow the sound of rain.", "Siga o som da chuva."),
           },
           hints: [
+            { text: t("Ask where each sound comes from.", "Pergunte de onde vem cada som.") },
             {
               text: t(
-                "Tap an underlined word to mark it. Tap it again to undo.",
-                "Toque numa palavra sublinhada para marcar. Toque de novo para desmarcar.",
-              ),
-            },
-            {
-              text: t(
-                "Ask where each sound comes from. Which words would change if the speaker switched places?",
-                "De onde vem cada som? Que palavras mudariam se a pessoa trocasse de lugar?",
+                "Which words would change if the speaker switched places?",
+                "Que palavras mudariam se a pessoa trocasse de lugar?",
               ),
             },
           ],
         },
-        prompt: t(
-          "Mark the two words that point to different places.",
-          "Marque as duas palavras que indicam lugares diferentes.",
-        ),
-        template: "markText",
+        prompt: t("Where does each line happen?", "Onde acontece cada verso?"),
+        template: "categorize",
       },
       kind: "activity",
       screen: "application",
@@ -125,64 +125,38 @@ export const falseClaim: SeedLesson = {
     },
     {
       content: {
-        check: {
-          explanation: t(
-            "Saturday is the day of the reading circle. The question asks about opening days, which start on Tuesday.",
-            "Sábado é o dia da roda de leitura. A pergunta é sobre os dias de funcionamento, que começam na terça.",
-          ),
-          kind: "interaction",
-        },
-        fields: {
-          excerpt: t(
-            "The library opens Tuesday through Saturday. On Saturdays there’s a reading circle for children.\n\nB) The library opens only on Saturdays.",
-            "A biblioteca abre de terça a sábado. Aos sábados, há uma roda de leitura para crianças.\n\nB) A biblioteca abre apenas aos sábados.",
-          ),
-          passages: [
-            { id: "a", occurrence: 2, text: t("library", "biblioteca") },
-            { id: "b", occurrence: 2, text: t("opens", "abre") },
-            {
-              id: "c",
-              target: {
-                reason: t(
-                  "It rules out Tuesday through Friday, when the library is open too.",
-                  "Exclui os dias de terça a sexta, quando a biblioteca também abre.",
-                ),
-              },
-              text: t("only", "apenas"),
-            },
-            { id: "e", occurrence: 2, text: t("Saturdays", "sábados") },
-          ],
-        },
-        practice: {
-          bridge: {
-            text: t(
-              "A question asks when the library opens. Compare the answer with the notice and find the word that changes the schedule.",
-              "Uma questão pergunta quando a biblioteca abre. Compare a resposta com o aviso e encontre a palavra que muda o horário de funcionamento.",
-            ),
-            title: t("Check answer B.", "Confira a alternativa B."),
-          },
-          hints: [
-            {
-              text: t(
-                "Tap a word in B. Tap a different word to change your mark.",
-                "Toque numa palavra da alternativa B. Para trocar, toque em outra.",
-              ),
-            },
-            {
-              text: t(
-                "Read B again, leaving out one word at a time. When does it agree with the notice?",
-                "Releia a alternativa sem uma palavra de cada vez. Quando ela passa a combinar com o aviso?",
-              ),
-            },
-          ],
-        },
-        prompt: t(
-          "Mark the word that makes answer B false.",
-          "Marque a palavra que torna a alternativa B falsa.",
+        basis: null,
+        context: t(
+          "The library opens Tuesday through Saturday. On Saturdays there’s a reading circle for children.\n\nB) The library opens only on Saturdays.",
+          "A biblioteca abre de terça a sábado. Aos sábados, há uma roda de leitura para crianças.\n\nB) A biblioteca abre apenas aos sábados.",
         ),
-        template: "markText",
+        options: [
+          option(
+            "a",
+            t("only", "apenas"),
+            t(
+              "It rules out Tuesday through Friday, when the library is open too.",
+              "Exclui os dias de terça a sexta, quando a biblioteca também abre.",
+            ),
+            true,
+          ),
+          option(
+            "b",
+            t("opens", "abre"),
+            t(
+              "The notice says the library opens too.",
+              "O aviso também diz que a biblioteca abre.",
+            ),
+          ),
+          option(
+            "c",
+            t("Saturdays", "sábados"),
+            t("The library does open on Saturdays.", "A biblioteca abre mesmo aos sábados."),
+          ),
+        ],
+        question: t("Which word makes answer B false?", "Que palavra torna a alternativa B falsa?"),
       },
-      kind: "activity",
+      kind: "check",
       screen: "application",
     },
   ],

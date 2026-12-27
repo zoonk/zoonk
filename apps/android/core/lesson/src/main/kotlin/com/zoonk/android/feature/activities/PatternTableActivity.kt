@@ -65,7 +65,6 @@ private typealias PatternRow = PlayableLibraryStepActivityContentPatternTableFie
 
 val patternTableRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { PatternTableActivity(it) },
     )
 

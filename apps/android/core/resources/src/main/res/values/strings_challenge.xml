@@ -29,8 +29,6 @@
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">What it’ll ask</string>
 
-
-
     <string name="challenge_call_title">The unit’s call</string>
     <string name="challenge_call_detail">A live call where you get your point across. Speak or type.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->

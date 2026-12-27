@@ -5,7 +5,6 @@ import {
   expectVerdict,
   focusOn,
   openActivity,
-  openExplain,
   press,
   pressOnPage,
   sortCard,
@@ -100,17 +99,6 @@ describe("reasoning activities", () => {
     await press("Escape");
 
     await expect.poll(() => onExit).toHaveBeenCalledOnce();
-  });
-
-  it("argument builder: the strong quote and reasoning are right", async () => {
-    openActivity({ template: "argumentBuilder" });
-    await page.getByRole("button", { name: /Use as evidence: It is too rash/u }).click();
-    await page.getByRole("button", { name: /Use as reasoning: Juliet herself/u }).click();
-    await checkActivity();
-    await expectVerdict("Correct!");
-    const explain = await openExplain();
-
-    await expect.element(explain.getByText("It names the speed.")).toBeVisible();
   });
 });
 

@@ -21,7 +21,7 @@ function trig(apply: (radians: number) => number): (radians: number) => number {
     withoutRoundingError(apply(radians), Math.min(Math.abs(radians), MAX_ROUNDED_ANGLE));
 }
 
-export const trigFunctions = { cos: trig(Math.cos), sin: trig(Math.sin), tan: trig(Math.tan) };
+const trigFunctions = { cos: trig(Math.cos), sin: trig(Math.sin), tan: trig(Math.tan) };
 
 type ExpressionFunctionSpec = {
   apply: (args: readonly number[]) => number;

@@ -5,15 +5,13 @@ import {
   type LessonScreen,
   type LessonScreenKind,
   type LessonSpec,
-  getDeepeningTitleProblem,
   getLessonSpecIssues,
   isPlannedActivity,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { getSecondTakeIssues } from "@zoonk/ai/tasks/lesson-spec/second-take-rules";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
 function showsPicture(screen: LessonScreen) {
-  return Boolean(screen.visual?.trim()) || screen.activityTemplate === "labeledDiagram";
+  return Boolean(screen.visual?.trim());
 }
 
 function getPictureProblem({
@@ -144,10 +142,6 @@ function getQuestionPictureProblem(lessons: LessonSpec[]): string | null {
 }
 
 function lobeLabels(screen: LessonScreen) {
-  if (screen.activityTemplate === "labeledDiagram") {
-    return screen.brief;
-  }
-
   const picture = screen.visual ?? "";
   const marked = /\b(?:highlighted|highlight|numbered|number|marked)\b/iu.test(picture);
   return marked ? `${picture} ${screen.brief}` : picture;
@@ -180,9 +174,7 @@ function getExplanationProblem({
       : null;
   }
 
-  const models = explanations.filter(
-    (screen) => showsPicture(screen) || screen.activityTemplate === "moleculeBuilder",
-  );
+  const models = explanations.filter((screen) => showsPicture(screen));
 
   if (models.length === 0) {
     return "No explanation shows the atoms sharing electrons.";
@@ -258,21 +250,13 @@ export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ outp
   const { expected } = testCase;
   const { lessons } = JSON.parse(output) as { lessons: LessonSpec[] };
 
-  const { anchorTitle, secondTake } = expected ?? {};
   const blockingProblems = lessons.length === 0 ? ["The output has no valid lesson specs."] : [];
-
-  if (anchorTitle) {
-    blockingProblems.push(
-      ...lessons.flatMap(({ title }) => getDeepeningTitleProblem({ anchorTitle, title }) ?? []),
-    );
-  }
 
   const results = lessons.map((lesson, index) => ({
     lesson,
-    problems: [
-      ...getLessonSpecIssues(lesson),
-      ...(secondTake ? getSecondTakeIssues({ secondTake, spec: lesson }) : []),
-    ].map((issue) => `Lesson ${index + 1} ("${lesson.title}"): ${issue.detail}`),
+    problems: getLessonSpecIssues(lesson).map(
+      (issue) => `Lesson ${index + 1} ("${lesson.title}"): ${issue.detail}`,
+    ),
   }));
 
   const passing = results.filter((result) => result.problems.length === 0);

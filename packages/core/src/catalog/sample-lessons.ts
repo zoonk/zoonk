@@ -282,3 +282,16 @@ export function listPopularOpenings(language: string): Promise<ReadyLesson[]> {
 export async function listSampleOpenings(language: string): Promise<SampleOpening[]> {
   return pickSamples(await toSampleOpenings(await findSampleCourses(language)));
 }
+
+/** The first lessons those are picked from, most followed courses first, and which ones they are. */
+export async function listCourseStarts(
+  language: string,
+): Promise<{ isSample: boolean; lessonId: string }[]> {
+  const openings = await toSampleOpenings(await findSampleCourses(language));
+  const written = openings.filter((opening) => opening.written);
+  const samples = new Set(pickSamples(written).map(({ lesson }) => lesson.id));
+
+  return written
+    .toSorted((one, other) => other.goals - one.goals)
+    .map(({ lesson }) => ({ isSample: samples.has(lesson.id), lessonId: lesson.id }));
+}

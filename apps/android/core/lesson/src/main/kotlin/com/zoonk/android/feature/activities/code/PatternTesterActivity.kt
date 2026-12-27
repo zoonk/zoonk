@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,9 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,30 +37,28 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.ParagraphIntrinsics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
@@ -68,15 +66,22 @@ import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.feature.activities.ActivityHintRow
+import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ActivityResultMark
+import com.zoonk.android.feature.activities.BarAction
+import com.zoonk.android.feature.activities.BarResult
+import com.zoonk.android.feature.activities.LocalShowsHand
 import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.PracticeTool
-import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.activities.ToolResult
+import com.zoonk.android.feature.activities.rememberMissSound
 import com.zoonk.android.feature.activities.rememberWorkText
+import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.KeepTypedWords
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
@@ -84,17 +89,17 @@ import com.zoonk.android.ui.components.focusRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatList
-import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import kotlinx.coroutines.launch
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentPatternTesterValue as PatternTesterContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFields.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaValue as FormulaFieldsValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFields.PlayableLibraryStepActivityContentPatternTesterFieldsRegexValue as RegexFieldsValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormula as FormulaFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsRegex as RegexFields
-import com.zoonk.api.models.TutorActivityPatternTesterFieldsRegexHintsInner as PatternHint
+import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsRegexHintsInner as PatternHint
 
 val patternTesterRenderer =
     ActivityRenderer(
@@ -106,7 +111,6 @@ val patternTesterRenderer =
                     else -> null
                 }
             }),
-        badge = { null },
         canvas = { PatternTesterActivity(it) },
         explain = ActivityExplain({ !it.isCorrect }) { PatternTesterExplain(it) },
     )
@@ -152,108 +156,209 @@ private fun formulaPlaceholder(
     return "$doubled + ${second ?: "1"}"
 }
 
+/** What the pattern did with the examples when it was tested, which stands only while it's still the pattern in the field. */
+private data class Tested(
+    val pattern: String,
+    val regex: RegexTest? = null,
+    val formula: List<FormulaResult>? = null,
+    val reading: FormulaReading? = null,
+) {
+    /** The device couldn't try it, which says nothing about the pattern. */
+    val couldNotRun: Boolean get() = regex == RegexTest.Unavailable
+
+    val isRight: Boolean
+        get() =
+            when (regex) {
+                null -> formula?.all(FormulaResult::passes) == true
+                is RegexTest.Tested -> (regex.shouldMatch + regex.shouldNotMatch).all(SampleResult::passes)
+                else -> false
+            }
+}
+
+/**
+ * Main's pattern tester: a pattern or a formula to write, tested when the learner asks. Each example then shows what it did with
+ * it. In an explanation it's already written, and what they change is tested as they go.
+ */
 @Composable
 private fun PatternTesterActivity(props: ActivityProps) {
-    val content = (props.content as PatternTesterContent).value
-    val fields = content.fields
+    val fields = (props.content as PatternTesterContent).value.fields
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
+    val solution = regex?.solution ?: formula?.solution.orEmpty()
     val names = formulaInputNames(formula?.examples.orEmpty())
-    if (props.preview) {
-        if (regex != null) RegexExamples(regex, null)
-        if (formula != null) FormulaExamples(formula, names, null)
-        return
-    }
     val spreadsheet = ActivityExpression.isSpreadsheetFormula(names)
-    val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
+    val isAnswering = props.phase == ActivityPhase.Answering
+    val sandbox = LocalCodeSandbox.current
+    if (regex != null) rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
+    val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
-    val value =
-        rememberWorkText(
-            "pattern",
-            if (props.isExploring) regex?.solution ?: formula?.solution.orEmpty() else props.answer.pattern.orEmpty(),
-        )
+    val value = rememberWorkText("pattern", if (props.isExploring) solution else props.answer.pattern.orEmpty())
     val pattern = value.text.toString()
-    val isEmpty = pattern.jsTrim().isEmpty()
-    val reading = remember(formula, pattern) { if (formula == null || isEmpty) null else readFormula(pattern, names) }
-    val formulaResults =
-        remember(formula, pattern, reading) {
-            if (formula != null && reading == FormulaReading.Readable) testFormula(pattern, formula.examples, formula.tolerance) else null
-        }
-    val canAnswer = !props.isExploring && !props.isChecked && !props.isLocked
-    val regexResults =
-        if (regex == null) {
-            null
+    var tested by remember { mutableStateOf<Tested?>(null) }
+    var isTesting by remember { mutableStateOf(false) }
+    val shown = tested?.takeIf { it.pattern == pattern }
+
+    suspend fun test(written: String): Tested =
+        if (regex != null) {
+            Tested(written, regex = sandbox.testRegex(written, regex.shouldMatch, regex.shouldNotMatch))
         } else {
-            regexResults(regex, pattern) { tested ->
-                if (canAnswer && pattern == value.text.toString() && !isEmpty) {
-                    val ready = tested is RegexTest.Tested || tested == RegexTest.Unavailable
-                    onAnswerChange(if (ready) patternAnswer(pattern) else null)
-                }
+            val reading = readFormula(written, names)
+            val results = formula?.takeIf { reading == FormulaReading.Readable }?.let { testFormula(written, it.examples, it.tolerance) }
+            Tested(written, formula = results, reading = reading)
+        }
+
+    // What's already written shows what it does: an explanation's pattern, or a checked one.
+    LaunchedEffect(pattern, isAnswering) { if (!isAnswering && pattern.isNotEmpty()) tested = test(pattern) }
+
+    val missSound by rememberUpdatedState(rememberMissSound())
+
+    fun testNow() {
+        if (props.isLocked || isTesting || pattern.jsTrim().isEmpty()) return
+        isTesting = true
+        scope.launch {
+            val next = test(pattern)
+            isTesting = false
+            // What they've written since is another pattern, which nobody tested.
+            if (value.text.toString() != pattern) return@launch
+            tested = next
+            when {
+                next.isRight -> props.onComplete(patternAnswer(pattern))
+                !next.couldNotRun -> missSound()
             }
         }
-    val formulaPassing = formulaResults?.count(FormulaResult::passes)
-    val samples = (regexResults as? RegexTest.Tested)?.let { it.shouldMatch + it.shouldNotMatch }
-    PracticeProgress(
-        formulaPassing ?: samples?.count(SampleResult::passes) ?: 0,
-        !isEmpty && (formulaResults?.any { !it.passes } == true || samples?.any { !it.passes } == true),
-    )
-    val description =
-        stringResource(
-            when {
-                regex != null -> R.string.activities_code_regex_alternative
-                spreadsheet -> R.string.activities_code_spreadsheet_alternative
-                else -> R.string.activities_code_formula_alternative
-            },
-        )
-    LaunchedEffect(pattern) {
-        if (canAnswer && (formula != null || isEmpty)) {
-            onAnswerChange(if (reading == FormulaReading.Readable) patternAnswer(pattern) else null)
-        }
     }
+    val miss = shown?.takeIf { isAnswering && !it.isRight && !it.couldNotRun }
+    PracticeProgress(0, failed = miss != null)
 
-    ActivityCanvas(description = description, gap = 16.dp) {
-        if (!props.isExploring) {
-            RichText(
-                regex?.task ?: formula?.task.orEmpty(),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, lineHeight = 22.sp),
-                literalNumbers = regex != null,
-            )
-        }
+    ActivityCanvas(description = patternDescription(regex != null, spreadsheet), gap = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PatternField(
-                value,
-                isRegex = regex != null,
-                readOnly = props.isLocked || props.isChecked,
-                focus = focus,
-                placeholder = if (formula == null) null else formulaPlaceholder(names, spreadsheet),
-            )
-            // Main keeps a checked answer's keys, disabled, so nothing under them moves.
+            Box {
+                PatternField(
+                    value,
+                    label =
+                        stringResource(
+                            if (regex !=
+                                null
+                            ) {
+                                R.string.activities_code_your_pattern
+                            } else {
+                                R.string.activities_code_your_formula
+                            },
+                        ),
+                    readOnly = props.isLocked || props.isChecked,
+                    focus = focus,
+                    placeholder = if (formula == null) null else formulaPlaceholder(names, spreadsheet),
+                    onSubmit = { testNow() },
+                )
+                if (LocalShowsHand.current) ToolHand(Modifier.align(Alignment.CenterEnd).offset(x = HAND_FROM_END))
+            }
+            // The symbols this pattern takes: the rest of a palette would only be more to read.
             SnippetBar(
-                snippets = if (formula != null) formulaSnippets(names) else regexSnippets(),
+                snippets = (if (formula != null) formulaSnippets(names) else regexSnippets()).filter { it.before in solution },
                 label = stringResource(R.string.activities_code_symbols),
-                enabled = !props.isLocked && !props.isChecked,
+                isDone = props.isChecked,
                 onInsert = { snippet ->
                     value.insertSnippet(snippet)
                     focus.requestFocus()
                 },
             )
         }
-        if (regex != null) {
-            RegexExamples(regex, regexResults)
+        regex?.let { RegexExamples(it, shown?.regex as? RegexTest.Tested) }
+        formula?.let { FormulaExamples(it, names, shown?.formula) }
+    }
+    if (isAnswering) {
+        BarResult(
+            when {
+                miss != null -> ToolResult(line = AnnotatedString(missText(miss, formula, names)))
+                shown?.couldNotRun == true -> ToolResult(stringResource(R.string.catalog_load_more_failed), tone = FeedbackTone.Neutral)
+                else -> null
+            },
+        )
+        BarAction(
+            stringResource(R.string.activities_code_test_it),
+            { testNow() },
+            plays = true,
+            busy = isTesting,
+            enabled = pattern.jsTrim().isNotEmpty(),
+        )
+    }
+}
+
+private val HAND_FROM_END = (-56).dp
+
+@Composable
+private fun patternDescription(
+    isRegex: Boolean,
+    spreadsheet: Boolean,
+): String =
+    stringResource(
+        when {
+            isRegex -> R.string.activities_code_regex_alternative
+            spreadsheet -> R.string.activities_code_spreadsheet_alternative
+            else -> R.string.activities_code_formula_alternative
+        },
+    )
+
+private const val SHOWN_START = 12
+
+private fun asCode(text: String): String = "`${text.replace('`', '\'')}`"
+
+/** What to look at next, on the first example the pattern got wrong. [names] are the ones the task has. */
+@Composable
+private fun missText(
+    miss: Tested,
+    formula: FormulaFields?,
+    names: List<String>,
+): String {
+    val locale = currentLocale()
+    val samples = miss.regex as? RegexTest.Tested
+    val unmatched = samples?.shouldMatch?.firstOrNull { !it.passes }
+    val matched = samples?.shouldNotMatch?.firstOrNull { !it.passes }
+    val at = miss.formula?.indexOfFirst { !it.passes } ?: -1
+    val reading = miss.reading
+
+    return when {
+        miss.regex == RegexTest.Unsafe -> {
+            stringResource(R.string.activities_code_repeating_group)
         }
-        if (formula != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormulaStatus(reading, names, formulaPassing, formula.examples.size)
-                FormulaExamples(formula, names, formulaResults)
-            }
+
+        unmatched != null -> {
+            stringResource(R.string.activities_code_stayed_out, asCode(unmatched.sample))
         }
-        if (!props.isExploring && content.practice == null) {
-            PatternHints(
-                regex?.hints ?: formula?.hints.orEmpty(),
-                props.isChecked,
-                props.isLocked,
-                literalNumbers = regex != null,
+
+        matched != null -> {
+            stringResource(R.string.activities_code_got_in, asCode(matched.sample))
+        }
+
+        formula != null && miss.formula != null && at >= 0 -> {
+            val example = formula.examples[at]
+            val inputs = example.inputs.joinToString(", ") { asCode("${it.name} = ${formatAmount(it.`value`, locale)}") }
+            val given = miss.formula[at].value?.let { formatAmount(it, locale) } ?: "—"
+            stringResource(R.string.activities_code_should_give_not, inputs, formatAmount(example.output, locale), given)
+        }
+
+        reading == FormulaReading.OpenBracket -> {
+            stringResource(R.string.activities_code_formula_open_bracket)
+        }
+
+        reading is FormulaReading.UnknownName -> {
+            stringResource(R.string.activities_code_formula_unknown_name, reading.name, formatList(names, locale))
+        }
+
+        reading is FormulaReading.Unreadable && reading.readUpTo.isEmpty() -> {
+            stringResource(R.string.activities_code_formula_unreadable)
+        }
+
+        reading is FormulaReading.Unreadable -> {
+            val start = reading.readUpTo
+            stringResource(
+                R.string.activities_code_formula_stopped_at,
+                if (start.length > SHOWN_START) "…${start.takeLast(SHOWN_START)}" else start,
             )
+        }
+
+        else -> {
+            stringResource(R.string.activities_code_pattern_unfinished)
         }
     }
 }
@@ -303,27 +408,24 @@ private fun PatternTesterExplain(checked: ActivityChecked) {
 @Composable
 private fun PatternField(
     value: TextFieldState,
-    isRegex: Boolean,
+    label: String,
     readOnly: Boolean,
     focus: FocusRequester,
     placeholder: String?,
+    onSubmit: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.zoonkType.code.copy(color = colors.onSurface)
     var focused by remember { mutableStateOf(false) }
-    val label = stringResource(if (isRegex) R.string.activities_code_your_pattern else R.string.activities_code_your_formula)
-    val delimiter = @Composable { Text("/", Modifier.clearAndSetSemantics {}, color = colors.onSurfaceVariant, style = style) }
 
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .codeField(colors, focused)
+            .codeField(colors, focused && !readOnly)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        if (isRegex) delimiter()
         KeepTypedWords(codeKeyboard) {
             BasicTextField(
                 state = value,
@@ -335,7 +437,8 @@ private fun PatternField(
                         .semantics { contentDescription = label },
                 readOnly = readOnly,
                 textStyle = style,
-                keyboardOptions = codeKeyboard,
+                keyboardOptions = codeKeyboard.copy(imeAction = ImeAction.Go),
+                onKeyboardAction = { onSubmit() },
                 lineLimits = TextFieldLineLimits.SingleLine,
                 cursorBrush = SolidColor(colors.primary),
                 decorator = { field ->
@@ -348,212 +451,57 @@ private fun PatternField(
                 },
             )
         }
-        if (isRegex) delimiter()
     }
 }
 
-@Composable
-private fun regexResults(
-    fields: RegexFields,
-    pattern: String,
-    onTested: (RegexTest?) -> Unit,
-): RegexTest? {
-    val report by rememberUpdatedState(onTested)
-    val sandbox = LocalCodeSandbox.current
-    rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
-    // Keyed without the pattern, so the last results stay on screen until the new ones arrive.
-    var results by remember(sandbox, fields) { mutableStateOf<RegexTest?>(null) }
-    LaunchedEffect(sandbox, fields, pattern) {
-        if (pattern.isEmpty()) {
-            results = null
-            return@LaunchedEffect
-        }
-        report(null)
-        val tested = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
-        results = tested
-        report(tested)
-    }
-    return results
-}
-
-private const val SHOWN_START = 12
-
-@Composable
-private fun FormulaStatus(
-    reading: FormulaReading?,
-    names: List<String>,
-    passing: Int?,
-    total: Int,
-) {
-    val colors = MaterialTheme.colorScheme
-    val status =
-        if (passing == null) {
-            formulaStatus(reading, names)
-        } else {
-            pluralStringResource(R.plurals.activities_code_examples_pass, passing, passing, total)
-        }
-    val candidates =
-        listOf(
-            formulaStatus(null, names),
-            formulaStatus(FormulaReading.OpenBracket, names),
-            formulaStatus(FormulaReading.Unfinished, names),
-            pluralStringResource(R.plurals.activities_code_examples_pass, total, total, total),
-            formulaStatus(FormulaReading.UnknownName(names.lastOrNull() ?: "x"), names),
-            formulaStatus(FormulaReading.Unreadable("x".repeat(SHOWN_START + 1)), names),
-        )
-    val color =
-        when {
-            reading is FormulaReading.UnknownName || reading is FormulaReading.Unreadable -> colors.error
-            passing == total -> colors.onTertiaryContainer
-            else -> colors.onSurfaceVariant
-        }
-    PatternStatus(status, candidates, color)
-}
-
-@Composable
-private fun PatternStatus(
-    status: String,
-    candidates: List<String>,
-    color: Color,
-) {
-    val style = MaterialTheme.typography.bodyMedium
-    Box(Modifier.fillMaxWidth()) {
-        candidates.forEach { candidate ->
-            Text(candidate, Modifier.alpha(0f).clearAndSetSemantics {}, style = style)
-        }
-        Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = color, style = style)
-    }
-}
-
-@Composable
-private fun formulaStatus(
-    reading: FormulaReading?,
-    names: List<String>,
-): String =
-    when (reading) {
-        FormulaReading.OpenBracket -> {
-            stringResource(R.string.activities_code_formula_open_bracket)
-        }
-
-        FormulaReading.Unfinished -> {
-            stringResource(R.string.activities_code_formula_unfinished)
-        }
-
-        is FormulaReading.UnknownName -> {
-            stringResource(R.string.activities_code_formula_unknown_name, reading.name, formatList(names, currentLocale()))
-        }
-
-        is FormulaReading.Unreadable -> {
-            val start = reading.readUpTo
-            when {
-                start.isEmpty() -> {
-                    stringResource(R.string.activities_code_formula_unreadable)
-                }
-
-                else -> {
-                    val tail = if (start.length > SHOWN_START) "…${start.takeLast(SHOWN_START)}" else start
-                    stringResource(R.string.activities_code_formula_stopped_at, tail)
-                }
-            }
-        }
-
-        else -> {
-            stringResource(R.string.activities_code_results_as_you_type)
-        }
-    }
-
+/** Texts that go in and texts that stay out, side by side wherever both columns can hold theirs. */
 @Composable
 private fun RegexExamples(
     fields: RegexFields,
-    result: RegexTest?,
+    tested: RegexTest.Tested?,
 ) {
-    val tested = result as? RegexTest.Tested
     val summary =
         tested?.let {
             val all = it.shouldMatch + it.shouldNotMatch
             val passing = all.count(SampleResult::passes)
             pluralStringResource(R.plurals.activities_code_examples_pass, passing, passing, all.size)
         }
+    val getIn = stringResource(R.string.activities_code_these_get_in)
+    val stayOut = stringResource(R.string.activities_code_these_stay_out)
+    val stacks = LocalDensity.current.fontScale > STACKS_FROM
+    val examples: @Composable (Modifier) -> Unit = { modifier ->
+        SampleList(getIn, fields.shouldMatch, tested?.shouldMatch, shouldMatch = true, modifier)
+        SampleList(stayOut, fields.shouldNotMatch, tested?.shouldNotMatch, shouldMatch = false, modifier)
+    }
 
-    // Main's screen-reader summary: the pass total is announced while focus stays in the field.
-    Column(
-        Modifier.semantics {
+    // The pass total is announced while focus stays in the field.
+    val spoken =
+        Modifier.fillMaxWidth().semantics {
             summary?.let {
                 liveRegion = LiveRegionMode.Polite
                 stateDescription = it
             }
-        },
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        SampleList(stringResource(R.string.activities_code_should_match), fields.shouldMatch, result, shouldMatch = true)
-        SampleList(stringResource(R.string.activities_code_should_not_match), fields.shouldNotMatch, result, shouldMatch = false)
+        }
+    if (stacks) {
+        Column(spoken, verticalArrangement = Arrangement.spacedBy(16.dp)) { examples(Modifier.fillMaxWidth()) }
+    } else {
+        Row(spoken, horizontalArrangement = Arrangement.spacedBy(12.dp)) { examples(Modifier.weight(1f)) }
     }
 }
+
+private const val STACKS_FROM = 1.4f
 
 @Composable
 private fun SampleList(
     label: String,
     samples: List<String>,
-    result: RegexTest?,
+    results: List<SampleResult>?,
     shouldMatch: Boolean,
+    modifier: Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val tested = result as? RegexTest.Tested
-    val results = if (shouldMatch) tested?.shouldMatch else tested?.shouldNotMatch
-    val passing = results?.count(SampleResult::passes)
-    val unfinished = if (shouldMatch) stringResource(R.string.activities_code_finish_pattern) else null
-    val unsafe = if (shouldMatch) stringResource(R.string.activities_code_repeating_group) else null
-    val problem =
-        when (result) {
-            RegexTest.Unfinished -> unfinished
-            RegexTest.Unsafe -> unsafe
-            else -> null
-        }
-    val note = problem ?: passing?.let { pluralStringResource(R.plurals.activities_code_pass_count, it, it, samples.size) }
-    val destructive = (shouldMatch && result == RegexTest.Unsafe) || (passing != null && passing != samples.size)
-    Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SampleListHeader(label, shouldMatch) { modifier ->
-            val style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
-            Box(modifier, contentAlignment = Alignment.TopEnd) {
-                val counts =
-                    (0..samples.size).map { count ->
-                        pluralStringResource(R.plurals.activities_code_pass_count, count, count, samples.size)
-                    }
-                for (candidate in counts + listOfNotNull(unfinished, unsafe)) {
-                    Text(candidate, Modifier.alpha(0f).clearAndSetSemantics {}, style = style.copy(fontWeight = FontWeight.Medium))
-                }
-                if (note != null) {
-                    Text(
-                        note,
-                        Modifier.matchParentSize().semantics { if (problem != null) liveRegion = LiveRegionMode.Polite },
-                        color = if (destructive) colors.error else colors.onSurfaceVariant,
-                        style = style.copy(fontWeight = if (destructive) FontWeight.Medium else FontWeight.Normal),
-                        textAlign = TextAlign.End,
-                    )
-                }
-            }
-        }
+    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         samples.forEachIndexed { index, sample -> SampleRow(sample, results?.getOrNull(index), shouldMatch) }
-    }
-}
-
-@Composable
-private fun SampleListHeader(
-    label: String,
-    showsProblems: Boolean,
-    note: @Composable (Modifier) -> Unit,
-) {
-    val style = MaterialTheme.typography.titleSmall
-    if (showsProblems) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, Modifier.weight(2f, fill = false).alignByBaseline(), style = style)
-            note(Modifier.weight(3f).alignBy(FirstBaseline).padding(start = 12.dp))
-        }
-    } else {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom) {
-            Text(label, style = style)
-            note(Modifier)
-        }
     }
 }
 
@@ -565,21 +513,13 @@ private fun SampleRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
-    val failing = result?.passes == false
     val words = if (shouldMatch) colors.onTertiaryContainer else colors.error
     val tint = if (shouldMatch) colors.tertiary else MaterialTheme.zoonk.destructive
     // Main's tested row: the right answer's line and tint when it passes, the wrong one's when it fails.
     val tone = answerTone(picked = false, result = result?.let { if (it.passes) AnswerResult.Right else AnswerResult.Wrong })
     val status =
         result?.let {
-            stringResource(
-                when {
-                    it.passes && shouldMatch -> R.string.activities_code_sample_matches
-                    it.passes -> R.string.activities_code_sample_doesnt_match
-                    shouldMatch -> R.string.activities_code_sample_no_match
-                    else -> R.string.activities_code_sample_matched
-                },
-            )
+            stringResource(if (it.match == null) R.string.activities_code_sample_doesnt_match else R.string.activities_code_sample_matches)
         }
     val match = result?.match?.takeIf { it.end > it.start }
     val marked =
@@ -598,7 +538,7 @@ private fun SampleRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 40.dp)
             .clip(shape)
             .background(colors.surface)
             .then(
@@ -608,31 +548,14 @@ private fun SampleRow(
                     Modifier.background(tone.container).border(tone.border, shape)
                 },
             ).semantics(mergeDescendants = true) { status?.let { stateDescription = it } }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            marked,
-            Modifier.weight(1f).fadingHorizontalScroll(rememberScrollState()),
-            softWrap = false,
-            style = MaterialTheme.zoonkType.code,
-        )
-        if (failing && status != null) {
-            Text(
-                status,
-                Modifier.clearAndSetSemantics {},
-                color = colors.error,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-            )
-        }
-        if (result != null) {
-            Icon(
-                painterResource(if (result.passes) R.drawable.ic_check else R.drawable.ic_close),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = if (result.passes) colors.tertiary else colors.error,
-            )
+        Text(marked, Modifier.weight(1f), style = MaterialTheme.zoonkType.code)
+        // The mark's room is there from the start, so a test moves nothing.
+        Box(Modifier.size(16.dp)) {
+            result?.let { ActivityResultMark(if (it.passes) AnswerResult.Right else AnswerResult.Wrong) }
         }
     }
 }
@@ -750,37 +673,6 @@ private fun FormulaExamples(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PatternHints(
-    hints: List<PatternHint>,
-    isChecked: Boolean,
-    isLocked: Boolean,
-    literalNumbers: Boolean,
-) {
-    var shown by rememberWork("shown") { mutableIntStateOf(0) }
-    if (hints.isEmpty()) return
-    // The hints a learner asked for stay through a check; the rest are in Explain.
-    val visible = hints.take(shown.coerceIn(0, hints.size))
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (visible.isNotEmpty()) {
-            Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                visible.forEach { HintLine(it, literalNumbers) }
-            }
-        }
-        // Main keeps the button, disabled, once a passing answer is checked.
-        if (visible.size < hints.size) {
-            OutlinedButton(onClick = { shown += 1 }, enabled = !isLocked && !isChecked) {
-                Icon(painterResource(R.drawable.ic_lightbulb), null, Modifier.size(18.dp))
-                Text(
-                    stringResource(if (shown == 0) R.string.activities_code_show_hint else R.string.activities_code_show_another_hint),
-                    Modifier.padding(start = 8.dp),
-                )
             }
         }
     }

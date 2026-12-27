@@ -10,7 +10,6 @@ import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { visibleTable } from "../../library/activities/templates/fill-table";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
 type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
@@ -136,24 +135,17 @@ function checkedActivityAnswer({
     return null;
   }
 
-  const table =
-    step.kind === "activity" && step.content.template === "fillTable"
-      ? visibleTable(step.content.fields, language)
-      : undefined;
-
   const expected =
-    graded.readings?.kind === "scene"
-      ? graded.readings.outcomes.map(({ correct, fair }) => ({ correct, fair }))
-      : (graded.expected ??
-        (step.kind === "activity" && step.content.check.kind === "numeric"
-          ? step.content.check.inputs
-          : null));
+    graded.expected ??
+    (step.kind === "activity" && step.content.check.kind === "numeric"
+      ? step.content.check.inputs
+      : null);
 
   return {
     correctAnswer: expected ? JSON.stringify(expected) : null,
     feedback: graded.feedback,
     isCorrect: recorded?.isCorrect ?? graded.isCorrect,
-    selectedAnswer: JSON.stringify({ ...saved.data.answer, table }),
+    selectedAnswer: JSON.stringify(saved.data.answer),
   };
 }
 

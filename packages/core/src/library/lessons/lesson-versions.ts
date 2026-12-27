@@ -142,7 +142,36 @@ export async function deleteRetiredSteps({
   } satisfies Filter<"steps">;
 
   await db.transaction((tx) => retireUnaskedQuestions(tx, retired));
-  const { rowCount } = await db.delete(tables.steps).where(matching.steps(retired));
 
-  return rowCount ?? 0;
+  const deleted = await db
+    .delete(tables.steps)
+    .where(matching.steps(retired))
+    .returning({ lessonId: tables.steps.lessonId });
+
+  await deleteUnusedDrawings([...new Set(deleted.map(({ lessonId }) => lessonId))]);
+
+  return deleted.length;
+}
+
+/**
+ * A drawing no screen names any more was a replaced version's. One a fix names stays: it waits for
+ * its approval, or an undo puts it back.
+ */
+async function deleteUnusedDrawings(lessonIds: readonly string[]): Promise<void> {
+  if (lessonIds.length > 0) {
+    await db.execute(sql`
+      DELETE FROM lesson_drawings d
+      WHERE d.lesson_id = ANY(${sql.param(lessonIds)}::uuid[])
+        AND NOT EXISTS (
+          SELECT 1 FROM library_steps s
+          WHERE s.lesson_id = d.lesson_id AND s.content::text LIKE '%' || d.id::text || '%'
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM content_fixes f
+          WHERE f.unit = 'lesson' AND f.unit_id = d.lesson_id
+            AND f.status IN ('proposed', 'approved', 'applied')
+            AND f.changes::text LIKE '%' || d.id::text || '%'
+        )
+    `);
+  }
 }

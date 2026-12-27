@@ -12,7 +12,9 @@ const val LESSON_MAP_STEP_ID = "lesson-map"
  * rest is done.
  */
 val PlayableLesson.playedSteps: List<LessonStep>
-    get() = steps.map(LessonStep::forThisApp) + listOfNotNull(map?.let { LessonStep(LESSON_MAP_STEP_ID, null, StepContent.Map(it, title)) })
+    get() =
+        steps.map(LessonStep::forThisApp) +
+            listOfNotNull(map?.let { LessonStep(LESSON_MAP_STEP_ID, null, StepContent.Map(it, title, drawing)) })
 
 /** The screens this app couldn't show, which completion names so they don't count; one that came without an id can't be named. */
 val LessonPlayerState.unplayableStepIds: List<String>

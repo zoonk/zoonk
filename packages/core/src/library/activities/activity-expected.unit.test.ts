@@ -8,7 +8,7 @@ import { getActivityExpected } from "./activity-expected";
 import { activityExpectedSchema } from "./activity-expected-answer";
 import { activityContentSchema, getActivityTemplate } from "./activity-templates";
 
-const numberLine = {
+const temperature = {
   check: {
     answer: 5,
     explanation: "Three degrees to zero, five more above it.",
@@ -17,20 +17,16 @@ const numberLine = {
     tolerance: { kind: "absolute", value: 0 },
   },
   fields: {
-    label: "Temperature",
-    max: 7,
-    min: -5,
-    moves: [{ by: 3 }, { by: 5 }],
-    start: -3,
-    step: 1,
+    outputs: [{ formula: "-3 + rise", id: "noon", label: "At noon" }],
+    variables: [{ initial: 0, label: "Rise", max: 10, min: 0, name: "rise", step: 1 }],
   },
-  prompt: "Drag the dot to noon's temperature.",
-  template: "numberLine",
+  prompt: "Warm it up to noon's temperature.",
+  template: "formulaModel",
 };
 
 describe(getActivityExpected, () => {
   it("uses the check's answer for numeric checks", () => {
-    expect(getActivityExpected(activityContentSchema.parse(numberLine))).toStrictEqual({
+    expect(getActivityExpected(activityContentSchema.parse(temperature))).toStrictEqual({
       kind: "numeric",
       value: 5,
     });
@@ -43,8 +39,8 @@ describe(getActivityExpected, () => {
     "keeps $answer exact, with $displayed only as its rounded answer",
     ({ answer, displayed, tolerance }) => {
       const content = activityContentSchema.parse({
-        ...numberLine,
-        check: { ...numberLine.check, answer, tolerance: { kind: "absolute", value: tolerance } },
+        ...temperature,
+        check: { ...temperature.check, answer, tolerance: { kind: "absolute", value: tolerance } },
       });
 
       expect(getActivityExpected(content)).toStrictEqual({ kind: "numeric", value: answer });
@@ -54,7 +50,7 @@ describe(getActivityExpected, () => {
 
   it("uses the correct option for choice checks", () => {
     const content = activityContentSchema.parse({
-      ...numberLine,
+      ...temperature,
       check: {
         kind: "choice",
         options: [
@@ -69,46 +65,10 @@ describe(getActivityExpected, () => {
   });
 
   it("computes the end state for interaction checks from the fields", () => {
-    const content = activityContentSchema.parse({
-      check: { explanation: "Tax is charged on the sale price.", kind: "interaction" },
-      fields: {
-        problem: "A $60 jacket is 25% off. With 8% tax, what do you pay?",
-        steps: [
-          {
-            choices: [
-              {
-                id: "a",
-                isCorrect: true,
-                reason: "The discount comes first.",
-                text: "Take 25% off",
-              },
-              { id: "b", isCorrect: false, reason: "Tax comes after.", text: "Add the tax" },
-            ],
-            expression: "60 * 0.75",
-            id: "discount",
-            math: "60 − 15 = 45",
-            prompt: "What comes first?",
-            value: 45,
-          },
-          {
-            choices: [
-              { id: "a", isCorrect: false, reason: "That's before the discount.", text: "$60" },
-              { id: "b", isCorrect: true, reason: "You pay tax on what you pay.", text: "$45" },
-            ],
-            expression: "45 * 0.08",
-            id: "tax",
-            math: "8% of 45 = 3.60",
-            prompt: "8% of which price?",
-            value: 3.6,
-          },
-        ],
-      },
-      prompt: "Solve it one step at a time.",
-      template: "stepSolver",
-    });
+    const content = activityContentSchema.parse(activityContentFixtures.categorize);
 
-    expect(getActivityExpected(content)).toStrictEqual({
-      answer: { kind: "assignment", pairs: { discount: "a", tax: "b" } },
+    expect(getActivityExpected(content)).toMatchObject({
+      answer: { kind: "assignment", pairs: { i1: "chemical", i2: "physical", i3: "chemical" } },
       kind: "interaction",
     });
   });
@@ -125,7 +85,7 @@ describe(getActivityExpected, () => {
       (content) => getActivityTemplate(content.template)?.computeExpected(content.fields) ?? [],
     );
 
-    expect(new Set(ends.map((end) => end.kind)).size).toBeGreaterThan(10);
+    expect(new Set(ends.map((end) => end.kind)).size).toBeGreaterThan(9);
 
     for (const answer of ends) {
       const expected = { answer, kind: "interaction" };

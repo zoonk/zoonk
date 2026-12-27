@@ -14,15 +14,24 @@ import {
   normalizeContentFixMediaNeed,
   readContentFixMedia,
 } from "../media-schema";
+import { drawnLessonProblem } from "./drawn-lesson-problem";
 import { type FixScope, toWriter } from "./fix-scope";
 import { changesLessonOutline, changesLessonPlan, lessonProblem } from "./lesson-problem";
 import { changesLearnerLesson } from "./lesson-version-effect";
 import { findLessonsShowing, lessonsUpdatedEffect } from "./lessons-showing";
-import { type FixUnit, type Json, type Refusal, type Resolution, refuse } from "./resolved-change";
+import {
+  type FixUnit,
+  type Json,
+  type ProposedDrawing,
+  type Refusal,
+  type Resolution,
+  refuse,
+} from "./resolved-change";
 import { isVocabularyUnit, vocabularyEffects } from "./vocabulary-unit";
 
 export type PreparedFix = {
   changes: StoredChange[];
+  drawings: ProposedDrawing[];
   effects: ContentFixEffect[];
   media: ContentFixMediaNeed[];
   unit: FixUnit;
@@ -214,6 +223,7 @@ async function unitProblem(
           scope,
           whole: changes.some((change) => change.op === "setScreens"),
         })) ??
+    (await drawnLessonProblem(db, { changes, lessonId: unit.id })) ??
     (await deletedExplanationProblem(db, changes)) ??
     (await numericScreenProblem(db, changes)) ??
     quoteProblem(db, { contents: screenContents(changes), lessonId: unit.id })
@@ -286,6 +296,7 @@ export async function resolveContentFix(
     fix: {
       changeEffects: accepted.flatMap((change) => change.effects),
       changes: stored,
+      drawings: accepted.flatMap((change) => change.drawing ?? []),
       media: [...media.values()],
       unit: first.unit,
     },
@@ -299,7 +310,7 @@ export async function resolveContentFix(
  */
 export async function withEffects(
   db: TransactionClient,
-  { changeEffects, changes, media, unit }: ResolvedFix,
+  { changeEffects, changes, drawings, media, unit }: ResolvedFix,
 ): Promise<PreparedFix> {
   const lessonVersion: ContentFixEffect[] =
     unit.kind === "lesson" && changes.some((change) => changesLearnerLesson(change))
@@ -315,5 +326,11 @@ export async function withEffects(
       : []),
   ];
 
-  return { changes, effects: uniqueBy(effects, (effect) => JSON.stringify(effect)), media, unit };
+  return {
+    changes,
+    drawings,
+    effects: uniqueBy(effects, (effect) => JSON.stringify(effect)),
+    media,
+    unit,
+  };
 }

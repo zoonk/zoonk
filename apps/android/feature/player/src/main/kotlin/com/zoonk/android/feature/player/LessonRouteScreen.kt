@@ -71,6 +71,7 @@ import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.isDrawnBoard
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -290,7 +291,9 @@ internal fun PlayingLesson(
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
     // The Solution a learner asked for is no miss to hear, though it counts as one.
     val revealed = (active?.currentStep?.id?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
-    val pickSound = rememberAnswerSounds(result?.isCorrect?.takeUnless { revealed || !result.checked }, checkKey)
+    // A drawn board says right or wrong at each tap, so the answer they add up to makes no sound of its own.
+    val heardAlready = active?.currentStep?.isDrawnBoard == true
+    val pickSound = rememberAnswerSounds(result?.isCorrect?.takeUnless { revealed || heardAlready || !result.checked }, checkKey)
     CompositionLocalProvider(
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,

@@ -39,7 +39,6 @@ import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.steps.splitQuestionData
 import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
-import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.TutorSuggestion
@@ -57,7 +56,7 @@ class LessonTutor(
     val conversation: @Composable (
         context: LessonTutorContext,
         suggestions: List<TutorSuggestion>,
-        offer: TutorOffer?,
+        offer: TutorSuggestion?,
         onOfferTaken: () -> Unit,
         onDismiss: (() -> Unit)?,
     ) -> Unit,
@@ -86,9 +85,17 @@ internal fun AskBuddyOffer(
     }
 }
 
-/** Text that teaches, which the buddy can explain another way: an explanation, a hook's fact, or the lesson's map. */
+/**
+ * Text that teaches, which the buddy can explain another way: an explanation, a hook's fact, or the lesson's map. On the
+ * lesson's own drawing, the drawing takes the page beside the words.
+ */
 internal val LessonStep.teachesInText: Boolean
-    get() = content is StepContent.Explanation || content is StepContent.Fact || content is StepContent.Map
+    get() =
+        when (val content = content) {
+            is StepContent.Explanation -> content.drawn == null
+            is StepContent.Fact -> content.drawn == null
+            else -> content is StepContent.Map
+        }
 
 /** Main's struggle pause: no press, scroll or key on an explanation for its pause while the app shows. */
 @Composable

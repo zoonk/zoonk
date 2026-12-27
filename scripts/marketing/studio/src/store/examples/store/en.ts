@@ -17,7 +17,7 @@ export const en: StoreSample = {
   },
   earth: {
     goal: "study Earth’s layers",
-    labels: ["Crust", "Mantle", "Core", "Atmosphere"],
+    labels: ["Crust", "Mantle", "Core"],
     prompt: "Name the layers of Earth.",
     title: "Inside Earth",
   },

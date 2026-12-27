@@ -7,135 +7,26 @@ import { getActivityExpected } from "@zoonk/core/library/activities/activity-exp
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type PressGuard, usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
-import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
-import { cn } from "@zoonk/ui/lib/utils";
 import {
   exactFractionDigitsFor,
   formatLocalizedNumber,
   parseLocalizedNumber,
 } from "@zoonk/utils/localized-number";
-import { getUnitPosition } from "@zoonk/utils/math-answer";
 import { countDecimalPlaces } from "@zoonk/utils/rounded-answer";
 import { useEffect, useId, useState } from "react";
 import { InteractiveStepLayout } from "../components/step-layouts";
-import { LessonQuestion } from "../lesson/_components/lesson-step-text";
+import { LessonContext, LessonQuestion } from "../lesson/_components/lesson-step-text";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
-import { PlayerInteractionContext, usePlayerInteractionState } from "../player-context";
-import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityBoard } from "./_components/activity-board";
 import { ActivityCanvasSkeleton } from "./_components/activity-canvas";
-import { ActivityCheckQuestion } from "./_components/activity-check-question";
-import { ActivityChoiceCheck } from "./_components/activity-choice-check";
+import { ActivityCheckArea, numericValue } from "./_components/activity-check-area";
 import { answerOnCanvas, canvasKey } from "./_utils/canvas-answer";
+import { asksItsQuestion, getProblem } from "./_utils/hands-on-tools";
 import { expectedInputs } from "./_utils/practice-controls";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
 import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
-
-function numericResult(isCorrect: boolean | null) {
-  if (isCorrect === null) {
-    return null;
-  }
-
-  return isCorrect ? "correct" : "wrong";
-}
-
-function ActivityCheckArea({
-  answer,
-  className,
-  content,
-  isCorrect,
-  maximumFractionDigits,
-  onAnswerChange,
-  phase,
-  places,
-}: Pick<ActivityStepProps, "answer" | "content" | "isCorrect" | "onAnswerChange" | "phase"> & {
-  className?: string;
-  maximumFractionDigits?: number;
-  places: number | null;
-}) {
-  const { check } = content;
-  const locale = useAppLocale();
-  const questionId = useId();
-  const { actions } = useLessonPlayer();
-
-  if (check.kind === "choice") {
-    return (
-      <ActivityChoiceCheck
-        answer={answer}
-        check={check}
-        className={className}
-        onAnswerChange={onAnswerChange}
-        phase={phase}
-      />
-    );
-  }
-
-  if (check.kind === "numeric") {
-    const value = numericValue(answer) ?? null;
-
-    const result = phase === "checked" ? numericResult(isCorrect) : null;
-
-    return (
-      <div className={cn("flex flex-col gap-3", className)} data-slot="activity-numeric-check">
-        <ActivityCheckQuestion id={questionId}>{check.question}</ActivityCheckQuestion>
-        <NumericAnswerField
-          entry={places === null ? null : { kind: "decimals", places }}
-          labelledBy={questionId}
-          locked={phase === "checked"}
-          maximumFractionDigits={maximumFractionDigits}
-          onChange={(number) =>
-            onAnswerChange(number === null ? null : { kind: "numeric", value: number })
-          }
-          onSubmit={actions.check}
-          result={result}
-          unit={
-            check.unit
-              ? {
-                  position: getUnitPosition({ language: locale, unit: check.unit }),
-                  symbol: check.unit,
-                }
-              : null
-          }
-          value={value}
-        />
-      </div>
-    );
-  }
-
-  return null;
-}
-
-/**
- * Stops the step's question from answering number keys the canvas is using, its key badges hidden in
- * place. When the canvas lets them go (the grid's values leave), the question takes the values' place,
- * so `guard` drops a quick second press meant for them.
- */
-function QuestionKeys({
-  children,
-  guard,
-  paused,
-}: {
-  children: React.ReactNode;
-  guard: PressGuard;
-  paused: boolean;
-}) {
-  const interactionState = usePlayerInteractionState();
-
-  return (
-    <PlayerInteractionContext value={paused ? "paused" : interactionState}>
-      <div className={cn("contents", paused && "**:data-[slot=kbd]:invisible")} {...guard}>
-        {children}
-      </div>
-    </PlayerInteractionContext>
-  );
-}
-
-function numericValue(answer: ActivityStepProps["answer"]): number | undefined {
-  return answer?.kind === "numeric" ? answer.value : undefined;
-}
+import { PatternTask } from "./pattern-tester/pattern-task";
 
 function displayedAnswer(
   answer: ActivityStepProps["answer"],
@@ -159,26 +50,53 @@ function displayedAnswer(
 
 const CHART_PARTS = [
   "h2",
-  '[data-slot="activity-badge"]',
   '[data-slot="activity-output-readouts"]',
   '[data-slot="activity-plot"] :is(p, text)',
 ].join(", ");
 
 function chartArrives(content: ActivityStepProps["content"]) {
-  return (
-    !content.practice &&
-    (content.template === "lineCrossing" || content.template === "formulaModel")
+  return !content.practice && content.template === "formulaModel";
+}
+
+/** What the learner has to know, over the line that asks for it, so the two are read in order. */
+function Problem({ content }: Pick<ActivityStepProps, "content">) {
+  const { state } = useLessonPlayer();
+
+  return content.template === "patternTester" ? (
+    <p className="text-base leading-relaxed">
+      <PatternTask literalNumbers={content.fields.mode === "regex"} text={content.fields.task} />
+    </p>
+  ) : (
+    <LessonContext>{getProblem(content, state.steps)}</LessonContext>
   );
 }
 
-function ActivityTitle({
-  title,
+/** The problem and the one line that asks for something: the tool's own, or its question's. */
+function ActivityHead({
+  before,
+  canvasAsks,
+  content,
   id,
-}: {
-  title: NonNullable<ActivityStepProps["title"]>;
+  title,
+}: Pick<ActivityStepProps, "before" | "content"> & {
+  /** The canvas has its own thing to do first, which its instruction asks for. */
+  canvasAsks: boolean;
   id: string;
+  title: NonNullable<ActivityStepProps["title"]>;
 }) {
-  return typeof title === "string" ? <LessonQuestion id={id}>{title}</LessonQuestion> : title(id);
+  const { check, prompt } = content;
+
+  const asked =
+    title === prompt && !canvasAsks && asksItsQuestion(content) && "question" in check
+      ? check.question
+      : title;
+
+  return (
+    <>
+      {before ?? <Problem content={content} />}
+      {typeof asked === "string" ? <LessonQuestion id={id}>{asked}</LessonQuestion> : asked(id)}
+    </>
+  );
 }
 
 export function ActivityStep({
@@ -189,6 +107,7 @@ export function ActivityStep({
   title = content.prompt,
   isCorrect,
   isLocked,
+  missed = false,
   onAnswerChange,
   phase,
   hasPicture = false,
@@ -202,12 +121,10 @@ export function ActivityStep({
 }: ActivityStepProps & { restored?: boolean; showsDebrief?: boolean }) {
   const labelId = useId();
   const { arrives } = useAnswerFeel();
-  const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
+  const { answersOnCanvas, loadExplain } = activityRenderers[content.template];
   const places = getActivityRoundedAnswer(content)?.places ?? null;
 
   const expected = phase === "checked" ? (checkedExpected ?? getActivityExpected(content)) : null;
-
-  const badgeKind = content.practice ? null : badge(content);
 
   useEffect(() => {
     if (phase === "checked") {
@@ -216,8 +133,6 @@ export function ActivityStep({
   }, [loadExplain, phase]);
 
   const [canvasAsks, setCanvasAsks] = useState(false);
-  const [canvasHasKeys, setCanvasHasKeys] = useState(false);
-  const questionGuard = usePressGuard(String(canvasHasKeys), { arrives: true });
   const [typedValue, setTypedValue] = useState<number>();
   const value = numericValue(answer);
   const { check } = content;
@@ -259,12 +174,7 @@ export function ActivityStep({
   const reveal = arrives && phase === "checked";
 
   const board = (
-    <ActivityBoard
-      arrives={reveal}
-      isLocked={Boolean(isLocked)}
-      setCanvasAsks={setCanvasAsks}
-      setCanvasHasKeys={setCanvasHasKeys}
-    >
+    <ActivityBoard arrives={reveal} isLocked={Boolean(isLocked)} setCanvasAsks={setCanvasAsks}>
       <BrowserCanvas
         key={canvasKey(content, answer)}
         readings={readings}
@@ -274,6 +184,7 @@ export function ActivityStep({
         content={content}
         expected={expected}
         labelId={labelId}
+        missed={missed}
         onAnswerChange={changeCanvasAnswer}
         score={score}
         phase={phase}
@@ -293,9 +204,13 @@ export function ActivityStep({
               className="flex flex-col gap-3"
               data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
             >
-              {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
-              <ActivityTitle title={title} id={labelId} />
-              {before}
+              <ActivityHead
+                before={before}
+                canvasAsks={canvasAsks}
+                content={content}
+                id={labelId}
+                title={title}
+              />
             </div>
 
             {picture}
@@ -312,18 +227,17 @@ export function ActivityStep({
   }
 
   const turn = separateCheck && !canvasAsks && (
-    <QuestionKeys guard={questionGuard} paused={canvasHasKeys}>
-      <ActivityCheckArea
-        isCorrect={isCorrect}
-        answer={answer}
-        className="pt-2"
-        content={content}
-        maximumFractionDigits={maximumFractionDigits}
-        onAnswerChange={changeFieldAnswer}
-        phase={phase}
-        places={places}
-      />
-    </QuestionKeys>
+    <ActivityCheckArea
+      isCorrect={isCorrect}
+      answer={answer}
+      className="pt-2"
+      content={content}
+      maximumFractionDigits={maximumFractionDigits}
+      missed={missed}
+      onAnswerChange={changeFieldAnswer}
+      phase={phase}
+      places={places}
+    />
   );
 
   return (

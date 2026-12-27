@@ -87,26 +87,9 @@ export function getLostNumberedScreens({
   );
 }
 
-export function labeledDiagramOf(step: PlayableLibraryStep) {
-  if (step.kind === "explanation") {
-    const { explore } = step.content;
-    return explore?.template === "labeledDiagram" ? explore : null;
-  }
-
-  return step.kind === "activity" && step.content.template === "labeledDiagram"
-    ? step.content
-    : null;
-}
-
 export function getImageRequest(step: PlayableLibraryStep): { alt: string } | null {
   if (!("content" in step)) {
     return null;
-  }
-
-  const labeled = labeledDiagramOf(step);
-
-  if (labeled) {
-    return { alt: labeled.fields.picture.alt };
   }
 
   const { content } = step;
