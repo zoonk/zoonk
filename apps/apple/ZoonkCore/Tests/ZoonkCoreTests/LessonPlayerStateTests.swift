@@ -3,7 +3,8 @@ import XCTest
 @testable import ZoonkCore
 
 final class LessonPlayerStateTests: XCTestCase {
-  func testATryOnAToolStaysAndNeverCounts() throws {
+  /// A tune to hear and one question about it.
+  private func tuneSteps() throws -> [LessonStep] {
     let json = """
       [{"kind":"activity","position":0,"id":"tool","content":{"template":"notationPlayer",
         "prompt":"Listen","fields":{},"check":{"kind":"choice","question":"How do they move?",
@@ -11,8 +12,11 @@ final class LessonPlayerStateTests: XCTestCase {
           {"id":"b","text":"By leaps","isCorrect":false,"reason":"A leap skips notes."}]},
         "practice":{"bridge":{"title":"A tune","text":"Hear it"},"hints":[{"text":"A"},{"text":"B"}]}}}]
       """
-    let step = try XCTUnwrap(
-      JSONDecoder().decode([LessonStep].self, from: Data(json.utf8)).first)
+    return try JSONDecoder().decode([LessonStep].self, from: Data(json.utf8))
+  }
+
+  func testATryOnAToolStaysAndNeverCounts() throws {
+    let step = try XCTUnwrap(tuneSteps().first)
     var state = LessonPlayerState(lessonId: "lesson", steps: [step])
     XCTAssertEqual(state.segments, [.current, .ahead], "heard first, and no part for the result")
     state.continueLesson()
@@ -33,14 +37,7 @@ final class LessonPlayerStateTests: XCTestCase {
   }
 
   func testAWrongTouchNeverComesBackAsAPickedAnswer() throws {
-    let json = """
-      [{"kind":"activity","position":0,"id":"tool","content":{"template":"notationPlayer",
-        "prompt":"Listen","fields":{},"check":{"kind":"choice","question":"How do they move?",
-        "options":[{"id":"a","text":"By steps","isCorrect":true,"reason":"Yes"},
-          {"id":"b","text":"By leaps","isCorrect":false,"reason":"A leap skips notes."}]},
-        "practice":{"bridge":{"title":"A tune","text":"Hear it"},"hints":[{"text":"A"},{"text":"B"}]}}}]
-      """
-    let steps = try JSONDecoder().decode([LessonStep].self, from: Data(json.utf8))
+    let steps = try tuneSteps()
     var state = LessonPlayerState(lessonId: "lesson", steps: steps)
     state.continueLesson()
     state.select(.activity(.choice(optionId: "b")), for: "tool")

@@ -882,12 +882,17 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.currentResult?.checked, false)
   }
 
-  /// A try on a tool that didn't work stays on it: it's neither sent nor scored, however often.
-  func testAMissOnAToolIsNeverSentAndTheRightAnswerCountsAsTheFirst() async throws {
+  private func lampLesson() throws -> (LessonStep, PlayableLesson) {
     let step = try lampPractice()
     let lesson = PlayableLesson(
       id: "lesson", title: "Lamp", language: "en", targetLanguage: nil, chapterTitle: nil,
       steps: [step], summary: nil, tutorSuggestions: [])
+    return (step, lesson)
+  }
+
+  /// A try on a tool that didn't work stays on it: it's neither sent nor scored, however often.
+  func testAMissOnAToolIsNeverSentAndTheRightAnswerCountsAsTheFirst() async throws {
+    let (step, lesson) = try lampLesson()
     let transport = OpeningStartTransport(holds: false)
     let store = openingPlayer(lesson, transport: transport)
     await store.load()
@@ -909,10 +914,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   }
 
   func testReopensTheLastPracticeResultWithTheOriginalMiss() async throws {
-    let step = try lampPractice()
-    let lesson = PlayableLesson(
-      id: "lesson", title: "Lamp", language: "en", targetLanguage: nil, chapterTitle: nil,
-      steps: [step], summary: nil, tutorSuggestions: [])
+    let (step, lesson) = try lampLesson()
     let hit = ActivityAnswer.controls(["R": 12])
     let saved = String(decoding: try JSONEncoder().encode(hit), as: UTF8.self)
     let answers = """

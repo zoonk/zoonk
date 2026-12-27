@@ -121,12 +121,15 @@ struct DrawnLessonTests {
     return (step, DrawnPlacing(try #require(content.drawn), fields: try content.fields()))
   }
 
+  /// The situation asked about, and an ending that isn't its own.
+  private func missable(_ placing: DrawnPlacing) throws -> (DrawnPlacing.Situation, String) {
+    let asked = try #require(placing.inHand)
+    return (asked, try #require(placing.situations.first { $0.groupId != asked.groupId }).groupId)
+  }
+
   @Test func theBoardCountsWhereEachWasTappedFirst() throws {
-    let given = try board()
-    let step = given.step
-    var placing = given.placing
-    let first = try #require(placing.inHand)
-    let wrong = try #require(placing.situations.first { $0.groupId != first.groupId }).groupId
+    var (step, placing) = try board()
+    let (first, wrong) = try missable(placing)
 
     let taps = [placing.tap(wrong), placing.tap(wrong)]
     #expect(taps == [false, nil], "a crossed ending can't be tapped twice")
@@ -151,15 +154,11 @@ struct DrawnLessonTests {
   }
 
   @Test func aBoardLeftHalfwayKeepsItsFirstTapsAndPlace() throws {
-    let given = try board()
-    let step = given.step
-    var placing = given.placing
-    let first = try #require(placing.inHand)
-    let wrong = try #require(placing.situations.first { $0.groupId != first.groupId }).groupId
+    var (step, placing) = try board()
+    let (first, wrong) = try missable(placing)
     _ = placing.tap(wrong)
     _ = placing.tap(first.groupId)
-    let second = try #require(placing.inHand)
-    let alsoWrong = try #require(placing.situations.first { $0.groupId != second.groupId }).groupId
+    let (second, alsoWrong) = try missable(placing)
     _ = placing.tap(alsoWrong)
 
     var state = LessonPlayerState(lessonId: "lesson", steps: [step])
