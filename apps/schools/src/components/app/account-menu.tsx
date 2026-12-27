@@ -15,6 +15,8 @@ import { useLeaving } from "./use-leaving";
 
 type Props = {
   at: "bar" | "side";
+  /** A student's buddy is there to do lessons with. */
+  hasLessons: boolean;
   hasSettings: boolean;
   kind: SessionKind;
   /** `personId` is null for an adult, who is an account and no school's person. */
@@ -24,7 +26,7 @@ type Props = {
   };
 };
 
-export function AccountMenu({ at, hasSettings, kind, person }: Props) {
+export function AccountMenu({ at, hasLessons, hasSettings, kind, person }: Props) {
   const t = useExtracted();
   const Account = at === "bar" ? PlaceBarAccount : PlaceSideAccount;
   const [isPicking, setIsPicking] = useState(false);
@@ -35,10 +37,12 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
       <Account onLogout={() => void leave()} person={person}>
         {kind === "student" && (
           <>
-            <DropdownMenuItem onClick={() => setIsPicking(true)}>
-              <SmileIcon aria-hidden="true" />
-              {t("Your buddy")}
-            </DropdownMenuItem>
+            {hasLessons && (
+              <DropdownMenuItem onClick={() => setIsPicking(true)}>
+                <SmileIcon aria-hidden="true" />
+                {t("Your buddy")}
+              </DropdownMenuItem>
+            )}
             <TalkMenuItem />
           </>
         )}

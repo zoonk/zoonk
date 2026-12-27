@@ -266,10 +266,15 @@ export const showOnBoard = defineSchoolChange({
     const nothing = { after: {}, before: null, output: {} };
     const classId = target.classId ?? "";
 
+    // A test's own questions go on the board in every plan. Our lessons and class plans don't.
+    if ((shown.kind === "screen" || shown.kind === "step") && !hasLessons(school.plan)) {
+      return refuse("notThere");
+    }
+
     if (
       loaded &&
       "lesson" in loaded &&
-      !(hasLessons(school.plan) && (await readClassForLesson({ classId, db, loaded, now, school })))
+      !(await readClassForLesson({ classId, db, loaded, now, school }))
     ) {
       return refuse("notThere");
     }

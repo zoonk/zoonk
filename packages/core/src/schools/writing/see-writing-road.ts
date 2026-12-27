@@ -143,14 +143,13 @@ const shownSchema = z.object({
   photo: stagePhotoSchema.nullable(),
 });
 
-/** The last page of a child's writing their teacher showed the family. */
+/** The last page of a child's writing their teacher showed the family. Theirs to keep, whatever the school's plan. */
 export const seeShownWriting = defineSchoolRead({
   area: "learning",
   audiences: ["family"],
   input: ofChild,
   isOnPhone: true,
   name: "seeShownWriting",
-  needsLessons: true,
   output: shownSchema.nullable(),
   run: async ({ db, school }, { personId }) => {
     const { checks } = await readChecks(db, { onlyShown: true, personId });

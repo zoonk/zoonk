@@ -311,6 +311,20 @@ describe("a class's board", () => {
     await expect(putLesson(own.lesson.id, 32)).resolves.toMatchObject({ reason: "notThere" });
   });
 
+  it("shows no lesson of ours where the school's plan has none", async () => {
+    const { first } = await writeSchoolCourse();
+
+    await expect(putLesson(first.lesson.id, 40)).resolves.toMatchObject({ status: "ready" });
+
+    await db
+      .update(tables.subscriptions)
+      .set({ plan: "school", status: "active" })
+      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+
+    await expect(putLesson(first.lesson.id, 42)).resolves.toMatchObject({ reason: "notThere" });
+    await expect(show({ kind: "count" }, 43)).resolves.toMatchObject({ status: "ready" });
+  });
+
   it("opens for a teacher alone, in a space that keeps no records", async () => {
     const alone = await makeOneSchool({
       classes: [{ grade: "6", name: "6A", students: [ANA], subjects: ["math"] }],
