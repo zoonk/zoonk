@@ -202,7 +202,7 @@ export const formulaModelTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Variables at initial, events off. Live drawing or plot and readings. With setup, only the drawing and steppers are visible. The output is private. An answer box starts empty and hides its graded output.",
+      "Variables at initial, events off. Live drawing or plot and readings, with a line at the value to reach. With setup, only the drawing and steppers are visible. The output is private. An answer box starts empty and hides its graded output.",
     result: "Submitted settings and reading. Solution inputs are for reveal only.",
   },
   value: modelValue,

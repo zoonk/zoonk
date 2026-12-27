@@ -4,6 +4,7 @@ import {
   practiceDraftSchema,
 } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isShownFirst } from "../../activities/_utils/hands-on-tools";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -111,7 +112,8 @@ export function practicePlace(
 
   const entered = prior?.stepId === step.id && prior.view !== "bridge" && prior.view !== undefined;
 
-  return { round, view: started || entered || round > 0 ? "exercise" : "bridge" };
+  const opensOnWork = started || entered || round > 0 || !isShownFirst(step.content);
+  return { round, view: opensOnWork ? "exercise" : "bridge" };
 }
 
 export function getScreenPlace(

@@ -4,6 +4,7 @@ import {
   VerdictBar,
   VerdictBarHeader,
   VerdictBarReason,
+  VerdictBarVerdict,
   VerdictBarWord,
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
@@ -14,22 +15,27 @@ import { Button } from "@zoonk/ui/components/button";
 import { capitalizeFirst } from "@zoonk/utils/string";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTermHighlighter } from "../_components/lesson-step-text";
-import { useLessonPlayer } from "../lesson-player-context";
+import { useTermHighlighter } from "../../lesson/_components/lesson-step-text";
+import { useLessonPlayer } from "../../lesson/lesson-player-context";
 
-export function DrawnResult({
-  isReplaying,
+/**
+ * What came out of something the learner pressed or tried, on a drawing or a tool: what it was
+ * (`word`) and why, or what to change (`line`). A try that didn't work is never a mistake: the tool
+ * still holds it, and the learner goes on from there.
+ */
+export function TryResult({
+  isReplaying = false,
   line,
   onReplay,
-  tone,
+  tone = "almost",
   word,
 }: {
-  isReplaying: boolean;
-  line: string;
-  /** Left out where the drawing stayed as it was, so there's nothing to see again. */
+  isReplaying?: boolean;
+  line?: React.ReactNode;
+  /** Left out where nothing moved or sounded, so there's nothing to see again. */
   onReplay?: () => void;
-  tone: VerdictTone;
-  word: string;
+  tone?: VerdictTone;
+  word?: string | null;
 }) {
   const t = useExtracted();
   const highlighter = useTermHighlighter();
@@ -39,7 +45,11 @@ export function DrawnResult({
     <BottomBarBand arrives={!state.reviewing} tone={tone}>
       <VerdictBar aria-label={t("What happened")} tone={tone}>
         <VerdictBarHeader>
-          <VerdictBarWord>{capitalizeFirst(word)}</VerdictBarWord>
+          {word ? (
+            <VerdictBarWord>{capitalizeFirst(word)}</VerdictBarWord>
+          ) : (
+            <VerdictBarVerdict verdict="incorrect" />
+          )}
           {onReplay && (
             <VerdictBarEnd>
               <Button
@@ -58,9 +68,11 @@ export function DrawnResult({
             </VerdictBarEnd>
           )}
         </VerdictBarHeader>
-        <VerdictBarReason className={highlighter ?? undefined}>
-          <LessonRichText text={line} />
-        </VerdictBarReason>
+        {line && (
+          <VerdictBarReason className={highlighter ?? undefined}>
+            {typeof line === "string" ? <LessonRichText text={line} /> : line}
+          </VerdictBarReason>
+        )}
       </VerdictBar>
     </BottomBarBand>
   );

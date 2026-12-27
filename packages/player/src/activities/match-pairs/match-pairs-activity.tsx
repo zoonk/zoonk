@@ -9,8 +9,10 @@ import { z } from "zod";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { MissNote } from "../_components/miss-note";
+import { ToolHand } from "../_components/tool-hand";
+import { TryResult } from "../_components/try-result";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
+import { isHandsOn } from "../_utils/hands-on-tools";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { arrangeMatchColumns } from "./match-pairs-columns";
@@ -22,6 +24,12 @@ const boardSchema = z
     pairs: z.array(z.int()),
   })
   .optional();
+
+/** One card on the left, then one on the right. */
+const HAND_WAY = [
+  { x: 0, y: 0 },
+  { x: 170, y: 60 },
+] as const;
 
 type MatchPairsProps = ActivityRendererProps<"matchPairs">;
 
@@ -60,7 +68,8 @@ export function MatchPairsActivity({
     leftCount: left.length,
     onComplete: ({ misses }) => {
       checkWhenAnswered();
-      onAnswerChange(matchAnswer(columns, misses));
+      // A pair tried on the way to the right one is no mistake.
+      onAnswerChange(matchAnswer(columns, isHandsOn(content) ? [] : misses));
     },
     onProgress,
     reveal:
@@ -72,23 +81,30 @@ export function MatchPairsActivity({
   });
 
   usePracticeProgress(board.paired, Boolean(board.missed));
-  const missedWhy = !isChecked && board.missed && whyOf(board.missed);
+  const missedWhy = board.missed && whyOf(board.missed);
 
   return (
     <ActivityCanvas className="gap-4" labelId={labelId}>
-      <MatchBoard
-        label={t("Cards to match")}
-        leftCount={left.length}
-        renderCard={(side, index) => (
-          <MatchEntry {...board.entry(side, index)}>
-            <LessonRichText text={cardsOf(side)[index]?.text ?? ""} />
-          </MatchEntry>
+      <div className="relative">
+        <MatchBoard
+          label={t("Cards to match")}
+          leftCount={left.length}
+          renderCard={(side, index) => (
+            <MatchEntry {...board.entry(side, index)}>
+              <LessonRichText text={cardsOf(side)[index]?.text ?? ""} />
+            </MatchEntry>
+          )}
+          rightCount={right.length}
+          solved={board.solved}
+        />
+        {phase === "answering" && finished === undefined && !board.selected && (
+          <ToolHand className="top-8 left-1/4" through={HAND_WAY} />
         )}
-        rightCount={right.length}
-        solved={board.solved}
-      />
+      </div>
 
-      {missedWhy && <MissNote explanation={missedWhy} />}
+      {phase === "answering" && board.missed && (
+        <TryResult line={missedWhy ?? content.practice?.hints.at(-1)?.text} />
+      )}
 
       <p aria-live="polite" className="sr-only">
         {board.announcement}

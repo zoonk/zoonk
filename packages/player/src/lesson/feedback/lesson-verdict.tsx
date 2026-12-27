@@ -67,6 +67,11 @@ export function useShownVerdict(): ShownVerdict | null {
   const answer = state.answers[step.id];
 
   if (state.missedTry) {
+    // A tool says what came out of a try itself, beside where it happened.
+    if (step.kind === "activity") {
+      return null;
+    }
+
     return { answer, fixing: true, result: state.missedTry, step };
   }
 

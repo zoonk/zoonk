@@ -6,7 +6,6 @@ import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { fractionDigitsFor, getNumberFormatter } from "@zoonk/utils/localized-number";
-import { Table2 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { keyedByPosition } from "../_utils/position-keys";
@@ -169,31 +168,43 @@ type Table = {
 
 const OPEN_ROW_LIMIT = 6;
 
+/** A table the learner asks things of. A long one folds, so the query stays on the screen. */
 export function SqlTableViewer({ table }: { table: Table }) {
   const t = useExtracted();
+  const isLong = table.rows.length > OPEN_ROW_LIMIT;
+
+  const rows = (
+    <SqlRowsTable
+      caption={t("Table {name}", { name: table.name })}
+      className="rounded-t-none border-x-0 border-b-0"
+      columns={table.columns.map((column) => column.name)}
+      rows={table.rows}
+    />
+  );
+
+  if (!isLong) {
+    return (
+      <div className={ACTIVITY_BOX_CLASS}>
+        <p className="px-3.5 py-2 font-mono text-sm font-semibold">{table.name}</p>
+        {rows}
+      </div>
+    );
+  }
 
   return (
-    <details className={cn(ACTIVITY_BOX_CLASS, "group")} open={table.rows.length <= OPEN_ROW_LIMIT}>
+    <details className={cn(ACTIVITY_BOX_CLASS, "group")}>
       <summary className="focus-visible:ring-ring/50 flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-3.5 py-2 outline-none select-none focus-visible:ring-[3px] [&::-webkit-details-marker]:hidden">
-        <Table2 aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
         <span className="font-mono text-sm font-semibold">{table.name}</span>
         {/* Open, the table's own header names the columns. */}
         <span className="text-muted-foreground min-w-0 flex-1 font-mono text-xs group-open:hidden">
           {table.columns.map((column) => column.name).join(", ")}
         </span>
-        <span className="text-muted-foreground ms-auto shrink-0 text-xs tabular-nums">
-          {t("{count, plural, one {# row} other {# rows}}", { count: table.rows.length })}
+        <span className="ms-auto">
+          <FoldChevron />
         </span>
-        <FoldChevron />
       </summary>
 
-      {/* The table is the lower part of this box, not a second box inside it. */}
-      <SqlRowsTable
-        caption={t("Table {name}", { name: table.name })}
-        className="rounded-t-none border-x-0 border-b-0"
-        columns={table.columns.map((column) => column.name)}
-        rows={table.rows}
-      />
+      {rows}
     </details>
   );
 }

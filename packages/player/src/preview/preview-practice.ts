@@ -2,6 +2,7 @@ import { type ActivityContentFor } from "@zoonk/core/library/activities/activity
 import { DRAWN_PICTURE_SIZE } from "@zoonk/learn/_components/picture-box";
 import { entry } from "./preview-entry";
 import { activityStep } from "./preview-steps";
+import { toolEntries } from "./preview-tools";
 
 type Card = [text: string, first: boolean, why: string];
 type Practice = { title: string; text: string; hint: string; prompt: string; explanation: string };
@@ -199,7 +200,7 @@ const notice = sort({
   title: "O aviso da clínica",
 });
 
-export const practiceEntries = [
+const sortedEntries = [
   { content: water, id: "purity", label: "Substâncias químicas" },
   { content: tickets, id: "tickets", label: "Função: entrada e saída" },
   { content: repair, id: "repair", label: "Os Tupinambá no litoral" },
@@ -228,3 +229,5 @@ export const practiceEntries = [
       }),
   }),
 );
+
+export const practiceEntries = [...sortedEntries, ...toolEntries];

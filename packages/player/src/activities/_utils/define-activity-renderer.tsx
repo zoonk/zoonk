@@ -18,7 +18,7 @@ import {
 type Answer = ActivityStepProps["answer"];
 
 type ResultPresentation = {
-  title: (id: string) => React.ReactNode;
+  title?: (id: string) => React.ReactNode;
   feedback?: (explanation: React.ReactNode) => React.ReactNode;
 };
 
@@ -34,12 +34,12 @@ export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   answersOnCanvas: boolean;
   sandbox: boolean;
   restoreOnServer: boolean;
+  saysMiss: boolean;
   usePractice: (content: ActivityStepContent) => {
     distance: (answer: Answer) => number | undefined;
     result: (readings?: ActivityReadings) => ResultPresentation | undefined;
   };
   loadPractice: () => void;
-  numericQuestionAsTitle: (content: ActivityStepContent) => boolean;
   canvasAnswer: (
     content: ActivityStepContent,
     answer: Answer,
@@ -74,6 +74,9 @@ function isTemplate<TId extends ActivityTemplateId>(
  * `answersOnCanvas` is for a canvas whose own control is the whole numeric answer and shows it (a
  * guess on a scale): the step then draws no number field and its feedback repeats no numbers.
  *
+ * `saysMiss` is for a canvas that says itself what came out of a try that didn't work (`TryResult`).
+ * The others say the practice's last hint.
+ *
  * `explain` is what a check has to say in words beyond the bar's one reason (each step's why, a
  * worked solution, what was mixed up), for Explain's panel `when` there is any. A canvas draws its
  * checked state and adds no sentence, so nothing on the screen moves at a check.
@@ -82,7 +85,7 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas = false,
   sandbox = false,
   restoreOnServer = false,
-  numericQuestionAsTitle,
+  saysMiss = false,
   practice,
   canvasAnswer,
   badge,
@@ -93,7 +96,7 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas?: boolean;
   sandbox?: boolean;
   restoreOnServer?: boolean;
-  numericQuestionAsTitle?: (content: ActivityContentFor<TId>) => boolean;
+  saysMiss?: boolean;
   practice?: () => Promise<ActivityPractice<TId>>;
   canvasAnswer?: (
     content: ActivityContentFor<TId>,
@@ -172,10 +175,9 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     load: renderer.load,
     loadExplain: () => void explainPiece?.load(),
     loadPractice: () => void practicePiece?.load(),
-    numericQuestionAsTitle: (content) =>
-      isTemplate(content, template) && numericQuestionAsTitle?.(content) === true,
     restoreOnServer,
     sandbox,
+    saysMiss,
     template,
     usePractice,
   };

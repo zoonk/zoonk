@@ -17,8 +17,11 @@ type ActivityRendererSharedProps = {
   expected: ActivityExpected | null;
   isCorrect?: boolean | null;
   labelId: string;
+  /** The answer on the tool was just tried and didn't work: the tool shows where, until it changes. */
+  missed?: boolean;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;
+  /** The screen before the work, where the learner watches or hears the tool do something. */
   preview?: boolean;
   /** Set only for `play`: core draws and times it, so a renderer holds no music theory. */
   score?: PlayScore;
@@ -60,6 +63,7 @@ export type ActivityStepProps = {
   recap?: React.ReactNode;
   isCorrect: boolean | null;
   isLocked?: boolean;
+  missed?: boolean;
   score?: PlayScore;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: Exclude<ActivityPhase, "explore">;

@@ -69,7 +69,7 @@ export const timelineTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Axis with anchors and events to place without dates. Revealing dates ends the attempt.",
+      "Axis with anchors. One event at a time to move to its place. One close enough goes to its real year, another says earlier or later.",
     result: "Actual years compared with placements.",
   },
   verify: (fields) => timelineIssues(fields),

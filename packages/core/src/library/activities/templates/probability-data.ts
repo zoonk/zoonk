@@ -189,7 +189,8 @@ export const chartReaderTemplate = defineActivityTemplate({
   id: "chartReader",
   needsData: true,
   presentation: {
-    exercise: "Chart with selectable spans, none selected. Measurements appear on selection.",
+    exercise:
+      "With two spans or more, one that isn't asked about is measured first. Then the asked span is marked with its two readings, and its change is left to work out.",
     result: "Target span and measurement.",
   },
   value: (fields, target) => measureSpan(fields, target.output),

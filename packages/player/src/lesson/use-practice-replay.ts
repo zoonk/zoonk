@@ -1,17 +1,22 @@
 "use client";
 
+import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { useState } from "react";
+import { isMissedTry } from "../activities/_utils/hands-on-tools";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { getScreenPlace, replayDraft } from "./_utils/lesson-place";
+import { fromLocalGrade } from "./_utils/lesson-results";
 import { omitKeys } from "./_utils/records";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import { type LessonScreen, getLessonScreen } from "./lesson-player-screen";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
-import { type LessonPlayerAnswer } from "./lesson-player-types";
+import { type LessonPlayerAnswer, type LessonStepResult } from "./lesson-player-types";
 import { type CheckContext } from "./use-step-grading";
 
 type Replay = {
+  /** The try that just didn't work, which stays on the tool as the first time. */
+  missed?: LessonStepResult | null;
   initial: LessonPlayerAnswer | null;
   checking?: boolean;
   failed?: boolean;
@@ -29,10 +34,12 @@ function retainedCells(pairs: Record<string, string>, expected: Record<string, s
 
 export function usePracticeReplay({
   dispatch,
+  language,
   runtime,
   submitRetry,
 }: {
   dispatch: React.Dispatch<LessonPlayerAction>;
+  language: string;
   runtime: {
     state: LessonPlayerState;
     played: LessonPlayerState;
@@ -97,6 +104,7 @@ export function usePracticeReplay({
     ...state,
     answers: answer ? { ...state.answers, [step.id]: answer } : omitKeys(state.answers, [step.id]),
     checkFailed: Boolean(replay.failed),
+    missedTry: replay.missed ?? null,
     phase: checking ? "checking" : "playing",
     results: omitKeys(state.results, [step.id]),
     revealed: { ...state.revealed, [step.id]: count },
@@ -113,7 +121,14 @@ export function usePracticeReplay({
         return;
       }
 
-      const pending = { ...replay, checking: true, failed: false };
+      const graded = gradeStepAnswer({ answer, language, step });
+
+      if (graded && isMissedTry({ answer, isCorrect: graded.isCorrect, step })) {
+        setReplay({ ...replay, failed: false, missed: fromLocalGrade(graded) });
+        return;
+      }
+
+      const pending = { ...replay, checking: true, failed: false, missed: null };
       setReplay(pending);
 
       void submitRetry({ answer, step })
@@ -149,10 +164,11 @@ export function usePracticeReplay({
       dispatch({ answer, shown: nextCount ?? count, stepId, type: "retryEdited" }),
     selectAnswer: (_, value) => {
       if (!checking) {
+        setReplay({ ...replay, missed: null });
         dispatch({ answer: value, shown: count, stepId, type: "retryEdited" });
       }
     },
-    tryAgain: start,
+    tryAgain: () => (replay.missed ? setReplay({ ...replay, missed: null }) : start()),
   };
 
   return {

@@ -14,8 +14,8 @@ import { useHintOffer } from "./use-hint-offer";
 
 export const PracticeHintsContext = createContext<{
   button: React.ReactNode;
-  chooseHint: (diagnosis: string | null) => string | null;
   hint: string | null;
+  isStuck: boolean;
   failed: () => void;
   milestone: (count: number) => void;
   personal: boolean;
@@ -45,6 +45,38 @@ function canAsk(content: ActivityStepContent, repeating?: boolean) {
   return !repeating && activityRenderers[content.template].sandbox;
 }
 
+function isWorkedOn({
+  screen,
+  state,
+  stepId,
+}: Pick<ReturnType<typeof useLessonPlayer>, "screen" | "state"> & { stepId: string }) {
+  return (
+    screen.step?.id === stepId && screen.practice?.view === "exercise" && state.phase === "playing"
+  );
+}
+
+/** The first hint shows by itself once the learner has stopped for a while. */
+function useFirstHint({
+  distance,
+  enabled,
+  initialDistance,
+  show,
+}: {
+  distance: number;
+  enabled: boolean;
+  initialDistance: number;
+  show: () => void;
+}) {
+  const { offered } = useHintOffer({ distance, enabled, initialDistance, isRunning: false });
+  const showFirst = useEffectEvent(show);
+
+  useEffect(() => {
+    if (offered) {
+      showFirst();
+    }
+  }, [offered]);
+}
+
 export function usePracticeHints({
   answer,
   content,
@@ -62,11 +94,7 @@ export function usePracticeHints({
   const { adapters } = useLessonPlayerConfig();
   const active = usePlayerInteractionState() === "active";
 
-  const enabled =
-    screen.step?.id === stepId &&
-    screen.practice?.view === "exercise" &&
-    !locked &&
-    state.phase === "playing";
+  const enabled = !locked && isWorkedOn({ screen, state, stepId });
 
   const shown = state.revealed[stepId] ?? 0;
   const hints = content.practice?.hints ?? [];
@@ -85,20 +113,18 @@ export function usePracticeHints({
     return distance(value) ?? numericDistance(content, value);
   }
 
-  const { offered } = useHintOffer({
+  useFirstHint({
     distance: progress > 0 ? -progress : distanceToGoal(answer),
     enabled: enabled && active && shown === 0,
     initialDistance: distanceToGoal(null),
-    isRunning: false,
+    show: () => actions.hintShown(stepId, 1),
   });
 
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    if (enabled && active && !shown && (offered || failed)) {
-      actions.hintShown(stepId, 1);
-    }
-  }, [actions, active, enabled, failed, offered, shown, stepId]);
+  if (enabled && state.missedTry && !failed) {
+    setFailed(true);
+  }
 
   function next() {
     if (!enabled) {
@@ -127,9 +153,10 @@ export function usePracticeHints({
           onClick={next}
         />
       ) : null,
-    chooseHint: (diagnosis: string | null) => (shown === 1 ? (diagnosis ?? hint) : hint),
     failed: () => setFailed(true),
     hint,
+    /** Nothing offers help until the learner tried or stopped: before that it's one more thing to read. */
+    isStuck: failed || shown > 0,
     milestone: setProgress,
     personal,
   };

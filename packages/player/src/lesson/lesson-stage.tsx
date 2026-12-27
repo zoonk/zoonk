@@ -70,6 +70,20 @@ function getUpcomingSteps(state: LessonPlayerState) {
     .flatMap((id) => state.steps[id] ?? []);
 }
 
+/** A tool the learner is still trying isn't checked: it shows its own try. */
+function getShownResult({
+  isShown,
+  state,
+  step,
+}: {
+  isShown: boolean;
+  state: LessonPlayerState;
+  step: PlayableLibraryStep;
+}) {
+  const missedTry = isShown && step.kind !== "activity" ? state.missedTry : null;
+  return state.results[step.id] ?? missedTry ?? undefined;
+}
+
 /**
  * A check adds nothing under the question: its verdict is the bottom bar's. What the check judged
  * is marked where the learner answered: on a first miss they fix themselves too, and on the words
@@ -90,8 +104,7 @@ export function LessonStage({
   const presented = usePresentedStep() ?? step;
   const { actions, state } = useLessonPlayer();
   const { soundsEnabled } = useLessonPlayerConfig();
-  const missedTry = isShown ? state.missedTry : null;
-  const result = state.results[step.id] ?? missedTry ?? undefined;
+  const result = getShownResult({ isShown, state, step });
   const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
 
   const isFreshCheck = isChecked && !state.reviewing;

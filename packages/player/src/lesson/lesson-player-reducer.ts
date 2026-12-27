@@ -118,6 +118,12 @@ function completionSaved(
 }
 
 function recordVerdict(state: LessonPlayerState, action: ActionOf<"checkResolved">) {
+  if (action.isTry) {
+    return state.phase === "playing" && getCurrentStep(state)?.id === action.stepId
+      ? { ...state, checkFailed: false, missedTry: action.result }
+      : state;
+  }
+
   return isAtEnd(state) ? state : resolveCheck(state, action);
 }
 

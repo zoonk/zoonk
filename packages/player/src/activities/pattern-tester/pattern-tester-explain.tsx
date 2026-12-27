@@ -5,7 +5,7 @@ import { useExtracted } from "next-intl";
 import { ACTIVITY_CARD_CLASS } from "../_components/activity-canvas";
 import { type ActivityCheckedProps } from "../activity-renderer";
 import { shownFormula } from "./formula-notation";
-import { PatternHint } from "./pattern-hints";
+import { PatternHint } from "./pattern-hint";
 import { inputNames } from "./pattern-state";
 
 export function PatternTesterExplain({ content }: ActivityCheckedProps<"patternTester">) {
