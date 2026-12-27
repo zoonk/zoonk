@@ -7,7 +7,7 @@ import { type SchoolPlanName } from "../plans/school-plan";
  */
 const TRIAL_USD = 250;
 /** A month's, for every trial together: anybody can open one, and another. */
-const TRIALS_MONTH_USD = 2500;
+const TRIALS_MONTH_USD = 1000;
 /** Our team hears here, long before a trial, or all of them, has nothing left. */
 const TELL_SHARE = 0.5;
 

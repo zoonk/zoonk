@@ -8,8 +8,8 @@ CREATE TYPE "AssignmentKind" AS ENUM('lesson', 'practice', 'quickCheck', 'test',
 CREATE TYPE "AttendanceMeaning" AS ENUM('excused', 'late', 'notExpected', 'present', 'unexcused');
 CREATE TYPE "ClassSessionState" AS ENUM('planned', 'taught', 'skipped');
 CREATE TYPE "ContactChannel" AS ENUM('email', 'text', 'whatsapp', 'call');
-CREATE TYPE "ContentPayer" AS ENUM('contract', 'trial', 'alone', 'zoonk');
-CREATE TYPE "ContentPiece" AS ENUM('classPlan', 'lessons', 'ownLesson', 'writingTask');
+CREATE TYPE "ContentPayer" AS ENUM('contract', 'trial', 'zoonk');
+CREATE TYPE "ContentPiece" AS ENUM('classPlan', 'lessons', 'ownLesson', 'topicLesson', 'writingTask');
 CREATE TYPE "ContentStage" AS ENUM('children', 'firstReaders', 'youngTeens');
 CREATE TYPE "ContentWritingState" AS ENUM('writing', 'written', 'stopped');
 CREATE TYPE "ContractPriceUnit" AS ENUM('everyone', 'personMonth');
@@ -49,6 +49,16 @@ CREATE TABLE "content_writings" (
 	"forecast_usd" double precision NOT NULL,
 	"saved" jsonb DEFAULT '{}' NOT NULL,
 	"ended_at" timestamp(3),
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+CREATE TABLE "school_ai_days" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"organization_id" uuid NOT NULL,
+	"plan_id" uuid NOT NULL,
+	"payer" "ContentPayer" NOT NULL,
+	"day" date NOT NULL,
+	"cost_usd" double precision NOT NULL,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
@@ -92,6 +102,7 @@ CREATE TABLE "organization_contracts" (
 	"file_name" text,
 	"notes" text,
 	"subscription_id" uuid,
+	"spends_from_id" uuid,
 	"given_by_id" uuid,
 	"given_at" timestamp(3),
 	"ended_by_id" uuid,
@@ -438,6 +449,10 @@ CREATE TABLE "own_lessons" (
 	"grade_key" text NOT NULL,
 	"title" text NOT NULL,
 	"item_id" uuid,
+	"is_shared" boolean DEFAULT false NOT NULL,
+	"lesson_id" uuid,
+	"language" varchar(10),
+	"stage" "ContentStage",
 	"made_by_id" uuid NOT NULL,
 	"asked_at" timestamp(3) DEFAULT now() NOT NULL,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
@@ -720,6 +735,7 @@ CREATE TABLE "school_sessions" (
 	"person_id" uuid NOT NULL,
 	"key_id" uuid,
 	"contact_id" uuid,
+	"email_id" uuid,
 	"ends_at" timestamp(3) NOT NULL,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
@@ -748,17 +764,26 @@ CREATE TABLE "schools" (
 	"town" text,
 	"official_school_id" uuid,
 	"official_number" text,
-	"is_public" boolean,
 	"time_zone" text NOT NULL,
 	"settings" jsonb DEFAULT '{}' NOT NULL,
 	"confirmed_at" timestamp(3),
 	"join_asked_at" timestamp(3),
 	"join_asked_by_id" uuid,
 	"monthly_use" jsonb DEFAULT '[]' NOT NULL,
+	"ai_stop" jsonb,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL
 );
 ALTER TABLE "schools" ENABLE ROW LEVEL SECURITY;
+CREATE TABLE "student_emails" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
+	"person_id" uuid NOT NULL,
+	"address" text NOT NULL,
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+);
+ALTER TABLE "student_emails" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "teaching_plans" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"school_id" uuid DEFAULT ((current_setting('app.school_id'::text))::uuid) NOT NULL,
@@ -893,6 +918,9 @@ ALTER TABLE "writing_tasks" ENABLE ROW LEVEL SECURITY;
 CREATE UNIQUE INDEX "content_writings_piece_key" ON "content_writings" ("item_id","piece","language","stage") NULLS NOT DISTINCT;
 CREATE INDEX "content_writings_running_idx" ON "content_writings" ("updated_at") WHERE (state = 'writing'::"ContentWritingState");
 CREATE INDEX "content_writings_subscription_id_idx" ON "content_writings" ("subscription_id");
+CREATE UNIQUE INDEX "school_ai_days_organization_id_plan_id_payer_day_key" ON "school_ai_days" ("organization_id","plan_id","payer","day");
+CREATE INDEX "school_ai_days_payer_day_idx" ON "school_ai_days" ("payer","day");
+CREATE INDEX "school_ai_days_plan_id_day_idx" ON "school_ai_days" ("plan_id","day");
 CREATE UNIQUE INDEX "contract_payments_contract_id_due_on_key" ON "contract_payments" ("contract_id","due_on");
 CREATE INDEX "contract_payments_open_idx" ON "contract_payments" ("due_on") WHERE (paid_on IS NULL);
 CREATE INDEX "organization_contracts_asked_idx" ON "organization_contracts" ("product","created_at") WHERE (state = 'asked'::"ContractState");
@@ -1016,6 +1044,7 @@ CREATE INDEX "school_roles_person_id_idx" ON "school_roles" ("person_id");
 CREATE INDEX "school_roles_school_id_role_idx" ON "school_roles" ("school_id","role");
 CREATE INDEX "school_roles_student_id_idx" ON "school_roles" ("student_id");
 CREATE INDEX "school_sessions_contact_id_idx" ON "school_sessions" ("contact_id");
+CREATE INDEX "school_sessions_email_id_idx" ON "school_sessions" ("email_id");
 CREATE INDEX "school_sessions_ends_at_idx" ON "school_sessions" ("ends_at");
 CREATE INDEX "school_sessions_key_id_idx" ON "school_sessions" ("key_id");
 CREATE INDEX "school_sessions_person_id_idx" ON "school_sessions" ("person_id");
@@ -1026,6 +1055,9 @@ CREATE UNIQUE INDEX "school_years_school_id_name_key" ON "school_years" ("school
 CREATE UNIQUE INDEX "schools_confirmed_official_school_key" ON "schools" ("official_school_id") WHERE (confirmed_at IS NOT NULL);
 CREATE INDEX "schools_official_school_id_idx" ON "schools" ("official_school_id");
 CREATE INDEX "schools_parent_id_idx" ON "schools" ("parent_id");
+CREATE UNIQUE INDEX "student_emails_address_school_id_key" ON "student_emails" ("address","school_id");
+CREATE INDEX "student_emails_person_id_idx" ON "student_emails" ("person_id");
+CREATE UNIQUE INDEX "student_emails_school_id_id_key" ON "student_emails" ("school_id","id");
 CREATE INDEX "teaching_plans_item_ids_idx" ON "teaching_plans" USING gin ("item_ids");
 CREATE UNIQUE INDEX "teaching_plans_version_key" ON "teaching_plans" ("school_id","items_key","stage","language","version") NULLS NOT DISTINCT;
 CREATE INDEX "term_results_class_id_idx" ON "term_results" ("class_id");
@@ -1103,12 +1135,14 @@ ALTER TABLE "school_roles" ADD CONSTRAINT "school_roles_school_id_class_subject_
 ALTER TABLE "school_roles" ADD CONSTRAINT "school_roles_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_roles" ADD CONSTRAINT "school_roles_school_id_student_id_fkey" FOREIGN KEY ("school_id","student_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_contact_id_fkey" FOREIGN KEY ("school_id","contact_id") REFERENCES "contacts"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_email_id_fkey" FOREIGN KEY ("school_id","email_id") REFERENCES "student_emails"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_key_id_fkey" FOREIGN KEY ("school_id","key_id") REFERENCES "school_keys"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "school_years" ADD CONSTRAINT "school_years_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "schools" ADD CONSTRAINT "schools_official_school_id_fkey" FOREIGN KEY ("official_school_id") REFERENCES "official_schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "schools" ADD CONSTRAINT "schools_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "student_emails" ADD CONSTRAINT "student_emails_school_id_person_id_fkey" FOREIGN KEY ("school_id","person_id") REFERENCES "school_people"("school_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "term_results" ADD CONSTRAINT "term_results_school_id_class_id_class_subject_id_fkey" FOREIGN KEY ("school_id","class_id","class_subject_id") REFERENCES "class_subjects"("school_id","class_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "term_results" ADD CONSTRAINT "term_results_school_id_class_id_enrollment_id_fkey" FOREIGN KEY ("school_id","class_id","enrollment_id") REFERENCES "enrollments"("school_id","class_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "test_rounds" ADD CONSTRAINT "test_rounds_school_id_before_id_fkey" FOREIGN KEY ("school_id","before_id") REFERENCES "test_rounds"("school_id","id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -1180,6 +1214,7 @@ SELECT protect_school_table('school_people');
 SELECT protect_school_table('school_roles');
 SELECT protect_school_table('guardians');
 SELECT protect_school_table('contacts');
+SELECT protect_school_table('student_emails');
 SELECT protect_school_table('school_consents');
 SELECT protect_school_table('person_notes');
 SELECT protect_school_table('school_imports');
@@ -1236,7 +1271,7 @@ CREATE POLICY school_read ON schools FOR SELECT TO zoonk_schools
 CREATE POLICY school_update ON schools FOR UPDATE TO zoonk_schools
   USING (id = (SELECT current_setting('app.school_id')::uuid))
   WITH CHECK (id = (SELECT current_setting('app.school_id')::uuid));
-GRANT SELECT, UPDATE (name, crest_url, color, town, time_zone, is_public, settings, updated_at) ON schools TO zoonk_schools;
+GRANT SELECT, UPDATE (name, crest_url, color, town, time_zone, settings, ai_stop, updated_at) ON schools TO zoonk_schools;
 GRANT REFERENCES ON schools TO zoonk_schools_owner;
 
 DO $$
@@ -1287,6 +1322,10 @@ CREATE POLICY school_records_update ON contacts AS RESTRICTIVE FOR UPDATE TO zoo
   WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on'
     OR EXISTS (SELECT 1 FROM school_roles WHERE school_roles.person_id = contacts.person_id));
 
+-- A practice space has no way for a student to sign in.
+CREATE POLICY school_records ON student_emails AS RESTRICTIVE FOR INSERT TO zoonk_schools
+  WITH CHECK ((SELECT current_setting('app.keeps_records')) = 'on');
+
 RESET ROLE;
 
 -- It holds no child's key. A board's opens what's on a wall, and names nobody.
@@ -1330,6 +1369,15 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION find_schools_with_address(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION find_schools_with_address(TEXT) TO SESSION_USER;
+
+-- The same for a student who types their own email.
+CREATE FUNCTION find_schools_with_student_email(typed TEXT) RETURNS SETOF UUID
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT school_id FROM student_emails WHERE address = typed;
+$$;
+
+REVOKE EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) TO SESSION_USER;
 
 RESET ROLE;
 
