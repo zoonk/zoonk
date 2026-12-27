@@ -18,7 +18,11 @@ async function QuestionCount({ count }: { count: number | null }) {
   return (
     count && (
       <span className="st-chapter-count">
-        {t("{count, plural, one {# question} other {# questions}}", { count })}
+        {t({
+          description: "[assessment-count] How many questions a part or subject has on the exam.",
+          message: "{count, plural, one {# question} other {# questions}}",
+          values: { count },
+        })}
       </span>
     )
   );
@@ -172,7 +176,7 @@ export async function ExamSyllabus({
       <div className="st-wrap st-room st-whole">
         <div className="st-whole-words">
           <Headline id="outline-title" size="small">
-            {t("What’s on the test")}
+            {t("What’s on the exam")}
           </Headline>
           {exam.noticeUrl && (
             <a
@@ -184,7 +188,7 @@ export async function ExamSyllabus({
               {t({
                 description:
                   "Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.",
-                message: "Official notice",
+                message: "Official guide",
               })}
               <ChevronRightIcon aria-hidden="true" />
             </a>

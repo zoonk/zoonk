@@ -17,7 +17,7 @@ export async function ExamFacts({ exam }: { exam: ExamPage }) {
       {exam.examDate && (
         <div>
           <CalendarIcon aria-hidden="true" />
-          <dt className="sr-only">{t("Exam day")}</dt>
+          <dt className="sr-only">{t("Exam date")}</dt>
           <dd>
             <time dateTime={exam.examDate}>
               {formatIsoDate({

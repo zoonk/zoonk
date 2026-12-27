@@ -2814,52 +2814,53 @@ msgid "Written for <em>where you are.</em>"
 msgstr "Dopasowane do ciebie <em>i twojego poziomu.</em>"
 
 #: src/components/catalog-site/exam-facts.tsx
-msgctxt "marketing.Q-aTo1"
-msgid "Exam day"
-msgstr ""
+msgctxt "marketing.xuAlmp"
+msgid "Exam date"
+msgstr "Data egzaminu"
 
 #. Before the name of the organization that runs an exam.
 #: src/components/catalog-site/exam-facts.tsx
 msgctxt "marketing.BiCRDT"
 msgid "Run by"
-msgstr ""
+msgstr "Organizator"
 
+#. [assessment-count] How many questions a part or subject has on the exam.
 #: src/components/catalog-site/exam-syllabus.tsx
 msgctxt "marketing.UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "{count, plural, one {# pytanie} many {# pytań} other {# pytania}}"
 
 #. Under an exam subject that only the candidates for some jobs or specialties sit. {options} lists them.
 #: src/components/catalog-site/exam-syllabus.tsx
 msgctxt "marketing.CH8UER"
 msgid "Only for {options}"
-msgstr ""
+msgstr "Tylko dla: {options}"
 
 #: src/components/catalog-site/exam-syllabus.tsx
 msgctxt "marketing.I9qdpO"
 msgid "Pick up to {count, number}"
-msgstr ""
+msgstr "Wybierz maksymalnie {count, number}"
 
 #: src/components/catalog-site/exam-syllabus.tsx
 msgctxt "marketing.RkaeEV"
 msgid "Pick {count, number}"
-msgstr ""
+msgstr "Wybierz {count, number}"
 
 #: src/components/catalog-site/exam-syllabus.tsx
 msgctxt "marketing.R9RxR-"
 msgid "{count, plural, one {Show # more} other {Show # more}}"
-msgstr ""
+msgstr "{count, plural, one {Pokaż jeszcze #} few {Pokaż jeszcze #} many {Pokaż jeszcze #} other {Pokaż jeszcze #}}"
 
 #: src/components/catalog-site/exam-syllabus.tsx
-msgctxt "marketing.QDqjHG"
-msgid "What’s on the test"
-msgstr "Co obejmuje test"
+msgctxt "marketing.4xVQux"
+msgid "What’s on the exam"
+msgstr "Co będzie na egzaminie"
 
 #. Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.
 #: src/components/catalog-site/exam-syllabus.tsx
-msgctxt "marketing.l4i4B8"
-msgid "Official notice"
-msgstr ""
+msgctxt "marketing.-8fX-k"
+msgid "Official guide"
+msgstr "Informator"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"
