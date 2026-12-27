@@ -143,13 +143,6 @@ internal fun EndingsView(
                     verticalArrangement = Arrangement.spacedBy(if (room == DrawnRoom.Tight) 6.dp else 12.dp),
                 ) {
                     AskedCard(things, play.landed, arrives = taps.isNotEmpty() && play.missed.isEmpty(), room)
-                    Text(
-                        stringResource(R.string.player_tap_the_drawing),
-                        Modifier.fillMaxWidth().alpha(if (asked == null) 0f else 1f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                    )
                     groups.chunked(if (groups.size == THREE) THREE else 2).forEach { row ->
                         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { ending ->
@@ -378,7 +371,7 @@ private fun MissedWhy(
     val container = MaterialTheme.colorScheme.errorContainer
     val corner = ZoonkRadius.xl
     Text(
-        why,
+        stringResource(R.string.activities_solver_not_quite, why),
         Modifier
             .fillMaxWidth()
             .revealWhenShown(why)

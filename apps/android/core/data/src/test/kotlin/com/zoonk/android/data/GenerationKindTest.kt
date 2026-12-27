@@ -112,77 +112,51 @@ class GenerationKindTest {
     }
 
     @Test
-    fun aLessonsMarkingAndDrawingRunSideBySideEachDoneOnItsOwnSteps() {
-        val written = arrayOf("planLesson" to StepState.Completed, "writeLesson" to StepState.Completed)
-
+    fun aLessonShowsOnlyWhatsGoingOnOfItsDrawingAndWriting() {
         fun statuses(vararg steps: Pair<String, StepState>) =
             GenerationKind.Lesson
-                .progress(run(*written, *steps))
+                .progress(run("planLesson" to StepState.Completed, *steps))
                 .phases
-                .map { it.status }
+                .associate { it.phase.id to it.status }
 
         assertEquals(
-            listOf(PhaseStatus.Completed, PhaseStatus.Completed, PhaseStatus.Active, PhaseStatus.Active),
-            statuses("markLesson" to StepState.Started, "drawPictures" to StepState.Started),
+            mapOf("plan" to PhaseStatus.Completed, "draw" to PhaseStatus.Active, "write" to PhaseStatus.Pending),
+            statuses("drawPictures" to StepState.Started),
         )
         assertEquals(
-            listOf(PhaseStatus.Completed, PhaseStatus.Completed, PhaseStatus.Completed, PhaseStatus.Active),
-            statuses("markLesson" to StepState.Completed, "drawPictures" to StepState.Started),
+            mapOf("plan" to PhaseStatus.Completed, "draw" to PhaseStatus.Completed, "write" to PhaseStatus.Active),
+            statuses("drawPictures" to StepState.Completed, "writeLesson" to StepState.Started),
         )
-
-        val drawnFirst =
-            GenerationKind.Lesson.progress(
-                run(
-                    *written,
-                    "markLesson" to StepState.Started,
-                    "drawPictures" to StepState.Completed,
-                ),
-            )
         assertEquals(
-            listOf(PhaseStatus.Completed, PhaseStatus.Completed, PhaseStatus.Active, PhaseStatus.Completed),
-            drawnFirst.phases.map { it.status },
+            mapOf(
+                "plan" to PhaseStatus.Completed,
+                "draw" to PhaseStatus.Pending,
+                "write" to PhaseStatus.Completed,
+                "mark" to PhaseStatus.Active,
+            ),
+            statuses("writeLesson" to StepState.Completed, "markLesson" to StepState.Started),
         )
-        assertTrue(drawnFirst.share < 1f)
-        assertEquals(10_000L, drawnFirst.activeMillis)
     }
 
     @Test
-    fun aLessonsMarkingAndDrawingStartWhenWritingEndsAndEachEndsAtItsOwnFinish() {
-        val written =
-            mapOf(
-                "planLesson" to StepTimes(started = 1_000, completed = 20_000),
-                "writeLesson" to StepTimes(started = 20_000, completed = 50_000),
-            )
-        val steps = arrayOf("planLesson" to StepState.Completed, "writeLesson" to StepState.Completed)
-
-        val markingFirst =
-            GenerationKind.Lesson.progress(
-                run(
-                    *steps,
-                    "markLesson" to StepState.Started,
-                    times =
-                        written + ("markLesson" to StepTimes(started = 50_000)),
-                ),
-            )
-        assertEquals(listOf(50_000L to null, 50_000L to null), markingFirst.phases.drop(2).map { it.startedAt to it.endedAt })
-
+    fun aLessonsDrawingAndWritingEachEndAtTheirOwnFinish() {
         val ready =
             GenerationKind.Lesson.progress(
                 run(
-                    *steps,
-                    "markLesson" to StepState.Completed,
+                    "planLesson" to StepState.Completed,
                     "drawPictures" to StepState.Completed,
+                    "writeLesson" to StepState.Completed,
                     "lessonReady" to StepState.Completed,
                     times =
-                        written +
-                            mapOf(
-                                "drawPictures" to StepTimes(started = 50_000, completed = 70_000),
-                                "markLesson" to StepTimes(started = 50_000, completed = 250_000),
-                                "lessonReady" to StepTimes(completed = 250_010),
-                            ),
+                        mapOf(
+                            "planLesson" to StepTimes(started = 1_000, completed = 20_000),
+                            "drawPictures" to StepTimes(started = 20_000, completed = 110_000),
+                            "writeLesson" to StepTimes(started = 110_000, completed = 170_000),
+                            "lessonReady" to StepTimes(completed = 170_010),
+                        ),
                 ),
             )
-        assertEquals(listOf(50_000L to 250_000L, 50_000L to 70_000L), ready.phases.drop(2).map { it.startedAt to it.endedAt })
+        assertEquals(listOf(20_000L to 110_000L, 20_000L to 170_000L), ready.phases.drop(1).map { it.startedAt to it.endedAt })
     }
 
     @Test

@@ -92,7 +92,7 @@ private fun MindMap(
             MapCenter(title, what)
             ideas.forEachIndexed { index, idea ->
                 MindMapIdea(
-                    if (ideas.all { it.cases == null }) index + 1 else null,
+                    index + 1,
                     idea,
                     drawing,
                     Modifier.semantics {
@@ -209,7 +209,7 @@ private fun MapCenter(
 
 @Composable
 private fun MindMapIdea(
-    number: Int?,
+    number: Int,
     idea: LessonMapIdeasInner,
     drawing: Drawing?,
     modifier: Modifier,
@@ -225,7 +225,7 @@ private fun MindMapIdea(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             idea.icon?.let { LessonIconImage(it, CARD_ICON) }
             Column {
-                if (number != null) Text(count(number), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
+                Text(count(number), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
                 idea.label?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
             }
         }

@@ -17,10 +17,8 @@
     <string name="player_opening_map_title">What you’ll learn in this lesson</string>
     <!-- Icon button beside what came out of a drawing that moved: plays it once more, slower. Read by screen readers. -->
     <string name="player_see_again">See it again</string>
-    <!-- Over a few small drawings, one of which goes with the situation shown above them. -->
-    <string name="player_tap_the_drawing">Tap the drawing that matches</string>
-    <!-- Verdict once every situation is on the drawing it goes with. -->
-    <string name="player_all_in_place">Everything in place</string>
+    <!-- Once the learner has put every situation on the drawing it goes with, whatever they missed along the way. -->
+    <string name="player_all_in_place">Everything’s in place</string>
     <string name="player_progress">Lesson progress</string>
     <string name="player_leave_title">Leave for now?</string>
     <string name="player_leave_description">Your answer hasn’t been checked, so it won’t be kept.</string>
