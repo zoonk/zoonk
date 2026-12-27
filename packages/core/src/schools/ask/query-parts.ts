@@ -1,4 +1,4 @@
-import { FEWEST_STUDENTS } from "../results/see-results";
+import { FEWEST_STUDENTS } from "../results/small-groups";
 import { type AnswerPart, type QueryContext } from "./query-answer";
 import { getMove, roundShare } from "./read-change";
 import { type SchoolQuery } from "./school-query";

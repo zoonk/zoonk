@@ -1,21 +1,17 @@
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { readName } from "../places/read-name";
+import { toPercentText } from "./percent-text";
 import { askedResultsSchema, readResults } from "./see-results";
-
-const PERCENT = 1000;
-
-const toPercent = (share: number | null) =>
-  share === null ? "" : String(Math.round(share * PERCENT) / 10);
 
 /** The picture as a table, class by class, with nobody's name in it. Taking it is in the history. */
 export const exportResults = defineSchoolChange({
-  area: "exports",
+  area: "results",
   input: askedResultsSchema.extend({ language: z.string().min(2) }),
   name: "exportResults",
   output: z.object({ rows: z.array(z.array(z.string())) }),
-  run: async ({ db, may, now, school }, { language, ...asked }) => {
-    const results = may("see", "results") ? await readResults({ asked, db, now, school }) : null;
+  run: async ({ db, now, school }, { language, ...asked }) => {
+    const results = await readResults({ asked, db, now, school });
 
     if (!results) {
       return refuse("nothing");
@@ -36,9 +32,9 @@ export const exportResults = defineSchoolChange({
           nameOf(grades, gradeKey),
           name,
           nameOf(subjects, subjectKey),
-          toPercent(share),
-          toPercent(before),
-          String(students),
+          toPercentText(share),
+          toPercentText(before),
+          students === null ? "" : String(students),
         ]),
       },
     };

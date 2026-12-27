@@ -73,7 +73,7 @@ describe("a school's results in one picture", () => {
           // Six at 9 and five at 7.9 is 8.5, by student and not by class.
           { before: 0.7, gradeKey: "6", share: 0.85, students: 11, subjectKey: "math" },
           { before: null, gradeKey: "7", share: 0.7, students: 12, subjectKey: "math" },
-          { before: null, gradeKey: "8", share: null, students: 4, subjectKey: "math" },
+          { before: null, gradeKey: "8", share: null, students: null, subjectKey: "math" },
         ]),
         classes: [
           { before: 0.7, name: "6A", share: 0.9 },
