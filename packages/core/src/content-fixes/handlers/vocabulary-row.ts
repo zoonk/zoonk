@@ -31,7 +31,7 @@ export async function loadRow(
     const word = await db.query.words.findFirst({
       columns: { ...select.columns, ...readingSelect.columns, word: true },
       where: { id },
-      with: { ...select.with, ...readingSelect.with },
+      with: select.with,
     });
 
     return word && { ...word, reading: wordReading(word), text: word.word };
@@ -40,7 +40,7 @@ export async function loadRow(
   const sentence = await db.query.sentences.findFirst({
     columns: { ...select.columns, sentence: true },
     where: { id },
-    with: { ...select.with },
+    with: select.with,
   });
 
   return sentence && { ...sentence, text: sentence.sentence };

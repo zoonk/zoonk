@@ -6,7 +6,6 @@ export type LanguageAudioInput = {
   language: string;
   text: string;
   reading?: WordReading;
-  opposite?: WordReading;
   lookAlike?: LookAlike;
 };
 
@@ -24,7 +23,6 @@ function audioCase(
 const noun = {
   ipa: "ˈʌpdeɪt",
   learnerLanguage: "pt",
-  pronunciation: "ÂP-deit",
   romanization: null,
   translation: "a atualização",
 };
@@ -32,7 +30,6 @@ const noun = {
 const verb = {
   ipa: "ʌpˈdeɪt",
   learnerLanguage: "pt",
-  pronunciation: "ap-DEIT",
   romanization: null,
   translation: "atualizar",
 };
@@ -41,23 +38,41 @@ export const TEST_CASES: TestCase<never, LanguageAudioInput>[] = [
   {
     expectations: "Stress the first syllable, UP-date.",
     id: "en-update-noun",
-    userInput: {
-      caseId: "en-update-noun",
-      language: "en",
-      opposite: verb,
-      reading: noun,
-      text: "update",
-    },
+    userInput: { caseId: "en-update-noun", language: "en", reading: noun, text: "update" },
   },
   {
     expectations: "Stress the second syllable, up-DATE.",
     id: "en-update-verb",
+    userInput: { caseId: "en-update-verb", language: "en", reading: verb, text: "update" },
+  },
+  {
+    expectations: "Stress the last syllable, o-ver-HEAD.",
+    id: "en-overhead-adverb",
     userInput: {
-      caseId: "en-update-verb",
+      caseId: "en-overhead-adverb",
       language: "en",
-      opposite: noun,
-      reading: verb,
-      text: "update",
+      reading: {
+        ipa: "oʊvərˈhɛd",
+        learnerLanguage: "pt",
+        romanization: null,
+        translation: "acima da cabeça",
+      },
+      text: "overhead",
+    },
+  },
+  {
+    expectations: "Stress the first syllable, ADD-ress.",
+    id: "en-address-noun",
+    userInput: {
+      caseId: "en-address-noun",
+      language: "en",
+      reading: {
+        ipa: "ˈædrɛs",
+        learnerLanguage: "pt",
+        romanization: null,
+        translation: "o endereço",
+      },
+      text: "address",
     },
   },
   audioCase("en-word", "en", "comfortable"),

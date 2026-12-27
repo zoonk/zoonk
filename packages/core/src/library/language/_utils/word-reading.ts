@@ -34,12 +34,10 @@ export function readingKey({
 
 export const readingSelect = {
   columns: { meaning: true, readingKey: true, readingLanguage: true, romanization: true },
-  with: { pronunciations: { columns: { pronunciation: true, userLanguage: true } } },
 } as const;
 
 export function wordReading(row: {
   meaning: string | null;
-  pronunciations: { pronunciation: string; userLanguage: string }[];
   readingKey: string;
   readingLanguage: string | null;
   romanization: string | null;
@@ -48,12 +46,9 @@ export function wordReading(row: {
     return undefined;
   }
 
-  const guide = row.pronunciations.find((item) => item.userLanguage === row.readingLanguage);
-
   return {
     ...(row.readingKey.startsWith("ipa:") ? { ipa: row.readingKey.slice("ipa:".length) } : {}),
     learnerLanguage: row.readingLanguage,
-    pronunciation: guide?.pronunciation ?? null,
     romanization: row.romanization,
     translation: row.meaning,
   };

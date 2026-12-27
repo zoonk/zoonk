@@ -12,7 +12,6 @@ const clipIdentity = z.object({
     .object({
       ipa: z.string().optional(),
       learnerLanguage: z.string(),
-      pronunciation: z.string().nullable(),
       romanization: z.string().nullable(),
       translation: z.string(),
     })
