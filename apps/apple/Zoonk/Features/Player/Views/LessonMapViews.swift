@@ -122,7 +122,7 @@ struct LessonMapView: View {
 
   var body: some View {
     VStack(spacing: 16) {
-      LessonMindMap(title: title, ideas: summary.ideas)
+      LessonMindMap(title: title, what: summary.what, ideas: summary.ideas)
 
       if summary.shape == .nested {
         Text(
@@ -140,30 +140,42 @@ struct LessonMapView: View {
 }
 
 /// Two columns of ideas around the title, or one under it where large text or a narrow pane would
-/// squeeze two.
+/// squeeze two. The title is part of the page: a box around it would look like something to tap.
 private struct LessonMindMap: View {
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.colorSchemeContrast) private var contrast
   @ScaledMetric(relativeTo: .subheadline) private var minimumIdeaWidth: CGFloat = 150
 
   let title: String
+  let what: String?
   let ideas: [LessonSummary.Idea]
 
   var body: some View {
     LessonMindMapLayout(
       slots: LessonIdeaSlot.slots(count: ideas.count),
+      cases: ideas.firstIndex { $0.cases != nil },
       minimumColumnWidth: isStacked ? .infinity : minimumIdeaWidth
     ) {
-      Text(title)
-        .typeStyle(.body.weight(.semibold))
-        .multilineTextAlignment(.leading)
-        .padding(.vertical, 8)
-        .padding(.horizontal, 14)
-        .background(.muted, in: .rect(cornerRadius: Radius.lg, style: .continuous))
-        .anchorPreference(key: LessonMindMapAnchors.self, value: .bounds) {
-          LessonMindMapAnchors(center: $0)
+      VStack(spacing: 4) {
+        Text(title)
+          .typeStyle(.sheetTitle)
+          .foregroundStyle(Color(.foreground))
+          .balancedLines()
+        if let what {
+          Text(what)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .balancedLines()
         }
-        .accessibilitySortPriority(1)
+      }
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.vertical, 8)
+      .accessibilityElement(children: .combine)
+      .anchorPreference(key: LessonMindMapAnchors.self, value: .bounds) {
+        LessonMindMapAnchors(center: $0)
+      }
+      .accessibilitySortPriority(1)
 
       ForEach(Array(ideas.enumerated()), id: \.offset) { index, idea in
         LessonMindMapIdea(number: index + 1, idea: idea)
@@ -210,10 +222,13 @@ private struct LessonMindMap: View {
 /// subviews are the title, then the ideas in order.
 private struct LessonMindMapLayout: Layout {
   let slots: [LessonIdeaSlot]
+  /// The idea with the lesson's cases, which sits right under the title with the whole width, as
+  /// what follows it does. The ones before it are over the title.
+  let cases: Int?
   let minimumColumnWidth: CGFloat
 
   private let spacing = CGSize(width: 10, height: 18)
-  private let maximumTitleWidth: CGFloat = 260
+  private let maximumTitleWidth: CGFloat = 300
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? 320
@@ -243,6 +258,13 @@ private struct LessonMindMapLayout: Layout {
     let ideas: [(row: Int, x: CGFloat, width: CGFloat)] = slots.enumerated().map { index, slot in
       guard isSplit else {
         return (index + 1, 0, width)
+      }
+
+      if let cases {
+        let isWide = index >= cases || (index == cases - 1 && cases % 2 == 1)
+        let row = index >= cases ? index - cases + 1 : index / 2 - (cases + 1) / 2
+        return isWide
+          ? (row, 0, width) : (row, index % 2 == 0 ? 0 : column + spacing.width, column)
       }
 
       switch slot.column {
@@ -306,11 +328,73 @@ private struct LessonMindMapIdea: View {
         .typeStyle(.body)
         .foregroundStyle(idea.label == nil ? Color(.foreground) : .mutedForeground)
         .fixedSize(horizontal: false, vertical: true)
+
+      if let cases = idea.cases {
+        LessonMapCases(cases: cases)
+      }
     }
     .padding(12)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .panel()
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// The lesson's cases side by side: what each looks like, the word they know, then its name.
+private struct LessonMapCases: View {
+  @Environment(\.drawingStage) private var stage
+  @Environment(\.stacksContent) private var isStacked
+
+  let cases: [LessonSummary.Case]
+
+  private static let room = CGSize(width: 100, height: 72)
+
+  var body: some View {
+    let sizes = cases.map { shown in
+      let scale = min(Self.room.width / shown.part.width, Self.room.height / shown.part.height)
+      return CGSize(width: shown.part.width * scale, height: shown.part.height * scale)
+    }
+    let column = sizes.map(\.width).max() ?? 0
+    let layout =
+      isStacked
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+      : AnyLayout(HStackLayout(spacing: 12))
+
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(Array(zip(cases, sizes).enumerated()), id: \.offset) { index, item in
+        let (shown, size) = item
+
+        if index > 0 { RowDivider() }
+
+        layout {
+          if let stage, stage.book.places.indices.contains(shown.place) {
+            SmallDrawing(stage: stage, place: shown.place, part: shown.part)
+              .frame(width: size.width, height: size.height)
+              .frame(width: isStacked ? nil : column, alignment: .leading)
+          }
+
+          VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: shown.word)
+              .typeStyle(.body.weight(.semibold))
+              .foregroundStyle(Color(.foreground))
+            if let realName = shown.realName {
+              Text(verbatim: realName)
+                .typeStyle(.body.weight(.medium))
+                .foregroundStyle(Color(.foreground))
+            }
+            if let line = shown.line {
+              Text(verbatim: line)
+                .typeStyle(.body)
+                .foregroundStyle(.mutedForeground)
+            }
+          }
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 48)
+      }
+    }
   }
 }
 

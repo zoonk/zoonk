@@ -74,7 +74,10 @@ private struct ExplanationView: View {
       }
     } else if let lesson = explanation.lesson, readsAtOnce || hasStarted {
       LessonPlayerScreen(
-        lessonId: lesson.id, host: LessonHost(title: explanation.title, steps: lesson.steps),
+        lessonId: lesson.id,
+        host: LessonHost(
+          title: explanation.title, steps: lesson.steps,
+          drawing: lesson.drawing?.value1.wrappedValue),
         ending: ending)
     } else {
       NavigationStack {

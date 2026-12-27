@@ -717,6 +717,15 @@
     },
     "up to %@" : {
       "comment" : "Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: \"∑ up to n\"."
+    },
+    "All in place" : {
+      "comment" : "What comes up once the learner has tapped every situation onto the drawing it goes with. Not a score: some took more than one tap."
+    },
+    "See it again" : {
+      "comment" : "VoiceOver name of the replay icon beside what came out of a lesson's drawing: it moves once more, slower."
+    },
+    "Tap the drawing that fits" : {
+      "comment" : "Over a few small drawings, one for each way the lesson's idea can end: the learner taps the one the situation above goes with."
     }
   },
   "version" : "1.0"

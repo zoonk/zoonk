@@ -21,7 +21,8 @@ extension LessonStep {
     return switch content {
     case .hook(let hook):
       hook.visual != nil || (hook.asksGuess && SpreadReading.isLong(hook.question))
-    case .explanation(let content): content.visual != nil || content.explore != nil
+    case .explanation(let content):
+      content.visual != nil || content.explore != nil || content.drawn != nil
     case .workedExample(let content):
       content.visual != nil || SpreadReading.isLong(content.problem)
     case .check(let check):
@@ -53,7 +54,8 @@ struct LessonStepView: View {
     content
       .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
       .environment(
-        \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil
+        \.highlightsLessonTerms,
+        (step.isExplaining || step.drawnOpening != nil) && store.lesson?.targetLanguage == nil
       )
       .environment(\.lessonLanguage, store.lesson?.targetLanguage)
       .environment(
@@ -66,9 +68,17 @@ struct LessonStepView: View {
     case .hook(let content):
       HookStepView(
         step: step, content: content, context: context, part: part,
-        openingMap: store.lesson?.openingMap)
+        openingMap: store.lesson?.openingMap, lessonTitle: store.lesson?.title)
     case .explanation(let content):
-      if let applied = store.appliedFigure(for: step.id) {
+      let player = store.drawnPlayer(for: step)
+      let applied = player == nil ? store.appliedFigure(for: step.id) : nil
+
+      // A figure the buddy drew for this screen takes the place of one to look at, never of a play.
+      if let drawn = content.drawn, applied == nil {
+        DrawnExplanationView(
+          drawn: drawn, title: content.title, player: player, part: part,
+          soundsEnabled: store.soundsEnabled)
+      } else if let applied {
         ExplanationStepView(step: step, content: content, part: part, applied: applied)
           .environment(store.work(for: applied.changeId, round: 0))
           .id(applied.changeId)
@@ -78,6 +88,16 @@ struct LessonStepView: View {
     case .workedExample(let content):
       WorkedExampleStepView(
         step: step, content: content, shown: state.revealed[step.id] ?? 1, part: part)
+    case .activity(let content) where content.drawn != nil:
+      if let stage = store.drawing, let board = content.drawn,
+        let fields = try? content.fields(as: CategorizeFields.self),
+        let placing = store.placing(on: step)
+      {
+        DrawnBoardView(
+          stage: stage, board: board, fields: fields, prompt: content.prompt, placing: placing,
+          part: part
+        ) { store.place(on: $0, in: step) }
+      }
     case .check, .typedAnswer, .spokenAnswer, .activity, .language:
       LessonQuestionStepView(
         step: step, context: context, part: part,
@@ -202,18 +222,20 @@ private struct HookStepView: View {
   let context: LessonStepContext
   let part: LessonStepPart
   let openingMap: LessonSummary?
+  let lessonTitle: String?
   /// A map that comes while the scene is read shows from the next visit, so the scene doesn't move.
   @State private var showsOpeningMap: Bool
 
   init(
     step: LessonStep, content: HookContent, context: LessonStepContext, part: LessonStepPart,
-    openingMap: LessonSummary?
+    openingMap: LessonSummary?, lessonTitle: String?
   ) {
     self.step = step
     self.content = content
     self.context = context
     self.part = part
     self.openingMap = openingMap
+    self.lessonTitle = lessonTitle
     _showsOpeningMap = State(initialValue: openingMap != nil)
   }
 
@@ -241,8 +263,22 @@ private struct HookStepView: View {
         StepMedia(step: step, visual: nil, hero: true)
       }
 
-      LessonTextBlocks(content.text ?? "")
-        .typeStyle(.lessonText)
+      if let opening = content.drawn {
+        DrawnOpeningPictures(opening: opening)
+
+        VStack(alignment: .leading, spacing: 12) {
+          if let lessonTitle {
+            Text(verbatim: lessonTitle)
+              .typeStyle(.pageTitle)
+              .foregroundStyle(Color(.foreground))
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityAddTraits(.isHeader)
+          }
+          text
+        }
+      } else {
+        text
+      }
 
       if !isPaneSplit, let visual = content.visual {
         LessonVisualView(visual: visual)
@@ -252,6 +288,11 @@ private struct HookStepView: View {
         LessonOpeningMap(summary: openingMap)
       }
     }
+  }
+
+  private var text: some View {
+    LessonTextBlocks(content.text ?? "")
+      .typeStyle(.lessonText)
   }
 
   @ViewBuilder

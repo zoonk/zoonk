@@ -46,6 +46,8 @@ struct LessonStageView: View {
 
   private static let turnId = "turn"
   private static let screenId = "screen"
+  /// Under it, a drawn lesson's drawing and its words come before the strip over them.
+  private static let ideaHeight: CGFloat = 744
   /// How long the bar takes to rise to a verdict.
   private static let verdictRise = 250
 
@@ -54,6 +56,11 @@ struct LessonStageView: View {
   }
 
   private func announce(_ shown: ShownVerdict, step: LessonStep) {
+    guard step.drawnBoard == nil else {
+      let words = [String(localized: Self.boardDone), shown.result?.feedback].compactMap(\.self)
+      return announcePolitely(words.joinedSentences())
+    }
+
     var announcement = AttributedString(
       LessonBarVerdict.announcement(
         shown, language: store.lesson?.language, listenAgain: listenAgain,
@@ -90,7 +97,20 @@ struct LessonStageView: View {
       return assessment.band(
         content: content, arrives: !state.reviewing, next: store.continueLesson)
     }
+    if let player = store.drawnPlayer(for: step) {
+      return player.band(arrives: !player.isPast, soundsEnabled: store.soundsEnabled)
+    }
     guard let shown else { return nil }
+    if step.drawnBoard != nil {
+      return BarBand(tone: .right, arrives: !state.reviewing) {
+        VerdictBar(tone: .right) {
+          VerdictBarHeader(Text(Self.boardDone))
+          if let explanation = shown.result?.feedback {
+            VerdictBarReason { LessonRichText(explanation) }
+          }
+        }
+      }
+    }
 
     let save: VerdictSave? =
       shown.result.map { $0.savedMistake && !$0.isCorrect ? .saved : nil } ?? nil
@@ -106,6 +126,12 @@ struct LessonStageView: View {
         explain: explains ? { openExplain(shown, step: step) } : nil)
     }
   }
+
+  private static let boardDone = LocalizedStringResource(
+    "All in place", table: "Player",
+    comment:
+      "What comes up once the learner has tapped every situation onto the drawing it goes with. Not a score: some took more than one tap."
+  )
 
   private func openExplain(_ shown: ShownVerdict, step: LessonStep) {
     store.explain(visit(step))
@@ -129,10 +155,12 @@ struct LessonStageView: View {
         url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday))
       let reply = ReplyLine(step: step, language: store.lesson?.targetLanguage)
       let shown = ShownVerdict(state)
-      let sound = state.countedVerdict(step.id)
+      let sound = step.drawnBoard == nil ? state.countedVerdict(step.id) : nil
+      let player = store.drawnPlayer(for: step)
       let work = store.work(for: step.id, round: state.rounds[step.id] ?? 0)
       let explains =
-        shown.map { store.explains($0, renderers: activityRenderers, work: work) } ?? false
+        step.drawnBoard == nil
+        && shown.map { store.explains($0, renderers: activityRenderers, work: work) } ?? false
       let isExplaining = explains && store.explaining == visit(step)
       let isChecked = state.phase == .feedback
       // A reader, so a wide screen never shows the one-column version first.
@@ -154,7 +182,8 @@ struct LessonStageView: View {
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
-        let recap = state.recap
+        let recap = step.drawnBoard == nil ? state.recap : nil
+        let showsIdea = store.drawing == nil || proxy.size.height >= Self.ideaHeight
         let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let isUnsupported = step.kind == .unsupported
@@ -169,7 +198,7 @@ struct LessonStageView: View {
               LessonNotice(state: state, store: store)
 
               VStack(alignment: .leading, spacing: 20) {
-                LessonIdeaHeader(step: step, map: map)
+                LessonIdeaHeader(step: step, map: showsIdea ? map : nil)
                 LessonStepView(step: step, state: state, store: store, part: .screen)
                 LessonStepNotes(step: step, store: store, isChecked: isChecked)
               }
@@ -192,7 +221,7 @@ struct LessonStageView: View {
 
               VStack(alignment: .leading, spacing: practicing ? 8 : 20) {
                 if spread == nil {
-                  LessonIdeaHeader(step: step, map: map)
+                  LessonIdeaHeader(step: step, map: showsIdea ? map : nil)
                   LessonStepView(step: step, state: state, store: store, part: .screen)
                 }
 
@@ -251,6 +280,21 @@ struct LessonStageView: View {
                 !isDisputed
               {
                 announce(shown, step: step)
+              }
+            }
+            .announcesStatus(player?.said)
+            // What came out rises over the page's foot, so a drawing left under it comes back up.
+            .onChange(of: player?.said) { _, said in
+              guard said != nil else { return }
+              withAnimation(reduceMotion ? nil : .default) {
+                scroll.scrollTo(Self.screenId, anchor: .top)
+              }
+            }
+            .onChange(of: step.drawnBoard == nil ? nil : store.placing(on: step)?.tried.last) {
+              _, missed in
+              guard missed != nil else { return }
+              withAnimation(reduceMotion ? nil : .default) {
+                scroll.scrollTo(DrawnBoardView.whyId)
               }
             }
             .onChange(of: step.kind == .workedExample ? state.revealed[step.id] : nil) {
@@ -320,7 +364,7 @@ struct LessonStageView: View {
           }
         }
         .background {
-          if step.isRead, teachesKnowledge, !isUnsupported {
+          if step.isRead, !step.isDrawnTry, teachesKnowledge, !isUnsupported {
             LessonPaper()
           }
         }
@@ -523,6 +567,7 @@ struct LessonActionBar: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
 
   var body: some View {
@@ -539,7 +584,8 @@ struct LessonActionBar: View {
           }
         }
         .disabled(
-          store.explaining == nil && (!state.canGoBack || recordInBar?.isChecking == true))
+          store.explaining == nil
+            && (!state.canGoBack || recordInBar?.isChecking == true || player?.isBusy == true))
       }
 
       recordInBar?.resendButton
@@ -614,9 +660,11 @@ struct LessonActionBar: View {
     }
   }
 
+  private var player: DrawnPlayer? { step.flatMap(store.drawnPlayer(for:)) }
+
   private var primaryButton: some View {
     let primary = primaryAction
-    return BusyButton(isBusy: primary.isBusy) {
+    return BusyButton(isBusy: primary.isBusy, icon: primary.icon) {
       switch primary.action {
       case .advance(let answer):
         store.select(.activity(answer))
@@ -626,11 +674,13 @@ struct LessonActionBar: View {
         store.continueLesson()
       case .dontKnow:
         store.dontKnow()
+      case .playDrawing:
+        player?.press(soundsEnabled: store.soundsEnabled)
       case .tryAgain:
         store.tryAgain()
       }
     } label: {
-      TaskActionLabel(title: primary.title)
+      TaskActionLabel(primary.title)
     }
     .disabled(primary.isDisabled)
     .keyboardShortcut(.defaultAction)
@@ -639,6 +689,14 @@ struct LessonActionBar: View {
       store.continueLesson()
     }
     .buttonStyle(.mainAction)
+    .keyframeAnimator(
+      initialValue: 1.0, trigger: reduceMotion ? 0 : player?.pointsAtButton ?? 0
+    ) { view, scale in
+      view.scaleEffect(scale)
+    } keyframes: { _ in
+      CubicKeyframe(1.035, duration: 0.18)
+      CubicKeyframe(1, duration: 0.27)
+    }
   }
 
   /// A written answer's way to see a good answer, left of Check, when "Explain first" isn't offered.
@@ -656,15 +714,34 @@ struct LessonActionBar: View {
 
   enum PrimaryKind: Equatable {
     case advance(ActivityAnswer)
-    case check, continueLesson, dontKnow, tryAgain
+    case check, continueLesson, dontKnow, playDrawing, tryAgain
   }
 
   /// Main's `EnterButton`: Return presses it, so its label stands alone.
   struct PrimaryAction {
     let action: PrimaryKind
-    let title: LocalizedStringResource
+    let title: Text
+    var icon: ActionIcon?
     var isBusy = false
     var isDisabled = false
+
+    init(
+      action: PrimaryKind, title: LocalizedStringResource, isBusy: Bool = false,
+      isDisabled: Bool = false
+    ) {
+      self.action = action
+      self.title = Text(title)
+      self.isBusy = isBusy
+      self.isDisabled = isDisabled
+    }
+
+    /// The lesson's own words for what the press does to its drawing.
+    init(plays press: String, isDisabled: Bool) {
+      action = .playDrawing
+      title = Text(verbatim: press)
+      icon = .play
+      self.isDisabled = isDisabled
+    }
   }
 
   private var primaryAction: PrimaryAction {
@@ -708,6 +785,11 @@ struct LessonActionBar: View {
           "Start", table: "Player", comment: "[start-button] Starts a practice"))
     }
 
+    if let player, !player.isDone {
+      return player.press.map { PrimaryAction(plays: $0, isDisabled: player.isBusy) }
+        ?? PrimaryAction(action: .continueLesson, title: Self.continueTitle, isDisabled: true)
+    }
+
     if step.isRead {
       if case .workedExample(let content) = step.content,
         (state.revealed[step.id] ?? 1) < content.steps.count
@@ -746,6 +828,7 @@ struct LessonActionBar: View {
         "See result", table: "Player", comment: "See how a completed plan turns out")
     }
     if step.kind == .reply { return Self.sendTitle }
+    if step.drawnBoard != nil { return Self.continueTitle }
     if step.kind == .hook {
       return LocalizedStringResource(
         "See answer", table: "Player")

@@ -9,6 +9,7 @@ struct PlayableLesson: Hashable, Sendable {
   let chapterTitle: String?
   var chapterID: String?
   let steps: [LessonStep]
+  var drawing: LessonDrawing? = nil
   let summary: LessonSummary?
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
   var guestRuns: [String: String] = [:]
@@ -165,6 +166,7 @@ struct LessonPlayerAPI: Sendable {
             id: lesson.id, title: lesson.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
             chapterID: lesson.chapter?.id, steps: lesson.steps,
+            drawing: lesson.drawing?.value1.wrappedValue,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
             guestRuns: Dictionary(

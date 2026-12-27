@@ -58,7 +58,8 @@ final class LessonPlayerDependencies {
           PlayableLesson(
             id: lesson.id, title: host.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
-            steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
+            steps: host.steps, drawing: host.drawing, summary: lesson.summary,
+            tutorSuggestions: lesson.tutorSuggestions,
             appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
       }
     }
@@ -70,6 +71,7 @@ final class LessonPlayerDependencies {
 struct LessonHost: Sendable {
   let title: String
   let steps: [LessonStep]
+  var drawing: LessonDrawing?
 }
 
 extension EnvironmentValues {
@@ -130,6 +132,7 @@ private struct LessonPlayerContent: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.lessonAudio) private var audio
+  @Environment(\.imageLoader) private var images
   @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
@@ -302,6 +305,8 @@ private struct LessonPlayerContent: View {
       }
     }
     .environment(\.lessonAudio, sounds)
+    .environment(\.drawingStage, store.drawing)
+    .task(id: store.drawing?.book.id) { await store.drawing?.load(from: images) }
     .onChange(of: store.state?.currentStep?.id) { sounds.stop() }
     // From here rather than the stage, which is made anew as a lesson comes back from its end.
     .announcesStatus(store.state?.noticeLine)
