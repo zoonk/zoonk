@@ -130,8 +130,9 @@ async function readYearPlaces({ classId, db }: Pick<BookAsked, "classId" | "db">
 async function readColumnsAndWork({
   db,
   now,
+  school,
   subjectIds,
-}: Pick<BookAsked, "db" | "now"> & { subjectIds: string[] }) {
+}: Pick<BookAsked, "db" | "now" | "school"> & { subjectIds: string[] }) {
   const saved = await readColumns(db, subjectIds);
   const gradesOf = await readSkillGrades(db, saved);
   const columns = saved.map((column) => toColumnRow(column, gradesOf));
@@ -144,6 +145,7 @@ async function readColumnsAndWork({
     asked: [...columns.flatMap(({ assignment }) => assignment ?? []), ...homework],
     db,
     now,
+    timeZone: school.timeZone,
   });
 
   return { columns, homework, work };
@@ -184,7 +186,7 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
 
   // What was closed waits for nothing the columns say, so both go together.
   const [{ columns, homework, work }, results] = await Promise.all([
-    readColumnsAndWork({ db, now, subjectIds }),
+    readColumnsAndWork({ db, now, school, subjectIds }),
     db.query.termResults.findMany({
       where: {
         enrollment: { personId: { in: [...placesOf.keys()] }, schoolClass: { yearId: year.id } },

@@ -5,6 +5,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { toClassTarget } from "../access/targets";
 import { writeSchoolHistory } from "../history/write-history";
 import { holdClosedTest } from "../marks/settle-test";
+import { oweTallies } from "../results/owe-tallies";
 import { type GivenQuestion } from "../work/assignment-content";
 import { toJson } from "../work/to-json";
 import { fixTestQuestion, sayRight } from "./fix-key";
@@ -50,6 +51,7 @@ async function proposeFix({
       .returning({ id: tables.assignments.id }),
   );
 
+  await oweTallies(db, { assignmentIds: [assignmentId] });
   return true;
 }
 

@@ -243,7 +243,7 @@ export const seeGrades = defineSchoolRead({
         school,
       }),
       db.query.assignments.findMany({
-        columns: { dueAt: true, id: true, kind: true, rules: true, title: true },
+        columns: { id: true, kind: true, rules: true, title: true },
         orderBy: { createdAt: "desc" },
         where: { classSubjectId, columns: false, givenById: { isNotNull: true } },
       }),
@@ -266,7 +266,7 @@ export const seeGrades = defineSchoolRead({
       className: book.className,
       classSubjectId,
       columns,
-      couldCount: asked.filter((one) => canBeColumn(one, now)),
+      couldCount: asked.filter((one) => canBeColumn(one)),
       hasComments: rules.reportCard.shows.includes("comment"),
       hasHomework: asked.some(({ kind }) => HOMEWORK_KINDS.some((one) => one === kind)),
       hasRecovery: students.some(({ gradeKey: grade }) => {

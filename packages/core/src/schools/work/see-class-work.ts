@@ -17,6 +17,7 @@ import { findOpensOn } from "../tests/opens-on";
 import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "./class-course";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
+import { findStuck } from "./find-stuck";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { nameLessons } from "./name-lessons";
@@ -24,8 +25,6 @@ import { findLatestTry } from "./work-decision";
 
 /** Newest first, more than a class gets in a month. */
 const MOST_WORK = 60;
-const MOST_STUCK = 3;
-const FEWEST_STUCK = 2;
 
 /** What a class was given, newest first, with how many did it. Never who's behind. */
 export const seeClassWork = defineSchoolRead({
@@ -191,17 +190,6 @@ export const seeAssignment = defineSchoolRead({
     // How a test went is only `seeTest`'s to say, which knows when it may be read.
     const answered = row.kind === "test" ? [] : works;
 
-    const missed = Map.groupBy(
-      answered.flatMap(({ answers, personId, try: nth }) =>
-        nth === 1
-          ? answers.flatMap(({ questionKey, verdict }) =>
-              verdict === "wrong" ? [{ personId, questionKey }] : [],
-            )
-          : [],
-      ),
-      ({ questionKey }) => questionKey,
-    );
-
     const isYearOpen = year.state === "open";
     const mayCheck = may("change", "work") && isYearOpen;
 
@@ -227,15 +215,7 @@ export const seeAssignment = defineSchoolRead({
       mayCheck,
       mayHandInFor: mayCheck && task !== null,
       prompt: task?.prompt ?? null,
-      stuck: [...missed]
-        .filter(([key, who]) => who.length >= FEWEST_STUCK && texts.has(key))
-        .toSorted(([, a], [, b]) => b.length - a.length)
-        .slice(0, MOST_STUCK)
-        .map(([key, who]) => ({
-          id: key,
-          personIds: who.map(({ personId }) => personId),
-          text: texts.get(key) ?? "",
-        })),
+      stuck: findStuck({ texts, works: answered }),
       students: inClass
         // Whoever showed no card owes nothing, so only who answered is here.
         .filter(({ enrollmentId }) =>

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
@@ -5,16 +6,18 @@ import { ANA, BO, ready } from "../_test-utils/test-school";
 import { DURING, LAST_DAY, ROUND_DAY, type TownSchool, makeTown } from "../_test-utils/town";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { listToday } from "../day/list-today";
+import { seeStudentLearning } from "../day/see-student";
 import { addMarkColumn } from "../marks/columns";
 import { seeGrades } from "../marks/see-grades";
 import { changeTest, dropTest } from "../tests/draft-test";
 import { fixKey } from "../tests/fix-key";
 import { changeTestDay, giveTest } from "../tests/give-test";
+import { seeTestToTake } from "../tests/own-test";
 import { listOwnTests } from "../tests/own-tests";
 import { seeStudentTest } from "../tests/see-student-test";
 import { seeTest } from "../tests/see-test";
 import { shareTest } from "../tests/share-test";
-import { handInTest, startTest } from "../tests/take-test";
+import { answerTest, handInTest, startTest } from "../tests/take-test";
 import { tellOffice } from "../tests/tell-office";
 import { changeRoundTest, draftRound } from "./draft-round";
 import { moveRound } from "./give-round";
@@ -54,6 +57,20 @@ describe("what a town's test shows, and to whom", () => {
   const sit = async (student: typeof ANA) => {
     await school.asStudent(student);
     const { workId } = await ready(changeSchool(startTest, { assignmentId }));
+    const { open } = await ready(askSchool(seeTestToTake, { assignmentId }));
+
+    // One of its answers, right or wrong as it's shuffled.
+    await ready(
+      changeSchool(answerTest, {
+        answer: { selectedIndex: 0 },
+        at: new Date().toISOString(),
+        durationMs: 5000,
+        questionId: open?.questions[0]?.questionId ?? "",
+        submissionId: randomUUID(),
+        workId,
+      }),
+    );
+
     await ready(changeSchool(handInTest, { workId }));
   };
 
@@ -61,6 +78,7 @@ describe("what a town's test shows, and to whom", () => {
     await giveOnScreens();
     await sit(ANA);
     const enrollmentId = school.enrollmentId(ANA);
+    const classSubjectId = school.subjectId("6A", "math");
 
     const look = async () => {
       const { mayShare, students } = await ready(askSchool(seeTest, { assignmentId }));
@@ -76,14 +94,7 @@ describe("what a town's test shows, and to whom", () => {
 
     await school.asTeacher();
     expect(await look()).toMatchObject({ hasSheet: true, mayShare: false, score: { of: 3 } });
-    expect(await changeSchool(shareTest, { assignmentId })).toMatchObject({ reason: "stillOpen" });
-
-    // Its marks are read by more than its teacher.
-    const { couldCount } = await ready(
-      askSchool(seeGrades, { classSubjectId: school.subjectId("6A", "math") }),
-    );
-
-    expect(couldCount).toStrictEqual([]);
+    expect(await changeSchool(shareTest, { assignmentId })).toMatchObject({ reason: "notOver" });
 
     await school.asPrincipal();
     expect(await look()).toStrictEqual({
@@ -93,18 +104,33 @@ describe("what a town's test shows, and to whom", () => {
       state: "done",
     });
 
-    vi.setSystemTime(new Date("2026-09-19T15:00:00Z"));
-    expect(await look()).toMatchObject({ hasSheet: true, mayShare: true, score: { of: 3 } });
+    // What the answers say a student knows is a result too.
+    const personId = school.personId(ANA);
+    const listLearned = async () =>
+      (await ready(askSchool(seeStudentLearning, { personId }))).subjects;
+    expect(await listLearned()).toStrictEqual([]);
 
+    // More people read a class's marks than teach it.
     await ready(
       changeSchool(addMarkColumn, {
-        classSubjectId: school.subjectId("6A", "math"),
+        classSubjectId,
         source: { assignmentId, is: "work" },
         termKey: "1",
         title: "March test",
         weight: 1,
       }),
     );
+
+    const listPoints = async () => {
+      const { students } = await ready(askSchool(seeGrades, { classSubjectId }));
+      return students.flatMap(({ cells }) => Object.values(cells).map(({ from }) => from));
+    };
+
+    expect(await listPoints()).toStrictEqual([null, null]);
+    vi.setSystemTime(new Date("2026-09-19T15:00:00Z"));
+    expect(await listPoints()).toContainEqual({ outOf: 3, points: expect.any(Number) });
+    expect(await listLearned()).toMatchObject([{ key: "math", met: 1 }]);
+    expect(await look()).toMatchObject({ hasSheet: true, mayShare: true, score: { of: 3 } });
   });
 
   it("tells its office who started and finished, and nothing of how anyone did", async () => {

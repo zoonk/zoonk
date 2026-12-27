@@ -90,13 +90,9 @@ const testRulesSchema = z.object({
   levels: z.record(z.string(), z.int()).default({}),
   /** Null for as long as they need. */
   minutes: z.int().min(1).max(MOST_MINUTES).nullable().default(null),
-  /** What a class's copy of a test many classes take follows. Null for any other test. */
+  /** The test many classes take that this class's is a copy of, on the days in `window`. Null for any other. */
   round: z
     .object({
-      /** When its last day ends by the school's clock. Until then only whoever teaches the class sees results. */
-      endsAt: z.iso.datetime(),
-      firstDay: z.iso.date(),
-      lastDay: z.iso.date(),
       /** The town's or the school's office, which alone changes what it asks. */
       ownerId: uuidSchema(),
       roundId: uuidSchema(),
@@ -112,6 +108,8 @@ const testRulesSchema = z.object({
   tries: z.int().min(1).max(MOST_TRIES).default(1),
   versions: z.int().min(1).max(MOST_VERSIONS).default(2),
   way: z.enum(TEST_WAYS).default("paper"),
+  /** The first and last day of a test many classes take, both included. The class's own hours fall inside. */
+  window: z.object({ firstDay: z.iso.date(), lastDay: z.iso.date() }).nullable().default(null),
   /** How many questions a model was asked to write for it. */
   written: z.int().min(0).default(0),
 });

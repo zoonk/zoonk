@@ -1,11 +1,10 @@
 import "server-only";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type SchoolReach } from "../access/reach";
-import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type TaughtSubject } from "../day/taught-subjects";
 import { type Localized, localizedSchema } from "../places/place-schema";
+import { isWindowOver } from "./may-read-results";
 import { readTestRules } from "./test-rules";
 
 export const roundTestToGiveSchema = z
@@ -60,17 +59,17 @@ export async function listRoundTests({
 
   return rows
     .flatMap(({ classSubjectId, id, rules, schoolId, title }) => {
-      const { round } = readTestRules(rules);
+      const { window } = readTestRules(rules);
       const subject = own.get(classSubjectId);
       const timeZone = zoneOf.get(schoolId) ?? "UTC";
 
-      return round && subject && round.lastDay >= toIsoDay(getSchoolDay({ now, timeZone }))
+      return window && subject && !isWindowOver({ lastDay: window.lastDay, now, timeZone })
         ? [
             {
               assignmentId: id,
               className: subject.className,
               languages: subject.rules.languages,
-              lastDay: round.lastDay,
+              lastDay: window.lastDay,
               schoolId,
               subjectName: nameOf(subject),
               title: title ?? "",

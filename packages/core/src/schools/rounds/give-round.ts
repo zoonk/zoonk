@@ -1,10 +1,11 @@
 import "server-only";
 import { type TestRound } from "@zoonk/db";
-import { getIsoDay, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { startFollowingRounds } from "../due/start-due-work";
+import { isWindowOver } from "../tests/may-read-results";
 import { holdDraftRound, holdRound, moveRoundOn, readRoundTests } from "./hold-round";
 
 const ofRound = z.strictObject({ roundId: uuidSchema() });
@@ -19,7 +20,7 @@ export function isRoundOver({
   now: Date;
   timeZone: string;
 }): boolean {
-  return lastDay !== null && toIsoDay(lastDay) < getIsoDay({ now, timeZone });
+  return lastDay !== null && isWindowOver({ lastDay: toIsoDay(lastDay), now, timeZone });
 }
 
 /**

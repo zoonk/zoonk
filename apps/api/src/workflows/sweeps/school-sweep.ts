@@ -2,6 +2,7 @@ import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { settleEach } from "../_shared/workflow-report";
 import { forgetSchoolLists } from "../schools/forget-school-lists";
 import { writeOwedDrafts } from "../schools/school-drafts-workflow";
+import { oweAllTalliesStep } from "../schools/steps/school-result-steps";
 import { tendSchoolBills } from "../schools/tend-school-bills";
 import { tendRecords } from "../schools/tend-school-records";
 import { countSchoolsUseStep, listSchoolsToCountStep } from "./steps/sweep-steps";
@@ -30,5 +31,6 @@ export async function sweepSchools(): Promise<void> {
     drafts: writeOwedDrafts(),
     lists: forgetSchoolLists(),
     records: tendRecords(),
+    results: oweAllTalliesStep(),
   });
 }

@@ -1,33 +1,37 @@
 import "server-only";
-import { type Filter, sql, type tables } from "@zoonk/db";
+import { type Filter, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { keepsResults } from "./keeps-results";
+import { isOpenToAll, mayReadResults } from "./may-read-results";
 import { isTryOver } from "./test-clock";
+import { readTestRules } from "./test-rules";
 
-/** Both moments are written the same way, so the later one reads as greater. */
-function isRoundOn({ rules }: Pick<typeof tables.assignments, "rules">, now: Date) {
-  return sql`${rules} #>> '{round,endsAt}' > ${now.toISOString()}::text`;
-}
-
-/**
- * The tries at a test nobody may read yet, for a query that reads answers to leave out: those still going, and
- * every one of a test that keeps its results until its last day ends.
- */
+/** The tries at a test this person may not read yet, for a query that reads answers to leave out. */
 export async function listRunningTries({
   db,
   now,
+  school: { timeZone },
+  teaches,
   where,
 }: {
   db: SchoolsDb;
   now: Date;
+  school: Pick<SchoolFacts, "timeZone">;
+  teaches: boolean;
   where: Filter<"assignments">;
 }): Promise<string[]> {
+  const held = {
+    RAW: ({ rules }) => sql`NOT ${isOpenToAll({ now, rules, timeZone })}`,
+  } satisfies Filter<"assignments">;
+
   const works = await db.query.works.findMany({
     columns: { endsAt: true, id: true, place: true, startedAt: true, state: true },
     where: {
       OR: [
         { state: "started" },
-        { assignment: { OR: [{ dueAt: { gt: now } }, { RAW: (row) => isRoundOn(row, now) }] } },
+        { assignment: { dueAt: { gt: now } } },
+        ...(teaches ? [] : [{ assignment: held }]),
       ],
       assignment: { AND: [where], kind: "test" },
     },
@@ -36,9 +40,10 @@ export async function listRunningTries({
 
   return works
     .filter(
-      (work) =>
-        keepsResults(work.assignment, now) ||
-        !isTryOver({ closesAt: work.assignment.dueAt, now, work }),
+      ({ assignment, ...work }) =>
+        keepsResults(assignment, now) ||
+        !isTryOver({ closesAt: assignment.dueAt, now, work }) ||
+        !mayReadResults({ now, rules: readTestRules(assignment.rules), teaches, timeZone }),
     )
     .map(({ id }) => id);
 }

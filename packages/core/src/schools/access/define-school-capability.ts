@@ -46,6 +46,8 @@ type Given = {
   mayUntil: (until: Date | null) => (action: SchoolAction, area: SchoolArea) => boolean;
   now: Date;
   school: SchoolFacts;
+  /** They teach what it's about, and don't only answer for the whole school. */
+  teaches: boolean;
 };
 
 type LoadSpec<Input extends z.ZodObject, Loaded> = {

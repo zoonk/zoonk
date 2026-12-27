@@ -10,8 +10,9 @@ import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
 import { endTry } from "../tests/end-try";
 import { keepsResults } from "../tests/keeps-results";
-import { teachesIt } from "../tests/teaches-it";
+import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
+import { readTestRules } from "../tests/test-rules";
 import { findPointsProblem } from "../writing/points-problem";
 import { MOST_POINTS, stepsSchema } from "../writing/rubric-point";
 import { decidedPointSchema } from "../writing/writing-points";
@@ -74,13 +75,16 @@ export const seeToCheck = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema().optional() }),
   name: "seeToCheck",
   output: toCheckSchema,
-  run: async ({ actor, db, now, school, target }, { assignmentId, personId }) => {
+  run: async ({ db, now, school, target, teaches }, { assignmentId, personId }) => {
     const assignment = foundRow(
       await db.query.assignments.findFirst({ where: { id: assignmentId } }),
     );
 
-    const isTheirs = await teachesIt({ db, now, personId: actor.personId, target });
-    const isKept = keepsResults(assignment, now, { teachesIt: isTheirs });
+    const { timeZone } = school;
+
+    const mayRead =
+      assignment.kind !== "test" ||
+      mayReadResults({ now, rules: readTestRules(assignment.rules), teaches, timeZone });
 
     const task = await readHandInTask(db, assignmentId);
 
@@ -98,7 +102,7 @@ export const seeToCheck = defineSchoolRead({
         const latest = findLatestTry(tries.filter((one) => !isHandIn || one.state !== "started"));
 
         // For one student, also what they handed in and was read already.
-        if (!latest || isKept || (state !== "toCheck" && !(isHandIn && personId))) {
+        if (!latest || !mayRead || (state !== "toCheck" && !(isHandIn && personId))) {
           return [];
         }
 
@@ -121,8 +125,6 @@ export const seeToCheck = defineSchoolRead({
         .filter((work) => work.enrollmentId === enrollmentId)
         .map((work) => ({ ...work, name, reply: work.reply ?? "" })),
     );
-
-    const { timeZone } = school;
 
     if (task) {
       const { prompt, rubric } = task;
@@ -199,7 +201,7 @@ export const checkAnswer = defineSchoolChange({
   needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ verdict: z.enum(["right", "waiting", "wrong"]) }),
   run: async (
-    { actor, db, may, now, school, target },
+    { actor, db, may, now, school, teaches },
     { answerId, verdict, why, words, workId },
   ) => {
     const held = await holdWork(db, workId);
@@ -215,10 +217,11 @@ export const checkAnswer = defineSchoolChange({
 
     // Until a test is over, what they wrote can still become something else.
     if (assignment.kind === "test") {
-      const isTheirs = await teachesIt({ db, now, personId: actor.personId, target });
+      const rules = readTestRules(assignment.rules);
 
       if (
-        keepsResults(assignment, now, { teachesIt: isTheirs }) ||
+        !mayReadResults({ now, rules, teaches, timeZone: school.timeZone }) ||
+        keepsResults(assignment, now) ||
         !isTryOver({ closesAt: assignment.dueAt, now, work })
       ) {
         return refuse("notHandedIn");

@@ -38,7 +38,7 @@ export const keepTestOpen = defineSchoolChange({
       return refuse("sharedAlready");
     }
 
-    if (rules.round && day > rules.round.lastDay) {
+    if (rules.window && day > rules.window.lastDay) {
       return refuse("outOfRound");
     }
 

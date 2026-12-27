@@ -25,6 +25,7 @@ import {
   takeDueSchoolWork,
 } from "../due/school-due";
 import { holdTest, toDraftContent } from "../tests/hold-test";
+import { isWindowOver } from "../tests/may-read-results";
 import { putKeyRight } from "../tests/put-key-right";
 import { toClosing } from "../tests/test-days";
 import { type TestRules, readTestRules } from "../tests/test-rules";
@@ -37,7 +38,7 @@ const SHOWN = ["learning", "marks", "teaching", "work"] as const;
 
 type Payload = { round: TestRound; tests: ReadRoundTest[] };
 type Followed = Pick<TakenWork, "rowId" | "schoolId">;
-type Window = { endsAt: Date; firstDay: string; lastDay: string };
+type Window = NonNullable<TestRules["window"]>;
 
 /** What an office gives now, as its own records say it. Null once it's gone. */
 function readPayload(officeId: string, roundId: string): Promise<Payload | null> {
@@ -47,15 +48,11 @@ function readPayload(officeId: string, roundId: string): Promise<Payload | null>
   });
 }
 
-/** By the school's own clock. Null for one that isn't given. */
-function toWindow(round: TestRound | undefined, timeZone: string): Window | null {
-  if (!round?.givenAt || !round.firstDay || !round.lastDay) {
-    return null;
-  }
-
-  const lastDay = toIsoDay(round.lastDay);
-  const endsAt = toClosing({ day: lastDay, ends: null, timeZone });
-  return { endsAt, firstDay: toIsoDay(round.firstDay), lastDay };
+/** Its first and last day. Null for one that isn't given. */
+function toWindow(round: TestRound | undefined): Window | null {
+  return round?.givenAt && round.firstDay && round.lastDay
+    ? { firstDay: toIsoDay(round.firstDay), lastDay: toIsoDay(round.lastDay) }
+    : null;
 }
 
 /**
@@ -106,8 +103,9 @@ async function handOn({ now, rowId, school }: Followed & { now: Date; school: Sc
       return;
     }
 
-    const window = toWindow(round, school.timeZone);
-    await endJob(db, { isOn: window !== null && window.endsAt > now, now, roundId: rowId });
+    const window = toWindow(round);
+    const isOn = window !== null && !isWindowOver({ ...window, now, timeZone: school.timeZone });
+    await endJob(db, { isOn, now, roundId: rowId });
   });
 }
 
@@ -152,21 +150,17 @@ function toRules({
   test: ReadRoundTest;
   window: Window;
 }): TestRules {
-  const { endsAt, firstDay, lastDay } = window;
-
   return {
     ...rules,
     minutes: test.rules.minutes,
     round: {
-      endsAt: endsAt.toISOString(),
-      firstDay,
-      lastDay,
       ownerId: round.schoolId,
       roundId: round.id,
       saysWrong: (rules.round?.saysWrong ?? []).filter(
         ({ questionId }) => !test.rules.fixed.some((one) => one.questionId === questionId),
       ),
     },
+    window,
   };
 }
 
@@ -246,7 +240,8 @@ async function followGiven(
 ): Promise<void> {
   const { id } = row;
   const rules = readTestRules(row.rules);
-  const isStranded = row.opensAt !== null && row.opensAt > window.endsAt;
+  const endsAt = toClosing({ day: window.lastDay, ends: null, timeZone: school.timeZone });
+  const isStranded = row.opensAt !== null && row.opensAt > endsAt;
 
   if (isStranded && (await db.$count(tables.works, eq(tables.works.assignmentId, id))) === 0) {
     await refreshCopy(db, { copy: { id, rules }, payload, test, window });
@@ -278,7 +273,7 @@ async function followGiven(
   const { rules: corrected } = await holdTest(db, id);
 
   await saveCopy(db, {
-    dueAt: row.dueAt && row.dueAt > window.endsAt ? window.endsAt : row.dueAt,
+    dueAt: row.dueAt && row.dueAt > endsAt ? endsAt : row.dueAt,
     id,
     roundRevision: payload.round.revision,
     rules: toJson(toRules({ payload, rules: corrected, test, window })),
@@ -332,7 +327,7 @@ async function letGo(db: SchoolsDb, copies: readonly Pick<Assignment, "givenById
     .set({
       roundRevision: null,
       roundTestId: null,
-      rules: sql`${tables.assignments.rules} - 'round'`,
+      rules: sql`${tables.assignments.rules} - 'round' - 'window'`,
     })
     .where(matching.assignments({ id: ids(true) }));
 }
@@ -382,7 +377,7 @@ async function matchCopies(
   );
 
   const isTheirs = payload !== null && officeIds.includes(payload.round.schoolId);
-  const window = isTheirs ? toWindow(payload.round, school.timeZone) : null;
+  const window = isTheirs ? toWindow(payload.round) : null;
 
   if (!isTheirs || !window || !isForSchool(payload, school.id)) {
     await letGo(db, copies);
@@ -390,10 +385,9 @@ async function matchCopies(
     return copies.length > 0;
   }
 
-  const isOn = window.endsAt > now;
+  const isOn = !isWindowOver({ ...window, now, timeZone: school.timeZone });
   const places = await listPlaces(db, payload);
   const wanted = new Set(places.map(({ classSubjectId, test }) => `${classSubjectId}:${test.id}`));
-  const fresh = { fixed: [], round: null };
 
   const inserted =
     isOn && places.length > 0
@@ -409,7 +403,7 @@ async function matchCopies(
               roundRevision: payload.round.revision,
               roundTestId: test.id,
               rules: toJson({
-                ...toRules({ payload, rules: readTestRules(fresh), test, window }),
+                ...toRules({ payload, rules: readTestRules({}), test, window }),
                 fixed: test.rules.fixed.map(({ at, by, questionId }) => ({ at, by, questionId })),
               } satisfies TestRules),
               title: payload.round.title,

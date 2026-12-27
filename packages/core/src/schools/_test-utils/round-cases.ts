@@ -58,14 +58,8 @@ export async function addRound(place: WorldPlace): Promise<void> {
         roundTestId,
         rules: toJson({
           ...readTestRules({}),
-          round: {
-            endsAt: new Date(`${lastDay}T23:59:00Z`).toISOString(),
-            firstDay,
-            lastDay,
-            ownerId: schoolId,
-            roundId,
-            saysWrong: [],
-          },
+          round: { ownerId: schoolId, roundId, saysWrong: [] },
+          window: { firstDay, lastDay },
         }),
         title: "September test",
       });

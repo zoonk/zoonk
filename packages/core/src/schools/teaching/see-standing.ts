@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
+import { listKeptSkills } from "../tests/kept-skills";
 
 /** One answer, right or wrong, says nothing about a student yet. */
 const FEWEST_ANSWERS = 2;
@@ -32,7 +33,7 @@ export const seeStanding = defineSchoolRead({
     languages: z.array(z.object({ language: z.string(), students: z.array(studentSchema) })),
     skills: z.array(z.object({ id: z.string(), knows: z.int(), tried: z.int() })),
   }),
-  run: async ({ db, now, school, target }, { skillIds }) => {
+  run: async ({ db, now, school, target, teaches }, { skillIds }) => {
     const students = await listClassmates({
       db,
       school,
@@ -61,6 +62,9 @@ export const seeStanding = defineSchoolRead({
       .where(matching.workAnswers({ personId: { in: personIds }, skillId: { in: [...skillIds] } }))
       .groupBy(ofPerson, ofSkill, said);
 
+    const kept = await listKeptSkills({ db, now, personIds, school, teaches });
+    const isKept = new Set(kept.map(({ personId, skillId }) => `${personId}:${skillId}`));
+
     // What's remembered for good takes days, and a class that got it right last week can still build on it.
     const known = rows.flatMap(({ personId, skillId, state }) => {
       const own = answers.filter((one) => one.personId === personId && one.skillId === skillId);
@@ -68,7 +72,7 @@ export const seeStanding = defineSchoolRead({
       const right = own.find(({ verdict }) => verdict === "right")?.total ?? 0;
       const isLearning = state === "learning";
 
-      return isLearning && all < FEWEST_ANSWERS
+      return isKept.has(`${personId}:${skillId}`) || (isLearning && all < FEWEST_ANSWERS)
         ? []
         : [{ knows: !isLearning || right >= all * MOSTLY_RIGHT, personId, skillId }];
     });

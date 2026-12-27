@@ -18,11 +18,11 @@ import { findLatestTry } from "../work/work-decision";
 import { type ReadTest, readTest } from "./hold-test";
 import { keepsResults } from "./keeps-results";
 import { listAway } from "./list-away";
+import { mayReadResults } from "./may-read-results";
 import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
-import { teachesIt } from "./teaches-it";
 import { findTestDays } from "./test-days";
 import { TEST_WAYS, type TestRules, isKeptByOffice, madeFromExamSchema } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
@@ -85,7 +85,7 @@ const testSchema = z.object({
   isMine: z.boolean(),
   /** On screens, given and not closed yet, so somebody could still take it. */
   isOpen: z.boolean(),
-  /** It's open over several days, so nobody reads an answer or a score of it before the last one ends. */
+  /** Whoever is asking reads no answer or score of it yet: it's still open, or other classes still have to sit it. */
   keepsResults: z.boolean(),
   languages: z.array(z.string()),
   /** The last day of one that stays open after its first. Null for any other. */
@@ -152,13 +152,13 @@ export type SeenTest = z.output<typeof testSchema>;
 
 /** When it opens and closes, as its page says it. */
 function toDays({
-  isTheirs,
+  mayRead,
   now,
   school: { timeZone },
   test: { isGiven, row, rules },
 }: {
-  /** Whoever is asking teaches this class. */
-  isTheirs: boolean;
+  /** Whoever is asking teaches this class, or every class has sat it. */
+  mayRead: boolean;
   now: Date;
   school: Pick<SchoolFacts, "timeZone">;
   test: ReadTest;
@@ -168,19 +168,19 @@ function toDays({
   return {
     day: opensAt && toSchoolDay(opensAt, timeZone),
     isOpen: isGiven && rules.way === "screens" && !(dueAt && dueAt <= now),
-    keepsResults: keepsResults(row, now, { teachesIt: isTheirs }),
+    keepsResults: !mayRead || keepsResults(row, now),
     lastDay: rules.isOverDays && dueAt ? toSchoolDay(dueAt, timeZone) : null,
   };
 }
 
 function showRound({ rules, school }: { rules: TestRules; school: SchoolFacts }) {
-  const { round } = rules;
+  const { round, window } = rules;
 
   return (
-    round && {
-      firstDay: round.firstDay,
+    round &&
+    window && {
+      ...window,
       isKept: isKeptByOffice({ rules, school }),
-      lastDay: round.lastDay,
       toldIds: round.saysWrong.map(({ questionId }) => questionId),
     }
   );
@@ -207,7 +207,7 @@ export const seeTest = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeTest",
   output: testSchema.nullable(),
-  run: async ({ actor, db, may, now, school, target }, { assignmentId }) => {
+  run: async ({ actor, db, may, now, school, target, teaches }, { assignmentId }) => {
     const test = await readTest(db, assignmentId);
     const { classId, classSubjectId } = target;
 
@@ -218,7 +218,6 @@ export const seeTest = defineSchoolRead({
     const { content, isGiven, row, rules } = test;
     const { year, ...schoolClass } = row.classSubject.schoolClass;
     const given = await readClassToGive({ classId, db, now, school });
-
     const students = await listWhoTakes({ db, now, school, test });
 
     const works = await db.query.works.findMany({
@@ -227,8 +226,8 @@ export const seeTest = defineSchoolRead({
       with: { answers: { where: { round: 1 } } },
     });
 
-    const isTheirs = await teachesIt({ db, now, personId: actor.personId, target });
-    const days = toDays({ isTheirs, now, school, test });
+    const isOut = mayReadResults({ now, rules, teaches: false, timeZone: school.timeZone });
+    const days = toDays({ mayRead: teaches || isOut, now, school, test });
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
 
     /** Each student's latest try, which is the one that counts, and where they are with it. */
@@ -291,7 +290,7 @@ export const seeTest = defineSchoolRead({
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
-      mayShare: may("change", "marks") && !rules.isFirst && !keepsResults(row, now),
+      mayShare: may("change", "marks") && !rules.isFirst && isOut && !days.keepsResults,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       // Nobody holds up a card alone.

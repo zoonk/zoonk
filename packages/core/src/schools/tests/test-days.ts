@@ -44,8 +44,8 @@ export async function findTestDays({
       : [];
 
   const starts = coming.map(({ startsOn }) => toIsoDay(startsOn));
-  const { round } = readTestRules(testRules);
-  const from = [today, ...starts, ...(round ? [round.firstDay] : [])];
+  const { window } = readTestRules(testRules);
+  const from = [today, ...starts, ...(window ? [window.firstDay] : [])];
   const firstDay = from.toSorted().at(-1) ?? today;
   const calendar = buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules });
 
@@ -53,7 +53,7 @@ export async function findTestDays({
     ({ date }) =>
       date > today &&
       date >= firstDay &&
-      (!round || date <= round.lastDay) &&
+      (!window || date <= window.lastDay) &&
       listMeetings({ calendar, date, meets: classSubject.meets, rules }).length > 0,
   );
 

@@ -50,6 +50,7 @@ export const seeResultSkills = defineSchoolRead({
       year && term
         ? await countSkills(db, {
             gradeKey,
+            now,
             subjectKey,
             term,
             timeZone: school.timeZone,
@@ -106,11 +107,14 @@ export const seeStuckStudents = defineSchoolRead({
     const running = await listRunningTries({
       db,
       now,
+      school,
+      teaches: false,
       where: { classSubject: { schoolClass: { yearId: year.id }, subjectKey } },
     });
 
     const rows = await countStudentsOfSkill(db, {
       gradeKey,
+      now,
       running,
       skillId,
       subjectKey,

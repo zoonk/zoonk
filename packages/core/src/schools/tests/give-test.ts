@@ -76,12 +76,12 @@ function isForCards(questions: TestContent["questions"]): boolean {
 
 /** A class's copy of a test many classes take has a day of its own, inside the days its office set. */
 function isOutOfRound(
-  { round }: Pick<TestRules, "round">,
+  { window }: Pick<TestRules, "window">,
   when: { day: string; lastDay?: string } | null,
 ): boolean {
   return (
-    round !== null &&
-    (!when || when.day < round.firstDay || (when.lastDay ?? when.day) > round.lastDay)
+    window !== null &&
+    (!when || when.day < window.firstDay || (when.lastDay ?? when.day) > window.lastDay)
   );
 }
 

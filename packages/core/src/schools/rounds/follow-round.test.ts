@@ -210,7 +210,7 @@ describe("a test many classes take", () => {
 
     await ready(changeSchool(moveRound, { lastDay: LAST_DAY, roundId }));
     await town.follow();
-    const days = (await school.copies()).map(({ rules }) => readTestRules(rules).round?.lastDay);
+    const days = (await school.copies()).map(({ rules }) => readTestRules(rules).window?.lastDay);
     expect(days).toStrictEqual(["2026-09-25", "2026-09-25"]);
   });
 
@@ -229,7 +229,7 @@ describe("a test many classes take", () => {
     await town.follow();
 
     const lastDays = async (one: TownSchool) =>
-      (await one.copies()).map(({ rules }) => readTestRules(rules).round?.lastDay);
+      (await one.copies()).map(({ rules }) => readTestRules(rules).window?.lastDay);
 
     expect(await lastDays(school)).toStrictEqual([LAST_DAY, LAST_DAY]);
     expect(await lastDays(joined)).toStrictEqual(["2026-09-25"]);
@@ -295,7 +295,7 @@ describe("a test many classes take", () => {
 
     const after = await school.copies();
     expect(after.map(({ givenById }) => givenById !== null)).toStrictEqual([true, false]);
-    expect(after.map(({ rules }) => readTestRules(rules).round?.lastDay)).toStrictEqual([
+    expect(after.map(({ rules }) => readTestRules(rules).window?.lastDay)).toStrictEqual([
       "2026-09-16",
       "2026-09-16",
     ]);

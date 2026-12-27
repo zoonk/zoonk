@@ -66,8 +66,7 @@ export function findWorkState({
   const isOver = isTryOver({ closesAt: asked.dueAt, now, work: latest });
 
   if (asked.kind === "test") {
-    const checked =
-      latest.waiting > 0 && !keepsResults(asked, now, { teachesIt: true }) ? "toCheck" : "done";
+    const checked = latest.waiting > 0 && !keepsResults(asked, now) ? "toCheck" : "done";
     return isOver ? checked : "started";
   }
 
