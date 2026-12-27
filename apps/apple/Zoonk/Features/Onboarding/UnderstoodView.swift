@@ -83,6 +83,17 @@ final class DraftVisit {
   }
   private(set) var isReleasing = false
   var editError: GoalError?
+  let ownMaterial = MaterialComposer()
+  private var wordsWithoutMaterial: String?
+
+  /// Asked once for the same words: an answer to their question reads them again as a new draft.
+  func asksMaterial(_ draft: OnboardingDraft) -> Bool {
+    draft.offersMaterial && draft.prompt != wordsWithoutMaterial
+  }
+
+  func goOnWithoutMaterial(_ draft: OnboardingDraft) {
+    wordsWithoutMaterial = draft.prompt
+  }
 
   func releaseForEdit(using onboarding: OnboardingStore) async throws -> Bool {
     guard let confirmation else { return true }

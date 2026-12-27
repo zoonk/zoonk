@@ -450,6 +450,48 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertTrue(starts.isEmpty, "Restoring material never submits it")
   }
 
+  func testAGoalThatNamesTheLearnersNotesAsksForThemOnceAndSendsThemWithTheSameWords()
+    async throws
+  {
+    let goal = "help me study my notes"
+    let server = DraftServer(Self.unclear(goal, asks: "Which class?"))
+    await server.answerUploads(source: Self.sourceID)
+    let dependencies = AppDependencies.hosted(
+      transport: server, learnerSummaryAPI: OneGoalSummary(kind: .learn))
+    await dependencies.learnerSummaryStore.summary.load()
+    try await readsWhatVoiceOverReads()
+    let offer = String(localized: OwnMaterialCopy.title)
+
+    func start() throws -> UIWindow {
+      dependencies.onboardingStore.send(SentGoal(words: goal))
+      return try show(
+        GoalStartScreen().appDependencies(dependencies).environment(AppRouter()).zoonkStyles())
+    }
+
+    let skipped = try start()
+    try await waitForTestCondition { self.spoken(in: skipped).contains(offer) }
+    try await activate("Not now", in: skipped)
+    try await waitForTestCondition { self.spoken(in: skipped).contains("Which class?") }
+    await server.serve(Self.unclear(goal, asks: "Which chapter?", id: Self.otherDraftID))
+    try await activate("Geology", in: skipped)
+    try await activate("Continue", in: skipped)
+    try await waitForTestCondition { self.spoken(in: skipped).contains("Which chapter?") }
+    XCTAssertFalse(spoken(in: skipped).contains(offer), "asked once for the same words")
+
+    let added = try start()
+    try await waitForTestCondition { self.spoken(in: added).contains(offer) }
+    try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: added).isEmpty }
+    let field = try XCTUnwrap(requestViews(PastingTextView.self, in: added).first)
+    field.becomeFirstResponder()
+    field.insertText("Igneous rocks form from cooling magma.")
+    try await activate("Continue", in: added)
+    try await waitForTestCondition { await server.starts.last?.sourceIds == [Self.sourceID] }
+    let sent = await server.starts.last
+
+    XCTAssertEqual(sent?.goal, goal)
+    XCTAssertNil(sent?.answering)
+  }
+
   func testClosingAStartAfterRemovingMaterialSavesInOrderAndDoesNotOverwriteAnotherWindow()
     async throws
   {
@@ -547,6 +589,8 @@ final class OnboardingStoreTests: XCTestCase {
 
   private static let draftID = "00000000-0000-4000-8000-0000000000d1"
 
+  private static let otherDraftID = "00000000-0000-4000-8000-0000000000d2"
+
   private static let goalID = "00000000-0000-4000-8000-0000000000a1"
 
   private static let sourceID = "00000000-0000-4000-8000-0000000000c1"
@@ -560,6 +604,20 @@ final class OnboardingStoreTests: XCTestCase {
       activeGoalsLeft: goalsLeft, generationId: nil, goalId: goalID, id: draftID,
       materialIntent: nil, materialMissing: false, prompt: prompt, sources: [], status: .failed,
       timeZone: "America/Sao_Paulo", understanding: nil)
+  }
+
+  private static func unclear(_ prompt: String, asks question: String, id: String = draftID)
+    -> OnboardingDraft
+  {
+    var draft = draft(prompt: prompt, goalsLeft: 2)
+    draft.id = id
+    draft.status = .understood
+    draft.understanding = .init(
+      value1: .PathGoalUnderstandingUnclear(
+        .init(
+          choices: ["Geology", "Biology"], offersMaterial: true, question: question,
+          status: .unclear)))
+    return draft
   }
 
   private func view() throws -> GoalOnboarding {
@@ -635,6 +693,7 @@ actor DraftServer: ClientTransport {
   private var holdsCreate = false
   let heldCreate = HeldReply()
   private var unavailableSources: [String]?
+  private var uploadedSource: String?
 
   init(_ draft: OnboardingDraft) {
     served = draft
@@ -644,6 +703,12 @@ actor DraftServer: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     if operationID == "createUpload" {
+      if let uploadedSource {
+        return jsonResponse(
+          #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00.000Z","id":"\#(uploadedSource)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"Notes","url":null,"validUntil":null,"visibility":"private"}}"#,
+          status: .created)
+      }
+
       uploadsLeft = 0
       return (HTTPResponse(status: .internalServerError), nil)
     }
@@ -760,6 +825,10 @@ actor DraftServer: ClientTransport {
 
   func refuseStarts(unavailable sourceIDs: [String]) {
     unavailableSources = sourceIDs
+  }
+
+  func answerUploads(source id: String) {
+    uploadedSource = id
   }
 
   func answerCreates(_ answer: CreateAnswer) {

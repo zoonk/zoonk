@@ -243,7 +243,20 @@ final class MaterialComposer {
     }
   }
 
-  func holdWords() {
+  /// Words that fit as one more piece, or a piece the goal wasn't sent with.
+  var canSendMaterial: Bool {
+    words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      ? items.contains { $0.kind != .sent } : hasRoom
+  }
+
+  /// Sends a box whose words are one more piece of its material.
+  func sendMaterial(onboarding: OnboardingStore, submit: @escaping @MainActor () -> Void) {
+    guard canSendMaterial, !isSending else { return }
+    holdWords()
+    send(onboarding: onboarding) { _ in submit() }
+  }
+
+  private func holdWords() {
     let text = words.trimmingCharacters(in: .whitespacesAndNewlines)
     if !text.isEmpty, hasRoom, holdText(text, isGuest: false) {
       words = ""

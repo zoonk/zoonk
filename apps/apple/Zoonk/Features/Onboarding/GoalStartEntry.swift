@@ -209,6 +209,17 @@ extension OnboardingDraft {
     SentGoal(draft: self).material.filter { $0.source?.readStatus != .unreadable }
   }
 
+  /// The words name material the learner has and didn't send with them.
+  var offersMaterial: Bool {
+    guard status == .understood else { return false }
+
+    return switch understanding?.value1 {
+    case .PathGoalUnderstandingGoals(let goals): goals.offersMaterial == true
+    case .PathGoalUnderstandingUnclear(let unclear): unclear.offersMaterial == true
+    default: false
+    }
+  }
+
   /// Main's: words sent with material that turn out to be a question are asked about that
   /// material, answered from its pages, instead of opening an explanation by themselves.
   var materialQuestion: String? {
