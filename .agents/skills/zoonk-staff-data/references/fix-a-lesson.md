@@ -1,6 +1,6 @@
 # Fix a lesson
 
-How to fix any Library lesson: its plan, its screens, its words and sentences, and its map ideas. `pnpm zoonk staff models Lesson` prints each operation's rules and an example; this page says which one to use and how.
+How to fix a Library lesson's plan, screens, words, sentences and map ideas. One written on a drawing has [its own way](fix-a-drawn-lesson.md). `pnpm zoonk staff models Lesson` prints each operation's rules and an example.
 
 ## Read it
 
