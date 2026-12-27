@@ -42,7 +42,10 @@ export function takesAttendance(school: SchoolFacts): boolean {
 export const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, undefined, { numeric: true });
 
-/** Every school of a town, by name, with what says whether it's all right today. */
+/**
+ * Every school of a town, by name, with what says whether it's all right today. How many came is counted, so it
+ * isn't `attendance`, whose reads name who didn't, and which a town's office doesn't have.
+ */
 export const listTownSchools = defineSchoolList({
   area: "classes",
   from: ({ schoolId }) => ({ town: schoolId }),

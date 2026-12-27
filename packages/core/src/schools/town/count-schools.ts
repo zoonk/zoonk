@@ -123,7 +123,7 @@ export async function countHere({
               ) AS student
             )`,
           },
-          { day: parseIsoDay(day), schoolId: { in: there.map(({ id }) => id) } },
+          { day: { eq: parseIsoDay(day) }, schoolId: { in: there.map(({ id }) => id) } },
         )
         .groupBy(rolls[by]),
     ),

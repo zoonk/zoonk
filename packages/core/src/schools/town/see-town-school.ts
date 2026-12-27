@@ -32,6 +32,7 @@ export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
   ),
   grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
   languages: z.array(z.string()),
+  /** Who runs it. Empty for whoever may not see its people. */
   leaders: z.array(
     z.object({
       /** As their school wrote them. */
@@ -47,7 +48,10 @@ export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
 
 export type SeenTownSchool = z.output<typeof oneSchoolSchema>;
 
-/** One school of a town, for its office: who runs it, its classes and today, and no student. Null for one that isn't its. */
+/**
+ * One school of a town, for its office: who runs it, its classes and today, and no student. Null for one that
+ * isn't its. How many came is counted, so it isn't `attendance`, whose reads name who didn't.
+ */
 export const seeTownSchool = defineSchoolList({
   area: "classes",
   from: ({ schoolId }) => ({ town: schoolId }),
@@ -57,7 +61,7 @@ export const seeTownSchool = defineSchoolList({
   }),
   name: "seeTownSchool",
   output: oneSchoolSchema.nullable(),
-  run: async ({ now, reach, schools, wholeIds }, { insideId, schoolId: townId }) => {
+  run: async ({ maySee, now, reach, schools, wholeIds }, { insideId, schoolId: townId }) => {
     const school = schools.find(({ id }) => id === insideId && id !== townId);
 
     if (!school || !wholeIds.includes(insideId)) {
@@ -73,22 +77,24 @@ export const seeTownSchool = defineSchoolList({
       countStudents({ ...counting, by: "classId" }),
       countHere({ ...everyday, by: "schoolId" }),
       countHere({ ...everyday, by: "classId" }),
-      reach.schoolPeople.findMany({
-        orderBy: { searchName: "asc" },
-        where: {
-          mergedIntoId: { isNull: true },
-          roles: { ...liveRole(now), reach: "school", role: LEADER_ROLES.school },
-          schoolId: insideId,
-        },
-        with: {
-          contacts: {
-            columns: { address: true, channel: true },
-            orderBy: { createdAt: "asc" },
-            where: { stoppedAt: { isNull: true } },
-          },
-          logins: { columns: { id: true } },
-        },
-      }),
+      maySee("people")
+        ? reach.schoolPeople.findMany({
+            orderBy: { searchName: "asc" },
+            where: {
+              mergedIntoId: { isNull: true },
+              roles: { ...liveRole(now), reach: "school", role: LEADER_ROLES.school },
+              schoolId: insideId,
+            },
+            with: {
+              contacts: {
+                columns: { address: true, channel: true },
+                orderBy: { createdAt: "asc" },
+                where: { stoppedAt: { isNull: true } },
+              },
+              logins: { columns: { id: true } },
+            },
+          })
+        : [],
       reach.schoolClasses.findMany({
         columns: { gradeKeys: true, id: true, name: true },
         where: { schoolId: insideId, year: { state: { ne: "closed" } } },

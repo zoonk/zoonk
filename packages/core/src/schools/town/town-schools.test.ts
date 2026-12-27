@@ -36,8 +36,14 @@ describe("a town's schools", () => {
     {
       away = [],
       className,
+      day = ROUND_DAY,
       students,
-    }: { away?: readonly SeededName[]; className: string; students: readonly SeededName[] },
+    }: {
+      away?: readonly SeededName[];
+      className: string;
+      day?: string;
+      students: readonly SeededName[];
+    },
   ) =>
     school.within(async (client) => {
       const classId = school.classId(className);
@@ -47,7 +53,7 @@ describe("a town's schools", () => {
         .insert(tables.attendanceRolls)
         .values({
           classId,
-          day: parseIsoDay(ROUND_DAY),
+          day: parseIsoDay(day),
           expected: students.map((name) => school.enrollmentId(name)),
           id: rollId,
           takenAt: DURING,
@@ -79,6 +85,8 @@ describe("a town's schools", () => {
     ]);
 
     await db.delete(tables.schoolLogins).where(eq(tables.schoolLogins.schoolId, empty.schoolId));
+    // Yesterday's says nothing of today.
+    await takeRoll(silent, { className: "6A", day: "2026-09-14", students: named(60, 7) });
     await takeRoll(taken, { away: BIG.slice(0, 2), className: "6A", students: BIG });
     await takeRoll(taken, { className: "6B", students: MIDDLE });
     await takeRoll(taken, { away: SMALL.slice(0, 1), className: "7A", students: SMALL });
